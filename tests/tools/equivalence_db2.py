@@ -162,6 +162,10 @@ _ACTIVE: set[str] = set()
 
 def ensure() -> None:
     """The Db2 container running, this process's database created and active, the COBOL side's image built."""
+    # taken here, so no path reaches Db2 without one: a process with no lock uses the first database, which another
+    # may hold, and they drop each other's tables (#12139). A no-op once this process has its database.
+    with common.phase("db2_lock_wait"):
+        hold_lock()
     with common.phase("db2_ensure"):  # #5882: the start lock and the readiness checks, every create()
         _ensure_container()
         _ensure_database(DATABASE)
@@ -173,7 +177,9 @@ def activate(database: str) -> None:
     if database not in _ACTIVE:
         _instance(f"db2 activate database {database}")
         if database != DATABASE0:
-            _instance(f"db2 update db cfg for {database} using LOGSECOND {LOG_FILES} immediate")
+            # over a connection: without one Db2 keeps the value pending while the database stays active (#12139)
+            _instance(f"db2 connect to {database} >/dev/null && "
+                      f"db2 update db cfg for {database} using LOGSECOND {LOG_FILES} immediate; db2 connect reset")  # fmt: skip
         _ACTIVE.add(database)
 
 

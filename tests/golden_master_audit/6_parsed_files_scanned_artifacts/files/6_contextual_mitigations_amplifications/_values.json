@@ -3042,11 +3042,6 @@
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": "None Detected",
       "solidity/solady_utils/src_Milady.sol": "None Detected",
-      "solidity/solady_utils/src_auth_OwnableRoles.sol": "None Detected",
-      "solidity/solady_utils/src_utils_Base58.sol": "None Detected",
-      "solidity/solady_utils/src_utils_ECDSA.sol": "None Detected",
-      "solidity/solady_utils/src_utils_Initializable.sol": "None Detected",
-      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "None Detected",
       "solidity/solady_utils/src_utils_SafeCastLib.sol": "None Detected"
     },
     "sql": {

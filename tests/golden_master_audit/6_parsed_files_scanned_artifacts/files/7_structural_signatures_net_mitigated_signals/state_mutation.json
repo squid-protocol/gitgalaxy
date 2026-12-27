@@ -168,7 +168,7 @@
       "apex/apex-recipes/QueueableRecipes.cls": 2,
       "apex/apex-recipes/SOQLRecipes.cls": 5,
       "apex/apex-recipes/SOQLRecipes.cls-meta.xml": 0,
-      "apex/apex-recipes/SOQLRecipes_Tests.cls": 31,
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": 25,
       "apex/apex-recipes/project-scratch-def.json": 0,
       "apex/apex-recipes/sfdx-project.json": 0
     },
@@ -4503,11 +4503,11 @@
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 3,
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 2,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 3,
-      "solidity/openzeppelin/Governor.sol": 10,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 8,
+      "solidity/openzeppelin/Governor.sol": 11,
       "solidity/openzeppelin/Proxy.sol": 0,
-      "solidity/openzeppelin/ReentrancyGuard.sol": 0,
-      "solidity/openzeppelin/StorageSlot.sol": 0
+      "solidity/openzeppelin/ReentrancyGuard.sol": 3,
+      "solidity/openzeppelin/StorageSlot.sol": 9
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 8,
@@ -4524,15 +4524,15 @@
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": 0,
       "solidity/solady_utils/src_Milady.sol": 0,
-      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 1,
-      "solidity/solady_utils/src_auth_OwnableRoles.sol": 0,
-      "solidity/solady_utils/src_utils_Base58.sol": 0,
-      "solidity/solady_utils/src_utils_ECDSA.sol": 0,
-      "solidity/solady_utils/src_utils_Initializable.sol": 0,
-      "solidity/solady_utils/src_utils_LibRLP.sol": 6,
-      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 0,
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 8,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 8,
+      "solidity/solady_utils/src_utils_Base58.sol": 29,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 29,
+      "solidity/solady_utils/src_utils_Initializable.sol": 4,
+      "solidity/solady_utils/src_utils_LibRLP.sol": 41,
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 6,
       "solidity/solady_utils/src_utils_SafeCastLib.sol": 0,
-      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 6,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 33,
       "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 0
     },
     "sql": {
@@ -4915,7 +4915,7 @@
       "xml/apex/IterationRecipes_Tests.cls": 0,
       "xml/apex/IterationRecipes_Tests.cls-meta.xml": 0,
       "xml/apex/LICENSE.md": 0,
-      "xml/apex/ListSortingRecipes_Tests.cls": 6,
+      "xml/apex/ListSortingRecipes_Tests.cls": 1,
       "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": 0
     },
     "xml/jenkins": {

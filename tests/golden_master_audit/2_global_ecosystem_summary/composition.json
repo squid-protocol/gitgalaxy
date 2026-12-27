@@ -21,7 +21,7 @@
     },
     "apex": {
       "files": 19,
-      "impact": 1043.3,
+      "impact": 1032.3,
       "loc": 2344
     },
     "assembly": {
@@ -326,7 +326,7 @@
     },
     "solidity": {
       "files": 28,
-      "impact": 1605.68,
+      "impact": 1952.6799999999998,
       "loc": 3539
     },
     "sqlite": {

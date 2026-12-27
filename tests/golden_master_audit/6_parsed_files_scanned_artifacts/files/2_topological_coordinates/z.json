@@ -163,14 +163,14 @@
       "apex/SOURCES.md": -11890.81
     },
     "apex/apex-recipes": {
-      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": -8385.22,
-      "apex/apex-recipes/LICENSE.md": -9449.96,
-      "apex/apex-recipes/QueueableRecipes.cls": -8941.73,
-      "apex/apex-recipes/SOQLRecipes.cls": -8499.57,
-      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": -8931.1,
-      "apex/apex-recipes/SOQLRecipes_Tests.cls": -8866.6,
-      "apex/apex-recipes/project-scratch-def.json": -8482.0,
-      "apex/apex-recipes/sfdx-project.json": -9371.17
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": -8385.25,
+      "apex/apex-recipes/LICENSE.md": -9448.82,
+      "apex/apex-recipes/QueueableRecipes.cls": -8941.04,
+      "apex/apex-recipes/SOQLRecipes.cls": -8499.42,
+      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": -8930.18,
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": -8866.02,
+      "apex/apex-recipes/project-scratch-def.json": -8481.92,
+      "apex/apex-recipes/sfdx-project.json": -9369.96
     },
     "apex/fflib_apex_common": {
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 2787.09,
@@ -457,7 +457,7 @@
       "assembly/xv6_x86_kernel/usys.S": 6510.44
     },
     "batch": {
-      "batch/SOURCES.md": 12754.58
+      "batch/SOURCES.md": 12754.7
     },
     "batch/cpython/Tools/buildbot": {
       "batch/cpython/Tools/buildbot/clean.bat": 2169.73
@@ -3196,7 +3196,7 @@
       "objective-c/worldwideweb/TcpAccess.m": -2840.07
     },
     "ocaml": {
-      "ocaml/SOURCES.md": 12814.29
+      "ocaml/SOURCES.md": 12814.38
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/LICENSE.md": -2378.11,
@@ -4502,12 +4502,12 @@
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 11228.21,
-      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 11896.35,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 11854.75,
-      "solidity/openzeppelin/Governor.sol": 11403.41,
-      "solidity/openzeppelin/Proxy.sol": 12132.31,
-      "solidity/openzeppelin/ReentrancyGuard.sol": 11330.74,
-      "solidity/openzeppelin/StorageSlot.sol": 11534.52
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 11896.43,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 11855.28,
+      "solidity/openzeppelin/Governor.sol": 11403.45,
+      "solidity/openzeppelin/Proxy.sol": 12132.39,
+      "solidity/openzeppelin/ReentrancyGuard.sol": 11329.68,
+      "solidity/openzeppelin/StorageSlot.sol": 11533.97
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 10719.26,
@@ -4524,15 +4524,15 @@
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": -8917.21,
       "solidity/solady_utils/src_Milady.sol": -9071.14,
-      "solidity/solady_utils/src_accounts_LibEIP7702.sol": -9810.3,
-      "solidity/solady_utils/src_auth_OwnableRoles.sol": -9574.25,
-      "solidity/solady_utils/src_utils_Base58.sol": -9775.69,
-      "solidity/solady_utils/src_utils_ECDSA.sol": -9051.07,
-      "solidity/solady_utils/src_utils_Initializable.sol": -9397.54,
-      "solidity/solady_utils/src_utils_LibRLP.sol": -9070.57,
-      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": -9002.96,
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": -8770.92,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": -9779.96,
+      "solidity/solady_utils/src_utils_Base58.sol": -9573.31,
+      "solidity/solady_utils/src_utils_ECDSA.sol": -9046.26,
+      "solidity/solady_utils/src_utils_Initializable.sol": -9396.68,
+      "solidity/solady_utils/src_utils_LibRLP.sol": -9067.38,
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": -10042.41,
       "solidity/solady_utils/src_utils_SafeCastLib.sol": -9356.01,
-      "solidity/solady_utils/src_utils_clz_LibRLP.sol": -9929.38,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": -9933.6,
       "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": -10023.31
     },
     "sql": {
@@ -4740,9 +4740,9 @@
       "tabular/baseline/control_standard.tsv": 13118.5
     },
     "tabular/csv_erp": {
-      "tabular/csv_erp/LICENSE.txt": 12117.42,
-      "tabular/csv_erp/ir.model.access.csv": 12531.36,
-      "tabular/csv_erp/test.translation.import.model1-translated.csv": 11903.43
+      "tabular/csv_erp/LICENSE.txt": 12117.55,
+      "tabular/csv_erp/ir.model.access.csv": 12531.49,
+      "tabular/csv_erp/test.translation.import.model1-translated.csv": 11903.55
     },
     "tabular/devsecops_payloads": {
       "tabular/devsecops_payloads/weaponized_export.csv": 5629.6
@@ -4911,12 +4911,12 @@
     },
     "xml/apex": {
       "xml/apex/CanTheUser_Tests.cls": -5030.53,
-      "xml/apex/CanTheUser_Tests.cls-meta.xml": -5362.76,
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": -4800.26,
       "xml/apex/IterationRecipes_Tests.cls": -5254.65,
-      "xml/apex/IterationRecipes_Tests.cls-meta.xml": -4708.56,
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": -5396.19,
       "xml/apex/LICENSE.md": -4585.4,
-      "xml/apex/ListSortingRecipes_Tests.cls": -4874.82,
-      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": -5027.41
+      "xml/apex/ListSortingRecipes_Tests.cls": -5159.59,
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": -4619.7
     },
     "xml/jenkins": {
       "xml/jenkins/LICENSE.txt": -8451.01,
@@ -5005,8 +5005,8 @@
       "yaml/ansible/yaml_parsing/playbook.yml": 12779.16
     },
     "yaml/ansible/yaml_parsing/tasks": {
-      "yaml/ansible/yaml_parsing/tasks/main.yml": 12453.07,
-      "yaml/ansible/yaml_parsing/tasks/unsafe.yml": 12505.46
+      "yaml/ansible/yaml_parsing/tasks/main.yml": 12453.16,
+      "yaml/ansible/yaml_parsing/tasks/unsafe.yml": 12505.56
     },
     "yaml/black_action": {
       "yaml/black_action/action.yml": -8128.57

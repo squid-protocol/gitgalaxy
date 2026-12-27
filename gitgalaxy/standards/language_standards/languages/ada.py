@@ -421,7 +421,22 @@ DEFINITION: dict[str, Any] = {
         "state_mutation": re.compile(
             # #2765 contract: `X := v` at statement start writes; `X : T := v` declares
             # (the `:` before the type breaks the match), as does `X : constant T := v`.
-            r"^[ \t]*[" + ID_START + r"][" + ID_CONTINUE + r".]*(?:[ \t]*\([^()\n]{0,80}\))?[ \t]*:=",
+            # #11125: a statement also starts after `;`, `then`, `else`, `loop`, `begin`, `do` or `=>`, and a call of an
+            # `Ada.Containers` mutator there (`V.Append (X);`, `Append (V, X);`) updates a container in place.
+            r"(?:^|;|=>|\b(?i:then|else|loop|begin|do)\b)[ \t]*+(?:"
+            r"["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r".]*(?:[ \t]*\([^()\n]{0,80}\)(?:\.["
+            + ID_CONTINUE
+            + r".]{1,80})?){0,3}[ \t]*:="
+            r"|(?:[" + ID_START + r"][" + ID_CONTINUE + r"]*+(?:[ \t]*+\([^()\n]{0,80}\))?\.){0,6}"
+            r"(?i:append|prepend|append_vector|prepend_vector|insert|insert_vector|insert_space|include|exclude|replace"
+            r"|replace_element|update_element|delete|delete_first|delete_last|delete_subtree|delete_children|delete_leaf"
+            r"|clear|swap|swap_links|splice|splice_subtree|splice_children|move|reverse_elements|set_length"
+            r"|reserve_capacity|set_element|append_child|prepend_child|insert_child)"
+            r"[ \t]*+\()",
             re.M,
         ),
         # dead_code: commented-out structural code (line_exclusive_dash
@@ -679,10 +694,5 @@ DEFINITION: dict[str, Any] = {
         # infrastructure -- any tunable write is bespoke I/O this contract
         # excludes.
         "system_config_mutation": None,
-        # #3171 (of #3072): measured winner -- corpus 1.1x faster, all-surviving dense case 1.4x faster vs
-        # ungated (line_gate_bench.py). Sweep only lines carrying a required literal;
-        # eligibility is re-proven at cache build, so a breaking edit demotes it, never
-        # miscounts.
-        "_line_gates": ("state_mutation",),
     },
 }

@@ -969,6 +969,127 @@ def _nim_freeze(node) -> str | None:
     return "const" if node.type == "constant" else None  # one `const` section, however many names; `let` is ordinary
 
 
+# The in-place operations of `Ada.Containers` (RM A.18). `Delete`, `Replace` and `Move` also name file, directory and
+# string operations, which write state too, so the name alone decides.
+_ADA_MUTATORS = frozenset(
+    {
+        "append",
+        "prepend",
+        "append_vector",
+        "prepend_vector",
+        "insert",
+        "insert_vector",
+        "insert_space",
+        "include",
+        "exclude",
+        "replace",
+        "replace_element",
+        "update_element",
+        "delete",
+        "delete_first",
+        "delete_last",
+        "delete_subtree",
+        "delete_children",
+        "delete_leaf",
+        "clear",
+        "swap",
+        "swap_links",
+        "splice",
+        "splice_subtree",
+        "splice_children",
+        "move",
+        "reverse_elements",
+        "set_length",
+        "reserve_capacity",
+        "set_element",
+        "append_child",
+        "prepend_child",
+        "insert_child",
+    }
+)
+
+
+def _ada_mutation(node) -> str | None:
+    """An assignment statement, or a call of an `Ada.Containers` mutator, prefixed or not. A declaration with an
+    initializer is an `object_declaration`, not a statement."""
+    if node.type == "assignment_statement":
+        return ":="
+    if node.type != "procedure_call_statement" or not node.named_children:
+        return None
+    target = node.named_children[0]
+    args = _child(node, "actual_parameter_part")
+    if args is None:  # every mutator takes the container
+        return None
+    word = _text(target.named_children[-1] if target.type == "selected_component" else target).lower()
+    return word if word in _ADA_MUTATORS else None
+
+
+# The mutating selectors of Foundation's mutable collections and strings, by their first keyword.
+_OBJC_MUTATORS = re.compile(
+    r"(?:set[A-Z]\w*|addObject|addObjectsFromArray|addEntriesFromDictionary|addIndex|addIndexes\w*"
+    r"|removeObject\w*|removeAllObjects|removeLastObject|removeFirstObject|removeObjects\w*|removeIndex|removeIndexes\w*|removeAllIndexes"
+    r"|insertObject|insertObjects|insertString|replaceObject\w*|replaceCharactersInRange|replaceOccurrencesOfString"
+    r"|appendString|appendFormat|appendData|appendBytes|deleteCharactersInRange|exchangeObjectAtIndex"
+    r"|sortUsing\w+|filterUsingPredicate|unionSet|minusSet|intersectSet|increaseLengthBy|resetBytesInRange)"
+)
+
+
+_OBJC_BARE_MUTATORS = frozenset({"removeAllObjects", "removeLastObject", "removeFirstObject", "removeAllIndexes"})
+
+
+def _objc_mutation(node) -> str | None:
+    """An assignment (compound ones too), `++` / `--`, or a message whose selector is a setter or a Foundation mutator.
+    A declaration with an initializer is an `init_declarator`."""
+    if node.type == "assignment_expression":
+        return "="
+    if node.type == "update_expression":
+        return "++"
+    if node.type != "message_expression":
+        return None
+    words = node.children_by_field_name("method")
+    if not words:
+        return None
+    word = _text(words[0])
+    if not any(
+        c.type == ":" for c in node.children
+    ):  # `removeAllObjects` takes no argument; a bare `set...` is no setter
+        return word if word in _OBJC_BARE_MUTATORS else None
+    return word if _OBJC_MUTATORS.fullmatch(word) else None
+
+
+_PERL_ARRAY_OPS = frozenset({"push", "unshift", "splice", "pop", "shift"})
+
+
+def _perl_mutation(node) -> str | None:
+    """An assignment outside a `my` / `our` / `state` / `local` declaration, `++` / `--`, an array operator on a named
+    array, `delete` of an element, a substitution or transliteration that rewrites its operand, `chomp` / `chop`.
+    `undef $x` is `cleanup`'s."""
+    t = node.type
+    if t == "assignment_expression":
+        left = node.child_by_field_name("left")
+        left = node.named_children[0] if left is None and node.named_children else left
+        declares = left is not None and left.type in ("variable_declaration", "localization_expression")
+        return None if declares else "="
+    if t in ("postinc_expression", "preinc_expression"):
+        return "++"
+    if t == "substitution_regexp":
+        flags = _child(node, "substitution_regexp_modifiers")
+        return None if flags is not None and "r" in _text(flags) else "s///"
+    if t == "transliteration_expression":
+        # `/r` returns a copy, and `tr/x//` with neither `d` nor `s` only counts.
+        flags = _child(node, "transliteration_modifiers")
+        flags = "" if flags is None else _text(flags)
+        rewrites = _child(node, "replacement") is not None or {"d", "s"} & set(flags)
+        return "tr///" if rewrites and "r" not in flags else None
+    if not (t.endswith("function_call_expression") or t == "func1op_call_expression") or not node.children:
+        return None
+    called = node.child_by_field_name("function") or node.children[0]
+    word = _text(called)
+    if word in _PERL_ARRAY_OPS:
+        return word if len(node.named_children) > (called.is_named) else None
+    return word if word in ("delete", "chomp", "chop") else None
+
+
 def _child(node, *types: str):
     return next((c for c in node.named_children if c.type in types), None) if node is not None else None
 
@@ -1423,6 +1544,7 @@ _FREEZE_ONLY = {
         ("subprogram_body", "expression_function_declaration"),
         _ada_name,
         _ada_freeze,
+        _ada_mutation,
     ),
     "fortran": _FreezeReading(
         "fortran",
@@ -1441,7 +1563,12 @@ _FREEZE_ONLY = {
         _solidity_mutation,
     ),
     "objective-c": _FreezeReading(
-        "objc", (".m", ".mm"), ("function_definition", "method_definition"), _objc_name, _objc_freeze
+        "objc",
+        (".m", ".mm"),
+        ("function_definition", "method_definition"),
+        _objc_name,
+        _objc_freeze,
+        _objc_mutation,
     ),
     "powershell": _FreezeReading(
         "powershell",
@@ -1457,6 +1584,7 @@ _FREEZE_ONLY = {
         ("subroutine_declaration_statement", "method_declaration_statement"),
         lambda node: node.child_by_field_name("name"),
         _perl_freeze,
+        _perl_mutation,
     ),
     "nim": _FreezeReading(
         "nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze, _nim_mutation

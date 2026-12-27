@@ -168,7 +168,7 @@
       "apex/apex-recipes/QueueableRecipes.cls": 0.32,
       "apex/apex-recipes/SOQLRecipes.cls": 0.241,
       "apex/apex-recipes/SOQLRecipes.cls-meta.xml": 0.0,
-      "apex/apex-recipes/SOQLRecipes_Tests.cls": 0.356,
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": 0.317,
       "apex/apex-recipes/project-scratch-def.json": 0.0,
       "apex/apex-recipes/sfdx-project.json": 0.0
     },
@@ -4503,10 +4503,10 @@
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 0.309,
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 0.339,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 0.444,
-      "solidity/openzeppelin/Governor.sol": 0.314,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 0.514,
+      "solidity/openzeppelin/Governor.sol": 0.32,
       "solidity/openzeppelin/Proxy.sol": 0.0,
-      "solidity/openzeppelin/ReentrancyGuard.sol": 0.058,
+      "solidity/openzeppelin/ReentrancyGuard.sol": 0.23,
       "solidity/openzeppelin/StorageSlot.sol": 0.0
     },
     "solidity/openzeppelin_tokens": {
@@ -4524,15 +4524,15 @@
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": 0.0,
       "solidity/solady_utils/src_Milady.sol": 0.0,
-      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 0.683,
-      "solidity/solady_utils/src_auth_OwnableRoles.sol": 0.175,
-      "solidity/solady_utils/src_utils_Base58.sol": 0.304,
-      "solidity/solady_utils/src_utils_ECDSA.sol": 0.445,
-      "solidity/solady_utils/src_utils_Initializable.sol": 0.485,
-      "solidity/solady_utils/src_utils_LibRLP.sol": 0.509,
-      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 0.393,
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 0.923,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 0.332,
+      "solidity/solady_utils/src_utils_Base58.sol": 1.054,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 0.877,
+      "solidity/solady_utils/src_utils_Initializable.sol": 0.649,
+      "solidity/solady_utils/src_utils_LibRLP.sol": 1.218,
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 0.573,
       "solidity/solady_utils/src_utils_SafeCastLib.sol": 0.221,
-      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 0.526,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 1.175,
       "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 0.6
     },
     "sql": {

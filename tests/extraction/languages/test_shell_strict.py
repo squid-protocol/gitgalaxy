@@ -162,6 +162,45 @@ def test_shell_dependency_capture_extracts_sourced_path():
     assert m3 and m3.group(1) == ".env"
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "builtin source lib.sh",
+        "builtin -- . lib.sh",
+        "command -p source lib.sh",
+        "time -p . lib.sh",
+        "if ! source lib.sh; then :; fi",
+        "eval source lib.sh",
+        "FOO=1 BAR='a b' source lib.sh",
+        "\\. lib.sh",
+        "f() { . lib.sh; }",
+        'case "$os" in "linux") source lib.sh ;; esac',
+        " *) . lib.sh",
+    ],
+)
+def test_shell_source_behind_words_that_still_run_it(line):
+    """#10715: a prefix word, a group or a case pattern before `source` does not hide it, in either rule."""
+    assert SHELL_RULES["_dependency_capture"].findall(line) == ["lib.sh"]
+    assert SHELL_RULES["import"].search(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "command -v source lib.sh",
+        "type source lib.sh",
+        "echo builtin source lib.sh",
+        "jq '{ . }' f.json",
+        "sed -n 's/^\\([a-z]*\\) . x$/y/p' f",
+        "see getrandom(2). Then stop",
+        'echo "press 1) to source"',
+    ],
+)
+def test_shell_source_lookalikes_are_not_the_builtin(line):
+    assert not SHELL_RULES["_dependency_capture"].search(line)
+    assert not SHELL_RULES["import"].search(line)
+
+
 def test_shell_dependency_capture_keeps_literal_tail_after_a_closed_variable_quote():
     """#3798: `source "$OSH"/tools/x.sh` closes the quote before the literal tail; the
     capture keeps the tail so the variable-path resolver can match it. Every spelling

@@ -13,7 +13,20 @@
    "propagation": "an operator that returns early or continues depending on a value (Rust ?)"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "branch-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 96,
+   "total": 96,
+   "pr": null,
+   "rules_sha": "a321796c2d",
+   "set_sha256": "5c838a64340b09f2f33f271fa9ae8c1c19d6d4d964764457930d393e0caab6bd",
+   "note": "plants only; 40 of 48 lookalikes left alone, the 8 false hits are xfail cases"
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

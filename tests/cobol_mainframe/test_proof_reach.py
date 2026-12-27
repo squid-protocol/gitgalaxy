@@ -352,7 +352,10 @@ def test_every_survivor_in_code_no_proof_runs_was_triaged_as_out_of_the_proofs_r
     # #10924 renamed LGSTSQ's contract DTO field (COMMA-DATA at offset 0, was the callers' CA-DATA at 9) and re-proved the
     # six GenApp ports compiled against it: LGICDB01's det port, the one GenApp mutation run still current, now judges
     # older code, so its 4 flagged survivors (all unreachable) are skipped until it is re-run. 67 -> 63.
-    assert len(flagged) == 63 and verdicts.count("unreachable") == 60 and verdicts.count("equivalent") == 3
+    # #11193 fixed the COTRN01C hand port (it now copies a LINK caller's COMMAREA) and re-proved it: its recorded
+    # mutation run judges the older port, so its 8 flagged survivors (all unreachable) are skipped until it is re-run.
+    # 63 -> 55.
+    assert len(flagged) == 55 and verdicts.count("unreachable") == 52 and verdicts.count("equivalent") == 3
     assert not {prog for prog, _ in flagged} & {"CSUTLDTC"}
     assert {prog for prog, _ in flagged} & {"COACTVWC", "COMEN01C"} == {"COACTVWC", "COMEN01C"}
 

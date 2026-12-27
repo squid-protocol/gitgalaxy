@@ -244,7 +244,7 @@ DEFINITION: dict[str, Any] = {
             # What follows the `!` keeps an exclamation inside a string ("goodbye!") out.
             r"|\b(?:as|try)!"
             r"|(?:\b(?!init!)[a-z_$]\w*+|(?<=[)\]]))!"
-            r"(?=[.)\]},:;\[(]|[ \t]*+(?:$|[-+*/<>&|?{)\]},;:]|==|!=|\.\.|(?:as|is)\b))"
+            r"(?=[.)\]},:;\[(]|[ \t]*+(?:(?![^\n])|[-+*/<>&|?{)\]},;:]|==|!=|\.\.|(?:as|is)\b))"
             r"|\bUnmanaged(?:<[^<>\n]{1,60}>)?\.(?:passRetained|passUnretained|fromOpaque)\b"
             r"|\bcatch\b[^{}\n]{0,120}+\{\s{0,200}+\}"
             r"|\bwithUnsafe\w{1,40}|\bunsafeBitCast\b|\bUnsafe(?:Mutable)?(?:Raw)?(?:Buffer)?Pointer(?:<[^<>\n]{1,60}>)?(?:\.allocate)?[ \t]*\(|\.(?:assumingMemoryBound|bindMemory|withMemoryRebound)[ \t]*\(|\.unsafelyUnwrapped\b",

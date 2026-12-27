@@ -122,6 +122,8 @@ def test_dispatch_families_and_sweep_registration():
         "state_cast_hits",
         "state_bailout_hits",
         "state_flux",
+        "state_pointers",
+        "def_freeze_hits",
     ]
     assert all(f.rule for f in fh.FAMILIES)
     assert "hlasm" in sweep.languages()
@@ -155,3 +157,47 @@ def test_update_in_place_is_one_mutation_in_oracle_and_rule(statement):
 def test_plain_store_and_register_logic_are_not_mutation(statement):
     assert _unit(statement).get("mutation", 0) == 0
     assert not _MUTATION_RULE.findall(_card("", *statement.split(None, 1)))
+
+
+# #11125: `pointers` (address constants) and `immutability_locks` (labelled EQU, RSECT).
+def _section(*cards: tuple[str, str, str]):
+    src = _card("PROG", "CSECT") + "".join(_card(*c) for c in cards) + _card("", "END")
+    stmts = next(v for (name, _line), v in fh.get_oracle().index(src).items() if name == "PROG")
+    return fh.get_oracle().count(stmts)[0]
+
+
+@pytest.mark.parametrize(
+    ("op", "operands"),
+    [
+        ("DC", "A(FIELD)"),
+        ("DC", "AL3(FIELD)"),
+        ("DC", "2AL4(FIELD)"),
+        ("DC", "V(EXTSUB)"),
+        ("L", "1,=A(FIELD)"),
+        ("L", "15,=V(EXTSUB)"),
+    ],
+)
+def test_hlasm_address_constants_are_read_and_counted_by_the_rule(op, operands):
+    assert _section(("", op, operands))["pointers"] == 1
+    assert DEFINITION["rules"]["pointers"].search(_card("", op, operands))
+
+
+@pytest.mark.parametrize(
+    ("op", "operands"),
+    [("LA", "1,FIELD"), ("DC", "F'0'"), ("DC", "C'A(X)'"), ("MVC", "OUT,=C'=A('"), ("DC", "CL8'V('")],
+)
+def test_hlasm_computations_data_and_quoted_text_are_not_address_constants(op, operands):
+    assert _section(("", op, operands))["pointers"] == 0
+
+
+def test_hlasm_labelled_equ_and_rsect_are_the_locks():
+    assert _section(("LEN", "EQU", "*-FIELD"))["freeze"] == 1
+    assert _section(("", "ENTRY", "PROG"), ("FIELD", "DC", "F'0'"), ("", "EQU", "1"))["freeze"] == 0
+    src = _card("RO", "RSECT") + _card("", "END")
+    stmts = next(v for (name, _line), v in fh.get_oracle().index(src).items() if name == "RO")
+    assert fh.get_oracle().count(stmts)[0]["freeze"] == 1
+
+
+def test_hlasm_reader_sees_a_later_operand_address_constant_the_rule_misses():
+    assert _section(("", "DC", "F'0',A(FIELD)"))["pointers"] == 1
+    assert not DEFINITION["rules"]["pointers"].search(_card("", "DC", "F'0',A(FIELD)"))  # open, #11125

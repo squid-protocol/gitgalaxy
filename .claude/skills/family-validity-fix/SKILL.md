@@ -86,7 +86,10 @@ A cell is red when the weaker of recall and precision is under 0.8 on at least 1
   does nothing (#12101, #12273).
 - Test parser oracles in a scratch venv installed from `ci/requirements/treesitter.txt`: an older local
   `tree-sitter-language-pack` has a different Java grammar from CI's pin, and a venv with no pack silently skips those
-  tests (#12273).
+  tests (#12273). The sweep's scan still runs `gitgalaxy` by name, so keep the selfscan `bin` on PATH too, or it fails
+  with `FileNotFoundError: 'gitgalaxy'` (#12312).
+- A new `Family` entry in a `family_oracle_*.py` spec breaks the family-list pin in that language's
+  `tests/tools/test_family_oracle*.py`: update the pin in the same PR (#12312).
 
 ## Report back
 Per cell: before and after (recall / precision, functions), the cause class, and what you left. Plus CPU, rosetta, bless

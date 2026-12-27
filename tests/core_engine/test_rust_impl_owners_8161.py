@@ -137,3 +137,35 @@ def test_a_module_path_reaches_a_free_function_not_a_method():
     sites = _sites(files, edges)
     assert sites[("go", "scan")] == ("import", "src/walk.rs", "scan", 1)
     assert sites[("ext", "scan")][0] == "none"
+
+
+_PRIMITIVE_IMPLS = (
+    "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+    "impl Go for u32 {\n    fn run(&self) {}\n}\n"
+    "pub struct Mode;\n"
+    "impl From<Mode> for u32 {\n    fn from(_: Mode) -> u32 {\n        0\n    }\n}\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("call", "callee", "line"),
+    [
+        ("<u32 as Go>::run(&1);", "run", 6),
+        ("<u32 as Go>::hello(&1);", "hello", 3),
+        ("u32::run(&1);", "run", 6),
+        ("<u32>::run(&1);", "run", 6),
+    ],
+)
+def test_a_path_on_a_primitive_reaches_its_impl_or_the_trait_default(call, callee, line):
+    code = f"{_PRIMITIVE_IMPLS}pub fn go() {{\n    {call}\n}}\n"
+    assert _sites({"src/a.rs": code})[("go", callee)] == ("qualified", "src/a.rs", callee, line)
+
+
+@pytest.mark.parametrize(
+    "call",
+    ["u32::from(1u8);", "<u32 as From<u8>>::from(1);", "std::u32::run(&1);", "<u64 as Display>::fmt(&1);"],
+)
+def test_a_std_or_module_path_on_a_primitive_is_no_repo_method(call):
+    code = f"{_PRIMITIVE_IMPLS}pub fn go() {{\n    {call}\n}}\n"
+    found = [site for (src, _), site in _sites({"src/a.rs": code}).items() if src == "go"]
+    assert all(step == "none" for step, *_ in found)

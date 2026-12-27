@@ -506,8 +506,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 11. flux (State Mutation)
         # Variable state mutations.
+        # #11125: `set` needs a value (`set x` alone reads the variable).
         "state_mutation": re.compile(
-            r"\b(?:set|lappend|dict[ \t]+set|array[ \t]+set|incr|append)\b[ \t]+[" + ID_CONTINUE + r":]+"
+            r"\bset\b[ \t]+[" + ID_CONTINUE + r":][^\s;\[\](){}\"$]{0,200}(?:\([^)\n]{0,80}\))?[ \t]+(?=[^\s;\]}])"
+            r"|\b(?:lappend|lset|dict[ \t]+(?:set|lappend|incr|append)|array[ \t]+set|incr|append)\b"
+            r"[ \t]+[" + ID_CONTINUE + r":]+"
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
         # Commented out structural code.

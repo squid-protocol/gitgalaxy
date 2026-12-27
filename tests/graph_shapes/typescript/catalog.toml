@@ -3833,3 +3833,37 @@ expect = []
 "app.ts" = "import { add } from './mid';\nexport function main() {\n  add();\n}\n"
 "mid.ts" = "export const math = { add: function () { return 1; } };\n"
 "other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-293"
+kind = "call"
+title = "a member of a bound object written on the line of its {"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> app.ts:run"]
+[case.files]
+"app.ts" = "const api = { run: () => 1 };\nexport function main() {\n  api.run();\n}\n"
+"other.ts" = "export function run() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-294"
+kind = "call"
+title = "a second member on the line of its object's {"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> app.ts:run"]
+[case.files]
+"app.ts" = "const api = { stop: function () {}, run: function () { return 1; } };\nexport function main() {\n  api.run();\n}\n"
+"other.ts" = "export function run() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-295"
+kind = "call"
+title = "a one-line member of a module.exports.x object is not a bare export"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const { run } = require('./mid');\nexport function main() {\n  run();\n}\n"
+"mid.ts" = "module.exports.jobs = { run() { return 1; } };\n"
+"other.ts" = "export function run() {\n  return 2;\n}\n"

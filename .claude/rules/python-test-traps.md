@@ -303,6 +303,10 @@ paths:
   `\s*` needs a no-backtrack lookahead (#11965).
 * **A cast rule that consumes its operand's first character hides a conversion call there:** make the operand alternative
   zero-width (#11808).
+* **A per-line keyword-rule arm anchored with `^` needs `(?m:^)` when the rule has no `re.M`:** a single-statement test
+  hides the miss (#12268).
+* **A family rule that matches the raw text can still score 0 in the engine:** check one function with a scan, not only
+  the regex (#12268).
 * **A line-anchored regex over Python statements also matches argument lines inside an open bracket:** check a golden edge
   diff target by target, since a count change can hide a re-pointed edge (#11911).
 * **`redos_recheck`** flags `[^x]*\.ext` shapes even under `fullmatch` (use string methods); reports `unknown: timeout`

@@ -17,6 +17,8 @@ python tests/tools/keyword_depth.py brief FAMILY FAMILY --langs python,javascrip
 
 - Fill in every "Does NOT count" line: neighbours, declarations, type names, and every ruling on #12170.
 - A border no contract settles: ask the owner, with a recommendation. Go on with the parts that do not depend on it.
+- The brief allows at most 2 third-party plants per language. Where a language has no standard-library form for the
+  family, lift that cap in the brief (#12276).
 - Give the author only the brief, in a folder of its own. It must not see the repository. Use a different model from the one
   writing the rules. If its quota runs out, wait for the reset; do not substitute the rule writer.
 
@@ -46,7 +48,8 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 
 ## 5. Finish
 
-- Fix the leftovers worth fixing. `keyword_depth.py add FILE... --set first`, then `--set holdout`.
+- Fix the leftovers worth fixing. `keyword_depth.py add FILE... --set first`, then `--set holdout`. `add` restarts case
+  numbering on each call, so pass all answer files of one set in one call, or it stops on "already committed" (#12276).
 - For each case marked `xfail`: leave it as a known gap, or replace the mark with `expected: 0` and a `ruling` naming the owner.
 - Update the contract doc with each ruling, and the results table in the method page.
 - Run the language, extraction, planted and family-validity tests in parallel groups. A failing old test is overturned by a named

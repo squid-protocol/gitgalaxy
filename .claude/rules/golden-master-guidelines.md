@@ -21,6 +21,7 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 ### 4. Worktree env for the bless
 * `golden-lock.sh` and `heavy-run.sh` exec `python` by name: put the selfscan venv's bin dir on PATH (re-export it in EVERY Bash call: a worker shell loses it between calls) or they fail with
   `python: No such file` (#5426, #5528). `audit_check.py` shells out to `mypy` the same way (FileNotFoundError 'mypy').
+  A `bg-job.sh` command needs it too: put the bin dir on PATH before the `env_check.py --exports` eval (#12272).
   `pr_gates.py --ratchets` runs its checks with the interpreter that launched it: put the selfscan bin dir FIRST, ahead of
   any tool dir with its own `python`, or ratchets fail or skip (#10057).
 * `heavy-run.sh` passes your environment through and sets no `PYTHONPATH`: the preset one names one checkout, so for

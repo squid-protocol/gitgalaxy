@@ -547,7 +547,8 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12170: calls, regions and actor isolation; a lock type and a lock being created are not sites (owner ruling 2026-12-26). `.wait()` is
             # also a DispatchGroup's (`concurrency`), so it needs a semaphore or condition's name; an atomic call names its `ordering:`.
-            r"\.[ \t]*(?:lock|unlock|signal|broadcast)[ \t]*\([ \t]*\)|\.[ \t]*(?:withLock|withLockUnchecked|withLockIfAvailable)\b|\.sync[ \t]*(?:\{|\([ \t]*(?:execute|flags)\b)"
+            # A condition lock's calls name their state (`lock(whenValue: 1)`, `unlock(withCondition: 2)`) or a deadline (`lock(before:)`).
+            r"\.[ \t]*(?:lock|unlock|signal|broadcast)[ \t]*\([ \t]*\)|\.[ \t]*(?:lock|unlock|tryLock)[ \t]*\([ \t]*(?:when|with|before)\w{0,20}:|\.[ \t]*(?:withLock|withLockUnchecked|withLockIfAvailable)\b|\.sync[ \t]*(?:\{|\([ \t]*(?:execute|flags)\b)"
             + r"|[lL]ock\w{0,20}\.try[ \t]*\(|\bobjc_sync_(?:enter|exit)[ \t]*\(|\bos_unfair_lock_(?:try|un)?lock[ \t]*\(|(?:[sS]em(?:aphore)?|[cC]ond(?:ition)?)\w{0,40}\.[ \t]*wait[ \t]*\("
             + r"|\.[ \t]*(?:load|store|exchange|compareExchange|weakCompareExchange|wrapping\w+|bitwise\w+)[ \t]*\((?:[^();]|\([^();]{0,80}\)){0,200}\b[oO]rdering:"
             + r"|@MainActor\b|\bMainActor\.run\b|\bdistributed[ \t]+actor\b"

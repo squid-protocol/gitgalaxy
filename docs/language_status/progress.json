@@ -1,5 +1,5 @@
 {
- "commit": "017381bfe",
+ "commit": "a321796c2",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "68 multi-step job cases (11 forged from JCL)",
+     "have": "70 multi-step job cases (12 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -604,6 +604,7 @@
        "chain_proven": [
         "BDLDCKJ",
         "BDLDGDG",
+        "BDLDINC",
         "BDLDNITE",
         "BDLDOVR",
         "BDLDSET"
@@ -617,6 +618,7 @@
        "job_cases": [
         "BDLDCKJ",
         "BDLDGDG",
+        "BDLDINC",
         "BDLDNITE",
         "BDLDOVR",
         "BDLDSET"
@@ -624,9 +626,9 @@
        "jobs": 17,
        "levels": {
         "S0": 5,
-        "S1": 5,
+        "S1": 4,
         "S2": 1,
-        "S3": 4,
+        "S3": 5,
         "S4": 0,
         "S5": 0
        },
@@ -1366,7 +1368,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T20:58:11Z",
+  "as_of": "2026-12-27T21:17:30Z",
   "core": {
    "closed": 306,
    "open": 59,
@@ -1404,8 +1406,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 587,
-   "open": 44,
+   "closed": 588,
+   "open": 43,
    "total": 631
   },
   "measured": true,
@@ -1474,9 +1476,9 @@
     "total": 206
    },
    {
-    "closed": 90,
+    "closed": 91,
     "number": 12,
-    "open": 1,
+    "open": 0,
     "title": "Yes, but can it go faster...?",
     "total": 91
    },
@@ -1698,9 +1700,9 @@
     "total": 197
    },
    {
-    "closed": 22,
+    "closed": 23,
     "number": 47,
-    "open": 5,
+    "open": 4,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 27
    },
@@ -2604,6 +2606,7 @@
      "chain_proven": [
       "BDLDCKJ",
       "BDLDGDG",
+      "BDLDINC",
       "BDLDNITE",
       "BDLDOVR",
       "BDLDSET"
@@ -2617,6 +2620,7 @@
      "job_cases": [
       "BDLDCKJ",
       "BDLDGDG",
+      "BDLDINC",
       "BDLDNITE",
       "BDLDOVR",
       "BDLDSET"
@@ -2624,9 +2628,9 @@
      "jobs": 17,
      "levels": {
       "S0": 5,
-      "S1": 5,
+      "S1": 4,
       "S2": 1,
-      "S3": 4,
+      "S3": 5,
       "S4": 0,
       "S5": 0
      },

@@ -3002,6 +3002,9 @@ def _rust_path(bucket: _Bucket, caller: _File, path: str, owned: Any, cache: _Ca
     last = segs[-1] if segs else ""
     if last[:1].isupper() and last != "Self":
         d = owned(_key(last, caller.lang))
+        if d is None and "as" in segs[1:-1]:
+            # #11127: `<Pump as Go>::f` of a default `f` written in `trait Go`
+            d = owned(_key(segs[segs.index("as", 1) - 1], caller.lang))
         return ("qualified", d) if d is not None else ("none", None)
     up = 0
     if segs and segs[0] == "super":

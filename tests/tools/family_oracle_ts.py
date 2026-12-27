@@ -696,6 +696,65 @@ _POINTER_FAMILY = (
     ),
     "pointers",
 )
+_ENCAPSULATION_FAMILY = (
+    "def_encapsulation",
+    "encapsulation",
+    "Declaration-position markers that keep a name out of the public surface (#2766): a non-public modifier, a "
+    "`#name` member, a restricted `pub(...)`, a file-scope `static`, a `private:` label, a lowercase Go name",
+    "encapsulation",
+)
+_ENCAPSULATION_LANGS = ("c", "cpp", "csharp", "go", "java", "javascript", "php", "rust", "typescript")
+_HASH_MEMBERS = ("field_definition", "public_field_definition", "method_definition", "method_signature")
+
+
+def _file_scope(node) -> bool:
+    """Is `node` outside every block and class body? A `static` there has internal linkage; inside a function it is
+    storage and inside a class it is a member without an instance (C4)."""
+    while node.parent is not None:
+        node = node.parent
+        if node.type in ("compound_statement", "field_declaration_list"):
+            return False
+    return True
+
+
+def _go_unexported_func(fn) -> list[str]:
+    """The function's own lowercase name, a visibility choice everywhere but `package main` (#5897). `count` walks
+    only the function's children, so the name is read from here."""
+    if fn.type not in ("function_declaration", "method_declaration"):
+        return []
+    name = _text(fn.child_by_field_name("name"))
+    if not name[:1].islower():
+        return []
+    root = fn
+    while root.parent is not None:
+        root = root.parent
+    for c in root.named_children:
+        if c.type == "package_clause" and any(_text(p) == "main" for p in c.named_children):
+            return []
+    return ["lowercase func"]
+
+
+def _encapsulation_sites(lang: str, node) -> list[str]:
+    """The non-public markers `node` states (docs/encapsulation_rule_contract.md); a use of a hidden name is none."""
+    kind = node.type
+    if lang == "java" and kind == "modifiers":
+        return [c.type for c in node.children if c.type in ("private", "protected")]
+    if lang == "csharp" and kind == "modifier":
+        return [w for w in (_text(node),) if w in ("private", "protected", "internal", "file")]
+    if lang in ("php", "typescript") and kind in ("visibility_modifier", "accessibility_modifier"):
+        word = _text(node).split("(")[0]  # PHP 8.4 `private(set)`
+        return [word] if word in ("private", "protected") else []
+    if lang in ("javascript", "typescript") and kind == "private_property_identifier":
+        return ["#member"] if node.parent is not None and node.parent.type in _HASH_MEMBERS else []
+    if lang == "rust" and kind == "visibility_modifier":
+        return ["pub(...)"] if "(" in _text(node) else []
+    if lang == "cpp" and kind == "access_specifier":
+        return [w for w in (_text(node),) if w in ("private", "protected")]
+    if lang in ("c", "cpp") and kind == "storage_class_specifier":
+        return ["static"] if _text(node) == "static" and _file_scope(node) else []
+    return []
+
+
 _POINTER_LANGS = ("c", "cpp", "go", "rust")  # C# adds the row in `OracleA`
 _C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
 _CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
@@ -2210,6 +2269,7 @@ class TreeSitterOracle:
         rows += (_GENERIC_FAMILY,) if spec.ts_name in _GENERIC_LANGS else ()
         rows += (_SAFETY_FAMILY,) if spec.ts_name in _SAFETY_LANGS else ()
         rows += (_FREEZE_FAMILY,) if spec.ts_name in _FREEZE_LANGS else ()
+        rows += (_ENCAPSULATION_FAMILY,) if spec.ts_name in _ENCAPSULATION_LANGS else ()
         rows += (_POINTER_FAMILY,) if spec.ts_name in _POINTER_LANGS else ()
         rows += (_MUTATION_FAMILY,) if spec.ts_name in _MUTATION_LANGS else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
@@ -2274,6 +2334,8 @@ class TreeSitterOracle:
             declared = _go_test_declaration(fn, go_packages)
             if declared:
                 add("test", declared)
+            for token in _go_unexported_func(fn):
+                add("encapsulation", token)
         java_file = self._file_context(fn, _java_test_file) if spec.ts_name == "java" else None
         rust_file = self._file_context(fn, _rust_test_file) if spec.ts_name == "rust" else None
         if rust_file is not None:
@@ -2326,6 +2388,9 @@ class TreeSitterOracle:
             if spec.ts_name in _POINTER_LANGS:
                 for token in _pointer_sites(spec.ts_name, node):
                     add("pointer", token)
+            if spec.ts_name in _ENCAPSULATION_LANGS:
+                for token in _encapsulation_sites(spec.ts_name, node):
+                    add("encapsulation", token)
             if spec.ts_name in _GENERIC_LANGS:
                 listed = _generic_site(node)
                 if listed:

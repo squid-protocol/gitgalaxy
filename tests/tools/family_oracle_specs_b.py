@@ -1433,6 +1433,8 @@ class BOracle(TreeSitterOracle):
             if lang in ("php", "ruby", "bash"):
                 for token in fts._freeze_sites(lang, node):
                     add("freeze", token)
+                for token in fts._encapsulation_sites(lang, node):
+                    add("encapsulation", token)
             if php_file is not None and t in _PHP_CHAIN_LINKS:
                 site = _php_test_call(node, php_file, in_test)
                 if site:

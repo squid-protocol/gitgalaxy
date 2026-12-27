@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 3,
-      "cpp/NVDA/braille.py": 4,
+      "cpp/NVDA/__init__.py": 1,
+      "cpp/NVDA/braille.py": 3,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 3,
+      "cpp/NVDA/core.py": 2,
       "cpp/NVDA/ensureuv.ps1": 0,
-      "cpp/NVDA/espeak.py": 1,
+      "cpp/NVDA/espeak.py": 0,
       "cpp/NVDA/inProcess.cpp": 7,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 0,
@@ -3178,7 +3178,7 @@
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": 0,
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 0,
-      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 0,
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 1,
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": 0,
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 0,
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": 0,
@@ -3274,45 +3274,45 @@
       "php/SOURCES.md": 0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 11,
-      "php/guzzle/CurlFactory.php": 10,
-      "php/guzzle/CurlMultiHandler.php": 7,
+      "php/guzzle/Client.php": 0,
+      "php/guzzle/CurlFactory.php": 3,
+      "php/guzzle/CurlMultiHandler.php": 4,
       "php/guzzle/Middleware.php": 0,
-      "php/guzzle/Pool.php": 1,
+      "php/guzzle/Pool.php": 0,
       "php/guzzle/RequestException.php": 0,
-      "php/guzzle/StreamHandler.php": 4
+      "php/guzzle/StreamHandler.php": 2
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 2,
-      "php/laravel_core/BladeCompiler.php": 3,
-      "php/laravel_core/Collection.php": 1,
-      "php/laravel_core/Container.php": 10,
+      "php/laravel_core/Application.php": 0,
+      "php/laravel_core/BladeCompiler.php": 2,
+      "php/laravel_core/Collection.php": 0,
+      "php/laravel_core/Container.php": 2,
       "php/laravel_core/Facade.php": 1,
       "php/laravel_core/LICENSE.md": 0,
-      "php/laravel_core/Model.php": 6,
-      "php/laravel_core/Router.php": 1
+      "php/laravel_core/Model.php": 4,
+      "php/laravel_core/Router.php": 0
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 0,
       "php/laravel_validation_rules/LICENSE.md": 0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 1,
-      "php/magento2/AbstractModel.php": 1,
+      "php/magento2/AbstractBlock.php": 0,
+      "php/magento2/AbstractModel.php": 0,
       "php/magento2/Application.php": 0,
       "php/magento2/Http.php": 0,
       "php/magento2/Interceptor.php": 0,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 14,
+      "php/magento2/Mysql.php": 4,
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
-      "php/symfony/Application.php": 6,
-      "php/symfony/ContainerBuilder.php": 10,
-      "php/symfony/EventDispatcher.php": 3,
+      "php/symfony/Application.php": 3,
+      "php/symfony/ContainerBuilder.php": 2,
+      "php/symfony/EventDispatcher.php": 0,
       "php/symfony/HttpKernel.php": 4,
       "php/symfony/Parser.php": 1,
-      "php/symfony/Request.php": 6,
+      "php/symfony/Request.php": 0,
       "php/symfony/Router.php": 2
     },
     "php/symfony_emoji_data": {
@@ -3320,11 +3320,11 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
-      "php/wordpress/class-wp-query.php": 24,
-      "php/wordpress/formatting.php": 2,
-      "php/wordpress/functions.php": 16,
+      "php/wordpress/class-wp-query.php": 18,
+      "php/wordpress/formatting.php": 0,
+      "php/wordpress/functions.php": 8,
       "php/wordpress/license.txt": 0,
-      "php/wordpress/plugin.php": 2,
+      "php/wordpress/plugin.php": 0,
       "php/wordpress/wp-login.php": 1,
       "php/wordpress/wp-settings.php": 6
     },
@@ -3565,9 +3565,9 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0,
-      "python/airflow/dag.py": 4,
+      "python/airflow/dag.py": 2,
       "python/airflow/s3.py": 7,
-      "python/airflow/scheduler_job_runner.py": 14
+      "python/airflow/scheduler_job_runner.py": 13
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3586,7 +3586,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 6,
-      "python/cython/Nodes.py": 4
+      "python/cython/Nodes.py": 1
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 5,
@@ -3852,23 +3852,23 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0,
       "python/numpy/__init__.py": 0,
-      "python/numpy/_linalg.py": 15,
-      "python/numpy/cfuncs.py": 2,
+      "python/numpy/_linalg.py": 14,
+      "python/numpy/cfuncs.py": 0,
       "python/numpy/core.py": 15,
-      "python/numpy/crackfortran.py": 44,
+      "python/numpy/crackfortran.py": 5,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 0,
-      "python/numpy/genapi.py": 5,
+      "python/numpy/genapi.py": 4,
       "python/numpy/generate_numpy_api.py": 0,
       "python/numpy/generate_ufunc_api.py": 0,
       "python/numpy/generate_umath.py": 1,
       "python/numpy/generate_umath_doc.py": 1,
       "python/numpy/lapack_litemodule.c": 0,
       "python/numpy/numpy_api.py": 0,
-      "python/numpy/symbolic.py": 1,
+      "python/numpy/symbolic.py": 0,
       "python/numpy/testutils.py": 0,
       "python/numpy/ufunc_docstrings.py": 0,
-      "python/numpy/verify_c_api_version.py": 2
+      "python/numpy/verify_c_api_version.py": 1
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 0
@@ -3896,9 +3896,9 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 4,
-      "python/twisted/http.py": 13,
-      "python/twisted/reflect.py": 1,
+      "python/twisted/defer.py": 1,
+      "python/twisted/http.py": 6,
+      "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 2
     },
     "python/wtfpython": {

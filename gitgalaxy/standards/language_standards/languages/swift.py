@@ -553,7 +553,7 @@ DEFINITION: dict[str, Any] = {
             # #12170: `defer {` opens a teardown region (one that only unlocks is sync_locks', one that holds a close is that close's one site, as
             # in Go); file removal; timers and sessions invalidated. `func close()` declares. `.removeAll()` empties a live collection (C5b).
             r"(?<!func )\b(?:deinit|close|closeFile|fclose|free|dispose|shutdown|unlink|rmdir|closedir)\b\s*\(|\.(?:deallocate|deinitialize|removeItem|removeObserver)[ \t]*\("
-            r"|\bdefer[ \t\n]*\{(?!(?:[^{}]{0,300}\{)?[^{}]{0,300}(?:\b(?:unlock|signal|close|closeFile|closedir|fclose|free|unlink|rmdir|shutdown|dispose|deallocate|deinitialize|removeItem|removeObserver|removeObject|release|invalidate|invalidateAndCancel|finishTasksAndInvalidate)|(?:imer|ubscription|ancellable)\w{0,40}\??\.cancel)[ \t]*\()"
+            r"|\bautoreleasepool[ \t]*\{|\bdefer[ \t\n]*\{(?!(?:[^{}]{0,300}\{)?[^{}]{0,300}(?:\b(?:unlock|signal|close|closeFile|closedir|fclose|free|unlink|rmdir|shutdown|dispose|deallocate|deinitialize|removeItem|removeObserver|removeObject|release|invalidate|invalidateAndCancel|finishTasksAndInvalidate)|(?:imer|ubscription|ancellable)\w{0,40}\??\.cancel)[ \t]*\()"
             r"|\bSecItemDelete[ \t]*\(|\.(?:invalidate|invalidateAndCancel|finishTasksAndInvalidate|release)[ \t]*\([ \t]*\)|\b(?:UserDefaults\.standard|(?:userD|d)efaults)\.remove(?:Object|PersistentDomain)[ \t]*\("
             r"|(?:[tT]imer|[sS]ubscription|[cC]ancellable)\w{0,40}\??\.cancel[ \t]*\("
         ),

@@ -53,7 +53,7 @@ Four corollaries, each of which the audit found a language violating:
    second signal.** `UPDATE t SET ...` is one write (it counted twice); `ALTER TABLE t RENAME TO u`
    one (it counted twice); `s = append(s, x)` one (go counted the `=` and the `append(`).
    dockerfile `ENV` is `globals`; matlab `clear`/`clearvars`, m4 `popdef` and apex `.clear(` are
-   `cleanup`; apex `delete`/`undelete` are `high_risk_execution`; lua `rawset` is
+   `cleanup`, as are PHP `unset($x)` and Python `del x` (of an element, `unset($a[$k])` / `del d[k]`, they are writes, #12170); apex `delete`/`undelete` are `high_risk_execution`; lua `rawset` is
    `safety_bypasses`. The deliberate exception, recorded in keyword-rosetta's ledger under the
    `keyword-overlap` disposition, is jcl `// SET X=`: a job-wide symbol *and* its assignment
    (#2750), the language's only assignment form. sqlite's `UPDATE` likewise stays an `io` hit,
@@ -281,7 +281,7 @@ Measured on language-crucible v1.9.0 (`family_oracle_sweep.py`, `state_flux` aga
 | Python, first bindings not counted | 0.992 | 0.997 | 1,299 hits |
 | Go | 1.000 | 0.982 | writes through a cast or a call result counted, receives not (#11125). Left: for-header `x = v` (#2765), members of a grouped `var (` / `const (` block read as writes |
 | Rust | 1.000 | 0.989 | tuple fields, match arms, call-result targets and turbofish mutators counted (#11125). Left: multi-line attribute arguments read as writes |
-| PHP | 0.999 | 1.000 | 0.984 / 0.875 before: parameter defaults no longer count; in-place array functions and destructuring do; `unset` stays `cleanup`'s, corollary 4 (#11125) |
+| PHP | 0.999 | 1.000 | 0.984 / 0.875 before: parameter defaults no longer count; in-place array functions and destructuring do; `unset($a[$k])` is a write since #12170, `unset($x)` stays `cleanup`'s |
 | Ruby | 1.000 | 1.000 | 0.935 / 1.000 before: `@h[k] =`, compound, multiple and in-condition assignments counted (#11125) |
 | C | 1.000 | 0.999 | 0.992 / 0.999 before: cast, parenthesized and call-result targets and writes led by `else`, a label or `case` counted (#11125) |
 | C++ | 1.000 | 0.989 | 0.968 / 0.989 before: the C forms, `std::swap` / `exchange` and container mutators (#11125). The 6 "false" hits are real writes the parser reads as declarations after a macro with no `;` |

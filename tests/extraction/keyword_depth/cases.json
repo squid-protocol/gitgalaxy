@@ -2203,8 +2203,7 @@
   "group": "delete_external",
   "form": "unset array entry",
   "expected": 0,
-  "code": "unset($activeUsers[$userId]);",
-  "xfail": true
+  "code": "unset($activeUsers[$userId]);"
  },
  {
   "id": "php-cleanup-first-12",
@@ -3261,8 +3260,7 @@
   "group": "delete_external",
   "form": "del dictionary entry",
   "expected": 0,
-  "code": "del active_sessions[user_id]",
-  "xfail": true
+  "code": "del active_sessions[user_id]"
  },
  {
   "id": "python-cleanup-holdout-16",
@@ -3362,8 +3360,7 @@
   "group": "acquire",
   "form": "fcntl.fcntl F_SETLKW lock",
   "expected": 1,
-  "code": "fcntl.fcntl(index_fd, fcntl.F_SETLKW, lock_struct)",
-  "xfail": true
+  "code": "fcntl.fcntl(index_fd, fcntl.F_SETLKW, lock_struct)"
  },
  {
   "id": "python-sync_locks-holdout-09",
@@ -3855,8 +3852,7 @@
   "group": "finalize_or_cancel",
   "form": "Cleaner.Cleanable.clean",
   "expected": 1,
-  "code": "cleanableHandle.clean();",
-  "xfail": true
+  "code": "cleanableHandle.clean();"
  },
  {
   "id": "java-cleanup-holdout-10",
@@ -3876,8 +3872,7 @@
   "group": "deallocate",
   "form": "Inflater.end native release",
   "expected": 1,
-  "code": "zipInflater.end();",
-  "xfail": true
+  "code": "zipInflater.end();"
  },
  {
   "id": "java-cleanup-holdout-12",
@@ -4048,8 +4043,7 @@
   "group": "atomic",
   "form": "VarHandle.setRelease",
   "expected": 1,
-  "code": "STATE_HANDLE.setRelease(this, READY_STATE);",
-  "xfail": true
+  "code": "STATE_HANDLE.setRelease(this, READY_STATE);"
  },
  {
   "id": "java-sync_locks-holdout-12",
@@ -4220,8 +4214,7 @@
   "group": "deallocate",
   "form": "cgo C.free heap deallocation",
   "expected": 1,
-  "code": "C.free(unsafe.Pointer(rawHeaderBuf))",
-  "xfail": true
+  "code": "C.free(unsafe.Pointer(rawHeaderBuf))"
  },
  {
   "id": "go-cleanup-holdout-12",
@@ -5535,8 +5528,7 @@
   "group": "close",
   "form": "Net::HTTP#finish",
   "expected": 1,
-  "code": "api_client.http.finish if api_client.http.started?",
-  "xfail": true
+  "code": "api_client.http.finish if api_client.http.started?"
  },
  {
   "id": "ruby-cleanup-holdout-08",
@@ -5948,8 +5940,7 @@
   "group": "delete_external",
   "form": "unset array element",
   "expected": 0,
-  "code": "unset($activeSessions[$sessionId]);",
-  "xfail": true
+  "code": "unset($activeSessions[$sessionId]);"
  },
  {
   "id": "php-cleanup-holdout-16",
@@ -6150,8 +6141,7 @@
   "group": "finalize_or_cancel",
   "form": "Deflater.end",
   "expected": 1,
-  "code": "deflater.end()",
-  "xfail": true
+  "code": "deflater.end()"
  },
  {
   "id": "kotlin-cleanup-holdout-08",
@@ -6442,8 +6432,7 @@
   "group": "teardown_region",
   "form": "autoreleasepool",
   "expected": 1,
-  "code": "autoreleasepool {\n    let tile = decodeTile(rawData)\n    renderedCount += tile.count\n}",
-  "xfail": true
+  "code": "autoreleasepool {\n    let tile = decodeTile(rawData)\n    renderedCount += tile.count\n}"
  },
  {
   "id": "swift-cleanup-holdout-03",

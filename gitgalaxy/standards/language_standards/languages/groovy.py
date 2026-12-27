@@ -19,6 +19,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .java import _JVM_SYNC_CALLS
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -639,7 +640,11 @@ DEFINITION: dict[str, Any] = {
         # operator are regex operators, not bit operations.
         "bitwise_ops": re.compile(r"\^|(?<![=~])~(?![ \t]*/)"),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(synchronized|ReentrantLock|ReadWriteLock|Semaphore|Lock|Mutex)\b"),
+        # #12170: calls and regions, not a lock's name, type or creation (owner ruling 2026-12-26).
+        "sync_locks": re.compile(
+            r"\bsynchronized\b|@Synchronized\b|\.[ \t]*withLock\b|(?:[lL]atch|[cC]ond(?:ition)?|[bB]arrier)\w{0,40}\.[ \t]*await[ \t]*\("
+            r"|(?:[sS]em(?:aphore)?|[pP]ermits?|[mM]utex)\w{0,40}\.[ \t]*release[ \t]*\(|" + _JVM_SYNC_CALLS
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # BUG FIX: `@Immutable` is `@`-prefixed -- same leading-\b bug.
         # #11125: `final` on a class or method locks a hierarchy, not data (C2). `def (a, b) =` is still a binding.

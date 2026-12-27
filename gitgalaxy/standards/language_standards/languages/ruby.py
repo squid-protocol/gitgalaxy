@@ -571,7 +571,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             # #12170: Ruby calls need no parens (`file.close`), so a method call counts by its dot. `File.open(p) do |f|` and its kin, and a line
             # holding `ensure`, open a teardown region; the block form is one site. `closed?` and `x.close = v` are neither.
-            r"(?<!def )(?<!def self\.)\b(?:close|dispose|shutdown|cleanup)\b\s*\(|\bGC\.start\b"
+            r"(?<!def )(?<!def self\.)\b(?:close|dispose|shutdown|cleanup)\b\s*\(|\bGC\.start\b|http\.finish\b(?!\?)"
             r"|(?<!def self)\.[ \t]*(?:close|close!|close_read|close_write|shutdown|disconnect!?|unlink|dispose|rmtree)(?![\w?(]|[ \t]*=[^=])"
             r"|\bFile\.(?:delete|unlink)\b|\bFileUtils\.(?:rm|remove)\w*|\bDir\.(?:rmdir|delete|unlink|mktmpdir)\b|\bTempfile\.create\b"
             r"|\b(?:[A-Z][\w:]{0,60}\.(?:open|popen)|Net::\w{1,20}\.start|(?<![\w.:])open)\b(?:(?!\)\.)[^\n{|]){0,200}?(?:\bdo|\{)[ \t]*\|"

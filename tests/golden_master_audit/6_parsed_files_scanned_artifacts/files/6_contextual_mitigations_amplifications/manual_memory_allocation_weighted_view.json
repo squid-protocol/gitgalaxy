@@ -130,25 +130,18 @@
       "perl/spamassassin/SpamAssassin.pm": 2
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 4,
-      "php/guzzle/CurlFactory.php": 7,
-      "php/guzzle/CurlMultiHandler.php": 1,
-      "php/guzzle/StreamHandler.php": 13
+      "php/guzzle/CurlMultiHandler.php": 1
     },
     "php/laravel_core": {
       "php/laravel_core/BladeCompiler.php": 5,
       "php/laravel_core/Container.php": 13,
-      "php/laravel_core/Model.php": 19
-    },
-    "php/magento2": {
-      "php/magento2/Mysql.php": 4
+      "php/laravel_core/Model.php": 20
     },
     "php/symfony": {
-      "php/symfony/Application.php": 44,
-      "php/symfony/ContainerBuilder.php": 44,
+      "php/symfony/Application.php": 45,
+      "php/symfony/ContainerBuilder.php": 50,
       "php/symfony/HttpKernel.php": 13,
       "php/symfony/Parser.php": 29,
-      "php/symfony/Request.php": 33,
       "php/symfony/Router.php": 3
     },
     "php/wordpress": {

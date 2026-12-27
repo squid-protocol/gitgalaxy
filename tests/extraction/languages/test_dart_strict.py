@@ -69,7 +69,7 @@ _DART_SIMPLE_CASES = [
     ("ssr_boundaries", "Response.ok('hi');", "foo.Response();"),
     ("state_mutation", "list.add(1);", "list.length;"),
     ("structural_boundaries", "await foo();", "foo();"),
-    ("sync_locks", "final lock = Mutex();", "bool locked = false;"),
+    ("sync_locks", "await mutex.acquire();", "final lock = Mutex();"),
     ("telemetry", "log.info('message');", "log.toString();"),
     ("test", "test('should work', () {});", "testMode = true;"),
     ("test_skip", "@Ignore('reason')", "final x = 'Ignore';"),

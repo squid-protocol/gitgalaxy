@@ -67,7 +67,7 @@ _OBJC_SIMPLE_CASES = [
     ("explicit_casts", "(NSString *)obj", 'NSString *name = @"hello";'),
     ("panics_and_aborts", "@throw exception;", "NSException *exception = [NSException new];"),
     ("thread_sleeps", "sleep(1);", "NSInteger sleepDuration = 1;"),
-    ("sync_locks", "@synchronized(self) { }", "dispatch_semaphore_signal(sem);"),
+    ("sync_locks", "@synchronized(self) { }", "NSLock *lock = [[NSLock alloc] init];"),
     ("immutability_locks", "const int x = 1;", "int x = 1;"),
     ("cleanup", "[obj release];", "[obj retain];"),
     ("encapsulation", "@private\nint _secret;", "@public\nint _secret;"),

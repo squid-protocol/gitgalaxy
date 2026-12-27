@@ -480,11 +480,11 @@
       "cobol/zopeneditor-sample/SAM2.cbl": "32 instances"
     },
     "cpp/NVDA": {
-      "cpp/NVDA/__init__.py": "221 instances",
-      "cpp/NVDA/braille.py": "321 instances",
+      "cpp/NVDA/__init__.py": "222 instances",
+      "cpp/NVDA/braille.py": "322 instances",
       "cpp/NVDA/core.py": "28 instances",
       "cpp/NVDA/ensureuv.ps1": "8 instances",
-      "cpp/NVDA/espeak.py": "36 instances",
+      "cpp/NVDA/espeak.py": "37 instances",
       "cpp/NVDA/inProcess.cpp": "14 instances",
       "cpp/NVDA/storage.cpp": "198 instances"
     },
@@ -654,16 +654,16 @@
       "elixir/phoenix_framework/config.ex": "1 instances"
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": "53 instances",
-      "embedded_python/meow_turtle/app.py": "141 instances",
+      "embedded_python/meow_turtle/actuators.py": "54 instances",
+      "embedded_python/meow_turtle/app.py": "146 instances",
       "embedded_python/meow_turtle/bldc_driver.py": "7 instances",
-      "embedded_python/meow_turtle/boot.py": "24 instances",
+      "embedded_python/meow_turtle/boot.py": "22 instances",
       "embedded_python/meow_turtle/diagnostics.py": "4 instances",
       "embedded_python/meow_turtle/logging.py": "2 instances",
       "embedded_python/meow_turtle/meowprotocol.py": "12 instances",
       "embedded_python/meow_turtle/mpu6050.py": "4 instances",
-      "embedded_python/meow_turtle/ota.py": "11 instances",
-      "embedded_python/meow_turtle/sensors.py": "52 instances",
+      "embedded_python/meow_turtle/ota.py": "9 instances",
+      "embedded_python/meow_turtle/sensors.py": "53 instances",
       "embedded_python/meow_turtle/tester.py": "4 instances",
       "embedded_python/meow_turtle/tsl2591.py": "4 instances",
       "embedded_python/meow_turtle/vibration_driver.py": "11 instances"
@@ -1209,50 +1209,50 @@
       "perl/spamassassin/SpamAssassin.pm": "134 instances"
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": "54 instances",
-      "php/guzzle/CurlFactory.php": "107 instances",
-      "php/guzzle/CurlMultiHandler.php": "21 instances",
+      "php/guzzle/Client.php": "62 instances",
+      "php/guzzle/CurlFactory.php": "114 instances",
+      "php/guzzle/CurlMultiHandler.php": "24 instances",
       "php/guzzle/Middleware.php": "4 instances",
-      "php/guzzle/Pool.php": "9 instances",
+      "php/guzzle/Pool.php": "10 instances",
       "php/guzzle/RequestException.php": "13 instances",
-      "php/guzzle/StreamHandler.php": "67 instances"
+      "php/guzzle/StreamHandler.php": "69 instances"
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": "24 instances",
-      "php/laravel_core/BladeCompiler.php": "58 instances",
+      "php/laravel_core/Application.php": "26 instances",
+      "php/laravel_core/BladeCompiler.php": "59 instances",
       "php/laravel_core/Collection.php": "128 instances",
-      "php/laravel_core/Container.php": "91 instances",
+      "php/laravel_core/Container.php": "95 instances",
       "php/laravel_core/Facade.php": "13 instances",
-      "php/laravel_core/Model.php": "82 instances",
+      "php/laravel_core/Model.php": "83 instances",
       "php/laravel_core/Router.php": "42 instances"
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": "1 instances"
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": "64 instances",
-      "php/magento2/AbstractModel.php": "38 instances",
+      "php/magento2/AbstractBlock.php": "65 instances",
+      "php/magento2/AbstractModel.php": "39 instances",
       "php/magento2/Application.php": "4 instances",
       "php/magento2/Http.php": "8 instances",
       "php/magento2/Interceptor.php": "15 instances",
-      "php/magento2/Mysql.php": "465 instances",
+      "php/magento2/Mysql.php": "473 instances",
       "php/magento2/ObjectManager.php": "3 instances"
     },
     "php/symfony": {
-      "php/symfony/Application.php": "186 instances",
-      "php/symfony/ContainerBuilder.php": "165 instances",
-      "php/symfony/EventDispatcher.php": "26 instances",
+      "php/symfony/Application.php": "189 instances",
+      "php/symfony/ContainerBuilder.php": "169 instances",
+      "php/symfony/EventDispatcher.php": "28 instances",
       "php/symfony/HttpKernel.php": "23 instances",
       "php/symfony/Parser.php": "49 instances",
-      "php/symfony/Request.php": "229 instances",
+      "php/symfony/Request.php": "234 instances",
       "php/symfony/Router.php": "21 instances"
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": "2 instances",
-      "php/wordpress/class-wp-query.php": "786 instances",
-      "php/wordpress/formatting.php": "670 instances",
-      "php/wordpress/functions.php": "815 instances",
-      "php/wordpress/plugin.php": "53 instances",
+      "php/wordpress/class-wp-query.php": "791 instances",
+      "php/wordpress/formatting.php": "672 instances",
+      "php/wordpress/functions.php": "822 instances",
+      "php/wordpress/plugin.php": "55 instances",
       "php/wordpress/wp-login.php": "142 instances",
       "php/wordpress/wp-settings.php": "15 instances"
     },
@@ -1385,7 +1385,7 @@
       "powershell/runtime/processrc.ps1": "21 instances"
     },
     "python/airflow": {
-      "python/airflow/dag.py": "31 instances",
+      "python/airflow/dag.py": "33 instances",
       "python/airflow/s3.py": "81 instances",
       "python/airflow/scheduler_job_runner.py": "77 instances"
     },
@@ -1394,7 +1394,7 @@
     },
     "python/cython": {
       "python/cython/MemoryView.pyx": "145 instances",
-      "python/cython/Nodes.py": "832 instances"
+      "python/cython/Nodes.py": "835 instances"
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": "8 instances",
@@ -1424,16 +1424,16 @@
     },
     "python/numpy": {
       "python/numpy/_linalg.py": "141 instances",
-      "python/numpy/cfuncs.py": "27 instances",
+      "python/numpy/cfuncs.py": "29 instances",
       "python/numpy/core.py": "464 instances",
-      "python/numpy/crackfortran.py": "712 instances",
+      "python/numpy/crackfortran.py": "745 instances",
       "python/numpy/func2subr.py": "45 instances",
-      "python/numpy/genapi.py": "57 instances",
+      "python/numpy/genapi.py": "58 instances",
       "python/numpy/generate_numpy_api.py": "13 instances",
       "python/numpy/generate_ufunc_api.py": "5 instances",
       "python/numpy/generate_umath.py": "67 instances",
       "python/numpy/lapack_litemodule.c": "3 instances",
-      "python/numpy/symbolic.py": "198 instances",
+      "python/numpy/symbolic.py": "199 instances",
       "python/numpy/testutils.py": "4 instances",
       "python/numpy/ufunc_docstrings.py": "3 instances"
     },
@@ -1446,7 +1446,7 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": "90 instances",
-      "python/twisted/http.py": "161 instances",
+      "python/twisted/http.py": "166 instances",
       "python/twisted/reflect.py": "18 instances",
       "python/twisted/transport.py": "76 instances"
     },

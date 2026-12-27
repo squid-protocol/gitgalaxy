@@ -781,7 +781,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\bsynchronized\b|(?<!Awaitility)\.[ \t]*(?:release|await|arriveAndAwaitAdvance)[ \t]*\(|(?<![\w.])(?:this\.wait[ \t]*\(|wait[ \t]*\([ \t]*\))|(?:[lL]ock|[mM]onitor|[qQ]ueue|[mM]utex)\w{0,40}\.wait[ \t]*\(|"
+            r"\bsynchronized\b|\.[ \t]*(?:get|set)(?:Acquire|Release|Volatile)[ \t]*\(|(?<!Awaitility)\.[ \t]*(?:release|await|arriveAndAwaitAdvance)[ \t]*\(|(?<![\w.])(?:this\.wait[ \t]*\(|wait[ \t]*\([ \t]*\))|(?:[lL]ock|[mM]onitor|[qQ]ueue|[mM]utex)\w{0,40}\.wait[ \t]*\(|"
             + _JVM_SYNC_CALLS
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
@@ -801,7 +801,7 @@ DEFINITION: dict[str, Any] = {
             r"|\btry[ \t\n]*\(|\bfinally\b"
             r"|\.[ \t]*(?:shutdownNow|shutdownInput|shutdownOutput|disconnect)[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\.[ \t]*deleteOnExit[ \t]*\("
-            r"|\bFileUtils\.(?:deleteDirectory|deleteQuietly|forceDelete)[ \t]*\("
+            r"|[cC]leanable\w{0,40}\.clean[ \t]*\(|(?:[iI]n|[dD]e)flater\w{0,40}\.end[ \t]*\(|\bFileUtils\.(?:deleteDirectory|deleteQuietly|forceDelete)[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a java keyword (matched prose/identifiers).

@@ -10784,9 +10784,9 @@
         "Type Conversions": 1
       },
       "php/symfony/EventDispatcher.php": {
-        "Branch-Dense Kernels": 2,
+        "Branch-Dense Kernels": 3,
         "Compute Cores": 1,
-        "Defensive Guards": 8,
+        "Defensive Guards": 7,
         "Parameter Forwarders": 1
       },
       "php/symfony/HttpKernel.php": {
@@ -10848,8 +10848,8 @@
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
         "Compute Cores": 36,
-        "Defensive Guards": 32,
-        "Many-Argument Workhorses": 103,
+        "Defensive Guards": 31,
+        "Many-Argument Workhorses": 104,
         "Parameter Forwarders": 27,
         "Type Conversions": 12
       },

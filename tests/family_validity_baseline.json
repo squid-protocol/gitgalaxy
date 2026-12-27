@@ -9056,17 +9056,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "sync_locks": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "Mutex",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "test": {
     "block_comment": "pass",
     "comment": "pass",

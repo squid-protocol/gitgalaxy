@@ -245,9 +245,8 @@
       },
       "ada/alire/alire-properties-configurations.adb": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 9,
+        "Compute Cores": 10,
         "Defensive Guards": 1,
-        "Interface Declarations": 1,
         "Many-Argument Workhorses": 9,
         "Parameter Forwarders": 3,
         "Type Conversions": 1
@@ -323,10 +322,10 @@
       },
       "ada/alire/alire-test-runner.adb": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 7,
+        "Compute Cores": 6,
         "Defensive Guards": 1,
         "Interface Declarations": 5,
-        "Many-Argument Workhorses": 9,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 13,
         "Type Conversions": 1
       },
@@ -10516,9 +10515,9 @@
       },
       "perl/mojo/WebSocket.pm": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 5,
+        "Compute Cores": 4,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 1,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 11,
         "Type Conversions": 2
       }

@@ -568,12 +568,25 @@ DEFINITION: dict[str, Any] = {
             # argument unpacking (`my $self = shift`), a read of @_ (corollary 3): the
             # list mutators count only with an explicit array/hash operand.
             r"(?<!my )(?<!my\t)(?<!our )(?<!local )(?<!state )"
-            r"[\$@%]\$?["
+            # #11125: also a glob or a dereference block (`*{$name} = `, `@{$self}{qw(a b)} = `), a list assignment
+            # (`($a, $b) = `), an lvalue `substr`, an operator on the line after its target, a transliteration that
+            # rewrites (not a count, not `/r`) and `chomp` / `chop`.
+            r"[\$@%*](?:\$?["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*(?:->|\[[^\]\n]{0,60}\]|\{[^}\n]{0,60}\}){0,5}[ \t]*(?:\+|-|\*|/|\||&|\^|%|x|\.|\*\*|<<|>>|&&|\|\||//)?=(?![=>~])"
-            r"|\b(?:push|unshift|splice)\s*+\(?[ \t]*+[@$]|\b(?:pop|shift)\s*+\(?[ \t]*+@|\bdelete\s*+\(?[ \t]*+\$"
+            + r"]*|\{[ \t]*+\$?["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*[ \t]*+\})(?:->|\[[^\]\n]{0,60}\]|\{[^}\n]{0,60}\}){0,5}[ \t]*+(?:\n[ \t]*+)?"
+            r"(?:\+|-|\*|/|\||&|\^|%|x|\.|\*\*|<<|>>|&&|\|\||//)?=(?![=>~])"
+            r"|(?:(?m:^)|[;{])[ \t]*+\([ \t]*+(?:[\$@%]|undef\b)[^()\n]{0,200}\)[ \t]*+=(?![=>~])"
+            r"|\bsubstr[ \t]*+\([^;\n]{0,120}\)[ \t]*+=(?![=>~])"
+            r"|=~[ \t]*+(?:tr|y)/(?:(?:[^/\\\n]|\\.){0,200}+/(?:[^/\\\n]|\\.){1,200}+/(?![a-z]{0,4}r)"
+            r"|(?:[^/\\\n]|\\.){0,200}+//[a-qs-z]{0,4}[ds])"
+            r"|(?<![\$@%>&\w])(?:chomp|chop)\b(?![ \t]*+(?:=>|[}:]))"
+            r"|\b(?:push|unshift|splice)\s*+\(?[ \t]*+[@$]|\b(?:pop|shift)\s*+\(?[ \t]*+@|(?<!->)\bdelete\s*+\(?[ \t]*+\$"
             r"|(?:[" + ID_CONTINUE + r"]|[)\]}])[ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[\$@]|\bs/"
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural logic.

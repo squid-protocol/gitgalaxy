@@ -37,26 +37,26 @@
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "83 instances"
     },
     "ada/alire": {
-      "ada/alire/alire-conditional_trees.adb": "2 instances",
-      "ada/alire/alire-crate_configuration.adb": "11 instances",
-      "ada/alire/alire-directories.adb": "18 instances",
-      "ada/alire/alire-index_on_disk-loading.adb": "13 instances",
-      "ada/alire/alire-origins.adb": "13 instances",
-      "ada/alire/alire-properties-configurations.adb": "34 instances",
-      "ada/alire/alire-publish.adb": "2 instances",
-      "ada/alire/alire-releases.adb": "9 instances",
-      "ada/alire/alire-roots-editable.adb": "3 instances",
-      "ada/alire/alire-roots.adb": "3 instances",
-      "ada/alire/alire-solutions-diffs.adb": "5 instances",
-      "ada/alire/alire-solutions.adb": "13 instances",
-      "ada/alire/alire-solver.adb": "25 instances",
-      "ada/alire/alire-test-runner.adb": "17 instances",
+      "ada/alire/alire-conditional_trees.adb": "15 instances",
+      "ada/alire/alire-crate_configuration.adb": "19 instances",
+      "ada/alire/alire-directories.adb": "20 instances",
+      "ada/alire/alire-index_on_disk-loading.adb": "17 instances",
+      "ada/alire/alire-origins.adb": "18 instances",
+      "ada/alire/alire-properties-configurations.adb": "43 instances",
+      "ada/alire/alire-publish.adb": "6 instances",
+      "ada/alire/alire-releases.adb": "23 instances",
+      "ada/alire/alire-roots-editable.adb": "4 instances",
+      "ada/alire/alire-roots.adb": "14 instances",
+      "ada/alire/alire-solutions-diffs.adb": "8 instances",
+      "ada/alire/alire-solutions.adb": "42 instances",
+      "ada/alire/alire-solver.adb": "30 instances",
+      "ada/alire/alire-test-runner.adb": "31 instances",
       "ada/alire/alire-toml_index.adb": "10 instances",
-      "ada/alire/alire-toolchains.adb": "6 instances",
+      "ada/alire/alire-toolchains.adb": "15 instances",
       "ada/alire/alire-user_pins.adb": "9 instances",
-      "ada/alire/alire-vcss-git.adb": "5 instances",
-      "ada/alire/alr-commands-init.adb": "10 instances",
-      "ada/alire/alr-commands-self_update.adb": "2 instances",
+      "ada/alire/alire-vcss-git.adb": "9 instances",
+      "ada/alire/alr-commands-init.adb": "12 instances",
+      "ada/alire/alr-commands-self_update.adb": "4 instances",
       "ada/alire/alr-commands-show.adb": "2 instances",
       "ada/alire/alr-commands.adb": "8 instances"
     },
@@ -1151,14 +1151,14 @@
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "9 instances",
-      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "11 instances",
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": "14 instances",
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "73 instances",
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "45 instances",
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "10 instances",
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": "20 instances",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "82 instances",
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "47 instances",
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "56 instances",
-      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "16 instances",
-      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "21 instances",
-      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "13 instances",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "20 instances",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "23 instances",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "14 instances",
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": "3 instances",
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": "12 instances",
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": "7 instances",
@@ -1173,18 +1173,18 @@
       "objective-c/godot_ios/main_ios.mm": "1 instances"
     },
     "objective-c/tensorflow_lite_objc": {
-      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "12 instances",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "18 instances",
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "1 instances",
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "12 instances",
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "1 instances",
-      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "14 instances",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "15 instances",
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": "11 instances"
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": "14 instances",
+      "objective-c/worldwideweb/Anchor.m": "24 instances",
       "objective-c/worldwideweb/HText.c": "100 instances",
-      "objective-c/worldwideweb/HyperManager.m": "29 instances",
-      "objective-c/worldwideweb/HyperText.m": "267 instances",
+      "objective-c/worldwideweb/HyperManager.m": "31 instances",
+      "objective-c/worldwideweb/HyperText.m": "268 instances",
       "objective-c/worldwideweb/TcpAccess.m": "4 instances"
     },
     "ocaml/janestreet_base": {
@@ -1197,31 +1197,31 @@
       "perl/ack3_tests/file-permission.t": "2 instances"
     },
     "perl/bugzilla": {
-      "perl/bugzilla/Auth.pm": "11 instances",
-      "perl/bugzilla/Bug.pm": "393 instances",
-      "perl/bugzilla/CGI.pm": "32 instances",
-      "perl/bugzilla/DB.pm": "45 instances",
+      "perl/bugzilla/Auth.pm": "12 instances",
+      "perl/bugzilla/Bug.pm": "413 instances",
+      "perl/bugzilla/CGI.pm": "29 instances",
+      "perl/bugzilla/DB.pm": "50 instances",
       "perl/bugzilla/Requirements.pm": "25 instances"
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": "1438 instances",
+      "perl/exiftool/ExifTool.pm": "1464 instances",
       "perl/exiftool/RandomAccess.pm": "69 instances",
-      "perl/exiftool/exiftool": "913 instances"
+      "perl/exiftool/exiftool": "937 instances"
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": "13 instances",
-      "perl/mojo/Promise.pm": "20 instances",
-      "perl/mojo/Template.pm": "41 instances",
-      "perl/mojo/WebSocket.pm": "18 instances"
+      "perl/mojo/Promise.pm": "23 instances",
+      "perl/mojo/Template.pm": "43 instances",
+      "perl/mojo/WebSocket.pm": "21 instances"
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": "88 instances",
-      "perl/spamassassin/HTML.pm": "149 instances",
+      "perl/spamassassin/AsyncLoop.pm": "92 instances",
+      "perl/spamassassin/HTML.pm": "150 instances",
       "perl/spamassassin/Makefile.PL": "55 instances",
-      "perl/spamassassin/Message.pm": "141 instances",
-      "perl/spamassassin/Parser.pm": "169 instances",
-      "perl/spamassassin/PerMsgStatus.pm": "299 instances",
-      "perl/spamassassin/SpamAssassin.pm": "134 instances"
+      "perl/spamassassin/Message.pm": "156 instances",
+      "perl/spamassassin/Parser.pm": "173 instances",
+      "perl/spamassassin/PerMsgStatus.pm": "305 instances",
+      "perl/spamassassin/SpamAssassin.pm": "138 instances"
     },
     "php/guzzle": {
       "php/guzzle/Client.php": "62 instances",

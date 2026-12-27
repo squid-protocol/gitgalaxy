@@ -122,20 +122,20 @@
       "avg_exposures": {
         "api_exposure": 0.31,
         "churn": 0.0,
-        "cognitive_load": 14.79,
-        "concurrency": 0.71,
+        "cognitive_load": 18.29,
+        "concurrency": 1.29,
         "dead_code": 0.21,
         "documentation": 96.3,
-        "safety_score": 42.21,
+        "safety_score": 43.4,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.15,
-        "state_flux": 24.65,
+        "state_flux": 41.63,
         "tech_debt": 31.63,
         "verification": 71.28
       },
       "file_count": 27,
-      "total_mass": 8412.38
+      "total_mass": 8883.38
     },
     "ada/functional": {
       "avg_exposures": {
@@ -4606,20 +4606,20 @@
       "avg_exposures": {
         "api_exposure": 10.06,
         "churn": 0.0,
-        "cognitive_load": 72.78,
+        "cognitive_load": 74.92,
         "concurrency": 58.34,
         "dead_code": 0.0,
         "documentation": 99.67,
-        "safety_score": 61.45,
+        "safety_score": 62.18,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 96.23,
+        "state_flux": 96.63,
         "tech_debt": 55.33,
         "verification": 59.33
       },
       "file_count": 15,
-      "total_mass": 3826.8
+      "total_mass": 3915.8
     },
     "objective-c/godot_ios": {
       "avg_exposures": {
@@ -4644,39 +4644,39 @@
       "avg_exposures": {
         "api_exposure": 3.66,
         "churn": 0.0,
-        "cognitive_load": 20.51,
+        "cognitive_load": 21.37,
         "concurrency": 9.85,
         "dead_code": 0.0,
         "documentation": 78.7,
-        "safety_score": 40.95,
+        "safety_score": 41.25,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 47.39,
+        "state_flux": 48.21,
         "tech_debt": 35.63,
         "verification": 17.91
       },
       "file_count": 10,
-      "total_mass": 582.0
+      "total_mass": 603.0
     },
     "objective-c/worldwideweb": {
       "avg_exposures": {
         "api_exposure": 54.78,
         "churn": 0.0,
-        "cognitive_load": 59.02,
+        "cognitive_load": 63.18,
         "concurrency": 0.0,
         "dead_code": 1.99,
         "documentation": 100.0,
-        "safety_score": 58.8,
+        "safety_score": 59.95,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 83.3,
+        "state_flux": 83.31,
         "tech_debt": 18.28,
         "verification": 67.09
       },
       "file_count": 6,
-      "total_mass": 2564.4
+      "total_mass": 2603.4
     },
     "ocaml": {
       "avg_exposures": {
@@ -4758,20 +4758,20 @@
       "avg_exposures": {
         "api_exposure": 9.13,
         "churn": 0.0,
-        "cognitive_load": 32.42,
+        "cognitive_load": 32.64,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 99.57,
-        "safety_score": 58.38,
+        "safety_score": 58.52,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 88.13,
+        "state_flux": 90.21,
         "tech_debt": 45.03,
         "verification": 80.0
       },
       "file_count": 5,
-      "total_mass": 5142.38
+      "total_mass": 5217.38
     },
     "perl/exiftool": {
       "avg_exposures": {
@@ -4781,7 +4781,7 @@
         "concurrency": 2.03,
         "dead_code": 1.63,
         "documentation": 50.0,
-        "safety_score": 37.01,
+        "safety_score": 37.15,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
@@ -4790,45 +4790,45 @@
         "verification": 40.77
       },
       "file_count": 6,
-      "total_mass": 14928.76
+      "total_mass": 15080.76
     },
     "perl/mojo": {
       "avg_exposures": {
         "api_exposure": 6.96,
         "churn": 0.0,
-        "cognitive_load": 40.32,
+        "cognitive_load": 43.81,
         "concurrency": 22.0,
         "dead_code": 0.0,
         "documentation": 80.0,
-        "safety_score": 46.71,
+        "safety_score": 47.37,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 77.99,
+        "state_flux": 78.17,
         "tech_debt": 13.21,
         "verification": 64.46
       },
       "file_count": 5,
-      "total_mass": 982.22
+      "total_mass": 1007.22
     },
     "perl/spamassassin": {
       "avg_exposures": {
         "api_exposure": 9.46,
         "churn": 0.0,
-        "cognitive_load": 54.08,
+        "cognitive_load": 54.44,
         "concurrency": 0.0,
         "dead_code": 3.2,
         "documentation": 70.96,
-        "safety_score": 65.79,
+        "safety_score": 66.35,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 89.02,
+        "state_flux": 89.7,
         "tech_debt": 66.93,
         "verification": 80.0
       },
       "file_count": 8,
-      "total_mass": 8273.64
+      "total_mass": 8383.64
     },
     "php": {
       "avg_exposures": {

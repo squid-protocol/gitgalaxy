@@ -31,9 +31,9 @@
       },
       {
         "btw": 0.0,
-        "path": "crystal/crystal_stdlib_http/common.cr",
+        "path": "ada/alire/alire-releases.adb",
         "score": 0.001,
-        "state_mutation": 100.0
+        "state_mutation": 57.4417
       }
     ],
     "fragile_dependency_chain": [

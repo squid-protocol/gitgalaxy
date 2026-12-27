@@ -93,7 +93,6 @@ def measure_estate(corpus: Path, work: Path, members: dict[str, str] | None = No
     if not any(est.rglob("*")):
         return []
     ir = load_galaxy_ir(scan_to_db(est, work / "scan"))
-    ir.source_root = est  # #12139: an INCLUDE group's member text is read from the tree
     steps = ir.job_steps()
     progs: set[str] = set()
     for f in steps:

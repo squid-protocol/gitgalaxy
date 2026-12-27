@@ -929,7 +929,7 @@ DEFINITION: dict[str, Any] = {
         # DataContractSerializer, System.Xml.Linq and Newtonsoft (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
             r"\b(?:XmlSerializer|BinaryFormatter|NetDataContractSerializer)\b"
-            r"|\.[ \t]*(?:Serialize|Deserialize|SerializeAsync|DeserializeAsync|LoadXml)[ \t]*(?:<[^<>\n]{1,80}>)?[ \t]*\("
+            r"|\.[ \t]*(?:Serialize|Deserialize|SerializeAsync|DeserializeAsync|LoadXml)[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?\("
             # `this.WriteObject(` / `base.ReadObject(` is the class's own method, not a DataContractSerializer's
             r"|(?<!\bthis)(?<!\bbase)\.[ \t]*(?:ReadObject|WriteObject)[ \t]*\("
             r"|\b(?:JsonConvert\.(?:Serialize|Deserialize)\w{0,20}|(?:JsonDocument|JsonNode|JsonObject|JsonArray|JObject|JArray|JToken|XDocument|XElement)\.(?:Parse|ParseAsync|Load|FromObject))\b"

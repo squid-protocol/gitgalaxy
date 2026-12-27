@@ -21986,8 +21986,7 @@
   "group": "decode",
   "form": "tomllib.loads TOML decode",
   "expected": 1,
-  "code": "manifest = tomllib.loads(pyproject_text)",
-  "xfail": true
+  "code": "manifest = tomllib.loads(pyproject_text)"
  },
  {
   "id": "python-serialization_parsing-first-09",
@@ -22077,8 +22076,7 @@
   "group": "stream_decode",
   "form": "Fetch Response.json decode",
   "expected": 1,
-  "code": "const userProfile = await response.json();",
-  "xfail": true
+  "code": "const userProfile = await response.json();"
  },
  {
   "id": "javascript-serialization_parsing-first-04",
@@ -22088,8 +22086,7 @@
   "group": "decode",
   "form": "DOMParser XML parseFromString",
   "expected": 1,
-  "code": "const xmlDoc = new DOMParser().parseFromString(feedText, \"application/xml\");",
-  "xfail": true
+  "code": "const xmlDoc = new DOMParser().parseFromString(feedText, \"application/xml\");"
  },
  {
   "id": "javascript-serialization_parsing-first-05",
@@ -22099,8 +22096,7 @@
   "group": "encode",
   "form": "XMLSerializer serializeToString",
   "expected": 1,
-  "code": "const xmlMarkup = new XMLSerializer().serializeToString(invoiceNode);",
-  "xfail": true
+  "code": "const xmlMarkup = new XMLSerializer().serializeToString(invoiceNode);"
  },
  {
   "id": "javascript-serialization_parsing-first-06",
@@ -22110,8 +22106,7 @@
   "group": "native_object",
   "form": "Node v8.serialize encode",
   "expected": 1,
-  "code": "const snapshot = v8.serialize(cacheEntry);",
-  "xfail": true
+  "code": "const snapshot = v8.serialize(cacheEntry);"
  },
  {
   "id": "javascript-serialization_parsing-first-07",
@@ -22121,8 +22116,7 @@
   "group": "native_object",
   "form": "Node v8.deserialize decode",
   "expected": 1,
-  "code": "const restored = v8.deserialize(encodedBuffer);",
-  "xfail": true
+  "code": "const restored = v8.deserialize(encodedBuffer);"
  },
  {
   "id": "javascript-serialization_parsing-first-08",
@@ -22132,8 +22126,7 @@
   "group": "decode",
   "form": "js-yaml load decode",
   "expected": 1,
-  "code": "const manifest = yaml.load(workflowSource);",
-  "xfail": true
+  "code": "const manifest = yaml.load(workflowSource);"
  },
  {
   "id": "javascript-serialization_parsing-first-09",
@@ -22194,8 +22187,7 @@
   "group": "stream_decode",
   "form": "DocumentBuilder XML parse",
   "expected": 1,
-  "code": "Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xmlStream);",
-  "xfail": true
+  "code": "Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xmlStream);"
  },
  {
   "id": "java-serialization_parsing-first-02",
@@ -22216,8 +22208,7 @@
   "group": "stream_decode",
   "form": "SAXParser XML parse",
   "expected": 1,
-  "code": "SAXParserFactory.newInstance().newSAXParser().parse(feedStream, orderHandler);",
-  "xfail": true
+  "code": "SAXParserFactory.newInstance().newSAXParser().parse(feedStream, orderHandler);"
  },
  {
   "id": "java-serialization_parsing-first-04",
@@ -22237,8 +22228,7 @@
   "group": "native_object",
   "form": "ObjectOutputStream writeObject",
   "expected": 1,
-  "code": "try (ObjectOutputStream oos = new ObjectOutputStream(byteOut)) {\n    oos.writeObject(auditSnapshot);\n}",
-  "xfail": true
+  "code": "try (ObjectOutputStream oos = new ObjectOutputStream(byteOut)) {\n    oos.writeObject(auditSnapshot);\n}"
  },
  {
   "id": "java-serialization_parsing-first-06",
@@ -22270,8 +22260,7 @@
   "group": "stream_decode",
   "form": "XMLDecoder readObject",
   "expected": 1,
-  "code": "try (XMLDecoder decoder = new XMLDecoder(xmlInput)) {\n    profile = (AccountProfile) decoder.readObject();\n}",
-  "xfail": true
+  "code": "try (XMLDecoder decoder = new XMLDecoder(xmlInput)) {\n    profile = (AccountProfile) decoder.readObject();\n}"
  },
  {
   "id": "java-serialization_parsing-first-09",
@@ -22291,8 +22280,7 @@
   "group": "encode",
   "form": "Jackson ObjectMapper writeValueAsString",
   "expected": 1,
-  "code": "String serialized = objectMapper.writeValueAsString(invoice);",
-  "xfail": true
+  "code": "String serialized = objectMapper.writeValueAsString(invoice);"
  },
  {
   "id": "java-serialization_parsing-first-11",
@@ -22362,8 +22350,7 @@
   "group": "stream_decode",
   "form": "json.Decoder Decode stream",
   "expected": 1,
-  "code": "if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {\n    return err\n}",
-  "xfail": true
+  "code": "if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {\n    return err\n}"
  },
  {
   "id": "go-serialization_parsing-first-04",
@@ -22373,8 +22360,7 @@
   "group": "stream_encode",
   "form": "json.Encoder Encode stream",
   "expected": 1,
-  "code": "err := json.NewEncoder(w).Encode(healthStatus)",
-  "xfail": true
+  "code": "err := json.NewEncoder(w).Encode(healthStatus)"
  },
  {
   "id": "go-serialization_parsing-first-05",
@@ -22394,8 +22380,7 @@
   "group": "stream_decode",
   "form": "csv.Reader ReadAll stream",
   "expected": 1,
-  "code": "rows, err := csv.NewReader(file).ReadAll()",
-  "xfail": true
+  "code": "rows, err := csv.NewReader(file).ReadAll()"
  },
  {
   "id": "go-serialization_parsing-first-07",
@@ -22405,8 +22390,7 @@
   "group": "stream_encode",
   "form": "csv.Writer WriteAll stream",
   "expected": 1,
-  "code": "err := csv.NewWriter(outFile).WriteAll(rows)",
-  "xfail": true
+  "code": "err := csv.NewWriter(outFile).WriteAll(rows)"
  },
  {
   "id": "go-serialization_parsing-first-08",
@@ -22416,8 +22400,7 @@
   "group": "native_object",
   "form": "gob.Decoder Decode stream",
   "expected": 1,
-  "code": "if err := gob.NewDecoder(buf).Decode(&snapshot); err != nil {\n    return err\n}",
-  "xfail": true
+  "code": "if err := gob.NewDecoder(buf).Decode(&snapshot); err != nil {\n    return err\n}"
  },
  {
   "id": "go-serialization_parsing-first-09",
@@ -22427,8 +22410,7 @@
   "group": "schema_binary",
   "form": "proto.Unmarshal protobuf decode",
   "expected": 1,
-  "code": "if err := proto.Unmarshal(frame, &event); err != nil {\n    return err\n}",
-  "xfail": true
+  "code": "if err := proto.Unmarshal(frame, &event); err != nil {\n    return err\n}"
  },
  {
   "id": "go-serialization_parsing-first-10",
@@ -22438,8 +22420,7 @@
   "group": "decode",
   "form": "yaml.Unmarshal YAML decode",
   "expected": 1,
-  "code": "if err := yaml.Unmarshal(rawConfig, &cfg); err != nil {\n    return err\n}",
-  "xfail": true
+  "code": "if err := yaml.Unmarshal(rawConfig, &cfg); err != nil {\n    return err\n}"
  },
  {
   "id": "go-serialization_parsing-first-11",
@@ -22559,8 +22540,7 @@
   "group": "encode",
   "form": "JsonSerializer.Serialize string encode",
   "expected": 1,
-  "code": "string payload = JsonSerializer.Serialize(auditEvent, jsonOptions);",
-  "xfail": true
+  "code": "string payload = JsonSerializer.Serialize(auditEvent, jsonOptions);"
  },
  {
   "id": "csharp-serialization_parsing-first-03",
@@ -22570,8 +22550,7 @@
   "group": "stream_decode",
   "form": "JsonSerializer.DeserializeAsync stream decode",
   "expected": 1,
-  "code": "var manifest = await JsonSerializer.DeserializeAsync<Manifest>(bodyStream, cancellationToken: ct);",
-  "xfail": true
+  "code": "var manifest = await JsonSerializer.DeserializeAsync<Manifest>(bodyStream, cancellationToken: ct);"
  },
  {
   "id": "csharp-serialization_parsing-first-04",
@@ -22581,8 +22560,7 @@
   "group": "stream_encode",
   "form": "JsonSerializer.SerializeAsync stream encode",
   "expected": 1,
-  "code": "await JsonSerializer.SerializeAsync(outputStream, report, cancellationToken: ct);",
-  "xfail": true
+  "code": "await JsonSerializer.SerializeAsync(outputStream, report, cancellationToken: ct);"
  },
  {
   "id": "csharp-serialization_parsing-first-05",
@@ -22592,8 +22570,7 @@
   "group": "decode",
   "form": "JsonDocument.Parse JSON DOM",
   "expected": 1,
-  "code": "using var doc = JsonDocument.Parse(responseText);",
-  "xfail": true
+  "code": "using var doc = JsonDocument.Parse(responseText);"
  },
  {
   "id": "csharp-serialization_parsing-first-06",
@@ -22603,8 +22580,7 @@
   "group": "decode",
   "form": "XDocument.Parse XML decode",
   "expected": 1,
-  "code": "XDocument feed = XDocument.Parse(xmlPayload);",
-  "xfail": true
+  "code": "XDocument feed = XDocument.Parse(xmlPayload);"
  },
  {
   "id": "csharp-serialization_parsing-first-07",
@@ -22765,8 +22741,7 @@
   "group": "encode",
   "form": "JSON.generate",
   "expected": 1,
-  "code": "request.body = JSON.generate(order_attributes)",
-  "xfail": true
+  "code": "request.body = JSON.generate(order_attributes)"
  },
  {
   "id": "ruby-serialization_parsing-first-03",
@@ -22776,8 +22751,7 @@
   "group": "decode",
   "form": "YAML.safe_load",
   "expected": 1,
-  "code": "config = YAML.safe_load(raw_yaml, permitted_classes: [Date])",
-  "xfail": true
+  "code": "config = YAML.safe_load(raw_yaml, permitted_classes: [Date])"
  },
  {
   "id": "ruby-serialization_parsing-first-04",
@@ -22787,8 +22761,7 @@
   "group": "encode",
   "form": "YAML.dump",
   "expected": 1,
-  "code": "File.write(config_path, YAML.dump(settings))",
-  "xfail": true
+  "code": "File.write(config_path, YAML.dump(settings))"
  },
  {
   "id": "ruby-serialization_parsing-first-05",
@@ -22798,8 +22771,7 @@
   "group": "decode",
   "form": "CSV.parse",
   "expected": 1,
-  "code": "records = CSV.parse(csv_body, headers: true)",
-  "xfail": true
+  "code": "records = CSV.parse(csv_body, headers: true)"
  },
  {
   "id": "ruby-serialization_parsing-first-06",
@@ -22809,8 +22781,7 @@
   "group": "stream_decode",
   "form": "CSV.foreach",
   "expected": 1,
-  "code": "CSV.foreach(report_path, headers: true) do |row|\n  totals << row[\"amount\"]\nend",
-  "xfail": true
+  "code": "CSV.foreach(report_path, headers: true) do |row|\n  totals << row[\"amount\"]\nend"
  },
  {
   "id": "ruby-serialization_parsing-first-07",
@@ -22820,8 +22791,7 @@
   "group": "encode",
   "form": "CSV.generate_line",
   "expected": 1,
-  "code": "line = CSV.generate_line([item.sku, item.quantity, item.price])",
-  "xfail": true
+  "code": "line = CSV.generate_line([item.sku, item.quantity, item.price])"
  },
  {
   "id": "ruby-serialization_parsing-first-08",
@@ -22831,8 +22801,7 @@
   "group": "native_object",
   "form": "Marshal.dump",
   "expected": 1,
-  "code": "blob = Marshal.dump(session_state)",
-  "xfail": true
+  "code": "blob = Marshal.dump(session_state)"
  },
  {
   "id": "ruby-serialization_parsing-first-09",
@@ -22932,8 +22901,7 @@
   "group": "encode",
   "form": "DOMDocument::saveXML",
   "expected": 1,
-  "code": "$xmlOutput = $document->saveXML();",
-  "xfail": true
+  "code": "$xmlOutput = $document->saveXML();"
  },
  {
   "id": "php-serialization_parsing-first-05",
@@ -22965,8 +22933,7 @@
   "group": "stream_decode",
   "form": "fgetcsv",
   "expected": 1,
-  "code": "while (($row = fgetcsv($handle)) !== false) {\n    $records[] = $row;\n}",
-  "xfail": true
+  "code": "while (($row = fgetcsv($handle)) !== false) {\n    $records[] = $row;\n}"
  },
  {
   "id": "php-serialization_parsing-first-08",
@@ -22976,8 +22943,7 @@
   "group": "stream_encode",
   "form": "fputcsv",
   "expected": 1,
-  "code": "fputcsv($exportHandle, [$order->id, $order->email, $order->total]);",
-  "xfail": true
+  "code": "fputcsv($exportHandle, [$order->id, $order->email, $order->total]);"
  },
  {
   "id": "php-serialization_parsing-first-09",
@@ -23067,8 +23033,7 @@
   "group": "decode",
   "form": "DocumentBuilder.parse",
   "expected": 1,
-  "code": "val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xmlStream)",
-  "xfail": true
+  "code": "val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xmlStream)"
  },
  {
   "id": "kotlin-serialization_parsing-first-04",
@@ -23078,8 +23043,7 @@
   "group": "stream_decode",
   "form": "SAXParser.parse",
   "expected": 1,
-  "code": "SAXParserFactory.newInstance().newSAXParser().parse(feedStream, catalogHandler)",
-  "xfail": true
+  "code": "SAXParserFactory.newInstance().newSAXParser().parse(feedStream, catalogHandler)"
  },
  {
   "id": "kotlin-serialization_parsing-first-05",
@@ -23122,8 +23086,7 @@
   "group": "native_object",
   "form": "ObjectInputStream.readObject",
   "expected": 1,
-  "code": "val session = ObjectInputStream(inputStream).use { it.readObject() as SessionState }",
-  "xfail": true
+  "code": "val session = ObjectInputStream(inputStream).use { it.readObject() as SessionState }"
  },
  {
   "id": "kotlin-serialization_parsing-first-09",
@@ -23133,8 +23096,7 @@
   "group": "native_object",
   "form": "ObjectOutputStream.writeObject",
   "expected": 1,
-  "code": "ObjectOutputStream(outputStream).use { it.writeObject(sessionState) }",
-  "xfail": true
+  "code": "ObjectOutputStream(outputStream).use { it.writeObject(sessionState) }"
  },
  {
   "id": "kotlin-serialization_parsing-first-10",
@@ -23204,8 +23166,7 @@
   "group": "decode",
   "form": "JSONSerialization.jsonObject",
   "expected": 1,
-  "code": "let rawObject = try JSONSerialization.jsonObject(with: payloadData, options: [])",
-  "xfail": true
+  "code": "let rawObject = try JSONSerialization.jsonObject(with: payloadData, options: [])"
  },
  {
   "id": "swift-serialization_parsing-first-04",
@@ -23215,8 +23176,7 @@
   "group": "encode",
   "form": "JSONSerialization.data",
   "expected": 1,
-  "code": "let jsonBytes = try JSONSerialization.data(withJSONObject: metadata, options: [.sortedKeys])",
-  "xfail": true
+  "code": "let jsonBytes = try JSONSerialization.data(withJSONObject: metadata, options: [.sortedKeys])"
  },
  {
   "id": "swift-serialization_parsing-first-05",
@@ -23226,8 +23186,7 @@
   "group": "decode",
   "form": "PropertyListDecoder.decode",
   "expected": 1,
-  "code": "let prefs = try PropertyListDecoder().decode(AppPreferences.self, from: plistData)",
-  "xfail": true
+  "code": "let prefs = try PropertyListDecoder().decode(AppPreferences.self, from: plistData)"
  },
  {
   "id": "swift-serialization_parsing-first-06",
@@ -23237,8 +23196,7 @@
   "group": "encode",
   "form": "PropertyListEncoder.encode",
   "expected": 1,
-  "code": "let encodedPlist = try PropertyListEncoder().encode(appPreferences)",
-  "xfail": true
+  "code": "let encodedPlist = try PropertyListEncoder().encode(appPreferences)"
  },
  {
   "id": "swift-serialization_parsing-first-07",
@@ -23258,8 +23216,7 @@
   "group": "native_object",
   "form": "NSKeyedArchiver.archivedData",
   "expected": 1,
-  "code": "let archive = try NSKeyedArchiver.archivedData(withRootObject: cachedState, requiringSecureCoding: true)",
-  "xfail": true
+  "code": "let archive = try NSKeyedArchiver.archivedData(withRootObject: cachedState, requiringSecureCoding: true)"
  },
  {
   "id": "swift-serialization_parsing-first-09",
@@ -23340,8 +23297,7 @@
   "group": "encode",
   "form": "cJSON_Print",
   "expected": 1,
-  "code": "char *serialized = cJSON_Print(root);",
-  "xfail": true
+  "code": "char *serialized = cJSON_Print(root);"
  },
  {
   "id": "c-serialization_parsing-first-03",
@@ -23411,8 +23367,7 @@
   "group": "stream_decode",
   "form": "serde_json decode from reader",
   "expected": 1,
-  "code": "let manifest: Manifest = serde_json::from_reader(config_file)?;",
-  "xfail": true
+  "code": "let manifest: Manifest = serde_json::from_reader(config_file)?;"
  },
  {
   "id": "rust-serialization_parsing-first-10",
@@ -23422,8 +23377,7 @@
   "group": "stream_encode",
   "form": "serde_json encode to writer",
   "expected": 1,
-  "code": "serde_json::to_writer(&mut out_file, &snapshot)?;",
-  "xfail": true
+  "code": "serde_json::to_writer(&mut out_file, &snapshot)?;"
  },
  {
   "id": "rust-serialization_parsing-first-11",
@@ -23433,8 +23387,7 @@
   "group": "decode",
   "form": "serde_yaml decode from string",
   "expected": 1,
-  "code": "let spec: PipelineSpec = serde_yaml::from_str(&yaml_text)?;",
-  "xfail": true
+  "code": "let spec: PipelineSpec = serde_yaml::from_str(&yaml_text)?;"
  },
  {
   "id": "rust-serialization_parsing-first-12",
@@ -23466,8 +23419,7 @@
   "group": "decode",
   "form": "quick_xml decode from string",
   "expected": 1,
-  "code": "let feed: AtomFeed = quick_xml::de::from_str(&xml_body)?;",
-  "xfail": true
+  "code": "let feed: AtomFeed = quick_xml::de::from_str(&xml_body)?;"
  },
  {
   "id": "rust-serialization_parsing-first-15",
@@ -23549,8 +23501,7 @@
   "group": "encode",
   "form": "nlohmann json dump string",
   "expected": 1,
-  "code": "if (auto text = json_response.dump(); !text.empty()) {\n    socket.write(text);\n}",
-  "xfail": true
+  "code": "if (auto text = json_response.dump(); !text.empty()) {\n    socket.write(text);\n}"
  },
  {
   "id": "cpp-serialization_parsing-first-09",
@@ -23570,8 +23521,7 @@
   "group": "decode",
   "form": "yaml-cpp load from string",
   "expected": 1,
-  "code": "YAML::Node cfg = YAML::Load(yaml_text);",
-  "xfail": true
+  "code": "YAML::Node cfg = YAML::Load(yaml_text);"
  },
  {
   "id": "cpp-serialization_parsing-first-11",
@@ -23581,8 +23531,7 @@
   "group": "encode",
   "form": "yaml-cpp dump to string",
   "expected": 1,
-  "code": "std::string rendered = YAML::Dump(root_node);",
-  "xfail": true
+  "code": "std::string rendered = YAML::Dump(root_node);"
  },
  {
   "id": "cpp-serialization_parsing-first-12",
@@ -23592,8 +23541,7 @@
   "group": "decode",
   "form": "pugixml load xml string",
   "expected": 1,
-  "code": "pugi::xml_document doc;\nif (!doc.load_string(xml_body.c_str())) {\n    return false;\n}",
-  "xfail": true
+  "code": "pugi::xml_document doc;\nif (!doc.load_string(xml_body.c_str())) {\n    return false;\n}"
  },
  {
   "id": "cpp-serialization_parsing-first-13",
@@ -23634,8 +23582,7 @@
   "group": "stream_decode",
   "form": "protobuf parse from istream",
   "expected": 1,
-  "code": "if (!snapshot_proto.ParseFromIstream(&in_file)) {\n    return false;\n}",
-  "xfail": true
+  "code": "if (!snapshot_proto.ParseFromIstream(&in_file)) {\n    return false;\n}"
  },
  {
   "id": "cpp-serialization_parsing-first-17",
@@ -23695,8 +23642,7 @@
   "group": "encode",
   "form": "cJSON print to string",
   "expected": 1,
-  "code": "char *serialized = cJSON_PrintUnformatted(payload_obj);",
-  "xfail": true
+  "code": "char *serialized = cJSON_PrintUnformatted(payload_obj);"
  },
  {
   "id": "c-serialization_parsing-first-09",
@@ -23706,8 +23652,7 @@
   "group": "stream_decode",
   "form": "jansson load json from file",
   "expected": 1,
-  "code": "json_error_t err;\njson_t *cfg = json_loadf(cfg_fp, 0, &err);",
-  "xfail": true
+  "code": "json_error_t err;\njson_t *cfg = json_loadf(cfg_fp, 0, &err);"
  },
  {
   "id": "c-serialization_parsing-first-10",
@@ -23717,8 +23662,7 @@
   "group": "stream_encode",
   "form": "jansson dump json to file",
   "expected": 1,
-  "code": "if (json_dumpf(report_obj, out_fp, JSON_INDENT(2)) != 0) {\n    return -1;\n}",
-  "xfail": true
+  "code": "if (json_dumpf(report_obj, out_fp, JSON_INDENT(2)) != 0) {\n    return -1;\n}"
  },
  {
   "id": "c-serialization_parsing-first-11",
@@ -23738,8 +23682,7 @@
   "group": "encode",
   "form": "libxml2 dump xml memory",
   "expected": 1,
-  "code": "xmlChar *out_xml = NULL;\nint out_len = 0;\nxmlDocDumpFormatMemory(doc, &out_xml, &out_len, 1);",
-  "xfail": true
+  "code": "xmlChar *out_xml = NULL;\nint out_len = 0;\nxmlDocDumpFormatMemory(doc, &out_xml, &out_len, 1);"
  },
  {
   "id": "c-serialization_parsing-first-13",
@@ -23760,8 +23703,7 @@
   "group": "stream_decode",
   "form": "libyaml parse yaml event",
   "expected": 1,
-  "code": "if (!yaml_parser_parse(&yaml_parser, &event)) {\n    return -1;\n}",
-  "xfail": true
+  "code": "if (!yaml_parser_parse(&yaml_parser, &event)) {\n    return -1;\n}"
  },
  {
   "id": "c-serialization_parsing-first-15",
@@ -23771,8 +23713,7 @@
   "group": "stream_encode",
   "form": "libyaml emit yaml event",
   "expected": 1,
-  "code": "if (!yaml_emitter_emit(&yaml_emitter, &event)) {\n    return -1;\n}",
-  "xfail": true
+  "code": "if (!yaml_emitter_emit(&yaml_emitter, &event)) {\n    return -1;\n}"
  },
  {
   "id": "c-serialization_parsing-first-16",
@@ -23873,8 +23814,7 @@
   "group": "log",
   "form": "syslog daemon log call",
   "expected": 1,
-  "code": "syslog.syslog(syslog.LOG_ERR, f\"Disk quota exceeded on {mount_point}\")",
-  "xfail": true
+  "code": "syslog.syslog(syslog.LOG_ERR, f\"Disk quota exceeded on {mount_point}\")"
  },
  {
   "id": "python-telemetry-first-06",
@@ -23884,8 +23824,7 @@
   "group": "metric",
   "form": "Prometheus counter increment",
   "expected": 1,
-  "code": "checkout_failures.labels(provider=gateway).inc()",
-  "xfail": true
+  "code": "checkout_failures.labels(provider=gateway).inc()"
  },
  {
   "id": "python-telemetry-first-07",
@@ -23895,8 +23834,7 @@
   "group": "trace",
   "form": "OpenTelemetry trace span",
   "expected": 1,
-  "code": "with tracer.start_as_current_span(\"charge_card\") as span:\n    total = subtotal + tax",
-  "xfail": true
+  "code": "with tracer.start_as_current_span(\"charge_card\") as span:\n    total = subtotal + tax"
  },
  {
   "id": "python-telemetry-first-08",
@@ -23956,8 +23894,7 @@
   "group": "metric",
   "form": "Prometheus counter increment",
   "expected": 1,
-  "code": "httpRequestsTotal.inc({ method: req.method, status: res.statusCode });",
-  "xfail": true
+  "code": "httpRequestsTotal.inc({ method: req.method, status: res.statusCode });"
  },
  {
   "id": "javascript-telemetry-first-03",
@@ -24007,8 +23944,7 @@
   "group": "log",
   "form": "java.util.logging chained warning",
   "expected": 1,
-  "code": "Logger.getLogger(\"inventory\").warning(\"Stock below threshold for SKU \" + sku);",
-  "xfail": true
+  "code": "Logger.getLogger(\"inventory\").warning(\"Stock below threshold for SKU \" + sku);"
  },
  {
   "id": "java-telemetry-first-02",
@@ -24018,8 +23954,7 @@
   "group": "log",
   "form": "java.util.logging leveled log",
   "expected": 1,
-  "code": "auditLogger.log(Level.SEVERE, \"Failed to process job \" + jobId, cause);",
-  "xfail": true
+  "code": "auditLogger.log(Level.SEVERE, \"Failed to process job \" + jobId, cause);"
  },
  {
   "id": "java-telemetry-first-03",
@@ -24029,8 +23964,7 @@
   "group": "log",
   "form": "System.Logger log call",
   "expected": 1,
-  "code": "System.getLogger(\"billing\").log(System.Logger.Level.WARNING, \"Retry limit reached\");",
-  "xfail": true
+  "code": "System.getLogger(\"billing\").log(System.Logger.Level.WARNING, \"Retry limit reached\");"
  },
  {
   "id": "java-telemetry-first-04",
@@ -24050,8 +23984,7 @@
   "group": "metric",
   "form": "Micrometer counter increment",
   "expected": 1,
-  "code": "meterRegistry.counter(\"orders.failed\", \"region\", region).increment();",
-  "xfail": true
+  "code": "meterRegistry.counter(\"orders.failed\", \"region\", region).increment();"
  },
  {
   "id": "java-telemetry-first-06",
@@ -24141,8 +24074,7 @@
   "group": "trace",
   "form": "runtime/trace.Log trace event",
   "expected": 1,
-  "code": "trace.Log(ctx, \"sql\", queryName)",
-  "xfail": true
+  "code": "trace.Log(ctx, \"sql\", queryName)"
  },
  {
   "id": "go-telemetry-first-06",
@@ -24152,8 +24084,7 @@
   "group": "metric",
   "form": "expvar.Int counter Add",
   "expected": 1,
-  "code": "expvar.Get(\"requests_total\").(*expvar.Int).Add(1)",
-  "xfail": true
+  "code": "expvar.Get(\"requests_total\").(*expvar.Int).Add(1)"
  },
  {
   "id": "go-telemetry-first-07",
@@ -24233,8 +24164,7 @@
   "group": "metric",
   "form": "metrics::counter! increment",
   "expected": 1,
-  "code": "metrics::counter!(\"orders_failed_total\", \"region\" => region).increment(1);",
-  "xfail": true
+  "code": "metrics::counter!(\"orders_failed_total\", \"region\" => region).increment(1);"
  },
  {
   "id": "rust-telemetry-first-03",
@@ -24284,8 +24214,7 @@
   "group": "metric",
   "form": "Metrics Counter.Add call",
   "expected": 1,
-  "code": "ordersProcessedCounter.Add(1, new KeyValuePair<string, object?>(\"region\", region));",
-  "xfail": true
+  "code": "ordersProcessedCounter.Add(1, new KeyValuePair<string, object?>(\"region\", region));"
  },
  {
   "id": "csharp-telemetry-first-02",
@@ -24295,8 +24224,7 @@
   "group": "metric",
   "form": "Metrics Histogram.Record call",
   "expected": 1,
-  "code": "latencyHistogram.Record(elapsedMs);",
-  "xfail": true
+  "code": "latencyHistogram.Record(elapsedMs);"
  },
  {
   "id": "csharp-telemetry-first-03",
@@ -24306,8 +24234,7 @@
   "group": "trace",
   "form": "ActivitySource.StartActivity span",
   "expected": 1,
-  "code": "using var activity = activitySource.StartActivity(\"ProcessOrder\");",
-  "xfail": true
+  "code": "using var activity = activitySource.StartActivity(\"ProcessOrder\");"
  },
  {
   "id": "csharp-telemetry-first-04",
@@ -24317,8 +24244,7 @@
   "group": "trace",
   "form": "Activity.AddEvent trace event",
   "expected": 1,
-  "code": "Activity.Current?.AddEvent(new ActivityEvent(\"PaymentAuthorized\"));",
-  "xfail": true
+  "code": "Activity.Current?.AddEvent(new ActivityEvent(\"PaymentAuthorized\"));"
  },
  {
   "id": "csharp-telemetry-first-05",
@@ -24328,8 +24254,7 @@
   "group": "log",
   "form": "EventSource.Write ETW event",
   "expected": 1,
-  "code": "eventSource.Write(\"OrderCreated\", new { OrderId = orderId });",
-  "xfail": true
+  "code": "eventSource.Write(\"OrderCreated\", new { OrderId = orderId });"
  },
  {
   "id": "csharp-telemetry-first-06",
@@ -24349,8 +24274,7 @@
   "group": "log",
   "form": "Serilog Log.Error call",
   "expected": 1,
-  "code": "Log.Error(ex, \"Failed to dispatch shipment {ShipmentId}\", shipmentId);",
-  "xfail": true
+  "code": "Log.Error(ex, \"Failed to dispatch shipment {ShipmentId}\", shipmentId);"
  },
  {
   "id": "csharp-telemetry-first-08",
@@ -24400,8 +24324,7 @@
   "group": "syslog",
   "form": "POSIX syslog call",
   "expected": 1,
-  "code": "if (reloaded_routes == 0) {\n    syslog(LOG_WARNING, \"routing table reloaded with zero entries for %s\", region.c_str());\n}",
-  "xfail": true
+  "code": "if (reloaded_routes == 0) {\n    syslog(LOG_WARNING, \"routing table reloaded with zero entries for %s\", region.c_str());\n}"
  },
  {
   "id": "cpp-telemetry-first-02",
@@ -24421,8 +24344,7 @@
   "group": "logging",
   "form": "glog LOG macro",
   "expected": 1,
-  "code": "LOG(WARNING) << \"worker queue depth exceeded threshold: \" << queue_depth;",
-  "xfail": true
+  "code": "LOG(WARNING) << \"worker queue depth exceeded threshold: \" << queue_depth;"
  },
  {
   "id": "cpp-telemetry-first-04",
@@ -24482,8 +24404,7 @@
   "group": "logging",
   "form": "systemd sd_journal_send log",
   "expected": 1,
-  "code": "sd_journal_send(\"MESSAGE=worker %d stalled on %s\", worker_id, queue_name, \"PRIORITY=%i\", LOG_ERR, NULL);",
-  "xfail": true
+  "code": "sd_journal_send(\"MESSAGE=worker %d stalled on %s\", worker_id, queue_name, \"PRIORITY=%i\", LOG_ERR, NULL);"
  },
  {
   "id": "c-telemetry-first-03",
@@ -24554,8 +24475,7 @@
   "group": "syslog",
   "form": "Syslog.err call",
   "expected": 1,
-  "code": "Syslog.err(\"failed to sync shard %s\", shard_name) unless synced",
-  "xfail": true
+  "code": "Syslog.err(\"failed to sync shard %s\", shard_name) unless synced"
  },
  {
   "id": "ruby-telemetry-first-03",
@@ -24627,8 +24547,7 @@
   "group": "syslog",
   "form": "syslog call",
   "expected": 1,
-  "code": "syslog(LOG_ERR, \"upstream timeout for service {$serviceName}\");",
-  "xfail": true
+  "code": "syslog(LOG_ERR, \"upstream timeout for service {$serviceName}\");"
  },
  {
   "id": "php-telemetry-first-02",
@@ -24638,8 +24557,7 @@
   "group": "logging",
   "form": "PSR-3 logger error call",
   "expected": 1,
-  "code": "$this->logger->error('Payment declined', ['order_id' => $orderId, 'attempt' => $attempt]);",
-  "xfail": true
+  "code": "$this->logger->error('Payment declined', ['order_id' => $orderId, 'attempt' => $attempt]);"
  },
  {
   "id": "php-telemetry-first-03",
@@ -24649,8 +24567,7 @@
   "group": "tracing",
   "form": "OpenTelemetry startSpan call",
   "expected": 1,
-  "code": "$span = $tracer->spanBuilder('checkout.charge')->startSpan();",
-  "xfail": true
+  "code": "$span = $tracer->spanBuilder('checkout.charge')->startSpan();"
  },
  {
   "id": "php-telemetry-first-04",
@@ -24700,8 +24617,7 @@
   "group": "logging",
   "form": "java.util.logging log call",
   "expected": 1,
-  "code": "julLogger.log(Level.WARNING, \"Retry limit exceeded for {0}\", jobId)",
-  "xfail": true
+  "code": "julLogger.log(Level.WARNING, \"Retry limit exceeded for {0}\", jobId)"
  },
  {
   "id": "kotlin-telemetry-first-02",
@@ -24711,8 +24627,7 @@
   "group": "logging",
   "form": "System.Logger log call",
   "expected": 1,
-  "code": "systemLogger.log(System.Logger.Level.ERROR, \"Circuit opened for {0}\", upstream)",
-  "xfail": true
+  "code": "systemLogger.log(System.Logger.Level.ERROR, \"Circuit opened for {0}\", upstream)"
  },
  {
   "id": "kotlin-telemetry-first-03",
@@ -24722,8 +24637,7 @@
   "group": "logging",
   "form": "kotlin-logging lambda log",
   "expected": 1,
-  "code": "logger.warn { \"Inventory sync lagged by ${lagMs}ms for warehouse $warehouseId\" }",
-  "xfail": true
+  "code": "logger.warn { \"Inventory sync lagged by ${lagMs}ms for warehouse $warehouseId\" }"
  },
  {
   "id": "kotlin-telemetry-first-04",
@@ -24733,8 +24647,7 @@
   "group": "metrics",
   "form": "Micrometer counter increment",
   "expected": 1,
-  "code": "meterRegistry.counter(\"orders.processed\", \"region\", region).increment()",
-  "xfail": true
+  "code": "meterRegistry.counter(\"orders.processed\", \"region\", region).increment()"
  },
  {
   "id": "kotlin-telemetry-first-05",
@@ -24784,8 +24697,7 @@
   "group": "logging",
   "form": "os.Logger warning call",
   "expected": 1,
-  "code": "auditLogger.warning(\"Rate limit exceeded for \\(tenantId, privacy: .public)\")",
-  "xfail": true
+  "code": "auditLogger.warning(\"Rate limit exceeded for \\(tenantId, privacy: .public)\")"
  },
  {
   "id": "swift-telemetry-first-02",
@@ -24805,8 +24717,7 @@
   "group": "tracing",
   "form": "os_signpost trace event",
   "expected": 1,
-  "code": "os_signpost(.begin, log: perfLog, name: \"DecodePayload\", \"bytes=%d\", payload.count)",
-  "xfail": true
+  "code": "os_signpost(.begin, log: perfLog, name: \"DecodePayload\", \"bytes=%d\", payload.count)"
  },
  {
   "id": "swift-telemetry-first-04",
@@ -24816,8 +24727,7 @@
   "group": "logging",
   "form": "swift-log structured error",
   "expected": 1,
-  "code": "serviceLogger.error(\"Checkout failed\", metadata: [\"order_id\": \"\\(orderId)\"])",
-  "xfail": true
+  "code": "serviceLogger.error(\"Checkout failed\", metadata: [\"order_id\": \"\\(orderId)\"])"
  },
  {
   "id": "swift-telemetry-first-05",
@@ -24827,8 +24737,7 @@
   "group": "metrics",
   "form": "swift-metrics Counter increment",
   "expected": 1,
-  "code": "Counter(label: \"http_requests_total\", dimensions: [(\"method\", method)]).increment()",
-  "xfail": true
+  "code": "Counter(label: \"http_requests_total\", dimensions: [(\"method\", method)]).increment()"
  },
  {
   "id": "swift-telemetry-first-06",
@@ -24858,8 +24767,7 @@
   "group": "declaration",
   "form": "logger optional declaration",
   "expected": 0,
-  "code": "let activeLogger: Logger? = nil",
-  "xfail": true
+  "code": "let activeLogger: Logger? = nil"
  },
  {
   "id": "swift-telemetry-first-09",

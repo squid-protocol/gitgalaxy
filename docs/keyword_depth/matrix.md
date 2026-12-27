@@ -8,8 +8,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1792 | 1604 | 80 | 0 | 24 | 84 | 0 | 0 |
-| wave 1: core languages | 406 | 298 | 0 | 0 | 24 | 84 | 0 | 0 |
+| all waves | 1793 | 1605 | 80 | 0 | 24 | 84 | 0 | 0 |
+| wave 1: core languages | 407 | 299 | 0 | 0 | 24 | 84 | 0 | 0 |
 | wave 2: CICS-estate languages | 169 | 158 | 11 | 0 | 0 | 0 | 0 | 0 |
 | wave 3: the rest | 1217 | 1148 | 69 | 0 | 0 | 0 | 0 | 0 |
 
@@ -42,7 +42,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 23 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 24 | [`ui_framework`](families/ui_framework.md) | #12206 | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 25 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 47 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 46 | 46 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 47 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 27 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 45 | 0 | 33 | 0 | 12 | 0 | 0 | 0 | - |
 | 28 | [`short_circuit`](families/short_circuit.md) | #12210 | 42 | 42 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 29 | [`regex_execution`](families/regex_execution.md) | #12211 | 40 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | - |
@@ -92,7 +92,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `time_date_logic` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `ui_framework` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `comprehensions` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | - |
-| `memory_alloc` | - | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `memory_alloc` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `serialization_parsing` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `short_circuit` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `regex_execution` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |

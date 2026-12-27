@@ -47,7 +47,7 @@ _JS_SERIALIZATION = (
 # (library ruling 2026-12-27: pino and winston, prom-client, @opentelemetry).
 _JS_TELEMETRY = (
     r"\b(logger|winston|pino|morgan|datadog|prometheus|newrelic|sentry)\.(?:info|error|warn|debug|trace|log)\b"
-    r"|\b\w{0,30}[Ll]ogger\.(?:info|error|warn|debug|trace|fatal|log)\b"
+    r"|\b\w{0,30}Logger\.(?:info|error|warn|debug|trace|fatal|log)\b"
     r"|\.[ \t]*(?:inc|dec|observe|startTimer)[ \t]*\("
     r"|\.[ \t]*(?:startSpan|startActiveSpan|recordException)[ \t]*\("
     r"|\b[sS]pan\w{0,20}\.(?:setAttributes?|addEvent|setStatus)[ \t]*\("

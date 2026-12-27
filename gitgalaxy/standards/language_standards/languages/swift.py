@@ -524,7 +524,7 @@ DEFINITION: dict[str, Any] = {
         # #12194: a call, never a declaration (`let l: Logger? = nil` is not a site): os.Logger and swift-log by any logger-named
         # receiver, `os_log`, `os_signpost`, and swift-metrics instruments (library ruling 2026-12-27: swift-log, swift-metrics).
         "telemetry": re.compile(
-            r"\bos_log\b|\bos_signpost\b|\bLogger\([^)]*\)\.(?:info|error|warning|debug|trace|notice|critical|fault)\b"
+            r"\bos_log\b|\bos_signpost\b|\bLogger\([^)\n]{0,120}\)\.(?:info|error|warning|debug|trace|notice|critical|fault)\b"
             r"|\b\w{0,30}logger\.(?:info|error|warning|debug|trace|notice|critical|fault|log)[ \t]*\("
             r"|\.[ \t]*(?:beginInterval|endInterval|emitEvent)[ \t]*\("
             r"|\b(?:Counter|Meter|Recorder|FloatingPointCounter)[ \t]*\([ \t]*label:",

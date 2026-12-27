@@ -877,7 +877,7 @@ DEFINITION: dict[str, Any] = {
         # #12194: the POSIX calls, glog's `LOG(WARNING) <<` macros, spdlog, and any logger-named receiver.
         "telemetry": re.compile(
             r"\b(log|logger|LOGGER|spdlog|glog|syslog)(?:\.|->|::)(?:info|error|warn|debug|trace)\b"
-            r"|\b\w{0,30}[Ll]ogger(?:\.|->)(?:info|error|warn|warning|debug|trace|critical)[ \t]*\("
+            r"|\b\w{0,30}Logger(?:\.|->)(?:info|error|warn|warning|debug|trace|critical)[ \t]*\("
             r"|\b[DP]?LOG(?:_IF|_EVERY_N|_FIRST_N)?[ \t]*\([ \t]*(?:INFO|WARNING|ERROR|FATAL)\b|\bVLOG[ \t]*\("
             r"|\bStartSpan[ \t]*\(|" + _C_TELEMETRY
         ),

@@ -221,10 +221,18 @@ def test_evidence_summary_names_apply_to_that_workflow_only():
         ("det", "shard 3/8"),
         ("equivalence-e2e", "db2"),
         ("crucible", "measure (shard 1/4)"),
+        ("likeness-ratchet", "translate 1/4"),
     ],
 )
 def test_every_ci_digest_summary_over_a_flaked_part_is_rerun(summary, part):
-    assert set(mw.ci_digest.PARTS) == {"full-suite", "ground-truth", "det", "equivalence-e2e", "crucible"}
+    assert set(mw.ci_digest.PARTS) == {
+        "full-suite",
+        "ground-truth",
+        "det",
+        "equivalence-e2e",
+        "crucible",
+        "likeness-ratchet",
+    }
     assert mw.rerun_wanted(1, [(part, [FETCH]), (summary, [EXIT])])
     assert not mw.rerun_wanted(1, [(part, [EXIT]), (summary, [EXIT])])
 

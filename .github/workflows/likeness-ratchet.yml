@@ -1,0 +1,190 @@
+name: Likeness Ratchet
+
+# #10917 (part of #10900): the det translator's Java must not read less like Java over time. Every equivalence case is
+# translated once (translate-only: no Docker, no JDK, no proof) on 4 runners (tests/tools/likeness_ratchet.py run
+# --shard I/N), each case's port tree is counted (typed share of working-storage items, cobolrt calls, dispatcher markers
+# and COBOL-style names per 100 lines, byte-backed fields, long methods), and `likeness-ratchet` merges the shards and
+# compares them with tests/java_likeness_baseline.json, which holds the per-case raw counts: CI translates the head only,
+# never the base. Exact, no tolerance (translation is deterministic). A regression passes only with a recorded reason
+# in the baseline (`likeness_ratchet.py allow`); `update` only moves numbers the better way.
+#
+# Runs when what the translator reads changes (the det inputs, as det-sweep.yml names them, without the proof harness),
+# on push to main, and on demand. Most pull requests change none of them and start no job. A change that only the scan
+# engine makes (not the translator) is not on the filter: det-sweep's nightly catches the proof side; run this one by
+# hand (workflow_dispatch) after an engine change that could move the translation.
+#
+# No baseline yet (tests/java_likeness_baseline.json absent) is a pass with a note; the seed waits until the main stages
+# of #10900 land. Each run uploads likeness-metrics (the merged metrics.json): seed or update the baseline from it with
+# `python tests/tools/likeness_ratchet.py update metrics.json`.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]  # #5104: not on a draft
+    branches: [main]
+    paths:
+      - "gitgalaxy/tools/cobol_to_java/**"
+      - "!gitgalaxy/tools/cobol_to_java/README.md"
+      - "gitgalaxy/tools/cobol_to_cobol/**"
+      - "!gitgalaxy/tools/cobol_to_cobol/README.md"
+      - "gitgalaxy/core/estate_options.py"
+      - "tests/tools/det_port.py"
+      - "tests/tools/det_parity.py"
+      - "tests/tools/det_typed_report.py"
+      - "tests/tools/likeness_ratchet.py"
+      - "tests/tools/java_likeness_score.py"
+      - "tests/tools/equivalence*.py"
+      - "tests/tools/mainframe_corpus.py"
+      - "tests/equivalence/*/case.json"
+      - "tests/cobol_mainframe/corpora.json"
+      - "tests/java_likeness_baseline.json"
+      - ".github/workflows/likeness-ratchet.yml"
+  push:
+    branches: [main]
+    paths:
+      - "gitgalaxy/tools/cobol_to_java/**"
+      - "gitgalaxy/tools/cobol_to_cobol/**"
+      - "tests/tools/likeness_ratchet.py"
+      - "tests/java_likeness_baseline.json"
+      - ".github/workflows/likeness-ratchet.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # a run on main that started is finished (a commit with a cancelled check shows as failed); a PR run is replaced
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  translate:
+    name: translate ${{ matrix.shard }}
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 30  # ~10 min of translating on a loaded box, a quarter of it per shard, plus install and corpus fetch
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["0/4", "1/4", "2/4", "3/4"]
+    env:
+      GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
+      PYTHONUTF8: "1"
+      GITGALAXY_MAINFRAME_CORPORA: ${{ github.workspace }}/.mainframe_corpora
+    steps:
+      - name: Checkout GitGalaxy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            pyproject.toml
+            ci/requirements/*.txt
+
+      - name: Install GitGalaxy with the translator
+        run: |
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ".[translator]"
+
+      # #8100: the grammar pack downloads its manifest from GitHub on first use; restore it, then fetch once with retries
+      - name: Cache tree-sitter language pack
+        id: tree_sitter_language_pack
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/tree-sitter-language-pack
+          key: tree-sitter-${{ runner.os }}-${{ hashFiles('ci/requirements/treesitter.txt') }}
+          restore-keys: |
+            tree-sitter-${{ runner.os }}-
+
+      - name: Prefetch the COBOL grammar (retried)
+        run: |
+          tests/tools/ci_retry.sh 4 10 -- python -c "from tree_sitter_language_pack import get_parser; get_parser('cobol')"
+
+      - name: Cache the pinned corpora
+        id: corpora
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .mainframe_corpora
+          key: mainframe-corpora-${{ hashFiles('tests/cobol_mainframe/corpora.json') }}
+
+      - name: Fetch the pinned corpora
+        run: |
+          rm -rf "$GITGALAXY_MAINFRAME_CORPORA/_scans"
+          PYTHONPATH="$PWD" python tests/tools/mainframe_corpus.py fetch
+
+      # #5024: restore-only on pull requests (a PR's cache scope is its own ref); main saves it, once per key, on a miss
+      - name: Save the pinned corpora (main)
+        if: github.event_name != 'pull_request' && steps.corpora.outputs.cache-hit != 'true'
+        continue-on-error: true  # best effort: a miss only costs the next run a clone, and the four shards race to save
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .mainframe_corpora
+          key: mainframe-corpora-${{ hashFiles('tests/cobol_mainframe/corpora.json') }}
+
+      - name: Translate and measure this shard
+        env:
+          SHARD: ${{ matrix.shard }}
+          INDEX: ${{ strategy.job-index }}
+        run: |
+          PYTHONPATH="$PWD" python tests/tools/likeness_ratchet.py run --shard "$SHARD" \
+            --work "$RUNNER_TEMP/likeness" --out "metrics-${INDEX}.json"
+
+      - name: Upload this shard's metrics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: likeness-shard-${{ strategy.job-index }}
+          path: metrics-${{ strategy.job-index }}.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  likeness-ratchet:
+    needs: [translate]
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}  # #5104; #7455: !cancelled(), so a cancelled run ends cancelled, not a false failure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout GitGalaxy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Download the shards' metrics
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: likeness-shard-*
+          path: shards
+          merge-multiple: true
+
+      # a shard that crashed uploaded nothing: fewer than 4 files is an incomplete run, never a pass
+      - name: Check all four shards reported
+        run: |
+          n=$(ls shards/metrics-*.json 2>/dev/null | wc -l)
+          if [ "$n" -ne 4 ]; then
+            echo "::error::only $n of 4 translate shards reported; the ratchet cannot judge a partial run"
+            exit 2
+          fi
+
+      - name: Merge the shards
+        run: python tests/tools/likeness_ratchet.py merge shards/metrics-*.json --out metrics.json
+
+      - name: Compare with the baseline
+        run: python tests/tools/likeness_ratchet.py check metrics.json --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the merged metrics (the seed / update input)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: likeness-metrics
+          path: metrics.json
+          retention-days: 30

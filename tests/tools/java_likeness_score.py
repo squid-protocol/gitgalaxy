@@ -141,6 +141,16 @@ def code_markers(tree: Path) -> dict:
     k = max(loc, 1) / 100
     return {
         "loc": loc,
+        # raw counts behind the rates: totals over many trees add up exactly (the likeness ratchet, #10917)
+        "counts": {
+            "runtime_calls": calls,
+            "dispatch_markers": dispatch,
+            "cobol_style_names": cobol_names,
+            "byte_fields": bytes_f,
+            "typed_fields": typed_f,
+            "methods": len(sizes),
+            "methods_over_60_lines": sum(s > 60 for s in sizes),
+        },
         "runtime_calls_per_100_loc": round(calls / k, 2),
         "dispatch_markers_per_100_loc": round(dispatch / k, 3),
         "cobol_style_names_per_100_loc": round(cobol_names / k, 2),

@@ -36,7 +36,7 @@
    "total": 41,
    "old_found": 17,
    "old_total": 41,
-   "pr": 0,
+   "pr": 12314,
    "rules_sha": "97c4dd1b9a",
    "set_sha256": "92af654c1fd157a82c83df24f9f5553ddb4551c6f1acaead72eb47616d2f759e",
    "note": "V4 slice 1: swift, c, cpp, csharp rules, plus javascript with no rule change. 0 of 20 lookalikes counted. One look, after the freeze commit; old is the same set on main."

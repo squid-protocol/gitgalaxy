@@ -1729,7 +1729,7 @@ def _js_field_walk(
     hops: list[str],
     index: dict[tuple[str, str], "_Bucket"],
     group: str,
-    parents: dict[str, list[str]],
+    parents: _Parents,
     imports: dict[str, set[str]],
     lang: str,
 ) -> tuple[list[str], str] | None:

@@ -290,6 +290,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   `det_typed_report.py` splits the items left bytes in a record with `REDEFINES` by overlay (2026-12-26, 439 cases:
   1,547 items, 1,197 of them in a view no statement names). No shape left is both large and safe: letting a named `X`
   item of a two-group union through where the other view names nothing over its bytes typed 9 more, so it was not done.
+  The items of a view no statement names have no byte `Field` (it is dropped as unused), so under `--typed --groups`
+  they are declared as typed fields (owner 2026-12-26: they count toward the typed-fields goal). A declaration only:
+  nothing packs or unpacks it, and the bytes stay the other view's. `det_typed_report.py` says how many of the typed
+  items these are. Left out: BMS symbolic maps, `OCCURS`, `FILLER`, `JUSTIFIED`, duplicated names.
   `STRING` / `UNSTRING` receivers stay typed: a typed `X` item (reference-modified too, or a plain alias of one) as
   `INTO` or `DELIMITER IN`, and a typed `X` or number as `POINTER`, `TALLYING IN` or `COUNT IN`, is packed as the call's
   operand and unpacked right after it, before `ON OVERFLOW`. A typed number that receives text stays bytes.
@@ -307,6 +311,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   figurative constant into `X(start:length)` of a typed `X` item, an integer literal into a typed `X` item (its
   digits, as text), and an all-digit nonnumeric literal or `ALL '9'` into a typed unsigned integer (the low-order
   digits). Spaces, `HIGH-VALUE`, non-digit text and signed or scaled receivers stay bytes.
+  A literal of digits (or `ALL` of digits) moved to a group keeps the unsigned numbers under it typed. The other
+  MOVE demotions were sorted by shape (2026-12-26): 266 items were demoted by MOVE alone, 120 in an elementary move
+  and 146 under a group move. This proof takes 4 (HCMADB02). The other senders are data from outside the program
+  (screen, file, database, commarea, IMS), which nothing proves to be digits or free of a negative zero.
   A write that can transfer control (a HANDLE exit, RETURN, XCTL, a jump, `break`, `continue`) no longer keeps a
   group's typed text items bytes: the statement is in `try { } finally { unpack_X(); }`. A statement with phrases of
   its own and a typed number in a written group still do.

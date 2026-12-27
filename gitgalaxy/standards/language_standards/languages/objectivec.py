@@ -19,6 +19,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .c import _C_SYNC_CALLS
 
 # #10128 (contract C1): words `calls_out` reads that are no invocation. Block-syntax type names (shared with C), then:
 # a later selector keyword after an argument that ends in `]` (`decodeObjectOfClass:[NSSet class] forKey:k`,
@@ -739,14 +740,18 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability) Coordinated threading logic.
         # BUG FIX: @synchronized never matched -- same \b-before-@ shape
         # as branch's fix above.
+        # #12170: messages and calls, not a lock's type or creation (owner ruling 2026-12-26); waiting and signalling count.
         "sync_locks": re.compile(
-            r"@(synchronized)\b|\b(NSLock|NSRecursiveLock|NSConditionLock|dispatch_semaphore_wait)\b"
+            r"@synchronized\b|\[[ \t]*[\w.>-]{1,80}[ \t]+(?:lock|unlock|tryLock|signal|broadcast|lockBeforeDate:|lockWhenCondition:|unlockWithCondition:)"
+            r"|(?:[lL]ock|[cC]ond(?:ition)?)\w{0,40}[ \t]+wait\]|\bdispatch_semaphore_(?:wait|signal)[ \t]*\("
+            r"|\bdispatch_(?:barrier_)?sync[ \t]*\(|\bOSAtomic\w+[ \t]*\(|\bos_unfair_lock_(?:try|un)?lock[ \t]*\(|"
+            + _C_SYNC_CALLS
         ),
         # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         "immutability_locks": re.compile(r"\b(const|readonly|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown) Resource release (Crucial for MRC NeXT era).
         "cleanup": re.compile(
-            r"(?<![-+] )(?<!\))\b(dealloc|release|autorelease|free|NX_FREE)\b"
+            r"(?<![-+] )(?<!\))\b(dealloc|release|autorelease|free|NX_FREE)\b|@autoreleasepool\b"
         ),  # #2888 C1: `- free` and `- (void)free` declare; `[super free]` and free(x) are sites
         # 47. encapsulation Hiding logic from the application.
         # BUG FIX: the leading \b before `@` never matched (same shape as

@@ -103,7 +103,7 @@ _CPP_SIMPLE_CASES = [
     ("panics_and_aborts", 'throw std::runtime_error("x");', "return 0;"),
     ("thread_sleeps", "std::this_thread::sleep_for(1s);", "x = 1;"),
     ("bitwise_ops", "x ^= y;", "x = a + 2;"),
-    ("sync_locks", "std::mutex m;", "x = 1;"),
+    ("sync_locks", "std::lock_guard<std::mutex> lk(m);", "std::mutex m;"),
     ("immutability_locks", "const int x = 1;", "int x = 1;"),
     ("cleanup", "delete p;\nfclose(f);", "new Foo();"),
     ("encapsulation", "private:\n    int x;", "public:\n    int x;"),
@@ -449,7 +449,7 @@ def test_cpp_intentional_double_classification_sweep():
       explicitly define `#define` as their own signal)
     - `x ^= y;` -> bitwise_ops + state_mutation (both explicitly list `^=`
       in their own compound-assignment alternatives)
-    - `std::mutex m;` -> sync_locks + concurrency (both explicitly list
+    - `std::mutex m;` -> concurrency only since #12170 (both used to list
       `std::mutex` in their own keyword lists)
     - `delete p; fclose(f);` -> cleanup only: since #2841 releasing a
       resource is cleanup's hit alone (io counts acquisition and transfer)
@@ -496,7 +496,7 @@ def test_cpp_intentional_double_classification_sweep():
     assert CPP_RULES["state_mutation"].search(xor_assign)
 
     mutex_decl = "std::mutex m;"
-    assert CPP_RULES["sync_locks"].search(mutex_decl)
+    assert not CPP_RULES["sync_locks"].search(mutex_decl)  # #12170: a mutex being created is not a site
     assert CPP_RULES["concurrency"].search(mutex_decl)
 
     cleanup_call = "delete p;\nfclose(f);"

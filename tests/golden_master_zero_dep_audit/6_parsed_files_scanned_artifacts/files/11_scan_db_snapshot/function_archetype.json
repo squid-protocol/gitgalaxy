@@ -17479,7 +17479,7 @@
         "cob_file_close@3137": "Many-Argument Workhorses",
         "cob_file_complete@4943": "Parameter Forwarders",
         "cob_file_create@4686": "Many-Argument Workhorses",
-        "cob_file_destroy@4739": "Compute Cores",
+        "cob_file_destroy@4739": "Many-Argument Workhorses",
         "cob_file_external_addr@4951": "Many-Argument Workhorses",
         "cob_file_free@5011": "Many-Argument Workhorses",
         "cob_file_malloc@4989": "Many-Argument Workhorses",
@@ -22266,7 +22266,7 @@
         "ApplyDocumentInfoChanged@2235": "Defensive Guards",
         "ApplyDocumentRemoved@2213": "Defensive Guards",
         "ApplyDocumentTextChanged@2224": "Defensive Guards",
-        "ApplyDocumentsInfoChange@1615": "Generic / Templated Code",
+        "ApplyDocumentsInfoChange@1615": "Many-Argument Workhorses",
         "ApplyMappedFileChanges@1648": "Encapsulated Accessors",
         "ApplyMetadataReferenceAdded@2136": "Defensive Guards",
         "ApplyMetadataReferenceRemoved@2147": "Defensive Guards",
@@ -22394,7 +22394,7 @@
         "UnifyLinkedDocumentContents@288": "Many-Argument Workhorses",
         "UpdateAddedDocumentToExistingContentsInSolution@328": "Defensive Guards",
         "UpdateCurrentSolutionOnOptionsChanged@553": "Callbacks & Closures",
-        "UpdateExistingDocumentsToChangedDocumentContents@369": "Many-Argument Workhorses",
+        "UpdateExistingDocumentsToChangedDocumentContents@369": "Defensive Guards",
         "UpdateReferencesAfterAdd@1435": "Many-Argument Workhorses",
         "UpdateReferencesAfterAdd@1441": "Many-Argument Workhorses",
         "Workspace@70": "Generic / Templated Code"
@@ -22488,7 +22488,7 @@
         "MaxFloat@671": "Many-Argument Workhorses",
         "MaxFloat@96": "Many-Argument Workhorses",
         "MaxInteger@28": "Many-Argument Workhorses",
-        "MaxInteger@524": "Generic / Templated Code",
+        "MaxInteger@524": "Defensive Guards",
         "MaxInteger@556": "Many-Argument Workhorses"
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": {
@@ -41980,7 +41980,7 @@
         "getListeners@62": "Defensive Guards",
         "hasListeners@111": "Defensive Guards",
         "optimizeListeners@232": "Defensive Guards",
-        "removeListener@132": "Defensive Guards",
+        "removeListener@132": "Branch-Dense Kernels",
         "removeSubscriber@175": "Branch-Dense Kernels",
         "sortListeners@213": "Defensive Guards"
       },
@@ -42382,7 +42382,7 @@
         "do_feed_rss@1662": "Parameter Forwarders",
         "do_robots@1708": "Many-Argument Workhorses",
         "force_ssl_admin@6331": "Defensive Guards",
-        "get_allowed_mime_types@3658": "Defensive Guards",
+        "get_allowed_mime_types@3658": "Many-Argument Workhorses",
         "get_dirsize@8782": "Many-Argument Workhorses",
         "get_file_data@6949": "Many-Argument Workhorses",
         "get_main_network_id@6517": "Many-Argument Workhorses",
@@ -42874,7 +42874,7 @@
         "failure@3265": "Type Conversions",
         "op_Addition@3128": "Parameter Forwarders",
         "precheck@2967": "Type Conversions",
-        "testAssembly@3163": "State Mutators"
+        "testAssembly@3163": "Generic / Templated Code"
       },
       "powershell/core/RegisterManifest.ps1": {
         "Start-NativeExecution@30": "Defensive Guards",
@@ -42992,7 +42992,7 @@
         "failure@3265": "Type Conversions",
         "op_Addition@3128": "Parameter Forwarders",
         "precheck@2967": "Type Conversions",
-        "testAssembly@3163": "State Mutators"
+        "testAssembly@3163": "Generic / Templated Code"
       },
       "powershell/core/ci.psm1": {
         "Compress-CoverageArtifacts@519": "Type Conversions",
@@ -43159,7 +43159,7 @@
         "Get-HelixWorkItemFiles@1335": "Defensive Guards",
         "Get-HelixWorkItems@1320": "Defensive Guards",
         "Get-LocalTestFailures@1243": "Many-Argument Workhorses",
-        "Get-PRChangedFiles@498": "Many-Argument Workhorses",
+        "Get-PRChangedFiles@498": "Type Conversions",
         "Get-PRCorrelation@543": "Many-Argument Workhorses",
         "Get-SafeSearchTerm@327": "Callbacks & Closures",
         "Get-TempDirectory@127": "Branch-Dense Kernels",
@@ -57889,7 +57889,7 @@
         "checkSourceFileWithEagerDiagnostics@49710": "Callbacks & Closures",
         "checkSourceFileWorker@49578": "Many-Argument Workhorses",
         "checkSpreadExpression@33304": "Compute Cores",
-        "checkSpreadPropOverrides@33980": "Generic / Templated Code",
+        "checkSpreadPropOverrides@33980": "Compute Cores",
         "checkSuperExpression@31630": "Many-Argument Workhorses",
         "checkSuperExpressions@50981": "Compute Cores",
         "checkSwitchStatement@46625": "Many-Argument Workhorses",
@@ -58176,7 +58176,7 @@
         "errorNoModuleMemberSymbol@4104": "Many-Argument Workhorses",
         "errorOnImplicitAnyModule@4964": "Compute Cores",
         "errorOrSuggestion@2567": "Compute Cores",
-        "errorSkippedOn@2527": "Generic / Templated Code",
+        "errorSkippedOn@2527": "Parameter Forwarders",
         "errorUnusedLocal@44486": "State Mutators",
         "evaluateElementAccessExpression@48009": "Defensive Guards",
         "evaluateEntityNameExpression@47974": "Branch-Dense Kernels",
@@ -59167,7 +59167,7 @@
         "grammarErrorAtPos@53353": "Compute Cores",
         "grammarErrorOnFirstToken@53343": "Compute Cores",
         "grammarErrorOnNode@53371": "Compute Cores",
-        "grammarErrorOnNodeSkippedOn@53362": "Generic / Templated Code",
+        "grammarErrorOnNodeSkippedOn@53362": "Compute Cores",
         "hadError@8113": "Parameter Forwarders",
         "hasBaseType@13012": "Type Conversions",
         "hasBindableName@13822": "Compute Cores",
@@ -59516,7 +59516,7 @@
         "isPropertyInitializedInConstructor@47806": "Compute Cores",
         "isPropertyInitializedInStaticBlocks@47789": "Compute Cores",
         "isPropertyOrMethodDeclarationSymbol@5872": "Branch-Dense Kernels",
-        "isPropertySymbolTypeRelated@24299": "Generic / Templated Code",
+        "isPropertySymbolTypeRelated@24299": "Compute Cores",
         "isPropertyWithoutInitializer@47782": "Type Conversions",
         "isPrototypeProperty@34446": "Branch-Dense Kernels",
         "isReachableFlowNode@28848": "Parameter Forwarders",
@@ -62437,7 +62437,7 @@
         "constructor@1193": "Compute Cores",
         "constructor@1253": "Parameter Forwarders",
         "constructor@1319": "Encapsulated Accessors",
-        "constructor@1504": "Callbacks & Closures",
+        "constructor@1504": "Defensive Guards",
         "constructor@1545": "Parameter Forwarders",
         "constructor@1699": "Callbacks & Closures",
         "constructor@1761": "Callbacks & Closures",
@@ -63233,7 +63233,7 @@
       },
       "typescript/vscode/gulpfile.vscode.ts": {
         "computeChecksum@310": "Parameter Forwarders",
-        "computeChecksums@295": "Generic / Templated Code",
+        "computeChecksums@295": "Callbacks & Closures",
         "copyCopilotNativeDepsTask@685": "Callbacks & Closures",
         "dashed@712": "Branch-Dense Kernels",
         "packageJsonFn@639": "Parameter Forwarders",
@@ -64114,7 +64114,7 @@
         "store@8656": "Generic / Templated Code",
         "t@18207": "Generic / Templated Code",
         "t@18223": "Generic / Templated Code",
-        "t@18232": "Generic / Templated Code",
+        "t@18232": "State Mutators",
         "terminate@9267": "Parameter Forwarders",
         "text@15776": "Branch-Dense Kernels",
         "text@21042": "Branch-Dense Kernels",
@@ -65523,7 +65523,7 @@
         "tick_reformat@623": "Defensive Guards"
       },
       "zig/tigerbeetle/config.zig": {
-        "checksum@198": "Defensive Guards",
+        "checksum@198": "Type Conversions",
         "is_production@77": "Parameter Forwarders",
         "launder_type@49": "Generic / Templated Code",
         "message_size_max_min@185": "Parameter Forwarders"

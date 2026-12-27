@@ -84,6 +84,25 @@ def _mark_variable_calls(code: str, sats: list[Any]) -> None:
     mark_variable_calls(code, sats)
 
 
+# #12170: the POSIX / libc / Win32 release calls, and C's own naming for a release routine (`curl_easy_cleanup(h)`, `foo_free(p)`).
+# A definition or prototype (`void foo_free(` / `foo_free(` at column 0) declares it, contract C1. Shared with C++.
+_C_RELEASE_CALLS = (
+    r"(?:(?<![\w*][ \t])(?<![\w*][ \t]{2})|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t]))(?<!\*)\b(?:free|fclose|close|munmap|destroy|shutdown|remove|unlink|unlinkat|rmdir|closedir|pclose|dlclose"
+    r"|freeaddrinfo|freeifaddrs|globfree|regfree|va_end|closesocket|CloseHandle|(?:sem|mq|shm)_unlink"
+    r"|kfree|vfree|iounmap|devm_kfree|kmem_cache_free|mutex_destroy|(?<=[^\n])(?<!\w::)\w{1,60}(?<!_is)(?<!_find)(?<!\bis)_(?:free|destroy|cleanup|close|unref|finalize|fini|deinit|teardown))\b\s*\("
+)
+
+# #12170: lock / unlock / wait / signal / atomic calls, in call form. Creating or destroying a lock (`pthread_mutex_init`) and a lock
+# type are not sites (owner ruling 2026-12-26). Shared with C++ and Swift.
+_C_SYNC_CALLS = (
+    r"(?:(?<![\w*][ \t])(?<![\w*][ \t]{2})|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t]))(?:(?<=std::)|(?<!\w::))\b(?:pthread_(?:mutex|rwlock|spin)_\w{0,8}lock|pthread_cond_(?:wait|timedwait|signal|broadcast)|pthread_barrier_wait|pthread_once|call_once"
+    r"|mtx_(?:un|try|timed)?lock|cnd_(?:wait|timedwait|signal|broadcast)|sem_(?:wait|trywait|timedwait|post)|flock|lockf"
+    r"|atomic(?:64|_long)?_(?!init\b|is_lock_free\b)\w+|__sync_\w+|__atomic_\w+"
+    r"|(?:raw_)?spin_(?:un)?lock(?!_init)\w*|(?:\w{1,40}_)?mutex_(?:un|try)?lock\w*|rcu_read_(?:un)?lock\w*"
+    r"|down_(?:read|write|interruptible|killable|trylock)\w*|up_(?:read|write)|sx_[xs]?(?:un)?lock|rw_(?:r|w)?(?:un)?lock"
+    r"|EnterCriticalSection|LeaveCriticalSection|(?:Acquire|Release)SRWLock\w+|Interlocked\w+|ReleaseMutex|ReleaseSemaphore|SetEvent|WaitFor(?:Single|Multiple)Objects?)\s*\("
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "C23 (ISO/IEC 9899:2024 - constexpr, #embed, [[attributes]], nullptr, typeof)",
@@ -250,7 +269,17 @@ DEFINITION: dict[str, Any] = {
             # 3. Complex types
             r"(?:(?:struct|union|enum)\s+)?"
             # 4. Return type (Strictly linear)
-            r"(?:["
+            # #11127: a function-like macro can BE the whole return type (`API(int)` above `main(void)`). Column 0 and
+            # ALL-CAPS only: an indented `LOCK(x)` in a body is a statement, not the head of a definition.
+            r"(?:(?<![^\n])(?!(?:IF|FOR|WHILE|SWITCH)\b)[A-Z][A-Z0-9_]{1,40}[ \t]*\([A-Za-z0-9_ \t*,]{0,80}\)"
+            r"[ \t]*\n?[ \t]*"
+            # The name it types must follow at once and open a body: else a run of macro calls (`CMP(time)` ...) swallows
+            # the next definition's head.
+            r"(?=["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*[ \t]*\((?:[^)(]|\([^)(]{0,80}\)){0,600}\)\s*(?:\{|BEGIN\b))|(?:["
             + ID_START
             + r"]["
             + ID_CONTINUE
@@ -258,16 +287,16 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*(?:\s*[*&]+\s*|\s+)"
+            + r"]*(?:\s*[*&]+\s*|\s+))"
             # [ MACRO SHIELD ]: Support macros between return type and function name (e.g. PyAPI_FUNC(int) or _Py_HOT_FUNCTION)
-            r"(?:[" + ID_START + r"][" + ID_CONTINUE + r"]+(?:\s*\([^)]*\))?\s+){0,5}"
+            r"(?:[" + ID_START + r"][" + ID_CONTINUE + r"]+(?:\s*\([^)]{0,500}\))?\s+){0,5}"
             # 5. The "Not a Function" Shield
             # #6266: an MSVC SEH `__except (filter) {` / `__finally {` handler is a clause of the enclosing function, never a definition.
             r"(?!(?:if|for|while|switch|return|sizeof|__except|__finally)\b)"
             # 6. The Identifier Capture (Satellite Name - Group 1)
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)"
             # [NESTED PARENTHESIS FIX]: Uses 1-Level Nesting Trick to swallow function pointers and macros without ReDoS.
-            r"\s*\((?:[^)(]|\([^)]*\))*\)"
+            r"\s*\((?:[^)(]|\([^)]{0,500}\))*\)"
             # 8. The K&R C Parameter Gap (Legacy support for DOOM/MS-DOS)
             # [IRON WALL FIX]: Forces instant failure if it encounters BEGIN or control flow.
             r"(?:\s+(?!(?:BEGIN|if|for|while|switch|return)\b)[" + ID_START + r"][^;{]{0,150};){0,15}"
@@ -665,21 +694,11 @@ DEFINITION: dict[str, Any] = {
             r"|\)[ \t]*(?:&(?![&=])[ \t]|\|(?![|=]))"
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(
-            r"\b(mtx_lock|mtx_unlock|pthread_mutex_lock|atomic_flag_test_and_set|atomic_store)\b"
-            # #8016 kernel / BSD / Windows lock vocabulary, call form only.
-            r"|\b(?:(?:raw_)?spin_(?:un)?lock\w*|mutex_(?:un)?lock\w*|rcu_read_(?:un)?lock\w*"
-            r"|down_(?:read|write|interruptible|killable|trylock)\w*|up_(?:read|write)"
-            r"|sx_[xs]?(?:un)?lock|rw_(?:r|w)?(?:un)?lock|EnterCriticalSection|LeaveCriticalSection"
-            r"|(?:Acquire|Release)SRWLock\w+|Interlocked\w+)\s*\("
-        ),
+        "sync_locks": re.compile(_C_SYNC_CALLS),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(const|constexpr|alignas|restrict)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(
-            r"\b(free|fclose|close|munmap|destroy|shutdown|remove)\b\s*\("
-            r"|\b(?:kfree|vfree|devm_kfree|kmem_cache_free|mutex_destroy|iounmap)\s*\("
-        ),  # #2888/#2843: remove() destroys external state, the sqlite DROP TABLE precedent
+        "cleanup": re.compile(_C_RELEASE_CALLS, re.M),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Physical Reality: Static functions/variables are internal/private to the translation unit.
         "encapsulation": re.compile(r"^[ \t]*static\b", re.M),

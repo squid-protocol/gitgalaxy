@@ -559,7 +559,7 @@
       "c/micropython/compile.c": 0,
       "c/micropython/compile.h": 0,
       "c/micropython/emitnative.c": 0,
-      "c/micropython/gc.c": 0,
+      "c/micropython/gc.c": 2,
       "c/micropython/gc.h": 0,
       "c/micropython/modmachine.c": 0,
       "c/micropython/modmachine.h": 0,
@@ -1202,13 +1202,13 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
       "cpp/NVDA/__init__.py": 0,
-      "cpp/NVDA/braille.py": 1,
+      "cpp/NVDA/braille.py": 2,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
       "cpp/NVDA/core.py": 1,
       "cpp/NVDA/ensureuv.ps1": 0,
       "cpp/NVDA/espeak.py": 0,
-      "cpp/NVDA/inProcess.cpp": 0,
+      "cpp/NVDA/inProcess.cpp": 2,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 0,
       "cpp/NVDA/storage.cpp": 0
@@ -1218,13 +1218,13 @@
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
       "cpp/godot/editor_node.cpp": 1,
-      "cpp/godot/editor_node.h": 1,
+      "cpp/godot/editor_node.h": 0,
       "cpp/godot/gdscript_vm.cpp": 4,
       "cpp/godot/main.cpp": 0,
       "cpp/godot/main.h": 0,
       "cpp/godot/node.cpp": 0,
       "cpp/godot/node.h": 0,
-      "cpp/godot/object.cpp": 11,
+      "cpp/godot/object.cpp": 40,
       "cpp/godot/object.h": 0,
       "cpp/godot/rendering_server_default.cpp": 0,
       "cpp/godot/rendering_server_default.h": 0,
@@ -1241,13 +1241,13 @@
       "cpp/mlir/tf_tfl_translate.cc": 0
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 0,
+      "cpp/powertoys/FancyZones.cpp": 2,
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
-      "cpp/powertoys/centralized_kb_hook.cpp": 24,
+      "cpp/powertoys/centralized_kb_hook.cpp": 9,
       "cpp/powertoys/logger.cpp": 0,
-      "cpp/powertoys/main.cpp": 0,
-      "cpp/powertoys/powertoy_module.h": 1
+      "cpp/powertoys/main.cpp": 1,
+      "cpp/powertoys/powertoy_module.h": 0
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 0,
@@ -1342,13 +1342,13 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 14,
+      "csharp/roslyn/CSharpCompilation.cs": 15,
       "csharp/roslyn/CSharpSyntaxTree.cs": 2,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
-      "csharp/roslyn/LanguageParser.cs": 0,
+      "csharp/roslyn/LanguageParser.cs": 11,
       "csharp/roslyn/License.txt": 0,
       "csharp/roslyn/MethodCompiler.cs": 1,
-      "csharp/roslyn/Workspace.cs": 0
+      "csharp/roslyn/Workspace.cs": 2
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
@@ -1423,7 +1423,7 @@
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_analysis_rule_analysis_rule.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_diagnostic_diagnostic.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_context_builder.dart": 0,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 5,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": 0,
@@ -1451,7 +1451,7 @@
       "dart/flutter/editable_text.dart": 0,
       "dart/flutter/events.dart": 0,
       "dart/flutter/framework.dart": 0,
-      "dart/flutter/navigator.dart": 4,
+      "dart/flutter/navigator.dart": 0,
       "dart/flutter/object.dart": 0,
       "dart/flutter/semantics.dart": 0,
       "dart/flutter/theme_data.dart": 0
@@ -1601,18 +1601,18 @@
       "embedded_python/SOURCES.md": 0
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 1,
-      "embedded_python/meow_turtle/app.py": 1,
+      "embedded_python/meow_turtle/actuators.py": 7,
+      "embedded_python/meow_turtle/app.py": 42,
       "embedded_python/meow_turtle/bldc_driver.py": 0,
       "embedded_python/meow_turtle/boot.py": 0,
       "embedded_python/meow_turtle/diagnostics.py": 0,
-      "embedded_python/meow_turtle/logging.py": 1,
+      "embedded_python/meow_turtle/logging.py": 3,
       "embedded_python/meow_turtle/meowprotocol.py": 0,
       "embedded_python/meow_turtle/mpu6050.py": 0,
       "embedded_python/meow_turtle/ota.py": 0,
       "embedded_python/meow_turtle/pio_programs.py": 0,
-      "embedded_python/meow_turtle/sensors.py": 1,
-      "embedded_python/meow_turtle/tester.py": 0,
+      "embedded_python/meow_turtle/sensors.py": 2,
+      "embedded_python/meow_turtle/tester.py": 2,
       "embedded_python/meow_turtle/tsl2591.py": 0,
       "embedded_python/meow_turtle/vibration_driver.py": 0
     },
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 25,
       "go/core/mutex.go": 3,
       "go/core/proc.go": 68,
-      "go/core/server.go": 76,
+      "go/core/server.go": 77,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
@@ -2071,7 +2071,7 @@
       "groovy/spock_specs/org_spockframework_docs_datadriven_v6_MathSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_datadriven_v7_MathSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": 0,
-      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": 0,
+      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": 1,
       "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": 0,
@@ -2392,7 +2392,7 @@
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
-      "javascript/jquery/deferred.js": 2,
+      "javascript/jquery/deferred.js": 0,
       "javascript/jquery/event.js": 0,
       "javascript/jquery/tokenize.js": 0
     },
@@ -2678,7 +2678,7 @@
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Call.kt": 0,
-      "kotlin/okhttp/Dispatcher.kt": 16,
+      "kotlin/okhttp/Dispatcher.kt": 11,
       "kotlin/okhttp/LICENSE.txt": 0,
       "kotlin/okhttp/OkHttp.android.kt": 0,
       "kotlin/okhttp/OkHttp.jvm.kt": 0,
@@ -3153,11 +3153,11 @@
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 0,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 0,
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 0,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 0,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 7,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 2,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 4,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 9,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 4,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 6,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 5,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 0,
@@ -4066,8 +4066,8 @@
       "rust/bevy/LICENSE-MIT": 0,
       "rust/bevy/bevy_ecs_macros.rs": 0,
       "rust/bevy/bevy_ecs_query.rs": 0,
-      "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 10,
+      "rust/bevy/bevy_ecs_table.rs": 2,
+      "rust/bevy/bevy_ecs_world.rs": 8,
       "rust/bevy/bevy_reflect_path.rs": 0,
       "rust/bevy/bevy_render_phase.rs": 0,
       "rust/bevy/bevy_schedule_graph.rs": 0
@@ -4083,14 +4083,14 @@
       "rust/holylang/compile.rs": 0,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 1,
-      "rust/holylang/semantic.rs": 1,
-      "rust/holylang/transpiler.rs": 1
+      "rust/holylang/parser.rs": 0,
+      "rust/holylang/semantic.rs": 0,
+      "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 4,
+      "rust/serde/serde_core_de_impls.rs": 0,
       "rust/serde/serde_core_de_mod.rs": 0,
       "rust/serde/serde_core_macros.rs": 0,
       "rust/serde/serde_derive_de.rs": 0,
@@ -4119,7 +4119,7 @@
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
-      "rust/tokio/tokio_mpsc_bounded.rs": 55,
+      "rust/tokio/tokio_mpsc_bounded.rs": 5,
       "rust/tokio/tokio_named_pipe.rs": 0,
       "rust/tokio/tokio_udp.rs": 0
     },
@@ -4164,12 +4164,12 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 0,
-      "scala/kafka/KafkaApis.scala": 1,
-      "scala/kafka/KafkaRaftManager.scala": 4,
-      "scala/kafka/LogManager.scala": 14,
+      "scala/kafka/KafkaApis.scala": 4,
+      "scala/kafka/KafkaRaftManager.scala": 1,
+      "scala/kafka/LogManager.scala": 12,
       "scala/kafka/Partition.scala": 11,
-      "scala/kafka/ReplicaManager.scala": 6,
-      "scala/kafka/SocketServer.scala": 35
+      "scala/kafka/ReplicaManager.scala": 7,
+      "scala/kafka/SocketServer.scala": 41
     },
     "scheme": {
       "scheme/SOURCES.md": 0
@@ -4228,7 +4228,7 @@
       "shell/brew/brew": 0,
       "shell/brew/brew.rb": 0,
       "shell/brew/cask.rb": 0,
-      "shell/brew/download_strategy.rb": 1,
+      "shell/brew/download_strategy.rb": 2,
       "shell/brew/formula.rb": 0,
       "shell/brew/formula_installer.rb": 0,
       "shell/brew/sandbox.rb": 0
@@ -4506,7 +4506,7 @@
       "solidity/openzeppelin/ERC2771Forwarder.sol": 0,
       "solidity/openzeppelin/Governor.sol": 0,
       "solidity/openzeppelin/Proxy.sol": 0,
-      "solidity/openzeppelin/ReentrancyGuard.sol": 1,
+      "solidity/openzeppelin/ReentrancyGuard.sol": 0,
       "solidity/openzeppelin/StorageSlot.sol": 0
     },
     "solidity/openzeppelin_tokens": {

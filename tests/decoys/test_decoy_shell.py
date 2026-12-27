@@ -1,8 +1,8 @@
 """SOP-002-v1 gap-cell decoy suite for POSIX/Bash shell (#8863).
 
 Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
-Covers the four code-stream families that had no decoy row before this suite: comprehensions,
-dependency_injection, safety, state_mutation. Every check runs through the real
+Covers the three code-stream families that had no decoy row before this suite: comprehensions,
+safety, state_mutation. Every check runs through the real
 Prism.split_streams() + StructuralExtractor.splice() pipeline. Measurement only: no rule or
 engine change; every leak found is pinned with a strict xfail that names its issue.
 
@@ -58,7 +58,6 @@ def _xf(issue: int | None) -> list:
 # Authentic positive control per family (Req C).
 SHELL_FAMILIES: dict[str, str] = {
     "comprehensions": "for i in {1..5}; do",
-    "dependency_injection": "target=${1:-production}",
     "safety": "set -euo pipefail",
     "state_mutation": "retries=0",
 }
@@ -72,14 +71,6 @@ BRANCH_POSITIVES: dict[str, dict[str, str]] = {
         "{N,M}": "for i in {1,5}; do",
         "{N..M..S}": "for i in {1..10..2}; do",
         "{a..z}": "for c in {a..z}; do",
-    },
-    "dependency_injection": {
-        "${1:-x}": "target=${1:-production}",
-        "${2:-x}": "region=${2:-staging}",
-        "command -v": "command -v git >/dev/null",
-        "type -p": "type -p git",
-        "${1:-a-b-1}": "region=${1:-us-east-1}",
-        "${1:-/path}": "dir=${1:-/tmp}",
     },
     "safety": {
         "set -e": "set -e",
@@ -179,11 +170,16 @@ def test_shell_hash_inside_a_word_is_not_a_comment(family: str, prefix: str):
 @pytest.mark.parametrize("family", sorted(SHELL_FAMILIES))
 def test_shell_here_document_body_is_a_string_and_is_masked(family: str):
     """A here-document body is a string, and a keyword inside it does not count (the `outside_literals` default)."""
-    # `dependency_injection`'s evidence is a `${N:-default}` expansion: in an unquoted here-document it is a live hole (code, delimiters
-    # included, #9659 follow-up); in a quoted one it is text
-    unquoted = 1 if family == "dependency_injection" else 0
-    assert _hits(family, "cat <<EOF\n" + SHELL_FAMILIES[family] + "\nEOF\n") == unquoted
+    assert _hits(family, "cat <<EOF\n" + SHELL_FAMILIES[family] + "\nEOF\n") == 0
     assert _hits(family, "cat <<'EOF'\n" + SHELL_FAMILIES[family] + "\nEOF\n") == 0
+
+
+def test_shell_default_expansion_in_a_string_is_a_live_hole():
+    """`${N:-x}` expands inside double quotes and an unquoted here-document (code, #9659), not inside single quotes."""
+    assert _hits("safety", 'echo "target=${1:-production}"\n') == 1
+    assert _hits("safety", "cat <<EOF\ntarget=${1:-production}\nEOF\n") == 1
+    assert _hits("safety", "echo 'target=${1:-production}'\n") == 0
+    assert _hits("safety", "cat <<'EOF'\ntarget=${1:-production}\nEOF\n") == 0
 
 
 @pytest.mark.parametrize("family", sorted(SHELL_FAMILIES))
@@ -198,9 +194,7 @@ def test_shell_colon_quote_pseudo_comment_is_a_masked_string(family: str):
 @pytest.mark.parametrize("family", sorted(SHELL_FAMILIES))
 def test_shell_keyword_in_a_string_is_masked(family: str):
     """A keyword inside a string does not count for any family (the `outside_literals` default)."""
-    # a `${N:-default}` expansion inside double quotes is a live hole (code); the same text in single quotes is a string
-    expected = 1 if family == "dependency_injection" else 0
-    assert _hits(family, 'echo "' + SHELL_FAMILIES[family] + '"\n') == expected
+    assert _hits(family, 'echo "' + SHELL_FAMILIES[family] + '"\n') == 0
     assert _hits(family, "echo '" + SHELL_FAMILIES[family] + "'\n") == 0
 
 
@@ -237,16 +231,6 @@ _BOUNDARY: list[tuple[str, str]] = [
     ("comprehensions", "echo {1..}"),
     ("comprehensions", "echo {a..zz}"),
     ("comprehensions", "echo {1...5}"),
-    # dependency_injection
-    ("dependency_injection", "my_command -v git"),
-    ("dependency_injection", "mycommand -v git"),
-    ("dependency_injection", "command -vx git"),
-    ("dependency_injection", "my_type -p git"),
-    ("dependency_injection", "mytype -p git"),
-    ("dependency_injection", "type -pa git"),
-    ("dependency_injection", "target=${11:-production}"),
-    ("dependency_injection", "target=${10:-production}"),
-    ("dependency_injection", "target=${3:-production}"),
     # safety
     ("safety", "my_set -e"),
     ("safety", "reset -e"),
@@ -281,11 +265,6 @@ def test_shell_identifier_boundaries(family: str, src: str):
         ("comprehensions", "awk '{print $1}' file"),
         ("comprehensions", "echo ${x:1:2}"),
         ("comprehensions", "{ echo a; echo b; }"),
-        # dependency_injection: other positional defaults, other `command`/`type` options, other default operators
-        ("dependency_injection", "command -V git"),
-        ("dependency_injection", "type -t git"),
-        ("dependency_injection", "target=${1:=production}"),
-        ("dependency_injection", "target=$1"),
         # safety: tracing, positional reset and disabling are not defensive; substring/alternate expansions are not defaults
         ("safety", "set -x"),
         ("safety", 'set -- "$@"'),

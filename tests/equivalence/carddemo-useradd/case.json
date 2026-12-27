@@ -517,6 +517,29 @@
    "why": "#4628 (det-port mutants db8756432e, 3037cbe397, 8b0da6beda, 02fccc9882, 08a89a0b5f): PF3's XCTL back to the admin menu fails -- the task abends"
   },
   {
+   "name": "pf3-linked-entry-no-area",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CU01",
+    "CDEMO-FROM-PROGRAM": "COUSR01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COUSR1A": {
+     "FNAMEI": "GRACE",
+     "LNAMEI": "HOPPER",
+     "USERIDI": "USER0099",
+     "PASSWDI": "COBOL123",
+     "USRTYPEI": "U"
+    }
+   },
+   "link_entry": true,
+   "dto_entry": true,
+   "why": "#11193: PF3 entered by handleLink(request, byte[]) with the typed request and no area: lastLinkBytes() of COUSR01C must answer null"
+  },
+  {
    "name": "full-commarea-carried",
    "aid": "DFHPF5",
    "commarea": {

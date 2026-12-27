@@ -74,7 +74,7 @@ _RUST_SIMPLE_CASES = [
     ("panics_and_aborts", 'panic!("oops")', "let x = 1;"),
     ("thread_sleeps", "std::thread::sleep(d)", "let x = 1;"),
     ("bitwise_ops", "x << 2", "let x = 1;"),
-    ("sync_locks", "Mutex::new(x)", "let x = 1;"),
+    ("sync_locks", "m.lock().unwrap();", "Mutex::new(x)"),
     ("immutability_locks", "const X: i32 = 1;", "let x = 1;"),
     ("cleanup", "drop(x)", "let x = 1;"),
     ("encapsulation", "pub(crate) fn foo() {}", "fn foo() {}"),

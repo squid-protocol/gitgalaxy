@@ -295,6 +295,7 @@ CASES = {
     ),
     "php": (
         [
+            "unset($a['b']);",  # #12170: takes an entry out of a live array
             "$x = 5;",
             "$this->count = 1;",
             "$tax_query[] = array();",
@@ -330,7 +331,7 @@ CASES = {
             "$this->sort($a);",
             "Arr::sort($a);",
             "function sort($a) {",
-            "unset($a['b']);",  # `cleanup`'s token (contract corollary 4)
+            "unset($x);",  # destroys the variable: `cleanup`'s (contract corollary 4)
             "function sort($k)",
         ],
     ),

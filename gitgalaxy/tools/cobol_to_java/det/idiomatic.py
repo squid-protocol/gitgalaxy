@@ -37,7 +37,8 @@ Four semantics-preserving passes that make generated Java read and classify like
     item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
 12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
     ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering. (In)equality of two ``UPPER-CASE`` /
-    ``LOWER-CASE`` / ``TRIM`` results is ``equals`` too, where both have one width or both are trimmed.
+    ``LOWER-CASE`` / ``TRIM`` results is ``equals`` too, where both have one width or both are trimmed; one width against
+    a trimmed text is ``equals`` of ``String.format`` padding the trimmed one to that width.
 13. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
@@ -777,8 +778,9 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
 
     (In)equality also takes a side that is a function's result (the translator then calls ``compareText(a, b)``): ``UPPER-CASE`` / ``LOWER-CASE`` keep their argument's
     length (of a lifted item, or ``Cobol.text`` of a ``PIC X`` item, a group or its ``pack_x()``), and two ``TRIM`` results (a case change around them or
-    not) end in no space, so padding the shorter one never makes them equal. A trimmed result against a fixed width is
-    kept."""
+    not) end in no space, so padding the shorter one never makes them equal. Against a fixed width, the trimmed result is
+    padded to it by ``String.format``, which keeps a longer one whole: it ends in no space, so it is unequal both
+    ways."""
     texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
 
     sized = {name: width for name, (width, _) in _byte_info(java).items()}
@@ -815,7 +817,12 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
                 return None if literal[1].endswith(" ") else f"{a}.equals({b})"
             fitted = _fitted_literal(literal[1], width)
             return None if fitted is None else f'{a}.equals("{fitted}")'
-        return f"{a}.equals({b})" if length(b) == width else None
+        other = length(b)
+        if isinstance(width, int) and other == "trimmed":
+            return f'{a}.equals(String.format("%-{width}s", {b}))'
+        if width == "trimmed" and isinstance(other, int):
+            return f'String.format("%-{other}s", {a}).equals({b})'  # the order of evaluation is kept
+        return f"{a}.equals({b})" if other == width else None
 
     def item_ordering(args: list[str]) -> str | None:
         other = item(args[0], args[1])
@@ -2295,7 +2302,13 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
 
     A numeric-edited item (#11689) is filled with the byte too, except that ZEROS is edited: ``_edited_zero`` gives the
     text for the PICTUREs it reads (``+99999`` is ``+00000``). Another PICTURE, a COMP-1 / COMP-2 receiver (the runtime
-    converts) and every other receiver are kept."""
+    converts) and every other receiver are kept.
+
+    ``Cobol.moveAll("lit", b, CS);`` (MOVE ALL literal) is rewritten the same way for a plain printable ASCII literal.
+    Into bytes of fixed width the runtime repeats it from the left and cuts at the width. Into a DISPLAY integer an
+    all-digit literal is repeated so that it ends at the right edge (ALL "12" into ``9(5)`` is ``21212``), with the
+    positive sign if signed. A scaled, edited, packed or binary receiver, another literal into a number and an empty
+    literal are kept."""
     info = _byte_info(java)
     zoned = _zoned_items(java)
     converted = {
@@ -2343,7 +2356,25 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
         value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'
         return f"{args[1]}.putRaw({value}.getBytes(CS))"
 
+    def plain_all(args: list[str]) -> str | None:
+        literal = _PLAIN_LITERAL.fullmatch(args[0])
+        if literal is None or not literal[1]:
+            return None
+        text = literal[1]
+        spec = _receiver_byte(args[1], "", info)
+        if spec is not None:
+            width = spec[0]
+            value = (text * width)[:width]
+        elif (number := _zoned_receiver(args[1], zoned)) and not number[1] and re.fullmatch("[0-9]+", text):
+            digits, _, signed, leading, separate = number
+            value = _positive_zoned((text * digits)[-digits:], signed, leading, separate and signed)
+        else:
+            return None
+        return f'{args[1]}.putRaw("{value}".getBytes(CS))'
+
     java, count = _rewrite_statements(java, "Cobol.moveFigurative(", plain)
+    java, filled_all = _rewrite_statements(java, "Cobol.moveAll(", plain_all)
+    count += filled_all
     if packed:
         java = _add_helper(java, _PACKED_ZERO_HELPER)
     return (_add_helper(java, _HIGH_VALUES_HELPER) if filled_high else java), count

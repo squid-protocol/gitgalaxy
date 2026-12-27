@@ -312,7 +312,8 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc: Explicit heap generation inside arrays or structs.
         "memory_alloc": re.compile(r"\b(new)\b"),
         # 37. inline_asm: Bare Metal Yul integration.
-        "inline_asm": re.compile(r"\bassembly\s*\{"),
+        # #12132: with its flags `("memory-safe")` or dialect `"evmasm"`.
+        "inline_asm": re.compile(r"\bassembly\s*+(?:\([^()\n]{0,80}\)\s*+|\"[^\"\n]{0,40}\"\s*+)?\{"),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics. (Hardhat console logging).
         "telemetry": re.compile(r"\b(console\.log[a-zA-Z0-9_]*)\b"),
@@ -326,8 +327,9 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": None,
         # 43. bitwise_ops (Bitwise Operations) Bitwise operations for gas optimization.
         "bitwise_ops": re.compile(r"<<|>>|\^|~|(?<!&)&(?!&)|(?<!\|)\|(?!\|)"),
-        # 44. sync_locks (Resource Management & Stability) Native Reentrancy guards.
-        "sync_locks": re.compile(r"\b(nonReentrant)\b"),
+        # 44. sync_locks (Resource Management & Stability)
+        # #12132: the EVM runs one thread; `nonReentrant` refuses a re-entrant call and is `safety`'s. Stated absence.
+        "sync_locks": None,
         # 45. immutability_locks (Immutability (const/readonly/final)) Gas-saving immutability constraints.
         "immutability_locks": re.compile(
             r"\b(constant|immutable)\b"

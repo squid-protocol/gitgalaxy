@@ -452,10 +452,8 @@ id = "CALL-C-021"
 kind = "call"
 title = "call in a function with a macro around its return type"
 shape = "call:name+in-fn"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app/main.c:main -> app/util.c:util"]
-observed = []
 [case.files]
 "app/util.h" = "int util(int x);\nint other(int x);\n"
 "app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
@@ -502,3 +500,15 @@ observed = []
 "app/util.h" = "int util(int x);\nint other(int x);\n"
 "app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
 "app/main.c" = "#include \"util.h\"\n\nint main(void) {\n    int (*fp)(int) = util;\n    return (*fp)(\n        1);\n}\n"
+
+[[case]]
+id = "CALL-C-025"
+kind = "call"
+title = "call in a function whose return type is a macro over a pointer type"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["app/main.c:label -> app/util.c:util"]
+[case.files]
+"app/util.h" = "int util(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\n"
+"app/main.c" = "#include \"util.h\"\n#define EXPORT(t) t\n\nEXPORT(const char *)\nlabel(void)\n{\n    util(1);\n    return \"x\";\n}\n"

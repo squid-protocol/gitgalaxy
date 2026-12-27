@@ -30,6 +30,8 @@ from .javascript import (
     _JS_CONVERSION_CALL,
     _JS_NOT_MEMBER,
     _JS_PARAMS,
+    _JS_RELEASE_CALLS,
+    _JS_SYNC_CALLS,
     _LVALUE,
     _NAME,
     _js_calls_out_pre_shield,
@@ -998,7 +1000,9 @@ DEFINITION: dict[str, Any] = {
             # anything else `<Foo>x` is a cast (explicit_casts' construct)
             r"(?<=[\w$])<\s*[A-Z][^>]{0,500}+>|"
             r"<(?=\s*[A-Z](?:=>|[^<>=]|=(?!>)|<(?:=>|[^<>=]|=(?!>)){0,200}+>){0,300}+>[ \t]*\()|"
-            r"\bextends\b(?=[^\n;{]*\?)|\b(?:keyof|infer|Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)\b"
+            # #12132: `keyof` derives a type without a list, and a utility name counts only with its `<`: one hit, not two.
+            r"\bextends\b(?=[^\n;{]*\?)|\binfer\b"
+            r"|\b(?:Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)<"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
@@ -1184,17 +1188,18 @@ DEFINITION: dict[str, Any] = {
             r"(?=[ \t]+(?!(?:null|undefined|void|never|unknown|any|string|number|boolean|object|bigint|symbol|true|false)\b)[\w(~!$])"
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|Atomics\.lock|Atomics\.wait)\b",
-            re.I,
-        ),
+        "sync_locks": re.compile(_JS_SYNC_CALLS),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\breadonly\b|\bObject\.(?:freeze|seal)\b|\bas[ \t]+const\b"
         ),  # #2772 C1: `const` is the ordinary binding; `readonly`, `as const` and the runtime lock calls are the added forms
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?:clearTimeout|clearInterval|removeEventListener)\s*\(|\b(?<!function )(?:dispose|close|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            _JS_RELEASE_CALLS
+            + r"|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            + _TS_NOT_DECL
+            + r"|(?<!function )\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\((?![^()\n]*\)[ \t]*[:{])",
+            re.M,
         ),  # #2888 C1: `dispose(): void;` / `dispose() {` declare; C5: .delete( is state_mutation\'s (#2765)
         # 47. encapsulation (Private Scope: private/static/_name)
         # `#` needed its own un-bounded branch: \b#\b can only match when

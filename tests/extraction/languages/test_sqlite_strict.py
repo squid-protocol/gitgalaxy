@@ -78,7 +78,6 @@ _SQLITE_SIMPLE_CASES = [
     ("thread_sleeps", "PRAGMA busy_timeout = 5000;", "PRAGMA foreign_keys = ON;"),
     ("bitwise_ops", "SELECT x >> 2;", "SELECT x + 2;"),
     ("sync_locks", "BEGIN EXCLUSIVE;", "BEGIN;"),
-    ("immutability_locks", "CREATE TABLE t (id INTEGER) STRICT;", "CREATE TABLE t (id INTEGER);"),
     ("cleanup", "VACUUM;", "SELECT 1;"),
     ("encapsulation", "CREATE TEMP TABLE staging (id INTEGER);", "CREATE TABLE staging (id INTEGER);"),
     ("listeners", "CREATE TRIGGER trg BEFORE INSERT ON t BEGIN SELECT 1; END;", "CREATE TABLE t (id INTEGER);"),
@@ -447,7 +446,6 @@ def test_sqlite_ambiguity_sweep_shared_literals_are_not_bugs():
     """
     structural_boundaries = SQLITE_RULES["structural_boundaries"]
     safety = SQLITE_RULES["safety"]
-    immutability_locks = SQLITE_RULES["immutability_locks"]
     io = SQLITE_RULES["io"]
     func_start = SQLITE_RULES["func_start"]
     api = SQLITE_RULES["api"]
@@ -461,7 +459,6 @@ def test_sqlite_ambiguity_sweep_shared_literals_are_not_bugs():
     strict_table = "CREATE TABLE t (id INTEGER) STRICT;"
     assert structural_boundaries.search(strict_table)
     assert safety.search(strict_table)
-    assert immutability_locks.search(strict_table)
 
     select_stmt = "SELECT * FROM t;"
     assert structural_boundaries.search(select_stmt)

@@ -26,7 +26,8 @@ POSITIVE = {
         "d.isoformat()",
         "time.time()",
     ],
-    "sync_locks": ["lock = threading.Lock()", "self.acquire()", "self.release()", "cond = Condition()"],
+    # #12170: creating a lock (`threading.Lock()`, `Condition()`) is not a site (owner ruling 2026-12-26)
+    "sync_locks": ["with self._lock:", "self.acquire()", "self.release()", "cond.notify_all()"],
     "io": [
         "open(p)",
         "f.read(4)",
@@ -46,7 +47,12 @@ NEGATIVE = {
     "high_risk_execution": ["self.exit(1)", "platform.system()"],
     "thread_sleeps": ["x = sleeper"],
     "time_date_logic": ["time.sleep(1)", "parts = time.split()"],
-    "sync_locks": ["class Event(BaseModel):", "x.release(code)", 'log.warn("Bus Lock Detected")'],
+    "sync_locks": [
+        "lock = threading.Lock()",
+        "class Event(BaseModel):",
+        "x.release(code)",
+        'log.warn("Bus Lock Detected")',
+    ],
     "io": [
         "self.open = True",
         "pool['open']",

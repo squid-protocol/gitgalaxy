@@ -25,7 +25,7 @@ SCENARIOS = [
     "first-entry-no-commarea", "entered-from-menu-no-account", "entered-from-menu-with-account", "enter-no-account",
     "enter-account-not-numeric", "enter-account-one-page", "enter-account-single-detail", "enter-account-two-pages",
     "enter-account-without-summary", "enter-account-not-in-xref", "enter-account-fifty-details", "select-row-1",
-    "select-row-3", "select-row-5", "select-lowercase", "select-invalid-code", "pf3-to-menu", "pf3-no-caller",
+    "select-row-3", "select-row-5", "select-lowercase", "select-invalid-code", "pf3-to-menu", "pf3-no-caller", "pf3-linked-entry-no-area",
     "pf7-at-top", "pf8-to-page-two", "pf8-at-bottom", "pf8-no-last-key", "pf7-from-page-two", "pf5-invalid-key",
     "read-xref-io-error", "read-acct-io-error", "read-cust-io-error",
     "enter-gu-system-error", "enter-gnp-system-error", "enter-gnp-end-of-db-mid-page", "pf8-reposition-system-error",

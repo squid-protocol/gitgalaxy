@@ -67,6 +67,10 @@ def _reads(method):
     return wrapper
 
 
+def _all_digits(text) -> bool:
+    return isinstance(text, str) and bool(text) and set(text) <= set("0123456789")
+
+
 class LiftViolation(Exception):
     """Lifted items (det-port B3: typed Java fields instead of byte storage) used where only their bytes will do:
     the caller lifts them no more and translates again."""
@@ -1627,7 +1631,15 @@ class Gen:
             return set(range(min(size, widths.get(s.data["from"], 0))))
         src = s.data["from"]
         if isinstance(src, E.Fig):
-            return set(range(size)) if src.kind == "ZEROS" else set()
+            digits = src.kind == "ZEROS" or (src.kind == "ALL" and _all_digits(src.all_literal))
+            return set(range(size)) if digits else set()
+        if isinstance(src, E.Lit):
+            # IBM: to a group the move copies the literal's characters as written, left-justified, then spaces
+            text = src.value if isinstance(src.value, str) else src.text
+            # a signed literal's sign is not moved, so its digits do not sit where it spells them: refused
+            if not isinstance(src.value, str) and not _all_digits(text):
+                return set()
+            return {i for i, c in enumerate((text or "")[:size]) if _all_digits(c)}
         if not isinstance(src, E.Func) or src.name != "CURRENT-DATE":
             return set()
         # IBM's 21 characters: 16 of date and time, the sign of the zone's difference from GMT, its hours and minutes

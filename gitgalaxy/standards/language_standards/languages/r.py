@@ -177,7 +177,7 @@ DEFINITION: dict[str, Any] = {
             r"(?<![\w.$@])(?:vector|numeric|integer|character|logical|double)\([ \t]*(?:\d|length\(|[\"']"
             r"|mode)|(?<![\w.$@])(?:object\.size|tracemem|mem_used)\("
         ),
-        "inline_asm": re.compile(r"(?<![\w.$@])(?:cppFunction|sourceCpp|evalCpp|cfunction)\("),
+        "inline_asm": None,  # #12095: `cppFunction(` compiles C++, it embeds no machine code. Stated absence.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         "telemetry": re.compile(
             r"(?<![\w.$@])(?:message|warning|packageStartupMessage|log_(?:info|warn|error|debug|trace|fatal)"
@@ -199,7 +199,8 @@ DEFINITION: dict[str, Any] = {
             r"\bon\.exit\(|(?<![\w.$@])(?:close|unlink|rm|gc|dbDisconnect|sink|stopCluster|closeAllConnections"
             r"|dev\.off|file\.remove)\("
         ),
-        "encapsulation": re.compile(r"^[ \t]*(?:private|public|active)[ \t]*=[ \t]*list\(", re.M),
+        # #12132 (C3): R6's `public` list never counts, and neither does `active`, whose bindings are public fields.
+        "encapsulation": re.compile(r"^[ \t]*private[ \t]*=[ \t]*list\(", re.M),
         "listeners": re.compile(
             r"(?<![\w.$@])(?:serverSocket|socketAccept|startServer|runServer|runApp|later|run_now)\(|\bhttpuv::\w+"
         ),
@@ -227,6 +228,8 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"\b(?:reticulate|rJava|httr2?|curl|RCurl|processx|rzmq|mirai|crew)::\w+"
             r"|(?<![\w.$@])(?:\.jcall|\.jnew|socketConnection|py_run_string|py_run_file|GET|POST|PUT|DELETE|PATCH"
+            # #12131: Rcpp / inline compile C or C++ source and bind its functions: a foreign-function bridge
+            r"|cppFunction|sourceCpp|evalCpp|cfunction"
             r"|system2?)\("
         ),
         "system_config_mutation": re.compile(

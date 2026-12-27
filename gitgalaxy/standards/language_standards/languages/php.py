@@ -279,6 +279,8 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]{1,100})?(?:->|::)(?:\$?[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*|\{[^{}\n]{0,80}\})"
             r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*[ \t]*(?:[-+*./%&|^]|\?\?)?=(?![=>])"
+            # #12170: `unset($a[$k])` takes an entry out of a live array (owner 2026-12-26; cleanup contract C5b)
+            r"|(?<![>:$\w])unset[ \t\n]*\([ \t\n]*\$\w{1,80}(?:(?:->|::\$?)\w{1,80}){0,6}[ \t]*\["
             # #11125: destructuring (`list($a, $b) = v`, `[$a, $b] = v`)
             r"|(?<![>:$\w])list[ \t]*\([^()\n]{0,200}\)[ \t]*=(?![=>])"
             r"|(?:^|[;{}])[ \t]*\[[ \t]*(?:,[ \t]*)?&?\$(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,200}\][ \t]*=(?![=>])"
@@ -410,6 +412,7 @@ DEFINITION: dict[str, Any] = {
         # Magic methods, reflection, and variable variables.
         "reflection_metaprogramming": re.compile(
             r"\b(__(?:get|set|call|callStatic|invoke|destruct|clone)|Reflection(?:Class|Method|Property)|call_user_func(?:_array)?)\b|\$\$[a-zA-Z_\x80-\U0010ffff]"
+            r"|::(?:macro|mixin)[ \t]*\("  # #12131: adds methods to a class at run time (Laravel's Macroable)
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(
@@ -557,7 +560,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(mutex|lock|synchronized|Semaphore|flock|sem_acquire)\b", re.I),
+        "sync_locks": re.compile(
+            # #12170: call form; `LockInterface` as a type and a lock being created (`sem_get`) are not sites (owner ruling 2026-12-26).
+            r"\b(?:flock|sem_acquire|sem_release|apcu_cas)[ \t]*\(|->[ \t]*(?:lock|unlock|trylock|tryLock|acquire|acquireRead|synchronized)[ \t]*\("
+            r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w{0,40}->[ \t]*(?:release|block)[ \t]*\(|\bCache::lock[ \t]*\([^()\n]{0,120}\)[ \t\n]*->"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125: `final` on a class or method locks a hierarchy, not data (C2); `define(..)` is the runtime constant call.
         "immutability_locks": re.compile(
@@ -566,7 +573,14 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w$])(?<!->)(?<!::)(?<!function )define[ \t]*\("
         ),
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(unset|fclose|mysql_close|mysqli_close|PDO::null|dispose|cleanup)\b\s*\("),
+        "cleanup": re.compile(
+            # #12170: `finally {`, file and directory removal, and the extension close calls. `function close(` declares. `unset($a[$k])`
+            # takes an entry out of a live array, which is state_mutation's (C5b, owner 2026-12-26); `unset($x)` destroys the variable.
+            r"(?<!function )(?<!->)(?<!::)\b(?:fclose|pclose|proc_close|closedir|gzclose|bzclose|unlink|rmdir|imagedestroy|session_destroy|session_unset|gc_collect_cycles"
+            r"|shm_detach|shm_remove|shmop_delete|sem_remove|dispose|cleanup|(?:mysql|mysqli|curl|curl_multi|curl_share|finfo|socket|stream_socket|ftp|pg|oci|odbc|sqlite|ldap|imap)_close"
+            r"|\w{1,30}_free(?:_result)?|unset(?=[ \t\n]*\((?![ \t\n]*\$\w{1,80}(?:(?:->|::\$?)\w{1,80}){0,6}[ \t]*\[)))\b\s*\("
+            r"|(?:->|::)[ \t]*(?:close|closeCursor|disconnect|free|free_result|dispose|cleanup)[ \t]*\(|\bfinally[ \t\r\n]*\{|\b(?:File|Storage)::delete(?:Directory)?[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a php keyword (matched prose/identifiers).
         "encapsulation": re.compile(r"\b(private|protected)\b"),

@@ -71,6 +71,14 @@ child-list calls (`parent.removeChild(el)`) change state that continues to exist
 (`docs/state_mutation_rule_contract.md`), not cleanup's. What stays cleanup's is destroying or releasing the thing itself:
 a handle, connection, allocation or the external state (a file, a directory) the program owns.
 
+**C6 · Cancelling is release only when it lets go of something held (owner ruling 2026-12-26, #12170).** Cancelling a timer or a
+subscription, disconnecting an observer and invalidating a network session release what they name, so they count. Cancelling,
+aborting or killing work only to stop it (`task.cancel()`, `controller.abort()`, `process.kill()`) does not. Where one method
+name does both (`.cancel(`), the rule asks for the receiver's name (`timer`, `subscription`, `cancellable`).
+
+**PHP `unset`, Python `del` (owner ruling 2026-12-26, #12170).** `unset($a[$k])`, `del d[k]` and `xs.remove(x)` take an entry out of a
+live container, so C5b makes them `state_mutation`'s. `unset($x)` and `del x` destroy the variable and stay here.
+
 **C5 · One token, one owner.** go's `Unlock`/`RUnlock` are `sync_locks`'
 (the release half of coordination belongs to the coordination signal);
 js/ts `.delete(` is `state_mutation`'s container-mutator token (#2765) and
@@ -165,9 +173,8 @@ means the rule was already inside the contract and is untouched.
   ` CLOSE ` still matches. The remaining 389 are dominated by real
   `CLOSE <file>` statements; a statement-position anchor would need the
   #2824-style scope filter and there is no cell to move.
-- js/ts method-shorthand declarations **with parameters** (`close(fd) {`)
-  survive the empty-paren declaration lookahead; the crucible mass was the
-  empty-paren interface form, which is excluded.
+- (closed by #12170) js/ts method-shorthand declarations with parameters
+  (`close(fd) {`) are now excluded like the empty-paren form.
 - ada's bare `\bFinalize\b` would count a `procedure Finalize` declaration
   (C1) — the crucible has no ada corpus to measure against.
 - agc `DOALARM EQUALS ENDOFJOB` (an alias definition) and label-position

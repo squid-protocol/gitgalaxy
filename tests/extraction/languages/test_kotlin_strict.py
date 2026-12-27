@@ -138,7 +138,7 @@ _KOTLIN_SIMPLE_CASES = [
     ("panics_and_aborts", 'throw RuntimeException("err")', "val result = compute()"),
     ("thread_sleeps", "delay(1000)", "Thread.currentThread().name"),
     ("bitwise_ops", "a xor b", "val valid = a && b"),
-    ("sync_locks", "val mutex = Mutex()", "val lockPosition = getDoorState()"),
+    ("sync_locks", "mutex.withLock { n++ }", "val mutex = Mutex()"),
     ("immutability_locks", "const val X = 5", "val x = 5"),  # #2772 C1: `val` is the ordinary binding
     ("cleanup", "conn.close()", "conn.closeQuietly()"),
     ("encapsulation", "private val x = 5", "public val x = 5"),

@@ -101,6 +101,7 @@ Owner rulings applied (the case keeps its xfail only where a question is still o
 - Q10 `producer.send(new ProducerRecord(..))` counts once: events a4, m2 pass unchanged; the first set's events p8_oq (k=1) passes.
 - Q15 `<K, V> K f(Map<K, V> m)` counts two sites: generics m1 expected 3 -> 4 (the author's guess went against the ruling).
 - Q16 `future.join()` / `future.get()` is not a concurrency site: concurrency a7 expected 1 -> 0; the first set's concurrency p9_oq (`future.get()`) expected 1 -> 0 for the same ruling.
+- Later ruling, 2026-12-26 (#12132): the diamond `new ArrayList<>()` is not a generics site. The holdout cases a3, a9, m1, m2 and m3 already expected that; the first set's generics p8_oq expected 1 -> 0.
 
 Scores (the planted runner, dry for the holdout, `--write` for the first set):
 

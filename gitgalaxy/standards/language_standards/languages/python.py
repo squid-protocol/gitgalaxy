@@ -418,7 +418,9 @@ DEFINITION: dict[str, Any] = {
             + r"(?:\."
             + _NAME
             + r"|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)[ \t]*\(",
+            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|extend|update|pop|remove|insert|clear)[ \t]*\("
+            # #12170: `del d[k]` takes an entry out of a live container (cleanup contract C5b); `del x` unbinds, and is cleanup's
+            r"|\bdel[ \t]+[\w.]{1,100}[ \t]*\[",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -666,7 +668,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(?:Lock|RLock|Semaphore|BoundedSemaphore|Condition)[ \t]*\(|\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)"
+            # #12170: acquire / release, `with <lock>:`, a file lock, and waiting on or signalling a condition, event or barrier. Creating a lock is
+            # not a site (owner ruling 2026-12-26). `.wait(` is also a process's, so it needs the primitive's name; `with block:` is not a lock.
+            r"(?<![pP]ool)\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)|\bfcntl\.(?:flock|lockf)[ \t]*\(|\bfcntl\.fcntl[ \t]*\([^()\n]{0,120}\bF_(?:OFD_)?SETLK|\bmsvcrt\.locking[ \t]*\(|\.notify_all[ \t]*\("
+            r"|\bwith[ \t]+(?:[\w.]{0,100}[._])?(?:r?lock|mutex|sem|semaphore|cond|condition|\w{0,60}(?:Lock|Mutex|Semaphore|Condition))\d{0,3}(?:_\w{1,40})?(?:\[[^\]\n]{0,80}\]|\([^()\n]{0,120}\))?[ \t]*(?:[:,]|as\b)"
+            r"|(?:[eE]vent|[cC]ond(?:ition)?|[bB]arrier|[lL]atch|\bcv|_cv|not_empty|not_full)\w{0,20}\.(?:wait|wait_for|notify)[ \t]*\(|[eE]vent\w{0,20}\.set[ \t]*\([ \t]*\)"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125: the frozen types count at their call, not as a type name (`x: frozenset[str]`, `isinstance(x, frozenset)`).
@@ -676,10 +682,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?<!def )(close|__exit__|shutdown|cleanup|rmtree|unlink|rmdir|removedirs|remove)\b\s*\("
+            r"\b(?<!def )(close|__exit__|shutdown|dispose|cleanup|rmtree|unlink|rmdir|removedirs|(?:(?<=\bos\.)|(?<![\w.]))remove)\b\s*\("
             # #8862 cleanup contract: also the openers of a guaranteed-teardown region (`with x:` / `with f(..)`,
             # `finally:`) and the `del` statement, not only the call forms
-            r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bfinally\s*:|\bdel\s+[\w.\[(]"
+            r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bfinally\s*:|\bdel\s+(?![\w.]{1,100}[ \t]*\[)[\w.\[(]"
         ),  # #2888 C1: `def close(self):` declares (embedded_python twin)
         # 47. encapsulation (Private Scope: private/static/_name)
         # Captures protected/private members via underscore convention.

@@ -91,7 +91,7 @@
         {
           "name": "coroutine.lua",
           "path": "lua/cosmopolitan/coroutine.lua",
-          "value": 99.9999
+          "value": 100.0
         }
       ],
       "lowest": [

@@ -22,7 +22,7 @@ def _rule():
         "with open(p) as f:",
         "with lock:",
         "    finally:",
-        "del cache[key]",
+        "del cache",
         "shutil.rmtree(tmp)",
         "path.unlink()",
         "conn.close()",
@@ -32,6 +32,9 @@ def test_cleanup_forms_count(line):
     assert _rule().search(line)
 
 
-@pytest.mark.parametrize("line", ["def close(self):", "return without delay", "# deal with the rest of it"])
+@pytest.mark.parametrize(
+    "line",
+    ["def close(self):", "del cache[key]", "items.remove(x)", "return without delay", "# deal with the rest of it"],
+)
 def test_non_cleanup_text_does_not(line):
     assert not _rule().search(line)

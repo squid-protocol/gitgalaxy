@@ -592,7 +592,7 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(
             r"\.subscribe\(|\.on\(|\baddEventListener\b"
-            + r"|\bSignal\.trap\b|(?<![\w.:])trap[ \t]*\(?[ \t]*['\":]|\bat_exit\b|\.add_observer\b|\.psubscribe\b|(?<!def )\bstream_(?:from|for)\b"
+            + r"|\bSignal\.trap\b|(?<![\w.:])trap[ \t]*(?:\([ \t]*)?['\":]|\bat_exit\b|\.add_observer\b|\.psubscribe\b|(?<!def )\bstream_(?:from|for)\b"
             r"|\bListen\.to\b"
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)

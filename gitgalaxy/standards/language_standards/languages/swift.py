@@ -353,7 +353,7 @@ DEFINITION: dict[str, Any] = {
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
             # #12170: starting, scheduling or awaiting work, not a type in a signature (`Task<T, Error>`, `Sendable`, `MainActor`)
-            r"\b(?:async|await)\b|\bTask(?:\.detached|\.immediate)?[ \t]*(?:\([^()\n]{0,100}\))?[ \t]*\{|\bwith\w{0,20}TaskGroup[ \t]*\("
+            r"\b(?:async|await)\b|\bTask(?:\.detached|\.immediate)?[ \t]*(?:\([^()\n]{0,100}\)[ \t]*)?\{|\bwith\w{0,20}TaskGroup[ \t]*\("
             r"|\.addTask(?:UnlessCancelled)?\b|\.asyncAfter[ \t]*\(|\bTimer\.(?:scheduledTimer|publish)[ \t]*\(|\.addOperations?\b"
             r"|\bThread\.detachNewThread\b|\bThread[ \t]*(?:\{|\([ \t]*block:)|\.concurrentPerform[ \t]*\(|[gG]roup\w{0,20}\.wait[ \t]*\([ \t]*\)"
         ),

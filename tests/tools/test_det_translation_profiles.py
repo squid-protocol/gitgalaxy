@@ -4,6 +4,7 @@ the same profile the published Java uses."""
 
 from __future__ import annotations
 
+import ast
 import sys
 from pathlib import Path
 
@@ -14,7 +15,12 @@ import det_survey as ds  # noqa: E402
 
 def test_survey_profile_maps_to_translate_options() -> None:
     prog = Path("/corpus/app/cbl/COBIL00C.cbl")
-    assert ds.translate_options(prog, None) == {}
+    # #10822: no profile is the product default (typed groups), which `program.translate` itself leaves off
+    default = {"typed": True, "groups": True}
+    assert ds.translate_options(prog, None) == default
+    assert ds.translate_options(prog, {"style": "structured"}) == {**default, "style": "structured"}
+    # --no-typed / --no-groups still turn it off
+    assert ds.translate_options(prog, {"typed": False, "groups": False}) == {"typed": False, "groups": False}
     profile = {"style": "structured", "typed": True, "groups": True, "idiomatic": True, "emit_companions": True,
                "telemetry": {"COBIL00C": {"RT-NUM-PACKED-SIGN": 3}, "OTHER": {}}}  # fmt: skip
     assert ds.translate_options(prog, profile) == {
@@ -70,3 +76,55 @@ def test_survey_writes_companions_and_records_the_style(tmp_path: Path, monkeypa
     # without a profile the row is what every survey before it wrote
     plain = ds.survey_program(corpus / "TOY.cbl", corpus, project, [corpus], tmp_path / "work2", None, None)
     assert "style" not in plain and "companions" not in plain
+
+
+# #10822: every caller of det.program.translate says whether its port is typed. The API's defaults are byte storage
+# (unit tests rely on them), the product's are typed groups: a caller that leaves them out silently proves or measures
+# a port nobody ships. An exempt call (file, function) states why.
+_REPO = Path(__file__).resolve().parents[2]
+_EXEMPT = {
+    ("gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "_port_sort"): "a synthetic lowered SORT program",
+}
+
+
+def _translate_calls(tree: ast.Module) -> list[tuple[str, ast.Call]]:
+    """(enclosing function, call) of every `<det.program alias>.translate(...)`."""
+    aliases = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").endswith("cobol_to_java.det"):
+            aliases |= {a.asname or a.name for a in node.names if a.name == "program"}
+    found: dict[ast.Call, str] = {}
+    for fn in ast.walk(tree):  # breadth first: the innermost function is written last
+        if not isinstance(fn, ast.FunctionDef):
+            continue
+        for node in ast.walk(fn):
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "translate"
+                    and isinstance(node.func.value, ast.Name) and node.func.value.id in aliases):  # fmt: skip
+                found[node] = fn.name
+    return [(name, call) for call, name in found.items()]
+
+
+def test_every_translator_caller_states_the_typing() -> None:
+    seen, missing = set(), []
+    for root in ("gitgalaxy", "tests/tools"):
+        for path in sorted((_REPO / root).rglob("*.py")):
+            if path.name.startswith("test_"):
+                continue
+            text = path.read_text(encoding="utf-8")
+            if "translate(" not in text:
+                continue
+            for fn, call in _translate_calls(ast.parse(text)):
+                site = (path.relative_to(_REPO).as_posix(), fn)
+                seen.add(site)
+                keywords = [k.value for k in call.keywords if k.arg is None]
+                by_options = any(
+                    isinstance(v, ast.Call) and getattr(v.func, "id", "") == "translate_options" for v in keywords
+                )
+                names = {k.arg for k in call.keywords}
+                # typed and groups are the 8th and 9th parameters
+                stated = len(call.args) >= 9 or {"typed", "groups"} <= names or by_options
+                if not stated and site not in _EXEMPT:
+                    missing.append(site)
+    assert not missing, f"translate() without typed / groups (the product default is True, True): {missing}"
+    assert set(_EXEMPT) <= seen
+    assert ("tests/tools/det_port.py", "_port_case") in seen and len(seen) >= 7

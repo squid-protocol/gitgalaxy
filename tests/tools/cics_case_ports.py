@@ -87,6 +87,7 @@ def translate_case(case_dir: Path, project: Path, ports: Path) -> dict[str, dict
         # #5649: the engine's record layouts from the scan beside the project (None without one: the translator's own)
         with record_file_updates():  # #7956: a crucible port records its file WRITE / DELETE events
             r = P.translate(case_dir / "src" / f"{prog}.cbl", dirs, stub, pkg, P.estate_files(project), project,
+                            typed=True, groups=True,  # #10822: the product default
                             layouts=EngineLayouts.for_project(project, case_dir, f"src/{prog}.cbl"))  # fmt: skip
         out = ports / prog / "overlay"
         (out / "service").mkdir(parents=True, exist_ok=True)

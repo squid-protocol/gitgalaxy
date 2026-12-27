@@ -105,6 +105,7 @@
 /SYSTOY.cbl	tests/cobol_mainframe
 /TAGCOPY.cpy	tests/cobol_mainframe
 /WRAPJOB.jcl	tests/cobol_mainframe
+/Worker.java	tests/tools_recorders
 /ZZPGMONE.cbl	tests/tools/test_blocker_estate_feed.py
 /ZZREC.cpy	tests/tools/test_cics_preflight.py
 /ZZREPO	tests/tools/test_cics_census_listing_8112.py
@@ -237,6 +238,10 @@
 /third_party	tests/tools/test_evolution_scans.py
 /unreadable.dat	tests/security_auditing
 /untracked.py	tests/tools/test_graph_shapes.py
+/worker.go	tests/tools_recorders
+/worker.js	tests/tools_recorders
+/worker.py	tests/tools_recorders
+/worker.ts	tests/tools_recorders
 /zlib	tests/tools/test_callgraph_oracle.py
 0.md	tests/tools/test_doc_drift_issues.py
 01-01-project-overview.md	tests/tools/test_readme_hand_counts.py

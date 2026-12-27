@@ -564,19 +564,19 @@
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": "1 instances"
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": "144 instances",
+      "csharp/roslyn/CSharpCompilation.cs": "143 instances",
       "csharp/roslyn/CSharpSyntaxTree.cs": "23 instances",
       "csharp/roslyn/LanguageParser.cs": "754 instances",
-      "csharp/roslyn/MethodCompiler.cs": "108 instances",
-      "csharp/roslyn/Workspace.cs": "28 instances"
+      "csharp/roslyn/MethodCompiler.cs": "106 instances",
+      "csharp/roslyn/Workspace.cs": "27 instances"
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": "2 instances",
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": "4 instances",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": "3 instances",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": "1 instances",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": "2 instances",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": "61 instances",
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": "57 instances",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": "56 instances",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": "2 instances",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": "11 instances",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": "4 instances",
@@ -1230,15 +1230,15 @@
       "php/guzzle/Middleware.php": "4 instances",
       "php/guzzle/Pool.php": "10 instances",
       "php/guzzle/RequestException.php": "13 instances",
-      "php/guzzle/StreamHandler.php": "69 instances"
+      "php/guzzle/StreamHandler.php": "66 instances"
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": "26 instances",
       "php/laravel_core/BladeCompiler.php": "59 instances",
       "php/laravel_core/Collection.php": "128 instances",
-      "php/laravel_core/Container.php": "95 instances",
+      "php/laravel_core/Container.php": "93 instances",
       "php/laravel_core/Facade.php": "13 instances",
-      "php/laravel_core/Model.php": "83 instances",
+      "php/laravel_core/Model.php": "79 instances",
       "php/laravel_core/Router.php": "42 instances"
     },
     "php/laravel_validation_rules": {
@@ -1246,20 +1246,20 @@
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": "65 instances",
-      "php/magento2/AbstractModel.php": "39 instances",
+      "php/magento2/AbstractModel.php": "37 instances",
       "php/magento2/Application.php": "4 instances",
-      "php/magento2/Http.php": "8 instances",
+      "php/magento2/Http.php": "6 instances",
       "php/magento2/Interceptor.php": "15 instances",
-      "php/magento2/Mysql.php": "473 instances",
+      "php/magento2/Mysql.php": "470 instances",
       "php/magento2/ObjectManager.php": "3 instances"
     },
     "php/symfony": {
-      "php/symfony/Application.php": "189 instances",
-      "php/symfony/ContainerBuilder.php": "169 instances",
+      "php/symfony/Application.php": "188 instances",
+      "php/symfony/ContainerBuilder.php": "168 instances",
       "php/symfony/EventDispatcher.php": "28 instances",
-      "php/symfony/HttpKernel.php": "23 instances",
+      "php/symfony/HttpKernel.php": "21 instances",
       "php/symfony/Parser.php": "49 instances",
-      "php/symfony/Request.php": "234 instances",
+      "php/symfony/Request.php": "232 instances",
       "php/symfony/Router.php": "21 instances"
     },
     "php/wordpress": {

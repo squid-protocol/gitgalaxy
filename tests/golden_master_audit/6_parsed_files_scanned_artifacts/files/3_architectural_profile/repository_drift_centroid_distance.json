@@ -1336,24 +1336,24 @@
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": 3.402,
       "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": 4.871,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": 5.668,
-      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 4.543,
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 4.021,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": 6.041,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 5.333,
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 6.109
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 8.036,
-      "csharp/roslyn/CSharpSyntaxTree.cs": 6.347,
+      "csharp/roslyn/CSharpCompilation.cs": 8.055,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 6.54,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 6.403,
-      "csharp/roslyn/LanguageParser.cs": 7.583,
+      "csharp/roslyn/LanguageParser.cs": 7.586,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": 7.274,
-      "csharp/roslyn/Workspace.cs": 6.821
+      "csharp/roslyn/MethodCompiler.cs": 7.516,
+      "csharp/roslyn/Workspace.cs": 6.889
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 7.219,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 6.596,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 6.581,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 4.62,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 6.391,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 5.42,
@@ -3274,23 +3274,23 @@
       "php/SOURCES.md": 0.0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 6.137,
+      "php/guzzle/Client.php": 6.136,
       "php/guzzle/CurlFactory.php": 7.02,
       "php/guzzle/CurlMultiHandler.php": 5.47,
-      "php/guzzle/Middleware.php": 5.959,
+      "php/guzzle/Middleware.php": 5.58,
       "php/guzzle/Pool.php": 5.486,
-      "php/guzzle/RequestException.php": 4.797,
-      "php/guzzle/StreamHandler.php": 7.619
+      "php/guzzle/RequestException.php": 4.961,
+      "php/guzzle/StreamHandler.php": 7.616
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 6.069,
-      "php/laravel_core/BladeCompiler.php": 4.859,
-      "php/laravel_core/Collection.php": 5.246,
-      "php/laravel_core/Container.php": 4.97,
+      "php/laravel_core/Application.php": 6.088,
+      "php/laravel_core/BladeCompiler.php": 4.863,
+      "php/laravel_core/Collection.php": 5.204,
+      "php/laravel_core/Container.php": 5.12,
       "php/laravel_core/Facade.php": 5.782,
       "php/laravel_core/LICENSE.md": 0.0,
-      "php/laravel_core/Model.php": 5.305,
-      "php/laravel_core/Router.php": 6.023
+      "php/laravel_core/Model.php": 5.312,
+      "php/laravel_core/Router.php": 6.017
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 4.027,
@@ -3298,22 +3298,22 @@
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": 5.021,
-      "php/magento2/AbstractModel.php": 5.606,
+      "php/magento2/AbstractModel.php": 5.785,
       "php/magento2/Application.php": 4.335,
-      "php/magento2/Http.php": 6.102,
+      "php/magento2/Http.php": 6.114,
       "php/magento2/Interceptor.php": 5.729,
       "php/magento2/LICENSE.txt": 0.0,
-      "php/magento2/Mysql.php": 6.451,
+      "php/magento2/Mysql.php": 6.45,
       "php/magento2/ObjectManager.php": 4.014
     },
     "php/symfony": {
-      "php/symfony/Application.php": 6.112,
-      "php/symfony/ContainerBuilder.php": 6.206,
-      "php/symfony/EventDispatcher.php": 10.015,
-      "php/symfony/HttpKernel.php": 7.2,
+      "php/symfony/Application.php": 6.026,
+      "php/symfony/ContainerBuilder.php": 6.184,
+      "php/symfony/EventDispatcher.php": 9.961,
+      "php/symfony/HttpKernel.php": 6.893,
       "php/symfony/Parser.php": 5.163,
-      "php/symfony/Request.php": 6.385,
-      "php/symfony/Router.php": 5.033
+      "php/symfony/Request.php": 6.874,
+      "php/symfony/Router.php": 5.02
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 1.725

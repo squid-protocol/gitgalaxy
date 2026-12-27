@@ -81,31 +81,32 @@ _NON_BOUND_TOKENS: frozenset[str] = frozenset(
 _NUMERIC_ATOM = re.compile(
     r"^[+-]?(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?)[lLfFdDnN]?$"
 )
-# Pure numeric arithmetic expression (e.g. `1000 * 60`, `60 * 60 * 1000`, `1 << 10`, `2 ** 8`).
-_NUMERIC_EXPR = re.compile(
-    r"^[ \t()+-]*(?:0[xX][0-9a-fA-F_]+|\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?)[lLfFdDnN]?"
-    r"(?:[ \t()]*[+\-*/]|<<|>>|\*\*)[ \t()+-]*"
-    r"(?:0[xX][0-9a-fA-F_]+|\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?)[lLfFdDnN]?"
-    r"(?:[ \t()]*(?:[+\-*/]|<<|>>|\*\*)[ \t()+-]*"
-    r"(?:0[xX][0-9a-fA-F_]+|\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?)[lLfFdDnN]?){0,6}[ \t()]*$"
-)
+_NUMERIC_EXPR_SPLIT = re.compile(r"(?:<<|>>|\*\*|[+\-*/])")
 
 # Go `time.<Unit>` duration constants.
 _GO_TIME_UNIT = re.compile(r"\btime\.(Nanosecond|Microsecond|Millisecond|Second|Minute|Hour)\b")
 _GO_DURATION_CAST = re.compile(r"^time\.Duration\(([^()]{1,80})\)$")
 
+
+def _alt(names: tuple[str, ...]) -> str:
+    return "|".join(names)
+
+
+_JAVA_TIMEUNITS = _alt(("NANOSECONDS", "MICROSECONDS", "MILLISECONDS", "SECONDS", "MINUTES", "HOURS", "DAYS"))
+_JAVA_DUR_UNITS = _alt(("Nanos", "Millis", "Seconds", "Minutes", "Hours", "Days"))
+_JAVA_TO_UNITS = _alt(("Nanos", "Micros", "Millis", "Seconds", "Minutes", "Hours", "Days"))
+
 # Java `Duration.of<Unit>(<expr>)` and `TimeUnit.<UNIT>`.
-_JAVA_DURATION_OF = re.compile(r"^Duration\.of(Nanos|Millis|Seconds|Minutes|Hours|Days)[ \t]*\(([^()]{1,80})\)$")
+_JAVA_DURATION_OF = re.compile(r"^Duration\.of(" + _JAVA_DUR_UNITS + r")[ \t]*\(([^()]{1,80})\)$")
 _JAVA_TIMEUNIT_TO = re.compile(
-    r"^TimeUnit\.(NANOSECONDS|MICROSECONDS|MILLISECONDS|SECONDS|MINUTES|HOURS|DAYS)"
-    r"\.to(Nanos|Micros|Millis|Seconds|Minutes|Hours|Days)[ \t]*\(([^()]{1,80})\)$"
+    r"^TimeUnit\.(" + _JAVA_TIMEUNITS + r")\.to(" + _JAVA_TO_UNITS + r")[ \t]*\(([^()]{1,80})\)$"
 )
-_JAVA_TIMEUNIT_ARG = re.compile(r"^TimeUnit\.(NANOSECONDS|MICROSECONDS|MILLISECONDS|SECONDS|MINUTES|HOURS|DAYS)$")
+_JAVA_TIMEUNIT_ARG = re.compile(r"^TimeUnit\.(" + _JAVA_TIMEUNITS + r")$")
 
 # Python `timedelta(seconds=30)` / `datetime.timedelta(milliseconds=500)`.
 _PY_TIMEDELTA = re.compile(
     r"^(?:datetime\.)?timedelta[ \t]*\([ \t]*"
-    r"(microseconds|milliseconds|seconds|minutes|hours|days|weeks)[ \t]*=[ \t]*([^,()]{1,80})[ \t]*\)$"
+    r"(microseconds|milliseconds|seconds|minutes|hours|days|weeks)[ \t]*=([^,()]{1,80})\)$"
 )
 
 # Symbolic expression start: identifier, member access, env/config lookup, or arithmetic with an identifier.
@@ -295,7 +296,10 @@ def _is_numeric_core(expr: str) -> bool:
     s = expr.strip()
     if not s:
         return False
-    return bool(_NUMERIC_ATOM.match(s) or _NUMERIC_EXPR.match(s))
+    if _NUMERIC_ATOM.match(s):
+        return True
+    parts = [p.strip(" \t()") for p in _NUMERIC_EXPR_SPLIT.split(s)]
+    return 2 <= len(parts) <= 8 and all(bool(p) and bool(_NUMERIC_ATOM.match(p)) for p in parts)
 
 
 def _normalize_ws(text: str) -> str:
@@ -478,23 +482,114 @@ _GO_CALLS = re.compile(
 )
 _GO_CHAN_TYPE = re.compile(r"^[ \t]*(?:<-)?chan(?:<-)?\b")
 
+
 _GO_FIELDS = re.compile(
     r"\b(?:"
-    r"(?P<pool>MaxIdleConns|MaxOpenConns|MaxConnsPerHost|MaxIdleConnsPerHost|"
-    r"MaxWorkers|PoolSize|MaxPoolSize|WorkerCount|NumWorkers|MaxConcurrency|"
-    r"maxWorkers|poolSize|maxPoolSize|workerCount|numWorkers)"
-    r"|(?P<queue>QueueSize|MaxQueueSize|BufferSize|ChannelBuffer|queueSize|maxQueueSize)"
-    r"|(?P<timeout>Timeout|ReadTimeout|WriteTimeout|IdleTimeout|DialTimeout|"
-    r"HandshakeTimeout|ResponseHeaderTimeout|ExpectContinueTimeout|ReadHeaderTimeout|"
-    r"ConnMaxLifetime|ConnMaxIdleTime|MaxConnIdleTime|RequestTimeout|ConnectTimeout|"
-    r"timeout|readTimeout|writeTimeout|idleTimeout|dialTimeout|requestTimeout)"
-    r"|(?P<retry>MaxRetries|MaxAttempts|RetryCount|RetryLimit|MaxBackoff|BackoffLimit|"
-    r"MaxRetryBackoff|maxRetries|maxAttempts|retryLimit|maxBackoff)"
-    r"|(?P<iteration>MaxIterations|MaxPasses|MaxSteps|MaxDepth|MaxHops|MaxBatchSize|BatchSize|"
-    r"maxIterations|maxPasses|maxSteps|maxDepth|maxHops|maxBatchSize|batchSize)"
-    r"|(?P<interval>PollInterval|TickInterval|RefreshInterval|HeartbeatInterval|"
-    r"SyncInterval|CheckInterval|FlushInterval|ScrapeInterval|"
-    r"pollInterval|tickInterval|refreshInterval|heartbeatInterval)"
+    r"(?P<pool>"
+    + _alt(
+        (
+            "MaxIdleConns",
+            "MaxOpenConns",
+            "MaxConnsPerHost",
+            "MaxIdleConnsPerHost",
+            "MaxWorkers",
+            "PoolSize",
+            "MaxPoolSize",
+            "WorkerCount",
+            "NumWorkers",
+            "MaxConcurrency",
+            "maxWorkers",
+            "poolSize",
+            "maxPoolSize",
+            "workerCount",
+            "numWorkers",
+        )
+    )
+    + r")"
+    r"|(?P<queue>"
+    + _alt(("QueueSize", "MaxQueueSize", "BufferSize", "ChannelBuffer", "queueSize", "maxQueueSize"))
+    + r")"
+    r"|(?P<timeout>"
+    + _alt(
+        (
+            "Timeout",
+            "ReadTimeout",
+            "WriteTimeout",
+            "IdleTimeout",
+            "DialTimeout",
+            "HandshakeTimeout",
+            "ResponseHeaderTimeout",
+            "ExpectContinueTimeout",
+            "ReadHeaderTimeout",
+            "ConnMaxLifetime",
+            "ConnMaxIdleTime",
+            "MaxConnIdleTime",
+            "RequestTimeout",
+            "ConnectTimeout",
+            "timeout",
+            "readTimeout",
+            "writeTimeout",
+            "idleTimeout",
+            "dialTimeout",
+            "requestTimeout",
+        )
+    )
+    + r")"
+    r"|(?P<retry>"
+    + _alt(
+        (
+            "MaxRetries",
+            "MaxAttempts",
+            "RetryCount",
+            "RetryLimit",
+            "MaxBackoff",
+            "BackoffLimit",
+            "MaxRetryBackoff",
+            "maxRetries",
+            "maxAttempts",
+            "retryLimit",
+            "maxBackoff",
+        )
+    )
+    + r")"
+    r"|(?P<iteration>"
+    + _alt(
+        (
+            "MaxIterations",
+            "MaxPasses",
+            "MaxSteps",
+            "MaxDepth",
+            "MaxHops",
+            "MaxBatchSize",
+            "BatchSize",
+            "maxIterations",
+            "maxPasses",
+            "maxSteps",
+            "maxDepth",
+            "maxHops",
+            "maxBatchSize",
+            "batchSize",
+        )
+    )
+    + r")"
+    r"|(?P<interval>"
+    + _alt(
+        (
+            "PollInterval",
+            "TickInterval",
+            "RefreshInterval",
+            "HeartbeatInterval",
+            "SyncInterval",
+            "CheckInterval",
+            "FlushInterval",
+            "ScrapeInterval",
+            "pollInterval",
+            "tickInterval",
+            "refreshInterval",
+            "heartbeatInterval",
+        )
+    )
+    + r")"
     r")[ \t]*(?::(?!=)|(?<![=!<>:])=(?!=)|:=)"
 )
 
@@ -587,7 +682,7 @@ _JAVA_CALLS = re.compile(
     + _JAVA_GENERIC_OPT
     + r"[ \t]*\("
     r"|\b(?P<thread_sleep>Thread\.sleep)[ \t]*\("
-    r"|\bTimeUnit\.(?P<tu_sleep>NANOSECONDS|MICROSECONDS|MILLISECONDS|SECONDS|MINUTES|HOURS|DAYS)\.sleep[ \t]*\("
+    r"|\bTimeUnit\.(?P<tu_sleep>" + _JAVA_TIMEUNITS + r")\.sleep[ \t]*\("
     r"|\.(?P<tu_timeout>get|await|tryLock|tryAcquire|poll|awaitTermination|orTimeout)[ \t]*\("
     r"|\.(?P<tu_timeout3>offer|completeOnTimeout)[ \t]*\("
     r"|\.(?P<sched_interval>scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
@@ -608,14 +703,80 @@ _JAVA_CALLS = re.compile(
 
 _JAVA_FIELDS = re.compile(
     r"\b(?:"
-    r"(?P<pool>maxPoolSize|corePoolSize|poolSize|maxWorkers|maxConcurrency|MAX_POOL_SIZE|CORE_POOL_SIZE|POOL_SIZE|MAX_WORKERS)"
-    r"|(?P<queue>queueCapacity|maxQueueSize|QUEUE_CAPACITY|MAX_QUEUE_SIZE)"
-    r"|(?P<timeout>timeoutMs|connectTimeout|readTimeout|writeTimeout|socketTimeout|idleTimeout|requestTimeout|"
-    r"TIMEOUT_MS|CONNECT_TIMEOUT|READ_TIMEOUT|WRITE_TIMEOUT|REQUEST_TIMEOUT|DEFAULT_TIMEOUT)"
-    r"|(?P<retry>maxRetries|maxAttempts|retryLimit|maxBackoff|MAX_RETRIES|MAX_ATTEMPTS|RETRY_LIMIT|MAX_BACKOFF)"
-    r"|(?P<iteration>maxIterations|maxPasses|maxSteps|maxDepth|maxHops|maxBatchSize|batchSize|"
-    r"MAX_ITERATIONS|MAX_PASSES|MAX_STEPS|MAX_DEPTH|MAX_HOPS|MAX_BATCH_SIZE|BATCH_SIZE)"
-    r"|(?P<interval>pollInterval|heartbeatInterval|refreshInterval|tickInterval|POLL_INTERVAL|HEARTBEAT_INTERVAL)"
+    r"(?P<pool>"
+    + _alt(
+        (
+            "maxPoolSize",
+            "corePoolSize",
+            "poolSize",
+            "maxWorkers",
+            "maxConcurrency",
+            "MAX_POOL_SIZE",
+            "CORE_POOL_SIZE",
+            "POOL_SIZE",
+            "MAX_WORKERS",
+        )
+    )
+    + r")"
+    r"|(?P<queue>" + _alt(("queueCapacity", "maxQueueSize", "QUEUE_CAPACITY", "MAX_QUEUE_SIZE")) + r")"
+    r"|(?P<timeout>"
+    + _alt(
+        (
+            "timeoutMs",
+            "connectTimeout",
+            "readTimeout",
+            "writeTimeout",
+            "socketTimeout",
+            "idleTimeout",
+            "requestTimeout",
+            "TIMEOUT_MS",
+            "CONNECT_TIMEOUT",
+            "READ_TIMEOUT",
+            "WRITE_TIMEOUT",
+            "REQUEST_TIMEOUT",
+            "DEFAULT_TIMEOUT",
+        )
+    )
+    + r")"
+    r"|(?P<retry>"
+    + _alt(
+        (
+            "maxRetries",
+            "maxAttempts",
+            "retryLimit",
+            "maxBackoff",
+            "MAX_RETRIES",
+            "MAX_ATTEMPTS",
+            "RETRY_LIMIT",
+            "MAX_BACKOFF",
+        )
+    )
+    + r")"
+    r"|(?P<iteration>"
+    + _alt(
+        (
+            "maxIterations",
+            "maxPasses",
+            "maxSteps",
+            "maxDepth",
+            "maxHops",
+            "maxBatchSize",
+            "batchSize",
+            "MAX_ITERATIONS",
+            "MAX_PASSES",
+            "MAX_STEPS",
+            "MAX_DEPTH",
+            "MAX_HOPS",
+            "MAX_BATCH_SIZE",
+            "BATCH_SIZE",
+        )
+    )
+    + r")"
+    r"|(?P<interval>"
+    + _alt(
+        ("pollInterval", "heartbeatInterval", "refreshInterval", "tickInterval", "POLL_INTERVAL", "HEARTBEAT_INTERVAL")
+    )
+    + r")"
     r")[ \t]*(?<![=!<>])=(?!=)"
 )
 
@@ -770,18 +931,98 @@ _PY_CALLS = re.compile(
 
 _PY_KWARGS_AND_ASSIGNS = re.compile(
     r"\b(?:"
-    r"(?P<pool>max_workers|pool_size|max_pool_size|max_overflow|max_connections|pool_maxsize|"
-    r"max_concurrency|MAX_WORKERS|POOL_SIZE|MAX_POOL_SIZE|MAX_CONNECTIONS)"
-    r"|(?P<queue>max_queue_size|queue_size|MAX_QUEUE_SIZE|QUEUE_SIZE)"
-    r"|(?P<timeout>timeout|connect_timeout|read_timeout|write_timeout|socket_timeout|"
-    r"request_timeout|pool_timeout|lock_timeout|idle_timeout|shutdown_timeout|"
-    r"TIMEOUT|CONNECT_TIMEOUT|READ_TIMEOUT|REQUEST_TIMEOUT|DEFAULT_TIMEOUT)"
-    r"|(?P<retry>max_retries|max_attempts|retry_count|retry_limit|max_backoff|backoff_max|"
-    r"MAX_RETRIES|MAX_ATTEMPTS|RETRY_LIMIT|MAX_BACKOFF)"
-    r"|(?P<iteration>max_iterations|max_iter|max_passes|max_steps|max_depth|max_hops|"
-    r"max_batch_size|batch_size|MAX_ITERATIONS|MAX_PASSES|MAX_STEPS|MAX_DEPTH|MAX_HOPS|MAX_BATCH_SIZE|BATCH_SIZE)"
-    r"|(?P<interval>poll_interval|heartbeat_interval|refresh_interval|tick_interval|"
-    r"sync_interval|check_interval|flush_interval|POLL_INTERVAL|HEARTBEAT_INTERVAL|REFRESH_INTERVAL)"
+    r"(?P<pool>"
+    + _alt(
+        (
+            "max_workers",
+            "pool_size",
+            "max_pool_size",
+            "max_overflow",
+            "max_connections",
+            "pool_maxsize",
+            "max_concurrency",
+            "MAX_WORKERS",
+            "POOL_SIZE",
+            "MAX_POOL_SIZE",
+            "MAX_CONNECTIONS",
+        )
+    )
+    + r")"
+    r"|(?P<queue>" + _alt(("max_queue_size", "queue_size", "MAX_QUEUE_SIZE", "QUEUE_SIZE")) + r")"
+    r"|(?P<timeout>"
+    + _alt(
+        (
+            "timeout",
+            "connect_timeout",
+            "read_timeout",
+            "write_timeout",
+            "socket_timeout",
+            "request_timeout",
+            "pool_timeout",
+            "lock_timeout",
+            "idle_timeout",
+            "shutdown_timeout",
+            "TIMEOUT",
+            "CONNECT_TIMEOUT",
+            "READ_TIMEOUT",
+            "REQUEST_TIMEOUT",
+            "DEFAULT_TIMEOUT",
+        )
+    )
+    + r")"
+    r"|(?P<retry>"
+    + _alt(
+        (
+            "max_retries",
+            "max_attempts",
+            "retry_count",
+            "retry_limit",
+            "max_backoff",
+            "backoff_max",
+            "MAX_RETRIES",
+            "MAX_ATTEMPTS",
+            "RETRY_LIMIT",
+            "MAX_BACKOFF",
+        )
+    )
+    + r")"
+    r"|(?P<iteration>"
+    + _alt(
+        (
+            "max_iterations",
+            "max_iter",
+            "max_passes",
+            "max_steps",
+            "max_depth",
+            "max_hops",
+            "max_batch_size",
+            "batch_size",
+            "MAX_ITERATIONS",
+            "MAX_PASSES",
+            "MAX_STEPS",
+            "MAX_DEPTH",
+            "MAX_HOPS",
+            "MAX_BATCH_SIZE",
+            "BATCH_SIZE",
+        )
+    )
+    + r")"
+    r"|(?P<interval>"
+    + _alt(
+        (
+            "poll_interval",
+            "heartbeat_interval",
+            "refresh_interval",
+            "tick_interval",
+            "sync_interval",
+            "check_interval",
+            "flush_interval",
+            "POLL_INTERVAL",
+            "HEARTBEAT_INTERVAL",
+            "REFRESH_INTERVAL",
+        )
+    )
+    + r")"
     r")[ \t]*(?<![=!<>])=(?!=)"
 )
 
@@ -908,18 +1149,103 @@ _JS_CALLS = re.compile(
 
 _JS_FIELDS = re.compile(
     r"\b(?:"
-    r"(?P<pool>maxPoolSize|poolSize|maxWorkers|maxConcurrency|concurrency|connectionLimit|"
-    r"maxConnections|maxSockets|maxFreeSockets|MAX_POOL_SIZE|POOL_SIZE|MAX_WORKERS|MAX_CONCURRENCY)"
-    r"|(?P<queue>maxQueueSize|queueSize|highWaterMark|maxPending|MAX_QUEUE_SIZE|QUEUE_SIZE)"
-    r"|(?P<timeout>timeout|timeoutMs|connectTimeout|readTimeout|writeTimeout|requestTimeout|"
-    r"idleTimeout|socketTimeout|connectionTimeoutMillis|idleTimeoutMillis|acquireTimeoutMillis|"
-    r"TIMEOUT|TIMEOUT_MS|REQUEST_TIMEOUT|CONNECT_TIMEOUT|DEFAULT_TIMEOUT)"
-    r"|(?P<retry>maxRetries|maxAttempts|retries|retryLimit|maxBackoff|maxRetryDelay|"
-    r"MAX_RETRIES|MAX_ATTEMPTS|RETRY_LIMIT|MAX_BACKOFF)"
-    r"|(?P<iteration>maxIterations|maxPasses|maxSteps|maxDepth|maxHops|maxBatchSize|batchSize|"
-    r"MAX_ITERATIONS|MAX_PASSES|MAX_STEPS|MAX_DEPTH|MAX_HOPS|MAX_BATCH_SIZE|BATCH_SIZE)"
-    r"|(?P<interval>pollInterval|pollIntervalMs|heartbeatInterval|refreshInterval|tickInterval|"
-    r"syncInterval|checkInterval|flushInterval|POLL_INTERVAL|HEARTBEAT_INTERVAL|REFRESH_INTERVAL)"
+    r"(?P<pool>"
+    + _alt(
+        (
+            "maxPoolSize",
+            "poolSize",
+            "maxWorkers",
+            "maxConcurrency",
+            "concurrency",
+            "connectionLimit",
+            "maxConnections",
+            "maxSockets",
+            "maxFreeSockets",
+            "MAX_POOL_SIZE",
+            "POOL_SIZE",
+            "MAX_WORKERS",
+            "MAX_CONCURRENCY",
+        )
+    )
+    + r")"
+    r"|(?P<queue>"
+    + _alt(("maxQueueSize", "queueSize", "highWaterMark", "maxPending", "MAX_QUEUE_SIZE", "QUEUE_SIZE"))
+    + r")"
+    r"|(?P<timeout>"
+    + _alt(
+        (
+            "timeout",
+            "timeoutMs",
+            "connectTimeout",
+            "readTimeout",
+            "writeTimeout",
+            "requestTimeout",
+            "idleTimeout",
+            "socketTimeout",
+            "connectionTimeoutMillis",
+            "idleTimeoutMillis",
+            "acquireTimeoutMillis",
+            "TIMEOUT",
+            "TIMEOUT_MS",
+            "REQUEST_TIMEOUT",
+            "CONNECT_TIMEOUT",
+            "DEFAULT_TIMEOUT",
+        )
+    )
+    + r")"
+    r"|(?P<retry>"
+    + _alt(
+        (
+            "maxRetries",
+            "maxAttempts",
+            "retries",
+            "retryLimit",
+            "maxBackoff",
+            "maxRetryDelay",
+            "MAX_RETRIES",
+            "MAX_ATTEMPTS",
+            "RETRY_LIMIT",
+            "MAX_BACKOFF",
+        )
+    )
+    + r")"
+    r"|(?P<iteration>"
+    + _alt(
+        (
+            "maxIterations",
+            "maxPasses",
+            "maxSteps",
+            "maxDepth",
+            "maxHops",
+            "maxBatchSize",
+            "batchSize",
+            "MAX_ITERATIONS",
+            "MAX_PASSES",
+            "MAX_STEPS",
+            "MAX_DEPTH",
+            "MAX_HOPS",
+            "MAX_BATCH_SIZE",
+            "BATCH_SIZE",
+        )
+    )
+    + r")"
+    r"|(?P<interval>"
+    + _alt(
+        (
+            "pollInterval",
+            "pollIntervalMs",
+            "heartbeatInterval",
+            "refreshInterval",
+            "tickInterval",
+            "syncInterval",
+            "checkInterval",
+            "flushInterval",
+            "POLL_INTERVAL",
+            "HEARTBEAT_INTERVAL",
+            "REFRESH_INTERVAL",
+        )
+    )
+    + r")"
     r")[ \t]*(?::(?!=)|(?<![=!<>])=(?![=>]))"
 )
 

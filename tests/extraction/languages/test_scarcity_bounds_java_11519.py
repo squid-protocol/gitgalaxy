@@ -97,6 +97,6 @@ def test_java_exclusions_strings_comments_and_comparisons():
     ids=["deep_generics", "long_spaces", "unclosed_parens"],
 )
 def test_java_redos_linear_scaling(payload):
-    t0 = time.perf_counter()
+    t0 = time.process_time()
     extract_scarcity_bounds("java", payload)
-    assert time.perf_counter() - t0 < 0.25
+    assert time.process_time() - t0 < 0.25

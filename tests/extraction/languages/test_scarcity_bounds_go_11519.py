@@ -118,6 +118,6 @@ func f() {
     ids=["long_digits", "long_spaces", "unclosed_parens"],
 )
 def test_go_redos_linear_scaling(payload):
-    t0 = time.perf_counter()
+    t0 = time.process_time()
     extract_scarcity_bounds("go", payload)
-    assert time.perf_counter() - t0 < 0.25
+    assert time.process_time() - t0 < 0.25

@@ -143,22 +143,45 @@ def test_a_mapping_note_left_open_after_dto_calls_keeps_its_cause():
     assert [c.key for c in hgr.CAUSES if c.matches(reason)][0] == "dto-mapping-not-asserted"
 
 
-def test_the_fw_and_timestamp_blank_notes_have_their_causes():
-    # #11415: the two committed CardDemo notes, by id, so a rewording cannot drop them back to `unclassified`.
+def test_the_timestamp_blank_note_has_its_cause():
+    # #11415: the committed CardDemo note, by id, so a rewording cannot drop it back to `unclassified`.
     causes = {(r["case"], r["id"]): r["cause"] for r in hgr.collect()}
-    assert causes[("carddemo-copaua0c", "9b64024524")] == "ims-fault-status-fw"
     assert causes[("carddemo-copaus2c", "97b2e6ea08")] == "db2-timestamp-blank"
+    # the FW note is gone: the injector plants FW now (#11193), so no committed note names it
+    assert not any(c == "ims-fault-status-fw" for c in causes.values())
 
 
-@pytest.mark.parametrize("op", equivalence.DLI_FAULT_FUNCTIONS)
-def test_a_batch_fault_plan_refuses_fw_on_every_dli_call(op):
-    # #11415: IBM documents FW for Fast Path, so the injector plants it on no call.
+IMS_CASE = {"ims": {"psb": "x"}}  # a case with an ims section (an empty one is falsy and refused first)
+
+
+# IBM (IMS V9 Application Programming: EXEC DLI Commands for CICS and IMS, SC18-7811-04, "Specifying the DL/I Interface
+# Block (DIB)"): FW is returned "For GU, GN, GNP, DLET, REPL, ISRT, and POS commands"; POS and CHKP are not modelled, SCHD is not
+# a database call.
+@pytest.mark.parametrize("op", equivalence.DLI_WARNING_FUNCTIONS)
+def test_a_batch_fault_plan_plants_fw_on_the_calls_ibm_documents_it_for(op):
+    plan = equivalence.fault_plan({"name": "fw", "plan": [{"dd": "DLI", "op": op, "nth": 2, "status": "FW"}]})
+    assert plan == f"# DLI {op} 2 FW\n"
+    assert equivalence.dli_fault_plan(plan) == f"{op} 2 FW\n"
+
+
+def test_a_batch_fault_plan_refuses_fw_on_chkp():
     with pytest.raises(ValueError, match="bad DL/I function / status"):
-        equivalence.fault_plan({"name": "fw", "plan": [{"dd": "DLI", "op": op, "status": "FW"}]})
+        equivalence.fault_plan({"name": "fw", "plan": [{"dd": "DLI", "op": "CHKP", "status": "FW"}]})
 
 
-@pytest.mark.parametrize("op", ["SCHD", *(o for o in equivalence.DLI_FAULT_FUNCTIONS if o != "CHKP")])
-def test_a_cics_scenario_refuses_fw_on_every_dli_call(op):
+@pytest.mark.parametrize("op", equivalence.DLI_WARNING_FUNCTIONS)
+def test_a_cics_scenario_plants_fw_on_the_calls_ibm_documents_it_for(op):
     scenario = {"name": "fw", "dli_faults": [{"op": op, "nth": 1, "status": "FW"}]}
+    assert cics_faults.dli_fault_lines(IMS_CASE, scenario) == [f"{op} 1 FW"]
+
+
+def test_a_cics_scenario_refuses_fw_on_schd():
+    scenario = {"name": "fw", "dli_faults": [{"op": "SCHD", "nth": 1, "status": "FW"}]}
     with pytest.raises(cics_faults.ec.Unsupported, match="dli_fault"):
-        cics_faults.dli_fault_lines({"ims": {}}, scenario)
+        cics_faults.dli_fault_lines(IMS_CASE, scenario)
+
+
+def test_a_failure_status_still_plants_on_every_call():
+    for op in equivalence.DLI_FAULT_FUNCTIONS:
+        assert equivalence.dli_fault_ok(op, "AC")
+    assert not equivalence.dli_fault_ok("GU", "ZZ")

@@ -432,7 +432,8 @@ public final class DetDli {
     /**
      * The planned status of this call of `fn` (GU GN GNP ISRT REPL DLET CHKP SCHD; a get-hold counts as its get), or null.
      * Every call counts, whether or not it faults; a fault that fires is appended to gitgalaxy.faults.log. The call is
-     * not performed: the PCB answers the status, as it answers any status it cannot do better than name.
+     * not performed: the PCB answers the status, as it answers any status it cannot do better than name; FW alone is a
+     * warning, and call() performs the call and then answers FW.
      */
     private static String planned(String fn) {
         if (FAULTS.isEmpty()) {
@@ -2286,7 +2287,25 @@ public final class DetDli {
         }
     }
 
+    /**
+     * A planned FW (IBM, EXEC DLI Commands for CICS and IMS, DIB status codes: "More buffer space is required than normally
+     * allowed") is a warning, not a failure: the call is performed as it would be, and a call that answered blank answers FW
+     * instead; any other status the call earned stands. ASSUMPTION (register I5): the command completed. The twin of
+     * ggdli.c's do_call.
+     */
+    // [rule RT-DLI-FAULT-WARNING]
     private static void call(Pcb p, Field function, Field io, Field... ssas) {
+        boolean[] warn = new boolean[1];
+        callRun(p, function, io, warn, ssas);
+        if (warn[0]) {
+            byte[] m = p.mask.storage().bytes;
+            if (m[p.mask.offset() + 10] == ' ' && m[p.mask.offset() + 11] == ' ') {
+                status(p, "FW");
+            }
+        }
+    }
+
+    private static void callRun(Pcb p, Field function, Field io, boolean[] warn, Field... ssas) {
         String fn = new String(function.storage().bytes, function.offset(), 4, StandardCharsets.ISO_8859_1);
         if (p.tp) {
             tmCall(p, fn, io, ssas);
@@ -2301,6 +2320,10 @@ public final class DetDli {
         // pessimistic: a REPL / DLET on a hold leaves it unstated unless it succeeds (below)
         p.holdStale = (fn.equals("REPL") || fn.equals("DLET")) && (held != null || p.holdStale);
         String fault = KNOWN.contains(fn) ? planned(fn) : null;
+        if (fault != null && fault.equals("FW")) {
+            warn[0] = true;
+            fault = null;
+        }
         if (fault != null) {
             status(p, fault);
             return;

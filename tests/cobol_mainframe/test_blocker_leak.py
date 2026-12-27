@@ -36,6 +36,8 @@ SOURCE_SUFFIXES = {".cbl", ".cob", ".cobol", ".cpy", ".copy", ".jcl", ".proc", "
 MAX_FILES, MAX_BYTES = 6000, 400_000
 MIN_LEN = 4
 WORD = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")
+# the report's own salted hashes. Their digits are random per salt and can spell a source word ("PGM_12ae92")
+HASH = re.compile(rf"\b([A-Z]+)_[0-9a-f]{{{br.HASH_HEX}}}\b")
 LITERAL = re.compile(r"\"([^\"\n]{4,80})\"|'([^'\n]{4,80})'")
 BOILERPLATE = set(
     "IDENTIFICATION DIVISION PROGRAM-ID DATA WORKING-STORAGE SECTION COPY PROCEDURE GOBACK MOVE END-EXEC "
@@ -77,6 +79,7 @@ def source_tokens(root: Path) -> dict[str, set[str]]:
 
 def leaks(text: str, tokens: dict[str, set[str]], skip: set[str]) -> list[tuple[str, str]]:
     """(kind, token) for each source token present in `text` (case-folded; identifiers match on word boundaries)."""
+    text = HASH.sub(r"\1", text)
     up = text.upper()
     words = {w.upper() for w in WORD.findall(text)}
     found = []
@@ -199,6 +202,9 @@ def test_leak_scan_catches_every_kind(tmp_path):
     ):
         assert (kind, token.upper()) in leaks(f"x {token} y", toks, set())
     assert not leaks("BLK_016e2d unclassified", toks, set())
+    spelt = {"identifier": {"AE92"}, "literal": {"AE92"}}
+    assert not leaks("PGM_12ae92 CPY_00ae92", spelt, set())
+    assert leaks("PGM_12ab34 AE92", spelt, set()) == [("identifier", "AE92"), ("literal", "AE92")]
 
 
 # ---- the real names of the burned estates -----------------------------------------------------------------------

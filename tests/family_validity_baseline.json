@@ -3289,16 +3289,6 @@
     "recall": 1.0,
     "status": "ok"
    },
-   "encapsulation": {
-    "corpus": "language-crucible v1.9.0",
-    "functions": 444,
-    "n_family": 0,
-    "n_oracle": 0,
-    "pinned": true,
-    "precision": null,
-    "recall": null,
-    "status": "no-instances"
-   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 37,

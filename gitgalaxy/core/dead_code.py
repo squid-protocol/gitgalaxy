@@ -68,6 +68,7 @@ def _is_test_path(rel_path: str) -> bool:
             return True
     return False
 
+
 _TEST_FUNC_PREFIXES = ("test_", "Test", "Benchmark", "Example", "Fuzz")
 
 # Non-executable or macro-synthesized declarations that cannot be reached by

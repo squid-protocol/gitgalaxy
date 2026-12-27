@@ -384,6 +384,7 @@ class AuditRecorder:
                     "Authorship Centralization": telemetry.get("author_distribution", 0.0),
                     "Ownership Entropy": telemetry.get("ownership_entropy", 0.0),
                     "Raw Cognitive Density": telemetry.get("densities", {}).get("cog_raw", 0.0),
+                    "Unreferenced Functions": int(file_data.get("unreferenced_functions_count", 0) or 0),
                 },
                 "4. Vulnerability & Risk Exposures": exposures_dict,
                 "5. Function Analysis": [
@@ -404,6 +405,7 @@ class AuditRecorder:
                         "Is Public": int(func.get("is_public", False)),
                         "Is Documented": int(func.get("is_documented", False)),
                         "Has Header Comment": int(func.get("has_header_comment", False)),
+                        "Is Unreferenced": int(bool(func.get("is_unreferenced", False))),
                         # gitgalaxy#8009: named by the signal's display name, not "Reflection".
                         f"{config.signal_display_name('reflection_metaprogramming')} Hits": func.get(
                             "hit_vector", {}

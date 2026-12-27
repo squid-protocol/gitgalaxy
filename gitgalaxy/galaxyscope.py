@@ -37,6 +37,7 @@ from gitgalaxy.core.aperture import DENIED_EXTENSION, ApertureFilter, Inaccessib
 from gitgalaxy.core.call_resolver import class_alias_tables_full, confident_file_pairs, resolve_calls
 from gitgalaxy.core.copy_libraries import load_copy_libraries
 from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
+from gitgalaxy.core.dead_code import attach_dead_code_metrics
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
@@ -3969,6 +3970,18 @@ class Orchestrator:
         t_graph = time.time()
         attach_function_metrics(self.parsed_files, function_metrics(self.parsed_files, self.fcall_sites))
         logger.debug(f"⏱️ EXECUTION_TIME [Function Graph Metrics]: {time.time() - t_graph:.2f}s")
+        # #3266: repo-wide unreferenced function detection + risk_dead_code scoring.
+        dead_stats = attach_dead_code_metrics(
+            self.parsed_files,
+            self.fcall_sites,
+            self.config.get("LANGUAGE_DEFINITIONS", {}),
+        )
+        self.processor.update_dead_code_risk(self.parsed_files)
+        logger.info(
+            "Dead Code Detector: %d/%d population functions unreferenced",
+            dead_stats["unreferenced_functions_count"],
+            dead_stats["population_functions_count"],
+        )
 
     def _dockerfile_stage_names(self) -> set[str]:
         """Lowercased `FROM <image> AS <stage>` names across every Dockerfile in the scan (#4982).

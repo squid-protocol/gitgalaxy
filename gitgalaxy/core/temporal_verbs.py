@@ -51,7 +51,18 @@ TEMPORAL_VERBS: tuple[str, ...] = (
     "step_guard",
 )
 
-SUPPORTED_DIALECTS: frozenset[str] = frozenset({"go"})
+SUPPORTED_DIALECTS: frozenset[str] = frozenset(
+    {
+        "go",
+        "python",
+        "java",
+        "javascript",
+        "c_cpp",
+        "csharp",
+        "rust",
+        "agc_assembly",
+    }
+)
 
 # Upper bound on forward scan when extracting a call's parenthesised argument list.
 _MAX_ARG_SCAN = 400
@@ -677,8 +688,1077 @@ def extract_go_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     return [row for _, _, row in events]
 
 
+# ==============================================================================
+# Shared linear-time string/comment shielders (Python, C-like, Rust, AGC)
+# ==============================================================================
+
+
+def _shield_c_like(code: str, *, backtick: bool = False, rust_lifetimes: bool = False) -> str:
+    """Single-pass linear shielder for C/C++/Java/JS/TS/C#/Rust strings and comments."""
+    n = len(code)
+    out: list[str] = []
+    i = 0
+    while i < n:
+        ch = code[i]
+        if ch == "/" and i + 1 < n and code[i + 1] == "/":
+            j = code.find("\n", i + 2)
+            if j == -1:
+                out.append(" " * (n - i))
+                break
+            out.append(" " * (j - i))
+            i = j
+            continue
+        if ch == "/" and i + 1 < n and code[i + 1] == "*":
+            j = code.find("*/", i + 2)
+            end = n if j == -1 else j + 2
+            out.append("".join("\n" if c == "\n" else " " for c in code[i:end]))
+            i = end
+            continue
+        if backtick and ch == "`":
+            j = i + 1
+            while j < n:
+                if code[j] == "\\":
+                    j += 2
+                    continue
+                if code[j] == "`":
+                    j += 1
+                    break
+                j += 1
+            out.append("".join("\n" if c == "\n" else " " for c in code[i:j]))
+            i = j
+            continue
+        if ch == '"':
+            j = i + 1
+            while j < n:
+                c = code[j]
+                if c == "\\":
+                    j += 2
+                    continue
+                if c == '"':
+                    j += 1
+                    break
+                if c == "\n":
+                    break
+                j += 1
+            out.append("".join("\n" if c == "\n" else " " for c in code[i:j]))
+            i = j
+            continue
+        if ch == "'":
+            if rust_lifetimes:
+                # Rust char literal is `'x'` or `'\x..'` (bounded <= 8 chars); `'a` is a lifetime.
+                if i + 2 < n and code[i + 1] != "\\" and code[i + 2] == "'":
+                    out.append("   ")
+                    i += 3
+                    continue
+                if i + 1 < n and code[i + 1] == "\\":
+                    close = code.find("'", i + 2, min(n, i + 10))
+                    if close != -1:
+                        out.append(" " * (close + 1 - i))
+                        i = close + 1
+                        continue
+                out.append(ch)
+                i += 1
+                continue
+            j = i + 1
+            while j < n:
+                c = code[j]
+                if c == "\\":
+                    j += 2
+                    continue
+                if c == "'":
+                    j += 1
+                    break
+                if c == "\n":
+                    break
+                j += 1
+            out.append("".join("\n" if c == "\n" else " " for c in code[i:j]))
+            i = j
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _shield_python(code: str) -> str:
+    """Single-pass linear shielder for Python `#` comments and single/triple-quoted strings."""
+    n = len(code)
+    out: list[str] = []
+    i = 0
+    while i < n:
+        ch = code[i]
+        if ch == "#":
+            j = code.find("\n", i + 1)
+            if j == -1:
+                out.append(" " * (n - i))
+                break
+            out.append(" " * (j - i))
+            i = j
+            continue
+        if ch in ('"', "'"):
+            if i + 2 < n and code[i : i + 3] == ch * 3:
+                delim = ch * 3
+                j = i + 3
+                while j < n:
+                    if code[j] == "\\":
+                        j += 2
+                        continue
+                    if code[j : j + 3] == delim:
+                        j += 3
+                        break
+                    j += 1
+                out.append("".join("\n" if c == "\n" else " " for c in code[i:j]))
+                i = j
+                continue
+            j = i + 1
+            while j < n:
+                c = code[j]
+                if c == "\\":
+                    j += 2
+                    continue
+                if c == ch:
+                    j += 1
+                    break
+                if c == "\n":
+                    break
+                j += 1
+            out.append("".join("\n" if c == "\n" else " " for c in code[i:j]))
+            i = j
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+# ==============================================================================
+# Python temporal-verb extractor
+# ==============================================================================
+
+_PY_IDENT = r"[A-Za-z_][A-Za-z0-9_]{0,50}"
+_PY_RECV = r"[A-Za-z_][A-Za-z0-9_]{0,40}(?:\.[A-Za-z_][A-Za-z0-9_]{0,40}){0,3}"
+
+_PY_LOCK_DECL = re.compile(
+    rf"\b({_PY_RECV})[ \t]*=[ \t]*(?:threading|asyncio|multiprocessing)\."
+    r"(?:Lock|RLock|Semaphore|BoundedSemaphore)[ \t]*\("
+)
+_PY_EVENT_DECL = re.compile(
+    rf"\b({_PY_RECV})[ \t]*=[ \t]*(?:threading|asyncio|multiprocessing)\.(?:Event|Condition)[ \t]*\("
+)
+_PY_TASK_DECL = re.compile(
+    rf"\b({_PY_RECV})[ \t]*=[ \t]*(?:asyncio\.(?:create_task|ensure_future)|threading\.(?:Thread|Timer)|"
+    rf"multiprocessing\.Process|{_PY_RECV}\.submit)[ \t]*\("
+)
+_PY_EXEC_DECL = re.compile(rf"\b({_PY_RECV})[ \t]*=[ \t]*(?:ThreadPoolExecutor|ProcessPoolExecutor)[ \t]*\(")
+
+_PY_DEFER = re.compile(
+    rf"(?:\b({_PY_IDENT})[ \t]*=[ \t]*)?\b(?:(time|asyncio)\.sleep|(threading)\.Timer|"
+    rf"{_PY_RECV}\.(call_later|call_at))[ \t]*\("
+)
+_PY_WAIT_FOR = re.compile(r"\basyncio\.wait_for[ \t]*\(")
+_PY_SELECT = re.compile(r"\b(?:select\.select|signal\.(?:signal|pause))[ \t]*\(")
+_PY_EVENT_WAIT = re.compile(rf"\b({_PY_RECV})\.wait[ \t]*\(")
+_PY_LOCK_CALL = re.compile(rf"\b({_PY_RECV})\.(acquire|release)[ \t]*\(")
+_PY_WITH_LOCK = re.compile(rf"\b(?:async[ \t]+)?with[ \t]+({_PY_RECV})[ \t]*:")
+_PY_SPAWN = re.compile(
+    rf"(?:\b({_PY_IDENT})[ \t]*=[ \t]*)?\b(?:asyncio\.(create_task|ensure_future)|"
+    r"threading\.(Thread)|multiprocessing\.(Process))[ \t]*\("
+)
+_PY_SUBMIT = re.compile(rf"(?:\b({_PY_IDENT})[ \t]*=[ \t]*)?\b({_PY_RECV})\.submit[ \t]*\(")
+_PY_COLLECT_CALL = re.compile(
+    r"\b(?:asyncio\.(gather|wait)|(?:concurrent\.futures\.)?(as_completed)|concurrent\.futures\.(wait))[ \t]*\("
+)
+_PY_JOIN_OR_RESULT = re.compile(rf"\b({_PY_RECV})\.(join|result)[ \t]*\(")
+_PY_CANCEL = re.compile(rf"\b({_PY_RECV})\.cancel[ \t]*\(")
+_PY_EXCEPT_TEMPORAL = re.compile(r"\bexcept[ \t]+(?:\([^)\n]{0,120}\)|[A-Za-z0-9_.]{1,60})")
+_PY_TEMPORAL_EXC = re.compile(r"\b(?:asyncio\.)?(CancelledError|TimeoutError)\b")
+_PY_GUARD_CALL = re.compile(rf"\b({_PY_RECV})\.(cancelled|is_set)[ \t]*\(\)")
+
+
+def _name_has(expr: str, *needles: str) -> bool:
+    low = _last_segment(expr).lower()
+    return any(n in low for n in needles)
+
+
+def extract_python_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
+    """Extract the seven language-neutral temporal verbs from Python source."""
+    if not code_stream:
+        return []
+    shielded = _shield_python(code_stream)
+    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+
+    def line_of(offset: int) -> int:
+        return bisect.bisect_left(newlines, offset) + 1
+
+    lock_vars = {m.group(1) for m in _PY_LOCK_DECL.finditer(shielded)}
+    lock_segs = {_last_segment(v) for v in lock_vars}
+    event_vars = {m.group(1) for m in _PY_EVENT_DECL.finditer(shielded)}
+    event_segs = {_last_segment(v) for v in event_vars}
+    task_vars = {m.group(1) for m in _PY_TASK_DECL.finditer(shielded)}
+    task_segs = {_last_segment(v) for v in task_vars}
+    exec_vars = {m.group(1) for m in _PY_EXEC_DECL.finditer(shielded)}
+    exec_segs = {_last_segment(v) for v in exec_vars}
+
+    events: list[tuple[int, int, dict[str, Any]]] = []
+
+    def emit(offset: int, row: dict[str, Any], order: int = 0) -> None:
+        events.append((offset, order, row))
+
+    for m in _PY_DEFER.finditer(shielded):
+        assigned = m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        timing = args[0] if args else None
+        if m.group(2):
+            src = f"{m.group(2)}.sleep"
+            emit(m.start(), _make_row("defer", src, line_of(m.start()), timing=timing))
+        elif m.group(3):
+            target = args[1] if len(args) >= 2 else None
+            emit(
+                m.start(),
+                _make_row("defer", "threading.Timer", line_of(m.start()), target=target, token=assigned, timing=timing),
+            )
+        elif m.group(4):
+            target = args[1] if len(args) >= 2 else None
+            emit(
+                m.start(),
+                _make_row(
+                    "defer", f"loop.{m.group(4)}", line_of(m.start()), target=target, token=assigned, timing=timing
+                ),
+            )
+
+    for m in _PY_WAIT_FOR.finditer(shielded):
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        emit(
+            m.start(),
+            _make_row(
+                "await_event",
+                "asyncio.wait_for",
+                line_of(m.start()),
+                target=args[0] if args else None,
+                timing=args[1] if len(args) >= 2 else None,
+            ),
+        )
+
+    for m in _PY_SELECT.finditer(shielded):
+        call_name = m.group(0).rstrip("( \t")
+        emit(m.start(), _make_row("await_event", call_name, line_of(m.start())))
+
+    for m in _PY_EVENT_WAIT.finditer(shielded):
+        recv = m.group(1)
+        if recv in event_vars or _last_segment(recv) in event_segs or _name_has(recv, "event", "cond", "barrier"):
+            emit(m.start(), _make_row("await_event", "Event.wait", line_of(m.start()), target=recv))
+
+    for m in _PY_LOCK_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if recv in lock_vars or _last_segment(recv) in lock_segs or _name_has(recv, "lock", "mutex", "sem"):
+            emit(
+                m.start(),
+                _make_row("serialise", f"Lock.{method}", line_of(m.start()), target=recv, detail=method),
+            )
+
+    for m in _PY_WITH_LOCK.finditer(shielded):
+        recv = m.group(1)
+        if recv in lock_vars or _last_segment(recv) in lock_segs or _name_has(recv, "lock", "mutex", "sem"):
+            emit(m.start(), _make_row("serialise", "with_lock", line_of(m.start()), target=recv, detail="scoped"))
+
+    for m in _PY_SPAWN.finditer(shielded):
+        assigned = m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        if m.group(2):
+            emit(
+                m.start(),
+                _make_row(
+                    "spawn_detached",
+                    f"asyncio.{m.group(2)}",
+                    line_of(m.start()),
+                    target=args[0] if args else None,
+                    token=assigned,
+                ),
+            )
+        elif m.group(3):
+            emit(
+                m.start(),
+                _make_row("spawn_detached", "threading.Thread", line_of(m.start()), token=assigned),
+            )
+        elif m.group(4):
+            emit(
+                m.start(),
+                _make_row("spawn_detached", "multiprocessing.Process", line_of(m.start()), token=assigned),
+            )
+
+    for m in _PY_SUBMIT.finditer(shielded):
+        assigned, recv = m.group(1), m.group(2)
+        if recv in exec_vars or _last_segment(recv) in exec_segs or _name_has(recv, "pool", "executor"):
+            args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+            emit(
+                m.start(),
+                _make_row(
+                    "spawn_detached",
+                    "Executor.submit",
+                    line_of(m.start()),
+                    target=args[0] if args else recv,
+                    token=assigned,
+                ),
+            )
+
+    for m in _PY_COLLECT_CALL.finditer(shielded):
+        if m.group(1):
+            src = f"asyncio.{m.group(1)}"
+        elif m.group(2):
+            src = "futures.as_completed"
+        else:
+            src = "futures.wait"
+        emit(m.start(), _make_row("collect", src, line_of(m.start())))
+
+    for m in _PY_JOIN_OR_RESULT.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if recv in task_vars or _last_segment(recv) in task_segs:
+            src = "Thread.join" if method == "join" else "Future.result"
+            emit(m.start(), _make_row("collect", src, line_of(m.start()), target=recv, token=recv))
+        elif method == "join" and _name_has(recv, "thread", "worker", "proc", "task"):
+            emit(m.start(), _make_row("collect", "Thread.join", line_of(m.start()), target=recv, token=recv))
+        elif method == "result" and _name_has(recv, "fut", "future", "task"):
+            emit(m.start(), _make_row("collect", "Future.result", line_of(m.start()), target=recv, token=recv))
+
+    for m in _PY_CANCEL.finditer(shielded):
+        recv = m.group(1)
+        if (
+            recv in task_vars
+            or _last_segment(recv) in task_segs
+            or _name_has(recv, "task", "fut", "future", "timer", "handle")
+        ):
+            emit(m.start(), _make_row("cancel", "Task.cancel", line_of(m.start()), target=recv, token=recv))
+
+    for m in _PY_EXCEPT_TEMPORAL.finditer(shielded):
+        for em in _PY_TEMPORAL_EXC.finditer(m.group(0)):
+            emit(
+                m.start() + em.start(),
+                _make_row("step_guard", "except_temporal", line_of(m.start()), target=em.group(1)),
+            )
+
+    for m in _PY_GUARD_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if method == "cancelled" and (
+            recv in task_vars or _last_segment(recv) in task_segs or _name_has(recv, "task", "fut", "future")
+        ):
+            emit(m.start(), _make_row("step_guard", "cancelled_guard", line_of(m.start()), target=recv))
+        elif method == "is_set" and (
+            recv in event_vars or _last_segment(recv) in event_segs or _name_has(recv, "event", "stop", "cancel")
+        ):
+            emit(m.start(), _make_row("step_guard", "event_guard", line_of(m.start()), target=recv))
+
+    events.sort(key=lambda t: (t[0], t[1]))
+    return [row for _, _, row in events]
+
+
+# ==============================================================================
+# Java temporal-verb extractor
+# ==============================================================================
+
+_JAVA_RECV = r"[A-Za-z_][A-Za-z0-9_]{0,40}(?:\.[A-Za-z_][A-Za-z0-9_]{0,40}){0,3}"
+_JAVA_DEFER = re.compile(
+    r"\b(?:Thread\.sleep|TimeUnit\.([A-Z_]{2,20})\.sleep|CompletableFuture\.delayedExecutor|"
+    rf"{_JAVA_RECV}\.(schedule(?:AtFixedRate|WithFixedDelay)?))[ \t]*\("
+)
+_JAVA_AWAIT = re.compile(rf"\b({_JAVA_RECV})\.(await|take)[ \t]*\(")
+_JAVA_SYNC_KW = re.compile(r"\bsynchronized[ \t]*(?:\(|[A-Za-z_])")
+_JAVA_LOCK_CALL = re.compile(rf"\b({_JAVA_RECV})\.(lock|unlock|tryLock|lockInterruptibly)[ \t]*\(")
+_JAVA_SEM_CALL = re.compile(rf"\b({_JAVA_RECV})\.(acquire|tryAcquire|release)[ \t]*\(")
+_JAVA_SPAWN_CF = re.compile(r"\b(?:CompletableFuture\.(runAsync|supplyAsync)|Thread\.(startVirtualThread))[ \t]*\(")
+_JAVA_SPAWN_NEW_THREAD = re.compile(r"\bnew[ \t]+Thread[ \t]*\(")
+_JAVA_SPAWN_EXEC = re.compile(rf"\b({_JAVA_RECV})\.(submit|execute)[ \t]*\(")
+_JAVA_COLLECT_CF = re.compile(r"\bCompletableFuture\.(allOf|anyOf)[ \t]*\(")
+_JAVA_COLLECT_CALL = re.compile(rf"\b({_JAVA_RECV})\.(get|join|awaitTermination)[ \t]*\(")
+_JAVA_CANCEL = re.compile(rf"\b({_JAVA_RECV})\.(cancel|shutdownNow|interrupt)[ \t]*\(")
+_JAVA_INTERRUPTED = re.compile(r"\bThread\.(?:currentThread\(\)\.isInterrupted|interrupted)[ \t]*\(\)")
+_JAVA_CATCH_TEMPORAL = re.compile(
+    r"\bcatch[ \t]*\([^)\n]{0,120}\b(InterruptedException|TimeoutException|CancellationException)\b"
+)
+_JAVA_FUT_GUARD = re.compile(rf"\b({_JAVA_RECV})\.(isCancelled|isDone)[ \t]*\(\)")
+_JAVA_FUT_DECL = re.compile(
+    r"\b(?:CompletableFuture|ScheduledFuture|Future)(?:<[^>\n]{0,60}>)?[ \t]+([A-Za-z_][A-Za-z0-9_]{0,40})\b"
+)
+_JAVA_EXEC_DECL = re.compile(r"\b(?:Scheduled)?ExecutorService[ \t]+([A-Za-z_][A-Za-z0-9_]{0,40})\b")
+
+
+def extract_java_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
+    """Extract the seven language-neutral temporal verbs from Java source."""
+    if not code_stream:
+        return []
+    shielded = _shield_c_like(code_stream)
+    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+
+    def line_of(offset: int) -> int:
+        return bisect.bisect_left(newlines, offset) + 1
+
+    fut_vars = {m.group(1) for m in _JAVA_FUT_DECL.finditer(shielded)}
+    exec_vars = {m.group(1) for m in _JAVA_EXEC_DECL.finditer(shielded)}
+    events: list[tuple[int, int, dict[str, Any]]] = []
+
+    def emit(offset: int, row: dict[str, Any], order: int = 0) -> None:
+        events.append((offset, order, row))
+
+    for m in _JAVA_DEFER.finditer(shielded):
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        if m.group(1):
+            emit(
+                m.start(),
+                _make_row(
+                    "defer",
+                    "TimeUnit.sleep",
+                    line_of(m.start()),
+                    timing=args[0] if args else None,
+                    detail=m.group(1),
+                ),
+            )
+        elif m.group(2):
+            emit(
+                m.start(),
+                _make_row(
+                    "defer",
+                    f"ScheduledExecutor.{m.group(2)}",
+                    line_of(m.start()),
+                    target=args[0] if args else None,
+                    timing=args[1] if len(args) >= 2 else None,
+                ),
+            )
+        elif "delayedExecutor" in m.group(0):
+            emit(
+                m.start(),
+                _make_row(
+                    "defer",
+                    "CompletableFuture.delayedExecutor",
+                    line_of(m.start()),
+                    timing=args[0] if args else None,
+                ),
+            )
+        else:
+            emit(m.start(), _make_row("defer", "Thread.sleep", line_of(m.start()), timing=args[0] if args else None))
+
+    for m in _JAVA_AWAIT.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if method == "await" and _name_has(recv, "latch", "cond", "barrier", "phaser", "signal"):
+            emit(m.start(), _make_row("await_event", "Condition.await", line_of(m.start()), target=recv))
+        elif method == "take" and _name_has(recv, "queue", "q", "blocking", "channel"):
+            emit(m.start(), _make_row("await_event", "BlockingQueue.take", line_of(m.start()), target=recv))
+
+    for m in _JAVA_SYNC_KW.finditer(shielded):
+        target = None
+        if m.group(0).endswith("("):
+            target = _extract_call_args(shielded, m.end() - 1) or None
+        emit(m.start(), _make_row("serialise", "synchronized", line_of(m.start()), target=target, detail="acquire"))
+
+    for m in _JAVA_LOCK_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        detail = "release" if method == "unlock" else ("try_acquire" if method == "tryLock" else "acquire")
+        emit(m.start(), _make_row("serialise", f"Lock.{method}", line_of(m.start()), target=recv, detail=detail))
+
+    for m in _JAVA_SEM_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if _name_has(recv, "sem", "semaphore"):
+            detail = "release" if method == "release" else ("try_acquire" if method == "tryAcquire" else "acquire")
+            emit(
+                m.start(),
+                _make_row("serialise", f"Semaphore.{method}", line_of(m.start()), target=recv, detail=detail),
+            )
+
+    for m in _JAVA_SPAWN_CF.finditer(shielded):
+        fn = m.group(1) or m.group(2)
+        src = f"CompletableFuture.{fn}" if m.group(1) else "Thread.startVirtualThread"
+        emit(m.start(), _make_row("spawn_detached", src, line_of(m.start())))
+
+    for m in _JAVA_SPAWN_NEW_THREAD.finditer(shielded):
+        emit(m.start(), _make_row("spawn_detached", "new Thread", line_of(m.start())))
+
+    for m in _JAVA_SPAWN_EXEC.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if recv in exec_vars or _last_segment(recv) in exec_vars or _name_has(recv, "exec", "pool", "scheduler"):
+            emit(
+                m.start(),
+                _make_row("spawn_detached", f"Executor.{method}", line_of(m.start()), target=recv, token=recv),
+            )
+
+    for m in _JAVA_COLLECT_CF.finditer(shielded):
+        emit(m.start(), _make_row("collect", f"CompletableFuture.{m.group(1)}", line_of(m.start())))
+
+    for m in _JAVA_COLLECT_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if method == "awaitTermination":
+            emit(
+                m.start(),
+                _make_row("collect", "Executor.awaitTermination", line_of(m.start()), target=recv, token=recv),
+            )
+        elif recv in fut_vars or _last_segment(recv) in fut_vars or _name_has(recv, "fut", "future", "task", "thread"):
+            emit(m.start(), _make_row("collect", f"Future.{method}", line_of(m.start()), target=recv, token=recv))
+
+    for m in _JAVA_CANCEL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if method == "shutdownNow":
+            emit(m.start(), _make_row("cancel", "Executor.shutdownNow", line_of(m.start()), target=recv, token=recv))
+        elif method == "cancel" and (
+            recv in fut_vars or _last_segment(recv) in fut_vars or _name_has(recv, "fut", "future", "task", "timer")
+        ):
+            emit(m.start(), _make_row("cancel", "Future.cancel", line_of(m.start()), target=recv, token=recv))
+        elif method == "interrupt" and _name_has(recv, "thread", "worker"):
+            emit(m.start(), _make_row("cancel", "Thread.interrupt", line_of(m.start()), target=recv, token=recv))
+
+    for m in _JAVA_INTERRUPTED.finditer(shielded):
+        emit(m.start(), _make_row("step_guard", "Thread.isInterrupted", line_of(m.start())))
+
+    for m in _JAVA_CATCH_TEMPORAL.finditer(shielded):
+        emit(m.start(), _make_row("step_guard", "catch_temporal", line_of(m.start()), target=m.group(1)))
+
+    for m in _JAVA_FUT_GUARD.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if recv in fut_vars or _last_segment(recv) in fut_vars or _name_has(recv, "fut", "future", "task"):
+            emit(m.start(), _make_row("step_guard", f"Future.{method}", line_of(m.start()), target=recv))
+
+    events.sort(key=lambda t: (t[0], t[1]))
+    return [row for _, _, row in events]
+
+
+# ==============================================================================
+# JavaScript / TypeScript temporal-verb extractor
+# ==============================================================================
+
+_JS_IDENT = r"[A-Za-z_$][A-Za-z0-9_$]{0,40}"
+_JS_RECV = r"[A-Za-z_$][A-Za-z0-9_$]{0,40}(?:\.[A-Za-z_$][A-Za-z0-9_$]{0,40}){0,3}"
+
+_JS_DEFER = re.compile(
+    rf"(?:\b(?:const|let|var)[ \t]+({_JS_IDENT})[ \t]*=[ \t]*)?"
+    r"\b(setTimeout|setInterval|setImmediate|queueMicrotask)[ \t]*\("
+)
+_JS_AWAIT_EVT = re.compile(r"\b(?:addEventListener|Atomics\.wait|Promise\.race)[ \t]*\(")
+_JS_WEBLOCKS = re.compile(r"\bnavigator\.locks\.request[ \t]*\(")
+_JS_MUTEX_CALL = re.compile(rf"\b({_JS_RECV})\.(acquire|runExclusive|lock|unlock)[ \t]*\(")
+_JS_WORKER = re.compile(
+    rf"(?:\b(?:const|let|var)[ \t]+({_JS_IDENT})[ \t]*=[ \t]*)?\bnew[ \t]+(Worker|SharedWorker)[ \t]*\("
+)
+_JS_COLLECT = re.compile(r"\bPromise\.(all|allSettled|any)[ \t]*\(")
+_JS_CLEAR = re.compile(r"\b(clearTimeout|clearInterval|clearImmediate)[ \t]*\(")
+_JS_ABORT_CALL = re.compile(rf"\b({_JS_RECV})\.(abort|terminate)[ \t]*\(")
+_JS_ABORT_DECL = re.compile(rf"\b(?:const|let|var)[ \t]+({_JS_IDENT})[ \t]*=[ \t]*new[ \t]+AbortController\b")
+_JS_GUARD = re.compile(rf"\b({_JS_RECV})\.(aborted\b|throwIfAborted[ \t]*\(\))")
+
+
+def extract_js_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
+    """Extract the seven language-neutral temporal verbs from JavaScript/TypeScript."""
+    if not code_stream:
+        return []
+    shielded = _shield_c_like(code_stream, backtick=True)
+    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+
+    def line_of(offset: int) -> int:
+        return bisect.bisect_left(newlines, offset) + 1
+
+    abort_vars = {m.group(1) for m in _JS_ABORT_DECL.finditer(shielded)}
+    events: list[tuple[int, int, dict[str, Any]]] = []
+
+    def emit(offset: int, row: dict[str, Any], order: int = 0) -> None:
+        events.append((offset, order, row))
+
+    for m in _JS_DEFER.finditer(shielded):
+        assigned, fn = m.group(1), m.group(2)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        timing = args[1] if fn in ("setTimeout", "setInterval") and len(args) >= 2 else None
+        target = args[0] if args else None
+        emit(
+            m.start(),
+            _make_row("defer", fn, line_of(m.start()), target=target, token=assigned, timing=timing),
+        )
+
+    for m in _JS_AWAIT_EVT.finditer(shielded):
+        fn = m.group(0).rstrip("( \t")
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        emit(m.start(), _make_row("await_event", fn, line_of(m.start()), target=args[0] if args else None))
+
+    for m in _JS_WEBLOCKS.finditer(shielded):
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        emit(
+            m.start(),
+            _make_row(
+                "serialise", "WebLocks.request", line_of(m.start()), target=args[0] if args else None, detail="acquire"
+            ),
+        )
+
+    for m in _JS_MUTEX_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if _name_has(recv, "mutex", "lock", "sem"):
+            detail = "release" if method == "unlock" else "acquire"
+            emit(m.start(), _make_row("serialise", f"Mutex.{method}", line_of(m.start()), target=recv, detail=detail))
+
+    for m in _JS_WORKER.finditer(shielded):
+        assigned, kind = m.group(1), m.group(2)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        emit(
+            m.start(),
+            _make_row(
+                "spawn_detached",
+                kind,
+                line_of(m.start()),
+                target=args[0] if args else None,
+                token=assigned,
+            ),
+        )
+
+    for m in _JS_COLLECT.finditer(shielded):
+        emit(m.start(), _make_row("collect", f"Promise.{m.group(1)}", line_of(m.start())))
+
+    for m in _JS_CLEAR.finditer(shielded):
+        fn = m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        tok = args[0] if args else None
+        emit(m.start(), _make_row("cancel", fn, line_of(m.start()), target=tok, token=tok))
+
+    for m in _JS_ABORT_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if method == "abort" and (
+            recv in abort_vars or _last_segment(recv) in abort_vars or _name_has(recv, "abort", "controller", "ctrl")
+        ):
+            emit(m.start(), _make_row("cancel", "AbortController.abort", line_of(m.start()), target=recv, token=recv))
+        elif method == "terminate" and _name_has(recv, "worker"):
+            emit(m.start(), _make_row("cancel", "Worker.terminate", line_of(m.start()), target=recv, token=recv))
+
+    for m in _JS_GUARD.finditer(shielded):
+        recv, prop = m.group(1), m.group(2)
+        if _name_has(recv, "signal", "abort"):
+            src = "AbortSignal.throwIfAborted" if prop.startswith("throwIfAborted") else "AbortSignal.aborted"
+            emit(m.start(), _make_row("step_guard", src, line_of(m.start()), target=recv))
+
+    events.sort(key=lambda t: (t[0], t[1]))
+    return [row for _, _, row in events]
+
+
+# ==============================================================================
+# C / C++ temporal-verb extractor
+# ==============================================================================
+
+_CC_RECV = r"[A-Za-z_][A-Za-z0-9_]{0,40}(?:(?:\.|->)[A-Za-z_][A-Za-z0-9_]{0,40}){0,3}"
+
+_CC_DEFER = re.compile(
+    r"\b(?:(?:std::)?this_thread::(sleep_for|sleep_until)|"
+    r"(sleep|usleep|nanosleep|Sleep|alarm|timer_settime))[ \t]*\("
+)
+_CC_AWAIT_C = re.compile(r"\b(pthread_cond_(?:timed)?wait|epoll_p?wait|ppoll|poll|kevent|sigwait|sigsuspend)[ \t]*\(")
+_CC_CV_WAIT = re.compile(rf"\b({_CC_RECV})\.(wait(?:_for|_until)?)[ \t]*\(")
+_CC_SER_C = re.compile(
+    r"\b(pthread_(?:mutex|rwlock|spin)_(?:try)?(?:rd|wr)?(?:un)?lock|sem_(?:try|timed)?wait|sem_post|"
+    r"(?:std::)?call_once)[ \t]*\("
+)
+_CC_SER_RAII = re.compile(r"\b(?:std::)?(lock_guard|unique_lock|scoped_lock|shared_lock)[ \t]*<")
+_CC_MUTEX_CALL = re.compile(rf"\b({_CC_RECV})\.(lock|unlock|try_lock)[ \t]*\(")
+_CC_SPAWN = re.compile(r"\b(pthread_create|(?:std::)?(?:j?thread|async))[ \t]*[\(<]")
+_CC_COLLECT_C = re.compile(r"\b(pthread_join|waitpid|wait4)[ \t]*\(")
+_CC_COLLECT_CPP = re.compile(rf"\b({_CC_RECV})\.(join|get)[ \t]*\(\)")
+_CC_CANCEL_C = re.compile(r"\b(pthread_cancel|timer_delete)[ \t]*\(")
+_CC_CANCEL_CPP = re.compile(rf"\b({_CC_RECV})\.request_stop[ \t]*\(\)")
+_CC_GUARD_STOP = re.compile(rf"\b({_CC_RECV})\.stop_requested[ \t]*\(\)")
+_CC_GUARD_ERRNO = re.compile(r"\b(ETIMEDOUT|ECANCELED|(?:std::)?future_status::timeout)\b")
+
+
+def extract_c_cpp_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
+    """Extract the seven language-neutral temporal verbs from C / C++ source."""
+    if not code_stream:
+        return []
+    shielded = _shield_c_like(code_stream)
+    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+
+    def line_of(offset: int) -> int:
+        return bisect.bisect_left(newlines, offset) + 1
+
+    events: list[tuple[int, int, dict[str, Any]]] = []
+
+    def emit(offset: int, row: dict[str, Any], order: int = 0) -> None:
+        events.append((offset, order, row))
+
+    for m in _CC_DEFER.finditer(shielded):
+        fn = m.group(1) or m.group(2)
+        src = f"std::this_thread::{m.group(1)}" if m.group(1) else fn
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        emit(m.start(), _make_row("defer", src, line_of(m.start()), timing=args[0] if args else None))
+
+    for m in _CC_AWAIT_C.finditer(shielded):
+        fn = m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        emit(m.start(), _make_row("await_event", fn, line_of(m.start()), target=args[0] if args else None))
+
+    for m in _CC_CV_WAIT.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if _name_has(recv.replace("->", "."), "cv", "cond"):
+            emit(m.start(), _make_row("await_event", f"condition_variable.{method}", line_of(m.start()), target=recv))
+
+    for m in _CC_SER_C.finditer(shielded):
+        fn = m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        detail = (
+            "once" if fn.endswith("call_once") else ("release" if ("unlock" in fn or fn == "sem_post") else "acquire")
+        )
+        emit(
+            m.start(),
+            _make_row("serialise", fn, line_of(m.start()), target=args[0] if args else None, detail=detail),
+        )
+
+    for m in _CC_SER_RAII.finditer(shielded):
+        emit(m.start(), _make_row("serialise", f"std::{m.group(1)}", line_of(m.start()), detail="scoped"))
+
+    for m in _CC_MUTEX_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if _name_has(recv.replace("->", "."), "mu", "mutex", "lock", "mtx"):
+            detail = "release" if method == "unlock" else ("try_acquire" if method == "try_lock" else "acquire")
+            emit(m.start(), _make_row("serialise", f"mutex.{method}", line_of(m.start()), target=recv, detail=detail))
+
+    for m in _CC_SPAWN.finditer(shielded):
+        fn = m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1)) if m.group(0).endswith("(") else []
+        if fn == "pthread_create":
+            emit(
+                m.start(),
+                _make_row(
+                    "spawn_detached",
+                    "pthread_create",
+                    line_of(m.start()),
+                    target=args[2] if len(args) >= 3 else None,
+                    token=args[0] if args else None,
+                ),
+            )
+        else:
+            emit(
+                m.start(),
+                _make_row("spawn_detached", fn, line_of(m.start()), target=args[0] if args else None),
+            )
+
+    for m in _CC_COLLECT_C.finditer(shielded):
+        fn = m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        tok = args[0] if args else None
+        emit(m.start(), _make_row("collect", fn, line_of(m.start()), target=tok, token=tok))
+
+    for m in _CC_COLLECT_CPP.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        norm = recv.replace("->", ".")
+        if method == "join" and _name_has(norm, "thread", "worker", "th", "thr"):
+            emit(m.start(), _make_row("collect", "thread.join", line_of(m.start()), target=recv, token=recv))
+        elif method == "get" and _name_has(norm, "fut", "future"):
+            emit(m.start(), _make_row("collect", "future.get", line_of(m.start()), target=recv, token=recv))
+
+    for m in _CC_CANCEL_C.finditer(shielded):
+        fn = m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        tok = args[0] if args else None
+        emit(m.start(), _make_row("cancel", fn, line_of(m.start()), target=tok, token=tok))
+
+    for m in _CC_CANCEL_CPP.finditer(shielded):
+        recv = m.group(1)
+        emit(m.start(), _make_row("cancel", "request_stop", line_of(m.start()), target=recv, token=recv))
+
+    for m in _CC_GUARD_STOP.finditer(shielded):
+        emit(m.start(), _make_row("step_guard", "stop_requested", line_of(m.start()), target=m.group(1)))
+
+    for m in _CC_GUARD_ERRNO.finditer(shielded):
+        emit(m.start(), _make_row("step_guard", "temporal_errno_guard", line_of(m.start()), target=m.group(1)))
+
+    events.sort(key=lambda t: (t[0], t[1]))
+    return [row for _, _, row in events]
+
+
+# ==============================================================================
+# C# temporal-verb extractor
+# ==============================================================================
+
+_CS_RECV = r"[A-Za-z_][A-Za-z0-9_]{0,40}(?:\.[A-Za-z_][A-Za-z0-9_]{0,40}){0,3}"
+
+_CS_DEFER = re.compile(r"\b(Task\.Delay|Thread\.Sleep|new[ \t]+PeriodicTimer)[ \t]*\(")
+_CS_AWAIT_EVT = re.compile(
+    rf"\b(?:WaitHandle\.(WaitAny|WaitAll)|Task\.(WhenAny)|{_CS_RECV}\.(WaitOne|WaitForNextTickAsync))[ \t]*\("
+)
+_CS_LOCK_STMT = re.compile(r"\block[ \t]*\(")
+_CS_MONITOR = re.compile(r"\bMonitor\.(Enter|Exit|TryEnter)[ \t]*\(")
+_CS_SEM_CALL = re.compile(rf"\b({_CS_RECV})\.(WaitAsync|Release)[ \t]*\(")
+_CS_RW_CALL = re.compile(rf"\b({_CS_RECV})\.(EnterReadLock|EnterWriteLock|ExitReadLock|ExitWriteLock)[ \t]*\(\)")
+_CS_SPAWN = re.compile(r"\b(Task\.Run|Task\.Factory\.StartNew|ThreadPool\.QueueUserWorkItem)[ \t]*\(")
+_CS_COLLECT = re.compile(r"\bTask\.(WhenAll|WaitAll)[ \t]*\(")
+_CS_TASK_WAIT = re.compile(rf"\b({_CS_RECV})\.Wait[ \t]*\(")
+_CS_CANCEL = re.compile(rf"\b({_CS_RECV})\.(CancelAsync|CancelAfter|Cancel)[ \t]*\(")
+_CS_GUARD_CT = re.compile(rf"\b({_CS_RECV})\.(ThrowIfCancellationRequested[ \t]*\(\)|IsCancellationRequested\b)")
+_CS_CATCH_TEMPORAL = re.compile(
+    r"\bcatch[ \t]*\([^)\n]{0,120}\b(OperationCanceledException|TaskCanceledException|TimeoutException)\b"
+)
+
+
+def extract_csharp_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
+    """Extract the seven language-neutral temporal verbs from C# source."""
+    if not code_stream:
+        return []
+    shielded = _shield_c_like(code_stream)
+    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+
+    def line_of(offset: int) -> int:
+        return bisect.bisect_left(newlines, offset) + 1
+
+    events: list[tuple[int, int, dict[str, Any]]] = []
+
+    def emit(offset: int, row: dict[str, Any], order: int = 0) -> None:
+        events.append((offset, order, row))
+
+    for m in _CS_DEFER.finditer(shielded):
+        fn = "PeriodicTimer" if "PeriodicTimer" in m.group(1) else m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        emit(m.start(), _make_row("defer", fn, line_of(m.start()), timing=args[0] if args else None))
+
+    for m in _CS_AWAIT_EVT.finditer(shielded):
+        if m.group(1):
+            src = f"WaitHandle.{m.group(1)}"
+        elif m.group(2):
+            src = "Task.WhenAny"
+        else:
+            src = m.group(3)
+        emit(m.start(), _make_row("await_event", src, line_of(m.start())))
+
+    for m in _CS_LOCK_STMT.finditer(shielded):
+        target = _extract_call_args(shielded, m.end() - 1) or None
+        emit(m.start(), _make_row("serialise", "lock", line_of(m.start()), target=target, detail="acquire"))
+
+    for m in _CS_MONITOR.finditer(shielded):
+        method = m.group(1)
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        detail = "release" if method == "Exit" else ("try_acquire" if method == "TryEnter" else "acquire")
+        emit(
+            m.start(),
+            _make_row(
+                "serialise", f"Monitor.{method}", line_of(m.start()), target=args[0] if args else None, detail=detail
+            ),
+        )
+
+    for m in _CS_SEM_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if _name_has(recv, "sem", "semaphore", "lock", "gate"):
+            detail = "release" if method == "Release" else "acquire"
+            emit(
+                m.start(),
+                _make_row("serialise", f"SemaphoreSlim.{method}", line_of(m.start()), target=recv, detail=detail),
+            )
+
+    for m in _CS_RW_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        detail = "release" if method.startswith("Exit") else "acquire"
+        emit(
+            m.start(),
+            _make_row("serialise", f"ReaderWriterLockSlim.{method}", line_of(m.start()), target=recv, detail=detail),
+        )
+
+    for m in _CS_SPAWN.finditer(shielded):
+        emit(m.start(), _make_row("spawn_detached", m.group(1), line_of(m.start())))
+
+    for m in _CS_COLLECT.finditer(shielded):
+        emit(m.start(), _make_row("collect", f"Task.{m.group(1)}", line_of(m.start())))
+
+    for m in _CS_TASK_WAIT.finditer(shielded):
+        recv = m.group(1)
+        if _name_has(recv, "task", "work"):
+            emit(m.start(), _make_row("collect", "Task.Wait", line_of(m.start()), target=recv, token=recv))
+
+    for m in _CS_CANCEL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if _name_has(recv, "cts", "cancel", "source", "token"):
+            emit(
+                m.start(),
+                _make_row("cancel", f"CancellationTokenSource.{method}", line_of(m.start()), target=recv, token=recv),
+            )
+
+    for m in _CS_GUARD_CT.finditer(shielded):
+        emit(m.start(), _make_row("step_guard", "CancellationToken.guard", line_of(m.start()), target=m.group(1)))
+
+    for m in _CS_CATCH_TEMPORAL.finditer(shielded):
+        emit(m.start(), _make_row("step_guard", "catch_temporal", line_of(m.start()), target=m.group(1)))
+
+    events.sort(key=lambda t: (t[0], t[1]))
+    return [row for _, _, row in events]
+
+
+# ==============================================================================
+# Rust temporal-verb extractor
+# ==============================================================================
+
+_RS_RECV = r"[A-Za-z_][A-Za-z0-9_]{0,40}(?:\.[A-Za-z_][A-Za-z0-9_]{0,40}){0,3}"
+
+_RS_DEFER = re.compile(r"\b(?:tokio::time::(sleep_until|sleep|interval_at|interval)|(?:std::)?thread::(sleep))[ \t]*\(")
+_RS_SELECT = re.compile(r"\b(?:tokio::)?select![ \t]*\{")
+_RS_SIGNAL = re.compile(r"\btokio::signal::ctrl_c[ \t]*\(")
+_RS_CHAN_OR_CV = re.compile(rf"\b({_RS_RECV})\.(recv_timeout|recv|wait_timeout|wait)[ \t]*\(")
+_RS_LOCK_CALL = re.compile(rf"\b({_RS_RECV})\.(try_lock|lock|try_read|try_write|read|write)[ \t]*\(")
+_RS_SEM_CALL = re.compile(rf"\b({_RS_RECV})\.(acquire_owned|try_acquire|acquire)[ \t]*\(")
+_RS_ONCE_CALL = re.compile(rf"\b({_RS_RECV})\.call_once[ \t]*\(")
+_RS_SPAWN = re.compile(
+    r"\b(?:tokio::(?:task::)?(spawn_blocking|spawn)|(?:std::)?thread::(spawn)|task::(spawn))[ \t]*\("
+)
+_RS_JOIN_MACRO = re.compile(r"\b(?:tokio::|futures::)?(try_join!|join!)[ \t]*\(")
+_RS_COLLECT_CALL = re.compile(rf"\b({_RS_RECV})\.(join_next|join)[ \t]*\(\)")
+_RS_CANCEL_CALL = re.compile(rf"\b({_RS_RECV})\.(abort|cancel)[ \t]*\(\)")
+_RS_GUARD_TOK = re.compile(rf"\b({_RS_RECV})\.(is_cancelled|cancelled)[ \t]*\(\)")
+_RS_TIMEOUT = re.compile(r"\btokio::time::timeout[ \t]*\(")
+
+
+def extract_rust_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
+    """Extract the seven language-neutral temporal verbs from Rust source."""
+    if not code_stream:
+        return []
+    shielded = _shield_c_like(code_stream, rust_lifetimes=True)
+    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+
+    def line_of(offset: int) -> int:
+        return bisect.bisect_left(newlines, offset) + 1
+
+    events: list[tuple[int, int, dict[str, Any]]] = []
+
+    def emit(offset: int, row: dict[str, Any], order: int = 0) -> None:
+        events.append((offset, order, row))
+
+    for m in _RS_DEFER.finditer(shielded):
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        src = f"tokio::time::{m.group(1)}" if m.group(1) else "thread::sleep"
+        emit(m.start(), _make_row("defer", src, line_of(m.start()), timing=args[0] if args else None))
+
+    for m in _RS_SELECT.finditer(shielded):
+        emit(m.start(), _make_row("await_event", "select!", line_of(m.start())))
+
+    for m in _RS_SIGNAL.finditer(shielded):
+        emit(m.start(), _make_row("await_event", "tokio::signal::ctrl_c", line_of(m.start())))
+
+    for m in _RS_CHAN_OR_CV.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if method.startswith("recv") and _name_has(recv, "rx", "recv", "chan", "receiver"):
+            emit(m.start(), _make_row("await_event", f"Channel.{method}", line_of(m.start()), target=recv))
+        elif method.startswith("wait") and _name_has(recv, "cv", "cond"):
+            emit(m.start(), _make_row("await_event", f"Condvar.{method}", line_of(m.start()), target=recv))
+
+    for m in _RS_LOCK_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if _name_has(recv, "mu", "mutex", "lock", "rw", "guard", "state"):
+            kind = "Mutex" if "lock" in method else "RwLock"
+            detail = "acquire_read" if "read" in method else "acquire"
+            emit(m.start(), _make_row("serialise", f"{kind}.{method}", line_of(m.start()), target=recv, detail=detail))
+
+    for m in _RS_SEM_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if _name_has(recv, "sem", "semaphore"):
+            emit(
+                m.start(),
+                _make_row("serialise", f"Semaphore.{method}", line_of(m.start()), target=recv, detail="acquire"),
+            )
+
+    for m in _RS_ONCE_CALL.finditer(shielded):
+        emit(m.start(), _make_row("serialise", "Once.call_once", line_of(m.start()), target=m.group(1), detail="once"))
+
+    for m in _RS_SPAWN.finditer(shielded):
+        if m.group(1):
+            src = f"tokio::{m.group(1)}"
+        elif m.group(2):
+            src = "thread::spawn"
+        else:
+            src = "task::spawn"
+        emit(m.start(), _make_row("spawn_detached", src, line_of(m.start())))
+
+    for m in _RS_JOIN_MACRO.finditer(shielded):
+        emit(m.start(), _make_row("collect", m.group(1), line_of(m.start())))
+
+    for m in _RS_COLLECT_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if method == "join_next":
+            emit(m.start(), _make_row("collect", "JoinSet.join_next", line_of(m.start()), target=recv, token=recv))
+        elif _name_has(recv, "handle", "thread", "worker", "jh", "task"):
+            emit(m.start(), _make_row("collect", "JoinHandle.join", line_of(m.start()), target=recv, token=recv))
+
+    for m in _RS_CANCEL_CALL.finditer(shielded):
+        recv, method = m.group(1), m.group(2)
+        if method == "abort" and _name_has(recv, "handle", "task", "abort", "set", "jh"):
+            emit(m.start(), _make_row("cancel", "JoinHandle.abort", line_of(m.start()), target=recv, token=recv))
+        elif method == "cancel" and _name_has(recv, "cancel", "token", "tok", "ct"):
+            emit(
+                m.start(),
+                _make_row("cancel", "CancellationToken.cancel", line_of(m.start()), target=recv, token=recv),
+            )
+
+    for m in _RS_GUARD_TOK.finditer(shielded):
+        recv = m.group(1)
+        if _name_has(recv, "cancel", "token", "tok", "ct"):
+            emit(m.start(), _make_row("step_guard", "CancellationToken.guard", line_of(m.start()), target=recv))
+
+    for m in _RS_TIMEOUT.finditer(shielded):
+        args = _split_top_args(_extract_call_args(shielded, m.end() - 1))
+        emit(
+            m.start(),
+            _make_row("step_guard", "tokio::time::timeout", line_of(m.start()), timing=args[0] if args else None),
+        )
+
+    events.sort(key=lambda t: (t[0], t[1]))
+    return [row for _, _, row in events]
+
+
+# ==============================================================================
+# Apollo AGC Assembly temporal-verb extractor (Executive + Waitlist)
+# ==============================================================================
+
+# Line-based AGC instruction matcher (column-0 optional label, opcode, optional operand).
+# Bounded token classes; comments starting with `#` are stripped per line first.
+_AGC_TC_OP = re.compile(
+    r"^[ \t]*(?:[A-Z0-9._-]{1,24}[ \t]+)?(?:TC|TCR|TCF)[ \t]+"
+    r"(WAITLIST|TWIDDLE|LONGCALL|JOBSLEEP|FINDVAC|NOVAC|SPVAC|ENDOFJOB|TASKOVER|KILLTASK|WAITKIL)\b"
+)
+_AGC_INT_OP = re.compile(r"^[ \t]*(?:[A-Z0-9._-]{1,24}[ \t]+)?(INHINT|RELINT)\b")
+_AGC_NEWJOB = re.compile(r"^[ \t]*(?:[A-Z0-9._-]{1,24}[ \t]+)?CCS[ \t]+NEWJOB\b")
+
+_AGC_TC_MAP: dict[str, tuple[str, str | None]] = {
+    "WAITLIST": ("defer", None),
+    "TWIDDLE": ("defer", None),
+    "LONGCALL": ("defer", None),
+    "JOBSLEEP": ("await_event", None),
+    "FINDVAC": ("spawn_detached", None),
+    "NOVAC": ("spawn_detached", None),
+    "SPVAC": ("spawn_detached", None),
+    "ENDOFJOB": ("collect", None),
+    "TASKOVER": ("collect", None),
+    "KILLTASK": ("cancel", None),
+    "WAITKIL": ("cancel", None),
+}
+
+
+def extract_agc_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
+    """Extract the seven language-neutral temporal verbs from Apollo AGC assembly."""
+    if not code_stream:
+        return []
+    rows: list[dict[str, Any]] = []
+    for lineno, raw in enumerate(code_stream.split("\n"), 1):
+        line = raw.split("#", 1)[0]
+        if not line.strip():
+            continue
+        m = _AGC_TC_OP.match(line)
+        if m:
+            op = m.group(1)
+            verb, detail = _AGC_TC_MAP[op]
+            rows.append(_make_row(verb, op, lineno, target=op, detail=detail))
+            continue
+        m = _AGC_INT_OP.match(line)
+        if m:
+            op = m.group(1)
+            detail = "acquire" if op == "INHINT" else "release"
+            rows.append(_make_row("serialise", op, lineno, detail=detail))
+            continue
+        if _AGC_NEWJOB.match(line):
+            rows.append(_make_row("step_guard", "CCS NEWJOB", lineno, target="NEWJOB"))
+    return rows
+
+
+_DIALECT_EXTRACTORS = {
+    "go": extract_go_temporal_verbs,
+    "python": extract_python_temporal_verbs,
+    "java": extract_java_temporal_verbs,
+    "javascript": extract_js_temporal_verbs,
+    "c_cpp": extract_c_cpp_temporal_verbs,
+    "csharp": extract_csharp_temporal_verbs,
+    "rust": extract_rust_temporal_verbs,
+    "agc_assembly": extract_agc_temporal_verbs,
+}
+
+
 def extract_temporal_verbs(dialect: str, code_stream: str) -> list[dict[str, Any]]:
-    """Dispatch temporal-verb extraction for a non-mainframe dialect (currently Go)."""
-    if dialect == "go":
-        return extract_go_temporal_verbs(code_stream)
-    return []
+    """Dispatch temporal-verb extraction for a non-mainframe dialect."""
+    fn = _DIALECT_EXTRACTORS.get(dialect)
+    return fn(code_stream) if fn is not None else []

@@ -164,6 +164,7 @@ DEFINITION: dict[str, Any] = {
     # (docstrings) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "line_exclusive",
     "scarcity_bounds_dialect": "python",
+    "temporal_verbs_dialect": "python",
     # Local receiver types for the call resolver (`app = FastAPI()` -> `app.post()`
     # is FastAPI.post). A top-level helper flag, not a `rules` pattern (#2806).
     "calls_out_receiver_types": True,

@@ -397,3 +397,210 @@ def test_go_extractor_scales_linearly_on_pathological_input():
     extract_go_temporal_verbs(evil)
     elapsed = time.perf_counter() - t0
     assert elapsed < 0.5, f"temporal_verbs took {elapsed:.3f}s on pathological input"
+
+
+# ==============================================================================
+# 4. Parity dialects: Python, Java, JS/TS, C/C++, C#, Rust, AGC assembly
+# ==============================================================================
+
+
+def test_python_emits_all_seven_verbs_and_ignores_decoys():
+    py_src = """
+import asyncio
+import threading
+import time
+
+# time.sleep(1); asyncio.create_task(foo())
+DOC = '''
+threading.Thread(target=x)
+task.cancel()
+'''
+
+async def run():
+    mu = threading.Lock()
+    stop_event = asyncio.Event()
+    time.sleep(0.5)
+    await asyncio.sleep(1.0)
+    t_timer = threading.Timer(5.0, flush)
+    with mu:
+        mu.acquire()
+        mu.release()
+    task = asyncio.create_task(worker())
+    await asyncio.wait_for(stop_event.wait(), 2.0)
+    await asyncio.gather(task)
+    task.cancel()
+    try:
+        if task.cancelled() or stop_event.is_set():
+            return
+    except asyncio.CancelledError:
+        return
+    # Decoy: str.join must NOT emit collect
+    s = ",".join(["a", "b"])
+    return s
+"""
+    rows = extract_temporal_verbs("python", py_src)
+    assert {r["verb"] for r in rows} == set(TEMPORAL_VERBS)
+    assert all(r["target"] != '","' for r in rows)
+    assert any(r["source_verb"] == "threading.Timer" and r["token"] == "t_timer" for r in rows)
+    assert any(r["source_verb"] == "Task.cancel" and r["token"] == "task" for r in rows)
+
+
+def test_java_emits_all_seven_verbs_and_ignores_comments():
+    java_src = """
+// Thread.sleep(100); synchronized (x) {}
+class Svc {
+    void run(ScheduledExecutorService exec, ReentrantLock lock, CountDownLatch latch) throws Exception {
+        Thread.sleep(50);
+        TimeUnit.SECONDS.sleep(1);
+        exec.schedule(this::tick, 10, TimeUnit.SECONDS);
+        synchronized (this) {
+            lock.lock();
+            lock.unlock();
+        }
+        Future<?> fut = exec.submit(this::work);
+        CompletableFuture.runAsync(this::bg);
+        latch.await();
+        fut.get();
+        CompletableFuture.allOf();
+        fut.cancel(true);
+        if (Thread.currentThread().isInterrupted() || fut.isCancelled()) {
+            return;
+        }
+        try {
+            exec.awaitTermination(5, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            exec.shutdownNow();
+        }
+    }
+}
+"""
+    rows = extract_temporal_verbs("java", java_src)
+    assert {r["verb"] for r in rows} == set(TEMPORAL_VERBS)
+    assert any(r["source_verb"] == "synchronized" for r in rows)
+    assert any(r["source_verb"] == "Future.cancel" and r["token"] == "fut" for r in rows)
+
+
+def test_javascript_emits_all_seven_verbs_and_ignores_templates():
+    js_src = """
+// setTimeout(fn, 10); new Worker("a.js")
+const decoy = `setInterval(x, 5); Promise.all([]); clearTimeout(id);`;
+async function run(el) {
+    const id = setTimeout(onTick, 250);
+    const ctrl = new AbortController();
+    el.addEventListener("click", onClick);
+    await navigator.locks.request("acct", async () => {});
+    const worker = new Worker("bg.js");
+    await Promise.all([p1, p2]);
+    clearTimeout(id);
+    ctrl.abort();
+    if (ctrl.signal.aborted) {
+        ctrl.signal.throwIfAborted();
+    }
+    worker.terminate();
+}
+"""
+    rows = extract_temporal_verbs("javascript", js_src)
+    assert {r["verb"] for r in rows} == set(TEMPORAL_VERBS)
+    assert any(r["source_verb"] == "setTimeout" and r["token"] == "id" and r["timing"] == "250" for r in rows)
+    assert any(r["source_verb"] == "clearTimeout" and r["token"] == "id" for r in rows)
+    assert any(r["source_verb"] == "AbortController.abort" and r["token"] == "ctrl" for r in rows)
+
+
+def test_c_cpp_emits_all_seven_verbs_and_ignores_comments():
+    cpp_src = """
+/* pthread_create(&t, NULL, fn, NULL); sleep(5); */
+void run(std::stop_token st, std::stop_source ss, std::condition_variable& cv, std::mutex& mu) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    sleep(1);
+    {
+        std::lock_guard<std::mutex> g(mu);
+        cv.wait(ul);
+    }
+    pthread_t tid;
+    pthread_create(&tid, NULL, worker, NULL);
+    pthread_join(tid, NULL);
+    pthread_cancel(tid);
+    ss.request_stop();
+    if (st.stop_requested() || err == ETIMEDOUT) {
+        return;
+    }
+}
+"""
+    rows = extract_temporal_verbs("c_cpp", cpp_src)
+    assert {r["verb"] for r in rows} == set(TEMPORAL_VERBS)
+    assert any(r["source_verb"] == "pthread_create" and r["token"] == "&tid" for r in rows)
+    assert any(r["source_verb"] == "pthread_join" and r["token"] == "tid" for r in rows)
+
+
+def test_csharp_emits_all_seven_verbs():
+    cs_src = """
+// Task.Delay(10); lock (gate) {}
+async Task RunAsync(CancellationTokenSource cts, SemaphoreSlim sem) {
+    await Task.Delay(100);
+    lock (_gate) { }
+    await sem.WaitAsync();
+    sem.Release();
+    var t1 = Task.Run(() => Work());
+    await Task.WhenAny(t1);
+    await Task.WhenAll(t1);
+    cts.Cancel();
+    try {
+        cts.Token.ThrowIfCancellationRequested();
+    } catch (OperationCanceledException) {
+        return;
+    }
+}
+"""
+    rows = extract_temporal_verbs("csharp", cs_src)
+    assert {r["verb"] for r in rows} == set(TEMPORAL_VERBS)
+
+
+def test_rust_emits_all_seven_verbs_and_handles_lifetimes():
+    rs_src = """
+// tokio::spawn(async {}); tokio::time::sleep(d);
+async fn run<'a>(mu: &'a Mutex<u32>, rx: &mut Receiver<u32>, tok: CancellationToken) {
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    let _g = mu.lock().unwrap();
+    let handle = tokio::spawn(async move { 1 });
+    tokio::select! {
+        _ = rx.recv() => {}
+    }
+    let _ = tokio::join!(a, b);
+    handle.abort();
+    tok.cancel();
+    if tok.is_cancelled() {
+        let _ = tokio::time::timeout(Duration::from_secs(2), work()).await;
+    }
+}
+"""
+    rows = extract_temporal_verbs("rust", rs_src)
+    assert {r["verb"] for r in rows} == set(TEMPORAL_VERBS)
+    assert any(r["source_verb"] == "JoinHandle.abort" and r["token"] == "handle" for r in rows)
+
+
+def test_agc_assembly_emits_all_seven_verbs_and_ignores_comments():
+    agc_src = """
+# TC WAITLIST  (comment must be ignored)
+# INHINT
+START   INHINT                  # enter critical section
+        CA      TEN
+        TC      WAITLIST        # defer interrupt task
+        TC      FINDVAC         # spawn executive job
+        TC      JOBSLEEP        # await wake event
+        RELINT                  # exit critical section
+        CCS     NEWJOB          # preemption step guard
+        TC      KILLTASK        # cancel waitlist task
+        TC      ENDOFJOB        # reclaim job slot
+"""
+    rows = extract_temporal_verbs("agc_assembly", agc_src)
+    assert {r["verb"] for r in rows} == set(TEMPORAL_VERBS)
+    assert [(r["verb"], r["source_verb"], r["detail"]) for r in rows] == [
+        ("serialise", "INHINT", "acquire"),
+        ("defer", "WAITLIST", None),
+        ("spawn_detached", "FINDVAC", None),
+        ("await_event", "JOBSLEEP", None),
+        ("serialise", "RELINT", "release"),
+        ("step_guard", "CCS NEWJOB", None),
+        ("cancel", "KILLTASK", None),
+        ("collect", "ENDOFJOB", None),
+    ]

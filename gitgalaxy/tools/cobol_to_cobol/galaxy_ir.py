@@ -94,7 +94,8 @@
 # Since #11521, language-neutral temporal verbs (temporal_verb_data, per
 # EngineFile.temporal_verbs): the seven canonical verbs (defer, await_event,
 # serialise, spawn_detached, collect, cancel, step_guard) mapped losslessly
-# from CICS/JCL rows and extracted directly from Go source.
+# from CICS/JCL rows and extracted from Go, Python, Java, JS/TS, C/C++, C#,
+# Rust, and AGC assembly.
 # Since #3455, file definitions: each FILE-CONTROL SELECT's organisation,
 # access mode and keys (file_control_data, per EngineFile.file_control) and each
 # IDCAMS DEFINE CLUSTER / AIX / PATH in JCL (vsam_define_data, per

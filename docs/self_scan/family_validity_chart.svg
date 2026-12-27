@@ -23,19 +23,19 @@
 </style>
 <rect class="surface" x="0" y="0" width="2380" height="1656"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,901 rules defined: 401 measured against a parser (48 languages), 0 planted test (SOP-004), 402 decoy test only (SOP-002), 2,098 untested or first-pass.</text>
-<rect x="16.0" y="56" width="324.6" height="16" fill="#4f9be8"/>
+<text class="subtitle" x="16" y="43">2,901 rules defined: 407 measured against a parser (48 languages), 0 planted test (SOP-004), 402 decoy test only (SOP-002), 2,092 untested or first-pass.</text>
+<rect x="16.0" y="56" width="329.4" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
-<text class="legend" x="30" y="88">401 measured against a parser</text>
-<rect x="340.6" y="56" width="0.0" height="16" fill="#8fd694"/>
+<text class="legend" x="30" y="88">407 measured against a parser</text>
+<rect x="345.4" y="56" width="0.0" height="16" fill="#8fd694"/>
 <rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
 <text class="legend" x="214" y="88">0 planted-construct test (SOP-004)</text>
-<rect x="340.6" y="56" width="325.4" height="16" fill="#8b949e"/>
+<rect x="345.4" y="56" width="325.4" height="16" fill="#8b949e"/>
 <rect x="412" y="80" width="9" height="9" fill="#8b949e"/>
 <text class="legend" x="426" y="88">402 spec-grade decoy test only (SOP-002)</text>
-<rect x="665.9" y="56" width="1698.1" height="16" fill="#30363d"/>
+<rect x="670.8" y="56" width="1693.2" height="16" fill="#30363d"/>
 <rect x="658" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="672" y="88">2,098 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="672" y="88">2,092 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test. Grey = SOP-002 decoy test, % of checks passed</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>
@@ -47,25 +47,25 @@
 <text class="lang" transform="translate(522,192) rotate(-90)">c</text>
 <text class="lang" transform="translate(564,192) rotate(-90)">php</text>
 <text class="lang" transform="translate(606,192) rotate(-90)">cpp</text>
-<text class="lang" transform="translate(648,192) rotate(-90)">ruby</text>
-<text class="lang" transform="translate(690,192) rotate(-90)">swift</text>
-<text class="lang" transform="translate(732,192) rotate(-90)">javascript</text>
-<text class="lang" transform="translate(774,192) rotate(-90)">scala</text>
+<text class="lang" transform="translate(648,192) rotate(-90)">swift</text>
+<text class="lang" transform="translate(690,192) rotate(-90)">ruby</text>
+<text class="lang" transform="translate(732,192) rotate(-90)">scala</text>
+<text class="lang" transform="translate(774,192) rotate(-90)">javascript</text>
 <text class="lang" transform="translate(816,192) rotate(-90)">lua</text>
 <text class="lang" transform="translate(858,192) rotate(-90)">shell</text>
 <text class="lang" transform="translate(900,192) rotate(-90)">jcl</text>
 <text class="lang" transform="translate(942,192) rotate(-90)">hlasm</text>
-<text class="lang" transform="translate(984,192) rotate(-90)">cobol</text>
-<text class="lang" transform="translate(1026,192) rotate(-90)">dart</text>
+<text class="lang" transform="translate(984,192) rotate(-90)">dart</text>
+<text class="lang" transform="translate(1026,192) rotate(-90)">cobol</text>
 <text class="lang" transform="translate(1068,192) rotate(-90)">ada</text>
-<text class="lang" transform="translate(1110,192) rotate(-90)">fortran</text>
-<text class="lang" transform="translate(1152,192) rotate(-90)">nim</text>
-<text class="lang" transform="translate(1194,192) rotate(-90)">objective-c</text>
-<text class="lang" transform="translate(1236,192) rotate(-90)">apex</text>
-<text class="lang" transform="translate(1278,192) rotate(-90)">julia</text>
-<text class="lang" transform="translate(1320,192) rotate(-90)">perl</text>
-<text class="lang" transform="translate(1362,192) rotate(-90)">powershell</text>
-<text class="lang" transform="translate(1404,192) rotate(-90)">solidity</text>
+<text class="lang" transform="translate(1110,192) rotate(-90)">apex</text>
+<text class="lang" transform="translate(1152,192) rotate(-90)">fortran</text>
+<text class="lang" transform="translate(1194,192) rotate(-90)">nim</text>
+<text class="lang" transform="translate(1236,192) rotate(-90)">objective-c</text>
+<text class="lang" transform="translate(1278,192) rotate(-90)">solidity</text>
+<text class="lang" transform="translate(1320,192) rotate(-90)">julia</text>
+<text class="lang" transform="translate(1362,192) rotate(-90)">perl</text>
+<text class="lang" transform="translate(1404,192) rotate(-90)">powershell</text>
 <text class="lang" transform="translate(1446,192) rotate(-90)">abap</text>
 <text class="lang" transform="translate(1488,192) rotate(-90)">bms</text>
 <text class="lang" transform="translate(1530,192) rotate(-90)">crystal</text>
@@ -122,18 +122,18 @@
 <rect x="582" y="200" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="602.0" y="213">100</text>
 <text class="sided" x="585" y="208">P</text>
-<rect x="624" y="200" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="644.0" y="213">93</text>
-<text class="side" x="627" y="208">P</text>
-<rect x="666" y="200" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="686.0" y="213">100</text>
-<text class="sided" x="669" y="208">P</text>
+<rect x="624" y="200" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="644.0" y="213">100</text>
+<text class="sided" x="627" y="208">P</text>
+<rect x="666" y="200" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="686.0" y="213">93</text>
+<text class="side" x="669" y="208">P</text>
 <rect x="708" y="200" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="213">100</text>
-<text class="sided" x="711" y="208">P</text>
+<text class="numd" x="728.0" y="213">98</text>
+<text class="sided" x="711" y="208">R</text>
 <rect x="750" y="200" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="770.0" y="213">98</text>
-<text class="sided" x="753" y="208">R</text>
+<text class="numd" x="770.0" y="213">100</text>
+<text class="sided" x="753" y="208">P</text>
 <text class="dim" x="812.0" y="213">·</text>
 <rect x="876" y="200" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="896.0" y="213">98</text>
@@ -149,27 +149,27 @@
 <rect x="1044" y="200" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="1064.0" y="213">100</text>
 <text class="sided" x="1047" y="208">P</text>
-<rect x="1086" y="200" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="1106.0" y="213">89</text>
-<text class="side" x="1089" y="208">P</text>
-<rect x="1128" y="200" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1148.0" y="213">100</text>
-<text class="sided" x="1131" y="208">P</text>
-<rect x="1170" y="200" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1190.0" y="213">90</text>
-<text class="side" x="1173" y="208">R</text>
-<rect x="1212" y="200" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1232.0" y="213">100</text>
-<text class="sided" x="1215" y="208">P</text>
-<rect x="1254" y="200" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1274.0" y="213">97</text>
-<text class="side" x="1257" y="208">P</text>
+<rect x="1086" y="200" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1106.0" y="213">100</text>
+<text class="sided" x="1089" y="208">P</text>
+<rect x="1128" y="200" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="1148.0" y="213">89</text>
+<text class="side" x="1131" y="208">P</text>
+<rect x="1170" y="200" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1190.0" y="213">100</text>
+<text class="sided" x="1173" y="208">P</text>
+<rect x="1212" y="200" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="1232.0" y="213">90</text>
+<text class="side" x="1215" y="208">R</text>
+<rect x="1254" y="200" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1274.0" y="213">100</text>
+<text class="sided" x="1257" y="208">P</text>
 <rect x="1296" y="200" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1316.0" y="213">95</text>
+<text class="num" x="1316.0" y="213">97</text>
 <text class="side" x="1299" y="208">P</text>
-<rect x="1338" y="200" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1358.0" y="213">100</text>
-<text class="sided" x="1341" y="208">P</text>
+<rect x="1338" y="200" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="1358.0" y="213">95</text>
+<text class="side" x="1341" y="208">P</text>
 <rect x="1380" y="200" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="1400.0" y="213">100</text>
 <text class="sided" x="1383" y="208">P</text>
@@ -249,16 +249,16 @@
 <text class="numd" x="560.0" y="233">100</text>
 <text class="sided" x="543" y="228">P</text>
 <text class="dim" x="602.0" y="233">–</text>
-<rect x="624" y="220" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="233">100</text>
-<text class="sided" x="627" y="228">P</text>
-<rect x="666" y="220" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="686.0" y="233">100</text>
+<rect x="624" y="220" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="644.0" y="233">100</text>
+<rect x="666" y="220" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="686.0" y="233">100</text>
+<text class="sided" x="669" y="228">P</text>
 <rect x="708" y="220" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="233">100</text>
+<text class="numd" x="728.0" y="233">100†</text>
 <text class="sided" x="711" y="228">P</text>
 <rect x="750" y="220" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="770.0" y="233">100†</text>
+<text class="numd" x="770.0" y="233">100</text>
 <text class="sided" x="753" y="228">P</text>
 <rect x="792" y="220" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="812.0" y="233">96</text>
@@ -268,18 +268,18 @@
 <text class="sided" x="837" y="228">R</text>
 <rect x="918" y="220" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="938.0" y="233">100</text>
-<rect x="960" y="220" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="980.0" y="233">100</text>
-<text class="sided" x="963" y="228">P</text>
-<text class="dim" x="1022.0" y="233">·</text>
+<text class="dim" x="980.0" y="233">·</text>
+<rect x="1002" y="220" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1022.0" y="233">100</text>
+<text class="sided" x="1005" y="228">P</text>
 <text class="dim" x="1064.0" y="233">·</text>
 <text class="dim" x="1106.0" y="233">·</text>
 <text class="dim" x="1148.0" y="233">·</text>
 <text class="dim" x="1190.0" y="233">·</text>
 <text class="dim" x="1232.0" y="233">·</text>
-<text class="dim" x="1274.0" y="233">·</text>
 <text class="dim" x="1316.0" y="233">·</text>
 <text class="dim" x="1358.0" y="233">·</text>
+<text class="dim" x="1400.0" y="233">·</text>
 <text class="dim" x="1442.0" y="233">·</text>
 <text class="dim" x="1526.0" y="233">·</text>
 <text class="dim" x="1610.0" y="233">·</text>
@@ -330,7 +330,8 @@
 <rect x="414" y="240" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="434.0" y="253">100</text>
 <text class="sided" x="417" y="248">P</text>
-<text class="dim" x="476.0" y="253">·</text>
+<rect x="456" y="240" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="476.0" y="253">82</text>
 <rect x="498" y="240" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="518.0" y="253">98</text>
 <text class="side" x="501" y="248">P</text>
@@ -340,19 +341,29 @@
 <rect x="582" y="240" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="602.0" y="253">100</text>
 <text class="sided" x="585" y="248">P</text>
-<text class="dim" x="644.0" y="253">·</text>
+<rect x="624" y="240" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="644.0" y="253">97</text>
+<text class="side" x="627" y="248">P</text>
 <text class="dim" x="686.0" y="253">·</text>
-<text class="dim" x="728.0" y="253">–</text>
-<text class="dim" x="770.0" y="253">·</text>
-<rect x="960" y="240" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / encapsulation: decoy test (spec-grade) with &#x27;PRIVATE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="253">100</text>
-<text class="dim" x="1022.0" y="253">·</text>
+<rect x="708" y="240" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="728.0" y="253">99</text>
+<text class="sided" x="711" y="248">P</text>
+<text class="dim" x="770.0" y="253">–</text>
+<rect x="960" y="240" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="980.0" y="253">96</text>
+<text class="side" x="963" y="248">R</text>
+<rect x="1002" y="240" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / encapsulation: decoy test (spec-grade) with &#x27;PRIVATE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="253">100</text>
 <text class="dim" x="1064.0" y="253">·</text>
-<text class="dim" x="1106.0" y="253">·</text>
-<text class="dim" x="1190.0" y="253">·</text>
-<text class="dim" x="1232.0" y="253">·</text>
-<text class="dim" x="1274.0" y="253">·</text>
-<text class="dim" x="1358.0" y="253">·</text>
+<rect x="1086" y="240" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1106.0" y="253">100</text>
+<text class="sided" x="1089" y="248">P</text>
+<text class="dim" x="1148.0" y="253">·</text>
+<text class="dim" x="1232.0" y="253">–</text>
+<rect x="1254" y="240" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1274.0" y="253">100</text>
+<text class="sided" x="1257" y="248">P</text>
+<text class="dim" x="1316.0" y="253">·</text>
 <text class="dim" x="1400.0" y="253">·</text>
 <text class="dim" x="1442.0" y="253">·</text>
 <text class="dim" x="1526.0" y="253">·</text>
@@ -402,8 +413,8 @@
 <rect x="582" y="260" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="602.0" y="273">100</text>
 <text class="sided" x="585" y="268">P</text>
-<rect x="624" y="260" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="644.0" y="273">100</text>
+<rect x="666" y="260" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="686.0" y="273">100</text>
 <text class="dim" x="728.0" y="273">–</text>
 <text class="dim" x="770.0" y="273">–</text>
 <rect x="792" y="260" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
@@ -412,23 +423,23 @@
 <text class="numd" x="854.0" y="273">100</text>
 <text class="sided" x="837" y="268">P</text>
 <text class="dim" x="938.0" y="273">·</text>
-<rect x="960" y="260" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / immutability_locks: decoy test (spec-grade) with &#x27;CONSTANT&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="273">100</text>
-<rect x="1002" y="260" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1022.0" y="273">97</text>
-<text class="side" x="1005" y="268">P</text>
+<rect x="960" y="260" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="980.0" y="273">97</text>
+<text class="side" x="963" y="268">P</text>
+<rect x="1002" y="260" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / immutability_locks: decoy test (spec-grade) with &#x27;CONSTANT&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="273">100</text>
 <rect x="1044" y="260" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="1064.0" y="273">95</text>
 <text class="side" x="1047" y="268">R</text>
-<rect x="1086" y="260" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1106.0" y="273">99</text>
-<text class="sided" x="1089" y="268">P</text>
-<rect x="1128" y="260" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="1148.0" y="273">100</text>
-<rect x="1170" y="260" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1190.0" y="273">100</text>
-<text class="sided" x="1173" y="268">P</text>
-<text class="dim" x="1232.0" y="273">–</text>
+<text class="dim" x="1106.0" y="273">–</text>
+<rect x="1128" y="260" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1148.0" y="273">99</text>
+<text class="sided" x="1131" y="268">P</text>
+<rect x="1170" y="260" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="1190.0" y="273">100</text>
+<rect x="1212" y="260" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1232.0" y="273">100</text>
+<text class="sided" x="1215" y="268">P</text>
 <text class="dim" x="1274.0" y="273">–</text>
 <text class="dim" x="1316.0" y="273">–</text>
 <text class="dim" x="1358.0" y="273">–</text>
@@ -477,19 +488,19 @@
 <text class="sided" x="585" y="288">P</text>
 <text class="dim" x="644.0" y="293">·</text>
 <text class="dim" x="686.0" y="293">·</text>
-<text class="dim" x="770.0" y="293">·</text>
+<text class="dim" x="728.0" y="293">·</text>
 <text class="dim" x="812.0" y="293">·</text>
 <rect x="918" y="280" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>hlasm / pointers: decoy test (spec-grade) with &#x27;DC A(&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="938.0" y="293">100</text>
-<rect x="960" y="280" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / pointers: decoy test (spec-grade) with &#x27;POINTER&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="293">100</text>
-<text class="dim" x="1022.0" y="293">·</text>
+<text class="dim" x="980.0" y="293">·</text>
+<rect x="1002" y="280" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / pointers: decoy test (spec-grade) with &#x27;POINTER&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="293">100</text>
 <text class="dim" x="1064.0" y="293">·</text>
-<text class="dim" x="1106.0" y="293">·</text>
 <text class="dim" x="1148.0" y="293">·</text>
 <text class="dim" x="1190.0" y="293">·</text>
-<text class="dim" x="1274.0" y="293">·</text>
-<text class="dim" x="1358.0" y="293">·</text>
+<text class="dim" x="1232.0" y="293">·</text>
+<text class="dim" x="1316.0" y="293">·</text>
+<text class="dim" x="1400.0" y="293">·</text>
 <text class="dim" x="1442.0" y="293">·</text>
 <text class="dim" x="1526.0" y="293">·</text>
 <text class="dim" x="1694.0" y="293">·</text>
@@ -532,11 +543,11 @@
 <text class="numd" x="602.0" y="313">98</text>
 <text class="sided" x="585" y="308">R</text>
 <rect x="624" y="300" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="313">99</text>
-<text class="sided" x="627" y="308">R</text>
+<text class="numd" x="644.0" y="313">100</text>
+<text class="sided" x="627" y="308">P</text>
 <rect x="666" y="300" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="686.0" y="313">100</text>
-<text class="sided" x="669" y="308">P</text>
+<text class="numd" x="686.0" y="313">99</text>
+<text class="sided" x="669" y="308">R</text>
 <rect x="708" y="300" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="728.0" y="313">100</text>
 <text class="sided" x="711" y="308">P</text>
@@ -549,7 +560,7 @@
 <rect x="834" y="300" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="854.0" y="313">100</text>
 <text class="sided" x="837" y="308">P</text>
-<text class="dim" x="1022.0" y="313">·</text>
+<text class="dim" x="980.0" y="313">·</text>
 <text class="dim" x="1064.0" y="313">·</text>
 <text class="dim" x="1106.0" y="313">·</text>
 <text class="dim" x="1148.0" y="313">·</text>
@@ -595,17 +606,17 @@
 <text class="numd" x="896.0" y="333">100</text>
 <text class="sided" x="879" y="328">P</text>
 <text class="dim" x="938.0" y="333">·</text>
-<rect x="960" y="320" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / sync_locks: decoy test (spec-grade) with &#x27;EXEC CICS ENQ&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="333">100</text>
-<text class="dim" x="1022.0" y="333">·</text>
+<text class="dim" x="980.0" y="333">·</text>
+<rect x="1002" y="320" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / sync_locks: decoy test (spec-grade) with &#x27;EXEC CICS ENQ&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="333">100</text>
 <text class="dim" x="1064.0" y="333">·</text>
 <text class="dim" x="1106.0" y="333">·</text>
 <text class="dim" x="1148.0" y="333">·</text>
 <text class="dim" x="1190.0" y="333">·</text>
 <text class="dim" x="1232.0" y="333">·</text>
-<text class="dim" x="1274.0" y="333">·</text>
 <text class="dim" x="1316.0" y="333">·</text>
 <text class="dim" x="1358.0" y="333">·</text>
+<text class="dim" x="1400.0" y="333">·</text>
 <text class="dim" x="1442.0" y="333">·</text>
 <text class="dim" x="1526.0" y="333">·</text>
 <text class="dim" x="1610.0" y="333">·</text>
@@ -658,32 +669,32 @@
 <text class="thin" x="560.0" y="353">100</text>
 <rect x="582" y="340" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="602.0" y="353">100</text>
-<rect x="624" y="340" width="40" height="18" fill="#1f3b5c"/>
-<text class="num" x="644.0" y="353">65†</text>
-<text class="side" x="627" y="348">P</text>
-<rect x="666" y="340" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="686.0" y="353">100</text>
-<rect x="708" y="340" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="728.0" y="353">100</text>
-<rect x="750" y="340" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="770.0" y="353">98†</text>
-<text class="sided" x="753" y="348">P</text>
+<rect x="624" y="340" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="644.0" y="353">100</text>
+<rect x="666" y="340" width="40" height="18" fill="#1f3b5c"/>
+<text class="num" x="686.0" y="353">65†</text>
+<text class="side" x="669" y="348">P</text>
+<rect x="708" y="340" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="728.0" y="353">98†</text>
+<text class="sided" x="711" y="348">P</text>
+<rect x="750" y="340" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="770.0" y="353">100</text>
 <rect x="792" y="340" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="812.0" y="353">100</text>
 <rect x="834" y="340" width="40" height="18" fill="#2f6aa8"/>
 <text class="num" x="854.0" y="353">89</text>
 <text class="side" x="837" y="348">P</text>
 <text class="dim" x="938.0" y="353">·</text>
-<rect x="960" y="340" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / thread_sleeps: decoy test (spec-grade) with &#x27;EXEC CICS DELAY&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="353">100</text>
-<text class="dim" x="1022.0" y="353">·</text>
+<text class="dim" x="980.0" y="353">·</text>
+<rect x="1002" y="340" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / thread_sleeps: decoy test (spec-grade) with &#x27;EXEC CICS DELAY&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="353">100</text>
 <text class="dim" x="1064.0" y="353">·</text>
-<text class="dim" x="1106.0" y="353">·</text>
 <text class="dim" x="1148.0" y="353">·</text>
 <text class="dim" x="1190.0" y="353">·</text>
-<text class="dim" x="1274.0" y="353">·</text>
+<text class="dim" x="1232.0" y="353">·</text>
 <text class="dim" x="1316.0" y="353">·</text>
 <text class="dim" x="1358.0" y="353">·</text>
+<text class="dim" x="1400.0" y="353">·</text>
 <text class="dim" x="1442.0" y="353">·</text>
 <text class="dim" x="1526.0" y="353">·</text>
 <text class="dim" x="1610.0" y="353">·</text>
@@ -753,9 +764,9 @@
 <text class="num" x="896.0" y="373">90</text>
 <text class="side" x="879" y="368">P</text>
 <text class="dim" x="938.0" y="373">·</text>
-<rect x="960" y="360" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / safety: decoy test (spec-grade) with &#x27;DECLARATIVES&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="373">100</text>
-<text class="dim" x="1022.0" y="373">·</text>
+<text class="dim" x="980.0" y="373">·</text>
+<rect x="1002" y="360" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / safety: decoy test (spec-grade) with &#x27;DECLARATIVES&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="373">100</text>
 <text class="dim" x="1064.0" y="373">·</text>
 <text class="dim" x="1106.0" y="373">·</text>
 <text class="dim" x="1148.0" y="373">·</text>
@@ -830,17 +841,17 @@
 <text class="numd" x="602.0" y="393">100</text>
 <text class="sided" x="585" y="388">P</text>
 <rect x="624" y="380" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="644.0" y="393">96</text>
-<text class="side" x="627" y="388">P</text>
+<text class="num" x="644.0" y="393">98</text>
+<text class="side" x="627" y="388">R</text>
 <rect x="666" y="380" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="686.0" y="393">98</text>
-<text class="side" x="669" y="388">R</text>
-<rect x="708" y="380" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="393">100</text>
-<text class="sided" x="711" y="388">P</text>
-<rect x="750" y="380" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="770.0" y="393">97</text>
-<text class="side" x="753" y="388">P</text>
+<text class="num" x="686.0" y="393">96</text>
+<text class="side" x="669" y="388">P</text>
+<rect x="708" y="380" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="728.0" y="393">97</text>
+<text class="side" x="711" y="388">P</text>
+<rect x="750" y="380" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="770.0" y="393">100</text>
+<text class="sided" x="753" y="388">P</text>
 <rect x="792" y="380" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="812.0" y="393">99</text>
 <text class="sided" x="795" y="388">P</text>
@@ -913,17 +924,17 @@
 <text class="numd" x="602.0" y="413">99</text>
 <text class="sided" x="585" y="408">P</text>
 <rect x="624" y="400" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="413">99</text>
+<text class="numd" x="644.0" y="413">98</text>
 <text class="sided" x="627" y="408">P</text>
 <rect x="666" y="400" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="686.0" y="413">98</text>
+<text class="numd" x="686.0" y="413">99</text>
 <text class="sided" x="669" y="408">P</text>
-<rect x="708" y="400" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="413">100</text>
-<text class="sided" x="711" y="408">P</text>
-<rect x="750" y="400" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="770.0" y="413">94</text>
-<text class="side" x="753" y="408">P</text>
+<rect x="708" y="400" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="728.0" y="413">94</text>
+<text class="side" x="711" y="408">P</text>
+<rect x="750" y="400" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="770.0" y="413">100</text>
+<text class="sided" x="753" y="408">P</text>
 <rect x="792" y="400" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="812.0" y="413">100</text>
 <text class="sided" x="795" y="408">P</text>
@@ -935,10 +946,10 @@
 <text class="sided" x="879" y="408">P</text>
 <rect x="918" y="400" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="938.0" y="413">100</text>
-<rect x="960" y="400" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="980.0" y="413">97</text>
-<text class="side" x="963" y="408">P</text>
-<text class="dim" x="1022.0" y="413">·</text>
+<text class="dim" x="980.0" y="413">·</text>
+<rect x="1002" y="400" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="1022.0" y="413">97</text>
+<text class="side" x="1005" y="408">P</text>
 <text class="dim" x="1064.0" y="413">·</text>
 <text class="dim" x="1106.0" y="413">·</text>
 <text class="dim" x="1148.0" y="413">·</text>
@@ -986,7 +997,7 @@
 <text class="numd" x="224.0" y="433">99</text>
 <text class="sided" x="207" y="428">P</text>
 <text class="dim" x="392.0" y="433">·</text>
-<text class="dim" x="728.0" y="433">·</text>
+<text class="dim" x="770.0" y="433">·</text>
 <text class="fam" x="16" y="453">bitwise_ops</text>
 <rect x="204" y="440" width="40" height="18" fill="#2f6aa8"/>
 <text class="num" x="224.0" y="453">84</text>
@@ -1018,17 +1029,17 @@
 <rect x="582" y="440" width="40" height="18" fill="#2f6aa8"/>
 <text class="num" x="602.0" y="453">88</text>
 <text class="side" x="585" y="448">R</text>
-<rect x="624" y="440" width="40" height="18" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.6"/>
-<text class="num" x="644.0" y="453">4†</text>
+<rect x="624" y="440" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="644.0" y="453">93†</text>
 <text class="side" x="627" y="448">P</text>
-<rect x="666" y="440" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="686.0" y="453">93†</text>
+<rect x="666" y="440" width="40" height="18" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.6"/>
+<text class="num" x="686.0" y="453">4†</text>
 <text class="side" x="669" y="448">P</text>
-<rect x="708" y="440" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="728.0" y="453">94</text>
-<text class="side" x="711" y="448">P</text>
-<rect x="750" y="440" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="770.0" y="453">100</text>
+<rect x="708" y="440" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="728.0" y="453">100</text>
+<rect x="750" y="440" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="770.0" y="453">94</text>
+<text class="side" x="753" y="448">P</text>
 <rect x="792" y="440" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="812.0" y="453">100</text>
 <text class="sided" x="795" y="448">P</text>
@@ -1036,9 +1047,9 @@
 <text class="thin" x="854.0" y="453">100</text>
 <rect x="918" y="440" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>hlasm / bitwise_ops: decoy test (spec-grade) with &#x27;NR&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="938.0" y="453">100</text>
-<rect x="960" y="440" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / bitwise_ops: decoy test (spec-grade) with &#x27;FUNCTION BIT-AND&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="453">100</text>
-<text class="dim" x="1022.0" y="453">·</text>
+<text class="dim" x="980.0" y="453">·</text>
+<rect x="1002" y="440" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / bitwise_ops: decoy test (spec-grade) with &#x27;FUNCTION BIT-AND&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="453">100</text>
 <text class="dim" x="1064.0" y="453">·</text>
 <text class="dim" x="1106.0" y="453">·</text>
 <text class="dim" x="1148.0" y="453">·</text>
@@ -1097,15 +1108,15 @@
 <text class="sided" x="585" y="468">R</text>
 <text class="dim" x="644.0" y="473">·</text>
 <text class="dim" x="686.0" y="473">·</text>
-<text class="dim" x="728.0" y="473">·</text>
-<rect x="750" y="460" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>scala / explicit_casts: decoy test (spec-grade) with &#x27;val count = raw.toInt&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="770.0" y="473">100</text>
+<rect x="708" y="460" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>scala / explicit_casts: decoy test (spec-grade) with &#x27;val count = raw.toInt&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="728.0" y="473">100</text>
+<text class="dim" x="770.0" y="473">·</text>
 <text class="dim" x="812.0" y="473">·</text>
 <rect x="918" y="460" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="938.0" y="473">100</text>
-<rect x="960" y="460" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / explicit_casts: decoy test (spec-grade) with &#x27;REDEFINES&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="473">100</text>
-<text class="dim" x="1022.0" y="473">·</text>
+<text class="dim" x="980.0" y="473">·</text>
+<rect x="1002" y="460" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / explicit_casts: decoy test (spec-grade) with &#x27;REDEFINES&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="473">100</text>
 <text class="dim" x="1064.0" y="473">·</text>
 <text class="dim" x="1106.0" y="473">·</text>
 <text class="dim" x="1148.0" y="473">·</text>
@@ -1161,21 +1172,21 @@
 <rect x="582" y="480" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="602.0" y="493">99</text>
 <text class="sided" x="585" y="488">R</text>
-<text class="dim" x="686.0" y="493">·</text>
+<text class="dim" x="644.0" y="493">·</text>
 <text class="dim" x="728.0" y="493">·</text>
 <text class="dim" x="770.0" y="493">·</text>
 <rect x="792" y="480" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / generics: decoy test (spec-grade) with &#x27;---@generic T&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="812.0" y="493">100</text>
-<rect x="960" y="480" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / generics: decoy test (spec-grade) with &#x27;CLASS-ID. MY-LIST USING T.&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="493">100</text>
-<text class="dim" x="1022.0" y="493">·</text>
+<text class="dim" x="980.0" y="493">·</text>
+<rect x="1002" y="480" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / generics: decoy test (spec-grade) with &#x27;CLASS-ID. MY-LIST USING T.&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="493">100</text>
 <text class="dim" x="1064.0" y="493">·</text>
 <text class="dim" x="1106.0" y="493">·</text>
 <text class="dim" x="1148.0" y="493">·</text>
 <text class="dim" x="1190.0" y="493">·</text>
 <text class="dim" x="1232.0" y="493">·</text>
 <text class="dim" x="1274.0" y="493">·</text>
-<text class="dim" x="1358.0" y="493">·</text>
+<text class="dim" x="1316.0" y="493">·</text>
 <text class="dim" x="1400.0" y="493">·</text>
 <text class="dim" x="1442.0" y="493">·</text>
 <text class="dim" x="1526.0" y="493">·</text>
@@ -1215,16 +1226,16 @@
 <rect x="582" y="500" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="602.0" y="513">83</text>
 <rect x="624" y="500" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="513">100</text>
+<text class="numd" x="644.0" y="513">100†</text>
 <text class="sided" x="627" y="508">P</text>
 <rect x="666" y="500" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="686.0" y="513">100†</text>
+<text class="numd" x="686.0" y="513">100</text>
 <text class="sided" x="669" y="508">P</text>
-<rect x="708" y="500" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="728.0" y="513">100</text>
-<rect x="750" y="500" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="770.0" y="513">89†</text>
-<text class="side" x="753" y="508">P</text>
+<rect x="708" y="500" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="728.0" y="513">89†</text>
+<text class="side" x="711" y="508">P</text>
+<rect x="750" y="500" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="770.0" y="513">100</text>
 <rect x="792" y="500" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="812.0" y="513">100</text>
 <rect x="834" y="500" width="40" height="18" fill="#4f9be8"/>
@@ -1235,18 +1246,18 @@
 <text class="sided" x="879" y="508">P</text>
 <rect x="918" y="500" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="938.0" y="513">100</text>
-<rect x="960" y="500" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="980.0" y="513">99</text>
-<text class="sided" x="963" y="508">P</text>
-<text class="dim" x="1022.0" y="513">·</text>
+<text class="dim" x="980.0" y="513">·</text>
+<rect x="1002" y="500" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1022.0" y="513">99</text>
+<text class="sided" x="1005" y="508">P</text>
 <text class="dim" x="1064.0" y="513">·</text>
 <text class="dim" x="1106.0" y="513">·</text>
 <text class="dim" x="1148.0" y="513">·</text>
 <text class="dim" x="1190.0" y="513">·</text>
 <text class="dim" x="1232.0" y="513">·</text>
-<text class="dim" x="1274.0" y="513">·</text>
 <text class="dim" x="1316.0" y="513">·</text>
 <text class="dim" x="1358.0" y="513">·</text>
+<text class="dim" x="1400.0" y="513">·</text>
 <text class="dim" x="1442.0" y="513">·</text>
 <text class="dim" x="1526.0" y="513">·</text>
 <text class="dim" x="1610.0" y="513">·</text>
@@ -1300,17 +1311,17 @@
 <text class="dim" x="812.0" y="533">·</text>
 <text class="dim" x="854.0" y="533">·</text>
 <text class="dim" x="938.0" y="533">·</text>
-<rect x="960" y="520" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / concurrency: decoy test (spec-grade) with &#x27;EXEC CICS ENQ&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="533">100</text>
-<text class="dim" x="1022.0" y="533">·</text>
+<text class="dim" x="980.0" y="533">·</text>
+<rect x="1002" y="520" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / concurrency: decoy test (spec-grade) with &#x27;EXEC CICS ENQ&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="533">100</text>
 <text class="dim" x="1064.0" y="533">·</text>
 <text class="dim" x="1106.0" y="533">·</text>
 <text class="dim" x="1148.0" y="533">·</text>
 <text class="dim" x="1190.0" y="533">·</text>
 <text class="dim" x="1232.0" y="533">·</text>
-<text class="dim" x="1274.0" y="533">·</text>
 <text class="dim" x="1316.0" y="533">·</text>
 <text class="dim" x="1358.0" y="533">·</text>
+<text class="dim" x="1400.0" y="533">·</text>
 <text class="dim" x="1442.0" y="533">·</text>
 <text class="dim" x="1526.0" y="533">·</text>
 <text class="dim" x="1610.0" y="533">·</text>
@@ -1373,17 +1384,17 @@
 <text class="numd" x="602.0" y="553">99</text>
 <text class="sided" x="585" y="548">P</text>
 <rect x="624" y="540" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="553">100</text>
+<text class="numd" x="644.0" y="553">99</text>
 <text class="sided" x="627" y="548">P</text>
 <rect x="666" y="540" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="686.0" y="553">99</text>
+<text class="numd" x="686.0" y="553">100</text>
 <text class="sided" x="669" y="548">P</text>
-<rect x="708" y="540" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="553">99</text>
-<text class="sided" x="711" y="548">P</text>
-<rect x="750" y="540" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="770.0" y="553">95</text>
-<text class="side" x="753" y="548">P</text>
+<rect x="708" y="540" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="728.0" y="553">95</text>
+<text class="side" x="711" y="548">P</text>
+<rect x="750" y="540" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="770.0" y="553">99</text>
+<text class="sided" x="753" y="548">P</text>
 <rect x="792" y="540" width="40" height="18" fill="#1f3b5c"/>
 <text class="num" x="812.0" y="553">80</text>
 <text class="side" x="795" y="548">P</text>
@@ -1393,37 +1404,37 @@
 <rect x="876" y="540" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>jcl / state_mutation: decoy test (spec-grade) with &#x27;//SET1     SET ENV=PROD&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="896.0" y="553">100</text>
 <text class="dim" x="938.0" y="553">·</text>
-<rect x="960" y="540" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / state_mutation: decoy test (spec-grade) with &#x27;MOVE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<rect x="960" y="540" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="980.0" y="553">100</text>
-<rect x="1002" y="540" width="40" height="18" fill="#a9d1ff"/>
+<text class="sided" x="963" y="548">P</text>
+<rect x="1002" y="540" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / state_mutation: decoy test (spec-grade) with &#x27;MOVE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="1022.0" y="553">100</text>
-<text class="sided" x="1005" y="548">P</text>
 <rect x="1044" y="540" width="40" height="18" fill="#2f6aa8"/>
 <text class="num" x="1064.0" y="553">88</text>
 <text class="side" x="1047" y="548">R</text>
-<rect x="1086" y="540" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1106.0" y="553">96</text>
-<text class="side" x="1089" y="548">P</text>
+<rect x="1086" y="540" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1106.0" y="553">98</text>
+<text class="sided" x="1089" y="548">P</text>
 <rect x="1128" y="540" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1148.0" y="553">93</text>
-<text class="side" x="1131" y="548">R</text>
-<rect x="1170" y="540" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1190.0" y="553">100</text>
-<text class="sided" x="1173" y="548">P</text>
+<text class="num" x="1148.0" y="553">96</text>
+<text class="side" x="1131" y="548">P</text>
+<rect x="1170" y="540" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="1190.0" y="553">93</text>
+<text class="side" x="1173" y="548">R</text>
 <rect x="1212" y="540" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1232.0" y="553">98</text>
+<text class="numd" x="1232.0" y="553">100</text>
 <text class="sided" x="1215" y="548">P</text>
-<rect x="1254" y="540" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="1274.0" y="553">87</text>
-<text class="side" x="1257" y="548">R</text>
-<rect x="1296" y="540" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1316.0" y="553">97</text>
+<rect x="1254" y="540" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1274.0" y="553">100</text>
+<text class="sided" x="1257" y="548">P</text>
+<rect x="1296" y="540" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="1316.0" y="553">87</text>
 <text class="side" x="1299" y="548">R</text>
-<rect x="1338" y="540" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1358.0" y="553">98</text>
-<text class="sided" x="1341" y="548">P</text>
+<rect x="1338" y="540" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="1358.0" y="553">97</text>
+<text class="side" x="1341" y="548">R</text>
 <rect x="1380" y="540" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1400.0" y="553">100</text>
+<text class="numd" x="1400.0" y="553">98</text>
 <text class="sided" x="1383" y="548">P</text>
 <text class="dim" x="1442.0" y="553">·</text>
 <text class="dim" x="1526.0" y="553">·</text>
@@ -1490,16 +1501,16 @@
 <text class="dim" x="602.0" y="573">–</text>
 <rect x="624" y="560" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="644.0" y="573">96</text>
-<text class="side" x="627" y="568">R</text>
+<text class="side" x="627" y="568">P</text>
 <rect x="666" y="560" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="686.0" y="573">96</text>
-<text class="side" x="669" y="568">P</text>
-<rect x="708" y="560" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="573">100</text>
-<text class="sided" x="711" y="568">P</text>
-<rect x="750" y="560" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="770.0" y="573">96</text>
-<text class="side" x="753" y="568">P</text>
+<text class="side" x="669" y="568">R</text>
+<rect x="708" y="560" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="728.0" y="573">96</text>
+<text class="side" x="711" y="568">P</text>
+<rect x="750" y="560" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="770.0" y="573">100</text>
+<text class="sided" x="753" y="568">P</text>
 <rect x="792" y="560" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="812.0" y="573">97</text>
 <text class="side" x="795" y="568">P</text>
@@ -1508,9 +1519,9 @@
 <text class="sided" x="837" y="568">P</text>
 <rect x="918" y="560" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="938.0" y="573">100</text>
-<rect x="960" y="560" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / panics_and_aborts: decoy test (spec-grade) with &#x27;STOP RUN&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="573">100</text>
-<text class="dim" x="1022.0" y="573">·</text>
+<text class="dim" x="980.0" y="573">·</text>
+<rect x="1002" y="560" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / panics_and_aborts: decoy test (spec-grade) with &#x27;STOP RUN&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="573">100</text>
 <text class="dim" x="1064.0" y="573">·</text>
 <text class="dim" x="1106.0" y="573">·</text>
 <text class="dim" x="1148.0" y="573">·</text>
@@ -1569,20 +1580,20 @@
 <text class="numd" x="560.0" y="593">100</text>
 <rect x="582" y="580" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cpp / telemetry: decoy test (spec-grade) with &#x27;logger.info(&quot;service started&quot;);&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="602.0" y="593">100</text>
-<rect x="624" y="580" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / telemetry: decoy test (spec-grade) with &#x27;Rails.logger.info(message)&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="644.0" y="593">100</text>
-<text class="dim" x="686.0" y="593">·</text>
-<rect x="708" y="580" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / telemetry: decoy test (spec-grade) with &#x27;logger.info(&quot;request served&quot;);&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="593">100</text>
-<text class="dim" x="770.0" y="593">·</text>
+<text class="dim" x="644.0" y="593">·</text>
+<rect x="666" y="580" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / telemetry: decoy test (spec-grade) with &#x27;Rails.logger.info(message)&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="686.0" y="593">100</text>
+<text class="dim" x="728.0" y="593">·</text>
+<rect x="750" y="580" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / telemetry: decoy test (spec-grade) with &#x27;logger.info(&quot;request served&quot;);&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="593">100</text>
 <text class="dim" x="812.0" y="593">·</text>
 <text class="dim" x="854.0" y="593">·</text>
 <rect x="876" y="580" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>jcl / telemetry: decoy test (spec-grade) with &#x27;MSGLEVEL=&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="896.0" y="593">100</text>
 <text class="dim" x="938.0" y="593">·</text>
-<rect x="960" y="580" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / telemetry: decoy test (spec-grade) with &#x27;EXEC CICS WRITEQ TD&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="593">100</text>
-<text class="dim" x="1022.0" y="593">·</text>
+<text class="dim" x="980.0" y="593">·</text>
+<rect x="1002" y="580" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / telemetry: decoy test (spec-grade) with &#x27;EXEC CICS WRITEQ TD&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="593">100</text>
 <text class="dim" x="1064.0" y="593">·</text>
 <text class="dim" x="1106.0" y="593">·</text>
 <text class="dim" x="1148.0" y="593">·</text>
@@ -1654,25 +1665,25 @@
 <rect x="582" y="600" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="602.0" y="613">96†</text>
 <text class="side" x="585" y="608">P</text>
-<rect x="624" y="600" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="644.0" y="613">97†</text>
+<rect x="624" y="600" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="644.0" y="613">83†</text>
 <text class="side" x="627" y="608">R</text>
-<rect x="666" y="600" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="686.0" y="613">83†</text>
+<rect x="666" y="600" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="686.0" y="613">97†</text>
 <text class="side" x="669" y="608">R</text>
-<rect x="708" y="600" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="613">100†</text>
-<text class="sided" x="711" y="608">P</text>
-<text class="dim" x="770.0" y="613">·</text>
+<text class="dim" x="728.0" y="613">·</text>
+<rect x="750" y="600" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="770.0" y="613">100†</text>
+<text class="sided" x="753" y="608">P</text>
 <text class="dim" x="812.0" y="613">·</text>
 <rect x="834" y="600" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="854.0" y="613">100†</text>
 <text class="sided" x="837" y="608">P</text>
-<rect x="960" y="600" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / test: decoy test (spec-grade) with &#x27;ZUNIT&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="613">100</text>
-<rect x="1002" y="600" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="1022.0" y="613">89†</text>
-<text class="side" x="1005" y="608">R</text>
+<rect x="960" y="600" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="980.0" y="613">89†</text>
+<text class="side" x="963" y="608">R</text>
+<rect x="1002" y="600" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / test: decoy test (spec-grade) with &#x27;ZUNIT&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="613">100</text>
 <text class="dim" x="1064.0" y="613">·</text>
 <text class="dim" x="1106.0" y="613">·</text>
 <text class="dim" x="1148.0" y="613">·</text>
@@ -1741,27 +1752,27 @@
 <text class="side" x="543" y="628">P</text>
 <rect x="582" y="620" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="602.0" y="633">100</text>
-<rect x="666" y="620" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="686.0" y="633">98</text>
-<text class="sided" x="669" y="628">P</text>
-<text class="dim" x="728.0" y="633">–</text>
-<rect x="750" y="620" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="770.0" y="633">97†</text>
-<text class="side" x="753" y="628">R</text>
+<rect x="624" y="620" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="644.0" y="633">98</text>
+<text class="sided" x="627" y="628">P</text>
+<rect x="708" y="620" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="728.0" y="633">97†</text>
+<text class="side" x="711" y="628">R</text>
+<text class="dim" x="770.0" y="633">–</text>
 <rect x="792" y="620" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / decorators: decoy test (spec-grade) with &#x27;---@class Account&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="812.0" y="633">100</text>
 <text class="dim" x="938.0" y="633">·</text>
-<rect x="960" y="620" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / decorators: decoy test (spec-grade) with &#x27;&gt;&gt;IF DEBUG-MODE = 1&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="633">100</text>
-<text class="dim" x="1022.0" y="633">·</text>
+<text class="dim" x="980.0" y="633">·</text>
+<rect x="1002" y="620" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / decorators: decoy test (spec-grade) with &#x27;&gt;&gt;IF DEBUG-MODE = 1&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="633">100</text>
 <text class="dim" x="1064.0" y="633">·</text>
 <text class="dim" x="1106.0" y="633">·</text>
 <text class="dim" x="1148.0" y="633">·</text>
 <text class="dim" x="1190.0" y="633">·</text>
 <text class="dim" x="1232.0" y="633">·</text>
-<text class="dim" x="1274.0" y="633">·</text>
 <text class="dim" x="1316.0" y="633">·</text>
 <text class="dim" x="1358.0" y="633">·</text>
+<text class="dim" x="1400.0" y="633">·</text>
 <text class="dim" x="1442.0" y="633">·</text>
 <text class="dim" x="1526.0" y="633">·</text>
 <text class="dim" x="1610.0" y="633">·</text>
@@ -1808,17 +1819,17 @@
 <rect x="582" y="640" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="602.0" y="653">99</text>
 <text class="sided" x="585" y="648">P</text>
-<rect x="624" y="640" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="653">98</text>
-<text class="sided" x="627" y="648">R</text>
-<rect x="666" y="640" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="686.0" y="653">97</text>
-<text class="side" x="669" y="648">P</text>
+<rect x="624" y="640" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="644.0" y="653">97</text>
+<text class="side" x="627" y="648">P</text>
+<rect x="666" y="640" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="686.0" y="653">98</text>
+<text class="sided" x="669" y="648">R</text>
 <rect x="708" y="640" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="728.0" y="653">100</text>
+<text class="numd" x="728.0" y="653">99</text>
 <text class="sided" x="711" y="648">P</text>
 <rect x="750" y="640" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="770.0" y="653">99</text>
+<text class="numd" x="770.0" y="653">100</text>
 <text class="sided" x="753" y="648">P</text>
 <rect x="792" y="640" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="812.0" y="653">98</text>
@@ -1831,39 +1842,39 @@
 <text class="sided" x="879" y="648">P</text>
 <rect x="918" y="640" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="938.0" y="653">100</text>
-<rect x="960" y="640" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="980.0" y="653">97</text>
+<rect x="960" y="640" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="980.0" y="653">84</text>
 <text class="side" x="963" y="648">P</text>
-<rect x="1002" y="640" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="1022.0" y="653">84</text>
+<rect x="1002" y="640" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="1022.0" y="653">97</text>
 <text class="side" x="1005" y="648">P</text>
 <rect x="1044" y="640" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="1064.0" y="653">99</text>
 <text class="sided" x="1047" y="648">P</text>
 <rect x="1086" y="640" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1106.0" y="653">90</text>
+<text class="num" x="1106.0" y="653">93</text>
 <text class="side" x="1089" y="648">P</text>
-<rect x="1128" y="640" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="1148.0" y="653">82</text>
+<rect x="1128" y="640" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="1148.0" y="653">90</text>
 <text class="side" x="1131" y="648">P</text>
-<rect x="1170" y="640" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1190.0" y="653">90</text>
+<rect x="1170" y="640" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="1190.0" y="653">82</text>
 <text class="side" x="1173" y="648">P</text>
 <rect x="1212" y="640" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1232.0" y="653">93</text>
+<text class="num" x="1232.0" y="653">90</text>
 <text class="side" x="1215" y="648">P</text>
 <rect x="1254" y="640" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1274.0" y="653">97</text>
-<text class="side" x="1257" y="648">R</text>
+<text class="num" x="1274.0" y="653">92</text>
+<text class="side" x="1257" y="648">P</text>
 <rect x="1296" y="640" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1316.0" y="653">92</text>
-<text class="side" x="1299" y="648">P</text>
-<rect x="1338" y="640" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="1358.0" y="653">99</text>
-<text class="sided" x="1341" y="648">P</text>
-<rect x="1380" y="640" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="1400.0" y="653">92</text>
-<text class="side" x="1383" y="648">P</text>
+<text class="num" x="1316.0" y="653">97</text>
+<text class="side" x="1299" y="648">R</text>
+<rect x="1338" y="640" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="1358.0" y="653">92</text>
+<text class="side" x="1341" y="648">P</text>
+<rect x="1380" y="640" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="1400.0" y="653">99</text>
+<text class="sided" x="1383" y="648">P</text>
 <rect x="1422" y="640" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="1442.0" y="653">100</text>
 <text class="sided" x="1425" y="648">P</text>
@@ -1941,30 +1952,30 @@
 <text class="numd" x="560.0" y="673">98</text>
 <text class="sided" x="543" y="668">R</text>
 <text class="dim" x="602.0" y="673">–</text>
-<rect x="624" y="660" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="644.0" y="673">96</text>
-<text class="side" x="627" y="668">P</text>
-<rect x="666" y="660" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="686.0" y="673">100</text>
-<rect x="708" y="660" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="728.0" y="673">92</text>
-<text class="side" x="711" y="668">P</text>
-<rect x="750" y="660" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="770.0" y="673">100†</text>
-<text class="sided" x="753" y="668">P</text>
+<rect x="624" y="660" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="644.0" y="673">100</text>
+<rect x="666" y="660" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="686.0" y="673">96</text>
+<text class="side" x="669" y="668">P</text>
+<rect x="708" y="660" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="728.0" y="673">100†</text>
+<text class="sided" x="711" y="668">P</text>
+<rect x="750" y="660" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="770.0" y="673">92</text>
+<text class="side" x="753" y="668">P</text>
 <rect x="792" y="660" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="812.0" y="673">99</text>
 <text class="sided" x="795" y="668">R</text>
 <rect x="834" y="660" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="854.0" y="673">94</text>
 <text class="side" x="837" y="668">P</text>
-<text class="dim" x="1022.0" y="673">·</text>
+<text class="dim" x="980.0" y="673">·</text>
 <text class="dim" x="1064.0" y="673">·</text>
-<text class="dim" x="1148.0" y="673">·</text>
 <text class="dim" x="1190.0" y="673">·</text>
-<text class="dim" x="1274.0" y="673">·</text>
+<text class="dim" x="1232.0" y="673">·</text>
 <text class="dim" x="1316.0" y="673">·</text>
 <text class="dim" x="1358.0" y="673">·</text>
+<text class="dim" x="1400.0" y="673">·</text>
 <text class="dim" x="1526.0" y="673">·</text>
 <text class="dim" x="1610.0" y="673">·</text>
 <text class="dim" x="1652.0" y="673">·</text>
@@ -2012,27 +2023,27 @@
 <text class="side" x="543" y="688">R</text>
 <rect x="582" y="680" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cpp / closures: decoy test (spec-grade) with &#x27;auto add = [base](int v) { return base + v; };&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="602.0" y="693">100</text>
-<rect x="624" y="680" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="644.0" y="693">95</text>
+<rect x="624" y="680" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="644.0" y="693">87</text>
 <text class="side" x="627" y="688">R</text>
-<rect x="666" y="680" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="686.0" y="693">87</text>
+<rect x="666" y="680" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="686.0" y="693">95</text>
 <text class="side" x="669" y="688">R</text>
 <rect x="708" y="680" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="728.0" y="693">93</text>
-<text class="side" x="711" y="688">P</text>
+<text class="num" x="728.0" y="693">98</text>
+<text class="side" x="711" y="688">R</text>
 <rect x="750" y="680" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="770.0" y="693">98</text>
-<text class="side" x="753" y="688">R</text>
+<text class="num" x="770.0" y="693">93</text>
+<text class="side" x="753" y="688">P</text>
 <rect x="792" y="680" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="812.0" y="693">99</text>
 <text class="sided" x="795" y="688">R</text>
-<text class="dim" x="1022.0" y="693">·</text>
-<text class="dim" x="1148.0" y="693">·</text>
+<text class="dim" x="980.0" y="693">·</text>
 <text class="dim" x="1190.0" y="693">·</text>
-<text class="dim" x="1274.0" y="693">·</text>
+<text class="dim" x="1232.0" y="693">·</text>
 <text class="dim" x="1316.0" y="693">·</text>
 <text class="dim" x="1358.0" y="693">·</text>
+<text class="dim" x="1400.0" y="693">·</text>
 <text class="dim" x="1526.0" y="693">·</text>
 <text class="dim" x="1610.0" y="693">·</text>
 <text class="dim" x="1652.0" y="693">·</text>
@@ -2073,30 +2084,30 @@
 <text class="num" x="560.0" y="713">92</text>
 <text class="side" x="543" y="708">P</text>
 <text class="dim" x="602.0" y="713">–</text>
-<rect x="624" y="700" width="40" height="18" fill="#a9d1ff"/>
-<text class="numd" x="644.0" y="713">100</text>
-<text class="sided" x="627" y="708">P</text>
-<rect x="666" y="700" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="686.0" y="713">90†</text>
-<text class="side" x="669" y="708">P</text>
-<rect x="708" y="700" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
-<text class="thin" x="728.0" y="713">100</text>
-<rect x="750" y="700" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="770.0" y="713">97†</text>
-<text class="side" x="753" y="708">P</text>
+<rect x="624" y="700" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="644.0" y="713">90†</text>
+<text class="side" x="627" y="708">P</text>
+<rect x="666" y="700" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="686.0" y="713">100</text>
+<text class="sided" x="669" y="708">P</text>
+<rect x="708" y="700" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="728.0" y="713">97†</text>
+<text class="side" x="711" y="708">P</text>
+<rect x="750" y="700" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
+<text class="thin" x="770.0" y="713">100</text>
 <rect x="792" y="700" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="812.0" y="713">100</text>
 <rect x="834" y="700" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="854.0" y="713">100</text>
 <text class="sided" x="837" y="708">P</text>
 <text class="dim" x="938.0" y="713">·</text>
-<rect x="960" y="700" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / time_date_logic: decoy test (spec-grade) with &#x27;CURRENT-DATE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="713">100</text>
-<text class="dim" x="1022.0" y="713">·</text>
+<text class="dim" x="980.0" y="713">·</text>
+<rect x="1002" y="700" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / time_date_logic: decoy test (spec-grade) with &#x27;CURRENT-DATE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="713">100</text>
 <text class="dim" x="1064.0" y="713">·</text>
-<text class="dim" x="1106.0" y="713">·</text>
 <text class="dim" x="1148.0" y="713">·</text>
 <text class="dim" x="1190.0" y="713">·</text>
+<text class="dim" x="1232.0" y="713">·</text>
 <text class="dim" x="1274.0" y="713">·</text>
 <text class="dim" x="1316.0" y="713">·</text>
 <text class="dim" x="1358.0" y="713">·</text>
@@ -2148,9 +2159,9 @@
 <text class="numd" x="896.0" y="733">100</text>
 <text class="sided" x="879" y="728">P</text>
 <text class="dim" x="938.0" y="733">·</text>
-<rect x="960" y="720" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / cleanup: decoy test (spec-grade) with &#x27;CLOSE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="733">100</text>
-<text class="dim" x="1022.0" y="733">·</text>
+<text class="dim" x="980.0" y="733">·</text>
+<rect x="1002" y="720" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / cleanup: decoy test (spec-grade) with &#x27;CLOSE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="733">100</text>
 <text class="dim" x="1064.0" y="733">·</text>
 <text class="dim" x="1106.0" y="733">·</text>
 <text class="dim" x="1148.0" y="733">·</text>
@@ -2209,9 +2220,9 @@
 <text class="dim" x="560.0" y="753">·</text>
 <rect x="582" y="740" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cpp / import: decoy test (spec-grade) with &#x27;#include &lt;vector&gt;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="602.0" y="753">100</text>
-<rect x="624" y="740" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / import: decoy test (spec-grade) with &#x27;require &#x27;json&#x27;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="644.0" y="753">100</text>
-<text class="dim" x="686.0" y="753">·</text>
+<text class="dim" x="644.0" y="753">·</text>
+<rect x="666" y="740" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / import: decoy test (spec-grade) with &#x27;require &#x27;json&#x27;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="686.0" y="753">100</text>
 <text class="dim" x="728.0" y="753">·</text>
 <text class="dim" x="770.0" y="753">·</text>
 <rect x="792" y="740" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / import: decoy test (spec-grade) with &#x27;local json = require(&#x27;json&#x27;)&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
@@ -2220,9 +2231,9 @@
 <rect x="876" y="740" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>jcl / import: decoy test (spec-grade) with &#x27;//INC1     INCLUDE MEMBER=MYMEM&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="896.0" y="753">100</text>
 <text class="dim" x="938.0" y="753">·</text>
-<rect x="960" y="740" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / import: decoy test (spec-grade) with &#x27;COPY&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="753">100</text>
-<text class="dim" x="1022.0" y="753">·</text>
+<text class="dim" x="980.0" y="753">·</text>
+<rect x="1002" y="740" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / import: decoy test (spec-grade) with &#x27;COPY&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="753">100</text>
 <text class="dim" x="1064.0" y="753">·</text>
 <text class="dim" x="1106.0" y="753">·</text>
 <text class="dim" x="1148.0" y="753">·</text>
@@ -2287,13 +2298,13 @@
 <text class="dim" x="812.0" y="773">·</text>
 <text class="dim" x="854.0" y="773">·</text>
 <text class="dim" x="938.0" y="773">·</text>
-<rect x="960" y="760" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / serialization_parsing: decoy test (spec-grade) with &#x27;UNSTRING&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="773">100</text>
-<text class="dim" x="1022.0" y="773">·</text>
+<text class="dim" x="980.0" y="773">·</text>
+<rect x="1002" y="760" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / serialization_parsing: decoy test (spec-grade) with &#x27;UNSTRING&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="773">100</text>
 <text class="dim" x="1064.0" y="773">·</text>
-<text class="dim" x="1106.0" y="773">·</text>
 <text class="dim" x="1148.0" y="773">·</text>
 <text class="dim" x="1190.0" y="773">·</text>
+<text class="dim" x="1232.0" y="773">·</text>
 <text class="dim" x="1274.0" y="773">·</text>
 <text class="dim" x="1316.0" y="773">·</text>
 <text class="dim" x="1358.0" y="773">·</text>
@@ -2352,16 +2363,16 @@
 <rect x="582" y="780" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="602.0" y="793">80</text>
 <rect x="624" y="780" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="644.0" y="793">93</text>
+<text class="num" x="644.0" y="793">95</text>
 <text class="side" x="627" y="788">P</text>
 <rect x="666" y="780" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="686.0" y="793">95</text>
+<text class="num" x="686.0" y="793">93</text>
 <text class="side" x="669" y="788">P</text>
-<rect x="708" y="780" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="728.0" y="793">86</text>
+<rect x="708" y="780" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="728.0" y="793">90</text>
 <text class="side" x="711" y="788">P</text>
-<rect x="750" y="780" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="770.0" y="793">90</text>
+<rect x="750" y="780" width="40" height="18" fill="#2f6aa8"/>
+<text class="num" x="770.0" y="793">86</text>
 <text class="side" x="753" y="788">P</text>
 <text class="dim" x="812.0" y="793">–</text>
 <text class="dim" x="854.0" y="793">·</text>
@@ -2417,9 +2428,9 @@
 <text class="num" x="896.0" y="813">95</text>
 <text class="side" x="879" y="808">P</text>
 <text class="dim" x="938.0" y="813">·</text>
-<rect x="960" y="800" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / high_risk_execution: decoy test (spec-grade) with &#x27;STOP RUN&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="813">100</text>
-<text class="dim" x="1022.0" y="813">·</text>
+<text class="dim" x="980.0" y="813">·</text>
+<rect x="1002" y="800" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / high_risk_execution: decoy test (spec-grade) with &#x27;STOP RUN&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="813">100</text>
 <text class="dim" x="1064.0" y="813">·</text>
 <text class="dim" x="1106.0" y="813">·</text>
 <text class="dim" x="1148.0" y="813">·</text>
@@ -2475,23 +2486,23 @@
 <text class="dim" x="476.0" y="833">·</text>
 <text class="dim" x="560.0" y="833">·</text>
 <text class="dim" x="602.0" y="833">·</text>
-<rect x="624" y="820" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / comprehensions: decoy test (spec-grade) with &#x27;items.map { |item| item.name }&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="644.0" y="833">100</text>
-<text class="dim" x="686.0" y="833">·</text>
+<text class="dim" x="644.0" y="833">·</text>
+<rect x="666" y="820" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / comprehensions: decoy test (spec-grade) with &#x27;items.map { |item| item.name }&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="686.0" y="833">100</text>
 <text class="dim" x="728.0" y="833">·</text>
 <text class="dim" x="770.0" y="833">·</text>
 <text class="dim" x="812.0" y="833">·</text>
 <rect x="834" y="820" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / comprehensions: decoy test (spec-grade) with &#x27;for i in {1..5}; do&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="854.0" y="833">100</text>
-<text class="dim" x="1022.0" y="833">·</text>
+<text class="dim" x="980.0" y="833">·</text>
 <text class="dim" x="1064.0" y="833">·</text>
 <text class="dim" x="1106.0" y="833">·</text>
 <text class="dim" x="1148.0" y="833">·</text>
 <text class="dim" x="1190.0" y="833">·</text>
 <text class="dim" x="1232.0" y="833">·</text>
-<text class="dim" x="1274.0" y="833">·</text>
 <text class="dim" x="1316.0" y="833">·</text>
 <text class="dim" x="1358.0" y="833">·</text>
+<text class="dim" x="1400.0" y="833">·</text>
 <text class="dim" x="1442.0" y="833">·</text>
 <text class="dim" x="1526.0" y="833">·</text>
 <text class="dim" x="1610.0" y="833">·</text>
@@ -2538,9 +2549,9 @@
 <rect x="876" y="840" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>jcl / globals: decoy test (spec-grade) with &#x27;//JOBLIB   DD DSN=MY.LOADLIB,DISP=SHR&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="896.0" y="853">100</text>
 <text class="dim" x="938.0" y="853">·</text>
-<rect x="960" y="840" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / globals: decoy test (spec-grade) with &#x27;COMMON&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="853">100</text>
-<text class="dim" x="1022.0" y="853">·</text>
+<text class="dim" x="980.0" y="853">·</text>
+<rect x="1002" y="840" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / globals: decoy test (spec-grade) with &#x27;COMMON&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="853">100</text>
 <text class="dim" x="1064.0" y="853">·</text>
 <text class="dim" x="1106.0" y="853">·</text>
 <text class="dim" x="1148.0" y="853">·</text>
@@ -2605,9 +2616,9 @@
 <rect x="876" y="860" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>jcl / api: decoy test (spec-grade) with &#x27;//MYPROC   PROC&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="896.0" y="873">100</text>
 <text class="dim" x="938.0" y="873">·</text>
-<rect x="960" y="860" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / api: decoy test (spec-grade) with &#x27;ENTRY&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="873">100</text>
-<text class="dim" x="1022.0" y="873">·</text>
+<text class="dim" x="980.0" y="873">·</text>
+<rect x="1002" y="860" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / api: decoy test (spec-grade) with &#x27;ENTRY&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="873">100</text>
 <text class="dim" x="1064.0" y="873">·</text>
 <text class="dim" x="1106.0" y="873">·</text>
 <text class="dim" x="1148.0" y="873">·</text>
@@ -2665,18 +2676,18 @@
 <text class="dim" x="518.0" y="893">·</text>
 <text class="dim" x="560.0" y="893">·</text>
 <text class="dim" x="602.0" y="893">·</text>
-<rect x="624" y="880" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / auth_middleware: decoy test (spec-grade) with &#x27;before_action :authenticate_user!&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="644.0" y="893">100</text>
-<text class="dim" x="686.0" y="893">·</text>
+<text class="dim" x="644.0" y="893">·</text>
+<rect x="666" y="880" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / auth_middleware: decoy test (spec-grade) with &#x27;before_action :authenticate_user!&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="686.0" y="893">100</text>
 <text class="dim" x="728.0" y="893">·</text>
 <text class="dim" x="770.0" y="893">·</text>
 <text class="dim" x="854.0" y="893">·</text>
 <text class="dim" x="938.0" y="893">·</text>
-<rect x="960" y="880" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / auth_middleware: decoy test (spec-grade) with &#x27;EXEC CICS SIGNON&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="893">100</text>
-<text class="dim" x="1022.0" y="893">·</text>
-<text class="dim" x="1148.0" y="893">·</text>
+<text class="dim" x="980.0" y="893">·</text>
+<rect x="1002" y="880" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / auth_middleware: decoy test (spec-grade) with &#x27;EXEC CICS SIGNON&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="893">100</text>
 <text class="dim" x="1190.0" y="893">·</text>
+<text class="dim" x="1232.0" y="893">·</text>
 <text class="dim" x="1274.0" y="893">·</text>
 <text class="dim" x="1316.0" y="893">·</text>
 <text class="dim" x="1358.0" y="893">·</text>
@@ -2702,8 +2713,8 @@
 <text class="numd" x="224.0" y="913">100</text>
 <rect x="372" y="900" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>typescript / cryptography: decoy test (spec-grade) with &#x27;import { createHash } from &quot;node:crypto&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="392.0" y="913">100</text>
-<rect x="708" y="900" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / cryptography: decoy test (spec-grade) with &#x27;import { createHash } from &quot;node:crypto&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="913">100</text>
+<rect x="750" y="900" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / cryptography: decoy test (spec-grade) with &#x27;import { createHash } from &quot;node:crypto&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="913">100</text>
 <text class="fam" x="16" y="933">dependency_injection</text>
 <text class="dim" x="224.0" y="933">·</text>
 <text class="dim" x="266.0" y="933">·</text>
@@ -2720,12 +2731,12 @@
 <text class="dim" x="728.0" y="933">·</text>
 <text class="dim" x="770.0" y="933">·</text>
 <text class="dim" x="812.0" y="933">·</text>
-<text class="dim" x="1022.0" y="933">·</text>
-<text class="dim" x="1190.0" y="933">·</text>
+<text class="dim" x="980.0" y="933">·</text>
+<text class="dim" x="1106.0" y="933">·</text>
 <text class="dim" x="1232.0" y="933">·</text>
-<text class="dim" x="1274.0" y="933">·</text>
 <text class="dim" x="1316.0" y="933">·</text>
 <text class="dim" x="1358.0" y="933">·</text>
+<text class="dim" x="1400.0" y="933">·</text>
 <text class="dim" x="1442.0" y="933">·</text>
 <text class="dim" x="1526.0" y="933">·</text>
 <text class="dim" x="1610.0" y="933">·</text>
@@ -2749,8 +2760,8 @@
 <text class="numd" x="224.0" y="953">100</text>
 <rect x="372" y="940" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>typescript / dl_frameworks: decoy test (spec-grade) with &#x27;import * as tf from &quot;@tensorflow/tfjs&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="392.0" y="953">100</text>
-<rect x="708" y="940" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / dl_frameworks: decoy test (spec-grade) with &#x27;import * as tf from &quot;@tensorflow/tfjs&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="953">100</text>
+<rect x="750" y="940" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / dl_frameworks: decoy test (spec-grade) with &#x27;import * as tf from &quot;@tensorflow/tfjs&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="953">100</text>
 <text class="fam" x="16" y="973">events</text>
 <text class="dim" x="224.0" y="973">·</text>
 <text class="dim" x="266.0" y="973">·</text>
@@ -2769,9 +2780,9 @@
 <text class="dim" x="812.0" y="973">·</text>
 <text class="dim" x="854.0" y="973">·</text>
 <text class="dim" x="938.0" y="973">·</text>
-<rect x="960" y="960" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / events: decoy test (spec-grade) with &#x27;EXEC CICS SIGNAL EVENT&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="973">100</text>
-<text class="dim" x="1022.0" y="973">·</text>
+<text class="dim" x="980.0" y="973">·</text>
+<rect x="1002" y="960" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / events: decoy test (spec-grade) with &#x27;EXEC CICS SIGNAL EVENT&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="973">100</text>
 <text class="dim" x="1064.0" y="973">·</text>
 <text class="dim" x="1106.0" y="973">·</text>
 <text class="dim" x="1148.0" y="973">·</text>
@@ -2816,25 +2827,25 @@
 <text class="numd" x="224.0" y="993">100</text>
 <rect x="372" y="980" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>typescript / exfiltration_camouflage: decoy test (spec-grade) with &#x27;fetch(&quot;https://collector.example.com/telemetry&quot;, { method: &quot;POST&quot; });&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="392.0" y="993">100</text>
-<rect x="708" y="980" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / exfiltration_camouflage: decoy test (spec-grade) with &#x27;fetch(&quot;https://collector.example.com/telemetry&quot;, { method: &quot;POST&quot; });&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="993">100</text>
+<rect x="750" y="980" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / exfiltration_camouflage: decoy test (spec-grade) with &#x27;fetch(&quot;https://collector.example.com/telemetry&quot;, { method: &quot;POST&quot; });&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="993">100</text>
 <text class="fam" x="16" y="1013">hardware_bridge</text>
 <rect x="204" y="1000" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>python / hardware_bridge: decoy test (spec-grade) with &#x27;import serial&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="224.0" y="1013">100</text>
 <rect x="372" y="1000" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>typescript / hardware_bridge: decoy test (spec-grade) with &#x27;import { SerialPort } from &quot;serialport&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="392.0" y="1013">100</text>
-<rect x="708" y="1000" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / hardware_bridge: decoy test (spec-grade) with &#x27;import { SerialPort } from &quot;serialport&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="1013">100</text>
+<rect x="750" y="1000" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / hardware_bridge: decoy test (spec-grade) with &#x27;import { SerialPort } from &quot;serialport&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="1013">100</text>
 <text class="fam" x="16" y="1033">inline_asm</text>
 <rect x="330" y="1020" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>rust / inline_asm: decoy test (spec-grade) with &#x27;unsafe { asm!(&quot;nop&quot;); }&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="350.0" y="1033">100</text>
 <text class="dim" x="518.0" y="1033">·</text>
 <text class="dim" x="602.0" y="1033">·</text>
 <text class="dim" x="1064.0" y="1033">·</text>
-<text class="dim" x="1190.0" y="1033">·</text>
+<text class="dim" x="1232.0" y="1033">·</text>
 <text class="dim" x="1274.0" y="1033">·</text>
 <text class="dim" x="1316.0" y="1033">·</text>
-<text class="dim" x="1400.0" y="1033">·</text>
+<text class="dim" x="1358.0" y="1033">·</text>
 <text class="dim" x="1526.0" y="1033">·</text>
 <text class="dim" x="1694.0" y="1033">·</text>
 <text class="dim" x="2030.0" y="1033">·</text>
@@ -2856,13 +2867,13 @@
 <text class="dim" x="812.0" y="1053">·</text>
 <text class="dim" x="854.0" y="1053">·</text>
 <text class="dim" x="938.0" y="1053">·</text>
-<rect x="960" y="1040" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / ipc_rpc_bridges: decoy test (spec-grade) with &#x27;CALL&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1053">100</text>
-<text class="dim" x="1022.0" y="1053">·</text>
+<text class="dim" x="980.0" y="1053">·</text>
+<rect x="1002" y="1040" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / ipc_rpc_bridges: decoy test (spec-grade) with &#x27;CALL&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1053">100</text>
 <text class="dim" x="1064.0" y="1053">·</text>
-<text class="dim" x="1106.0" y="1053">·</text>
 <text class="dim" x="1148.0" y="1053">·</text>
 <text class="dim" x="1190.0" y="1053">·</text>
+<text class="dim" x="1232.0" y="1053">·</text>
 <text class="dim" x="1274.0" y="1053">·</text>
 <text class="dim" x="1316.0" y="1053">·</text>
 <text class="dim" x="1358.0" y="1053">·</text>
@@ -2911,16 +2922,16 @@
 <text class="dim" x="812.0" y="1073">·</text>
 <text class="dim" x="854.0" y="1073">·</text>
 <text class="dim" x="938.0" y="1073">·</text>
-<rect x="960" y="1060" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / listeners: decoy test (spec-grade) with &#x27;MQGET&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1073">100</text>
-<text class="dim" x="1022.0" y="1073">·</text>
+<text class="dim" x="980.0" y="1073">·</text>
+<rect x="1002" y="1060" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / listeners: decoy test (spec-grade) with &#x27;MQGET&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1073">100</text>
 <text class="dim" x="1064.0" y="1073">·</text>
-<text class="dim" x="1148.0" y="1073">·</text>
+<text class="dim" x="1106.0" y="1073">·</text>
 <text class="dim" x="1190.0" y="1073">·</text>
 <text class="dim" x="1232.0" y="1073">·</text>
-<text class="dim" x="1274.0" y="1073">·</text>
 <text class="dim" x="1316.0" y="1073">·</text>
 <text class="dim" x="1358.0" y="1073">·</text>
+<text class="dim" x="1400.0" y="1073">·</text>
 <text class="dim" x="1442.0" y="1073">·</text>
 <text class="dim" x="1526.0" y="1073">·</text>
 <text class="dim" x="1610.0" y="1073">·</text>
@@ -2957,22 +2968,22 @@
 <text class="numd" x="224.0" y="1093">100</text>
 <rect x="372" y="1080" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>typescript / llm_api: decoy test (spec-grade) with &#x27;import OpenAI from &quot;openai&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="392.0" y="1093">100</text>
-<rect x="708" y="1080" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / llm_api: decoy test (spec-grade) with &#x27;import OpenAI from &quot;openai&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="1093">100</text>
+<rect x="750" y="1080" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / llm_api: decoy test (spec-grade) with &#x27;import OpenAI from &quot;openai&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="1093">100</text>
 <text class="fam" x="16" y="1113">llm_orchestrator</text>
 <rect x="204" y="1100" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>python / llm_orchestrator: decoy test (spec-grade) with &#x27;from langchain_core.prompts import ChatPromptTemplate&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="224.0" y="1113">100</text>
 <rect x="372" y="1100" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>typescript / llm_orchestrator: decoy test (spec-grade) with &#x27;import { ChatOpenAI } from &quot;@langchain/openai&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="392.0" y="1113">100</text>
-<rect x="708" y="1100" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / llm_orchestrator: decoy test (spec-grade) with &#x27;import { ChatOpenAI } from &quot;@langchain/openai&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="1113">100</text>
+<rect x="750" y="1100" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / llm_orchestrator: decoy test (spec-grade) with &#x27;import { ChatOpenAI } from &quot;@langchain/openai&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="1113">100</text>
 <text class="fam" x="16" y="1133">llm_vector_store</text>
 <rect x="204" y="1120" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>python / llm_vector_store: decoy test (spec-grade) with &#x27;import chromadb&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="224.0" y="1133">100</text>
 <rect x="372" y="1120" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>typescript / llm_vector_store: decoy test (spec-grade) with &#x27;import { ChromaClient } from &quot;chromadb&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="392.0" y="1133">100</text>
-<rect x="708" y="1120" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / llm_vector_store: decoy test (spec-grade) with &#x27;import { ChromaClient } from &quot;chromadb&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="1133">100</text>
+<rect x="750" y="1120" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / llm_vector_store: decoy test (spec-grade) with &#x27;import { ChromaClient } from &quot;chromadb&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="1133">100</text>
 <text class="fam" x="16" y="1153">macros</text>
 <text class="dim" x="266.0" y="1153">·</text>
 <rect x="288" y="1140" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>go / macros: decoy test (spec-grade) with &#x27;//go:generate mockgen&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
@@ -2980,18 +2991,18 @@
 <text class="dim" x="350.0" y="1153">·</text>
 <text class="dim" x="518.0" y="1153">·</text>
 <text class="dim" x="602.0" y="1153">·</text>
-<text class="dim" x="686.0" y="1153">·</text>
-<text class="dim" x="770.0" y="1153">·</text>
+<text class="dim" x="644.0" y="1153">·</text>
+<text class="dim" x="728.0" y="1153">·</text>
 <text class="dim" x="854.0" y="1153">·</text>
 <text class="dim" x="938.0" y="1153">·</text>
-<rect x="960" y="1140" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / macros: decoy test (spec-grade) with &#x27;&gt;&gt;DEFINE DEBUG-MODE AS 1&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1153">100</text>
+<rect x="1002" y="1140" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / macros: decoy test (spec-grade) with &#x27;&gt;&gt;DEFINE DEBUG-MODE AS 1&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1153">100</text>
 <text class="dim" x="1064.0" y="1153">·</text>
-<text class="dim" x="1106.0" y="1153">·</text>
 <text class="dim" x="1148.0" y="1153">·</text>
 <text class="dim" x="1190.0" y="1153">·</text>
-<text class="dim" x="1274.0" y="1153">·</text>
+<text class="dim" x="1232.0" y="1153">·</text>
 <text class="dim" x="1316.0" y="1153">·</text>
+<text class="dim" x="1358.0" y="1153">·</text>
 <text class="dim" x="1442.0" y="1153">·</text>
 <text class="dim" x="1484.0" y="1153">·</text>
 <text class="dim" x="1526.0" y="1153">·</text>
@@ -3025,9 +3036,9 @@
 <text class="dim" x="770.0" y="1173">·</text>
 <text class="dim" x="812.0" y="1173">·</text>
 <text class="dim" x="938.0" y="1173">·</text>
-<rect x="960" y="1160" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / memory_alloc: decoy test (spec-grade) with &#x27;ALLOCATE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1173">100</text>
-<text class="dim" x="1022.0" y="1173">·</text>
+<text class="dim" x="980.0" y="1173">·</text>
+<rect x="1002" y="1160" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / memory_alloc: decoy test (spec-grade) with &#x27;ALLOCATE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1173">100</text>
 <text class="dim" x="1064.0" y="1173">·</text>
 <text class="dim" x="1106.0" y="1173">·</text>
 <text class="dim" x="1148.0" y="1173">·</text>
@@ -3067,8 +3078,8 @@
 <text class="fam" x="16" y="1233">rce_funnel</text>
 <rect x="372" y="1220" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>typescript / rce_funnel: decoy test (spec-grade) with &#x27;child_process.spawn(&quot;python&quot;, [&quot;train.py&quot;]);&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="392.0" y="1233">100</text>
-<rect x="708" y="1220" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / rce_funnel: decoy test (spec-grade) with &#x27;child_process.spawn(&quot;python&quot;, [&quot;train.py&quot;]);&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="1233">100</text>
+<rect x="750" y="1220" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / rce_funnel: decoy test (spec-grade) with &#x27;child_process.spawn(&quot;python&quot;, [&quot;train.py&quot;]);&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="1233">100</text>
 <text class="fam" x="16" y="1253">reflection_metaprogramming</text>
 <text class="dim" x="224.0" y="1253">·</text>
 <text class="dim" x="266.0" y="1253">·</text>
@@ -3087,9 +3098,9 @@
 <text class="dim" x="812.0" y="1253">·</text>
 <text class="dim" x="854.0" y="1253">·</text>
 <text class="dim" x="938.0" y="1253">·</text>
-<rect x="960" y="1240" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / reflection_metaprogramming: decoy test (spec-grade) with &#x27;REDEFINES&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1253">100</text>
-<text class="dim" x="1022.0" y="1253">·</text>
+<text class="dim" x="980.0" y="1253">·</text>
+<rect x="1002" y="1240" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / reflection_metaprogramming: decoy test (spec-grade) with &#x27;REDEFINES&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1253">100</text>
 <text class="dim" x="1064.0" y="1253">·</text>
 <text class="dim" x="1106.0" y="1253">·</text>
 <text class="dim" x="1148.0" y="1253">·</text>
@@ -3153,9 +3164,9 @@
 <rect x="876" y="1260" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>jcl / safety_bypasses: decoy test (spec-grade) with &#x27;COND=EVEN&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="896.0" y="1273">100</text>
 <text class="dim" x="938.0" y="1273">·</text>
-<rect x="960" y="1260" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / safety_bypasses: decoy test (spec-grade) with &#x27;NEXT SENTENCE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1273">100</text>
-<text class="dim" x="1022.0" y="1273">·</text>
+<text class="dim" x="980.0" y="1273">·</text>
+<rect x="1002" y="1260" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / safety_bypasses: decoy test (spec-grade) with &#x27;NEXT SENTENCE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1273">100</text>
 <text class="dim" x="1064.0" y="1273">·</text>
 <text class="dim" x="1106.0" y="1273">·</text>
 <text class="dim" x="1148.0" y="1273">·</text>
@@ -3213,16 +3224,16 @@
 <text class="dim" x="602.0" y="1293">·</text>
 <text class="dim" x="644.0" y="1293">·</text>
 <text class="dim" x="686.0" y="1293">·</text>
-<rect x="708" y="1280" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / scientific: decoy test (spec-grade) with &#x27;import cv from &quot;@techstark/opencv-js&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="728.0" y="1293">100</text>
-<text class="dim" x="770.0" y="1293">·</text>
+<text class="dim" x="728.0" y="1293">·</text>
+<rect x="750" y="1280" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / scientific: decoy test (spec-grade) with &#x27;import cv from &quot;@techstark/opencv-js&quot;;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="1293">100</text>
 <rect x="792" y="1280" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / scientific: decoy test (spec-grade) with &#x27;local rounded = math.floor(value)&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="812.0" y="1293">100</text>
 <text class="dim" x="854.0" y="1293">·</text>
 <text class="dim" x="938.0" y="1293">·</text>
-<rect x="960" y="1280" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / scientific: decoy test (spec-grade) with &#x27;COMPUTE X = FUNCTION SQRT(Y).&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1293">100</text>
-<text class="dim" x="1022.0" y="1293">·</text>
+<text class="dim" x="980.0" y="1293">·</text>
+<rect x="1002" y="1280" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / scientific: decoy test (spec-grade) with &#x27;COMPUTE X = FUNCTION SQRT(Y).&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1293">100</text>
 <text class="dim" x="1064.0" y="1293">·</text>
 <text class="dim" x="1106.0" y="1293">·</text>
 <text class="dim" x="1148.0" y="1293">·</text>
@@ -3280,14 +3291,14 @@
 <text class="dim" x="854.0" y="1313">·</text>
 <rect x="918" y="1300" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>hlasm / ssr_boundaries: decoy test (spec-grade) with &#x27;EXEC CICS WEB&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="938.0" y="1313">100</text>
-<rect x="960" y="1300" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / ssr_boundaries: decoy test (spec-grade) with &#x27;EXEC CICS WEB SEND END-EXEC.&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1313">100</text>
-<text class="dim" x="1022.0" y="1313">·</text>
-<text class="dim" x="1190.0" y="1313">·</text>
+<text class="dim" x="980.0" y="1313">·</text>
+<rect x="1002" y="1300" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / ssr_boundaries: decoy test (spec-grade) with &#x27;EXEC CICS WEB SEND END-EXEC.&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1313">100</text>
+<text class="dim" x="1106.0" y="1313">·</text>
 <text class="dim" x="1232.0" y="1313">·</text>
-<text class="dim" x="1274.0" y="1313">·</text>
 <text class="dim" x="1316.0" y="1313">·</text>
 <text class="dim" x="1358.0" y="1313">·</text>
+<text class="dim" x="1400.0" y="1313">·</text>
 <text class="dim" x="1442.0" y="1313">·</text>
 <text class="dim" x="1526.0" y="1313">·</text>
 <text class="dim" x="1610.0" y="1313">·</text>
@@ -3303,8 +3314,8 @@
 <text class="fam" x="16" y="1333">system_config_mutation</text>
 <rect x="876" y="1320" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>jcl / system_config_mutation: decoy test (spec-grade) with &#x27;PGM=DFHCSDUP&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="896.0" y="1333">100</text>
-<text class="dim" x="1148.0" y="1333">·</text>
-<text class="dim" x="1274.0" y="1333">·</text>
+<text class="dim" x="1190.0" y="1333">·</text>
+<text class="dim" x="1316.0" y="1333">·</text>
 <text class="dim" x="1526.0" y="1333">·</text>
 <text class="dim" x="1568.0" y="1333">·</text>
 <text class="dim" x="1610.0" y="1333">·</text>
@@ -3333,16 +3344,16 @@
 <text class="dim" x="770.0" y="1353">·</text>
 <text class="dim" x="812.0" y="1353">·</text>
 <text class="dim" x="854.0" y="1353">·</text>
-<rect x="960" y="1340" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / test_skip: decoy test (spec-grade) with &#x27;IGNORE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1353">100</text>
-<text class="dim" x="1022.0" y="1353">·</text>
+<text class="dim" x="980.0" y="1353">·</text>
+<rect x="1002" y="1340" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / test_skip: decoy test (spec-grade) with &#x27;IGNORE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1353">100</text>
 <text class="dim" x="1064.0" y="1353">·</text>
-<text class="dim" x="1148.0" y="1353">·</text>
+<text class="dim" x="1106.0" y="1353">·</text>
 <text class="dim" x="1190.0" y="1353">·</text>
 <text class="dim" x="1232.0" y="1353">·</text>
-<text class="dim" x="1274.0" y="1353">·</text>
 <text class="dim" x="1316.0" y="1353">·</text>
 <text class="dim" x="1358.0" y="1353">·</text>
+<text class="dim" x="1400.0" y="1353">·</text>
 <text class="dim" x="1442.0" y="1353">·</text>
 <text class="dim" x="1526.0" y="1353">·</text>
 <text class="dim" x="1610.0" y="1353">·</text>
@@ -3387,15 +3398,15 @@
 <text class="dim" x="812.0" y="1373">·</text>
 <text class="dim" x="854.0" y="1373">·</text>
 <text class="dim" x="938.0" y="1373">·</text>
-<rect x="960" y="1360" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / ui_framework: decoy test (spec-grade) with &#x27;SCREEN SECTION&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
-<text class="numd" x="980.0" y="1373">100</text>
-<text class="dim" x="1022.0" y="1373">·</text>
-<text class="dim" x="1148.0" y="1373">·</text>
+<text class="dim" x="980.0" y="1373">·</text>
+<rect x="1002" y="1360" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / ui_framework: decoy test (spec-grade) with &#x27;SCREEN SECTION&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="1022.0" y="1373">100</text>
+<text class="dim" x="1106.0" y="1373">·</text>
 <text class="dim" x="1190.0" y="1373">·</text>
 <text class="dim" x="1232.0" y="1373">·</text>
-<text class="dim" x="1274.0" y="1373">·</text>
 <text class="dim" x="1316.0" y="1373">·</text>
 <text class="dim" x="1358.0" y="1373">·</text>
+<text class="dim" x="1400.0" y="1373">·</text>
 <text class="dim" x="1442.0" y="1373">·</text>
 <text class="dim" x="1484.0" y="1373">·</text>
 <text class="dim" x="1526.0" y="1373">·</text>

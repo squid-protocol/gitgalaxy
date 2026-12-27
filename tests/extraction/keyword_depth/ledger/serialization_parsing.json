@@ -13,7 +13,20 @@
    "schema_binary": "a schema or binary interchange format (protocol buffers, MessagePack, CBOR, BSON)"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "serialization_parsing-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 47,
+   "total": 124,
+   "rules_sha": "abd64091cf",
+   "set_sha256": "312f9250169019063662638ca0cd214bb4b3d21bfaeaa506d20b99a7aca1ab72",
+   "pr": null,
+   "note": "Wave-1 rules as on main, no rule change. 0 of 60 lookalikes counted. Set hash is over the three answer files, joined; the third is a top-up for rust, cpp and c, whose first answer was held to two plants by the brief third-party cap."
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

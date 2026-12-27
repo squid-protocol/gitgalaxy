@@ -3827,20 +3827,20 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 16.1,
-        "concurrency": 2.14,
+        "cognitive_load": 32.35,
+        "concurrency": 6.16,
         "dead_code": 0.2,
         "documentation": 60.12,
-        "safety_score": 57.41,
+        "safety_score": 61.99,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.39,
-        "state_flux": 29.69,
+        "state_flux": 65.02,
         "tech_debt": 10.99,
         "verification": 59.9
       },
       "file_count": 31,
-      "total_mass": 8664.58
+      "total_mass": 10160.58
     },
     "kotlin": {
       "avg_exposures": {

@@ -132,6 +132,12 @@
       "javascript/threejs/GLTFLoader.js": "61 instances",
       "javascript/threejs/WebGLRenderer.js": "1 instances"
     },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/dataframe_dataframe.jl": "6 instances",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "2 instances",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "1 instances",
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "5 instances"
+    },
     "livecode/livecode": {
       "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": "1 instances",
       "livecode/livecode/builder_utilities.livecodescript": "3 instances",

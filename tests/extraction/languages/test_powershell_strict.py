@@ -8,6 +8,7 @@ mode). See tests/core_engine/test_language_standards_strict.py's git history
 for the original single-file layout and section banners (Issue references, etc).
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -18,8 +19,10 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
 if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
+from _timing import assert_scales_linearly  # noqa: E402 # type: ignore
 
 # NOTE: this test was originally grouped under a shared "cross-language sweep"
 # section in tests/core_engine/test_language_standards_strict.py (before that file
@@ -620,3 +623,20 @@ def test_powershell_branch_is_a_statement_not_a_type_or_cmdlet_8903(src, n):
 )
 def test_powershell_closures_are_scriptblock_values_8903(src, n):
     assert len(POWERSHELL_RULES["closures"].findall(src)) == n
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["if ($x) { . ./lib.ps1 }", "$x = 1; . ./lib.ps1", "try { Import-Module ./lib.ps1 } catch {}"],
+)
+def test_powershell_dependency_capture_after_a_statement_or_brace_on_one_line(line):
+    """#10715: the edge capture was anchored to the line start."""
+    match = POWERSHELL_RULES["_dependency_capture"].search(line)
+    assert match and "./lib.ps1" in match.groups()
+
+
+@pytest.mark.parametrize("unit", ["\"`", "`\"", "'"])
+def test_powershell_import_literal_spans_are_linear_on_unclosed_quotes(unit):
+    """#10715: an unclosed quote is read once, not once again from every later quote."""
+    spans = re.compile(LANGUAGE_DEFINITIONS["powershell"]["import_skip_literal_spans"])
+    assert_scales_linearly(lambda n: list(spans.finditer(unit * n)), 20_000, 80_000)

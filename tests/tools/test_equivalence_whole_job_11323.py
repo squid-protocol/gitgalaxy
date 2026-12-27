@@ -216,3 +216,83 @@ def test_a_reader_may_take_an_idcams_cluster_with_its_own_alternate_keys():
 def test_any_other_feed_of_a_copied_file_is_refused(change):
     with pytest.raises(ej.Unsupported):
         _feed(**change)
+
+
+def _input_start(step=None, spec=None):
+    """A job whose first step's input DD is what the generated job finds (#12139)."""
+    cases = {"sort": {"datasets": {"SORTIN": spec or {"input": "in.txt", "reclen": 4}}}}
+    whole = {"starts": {"APP.TRANS": {"step": "sort", "dd": "SORTIN"}}, "writes": {}}
+    whole["writes"]["SRT"] = {"step": "sort", "dd": "SORTOUT", "dsn": "APP.WORK"}
+    cases["sort"]["datasets"]["SORTOUT"] = {"reclen": 4, "compare": True}
+    job = {"steps": [{"case": "sort", **(step or {})}, {"case": "report", "forged_job": {"whole_job": whole}}]}
+    return job, cases
+
+
+def test_an_input_start_is_the_records_the_reference_step_read(tmp_path):
+    job, cases = _input_start()
+    ej.check_whole_job(job, 1, cases)
+    staged = ej.stage_whole_job(job, 1, cases, {"sort": {"SORTOUT": b"bbbb"}}, tmp_path, {"sort": {"SORTIN": b"zzzz"}})
+    assert Path(staged["APP.TRANS"]).read_bytes() == b"zzzz"
+    with pytest.raises(ej.Unsupported, match="left no"):  # nothing read: never an empty or made-up file
+        ej.stage_whole_job(job, 1, cases, {}, tmp_path, {})
+
+
+def test_a_compared_output_that_is_missing_never_falls_back_to_the_input(tmp_path):
+    job, cases = _input_start(spec={"input": "in.txt", "reclen": 4, "compare": True})
+    with pytest.raises(ej.Unsupported, match="left no"):
+        ej.stage_whole_job(job, 1, cases, {}, tmp_path, {"sort": {"SORTIN": b"zzzz"}})
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"step": {"feeds": {"SORTIN": {"step": "x", "dd": "O"}}}}, "name the step that wrote it"),
+        ({"step": {"gdg_in": {"SORTIN": {"base": "B", "gen": 0}}}}, "name the step that wrote it"),
+        ({"spec": {"reclen": 4}}, "neither an input nor"),
+        ({"spec": {"input": "i", "reclen": 4, "organization": "indexed"}}, "sequential fixed-length"),
+        ({"spec": {"input": "i", "reclen": 4, "record_format": "V"}}, "sequential fixed-length"),
+    ],
+)
+def test_an_input_start_that_is_not_the_cases_own_records_is_refused(change, why):
+    with pytest.raises(ej.Unsupported, match=why):
+        ej.check_whole_job(*_input_start_args(change))
+
+
+def _input_start_args(change):
+    job, cases = _input_start(**change)
+    return job, 1, cases
+
+
+_TEMP = {**WHOLE, "writes": {"QTR.SRT010": {"step": "unload", "dd": "OUT", "dsn": "&&WORK"}}}
+
+
+def test_a_temporary_is_copied_out_as_the_job_ends_and_not_after():
+    before, after = java_side.whole_job_java({"job": "OVR", "whole_job": _TEMP})
+    key = java_side.job_step_key("QTR.SRT010")
+    assert f'keepTemporary("OVR", "&&WORK", "{key}");' in before
+    assert "keepWritten" not in after
+    helpers = java_side.kept_at_end_java({"whole_job": _TEMP}, [])
+    assert "registerJobExecutionListener" in helpers and '"_TEMP"' in helpers
+    assert java_side.kept_at_end_java({"whole_job": WHOLE}, []) == ""
+    bad = {**_TEMP, "writes": {"S1": {"step": "unload", "dd": "OUT", "dsn": '&&A"); evil("'}}}
+    with pytest.raises(SystemExit, match="not JCL step or data set names"):
+        java_side.whole_job_java({"job": "OVR", "whole_job": bad})
+
+
+def _forged(step, compare=True):
+    fj = {"job": "OVR", "step": step, "config": "OvrJobConfig", "dds": "DDS_QTR_RPT020"}
+    return {"name": "rpt", "forged_job": fj, "datasets": {"RPTOUT": {"compare": compare}}}
+
+
+def test_a_compared_output_the_jcl_spools_is_read_from_the_spool():
+    call, helpers = java_side.forged_job_parts(_forged("QTR.RPT020"))  # a proc's step name
+    assert '"QTR.RPT020"' in call
+    assert '"SYSOUT".equals(dd.kind()) && "RPTOUT".equals(dd.name())' in helpers
+    assert "void keepSpool(" in helpers and "mine.size() == 1" in helpers  # two spools of a name: neither is picked
+    assert "keepSpool" not in java_side.forged_job_parts(_forged("QTR.RPT020", compare=False))[1]
+
+
+@pytest.mark.parametrize("step", ['S2"); evil("', "QTR.", ".RPT020"])
+def test_a_step_name_that_is_not_a_jcl_step_is_refused(step):
+    with pytest.raises(SystemExit, match="are not names"):
+        java_side.forged_job_parts(_forged(step))

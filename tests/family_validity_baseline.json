@@ -6828,9 +6828,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "syslog",
+    "keyword": "syslog()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12177,7 +12177,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "make()",
+    "keyword": "sync.Pool",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19862,7 +19862,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "new x",
+    "keyword": "new SplFixedArray",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21522,6 +21522,17 @@
     "inline_comment": "pass",
     "keyword": "import chromadb",
     "protocol": "SOP-002-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "memory_alloc": {
+    "block_comment": null,
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "mmap.mmap()",
+    "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
    },
@@ -25335,7 +25346,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "Logger",
+    "keyword": "os_log",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

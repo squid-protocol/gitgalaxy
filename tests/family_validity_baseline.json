@@ -56,6 +56,16 @@
     "precision": 1.0,
     "recall": 0.953,
     "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 949,
+    "n_family": 217,
+    "n_oracle": 246,
+    "pinned": true,
+    "precision": 0.995,
+    "recall": 0.878,
+    "status": "ok"
    }
   },
   "apex": {
@@ -2362,12 +2372,22 @@
    },
    "immutability_locks": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 490,
+    "functions": 491,
     "n_family": 37,
     "n_oracle": 37,
     "pinned": true,
     "precision": 1.0,
     "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 491,
+    "n_family": 274,
+    "n_oracle": 274,
+    "pinned": true,
+    "precision": 0.996,
+    "recall": 0.996,
     "status": "ok"
    }
   },
@@ -2427,6 +2447,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 888,
+    "n_family": 530,
+    "n_oracle": 544,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.974,
+    "status": "ok"
    }
   },
   "php": {

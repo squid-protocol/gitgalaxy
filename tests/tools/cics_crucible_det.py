@@ -67,7 +67,9 @@ def ports_dir(case: str, dest: Path, root: Path = DET_PORTS) -> Path:
     key = PROGRAMS[case][0]
     overlay = dest / key / "overlay"
     shutil.copytree(root / case / key / "overlay", overlay, dirs_exist_ok=True)
-    for rel, text in P.runtime_files(PKG, False).items():
+    # a case whose JCL gives the forge a batch package (the file cases) has a port that imports the batch adapters
+    batch = any("cobolrt.batch." in f.read_text(encoding="utf-8") for f in (overlay / "service").glob("*.java"))
+    for rel, text in P.runtime_files(PKG, batch).items():
         (overlay / rel).parent.mkdir(parents=True, exist_ok=True)
         (overlay / rel).write_text(text, encoding="utf-8")
     return dest
@@ -94,7 +96,8 @@ def build(case: str, crucible: Path, project: Path, root: Path = DET_PORTS) -> d
                     / f"{prog.capitalize()}Service.java").read_text(encoding="utf-8")  # fmt: skip
             with record_file_updates():  # #7956: a crucible port records its file WRITE / DELETE events
                 r = P.translate(src / "src" / f"{prog}.cbl", [src / "copy", bms], stub, PKG, P.estate_files(project),
-                                project, layouts=EngineLayouts.for_project(project, src, f"src/{prog}.cbl"))  # fmt: skip
+                                project, typed=False, groups=False,  # #10822: typed ports trip #8486 and #5082
+                                layouts=EngineLayouts.for_project(project, src, f"src/{prog}.cbl"))  # fmt: skip
             (out / f"{r.service}.java").write_text(r.java, encoding="utf-8")
             stats[prog] = (r.stats["translated"], r.stats["statements"])
     finally:

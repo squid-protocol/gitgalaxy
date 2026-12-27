@@ -96,11 +96,14 @@ public final class Field {
                 native_, false, false, null);
     }
 
+    /** TRUNC(OPT) on: CobolProfile sets this, so Field compiles with the storage classes alone (#11664). */
+    static java.util.function.BooleanSupplier truncOpt = () -> false;
+
     /** #11664: a binary item filled from a caller's bytes (a DTO's property loaded into storage): the COBOL receives
      *  them as they are, so no TRUNC cuts the value to the PICTURE; the 2 / 4 / 8 bytes and their order are this
      *  item's. TRUNC(OPT) keeps this item, and so its stop by name (#4706). 20 digits hold any 8-byte value. */
     public Field callerBytes() {
-        if (kind != Kind.NUMERIC_BINARY || Codec.truncOpt()) return this;
+        if (kind != Kind.NUMERIC_BINARY || truncOpt.getAsBoolean()) return this;
         return new Field(st, off, len, kind, 20, scale, signed, signLeading, signSeparate, nativeBin, justRight,
                 blankWhenZero, pic, decimalComma);
     }

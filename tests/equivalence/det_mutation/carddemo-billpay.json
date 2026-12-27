@@ -520,10 +520,10 @@
   ],
   "inputs": {
    "port": "c99dcef874c559cde90bf05c0f4f6fbd69f854cbaf6f790e47995de2559bf254",
-   "generator": "27e677867820372a2d15d336e27f27eb8a9138ea06b8c1c9440317ee8dd0803f",
+   "generator": "f67928a4b2b0653c43f78aa39c944c56c70dc0c85c0808f143820d05533e3da8",
    "case": "878dade6e900792c3a1b3a5e1e3284ba00dbe75f6445011446584533f90ef616",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "50ed4c0e075917dfbdb8cf549ae3dbca5a9901104c6eabbbf5cad5ad058ce1dc",
+   "harness": "8fbb96809e6c6049988d9804398f27f1fc9a184f14c08eee4dbacc2bf8dcf247",
    "oracle": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
    "runtime": "a19b56b9f45f7211d18fbe94e803de794722ca7c76682d60cd3c923bf4815837",
    "survivors": "ac3242942f391d523f88f6653bf97c737b020685a1f6b69946f0956597c53e2f"
@@ -531,7 +531,7 @@
   "components": {
    "generator": {
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "7fe473f2814a38919ab055456b4555aa44e12ff13fe1072cf0ed9431d5e76a8b",
+    "generator:core": "34b34fd591f0e3e737eab98379f409b72404a813d92aae4f7d9c7c66aecab2a6",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "e89e3feda8ec7eb4364be6b4d97a22b03a8232535efca7ada29cae74dbbb6256",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
@@ -558,7 +558,7 @@
    },
    "harness": {
     "harness:cics": "7bfb613be315b74c23de6cbf6018a38d01f1ec40018587dcffe6043a9bafae83",
-    "harness:core": "64458e234d38ca64b9c8d069ba7badf5475a4d51b1239a7e8ac277876a8f5ea4"
+    "harness:core": "9b911bfcc2232ca1e23effef85805fd45fc87a3baa7a6bd872e3a1830fafbe57"
    },
    "oracle": {
     "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",

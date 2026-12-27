@@ -1271,34 +1271,6 @@
    ]
   },
   {
-   "id": "2305d944db",
-   "op": "COR",
-   "line": 921,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "lastLinkBytes is kept by handleLink, the LINKed-program entry; CardDemo only XCTLs to COPAUS1C and never LINKs it",
-   "tried": [
-    "attack-pf3-dto",
-    "attack-pf5-dto",
-    "attack-pf5-link-fails",
-    "attack-pf8-full-commarea",
-    "attack-pf9-dto",
-    "enter-nonnumeric-typed",
-    "first-entry-xctl-fails",
-    "pf3-full-commarea",
-    "pf3-typed",
-    "pf3-xctl-fails",
-    "pf5-full-commarea",
-    "pf5-nonnumeric-typed",
-    "pf5-typed",
-    "pf8-last-typed",
-    "pf8-last-typed-short",
-    "pf9-full-commarea",
-    "pf9-typed"
-   ]
-  },
-  {
    "id": "fdf4bb3a3f",
    "op": "AOR",
    "line": 999,

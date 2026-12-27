@@ -319,9 +319,7 @@ def test_an_option_of_a_vec_is_not_indexed_without_unwrapping():
     assert rust_receiver(unit, unit.rindex("run"), unit, _SHAPE_FIELDS) is None
 
 
-_ERROR_FIELDS = file_field_types(
-    "rust", "struct Rig { last: Result<Pump, Fault>, map: Option<HashMap<u8, Pump>> }\n"
-)
+_ERROR_FIELDS = file_field_types("rust", "struct Rig { last: Result<Pump, Fault>, map: Option<HashMap<u8, Pump>> }\n")
 
 
 @pytest.mark.parametrize(

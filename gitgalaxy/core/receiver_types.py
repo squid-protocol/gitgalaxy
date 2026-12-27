@@ -166,7 +166,9 @@ _RS_VIEW = r"(?:[ \t\r\n]{0,80}\.(?:as_ref|as_mut|as_deref|as_deref_mut|take|clo
 # a local, or a field of `self`
 _RS_NAMED = r"(?<![\w.])(?P<x>(?:self\.)?[a-z_]\w{0,63})"
 # the collection walked: named, or the one an `Option` / `Result` hands out (`xs.as_ref().unwrap()`, `xs?`)
-_RS_COLLECTION = _RS_NAMED + r"(?P<open>" + _RS_VIEW + r"[ \t\r\n]{0,80}(?:\.(?:unwrap\(\)|expect\([^()]{0,120}\))|\?))?"
+_RS_COLLECTION = (
+    _RS_NAMED + r"(?P<open>" + _RS_VIEW + r"[ \t\r\n]{0,80}(?:\.(?:unwrap\(\)|expect\([^()]{0,120}\))|\?))?"
+)
 _RS_ITER = _RS_VIEW + r"[ \t\r\n]{0,80}\.(?P<it>iter|iter_mut|into_iter|values|values_mut|into_values)\(\)"
 # adapters that hand on the same elements
 _RS_SAME = (
@@ -202,7 +204,12 @@ _RS_ELEMENT_FOR = re.compile(
 )
 # the `Option` of one element: `xs.first()`, `m.get(&k)`, `xs.pop()`, `xs.iter().find(..)`
 _RS_OPTION = (
-    _RS_COLLECTION + r"(?:" + _RS_ITER + _RS_SAME + _RS_FLAT + r"[ \t\r\n]{0,80}\.(?:next\(\)|last\(\)|nth\([^()]{0,40}\)"
+    _RS_COLLECTION
+    + r"(?:"
+    + _RS_ITER
+    + _RS_SAME
+    + _RS_FLAT
+    + r"[ \t\r\n]{0,80}\.(?:next\(\)|last\(\)|nth\([^()]{0,40}\)"
     r"|find\((?:[^()]|\([^()]{0,40}\)){0,120}\))"
     r"|[ \t\r\n]{0,80}\.(?:(?:first|last|front|back)(?:_mut)?\(\)|pop(?:_front|_back)?\(\)"
     r"|get(?:_mut)?\((?:(?!\.\.)[^()]){0,40}\)))"
@@ -271,9 +278,7 @@ _RS_LET_UNWRAP = re.compile(
     r"\blet[ \t]+(?:mut[ \t]+)?[a-z_]\w{0,63}[ \t]*=[ \t\r\n]*+(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_UNWRAP + r"[ \t]*+;"
 )
 # `r.unwrap_err()`: what a `Result` holds when it failed
-_RS_UNWRAP_ERR_END = re.compile(
-    _RS_MAYBE + r"[ \t\r\n]{0,80}\.(?:unwrap_err\(\)|expect_err\([^()]{0,120}\))\Z"
-)
+_RS_UNWRAP_ERR_END = re.compile(_RS_MAYBE + r"[ \t\r\n]{0,80}\.(?:unwrap_err\(\)|expect_err\([^()]{0,120}\))\Z")
 # `r.map_err(|e| ..)`: the closure is given the error
 _RS_ERR_CLOSURE = re.compile(
     _RS_MAYBE + r"[ \t\r\n]{0,80}\.(?:map_err|inspect_err|is_err_and)"
@@ -689,9 +694,7 @@ def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
             access = _RS_LET_ACCESS.match(text, m.start())
             hit = None
             if access:
-                hit = _rust_element(
-                    _rs_x(access), access.group("it"), elements, fields or {}, access.group("flat")
-                )
+                hit = _rust_element(_rs_x(access), access.group("it"), elements, fields or {}, access.group("flat"))
             unwrapped = None if hit else _RS_LET_UNWRAP.match(text, m.start())
             inner = _rust_inner(unwrapped.group("x"), elements, fields or {}) if unwrapped else None
             if unwrapped and inner and unwrapped.group("x") == m.group("n"):

@@ -3,8 +3,9 @@ name: survivor-attack
 description: Work surviving det-port mutants by attacking them first -- rank the likeliest wrong verdicts, let the port settle what its text can, get one mutant's packet, try inputs on the real COBOL oracle, keep what kills, and state a verdict only for what held. Use for any L5, mutation survivor or `det_mutation.py state` work, and before writing `equivalent` or `unreachable`.
 ---
 
-The runs are not on main: `python tests/tools/det_mutation.py fetch` first. Nothing here is owed by a PR: L5 floats
-(evidence policy §13), so this is work you choose in order to raise a case, never a fix for red CI.
+The runs are not on main: `python tests/tools/det_mutation.py fetch` first (until then `survivor_attack.py facts`
+reads "0 of 0 survivors"). Nothing here is owed by a PR: L5 floats (evidence policy §13), so this is work you choose in
+order to raise a case, never a fix for red CI.
 
 A survivor means no test tells the mutant from the port. Start from "the tests are too weak", not "the mutant is harmless".
 The job is to make the tests harder. A verdict is what is left when the attack fails.
@@ -44,6 +45,9 @@ python tests/tools/survivor_attack.py lint [CASE ...]                # committed
 | `refused` | The oracle would not run it | No information. Read why, change the input |
 | `stillborn` | The mutant does not compile | It is not a mutant. Move on |
 
+   `try` runs only the inputs you propose, not the case's scenarios, so `survived` does not show that the case misses
+   the mutant. One `port-differs` is the harness's own refusal: a `link_entry` input whose task RETURNs a TRANSID or
+   COMMAREA (INVREQ at a LINKed level). Change that input.
 5. Only then state a verdict, with the attempts file.
 
 ## The verdicts
@@ -175,6 +179,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   (`facts` then raises IndexError in `dead_after_throw`): `refresh --run-moved` first, and before trusting an L5, since
   the table and `stale-check` can read clean (#7767, #9481, #9666).
 - A committed ledger can predate the generator: `det_mutation.py run CASE --sample 0` before taking ids from it (#9098).
+- To check whether a case change kills a published run's survivors: `det_mutation.py fetch`, then
+  `refresh CASE --work DIR`. `run` draws its own sample and can miss every id you are after (#12253).
 - A kill carried forward by `det_mutation.py refresh` can be stale: a full `run --sample 0` of a changed case may show the mutant
   surviving (#11046). A case change can also redraw the sample: filter verdicts prepared for the old survivor list and attack
   the new ids (#11052).

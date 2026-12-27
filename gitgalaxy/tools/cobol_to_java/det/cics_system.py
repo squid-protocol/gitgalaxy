@@ -54,9 +54,10 @@ class SystemCommands:
         g = self.g
         if verb == "ASKTIME":
             if "ABSTIME" not in opts:  # #4737: only EIBDATE / EIBTIME are updated, and the region keeps them (X4)
-                return [f"{ind}task.asktime();"]
+                return [f"{ind}task.asktime();", *self.normal(opts, ind)]
             # #10822: a typed number is assigned as it is; any other area is stored into its bytes
-            return [ind + g.store_into(self.ref(_arg(opts["ABSTIME"])), "BigDecimal.valueOf(task.asktime())", False)]
+            store = g.store_into(self.ref(_arg(opts["ABSTIME"])), "BigDecimal.valueOf(task.asktime())", False)
+            return [ind + store, *self.normal(opts, ind)]
         if verb == "FORMATTIME":
             text = _arg(opts["ABSTIME"])
             abstime, lift = self.operand(text), getattr(g, "lift", None)
@@ -92,7 +93,7 @@ class SystemCommands:
             if "RESP" not in opts and "RESP2" not in opts:
                 # #4737 (X28): without RESP the INVREQ's handling (HANDLE CONDITION, the default abend) is not modelled:
                 # CicsTask.formatDate / formatTime refuse an ABSTIME below zero at run time
-                return [f"{ind}{ln}" for ln in body]
+                return [*[f"{ind}{ln}" for ln in body], *self.normal(opts, ind)]
             # INVREQ RESP2 1 for an ABSTIME below zero (IBM), nothing written, through RESP / RESP2
             chk = g.tmpname("fmt")
             return [f"{ind}int[] {chk} = CicsTask.formattimeCheck({t});",

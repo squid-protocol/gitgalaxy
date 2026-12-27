@@ -31,6 +31,17 @@ from .._shared_patterns import (
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
 # spread (`...require(`) and the host's loader (`module.`, `window.`, `global.`, `globalThis.`, `System.import`).
 # #9890: the body of a parameter list, parentheses nested two deep (`(a = f(g(1)), b) =>`).
+# serialization_parsing (#12209): JSON, the platform's XML parser and serializer, `Response.json()`, and the dominant YAML and CSV
+# libraries (js-yaml, PapaParse; library ruling 2026-12-27). `res.json(obj)` with an argument sends a reply, so only the
+# empty-argument decode form counts.
+_JS_SERIALIZATION = (
+    r"\bJSON\.(?:parse|stringify)\b"
+    r"|\.[ \t]*(?:parseFromString|serializeToString)[ \t]*\("
+    r"|\.[ \t]*json[ \t]*\([ \t]*\)"
+    r"|\b(?:yaml|YAML|jsyaml)\.(?:load|loadAll|safeLoad|dump|safeDump|parse|stringify)\b"
+    r"|\bPapa\.(?:parse|unparse)\b"
+    r"|\bv8\.(?:serialize|deserialize)\b"
+)
 _PARAMS = r"((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)"
 # #10124: the host's own loader, spelled with `.` or `?.` (`module?.require(`, `require.main.require(`).
 _HOST_REQUIRE = tuple(
@@ -842,7 +853,7 @@ DEFINITION: dict[str, Any] = {
             r"|bcrypt\.compare(?:Sync)?|getServerSession|verifyIdToken)\("
             r"|\breq\.(?:isAuthenticated|log(?:in|out))\("
         ),
-        "serialization_parsing": re.compile(r"\b(JSON\.parse|JSON\.stringify)\b"),
+        "serialization_parsing": re.compile(_JS_SERIALIZATION),
         # regex_execution (#8868): a regex constructor, the string/regex method calls (`.exec(` outside
         # child_process, `.test(`, matchAll, replaceAll), or a regex literal in operand position (after an
         # opener, `=`, `:`, `!`, `&`, `|`, `?` or `return`), never a division or a `//` comment.

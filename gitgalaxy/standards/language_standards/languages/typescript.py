@@ -27,6 +27,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .javascript import (
+    _JS_SERIALIZATION,
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
     _JS_LISTENERS,
@@ -1250,7 +1251,7 @@ DEFINITION: dict[str, Any] = {
             r"|bcrypt\.compare(?:Sync)?|getServerSession|verifyIdToken)\("
             r"|\breq\.(?:isAuthenticated|log(?:in|out))\("
         ),
-        "serialization_parsing": re.compile(r"\b(JSON\.parse|JSON\.stringify)\b"),
+        "serialization_parsing": re.compile(_JS_SERIALIZATION),
         # regex_execution (#8868): a regex constructor, the string/regex method calls (`.exec(` outside
         # child_process, `.test(`, matchAll, replaceAll), or a regex literal in operand position (after an
         # opener, `=`, `:`, `!`, `&`, `|`, `?` or `return`), never a division or a `//` comment.

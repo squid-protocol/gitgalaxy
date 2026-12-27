@@ -21,6 +21,7 @@ from .._shared_patterns import (
     kotlin_calls_out_rewrite,
 )
 from .java import (
+    _JVM_SERIALIZATION,
     _JVM_LISTENER_CALLS,
     _JVM_RISK_CALLS,
     _JVM_SYNC_CALLS,
@@ -628,8 +629,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # BUG FIX: `Gson\(\)` ends on `)` -- shared trailing \b never
         # fired. Never matched.
+        # #12209: the Java forms plus kotlinx.serialization by type or by instance (`json.decodeFromString`). The
+        # receiver must be a format (`Json`, `cbor`, `protoBuf`, `format`): `Base64.encodeToString` is not one.
         "serialization_parsing": re.compile(
-            r"\b(?:Json\.decodeFromString|Json\.encodeToString|Moshi|ObjectMapper)\b|\bGson\(\)"
+            _JVM_SERIALIZATION
+            + r"|\b\w{0,30}(?:[Jj]son|[Cc]bor|[Pp]roto[Bb]uf|[Yy]aml|[Ff]ormat)\.(?:decodeFrom|encodeTo|parseTo)\w{1,30}\b"
+            r"|\bMoshi\b|\bGson\(\)"
         ),
         # BUG FIX: `Regex\(\)` required LITERALLY EMPTY parens, but
         # Kotlin's `Regex` class has no zero-arg constructor -- real

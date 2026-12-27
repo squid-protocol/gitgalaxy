@@ -828,8 +828,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bHttpAuthentication::[" + ID_CONTINUE + r"]+\("
             r"|\bnix::unistd::sete?[ug]id\("
         ),
+        # #12209: serde_json, serde_yaml, toml, bincode, csv, quick_xml and the other serde formats by their conversion functions
+        # and readers/writers, plus prost's `encode_to_vec` (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
-            r"\b(serde_json::from_str|serde_json::to_string|serde_json::from_slice|bincode::deserialize|toml::from_str)\b"
+            r"\b(?:serde_json|serde_yaml|serde_yml|toml|bincode|rmp_serde|ciborium|serde_cbor|postcard|quick_xml|csv)::"
+            r"(?:from_\w{1,20}|to_\w{1,20}|serialize|deserialize|encode|decode|Deserializer|Serializer|Reader|Writer|ReaderBuilder|WriterBuilder|de::\w{1,20}|se::\w{1,20})\b"
+            r"|\.[ \t]*encode_to_vec[ \t]*\("
         ),
         "regex_execution": re.compile(r"\b(Regex::new)\b"),
         "time_date_logic": re.compile(

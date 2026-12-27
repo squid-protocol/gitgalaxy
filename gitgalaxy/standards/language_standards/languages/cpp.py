@@ -24,6 +24,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .c import (
+    _C_SERIALIZATION,
     _C_CONCURRENCY_CALLS,
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
@@ -1062,8 +1063,17 @@ DEFINITION: dict[str, Any] = {
             r"|\bjwt::(?:verify|decode)\("
             r"|\b(?:bcrypt|argon2)::(?:verify|validate)[" + ID_CONTINUE + r"]*\("
         ),
+        # #12209: the C libraries, nlohmann/json (`json::parse`, `.dump()`), rapidjson, jsoncpp, yaml-cpp, pugixml, tinyxml2,
+        # Boost property_tree and archives, cereal, and the protobuf message methods (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
-            r"\b(nlohmann::json|rapidjson|boost::archive|ParseFromString|SerializeToString)\b"
+            _C_SERIALIZATION
+            + r"|\b(?:nlohmann::json|rapidjson|boost::archive|cereal::\w{1,30}(?:Input|Output)Archive|ParseFromString|SerializeToString)\b"
+            r"|\b(?:ParseFrom(?:Array|Istream|CodedStream)|SerializeTo(?:Array|Ostream)|SerializeAsString)[ \t]*\("
+            r"|\bjson::(?:parse|from_\w{1,20}|to_\w{1,20})\b|\.[ \t]*dump[ \t]*\([ \t]*(?:-?\d{1,3})?[ \t]*\)"
+            r"|\bJson::(?:Reader|CharReaderBuilder|StreamWriterBuilder|FastWriter|StyledWriter)\b"
+            r"|\bYAML::(?:Load|LoadFile|LoadAll|Dump)[ \t]*\("
+            r"|\b(?:pugi::xml_document|property_tree::(?:read|write)_(?:json|xml|ini|info))\b"
+            r"|\bXMLDocument(?:::|[ \t]*\.)?(?:Parse|LoadFile|SaveFile)\b|\.[ \t]*(?:load_string|load_file)[ \t]*\("
         ),
         "regex_execution": re.compile(r"\b(std::regex|std::regex_match|std::regex_search|std::regex_replace)\b"),
         "time_date_logic": re.compile(

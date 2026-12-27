@@ -910,8 +910,15 @@ DEFINITION: dict[str, Any] = {
             r"|CheckPasswordAsync|VerifyHashedPassword)\("
             r"|\.IsInRole\("
         ),
+        # #12209: encode as well as decode, and by instance (`xmlSerializer.Deserialize(stream)`): System.Text.Json, XmlSerializer,
+        # DataContractSerializer, System.Xml.Linq and Newtonsoft (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
-            r"\b(JsonSerializer\.Deserialize|JsonConvert\.DeserializeObject|XmlSerializer|BinaryFormatter)\b"
+            r"\b(?:XmlSerializer|BinaryFormatter|NetDataContractSerializer)\b"
+            r"|\.[ \t]*(?:Serialize|Deserialize|SerializeAsync|DeserializeAsync|LoadXml)[ \t]*(?:<[^<>\n]{1,80}>)?[ \t]*\("
+            # `this.WriteObject(` / `base.ReadObject(` is the class's own method, not a DataContractSerializer's
+            r"|(?<!\bthis)(?<!\bbase)\.[ \t]*(?:ReadObject|WriteObject)[ \t]*\("
+            r"|\b(?:JsonConvert\.(?:Serialize|Deserialize)\w{0,20}|(?:JsonDocument|JsonNode|JsonObject|JsonArray|JObject|JArray|JToken|XDocument|XElement)\.(?:Parse|ParseAsync|Load|FromObject))\b"
+            r"|\b(?:XmlReader|XmlWriter)\.Create\b|\bnew[ \t]+Utf8Json(?:Reader|Writer)\b"
         ),
         # #8863: the split / count / enumerate forms, and an instance `regex.IsMatch(` / `.EnumerateMatches(` call.
         "regex_execution": re.compile(

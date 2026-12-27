@@ -615,7 +615,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bauthorize[ \t]+[@:][" + ID_CONTINUE + r"]"
             r"|\.valid_password\?\("
         ),
-        "serialization_parsing": re.compile(r"\b(JSON\.parse|YAML\.load|Marshal\.load|Nokogiri::(?:XML|HTML))\b"),
+        # #12209: encode as well as decode. json, yaml, csv, rexml and Marshal are the standard library; Nokogiri is the one library.
+        "serialization_parsing": re.compile(
+            r"\b(?:JSON\.(?:parse!?|generate|pretty_generate|dump|load|load_file)|(?:YAML|Psych)\.(?:load|safe_load|unsafe_load|load_file|safe_load_file|dump|safe_dump|load_stream)"
+            r"|Marshal\.(?:load|dump)|CSV\.(?:parse|parse_line|generate|generate_line|read|foreach|open|table)|REXML::Document\.new|Nokogiri::(?:XML|HTML)|Oj\.(?:load|dump)"
+            r"|MessagePack\.(?:pack|unpack))\b"
+            r"|\.(?:to_json|to_yaml|to_csv)\b"
+        ),
         # #9331: add the regex LITERAL (`/re/` after `(`, `[`, `,`, `=`, `~` or `when`/`if`/`unless`/`return`, where a `/` can only open a
         # literal, never divide; `%r{}`), `!~`, and the `Regexp.compile` / `Regexp.union` constructors the contract names.
         "regex_execution": re.compile(

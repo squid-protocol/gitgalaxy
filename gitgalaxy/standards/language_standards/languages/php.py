@@ -623,8 +623,11 @@ DEFINITION: dict[str, Any] = {
             r"|\bpassword_verify\("
             r"|@can\("
         ),
+        # #12209: the core (de)serialisers, SimpleXML and DOM by call, the CSV row functions, and symfony/yaml (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
-            r"\b(unserialize|serialize|json_decode|json_encode|simplexml_load_(?:string|file)|DOMDocument)\b"
+            r"\b(unserialize|serialize|json_decode|json_encode|simplexml_load_(?:string|file)|DOMDocument|str_getcsv|fgetcsv|fputcsv|yaml_(?:parse|emit)(?:_file)?|igbinary_(?:un)?serialize|msgpack_(?:un)?pack)\b"
+            r"|->[ \t]*(?:loadXML|loadHTML|loadHTMLFile|saveXML|asXML)[ \t]*\("
+            r"|\bYaml::(?:parse|parseFile|dump)\b"
         ),
         "regex_execution": re.compile(r"\b(preg_match(?:_all)?|preg_replace(?:_callback)?|preg_split|preg_filter)\b"),
         # BUG FIX: `time\s*\(`/`date\s*\(` both end on `(` (non-word),

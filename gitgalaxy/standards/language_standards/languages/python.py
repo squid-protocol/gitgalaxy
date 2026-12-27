@@ -805,8 +805,10 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:ParseFromString|SerializeToString)\("
             r"|\bjson_format\.(?:MessageToJson|MessageToDict|Parse|ParseDict)\b"
             r"|\b(?:pickle|marshal)\.(?:loads?|dumps?)\b"
-            r"|\bpickle\.Unpickler\b"
+            r"|\bpickle\.(?:Unpickler|Pickler)\b"
             r"|\bast\.literal_eval\b"
+            r"|\b(?:tomllib|toml|plistlib|msgpack|xmltodict)\.(?:loads?|dumps?|parse|unparse|packb|unpackb|readPlist|writePlist)\b"
+            r"|\bjson\.JSON(?:Decoder|Encoder)\b"
         ),
         # regex_execution (#8858): the module-level re.* calls, plus the same
         # operations run as a method on a compiled pattern (PAT.finditer(s)).

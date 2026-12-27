@@ -838,8 +838,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:bcrypt\.CompareHashAndPassword|jwt\.Parse(?:WithClaims)?)\("
             r"|\.BasicAuth\("
         ),
+        # #12209: encoding/json, xml, gob, csv, plus gopkg.in/yaml and protobuf (library ruling 2026-12-27). A decoder or encoder
+        # built on a stream is the site (`json.NewDecoder(r).Decode(&v)` is one), not the later method on it.
         "serialization_parsing": re.compile(
-            r"\b(json\.Unmarshal|json\.Marshal|xml\.Unmarshal|xml\.Marshal|gob\.NewEncoder)\b"
+            r"\b(?:json|xml|yaml|toml|gob|proto|protojson|prototext)\.(?:Marshal|MarshalIndent|Unmarshal|NewDecoder|NewEncoder|MarshalToString)\b"
+            r"|\bcsv\.New(?:Reader|Writer)\b"
         ),
         # #9813: the evaluating methods of a compiled expression. The names that only *regexp.Regexp has count on any
         # receiver; `Split` (strings.Split / bytes.Split share the name) only on a receiver named like an expression

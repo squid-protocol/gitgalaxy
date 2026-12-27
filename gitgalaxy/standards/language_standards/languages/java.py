@@ -49,6 +49,16 @@ _JAVA_OPEN_CASE_LABEL = (
 
 # #9769 / #9771: an atomic read-modify-write call, and a lock / unlock / acquire / release call. Shared with Kotlin.
 # #12170 (owner ruling 2026-12-26): signalling a condition or latch counts too. `notify(id, n)` with arguments is a UI notification.
+# serialization_parsing (#12209): the JVM's JSON / XML / object-stream calls, encode and decode, by instance as well as by type.
+# Standard library (ObjectInput/OutputStream, javax.xml, JAXB, XMLEncoder) plus Jackson and Gson (library ruling 2026-12-27).
+# The parse receivers must name an XML reader (`saxParser`, `docBuilder`, `xmlParser`): a bare `parser.parse(` is a CLI or
+# expression parser. `Transformer.transform` is XSLT as often as serialisation, so it is a ruled non-site.
+_JVM_SERIALIZATION = (
+    r"\b(?:ObjectMapper|XmlMapper|YAMLMapper|JsonMapper|GsonBuilder|ObjectInputStream|ObjectOutputStream|DocumentBuilder"
+    r"|SAXParser|XMLEncoder|XMLDecoder|JAXBContext|readValue|readTree|fromJson|newDocumentBuilder|newSAXParser)\b"
+    r"|\.[ \t]*(?:toJson|writeValueAsString|writeValueAsBytes|writeValue|writeObject|readObject|unmarshal|marshal)[ \t]*\("
+    r"|\b\w{0,40}(?:[Ss][Aa][Xx]|[Dd]oc(?:ument)?[Bb]uilder|[Xx][Mm][Ll])\w{0,40}\.parse[ \t]*\("
+)
 _JVM_SYNC_CALLS = (
     r"\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|unlockRead|unlockWrite|acquire|acquireUninterruptibly|tryAcquire)[ \t]*\("
     r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
@@ -868,9 +878,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew[ \t]+LoginContext\("
             r"|\.checkPermission\("
         ),
-        "serialization_parsing": re.compile(
-            r"\b(ObjectMapper|readValue|readTree|fromJson|ObjectInputStream|DocumentBuilder|SAXParser)\b"
-        ),
+        "serialization_parsing": re.compile(_JVM_SERIALIZATION),
         # #8863: `Pattern.compile` / `Pattern.matches` and a `.matches(` called on a variable, call result, string literal or a chained line (`str.matches(re)`,
         # `matcher.matches()`, `"a".matches(re)`, `  .matches(re)`). A `.matches(` on a constant or type member (`ClassNameFilter.MISSING.matches(...)`) is a
         # predicate, not a regex site; `Pattern.quote` only escapes text, and `Matcher.find` never named a matcher variable.

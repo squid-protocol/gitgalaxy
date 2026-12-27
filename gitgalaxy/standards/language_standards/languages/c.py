@@ -66,6 +66,13 @@ _C_FNPTR_TYPE = (
     r"(?:\((?:[^()]|\([^()]{0,60}\)){0,200}\)|\[[^\[\]\n]{0,40}\])[ \t\n]*+"
 )
 # #11123: the standard library's conversion calls (string to number, multibyte to wide and back)
+# serialization_parsing (#12209): cJSON, jansson, json-c, libxml2, libyaml and protobuf-c by call (library ruling 2026-12-27).
+_C_SERIALIZATION = (
+    r"\b(?:cJSON_(?:Parse\w{0,20}|Print\w{0,20})|json_(?:loads?|loadf|load_file|dumps?|dumpf|dump_file|tokener_parse|object_to_json_string\w{0,10})"
+    r"|xml(?:ReadMemory|ReadFile|ReadDoc|ParseFile|ParseMemory|ParseDoc|SaveFile|SaveFormatFile|DocDump\w{0,20})"
+    r"|yaml_(?:parser|emitter)_\w{1,20}|jansson)\b"
+    r"|\b\w{1,40}__(?:pack|unpack|get_packed_size)[ \t]*\("
+)
 _C_CONVERSIONS = (
     r"ato(?:i|ll|l|f)|(?:str|wcs)to(?:imax|umax|ull|ul|ll|ld|l|f|d)|mbstowcs|wcstombs|mbsrtowcs|wcsrtombs"
     r"|mbrtowc|wcrtomb|mbtowc|wctomb|btowc|wctob|mbrtoc(?:16|32)|c(?:16|32)rtomb"
@@ -756,7 +763,7 @@ DEFINITION: dict[str, Any] = {
             r"|set(?:e|res)?uid|set(?:e|res)?gid"
             r"|LogonUser[AW]?|CheckTokenMembership)[ \t]*\("
         ),
-        "serialization_parsing": re.compile(r"\b(cJSON_Parse|json_loads|xmlReadMemory|xmlParseFile|jansson)\b"),
+        "serialization_parsing": re.compile(_C_SERIALIZATION),
         "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b"),
         "time_date_logic": re.compile(
             # #9334: call-anchored (contract: "at its invocation"). A bare `time_t` declaration or cast is a type, not

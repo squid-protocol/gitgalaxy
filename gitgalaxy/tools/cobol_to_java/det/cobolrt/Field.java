@@ -96,6 +96,15 @@ public final class Field {
                 native_, false, false, null);
     }
 
+    /** #11664: a binary item filled from a caller's bytes (a DTO's property loaded into storage): the COBOL receives
+     *  them as they are, so no TRUNC cuts the value to the PICTURE; the 2 / 4 / 8 bytes and their order are this
+     *  item's. TRUNC(OPT) keeps this item, and so its stop by name (#4706). 20 digits hold any 8-byte value. */
+    public Field callerBytes() {
+        if (kind != Kind.NUMERIC_BINARY || Codec.truncOpt()) return this;
+        return new Field(st, off, len, kind, 20, scale, signed, signLeading, signSeparate, nativeBin, justRight,
+                blankWhenZero, pic, decimalComma);
+    }
+
     /** COMP-1 (`long_` false: 4 bytes) or COMP-2 (8 bytes): IBM hexadecimal floating point (Hfp, #4271). */
     public static Field hfp(Storage s, int offset, boolean long_) {
         return new Field(s, offset, long_ ? 8 : 4, Kind.NUMERIC_FLOAT, 0, 0, true, false, false, false, false, false,

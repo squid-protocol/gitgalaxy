@@ -55,7 +55,7 @@ A language whose spec lists a family in `skip_families` has no oracle for it. Si
 | `branch` | decision points: if/else arms, loops, case/default arms, conditional expressions (not && and //: those are short_circuit's, corollary 0; not catch handlers, goto, return or break: contract corollaries 1 and 3) | realigned | Boolean operators moved to `short_circuit` (branch corollary 0, #8939) by the slice-1 change (#9256). Cells in `tests/family_validity_baseline.json` predate it (see below). |
 | `short_circuit` | boolean operators whose right operand is evaluated only when the left does not decide: && // and or | added | New tree-sitter family, as the Python oracle's since #9252: `&&`, `||`, `and`, `or`. |
 | `state_mutation` | a re-assignment (plain, compound, `++` / `--`), a `delete`, or an in-place container or structure mutator call (not a declaration with an initializer, a default value or a field initializer) (Java, JavaScript, TypeScript, Kotlin, Swift, Scala) | added | #11124's write to an existing binding; a declaration with an initializer is not a write (corollary 1). |
-| `encapsulation` | a non-public modifier (Java, C#, PHP, TypeScript), a `#name` member declaration (JavaScript, TypeScript), a restricted `pub(...)` (Rust), a file-scope `static` (C, C++), a `private:` / `protected:` label (C++), the function's own lowercase name outside `package main` (Go) | added | #11124: a use of a hidden name, a function-local `static` (storage, C4) and a public marker are none. The C++ rule counted labels only and missed every file-scope `static` function (recall 0.00, 28 sites); fixed here. |
+| `encapsulation` | a non-public modifier (Java, C#, PHP, TypeScript), a `#name` member declaration (JavaScript, TypeScript), a restricted `pub(...)` (Rust), a file-scope `static` (C, C++), a `private:` / `protected:` label (C++), the function's own lowercase name outside `package main` (Go), a non-public modifier (Swift with `fileprivate` and `internal`, Kotlin, Scala, Apex, Solidity), a receiverless `private` / `protected` (Ruby), the function's own `_name` and `@protected` (Dart), an ivar `@private` / `@protected` / `@package` (Objective-C) | added | #11124: a use of a hidden name, a function-local `static` (storage, C4) and a public marker are none. The C++ rule counted labels only and missed every file-scope `static` function (recall 0.00, 28 sites); fixed here. |
 | `args` | declared parameters | aligned | Restates the stated contract (`args`): the parameters a callable declares. C++ also counts the implicit parameters `_extra_params` adds. |
 | `closures` | anonymous callables: function literals, lambdas, arrow functions, closures | aligned | Restates the contract's anonymous callable (lambda, arrow function, block literal). A named nested function is a declaration, not a closure. C++ skips the family (`skip_families`): no oracle. |
 | `decorators` | annotations, attributes or decorators on the function | aligned | Restates the contract: a metadata attribute attached to the declaration it precedes (annotation, attribute, decorator); the oracle reads those preceding the function node, comments skipped. Go (#8868): its attribute syntax is a `//go:` pragma line directly above the function (`//go:noinline`; a blank line detaches it, so a file-level `//go:build` is not the function's) and a tagged struct field in the function body; the earlier "Go has no decorators" reading is retracted. The engine rule counts neither pragmas nor (inside a unit) tags the oracle finds: the cell reads dead on the pinned crucible. |
@@ -381,6 +381,26 @@ What differs, and what the first read of the PL/I reader got wrong:
   declaration of a type or a function. **abap, assembly, agc_assembly, m4, yacc, livecode, embedded_python**: a pack grammar or reader is not
   available or a label is not a function (assembly's `asm` grammar would only read labels). **clist, easytrieve, acs, zscript** have a rule but no
   pinned crucible corpus, so no cell can be scored. These are open sibling gaps, none needed by a burned-estate program.
+
+## `state_mutation`: COBOL, JCL and HLASM (#11125)
+
+Read by the same statement readers as the declaration cells below, from the `state_mutation` contract's fallback table
+([state_mutation_rule_contract.md](state_mutation_rule_contract.md)). A cell scores, per paragraph, step or section, whether the engine and the
+reader both see a write; it does not compare hit counts.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| COBOL | one per writing statement, by verb: `MOVE`, `COMPUTE`, `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `SET`, `INITIALIZE`, `STRING`, `UNSTRING`, `INSPECT`, `EXEC CICS PUT` / `MOVE CONTAINER`. `ACCEPT`, `READ INTO` and a `PERFORM VARYING` index are not in the contract's list | 1.0 / 1.0 (5368 paragraphs with a write) |
+| JCL | a `SET` statement inside a step; one before the first `EXEC` belongs to no step | `no-instances` in the crucible, so no cell is committed |
+| HLASM | an instruction that updates a storage operand in place: `OI` / `NI` / `XI` and `OIY` / `NIY` / `XIY`, `OC` / `NC` / `XC`, `AP` / `SP` / `MP` / `DP`. A plain store (`ST`, `MVC`, `MVI`, `ZAP`) is not counted, as in the `assembly` fallback | 1.0 / 1.0 (2 sections only: thin evidence) |
+
+What differs:
+
+- **HLASM (fixed, #11125):** the rule missed the long-displacement forms `OIY` / `NIY` / `XIY`. No crucible file uses them, so no cell moved.
+- **HLASM open:** add-immediate-to-storage (`ASI`, `AGSI`, `ALSI`, `ALGSI`) also updates storage in place and is counted by neither the rule nor the reader.
+- **COBOL open:** the rule also reads the `SET` of an embedded `EXEC SQL UPDATE` or `SET :host` statement, which the reader does not count. The
+  per-paragraph cell does not show it in the crucible; whether it should count is not ruled.
+- The `assembly` fallback row does not name HLASM; the HLASM list above is this reading, not an owner ruling.
 
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 

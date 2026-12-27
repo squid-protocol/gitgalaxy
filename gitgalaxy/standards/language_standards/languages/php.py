@@ -522,7 +522,12 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(r"\b(FFI::cast|FFI::addr|FFI::scope|FFI::new)\b"),
         # 36. memory_alloc
-        "memory_alloc": re.compile(r"\bnew\s+[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*"),
+        # #12170 (ruling 2026-12-27): `new Foo` is an ordinary object, not a site. Sized requests: SplFixedArray, FFI native memory,
+        # `array_fill` and `array_pad` pre-sizing.
+        "memory_alloc": re.compile(
+            r"\bnew[ \t]+SplFixedArray\b|->[ \t]*(?:setSize|allocate)[ \t]*\(|\bFFI::new[ \t]*\(|\b(?:array_fill|array_pad|shmop_open)[ \t]*\(",
+            re.I,
+        ),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
@@ -537,7 +542,14 @@ DEFINITION: dict[str, Any] = {
             r"\bLog::(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\("
             r"|\berror_log\b"
             r"|(?<![\w$>:])logger\(.*?->(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\("
-            r"|\b(?:LoggerInterface|Monolog\\|Psr\\Log)\b.*?->(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\(",
+            r"|\b(?:LoggerInterface|Monolog\\|Psr\\Log)\b.*?->(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\("
+            # #12194: a PSR-3 logger held in a variable or property (`$this->logger->error(..)`), the syslog calls, and
+            # OpenTelemetry spans (library ruling 2026-12-27: PSR-3 / Monolog, OpenTelemetry).
+            r"|->[ \t]*(?:log|logger|\w{0,30}_log|\w{0,30}logger)[ \t]*->[ \t]*(?:info|error|warning|debug|trace|notice|critical|alert|emergency|log)[ \t]*\("
+            # PSR-3's own shape on a plain variable: a message string and a context array (`$logger->error('x', ['id' => $id])`)
+            r"|\$\w{0,30}logger[ \t]*->[ \t]*(?:info|error|warning|debug|notice|critical|alert|emergency)[ \t]*\([ \t]*(?:'[^'\n]{0,200}'|\"[^\"\n]{0,200}\")[ \t]*,[ \t]*\["
+            r"|(?<![\w$>:])(?:syslog|openlog)[ \t]*\("
+            r"|->[ \t]*(?:spanBuilder|startSpan)[ \t]*\(",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
@@ -623,8 +635,11 @@ DEFINITION: dict[str, Any] = {
             r"|\bpassword_verify\("
             r"|@can\("
         ),
+        # #12209: the core (de)serialisers, SimpleXML and DOM by call, the CSV row functions, and symfony/yaml (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
-            r"\b(unserialize|serialize|json_decode|json_encode|simplexml_load_(?:string|file)|DOMDocument)\b"
+            r"\b(unserialize|serialize|json_decode|json_encode|simplexml_load_(?:string|file)|DOMDocument|str_getcsv|fgetcsv|fputcsv|yaml_(?:parse|emit)(?:_file)?|igbinary_(?:un)?serialize|msgpack_(?:un)?pack)\b"
+            r"|->[ \t]*(?:loadXML|loadHTML|loadHTMLFile|saveXML|asXML)[ \t]*\("
+            r"|\bYaml::(?:parse|parseFile|dump)\b"
         ),
         "regex_execution": re.compile(r"\b(preg_match(?:_all)?|preg_replace(?:_callback)?|preg_split|preg_filter)\b"),
         # BUG FIX: `time\s*\(`/`date\s*\(` both end on `(` (non-word),

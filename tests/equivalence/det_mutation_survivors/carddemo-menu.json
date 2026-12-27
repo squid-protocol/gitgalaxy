@@ -36,6 +36,31 @@
    ]
   },
   {
+   "id": "4e24a0ecba",
+   "op": "LIT",
+   "line": 89,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 600 of the 32769-byte DFHCOMMAREA linkage image; COMEN01C only reads DFHCOMMAREA(1:EIBCALEN) into the 160-byte CARDDEMO-COMMAREA, so byte 600 reaches no item it uses",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
    "id": "2123031460",
    "op": "LIT",
    "line": 106,
@@ -81,6 +106,56 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "6bc0eb9331",
+   "op": "LIT",
+   "line": 117,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 9000 of the 32769-byte DFHCOMMAREA linkage image; nothing past the 160 bytes moved to CARDDEMO-COMMAREA is ever looked at, and 9000 is far past them",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
+   "id": "113021f572",
+   "op": "LIT",
+   "line": 119,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 9600 of the 32769-byte DFHCOMMAREA linkage image; the sole reference to the area is the reference-modified MOVE to CARDDEMO-COMMAREA, which keeps at most 160 bytes",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
    ]
   },
   {
@@ -132,6 +207,31 @@
    ]
   },
   {
+   "id": "8d712bbcb4",
+   "op": "LIT",
+   "line": 140,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 15900 of the 32769-byte DFHCOMMAREA linkage image; a caller's area either covers it with the caller's own byte or EIBCALEN stops short, and it lies outside CARDDEMO-COMMAREA either way",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
    "id": "680525fb79",
    "op": "LIT",
    "line": 144,
@@ -156,6 +256,31 @@
    ]
   },
   {
+   "id": "f643336808",
+   "op": "LIT",
+   "line": 144,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 17100 of the 32769-byte DFHCOMMAREA linkage image; no statement addresses the linkage area beyond the common COMMAREA layout, so its space or asterisk is never observed",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
    "id": "a19d309c48",
    "op": "LIT",
    "line": 180,
@@ -177,6 +302,31 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "a7d843b477",
+   "op": "LIT",
+   "line": 180,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 27900 of the 32769-byte DFHCOMMAREA linkage image; the program neither passes DFHCOMMAREA on nor returns it (RETURN names CARDDEMO-COMMAREA), so this deep byte is dead",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
    ]
   },
   {
@@ -252,6 +402,31 @@
    ]
   },
   {
+   "id": "4c1e9706bb",
+   "op": "CON",
+   "line": 233,
+   "before": "private final Field f101_TITLE01I = Field.alphanumeric(s_COMEN1AI, 30, 40, false);",
+   "after": "private final Field f101_TITLE01I = Field.alphanumeric(s_COMEN1AI, 31, 40, false);",
+   "verdict": "equivalent",
+   "reason": "TITLE01O is refilled by POPULATE-HEADER-INFO before every SEND, and the spare byte 70 lies in the filler ahead of CURDATE, not in any sent field",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
    "id": "09f2ae78d1",
    "op": "CON",
    "line": 243,
@@ -261,6 +436,31 @@
    "reason": "field_observability: map length TITLE01L: its bytes and the mutant's hold only X'00', spaces or a typed length (under 255: no X'FF' byte), never the cursor's -1 (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e1411e3bc0",
+   "op": "CON",
+   "line": 281,
+   "before": "private final Field f197_OPTN012I = Field.alphanumeric(s_COMEN1AI, 686, 40, false);",
+   "after": "private final Field f197_OPTN012I = Field.alphanumeric(s_COMEN1AI, 686, 41, false);",
+   "verdict": "equivalent",
+   "reason": "the 41st byte lands in the high half of OPTIONL; RECEIVE MAP sets that halfword afresh and the SEND has no CURSOR option to consult it",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
    ]
   },
   {
@@ -288,6 +488,31 @@
    ]
   },
   {
+   "id": "583f8fead4",
+   "op": "CON",
+   "line": 294,
+   "before": "private final Field f223_TITLE01O = Field.alphanumeric(s_COMEN1AI, 30, 40, false);",
+   "after": "private final Field f223_TITLE01O = Field.alphanumeric(s_COMEN1AI, 30, 41, false);",
+   "verdict": "equivalent",
+   "reason": "one padding space past TITLE01O falls on the three-byte filler before CURDATEO, which SEND MAP never transmits",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
    "id": "c6ab0e0bd8",
    "op": "CON",
    "line": 303,
@@ -312,6 +537,31 @@
    ]
   },
   {
+   "id": "fe6617a6fe",
+   "op": "CON",
+   "line": 309,
+   "before": "private final Field f253_OPTN001O = Field.alphanumeric(s_COMEN1AI, 169, 40, false);",
+   "after": "private final Field f253_OPTN001O = Field.alphanumeric(s_COMEN1AI, 169, 41, false);",
+   "verdict": "equivalent",
+   "reason": "OPTN001O grown by one pads a space into the filler ahead of OPTN002O, so the screen and every option text are unchanged",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
    "id": "6813930ea4",
    "op": "CON",
    "line": 318,
@@ -333,6 +583,31 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "d16cca4d7e",
+   "op": "CON",
+   "line": 336,
+   "before": "private final Field f307_OPTN010O = Field.alphanumeric(s_COMEN1AI, 592, 40, false);",
+   "after": "private final Field f307_OPTN010O = Field.alphanumeric(s_COMEN1AI, 593, 40, false);",
+   "verdict": "equivalent",
+   "reason": "option 10 is moved into and sent from the same shifted 40 bytes, and the one byte spilled past them is filler ahead of option 11",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
    ]
   },
   {
@@ -429,6 +704,31 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "fc5961e4dc",
+   "op": "CON",
+   "line": 454,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 115, 40, false), f12_WS_MENU_OPT_TXT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 115, 41, false), f12_WS_MENU_OPT_TXT, CS);",
+   "verdict": "equivalent",
+   "reason": "the pack copies no more bytes than WS-MENU-OPT-TXT's 40-character value holds, so a 41-byte view receives the same contents",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
    ]
   },
   {
@@ -545,6 +845,56 @@
    ]
   },
   {
+   "id": "8e3315a694",
+   "op": "LIT",
+   "line": 592,
+   "before": "f381_SEC_USR_LNAME = \"                    \";",
+   "after": "f381_SEC_USR_LNAME = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-LNAME is declared through the user copybook and initialised, but no PROCEDURE statement refers to it",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
+   "id": "f4ca8b9aab",
+   "op": "DEL",
+   "line": 618,
+   "before": "handlers.clear();",
+   "after": "/* handlers.clear(); */",
+   "verdict": "equivalent",
+   "reason": "COMEN01C issues no HANDLE CONDITION, so the handler table is empty whether or not it is cleared on entry",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
    "id": "7cce5955a8",
    "op": "CON",
    "line": 635,
@@ -554,6 +904,31 @@
    "reason": "f494_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "82576288f1",
+   "op": "LIT",
+   "line": 635,
+   "before": "case \"STRF\" -> Cobol.move(f393_DFHSTRF, f501_EIBAID, CS);",
+   "after": "case \"XTRF\" -> Cobol.move(f393_DFHSTRF, f501_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "COMEN01C tests EIBAID only against DFHENTER and DFHPF3; relabelling the STRF value still leaves that key in WHEN OTHER",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
    ]
   },
   {
@@ -605,6 +980,31 @@
    ]
   },
   {
+   "id": "84e1fe0439",
+   "op": "LIT",
+   "line": 649,
+   "before": "case \"PF10\" -> Cobol.move(f407_DFHPF10, f501_EIBAID, CS);",
+   "after": "case \"XF10\" -> Cobol.move(f407_DFHPF10, f501_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "PF10 has no WHEN of its own in the EIBAID EVALUATE, so whatever name the byte gets it takes the invalid-key branch",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
    "id": "bd67dfe8cd",
    "op": "LIT",
    "line": 650,
@@ -629,6 +1029,31 @@
    ]
   },
   {
+   "id": "087aa6f0b6",
+   "op": "LIT",
+   "line": 663,
+   "before": "case \"PF24\" -> Cobol.move(f421_DFHPF24, f501_EIBAID, CS);",
+   "after": "case \"XF24\" -> Cobol.move(f421_DFHPF24, f501_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "no statement compares EIBAID with PF24; a PF24 press is just another key that is neither ENTER nor PF3",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
    "id": "c1a08320af",
    "op": "LIT",
    "line": 664,
@@ -650,6 +1075,81 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "0ba9180fb5",
+   "op": "ROR",
+   "line": 695,
+   "before": "return read != null ? read : answer;",
+   "after": "return read == null ? read : answer;",
+   "verdict": "unreachable",
+   "reason": "wideAnswer needs the task to have returned a byte array, and this program RETURNs only its CARDDEMO-COMMAREA or nothing",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
+   "id": "c35fdceccc",
+   "op": "ROR",
+   "line": 708,
+   "before": "return read != null ? read : answer;",
+   "after": "return read == null ? read : answer;",
+   "verdict": "unreachable",
+   "reason": "the second entry's wide read is guarded by a byte[] answer; the program's only RETURN COMMAREA is the CARDDEMO-COMMAREA object",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
+   "id": "c70c6c78e7",
+   "op": "CON",
+   "line": 807,
+   "before": "perform(2, 2);",
+   "after": "perform(2, 3);",
+   "verdict": "equivalent",
+   "reason": "RETURN-TO-SIGNON-SCREEN leaves through XCTL, or abends when XCTL fails with no handler, so control never comes back to the end of the range",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
    ]
   },
   {
@@ -775,6 +1275,56 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "1be9a777ba",
+   "op": "LIT",
+   "line": 874,
+   "before": "if ((isCdemoUsrtypUser() && Cobol.compare(f87_CDEMO_MENU_OPT_USRTYPE.at(Cobol.num(f10_WS_OPTION, CS).intValue(), 46), \"A\", CS) == 0)) {",
+   "after": "if ((isCdemoUsrtypUser() && Cobol.compare(f87_CDEMO_MENU_OPT_USRTYPE.at(Cobol.num(f10_WS_OPTION, CS).intValue(), 46), \"X\", CS) == 0)) {",
+   "verdict": "equivalent",
+   "reason": "every option entry given a VALUE has USRTYPE 'U' and the unset twelfth slot holds neither 'A' nor 'X', so the comparison is false with either literal",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
+   "id": "0641b608bb",
+   "op": "CON",
+   "line": 882,
+   "before": "perform(3, 3);",
+   "after": "perform(3, 4);",
+   "verdict": "unreachable",
+   "reason": "the PERFORM sits under CDEMO-MENU-OPT-USRTYPE(WS-OPTION) = 'A', and all eleven defined options carry 'U'",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
    ]
   },
   {
@@ -943,6 +1493,56 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "a521fa1a54",
+   "op": "DEL",
+   "line": 1046,
+   "before": "resp11 = task.mapInputResp();",
+   "after": "/* resp11 = task.mapInputResp(); */",
+   "verdict": "equivalent",
+   "reason": "the RECEIVE's RESP goes to EIBRESP and WS-RESP-CD; EIBRESP is stored again before its next read and WS-RESP-CD is never read",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
+   ]
+  },
+  {
+   "id": "9c84e02738",
+   "op": "LIT",
+   "line": 1072,
+   "before": "if (typed10.get(\"OPTN003\") != null) {",
+   "after": "if (typed10.get(\"XPTN003\") != null) {",
+   "verdict": "equivalent",
+   "reason": "BUILD-MENU-OPTIONS rewrites the OPTN003 bytes before each SEND, OPTN003I is never read and the XCTL paths send no map",
+   "tried": [
+    "admin-type-user-option-1",
+    "admin-type-user-option-11",
+    "bad-option-full-lines",
+    "bad-option-typed-optn003",
+    "clear-key-full-title",
+    "dto-entry-first",
+    "link-entry-pf3",
+    "no-commarea-signon-xctl-fails",
+    "option-trailing-blank",
+    "option-twelve-user",
+    "pf1-key-full-options",
+    "pf10-key",
+    "pf24-key",
+    "plain-entry-first"
    ]
   },
   {

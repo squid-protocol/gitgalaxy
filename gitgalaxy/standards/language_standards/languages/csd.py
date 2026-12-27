@@ -108,6 +108,7 @@ DEFINITION: dict[str, Any] = {
     # not inside `rules` -- see the language_lens.py string-compilation trap
     # (#2806) noted on jcl.py/cobol.py.
     "boundary_extraction": "csd",
+    "scarcity_bounds_dialect": "csd",
     # Resource names resolve to PDS members / CICS resources, case-insensitive.
     "case_insensitive_imports": True,
     # IMP-CSD-006: DESCRIPTION(...) holds free prose that may spell PROGRAM(X).

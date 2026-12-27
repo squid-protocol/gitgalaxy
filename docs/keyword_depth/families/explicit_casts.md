@@ -6,6 +6,10 @@ Child issue #12202 (epic #12170). Contract status `declared`; doc `docs/domain_s
 
 > A site that converts a value's type explicitly -- a cast expression, a conversion call or a cast keyword -- in cast form
 
+Owner rulings:
+
+- 2026-12-27 (#12170): converting text to a number through a parse or conversion call (int("3"), parseInt, strconv.Atoi, Integer.parseInt) is a site, as int(x) on a float is; serialization_parsing stays limited to structured interchange formats.
+
 Group taxonomy: not yet fixed (V1).
 
 ## Rounds

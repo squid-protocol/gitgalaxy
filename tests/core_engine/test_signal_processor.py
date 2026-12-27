@@ -757,8 +757,10 @@ def test_signal_processor_structural_metrics(processor):
     """
     spec_processor = SignalProcessor(aperture_config={"SPEC_ALIGNMENT": True})
 
-    # Graveyard (High dead code)
-    m_grave, sig_grave = create_synthetic_star(processor, "dead_code", 100, {"dead_code": 80})
+    # Graveyard (High unreferenced dead code — #3266)
+    m_grave, sig_grave = create_synthetic_star(processor, "dead_code", 100, {"dead_code": 0})
+    m_grave["unreferenced_functions_count"] = 5
+    m_grave["unreferenced_functions_loc"] = 40
 
     # Spec Match (0 specs for 10 functions = 100% risk)
     m_spec, sig_spec = create_synthetic_star(spec_processor, "spec", 100, {"func_start": 10, "spec_exposure": 0})

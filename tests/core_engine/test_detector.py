@@ -3139,11 +3139,16 @@ def test_detector_ts_js_def_shape_separates_bindings_members_and_signatures():
         ("const api = freeze({\n  run() {\n    return 1;\n  },\n});\n", "member"),
         ("import api from './a';\napi.run = function () {\n  return 1;\n};\n", "member"),
         # #11127: a literal another object holds under a key is reached through that key only
-        ("exports.math = {\n  run() {\n    return 1;\n  },\n};\n", "member:.math"),
-        ("module.exports.math = {\n  run: () => {\n    return 1;\n  },\n};\n", "member=>.math"),
-        ("const m = exports.math = {\n  run() {\n    return 1;\n  },\n};\n", "member:.math"),
-        ("exports.math = exports.math || {\n  run() {\n    return 1;\n  },\n};\n", "member:.math"),
-        ("export default {\n  math: {\n    run() {\n      return 1;\n    },\n  },\n};\n", "member:.math"),
+        ("exports.math = {\n  run() {\n    return 1;\n  },\n};\n", "member:.=.math"),
+        ("module.exports.math = {\n  run: () => {\n    return 1;\n  },\n};\n", "member=>.=.math"),
+        ("const m = exports.math = {\n  run() {\n    return 1;\n  },\n};\n", "member:.=.math"),
+        ("exports.math = exports.math || {\n  run() {\n    return 1;\n  },\n};\n", "member:.=.math"),
+        ("export default {\n  math: {\n    run() {\n      return 1;\n    },\n  },\n};\n", "member:.default.math"),
+        # #11127: a literal held under a key of a named literal keeps the whole path
+        (
+            "const api = {\n  jobs: {\n    run() {\n      return 1;\n    },\n  },\n};\n",
+            "member:.api.jobs",
+        ),
         # `module.exports` itself is the module, however often it is assigned
         ("module.exports = {\n  run() {\n    return 1;\n  },\n};\nmodule.exports = x;\n", "member"),
         ("module.exports = exports.default = {\n  run() {\n    return 1;\n  },\n};\n", "member"),
@@ -3164,9 +3169,9 @@ def test_detector_ts_js_member_names_its_local_object_10124(lang, code, expected
     [
         ("const api = { run: () => 1 };\n", ["member=>api"]),
         ("const api = { stop() {}, run() { return 1; } };\n", ["member:api"]),
-        ("exports.math = { run: function () { return 1; } };\n", ["member:.math"]),
+        ("exports.math = { run: function () { return 1; } };\n", ["member:.=.math"]),
         ("a.b.math = { run() {} };\n", ["member:.math"]),
-        ("export default { math: { run() {} } };\n", ["member:.math"]),
+        ("export default { math: { run() {} } };\n", ["member:.default.math"]),
         ("let api;\napi = { run() {} };\n", ["member"]),
         # bound to no name: an argument, a returned literal, and a comparison
         ("go({ run: () => 1 });\n", []),

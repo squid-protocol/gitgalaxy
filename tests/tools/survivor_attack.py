@@ -608,6 +608,7 @@ def _no_label_flow(text: str, spans: dict[str, list[tuple[int, int]]], acyclic: 
     return {"for_at": for_at, "fin_at": fin_at, "kinds": kinds}
 
 
+_PERFORM_STATEMENT = re.compile(r"^\s*perform\(\d+, \d+\);$")
 _IGNORED_BY_DEFAULT = ("EOC", "EXPIRED")  # DetCics.ignoredByDefault (the runtime); a test pins the pair
 _PLANNED = re.compile(r'\btask\.planned\("([A-Z-]+)"')
 
@@ -725,9 +726,11 @@ def flow_plumbing(text: str, spans: dict[str, list[tuple[int, int]]], mutant: di
         shared = not calls and text.count("PARAGRAPHS") == 3 and "resolveCondition(handlers, task, cond, PARAGRAPHS," in text  # fmt: skip
         if old_shape or resolved or shared:
             kind = "paragraph() is called only for a HANDLE ABEND label, and the program has none"
-    elif _PERFORM_CALL.search(before) and owner and re.fullmatch(r"p\d+", owner):
+    elif owner and _PERFORM_CALL.search(before):
+        # in an entry point (runProgram, handleCall) only a line that is the PERFORM and nothing else
+        whole = re.fullmatch(r"p\d+", owner) or all(_PERFORM_STATEMENT.match(x) for x in (before, after))
         a, b = _PERFORM_CALL.search(before), _PERFORM_CALL.search(after)
-        if a and b and a.group(1) == b.group(1):
+        if whole and a and b and a.group(1) == b.group(1):
             kind = "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read"
     if not kind:
         return None

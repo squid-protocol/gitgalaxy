@@ -95,8 +95,8 @@ def translate_program(
                 None,
                 project,
                 "dispatch",
-                False,
-                False,
+                True,  # typed, groups: the product default (#10822)
+                True,
                 layers,
                 layouts=layouts,
                 engine_copies=engine_copies,

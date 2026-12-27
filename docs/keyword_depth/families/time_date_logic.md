@@ -6,6 +6,10 @@ Child issue #12205 (epic #12170). Contract status `declared`; doc `docs/domain_s
 
 > A site that instantiates or computes with a clock or calendar value -- a now/time/date constructor, duration arithmetic, a formatting or timezone call -- at its invocation
 
+Owner rulings:
+
+- 2026-12-27 (#12170): parsing a date or time string into a calendar value (strptime, DateTime.Parse, time.Parse, LocalDate.parse) is a site: it instantiates a calendar value.
+
 Group taxonomy: not yet fixed (V1).
 
 ## Rounds

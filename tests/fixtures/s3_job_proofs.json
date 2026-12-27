@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "8519a476b",
+  "commit": "bc41c8639",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -49,6 +49,7 @@
     "cbsa-job-s4-accounts",
     "estate-job-bdldckj",
     "estate-job-bdldgdg.forged",
+    "estate-job-bdldinc.forged",
     "estate-job-bdldnite",
     "estate-job-bdldovr",
     "estate-job-bdldset.forged",
@@ -137,6 +138,7 @@
     "estate-crucible": {
       "proven_jobs": [
         "BDLDCKJ",
+        "BDLDINC",
         "BDLDNITE",
         "BDLDOVR",
         "BDLDSET"

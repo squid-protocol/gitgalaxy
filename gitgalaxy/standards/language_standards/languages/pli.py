@@ -113,6 +113,7 @@ DEFINITION: dict[str, Any] = {
     # language_lens.py re.compile()s every string value there, so the dialect would
     # silently extract nothing while every unit test stayed green (#2806).
     "boundary_extraction": "pli",
+    "scarcity_bounds_dialect": "pli",
     # %INCLUDE member names resolve to PDS members, which are case-insensitive:
     # `%INCLUDE p0019908;` binds the same member as `%INCLUDE P0019908;`.
     "case_insensitive_imports": True,

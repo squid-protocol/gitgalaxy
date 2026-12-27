@@ -798,7 +798,13 @@ class SignalProcessor:
                 ),
                 "concurrency": self._calc_concurrency(loc, signals, mp_map.get("async", 1.0)),
                 "state_flux": self._calc_state_flux(loc, signals, mp_map.get("state_mutation", 1.0)),
-                "dead_code": self._calc_graveyard(total_loc, signals, mp_map.get("dead", 1.0)),
+                "dead_code": self._calc_graveyard(
+                    total_loc,
+                    signals,
+                    mp_map.get("dead", 1.0),
+                    unreferenced_count=int(meta.get("unreferenced_functions_count", 0) or 0),
+                    unreferenced_loc=float(meta.get("unreferenced_functions_loc", 0.0) or 0.0),
+                ),
                 "spec_match": spec_score,
                 "stability": stability_score,
                 "churn": 0.0,
@@ -1286,6 +1292,16 @@ class SignalProcessor:
             "z_score": repo_composition_z,
         }
 
+        total_unreferenced_functions = sum(int(f.get("unreferenced_functions_count", 0) or 0) for f in parsed_files)
+        total_population_functions = sum(
+            sum(1 for fn in (f.get("functions") or []) if is_population_function(fn)) for f in parsed_files
+        )
+        unreferenced_functions_ratio = (
+            round(total_unreferenced_functions / total_population_functions, 4)
+            if total_population_functions > 0
+            else 0.0
+        )
+
         return {
             "summary": {
                 "total_files": total_files,
@@ -1297,6 +1313,8 @@ class SignalProcessor:
                 "repo_composition_archetype": repo_composition_archetype,
                 "repo_composition_z": repo_composition_z,
                 "file_composition_distribution": file_composition_distribution,
+                "unreferenced_functions_count": total_unreferenced_functions,
+                "unreferenced_functions_ratio": unreferenced_functions_ratio,
             },
             "repo_macro_species": repo_macro_data,
             "unparsable_files": {
@@ -1878,16 +1896,44 @@ class SignalProcessor:
 
         return min(base_score, 100.0)
 
-    def _calc_graveyard(self, total_loc: float, raw_signals: dict[str, int], mp: float) -> float:
-        hits = raw_signals.get("dead_code", 0)
-        if hits == 0:
+    def update_dead_code_risk(self, parsed_files: list[dict[str, Any]]) -> None:
+        """Recompute ``risk_vector[dead_code]`` from repo-wide unreferenced functions (#3266)."""
+        if "dead_code" not in self.RISK_SCHEMA:
+            return
+        dead_idx = self.RISK_SCHEMA.index("dead_code")
+        for file_data in parsed_files:
+            rv = file_data.get("risk_vector")
+            if not isinstance(rv, list) or len(rv) <= dead_idx:
+                continue
+            if "dead_code" in (file_data.get("mitigations") or ()):
+                rv[dead_idx] = 0.0
+                continue
+            total_loc = float(file_data.get("total_loc") or file_data.get("coding_loc") or 0.0)
+            mp_map = (file_data.get("telemetry") or {}).get("multipliers") or {}
+            mp = float(mp_map.get("dead", 1.0))
+            unref_count = int(file_data.get("unreferenced_functions_count", 0) or 0)
+            unref_loc = float(file_data.get("unreferenced_functions_loc", 0.0) or 0.0)
+            rv[dead_idx] = round(
+                self._calc_graveyard(total_loc, {}, mp, unreferenced_count=unref_count, unreferenced_loc=unref_loc),
+                4,
+            )
+
+    def _calc_graveyard(
+        self,
+        total_loc: float,
+        _raw_signals: dict[str, int],
+        mp: float,
+        unreferenced_count: int = 0,
+        unreferenced_loc: float = 0.0,
+    ) -> float:
+        if unreferenced_count <= 0:
             return 0.0
 
         t = self.risk_tuning.get("dead_code", {})
-        deprecated_lines = hits * t.get("hit_mult", 3.0)
+        dead_lines = max(float(unreferenced_loc), unreferenced_count * t.get("hit_mult", 3.0))
         # Graveyard had its own mass floor before #2655 generalised the idea; the
         # tuning key still wins if set, otherwise the shared floor applies.
-        density = (deprecated_lines / max(total_loc, t.get("safe_mass_floor", self.EVIDENCE_MASS_FLOOR))) * 100.0
+        density = (dead_lines / max(total_loc, t.get("safe_mass_floor", self.EVIDENCE_MASS_FLOOR))) * 100.0
 
         threshold = t.get("threshold_base", 10.0) / max(mp, 0.1)
         try:

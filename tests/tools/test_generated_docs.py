@@ -147,3 +147,25 @@ def test_main_uses_one_job_per_run():
     steps = " ".join(str(s.get("run", "")) for s in jobs["publish"]["steps"])
     assert "generated_docs.py check --out ." in steps and "generated_branch.py publish" in steps
     assert not any("artifact" in str(s.get("uses", "")) for s in jobs["publish"]["steps"])
+
+
+def test_the_chart_recomputes_the_levels_from_the_fetched_runs_before_it_renders():
+    """2026-12-27: progress_report.py reads each program's level from the stored evidence report, which only the heavy
+    Evidence Refresh rebuilds, so the chart showed CardDemo L5 at 33 while the published ledgers gave 38. L5 floats (owner
+    2026-12-22): main's job fetches the ledgers, recomputes the reports from them (`evidence_report.py --refresh`: no
+    corpora, no proofs), and only then renders and publishes."""
+    on, jobs = _workflow()
+    runs = [str(s.get("run", "")) for s in jobs["publish"]["steps"]]
+    at = {k: next(i for i, r in enumerate(runs) if k in r) for k in ("det_mutation.py fetch", "evidence_report.py --refresh",
+                                                                       "generated_docs.py check --out .", "generated_branch.py publish")}  # fmt: skip
+    assert (
+        at["det_mutation.py fetch"]
+        < at["evidence_report.py --refresh"]
+        < at["generated_docs.py check --out ."]
+        < at["generated_branch.py publish"]
+    )
+    # a PR render stays hermetic: it reads the published reports and fetches nothing
+    assert not any("evidence_report.py --refresh" in str(s.get("run", "")) for s in jobs["render"]["steps"])
+    assert (
+        on["push"]["paths"] == on["pull_request"]["paths"] and "tests/tools/evidence_report.py" in on["push"]["paths"]
+    )

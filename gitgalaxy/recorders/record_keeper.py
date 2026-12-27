@@ -833,7 +833,8 @@ class RecordKeeper:
                 source_encoding TEXT,
                 source_decode TEXT,
                 namespace_imports TEXT,
-                import_libraries TEXT
+                import_libraries TEXT,
+                unreferenced_functions_count INTEGER DEFAULT 0
             )
         """)
 
@@ -887,6 +888,8 @@ class RecordKeeper:
         # #4265: per COPY member, the library-names its COPY statements name (`COPY X IN LIB`; "" for an
         # unqualified COPY), so a delta scan resolves a library-qualified COPY the same way. NULL if none.
         _ensure_columns(cursor, "file_data", ["import_libraries TEXT"])
+        # #3266: count of genuinely unreferenced population functions in the file (repo-wide call graph).
+        self._heal_column(cursor, "file_data", "unreferenced_functions_count", "INTEGER DEFAULT 0")
 
         # #3313 step 4: the wrapper-aware count -- per rule, the call sites in this
         # file that reach the rule's behaviour through a project wrapper recorded in
@@ -978,6 +981,7 @@ class RecordKeeper:
                 is_public INTEGER DEFAULT 0,
                 is_documented INTEGER DEFAULT 0,
                 has_header_comment INTEGER DEFAULT 0,
+                is_unreferenced INTEGER DEFAULT 0,
                 {", ".join(hit_cols)},
                 impact REAL DEFAULT 0.0,
                 macros_used TEXT,
@@ -1451,6 +1455,8 @@ class RecordKeeper:
         self._heal_column(cursor, "function_data", "func_pagerank", "REAL")
         self._heal_column(cursor, "function_data", "func_fan_in", "INTEGER")
         self._heal_column(cursor, "function_data", "func_fan_out", "INTEGER")
+        # #3266: repo-wide unreferenced function flag (dead_code.py).
+        self._heal_column(cursor, "function_data", "is_unreferenced", "INTEGER DEFAULT 0")
         # #3362: COBOL GO TO targets (JSON list), beside calls_out_to; and which
         # kind of link an fcall_data row is ('call' | 'transfer').
         self._heal_column(cursor, "function_data", "transfers_to", "TEXT")
@@ -2148,6 +2154,8 @@ class RecordKeeper:
             # #4265: {member: [library-name or "" per distinct COPY form]}, NULL if no COPY names a library.
             libraries = file_data.get("import_libraries")
             row_data.append(json.dumps(libraries, sort_keys=True) if libraries else None)
+            # #3266: count of repo-wide unreferenced population functions in this file.
+            row_data.append(int(file_data.get("unreferenced_functions_count", 0) or 0))
 
             # #3183 (B1): accumulate the row and precompute its AUTOINCREMENT id
             # (assigned in list order by the executemany after the loop) instead
@@ -2247,6 +2255,7 @@ class RecordKeeper:
                         int(bool(func.get("is_public", False))),
                         int(bool(func.get("is_documented", False))),
                         int(bool(func.get("has_header_comment", False))),
+                        int(bool(func.get("is_unreferenced", False))),
                         *func_hits,
                         # #3220: trailing impact column (matches the INSERT list below).
                         round(float(func.get("impact", 0.0) or 0.0), 1),
@@ -2290,7 +2299,7 @@ class RecordKeeper:
                     {", ".join([f"pct_vec_{r.replace('-', '_')}" for r in self.RISK_SCHEMA])},
                     rel_guard_balance, rel_alloc_cleanup, mitigation_telemetry, doc_umbrella, raw_imports,
                     wrapper_facts, wrapped_debug_prints, wrapped_panics_and_aborts, wrapped_memory_alloc,
-                    declared_names, source_encoding, source_decode, namespace_imports, import_libraries
+                    declared_names, source_encoding, source_decode, namespace_imports, import_libraries, unreferenced_functions_count
                 ) VALUES ({file_placeholders})
             """,  # noqa: S608
                 all_file_rows,
@@ -2320,7 +2329,7 @@ class RecordKeeper:
             cursor.executemany(
                 f"""
                 INSERT INTO function_data
-                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact, macros_used, macro_guards)
+                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, is_unreferenced, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact, macros_used, macro_guards)
                 VALUES ({func_placeholders})
             """,  # noqa: S608
                 all_func_rows,

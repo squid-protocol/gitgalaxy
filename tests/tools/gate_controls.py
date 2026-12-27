@@ -328,6 +328,14 @@ GATES = (
         open_gap="the build is stubbed: a real mvn / gradle failure is not exercised",
     ),
     Gate(
+        "likeness-ratchet",
+        "likeness-ratchet.yml",
+        "the det translator's Java reading less like Java: typed share down, or cobolrt calls / dispatcher markers / COBOL-style names / byte-backed fields up, with no recorded reason (#10917)",
+        "tests/tools/test_likeness_ratchet.py::test_cli_check_exit_codes",
+        open_gap="the translator is not run in the test: a real translation that moves a number is exercised only by the workflow; a change only the scan engine makes is off the path filter (run by hand)",
+        job="likeness-ratchet",
+    ),
+    Gate(
         "ports-compile",
         "ports-compile.yml",
         "a committed port that no longer compiles against the generator at HEAD (#4423)",

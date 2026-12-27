@@ -575,7 +575,7 @@ def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
         if lang == "dart":  # only these dart readings have been reviewed (#11125)
-            assert columns == {"def_test", "def_freeze_hits", "state_flux"}
+            assert columns == {"def_test", "def_freeze_hits", "state_flux", "def_encapsulation"}
             continue
         if lang in (
             "ada",
@@ -590,7 +590,8 @@ def test_every_spec_lists_families_the_tool_can_score():
             "solidity",
             "tcl",
         ):  # freeze and state mutation (#11125)
-            assert columns == {"def_freeze_hits", "state_flux"}
+            extra = {"def_encapsulation"} if lang in ("apex", "objective-c", "solidity") else set()
+            assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 
@@ -769,7 +770,7 @@ def test_cobol_the_index_is_keyed_by_name_and_line_and_a_refusal_is_empty():
 def test_cobol_the_dispatch_and_families():
     oracle = fo.get_oracle("cobol")
     assert oracle is _cobol().get_oracle()
-    assert [f.rule for f in oracle.families] == ["branch", "debug_prints", "io"]
+    assert [f.rule for f in oracle.families] == ["branch", "debug_prints", "io", "state_mutation"]
 
 
 # #11125: the lock sites of `immutability_locks` in javascript, dart, php and python (the other languages' cases are in
@@ -964,3 +965,54 @@ def test_known_rule_gap_11125(lang, statement):
 def test_rules_scale_linearly_11125(lang, unit):
     rule = LANGUAGE_DEFINITIONS[lang]["rules"]["state_mutation"]
     assert_scales_linearly(lambda n: rule.findall(unit * n), 2000, 16000)
+
+
+# state_mutation (#11125): one hit per writing statement (COBOL) and per SET statement in a step (JCL).
+@needs_ts
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "MOVE 1 TO A B",
+        "COMPUTE A = B + 1",
+        "ADD 1 TO A",
+        "SUBTRACT 1 FROM A",
+        "MULTIPLY 2 BY A",
+        "DIVIDE 2 INTO A",
+        "SET A UP BY 1",
+        "INITIALIZE A",
+        "STRING 'X' DELIMITED BY SIZE INTO F-STATUS",
+        "UNSTRING F-STATUS DELIMITED BY ',' INTO A B",
+        "INSPECT F-STATUS REPLACING ALL 'A' BY 'B'",
+        "EXEC CICS PUT CONTAINER('C') FROM(A) END-EXEC",
+    ],
+)
+def test_cobol_writing_statement_is_one_mutation(statement):
+    assert _cobol_paragraph(statement)["mutation"] == 1
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "DISPLAY 'MOVE A TO B'",
+        "ACCEPT A",
+        "IF A = 1\n    CONTINUE\nEND-IF",
+        "EXEC CICS GET CONTAINER('C') INTO(A) END-EXEC",
+    ],
+)
+def test_cobol_near_misses_are_not_mutation(statement):
+    assert _cobol_paragraph(statement).get("mutation", 0) == 0
+
+
+@needs_ts
+def test_cobol_nested_statements_each_count_as_mutation():
+    assert _cobol_paragraph("IF A = 1\n    MOVE 2 TO B\n    ADD 1 TO A\nEND-IF")["mutation"] == 2
+
+
+def test_jcl_set_is_one_mutation_per_statement_within_a_step():
+    oracle = fo.get_oracle("jcl")
+    jcl = (
+        "//J JOB\n// SET Z=0\n//S1 EXEC PGM=IEFBR14\n// SET A=1,B=2\n//X1 SET C=3\n//* SET D=4\n//DD1 DD DSN=SET.DATA\n"
+    )
+    step = next(v for (name, _), v in oracle.index(jcl).items() if name == "S1")
+    assert oracle.count(step)[0]["mutation"] == 2

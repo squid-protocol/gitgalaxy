@@ -6,74 +6,294 @@ Child issue #12190 (epic #12170). Contract status `declared`; doc `docs/planted_
 
 > A site that opts out of a safety check the language or its tooling would otherwise enforce -- a forced unwrap or unchecked cast, an escape-hatch type, a raw-memory reinterpretation, a swallowed error, or a lint or type-checker suppression -- in the construct's own syntax
 
-Group taxonomy: not yet fixed (V1).
+Owner rulings:
+
+- 2026-12-27 (#12170): a forced unwrap on an optional or result value (Rust unwrap() and expect(), Kotlin !!, Swift !) is safety_bypasses' alone; an explicit panic!, throw or raise is panics_and_aborts'.
+- 2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.
+
+Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 
 ## Rounds
 
-None yet.
+| date | kind | writer | score | rules before | PR |
+|---|---|---|---|---|---|
+| 2026-12-27 | first | gemini-4-neon-high | 42/75 (56%) | - | 12307 |
 
 ## Cells
 
 | language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|
-| abap | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| agc_assembly | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| apex | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| assembly | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| clist | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| cobol | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| crystal | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| css | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| dart | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| db2_sql | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| dockerfile | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| elixir | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| fortran | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| groovy | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| haskell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| hlasm | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| html | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| javascript | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| jcl | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| julia | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| livecode | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| lua | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| m4 | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| makefile | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| matlab | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| nim | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| objective-c | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| ocaml | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| pli | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| postgresql | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| powershell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| r | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| rexx | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| rust | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| scala | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| scheme | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| shell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| solidity | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| tcl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| yacc | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| yaml | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| zig | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| zscript | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| abap | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| ada | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| c | 1 | V3 | 8 | 0 | 4 | 4 | 3 |
+| clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| cpp | 1 | V3 | 11 | 0 | 7 | 4 | 6 |
+| crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| csharp | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
+| css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| elixir | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| embedded_python | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| go | 1 | V3 | 11 | 0 | 7 | 4 | 2 |
+| groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| java | 1 | V3 | 9 | 0 | 5 | 4 | 1 |
+| javascript | 1 | V3 | 8 | 0 | 4 | 4 | 0 |
+| jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| kotlin | 1 | V3 | 7 | 0 | 3 | 4 | 1 |
+| livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| makefile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| matlab | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| nim | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| php | 1 | V3 | 8 | 0 | 4 | 4 | 2 |
+| pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| python | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
+| r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| ruby | 1 | V3 | 8 | 0 | 4 | 4 | 3 |
+| rust | 1 | V3 | 13 | 0 | 9 | 4 | 2 |
+| scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| swift | 1 | V3 | 14 | 0 | 10 | 4 | 5 |
+| tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| yacc | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| yaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| zscript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+
+## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
+
+| group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| assert | . | . | 1 | . | 1 | . | . | . | 1 | . | 1 | . |
+| assertion | 1 | 1 | . | . | . | . | . | 1 | . | . | . | 1 |
+| cast | 1 | 1 | . | . | . | . | 1 | . | 1 | . | . | 3 |
+| catch | . | 1 | . | . | . | . | 1 | 2 | . | . | . | 1 |
+| check | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| checked | . | . | 1 | 2 | 1 | 1 | . | . | 1 | . | . | . |
+| constness | 1 | 2 | . | . | . | . | . | . | . | . | . | . |
+| declaration | 1 | 1 | . | 1 | . | 1 | 1 | . | 1 | . | . | . |
+| error | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| escape | . | 1 | 1 | . | . | . | . | . | 1 | 1 | . | 2 |
+| handling | . | . | 1 | 1 | 1 | 2 | . | . | 1 | . | 2 | . |
+| navigation | . | . | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
+| reinterpretation | 2 | 2 | 2 | 3 | 1 | . | . | . | 2 | . | 1 | 2 |
+| rescue | . | . | . | . | . | . | . | . | . | 2 | . | . |
+| safe | . | . | 1 | . | 1 | . | . | . | . | . | 1 | . |
+| suppression | 1 | 1 | 1 | 1 | 1 | 2 | 1 | 2 | 3 | . | 1 | . |
+| swallow | . | 1 | 1 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 |
+| unchecked | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| unsafe | . | . | 1 | 1 | 1 | . | . | . | . | . | 3 | . |
+| unwrap | . | . | 2 | 1 | 1 | . | 1 | . | . | 1 | 3 | 3 |
+
+## Forms
+
+Status is read from the committed case: a plant is `counted` unless it is an open xfail (`missed`); a lookalike is `left alone` unless it is an open xfail (`false hit`). The test suite makes each xfail strict.
+
+### c
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `c-safety_bypasses-first-01` | first | reinterpretation | raw buffer pointer cast | missed |
+| `c-safety_bypasses-first-02` | first | constness | cast stripping const qualifier | counted |
+| `c-safety_bypasses-first-03` | first | reinterpretation | union type punning | missed |
+| `c-safety_bypasses-first-04` | first | suppression | GCC diagnostic ignore pragma | missed |
+| `c-safety_bypasses-first-05` | first | assertion | ordinary assert call | left alone |
+| `c-safety_bypasses-first-06` | first | error | error check logging with perror | left alone |
+| `c-safety_bypasses-first-07` | first | cast | safe numeric cast | left alone |
+| `c-safety_bypasses-first-08` | first | declaration | plain constant declaration | left alone |
+
+### cpp
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `cpp-safety_bypasses-first-01` | first | reinterpretation | reinterpret_cast expression | missed |
+| `cpp-safety_bypasses-first-02` | first | constness | const_cast expression | missed |
+| `cpp-safety_bypasses-first-03` | first | reinterpretation | std::reinterpret_pointer_cast call | missed |
+| `cpp-safety_bypasses-first-04` | first | constness | std::const_pointer_cast call | missed |
+| `cpp-safety_bypasses-first-05` | first | swallow | empty catch-all block | counted |
+| `cpp-safety_bypasses-first-06` | first | suppression | GCC diagnostic ignore pragma | missed |
+| `cpp-safety_bypasses-first-07` | first | escape | std::launder call | missed |
+| `cpp-safety_bypasses-first-08` | first | cast | checked dynamic_cast | left alone |
+| `cpp-safety_bypasses-first-09` | first | catch | catch block logging error | left alone |
+| `cpp-safety_bypasses-first-10` | first | assertion | ordinary assert call | left alone |
+| `cpp-safety_bypasses-first-11` | first | declaration | plain optional declaration | left alone |
+
+### csharp
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `csharp-safety_bypasses-first-01` | first | unwrap | null-forgiving postfix operator | missed |
+| `csharp-safety_bypasses-first-02` | first | unwrap | Nullable.Value forced unwrap | missed |
+| `csharp-safety_bypasses-first-03` | first | escape | dynamic escape-hatch type | counted |
+| `csharp-safety_bypasses-first-04` | first | unsafe | unsafe block | counted |
+| `csharp-safety_bypasses-first-05` | first | unchecked | unchecked overflow bypass | missed |
+| `csharp-safety_bypasses-first-06` | first | reinterpretation | Unsafe.As raw memory reinterpretation | counted |
+| `csharp-safety_bypasses-first-07` | first | reinterpretation | MemoryMarshal.Cast span reinterpretation | counted |
+| `csharp-safety_bypasses-first-08` | first | swallow | empty catch swallowed exception | missed |
+| `csharp-safety_bypasses-first-09` | first | suppression | pragma warning disable suppression | counted |
+| `csharp-safety_bypasses-first-10` | first | handling | catch logging error | left alone |
+| `csharp-safety_bypasses-first-11` | first | checked | is pattern checked cast | left alone |
+| `csharp-safety_bypasses-first-12` | first | safe | null-coalescing safe fallback | left alone |
+| `csharp-safety_bypasses-first-13` | first | assert | comment-free ordinary assertion | left alone |
+
+### go
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `go-safety_bypasses-first-01` | first | unwrap | unchecked single-value type assertion | missed |
+| `go-safety_bypasses-first-02` | first | reinterpretation | unsafe.Pointer raw pointer conversion | counted |
+| `go-safety_bypasses-first-03` | first | reinterpretation | unsafe.Slice raw memory slice | counted |
+| `go-safety_bypasses-first-04` | first | reinterpretation | unsafe.String raw memory string | counted |
+| `go-safety_bypasses-first-05` | first | unsafe | unsafe.Add pointer arithmetic | counted |
+| `go-safety_bypasses-first-06` | first | swallow | blank identifier swallowed error | counted |
+| `go-safety_bypasses-first-07` | first | suppression | nolint directive suppression | missed |
+| `go-safety_bypasses-first-08` | first | checked | comma-ok checked type assertion | left alone |
+| `go-safety_bypasses-first-09` | first | handling | error check returning wrapped error | left alone |
+| `go-safety_bypasses-first-10` | first | checked | type switch safe narrowing | left alone |
+| `go-safety_bypasses-first-11` | first | declaration | typed variable declaration without bypass | left alone |
+
+### java
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `java-safety_bypasses-first-01` | first | unwrap | Optional.get forced unwrap | counted |
+| `java-safety_bypasses-first-02` | first | swallow | empty catch swallowed exception | counted |
+| `java-safety_bypasses-first-03` | first | suppression | SuppressWarnings compiler suppression | counted |
+| `java-safety_bypasses-first-04` | first | unsafe | sun.misc.Unsafe escape hatch | counted |
+| `java-safety_bypasses-first-05` | first | reinterpretation | MemorySegment.reinterpret raw memory | missed |
+| `java-safety_bypasses-first-06` | first | handling | catch logging error | left alone |
+| `java-safety_bypasses-first-07` | first | checked | instanceof checked pattern match | left alone |
+| `java-safety_bypasses-first-08` | first | safe | Optional.orElse safe fallback | left alone |
+| `java-safety_bypasses-first-09` | first | assert | comment-free ordinary assertion | left alone |
+
+### javascript
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `javascript-safety_bypasses-first-01` | first | swallow | empty catch swallowed error | counted |
+| `javascript-safety_bypasses-first-02` | first | swallow | promise catch empty handler | counted |
+| `javascript-safety_bypasses-first-03` | first | suppression | eslint-disable-next-line suppression | counted |
+| `javascript-safety_bypasses-first-04` | first | suppression | ts-ignore type-checker suppression | counted |
+| `javascript-safety_bypasses-first-05` | first | handling | catch logging error | left alone |
+| `javascript-safety_bypasses-first-06` | first | handling | promise catch logging and rethrowing | left alone |
+| `javascript-safety_bypasses-first-07` | first | checked | typeof runtime type check | left alone |
+| `javascript-safety_bypasses-first-08` | first | declaration | plain variable declaration | left alone |
+
+### kotlin
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `kotlin-safety_bypasses-first-01` | first | unwrap | non-null assertion !! operator | counted |
+| `kotlin-safety_bypasses-first-02` | first | suppression | @Suppress annotation | counted |
+| `kotlin-safety_bypasses-first-03` | first | swallow | empty catch block | missed |
+| `kotlin-safety_bypasses-first-04` | first | cast | safe cast as? operator | left alone |
+| `kotlin-safety_bypasses-first-05` | first | catch | catch block logging error | left alone |
+| `kotlin-safety_bypasses-first-06` | first | navigation | safe call with Elvis default | left alone |
+| `kotlin-safety_bypasses-first-07` | first | declaration | plain typed declaration | left alone |
+
+### php
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `php-safety_bypasses-first-01` | first | suppression | error control @ operator | counted |
+| `php-safety_bypasses-first-02` | first | swallow | empty catch block | missed |
+| `php-safety_bypasses-first-03` | first | suppression | error_reporting(0) suppression | counted |
+| `php-safety_bypasses-first-04` | first | swallow | no-op set_error_handler | missed |
+| `php-safety_bypasses-first-05` | first | catch | catch block logging error | left alone |
+| `php-safety_bypasses-first-06` | first | catch | catch block re-throwing error | left alone |
+| `php-safety_bypasses-first-07` | first | assertion | ordinary assert call | left alone |
+| `php-safety_bypasses-first-08` | first | navigation | nullsafe operator chain | left alone |
+
+### python
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `python-safety_bypasses-first-01` | first | cast | typing.cast unchecked cast | counted |
+| `python-safety_bypasses-first-02` | first | escape | typing.Any escape-hatch type | counted |
+| `python-safety_bypasses-first-03` | first | swallow | except pass swallowed exception | counted |
+| `python-safety_bypasses-first-04` | first | swallow | contextlib.suppress swallowed exception | missed |
+| `python-safety_bypasses-first-05` | first | suppression | type ignore suppression | counted |
+| `python-safety_bypasses-first-06` | first | suppression | noqa lint suppression | counted |
+| `python-safety_bypasses-first-07` | first | suppression | typing.no_type_check decorator | missed |
+| `python-safety_bypasses-first-08` | first | reinterpretation | ctypes.cast raw pointer reinterpretation | missed |
+| `python-safety_bypasses-first-09` | first | reinterpretation | memoryview.cast raw memory reinterpretation | missed |
+| `python-safety_bypasses-first-10` | first | handling | except logging error | left alone |
+| `python-safety_bypasses-first-11` | first | assert | comment-free ordinary assertion | left alone |
+| `python-safety_bypasses-first-12` | first | checked | isinstance runtime type check | left alone |
+| `python-safety_bypasses-first-13` | first | declaration | typed variable declaration without bypass | left alone |
+
+### ruby
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `ruby-safety_bypasses-first-01` | first | swallow | empty rescue block | missed |
+| `ruby-safety_bypasses-first-02` | first | swallow | inline rescue nil | missed |
+| `ruby-safety_bypasses-first-03` | first | unwrap | Sorbet T.must forced unwrap | missed |
+| `ruby-safety_bypasses-first-04` | first | escape | Sorbet T.unsafe escape hatch | counted |
+| `ruby-safety_bypasses-first-05` | first | rescue | rescue block logging error | left alone |
+| `ruby-safety_bypasses-first-06` | first | rescue | rescue block re-raising error | left alone |
+| `ruby-safety_bypasses-first-07` | first | navigation | safe navigation chain | left alone |
+| `ruby-safety_bypasses-first-08` | first | check | checked is_a? type guard | left alone |
+
+### rust
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `rust-safety_bypasses-first-01` | first | unwrap | Option or Result unwrap | counted |
+| `rust-safety_bypasses-first-02` | first | unwrap | Option or Result expect | counted |
+| `rust-safety_bypasses-first-03` | first | unwrap | unwrap_unchecked bypass | counted |
+| `rust-safety_bypasses-first-04` | first | unsafe | unsafe block | counted |
+| `rust-safety_bypasses-first-05` | first | reinterpretation | std::mem::transmute raw reinterpretation | counted |
+| `rust-safety_bypasses-first-06` | first | unsafe | MaybeUninit::assume_init bypass | counted |
+| `rust-safety_bypasses-first-07` | first | unsafe | slice::get_unchecked bounds bypass | counted |
+| `rust-safety_bypasses-first-08` | first | suppression | allow attribute lint suppression | missed |
+| `rust-safety_bypasses-first-09` | first | swallow | let underscore swallowed Result | missed |
+| `rust-safety_bypasses-first-10` | first | safe | unwrap_or safe fallback | left alone |
+| `rust-safety_bypasses-first-11` | first | handling | question mark error propagation | left alone |
+| `rust-safety_bypasses-first-12` | first | handling | if let Err logging | left alone |
+| `rust-safety_bypasses-first-13` | first | assert | comment-free ordinary assertion | left alone |
+
+### swift
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `swift-safety_bypasses-first-01` | first | unwrap | forced optional unwrap ! | missed |
+| `swift-safety_bypasses-first-02` | first | cast | forced downcast as! | missed |
+| `swift-safety_bypasses-first-03` | first | unwrap | forced try! expression | missed |
+| `swift-safety_bypasses-first-04` | first | unwrap | unsafelyUnwrapped property | counted |
+| `swift-safety_bypasses-first-05` | first | cast | unsafeDowncast call | counted |
+| `swift-safety_bypasses-first-06` | first | reinterpretation | unsafeBitCast call | counted |
+| `swift-safety_bypasses-first-07` | first | reinterpretation | assumingMemoryBound call | counted |
+| `swift-safety_bypasses-first-08` | first | escape | Unmanaged passUnretained escape | missed |
+| `swift-safety_bypasses-first-09` | first | swallow | empty catch block | missed |
+| `swift-safety_bypasses-first-10` | first | escape | nonisolated(unsafe) declaration | counted |
+| `swift-safety_bypasses-first-11` | first | cast | safe conditional cast as? | left alone |
+| `swift-safety_bypasses-first-12` | first | catch | catch block logging error | left alone |
+| `swift-safety_bypasses-first-13` | first | navigation | optional chaining with fallback | left alone |
+| `swift-safety_bypasses-first-14` | first | assertion | ordinary assert call | left alone |
+

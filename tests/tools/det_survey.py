@@ -226,7 +226,7 @@ def survey_program(
     profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """`profile`: the translation profile (`--style`, `--typed`, `--groups`, `--idiomatic`, `--telemetry`); None is
-    the translator's defaults, what every survey before it measured. `layouts` (#5649): the translator's record-layout mode: "engine" (the engine's layouts taken; a record
+    the product default (typed groups). `layouts` (#5649): the translator's record-layout mode: "engine" (the engine's layouts taken; a record
     that does not pair with the engine's fields is the row's error, LayoutDisagrees), or None (the translator's own alone)."""
     import contextlib
 
@@ -308,11 +308,13 @@ def survey_program(
 
 
 def translate_options(program: Path, profile: dict[str, Any] | None) -> dict[str, Any]:
-    """det.program.translate keyword arguments for `profile` (empty: the defaults). Telemetry is per program: the
+    """det.program.translate keyword arguments for `profile` (empty: the product default, typed groups, #10822, which
+    the API itself leaves off). Telemetry is per program: the
     counts recorded for its PROGRAM-ID (the file stem), else none -- the exit route never rewrites without evidence."""
+    opts: dict[str, Any] = {"typed": True, "groups": True}
     if not profile:
-        return {}
-    opts = {k: profile[k] for k in ("style", "typed", "groups", "idiomatic", "emit_companions") if k in profile}
+        return opts
+    opts.update({k: profile[k] for k in ("style", "typed", "groups", "idiomatic", "emit_companions") if k in profile})
     counts = (profile.get("telemetry") or {}).get(program.stem.upper())
     if counts is not None:
         opts["telemetry_counts"] = counts
@@ -480,7 +482,10 @@ def main() -> int:
         "--typed", action=argparse.BooleanOptionalAction, default=None, help="translation profile: typed fields"
     )
     ap.add_argument(
-        "--groups", action="store_true", default=None, help="translation profile: typed groups (with --typed)"
+        "--groups",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="translation profile: typed groups (with --typed; on unless --no-groups)",
     )
     ap.add_argument(
         "--idiomatic", action="store_true", default=None, help="translation profile: the #10728 idiomatic passes"

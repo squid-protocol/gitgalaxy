@@ -189,7 +189,12 @@ def _pick_most_selective(candidates: list[_Candidate]) -> _Candidate | None:
     return min(candidates, key=lambda c: (-min(len(lit) for lit in c[0]), len(c[0])))
 
 
-def _walk_seq(seq: Any, ci: bool, picker: Any = _pick_best) -> list[_Candidate]:
+def _clears_floor(candidate: _Candidate, floor: int) -> bool:
+    """True when no ASCII literal in the candidate is shorter than `floor` (the final viability test's rule)."""
+    return all(len(lit) >= floor or not lit.isascii() for lit in candidate[0])
+
+
+def _walk_seq(seq: Any, ci: bool, picker: Any = _pick_best, floor: int = 1) -> list[_Candidate]:
     """Collect every candidate requirement in a concatenation sequence.
 
     A match of the sequence matches every node in order, so each completed
@@ -219,7 +224,12 @@ def _walk_seq(seq: Any, ci: bool, picker: Any = _pick_best) -> list[_Candidate]:
             merged: set[str] = set()
             merged_ci = False
             for branch in branches:
-                best = picker(_walk_seq(branch, ci, picker))
+                branch_cands = _walk_seq(branch, ci, picker, floor)
+                # #11628: a branch's own pick must already clear the caller's length floor. `_pick_best` prefers the
+                # fewest alternatives, which is a 1-char run (`.`, `(`, `@`) whenever the branch has one; the merged
+                # one-of then fails the floor at the end and the WHOLE alternation loses its gate. Any candidate is
+                # independently sound, so choosing a floor-clearing one is pure policy.
+                best = picker([c for c in branch_cands if _clears_floor(c, floor)]) or picker(branch_cands)
                 if best is None:
                     break
                 merged |= best[0]
@@ -230,15 +240,15 @@ def _walk_seq(seq: Any, ci: bool, picker: Any = _pick_best) -> list[_Candidate]:
         elif op is _SUBPATTERN:
             _group, add_flags, del_flags, sub = av
             sub_ci = (ci or bool(add_flags & re.IGNORECASE)) and not (del_flags & re.IGNORECASE)
-            candidates.extend(_walk_seq(sub, sub_ci, picker))
+            candidates.extend(_walk_seq(sub, sub_ci, picker, floor))
         elif op is _MAX_REPEAT or op is _MIN_REPEAT or (_POSSESSIVE_REPEAT is not None and op is _POSSESSIVE_REPEAT):
             rmin, _rmax, sub = av
             # `X{n,m}` with n >= 1 must match X at least once, so X's
             # requirements hold. n == 0 (`?`, `*`) requires nothing.
             if rmin >= 1:
-                candidates.extend(_walk_seq(sub, ci, picker))
+                candidates.extend(_walk_seq(sub, ci, picker, floor))
         elif _ATOMIC_GROUP is not None and op is _ATOMIC_GROUP:
-            candidates.extend(_walk_seq(av, ci, picker))
+            candidates.extend(_walk_seq(av, ci, picker, floor))
         elif op is _ASSERT:
             # Positive lookaround (#3070's deferred item): `(?=X)`/`(?<=X)`
             # asserts that X matches, so X's required text must occur in the
@@ -250,7 +260,7 @@ def _walk_seq(seq: Any, ci: bool, picker: Any = _pick_best) -> list[_Candidate]:
             # lookaround text cannot leave the match's own line. ASSERT_NOT
             # stays barren: `(?!X)` forbids text, requiring nothing.
             _direction, sub = av
-            candidates.extend(_walk_seq(sub, ci, picker))
+            candidates.extend(_walk_seq(sub, ci, picker, floor))
         else:
             raise _Ungateable(str(op))
     _flush()
@@ -299,7 +309,7 @@ def derive_literal_gate(
         flags = pattern.flags
         if not isinstance(source, str) or flags & re.LOCALE:
             return None
-        candidates = _walk_seq(_sre_parser.parse(source, flags), bool(flags & re.IGNORECASE), picker)
+        candidates = _walk_seq(_sre_parser.parse(source, flags), bool(flags & re.IGNORECASE), picker, min_literal_len)
     except _Ungateable:
         return None
     except Exception:

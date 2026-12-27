@@ -296,6 +296,7 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Rust explicitly allows nested block comments (/* /* */ */),
     # unlike standard C/C++. Standard C parsing would prematurely terminate here.
     "lexical_family": "recursive_block",
+    "scarcity_bounds_dialect": "rust",
     # #3554: a body-less `mod name;` names name.rs or name/mod.rs in its OWNER's module
     # directory -- the file's own directory for mod.rs/lib.rs/main.rs, else <dir>/<stem>/.
     # network_risk_sensor.py resolves a `./name` module token by that tree only.
@@ -714,8 +715,12 @@ DEFINITION: dict[str, Any] = {
         # Raw memory addressing. Shielded from standard multiplication by explicitly mapping to native Rust unsafe pointer primitives and dereferencing.
         "pointers": re.compile(r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b"),
         # 36. memory_alloc (Manual Memory Management)
+        # #12170: Rust is not garbage-collected, so `Box::new` and friends count. Capacity requests of any collection
+        # (`with_capacity`, `reserve`, `resize`), `vec![x; n]`, and the allocator calls. `dealloc` is a free (`cleanup`'s).
         "memory_alloc": re.compile(
-            r"\b(Box::new|Rc::new|Arc::new|Vec::with_capacity|String::with_capacity|alloc::|GlobalAlloc)\b"
+            r"\b(?:Box::new|Rc::new|Arc::new|\w+::with_capacity|GlobalAlloc|(?:std::|core::)?alloc::(?:alloc|alloc_zeroed|realloc))\b"
+            r"|\bvec![ \t]*\[[^\];\n]{1,60};[ \t]*[^\]\n]{1,60}\]"
+            r"|\.[ \t]*(?:reserve|reserve_exact|try_reserve|resize|resize_with)[ \t]*\([ \t]*[^)\s]"
         ),
         # 37. inline_asm (The Bare Metal)
         # BUG FIX: all four alternatives end in `!` (Rust macro-invocation
@@ -733,7 +738,12 @@ DEFINITION: dict[str, Any] = {
         # end in `!` but shared a trailing `\b` with `instrument` -- Rust
         # macro-invocation syntax is always followed by `(`, never a word
         # char, so none of the tracing/log macros ever matched.
-        "telemetry": re.compile(r"\b(?:log::|tracing::)?(?:info|warn|error|debug|trace|span)!|\binstrument\b"),
+        # #12194: `metrics` macros and tracing's span macros, plus OpenTelemetry's `in_span` / `global::tracer`.
+        "telemetry": re.compile(
+            r"\b(?:log::|tracing::)?(?:info|warn|error|debug|trace|span)!|\binstrument\b"
+            r"|\b(?:metrics::)?(?:counter|gauge|histogram|describe_counter|describe_gauge|describe_histogram|increment_counter)!"
+            r"|\b(?:info|warn|error|debug|trace)_span!|\.[ \t]*in_span[ \t]*\(|\bglobal::(?:tracer|meter)[ \t]*\("
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # BUG FIX: all five alternatives end in `!` but shared a trailing
         # `\b` -- `println!("...")` is always followed by `(`, never a
@@ -828,8 +838,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bHttpAuthentication::[" + ID_CONTINUE + r"]+\("
             r"|\bnix::unistd::sete?[ug]id\("
         ),
+        # #12209: serde_json, serde_yaml, toml, bincode, csv, quick_xml and the other serde formats by their conversion functions
+        # and readers/writers, plus prost's `encode_to_vec` (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
-            r"\b(serde_json::from_str|serde_json::to_string|serde_json::from_slice|bincode::deserialize|toml::from_str)\b"
+            r"\b(?:serde_json|serde_yaml|serde_yml|toml|bincode|rmp_serde|ciborium|serde_cbor|postcard|quick_xml|csv)::"
+            r"(?:from_\w{1,20}|to_\w{1,20}|serialize|deserialize|encode|decode|Deserializer|Serializer|Reader|Writer|ReaderBuilder|WriterBuilder|de::\w{1,20}|se::\w{1,20})\b"
+            r"|\.[ \t]*encode_to_vec[ \t]*\("
         ),
         "regex_execution": re.compile(r"\b(Regex::new)\b"),
         "time_date_logic": re.compile(

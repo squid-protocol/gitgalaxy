@@ -66,6 +66,16 @@ _C_FNPTR_TYPE = (
     r"(?:\((?:[^()]|\([^()]{0,60}\)){0,200}\)|\[[^\[\]\n]{0,40}\])[ \t\n]*+"
 )
 # #11123: the standard library's conversion calls (string to number, multibyte to wide and back)
+# telemetry (#12194): the POSIX syslog calls and systemd's journal (`sd_journal_send`); GLib's `g_log_structured` is one library among
+# several, so a ruled non-site (2026-12-27).
+_C_TELEMETRY = r"\b(?:syslog|openlog|vsyslog|sd_journal_(?:send|print|sendv|printv))[ \t]*\(|\b(?:log_info|log_error|log_warn|log_debug)\b"
+# serialization_parsing (#12209): cJSON, jansson, json-c, libxml2, libyaml and protobuf-c by call (library ruling 2026-12-27).
+_C_SERIALIZATION = (
+    r"\b(?:cJSON_(?:Parse\w{0,20}|Print\w{0,20})|json_(?:loads?|loadf|load_file|dumps?|dumpf|dump_file|tokener_parse|object_to_json_string\w{0,10})"
+    r"|xml(?:ReadMemory|ReadFile|ReadDoc|ParseFile|ParseMemory|ParseDoc|SaveFile|SaveFormatFile|DocDump\w{0,20})"
+    r"|yaml_(?:parser|emitter)_\w{1,20}|jansson)\b"
+    r"|\b\w{1,40}__(?:pack|unpack|get_packed_size)[ \t]*\("
+)
 _C_CONVERSIONS = (
     r"ato(?:i|ll|l|f)|(?:str|wcs)to(?:imax|umax|ull|ul|ll|ld|l|f|d)|mbstowcs|wcstombs|mbsrtowcs|wcsrtombs"
     r"|mbrtowc|wcrtomb|mbtowc|wctomb|btowc|wctob|mbrtoc(?:16|32)|c(?:16|32)rtomb"
@@ -182,6 +192,7 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Uses '//' for line-level literature; multi-line literature
     # (/* */) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "standard_block",
+    "scarcity_bounds_dialect": "c_cpp",
     # #3553: `#include "x.h"` is searched in the including file's own directory first, so
     # the network resolver tries dirname(importer)/x.h before a name search (network_risk_sensor.py).
     # The token does not keep the quote/angle distinction; an angle include only resolves this way
@@ -653,9 +664,9 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(
             # #10763: requests only. Deallocators (free, kfree, vfree, devm_kfree,
             # kmem_cache_free) release memory and are counted by `cleanup`.
-            r"\b(malloc|calloc|realloc|aligned_alloc|mmap|alloca"
+            r"\b(malloc|calloc|realloc|reallocarray|posix_memalign|memalign|valloc|aligned_alloc|mmap|alloca|strdup|strndup|asprintf|vasprintf"
             # #8016 kernel allocators
-            r"|kmalloc|kzalloc|kcalloc|krealloc|vmalloc|vzalloc"
+            r"|kmalloc|kzalloc|kcalloc|kmalloc_array|krealloc|vmalloc|vzalloc|kvmalloc|kvzalloc|kvcalloc"
             r"|devm_k[a-z]*alloc|kmem_cache_(?:alloc|zalloc))\s*\("
         ),
         # 37. inline_asm (The Bare Metal)
@@ -666,7 +677,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(r"\b(?:syslog|openlog|log_info|log_error|log_warn|log_debug|vsyslog)\b"),
+        "telemetry": re.compile(_C_TELEMETRY),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9334: the contract is text for a developer on the console. `printf`/`puts`/`putchar`/`perror` always write to
         # stdout/stderr; the stream-addressed writers (`fprintf(out, ...)`, `fputs(s, fp)`) count only when the stream is
@@ -756,7 +767,7 @@ DEFINITION: dict[str, Any] = {
             r"|set(?:e|res)?uid|set(?:e|res)?gid"
             r"|LogonUser[AW]?|CheckTokenMembership)[ \t]*\("
         ),
-        "serialization_parsing": re.compile(r"\b(cJSON_Parse|json_loads|xmlReadMemory|xmlParseFile|jansson)\b"),
+        "serialization_parsing": re.compile(_C_SERIALIZATION),
         "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b"),
         "time_date_logic": re.compile(
             # #9334: call-anchored (contract: "at its invocation"). A bare `time_t` declaration or cast is a type, not

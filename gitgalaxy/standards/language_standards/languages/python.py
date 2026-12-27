@@ -25,6 +25,7 @@ from .._shared_patterns import (
     PY_LLM_VECTOR_STORE,
     PY_ML_TRADITIONAL,
     PY_SCIENTIFIC,
+    SIZED_ARG,
     commented_keyword_statement,
 )
 
@@ -162,6 +163,7 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Uses '#' for line-level literature; multi-line literature
     # (docstrings) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "line_exclusive",
+    "scarcity_bounds_dialect": "python",
     # Local receiver types for the call resolver (`app = FastAPI()` -> `app.post()`
     # is FastAPI.post). A top-level helper flag, not a `rules` pattern (#2806).
     "calls_out_receiver_types": True,
@@ -633,7 +635,14 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(r"\b(ctypes\.POINTER|c_void_p|byref)\b"),
         # 36. memory_alloc (Manual Memory Management)
-        "memory_alloc": None,  # Managed by GC.
+        # #12170 (ruling 2026-12-27): a buffer or capacity-sized request is a site even under a garbage collector: bytearray(n), mmap,
+        # shared memory, ctypes buffers and resize, a pre-sized list. Plain objects, `object.__new__` and `array.array` are not.
+        "memory_alloc": re.compile(
+            r"\bbytearray[ \t]*\("
+            + SIZED_ARG
+            + r"|\bmmap\.mmap[ \t]*\(|\bSharedMemory[ \t]*\(|\bcreate_(?:string|unicode)_buffer[ \t]*\(|\bctypes\.resize[ \t]*\("
+            r"|\[(?:0|None)\][ \t]*\*[ \t]*\w"
+        ),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
@@ -642,6 +651,13 @@ DEFINITION: dict[str, Any] = {
             r"\b(logging|logger|structlog|sentry_sdk|datadog|loguru)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
             r"|\b_?log(?:ger)?\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
             r"|\b(?:LOG|LOGGER)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
+            # #12194: any logger-named receiver, a chained `getLogger(..)`, the syslog module, prometheus_client metrics
+            # (`.labels(..).inc()`) and OpenTelemetry spans (library ruling 2026-12-27).
+            r"|\b\w{0,30}(?:logger|Logger|LOGGER)\.(?:info|error|warn|warning|debug|trace|log|exception|critical|fatal)\b"
+            r"|\bgetLogger\([^()\n]{0,80}\)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
+            r"|\bsyslog\.syslog\b"
+            r"|\.[ \t]*(?:inc|dec|observe)[ \t]*\("
+            r"|\b(?:start_as_current_span|start_span)\b|\.[ \t]*(?:add_event|record_exception)[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(_DEBUG_PRINTS),
@@ -805,8 +821,10 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:ParseFromString|SerializeToString)\("
             r"|\bjson_format\.(?:MessageToJson|MessageToDict|Parse|ParseDict)\b"
             r"|\b(?:pickle|marshal)\.(?:loads?|dumps?)\b"
-            r"|\bpickle\.Unpickler\b"
+            r"|\bpickle\.(?:Unpickler|Pickler)\b"
             r"|\bast\.literal_eval\b"
+            r"|\b(?:tomllib|toml|plistlib|msgpack|xmltodict)\.(?:loads?|dumps?|parse|unparse|packb|unpackb|readPlist|writePlist)\b"
+            r"|\bjson\.JSON(?:Decoder|Encoder)\b|\.[ \t]*writerows?[ \t]*\("
         ),
         # regex_execution (#8858): the module-level re.* calls, plus the same
         # operations run as a method on a compiled pattern (PAT.finditer(s)).

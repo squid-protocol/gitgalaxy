@@ -355,10 +355,24 @@ FAULT_OPS = ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "DELETE", "START")
 
 
 # #5857: a DL/I call a fault run may fail, and the statuses ggdli.c / DetDli model (IBM, IMS Messages and Codes,
-# "DL/I status codes"); a get-hold counts as its get. FW is not one (#11415): IBM's FW page (IMS 15.4, msgs/fw) documents it
-# for a BMP's buffers, DEDB, MSDB and DEQ calls, not for a CICS task's calls on a full-function database.
+# "DL/I status codes"); a get-hold counts as its get.
 DLI_FAULT_FUNCTIONS = ("GU", "GN", "GNP", "ISRT", "REPL", "DLET", "CHKP")
 DLI_FAULT_STATUSES = ("GA", "GK", "GE", "GB", "GP", "II", "DJ", "DA", "AC", "AJ", "AK", "AD", "AM")
+# FW is a warning, not a failure: the call IS performed and, if it would have answered blank, answers FW instead. IBM (IMS
+# Version 9, Application Programming: EXEC DLI Commands for CICS and IMS, SC18-7811-04, "Specifying the DL/I Interface Block
+# (DIB)", DIBSTAT): "FW  For GU, GN, GNP, DLET, REPL, ISRT, and POS commands. More buffer space is required than normally
+# allowed", among "the only status codes returned to your program" (a CICS program included). The page IMS 15.4 msgs/fw adds
+# that it warns of a shortage and that an FR may follow. That the command completed is an ASSUMPTION (register I5).
+DLI_WARNING_FUNCTIONS = ("GU", "GN", "GNP", "ISRT", "REPL", "DLET")  # POS is not modelled
+DLI_WARNING_STATUSES = ("FW",)
+
+
+def dli_fault_ok(op: str, status: str) -> bool:
+    """Whether a DL/I fault plan may plant `status` on `op`: a failure status on any database call (or CHKP), or a
+    warning status on a call IBM documents it for."""
+    return (op in DLI_FAULT_FUNCTIONS and status in DLI_FAULT_STATUSES) or (
+        op in DLI_WARNING_FUNCTIONS and status in DLI_WARNING_STATUSES
+    )
 
 
 def fault_plan(fault: dict[str, Any]) -> str:
@@ -368,7 +382,7 @@ def fault_plan(fault: dict[str, Any]) -> str:
     lines = []
     for f in fault.get("plan", []):
         if f.get("dd") == "DLI":
-            if f["op"] not in DLI_FAULT_FUNCTIONS or str(f["status"]) not in DLI_FAULT_STATUSES:
+            if not dli_fault_ok(f["op"], str(f["status"])):
                 raise ValueError(f"fault {fault['name']}: bad DL/I function / status {f}")
             lines.append(f"# DLI {f['op']} {'*' if f.get('nth', 1) == '*' else int(f.get('nth', 1))} {f['status']}")
             continue
@@ -1024,8 +1038,12 @@ def compare_one_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes],
             # #4765: every occurrence of a table a field of its own, named by its subscripts (the bytes past the first
             # were compared before only as "bytes outside the layout"); a file's record is compared whole, every
             # occurrence, whatever an OCCURS DEPENDING ON count says: the bytes are the file's
-            fields = layout_fields(corpus, spec["copybook"], spec.get("record"), occurrences=True)
             reclen = spec["reclen"]
+            if "copybook" in spec:
+                fields = layout_fields(corpus, spec["copybook"], spec.get("record"), occurrences=True)
+            else:  # #12139: no copybook lays the record out (a utility's copy), so its bytes are one text field
+                fields = [{"name": "RECORD", "offset": 0, "bytes": reclen, "pic": f"X({reclen})", "usage": None,
+                           "sign_separate": False}]  # fmt: skip
             if spec.get("organization") == "relative":  # #11410: each record is its four-digit slot, then the record
                 fields = [{"name": "RELATIVE-SLOT", "offset": 0, "bytes": 4, "pic": "9(4)", "usage": None,
                            "sign_separate": False}] + [{**f, "offset": f["offset"] + 4} for f in fields]  # fmt: skip

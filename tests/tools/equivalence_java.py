@@ -971,6 +971,7 @@ def linked_programs(case: dict[str, Any], corpus: Path, project: Path, sources: 
         kept = project.parent / GENERATED_KEEP / rel
         stub = (kept if kept.is_file() else project / "src/main/java" / PKG_DIR / rel).read_text(encoding="utf-8")
         r = P.translate(common.program_file(case, corpus, extra["program_source"]), dirs, stub, PKG, P.estate_files(project), project,
+                        typed=True, groups=True,  # #10822: the product default, as det_port translates its callees
                         options=common.effective_options(case, program=extra["program"]).layers,
                         layouts=common.engine_layouts(project, corpus, extra["program_source"]))  # fmt: skip
         out = work / "linked" / rel

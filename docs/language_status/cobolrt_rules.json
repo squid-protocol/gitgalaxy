@@ -62,6 +62,9 @@
   "idcams": {
    "title": "IBM z/OS DFSMS Access Method Services Commands",
    "number": "SC23-6846-60"
+  },
+  "ims-execdli": {
+   "title": "IBM IMS Version 9 Application Programming: EXEC DLI Commands for CICS and IMS (SC18-7811-04; Version 8 words it alike)"
   }
  },
  "options": {
@@ -4683,6 +4686,26 @@
    "options": [],
    "register": [
     "I3"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DLI-FAULT-WARNING",
+   "family": "DLI",
+   "title": "A planned DL/I FW (a warning, not a failure) is performed: the call runs as it would, and a call that answered blank answers FW instead",
+   "methods": [
+    "call",
+    "callRun"
+   ],
+   "ibm": {
+    "doc": "ims-execdli",
+    "section": "Specifying the DL/I Interface Block (DIB): Status Codes (DIBSTAT)"
+   },
+   "ibm_note": "IBM (IMS V9 Application Programming: EXEC DLI Commands for CICS and IMS, \"Specifying the DL/I Interface Block (DIB)\"): \"FW  For GU, GN, GNP, DLET, REPL, ISRT, and POS commands. More buffer space is required than normally allowed.\" and \"These DIBSTAT status codes indicate exceptional conditions, and are the only status codes returned to your program. All other status codes indicate error conditions and cause your transaction or batch program to abnormally terminate\": FW is one a CICS program receives, with no database or region qualifier. IMS 15.4 (component codes, FW) adds that IMS \"returns this status code to warn you that you might be running out of buffer space\" and that \"An FR status code might be imminent\". ASSUMED: that the command completed (IBM calls FW a warning but does not say so in as many words), that a call which earned another status (GE, GB, ...) keeps it, and that POS and CHKP are not planted. Without the FW the injector could not tell COPAUA0C's `88 STATUS-OK VALUE '  ', 'FW'` from a status-OK of blank alone (#11193).",
+   "options": [],
+   "register": [
+    "I5"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

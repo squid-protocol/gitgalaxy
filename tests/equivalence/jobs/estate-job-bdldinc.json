@@ -1,0 +1,11 @@
+{
+ "kind": "job",
+ "job": "BDLDINC",
+ "corpus": "estate-crucible",
+ "notes": "BDLD job BDLDINC (#12139): its one step, an IEBGENER copy of PROD.BDLD.ERRMSG to SYSOUT, run as its lowered program case. The estate ships no PROD.BDLD.ERRMSG and no JCL or program states its format: the 5 records and their length of 80 are MADE UP.",
+ "steps": [
+  {
+   "case": "est-bdld-gener-bdldinc"
+  }
+ ]
+}

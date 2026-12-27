@@ -148,6 +148,28 @@ fix leaves the mechanism tested in the forms real code uses most.
   patterns as commands and swallows the command after `;` (#10537); Erlang keeps `-ifdef` / `-endif` as siblings of the
   forms between them (#10589); `scss` turns `@use "x" with (...)` into an ERROR (blank the block, same length, #10808).
 
+- A fixture under a directory named `freetype/` or `vendor/` is vendored and never scanned: the edge never appears
+  (#11793, #12015).
+- `graph_shapes.py <lang>` does not check a catalog case's `shape`; run `test_graph_shapes.py` after adding one, with
+  `-k "CALL-JS or CALL-TS or IMP-JS or IMP-TS"` rather than `-k "JS or TS"` (matches far more, over 10 min) (#11889,
+  #11917).
+- A receiver-typing fixture puts the namesake distractor in a file sorting before the right one (`motor.rs` before
+  `pump.rs`), or a wrong name-only link passes (#11940).
+- A Zig call through an import const links only when the const is named like its file (CALL-ZIG-048): name fixtures so
+  (#12025).
+- A resolved import never reaches `edge_data` if the statistical auditor excluded the target: check `excluded_artifacts`
+  before debugging the resolver (#11978).
+- A dotted import can name a repo file under a device's install path (`lib.logging`): check every part before calling a
+  module outside (#11853).
+- A call-pair count can move with no edge added (a self-recursion reading turns external once the receiver is known
+  outside): diff `fcall_rate_data` / `fcall_external` / `fcall_data` from two `--db-only` scans (#11866).
+- `call_graph_accuracy.py` has no `--lang` option (#11886).
+- The selfscan venv's parser pack is older than the CI pin and reports false Zig / Fortran / Tcl / Rust-import failures
+  and doom-rosetta callgraph drift: `pip install --target <scratch>/pack -r ci/requirements/treesitter.txt` and put it
+  first on `PYTHONPATH` (#11886, #12086).
+- `pr_gates.py` overwrites `PYTHONPATH`, so that `--target` pack has no effect there: use a scratch venv whose `.pth`
+  puts the pinned pack first (#12015).
+
 ## Filing
 
 - A new gap goes onto the open issue for its mechanism, as one checklist line, and its catalog case gets that issue

@@ -22,6 +22,7 @@
    "writer": "gemini-4-neon-high",
    "found": 42,
    "total": 75,
+   "pr": 12307,
    "rules_sha": "017381bfe2",
    "set_sha256": "9f5d8dc0c566c84f27ab4d9d87180437a64e0dc55e5932e5adf767d30802dd19",
    "note": "Rules as on main, no rule change. 0 of 48 lookalikes counted. The answer files also hold two neighbouring families; only this family's items were scored and committed, unedited. Set hash is over the two whole answer files, joined. The writer's brief predates the 12-27 border rulings."

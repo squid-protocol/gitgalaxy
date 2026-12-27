@@ -3140,6 +3140,14 @@ def test_detector_ts_js_def_shape_separates_bindings_members_and_signatures():
         ("const api = {\n  ...base,\n  run() {\n    return 1;\n  },\n};\n", "member"),
         ("const api = freeze({\n  run() {\n    return 1;\n  },\n});\n", "member"),
         ("import api from './a';\napi.run = function () {\n  return 1;\n};\n", "member"),
+        # #11127: a literal another object holds under a key is reached through that key only
+        ("exports.math = {\n  run() {\n    return 1;\n  },\n};\n", "member:.math"),
+        ("module.exports.math = {\n  run: () => {\n    return 1;\n  },\n};\n", "member=>.math"),
+        ("const m = exports.math = {\n  run() {\n    return 1;\n  },\n};\n", "member:.math"),
+        ("exports.math = exports.math || {\n  run() {\n    return 1;\n  },\n};\n", "member:.math"),
+        ("export default {\n  math: {\n    run() {\n      return 1;\n    },\n  },\n};\n", "member:.math"),
+        # `module.exports` itself is the module, however often it is assigned
+        ("module.exports = {\n  run() {\n    return 1;\n  },\n};\nmodule.exports = x;\n", "member"),
     ],
 )
 def test_detector_ts_js_member_names_its_local_object_10124(lang, code, expected):

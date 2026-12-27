@@ -5633,6 +5633,13 @@ _TS_JS_LITERAL_DECL = re.compile(r"(?<![.\w$])(?:const|let|var)[ \t]+([A-Za-z_$]
 _TS_JS_DEFAULT_LITERAL = re.compile(r"(?<![.\w$])export[ \t]{1,40}default\s{0,40}\{")
 # #11127: `module.exports = {` -- the literal a `require` of the file stands for, its members owned by `=`
 _TS_JS_CJS_LITERAL = re.compile(r"(?<![.\w$])module[ \t]{0,40}\.[ \t]{0,40}exports[ \t]{0,40}=(?![=>])\s{0,40}\{")
+# #11127: `exports.math = {` / `{ math: {` -- a literal another object holds under a key: its members are reached
+# through that key only, so none is an export of the module. `module.exports = {` is the module itself.
+_TS_JS_PROPERTY_LITERAL = re.compile(
+    r"(?:\.[ \t]{0,40}(?!(?<=module\.)exports\b)(?P<prop>[A-Za-z_$][\w$]*)\s{0,40}=\s{0,40}"
+    r"(?:[\w$.]{1,80}\s{0,40}(?:\|\||\?\?)\s{0,40})?"
+    r"|[{,]\s{0,40}(?P<key>[A-Za-z_$][\w$]*)\s{0,40}:\s{0,40})\Z"
+)
 _TS_JS_CJS_ASSIGN = re.compile(r"(?<![.\w$])module[ \t]{0,40}\.[ \t]{0,40}exports[ \t]{0,40}=(?![=>])")
 _TS_JS_DECL_BEFORE = re.compile(r"(?<![.\w$])(?:const|let|var|function|class)\s+(?:\*\s*)?$")
 _TS_JS_PATTERN_BEFORE = re.compile(r"(?<![.\w$])(?:import|const|let|var)(?![\w$])[^;=]*$")
@@ -5762,7 +5769,8 @@ class _TsJsObjectOwners:
         return all(block < at < close for at in uses)
 
     def shape(self, name_start: int, name_end: int) -> str:
-        """`member:obj`, `member=>obj` (an arrow), or plain `member` when the object is unknown."""
+        """`member:obj`, `member=>obj` (an arrow), or plain `member` when the object is unknown. A literal another
+        object holds under a key (`exports.math = {..}`) records `.math`, which no receiver name can equal."""
         safe = self.safe
         head_start = max(0, name_start - 200)
         owner = None
@@ -5778,6 +5786,11 @@ class _TsJsObjectOwners:
                 self.spread[brace] = "..." in _depth_zero(safe[brace + 1 : self.closes.get(brace, brace + 1)])
             if owner and self.spread[brace]:
                 owner = None  # a spread may replace the member
+        if brace >= 0 and brace not in self.literals:
+            held = _TS_JS_PROPERTY_LITERAL.search(safe, max(0, brace - 200), brace)
+            if held:
+                owner = "." + (held.group("prop") or held.group("key"))
+                return f"member=>{owner}" if _TS_JS_ARROW_VALUE.match(safe, name_end) else f"member:{owner}"
         # `default` is a keyword no file can rebind, so the export's own literal needs no binding check
         if not owner or (brace not in self.default_literals and not self._bound_once(owner)):
             return "member"

@@ -3148,6 +3148,7 @@ def test_detector_ts_js_def_shape_separates_bindings_members_and_signatures():
         ("export default {\n  math: {\n    run() {\n      return 1;\n    },\n  },\n};\n", "member:.math"),
         # `module.exports` itself is the module, however often it is assigned
         ("module.exports = {\n  run() {\n    return 1;\n  },\n};\nmodule.exports = x;\n", "member"),
+        ("module.exports = exports.default = {\n  run() {\n    return 1;\n  },\n};\n", "member"),
     ],
 )
 def test_detector_ts_js_member_names_its_local_object_10124(lang, code, expected):

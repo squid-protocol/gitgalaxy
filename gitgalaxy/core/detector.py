@@ -5640,6 +5640,8 @@ _TS_JS_PROPERTY_LITERAL = re.compile(
     r"(?:[\w$.]{1,80}\s{0,40}(?:\|\||\?\?)\s{0,40})?"
     r"|[{,]\s{0,40}(?P<key>[A-Za-z_$][\w$]*)\s{0,40}:\s{0,40})\Z"
 )
+# `module.exports = exports.default = {`: a chain that starts at the module hands it the literal
+_TS_JS_CJS_CHAINED = re.compile(r"module\.exports[ \t]{0,40}=\s{0,40}[A-Za-z_$][\w$]{0,80}\Z")
 _TS_JS_CJS_ASSIGN = re.compile(r"(?<![.\w$])module[ \t]{0,40}\.[ \t]{0,40}exports[ \t]{0,40}=(?![=>])")
 _TS_JS_DECL_BEFORE = re.compile(r"(?<![.\w$])(?:const|let|var|function|class)\s+(?:\*\s*)?$")
 _TS_JS_PATTERN_BEFORE = re.compile(r"(?<![.\w$])(?:import|const|let|var)(?![\w$])[^;=]*$")
@@ -5788,7 +5790,7 @@ class _TsJsObjectOwners:
                 owner = None  # a spread may replace the member
         if brace >= 0 and brace not in self.literals:
             held = _TS_JS_PROPERTY_LITERAL.search(safe, max(0, brace - 200), brace)
-            if held:
+            if held and not _TS_JS_CJS_CHAINED.search(safe, max(0, held.start() - 160), held.start()):
                 owner = "." + (held.group("prop") or held.group("key"))
                 return f"member=>{owner}" if _TS_JS_ARROW_VALUE.match(safe, name_end) else f"member:{owner}"
         # `default` is a keyword no file can rebind, so the export's own literal needs no binding check

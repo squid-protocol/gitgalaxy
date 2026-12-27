@@ -405,6 +405,57 @@ function Get-Thing {
 """
 
 [[case]]
+id = "IMP-PS-035"
+kind = "import"
+title = "Dot-sourcing in a block on one line"
+shape = "import:dot-source+in-if+relative"
+status = "supported"
+expect = ["main.ps1 -> lib.ps1"]
+[case.files]
+"main.ps1" = """
+if ($true) { . ./lib.ps1 }
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-036"
+kind = "import"
+title = "Dot-sourcing after another statement on one line"
+shape = "import:dot-source+relative"
+status = "supported"
+expect = ["main.ps1 -> lib.ps1"]
+[case.files]
+"main.ps1" = """
+$x = 1; . ./lib.ps1
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-037"
+kind = "import"
+title = "A dot-source written inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+Write-Host 'run; . ./lib.ps1'
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
 id = "CALL-PS-001"
 kind = "call"
 title = "A Verb-Noun command inside a function"

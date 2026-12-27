@@ -620,3 +620,13 @@ def test_powershell_branch_is_a_statement_not_a_type_or_cmdlet_8903(src, n):
 )
 def test_powershell_closures_are_scriptblock_values_8903(src, n):
     assert len(POWERSHELL_RULES["closures"].findall(src)) == n
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["if ($x) { . ./lib.ps1 }", "$x = 1; . ./lib.ps1", "try { Import-Module ./lib.ps1 } catch {}"],
+)
+def test_powershell_dependency_capture_after_a_statement_or_brace_on_one_line(line):
+    """#10715: the edge capture was anchored to the line start."""
+    match = POWERSHELL_RULES["_dependency_capture"].search(line)
+    assert match and "./lib.ps1" in match.groups()

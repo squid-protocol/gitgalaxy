@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "tests/tools"))
 sys.path.insert(0, str(ROOT))
 
 import equivalence_forged_spring  # noqa: E402
+import equivalence  # noqa: E402
 import equivalence_forged_utility  # noqa: E402
 import mainframe_corpus  # noqa: E402
 
@@ -96,3 +97,12 @@ def test_the_spool_file_bdldincs_copy_goes_to_is_compared(tmp_path, spooled, sta
     run = {"datasets_by_job": {m: {entry["job"]: got} for m in ("strict", "skip")}}
     (row,) = equivalence_forged_spring.compare_final(spec, tmp_path, run)
     assert [row["modes"][m]["status"] for m in ("strict", "skip")] == [status, status]
+
+
+def test_a_record_with_no_copybook_is_compared_byte_for_byte(tmp_path):
+    """#12139: BDLDINC's SYSUT2 has no layout; one wrong byte in it, or a record short, still fails the step."""
+    case = json.loads((ROOT / "tests/equivalence/est-bdld-gener-bdldinc/case.json").read_text(encoding="utf-8"))
+    cobol = {"SYSUT2": b"a" * 80 + b"b" * 80}
+    for java, equal in ((cobol["SYSUT2"], True), (b"a" * 80 + b"b" * 79 + b"c", False), (b"a" * 80, False)):
+        run = equivalence.compare_one_run(case, tmp_path, cobol, {"SYSUT2": java}, None)
+        assert run["ok"] is equal

@@ -16,7 +16,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | CICS: EXEC CICS data movement | `cics/CommareaBinding.java`, `cics/DetCics.java`, `cics/DetJustify.java` | 27 | yes |
 | SQL: embedded SQL | `sql/DetSql.java` | 14 | yes |
 | LE: Language Environment callable services | `le/Ceecond.java`, `le/Ceencod.java`, `le/Ceedate.java`, `le/Ceedatm.java`, `le/Ceedays.java`, `le/Ceedywk.java`, `le/Ceegmt.java`, `le/Ceegmto.java`, `le/Ceeisec.java`, `le/Ceeloct.java`, `le/Ceeqcen.java`, `le/Ceeseci.java`, `le/Ceesecs.java`, `le/Ceeutc.java`, `le/Cobdatft.java`, `le/Dsntiac.java`, `le/LeTime.java`, `le/Mvswait.java`, `le/Zuidstck.java` | 24 | yes |
-| DLI: IMS DL/I database calls | `dli/DetDli.java` | 17 | yes |
+| DLI: IMS DL/I database calls | `dli/DetDli.java` | 18 | yes |
 | MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 18 | yes |
 | DATA: items and storage | `Field.java`, `Storage.java`, `Lossless.java`, `Figurative.java`, `Hole.java`, `RuleTelemetry.java`, `CobolProfile.java`, `CobolRuntime.java` | 5 | yes |
 | SORT: SORT / MERGE and collating sequences | `Sort.java`, `SortSpec.java` | 7 | yes |
@@ -28,7 +28,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | PDF: TXT2PDF step (job harness) | `job/Txt2pdf.java` | 2 | yes |
 | FTP: Batch FTP step (job harness) | `job/FtpSend.java` | 2 | yes |
 
-235 rules: 107 MATCHED, 29 DIFFERS, 14 REFUSED, 85 ASSUMED; 0 measured on z/OS (#4702).
+236 rules: 107 MATCHED, 29 DIFFERS, 14 REFUSED, 86 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -50,6 +50,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 - `mq-dev`: IBM MQ 9.4 Developing Applications (syncpoints in CICS applications)
 - `cics-ap`: IBM CICS Transaction Server for z/OS 6.x Application Programming (designing applications for CICS)
 - `idcams`: IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60
+- `ims-execdli`: IBM IMS Version 9 Application Programming: EXEC DLI Commands for CICS and IMS (SC18-7811-04; Version 8 words it alike)
 
 ## Options
 
@@ -307,6 +308,7 @@ A batch DL/I program's CALL 'CBLTDLI' through a DB PCB on a stated database: the
 | RT-DLI-SCHD | EXEC DLI SCHD PSB under CICS: the databases load at the first SCHD, the PSB's PCBs start with no position, DIBSTAT blank; a PSB already scheduled is TC (with NODHABEND), else refused; a planned TC (#5233) schedules the PSB first; at most 2500 database PCBs in a PSB, one more refused | `ims-apis` EXEC DLI SCHD / TERM | - | I5 (REFUSED) | ASSUMED | uncalibrated |
 | RT-DLI-TERM | EXEC DLI TERM: the scheduled PSB is released (the databases keep what was written), DIBSTAT blank; a TERM with no PSB scheduled is refused | `ims-apis` EXEC DLI SCHD / TERM | - | I5 (REFUSED) | ASSUMED | uncalibrated |
 | RT-DLI-FAULT-INJECTION | A planned DL/I fault (# DLI FUNCTION NTH\|* STATUS; a get-hold counts as its get) replaces that call's execution, the PCB answering the status as for any status it names | `ims-ap` Specifying the DB PCB mask | - | I3 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-DLI-FAULT-WARNING | A planned DL/I FW (a warning, not a failure) is performed: the call runs as it would, and a call that answered blank answers FW instead | `ims-execdli` Specifying the DL/I Interface Block (DIB): Status Codes (DIBSTAT) | - | I5 (REFUSED) | ASSUMED | uncalibrated |
 
 ## MQ: IBM MQ (MQI from CICS and batch)
 

@@ -1,5 +1,5 @@
 {
- "commit": "0fadf1f5c",
+ "commit": "96b5c5dd9",
  "components": {
   "capabilities": {
    "groups": [
@@ -242,7 +242,7 @@
      "have": "batch CBLTDLI / CEETDLI, CICS EXEC DLI, IMS TM slice 1 (I/O & TP PCBs)",
      "name": "IMS DL/I & TM",
      "note": "",
-     "of": 17,
+     "of": 18,
      "state": "partial",
      "unit": "rules match IBM"
     },
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 235
+    "of": 236
    }
   },
   "cics": {
@@ -436,7 +436,7 @@
      "MATCHED": 4
     },
     "DLI": {
-     "ASSUMED": 12,
+     "ASSUMED": 13,
      "DIFFERS": 2,
      "MATCHED": 3
     },
@@ -503,9 +503,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 235,
+   "rules": 236,
    "status": {
-    "ASSUMED": 85,
+    "ASSUMED": 86,
     "DIFFERS": 29,
     "MATCHED": 107,
     "REFUSED": 14
@@ -1366,7 +1366,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T17:54:42Z",
+  "as_of": "2026-12-27T17:59:36Z",
   "core": {
    "closed": 306,
    "open": 59,

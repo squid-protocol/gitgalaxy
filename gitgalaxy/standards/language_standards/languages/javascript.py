@@ -208,6 +208,7 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Uses '//' for line-level literature; multi-line literature
     # (/* */) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "standard_block",
+    "scarcity_bounds_dialect": "javascript",
     # import-graph precision: a BARE specifier (`ejs`, `redis`, `zod/mini`, `node:fs`)
     # names a package, resolved from node_modules or a workspace -- never the local
     # file that happens to share its name (express's test/acceptance/ejs.js, zod's

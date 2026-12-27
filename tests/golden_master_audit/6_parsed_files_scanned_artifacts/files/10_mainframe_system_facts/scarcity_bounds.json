@@ -1,0 +1,757 @@
+{
+  "groups": {
+    "cpp/NVDA": {
+      "cpp/NVDA/braille.py": [
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 3045,
+          "Literal": "config.conf[\"braille\"][\"messageTimeout\"] * 1000",
+          "Symbolic": true
+        }
+      ],
+      "cpp/NVDA/core.py": [
+        {
+          "Construct": "socket.setdefaulttimeout",
+          "Kind": "timeout",
+          "Line": 746,
+          "Literal": "10",
+          "Symbolic": false
+        }
+      ]
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": [
+        {
+          "Construct": "make(chan)",
+          "Kind": "queue",
+          "Line": 48,
+          "Literal": "1",
+          "Symbolic": false
+        },
+        {
+          "Construct": "make(chan)",
+          "Kind": "queue",
+          "Line": 59,
+          "Literal": "1",
+          "Symbolic": false
+        }
+      ]
+    },
+    "go/core": {
+      "go/core/mgc.go": [
+        {
+          "Construct": "make(chan)",
+          "Kind": "queue",
+          "Line": 213,
+          "Literal": "2",
+          "Symbolic": false
+        },
+        {
+          "Construct": "make(chan)",
+          "Kind": "queue",
+          "Line": 1672,
+          "Literal": "1",
+          "Symbolic": false
+        }
+      ],
+      "go/core/server.go": [
+        {
+          "Construct": "SetReadDeadline",
+          "Kind": "timeout",
+          "Line": 500,
+          "Literal": "deadline time.Time",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetReadDeadline",
+          "Kind": "timeout",
+          "Line": 501,
+          "Literal": "deadline",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetWriteDeadline",
+          "Kind": "timeout",
+          "Line": 504,
+          "Literal": "deadline time.Time",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetWriteDeadline",
+          "Kind": "timeout",
+          "Line": 505,
+          "Literal": "deadline",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetReadDeadline",
+          "Kind": "timeout",
+          "Line": 773,
+          "Literal": "aLongTimeAgo",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetReadDeadline",
+          "Kind": "timeout",
+          "Line": 1017,
+          "Literal": "hdrDeadline",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetWriteDeadline",
+          "Kind": "timeout",
+          "Line": 1020,
+          "Literal": "time.Now().Add(d)",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetReadDeadline",
+          "Kind": "timeout",
+          "Line": 1075,
+          "Literal": "wholeReqDeadline",
+          "Symbolic": true
+        },
+        {
+          "Construct": "time.Sleep",
+          "Kind": "timeout",
+          "Line": 1835,
+          "Literal": "rstAvoidanceDelay",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetReadDeadline",
+          "Kind": "timeout",
+          "Line": 1953,
+          "Literal": "dl",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetWriteDeadline",
+          "Kind": "timeout",
+          "Line": 1954,
+          "Literal": "dl",
+          "Symbolic": true
+        },
+        {
+          "Construct": "SetReadDeadline",
+          "Kind": "timeout",
+          "Line": 2125,
+          "Literal": "time.Now().Add(d)",
+          "Symbolic": true
+        },
+        {
+          "Construct": "make(chan)",
+          "Kind": "queue",
+          "Line": 2256,
+          "Literal": "1",
+          "Symbolic": false
+        },
+        {
+          "Construct": "time.NewTimer",
+          "Kind": "timeout",
+          "Line": 3210,
+          "Literal": "nextPollInterval()",
+          "Symbolic": true
+        },
+        {
+          "Construct": "time.Sleep",
+          "Kind": "timeout",
+          "Line": 3486,
+          "Literal": "tempDelay",
+          "Symbolic": true
+        },
+        {
+          "Construct": "make(chan)",
+          "Kind": "queue",
+          "Line": 3825,
+          "Literal": "1",
+          "Symbolic": false
+        },
+        {
+          "Construct": "context.WithTimeout",
+          "Kind": "timeout",
+          "Line": 3946,
+          "Literal": "h.dt",
+          "Symbolic": true
+        },
+        {
+          "Construct": "make(chan)",
+          "Kind": "queue",
+          "Line": 3956,
+          "Literal": "1",
+          "Symbolic": false
+        }
+      ]
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": [
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 141,
+          "Literal": "csiTimeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 143,
+          "Literal": "*pluginClientTimeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "context.WithTimeout",
+          "Kind": "timeout",
+          "Line": 146,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "context.WithTimeout",
+          "Kind": "timeout",
+          "Line": 178,
+          "Literal": "csiTimeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "context.WithTimeout",
+          "Kind": "timeout",
+          "Line": 215,
+          "Literal": "csiTimeout",
+          "Symbolic": true
+        }
+      ],
+      "go/kubernetes/proxier.go": [
+        {
+          "Construct": "Timeout",
+          "Kind": "timeout",
+          "Line": 854,
+          "Literal": "uint32(svcInfo.StickyMaxAgeSeconds())",
+          "Symbolic": true
+        },
+        {
+          "Construct": "Timeout",
+          "Kind": "timeout",
+          "Line": 911,
+          "Literal": "uint32(svcInfo.StickyMaxAgeSeconds())",
+          "Symbolic": true
+        },
+        {
+          "Construct": "Timeout",
+          "Kind": "timeout",
+          "Line": 1020,
+          "Literal": "uint32(svcInfo.StickyMaxAgeSeconds())",
+          "Symbolic": true
+        },
+        {
+          "Construct": "Timeout",
+          "Kind": "timeout",
+          "Line": 1145,
+          "Literal": "uint32(svcInfo.StickyMaxAgeSeconds())",
+          "Symbolic": true
+        }
+      ],
+      "go/kubernetes/replica_set.go": [
+        {
+          "Construct": "make(chan)",
+          "Kind": "queue",
+          "Line": 720,
+          "Literal": "diff",
+          "Symbolic": true
+        },
+        {
+          "Construct": "batchSize",
+          "Kind": "iteration",
+          "Line": 890,
+          "Literal": "min(remaining, initialBatchSize)",
+          "Symbolic": true
+        },
+        {
+          "Construct": "make(chan)",
+          "Kind": "queue",
+          "Line": 891,
+          "Literal": "batchSize",
+          "Symbolic": true
+        }
+      ]
+    },
+    "java/selenium_grid_session_queue": {
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": [
+        {
+          "Construct": "readTimeout",
+          "Kind": "timeout",
+          "Line": 91,
+          "Literal": "sessionRequestTimeout",
+          "Symbolic": true
+        }
+      ]
+    },
+    "java/springboot": {
+      "java/springboot/SpringApplication.java": [
+        {
+          "Construct": "Thread.sleep",
+          "Kind": "timeout",
+          "Line": 1717,
+          "Literal": "Long.MAX_VALUE",
+          "Symbolic": true
+        }
+      ]
+    },
+    "javascript/jquery": {
+      "javascript/jquery/ajax.js": [
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 694,
+          "Literal": "s.timeout",
+          "Symbolic": true
+        }
+      ],
+      "javascript/jquery/deferred.js": [
+        {
+          "Construct": "maxDepth",
+          "Kind": "iteration",
+          "Line": 103,
+          "Literal": "0",
+          "Symbolic": false
+        }
+      ]
+    },
+    "javascript/threejs": {
+      "javascript/threejs/WebGLRenderer.js": [
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 1514,
+          "Literal": "10",
+          "Symbolic": false
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 1530,
+          "Literal": "10",
+          "Symbolic": false
+        }
+      ]
+    },
+    "python/airflow": {
+      "python/airflow/s3.py": [
+        {
+          "Construct": "time.sleep",
+          "Kind": "timeout",
+          "Line": 1507,
+          "Literal": "500",
+          "Symbolic": false
+        }
+      ],
+      "python/airflow/scheduler_job_runner.py": [
+        {
+          "Construct": "check_interval",
+          "Kind": "interval",
+          "Line": 1586,
+          "Literal": "conf.getint(",
+          "Symbolic": true
+        },
+        {
+          "Construct": "time.sleep",
+          "Kind": "timeout",
+          "Line": 1656,
+          "Literal": "min(self._scheduler_idle_sleep_time, next_event or 0)",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 2725,
+          "Literal": "conf.getint(\"scheduler\", \"scheduler_health_check_threshold\")",
+          "Symbolic": true
+        }
+      ]
+    },
+    "python/airflow_ai_providers": {
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": [
+        {
+          "Construct": "time.sleep",
+          "Kind": "timeout",
+          "Line": 466,
+          "Literal": "wait_seconds",
+          "Symbolic": true
+        }
+      ],
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": [
+        {
+          "Construct": "batch_size",
+          "Kind": "iteration",
+          "Line": 184,
+          "Literal": "batch_size",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 253,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 271,
+          "Literal": "timeout",
+          "Symbolic": true
+        }
+      ],
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": [
+        {
+          "Construct": "batch_size",
+          "Kind": "iteration",
+          "Line": 76,
+          "Literal": "batch_size",
+          "Symbolic": true
+        },
+        {
+          "Construct": "batch_size",
+          "Kind": "iteration",
+          "Line": 90,
+          "Literal": "self.batch_size",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 148,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 169,
+          "Literal": "self.timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 209,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 222,
+          "Literal": "self.timeout",
+          "Symbolic": true
+        }
+      ],
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": [
+        {
+          "Construct": "batch_size",
+          "Kind": "iteration",
+          "Line": 79,
+          "Literal": "1",
+          "Symbolic": false
+        }
+      ]
+    },
+    "python/django_db_tests": {
+      "python/django_db_tests/test_iterator.py": [
+        {
+          "Construct": "batch_size",
+          "Kind": "iteration",
+          "Line": 38,
+          "Literal": "3",
+          "Symbolic": false
+        }
+      ]
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_sse.py": [
+        {
+          "Construct": "asyncio.sleep",
+          "Kind": "timeout",
+          "Line": 279,
+          "Literal": "0.3",
+          "Symbolic": false
+        },
+        {
+          "Construct": "time.sleep",
+          "Kind": "timeout",
+          "Line": 286,
+          "Literal": "0.3",
+          "Symbolic": false
+        }
+      ],
+      "python/fastapi/tests/test_stream_cancellation.py": [
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 79,
+          "Literal": "3.0",
+          "Symbolic": false
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 87,
+          "Literal": "3.0",
+          "Symbolic": false
+        }
+      ]
+    },
+    "python/homeassistant_anthropic": {
+      "python/homeassistant_anthropic/coordinator.py": [
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 54,
+          "Literal": "10.0",
+          "Symbolic": false
+        }
+      ]
+    },
+    "python/homeassistant_ble_integrations": {
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": [
+        {
+          "Construct": "TIMEOUT",
+          "Kind": "timeout",
+          "Line": 44,
+          "Literal": "20.0",
+          "Symbolic": false
+        },
+        {
+          "Construct": "asyncio.timeout",
+          "Kind": "timeout",
+          "Line": 79,
+          "Literal": "TIMEOUT",
+          "Symbolic": true
+        }
+      ]
+    },
+    "python/micropython_usb_tls": {
+      "python/micropython_usb_tls/usb_simple_host_pyusb.py": [
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 35,
+          "Literal": "1000",
+          "Symbolic": false
+        }
+      ]
+    },
+    "python/thealgorithms_machine_learning": {
+      "python/thealgorithms_machine_learning/logistic_regression.py": [
+        {
+          "Construct": "max_iterations",
+          "Kind": "iteration",
+          "Line": 112,
+          "Literal": "70000",
+          "Symbolic": false
+        },
+        {
+          "Construct": "max_iterations",
+          "Kind": "iteration",
+          "Line": 140,
+          "Literal": "70000",
+          "Symbolic": false
+        }
+      ],
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": [
+        {
+          "Construct": "batch_size",
+          "Kind": "iteration",
+          "Line": 53,
+          "Literal": "4",
+          "Symbolic": false
+        }
+      ]
+    },
+    "typescript/playwright": {
+      "typescript/playwright/dispatcher.ts": [
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 412,
+          "Literal": "slowMo",
+          "Symbolic": true
+        }
+      ],
+      "typescript/playwright/frames.ts": [
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 1093,
+          "Literal": "timeouts[Math.min(timeoutIndex++, timeouts.length - 1)]",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 1097,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 1563,
+          "Literal": "polling",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 1708,
+          "Literal": "500",
+          "Symbolic": false
+        }
+      ]
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/checker.ts": [
+        {
+          "Construct": "maxDepth",
+          "Kind": "iteration",
+          "Line": 25239,
+          "Literal": "3",
+          "Symbolic": false
+        }
+      ]
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": [
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 153,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 331,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 527,
+          "Literal": "autoOpenTimeMs",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 544,
+          "Literal": "millis",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 573,
+          "Literal": "0",
+          "Symbolic": false
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 574,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 1047,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 1062,
+          "Literal": "timeout",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setInterval",
+          "Kind": "interval",
+          "Line": 1085,
+          "Literal": "interval",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 1112,
+          "Literal": "delay",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 1139,
+          "Literal": "delay",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 1147,
+          "Literal": "value",
+          "Symbolic": true
+        },
+        {
+          "Construct": "timeout",
+          "Kind": "timeout",
+          "Line": 1198,
+          "Literal": "delay",
+          "Symbolic": true
+        },
+        {
+          "Construct": "setInterval",
+          "Kind": "interval",
+          "Line": 1225,
+          "Literal": "1000",
+          "Symbolic": false
+        }
+      ],
+      "typescript/vscode/ipc.ts": [
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 346,
+          "Literal": "0",
+          "Symbolic": false
+        },
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 481,
+          "Literal": "this.timeoutDelay",
+          "Symbolic": true
+        }
+      ],
+      "typescript/vscode/lifecycle.ts": [
+        {
+          "Construct": "setTimeout",
+          "Kind": "timeout",
+          "Line": 238,
+          "Literal": "3000",
+          "Symbolic": false
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "Scarcity Bounds"
+  ]
+}

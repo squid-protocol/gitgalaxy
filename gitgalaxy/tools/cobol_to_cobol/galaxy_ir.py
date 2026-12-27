@@ -88,6 +88,9 @@
 # EngineFile.compiler_options; EngineFile.compiler_option(name) is the effective
 # value, the last card winning): INTDATE, TRUNC, ARITH, NUMPROC ... change what a
 # program computes, so the Java conversion's port tickets carry them.
+# Since #11519, scarcity bounds (scarcity_bound_data, per EngineFile.scarcity_bounds):
+# the numeric or symbolic bounds attached to pools, queues, timeouts, retries,
+# iteration caps and intervals (Go, Java, Python, JavaScript/TypeScript).
 # Since #3455, file definitions: each FILE-CONTROL SELECT's organisation,
 # access mode and keys (file_control_data, per EngineFile.file_control) and each
 # IDCAMS DEFINE CLUSTER / AIX / PATH in JCL (vsam_define_data, per
@@ -737,6 +740,20 @@ class EngineCompilerOption:
 
 
 @dataclass
+class EngineScarcityBound:
+    """One scarcity bound (#11519), from `scarcity_bound_data`: bound kind (pool / queue /
+    timeout / retry / iteration / interval), construct, literal as written, optional unit,
+    whether the bound is symbolic, and line number."""
+
+    bound_kind: str
+    construct: str
+    literal: str
+    unit: str | None
+    symbolic: bool
+    line: int
+
+
+@dataclass
 class EngineFileControl:
     """One FILE-CONTROL SELECT (#3455), from `file_control_data`. `organization`
     is None when the clause is absent (COBOL's default is SEQUENTIAL);
@@ -966,6 +983,7 @@ class EngineFile:
     web_services: list = field(default_factory=list)  # EngineWebService, source order, #3496
     special_names: list = field(default_factory=list)  # EngineSpecialName, source order, #3820
     compiler_options: list = field(default_factory=list)  # EngineCompilerOption, source order, #3828
+    scarcity_bounds: list = field(default_factory=list)  # EngineScarcityBound, source order, #11519
     # #3490: symbolic maps generated from BMS source for COPY members no real
     # copybook answers (EngineFile, file_path `<bms>#<MAPSET>`); never in `files`.
     symbolic_copies: list = field(default_factory=list)
@@ -7758,6 +7776,24 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                         EngineCompilerOption(option=row[1] or "", value=row[2], written=row[3] or "",
                                              line=int(row[4] or 0))
                     )  # fmt: skip
+        # #11519: scarcity bounds (pools, queues, timeouts, retries, iterations, intervals).
+        if _has_table(cur, "scarcity_bound_data"):
+            for row in cur.execute(
+                "SELECT file_id, bound_kind, construct, literal, unit, symbolic, line_number "
+                "FROM scarcity_bound_data WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, id",
+                (repo_name, commit_hash),
+            ):
+                if row[0] in by_id:
+                    by_id[row[0]].scarcity_bounds.append(
+                        EngineScarcityBound(
+                            bound_kind=row[1] or "",
+                            construct=row[2] or "",
+                            literal=row[3] or "",
+                            unit=row[4],
+                            symbolic=bool(row[5]),
+                            line=int(row[6] or 0),
+                        )
+                    )
         # #3452: field-level data movement. A pre-#3452 database has none.
         if _has_table(cur, "data_move_data"):
             texts = (

@@ -183,6 +183,7 @@ Each ruling reads its row's sentence on a case the sentence leaves to judgment; 
 - `listeners`:
   - 2026-12-26 (#12170): waiting for a file descriptor or socket to be ready (epoll_ctl, kevent, selectors.register, NIO register) is events', not listeners'.
   - 2026-12-26 (#12170): installing a shutdown or crash hook (addShutdownHook, panic::set_hook) is a site, like a signal handler.
+  - 2026-12-26 (#12170): assigning a handler property (el.onclick = fn) is a site, as C#'s += is; assigning null is not.
 - `panics_and_aborts`:
   - 2026-12-11 (#8863): a test framework's fatal call that stops the running test (Go t.Fatal, t.Fatalf, t.FailNow, b.Fatal) is a fatal-error call and a site; a check that stops only when it fails is not (the 2026-11-24 ruling on checks stands).
 - `test_skip`:

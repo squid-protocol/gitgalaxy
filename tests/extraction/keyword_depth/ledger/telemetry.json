@@ -23,7 +23,7 @@
    "total": 53,
    "rules_sha": "0eadd00127",
    "set_sha256": "20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88",
-   "pr": null,
+   "pr": 12283,
    "note": "Wave-1 rules as on main, no rule change. 1 of 48 lookalikes counted. The answer files also hold debug_prints and io; only the telemetry items were scored and committed. Set hash is over the two whole answer files, joined."
   }
  ],

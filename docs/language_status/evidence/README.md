@@ -33,7 +33,7 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | [DFSORTST](carddemo-sort-sorttest.md) | carddemo-sort-sorttest | batch | proven, unapproved |  | 2 | 1/1 / 0/0 | - | 0 | - |
 | [DFSORTST](carddemo-sort-tranrept.md) | carddemo-sort-tranrept | batch | proven, unapproved |  | 2 | 1/1 / 0/0 | - | 0 | - |
 | [COTRN02C](carddemo-tranadd.md) | carddemo-tranadd | cics | proven, unapproved |  | 80 | 18/18 / 72/75 | 70/91 / 70/73 | 0 | - |
-| [COTRN00C](carddemo-tranlist.md) | carddemo-tranlist | cics | proven, unapproved |  | 38 | 16/16 / 96/101 | 66/91 / 66/79 | 0 | - |
+| [COTRN00C](carddemo-tranlist.md) | carddemo-tranlist | cics | proven, unapproved |  | 39 | 16/16 / 96/101 | 66/91 / 66/79 | 0 | - |
 | [COTRN01C](carddemo-tranview.md) | carddemo-tranview | cics | proven, unapproved |  | 27 | 9/9 / 23/24 | 67/100 / 67/67 | 0 | - |
 | [CBTRN03C](carddemo-trnrpt.md) | carddemo-trnrpt | batch | proven, unapproved |  | 32 | 26/26 / 81/82 | 68/86 / 68/79 | 0 | - |
 | [COUSR01C](carddemo-useradd.md) | carddemo-useradd | cics | proven, unapproved |  | 28 | 9/9 / 20/21 | 63/98 / 63/64 | 0 | - |

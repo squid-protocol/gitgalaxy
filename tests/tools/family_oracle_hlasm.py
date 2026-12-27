@@ -16,6 +16,9 @@ Readings (written before the first run):
   print           WTO and WTOR (the operator console).
   cast            CVB / CVD (and the Y and G forms) and PACK / UNPK (and the PKA / PKU / UNPKA / UNPKU forms): format conversions.
   bailout         ABEND and EXEC CICS ABEND.
+  pointers        an address constant (#11125): any DC operand of type A or V (`DC A(x)`, `DC 2AL4(x)`, `DC V(x)`) and an `=A(` / `=V(`
+                  literal outside quotes. LA is an address computation the rule does not claim.
+  immutability_locks  a labelled EQU (a read-only assembly-time name) or RSECT (a read-only section); ENTRY and a plain DC are not.
 A program the reader refuses (CardDemo's MVSWAIT) (a continuation with text before column 16 outside EXEC CICS) indexes to nothing and its units are reported as unmatched.
 """
 
@@ -52,6 +55,10 @@ _CICS_IO = re.compile(
 )
 _SQL_NOT_IO = re.compile(r"SQL\s+(?:INCLUDE|DECLARE|WHENEVER|BEGIN\s+DECLARE|END\s+DECLARE)\b", re.I)
 
+_QUOTED = re.compile(r"'[^']*'")
+_ADCON = re.compile(r"(?:\A|,)\s*[0-9]{0,4}[AV](?:L[0-9]{1,2})?\(", re.I)
+_LITERAL_ADCON = re.compile(r"=[0-9]{0,4}[AV](?:L[0-9]{1,2})?\(", re.I)
+
 FAMILIES: tuple[Family, ...] = (
     Family(
         "struct_branch",
@@ -78,6 +85,18 @@ FAMILIES: tuple[Family, ...] = (
         "mutation",
         "storage updated in place: OI / NI / XI (and their Y forms), OC / NC / XC, AP / SP / MP / DP (not a plain store: ST, MVC, MVI, ZAP)",
         "state_mutation",
+    ),
+    Family(
+        "state_pointers",
+        "pointers",
+        "address constants: a DC operand of type A or V, an =A( / =V( literal (not LA)",
+        "pointers",
+    ),
+    Family(
+        "def_freeze_hits",
+        "freeze",
+        "a labelled EQU or RSECT: a name or section that cannot be stored into",
+        "immutability_locks",
     ),
 )
 
@@ -165,6 +184,11 @@ class HlasmOracle:
                 elif re.match(r"CICS\s+ABEND\b", body, re.I):
                     add("bailout", "EXEC CICS ABEND")
                 continue
+            bare = _QUOTED.sub("''", operands)
+            if (op == "DC" and _ADCON.search(bare)) or _LITERAL_ADCON.search(bare):
+                add("pointers", op)
+            if s.label and op in ("EQU", "RSECT"):
+                add("freeze", op)
             if _is_branch(op, operands):
                 add("branch", op)
             elif op in _ACCESS_METHOD and operands and (operands[0].isalpha() or operands[0] in "@#$("):

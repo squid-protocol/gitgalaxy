@@ -845,7 +845,17 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers: Memory Map. Explicit pointer tracking.
         "pointers": re.compile(
             # #2990: EXEC CICS ADDRESS obtains the address of a CICS area (COMMAREA, EIB, CWA).
-            r"\b(?:POINTER|PROCEDURE-POINTER|FUNCTION-POINTER)\b|\bADDRESS\s+OF\b|\bEXEC\s+CICS\s+ADDRESS\b",
+            # #11125: a name is not a pointer (`WS-POINTER`, `CUST-ADDRESS OF REC`), and `[WITH] POINTER idx` in
+            # STRING / UNSTRING is a character position, not an address: a bare POINTER counts only when no
+            # identifier follows it, other than a data clause word.
+            r"(?<![\w'\""
+            + NATIONAL
+            + WIDE_HYPHENS
+            + r"-])(?:(?:PROCEDURE|FUNCTION)-POINTER(?![\w-])|POINTER-(?:32|64)(?![\w-])"
+            r"|POINTER(?![\w-])(?!\s+(?!(?:VALUES?|SYNC|SYNCHRONIZED|TO|IS|REDEFINES|OCCURS|GLOBAL|EXTERNAL|BASED)"
+            r"(?![\w-]))\w)"
+            r"|ADDRESS\s+OF(?![\w-])|EXEC\s+CICS\s+ADDRESS(?![\w-])"
+            r"|SET(?:\s+[\w-]+){1,8}?\s+TO\s+ENTRY(?![\w-]))",
             re.I,
         ),
         # 36. memory_alloc: Manual Memory Management. Heap and CICS allocation.

@@ -19,6 +19,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 18/53 (33%) | - | 12283 |
+| 2026-12-27 | hidden | gemini-4-neon-high | 46/53 (86%) | 20/53 (37%) | 12293 |
 
 ## Cells
 
@@ -29,12 +30,12 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V3 | 7 | 0 | 3 | 4 | 1 |
+| c | 1 | V4 | 7 | 7 | 6 | 8 | 2 |
 | clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V3 | 7 | 0 | 3 | 4 | 0 |
+| cpp | 1 | V4 | 7 | 7 | 6 | 8 | 0 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V3 | 11 | 0 | 7 | 4 | 0 |
+| csharp | 1 | V4 | 11 | 10 | 13 | 8 | 0 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -43,17 +44,17 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 12 | 0 | 8 | 4 | 0 |
+| go | 1 | V4 | 12 | 11 | 15 | 8 | 0 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V3 | 9 | 0 | 5 | 4 | 0 |
-| javascript | 1 | V3 | 6 | 0 | 2 | 4 | 0 |
+| java | 1 | V4 | 9 | 10 | 11 | 8 | 0 |
+| javascript | 1 | V4 | 6 | 6 | 4 | 8 | 0 |
 | jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V3 | 8 | 0 | 4 | 4 | 0 |
+| kotlin | 1 | V4 | 8 | 8 | 8 | 8 | 0 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -63,21 +64,21 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V3 | 7 | 0 | 3 | 4 | 0 |
+| php | 1 | V4 | 7 | 7 | 6 | 8 | 0 |
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V3 | 11 | 0 | 7 | 4 | 0 |
+| python | 1 | V4 | 11 | 11 | 14 | 8 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V3 | 8 | 0 | 4 | 4 | 2 |
-| rust | 1 | V3 | 6 | 0 | 2 | 4 | 0 |
+| ruby | 1 | V4 | 8 | 8 | 6 | 10 | 2 |
+| rust | 1 | V4 | 6 | 6 | 4 | 8 | 0 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V3 | 9 | 0 | 5 | 4 | 0 |
+| swift | 1 | V4 | 9 | 10 | 11 | 8 | 0 |
 | tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | yacc | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -88,18 +89,19 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| declaration | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| file | 1 | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
-| import | . | . | . | . | . | 1 | . | . | 1 | 1 | 1 | . |
-| log | . | . | 3 | 5 | 4 | 1 | . | . | 5 | . | 1 | . |
-| logging | 2 | 2 | . | . | . | . | 3 | 1 | . | 1 | . | 3 |
-| metric | . | . | 2 | 2 | 1 | 1 | . | . | 1 | . | 1 | . |
-| metrics | . | . | . | . | . | . | 1 | . | . | 1 | . | 1 |
-| print | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| string | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | . | 1 | 1 |
+| declaration | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 |
+| file | 2 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | . | 1 | 1 | 2 |
+| import | . | . | . | . | . | 1 | . | . | 2 | 2 | 2 | . |
+| log | 3 | 2 | 3 | 5 | 4 | 1 | 3 | 2 | 5 | 2 | 1 | 3 |
+| logging | 2 | 2 | 3 | 6 | 4 | 1 | 3 | 1 | 5 | 1 | 1 | 3 |
+| math | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| metric | . | . | 2 | 2 | 1 | 1 | 1 | . | 1 | 1 | 1 | 1 |
+| metrics | . | . | 2 | . | 1 | . | 1 | . | 1 | 1 | . | 1 |
+| print | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| string | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 |
 | syslog | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | . |
-| trace | . | . | 2 | 1 | . | . | . | . | 1 | . | . | . |
-| tracing | . | . | . | . | . | . | . | 1 | . | 1 | . | 1 |
+| trace | . | 1 | 2 | 1 | . | . | . | 1 | 1 | 1 | . | 2 |
+| tracing | . | . | 1 | 1 | 1 | 1 | . | 1 | 1 | 1 | 1 | 1 |
 | writer | . | . | 1 | 1 | 1 | . | . | . | . | . | . | . |
 
 ## Forms
@@ -117,6 +119,13 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-telemetry-first-05` | first | file | fprintf to log file | left alone |
 | `c-telemetry-first-06` | first | declaration | logger pointer assignment | left alone |
 | `c-telemetry-first-07` | first | string | log level string literal | left alone |
+| `c-telemetry-holdout-01` | holdout | log | POSIX syslog call | counted |
+| `c-telemetry-holdout-02` | holdout | log | systemd journal structured log | counted |
+| `c-telemetry-holdout-03` | holdout | log | zlog category log | missed |
+| `c-telemetry-holdout-04` | holdout | print | printf stdout print | left alone |
+| `c-telemetry-holdout-05` | holdout | math | math natural logarithm | left alone |
+| `c-telemetry-holdout-06` | holdout | string | string mentioning log level | left alone |
+| `c-telemetry-holdout-07` | holdout | file | fprintf direct file write | left alone |
 
 ### cpp
 
@@ -129,6 +138,13 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-telemetry-first-05` | first | file | ofstream log text write | left alone |
 | `cpp-telemetry-first-06` | first | declaration | logger pointer declaration | left alone |
 | `cpp-telemetry-first-07` | first | string | log level string assignment | left alone |
+| `cpp-telemetry-holdout-01` | holdout | log | POSIX syslog call | counted |
+| `cpp-telemetry-holdout-02` | holdout | log | spdlog formatted log | counted |
+| `cpp-telemetry-holdout-03` | holdout | trace | OpenTelemetry trace span | counted |
+| `cpp-telemetry-holdout-04` | holdout | print | std::cout console print | left alone |
+| `cpp-telemetry-holdout-05` | holdout | declaration | logger variable declaration | left alone |
+| `cpp-telemetry-holdout-06` | holdout | string | string containing log level | left alone |
+| `cpp-telemetry-holdout-07` | holdout | file | direct file stream write | left alone |
 
 ### csharp
 
@@ -145,6 +161,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-telemetry-first-09` | first | declaration | ILogger creation without logging | left alone |
 | `csharp-telemetry-first-10` | first | writer | StreamWriter file write | left alone |
 | `csharp-telemetry-first-11` | first | string | log level string variable | left alone |
+| `csharp-telemetry-holdout-01` | holdout | metrics | Metrics Counter.Add call | counted |
+| `csharp-telemetry-holdout-02` | holdout | metrics | Metrics Histogram.Record call | counted |
+| `csharp-telemetry-holdout-03` | holdout | tracing | ActivitySource.StartActivity span | counted |
+| `csharp-telemetry-holdout-04` | holdout | logging | EventLog.WriteEntry call | counted |
+| `csharp-telemetry-holdout-05` | holdout | logging | ILogger.LogError structured log | counted |
+| `csharp-telemetry-holdout-06` | holdout | logging | Serilog Log.Warning call | counted |
+| `csharp-telemetry-holdout-07` | holdout | print | Console.WriteLine call | left alone |
+| `csharp-telemetry-holdout-08` | holdout | declaration | logger variable assignment | left alone |
+| `csharp-telemetry-holdout-09` | holdout | string | log level string literal | left alone |
+| `csharp-telemetry-holdout-10` | holdout | file | StreamWriter.WriteLine call | left alone |
 
 ### go
 
@@ -162,6 +188,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-telemetry-first-10` | first | declaration | slog.Default assignment | left alone |
 | `go-telemetry-first-11` | first | writer | fmt.Fprintln to file writer | left alone |
 | `go-telemetry-first-12` | first | string | log level string variable | left alone |
+| `go-telemetry-holdout-01` | holdout | logging | log.Printf package call | counted |
+| `go-telemetry-holdout-02` | holdout | logging | log.Fatalf fatal log call | counted |
+| `go-telemetry-holdout-03` | holdout | logging | slog.Info structured log | counted |
+| `go-telemetry-holdout-04` | holdout | logging | slog Logger ErrorContext call | counted |
+| `go-telemetry-holdout-05` | holdout | logging | slog.LogAttrs typed log call | counted |
+| `go-telemetry-holdout-06` | holdout | logging | zap structured logger call | counted |
+| `go-telemetry-holdout-07` | holdout | tracing | OpenTelemetry tracer.Start span | counted |
+| `go-telemetry-holdout-08` | holdout | print | fmt.Println call | left alone |
+| `go-telemetry-holdout-09` | holdout | declaration | slog.Default assignment | left alone |
+| `go-telemetry-holdout-10` | holdout | string | log level string literal | left alone |
+| `go-telemetry-holdout-11` | holdout | file | fmt.Fprintln to file | left alone |
 
 ### java
 
@@ -176,6 +213,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-telemetry-first-07` | first | declaration | SLF4J logger lookup | left alone |
 | `java-telemetry-first-08` | first | writer | BufferedWriter file write | left alone |
 | `java-telemetry-first-09` | first | string | log level string variable | left alone |
+| `java-telemetry-holdout-01` | holdout | logging | JUL Logger.getLogger warning call | counted |
+| `java-telemetry-holdout-02` | holdout | logging | JUL logger.log with Level | counted |
+| `java-telemetry-holdout-03` | holdout | tracing | JUL logger.entering trace | counted |
+| `java-telemetry-holdout-04` | holdout | logging | System.Logger log call | counted |
+| `java-telemetry-holdout-05` | holdout | logging | SLF4J parameterized log call | counted |
+| `java-telemetry-holdout-06` | holdout | metrics | Micrometer counter increment | counted |
+| `java-telemetry-holdout-07` | holdout | print | System.out.println call | left alone |
+| `java-telemetry-holdout-08` | holdout | declaration | Logger retrieval assignment | left alone |
+| `java-telemetry-holdout-09` | holdout | string | log level string literal | left alone |
+| `java-telemetry-holdout-10` | holdout | file | FileWriter write call | left alone |
 
 ### javascript
 
@@ -187,6 +234,12 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-telemetry-first-04` | first | declaration | logger creation without logging | left alone |
 | `javascript-telemetry-first-05` | first | import | CommonJS logging package require | left alone |
 | `javascript-telemetry-first-06` | first | string | log level string constant | left alone |
+| `javascript-telemetry-holdout-01` | holdout | logging | pino structured log call | counted |
+| `javascript-telemetry-holdout-02` | holdout | tracing | OpenTelemetry startSpan call | counted |
+| `javascript-telemetry-holdout-03` | holdout | print | console.log call | left alone |
+| `javascript-telemetry-holdout-04` | holdout | declaration | logger variable assignment | left alone |
+| `javascript-telemetry-holdout-05` | holdout | string | log level string literal | left alone |
+| `javascript-telemetry-holdout-06` | holdout | file | write stream log line | left alone |
 
 ### kotlin
 
@@ -200,6 +253,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-telemetry-first-06` | first | file | Writer write log text | left alone |
 | `kotlin-telemetry-first-07` | first | declaration | logger variable declaration | left alone |
 | `kotlin-telemetry-first-08` | first | string | log level string literal | left alone |
+| `kotlin-telemetry-holdout-01` | holdout | log | java.util.logging Logger call | counted |
+| `kotlin-telemetry-holdout-02` | holdout | log | System.Logger log call | counted |
+| `kotlin-telemetry-holdout-03` | holdout | log | SLF4J logger call | counted |
+| `kotlin-telemetry-holdout-04` | holdout | metric | Micrometer counter increment | counted |
+| `kotlin-telemetry-holdout-05` | holdout | print | println stdout print | left alone |
+| `kotlin-telemetry-holdout-06` | holdout | declaration | logger variable assignment | left alone |
+| `kotlin-telemetry-holdout-07` | holdout | string | string mentioning log level | left alone |
+| `kotlin-telemetry-holdout-08` | holdout | file | writer direct file write | left alone |
 
 ### php
 
@@ -212,6 +273,13 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-telemetry-first-05` | first | file | fwrite to log file | left alone |
 | `php-telemetry-first-06` | first | declaration | logger variable assignment | left alone |
 | `php-telemetry-first-07` | first | string | log level string literal | left alone |
+| `php-telemetry-holdout-01` | holdout | log | syslog system log | counted |
+| `php-telemetry-holdout-02` | holdout | log | PSR-3 logger method call | counted |
+| `php-telemetry-holdout-03` | holdout | trace | OpenTelemetry span start | counted |
+| `php-telemetry-holdout-04` | holdout | print | echo stdout print | left alone |
+| `php-telemetry-holdout-05` | holdout | declaration | logger variable assignment | left alone |
+| `php-telemetry-holdout-06` | holdout | string | string mentioning log level | left alone |
+| `php-telemetry-holdout-07` | holdout | file | fwrite direct file write | left alone |
 
 ### python
 
@@ -228,6 +296,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-telemetry-first-09` | first | declaration | logger lookup without logging | left alone |
 | `python-telemetry-first-10` | first | import | logging module import | left alone |
 | `python-telemetry-first-11` | first | string | log level string literal | left alone |
+| `python-telemetry-holdout-01` | holdout | logging | logging module function call | counted |
+| `python-telemetry-holdout-02` | holdout | logging | bound logger method call | counted |
+| `python-telemetry-holdout-03` | holdout | logging | logger exception call | counted |
+| `python-telemetry-holdout-04` | holdout | logging | dynamic-level logger.log call | counted |
+| `python-telemetry-holdout-05` | holdout | logging | chained getLogger info call | counted |
+| `python-telemetry-holdout-06` | holdout | tracing | OpenTelemetry trace span | counted |
+| `python-telemetry-holdout-07` | holdout | metrics | Prometheus counter increment | counted |
+| `python-telemetry-holdout-08` | holdout | print | bare print call | left alone |
+| `python-telemetry-holdout-09` | holdout | declaration | logger retrieval assignment | left alone |
+| `python-telemetry-holdout-10` | holdout | import | logging package import | left alone |
+| `python-telemetry-holdout-11` | holdout | string | log level string literal | left alone |
 
 ### ruby
 
@@ -241,6 +320,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-telemetry-first-06` | first | file | File puts write | left alone |
 | `ruby-telemetry-first-07` | first | import | require logger package | left alone |
 | `ruby-telemetry-first-08` | first | declaration | logger variable assignment | left alone |
+| `ruby-telemetry-holdout-01` | holdout | log | stdlib Logger block call | counted |
+| `ruby-telemetry-holdout-02` | holdout | log | stdlib Syslog call | counted |
+| `ruby-telemetry-holdout-03` | holdout | trace | ActiveSupport::Notifications instrument | left alone (ruled: owner ruling 2026-12-27 (#12170): ActiveSupport::Notifications.instrument is in-process pub/sub, an `events` site, not telemetry) |
+| `ruby-telemetry-holdout-04` | holdout | metric | StatsD counter increment | left alone (ruled: owner ruling 2026-12-27 (#12170): StatsD is not the dominant Ruby metrics library, so it is not a telemetry site) |
+| `ruby-telemetry-holdout-05` | holdout | print | puts console print | left alone |
+| `ruby-telemetry-holdout-06` | holdout | declaration | logger variable assignment | left alone |
+| `ruby-telemetry-holdout-07` | holdout | import | require logger package | left alone |
+| `ruby-telemetry-holdout-08` | holdout | string | string mentioning log level | left alone |
 
 ### rust
 
@@ -252,6 +339,12 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-telemetry-first-04` | first | import | log crate use import | left alone |
 | `rust-telemetry-first-05` | first | declaration | logger struct declaration | left alone |
 | `rust-telemetry-first-06` | first | string | log level string literal | left alone |
+| `rust-telemetry-holdout-01` | holdout | logging | log crate warn! macro | counted |
+| `rust-telemetry-holdout-02` | holdout | tracing | tracing crate info! event | counted |
+| `rust-telemetry-holdout-03` | holdout | print | println! macro call | left alone |
+| `rust-telemetry-holdout-04` | holdout | import | use log macro import | left alone |
+| `rust-telemetry-holdout-05` | holdout | string | log level string literal | left alone |
+| `rust-telemetry-holdout-06` | holdout | file | writeln! to file writer | left alone |
 
 ### swift
 
@@ -266,4 +359,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-telemetry-first-07` | first | file | FileHandle write log line | left alone |
 | `swift-telemetry-first-08` | first | declaration | logger optional declaration | left alone |
 | `swift-telemetry-first-09` | first | string | log level string literal | left alone |
+| `swift-telemetry-holdout-01` | holdout | log | os.Logger unified log | counted |
+| `swift-telemetry-holdout-02` | holdout | log | os_log function call | counted |
+| `swift-telemetry-holdout-03` | holdout | trace | os_signpost trace marker | counted |
+| `swift-telemetry-holdout-04` | holdout | trace | OSSignposter beginInterval | counted |
+| `swift-telemetry-holdout-05` | holdout | log | swift-log structured metadata log | counted |
+| `swift-telemetry-holdout-06` | holdout | metric | swift-metrics Counter increment | counted |
+| `swift-telemetry-holdout-07` | holdout | print | print console output | left alone |
+| `swift-telemetry-holdout-08` | holdout | declaration | Logger initialization only | left alone |
+| `swift-telemetry-holdout-09` | holdout | string | string mentioning log level | left alone |
+| `swift-telemetry-holdout-10` | holdout | file | FileHandle direct write | left alone |
 

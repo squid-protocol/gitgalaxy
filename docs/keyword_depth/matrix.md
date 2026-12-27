@@ -8,8 +8,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 1605 | 80 | 0 | 24 | 84 | 0 | 0 |
-| wave 1: core languages | 407 | 299 | 0 | 0 | 24 | 84 | 0 | 0 |
+| all waves | 1793 | 1593 | 80 | 0 | 0 | 120 | 0 | 0 |
+| wave 1: core languages | 407 | 287 | 0 | 0 | 0 | 120 | 0 | 0 |
 | wave 2: CICS-estate languages | 169 | 158 | 11 | 0 | 0 | 0 | 0 | 0 |
 | wave 3: the rest | 1217 | 1148 | 69 | 0 | 0 | 0 | 0 | 0 |
 
@@ -28,7 +28,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 10 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
 | 11 | [`debug_prints`](families/debug_prints.md) | #12193 | 59 | 59 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 0 | 47 | 0 | 12 | 0 | 0 | 0 | - |
+| 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 0 | 47 | 0 | 0 | 12 | 0 | 0 | 46/53 (was 20) |
 | 13 | [`scientific`](families/scientific.md) | #12195 | 57 | 57 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
@@ -42,8 +42,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 23 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 24 | [`ui_framework`](families/ui_framework.md) | #12206 | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 25 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 47 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 47 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| 27 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 45 | 0 | 33 | 0 | 12 | 0 | 0 | 0 | - |
+| 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 35 | 0 | 0 | 0 | 12 | 0 | 0 | 87/114 (was 35) |
+| 27 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 45 | 0 | 33 | 0 | 0 | 12 | 0 | 0 | 80/88 (was 39) |
 | 28 | [`short_circuit`](families/short_circuit.md) | #12210 | 42 | 42 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 29 | [`regex_execution`](families/regex_execution.md) | #12211 | 40 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 30 | [`ssr_boundaries`](families/ssr_boundaries.md) | #12212 | 37 | 37 | 0 | 0 | 0 | 0 | 0 | 0 | - |
@@ -78,7 +78,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `state_mutation` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `debug_prints` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
-| `telemetry` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `scientific` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `events` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `thread_sleeps` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
@@ -92,8 +92,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `time_date_logic` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `ui_framework` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `comprehensions` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | - |
-| `memory_alloc` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
-| `serialization_parsing` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `memory_alloc` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
+| `serialization_parsing` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `short_circuit` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `regex_execution` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `ssr_boundaries` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |

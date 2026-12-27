@@ -18,17 +18,18 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 47/124 (37%) | - | #12276 |
+| 2026-12-27 | hidden | gemini-4-neon-high | 80/88 (90%) | 39/88 (44%) | 12293 |
 
 ## Cells
 
 | language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|
 | ada | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V3 | 20 | 0 | 12 | 8 | 2 |
+| c | 1 | V4 | 20 | 6 | 14 | 12 | 2 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V3 | 20 | 0 | 12 | 8 | 1 |
+| cpp | 1 | V4 | 20 | 6 | 14 | 12 | 1 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V3 | 14 | 0 | 10 | 4 | 1 |
+| csharp | 1 | V4 | 14 | 14 | 20 | 8 | 1 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -37,14 +38,14 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 14 | 0 | 10 | 4 | 0 |
+| go | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V3 | 14 | 0 | 10 | 4 | 3 |
-| javascript | 1 | V3 | 13 | 0 | 9 | 4 | 1 |
+| java | 1 | V4 | 14 | 13 | 19 | 8 | 2 |
+| javascript | 1 | V4 | 13 | 11 | 16 | 8 | 1 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V3 | 13 | 0 | 9 | 4 | 3 |
+| kotlin | 1 | V4 | 13 | 10 | 15 | 8 | 3 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | makefile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -53,19 +54,19 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V3 | 14 | 0 | 10 | 4 | 2 |
+| php | 1 | V4 | 14 | 14 | 20 | 8 | 2 |
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V3 | 14 | 0 | 10 | 4 | 0 |
+| python | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V3 | 14 | 0 | 10 | 4 | 0 |
-| rust | 1 | V3 | 20 | 0 | 12 | 8 | 4 |
+| ruby | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
+| rust | 1 | V4 | 20 | 6 | 14 | 12 | 4 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V3 | 14 | 0 | 10 | 4 | 1 |
+| swift | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
 | typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 
@@ -73,12 +74,28 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| csv | . | . | . | 1 | . | 1 | . | 2 | 2 | 2 | . | . |
+| declaration | . | . | . | . | . | . | . | . | . | . | 1 | . |
 | decode | 6 | 8 | 6 | 4 | 3 | 5 | 5 | 5 | 6 | 7 | 10 | 7 |
 | encode | 6 | 4 | 2 | 2 | 2 | 3 | 3 | 3 | 2 | 4 | 3 | 4 |
+| import | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| io | 2 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 1 | 1 | 1 |
+| json | 1 | 1 | 6 | 5 | 2 | 3 | 2 | 2 | 4 | 2 | 2 | 4 |
+| literal | . | . | . | . | . | 1 | . | . | . | . | . | . |
+| marshal | . | . | . | . | 2 | . | 2 | 2 | . | 2 | . | 2 |
 | native_object | . | . | . | 1 | 2 | 2 | 2 | 2 | 1 | 2 | . | 2 |
+| number | 1 | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
+| plist | . | . | . | . | . | . | . | . | . | . | . | 2 |
+| primitive | . | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
+| protobuf | . | 1 | . | 1 | . | . | . | . | . | . | . | . |
 | schema_binary | 1 | 3 | 1 | 1 | . | 1 | . | . | 1 | . | 2 | . |
+| stream | . | . | 1 | 1 | 1 | . | . | . | 1 | . | . | . |
 | stream_decode | 5 | 4 | 3 | 3 | 5 | 2 | 2 | 2 | 2 | 1 | 3 | 1 |
 | stream_encode | 2 | 1 | 2 | 3 | 2 | . | 1 | 2 | 2 | . | 2 | . |
+| string | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| type | . | 1 | . | . | . | . | . | . | . | . | . | 1 |
+| xml | 1 | . | 4 | 2 | 5 | 2 | 2 | 2 | 2 | 2 | . | 1 |
+| yaml | . | . | . | 1 | . | 1 | . | 2 | 2 | 2 | . | 1 |
 
 ## Forms
 
@@ -108,6 +125,12 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-serialization_parsing-first-18` | first | encode | snprintf formatting json string | left alone |
 | `c-serialization_parsing-first-19` | first | stream_decode | fread plain bytes from file | left alone |
 | `c-serialization_parsing-first-20` | first | decode | strtok_r splitting comma text | left alone |
+| `c-serialization_parsing-holdout-01` | holdout | json | cJSON_Parse JSON decode | counted |
+| `c-serialization_parsing-holdout-02` | holdout | xml | libxml2 xmlReadMemory decode | counted |
+| `c-serialization_parsing-holdout-03` | holdout | string | snprintf manual JSON string | left alone |
+| `c-serialization_parsing-holdout-04` | holdout | number | strtol integer parse | left alone |
+| `c-serialization_parsing-holdout-05` | holdout | io | fread plain byte read | left alone |
+| `c-serialization_parsing-holdout-06` | holdout | io | fclose stream close | left alone |
 
 ### cpp
 
@@ -133,6 +156,12 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-serialization_parsing-first-18` | first | encode | std::format json string | left alone |
 | `cpp-serialization_parsing-first-19` | first | stream_decode | getline split comma text | left alone |
 | `cpp-serialization_parsing-first-20` | first | decode | regex search over xml text | left alone |
+| `cpp-serialization_parsing-holdout-01` | holdout | json | nlohmann::json::parse decode | counted |
+| `cpp-serialization_parsing-holdout-02` | holdout | protobuf | Protobuf SerializeToString encode | counted |
+| `cpp-serialization_parsing-holdout-03` | holdout | string | manual JSON string concatenation | left alone |
+| `cpp-serialization_parsing-holdout-04` | holdout | number | std::stoi integer parse | left alone |
+| `cpp-serialization_parsing-holdout-05` | holdout | io | ifstream raw byte read | left alone |
+| `cpp-serialization_parsing-holdout-06` | holdout | type | local struct named Json | left alone |
 
 ### csharp
 
@@ -152,6 +181,20 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-serialization_parsing-first-12` | first | encode | interpolated JSON string formatting | left alone |
 | `csharp-serialization_parsing-first-13` | first | decode | single integer parse | left alone |
 | `csharp-serialization_parsing-first-14` | first | decode | comma string split | left alone |
+| `csharp-serialization_parsing-holdout-01` | holdout | json | json serializer deserialize | counted |
+| `csharp-serialization_parsing-holdout-02` | holdout | json | json serializer serialize | counted |
+| `csharp-serialization_parsing-holdout-03` | holdout | json | json document parse | counted |
+| `csharp-serialization_parsing-holdout-04` | holdout | json | json node parse | counted |
+| `csharp-serialization_parsing-holdout-05` | holdout | xml | linq xdocument parse | counted |
+| `csharp-serialization_parsing-holdout-06` | holdout | xml | xmldocument loadxml | counted |
+| `csharp-serialization_parsing-holdout-07` | holdout | xml | xmlserializer serialize | counted |
+| `csharp-serialization_parsing-holdout-08` | holdout | xml | xmlserializer deserialize | counted |
+| `csharp-serialization_parsing-holdout-09` | holdout | json | newtonsoft deserialize object | counted |
+| `csharp-serialization_parsing-holdout-10` | holdout | json | newtonsoft serialize object | counted |
+| `csharp-serialization_parsing-holdout-11` | holdout | string | interpolated manual json string | left alone |
+| `csharp-serialization_parsing-holdout-12` | holdout | primitive | integer tryparse | left alone |
+| `csharp-serialization_parsing-holdout-13` | holdout | io | plain file text read | left alone |
+| `csharp-serialization_parsing-holdout-14` | holdout | stream | close json stream | left alone |
 
 ### go
 
@@ -171,6 +214,20 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-serialization_parsing-first-12` | first | stream_decode | plain bytes file read | left alone |
 | `go-serialization_parsing-first-13` | first | stream_encode | formatted record output | left alone |
 | `go-serialization_parsing-first-14` | first | decode | single integer conversion | left alone |
+| `go-serialization_parsing-holdout-01` | holdout | json | json marshal | counted |
+| `go-serialization_parsing-holdout-02` | holdout | json | json unmarshal | counted |
+| `go-serialization_parsing-holdout-03` | holdout | json | json marshal indent | counted |
+| `go-serialization_parsing-holdout-04` | holdout | json | stream decoder decode | counted |
+| `go-serialization_parsing-holdout-05` | holdout | json | stream encoder encode | counted |
+| `go-serialization_parsing-holdout-06` | holdout | xml | xml marshal | counted |
+| `go-serialization_parsing-holdout-07` | holdout | xml | xml unmarshal | counted |
+| `go-serialization_parsing-holdout-08` | holdout | csv | csv reader readall | counted |
+| `go-serialization_parsing-holdout-09` | holdout | yaml | yaml unmarshal | counted |
+| `go-serialization_parsing-holdout-10` | holdout | protobuf | protobuf marshal | counted |
+| `go-serialization_parsing-holdout-11` | holdout | string | sprintf manual json | left alone |
+| `go-serialization_parsing-holdout-12` | holdout | primitive | strconv atoi parse | left alone |
+| `go-serialization_parsing-holdout-13` | holdout | io | plain file byte read | left alone |
+| `go-serialization_parsing-holdout-14` | holdout | stream | close response body stream | left alone |
 
 ### java
 
@@ -181,8 +238,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-serialization_parsing-first-03` | first | stream_decode | SAXParser XML parse | counted |
 | `java-serialization_parsing-first-04` | first | native_object | ObjectInputStream readObject | counted |
 | `java-serialization_parsing-first-05` | first | native_object | ObjectOutputStream writeObject | counted |
-| `java-serialization_parsing-first-06` | first | stream_decode | Properties loadFromXML | missed |
-| `java-serialization_parsing-first-07` | first | stream_encode | Properties storeToXML | missed |
+| `java-serialization_parsing-first-06` | first | stream_decode | Properties loadFromXML | counted |
+| `java-serialization_parsing-first-07` | first | stream_encode | Properties storeToXML | counted |
 | `java-serialization_parsing-first-08` | first | stream_decode | XMLDecoder readObject | counted |
 | `java-serialization_parsing-first-09` | first | decode | Jackson ObjectMapper readValue | counted |
 | `java-serialization_parsing-first-10` | first | encode | Jackson ObjectMapper writeValueAsString | counted |
@@ -190,6 +247,19 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-serialization_parsing-first-12` | first | encode | String.format JSON formatting | left alone |
 | `java-serialization_parsing-first-13` | first | decode | single number parse | left alone |
 | `java-serialization_parsing-first-14` | first | decode | comma string split | left alone |
+| `java-serialization_parsing-holdout-01` | holdout | xml | dom xml parse | counted |
+| `java-serialization_parsing-holdout-02` | holdout | xml | sax xml parse | counted |
+| `java-serialization_parsing-holdout-03` | holdout | xml | xml transformer serialize | missed |
+| `java-serialization_parsing-holdout-04` | holdout | xml | properties loadFromXML | counted |
+| `java-serialization_parsing-holdout-05` | holdout | xml | properties storeToXML | counted |
+| `java-serialization_parsing-holdout-06` | holdout | marshal | object stream deserialize | counted |
+| `java-serialization_parsing-holdout-07` | holdout | marshal | object stream serialize | counted |
+| `java-serialization_parsing-holdout-08` | holdout | json | jackson readValue | counted |
+| `java-serialization_parsing-holdout-09` | holdout | json | jackson writeValueAsString | counted |
+| `java-serialization_parsing-holdout-10` | holdout | string | string format manual json | left alone |
+| `java-serialization_parsing-holdout-11` | holdout | primitive | integer text parse | left alone |
+| `java-serialization_parsing-holdout-12` | holdout | io | plain file string read | left alone |
+| `java-serialization_parsing-holdout-13` | holdout | stream | close json reader stream | left alone |
 
 ### javascript
 
@@ -208,6 +278,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-serialization_parsing-first-11` | first | encode | template literal JSON formatting | left alone |
 | `javascript-serialization_parsing-first-12` | first | decode | single integer parse | left alone |
 | `javascript-serialization_parsing-first-13` | first | decode | comma string split | left alone |
+| `javascript-serialization_parsing-holdout-01` | holdout | json | json string parse | counted |
+| `javascript-serialization_parsing-holdout-02` | holdout | json | json string serialize | counted |
+| `javascript-serialization_parsing-holdout-03` | holdout | json | fetch response json decode | counted |
+| `javascript-serialization_parsing-holdout-04` | holdout | xml | dom parser xml decode | counted |
+| `javascript-serialization_parsing-holdout-05` | holdout | xml | xml serializer encode | counted |
+| `javascript-serialization_parsing-holdout-06` | holdout | yaml | js-yaml load | counted |
+| `javascript-serialization_parsing-holdout-07` | holdout | csv | papaparse csv parse | counted |
+| `javascript-serialization_parsing-holdout-08` | holdout | string | template literal manual json | left alone |
+| `javascript-serialization_parsing-holdout-09` | holdout | primitive | integer text parse | left alone |
+| `javascript-serialization_parsing-holdout-10` | holdout | io | plain file text read | left alone |
+| `javascript-serialization_parsing-holdout-11` | holdout | literal | object literal with mime strings | left alone |
 
 ### kotlin
 
@@ -226,6 +307,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-serialization_parsing-first-11` | first | decode | String.split on comma | left alone |
 | `kotlin-serialization_parsing-first-12` | first | decode | String.toIntOrNull conversion | left alone |
 | `kotlin-serialization_parsing-first-13` | first | encode | String.format JSON string | left alone |
+| `kotlin-serialization_parsing-holdout-01` | holdout | json | kotlinx.serialization Json.decodeFromString | counted |
+| `kotlin-serialization_parsing-holdout-02` | holdout | json | Jackson ObjectMapper.writeValueAsString | counted |
+| `kotlin-serialization_parsing-holdout-03` | holdout | xml | DocumentBuilder.parse XML decode | counted |
+| `kotlin-serialization_parsing-holdout-04` | holdout | xml | SAXParser.parse XML stream decode | counted |
+| `kotlin-serialization_parsing-holdout-05` | holdout | marshal | ObjectInputStream.readObject decode | counted |
+| `kotlin-serialization_parsing-holdout-06` | holdout | marshal | ObjectOutputStream.writeObject encode | counted |
+| `kotlin-serialization_parsing-holdout-07` | holdout | string | string template manual JSON | left alone |
+| `kotlin-serialization_parsing-holdout-08` | holdout | number | String.toInt number parse | left alone |
+| `kotlin-serialization_parsing-holdout-09` | holdout | io | File.readText plain file read | left alone |
+| `kotlin-serialization_parsing-holdout-10` | holdout | io | stream close call | left alone |
 
 ### php
 
@@ -245,6 +336,20 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-serialization_parsing-first-12` | first | encode | sprintf JSON string | left alone |
 | `php-serialization_parsing-first-13` | first | decode | file_get_contents plain read | left alone |
 | `php-serialization_parsing-first-14` | first | decode | preg_match regex extraction | left alone |
+| `php-serialization_parsing-holdout-01` | holdout | json | json_decode JSON decode | counted |
+| `php-serialization_parsing-holdout-02` | holdout | json | json_encode JSON encode | counted |
+| `php-serialization_parsing-holdout-03` | holdout | xml | simplexml_load_string XML decode | counted |
+| `php-serialization_parsing-holdout-04` | holdout | xml | DOMDocument::loadXML parse | counted |
+| `php-serialization_parsing-holdout-05` | holdout | csv | str_getcsv CSV decode | counted |
+| `php-serialization_parsing-holdout-06` | holdout | csv | fputcsv CSV encode | counted |
+| `php-serialization_parsing-holdout-07` | holdout | marshal | serialize PHP marshal encode | counted |
+| `php-serialization_parsing-holdout-08` | holdout | marshal | unserialize PHP marshal decode | counted |
+| `php-serialization_parsing-holdout-09` | holdout | yaml | Symfony Yaml::parse decode | counted |
+| `php-serialization_parsing-holdout-10` | holdout | yaml | Symfony Yaml::dump encode | counted |
+| `php-serialization_parsing-holdout-11` | holdout | string | sprintf manual JSON text | left alone |
+| `php-serialization_parsing-holdout-12` | holdout | number | intval integer parse | left alone |
+| `php-serialization_parsing-holdout-13` | holdout | io | file_get_contents plain read | left alone |
+| `php-serialization_parsing-holdout-14` | holdout | io | fclose stream close | left alone |
 
 ### python
 
@@ -264,6 +369,20 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-serialization_parsing-first-12` | first | decode | comma string split | left alone |
 | `python-serialization_parsing-first-13` | first | encode | f-string JSON formatting | left alone |
 | `python-serialization_parsing-first-14` | first | decode | regex XML tag extraction | left alone |
+| `python-serialization_parsing-holdout-01` | holdout | json | json string decode | counted |
+| `python-serialization_parsing-holdout-02` | holdout | json | json string encode | counted |
+| `python-serialization_parsing-holdout-03` | holdout | json | json stream decode | counted |
+| `python-serialization_parsing-holdout-04` | holdout | json | json stream encode | counted |
+| `python-serialization_parsing-holdout-05` | holdout | csv | csv dict reader | counted |
+| `python-serialization_parsing-holdout-06` | holdout | csv | csv writer row | counted |
+| `python-serialization_parsing-holdout-07` | holdout | xml | xml string parse | counted |
+| `python-serialization_parsing-holdout-08` | holdout | xml | xml element serialize | counted |
+| `python-serialization_parsing-holdout-09` | holdout | yaml | yaml safe load | counted |
+| `python-serialization_parsing-holdout-10` | holdout | yaml | yaml safe dump | counted |
+| `python-serialization_parsing-holdout-11` | holdout | string | manual json f-string | left alone |
+| `python-serialization_parsing-holdout-12` | holdout | primitive | integer text parse | left alone |
+| `python-serialization_parsing-holdout-13` | holdout | io | plain file text read | left alone |
+| `python-serialization_parsing-holdout-14` | holdout | stream | close json file stream | left alone |
 
 ### ruby
 
@@ -283,6 +402,20 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-serialization_parsing-first-12` | first | encode | Kernel#format JSON string | left alone |
 | `ruby-serialization_parsing-first-13` | first | decode | File.read plain text | left alone |
 | `ruby-serialization_parsing-first-14` | first | decode | String#match regex | left alone |
+| `ruby-serialization_parsing-holdout-01` | holdout | json | JSON.parse decode | counted |
+| `ruby-serialization_parsing-holdout-02` | holdout | json | JSON.generate encode | counted |
+| `ruby-serialization_parsing-holdout-03` | holdout | yaml | YAML.safe_load decode | counted |
+| `ruby-serialization_parsing-holdout-04` | holdout | yaml | YAML.dump encode | counted |
+| `ruby-serialization_parsing-holdout-05` | holdout | csv | CSV.parse decode | counted |
+| `ruby-serialization_parsing-holdout-06` | holdout | csv | CSV.generate_line encode | counted |
+| `ruby-serialization_parsing-holdout-07` | holdout | marshal | Marshal.load decode | counted |
+| `ruby-serialization_parsing-holdout-08` | holdout | marshal | Marshal.dump encode | counted |
+| `ruby-serialization_parsing-holdout-09` | holdout | xml | REXML::Document.new parse | counted |
+| `ruby-serialization_parsing-holdout-10` | holdout | xml | Nokogiri::XML parse | counted |
+| `ruby-serialization_parsing-holdout-11` | holdout | string | interpolated JSON string | left alone |
+| `ruby-serialization_parsing-holdout-12` | holdout | number | Integer string conversion | left alone |
+| `ruby-serialization_parsing-holdout-13` | holdout | io | File.read plain file read | left alone |
+| `ruby-serialization_parsing-holdout-14` | holdout | import | require json module | left alone |
 
 ### rust
 
@@ -308,6 +441,12 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-serialization_parsing-first-18` | first | encode | format macro json string | left alone |
 | `rust-serialization_parsing-first-19` | first | decode | string split on comma | left alone |
 | `rust-serialization_parsing-first-20` | first | decode | serde deserialize derive declaration | left alone |
+| `rust-serialization_parsing-holdout-01` | holdout | json | serde json from_str | counted |
+| `rust-serialization_parsing-holdout-02` | holdout | json | serde json to_string | counted |
+| `rust-serialization_parsing-holdout-03` | holdout | string | format macro manual json | left alone |
+| `rust-serialization_parsing-holdout-04` | holdout | primitive | integer text parse | left alone |
+| `rust-serialization_parsing-holdout-05` | holdout | io | plain file string read | left alone |
+| `rust-serialization_parsing-holdout-06` | holdout | declaration | serde derive struct declaration | left alone |
 
 ### swift
 
@@ -322,9 +461,23 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-serialization_parsing-first-07` | first | stream_decode | XMLParser.parse | counted |
 | `swift-serialization_parsing-first-08` | first | native_object | NSKeyedArchiver.archivedData | counted |
 | `swift-serialization_parsing-first-09` | first | native_object | NSKeyedUnarchiver.unarchivedObject | counted |
-| `swift-serialization_parsing-first-10` | first | decode | Yams.load | missed |
+| `swift-serialization_parsing-first-10` | first | decode | Yams.load | counted |
 | `swift-serialization_parsing-first-11` | first | decode | Data(contentsOf:) file read | left alone |
 | `swift-serialization_parsing-first-12` | first | decode | String.split on comma | left alone |
 | `swift-serialization_parsing-first-13` | first | decode | Int single-value conversion | left alone |
 | `swift-serialization_parsing-first-14` | first | encode | String(format:) JSON string | left alone |
+| `swift-serialization_parsing-holdout-01` | holdout | json | JSONDecoder.decode JSON decode | counted |
+| `swift-serialization_parsing-holdout-02` | holdout | json | JSONEncoder.encode JSON encode | counted |
+| `swift-serialization_parsing-holdout-03` | holdout | json | JSONSerialization.jsonObject decode | counted |
+| `swift-serialization_parsing-holdout-04` | holdout | json | JSONSerialization.data encode | counted |
+| `swift-serialization_parsing-holdout-05` | holdout | plist | PropertyListDecoder.decode | counted |
+| `swift-serialization_parsing-holdout-06` | holdout | plist | PropertyListEncoder.encode | counted |
+| `swift-serialization_parsing-holdout-07` | holdout | xml | XMLParser.parse XML decode | counted |
+| `swift-serialization_parsing-holdout-08` | holdout | marshal | NSKeyedArchiver.archivedData encode | counted |
+| `swift-serialization_parsing-holdout-09` | holdout | marshal | NSKeyedUnarchiver.unarchivedObject | counted |
+| `swift-serialization_parsing-holdout-10` | holdout | yaml | Yams.load YAML decode | counted |
+| `swift-serialization_parsing-holdout-11` | holdout | string | interpolated manual JSON string | left alone |
+| `swift-serialization_parsing-holdout-12` | holdout | number | Int string parse | left alone |
+| `swift-serialization_parsing-holdout-13` | holdout | io | Data(contentsOf:) plain read | left alone |
+| `swift-serialization_parsing-holdout-14` | holdout | type | Codable struct declaration | left alone |
 

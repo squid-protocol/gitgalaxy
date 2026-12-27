@@ -86,7 +86,7 @@ _RAW_COMMENT = r"|#[^\n]*"
 _PY_CONCURRENCY = (
     # #12170: the site that starts, schedules or awaits work, not the module's name (`import asyncio`, `x: asyncio.Task`)
     r"\b(?:async|await)\b"
-    r"|\b(?:asyncio|anyio|trio)\.(?:run|gather|wait|wait_for|as_completed|to_thread|ensure_future|run_coroutine_threadsafe)[ \t]*\("
+    r"|\b(?:asyncio|anyio|trio|futures)\.(?:run|gather|wait|wait_for|as_completed|to_thread|ensure_future|run_coroutine_threadsafe)[ \t]*\("
     r"|(?<!def )\b(?:create_task|gather|ensure_future|run_in_executor|run_until_complete|run_forever|start_soon)[ \t]*\("
     r"|\.(?:call_later|call_soon|call_soon_threadsafe|call_at|apply_async|map_async|starmap_async|imap_unordered)[ \t]*\("
     r"|(?<!class )(?<!def )\b(?:Thread|Timer|TaskGroup|ThreadPool|(?:ThreadPool|ProcessPool)Executor)[ \t]*\("

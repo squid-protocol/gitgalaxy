@@ -571,7 +571,7 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"
             + r"|\.sink[ \t]*\{|\.(?:addTarget|observe|addGestureRecognizer|setEventHandler)[ \t]*[({]"
-            r"|\.on(?:Receive|TapGesture|LongPressGesture|Disappear)[ \t]*[({]|(?<![\w.])signal[ \t]*\([ \t]*SIG(?![^()\n]{0,60}\bSIG_(?:IGN|DFL)\b)"
+            r"|\.on(?:Receive|TapGesture|LongPressGesture)[ \t]*[({]|(?<![\w.])signal[ \t]*\([ \t]*SIG(?![^()\n]{0,60}\bSIG_(?:IGN|DFL)\b)"
             r"|\bNSSetUncaughtExceptionHandler\b|(?<![\w.])atexit[ \t]*[({]"
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)

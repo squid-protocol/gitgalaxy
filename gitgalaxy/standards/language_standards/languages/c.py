@@ -134,12 +134,12 @@ _C_LISTENER_CALLS = (
     _C_CALL_SITE + r"(?:signal[ \t]*\((?![ \t]*int\b)(?![^()\n]{0,120}\bSIG_(?:IGN|DFL)\b)"
     r"|sigaction[ \t]*\([^(),\n]{1,60},[ \t]*(?!NULL\b|nullptr\b|0\b|const\b)"
     r"|(?:atexit|at_quick_exit|set_terminate|inotify_add_watch|uv_(?:signal|fs_event|fs_poll)_start|g_signal_connect\w{0,20}"
-    r"|mosquitto_(?:subscribe\w{0,12}|\w{1,20}_callback_set)|register_\w{0,40}notifier|SetConsoleCtrlHandler"
+    r"|rd_kafka_subscribe|mosquitto_(?:subscribe\w{0,12}|\w{1,20}_callback_set)|register_\w{0,40}notifier|SetConsoleCtrlHandler"
     r"|SetUnhandledExceptionFilter|SetWindowsHookEx[AW]?|glfwSet\w{1,30}Callback)[ \t]*\()"
 )
 _C_TEST_SKIPS = (
     # #12170: Unity, GLib, Criterion, KUnit, kselftest, munit. CMocka's bare `skip();` reads like any scanner's own `skip()`.
-    r"|\bTEST_IGNORE(?:_MESSAGE)?[ \t]*\(|\bg_test_skip(?:_printf)?[ \t]*\(|\bTest\([^()\n]{0,200}\.disabled[ \t]*=[ \t]*(?:true|1)\b"
+    r"|\bTEST_IGNORE(?:_MESSAGE)?[ \t]*\(|\b(?:g_test_skip(?:_printf)?|cr_skip(?:_test)?)[ \t]*\(|\bTest\([^()\n]{0,200}\.disabled[ \t]*=[ \t]*(?:true|1)\b"
     r"|\bkunit_(?:skip|mark_skipped)[ \t]*\(|\bksft_(?:test_result|exit)_skip[ \t]*\(|\breturn[ \t]+MUNIT_SKIP\b"
 )
 

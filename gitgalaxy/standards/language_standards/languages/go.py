@@ -397,7 +397,7 @@ DEFINITION: dict[str, Any] = {
             # #9816: `g.Go(func() error {...})` hands work to another goroutine (errgroup, WaitGroup.Go, pools); TryGo too
             r"|(?<=[\w)\]])\.(?:Go|TryGo)[ \t]*\("
             # #12170: a timer hands its work to the runtime. A plain channel send or receive is not a site (ruling 2026-12-26).
-             + r"|\btime\.(?:AfterFunc|NewTicker|NewTimer|Tick|After)[ \t]*\("
+            + r"|\btime\.(?:AfterFunc|NewTicker|NewTimer|Tick|After)[ \t]*\(|\bcontext\.AfterFunc[ \t]*\(|\.DoChan[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # Go is primarily backend; targets templates and web handlers.
@@ -821,7 +821,7 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             r"\.On\(|\.Subscribe(?:Async)?\(|\bsignal\.Notify\(|\bhttp\.HandleFunc\("
             + r"|\bsignal\.NotifyContext\(|\bcontext\.AfterFunc\(|\.HandleFunc\(|\.(?:QueueSubscribe|ChanSubscribe|SubscribeSync|[PS]Subscribe)\("
-            r"|\.(?:AddEventHandler|OnConfigChange)\(|\.Consume(?:WithContext)?\([^()\n]{1,200},[^()\n]{1,200},"
+            r"|\.(?:AddEventHandler|OnConfigChange|RegisterOnShutdown)\(|\.Consume(?:WithContext)?\([^()\n]{1,200},[^()\n]{1,200},"
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(

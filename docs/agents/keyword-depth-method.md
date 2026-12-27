@@ -58,6 +58,20 @@ are still unmeasured by this method.
 
 `cleanup` and `sync_locks` landed in #12175. The other two families follow in their own pull request; #12170 has the state.
 
+## Round 2 (2026-12-26)
+
+The same twelve languages and the same author. Hidden set, first look, rules frozen at `7b1d7cc04f`:
+
+| Family | Old rules | New rules |
+|---|---|---|
+| `listeners` | 40/99 (40%) | 95/99 (96%) |
+| `concurrency` | 66/116 (57%) | 104/116 (90%) |
+| `test_skip` | 27/65 (42%) | 63/65 (97%) |
+| all three | 133/280 (48%) | 262/280 (94%) |
+
+Lookalikes counted: 9 of 132 before (all `concurrency`), none after. Of the 36 cells, 18 found under half before and none does now.
+Three of the 18 misses are timed waits, which `thread_sleeps` owns.
+
 ## Mistakes the method caught
 
 | Mistake | Caught by |
@@ -68,6 +82,8 @@ are still unmeasured by this method.
 | Python bare `check_output(...)` added against an earlier decision | an existing test |
 | `embedded_python` left behind when `python` changed | checking the twin |
 | An unbounded `\w*` that made a rule quadratic | hostile inputs |
+| `tracemalloc.start()` read as starting a thread; `suite.skip = fn` read as a skip | real-code comparison |
+| C# `t.Join()` and `t.Wait()` lost when the type name stopped counting | an existing test |
 
 ## Traps
 

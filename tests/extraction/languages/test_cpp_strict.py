@@ -107,7 +107,7 @@ _CPP_SIMPLE_CASES = [
     ("immutability_locks", "const int x = 1;", "int x = 1;"),
     ("cleanup", "delete p;\nfclose(f);", "new Foo();"),
     ("encapsulation", "private:\n    int x;", "public:\n    int x;"),
-    ("listeners", "connect(a, b);", "x = 1;"),
+    ("listeners", "connect(a, &Button::clicked, b, &View::save);", "connect(fd, addr, len);"),
     ("test_skip", "mock();", "test_run();"),
     ("serialization_parsing", "nlohmann::json j;", "x = 1;"),
     ("regex_execution", "std::regex_match(s, r);", "x = 1;"),
@@ -436,8 +436,8 @@ def test_cpp_intentional_double_classification_sweep():
     - `#define FOO 1` -> macros only since #12170
     - `x ^= y;` -> bitwise_ops + state_mutation (both explicitly list `^=`
       in their own compound-assignment alternatives)
-    - `std::mutex m;` -> concurrency only since #12170 (both used to list
-      `std::mutex` in their own keyword lists)
+    - `std::mutex m;` -> neither since #12170: creating a lock is not a site,
+      and a lock is not `concurrency`
     - `delete p; fclose(f);` -> cleanup only: since #2841 releasing a
       resource is cleanup's hit alone (io counts acquisition and transfer)
     - `int *p = &x;` -> pointers only: since #2765 a declaration with an
@@ -484,7 +484,7 @@ def test_cpp_intentional_double_classification_sweep():
 
     mutex_decl = "std::mutex m;"
     assert not CPP_RULES["sync_locks"].search(mutex_decl)  # #12170: a mutex being created is not a site
-    assert CPP_RULES["concurrency"].search(mutex_decl)
+    assert not CPP_RULES["concurrency"].search(mutex_decl)
 
     cleanup_call = "delete p;\nfclose(f);"
     assert CPP_RULES["cleanup"].search(cleanup_call)

@@ -361,8 +361,8 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w.])(?<!fun )(?:thread|Thread)[ \t]*[({]|\bThread\.(?:startVirtualThread|ofVirtual|ofPlatform)\b"
             r"|\.(?:submit|execute)[ \t]*\{|(?:[eE]xecutor|[pP]ool)\w{0,20}\.(?:submit|execute)[ \t]*\("
             r"|\.(?:invokeAll|invokeAny|schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
-            r"|\bCompletableFuture\.(?:run|supply)Async\b|\.parallelStream[ \t]*\("
-            r"|(?:[tT]hread|[wW]orker|[jJ]ob)\w{0,20}\.(?:start|join)[ \t]*\([ \t]*\)"
+            r"|\bCompletableFuture\.(?:(?:run|supply)Async|allOf|anyOf)\b|(?<![\w.])(?:fixedRateTimer|timer)[ \t]*\(|(?<![\w.])select[ \t]*(?:<[^<>\n]{1,80}>)?[ \t]*\{|\.parallelStream[ \t]*\("
+            r"|(?:(?:[tT]hread|[wW]orker|[jJ]ob)\w{0,20}|\b(?:t|th|thr)\d?)\.(?:start|join)[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(

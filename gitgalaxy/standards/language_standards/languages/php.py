@@ -363,7 +363,7 @@ DEFINITION: dict[str, Any] = {
         # the paren -- never true for the zero-argument form (`go();`).
         "concurrency": re.compile(
             # #12170: starting, scheduling or awaiting work. A namespace name and a generator's `yield` do neither.
-            r"\bnew[ \t]+\\?(?:Fiber|(?:[\w\\]{1,60}\\)?(?:Promise|Deferred))\b|\bFiber::suspend\b|\bpcntl_fork[ \t]*\(|(?<![\w>:$])(?<!function )(?:go|async)[ \t]*\("
+            r"\bnew[ \t]+\\?(?:Fiber|(?:[\w\\]{1,60}\\)?(?:Promise|Deferred))\b|\bFiber::suspend\b|\$\w{0,30}[fF]iber->(?:start|resume)[ \t]*\(|\bcurl_multi_exec[ \t]*\(|\bpcntl_fork[ \t]*\(|(?<![\w>:$])(?<!function )(?:go|async)[ \t]*\("
             r"|\b(?:Coroutine|Timer)::(?:create|run|go|after|tick)[ \t]*\(|\bLoop::(?:add(?:Periodic)?Timer|futureTick|delay|repeat|defer)[ \t]*\("
             r"|(?<!function )\bawait(?:All|Any|AnyN|First)?[ \t]*\(|\bHttp::pool[ \t]*\(|->(?:get|post|put|patch|delete|request|send)Async[ \t]*\("
             r"|\b\w{1,60}Job::dispatch\w{0,20}[ \t]*\(|(?<![\w>:$])dispatch[ \t]*\([ \t]*new\b|\b(?:Bus::dispatch|Queue::(?:push|later))\w{0,12}[ \t]*\("
@@ -609,7 +609,7 @@ DEFINITION: dict[str, Any] = {
         "test_skip": re.compile(
             r"\b(?:markTestSkipped|test\.skip|it\.skip)\b|\bmock\(|\bfake\("
             # #12170: PHPUnit's requirement attributes, Pest's chain (`$rows->skip($n)` pages a collection), Codeception
-            + r"|\bmarkTestIncomplete\b|#\[Requires\w{1,40}|->skip(?:On(?:Windows|Mac|Linux|Php)|Locally|OnCi)[ \t]*\(|\$scenario->skip[ \t]*\("
+            + r"|#\[Requires\w{1,40}|->skip(?:On(?:Windows|Mac|Linux|Php)|Locally|OnCi)[ \t]*\(|\$scenario->skip[ \t]*\("
             r"|\}[ \t]*\)\s{0,40}->skip[ \t]*\([ \t]*(?:\)|['\"!]|fn\b|function\b)"
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (PHP Specifics) ---

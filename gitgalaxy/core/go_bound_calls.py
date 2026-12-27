@@ -319,7 +319,7 @@ _PKGS: dict[str, _Pkg] = {
 }
 _ALL_PATHS = frozenset(p for pkg in _PKGS.values() for p in pkg.paths)
 
-_KIND_LIST = (
+_KIND_LIST: tuple[_Kind, ...] = (
     _Kind(
         "time.Time",
         "time",

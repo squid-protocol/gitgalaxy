@@ -1054,6 +1054,11 @@ def _object_of(shape: str | None) -> str | None:
     return None
 
 
+def _held_by_property(shape: str | None) -> bool:
+    """#11127: a member of a literal another object holds (`member:.math`, `exports.math = {..}`): no module export."""
+    return (_object_of(shape) or "").startswith(".")
+
+
 class _Bucket:
     """Every definition of one name in one link group. The lookup sets are built
     on first use -- most names in a repository are never called by that name:
@@ -2692,7 +2697,14 @@ def _js_exported_functions(
     found = [_js_exported_functions(named, caller, star, name, seen) for star in sorted(caller.js_stars.get(path, ()))]
     if held := list(dict.fromkeys(d for defs in found for d in defs or ())):
         return held
-    return [] if [] in found else None
+    # `module.exports = api`: the module is that object, so its members are the module's exports
+    origin, module = caller.js_exports.get(path, {}).get("=", ("", None))
+    if module == "" and (held := [d for d in named(name) if d.path == path and _object_of(d.shape) == origin]):
+        return held
+    # a name only an object holds (`exports.math = { add }`) is no export: no other file's `add` answers for it
+    if [] in found or any(d.path == path and _object_of(d.shape) not in (None, "=") for d in named(name)):
+        return []
+    return None
 
 
 def _js_imported_bare(
@@ -3320,7 +3332,8 @@ def _resolve_one(
         exported = [d for d in via if not (d.shape or "").startswith("member")]
         firsts: dict[str, _Definition] = {}
         for d in exported if (exported or caller.lang == "typescript") else via:
-            firsts.setdefault(d.path, d)
+            if not _held_by_property(d.shape):
+                firsts.setdefault(d.path, d)
         via = list(firsts.values())
         if via:
             return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
@@ -3355,6 +3368,7 @@ def _resolve_one(
             if p in caller.imported
             and (d.stem in (head, last) or posixpath.basename(d.dir) == last)
             and not (d.owner_key is not None and ns)
+            and not _held_by_property(d.shape)
         ]
         if via:
             return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
@@ -4344,7 +4358,9 @@ def resolve_calls(
                 k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
             )
             shape = str(func.get("def_shape") or "")
-            caller.this_object = _object_of(shape) if shape.startswith("member:") else None
+            caller.this_object = (
+                _object_of(shape) if shape.startswith("member:") and not _held_by_property(shape) else None
+            )
             caller.singleton = shape.startswith(SINGLETON_NEW_SHAPE)
             caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:

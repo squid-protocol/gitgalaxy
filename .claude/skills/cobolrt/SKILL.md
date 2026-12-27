@@ -30,6 +30,10 @@ description: Best practices and engineering rules for developing, optimizing, an
 - **Keep `docs/language_status/cobolrt_api.json` in sync:** Run `python tests/tools/cobolrt_api.py generate` (and `--promote-used` when adding emitted public helpers).
 - **Fail loudly, never silently:** Unsupported constructs, unmodelled option combinations, or non-preferred signs under `NUMPROC(PFD)` must throw a named exception (`Hole` / `UnsupportedOperationException`), never guess.
 
+- **`Field.java` compiles with the storage classes alone** (`Storage`, `Editing`, `EditingSpec`, `dli/DetDli`): give it
+  no `Codec` or `CobolProfile` reference. `tests/cobol_mainframe/test_ims_tm_i7.py` builds exactly that set and
+  `pr_gates.py --ratchets` does not run it, so run it after editing `Field.java` (#12241).
+
 ### 5. Instrument Quirk Paths with Zero-Overhead Telemetry (#4713, #4716)
 - **Off by default:** `RuleTelemetry.hit("RT-...")` is a single volatile read (`if (!enabled) return;`) when off, adding zero measurable overhead in production.
 - **Keyed by catalogue ID:** Instrument COBOL quirk paths (overflow truncation, non-digit zoned reads/moves, zero-divisor NaN, overpunched signs, intermediate alignment) so `tests/tools/cobolrt_exit_report.py` can generate both `#4713` rule-usage evidence and `#4716` safe plain-Java simplification reports.

@@ -355,7 +355,10 @@ def test_every_survivor_in_code_no_proof_runs_was_triaged_as_out_of_the_proofs_r
     # #11193 fixed the COTRN01C hand port (it now copies a LINK caller's COMMAREA) and re-proved it: its recorded
     # mutation run judges the older port, so its 8 flagged survivors (all unreachable) are skipped until it is re-run.
     # 63 -> 55.
-    assert len(flagged) == 55 and verdicts.count("unreachable") == 52 and verdicts.count("equivalent") == 3
+    # #12166 regenerated the INQACC det port (EIBRESP stores on ASSIGN / ASKTIME / FORMATTIME) and re-proved it: its
+    # recorded mutation run judges the older port, so its 5 flagged survivors (all unreachable) are skipped until it is
+    # re-run. 55 -> 50.
+    assert len(flagged) == 50 and verdicts.count("unreachable") == 47 and verdicts.count("equivalent") == 3
     assert not {prog for prog, _ in flagged} & {"CSUTLDTC"}
     assert {prog for prog, _ in flagged} & {"COACTVWC", "COMEN01C"} == {"COACTVWC", "COMEN01C"}
 

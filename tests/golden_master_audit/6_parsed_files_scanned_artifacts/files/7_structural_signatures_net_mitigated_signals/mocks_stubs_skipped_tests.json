@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 43
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 0
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0,
@@ -3287,7 +3287,7 @@
       "php/laravel_core/BladeCompiler.php": 0,
       "php/laravel_core/Collection.php": 0,
       "php/laravel_core/Container.php": 0,
-      "php/laravel_core/Facade.php": 2,
+      "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 0,
       "php/laravel_core/Router.php": 0
@@ -3578,7 +3578,7 @@
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 0,
-      "python/airflow_opsgenie_tests/test_opsgenie.py": 4
+      "python/airflow_opsgenie_tests/test_opsgenie.py": 0
     },
     "python/cython": {
       "python/cython/COPYING.txt": 0,
@@ -3589,7 +3589,7 @@
       "python/cython/Nodes.py": 0
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 3,
+      "python/django_db_tests/test_iterator.py": 0,
       "python/django_db_tests/test_utils.py": 4
     },
     "python/fastapi": {
@@ -4838,7 +4838,7 @@
       "typescript/assemblyscript/asconfig.json": 0,
       "typescript/assemblyscript/ast.ts": 0,
       "typescript/assemblyscript/builtins.ts": 0,
-      "typescript/assemblyscript/compiler.ts": 32,
+      "typescript/assemblyscript/compiler.ts": 0,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 0
     },
@@ -4912,7 +4912,7 @@
     "xml/apex": {
       "xml/apex/CanTheUser_Tests.cls": 0,
       "xml/apex/CanTheUser_Tests.cls-meta.xml": 0,
-      "xml/apex/IterationRecipes_Tests.cls": 2,
+      "xml/apex/IterationRecipes_Tests.cls": 0,
       "xml/apex/IterationRecipes_Tests.cls-meta.xml": 0,
       "xml/apex/LICENSE.md": 0,
       "xml/apex/ListSortingRecipes_Tests.cls": 0,

@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0.0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4.304
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4.044
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0.0,
@@ -3287,7 +3287,7 @@
       "php/laravel_core/BladeCompiler.php": 4.901,
       "php/laravel_core/Collection.php": 5.318,
       "php/laravel_core/Container.php": 5.053,
-      "php/laravel_core/Facade.php": 5.87,
+      "php/laravel_core/Facade.php": 5.839,
       "php/laravel_core/LICENSE.md": 0.0,
       "php/laravel_core/Model.php": 5.375,
       "php/laravel_core/Router.php": 6.215
@@ -3578,7 +3578,7 @@
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 0.0,
-      "python/airflow_opsgenie_tests/test_opsgenie.py": 5.859
+      "python/airflow_opsgenie_tests/test_opsgenie.py": 5.695
     },
     "python/cython": {
       "python/cython/COPYING.txt": 0.0,
@@ -3589,7 +3589,7 @@
       "python/cython/Nodes.py": 7.269
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 5.77,
+      "python/django_db_tests/test_iterator.py": 5.425,
       "python/django_db_tests/test_utils.py": 4.513
     },
     "python/fastapi": {
@@ -4838,7 +4838,7 @@
       "typescript/assemblyscript/asconfig.json": 1.349,
       "typescript/assemblyscript/ast.ts": 7.744,
       "typescript/assemblyscript/builtins.ts": 8.215,
-      "typescript/assemblyscript/compiler.ts": 6.368,
+      "typescript/assemblyscript/compiler.ts": 6.361,
       "typescript/assemblyscript/package.json": 0.0,
       "typescript/assemblyscript/parser.ts": 5.74
     },
@@ -4912,7 +4912,7 @@
     "xml/apex": {
       "xml/apex/CanTheUser_Tests.cls": 4.766,
       "xml/apex/CanTheUser_Tests.cls-meta.xml": 0.0,
-      "xml/apex/IterationRecipes_Tests.cls": 5.624,
+      "xml/apex/IterationRecipes_Tests.cls": 5.446,
       "xml/apex/IterationRecipes_Tests.cls-meta.xml": 0.0,
       "xml/apex/LICENSE.md": 0.0,
       "xml/apex/ListSortingRecipes_Tests.cls": 6.751,

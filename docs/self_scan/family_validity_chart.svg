@@ -23,19 +23,19 @@
 </style>
 <rect class="surface" x="0" y="0" width="2380" height="1656"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,901 rules defined: 407 measured against a parser (48 languages), 0 planted test (SOP-004), 402 decoy test only (SOP-002), 2,092 untested or first-pass.</text>
-<rect x="16.0" y="56" width="329.4" height="16" fill="#4f9be8"/>
+<text class="subtitle" x="16" y="43">2,902 rules defined: 407 measured against a parser (48 languages), 0 planted test (SOP-004), 402 decoy test only (SOP-002), 2,093 untested or first-pass.</text>
+<rect x="16.0" y="56" width="329.3" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">407 measured against a parser</text>
-<rect x="345.4" y="56" width="0.0" height="16" fill="#8fd694"/>
+<rect x="345.3" y="56" width="0.0" height="16" fill="#8fd694"/>
 <rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
 <text class="legend" x="214" y="88">0 planted-construct test (SOP-004)</text>
-<rect x="345.4" y="56" width="325.4" height="16" fill="#8b949e"/>
+<rect x="345.3" y="56" width="325.3" height="16" fill="#8b949e"/>
 <rect x="412" y="80" width="9" height="9" fill="#8b949e"/>
 <text class="legend" x="426" y="88">402 spec-grade decoy test only (SOP-002)</text>
-<rect x="670.8" y="56" width="1693.2" height="16" fill="#30363d"/>
+<rect x="670.6" y="56" width="1693.4" height="16" fill="#30363d"/>
 <rect x="658" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="672" y="88">2,092 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="672" y="88">2,093 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test. Grey = SOP-002 decoy test, % of checks passed</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>
@@ -3021,6 +3021,7 @@
 <rect x="2292" y="1140" width="22" height="18" fill="#8b949e" fill-opacity="0.55"><title>html / macros: decoy test (spec-grade) with &#x27;&lt;!--#include virtual=&quot;/footer.html&quot; --&gt;&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass; block comment pass; inline comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="2303.0" y="1153">100</text>
 <text class="fam" x="16" y="1173">memory_alloc</text>
+<text class="dim" x="224.0" y="1173">·</text>
 <text class="dim" x="266.0" y="1173">·</text>
 <text class="dim" x="308.0" y="1173">·</text>
 <text class="dim" x="350.0" y="1173">·</text>

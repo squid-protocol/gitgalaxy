@@ -25,7 +25,7 @@
 <defs><rect id="c" width="11" height="11"/><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#0f1117" stroke-width="1.4"/></pattern><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" fill="#aab2bd"/></pattern></defs>
 <rect class="surface" x="0" y="0" width="1084" height="1366"/>
 <text class="title" x="16" y="24">Keyword-family matrix (maintainers): every language against every family</text>
-<text class="subtitle" x="16" y="42">2,901 cells have a rule: 407 measured against a parser, 0 planted-construct test (SOP-004), 0 model-judged, 1,776 decoy test only, 718 not tested; 2,355 cells are N/A. Open the raw file and hover over a cell for its card.</text>
+<text class="subtitle" x="16" y="42">2,902 cells have a rule: 407 measured against a parser, 0 planted-construct test (SOP-004), 0 model-judged, 1,776 decoy test only, 719 not tested; 2,354 cells are N/A. Open the raw file and hover over a cell for its card.</text>
 <rect x="16" y="56" width="12" height="10" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.2"/>
 <text class="legend" x="32" y="65">under 50%</text>
 <rect x="86" y="56" width="12" height="10" fill="#1f3b5c"/>
@@ -2146,6 +2146,7 @@
 <use href="#c" x="792" y="778" class="u"/>
 <g class="cell" id="c39_57" tabindex="0"><title>embedded_python / pointers</title><rect class="hit" x="876" y="778" width="11" height="11"/><rect x="876" y="778" width="11" height="11" fill="#8b949e"/></g>
 <use href="#c" x="1032" y="778" class="u"/>
+<use href="#c" x="192" y="790" class="u"/>
 <g class="cell" id="c40_1" tabindex="0"><title>csharp / memory_alloc</title><rect class="hit" x="204" y="790" width="11" height="11"/><rect x="204" y="790" width="11" height="11" fill="#8b949e"/></g>
 <g class="cell" id="c40_2" tabindex="0"><title>go / memory_alloc</title><rect class="hit" x="216" y="790" width="11" height="11"/><rect x="216" y="790" width="11" height="11" fill="#8b949e"/></g>
 <g class="cell" id="c40_3" tabindex="0"><title>rust / memory_alloc</title><rect class="hit" x="228" y="790" width="11" height="11"/><rect x="228" y="790" width="11" height="11" fill="#8b949e"/></g>

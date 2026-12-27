@@ -6,21 +6,20 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 650 | 4,975,333 | supported 82.6%, out of contract 0.8%, untested 16.7% |
+| calls | 650 | 4,975,333 | supported 84.6%, out of contract 0.8%, untested 14.6% |
 | imports | 183 | 308,673 | supported 60.7%, untested 39.3% |
 
 ![javascript](javascript.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+name-argument`, `call:attribute+multiline+name-argument`, `new:name+name-argument` and 2 more) (10.0% of its calls, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:attribute+multiline+name-argument`, `new:name+name-argument`, `call:this+name-argument` and 2 more) (9.2% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:require+parent`, `import:require+member+package` and 2 more) (26.2% of its imports, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:dotted-attribute+name-argument` | 101,341 | 220 | receiver-qualified-call |
 | `new:name+name-argument` | 32,577 | 198 | constructor-call |
 | `call:chained+multiline` | 21,777 | 192 | chained-call |
 | `call:attribute+multiline+name-argument` | 43,664 | 190 | receiver-qualified-call |
@@ -40,5 +39,6 @@
 | `call:name+in-callback+multiline+name-argument` | 11,896 | 102 | bare-name-call |
 | `call:expression-attribute+multiline` | 5,883 | 102 | bare-name-call |
 | `call:attribute+in-template` | 2,846 | 102 | template-call |
+| `call:iife+name-argument` | 7,450 | 100 | bare-name-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

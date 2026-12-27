@@ -6,23 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 1078 | 5,201,523 | supported 85.2%, partly supported 1.6%, known gap 0.1%, out of contract 0.3%, untested 12.7% |
+| calls | 1078 | 5,201,523 | supported 87.0%, out of contract 0.3%, untested 12.7% |
 | imports | 247 | 624,201 | supported 44.6%, untested 55.4% |
 
 ![typescript](typescript.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-TS-304, CALL-TS-305 (`call:dotted-attribute`, `call:dotted-attribute+await+name-argument`) (1.2% of its calls, score 0.071)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`new:name+in-callback+name-argument`, `call:attribute+await+in-callback+name-argument`, `call:dotted-attribute+in-callback+multiline` and 2 more) (4.8% of its calls, score 0.006)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`new:name+in-callback+name-argument`, `call:attribute+await+in-callback+name-argument`, `call:dotted-attribute+in-callback+multiline` and 2 more) (4.8% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:static+named+package+type`, `import:static+named+parent` and 2 more) (27.8% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:dotted-attribute` | 85,274 | 87 | Partly supported | CALL-TS-009, CALL-TS-010, CALL-TS-148, CALL-TS-156, CALL-TS-198, CALL-TS-200, CALL-TS-248, CALL-TS-249, CALL-TS-285, CALL-TS-286, CALL-TS-287, CALL-TS-288, CALL-TS-290, CALL-TS-304, IMP-TS-035 |
-| `call:dotted-attribute+await+name-argument` | 6,182 | 50 | Known gap | CALL-TS-305 |
 
 ## Most-written untested shapes (most repositories first)
 

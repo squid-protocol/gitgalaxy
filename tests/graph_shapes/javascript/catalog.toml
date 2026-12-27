@@ -3345,3 +3345,15 @@ expect = []
 "app.js" = "const { run } = require('./mid');\nexport function main() {\n  run();\n}\n"
 "mid.js" = "module.exports.jobs = { run() { return 1; } };\n"
 "other.js" = "export function run() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-JS-209"
+kind = "call"
+title = "a method of a literal nested in module.exports, through require"
+shape = "call:dotted-attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> api.js:add"]
+[case.files]
+"api.js" = "module.exports = { math: { add(a) { return a } } }\n"
+"app.js" = "const api = require('./api')\nfunction main(x) {\n  api.math.add(x)\n}\n"
+"other.js" = "function add(a) { return a }\n"

@@ -3971,10 +3971,8 @@ id = "CALL-TS-304"
 kind = "call"
 title = "a method two objects deep in an imported literal"
 shape = "call:dotted-attribute"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:main -> api.ts:run"]
-observed = []
 [case.files]
 "api.ts" = "export const api = { jobs: { run() { return 1 } } }\n"
 "app.ts" = "import { api } from './api'\nexport function main() {\n  api.jobs.run()\n}\n"
@@ -3985,12 +3983,48 @@ id = "CALL-TS-305"
 kind = "call"
 title = "a method of a field's field on a typed parameter, with a name argument"
 shape = "call:dotted-attribute+await+name-argument"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:add -> repo.ts:save"]
-observed = []
 [case.files]
 "app.ts" = "import { Db } from './db'\nexport async function add(db: Db, u: string) {\n  await db.users.save(u)\n}\n"
 "db.ts" = "import { Repo } from './repo'\nexport class Db {\n  users: Repo\n}\n"
 "other.ts" = "export class Other {\n  async save(u: string) { return u }\n}\n"
 "repo.ts" = "export class Repo {\n  async save(u: string) { return u }\n}\n"
+
+[[case]]
+id = "CALL-TS-306"
+kind = "call"
+title = "a method of a literal nested in a default export"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> api.ts:run"]
+[case.files]
+"api.ts" = "export default { jobs: { run() { return 1 } } }\n"
+"app.ts" = "import api from './api'\nexport function main() {\n  api.jobs.run()\n}\n"
+"other.ts" = "export function run() { return 2 }\n"
+
+[[case]]
+id = "CALL-TS-307"
+kind = "call"
+title = "a nested literal the file replaces holds no known method"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> api.ts:stop"]
+[case.files]
+"api.ts" = "export const api = { jobs: { run() { return 1 } }, halt: { stop() { return 0 } } }\napi.jobs = null\n"
+"app.ts" = "import { api } from './api'\nexport function main() {\n  api.jobs.run()\n  api.halt.stop()\n}\n"
+"other.ts" = "export function run() { return 2 }\n"
+
+[[case]]
+id = "CALL-TS-308"
+kind = "call"
+title = "a field whose type two classes share types nothing"
+shape = "call:dotted-attribute+name-argument"
+status = "supported"
+expect = ["app.ts:add -> log.ts:write"]
+[case.files]
+"app.ts" = "import { Db } from './db'\nexport function add(db: Db, u: string) {\n  db.users.save(u)\n  db.log.write(u)\n}\n"
+"db.ts" = "import { Repo } from './repo'\nimport { Log } from './log'\nexport class Db {\n  users: Repo\n  log: Log\n}\n"
+"log.ts" = "export class Log {\n  write(u: string) { return u }\n}\n"
+"other.ts" = "export class Repo {\n  save(u: string) { return u }\n}\n"
+"repo.ts" = "export class Repo {\n  save(u: string) { return u }\n}\n"

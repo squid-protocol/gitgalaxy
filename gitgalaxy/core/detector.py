@@ -5750,6 +5750,7 @@ class _TsJsObjectOwners:
             cjs = {m.end() - 1 for m in _TS_JS_CJS_LITERAL.finditer(safe)}
             self.literals.update(dict.fromkeys(cjs, "="))
             self.default_literals |= cjs
+        self.literal_names = set(self.literals.values())
         self.braces: list[int] = []  # every brace position, and the innermost `{` open after it
         self.open_after: list[int] = []
         self.closes: dict[int, int] = {}
@@ -5814,7 +5815,7 @@ class _TsJsObjectOwners:
             return None
         if name in ("exports", "module.exports"):
             return None if _TS_JS_CJS_ASSIGN.search(self.safe) else "="
-        return name if name in self.literals.values() and self._bound_once(name) else None
+        return name if name in self.literal_names and self._bound_once(name) else None
 
     def _held_key(self, brace: int) -> "re.Match[str] | None":
         held = _TS_JS_PROPERTY_LITERAL.search(self.safe, max(0, brace - 200), brace)
@@ -8423,6 +8424,13 @@ class StructuralExtractor:
             for cls in classes:
                 class_methods = class_methods_by_id[id(cls)]
                 cls["method_count"] = len(class_methods)
+                if self.primary_lang_id == "typescript" and id(cls) in class_body_spans:
+                    span = class_body_spans[id(cls)]  # #11127: `db.users.save()` reads `users`' declared type
+                    ts_fields = file_field_types(
+                        "typescript", "class " + class_safe_stream[span[0] : span[1]]
+                    )  # span: name on
+                    if ts_fields and (known := {k: v for k, v in ts_fields.items() if v}):
+                        cls["field_types"] = known
                 if self.primary_lang_id == "cpp" and id(cls) in class_body_spans:
                     # #8161 (P5): member declarations with defaults / variadics, for out-of-line definitions
                     span = class_body_spans[id(cls)]
@@ -18107,6 +18115,9 @@ class StructuralExtractor:
                         base_seg = ch.split(".", 1)[0]
                         if base_seg and not base_seg.endswith("()"):
                             receivers.add(base_seg)
+            if self.primary_lang_id == "typescript":
+                # #11127: the base of a field-of-field receiver (`db.users` -> `db`)
+                receivers |= {q.partition(".")[0] for q in receivers if q.count(".") == 1 and q[:5] != "this."}
             if receivers and self.primary_lang_id == "java":
                 receiver_types = _java_receiver_types(receiver_text, receivers, self._file_declared_types)
             elif receivers and self.primary_lang_id in TYPED_LANGS:

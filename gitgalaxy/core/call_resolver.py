@@ -1707,6 +1707,22 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
+def _ts_class_fields(parsed_files: list[dict[str, Any]]) -> dict[str, tuple[str, dict[str, str]]]:
+    """#11127: TypeScript class key -> (its file, field -> declared type), for class names only one file declares."""
+    found: dict[str, tuple[str, dict[str, str]]] = {}
+    shared: set[str] = set()
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "typescript":
+            continue
+        for cls in f.get("classes", []) or []:
+            if name := str(cls.get("name") or ""):
+                key = _key(_leaf(name)[0], "typescript")
+                if key in found:
+                    shared.add(key)
+                found[key] = (str(f.get("path", "")), cls.get("field_types") or {})
+    return {k: v for k, v in found.items() if k not in shared and v[1]}
+
+
 def _is_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
     bucket = index.get((group, _key(name, lang)))
     return bucket is not None and any(d.kind == "class" for d in bucket.defs)
@@ -4159,6 +4175,7 @@ def resolve_calls(
                     if ftype and fname not in bucket_f:
                         resolved_ft = (class_alias_targets or {}).get(str(ftype), str(ftype))
                         bucket_f[fname] = resolved_ft
+    ts_class_fields = _ts_class_fields(parsed_files)
     parents = _ancestry(parsed_files)
     # proximity depends only on the caller's directory, so the nearest pick for
     # a candidate set is shared by every caller in that directory
@@ -4464,6 +4481,23 @@ def resolve_calls(
             if lang == "kotlin" and "this" in typed:
                 lineage = list(dict.fromkeys((*lineage, *typed["this"])))
             typed_scope: dict[str, set[str]] = {}
+            if lang == "typescript" and ts_class_fields:
+                for dq in {q for qs in qualifier_map.values() for q in qs if q and q.count(".") == 1}:
+                    base_q, _, fld_q = dq.partition(".")
+                    if dq in typed or base_q == "this":
+                        continue
+                    for cls_key in typed.get(base_q) or ():
+                        owner_path, fields = ts_class_fields.get(cls_key) or ("", {})
+                        if not (ft := fields.get(fld_q)):
+                            continue
+                        # a type name several classes share, or one the declaring file cannot see, types nothing
+                        b = index.get((group, _key(ft, lang)))
+                        homes = [d.path for d in b.defs if d.kind == "class"] if b else []
+                        if len(homes) == 1 and (homes[0] == owner_path or homes[0] in imports.get(owner_path, ())):
+                            typed[dq] = _lineage(ft, group, lang, parents)
+                            # the caller sees it through the field, not through its own imports
+                            typed_scope[dq] = {homes[0], *imports.get(homes[0], ())}
+                        break
             for q, c in receiver_types.items():
                 if lang == "rust" and c == "Self" and lineage:
                     typed[q] = lineage  # #8161 (X3): `let x = Self::new()` is the caller's own type

@@ -336,21 +336,26 @@ _GO_IDENT = r"[A-Za-z_][A-Za-z0-9_]{0,60}"
 _GO_RECV = r"[A-Za-z_][A-Za-z0-9_]{0,40}(?:\.[A-Za-z_][A-Za-z0-9_]{0,40}){0,3}"
 
 _GO_WG_DECL = re.compile(
-    rf"\b({_GO_IDENT})[ \t]+(?:\*?[ \t]*sync\.WaitGroup\b|:=?[ \t]*&?sync\.WaitGroup\b)"
-    rf"|\b({_GO_RECV})\.(?:Add|Done)[ \t]*\("
+    rf"\b({_GO_IDENT})[ \t]{{1,8}}(?:\*[ \t]{{0,4}})?sync\.WaitGroup\b"
+    rf"|\b({_GO_IDENT})[ \t]{{0,8}}:?=[ \t]{{0,8}}&?sync\.WaitGroup\b"
+    rf"|\b({_GO_RECV})\.(?:Add|Done)[ \t]{{0,4}}\("
 )
 _GO_EG_DECL = re.compile(
-    rf"\b({_GO_IDENT})(?:[ \t]*,[ \t]*{_GO_IDENT})?[ \t]*:?=[ \t]*errgroup\.WithContext[ \t]*\("
-    rf"|\b({_GO_IDENT})[ \t]+(?:\*?[ \t]*errgroup\.Group\b|:=?[ \t]*&?errgroup\.Group\b)"
+    rf"\b({_GO_IDENT})(?:[ \t]{{0,4}},[ \t]{{0,4}}{_GO_IDENT})?[ \t]{{0,8}}:?=[ \t]{{0,8}}errgroup\.WithContext[ \t]{{0,4}}\("
+    rf"|\b({_GO_IDENT})[ \t]{{1,8}}(?:\*[ \t]{{0,4}})?errgroup\.Group\b"
+    rf"|\b({_GO_IDENT})[ \t]{{0,8}}:?=[ \t]{{0,8}}&?errgroup\.Group\b"
 )
 _GO_COND_DECL = re.compile(
-    rf"\b({_GO_IDENT})[ \t]*:?=[ \t]*sync\.NewCond[ \t]*\("
-    rf"|\b({_GO_IDENT})[ \t]+\*?sync\.Cond\b"
+    rf"\b({_GO_IDENT})[ \t]{{0,8}}:?=[ \t]{{0,8}}sync\.NewCond[ \t]{{0,4}}\("
+    rf"|\b({_GO_IDENT})[ \t]{{1,8}}\*?sync\.Cond\b"
 )
-_GO_ONCE_DECL = re.compile(rf"\b({_GO_IDENT})[ \t]+(?:\*?[ \t]*sync\.Once\b|:=?[ \t]*&?sync\.Once\b)")
+_GO_ONCE_DECL = re.compile(
+    rf"\b({_GO_IDENT})[ \t]{{1,8}}(?:\*[ \t]{{0,4}})?sync\.Once\b"
+    rf"|\b({_GO_IDENT})[ \t]{{0,8}}:?=[ \t]{{0,8}}&?sync\.Once\b"
+)
 _GO_SEM_DECL = re.compile(
-    rf"\b({_GO_IDENT})[ \t]*:?=[ \t]*semaphore\.NewWeighted[ \t]*\("
-    rf"|\b({_GO_IDENT})[ \t]+\*?semaphore\.Weighted\b"
+    rf"\b({_GO_IDENT})[ \t]{{0,8}}:?=[ \t]{{0,8}}semaphore\.NewWeighted[ \t]{{0,4}}\("
+    rf"|\b({_GO_IDENT})[ \t]{{1,8}}\*?semaphore\.Weighted\b"
 )
 _GO_TIMER_ASSIGN = re.compile(rf"\b({_GO_IDENT})[ \t]*:?=[ \t]*time\.(?:NewTimer|AfterFunc)[ \t]*\(")
 _GO_TICKER_ASSIGN = re.compile(rf"\b({_GO_IDENT})[ \t]*:?=[ \t]*time\.NewTicker[ \t]*\(")
@@ -375,7 +380,7 @@ _GO_SIGNAL_NOTIFY = re.compile(r"\bsignal\.(NotifyContext|Notify)[ \t]*\(")
 _GO_CHAN_ARROW = re.compile(r"<-")
 # Keywords that may legally precede a unary `<-ch` receive expression.
 _GO_RECV_PREV_KW = frozenset({"case", "return", "go", "defer", "if", "for", "else", "range"})
-_GO_RECV_TARGET = re.compile(r"[ \t]*([A-Za-z_][A-Za-z0-9_]{0,40}(?:\.[A-Za-z_][A-Za-z0-9_]{0,40}){0,3}(?:\(\))?)")
+_GO_RECV_TARGET = re.compile(r"^([A-Za-z_][A-Za-z0-9_]{0,40}(?:\.[A-Za-z_][A-Za-z0-9_]{0,40}){0,3}(?:\(\))?)")
 
 # 3. serialise: Mutex/RWMutex methods, Once.Do, semaphore Acquire/TryAcquire/Release
 _GO_MUTEX_CALL = re.compile(rf"\b({_GO_RECV})\.(Lock|Unlock|TryLock|RLock|RUnlock|TryRLock)[ \t]*\(")
@@ -490,14 +495,14 @@ def extract_go_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     # ---- Harvest file-local receiver/handle bindings ----
     wg_vars: set[str] = set()
     for m in _GO_WG_DECL.finditer(shielded):
-        name = m.group(1) or m.group(2)
+        name = m.group(1) or m.group(2) or m.group(3)
         if name:
             wg_vars.add(name)
             wg_vars.add(_last_segment(name))
 
     eg_vars: set[str] = set()
     for m in _GO_EG_DECL.finditer(shielded):
-        name = m.group(1) or m.group(2)
+        name = m.group(1) or m.group(2) or m.group(3)
         if name:
             eg_vars.add(name)
 
@@ -509,7 +514,9 @@ def extract_go_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
 
     once_vars: set[str] = set()
     for m in _GO_ONCE_DECL.finditer(shielded):
-        once_vars.add(m.group(1))
+        name = m.group(1) or m.group(2)
+        if name:
+            once_vars.add(name)
 
     sem_vars: set[str] = set()
     for m in _GO_SEM_DECL.finditer(shielded):
@@ -584,8 +591,8 @@ def extract_go_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
         if prev_ch in (")", "]", "}"):
             continue
         # Exclude `<-chan T` (receive-only channel type).
-        after = shielded[m.end() : m.end() + 90]
-        if re.match(r"[ \t]*chan\b", after):
+        after = shielded[m.end() : m.end() + 90].lstrip(" \t")
+        if after.startswith("chan") and (len(after) == 4 or not (after[4].isalnum() or after[4] == "_")):
             continue
         tm = _GO_RECV_TARGET.match(after)
         target = tm.group(1) if tm else None

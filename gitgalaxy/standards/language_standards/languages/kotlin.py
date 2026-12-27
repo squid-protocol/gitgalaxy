@@ -477,7 +477,11 @@ DEFINITION: dict[str, Any] = {
             r"[ \t]+){0,8}"
             r"(?:va[lr]|typealias|fun(?=[^(=\n]{0,200}`))[ \t]+(?:<[^>\n]{1,100}>[ \t]*)?"
             r"(?:[" + ID_START + r"][" + ID_CONTINUE + r".]{0,120}(?:<[^\n=:]{0,120}>)?\??\.)?"
-            r"`?([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})`?(?=[ \t]*(?:[:=(]|by\b|get\b|<[^=\n]{1,100}>[ \t]*=|$))",
+            r"`?(["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]{0,127})`?(?=[ \t]*(?:[:=(]|by\b|get\b|<[^=\n]{1,100}>[ \t]*=|$))",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

@@ -3001,6 +3001,30 @@ def _rust_module_call(bucket: _Bucket, caller: _File, segs: list[str], up: int) 
     return hits[0] if len(hits) == 1 else None
 
 
+# #11127: Rust's primitive types are lowercase, so a path ending in one is a type only when it is the whole
+# path (`u32::f`, `<u32>::f`) or a qualified one (`<u32 as Go>::f`): `std::str::f` is a module's function
+_RUST_PRIMITIVES = frozenset("bool char str f32 f64 i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize".split())  # noqa: SIM905
+# std answers these on a primitive: `u32::from(b)` is not the repo's `impl From<Mode> for u32`
+_RUST_PRIMITIVE_STD_NAMES = frozenset(
+    """from try_from from_str from_iter default max min clamp cmp partial_cmp eq ne lt le gt ge clone hash fmt
+    into try_into to_string to_owned add sub mul div rem neg not bitand bitor bitxor shl shr sum product
+    max_value min_value from_str_radix from_be_bytes from_le_bytes from_ne_bytes from_bits from_digit
+    from_utf8""".split()  # noqa: SIM905
+)
+
+
+def _rust_primitive_method(bucket: _Bucket, lang: str, segs: list[str], owned: Any) -> _Definition | None:
+    """#11127: the repo's `impl .. for <primitive>` method a path on a primitive names, or the trait's own body
+    when the path names the trait (`<u32 as Go>::hello`, a default `u32` does not override); else None."""
+    trait = segs[0] if len(segs) == 3 and segs[1] == "as" else None
+    if not segs or segs[-1] not in _RUST_PRIMITIVES or (len(segs) != 1 and trait is None):
+        return None
+    declared = owned(_key(trait, lang)) if trait else None
+    if declared is None and bucket.defs and _leaf(bucket.defs[0].name)[0] in _RUST_PRIMITIVE_STD_NAMES:
+        return None
+    return owned(_key(segs[-1], lang)) or declared
+
+
 def _rust_path(bucket: _Bucket, caller: _File, path: str, owned: Any, cache: _Cache) -> tuple[str, _Definition | None]:
     """#8161 (R1, R3): a Rust call through a path (`a::B::f()`, `crate::m::f()`, `super::f()`; `path` is the
     qualifier without its `::` mark, segments joined by `.`).
@@ -3018,6 +3042,9 @@ def _rust_path(bucket: _Bucket, caller: _File, path: str, owned: Any, cache: _Ca
             # #11127: `<Pump as Go>::f` of a default `f` written in `trait Go`
             d = owned(_key(segs[segs.index("as", 1) - 1], caller.lang))
         return ("qualified", d) if d is not None else ("none", None)
+    d = _rust_primitive_method(bucket, caller.lang, segs, owned)
+    if d is not None:
+        return "qualified", d
     up = 0
     if segs and segs[0] == "super":
         while segs and segs[0] == "super":

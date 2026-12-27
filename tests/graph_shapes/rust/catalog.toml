@@ -1852,3 +1852,51 @@ expect = ["src/lib.rs:go -> src/lib.rs:hello"]
 [case.files]
 "src/lib.rs" = "mod pump;\nuse crate::pump::Pump;\n\npub trait Go {\n    fn hello(&self) {}\n}\n\npub fn go(p: Pump) {\n    <Pump as Go>::hello(&p);\n}\n"
 "src/pump.rs" = "use crate::Go;\npub struct Pump;\nimpl Go for Pump {}\n"
+
+[[case]]
+id = "CALL-RS-099"
+kind = "call"
+title = "qualified trait path on a primitive type"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run@6"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Go;\n\npub fn go() {\n    <u32 as Go>::run(&1);\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-100"
+kind = "call"
+title = "trait default a primitive does not override"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:hello"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Go;\n\npub fn go() {\n    <u32 as Go>::hello(&1);\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-101"
+kind = "call"
+title = "trait method as an associated function of a primitive"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run@6"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Go;\n\npub fn go() {\n    u32::run(&1);\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-102"
+kind = "call"
+title = "std conversion on a primitive is not the repo's From impl"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Go;\n\npub fn go() {\n    let _ = u32::from(1u8);\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\nimpl Go for u32 {\n    fn run(&self) {}\n}\npub struct Mode;\nimpl From<Mode> for u32 {\n    fn from(_: Mode) -> u32 {\n        0\n    }\n}\n"

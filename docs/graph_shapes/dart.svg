@@ -125,9 +125,9 @@
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 64 rarer shapes, 0.1% of uses (64 untested).</text>
 <text class="head" x="20" y="332">Imports: 38 shapes, 115,322 uses. Supported 99.3%, partly 0.0%, known gap 0.0%, untested 0.7%</text>
-<rect x="64.0" y="340.0" width="883.8" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 114,519 of 115,322 uses (99.3%), 17 shapes</title></rect>
+<rect x="64.0" y="340.0" width="883.9" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 114,529 of 115,322 uses (99.3%), 19 shapes</title></rect>
 <text class="seg" x="68.0" y="352.0">99.3%</text>
-<rect x="949.8" y="340.0" width="4.2" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 803 of 115,322 uses (0.7%), 21 shapes</title></rect>
+<rect x="949.9" y="340.0" width="4.1" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 793 of 115,322 uses (0.7%), 19 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="440.0" y2="440.0"/>
@@ -168,10 +168,10 @@
 <rect x="650.8" y="440.8" width="21.5" height="17.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:export+conditional+sdk: 9 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="674.3" y="440.8" width="21.5" height="17.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+conditional+sdk: 9 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="697.8" y="442.8" width="21.5" height="15.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+combinator+deferred: 7 uses in 1 repos (dotted-module); Untested</title></rect>
-<rect x="721.3" y="444.0" width="21.5" height="14.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:part+package: 6 uses in 1 repos (scoped-name); Untested</title></rect>
+<rect x="721.3" y="444.0" width="21.5" height="14.0" rx="2" fill="#4f9be8"><title>import:part+package: 6 uses in 1 repos (scoped-name); Supported; IMP-DART-031</title></rect>
 <rect x="744.7" y="445.4" width="21.5" height="12.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+deferred+sdk: 5 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="768.2" y="447.2" width="21.5" height="10.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+combinator+deferred+sdk: 4 uses in 1 repos (bare-name); Untested</title></rect>
-<rect x="791.7" y="447.2" width="21.5" height="10.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+conditional+package: 4 uses in 2 repos (scoped-name); Untested</title></rect>
+<rect x="791.7" y="447.2" width="21.5" height="10.8" rx="2" fill="#4f9be8"><title>import:import+conditional+package: 4 uses in 2 repos (scoped-name); Supported; IMP-DART-032</title></rect>
 <rect x="815.2" y="447.2" width="21.5" height="10.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:part-of+package: 4 uses in 1 repos (scoped-name); Untested</title></rect>
 <rect x="838.6" y="449.4" width="21.5" height="8.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+deferred+package: 3 uses in 1 repos (scoped-name); Untested</title></rect>
 <rect x="862.1" y="452.6" width="21.5" height="5.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+as+combinator+conditional: 2 uses in 1 repos (dotted-module); Untested</title></rect>

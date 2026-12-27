@@ -22,7 +22,7 @@ statuses are read from the catalogs at render time.
 | language | files | repos | call shapes | calls supported | partly | known gap | untested | import shapes | imports supported | partly | known gap | untested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | [ada](ada.md) | 524 | 5 | 12 | 9.4% | 0.0% | 28.9% | 61.7% | 5 | 95.5% | 0.0% | 0.0% | 4.5% |
-| [apex](apex.md) | 194 | 7 | 57 | 41.7% | 51.3% | 4.2% | 2.8% | 1 | 0.0% | 100% | 0.0% | 0.0% |
+| [apex](apex.md) | 194 | 7 | 57 | 93.0% | 0.0% | 4.2% | 2.8% | 1 | 100% | 0.0% | 0.0% | 0.0% |
 | [bms](bms.md) | 74 | 0 | 0 | - | - | - | - | 0 | - | - | - | - |
 | [c](c.md) | 259,086 | 166 | 20 | 82.4% | 14.4% | 0.0% | 0.2% | 3 | 100% | 0.0% | 0.0% | 0.0% |
 | [cobol](cobol.md) | 6,007 | 33 | 32 | 99.6% | 0.0% | 0.0% | 0.0% | 7 | 99.4% | 0.0% | 0.0% | 0.6% |

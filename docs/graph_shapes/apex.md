@@ -6,31 +6,28 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 57 | 7,309 | supported 41.7%, partly supported 51.3%, known gap 4.2%, untested 2.8% |
-| imports | 1 | 2 | partly supported 100% |
+| calls | 57 | 7,309 | supported 93.0%, known gap 4.2%, untested 2.8% |
+| imports | 1 | 2 | supported 100% |
 
 ![apex](apex.svg)
 
 ## Next in the priority order
 
-- imports: #10715: IMP-APX-004 (`import:forname`) (50.0% of its imports, score 0.004)
-- calls: #10715: CALL-APX-002 (`call:selector+in-method`) (8.1% of its calls, score 0.001)
 - calls: #10710: CALL-APX-017, CALL-APX-022 (`call:new+in-method+type-args`, `call:new+in-ctor+type-args`) (5.6% of its calls, score 0.000)
 - calls: #10707: CALL-APX-008, CALL-APX-009, CALL-APX-010 (`call:super-ctor+in-ctor`, `call:this-ctor+in-ctor`, `call:super+in-method`) (1.6% of its calls, score 0.000)
 - calls: #10708: CALL-APX-027, CALL-APX-029 (`call:new+in-field-init+type-args`, `call:new+in-accessor+type-args`) (1.0% of its calls, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:new+in-method+in-run-as`, `call:chained+in-method+in-run-as` and 2 more) (3.7% of its calls, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:selector+in-method` | 3,751 | 3 | Partly supported | CALL-APX-001, CALL-APX-002, CALL-APX-004 |
 | `call:new+in-method+type-args` | 198 | 3 | Known gap | CALL-APX-017 |
 | `call:super-ctor+in-ctor` | 39 | 2 | Known gap | CALL-APX-010 |
 | `call:new+in-field-init+type-args` | 36 | 2 | Known gap | CALL-APX-029 |
 | `call:this-ctor+in-ctor` | 16 | 1 | Known gap | CALL-APX-009 |
 | `call:new+in-ctor+type-args` | 10 | 2 | Known gap | CALL-APX-022 |
 | `call:super+in-method` | 5 | 1 | Known gap | CALL-APX-008 |
-| `import:forname` | 2 | 1 | Partly supported | IMP-APX-001, IMP-APX-002, IMP-APX-003, IMP-APX-004, IMP-APX-005, IMP-APX-009 |
 | `call:new+in-accessor+type-args` | 1 | 1 | Known gap | CALL-APX-027 |
 
 ## Most-written untested shapes (most repositories first)

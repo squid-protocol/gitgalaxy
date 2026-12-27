@@ -1,5 +1,5 @@
 {
- "commit": "d17996574",
+ "commit": "34ad45985",
  "components": {
   "capabilities": {
    "groups": [
@@ -602,6 +602,10 @@
       "region": 1,
       "system": {
        "chain_proven": [
+        "BDLDCKJ",
+        "BDLDGDG",
+        "BDLDNITE",
+        "BDLDOVR",
         "BDLDSET"
        ],
        "classes": {
@@ -620,9 +624,9 @@
        "jobs": 17,
        "levels": {
         "S0": 6,
-        "S1": 8,
-        "S2": 0,
-        "S3": 1,
+        "S1": 4,
+        "S2": 2,
+        "S3": 3,
         "S4": 0,
         "S5": 0
        },
@@ -1361,7 +1365,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T10:10:16Z",
+  "as_of": "2026-12-27T10:31:20Z",
   "core": {
    "closed": 306,
    "open": 59,
@@ -1832,6 +1836,7 @@
       },
       "TRANEXTR": {
        "cases": [
+        "carddemo-job-s4-transaction-types",
         "carddemo-job-tranextr"
        ],
        "issue": "#10497",
@@ -2153,7 +2158,8 @@
      "assumed": {
       "BTCHSQL": {
        "cases": [
-        "cbsa-job-btchsql"
+        "cbsa-job-btchsql",
+        "cbsa-job-s4-accounts"
        ],
        "issue": "#11322",
        "register": "Q11"
@@ -2256,7 +2262,8 @@
      "assumed": {
       "GENADB2": {
        "cases": [
-        "genapp-job-genadb2"
+        "genapp-job-genadb2",
+        "genapp-job-s4-db2"
        ],
        "issue": "#11322",
        "register": "Q12"
@@ -2444,7 +2451,9 @@
       "HCZMDB2": {
        "cases": [
         "hcaz-job-hczmdb2",
-        "hcaz-job-hczmdb2-db1s"
+        "hcaz-job-hczmdb2-db1s",
+        "hcaz-job-s4-patient",
+        "hcaz-job-s4-patient-db1s"
        ],
        "issue": "#11322",
        "register": "Q12"
@@ -2592,6 +2601,10 @@
    "estate-crucible": {
     "system": {
      "chain_proven": [
+      "BDLDCKJ",
+      "BDLDGDG",
+      "BDLDNITE",
+      "BDLDOVR",
       "BDLDSET"
      ],
      "classes": {
@@ -2610,9 +2623,9 @@
      "jobs": 17,
      "levels": {
       "S0": 6,
-      "S1": 8,
-      "S2": 0,
-      "S3": 1,
+      "S1": 4,
+      "S2": 2,
+      "S3": 3,
       "S4": 0,
       "S5": 0
      },

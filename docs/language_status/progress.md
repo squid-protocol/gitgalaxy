@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `d17996574` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `34ad45985` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -63,7 +63,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | 0 | 0 |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 0 | 3/8 no hole, 8/8 flow | 0 | 0 | 0 | 0 + 2 assumed |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | 0 | 0 |
-| `estate-crucible` | 17 | 0 | 2 | 15 | 6 | 8 | 9/17 no hole, 14/17 flow | 0 | 1 | 0 | 0 |
+| `estate-crucible` | 17 | 0 | 2 | 15 | 6 | 4 | 9/17 no hole, 14/17 flow | 2 | 3 | 0 | 0 |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497).
 
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-27T10:10:16Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-27T10:31:20Z.
 
 - `scope:core`: 59 open, 306 closed.
 - Milestone 28: 1 open, 56 closed.

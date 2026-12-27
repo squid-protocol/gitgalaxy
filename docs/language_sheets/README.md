@@ -134,7 +134,7 @@ reference tool exists, or the public corpus is small.
 | [ocaml](ocaml.md) | 2 of 7 stats | unclassified | not measured | not measured | not measured | 100% precision / 100% recall | 2 of 54 families: 2 >90; 34 more decoy-tested only | not measured | not measured |
 | [postgresql](postgresql.md) | 2 of 7 stats | unclassified | not measured | not measured | not measured | not measured | 2 of 48 families: 2 >90; 36 more decoy-tested only | 56 of 57 passed, 1 failed | not measured |
 | [proto](proto.md) | 1 of 4 stats that apply (3 n/a) | unclassified | 100% recall / 100% precision | n/a | n/a | n/a | not measured | not measured | not measured |
-| [r](r.md) | 3 of 7 stats | unclassified | not measured | 98.4% recall / 96.9% precision | not measured | 100% precision / 100% recall | 1 of 56 families: 1 >90; 39 more decoy-tested only | not measured | not measured |
+| [r](r.md) | 3 of 7 stats | unclassified | not measured | 98.4% recall / 96.9% precision | not measured | 100% precision / 100% recall | 1 of 54 families: 1 >90; 37 more decoy-tested only | not measured | not measured |
 | [td](td.md) | 1 of 4 stats that apply (3 n/a) | unclassified | 100% recall / 100% precision | n/a | n/a | n/a | not measured | not measured | not measured |
 | [yacc](yacc.md) | 2 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (17) | 54 of 54 passed, 0 failed | not measured |
 | [yaml](yaml.md) | 2 of 6 stats that apply (1 n/a) | unclassified | 100% recall / 100% precision | not measured | n/a | not measured | decoy test only (23) | 57 of 57 passed, 0 failed | not measured |

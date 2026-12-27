@@ -23,19 +23,19 @@
 </style>
 <rect class="surface" x="0" y="0" width="2380" height="1656"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,903 rules defined: 382 measured against a parser (48 languages), 0 planted test (SOP-004), 405 decoy test only (SOP-002), 2,116 untested or first-pass.</text>
-<rect x="16.0" y="56" width="309.0" height="16" fill="#4f9be8"/>
+<text class="subtitle" x="16" y="43">2,901 rules defined: 382 measured against a parser (48 languages), 0 planted test (SOP-004), 405 decoy test only (SOP-002), 2,114 untested or first-pass.</text>
+<rect x="16.0" y="56" width="309.2" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">382 measured against a parser</text>
-<rect x="325.0" y="56" width="0.0" height="16" fill="#8fd694"/>
+<rect x="325.2" y="56" width="0.0" height="16" fill="#8fd694"/>
 <rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
 <text class="legend" x="214" y="88">0 planted-construct test (SOP-004)</text>
-<rect x="325.0" y="56" width="327.6" height="16" fill="#8b949e"/>
+<rect x="325.2" y="56" width="327.8" height="16" fill="#8b949e"/>
 <rect x="412" y="80" width="9" height="9" fill="#8b949e"/>
 <text class="legend" x="426" y="88">405 spec-grade decoy test only (SOP-002)</text>
-<rect x="652.5" y="56" width="1711.5" height="16" fill="#30363d"/>
+<rect x="653.0" y="56" width="1711.0" height="16" fill="#30363d"/>
 <rect x="658" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="672" y="88">2,116 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="672" y="88">2,114 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test. Grey = SOP-002 decoy test, % of checks passed</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>
@@ -1123,7 +1123,6 @@
 <text class="numd" x="1820.0" y="473">100</text>
 <text class="dim" x="1904.0" y="473">·</text>
 <text class="dim" x="1946.0" y="473">·</text>
-<text class="dim" x="2072.0" y="473">·</text>
 <text class="fam" x="16" y="493">state_mutation</text>
 <rect x="204" y="480" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="224.0" y="493">99</text>
@@ -1559,9 +1558,9 @@
 <rect x="414" y="580" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="434.0" y="593">98</text>
 <text class="side" x="417" y="588">P</text>
-<rect x="456" y="580" width="40" height="18" fill="#4f9be8"/>
-<text class="num" x="476.0" y="593">94</text>
-<text class="side" x="459" y="588">R</text>
+<rect x="456" y="580" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="476.0" y="593">99</text>
+<text class="sided" x="459" y="588">P</text>
 <rect x="498" y="580" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="518.0" y="593">100†</text>
 <text class="sided" x="501" y="588">P</text>
@@ -2970,7 +2969,6 @@
 <text class="dim" x="1862.0" y="1153">·</text>
 <rect x="2010" y="1140" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>pli / macros: decoy test (spec-grade) with &#x27;%DCL X FIXED;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="2030.0" y="1153">100</text>
-<text class="dim" x="2072.0" y="1153">·</text>
 <rect x="2220" y="1140" width="22" height="18" fill="#8b949e" fill-opacity="0.55"><title>dockerfile / macros: decoy test (spec-grade) with &#x27;# syntax=docker/dockerfile:1&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="2231.0" y="1153">100</text>
 <rect x="2268" y="1140" width="22" height="18" fill="#8b949e" fill-opacity="0.55"><title>makefile / macros: decoy test (spec-grade) with &#x27;define x&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>

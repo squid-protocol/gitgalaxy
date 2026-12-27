@@ -1,5 +1,5 @@
 {
- "commit": "52d9f4ca4",
+ "commit": "4e524efb3",
  "components": {
   "capabilities": {
    "groups": [
@@ -252,7 +252,7 @@
      "group": "Batch",
      "have": "SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats",
      "name": "DFSORT",
-     "note": "7 sort equivalence cases",
+     "note": "9 sort equivalence cases",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "63 multi-step job cases (10 forged from JCL)",
+     "have": "68 multi-step job cases (11 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -611,6 +611,10 @@
        },
        "denominator": "operating",
        "job_cases": [
+        "BDLDCKJ",
+        "BDLDGDG",
+        "BDLDNITE",
+        "BDLDOVR",
         "BDLDSET"
        ],
        "jobs": 17,
@@ -1357,16 +1361,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T00:48:41Z",
+  "as_of": "2026-12-27T03:26:02Z",
   "core": {
    "closed": 305,
-   "open": 15,
-   "total": 320
+   "open": 59,
+   "total": 364
   },
   "core_last_window": {
    "closed": 14,
-   "net_closed": 5,
-   "opened": 9
+   "net_closed": -39,
+   "opened": 53
   },
   "core_milestone": {
    "closed": 56,
@@ -1381,12 +1385,12 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "21 days",
+  "eta": "not converging",
   "frontier": {
    "closed": 173,
-   "found_last_window": 6,
-   "open": 80,
-   "total": 253
+   "found_last_window": 7,
+   "open": 81,
+   "total": 254
   },
   "frontier_milestone": {
    "closed": 17,
@@ -1670,9 +1674,9 @@
    {
     "closed": 152,
     "number": 44,
-    "open": 17,
+    "open": 18,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
-    "total": 169
+    "total": 170
    },
    {
     "closed": 79,
@@ -1708,6 +1712,13 @@
     "open": 9,
     "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
     "total": 9
+   },
+   {
+    "closed": 0,
+    "number": 50,
+    "open": 44,
+    "title": "Vocabulary Depth \ud83d\udcda \u2014 Do Keyword Rules Find Every Form Their Contracts Name?",
+    "total": 44
    }
   ],
   "sweep": {
@@ -1722,7 +1733,7 @@
    },
    "cobol": {
     "closed": 166,
-    "total": 172
+    "total": 173
    }
   },
   "window_days": 7
@@ -2590,6 +2601,10 @@
      },
      "denominator": "operating",
      "job_cases": [
+      "BDLDCKJ",
+      "BDLDGDG",
+      "BDLDNITE",
+      "BDLDOVR",
       "BDLDSET"
      ],
      "jobs": 17,

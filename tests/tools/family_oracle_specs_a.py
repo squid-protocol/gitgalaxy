@@ -1253,7 +1253,7 @@ class OracleA(TreeSitterOracle):
             shared = (fots._CAST_FAMILY, fots._GENERIC_FAMILY, fots._SAFETY_FAMILY)
             self.families += tuple(fots.Family(*row) for row in shared)
         if spec.lang == "csharp":
-            rows = (fots._FREEZE_FAMILY, fots._POINTER_FAMILY, fots._MUTATION_FAMILY)
+            rows = (fots._FREEZE_FAMILY, fots._POINTER_FAMILY, fots._MUTATION_FAMILY, fots._ENCAPSULATION_FAMILY)
             self.families += tuple(fots.Family(*row) for row in rows)
         if spec.lang in ("kotlin", "scala"):
             self.families += (fots.Family(*fots._FREEZE_FAMILY),)
@@ -1497,6 +1497,8 @@ class OracleA(TreeSitterOracle):
                     add("pointer", token)
                 for token in fots._mutation_sites(lang, node):
                     add("mutation", token)
+                for token in fots._encapsulation_sites(lang, node):
+                    add("encapsulation", token)
             if lang in ("kotlin", "swift", "scala"):
                 for token in _jvm_mutation_sites(lang, node):
                     add("mutation", token)

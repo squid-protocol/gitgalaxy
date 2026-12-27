@@ -1029,7 +1029,9 @@ DEFINITION: dict[str, Any] = {
         # Removed the trailing `\b`; the literal `:` is already
         # unambiguous.
         # #2766: `internal:` removed -- not a C++ access label.
-        "encapsulation": re.compile(r"\b(?:private|protected):"),
+        # #11125: a `static` at column 0 is at namespace scope, with internal linkage (the C rule's case). An
+        # indented `static` is left out: it is mostly a class member or a local, neither of which hides a name.
+        "encapsulation": re.compile(r"\b(?:private|protected):|^static\b", re.M),
         # 48. listeners (Event Listeners / Observers)
         # #2899: `on` and `callback` anchored to their call form -- bare, they matched
         # prose in strings and ordinary identifiers.

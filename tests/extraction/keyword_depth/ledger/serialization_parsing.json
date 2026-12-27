@@ -25,6 +25,20 @@
    "set_sha256": "312f9250169019063662638ca0cd214bb4b3d21bfaeaa506d20b99a7aca1ab72",
    "pr": "#12276",
    "note": "Wave-1 rules as on main, no rule change. 0 of 60 lookalikes counted. Set hash is over the three answer files, joined; the third is a top-up for rust, cpp and c, whose first answer was held to two plants by the brief third-party cap."
+  },
+  {
+   "id": "serialization_parsing-hidden-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 80,
+   "total": 88,
+   "old_found": 39,
+   "old_total": 88,
+   "rules_sha": "1da065070b",
+   "set_sha256": "2627e8cc1dd0f4279be5d90ee892572fded7731c803466cfdcfe90649b77af64",
+   "pr": 12293,
+   "note": "Lookalikes left alone 48/48 (old 48/48). Hidden pair written by the same blind author before the 12-27 rulings, sealed until the rules were frozen. The answer files also hold two neighbouring families; only this family's items were scored and committed, set hash is over the two whole answer files, joined. Old rules = origin/main fbfc86785d. A second pass after the look is in the same PR and is not counted here."
   }
  ],
  "cells": {

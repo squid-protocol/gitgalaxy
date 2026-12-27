@@ -1202,7 +1202,7 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
       "cpp/NVDA/__init__.py": 7.286,
-      "cpp/NVDA/braille.py": 7.114,
+      "cpp/NVDA/braille.py": 7.113,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
       "cpp/NVDA/core.py": 5.702,
@@ -1222,30 +1222,30 @@
       "cpp/godot/gdscript_vm.cpp": 9.26,
       "cpp/godot/main.cpp": 5.717,
       "cpp/godot/main.h": 3.817,
-      "cpp/godot/node.cpp": 9.713,
+      "cpp/godot/node.cpp": 9.712,
       "cpp/godot/node.h": 7.513,
-      "cpp/godot/object.cpp": 7.992,
+      "cpp/godot/object.cpp": 7.991,
       "cpp/godot/object.h": 7.278,
-      "cpp/godot/rendering_server_default.cpp": 8.405,
+      "cpp/godot/rendering_server_default.cpp": 8.404,
       "cpp/godot/rendering_server_default.h": 6.996,
       "cpp/godot/variant.cpp": 8.688,
       "cpp/godot/variant.h": 7.821
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 7.274,
+      "cpp/mlir/flatbuffer_export.cc": 7.278,
       "cpp/mlir/glob_lit_test.bzl": 6.201,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 7.165,
-      "cpp/mlir/mlir_graph_optimization_pass.cc": 7.814,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 8.054,
       "cpp/mlir/stablehlo.cc": 3.381,
       "cpp/mlir/tf_mlir_opt_main.cc": 3.47,
-      "cpp/mlir/tf_tfl_translate.cc": 3.511
+      "cpp/mlir/tf_tfl_translate.cc": 3.506
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 6.971,
+      "cpp/powertoys/FancyZones.cpp": 6.97,
       "cpp/powertoys/FancyZones.h": 4.712,
       "cpp/powertoys/ImageResizerExt.cpp": 6.222,
       "cpp/powertoys/centralized_kb_hook.cpp": 7.048,
-      "cpp/powertoys/logger.cpp": 6.669,
+      "cpp/powertoys/logger.cpp": 6.912,
       "cpp/powertoys/main.cpp": 8.138,
       "cpp/powertoys/powertoy_module.h": 5.329
     },
@@ -1330,7 +1330,7 @@
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 3.162,
       "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": 7.585,
-      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": 7.611,
+      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": 7.635,
       "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": 2.835,
       "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": 5.914,
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": 3.402,
@@ -1359,11 +1359,11 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 5.42,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 5.281,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 7.96,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 7.31,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 5.642,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 7.313,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 5.749,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 6.412,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 6.52,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 5.893
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 5.892
     },
     "css": {
       "css/SOURCES.md": 0.0
@@ -1483,32 +1483,32 @@
       "dockerfile/SOURCES.md": 0.0
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": 5.626,
-      "dockerfile/moby/builder/dockerfile/buildargs_test.go": 4.012,
+      "dockerfile/moby/builder/dockerfile/buildargs.go": 5.424,
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": 3.955,
       "dockerfile/moby/builder/dockerfile/builder.go": 5.924,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 6.231,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 5.521,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5.923,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5.78,
       "dockerfile/moby/builder/dockerfile/copy.go": 5.714,
-      "dockerfile/moby/builder/dockerfile/copy_test.go": 5.383,
+      "dockerfile/moby/builder/dockerfile/copy_test.go": 5.364,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 5.906,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 2.927,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 6.308,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 8.482,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 6.286,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 8.405,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 5.44,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 7.178,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 6.445,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 4.933,
-      "dockerfile/moby/builder/dockerfile/evaluator.go": 7.804,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 6.168,
-      "dockerfile/moby/builder/dockerfile/imagecontext.go": 5.371,
-      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 4.718,
+      "dockerfile/moby/builder/dockerfile/evaluator.go": 7.801,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 6.153,
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": 5.344,
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 4.669,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 4.216,
       "dockerfile/moby/builder/dockerfile/internals.go": 6.202,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 6.658,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 6.408,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 4.271,
-      "dockerfile/moby/builder/dockerfile/internals_windows.go": 7.031,
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": 6.948,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 3.92,
       "dockerfile/moby/builder/dockerfile/metrics.go": 5.406,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 4.406,
@@ -1517,10 +1517,10 @@
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": 5.06,
       "dockerfile/moby/builder/remotecontext/detect.go": 6.576,
-      "dockerfile/moby/builder/remotecontext/detect_test.go": 6.435,
+      "dockerfile/moby/builder/remotecontext/detect_test.go": 6.481,
       "dockerfile/moby/builder/remotecontext/filehash.go": 4.814,
       "dockerfile/moby/builder/remotecontext/git.go": 4.541,
-      "dockerfile/moby/builder/remotecontext/lazycontext.go": 6.078,
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": 6.029,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 6.036,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 4.314,
       "dockerfile/moby/builder/remotecontext/remote.go": 6.607,
@@ -1539,7 +1539,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 6.415,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 7.413,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.669,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.656,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 5.96,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 5.37,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 4.123
@@ -1744,12 +1744,12 @@
     },
     "go/core": {
       "go/core/PATENTS": 0.0,
-      "go/core/main.go": 8.462,
-      "go/core/mgc.go": 5.985,
+      "go/core/main.go": 8.504,
+      "go/core/mgc.go": 5.983,
       "go/core/mutex.go": 4.351,
-      "go/core/proc.go": 7.876,
-      "go/core/server.go": 7.054,
-      "go/core/syscall_linux.go": 7.108,
+      "go/core/proc.go": 7.875,
+      "go/core/server.go": 7.028,
+      "go/core/syscall_linux.go": 7.085,
       "go/core/value.go": 8.505
     },
     "go/go_runtime_rand": {
@@ -1757,12 +1757,12 @@
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 4.596,
-      "go/kubernetes/generic.go": 6.216,
+      "go/kubernetes/generic.go": 6.161,
       "go/kubernetes/kubelet.go": 4.894,
       "go/kubernetes/options.go": 5.004,
-      "go/kubernetes/proxier.go": 7.224,
-      "go/kubernetes/replica_set.go": 5.472,
-      "go/kubernetes/scheduler.go": 6.429
+      "go/kubernetes/proxier.go": 7.244,
+      "go/kubernetes/replica_set.go": 5.466,
+      "go/kubernetes/scheduler.go": 6.4
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 6.731
@@ -2333,10 +2333,10 @@
     },
     "html/threejs_shader_examples": {
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 5.828,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 4.785,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 4.815,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 4.945,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 5.766,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 5.161
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 5.86,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 5.252
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
@@ -2364,14 +2364,14 @@
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0.0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.046
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.064
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 6.906,
+      "java/springboot/AutoConfigurationImportSelector.java": 6.908,
       "java/springboot/Binder.java": 5.891,
       "java/springboot/JarLauncher.java": 5.04,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": 7.043,
+      "java/springboot/OnClassCondition.java": 7.074,
       "java/springboot/ServletWebServerApplicationContext.java": 7.058,
       "java/springboot/SpringApplication.java": 6.64,
       "java/springboot/WebMvcAutoConfiguration.java": 7.122
@@ -2393,7 +2393,7 @@
       "javascript/jquery/core.js": 7.342,
       "javascript/jquery/css.js": 6.688,
       "javascript/jquery/deferred.js": 6.42,
-      "javascript/jquery/event.js": 6.497,
+      "javascript/jquery/event.js": 6.495,
       "javascript/jquery/tokenize.js": 5.086
     },
     "javascript/node_tls_security_tests": {
@@ -2417,13 +2417,13 @@
       "javascript/react_error_codes/extract-errors.js": 6.489
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 5.231,
+      "javascript/threejs/BufferGeometry.js": 5.233,
       "javascript/threejs/Editor.js": 7.115,
       "javascript/threejs/GLTFLoader.js": 5.741,
       "javascript/threejs/Matrix4.js": 5.783,
       "javascript/threejs/Nodes.js": 6.822,
       "javascript/threejs/WebGLProgram.js": 6.841,
-      "javascript/threejs/WebGLRenderer.js": 7.36
+      "javascript/threejs/WebGLRenderer.js": 7.359
     },
     "jcl": {
       "jcl/SOURCES.md": 0.0
@@ -2683,14 +2683,14 @@
       "kotlin/okhttp/OkHttp.android.kt": 4.829,
       "kotlin/okhttp/OkHttp.jvm.kt": 5.244,
       "kotlin/okhttp/OkHttp.kt": 4.476,
-      "kotlin/okhttp/build.gradle.kts": 4.407
+      "kotlin/okhttp/build.gradle.kts": 4.442
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0.0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": 5.551,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": 4.957,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": 5.444,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": 3.637,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": 4.359,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": 5.411,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": 5.213,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 6.015,
@@ -2719,7 +2719,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 3.95,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 6.297,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 5.248,
-      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 4.805
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 5.232
     },
     "livecode": {
       "livecode/SOURCES.md": 0.0
@@ -3274,59 +3274,59 @@
       "php/SOURCES.md": 0.0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 6.309,
-      "php/guzzle/CurlFactory.php": 7.074,
-      "php/guzzle/CurlMultiHandler.php": 5.512,
-      "php/guzzle/Middleware.php": 6.037,
-      "php/guzzle/Pool.php": 5.639,
-      "php/guzzle/RequestException.php": 4.989,
-      "php/guzzle/StreamHandler.php": 7.721
+      "php/guzzle/Client.php": 6.137,
+      "php/guzzle/CurlFactory.php": 7.02,
+      "php/guzzle/CurlMultiHandler.php": 5.47,
+      "php/guzzle/Middleware.php": 5.959,
+      "php/guzzle/Pool.php": 5.486,
+      "php/guzzle/RequestException.php": 4.797,
+      "php/guzzle/StreamHandler.php": 7.619
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 6.161,
-      "php/laravel_core/BladeCompiler.php": 4.901,
-      "php/laravel_core/Collection.php": 5.318,
-      "php/laravel_core/Container.php": 5.053,
-      "php/laravel_core/Facade.php": 5.839,
+      "php/laravel_core/Application.php": 6.069,
+      "php/laravel_core/BladeCompiler.php": 4.859,
+      "php/laravel_core/Collection.php": 5.246,
+      "php/laravel_core/Container.php": 4.97,
+      "php/laravel_core/Facade.php": 5.782,
       "php/laravel_core/LICENSE.md": 0.0,
-      "php/laravel_core/Model.php": 5.375,
-      "php/laravel_core/Router.php": 6.215
+      "php/laravel_core/Model.php": 5.305,
+      "php/laravel_core/Router.php": 6.023
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 4.027,
       "php/laravel_validation_rules/LICENSE.md": 0.0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 5.02,
-      "php/magento2/AbstractModel.php": 5.672,
+      "php/magento2/AbstractBlock.php": 5.021,
+      "php/magento2/AbstractModel.php": 5.606,
       "php/magento2/Application.php": 4.335,
       "php/magento2/Http.php": 6.102,
       "php/magento2/Interceptor.php": 5.729,
       "php/magento2/LICENSE.txt": 0.0,
-      "php/magento2/Mysql.php": 6.45,
+      "php/magento2/Mysql.php": 6.451,
       "php/magento2/ObjectManager.php": 4.014
     },
     "php/symfony": {
-      "php/symfony/Application.php": 6.325,
-      "php/symfony/ContainerBuilder.php": 6.403,
+      "php/symfony/Application.php": 6.112,
+      "php/symfony/ContainerBuilder.php": 6.206,
       "php/symfony/EventDispatcher.php": 10.015,
-      "php/symfony/HttpKernel.php": 7.454,
-      "php/symfony/Parser.php": 5.633,
-      "php/symfony/Request.php": 6.494,
-      "php/symfony/Router.php": 5.126
+      "php/symfony/HttpKernel.php": 7.2,
+      "php/symfony/Parser.php": 5.163,
+      "php/symfony/Request.php": 6.385,
+      "php/symfony/Router.php": 5.033
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 1.725
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 3.29,
-      "php/wordpress/class-wp-query.php": 6.294,
-      "php/wordpress/formatting.php": 6.611,
+      "php/wordpress/class-wp-query.php": 6.296,
+      "php/wordpress/formatting.php": 6.612,
       "php/wordpress/functions.php": 4.888,
       "php/wordpress/license.txt": 0.0,
-      "php/wordpress/plugin.php": 5.332,
-      "php/wordpress/wp-login.php": 8.001,
-      "php/wordpress/wp-settings.php": 4.002
+      "php/wordpress/plugin.php": 5.329,
+      "php/wordpress/wp-login.php": 7.982,
+      "php/wordpress/wp-settings.php": 3.843
     },
     "plaintext": {
       "plaintext/SOURCES.md": 0.0
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.439
     },
     "python/twisted": {
-      "python/twisted/defer.py": 5.971,
+      "python/twisted/defer.py": 5.97,
       "python/twisted/http.py": 4.905,
       "python/twisted/reflect.py": 5.472,
       "python/twisted/transport.py": 4.495
@@ -4046,7 +4046,7 @@
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 4.533,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 4.966,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 5.042,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 6.271,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": 3.175,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 4.572,
@@ -4056,7 +4056,7 @@
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 5.988,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 5.869,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 7.356,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 6.711
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 6.758
     },
     "rust": {
       "rust/SOURCES.md": 0.0
@@ -4066,11 +4066,11 @@
       "rust/bevy/LICENSE-MIT": 0.0,
       "rust/bevy/bevy_ecs_macros.rs": 9.2,
       "rust/bevy/bevy_ecs_query.rs": 6.409,
-      "rust/bevy/bevy_ecs_table.rs": 6.388,
-      "rust/bevy/bevy_ecs_world.rs": 7.097,
+      "rust/bevy/bevy_ecs_table.rs": 6.453,
+      "rust/bevy/bevy_ecs_world.rs": 7.098,
       "rust/bevy/bevy_reflect_path.rs": 6.325,
       "rust/bevy/bevy_render_phase.rs": 5.984,
-      "rust/bevy/bevy_schedule_graph.rs": 6.526
+      "rust/bevy/bevy_schedule_graph.rs": 6.519
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
@@ -4100,13 +4100,13 @@
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0.0,
-      "rust/syn/bigint.rs": 5.813,
-      "rust/syn/buffer.rs": 6.26,
+      "rust/syn/bigint.rs": 5.722,
+      "rust/syn/buffer.rs": 6.242,
       "rust/syn/classify.rs": 6.508,
       "rust/syn/custom_keyword.rs": 5.957,
       "rust/syn/custom_punctuation.rs": 5.336,
-      "rust/syn/data.rs": 8.895,
-      "rust/syn/derive.rs": 10.524
+      "rust/syn/data.rs": 8.896,
+      "rust/syn/derive.rs": 10.523
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": 5.376,
@@ -4115,10 +4115,10 @@
       "rust/tokio/builder.rs": 5.629,
       "rust/tokio/config.rs": 6.183,
       "rust/tokio/fuzz.rs": 3.614,
-      "rust/tokio/interval.rs": 6.04,
+      "rust/tokio/interval.rs": 6.064,
       "rust/tokio/lib.rs": 6.306,
       "rust/tokio/maybe_done.rs": 4.831,
-      "rust/tokio/tests.rs": 4.95,
+      "rust/tokio/tests.rs": 4.955,
       "rust/tokio/tokio_mpsc_bounded.rs": 5.409,
       "rust/tokio/tokio_named_pipe.rs": 6.055,
       "rust/tokio/tokio_udp.rs": 5.873
@@ -4128,8 +4128,8 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 8.117,
-      "rust/wasmtime/wasmtime_instance.rs": 6.567,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 7.221,
+      "rust/wasmtime/wasmtime_instance.rs": 6.57,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 7.22,
       "rust/wasmtime/wasmtime_isle_parser.rs": 8.428,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 5.639
     },
@@ -4714,16 +4714,16 @@
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 6.278,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 2.911,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 5.643,
-      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 6.178,
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 6.194,
       "swift/swift_nio_core/Sources_NIO_Exports.swift": 5.359,
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 5.471
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 7.127,
-      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 4.21,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 6.878,
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 2.915,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 6.261,
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 6.825,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 5.372,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 5.123,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 6.152,
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 5.947,
       "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": 4.346,
@@ -4837,7 +4837,7 @@
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 1.349,
       "typescript/assemblyscript/ast.ts": 7.744,
-      "typescript/assemblyscript/builtins.ts": 8.215,
+      "typescript/assemblyscript/builtins.ts": 8.213,
       "typescript/assemblyscript/compiler.ts": 6.361,
       "typescript/assemblyscript/package.json": 0.0,
       "typescript/assemblyscript/parser.ts": 5.74
@@ -4861,7 +4861,7 @@
       "typescript/fp-ts/pipeable.ts": 10.436
     },
     "typescript/nx_util_ai": {
-      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 4.065,
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 4.183,
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 4.352
     },
     "typescript/pixijs_examples": {
@@ -4873,11 +4873,11 @@
       "typescript/playwright/SECURITY.md": 0.0,
       "typescript/playwright/SUPPORT.md": 0.0,
       "typescript/playwright/api.ts": 3.866,
-      "typescript/playwright/bidiConnection.ts": 8.684,
+      "typescript/playwright/bidiConnection.ts": 8.69,
       "typescript/playwright/connection.ts": 6.302,
-      "typescript/playwright/crConnection.ts": 6.699,
+      "typescript/playwright/crConnection.ts": 6.707,
       "typescript/playwright/dispatcher.ts": 6.595,
-      "typescript/playwright/frames.ts": 6.904,
+      "typescript/playwright/frames.ts": 6.905,
       "typescript/playwright/protocol.ts": 3.589
     },
     "typescript/typescript_compiler": {

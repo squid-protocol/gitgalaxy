@@ -336,7 +336,10 @@ def render_matrix(data: dict[str, Any]) -> str:
 
 
 def render_log(data: dict[str, Any]) -> str:
-    rows = sorted((row["date"], family, row) for family, ledger in data["ledgers"].items() for row in ledger["rounds"])
+    rows = sorted(
+        ((row["date"], family, row) for family, ledger in data["ledgers"].items() for row in ledger["rounds"]),
+        key=lambda item: item[:2],  # two rounds of one family on one day keep their order; never compare the dicts
+    )
     out = [RENDERED, "# Keyword depth: the round log (#12170)\n",
            ("One row per round: who wrote the cases, what the score was, and what is on record to check it. A missing sha or hash means "
             "the round predates the ledger.\n"),

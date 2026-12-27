@@ -124,6 +124,33 @@ public final class SpringDrive {
         }
     }
 
+    /**
+     * The spool files `gg.spool` names (`SYSOUT.<dd>.<n>`, #12139), copied beside the data sets as the job ends. A
+     * later-registered listener's `afterJob` is called first, so this reads them before the job's own deletes them.
+     */
+    static void keepSpools(Job job, String root) {
+        String names = System.getProperty("gg.spool", "");
+        if (names.isEmpty()) {
+            return;
+        }
+        ((org.springframework.batch.core.job.AbstractJob) job).registerJobExecutionListener(
+                new org.springframework.batch.core.JobExecutionListener() {
+            @Override
+            public void afterJob(JobExecution ex) {
+                for (String name : names.split(",")) {
+                    Path file = Path.of(root, "_TEMP", "J" + ex.getId(), name);
+                    try {
+                        if (java.nio.file.Files.exists(file)) {
+                            java.nio.file.Files.copy(file, Path.of(root, name));
+                        }
+                    } catch (java.io.IOException e) {
+                        throw new java.io.UncheckedIOException(e);
+                    }
+                }
+            }
+        });
+    }
+
     /** The Job a generated config builds, over this run's repository, runtime and services. */
     static Job build(String config, JobRepository repo, PlatformTransactionManager tx, JclSteps steps,
             DatasetResolver resolver) throws Exception {
@@ -219,6 +246,7 @@ public final class SpringDrive {
         for (int i = 2; i < a.length; i++) {
             Job job = build(a[i], repo, tx, steps, resolver);
             submitted.clear();
+            keepSpools(job, a[0]);
             JobExecution ex = launcher.run(job, new JobParametersBuilder().addLong("run.id", 1L).toJobParameters());
             print(job.getName(), ex);
             submitted.forEach(SpringDrive::print);  // #11323: the jobs it handed to the internal reader, as they ran
@@ -752,6 +780,7 @@ def scan_and_run(
                 text = text.replace(token, value)
             (estate / "jcl" / member).write_text(text, encoding="latin-1")
         ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
+        ir.source_root = estate  # #12139: an INCLUDE group's member text is read from the tree
         forge = forge_estate(
             ir,
             corpus,
@@ -771,7 +800,10 @@ def scan_and_run(
         ran = {s["case"] for s in case["steps"]} - set((report.get("ibm_stop") or {}).get("not_reached") or [])
         # a program step's stub returns the RC of the case step that covers it
         rc_by_step = {(m["job"], j): rcs.get(m["case"]) for m in spec["steps"] for j in m["jcl_steps"]}
+        # #12139: a compared output that is a SYSOUT DD's spool file (`SYSOUT.<dd>.<n>`), kept as the job ends
+        spools = [f["dataset"] for f in spec.get("final_outputs", ()) if f["dataset"].startswith("SYSOUT.")]
         run = run_forged(forge, rc_by_step, work / "datasets", work / "build", spec.get("datasets"), chain, outputs,
+                         jvm=(f"-Dgg.spool={','.join(spools)}",) if spools else (),
                          submitted=tuple(spec.get("submitted", ())))  # fmt: skip
         if run is None:
             return None

@@ -21,6 +21,16 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 # Consumed by: All languages in LANGUAGE_DEFINITIONS
 # ==============================================================================
 
+# memory_alloc (#12170, ruling 2026-12-27): in a garbage-collected language only a request sized by an argument counts. A regex cannot
+# tell `bytearray(4096)` (sized) from `bytearray(data)` (a copy of existing bytes), so the first argument must read as a size: a
+# number, arithmetic, or a name that says so (`frame_len`, `pageSize`, `expectedRows`). Bounded; put straight after the `(`.
+SIZED_ARG = (
+    r"[ \t]*(?:\d[\d_]{0,20}(?:[ \t]*[*+<-][^)\n]{0,40})?[ \t]*[,)]"
+    r"|(?:[A-Za-z_][\w.]{0,40}?)?(?:[Ss]ize|SIZE|[Ll]en|LEN|[Ll]ength|[Cc]ount|COUNT|[Cc]ap|[Cc]apacity|CAPACITY|[Bb]ytes|BYTES"
+    r"|[Nn]um|[Tt]otal|[Ee]xpected|[Nn]eeded|[Nn]ext|[Tt]arget|[Ll]imit|[Cc]ols|[Rr]ows|[Ww]idth|[Hh]eight)\w{0,15}[ \t]*[,)*+/-]"
+    r"|[A-Za-z_][\w.]{0,40}[ \t]*[*<][ \t]*[\w(])"
+)
+
 # --- 1. PLANNED DEBT (TODOs, WIPs, Promises) ---
 _SPACED_PLANNED = (
     r"\b("

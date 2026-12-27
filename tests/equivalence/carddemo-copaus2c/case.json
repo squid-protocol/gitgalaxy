@@ -440,11 +440,12 @@
     "PA-TRANSACTION-ID": "TRANSACTION-015",
     "PA-MATCH-STATUS": "M",
     "PA-AUTH-FRAUD": "R",
-    "PA-FRAUD-RPT-DATE": "01/02/03",
+    "PA-FRAUD-RPT-DATE": " ",
     "WS-FRD-ACTION": "F"
    },
-   "why": "a typed caller that sets no status or message (null in the DTO, spaces in the record): the program writes both before it returns (#11193)",
+   "why": "a typed caller that sets no status, message or report date (null in the DTO, spaces in the record): the program writes all three before it returns (#11193)",
    "dto_raw": {
+    "PA-FRAUD-RPT-DATE": null,
     "WS-FRD-UPDATE-STATUS": null,
     "WS-FRD-ACT-MSG": null
    }

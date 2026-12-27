@@ -3099,10 +3099,8 @@ def test_detector_ts_js_def_shape_separates_bindings_members_and_signatures():
         detector = StructuralExtractor(lang, LANGUAGE_DEFINITIONS)
         satellites, _ = detector._slice_by_braces(code, lang, LANGUAGE_DEFINITIONS[lang]["rules"], 0, {})
         got = {s["name"]: s.get("def_shape") for s in satellites if s["name"] in expected}
-        # javascript does not extract the one-line object-literal method at all
-        # (a separate recall gap); every unit it does extract has the right shape
-        assert got == {n: expected[n] for n in got}, f"[{lang}] {got}"
-        assert set(got) == set(expected) - ({"clone"} if lang == "javascript" else set()), f"[{lang}] {got}"
+        # #11127: both languages read the one-line method of a bound literal
+        assert got == expected, f"[{lang}] {got}"
 
     detector = StructuralExtractor("typescript", LANGUAGE_DEFINITIONS)
     rules = LANGUAGE_DEFINITIONS["typescript"]["rules"]
@@ -3158,6 +3156,33 @@ def test_detector_ts_js_member_names_its_local_object_10124(lang, code, expected
     detector = StructuralExtractor(lang, LANGUAGE_DEFINITIONS)
     satellites, _ = detector._slice_by_braces(code, lang, LANGUAGE_DEFINITIONS[lang]["rules"], 0, {})
     assert [s.get("def_shape") for s in satellites if s["name"] == "run"] == [expected]
+
+
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize(
+    "code,expected",
+    [
+        ("const api = { run: () => 1 };\n", ["member=>api"]),
+        ("const api = { stop() {}, run() { return 1; } };\n", ["member:api"]),
+        ("exports.math = { run: function () { return 1; } };\n", ["member:.math"]),
+        ("a.b.math = { run() {} };\n", ["member:.math"]),
+        ("export default { math: { run() {} } };\n", ["member:.math"]),
+        ("let api;\napi = { run() {} };\n", ["member"]),
+        # bound to no name: an argument, a returned literal, and a comparison
+        ("go({ run: () => 1 });\n", []),
+        ("function f() { return { run: () => 1 }; }\n", []),
+        ("x.y === { run: () => 1 };\n", []),
+        # a data member is no function, and a key inside a member's body is no member
+        ("const api = { run: 1, go() { f({ run: () => 1 }); } };\n", []),
+    ],
+)
+def test_detector_ts_js_one_line_members_of_a_bound_literal_11127(lang, code, expected):
+    """#11127: a function written on the line of its object's `{` is a unit when the literal is bound to a name."""
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    detector = StructuralExtractor(lang, LANGUAGE_DEFINITIONS)
+    satellites, _ = detector._slice_by_braces(code, lang, LANGUAGE_DEFINITIONS[lang]["rules"], 0, {})
+    assert [s.get("def_shape") for s in satellites if s["name"] == "run"] == expected
 
 
 def test_detector_java_bodyless_methods_are_signatures_3836():

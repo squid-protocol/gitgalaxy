@@ -6110,46 +6110,63 @@ _TS_JS_QUOTED_MEMBER = re.compile(
 )
 
 
-def _ts_js_inline_export_members(safe: str, code: str) -> list[re.Match[str]]:
-    """#11127: the function members of a `module.exports = {` / `export default {` literal that func_start does not
-    read: one that does not start its line, or one under a quoted key. Name in group 1. One pass per literal over the
-    brace-safe stream `safe`; `code` is the same text with its literals."""
-    opens = sorted(
-        {m.end() for m in _TS_JS_CJS_LITERAL.finditer(safe)} | {m.end() for m in _TS_JS_DEFAULT_LITERAL.finditer(safe)}
-    )
+# #11127: a literal bound to a name -- `const x = {`, `exports.math = {`, `a.b.c = {`, a line-start `x = {` or class
+# field. Match ends after the `{`. A literal passed to a call or returned is bound to nothing.
+_TS_JS_BOUND_LITERAL = re.compile(
+    r"(?:\.[ \t]{0,40}|^[ \t]*(?:(?:static|public|private|protected|readonly)[ \t]+){0,3}#?)"
+    + _JS_WORD
+    + r"[ \t]{0,40}=(?![=>])\s{0,40}\{",
+    re.MULTILINE,
+)
+# cheap gate over the source: without one of these no literal below can exist
+_TS_JS_MEMBER_LITERAL_HINT = re.compile(r"=\s{0,40}\{|\bdefault\b")
+
+
+def _ts_js_inline_literal_members(safe: str, code: str) -> list[re.Match[str]]:
+    """#11127: the function members of an exported or name-bound object literal that func_start does not read: one that
+    does not start its line, or one under a quoted key. A literal under a key of such a literal counts too. Name in
+    group 1. One pass over the brace-safe stream `safe`; `code` is the same text with its literals."""
+    opens = {
+        m.end()
+        for rule in (_TS_JS_CJS_LITERAL, _TS_JS_DEFAULT_LITERAL, _TS_JS_LITERAL_DECL, _TS_JS_BOUND_LITERAL)
+        for m in rule.finditer(safe)
+    }
+    if not opens:
+        return []
+    items: list[int] = []  # where each member of a wanted literal starts, in file order
+    stack: list[bool] = []  # per open bracket: is it a wanted literal
+    for bracket in re.finditer(r"[()\[\]{},]", safe):
+        ch = bracket.group()
+        if ch in "([{":
+            wanted = ch == "{" and bracket.end() in opens
+            if ch == "{" and not wanted and stack and stack[-1]:
+                before = bracket.start() - 1
+                while before >= 0 and safe[before] in " \t\r\n":
+                    before -= 1
+                wanted = before >= 0 and safe[before] == ":"
+            stack.append(wanted)
+            if wanted:
+                items.append(bracket.end())
+        elif ch in ")]}":
+            if stack:
+                stack.pop()
+        elif stack and stack[-1]:
+            items.append(bracket.end())
     found: list[re.Match[str]] = []
-    done = 0
-    for start in opens:
-        if start < done:
-            continue
-        items, depth = [start], 0
-        for bracket in re.finditer(r"[()\[\]{},]", safe[start:]):
-            ch = bracket.group()
-            if ch in "([{":
-                depth += 1
-            elif ch in ")]}":
-                if not depth:
-                    done = start + bracket.start()
-                    break
-                depth -= 1
-            elif ch == "," and not depth:
-                items.append(start + bracket.end())
-        else:
-            done = len(safe)  # never closed: a later `{` is inside it, so the passes stay linear
-        for at in items:
-            key = at
-            while key < len(code) and code[key] in " \t\r\n":  # the stream blanks a quoted key, so read the source
-                key += 1
-            while at < len(safe) and safe[at] in " \t\r\n":
-                at += 1
-            before = at - 1
-            while before >= 0 and safe[before] in " \t\r":
-                before -= 1
-            member = _TS_JS_QUOTED_MEMBER.match(code, key)
-            if not member and before >= 0 and safe[before] != "\n":  # a key on its own line is func_start's
-                member = _TS_JS_INLINE_MEMBER.match(safe, at)
-            if member:
-                found.append(member)
+    for at in items:
+        key = at
+        while key < len(code) and code[key] in " \t\r\n":  # the stream blanks a quoted key, so read the source
+            key += 1
+        while at < len(safe) and safe[at] in " \t\r\n":
+            at += 1
+        before = at - 1
+        while before >= 0 and safe[before] in " \t\r":
+            before -= 1
+        member = _TS_JS_QUOTED_MEMBER.match(code, key)
+        if not member and before >= 0 and safe[before] != "\n":  # a key on its own line is func_start's
+            member = _TS_JS_INLINE_MEMBER.match(safe, at)
+        if member:
+            found.append(member)
     return found
 
 
@@ -9708,11 +9725,11 @@ class StructuralExtractor:
                         if class_methods and _TS_JS_KEYWORD_METHOD.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
                             matches = _ts_js_merge_matches(matches, self._ts_js_keyword_methods(safe_seg, seg_lang))
-                        # #11127: and the one-line members of an exported literal
-                        if class_methods and ("exports" in seg_code or "default" in seg_code):
+                        # #11127: and the one-line members of an exported or name-bound literal
+                        if class_methods and _TS_JS_MEMBER_LITERAL_HINT.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
                             matches = _ts_js_merge_matches(
-                                matches, [(m, "") for m in _ts_js_inline_export_members(safe_seg, seg_code)]
+                                matches, [(m, "") for m in _ts_js_inline_literal_members(safe_seg, seg_code)]
                             )
                         # #10124: the file-level `args` count includes the same keyword-named method headers.
                         if (
@@ -12124,9 +12141,9 @@ class StructuralExtractor:
             keyword_methods = self._ts_js_keyword_methods(safe_code, lang_id)
             matches = _ts_js_drop_statements(_ts_js_merge_matches(matches, keyword_methods), safe_code, lang_id)
             keyword_params = {m.end(1): params for m, params in keyword_methods}
-            if "exports" in safe_code or "default" in safe_code:  # #11127: one-line members of an exported literal
+            if _TS_JS_MEMBER_LITERAL_HINT.search(safe_code):  # #11127: one-line members of a literal
                 matches = _ts_js_merge_matches(
-                    matches, [(m, "") for m in _ts_js_inline_export_members(safe_code, code)]
+                    matches, [(m, "") for m in _ts_js_inline_literal_members(safe_code, code)]
                 )
         member_starts: dict[int, int] = {}  # #10124: same-line decorated members, by where the name ends
         member_safe = safe_code

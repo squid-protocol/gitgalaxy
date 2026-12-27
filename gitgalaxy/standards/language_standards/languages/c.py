@@ -84,6 +84,29 @@ _C_CONVERSIONS = (
 _C_CONVERSION_GUARD = (
     r"(?:(?<![\w.])(?<!->)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
 )
+# #12190 safety_bypasses, shared with cpp. A pointer cast: qualifiers, one type name, stars, then an operand (so a
+# prototype `f(char *);` is not one, and `sizeof(T *)` is left out).
+_C_POINTER_CAST = (
+    r"(?<!sizeof)(?<!sizeof )\((?:(?:const|volatile|struct|union|enum|unsigned|signed|long|short)[ \t]++){0,4}"
+    + _C_ID
+    + r"(?:[ \t]++(?:const|volatile))?+[ \t]*+\*{1,3}+(?:[ \t]*+(?:const|volatile|restrict))?+[ \t]*+\)"
+    + r"(?=\s{0,80}+["
+    + ID_CONTINUE
+    + r"&*(\"])"
+)
+# A warning switched off, or a sanitizer switched off.
+_C_CHECK_OFF = (
+    r"(?m:^)[ \t]*+#[ \t]*+pragma[ \t]++(?:(?:GCC|clang)[ \t]++diagnostic[ \t]++ignored\b"
+    r"|warning[ \t]*+(?:\([ \t]*+)?(?:disable|suppress)\b)"
+    r"|__attribute__[ \t]*+\(\([ \t]*+(?:__)?no_sanitize\w*|\[\[(?:clang|gnu)::no_sanitize\w*"
+)
+# The suppressions that live in a comment or a `_Pragma` string, read from the raw text; strings are stepped over.
+_C_RAW_SUPPRESSIONS = (
+    r"(?P<hit>(?://|/\*)[ \t]*+(?:NOLINT(?:NEXTLINE|BEGIN)?\b|cppcheck-suppress\b)"
+    r"|\b_Pragma[ \t]*+\([ \t]*+\"(?:GCC|clang)[ \t]++diagnostic[ \t]++ignored)[^\n]*"
+    r"|\"(?:\\(?s:.)|[^\"\\\n])*+\"?|'(?:\\(?s:.)|[^'\\\n])*+'?|/\*(?s:.*?)(?:\*/|\Z)|//[^\n]*"
+)
+
 _C_ATTR = r"(?:[ \t\n]+__attribute__[ \t]*\((?:[^)(]|\([^)(]*\))*\)){0,3}"
 
 
@@ -163,6 +186,7 @@ DEFINITION: dict[str, Any] = {
     },
     # COMPREHENSIVE SURFACE AREA: Standard sources, headers, OpenCL kernels, Yacc grammars, and C-like scripting/ATS language files.
     # THE FIX: Added .dts and .dtsi (Device Tree Source) to parse hardware maps.
+    "raw_directive_rules": {"safety_bypasses": re.compile(_C_RAW_SUPPRESSIONS)},
     "extensions": [
         ".c",
         ".h",
@@ -385,15 +409,7 @@ DEFINITION: dict[str, Any] = {
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Dangerous legacy functions and raw void manipulation.
         "safety_bypasses": re.compile(
-            r"\b(strcpy|strcat|sprintf|gets|alloca)\b|\(["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*\s*\*\)\s*["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*"
+            r"\b(strcpy|strcat|sprintf|gets|alloca)\b|" + _C_POINTER_CAST + r"|" + _C_CHECK_OFF
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and context switches. EXCLUDES prints (Phase 5).

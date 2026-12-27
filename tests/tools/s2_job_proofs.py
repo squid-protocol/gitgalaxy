@@ -288,7 +288,19 @@ def run_job_case(case_info: dict[str, Any], work_dir: Path, corpora: Path | None
         verdict = "PROVEN" if proven else "NOT_PROVEN"
         steps_passed = sum(1 for st in (rep.get("steps") or []) if st.get("ok") and not st.get("assumed"))
     passed = proc.returncode == 0 and (proven if report_path.is_file() else True)
-    return result_row(case_info, rep if report_path.is_file() else None, passed, verdict, steps_passed)
+    row = result_row(case_info, rep if report_path.is_file() else None, passed, verdict, steps_passed)
+    if said := failure_output(row, proc.stdout, proc.stderr):
+        print(said, flush=True)
+    return row
+
+
+def failure_output(row: dict[str, Any], stdout: str, stderr: str) -> str:
+    """The end of a failed case's own output, or "" (#12139). The work directory is temporary, so a drop that does not
+    happen again is only explained by what the run said. An ASSUMED case is the recorded outcome, not a failure."""
+    if row["passed"] or row["verdict"] == "ASSUMED":
+        return ""
+    name = row["case"]
+    return f"--- {name}: output ---\n{stdout[-4000:]}{stderr[-4000:]}\n--- end of {name} ---"
 
 
 def assumed_jobs_by_estate(

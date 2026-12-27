@@ -153,7 +153,7 @@ def test_a_run_that_exits_zero_on_an_assumption_is_not_recorded_as_a_pass(tmp_pa
         keep = Path(cmd[-1])
         keep.mkdir(parents=True)
         (keep / "report.json").write_text(json.dumps(_report(ok=True, assumed=["x"])), encoding="utf-8")
-        return SimpleNamespace(returncode=0)
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
 
     monkeypatch.setattr(s2.subprocess, "run", fake_run)
     row = s2.run_job_case(INFO, tmp_path)

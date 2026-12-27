@@ -345,3 +345,16 @@ def test_the_report_names_an_assumed_job_and_keeps_it_in_the_bar():
     plain = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"])
     assert "assumed" not in plain
     assert "only on an assumption" not in "\n".join(pr._system_ladder_lines({"est": {"system": plain}}, "src"))
+
+
+@pytest.mark.parametrize(
+    ("passed", "verdict", "said"),
+    [(False, "ERROR", True), (False, "NOT_PROVEN", True), (False, "ASSUMED", False), (True, "PROVEN", False)],
+)
+def test_a_failed_case_keeps_the_end_of_its_output(passed, verdict, said):
+    """#12139: two full runs dropped a case and left nothing to say why."""
+    row = {"case": "c1", "passed": passed, "verdict": verdict}
+    text = s2.failure_output(row, "x" * 5000 + "out-tail", "err-tail")
+    assert bool(text) is said
+    if said:
+        assert "out-tail" in text and "err-tail" in text and len(text) < 8200

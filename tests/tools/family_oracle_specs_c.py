@@ -1536,8 +1536,9 @@ class _FreezeReading(NamedTuple):
     exts: tuple[str, ...]
     functions: tuple[str, ...]
     name: Any  # function node -> its name node
-    site: Any  # node -> the token of the lock it is, or None
+    site: Any = None  # node -> the token of the lock it is, or None; no `def_freeze_hits` reading without one
     mutation: Any = None  # node -> the token of the `state_mutation` write it is, or None
+    pointers: bool = False  # `state_pointers`, read by `family_oracle_ts._pointer_sites`
 
 
 _FREEZE_ONLY = {
@@ -1556,6 +1557,7 @@ _FREEZE_ONLY = {
         _fortran_name,
         _fortran_freeze,
         _fortran_mutation,
+        pointers=True,
     ),
     "solidity": _FreezeReading(
         "solidity",
@@ -1590,7 +1592,10 @@ _FREEZE_ONLY = {
         _perl_mutation,
     ),
     "nim": _FreezeReading(
-        "nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze, _nim_mutation
+        "nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze, _nim_mutation, pointers=True
+    ),
+    "zig": _FreezeReading(
+        "zig", (".zig",), ("function_declaration",), lambda node: node.child_by_field_name("name"), pointers=True
     ),
     "julia": _FreezeReading(
         "julia",
@@ -1626,14 +1631,18 @@ def _body_cut_off(node, lines: list[str]) -> bool:
 
 
 class FreezeOracle(TreeSitterOracle):
-    """An oracle for `def_freeze_hits`, and `state_flux` where the reading gives a `mutation`."""
+    """An oracle for what the reading gives: `def_freeze_hits`, `state_flux` and `state_pointers`."""
 
     def __init__(self, spec: Spec, reading: _FreezeReading) -> None:
         super().__init__(spec)
         self.reading = reading
-        self.families += (fts.Family(*fts._FREEZE_FAMILY),)  # the spec skips every common family
+        # the spec skips every common family
+        if reading.site:
+            self.families += (fts.Family(*fts._FREEZE_FAMILY),)
         if reading.mutation:
             self.families += (fts.Family(*fts._MUTATION_FAMILY),)
+        if reading.pointers:
+            self.families += (fts.Family(*fts._POINTER_FAMILY),)
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -1661,7 +1670,8 @@ class FreezeOracle(TreeSitterOracle):
         while stack:
             node = stack.pop()
             stack.extend(node.children)
-            token = self.reading.site(node)  # ada and solidity spell the lock as a bare keyword token
+            # ada and solidity spell the lock as a bare keyword token
+            token = self.reading.site(node) if self.reading.site else None
             if token:
                 n["freeze"] += 1
                 tokens["freeze"][token] += 1
@@ -1669,6 +1679,9 @@ class FreezeOracle(TreeSitterOracle):
             if written:
                 n["mutation"] += 1
                 tokens["mutation"][written] += 1
+            for address in fts._pointer_sites(self.reading.ts_name, node) if self.reading.pointers else ():
+                n["pointer"] += 1
+                tokens["pointer"][address] += 1
             for hidden in fts._encapsulation_sites(self.reading.ts_name, node):
                 n["encapsulation"] += 1
                 tokens["encapsulation"][hidden] += 1

@@ -309,6 +309,7 @@ ROLLUP_PARTS = {  # roll-up check -> (workflow, the part jobs whose check-run na
     "det": ("det-sweep.yml", {"plan", "shard", "db2", "detmut"}),
     "equivalence-e2e": ("equivalence-e2e.yml", {"plan", "shard", "db2"}),
     "crucible": ("cics-crucible.yml", {"plan", "measure", "runner-tests"}),
+    "likeness-ratchet": ("likeness-ratchet.yml", {"translate"}),
 }
 MATRIX_SAMPLE = {"matrix.group": "1", "matrix.shard": "1/4", "matrix.total": "2",
                  "needs.shard-plan.outputs.splits": "3", "needs.plan.outputs.splits": "3"}  # fmt: skip

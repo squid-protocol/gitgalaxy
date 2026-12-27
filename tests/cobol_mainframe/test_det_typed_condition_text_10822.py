@@ -1,6 +1,7 @@
 """#10822: a condition that only reads characters of a typed item (a reference modification compared, a NUMERIC /
-ALPHABETIC test) is made from the item's value, so the item stays typed. A comparand that needs the item's bytes (a
-numeric literal, a sign byte, a table element) translates as before."""
+ALPHABETIC test, a text item compared with a numeric literal, a number compared with text) is made from the item's
+value, so the item stays typed. A comparand that needs the item's bytes (a sign byte, a table element, a number
+compared with a nonnumeric literal) translates as before."""
 
 from __future__ import annotations
 
@@ -95,11 +96,11 @@ def test_a_condition_on_typed_characters_keeps_the_item_typed(tmp_path: Path, co
 @pytest.mark.parametrize(
     ("condition", "item"),
     [
-        ("WS-D(1:4) = 2024", "WS-D"),
+        ("WS-N = '00307'", "WS-N"),
         ("WS-S(4:2) = '41'", "WS-S"),
         ("WS-ROW(1)(1:2) = 'RO'", "WS-ROW"),
     ],
-    ids=["numeric-literal", "sign-byte", "subscripted"],
+    ids=["number-and-literal", "sign-byte", "subscripted"],
 )
 def test_a_comparand_that_needs_the_bytes_keeps_the_item_bytes(tmp_path: Path, condition: str, item: str) -> None:
     typed, _ = _translate(tmp_path, [_if(condition)])
@@ -165,6 +166,51 @@ def test_a_function_of_a_part_that_needs_the_bytes_keeps_the_item_bytes(
     assert item not in typed
 
 
+# a text item against a numeric literal, and a typed number against text: compared as characters (IBM, "Comparison of
+# numeric and alphanumeric operands")
+CHARACTER_RELATIONS = [
+    "WS-E = 2024",
+    "WS-E = 0",
+    "WS-E > 00001",
+    "WS-E NOT = 20240",
+    "WS-B = 0",
+    "WS-E = SPACES OR 0 OR LOW-VALUES",
+    "WS-D(1:4) = 2024",
+    "0 < WS-D(WS-I:WS-L)",
+    "WS-N > WS-E",
+    "WS-E < WS-N",
+    "WS-N >= WS-BYTES",
+    "WS-N = WS-D(1:4)",
+    "WS-D(1:4) = WS-N",
+    "WS-S > WS-E",
+    "WS-E NOT > WS-S",
+    "WS-N = WS-GRP",
+    "WS-I > WS-W",
+    "WS-N = WS-D(WS-I:WS-L)",
+]
+
+
+@pytest.mark.parametrize("condition", CHARACTER_RELATIONS)
+def test_a_character_relation_keeps_both_items_typed(tmp_path: Path, condition: str) -> None:
+    typed, _ = _translate(tmp_path, [_if(condition)])
+    assert {"WS-D", "WS-E", "WS-B", "WS-W", "WS-N", "WS-S", "WS-I"} <= typed
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "EVALUATE TRUE WHEN WS-E = 0 DISPLAY 'Y'\n               WHEN OTHER DISPLAY 'n' END-EVALUATE",
+        "EVALUATE WS-E WHEN 0 DISPLAY 'Y'\n               WHEN 1 THRU 9999 DISPLAY 'r' END-EVALUATE",
+        "EVALUATE WS-N WHEN WS-E DISPLAY 'Y'\n               WHEN OTHER DISPLAY 'n' END-EVALUATE",
+        "PERFORM UNTIL WS-N > WS-E MOVE 9999 TO WS-N END-PERFORM",
+    ],
+    ids=["true", "value", "number-subject", "until"],
+)
+def test_a_character_relation_in_evaluate_and_until_keeps_the_items_typed(tmp_path: Path, statement: str) -> None:
+    typed, _ = _translate(tmp_path, [statement])
+    assert {"WS-E", "WS-N"} <= typed
+
+
 def _jdk() -> Path | None:
     home = os.environ.get("JDK_17") or os.environ.get("JAVA_HOME")
     return Path(home) / "bin" if home and (Path(home) / "bin/javac").is_file() else None
@@ -228,6 +274,20 @@ def test_the_typed_port_decides_as_the_byte_port_does(tmp_path: Path) -> None:
         for item in ("WS-D", "WS-E", "WS-B", "WS-LOW", "WS-W", "WS-W(1:2)", "WS-W(4:2)", "WS-D(WS-I:WS-L)", "WS-S(1:3)")
         for kind in ("NUMERIC", "NOT NUMERIC", "ALPHABETIC", "ALPHABETIC-UPPER", "ALPHABETIC-LOWER")
     ]
+    statements = [_if(c) for c in conditions]
+    typed = _output(tmp_path / "typed", statements, True)
+    assert typed == _output(tmp_path / "bytes", statements, False)
+    assert typed.count("Y\n") and typed.count("n\n")
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_the_typed_port_compares_characters_as_the_byte_port_does(tmp_path: Path) -> None:
+    pairs = [("WS-E", v) for v in ("0", "2024", "02024", "20240", "3")]
+    pairs += [("WS-B", "0"), ("WS-LOW", "0"), ("WS-D(1:4)", "2024"), ("WS-D(6:2)", "3")]
+    pairs += [("WS-N", v) for v in ("WS-E", "WS-B", "WS-LOW", "WS-BYTES", "WS-D(1:4)", "WS-GRP", "WS-W")]
+    pairs += [("WS-S", "WS-E"), ("WS-E", "WS-S"), ("WS-I", "WS-E"), ("WS-E", "WS-N"), ("WS-D(1:5)", "WS-N")]
+    conditions = [f"{a} {op} {b}" for a, b in pairs for op in ("=", "NOT =", "<", ">", "<=", ">=")]
+    conditions += CHARACTER_RELATIONS
     statements = [_if(c) for c in conditions]
     typed = _output(tmp_path / "typed", statements, True)
     assert typed == _output(tmp_path / "bytes", statements, False)

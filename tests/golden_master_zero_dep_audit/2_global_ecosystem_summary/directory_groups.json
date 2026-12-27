@@ -1336,7 +1336,7 @@
     },
     "cpp/mlir": {
       "avg_exposures": {
-        "api_exposure": 0.39,
+        "api_exposure": 0.23,
         "churn": 0.0,
         "cognitive_load": 19.43,
         "concurrency": 0.0,

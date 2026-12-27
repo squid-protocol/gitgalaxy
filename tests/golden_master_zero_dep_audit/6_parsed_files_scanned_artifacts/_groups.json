@@ -2956,7 +2956,7 @@
     },
     "cpp/mlir": {
       "Average Risk Exposures": {
-        "API Exposure": "0.39%",
+        "API Exposure": "0.23%",
         "Cognitive Load Exposure": "19.43%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",

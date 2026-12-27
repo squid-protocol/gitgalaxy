@@ -3954,8 +3954,9 @@
       "cpp/godot/editor_node.cpp": {
         "Branch-Dense Kernels": 13,
         "Compute Cores": 59,
+        "Encapsulated Accessors": 1,
         "Generic / Templated Code": 48,
-        "Interface Declarations": 40,
+        "Interface Declarations": 39,
         "Many-Argument Workhorses": 85,
         "Parameter Forwarders": 40,
         "State Mutators": 4,
@@ -3976,19 +3977,21 @@
         "Type Conversions": 1
       },
       "cpp/godot/main.cpp": {
-        "Compute Cores": 3,
+        "Compute Cores": 2,
+        "Encapsulated Accessors": 2,
         "Generic / Templated Code": 1,
         "Interface Declarations": 8,
         "Many-Argument Workhorses": 13,
-        "Parameter Forwarders": 5,
+        "Parameter Forwarders": 4,
         "State Mutators": 1
       },
       "cpp/godot/main.h": {},
       "cpp/godot/node.cpp": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 8,
-        "Compute Cores": 51,
-        "Generic / Templated Code": 46,
+        "Compute Cores": 50,
+        "Encapsulated Accessors": 2,
+        "Generic / Templated Code": 45,
         "Interface Declarations": 51,
         "Many-Argument Workhorses": 45,
         "Parameter Forwarders": 25,
@@ -4063,12 +4066,13 @@
       "cpp/mlir/flatbuffer_export.cc": {
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 2,
-        "Compute Cores": 3,
+        "Compute Cores": 2,
         "Defensive Guards": 2,
+        "Encapsulated Accessors": 2,
         "Generic / Templated Code": 36,
         "Interface Declarations": 5,
         "Many-Argument Workhorses": 23,
-        "Parameter Forwarders": 2,
+        "Parameter Forwarders": 1,
         "State Mutators": 1,
         "Type Conversions": 5
       },
@@ -4081,8 +4085,9 @@
         "Generic / Templated Code": 1
       },
       "cpp/mlir/mlir_graph_optimization_pass.cc": {
+        "Encapsulated Accessors": 1,
         "Generic / Templated Code": 1,
-        "Interface Declarations": 3,
+        "Interface Declarations": 2,
         "Many-Argument Workhorses": 3
       },
       "cpp/mlir/stablehlo.cc": {
@@ -4140,7 +4145,7 @@
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": {
         "Compute Cores": 1,
-        "Interface Declarations": 1
+        "Encapsulated Accessors": 1
       },
       "cpp/serenity_ak_siphash_cpu/SipHash.cpp": {
         "Generic / Templated Code": 5,

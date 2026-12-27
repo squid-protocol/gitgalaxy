@@ -110,7 +110,8 @@ BARE_CALL_SKIPS_METHODS = frozenset({"rust", "php", "typescript", "javascript", 
 # `FOO` definition. The detector's calls_out ignore uses the same list for its
 # keywords (detector.py, `_CALLS_OUT_GLOBAL_IGNORE`'s comment).
 CASE_INSENSITIVE_CALL_LANGS = frozenset(
-    {"abap", "ada", "batch", "cobol", "db2_sql", "fortran", "hlasm", "jcl", "livecode", "pli", "powershell", "rexx"}
+    {"abap", "ada", "apex", "batch", "cobol", "db2_sql", "fortran", "hlasm", "jcl", "livecode", "pli"}
+    | {"powershell", "rexx"}
 )
 
 # A call resolves only to a definition in a language it can link against. Most

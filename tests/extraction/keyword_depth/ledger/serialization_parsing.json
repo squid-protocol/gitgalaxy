@@ -1,7 +1,586 @@
 {
  "family": "serialization_parsing",
  "child_issue": 12209,
- "taxonomy": null,
- "rounds": [],
- "cells": {}
+ "taxonomy": {
+  "date": "2026-12-27",
+  "by": "churn worker for #12209 (edge-case owner rulings still open)",
+  "groups": {
+   "decode": "a call that turns a whole document or buffer of an interchange format into values",
+   "encode": "a call that turns values into a whole document or buffer of an interchange format",
+   "stream_decode": "a call that reads records or values from a stream or file through a format reader",
+   "stream_encode": "a call that writes records or values to a stream or file through a format writer",
+   "native_object": "the language's own object marshalling (pickle, Marshal, serialize, gob, archivers)",
+   "schema_binary": "a schema or binary interchange format (protocol buffers, MessagePack, CBOR, BSON)"
+  }
+ },
+ "rounds": [
+  {
+   "id": "serialization_parsing-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 47,
+   "total": 124,
+   "rules_sha": "abd64091cf",
+   "set_sha256": "312f9250169019063662638ca0cd214bb4b3d21bfaeaa506d20b99a7aca1ab72",
+   "pr": "#12276",
+   "note": "Wave-1 rules as on main, no rule change. 0 of 60 lookalikes counted. Set hash is over the three answer files, joined; the third is a top-up for rust, cpp and c, whose first answer was held to two plants by the brief third-party cap."
+  }
+ ],
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.python.org/3/library/json.html",
+      "https://docs.python.org/3/library/pickle.html",
+      "https://docs.python.org/3/library/csv.html",
+      "https://docs.python.org/3/library/xml.etree.elementtree.html",
+      "https://docs.python.org/3/library/tomllib.html",
+      "https://pyyaml.org/wiki/PyYAMLDocumentation"
+     ],
+     "forms": {
+      "decode": [
+       "json.loads",
+       "tomllib.loads",
+       "ET.fromstring",
+       "ET.fromstringlist",
+       "yaml.safe_load",
+       "yaml.load",
+       "yaml.load_all",
+       "JSONDecoder.decode",
+       "JSONDecoder.raw_decode",
+       "yaml.parse"
+      ],
+      "encode": [
+       "json.dumps",
+       "ET.tostring",
+       "ET.tostringlist",
+       "yaml.safe_dump",
+       "yaml.dump",
+       "yaml.dump_all",
+       "JSONEncoder.encode"
+      ],
+      "stream_decode": [
+       "json.load",
+       "tomllib.load",
+       "ET.parse",
+       "ET.iterparse",
+       "csv.reader",
+       "csv.DictReader",
+       "XMLPullParser.feed"
+      ],
+      "stream_encode": [
+       "json.dump",
+       "ElementTree.write",
+       "csv.writer",
+       "csv.DictWriter",
+       "writerow",
+       "writerows",
+       "writeheader",
+       "yaml.serialize"
+      ],
+      "native_object": [
+       "pickle.dumps",
+       "pickle.loads",
+       "pickle.dump",
+       "pickle.load"
+      ],
+      "schema_binary": "n/a: no standard-library module among the pages read; protobuf was not read"
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON",
+      "https://developer.mozilla.org/en-US/docs/Web/API/DOMParser",
+      "https://developer.mozilla.org/en-US/docs/Web/API/XMLSerializer",
+      "https://github.com/nodeca/js-yaml"
+     ],
+     "forms": {
+      "decode": [
+       "JSON.parse",
+       "DOMParser.parseFromString",
+       "yaml.load"
+      ],
+      "encode": [
+       "JSON.stringify",
+       "XMLSerializer.serializeToString",
+       "yaml.dump"
+      ],
+      "stream_decode": "n/a: no stream reader among the pages read",
+      "stream_encode": "n/a: no stream writer among the pages read",
+      "native_object": "n/a: no object marshaller among the pages read",
+      "schema_binary": "n/a: no schema binary library among the pages read"
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/ObjectOutputStream.html",
+      "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/ObjectInputStream.html",
+      "https://docs.oracle.com/en/java/javase/17/docs/api/java.xml/javax/xml/parsers/DocumentBuilder.html",
+      "https://docs.oracle.com/en/java/javase/17/docs/api/java.xml/javax/xml/transform/Transformer.html",
+      "https://javadoc.io/doc/com.fasterxml.jackson.core/jackson-databind",
+      "https://javadoc.io/doc/com.google.code.gson/gson"
+     ],
+     "forms": {
+      "decode": [
+       "readValue",
+       "readTree",
+       "treeToValue",
+       "convertValue",
+       "fromJson",
+       "DocumentBuilder.parse"
+      ],
+      "encode": [
+       "writeValueAsString",
+       "writeValueAsBytes",
+       "valueToTree",
+       "toJson",
+       "toJsonTree",
+       "Transformer.transform"
+      ],
+      "stream_decode": [
+       "readValues"
+      ],
+      "stream_encode": [
+       "writeValue",
+       "writeValues",
+       "writeTree"
+      ],
+      "native_object": [
+       "writeObject",
+       "readObject",
+       "writeUnshared",
+       "readUnshared"
+      ],
+      "schema_binary": "n/a: no schema binary library among the pages read"
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://pkg.go.dev/encoding/json",
+      "https://pkg.go.dev/encoding/xml",
+      "https://pkg.go.dev/encoding/gob",
+      "https://pkg.go.dev/encoding/csv",
+      "https://pkg.go.dev/gopkg.in/yaml.v3",
+      "https://pkg.go.dev/google.golang.org/protobuf/proto"
+     ],
+     "forms": {
+      "decode": [
+       "json.Unmarshal",
+       "xml.Unmarshal",
+       "yaml.Unmarshal"
+      ],
+      "encode": [
+       "json.Marshal",
+       "json.MarshalIndent",
+       "xml.Marshal",
+       "xml.MarshalIndent",
+       "yaml.Marshal"
+      ],
+      "stream_decode": [
+       "json.NewDecoder",
+       "Decoder.Decode",
+       "xml.Decoder.DecodeElement",
+       "csv.NewReader",
+       "Reader.Read",
+       "Reader.ReadAll"
+      ],
+      "stream_encode": [
+       "json.NewEncoder",
+       "Encoder.Encode",
+       "xml.Encoder.EncodeElement",
+       "csv.NewWriter",
+       "Writer.Write",
+       "Writer.WriteAll"
+      ],
+      "native_object": [
+       "gob.NewEncoder",
+       "gob.NewDecoder"
+      ],
+      "schema_binary": [
+       "proto.Marshal",
+       "proto.Unmarshal"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.rs/serde_json",
+      "https://docs.rs/toml",
+      "https://docs.rs/serde_yaml",
+      "https://docs.rs/bincode/1.3.3",
+      "https://docs.rs/csv"
+     ],
+     "forms": {
+      "decode": [
+       "serde_json::from_str",
+       "serde_json::from_slice",
+       "serde_json::from_value",
+       "toml::from_str",
+       "serde_yaml::from_str"
+      ],
+      "encode": [
+       "serde_json::to_string",
+       "serde_json::to_string_pretty",
+       "serde_json::to_vec",
+       "serde_json::to_value",
+       "toml::to_string",
+       "serde_yaml::to_string"
+      ],
+      "stream_decode": [
+       "serde_json::from_reader",
+       "serde_yaml::from_reader",
+       "Reader::from_reader",
+       "deserialize",
+       "read_record"
+      ],
+      "stream_encode": [
+       "serde_json::to_writer",
+       "serde_json::to_writer_pretty",
+       "serde_yaml::to_writer",
+       "wtr.serialize",
+       "write_record"
+      ],
+      "native_object": "n/a: the language has no built-in object marshalling",
+      "schema_binary": [
+       "bincode::serialize",
+       "bincode::deserialize",
+       "bincode::serialize_into",
+       "bincode::deserialize_from"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsonserializer",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.text.json.jsondocument",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.xml.serialization.xmlserializer",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.xml.linq.xdocument",
+      "https://www.newtonsoft.com/json/help/html/T_Newtonsoft_Json_JsonConvert.htm"
+     ],
+     "forms": {
+      "decode": [
+       "JsonSerializer.Deserialize",
+       "JsonDocument.Parse",
+       "XDocument.Parse",
+       "JsonConvert.DeserializeObject",
+       "JsonConvert.DeserializeXmlNode"
+      ],
+      "encode": [
+       "JsonSerializer.Serialize",
+       "JsonSerializer.SerializeToUtf8Bytes",
+       "JsonConvert.SerializeObject",
+       "JsonConvert.SerializeXmlNode"
+      ],
+      "stream_decode": [
+       "DeserializeAsync",
+       "DeserializeAsyncEnumerable",
+       "JsonDocument.ParseAsync",
+       "XmlSerializer.Deserialize",
+       "XDocument.Load",
+       "XDocument.LoadAsync"
+      ],
+      "stream_encode": [
+       "SerializeAsync",
+       "XmlSerializer.Serialize",
+       "XDocument.Save",
+       "XDocument.SaveAsync"
+      ],
+      "native_object": "n/a: BinaryFormatter page was not read",
+      "schema_binary": "n/a: no schema binary library among the pages read"
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://json.nlohmann.me/api/basic_json/",
+      "https://protobuf.dev/reference/cpp/api-docs/google.protobuf.message_lite/",
+      "https://rapidjson.org/md_doc_tutorial.html",
+      "https://github.com/jbeder/yaml-cpp/blob/master/docs/Tutorial.md"
+     ],
+     "forms": {
+      "decode": [
+       "json::parse",
+       "Document::Parse",
+       "YAML::Load"
+      ],
+      "encode": [
+       "dump",
+       "YAML::Emitter"
+      ],
+      "stream_decode": [
+       "YAML::LoadFile",
+       "ParseFromIstream",
+       "sax_parse"
+      ],
+      "stream_encode": [
+       "Writer",
+       "PrettyWriter",
+       "SerializeToOstream"
+      ],
+      "native_object": "n/a: the language has no built-in object marshalling",
+      "schema_binary": [
+       "ParseFromString",
+       "ParseFromArray",
+       "SerializeToString",
+       "SerializeToArray",
+       "to_cbor",
+       "from_cbor",
+       "to_msgpack",
+       "from_msgpack"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/JSON.html",
+      "https://docs.ruby-lang.org/en/master/Psych.html",
+      "https://docs.ruby-lang.org/en/master/Marshal.html",
+      "https://docs.ruby-lang.org/en/3.3/CSV.html",
+      "https://nokogiri.org/rdoc/Nokogiri.html"
+     ],
+     "forms": {
+      "decode": [
+       "JSON.parse",
+       "JSON.load",
+       "YAML.load",
+       "YAML.safe_load",
+       "CSV.parse",
+       "CSV.parse_line",
+       "parse_csv",
+       "Nokogiri::XML"
+      ],
+      "encode": [
+       "JSON.generate",
+       "JSON.pretty_generate",
+       "to_yaml",
+       "YAML.dump",
+       "CSV.generate",
+       "CSV.generate_line",
+       "to_csv"
+      ],
+      "stream_decode": [
+       "YAML.load_file",
+       "CSV.foreach",
+       "CSV.read",
+       "CSV.table"
+      ],
+      "stream_encode": [
+       "JSON.dump",
+       "CSV.open"
+      ],
+      "native_object": [
+       "Marshal.dump",
+       "Marshal.load"
+      ],
+      "schema_binary": "n/a: no schema binary library among the pages read"
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://www.php.net/manual/en/ref.json.php",
+      "https://www.php.net/manual/en/ref.var.php",
+      "https://www.php.net/manual/en/ref.simplexml.php",
+      "https://www.php.net/manual/en/ref.yaml.php",
+      "https://www.php.net/manual/en/ref.filesystem.php",
+      "https://www.php.net/manual/en/class.domdocument.php"
+     ],
+     "forms": {
+      "decode": [
+       "json_decode",
+       "simplexml_load_string",
+       "yaml_parse",
+       "DOMDocument::loadXML",
+       "str_getcsv"
+      ],
+      "encode": [
+       "json_encode",
+       "DOMDocument::saveXML",
+       "yaml_emit"
+      ],
+      "stream_decode": [
+       "simplexml_load_file",
+       "yaml_parse_file",
+       "fgetcsv",
+       "DOMDocument::load"
+      ],
+      "stream_encode": [
+       "fputcsv",
+       "yaml_emit_file",
+       "DOMDocument::save"
+      ],
+      "native_object": [
+       "serialize",
+       "unserialize"
+      ],
+      "schema_binary": "n/a: no schema binary library among the pages read"
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://kotlinlang.org/api/kotlinx.serialization/kotlinx-serialization-json/kotlinx.serialization.json/",
+      "https://github.com/google/gson/blob/main/UserGuide.md"
+     ],
+     "forms": {
+      "decode": [
+       "Json.decodeFromString",
+       "Json.decodeFromJsonElement",
+       "Json.parseToJsonElement",
+       "fromJson"
+      ],
+      "encode": [
+       "Json.encodeToString",
+       "Json.encodeToJsonElement",
+       "toJson"
+      ],
+      "stream_decode": [
+       "Json.decodeFromStream",
+       "Json.decodeToSequence"
+      ],
+      "stream_encode": [
+       "Json.encodeToStream"
+      ],
+      "native_object": "n/a: JVM object streams are inventoried under java",
+      "schema_binary": "n/a: no schema binary library among the pages read"
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://developer.apple.com/documentation/foundation/jsondecoder",
+      "https://developer.apple.com/documentation/foundation/jsonencoder",
+      "https://developer.apple.com/documentation/foundation/jsonserialization",
+      "https://developer.apple.com/documentation/foundation/propertylistdecoder",
+      "https://developer.apple.com/documentation/foundation/propertylistencoder",
+      "https://developer.apple.com/documentation/foundation/propertylistserialization",
+      "https://developer.apple.com/documentation/foundation/nskeyedarchiver",
+      "https://developer.apple.com/documentation/foundation/nskeyedunarchiver",
+      "https://developer.apple.com/documentation/foundation/xmlparser"
+     ],
+     "forms": {
+      "decode": [
+       "JSONDecoder.decode",
+       "JSONSerialization.jsonObject",
+       "PropertyListDecoder.decode",
+       "PropertyListSerialization.propertyList",
+       "XMLParser.parse"
+      ],
+      "encode": [
+       "JSONEncoder.encode",
+       "JSONSerialization.data",
+       "PropertyListEncoder.encode",
+       "PropertyListSerialization.data"
+      ],
+      "stream_decode": "n/a: no stream reader used in the pages read",
+      "stream_encode": [
+       "JSONSerialization.writeJSONObject",
+       "PropertyListSerialization.writePropertyList"
+      ],
+      "native_object": [
+       "NSKeyedArchiver.archivedData",
+       "NSKeyedUnarchiver.unarchivedObject",
+       "encodeObject",
+       "decodeObject"
+      ],
+      "schema_binary": "n/a: no schema binary library among the pages read"
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://github.com/DaveGamble/cJSON",
+      "https://jansson.readthedocs.io/en/latest/apiref.html",
+      "https://gnome.pages.gitlab.gnome.org/libxml2/html/parser_8h.html",
+      "https://github.com/yaml/libyaml/blob/master/include/yaml.h"
+     ],
+     "forms": {
+      "decode": [
+       "cJSON_Parse",
+       "cJSON_ParseWithLength",
+       "json_loads",
+       "json_loadb",
+       "xmlParseMemory",
+       "xmlParseDoc"
+      ],
+      "encode": [
+       "cJSON_Print",
+       "cJSON_PrintBuffered",
+       "json_dumps",
+       "json_dumpb"
+      ],
+      "stream_decode": [
+       "json_load_file",
+       "json_loadf",
+       "json_loadfd",
+       "xmlParseFile",
+       "yaml_parser_parse",
+       "yaml_parser_load"
+      ],
+      "stream_encode": [
+       "json_dump_file",
+       "json_dumpf",
+       "yaml_emitter_emit",
+       "yaml_emitter_dump"
+      ],
+      "native_object": "n/a: the language has no built-in object marshalling",
+      "schema_binary": "n/a: no schema binary library among the pages read"
+     }
+    }
+   }
+  }
+ }
 }

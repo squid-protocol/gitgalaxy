@@ -347,6 +347,31 @@ expect = ["lib/app.dart -> lib/src/util.dart"]
 "lib/src/util.dart" = "int run() {\n  return 1;\n}\n"
 
 [[case]]
+id = "IMP-DART-031"
+kind = "import"
+title = "part of the file's own package by package URI"
+shape = "import:part+package"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "part 'package:app/helper.dart';\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-DART-032"
+kind = "import"
+title = "conditional import of the file's own package"
+shape = "import:import+conditional+package"
+status = "supported"
+expect = ["lib/app.dart -> lib/helper.dart", "lib/app.dart -> lib/stub.dart"]
+[case.files]
+"pubspec.yaml" = "name: app\n"
+"lib/app.dart" = "import 'stub.dart'\n    if (dart.library.io) 'package:app/helper.dart';\n"
+"lib/stub.dart" = "int run() {\n  return 1;\n}\n"
+"lib/helper.dart" = "int run() {\n  return 1;\n}\n"
+
+[[case]]
 id = "CALL-DART-001"
 kind = "call"
 title = "unqualified call of a top-level function"

@@ -1627,3 +1627,228 @@ expect = ["src/lib.rs:go -> src/pump.rs:run"]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub fn go(pumps: Option<Vec<Pump>>) {\n    for p in pumps.iter().flatten() {\n        p.run();\n    }\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
 "src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-080"
+kind = "call"
+title = "a path-written call of an exported macro draws no edge"
+shape = "call:macro+in-fn+scoped"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod pump;\npub fn go() {\n    crate::ping!();\n}\n"
+"src/pump.rs" = "#[macro_export]\nmacro_rules! ping {\n    () => {};\n}\n"
+
+[[case]]
+id = "CALL-RS-081"
+kind = "call"
+title = "external crate macro is not the local macro of the same name"
+shape = "call:macro+in-fn+scoped"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod pump;\npub fn go() {\n    log::warn!(\"x\");\n}\n"
+"src/pump.rs" = "macro_rules! warn {\n    ($m:expr) => {};\n}\n"
+
+[[case]]
+id = "CALL-RS-082"
+kind = "call"
+title = "turbofish method on the value an associated function returns"
+shape = "call:chained+in-fn+turbofish"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:new", "src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub fn go() {\n    Pump::new().run::<u32>();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run<T>(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn new() -> Self {\n        Pump\n    }\n    pub fn run<T>(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-083"
+kind = "call"
+title = "std turbofish collect at the end of a chain is not a repository collect"
+shape = "call:chained+in-fn+turbofish"
+status = "gap"
+issue = 11127
+observed = ["src/lib.rs:go -> src/pump.rs:collect"]
+expect = []
+[case.files]
+"src/lib.rs" = "mod pump;\npub fn go(xs: &[u32]) {\n    let _ = xs.iter().copied().collect::<Vec<u32>>();\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn collect<T>(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-084"
+kind = "call"
+title = "awaited async method on a typed parameter"
+shape = "call:selector+await+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub async fn go(p: Pump) {\n    p.run().await;\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub async fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-085"
+kind = "call"
+title = "awaited async method on a field of self"
+shape = "call:selector+await+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub struct Rig {\n    pump: Pump,\n}\nimpl Rig {\n    pub async fn go(&self) {\n        self.pump.run().await;\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub async fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-086"
+kind = "call"
+title = "module function called over several lines in a closure"
+shape = "call:scoped+in-closure+multiline"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:start"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\npub fn go(xs: &[u32]) {\n    xs.iter().for_each(|x| {\n        pump::start(\n            *x,\n            2,\n        );\n    });\n}\n"
+"src/motor.rs" = "pub fn start(a: u32, b: u32) {}\n"
+"src/pump.rs" = "pub fn start(a: u32, b: u32) {}\n"
+
+[[case]]
+id = "CALL-RS-087"
+kind = "call"
+title = "method on an indexed field element inside a closure"
+shape = "call:other+in-closure"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub struct Rig {\n    pumps: Vec<Pump>,\n}\nimpl Rig {\n    pub fn go(&self) {\n        (0..2).for_each(|i| self.pumps[i].run());\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-088"
+kind = "call"
+title = "own method called on a new line after self"
+shape = "call:self+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\npub struct Rig;\nimpl Rig {\n    pub fn run(&self) {}\n    pub fn go(&self) {\n        self\n            .run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-089"
+kind = "call"
+title = "method on a closure argument written on the next line"
+shape = "call:selector+in-closure"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub fn go(pumps: Vec<Pump>) {\n    pumps.iter().for_each(|p| {\n        p\n            .run()\n    });\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-090"
+kind = "call"
+title = "associated function with a turbofish"
+shape = "call:scoped+in-fn+turbofish"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:make"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub fn go() {\n    Pump::make::<u32>();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn make<T>() {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn make<T>() {}\n}\n"
+
+[[case]]
+id = "CALL-RS-091"
+kind = "call"
+title = "associated function of a generic type written with a turbofish"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:make"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub fn go() {\n    Pump::<u32>::make();\n}\n"
+"src/motor.rs" = "pub struct Motor<T>(T);\nimpl<T> Motor<T> {\n    pub fn make() {}\n}\n"
+"src/pump.rs" = "pub struct Pump<T>(T);\nimpl<T> Pump<T> {\n    pub fn make() {}\n}\n"
+
+[[case]]
+id = "CALL-RS-092"
+kind = "call"
+title = "method on a local built by a turbofish associated function"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:new", "src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub fn go() {\n    let p = Pump::<u32>::new();\n    p.run();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump<T>(T);\nimpl<T> Pump<T> {\n    pub fn new() -> Self {\n        todo!()\n    }\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-093"
+kind = "call"
+title = "fully qualified trait method path"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub trait Go {\n    fn run(&self);\n}\npub fn go(p: Pump) {\n    <Pump as Go>::run(&p);\n}\n"
+"src/motor.rs" = "use crate::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n}\n"
+"src/pump.rs" = "use crate::Go;\npub struct Pump;\nimpl Go for Pump {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-094"
+kind = "call"
+title = "awaited method at the end of a chain"
+shape = "call:chained+await+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:new", "src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Pump;\n\npub async fn go() {\n    Pump::new().run().await;\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn new() -> Self {\n        Pump\n    }\n    pub async fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-095"
+kind = "call"
+title = "awaited module function"
+shape = "call:scoped+await+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:start"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\npub async fn go() {\n    pump::start().await;\n}\n"
+"src/motor.rs" = "pub async fn start() {}\n"
+"src/pump.rs" = "pub async fn start() {}\n"
+
+[[case]]
+id = "CALL-RS-096"
+kind = "call"
+title = "own method called inside a closure"
+shape = "call:self+in-closure"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\npub struct Rig;\nimpl Rig {\n    fn run(&self, _i: u32) {}\n    pub fn go(&self) {\n        (0..2).for_each(|i| self.run(i));\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-097"
+kind = "call"
+title = "a macro in a static initialiser is not the function of the same name"
+shape = "call:macro+in-const"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod pump;\nuse crate::pump::vec;\n\nstatic NAMES: &[u32] = &vec![];\n\npub fn go() {}\n"
+"src/pump.rs" = "pub fn vec() {}\n"
+
+[[case]]
+id = "CALL-RS-098"
+kind = "call"
+title = "default trait method called through a qualified path"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:hello"]
+[case.files]
+"src/lib.rs" = "mod pump;\nuse crate::pump::Pump;\n\npub trait Go {\n    fn hello(&self) {}\n}\n\npub fn go(p: Pump) {\n    <Pump as Go>::hello(&p);\n}\n"
+"src/pump.rs" = "use crate::Go;\npub struct Pump;\nimpl Go for Pump {}\n"

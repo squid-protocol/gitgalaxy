@@ -12,6 +12,110 @@
  "case": "carddemo-sort-creastmt",
  "survivors": [
   {
+   "id": "c50be100d5",
+   "op": "LIT",
+   "line": 46,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Byte 0 of I1-REC's initial spaces. Each READ replaces the whole fixed 350-byte record before SORT takes it, so the initial byte is never sorted or written.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "cebcc3fab1",
+   "op": "LIT",
+   "line": 47,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "Byte 300 of I1-REC's initial spaces (its second image chunk). SORT only takes I1-REC after a READ has filled all 350 bytes.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "5eaac76e4e",
+   "op": "LIT",
+   "line": 49,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Byte 0 of O-REC's initial spaces. MOVE W-OUT fills all 328 bytes of O-REC before every WRITE.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "16ef47aba9",
+   "op": "LIT",
+   "line": 50,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "Byte 300 of O-REC's initial spaces. The MOVE of the 328-byte W-OUT before each WRITE covers it.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "2a7f17b9de",
+   "op": "LIT",
+   "line": 52,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Byte 0 of the sort record's initial spaces. S-REC is read only as the RETURN area, which a returned record overwrites first.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "e65dbb81ea",
+   "op": "LIT",
+   "line": 53,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "Byte 300 of the sort record's initial spaces. Every RETURN brings a 350-byte record over it before anything reads the area.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "8cbe366ee4",
+   "op": "LIT",
+   "line": 55,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Byte 0 of W-REC's initial spaces. BUILD-OUT reads W-REC only after RETURN INTO has filled it.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "adf7ef6748",
+   "op": "LIT",
+   "line": 56,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "Byte 300 of W-REC's initial spaces. RETURN INTO moves 350 bytes there before BUILD-OUT, which runs only for a returned record.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
    "id": "aa3de9288a",
    "op": "CON",
    "line": 80,
@@ -144,6 +248,97 @@
    ]
   },
   {
+   "id": "31e9cce0a6",
+   "op": "DEL",
+   "line": 129,
+   "before": "System.arraycopy(IMAGE_s_I1_REC, 0, s_I1_REC.bytes, 0, IMAGE_s_I1_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_I1_REC, 0, s_I1_REC.bytes, 0, IMAGE_s_I1_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "Without its initial spaces I1-REC starts as binary zeros, but the first READ replaces all 350 bytes and an empty input releases nothing.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "7da4d1086c",
+   "op": "DEL",
+   "line": 130,
+   "before": "System.arraycopy(IMAGE_s_O_REC, 0, s_O_REC.bytes, 0, IMAGE_s_O_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_O_REC, 0, s_O_REC.bytes, 0, IMAGE_s_O_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "O-REC starts as binary zeros instead of spaces; it is written only after MOVE W-OUT has set all 328 bytes.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "84d722e771",
+   "op": "DEL",
+   "line": 131,
+   "before": "System.arraycopy(IMAGE_s_S_REC, 0, s_S_REC.bytes, 0, IMAGE_s_S_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_S_REC, 0, s_S_REC.bytes, 0, IMAGE_s_S_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "S-REC starts as binary zeros instead of spaces; only RETURN uses it, and it stores the record before W-REC takes a copy.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "fd7733a44c",
+   "op": "DEL",
+   "line": 132,
+   "before": "System.arraycopy(IMAGE_s_W_REC, 0, s_W_REC.bytes, 0, IMAGE_s_W_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_W_REC, 0, s_W_REC.bytes, 0, IMAGE_s_W_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "W-REC starts as binary zeros instead of spaces; RETURN INTO sets it before BUILD-OUT reads any byte.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "b0e23caf79",
+   "op": "DEL",
+   "line": 135,
+   "before": "System.arraycopy(IMAGE_s_GG_SORT_RETURN, 0, s_GG_SORT_RETURN.bytes, 0, IMAGE_s_GG_SORT_RETURN.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_SORT_RETURN, 0, s_GG_SORT_RETURN.bytes, 0, IMAGE_s_GG_SORT_RETURN.length); */",
+   "verdict": "equivalent",
+   "reason": "SORT-RETURN's image is two zero bytes and a new Storage is already zeroed, so the deleted copy changes no byte.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "54591e96d0",
+   "op": "LIT",
+   "line": 136,
+   "before": "f11_W_EOF = \" \";",
+   "after": "f11_W_EOF = \"X\";",
+   "verdict": "equivalent",
+   "reason": "W-EOF's initial value is replaced by MOVE 'N' TO W-EOF before the loop first tests it.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "30886a54ae",
+   "op": "LIT",
+   "line": 137,
+   "before": "f13_W_OUT = \"                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f13_W_OUT = \"X                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "W-OUT's first initial character. BUILD-OUT's three moves set positions 1-16, 17-278 and 279-328 before the first WRITE, so all 328 are overwritten.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
    "id": "bf83287ded",
    "op": "DEL",
    "line": 138,
@@ -165,6 +360,357 @@
    "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "8e9b21423c",
+   "op": "DEL",
+   "line": 143,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "runProgram is the standalone entry; nothing in this port calls it. The job step CREASTMT STEP010 enters by runBatch.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "0c5b9c3912",
+   "op": "DEL",
+   "line": 144,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "The resetPerform call of runProgram, the standalone entry that the CREASTMT job step never uses (it calls runBatch).",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "67ed3b5687",
+   "op": "DEL",
+   "line": 146,
+   "before": "perform(0, 2);",
+   "after": "/* perform(0, 2); */",
+   "verdict": "unreachable",
+   "reason": "The PERFORM range started by runProgram. A batch step runs the program through runBatch, so this line never executes.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "fbaed07eed",
+   "op": "LIT",
+   "line": 220,
+   "before": "I1_FILE = new DetFiles.Sequential(files, \"SORTIN\", () -> datasets.path(dd(dds, \"SORTIN\")), s_I1_REC, 0, 350);",
+   "after": "I1_FILE = new DetFiles.Sequential(files, \"XORTIN\", () -> datasets.path(dd(dds, \"SORTIN\")), s_I1_REC, 0, 350);",
+   "verdict": "equivalent",
+   "reason": "The path comes from the separate dd(dds,\"SORTIN\") lookup. The name given to the file object only selects an injected status or a concatenated dataset, and this step's SORTIN is one dataset.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "605059d62c",
+   "op": "LIT",
+   "line": 221,
+   "before": "O_FILE = new DetFiles.Sequential(files, \"SORTOUT\", () -> datasets.path(dd(dds, \"SORTOUT\")), s_O_REC, 0, 328);",
+   "after": "O_FILE = new DetFiles.Sequential(files, \"XORTOUT\", () -> datasets.path(dd(dds, \"SORTOUT\")), s_O_REC, 0, 328);",
+   "verdict": "equivalent",
+   "reason": "SORTOUT's path is looked up by its own literal; the file object's DD name only keys injected statuses and SYSOUT or concatenation checks, none of which this output dataset has.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "193ca94627",
+   "op": "LIT",
+   "line": 250,
+   "before": "sort_S_FILE = new Sort(\"S-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
+   "after": "sort_S_FILE = new Sort(\"S-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"XB\", CS),",
+   "verdict": "equivalent",
+   "reason": "The collating alphabet's name is used only in messages; the order still comes from the EBCDIC table.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "bd2e4ac1e8",
+   "op": "CON",
+   "line": 250,
+   "before": "sort_S_FILE = new Sort(\"S-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
+   "after": "sort_S_FILE = new Sort(\"S-FILE\", 351, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
+   "verdict": "equivalent",
+   "reason": "A work length of 351 only pads each released copy with a zero byte: both keys end by byte 278 and RETURN INTO copies 350 bytes back.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "c7c9748039",
+   "op": "LIT",
+   "line": 250,
+   "before": "sort_S_FILE = new Sort(\"S-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
+   "after": "sort_S_FILE = new Sort(\"X-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
+   "verdict": "equivalent",
+   "reason": "The SD name given to the runtime Sort appears only in its refusal messages; ordering and records do not depend on it.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "a73c67716b",
+   "op": "CON",
+   "line": 252,
+   "before": "new Sort.Key(r -> Field.alphanumeric(r, 0, 16, false), true));",
+   "after": "new Sort.Key(r -> Field.alphanumeric(r, 0, 17, false), true));",
+   "verdict": "equivalent",
+   "reason": "SORTIN is the TRANSACT VSAM KSDS, keyed on bytes 1-16 (KEYS(16 0)), so the second key is already unique at 16 bytes and byte 17 never decides an order.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "87ed862a65",
+   "op": "LIT",
+   "line": 254,
+   "before": "Sort.expect(st1, \"SORT USING I1-FILE: OPEN\", \"00\");",
+   "after": "Sort.expect(st1, \"XORT USING I1-FILE: OPEN\", \"00\");",
+   "verdict": "equivalent",
+   "reason": "This text is shown only when the implicit OPEN of SORT USING returns a non-00 status, which the port refuses by name; on a successful open nothing reads it.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "5395bd522e",
+   "op": "LIT",
+   "line": 260,
+   "before": "Sort.expect(st1, \"SORT USING I1-FILE: READ\", \"00\");",
+   "after": "Sort.expect(st1, \"XORT USING I1-FILE: READ\", \"00\");",
+   "verdict": "equivalent",
+   "reason": "The label of the implicit READ check is used only for a status other than 00 or 10, where the port stops as not modelled.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "c4e84adbf2",
+   "op": "LIT",
+   "line": 264,
+   "before": "Sort.expect(st1, \"SORT USING I1-FILE: CLOSE\", \"00\");",
+   "after": "Sort.expect(st1, \"XORT USING I1-FILE: CLOSE\", \"00\");",
+   "verdict": "equivalent",
+   "reason": "The label of the implicit CLOSE check; a CLOSE that returns 00 never formats it.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "1853734acb",
+   "op": "CON",
+   "line": 266,
+   "before": "perform(1, 1);",
+   "after": "perform(1, 2);",
+   "verdict": "equivalent",
+   "reason": "Performing through paragraph 2 runs BUILD-OUT once more after CLOSE O-FILE. It changes only W-OUT, which is not written again.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "1faf5b2da6",
+   "op": "DEL",
+   "line": 267,
+   "before": "sort_S_FILE = null;",
+   "after": "/* sort_S_FILE = null; */",
+   "verdict": "equivalent",
+   "reason": "Clearing the sort reference is followed by GOBACK, and a new run builds a new Sort.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "66c3b277b0",
+   "op": "DEL",
+   "line": 268,
+   "before": "Sort.finished(f47_GG_SORT_RETURN, CS);",
+   "after": "/* Sort.finished(f47_GG_SORT_RETURN, CS); */",
+   "verdict": "equivalent",
+   "reason": "Sort.finished stops the run only when SORT-RETURN is not zero, and this program never sets SORT-RETURN.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "98c11bbc2f",
+   "op": "LIT",
+   "line": 277,
+   "before": "String st2 = O_FILE.open(\"OUTPUT\");",
+   "after": "String st2 = O_FILE.open(\"XUTPUT\");",
+   "verdict": "equivalent",
+   "reason": "The sequential file treats every open mode other than INPUT, I-O and EXTEND like OUTPUT: it truncates, accepts WRITE and saves on CLOSE.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "87f4303256",
+   "op": "LIT",
+   "line": 279,
+   "before": "f11_W_EOF = \"N\";",
+   "after": "f11_W_EOF = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The loop tests only W-EOF = 'Y', so any other value moved there at the start, 'N' or 'X', runs the same iterations.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "374dd981f6",
+   "op": "LIT",
+   "line": 283,
+   "before": "String st3 = Sort.active(sort_S_FILE, \"RETURN S-FILE outside an output procedure\").returnInto(f3_S_REC, f47_GG_SORT_RETURN, CS) ? \"00\" : \"10\";",
+   "after": "String st3 = Sort.active(sort_S_FILE, \"XETURN S-FILE outside an output procedure\").returnInto(f3_S_REC, f47_GG_SORT_RETURN, CS) ? \"00\" : \"10\";",
+   "verdict": "equivalent",
+   "reason": "Sort.active raises this message only with no sort in progress, and RETURN here runs inside the output procedure of the active SORT.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "f477c39f80",
+   "op": "LIT",
+   "line": 297,
+   "before": "if (!st4.startsWith(\"0\")) throw new Hole(\"WRITE O-FILE: FILE STATUS \" + st4 + \" with no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");",
+   "after": "if (!st4.startsWith(\"0\")) throw new Hole(\"XRITE O-FILE: FILE STATUS \" + st4 + \" with no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");",
+   "verdict": "equivalent",
+   "reason": "The first letter of the text thrown when WRITE O-FILE fails. A successful WRITE never builds it, and a failed one ends the run whatever it says.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "f8018d5d8e",
+   "op": "LIT",
+   "line": 297,
+   "before": "if (!st4.startsWith(\"0\")) throw new Hole(\"WRITE O-FILE: FILE STATUS \" + st4 + \" with no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");",
+   "after": "if (!st4.startsWith(\"0\")) throw new Hole(\"WRITE O-FILE: FILE STATUS \" + st4 + \"Xwith no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");",
+   "verdict": "equivalent",
+   "reason": "A character inside the failed-WRITE message, after the status code. It is built only on the path that already stops the run.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "762fd54863",
+   "op": "CON",
+   "line": 302,
+   "before": "return 2;",
+   "after": "return 3;",
+   "verdict": "equivalent",
+   "reason": "PERFORM WRITE-ALL is a range of one paragraph, so it ends after p1 whatever next-paragraph number p1 returns.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "5af8bf3fc4",
+   "op": "CON",
+   "line": 308,
+   "before": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(263, Integer.valueOf(16)), 1, 16, CS);",
+   "after": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(263, Integer.valueOf(17)), 1, 16, CS);",
+   "verdict": "equivalent",
+   "reason": "Taking 17 bytes from position 263 into a 16-byte target truncates the seventeenth.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "7d7435711a",
+   "op": "CON",
+   "line": 308,
+   "before": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(263, Integer.valueOf(16)), 1, 16, CS);",
+   "after": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(263, Integer.valueOf(16)), 1, 17, CS);",
+   "verdict": "equivalent",
+   "reason": "A 17-byte target for the first move pads byte 17 with a space; the next move writes from byte 17 and replaces it.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "23d8f73ac4",
+   "op": "CON",
+   "line": 310,
+   "before": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(1, Integer.valueOf(262)), 17, 262, CS);",
+   "after": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(1, Integer.valueOf(263)), 17, 262, CS);",
+   "verdict": "equivalent",
+   "reason": "The source of the second move is one byte longer (263) than its 262-byte target, so the extra byte is truncated.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "4ded2fb483",
+   "op": "CON",
+   "line": 310,
+   "before": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(1, Integer.valueOf(262)), 17, 262, CS);",
+   "after": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(1, Integer.valueOf(262)), 17, 263, CS);",
+   "verdict": "equivalent",
+   "reason": "The second move's target grows by one byte and pads byte 279 with a space, which the third move (279 to 328) then overwrites.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "3c61d40e75",
+   "op": "CON",
+   "line": 312,
+   "before": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(279, Integer.valueOf(50)), 279, 50, CS);",
+   "after": "f13_W_OUT = Cobol.moveTextInto(f13_W_OUT, f12_W_REC.ref(279, Integer.valueOf(51)), 279, 50, CS);",
+   "verdict": "equivalent",
+   "reason": "A 51-byte source moved into the 50-byte field at 279 loses its last byte to truncation.",
+   "tried": [
+    "edge-high",
+    "edge-low"
+   ]
+  },
+  {
+   "id": "10fedcb244",
+   "op": "CON",
+   "line": 313,
+   "before": "return 3;",
+   "after": "return 4;",
+   "verdict": "equivalent",
+   "reason": "PERFORM BUILD-OUT ends when the range's last paragraph, p2, returns; the number it returns is not used.",
+   "tried": [
+    "edge-high",
+    "edge-low"
    ]
   },
   {

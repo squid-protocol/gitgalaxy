@@ -487,7 +487,9 @@
    "link_entry": true,
    "dto_entry": true,
    "why": "#11193: the same LINK with no area on PF5, the other path that sets CDEMO-TO-PROGRAM before it leaves; the caller's object keeps its values"
-  }
+  },
+    {"name": "pf3-linked-entry-area", "aid": "DFHPF3", "commarea": {"CDEMO-FROM-TRANID": "CT00", "CDEMO-FROM-PROGRAM": "COTRN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}, "link_entry": true, "why": "#11193: handleLink(request, area) with the COMMAREA's bytes. COTRN01C never asks for the area, so lastLinkBytes() answers null; a port that copies the area whenever one was passed fails here"},
+    {"name": "plain-entry-first-entry", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CT00", "CDEMO-FROM-PROGRAM": "COTRN00C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 0}, "plain_entry": true, "why": "#11193: the facade is entered by handleTransaction(transid, request), the overload with no COMMAREA bytes, which only a typed Java caller takes; it runs the program by name"}
  ],
  "notes": "CardDemo's view-transaction screen (transaction CT01, program COTRN01C): entered from the transaction list with a selected transaction it reads it and shows every field (the amount through an edited picture); ENTER looks one up, PF3 returns, PF4 clears, PF5 goes to the list. The TRANSACT file is loaded from CardDemo's own dailytran.txt (the same 350-byte layout, CVTRA05Y / CVTRA06Y, that POSTTRAN posts into it). Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."
 }

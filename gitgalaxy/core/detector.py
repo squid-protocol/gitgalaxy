@@ -9981,9 +9981,7 @@ class StructuralExtractor:
                 from gitgalaxy.core.c_macros import extract_c_define_events, find_c_macro_uses
 
                 if self._c_source_path and _C_REPO_FILE_DEFINES:
-                    inc_call, inc_obj = _C_REPO_FILE_DEFINES.get(
-                        self._c_source_path, (frozenset(), frozenset())
-                    )
+                    inc_call, inc_obj = _C_REPO_FILE_DEFINES.get(self._c_source_path, (frozenset(), frozenset()))
                 else:
                     inc_call = _C_REPO_CALL_MACROS
                     inc_obj = _C_REPO_OBJ_MACROS

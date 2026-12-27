@@ -388,11 +388,11 @@ def c_repo_macro_scopes(
     scopes: dict[str, tuple[frozenset[str], frozenset[str]]] = {}
     for rel, _ in file_list:
         calls, objs = _reachable_from(rel)
-        ctx = header_context.get(rel)
-        if ctx:
+        h_ctx = header_context.get(rel)
+        if h_ctx:
             calls = set(calls)
             objs = set(objs)
-            for h in ctx:
+            for h in h_ctx:
                 calls.update(own_call.get(h, ()))
                 objs.update(own_obj.get(h, ()))
                 h_calls, h_objs = _reachable_from(h)

@@ -201,6 +201,21 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   `PYTHONPATH` (#9350).
 - `survivor_attack.py try` takes one `parm` input per invocation, `based_on` as an int and a fresh `--work` dir each time;
   never print an entry of `det_mutation/*.json` (#11258, #11579).
+- **A `refused` attack records `no report (exit 1)`,** which a box or build fault also gives: read
+  `<work>/attacks/*/baseline.log` for the oracle's own message before relying on it (#11708).
+- **Code a CICS case never runs cannot be stated `unreachable`** (`TESTS_NOT_PROGRAM` refuses it): change
+  `det_mutation.scope_filter`, then `det_mutation.py rescope` the affected ledgers (#11725).
+- **`survivor_attack.py facts-all` runs the branch solver per mutant** (over 18 min on a large case): a facts-only
+  recount can call `port_fact` directly (#11737).
+- **Ledger `line` numbers and survivor counts go stale when a port or scenario moves:** compare `inputs.port` with the
+  current `port_sha`, and the run's `commit` with `git log`, before stating a verdict (#11737, #12237).
+- **Run `det_mutation.py stale-check --vs origin/main`** (there is no `stale` subcommand) again after every merge of
+  main: a translator PR can move ports mid-task (#11765, #11782).
+- **`survivor_attack.py try --work DIR` writes `DIR/attempts.json`,** which `det_mutation.py state --attempts` takes
+  (#11971).
+- **On COPAUA0C, one request message per scenario:** more than one ends `port-differs` (register C17) (#12026).
+- **An input `name` is kebab-case and at most 41 characters,** else `try` refuses it as "not a new kebab-case name"
+  (#12245).
 
 ## Batch cases
 

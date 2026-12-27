@@ -273,3 +273,60 @@ paths:
   `READ_STRING` of `test_string_mask_doc_9640.py` (#11290).
 * **A language whose quoted values hold code (html inline handlers)** needs `READS_STRINGS_RULES` entries plus
   `_NEEDS_ENTRY` rows in `tests/test_string_mask_default.py`; `pr_gates --fast` `affected` catches it (#11290).
+
+## Test, detector and regex traps (inbox, 2026-12-27)
+
+* **A header captured per file is dropped when the file has several** (PHP namespace blocks) (#11714).
+* **After any language rule change run `tests/decoys/test_decoy_<lang>*.py`:** targeted tests miss pinned decoy
+  expectations (#11721).
+* **A shared-domain glossary entry is keyed by COBOL path,** and a nested group's path is both its class's and its
+  field's: file the class apart, or the last write wins (#11727).
+* **`java_cleanup.py brief` keeps the glossary already in `--work`:** use a fresh directory to check what a plan change
+  does to names (#11724).
+* **A before/after tool comparison imports the module under test first and prints its `__file__`:** `mainframe_corpus`
+  puts the worktree root at `sys.path[0]` (#11734).
+* **A strict test can pin a bare expression (`err == nil`) as a negative while real code uses it as a guard:** a rule
+  bound to the condition context satisfies both (#11821).
+* **Appending to a list after a `parametrize` read it breaks collection** (ids are computed once): use a separate list
+  (#11829).
+* **`test_calls_out_receiver_types.py` and `test_python_module_level_unit.py` pin the whole `calls_out_receiver_types`
+  dict:** a new key kind breaks them, and only the `affected` gate shows it (#11853).
+* **The detector's per-unit passes see no file-level declarations:** a rule needing them takes a lookup built from the
+  whole file (the golden `fan_in` diff catches it). `_module_text` blanks a line-leading `class Name` header before the
+  per-language module pass, so a type-body pass accepts `class` with no name (#11856, #12009).
+* **Narrowing a signal rule can leave a file with zero signals, and the Zero-Density Threshold then drops it** from the
+  scan; the language-crucible golden did not show it, doom-rosetta did. Check for newly excluded files (#11873).
+* **A module-level call unit is mostly blank space:** time the language's `_calls_out_rewrite` on it, or a file hits the
+  60 s fuse only on CI (`exclusion added` in doom-rosetta) (#11886).
+* **Before adding a token to a keyword rule, grep the language file for the rule that owns it** (PHP `unset` is
+  `cleanup`'s). PHP's identifier class includes non-ASCII bytes and overlaps `\s` on a no-break space: a name before
+  `\s*` needs a no-backtrack lookahead (#11965).
+* **A cast rule that consumes its operand's first character hides a conversion call there:** make the operand alternative
+  zero-width (#11808).
+* **A line-anchored regex over Python statements also matches argument lines inside an open bracket:** check a golden edge
+  diff target by target, since a count change can hide a re-pointed edge (#11911).
+* **`redos_recheck`** flags `[^x]*\.ext` shapes even under `fullmatch` (use string methods); reports `unknown: timeout`
+  for overlapping whitespace runs beside large identifier classes (one whitespace run per place) and large Unicode classes
+  (substitute ASCII and check the arms apart); only WARNs on an unbounded `\[[^\]\n]+\]` chain (bound it and add an
+  `assert_scales_linearly` test); and judges the whole changed pattern, so an old quadratic scan can fail your change
+  (#11793, #11886, #12150, #12160, #12163).
+* **`assert_redos_immune` needs `finditer`:** pass an adapter such as `RewriteProbe`
+  (`tests/extraction/_extraction_harness.py`), not `.search` (#12113).
+* **A `func_start` alternative letting a macro call on its own line be the return type requires the typed definition and its
+  body to follow:** the catalog grid and extraction tests miss the slip, `doom_rosetta_check.py` catches it (#12163).
+* **Editing the first line of a `re.compile` rule with `$` under `re.M` re-raises CodeQL `py/regex/unmatchable-dollar`**
+  (false positive): write `(?m:$)` (#12160).
+* **When a language's other parser cells are stale on main, don't `--update-baseline` the whole language:** add only your
+  keys (#12160).
+* **The `tests/extraction/` import ban above includes `test_sweep_plan`'s input check:** no `tests/tools` import there
+  (#12012).
+* **A comment in a `tests/cobol_mainframe` file naming a `tests/tools` module puts it, and what it names, in the
+  ground-truth reach** (#11990).
+* **`pytest tests/planted/` prints holdout snippets in failure tracebacks:** run it with `--tb=no` (#11863).
+* **`fidelity_table.py` writes the committed table by default** (`--check` only reads): restore the file after a look-only
+  run (#12140).
+* **`test_committed_fidelity_table_is_fresh_against_the_corpus` fails when keyword-rosetta main is ahead of the table's
+  `corpus_sha`:** check at that commit before reading it as your drift (#12115).
+* **Tree-sitter grammar gaps in parser cells:** nim ends some routines at the doc comment (per-function count 0: drop them
+  from the match); `tree-sitter-language-pack` 1.21.0 cannot parse a PowerShell `-Option A, B` (write `A,B`; 1.24.0 can)
+  (#12088).

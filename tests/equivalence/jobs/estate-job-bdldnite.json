@@ -1,7 +1,11 @@
 {
  "kind": "job",
  "job": "BDLDNITE",
- "notes": "#12139: job BDLDNITE: SORT010 (DFSORT with INCLUDE), LOAD020 (IKJEFT01 running BDLDDB2, fed the sort's SORTOUT), RPT030 (BDLDRPT, no PARM), under IF (LOAD020.RC = 0). ERR040, the ELSE branch, is bypassed by the JCL when LOAD020 ends RC 0 and is not a step here. The estate ships no data: every input is MADE-UP (see the step cases). The oracle is GnuCOBOL (Db2 for Linux), not z/OS.",
+ "corpus": "estate-crucible",
+ "notes": "#12139: job BDLDNITE: SORT010 (DFSORT with INCLUDE), LOAD020 (IKJEFT01 running BDLDDB2, fed the sort's SORTOUT), RPT030 (BDLDRPT, no PARM), under IF (LOAD020.RC = 0). ERR040, the ELSE branch, is not a chain step: the deck's IF, evaluated on the reference LOAD020 RC (jcl_if), says IBM bypasses it, and the generated job must report it BYPASSED. The estate ships no data: every input is MADE-UP (see the step cases). The oracle is GnuCOBOL (Db2 for Linux), not z/OS. S3: one launch of the generated BDLDNITE job at LOAD020 (Db2 rows and SQL compared there); &&SORTED is read as SORT010 ends, before LOAD020's DISP=(OLD,DELETE) removes it, and RPT030's SYSOUT=A report is read from the spool.",
+ "jcl_if": {
+  "deck": "@corpus/estate/apps/BDLD/jcl/BDLDNITE.jcl"
+ },
  "steps": [
   {
    "case": "est-bdld-sort-bdldnite"
@@ -13,6 +17,32 @@
     "SORTED": {
      "step": "est-bdld-sort-bdldnite",
      "dd": "SORTOUT"
+    }
+   },
+   "forged_job": {
+    "job": "BDLDNITE",
+    "step": "LOAD020",
+    "config": "BdldniteJobConfig",
+    "dds": "DDS_LOAD020",
+    "whole_job": {
+     "starts": {
+      "PROD.BDLD.TRANS": {
+       "step": "est-bdld-sort-bdldnite",
+       "dd": "SORTIN"
+      }
+     },
+     "writes": {
+      "SORT010": {
+       "step": "est-bdld-sort-bdldnite",
+       "dd": "SORTOUT",
+       "dsn": "&&SORTED"
+      },
+      "RPT030": {
+       "step": "est-bdld-bdldrpt",
+       "dd": "RPTOUT",
+       "dsn": "*"
+      }
+     }
     }
    }
   },

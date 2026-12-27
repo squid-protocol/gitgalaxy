@@ -931,6 +931,73 @@ def read_cond_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]
     return {**job, "ibm_stops": {k: v for k, v in spec.items() if k != "cond_jcl"}, "ibm_bypasses": later}
 
 
+def jcl_ifs(text: str) -> list[tuple[str, int, list[str], list[str]]]:
+    """A JCL job's IF blocks as (step, RC, THEN steps, ELSE steps) (#12139), for `IF (step.RC = n) THEN` only. Refused by
+    name: any other condition, a nested IF, a `PROC` / `INCLUDE`, a block with no ENDIF, and a deck with no IF."""
+    found: list[tuple[str, int, list[str], list[str]]] = []
+    branch: list[str] | None = None
+    for _, _name, op, operands in job_flow._statements(text.replace("\r\n", "\n")):
+        if op in ("PROC", "INCLUDE") or (op == "IF" and branch is not None):
+            raise Unsupported(f"the JCL deck has a {'nested IF' if op == 'IF' else op}: only one IF level is read")
+        if op == "IF":
+            cond = re.sub(r"\s*\bTHEN\b.*$", "", operands.strip()).strip()
+            m = re.fullmatch(r"\(?\s*([A-Z0-9@#$]{1,8})\.RC\s*=\s*(\d{1,4})\s*\)?", cond)
+            if not m:
+                raise Unsupported(f"IF {cond}: only `step.RC = n` is read")
+            found.append((m[1], int(m[2]), [], []))
+            branch = found[-1][2]
+        elif op in ("ELSE", "ENDIF") and branch is None:
+            raise Unsupported(f"the JCL deck has an {op} with no IF")
+        elif op == "ELSE":
+            branch = found[-1][3]
+        elif op == "ENDIF":
+            branch = None
+        elif op == "EXEC" and branch is not None:
+            branch.append(_name)
+    if branch is not None or not found:
+        raise Unsupported("the JCL deck has no complete IF block")
+    return found
+
+
+def read_if_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
+    """#12139: `"jcl_if": {"deck": "@corpus/.."}` reads the deck's IF blocks, so the steps IBM bypasses are judged from
+    the JCL and the reference return codes, not from the generated job."""
+    ref = job.get("jcl_if")
+    if ref is None:
+        return job
+    if not (isinstance(ref, dict) and set(ref) == {"deck"} and str(ref["deck"]).startswith(CORPUS_PREFIX)) or (
+        corpus is None
+    ):
+        raise Unsupported(f"jcl_if is {{'deck': '@corpus/..'}} with the job's corpus clone, not {ref!r}")
+    src = corpus / ref["deck"][len(CORPUS_PREFIX) :]
+    if not src.is_file():
+        raise Unsupported(f"jcl_if: no corpus JCL {ref['deck']}")
+    return {**job, "jcl_ifs": jcl_ifs(src.read_text(encoding="latin-1"))}
+
+
+def if_bypass_rows(
+    job: dict[str, Any], i: int, report: dict[str, Any], codes: dict[str, str]
+) -> dict[str, dict[str, Any]]:
+    """{JCL step: row} for the steps the deck's IFs bypass, judged by the reference return code of the step each IF
+    names. That step is one of the launch's: its own (`forged_job.step`) or one `writes` maps to a case step."""
+    forged = steps_forged(job, i)
+    named = {s: w["step"] for s, w in forged["whole_job"]["writes"].items()}
+    named[forged["step"]] = job["steps"][i]["case"]
+    ran = {s["case"]: s for s in report["steps"]}
+    got = {}
+    for step, value, then, other in job.get("jcl_ifs", []):
+        done = ran.get(named.get(step), {})
+        rc = done["rc"] if "rc" in done else (done.get("return_code") or {}).get("cobol")
+        if rc is None:
+            got[step] = {"ok": False, "stopped": f"IF {step}.RC: no reference return code", "return_code": {}}
+            continue
+        for bypassed in other if int(rc) == value else then:
+            rcs = {"ibm": "BYPASSED", "java": codes.get(bypassed)}
+            ok = rcs["java"] == "BYPASSED" and bypassed not in named
+            got[bypassed] = {"bypassed": True, "because": f"IF ({step}.RC = {value})", "return_code": rcs, "ok": ok}
+    return got
+
+
 def _check_carried(jcl: list[tuple[str, dict[str, str | None]]], dds: dict[str, Any], results: list[Any]) -> None:
     """Each JCL step is handed a sequential DD as the case starts it, so one that serves two steps must not be changed
     by either: what a step writes is not carried to the next."""
@@ -1446,6 +1513,7 @@ def run_case(
         job = read_dd_wiring(job, utility_corpus)  # #11323: the DD-to-dataset wiring the JCL states
         job = read_gdg_wiring(job, utility_corpus)  # #11323: the generation wiring and LIMITs the JCL states
         job = read_cond_wiring(job, utility_corpus)  # #11323: the COND the JCL states for the steps after a stop
+        job = read_if_wiring(job, utility_corpus)  # #12139: the JCL's IF blocks
         cases = load_steps(job, api.load_case)
         check_job(job, cases)
     except Unsupported as e:
@@ -1478,6 +1546,7 @@ def run_case(
     not_reached: list[str] = []
     step_coverage: dict[str, dict[str, Any]] = {}
     batch_steps_ran = 0
+    launched: list[tuple[int, int, dict[str, bytes]]] = []  # (step, its report row, what the forged job left)
     reads: dict[str, dict[str, bytes]] = {}  # the records each program step read, for a whole_job start (#12139)
     for i, step in enumerate(job["steps"]):
         name = step["case"]
@@ -1595,6 +1664,10 @@ def run_case(
                 case["forged_job"]["stage"] = stage_whole_job(
                     job, i, cases, chain.outputs if chain else outputs, work, reads
                 )
+                if port:  # (the other steps the job runs need their ports in the same project)
+                    case["also_ports"] = launched_ports(
+                        step, cases, utility_corpus or corpus, work / "also", step_ports
+                    )
                 if chain:
                     chain.whole_job(step, outputs, lambda ref: _dd_reclen(job, cases, ref))
                 if step["forged_job"]["whole_job"].get("defines"):
@@ -1723,6 +1796,7 @@ def run_case(
             whole = {}
             if "whole_job" in step.get("forged_job", {}):
                 whole = compare_whole_job(job, i, cases, outputs, report, runs["default"])
+                launched.append((i, len(report["steps"]), runs["default"]))
                 run["ok"] = run["ok"] and all(r["ok"] for r in whole.values())
             ported = java_generations(step, gdg_created, runs["default"])
             java_out = java_outputs(step, case, cobol, runs["default"], run["outputs"])
@@ -1749,6 +1823,13 @@ def run_case(
                 break
             continue
         break  # a feed had no source
+    for i, at, java in launched:  # #12139: the later steps of each launch, and the steps the JCL's IF bypasses
+        later = compare_whole_job(job, i, cases, outputs, report, java, later=True)
+        if later:
+            row = report["steps"][at]
+            row["job_steps"] = {**row.get("job_steps", {}), **later}
+            good = all(r["ok"] for r in later.values())
+            row["ok"], ok = row["ok"] and good, ok and good
     ran = len(job["steps"]) - len(not_reached)
     report["proven"] = (ok and not cobol_only and len(report["steps"]) == ran
                         and not any(s.get("model_only") or s.get("assumed") for s in report["steps"]))  # fmt: skip
@@ -1776,7 +1857,7 @@ def run_case(
         outs = ", ".join(f"{dd} {d['equal']}/{d['records']}" for dd, d in s.get("outputs", {}).items())
         for jcl_step, r in s.get("job_steps", {}).items():
             what = (
-                "COND=(0,NE)"
+                r.get("because", "COND=(0,NE)")
                 if r.get("bypassed")
                 else (
                     f"cluster {r['cluster']}"
@@ -1826,7 +1907,8 @@ def _dd_reclen(job: dict[str, Any], cases: dict[str, dict[str, Any]], ref: dict[
 
 
 def check_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]]) -> None:
-    """`forged_job.whole_job` (#11323) names earlier steps of the chain, DDs they have, and compared outputs only. A step of
+    """`forged_job.whole_job` (#11323) names other steps of the chain, DDs they have, and compared outputs only; `starts`
+    and `defines` name earlier ones, `writes` may name a later one (#12139: compared once the chain has run). A step of
     the generated job it does not name is not compared, so `s3_job_proofs` leaves the job without that step's credit."""
     steps, whole = job["steps"], steps_forged(job, i)["whole_job"]
     name = steps[i]["case"]
@@ -1838,12 +1920,14 @@ def check_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]
     if twice := sorted(set(whole["writes"]) & set(defines)):
         raise Unsupported(f"step {name}: whole_job writes and defines both name {twice}")
     before = {s["case"]: s for s in steps[:i]}
+    others = {**before, **{s["case"]: s for s in steps[i + 1 :]}}
     for what, ref in [*whole["starts"].items(), *whole["writes"].items(), *defines.items()]:
-        src = before.get(ref.get("step", ""))
+        src = (others if what in whole["writes"] else before).get(ref.get("step", ""))
         dds = {} if src is None else src["idcams"]["dds"] if "idcams" in src else cases[ref["step"]]["datasets"]
         if ref.get("dd") not in dds:
             raise Unsupported(
-                f"step {name}: whole_job {what}: no earlier step {ref.get('step')} with DD {ref.get('dd')}"
+                f"step {name}: whole_job {what}: no {'other' if what in whole['writes'] else 'earlier'} step "
+                f"{ref.get('step')} with DD {ref.get('dd')}"
             )
         if what in whole["starts"] and "idcams" not in src and not dds[ref["dd"]].get("compare"):
             _check_input_start(f"step {name}: whole_job {what}", before[ref["step"]], ref["dd"], dds[ref["dd"]])
@@ -1905,15 +1989,18 @@ def old_clusters_deck(job: dict[str, Any], i: int) -> str:
 
 
 def compare_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]], outputs: dict[str, dict[str, bytes]],
-                      report: dict[str, Any], java: dict[str, bytes]) -> dict[str, dict[str, Any]]:  # fmt: skip
-    """Per earlier JCL step of the launch: the records it wrote and its return code against its reference step's. `ok` needs
+                      report: dict[str, Any], java: dict[str, bytes], *, later: bool = False) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """Per other JCL step of the launch: the records it wrote and its return code against its reference step's. `ok` needs
     both, and records on the reference side: an empty output shows nothing about a step that moves records."""
     import equivalence_java as ej
 
     codes = dict(line.rsplit(" ", 1) for line in java.get(ej.JOB_STEP_CODES, b"").decode().splitlines() if " " in line)
     ran = {s["case"]: s for s in report["steps"]}
     got = {}
+    before = {s["case"] for s in job["steps"][:i]}
     for jcl_step, ref in steps_forged(job, i)["whole_job"]["writes"].items():
+        if (ref["step"] in before) == later:
+            continue
         n = _dd_reclen(job, cases, ref)
         want, wrote = outputs.get(ref["step"], {}).get(ref["dd"]), java.get(ej.job_step_key(jcl_step))
         row: dict[str, Any] = {"case": ref["step"], "dd": ref["dd"], "dsn": ref["dsn"], "ok": False}
@@ -1928,6 +2015,8 @@ def compare_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, An
             same_rc = row["return_code"]["cobol"] is not None and len(set(row["return_code"].values())) == 1
             row["ok"] = bool(a) and a == b and same_rc
         got[jcl_step] = row
+    if later:  # judged once every reference step has its return code
+        return {**got, **if_bypass_rows(job, i, report, codes)}
     for jcl_step, ref in steps_forged(job, i)["whole_job"].get("defines", {}).items():
         done, left = ran.get(ref["step"], {}), java.get(ej.job_step_key(jcl_step))
         want, have = (done.get("clusters") or {}).get(ref["dd"]), left.decode() if left is not None else None
@@ -1980,6 +2069,26 @@ def det_port_dir(name: str, case: dict[str, Any], corpus: Path, work: Path) -> P
         why = res.get("error") or f"holes {res.get('holes') or res.get('called_holes')}"
         raise SystemExit(f"{name}: the step has no committed port and its det translation is not whole: {why}")
     return work / name / "port"
+
+
+def launched_ports(
+    step: dict[str, Any], cases: dict[str, dict[str, Any]], corpus: Path, work: Path,
+    step_ports: dict[str, Path] | None = None,
+) -> list[str]:  # fmt: skip
+    """#12139: the ports of the other program steps a forged launch's `whole_job` compares. The generated job runs
+    them in the launch step's project, so without its port a program there is the generated skeleton (no output).
+    A step with no port (a utility step) adds nothing."""
+    dirs = []
+    for ref in step["forged_job"].get("whole_job", {}).get("writes", {}).values():
+        name = ref["step"]
+        if name == step["case"]:
+            continue
+        found = (step_ports or {}).get(name) or det_port_dir(name, cases[name], corpus, work)
+        if found is None and has_committed_port(name, cases[name]):
+            found = JOBS.parent / cases[name].get("port_from", name) / "port"
+        if found is not None:
+            dirs.append(str(found))
+    return list(dict.fromkeys(dirs))
 
 
 def java_generations(

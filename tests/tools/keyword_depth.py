@@ -9,6 +9,7 @@ The method, the results so far and the reading rules are in docs/agents/keyword-
     python tests/tools/keyword_depth.py score holdout.json --base origin/main # the same cases on the old rules too
     python tests/tools/keyword_depth.py real listeners --base origin/main     # lines gained and lost in real code
     python tests/tools/keyword_depth.py add first.json --set first            # append to the committed cases
+    python tests/tools/keyword_depth.py ledger status                         # which cells are at which level (also init, render, audit)
 
 A case file is the JSON array the blind author returned (text around the array is ignored). `score` counts a plant as
 found when the pipeline reports one or more hits, and a fake-out as a false hit when it reports any. `real` applies the
@@ -234,6 +235,27 @@ def cmd_add(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ledger(args: argparse.Namespace) -> int:
+    from tests.tools import keyword_depth_ledger as ledger
+
+    if args.action == "init":
+        made = ledger.init()
+        print(f"created {len(made)} ledger file(s)" + (": " + ", ".join(made) if made else ""))
+        return 0
+    if args.action == "render":
+        for path, text in ledger.rendered(ledger.all_cells()).items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        print("rendered docs/keyword_depth/")
+        return 0
+    if args.action == "audit":
+        problems = ledger.audit()
+        print("\n".join(problems) if problems else "ledger ok")
+        return int(bool(problems))
+    print(ledger.status_text(ledger.all_cells()))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -257,6 +279,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("files", nargs="+")
     p.add_argument("--set", choices=("first", "holdout"), required=True)
     p.set_defaults(run=cmd_add)
+    p = sub.add_parser("ledger", help="the cell ledger: per family x language level, rounds and rendered pages")
+    p.add_argument("action", choices=("init", "status", "render", "audit"))
+    p.set_defaults(run=cmd_ledger)
     args = parser.parse_args(argv)
     return args.run(args)
 

@@ -11,7 +11,7 @@ import sqlite3
 import pytest
 
 from gitgalaxy.core.call_resolver import resolve_calls
-from gitgalaxy.core.network_risk_sensor import NetworkRiskSensor
+from gitgalaxy.core.network_risk_sensor import JS_EXPORT_LOCAL_PREFIX, NetworkRiskSensor
 from gitgalaxy.core.state_rehydrator import StateRehydrator
 from gitgalaxy.galaxyscope import extract_namespace_imports
 from gitgalaxy.recorders.record_keeper import RecordKeeper
@@ -30,10 +30,31 @@ _USER = "src/to-json.ts"
         ('import { a as b } from "./x";\nimport def from "./y";\n', {}),
         ('import * as a from "./one";\nimport * as a from "./two";\n', {}),  # ambiguous alias
         ('import * as a from "./one";\nimport * as a from "./one";\n', {"a": "./one"}),
+        ("const mod = await import('./h');\n", {"mod": "./h"}),  # #11127: a dynamic import's namespace
+        ("const mod = await import('./h').then((m) => m.x);\n", {}),  # what then() returns, not the module
+        ("const mod = await import('./h', { with: {} });\n", {"mod": "./h"}),
     ],
 )
 def test_namespace_alias_capture(code, expected):
     assert extract_namespace_imports(code, "typescript") == expected
+
+
+@pytest.mark.parametrize(
+    "code, held",
+    [
+        ("class Repo {}\nexport default new Repo();\n", {"default()": "Repo"}),
+        ("class Repo {}\nexport default new Repo<User>()\n", {"default()": "Repo"}),
+        ("class Repo {}\nmodule.exports = new Repo();\n", {"default()": "Repo"}),
+        ("class Repo {}\nexports.repo = new Repo();\n", {"repo()": "Repo"}),
+        ("class Repo {}\nexport default new Repo().build();\n", {}),  # what build() returns
+        ("class Repo {}\nmodule.exports = new Repo().build();\n", {}),
+    ],
+)
+def test_an_exported_new_instance_is_recorded_under_its_export_name(code, held):
+    """#11127: the export table names the class an exported `new X()` is an instance of."""
+    table = extract_namespace_imports(code, "typescript")
+    found = {k[len(JS_EXPORT_LOCAL_PREFIX) :]: v for k, v in table.items() if k.endswith("()")}
+    assert found == held
 
 
 def test_only_js_ts_capture_aliases():

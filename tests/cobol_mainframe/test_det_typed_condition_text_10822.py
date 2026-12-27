@@ -106,6 +106,65 @@ def test_a_comparand_that_needs_the_bytes_keeps_the_item_bytes(tmp_path: Path, c
     assert item not in typed
 
 
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "FUNCTION TRIM(WS-D(1:4)) = '2024'",
+        "FUNCTION TRIM(WS-W(1:3) LEADING) = 'ab'",
+        "FUNCTION TRIM(WS-W(WS-I:) TRAILING) = 'CD'",
+        "FUNCTION UPPER-CASE(WS-W(1:WS-L)) = 'AB'",
+        "FUNCTION LOWER-CASE(WS-W(4:2)) = 'cd'",
+        "FUNCTION REVERSE(WS-D(WS-I:WS-L)) = '30'",
+        "FUNCTION LENGTH(FUNCTION TRIM(WS-W(1:WS-I))) = 0",
+        "FUNCTION LENGTH(WS-D(WS-I:WS-L)) = 2",
+        "FUNCTION NUMVAL(WS-D(1:4)) > 2000",
+        "FUNCTION NUMVAL(WS-N(3:WS-L)) = 30",
+    ],
+)
+def test_a_function_of_typed_characters_keeps_the_item_typed(tmp_path: Path, condition: str) -> None:
+    typed, _ = _translate(tmp_path, [_if(condition)])
+    assert {"WS-D", "WS-W", "WS-N", "WS-I", "WS-L"} <= typed
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "MOVE FUNCTION UPPER-CASE(WS-W(1:WS-L)) TO WS-BYTES",
+        "DISPLAY FUNCTION REVERSE(WS-D(1:4))",
+        "STRING FUNCTION TRIM(WS-W(1:WS-I))\n               DELIMITED BY SIZE INTO WS-BYTES",
+    ],
+    ids=["move", "display", "string"],
+)
+def test_a_function_of_typed_characters_in_a_statement_keeps_the_item_typed(tmp_path: Path, statement: str) -> None:
+    typed, _ = _translate(tmp_path, [statement])
+    assert {"WS-D", "WS-W"} <= typed
+
+
+def test_an_edit_of_a_part_then_its_trimmed_length_keeps_the_item_typed(tmp_path: Path) -> None:
+    """CardDemo's alphanumeric edit: test the part, INSPECT CONVERTING it, then ask if anything is left."""
+    typed, _ = _translate(
+        tmp_path,
+        [
+            _if("WS-W(1:WS-I) = LOW-VALUES OR\n               FUNCTION LENGTH(FUNCTION TRIM(WS-W(1:WS-I))) = 0"),
+            "INSPECT WS-W(1:WS-I) CONVERTING 'abCD' TO '    '",
+            _if("FUNCTION LENGTH(FUNCTION TRIM(WS-W(1:WS-I))) = 0"),
+        ],
+    )
+    assert {"WS-W", "WS-I"} <= typed
+
+
+@pytest.mark.parametrize(
+    ("condition", "item"),
+    [("FUNCTION TRIM(WS-S(4:2)) = '41'", "WS-S"), ("FUNCTION TRIM(WS-ROW(1)(1:2)) = 'RO'", "WS-ROW")],
+    ids=["sign-byte", "subscripted"],
+)
+def test_a_function_of_a_part_that_needs_the_bytes_keeps_the_item_bytes(
+    tmp_path: Path, condition: str, item: str
+) -> None:
+    typed, _ = _translate(tmp_path, [_if(condition)])
+    assert item not in typed
+
+
 def _jdk() -> Path | None:
     home = os.environ.get("JDK_17") or os.environ.get("JAVA_HOME")
     return Path(home) / "bin" if home and (Path(home) / "bin/javac").is_file() else None
@@ -170,6 +229,23 @@ def test_the_typed_port_decides_as_the_byte_port_does(tmp_path: Path) -> None:
         for kind in ("NUMERIC", "NOT NUMERIC", "ALPHABETIC", "ALPHABETIC-UPPER", "ALPHABETIC-LOWER")
     ]
     statements = [_if(c) for c in conditions]
+    typed = _output(tmp_path / "typed", statements, True)
+    assert typed == _output(tmp_path / "bytes", statements, False)
+    assert typed.count("Y\n") and typed.count("n\n")
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_the_typed_port_reads_a_part_as_the_byte_port_does(tmp_path: Path) -> None:
+    parts = ("WS-D(1:4)", "WS-D(WS-I:WS-L)", "WS-W(1:WS-I)", "WS-W(WS-I:)", "WS-N(3:3)", "WS-S(1:4)")
+    functions = ("FUNCTION TRIM({})", "FUNCTION TRIM({} LEADING)", "FUNCTION UPPER-CASE({})",
+                 "FUNCTION LOWER-CASE({})", "FUNCTION REVERSE({})")  # fmt: skip
+    statements = [f"DISPLAY '[' {f.format(p)} ']'" for p in parts for f in functions]
+    statements += [_if(f"FUNCTION LENGTH(FUNCTION TRIM({p})) = 0") for p in parts]
+    statements += [_if(f"FUNCTION NUMVAL({p}) > 100") for p in ("WS-E(1:4)", "WS-N(3:3)", "WS-S(1:4)")]
+    statements += [
+        "INSPECT WS-W(1:WS-I) CONVERTING 'abCD' TO '    '",
+        _if("FUNCTION LENGTH(FUNCTION TRIM(WS-W(1:WS-I))) = 0"),
+    ]
     typed = _output(tmp_path / "typed", statements, True)
     assert typed == _output(tmp_path / "bytes", statements, False)
     assert typed.count("Y\n") and typed.count("n\n")

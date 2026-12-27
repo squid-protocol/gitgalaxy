@@ -826,8 +826,8 @@ DEFINITION: dict[str, Any] = {
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(
             r"\bt\.Skip(?:f|Now)?\("
-            # #12170: benchmarks, fuzz targets and testify suites skip too; Ginkgo's pending forms
-            + r"|\b(?:b|f|tb)\.Skip(?:f|Now)?\(|\.T\(\)\.Skip(?:f|Now)?\(|(?<![\w.])(?<!func )Skip\("
+            # #12170: benchmarks, fuzz targets and testify suites skip too; Ginkgo's pending forms. `func (d *Dec) Skip(n int)` declares
+            + r"|\b(?:b|f|tb)\.Skip(?:f|Now)?\(|\.T\(\)\.Skip(?:f|Now)?\(|(?<![\w.])(?<!func )(?<!\) )Skip\("
             r"|(?<![\w.])(?<!func )[XP](?:It|Describe|Context|When|Specify|Entry|DescribeTable)\(|,[ \t]*Pending[ \t]*[,)]"
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Go Specifics) ---

@@ -227,21 +227,6 @@
    "reason": "OPTN002O as 41 bytes: the MOVE of the 40-byte WS-ADMIN-OPT-TXT pads the 41st byte (OPTN003L's high byte) with a space, which SEND MAP's cursor test (OPTN003L = -1) reads as X'20..', not -1; the 41st character sent is that space, past the 40-byte screen field"
   },
   {
-   "id": "a7ccf1689b",
-   "op": "CON",
-   "line": 327,
-   "before": "private final Field f266_OPTN008H = Field.alphanumeric(s_COADM1AI, 496, 1, false);",
-   "after": "private final Field f266_OPTN008H = Field.alphanumeric(s_COADM1AI, 497, 1, false);",
-   "verdict": "equivalent",
-   "reason": "Moves the OPTN008H send-map subfield from the highlight byte (496) to the validation byte (497). COADM01C moves only OPTN008O and never stores to either attribute byte on its own; only whole-map moves reach them, so both bytes always hold the same value.",
-   "tried": [
-    "attack-enter-typed-slot8",
-    "attack-error-resend",
-    "attack-first-entry-again",
-    "attack-resend-typed-slot8"
-   ]
-  },
-  {
    "id": "f8ea12a8ee",
    "op": "CON",
    "line": 347,

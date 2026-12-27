@@ -2356,6 +2356,9 @@ class Gen:
         if lo and lo[0] == "X":
             return lo[1]
         if isinstance(e, E.Ref):
+            part = self.typed_part(e)  # #10822: a reference modification of a typed item, read from its value
+            if part is not None:
+                return part[0]
             return f"Cobol.text({self.field_expr(e)}, CS)"
         if isinstance(e, E.Func):
             return self.func(e)

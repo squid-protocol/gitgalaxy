@@ -5433,6 +5433,11 @@
         "import:rust/tokio/lib.rs"
       ]
     },
+    "scala/cobrix_scala": {
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": [
+        "import:scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala"
+      ]
+    },
     "scala/kafka": {
       "scala/kafka/KafkaApis.scala": [
         "fcall:scala/kafka/Partition.scala",
@@ -5454,9 +5459,9 @@
         "fcall:scala/kafka/SocketServer.scala"
       ],
       "scala/kafka/ReplicaManager.scala": [
-        "fcall:scala/kafka/LogManager.scala",
-        "fcall:scala/kafka/Partition.scala",
-        "fcall:scala/kafka/SocketServer.scala"
+        "fcall:scala/kafka/SocketServer.scala",
+        "import:scala/kafka/LogManager.scala",
+        "import:scala/kafka/Partition.scala"
       ],
       "scala/kafka/SocketServer.scala": [
         "fcall:scala/kafka/Partition.scala"

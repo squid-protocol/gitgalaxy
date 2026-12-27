@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "946982fde",
+  "commit": "8519a476b",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [

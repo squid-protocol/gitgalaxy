@@ -256,3 +256,99 @@ def test_elements_of_a_wrapped_collection(unit):
 def test_error_type_after_a_generic_value_type():
     unit = "fn go(r: Result<Vec<Pump>, Fault>) { if let Err(x) = r { x.run(); } }"
     assert receiver_types("rust", unit, ["x"], _PAYLOAD_FIELDS).get("x") == "Fault"
+
+
+_SHAPE_FIELDS = file_field_types(
+    "rust",
+    "struct Rig { pumps: Option<Vec<Pump>>, slots: Vec<Option<Pump>> }\n"
+    "enum Job {\n"
+    "    Pair(Pump, Motor),\n"
+    "    Run { pump: Box<Pump>, n: u32 },\n"
+    "    Many(HashMap<u8, Motor>, #[from] Pump),\n"
+    "}\n",
+)
+
+
+@pytest.mark.parametrize(
+    ("unit", "cls"),
+    [
+        ("fn go(j: Job) { match j { Job::Pair(x, _) => x.run(), _ => {} } }", "Pump"),
+        ("fn go(j: Job) { match j { Job::Pair(_, x) => x.run(), _ => {} } }", "Motor"),
+        # a position after `..` counts from the end: not read
+        ("fn go(j: Job) { match j { Job::Pair(.., x) => x.run(), _ => {} } }", ""),
+        ("fn go(j: Job) { if let Job::Run { pump: ref x, .. } = j { x.run(); } }", "Pump"),
+        ("fn go(j: Job) { match j { Job::Run { n, pump: x } => x.run(), _ => {} } }", "Pump"),
+        ("fn go(j: Job) { match j { Job::Many(_, x) => x.run(), _ => {} } }", "Pump"),
+    ],
+)
+def test_struct_and_multi_value_variant_payloads(unit, cls):
+    assert receiver_types("rust", unit, ["x"], _SHAPE_FIELDS).get("x", "") == cls
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "fn go(&self) { for x in self.pumps.iter().flatten() { x.run(); } }",
+        "fn go(&self) { self.pumps.as_ref().into_iter().flatten().for_each(|x| x.run()); }",
+        "fn go(&self) { for x in self.pumps.as_ref().unwrap() { x.run(); } }",
+        "fn go(&self) { for x in self.slots.iter().flatten() { x.run(); } }",
+        "fn go(v: Vec<Option<Pump>>) { for x in v.iter().flatten() { x.run(); } }",
+        "fn go(v: Option<Vec<Pump>>) { for x in v.unwrap().iter() { x.run(); } }",
+    ],
+)
+def test_elements_chained_off_a_wrapper(unit):
+    assert receiver_types("rust", unit, ["x"], _SHAPE_FIELDS).get("x") == "Pump"
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "fn go(&self) { self.pumps.as_ref().unwrap()[0].run(); }",
+        "fn go(v: Option<Vec<Pump>>) { v?[0].run(); }",
+        "fn go(v: Option<Vec<Pump>>) { v.as_ref().unwrap().first().unwrap().run(); }",
+        "fn go(v: Vec<Option<Pump>>) { v.iter().flatten().next().unwrap().run(); }",
+    ],
+)
+def test_access_chained_off_a_wrapper(unit):
+    receiver = rust_receiver(unit, unit.rindex("run"), unit, _SHAPE_FIELDS)
+    assert receiver_types("rust", unit, [receiver], _SHAPE_FIELDS).get(receiver) == "Pump"
+
+
+def test_an_option_of_a_vec_is_not_indexed_without_unwrapping():
+    unit = "fn go(v: Option<Vec<Pump>>) { v[0].run(); }"
+    assert rust_receiver(unit, unit.rindex("run"), unit, _SHAPE_FIELDS) is None
+
+
+_ERROR_FIELDS = file_field_types(
+    "rust", "struct Rig { last: Result<Pump, Fault>, map: Option<HashMap<u8, Pump>> }\n"
+)
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "fn go(&self) { for x in self.map.as_ref().unwrap().values() { x.run(); } }",
+        "fn go(&self) { if let Some(m) = &self.map { for x in m.values() { x.run(); } } }",
+        "fn go(m: Option<HashMap<u8, Pump>>) { m.unwrap().into_values().for_each(|x| x.run()); }",
+    ],
+)
+def test_values_of_a_wrapped_map(unit):
+    assert receiver_types("rust", unit, ["x"], _ERROR_FIELDS).get("x") == "Pump"
+
+
+@pytest.mark.parametrize(
+    ("unit", "cls"),
+    [
+        ("fn go(r: Result<Pump, Fault>) { r.map_err(|x| x.run()); }", "Fault"),
+        ("fn go(&self) { self.last.as_ref().inspect_err(|x| x.run()); }", "Fault"),
+        ("fn go(r: Result<Pump, Fault>) { r.map(|x| x.run()); }", "Pump"),
+    ],
+)
+def test_error_closures(unit, cls):
+    assert receiver_types("rust", unit, ["x"], _ERROR_FIELDS).get("x") == cls
+
+
+def test_method_straight_off_unwrap_err():
+    unit = "fn go(r: Result<Pump, Fault>) { r.unwrap_err().run(); }"
+    receiver = rust_receiver(unit, unit.rindex("run"), unit, _ERROR_FIELDS)
+    assert receiver_types("rust", unit, [receiver], _ERROR_FIELDS).get(receiver) == "Fault"

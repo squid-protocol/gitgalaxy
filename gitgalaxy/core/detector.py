@@ -1595,11 +1595,49 @@ def _is_super_call(text: str, end: int) -> bool:
     return False
 
 
+# #11127: the self type of a rust qualified path (`<a::Pump<T> as Go>`): a path, with or without type arguments.
+_RUST_PATH = rf"(?:[{ID_CONTINUE}]{{1,64}}::){{0,8}}[{ID_CONTINUE}]{{1,64}}"
+_RUST_SELF_TYPE = re.compile(rf"\A\s{{0,80}}+({_RUST_PATH})\s{{0,80}}+(?:<|\bas\b|\Z)")
+_RUST_AS = re.compile(r"\bas\b")
+_RUST_AS_TRAIT = re.compile(
+    rf"\A\s{{1,80}}+(?:[{ID_CONTINUE}]{{1,64}}+::){{0,8}}+([{ID_CONTINUE}]{{1,64}}+)\s{{0,80}}+(?:<|\Z)"
+)
+
+
+def _rust_type_group(text: str, end: int) -> tuple[int, str]:
+    """The `<...>` that closes right before `end` (where a `::` starts), for a rust path (#11127).
+
+    A turbofish (`Pump::<u32>::make`) returns the position of its `<`, so the walk goes on to `Pump`. A qualified
+    path (`<Pump as Go>::run`) returns the self type's path, joined by `.`, with the trait in front (`Go.as.Pump`, `as`
+    being a keyword no path holds): the resolver asks the type first, then the trait's own body. Anything else (a
+    slice, a reference, a tuple, an unbalanced `>`) returns `(-1, "")`: a type with no name.
+    """
+    depth = 0
+    for i in range(end - 1, max(-1, end - 1 - _ARITY_MAX_TYPE_ARGS), -1):
+        if text[i] == ">" and text[i - 1 : i] not in ("-", "="):
+            depth += 1
+        elif text[i] == "<":
+            depth -= 1
+            if depth == 0:
+                if text[max(0, i - 2) : i] == "::":
+                    return i, ""
+                inner = text[i + 1 : end - 1]
+                named = _RUST_SELF_TYPE.match(inner)
+                if not named:
+                    return -1, ""
+                self_type = named.group(1).replace("::", ".")
+                parts = _RUST_AS.split(inner)
+                trait = _RUST_AS_TRAIT.match(parts[-1]) if len(parts) > 1 else None
+                return i, f"{trait.group(1)}.as.{self_type}" if trait and self_type != "Self" else self_type
+    return -1, ""
+
+
 def _call_qualifier(
     text: str,
     pos: int,
     separators: tuple[str, ...] = _QUALIFIER_SEPARATORS,
     root_scope: bool = False,
+    type_groups: bool = False,
 ) -> str:
     """The receiver chain written before the callee name that starts at `pos`.
 
@@ -1614,6 +1652,8 @@ def _call_qualifier(
     `root_scope` (Ruby, Crystal; #10123): a `::` with no name touching it on the left is the root scope
     (`::Foo.new`, `x = ::Api::Client.new`), not a join to whatever token precedes it: the walk ends there.
     It is kept (`::Foo`): the caller's own scope must not rebind a rooted name (the resolver drops it after).
+
+    `type_groups` (Rust, #11127): a `<...>` before a `::` is read through (`_rust_type_group`).
     """
     segments: list[str] = []
     root = ""
@@ -1633,6 +1673,14 @@ def _call_qualifier(
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
             # member access: there is no receiver before it, so the walk ends here.
             break
+        if type_groups and sep == "::" and k > 0 and text[k - 1] == ">":
+            opened, self_type = _rust_type_group(text, k)
+            if self_type:
+                segments.extend(reversed(self_type.split(".")))
+                break
+            if opened >= 0:
+                i = opened
+                continue
         while k > 0 and text[k - 1] in " \t\r\n" and j - k < 80:
             k -= 1
         start = k
@@ -5633,6 +5681,15 @@ _TS_JS_LITERAL_DECL = re.compile(r"(?<![.\w$])(?:const|let|var)[ \t]+([A-Za-z_$]
 _TS_JS_DEFAULT_LITERAL = re.compile(r"(?<![.\w$])export[ \t]{1,40}default\s{0,40}\{")
 # #11127: `module.exports = {` -- the literal a `require` of the file stands for, its members owned by `=`
 _TS_JS_CJS_LITERAL = re.compile(r"(?<![.\w$])module[ \t]{0,40}\.[ \t]{0,40}exports[ \t]{0,40}=(?![=>])\s{0,40}\{")
+# #11127: `exports.math = {` / `{ math: {` -- a literal another object holds under a key: its members are reached
+# through that key only, so none is an export of the module. `module.exports = {` is the module itself.
+_TS_JS_PROPERTY_LITERAL = re.compile(
+    r"(?:\.[ \t]{0,40}(?!(?<=module\.)exports\b)(?P<prop>[A-Za-z_$][\w$]*)\s{0,40}=\s{0,40}"
+    r"(?:[\w$.]{1,80}\s{0,40}(?:\|\||\?\?)\s{0,40})?"
+    r"|[{,]\s{0,40}(?P<key>[A-Za-z_$][\w$]*)\s{0,40}:\s{0,40})\Z"
+)
+# `module.exports = exports.default = {`: a chain that starts at the module hands it the literal
+_TS_JS_CJS_CHAINED = re.compile(r"module\.exports[ \t]{0,40}=\s{0,40}[A-Za-z_$][\w$]{0,80}\Z")
 _TS_JS_CJS_ASSIGN = re.compile(r"(?<![.\w$])module[ \t]{0,40}\.[ \t]{0,40}exports[ \t]{0,40}=(?![=>])")
 _TS_JS_DECL_BEFORE = re.compile(r"(?<![.\w$])(?:const|let|var|function|class)\s+(?:\*\s*)?$")
 _TS_JS_PATTERN_BEFORE = re.compile(r"(?<![.\w$])(?:import|const|let|var)(?![\w$])[^;=]*$")
@@ -5762,7 +5819,8 @@ class _TsJsObjectOwners:
         return all(block < at < close for at in uses)
 
     def shape(self, name_start: int, name_end: int) -> str:
-        """`member:obj`, `member=>obj` (an arrow), or plain `member` when the object is unknown."""
+        """`member:obj`, `member=>obj` (an arrow), or plain `member` when the object is unknown. A literal another
+        object holds under a key (`exports.math = {..}`) records `.math`, which no receiver name can equal."""
         safe = self.safe
         head_start = max(0, name_start - 200)
         owner = None
@@ -5778,6 +5836,11 @@ class _TsJsObjectOwners:
                 self.spread[brace] = "..." in _depth_zero(safe[brace + 1 : self.closes.get(brace, brace + 1)])
             if owner and self.spread[brace]:
                 owner = None  # a spread may replace the member
+        if brace >= 0 and brace not in self.literals:
+            held = _TS_JS_PROPERTY_LITERAL.search(safe, max(0, brace - 200), brace)
+            if held and not _TS_JS_CJS_CHAINED.search(safe, max(0, held.start() - 160), held.start()):
+                owner = "." + (held.group("prop") or held.group("key"))
+                return f"member=>{owner}" if _TS_JS_ARROW_VALUE.match(safe, name_end) else f"member:{owner}"
         # `default` is a keyword no file can rebind, so the export's own literal needs no binding check
         if not owner or (brace not in self.default_literals and not self._bound_once(owner)):
             return "member"
@@ -16960,7 +17023,8 @@ class StructuralExtractor:
                 if has_qualifiers:
                     name_start = _member_start(safe, m.start(1), self._call_lang())
                     rubyish = self._call_lang() in _RUBYISH
-                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self._call_lang()), rubyish)
+                    seps = _qualifier_separators(self._call_lang())
+                    qualifier = _call_qualifier(safe, name_start, seps, rubyish, self.primary_lang_id == "rust")
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
@@ -17550,6 +17614,7 @@ class StructuralExtractor:
                             name_start,
                             _qualifier_separators(self._call_lang()),
                             self._call_lang() in _RUBYISH,
+                            self.primary_lang_id == "rust",
                         )
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier

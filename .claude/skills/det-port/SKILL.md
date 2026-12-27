@@ -391,3 +391,152 @@ A translator fix is never a hand edit of a port.
   `det_port.py run --translate-only` with `GITGALAXY_EQUIV_CACHE=off` (#11317).
 - A new fault case also runs against the hand port (`equivalence.py run CASE`, not only det); `--record` can write
   `not-proven`, so read the verdict: `pr_gates` skips the E2E tests (`EQUIVALENCE_E2E=1`) that catch it (#11258).
+
+**Translator and idiomatic passes**
+- `Field.binary(s, off, DIGITS, ...)` takes a digit count, not a byte length, and never bounds-checks: a
+  declaration edit is invisible where the field is unread, and 4 to 5 digits doubles storage from 2 to 4 bytes (check what
+  it overlaps). Only an arraycopy needs a bounds check. `native_=true` is COMP-5: byte order changes as well as
+  truncation, so it is no "untruncated view" of a COMP item (#11685, #11890, #12241).
+- `plain_*` idiomatic passes are textual over the service class: add a helper with `idiomatic._add_helper` (before the
+  last top-level closing brace) (#11690).
+- A lifted item used as two operands of one command is packed once. Pack helpers are emitted before the command methods:
+  a test slicing the adapter cuts on the class text (#11715).
+- `det/program.py` runs `idioms` before the `--idiomatic` passes, so a MOVE is still `Cobol.move(..)` there and proof
+  output shows `putRaw`, not what `house_idioms.py` sees. `java_spot.py` proves only `--typed`: prove a byte-field
+  `Cobol.move` rewrite also with `det_port.py run CASES --style structured --no-typed --idiomatic` (#11748, #12079).
+- A text pass in `det/idiomatic.py` reads `name(` as a call, and `this::name` hides it: emit a lambda, and prove with and
+  without `--idiomatic` (#11761).
+- A statement handler that only reads an operand evaluates it under `Gen.reading()`, and a command module reads a typed
+  item with `Gen.operand`, not `Gen.field_expr`: otherwise the group counts as written (a lift violation) and loses its
+  typed numbers (#11827, #12028).
+- An item of a REDEFINES 01 record has `record` = that redefining 01: compare `Gen.base_record(it)` to test shared
+  storage (#11861).
+- A group can be demoted by several statements: collect every demoting frame per item before planning a slice from one
+  `Gen.violate` stack, or the fix moves nothing (#11810).
+- A demotion probe lists read-only operands too (RIDFLD, FROM), not only what a command writes; `det_port.py check` then
+  finds fewer surprises (#11943).
+- `Stmt.text` (`det/stmt.py`) stops before EVALUATE's WHEN conditions: a pass that accounts for every mention also walks
+  `s.whens` (#11888).
+- A typed `PIC 9` item cannot stay typed across data read from a file or container: the pack rewrites bytes no source
+  proves are digits (#11896).
+- A constant-length `.ref(..)` view is alphanumeric whatever its base is, so an idiomatic byte rewrite may take it even
+  when the base has no byte width (`_ref_info`) (#11902).
+- Before widening a rewrite pass, run its "keeps the runtime" test rows: a row that now rewrites moves to the rewrite
+  table with a byte comparison in the Java harness. A "kept" test of a numeric-edited move passes for the wrong reason when
+  the declared width differs from the PICTURE's length (#11902, #12027).
+- `Field.zoned(..., signed=false, ..., signSeparate=true)` has no sign byte: a text pass reading the constructor flags
+  ANDs them (#11906).
+- Test a text pass against real translated Java, not only short fixtures: emitted spellings include package-qualified
+  `DetDli`, `CobolRef<String>.get()` and the two-argument `compareText(a, b)` for function results, which a pass matching
+  `compareText(a, b, CS)` silently skips (#11898, #11956).
+- `promote_single_paragraph_locals` drops a lifted item's PIC comment: a pass that needs widths collects them first
+  (#11949).
+- An idiomatic rewrite that emits a call to a member marked internal in `docs/language_status/cobolrt_api.json` marks it
+  public and updates the summary counts; `test_det_idiomatic*` alone does not catch it (#12149).
+- `det/sql.py` translates EXEC SQL only when the project holds its generated `repository/db2/*Repository.java`: a probe
+  without them shows every statement as a hole and no demotion (#11900).
+- In a det proof test, a helper emitting `MOVE ... .` with a period cannot stand inside IF / PERFORM: the structure
+  changes and a refusal test can pass for the wrong reason (#11952).
+- A word scan of a COBOL body for a reserved word also sees `EXEC SQL` column names (GenApp has a column ADDRESS)
+  (#11892).
+- The COBOL reader gives a non-OCCURS item `occurs == 1`: test for a table with `occurs > 1 or occurs_min is not None`.
+  Generated COBOL input past column 72 is lost silently, so a one-line `EXEC CICS` drops its `RIDFLD` (#11720, #11724).
+- `link_readonly._Callee.writes` returns None for the whole callee when a written area has `OCCURS DEPENDING ON`, and
+  nothing says why: check for one before instrumenting the statement readers (#12034).
+- A LINK / XCTL LENGTH longer than its COMMAREA lets another program reach the items after it: new typed lifting leaves
+  them as bytes (#11818).
+- `DetCics.padded` pads with spaces past an item's length (it does not read the following storage), and `DetMq` takes a
+  field's bytes and offset and ignores its length (#11818, #12089).
+- Before building a flow-analysis feature for typing, patch the refusal away in a scratch copy and run
+  `det_typed_report.py`: newly reachable proofs often type nothing. To see what an idiomatic checklist line still covers,
+  `java_spot.py --translate-only` every case (about 10 min, `--jobs 3`) and count the calls left in `*Service.java`
+  (#12145, #12156).
+- `--idiomatic` with `--typed` lifts items such as SQLCODE to `long`: a move tally from default-profile ports does not
+  describe it. `det_typed_report.py` from an exported tree silently skips crucible cases unless the three
+  `*_CRUCIBLE_PATH` variables are set: compare `programs_counted` before reading a delta (#12018, #12111, #12151).
+- `res.stats["lift_reasons"]` lists the items that stay typed / lifted, not the demoted ones (#11908).
+- `java_spot`'s `runtime_calls_per_100_loc` does not count `Cobol.move`: count the emitted statements. A runtime method
+  name in an emitter string counts as a use for `test_cobolrt_api.py` (#11898).
+
+**CICS, MQ, DL/I and the runtime**
+- An MQ verb added to `standards/mq.py` `CALLS` needs both facades (`BatchMq`, `DetMq`), each `REASONS` code declared in
+  `det/copy/CMQV.cpy` and a `cobolrt_rules.json` entry per runtime method: count those files before planning a slice. A
+  CMQV edit moves every port copying it (run `det_port.py check`, re-prove) and adds BINARY items to those estates
+  (`feature_inventory.py --all-burned --write`); `pr_gates --ratchets` misses that, CI ground-truth catches it (#11699,
+  #11707, #11812).
+- A new method in a `cobolrt` file fails `test_cobolrt_rules.py` unless the rule catalogue names it (#11699).
+- `cobolrt_api.py generate` also rewrites unrelated `evidence` lists: splice only your entries into the committed file,
+  and bump the summary counts for a hand-spliced entry (`test_cobolrt_api.py`) (#11843, #12111).
+- A runtime method that replaces a byte-form read accepts every input `Field.ref` accepts (reference-modification length 0
+  included); only the proofs catch a stricter one. A `cobolrt` change makes `det_port.py check` list every port: the ports
+  whose generated code changed are the `CHANGED` lines naming more than `Field.java` (#12091, #12241).
+- A runtime change to a file operation can stale the case's `det_sweep_coverage` ledger (`pr_gates --fast` `derived`
+  names the fix). A hand-port edit makes the case's recorded mutation run stale, which moves the flagged-survivor pin in
+  `test_proof_reach.py`: run it (#11730, #12237).
+- `Storage.of(byte[])` copies its array (copy writes back from `storage.bytes`). The hand ports under `det/cobolrt/le/`
+  compare some record bytes with Java char literals: check the record charset is not EBCDIC before comparing a typed rewrite
+  against one (#11769, #11848).
+- `test_det_translate.py` stubs (`_RbaCics`, also in the abend-injection test) override `Cics.field(text)`: add no
+  parameter to `field`, and keep a changed receiver naming calling `self.field` underneath (#11706, #11777).
+- det CICS family mixins (e.g. `FileControlCommands`) are unit-tested as bare instances with stubbed helpers
+  (`tests/cics_crucible/test_file_update_events_det_7956.py`): a new `self.<helper>` call needs the stub, and a new `Gen`
+  attribute read in a CICS arm needs `getattr(..., None)` for the stub `G`. Changing what a verb emits breaks exact-output
+  pins in `test_det_translate.py` and `test_equivalence_cics_fileupdates.py` (#11731, #11875, #12245).
+- The CICS operand-form audit (`test_det_cics_operand_forms_8058.py`) counts `ref` / `field` call sites in the source and
+  keys them by method name: a new, rewritten or renamed operand site needs an `AUDITED` entry and a row in
+  `docs/language_status/cics_operand_types.md`. It misses a call through a variable holding `read_field` / `into_field`:
+  write both calls out (#11706, #11818, #11875, #11888, #11908).
+- A CICS translation test or measurement stub needs `runTask(CicsTask task)`, else every `EXEC CICS` is a hole or
+  DFHEIBLK is not loaded and every EIBRESP rule reads as having no effect (#11818, #11842).
+- A new CICS event kind needs its own branch in `compare_events` (an unknown kind compares equal): check with a mutant
+  that changes only that output (#12006).
+- In a Java proof, don't put a reference to an overloaded method in one arm of a conditional (javac fails or crashes):
+  assign the lambda in an `if` (#11989).
+- A hand-written Java target testing the COMMAREA length uses the EIBCALEN the oracle gives (`calen % 10_000`), not
+  `binding.calen()`; only generated cases with long rows show the difference (#11811).
+- A det-port sweep scenario name is at most 41 characters (#11899).
+
+**Proofs, cases and harness**
+- `det_port.py check` can move ports outside your program: plan proof time from its `re-prove:` line (#12016).
+- A `GITGALAXY_DET_PROTO` proof is evidence only if the proved port differs from the switch-off one: run
+  `det_port.py check` first (#11742).
+- No CI sweep proves the `structured` style: a change to it runs `proof_sweep.py --det-only --java-like --no-ratchet`.
+  The profile has known failures, so compare the failing set with the switch off (#11799).
+- `java_spot` can be red or BROKEN on main: rerun the failing cases with main's version of your pass (or from a
+  `git archive origin/main` export) and compare each `proof.log` `events equal` line before calling it yours (#11929,
+  #12044).
+- A changed-case list built from directory names can hold non-cases (`java_spot` shows `error: no summary row` on every
+  row): filter with `equivalence.load_case` (#12105).
+- A before-change engine copied outside the repo translates only the cases whose corpora it finds (`det_port.compare`
+  reports the rest as `new`): export `LANGUAGE_CRUCIBLE_PATH`, `CICS_CRUCIBLE_PATH` and `ESTATE_CRUCIBLE_PATH` (#11790).
+- Editing a case (notes included) or adding a scenario stales its det coverage ledger and can break a scenario-count or
+  scenario-list pin (`test_ladder_ledgers_7589.py`): re-run the sweep and the case's tests (#11702, #11765, #12168).
+- Before writing a case for a program no JCL runs, check the port has no "no repository for this file" hole: a KSDS no job
+  binds gets no entity or repository (#11691).
+- An MQ CALL resets RETURN-CODE (`MOVE 4 TO RETURN-CODE` before MQCLOSE / MQDISC ends RC 0): read the whole program
+  before writing a case's expected return code (#11699).
+- `try` on `carddemo-cbstm03a` is refused if the inputs add a card: its COBOL card table is full (#11705).
+- A blank message `format` in an MQ scenario separates the reply's `MQMD-FORMAT` store, which `MQSTR` hides. A
+  browse-refused script opens with BROWSE and input, or the open error hides the refusal; a batch script ends a unit of work
+  with BACK / CMIT, not `UOW()` (#11792, #11795).
+- `FAULT_VERBS` in `tests/tools/equivalence_mq.py` has no MQCONN / MQCONNX: a case cannot plan a failing connect
+  (#11813).
+- A negative control on a length check can be vacuous: if the program touches a field past `commarea_length` before the
+  check, the case is judged only to that reference (register X23). Check the control fails (#11806).
+- A job step composed from a case inherits every case key: drop a key only the single-case proof models in
+  `equivalence_job.load_steps` (#12038).
+- A check walking only one side's field names passes extra entries on the other: test an over-long table, not only a
+  short one (#12041).
+- DL/I fault planning: a planned status drops the hold position (a DLET reached only after it never reads its segment); an
+  empty fault `sysin` / `parm` is dropped on the Java side only (use one blank); a CHKP drops database position, so frequency
+  `0000 ` rereads the first root until a planned status ends the loop (#12078).
+- A blank card in a batch fault run is `"\n"`, not `""` (the empty string gives Java the case's base SYSIN)
+  (#11903).
+- An injected RETRIEVE LENGERR delivers no data (over-long start data raises a real one). A second authorization for one
+  account in a COPAUA0C run fails on a duplicate detail key under the fixed clock (#12089).
+- An injected RETURN fault does not fire on a RETURN without RESP; a `link_entry` scenario is refused when the run's
+  RETURN names a TRANSID or COMMAREA (#11971, #12237).
+- IBM MQ reference pages are readable with `curl -L "https://www.ibm.com/docs/en/ibm-mq/10.0.x?topic=<topic>"` (e.g.
+  `calls-mqctl-control-callbacks`): check a fetch agent's summary of a reason code against the page (#11804).
+- A new register entry needs `tests/tools/change_classifier.py --write` (`docs_read_by_tests.txt`), or the `derived`
+  gate fails (#11804).

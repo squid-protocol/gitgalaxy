@@ -204,18 +204,6 @@
    ]
   },
   {
-   "id": "0af35e6ed8",
-   "op": "DEL",
-   "line": 956,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
-   "verdict": "unreachable",
-   "reason": "inside if (raw != null): COTRN00C is a terminal transaction (transid CO00) entered via terminal or XCTL and never LINKed, so task.linkArea() is null and the raw link-area write-back is never registered",
-   "tried": [
-    "attack-link-area"
-   ]
-  },
-  {
    "id": "a5c903a5cd",
    "op": "COR",
    "line": 956,

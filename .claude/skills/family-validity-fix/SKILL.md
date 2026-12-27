@@ -70,6 +70,19 @@ A cell is red when the weaker of recall and precision is under 0.8 on at least 1
 - `family_oracle_sweep.py` without `--db` strands its scan DB in `/tmp/family-sweep-*`: reuse with `--db ... --family X
   --write` (#11475).
 
+- A cell's `n_family` counts functions with a hit, so more hits in a counted function leave the cell unchanged: measure
+  raw hits too (#11802).
+- `family_oracle_sweep.py --write` rewrites every cell that drifted on main, including languages and families you did not
+  touch: splice in only your own and diff the baseline (#11808, #11816, #11863, #12012).
+- `--write --db <earlier sweep db>` can give a different cell than a fresh scan of the same tree: take committed cells
+  from a fresh scan (#11816).
+- Without `--write` the sweep prints only match counts: score with `family_oracle.score` to see a family's cells before
+  changing a rule (#11854).
+- `tests/family_validity_baseline.json` is written with `indent=1, sort_keys=True`; another indent reflows the whole file
+  (#11854).
+- lua's freeze reading lives in `BOracle` (`family_oracle_specs_b.py`) with its own `count()`: adding it to
+  `_FREEZE_LANGS` in `family_oracle_ts.py` alone does nothing (#12101).
+
 ## Report back
 Per cell: before and after (recall / precision, functions), the cause class, and what you left. Plus CPU, rosetta, bless
 attribution, and the PR link. Plain words: say what each rule now counts.

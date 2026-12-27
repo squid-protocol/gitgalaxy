@@ -21,6 +21,10 @@ public final class CobolProfile {
 
     public enum ZonedataMode { PFD, MIG, NOPFD }
 
+    static {
+        Field.truncOpt = () -> current().truncOpt();  // #11664
+    }
+
     private static final CobolProfile DEFAULTS = new CobolProfile(
             TruncMode.BIN, NumprocMode.NOPFD, ArithMode.COMPAT, false, false, false, "IBM037", ZonedataMode.PFD);
 

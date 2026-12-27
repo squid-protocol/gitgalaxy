@@ -880,8 +880,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     r.add_argument(
         "--groups",
-        action="store_true",
-        help="det, with --typed: items in groups used whole too (COMMAREAs, records), the group's bytes synced",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="det, with --typed: items in groups used whole too (COMMAREAs, records), the group's bytes synced "
+        "(default; --no-groups: standalone items only)",
     )
     r.add_argument(
         "--strict-copy",

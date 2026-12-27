@@ -489,7 +489,7 @@ class LLMRecorder:
             "> 7. **Mutation Surface** (formerly State Flux Risk Exposure)**:** Measures the frequency of data mutation and variable reassignment."
         )
         lines.append(
-            "> 8. **Dead Code Surface** (formerly Commented Logic (dead code))**:** Measures the presence of abandoned, commented-out logic blocks."
+            "> 8. **Dead Code Surface** (formerly Commented Logic (dead code))**:** Measures the density of genuinely unreferenced, non-public functions across the repository call graph."
         )
         lines.append(
             "> 9. **Spec Alignment** (formerly Spec Match Risk Exposure)**:** Measures how closely code aligns with formal specifications or architectural requirements."
@@ -1558,6 +1558,16 @@ class LLMRecorder:
             g_drift = tel.get("global_drift", "N/A")
 
             lines.append(f"- **Global Archetype:** `{arch}` (Centroid distance: {g_drift})")
+            unref_cnt = int(s.get("unreferenced_functions_count", 0) or 0)
+            if unref_cnt > 0:
+                unref_names = [
+                    str(fn.get("name") or "")
+                    for fn in (s.get("functions") or [])
+                    if fn.get("is_unreferenced") and fn.get("name")
+                ]
+                preview = ", ".join(f"`{n}`" for n in unref_names[:5])
+                suffix = f" (+{len(unref_names) - 5} more)" if len(unref_names) > 5 else ""
+                lines.append(f"- **Unreferenced Functions:** {unref_cnt} ({preview}{suffix})")
 
             fingerprint = tel.get("archetype_fingerprint", {})
             if fingerprint:

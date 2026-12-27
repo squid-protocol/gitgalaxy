@@ -1054,7 +1054,7 @@ _TS_DECL_ANY = re.compile(r"\b(?:let|const|var)[ \t]+(?P<n>" + _TS_IDENT + r")[ 
 _TS_FOR = re.compile(
     r"\bfor[ \t]*+\([ \t]*+(?:let|const|var)(?:[ \t]++|[ \t]+(?=[ \t]{2}(?:of|in)\b))(?P<p>[^;)]{1,200}?)[ \t]++(?:of|in)\b"
 )
-_TS_TAILS = re.compile(r"[ \t]*+(?:;|$|\)|,)", re.M)
+_TS_TAILS = re.compile(r"[ \t]*+(?:;|$|\)|,|\})", re.M)
 _TS_CLASS_OPEN = re.compile(r"\bclass[ \t]+" + _TS_IDENT + r"[^{;]{0,400}\{")
 # a member's declared type at class level: `private cfg: Config;`, `cfg?: Config = ...`
 _TS_FIELD = re.compile(

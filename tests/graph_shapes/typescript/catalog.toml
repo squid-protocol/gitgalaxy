@@ -4028,3 +4028,82 @@ expect = ["app.ts:add -> log.ts:write"]
 "log.ts" = "export class Log {\n  write(u: string) { return u }\n}\n"
 "other.ts" = "export class Repo {\n  save(u: string) { return u }\n}\n"
 "repo.ts" = "export class Repo {\n  save(u: string) { return u }\n}\n"
+
+[[case]]
+id = "CALL-TS-309"
+kind = "call"
+title = "a method of a field's field through this"
+shape = "call:dotted-attribute+name-argument"
+status = "supported"
+expect = ["app.ts:add -> repo.ts:save"]
+[case.files]
+"app.ts" = "import { Db } from './db'\nexport class S {\n  constructor(private readonly db: Db) {}\n  add(u: string) {\n    this.db.users.save(u)\n  }\n}\n"
+"db.ts" = "import { Repo } from './repo'\nexport class Db {\n  users: Repo\n}\n"
+"other.ts" = "export class Other {\n  save(u: string) { return u }\n}\n"
+"repo.ts" = "export class Repo {\n  save(u: string) { return u }\n}\n"
+
+[[case]]
+id = "CALL-TS-310"
+kind = "call"
+title = "a field chain that starts at an inherited field"
+shape = "call:dotted-attribute+name-argument"
+status = "supported"
+expect = ["app.ts:add -> repo.ts:save"]
+[case.files]
+"app.ts" = "import { Base } from './base'\nexport class S extends Base {\n  add(u: string) {\n    this.db?.users.save(u)\n  }\n}\n"
+"base.ts" = "import { Db } from './db'\nexport class Base {\n  db: Db\n}\n"
+"db.ts" = "import { Repo } from './repo'\nexport class Db {\n  users: Repo\n}\n"
+"other.ts" = "export class Other {\n  save(u: string) { return u }\n}\n"
+"repo.ts" = "export class Repo {\n  save(u: string) { return u }\n}\n"
+
+[[case]]
+id = "CALL-TS-311"
+kind = "call"
+title = "a method three typed fields deep"
+shape = "call:dotted-attribute+name-argument"
+status = "supported"
+expect = ["app.ts:add -> repo.ts:save"]
+[case.files]
+"app.ts" = "import { Db } from './db'\nexport function add(db: Db, u: string) {\n  db.users.repo.save(u)\n}\n"
+"db.ts" = "import { Store } from './store'\nexport class Db {\n  users: Store\n}\n"
+"other.ts" = "export class Other {\n  save(u: string) { return u }\n}\n"
+"repo.ts" = "export class Repo {\n  save(u: string) { return u }\n}\n"
+"store.ts" = "import { Repo } from './repo'\nexport class Store {\n  repo: Repo\n}\n"
+
+[[case]]
+id = "CALL-TS-312"
+kind = "call"
+title = "a field chain read through non-null assertions"
+shape = "call:dotted-attribute+name-argument+non-null"
+status = "supported"
+expect = ["app.ts:add -> repo.ts:save"]
+[case.files]
+"app.ts" = "import { Db } from './db'\nexport function add(db: Db, u: string) {\n  db!.users!.save(u)\n}\n"
+"db.ts" = "import { Repo } from './repo'\nexport class Db {\n  users: Repo\n}\n"
+"other.ts" = "export class Other {\n  save(u: string) { return u }\n}\n"
+"repo.ts" = "export class Repo {\n  save(u: string) { return u }\n}\n"
+
+[[case]]
+id = "CALL-TS-313"
+kind = "call"
+title = "a field whose type comes from outside the repo types nothing"
+shape = "call:dotted-attribute+name-argument"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { Db } from './db'\nexport class S {\n  db: Db\n  add(u: string) {\n    this.db.users.save(u)\n  }\n}\n"
+"db.ts" = "import { Cache } from 'lib'\nexport class Db {\n  users: Cache\n}\n"
+"other.ts" = "export class Other {\n  save(u: string) { return u }\n}\n"
+"repo.ts" = "export class Repo {\n  save(u: string) { return u }\n}\n"
+
+[[case]]
+id = "CALL-TS-314"
+kind = "call"
+title = "a method three objects deep in an imported literal"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> api.ts:run"]
+[case.files]
+"api.ts" = "export const a = { b: { c: { run() { return 1 } } } }\n"
+"app.ts" = "import { a } from './api'\nexport function main() {\n  a.b.c.run()\n}\n"
+"other.ts" = "export function run() { return 2 }\n"

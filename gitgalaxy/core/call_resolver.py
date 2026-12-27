@@ -1707,20 +1707,47 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
-def _ts_class_fields(parsed_files: list[dict[str, Any]]) -> dict[str, tuple[str, dict[str, str]]]:
-    """#11127: TypeScript class key -> (its file, field -> declared type), for class names only one file declares."""
+def _js_class_fields(parsed_files: list[dict[str, Any]], lang: str) -> dict[str, tuple[str, dict[str, str]]]:
+    """#11127: TypeScript / JavaScript class key -> (its file, field -> declared type), for class names only one file declares."""
     found: dict[str, tuple[str, dict[str, str]]] = {}
     shared: set[str] = set()
     for f in parsed_files:
-        if str(f.get("lang_id", "")).lower() != "typescript":
+        if str(f.get("lang_id", "")).lower() != lang:
             continue
         for cls in f.get("classes", []) or []:
             if name := str(cls.get("name") or ""):
-                key = _key(_leaf(name)[0], "typescript")
+                key = _key(_leaf(name)[0], lang)
                 if key in found:
                     shared.add(key)
                 found[key] = (str(f.get("path", "")), cls.get("field_types") or {})
     return {k: v for k, v in found.items() if k not in shared and v[1]}
+
+
+def _js_field_walk(
+    class_fields: dict[str, tuple[str, dict[str, str]]],
+    start: list[str] | None,
+    hops: list[str],
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    parents: dict[str, list[str]],
+    imports: dict[str, set[str]],
+    lang: str,
+) -> tuple[list[str], str] | None:
+    """#11127: (lineage, file) of the class `<start>.<hop>.<hop>` holds, one declared field type at a time."""
+    classes, home = start or [], ""
+    for hop in hops:
+        owner = next((c for c in classes if hop in class_fields.get(c, ("", {}))[1]), None)
+        if owner is None:
+            return None
+        owner_path, fields = class_fields[owner]
+        ft = fields[hop]
+        # a type name several classes share, or one the declaring file cannot see, types nothing
+        same = index.get((group, _key(ft, lang)))
+        homes = [d.path for d in same.defs if d.kind == "class"] if same else []
+        if len(homes) != 1 or (homes[0] != owner_path and homes[0] not in imports.get(owner_path, ())):
+            return None
+        classes, home = _lineage(ft, group, lang, parents), homes[0]
+    return (classes, home) if home else None
 
 
 def _is_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
@@ -4175,7 +4202,7 @@ def resolve_calls(
                     if ftype and fname not in bucket_f:
                         resolved_ft = (class_alias_targets or {}).get(str(ftype), str(ftype))
                         bucket_f[fname] = resolved_ft
-    ts_class_fields = _ts_class_fields(parsed_files)
+    js_class_fields = {lang: _js_class_fields(parsed_files, lang) for lang in ("javascript", "typescript")}
     parents = _ancestry(parsed_files)
     # proximity depends only on the caller's directory, so the nearest pick for
     # a candidate set is shared by every caller in that directory
@@ -4496,23 +4523,19 @@ def resolve_calls(
             if lang == "kotlin" and "this" in typed:
                 lineage = list(dict.fromkeys((*lineage, *typed["this"])))
             typed_scope: dict[str, set[str]] = {}
-            if lang == "typescript" and ts_class_fields:
-                for dq in {q for qs in qualifier_map.values() for q in qs if q and q.count(".") == 1}:
-                    base_q, _, fld_q = dq.partition(".")
-                    if dq in typed or base_q == "this":
+            if js_class_fields.get(lang):
+                for dq in {q for qs in qualifier_map.values() for q in qs if q and "." in q}:
+                    # `db.users` starts at the type of `db`; `this.db.users` at the caller's own class
+                    base_q, *hops = dq.split(".")
+                    # a qualifier is at most four names, so a four-name one not rooted at `this` may be cut off
+                    if dq in typed or (len(hops) > 2 and base_q != "this"):
                         continue
-                    for cls_key in typed.get(base_q) or ():
-                        owner_path, fields = ts_class_fields.get(cls_key) or ("", {})
-                        if not (ft := fields.get(fld_q)):
-                            continue
-                        # a type name several classes share, or one the declaring file cannot see, types nothing
-                        same = index.get((group, _key(ft, lang)))
-                        homes = [d.path for d in same.defs if d.kind == "class"] if same else []
-                        if len(homes) == 1 and (homes[0] == owner_path or homes[0] in imports.get(owner_path, ())):
-                            typed[dq] = _lineage(ft, group, lang, parents)
-                            # the caller sees it through the field, not through its own imports
-                            typed_scope[dq] = {homes[0], *imports.get(homes[0], ())}
-                        break
+                    start = lineage if base_q == "this" else typed.get(base_q)
+                    hit = _js_field_walk(js_class_fields[lang], start, hops, index, group, parents, imports, lang)
+                    if hit is not None:
+                        # the caller sees the class through the fields, not through its own imports
+                        typed[dq], home = hit
+                        typed_scope[dq] = {home, *imports.get(home, ())}
             for q, c in receiver_types.items():
                 if lang == "rust" and c == "Self" and lineage:
                     typed[q] = lineage  # #8161 (X3): `let x = Self::new()` is the caller's own type

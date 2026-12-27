@@ -533,7 +533,7 @@
       "c/cpython/compile.c": "Const/Pointer-Heavy Modules",
       "c/cpython/dictobject.c": "Const/Pointer-Heavy Modules",
       "c/cpython/frameobject.c": "Const/Pointer-Heavy Modules",
-      "c/cpython/gc.c": "Spiky Guard/Const-Heavy Files",
+      "c/cpython/gc.c": "Unreferenced-Heavy Files",
       "c/cpython/object.c": "Unreferenced-Heavy Files",
       "c/cpython/typeobject.c": "Const/Pointer-Heavy Modules"
     },
@@ -1222,7 +1222,7 @@
       "cpp/godot/gdscript_vm.cpp": "Pointer/Const-Heavy Files",
       "cpp/godot/main.cpp": "Pointer/Const-Heavy Modules",
       "cpp/godot/main.h": "Const/Pointer-Heavy Files",
-      "cpp/godot/node.cpp": "Const/Pointer-Heavy Modules",
+      "cpp/godot/node.cpp": "Unreferenced-Heavy Files",
       "cpp/godot/node.h": "Const/Pointer-Heavy Files",
       "cpp/godot/object.cpp": "Const/Pointer-Heavy Modules",
       "cpp/godot/object.h": "Const/Pointer-Heavy Files",
@@ -3277,7 +3277,7 @@
       "php/guzzle/Client.php": "Const/Pointer-Heavy Modules",
       "php/guzzle/CurlFactory.php": "Const/Pointer-Heavy Modules",
       "php/guzzle/CurlMultiHandler.php": "Spiky Guard/Const-Heavy Files",
-      "php/guzzle/Middleware.php": "Closure/Test-Heavy Files",
+      "php/guzzle/Middleware.php": "Annotation/Test-Heavy Files",
       "php/guzzle/Pool.php": "Spiky Guard/Const-Heavy Files",
       "php/guzzle/RequestException.php": "Spiky Guard/Const-Heavy Files",
       "php/guzzle/StreamHandler.php": "Const/Pointer-Heavy Modules"
@@ -3312,7 +3312,7 @@
       "php/symfony/EventDispatcher.php": "Pointer/Const-Heavy Modules",
       "php/symfony/HttpKernel.php": "Const/Guard-Heavy Files",
       "php/symfony/Parser.php": "Pointer/Const-Heavy Modules",
-      "php/symfony/Request.php": "Spiky Guard/Const-Heavy Files",
+      "php/symfony/Request.php": "Const/Pointer-Heavy Modules",
       "php/symfony/Router.php": "Spiky Guard/Const-Heavy Files"
     },
     "php/symfony_emoji_data": {

@@ -3844,6 +3844,28 @@
      "reason": 2009
     }
    ]
+  },
+  {
+   "name": "two-declines-one-card",
+   "why": "two declines on one card in one task: the second reads a summary whose declined count is not zero",
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "260101,120000,0923877193247330,POS,1226,PURCH,POS,000000,0000006000.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000001",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0001"
+     },
+     {
+      "data": "260101,120000,0923877193247330,POS,1226,PURCH,POS,000000,0000007000.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000002",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0002"
+     }
+    ]
+   }
   }
  ]
 }

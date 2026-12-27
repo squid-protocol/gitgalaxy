@@ -99,6 +99,31 @@
    ]
   },
   {
+   "id": "ad9ad713a1",
+   "op": "CON",
+   "line": 208,
+   "before": "private final Field f124_MQMD_PERSISTENCE = Field.binary(s_MQM_MD_REPLY, 44, 9, 0, true, false);",
+   "after": "private final Field f124_MQMD_PERSISTENCE = Field.binary(s_MQM_MD_REPLY, 44, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "The only value ever moved into the reply MQMD persistence is MQPER-NOT-PERSISTENT, which is zero, and zero has the same four bytes at scale 0 and scale 1.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
    "id": "57b7cabd52",
    "op": "CON",
    "line": 231,
@@ -168,6 +193,81 @@
    ]
   },
   {
+   "id": "7f544ab5ba",
+   "op": "CON",
+   "line": 526,
+   "before": "Cobol.putText(Field.alphanumeric(s_MQM_TRIGGER_DATA, 8, 48, false), f246_MQTM_QNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_MQM_TRIGGER_DATA, 8, 49, false), f246_MQTM_QNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "The 49th byte written for MQTM-QNAME lands on the first byte of PROCESSNAME, which the next statement of the same pack writes again.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "515f4753b2",
+   "op": "DEL",
+   "line": 527,
+   "before": "Cobol.putText(Field.alphanumeric(s_MQM_TRIGGER_DATA, 56, 48, false), f247_MQTM_PROCESSNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_MQM_TRIGGER_DATA, 56, 48, false), f247_MQTM_PROCESSNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "MQTM-PROCESSNAME has no reader in the program; RETRIEVE overwrites the structure, so skipping its write into the buffer shows nowhere.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "f610ae410b",
+   "op": "DEL",
+   "line": 529,
+   "before": "Cobol.putBinary(Field.binary(s_MQM_TRIGGER_DATA, 168, 9, 0, true, false), f249_MQTM_APPLTYPE);",
+   "after": "/* Cobol.putBinary(Field.binary(s_MQM_TRIGGER_DATA, 168, 9, 0, true, false), f249_MQTM_APPLTYPE); */",
+   "verdict": "equivalent",
+   "reason": "MQTM-APPLTYPE is never referenced by a statement, so leaving its binary bytes unwritten before RETRIEVE reaches no output.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
    "id": "662274a714",
    "op": "CON",
    "line": 537,
@@ -184,6 +284,56 @@
     "get-fails-after-caller-area",
     "large-amount-declined",
     "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "eafa2083ba",
+   "op": "DEL",
+   "line": 542,
+   "before": "f248_MQTM_TRIGGERDATA = Cobol.text(Field.alphanumeric(s_MQM_TRIGGER_DATA, 104, 64, false), CS);",
+   "after": "/* f248_MQTM_TRIGGERDATA = Cobol.text(Field.alphanumeric(s_MQM_TRIGGER_DATA, 104, 64, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "MQTM-TRIGGERDATA is only moved to WS-TRIGGER-DATA, and WS-TRIGGER-DATA is never read by any later statement.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "07bcfb876c",
+   "op": "CON",
+   "line": 544,
+   "before": "f250_MQTM_APPLID = Cobol.text(Field.alphanumeric(s_MQM_TRIGGER_DATA, 172, 256, false), CS);",
+   "after": "f250_MQTM_APPLID = Cobol.text(Field.alphanumeric(s_MQM_TRIGGER_DATA, 172, 257, false), CS);",
+   "verdict": "equivalent",
+   "reason": "MQTM-APPLID is read back one byte too wide into a field no statement of the program ever reads.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   },
   {
@@ -255,6 +405,56 @@
     "mqget-fails-after-a-request",
     "nonzero-processing-code",
     "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "140889511c",
+   "op": "DEL",
+   "line": 716,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 72, 3, false), f285_PA_RQ_ACQR_COUNTRY_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 72, 3, false), f285_PA_RQ_ACQR_COUNTRY_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-RQ-ACQR-COUNTRY-CODE is set only by UNSTRING, which reads it back from storage each time, so bytes and field already agree when the pack is skipped.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "952e6ab7ae",
+   "op": "CON",
+   "line": 771,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 129, 9, false), f291_PA_RQ_MERCHANT_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 129, 10, false), f291_PA_RQ_MERCHANT_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "The extra byte after PA-RQ-MERCHANT-ZIP belongs to PA-RQ-TRANSACTION-ID, which the same UNSTRING argument list packs afterwards and so restores.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   },
   {
@@ -344,6 +544,31 @@
     "attack-clock-with-hundredths",
     "attack-get-request-fails",
     "attack-read-xref-io-error"
+   ]
+  },
+  {
+   "id": "620b6db404",
+   "op": "CON",
+   "line": 821,
+   "before": "f272_MQGMO_SIGNAL2 = Cobol.num(Field.binary(s_MQM_GET_MESSAGE_OPTIONS, 20, 9, 0, true, false), CS).longValue();",
+   "after": "f272_MQGMO_SIGNAL2 = Cobol.num(Field.binary(s_MQM_GET_MESSAGE_OPTIONS, 20, 9, 1, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "MQGMO-SIGNAL2 stays zero for the whole task and no statement reads it; zero read at scale 1 is written back as zero.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   },
   {
@@ -471,6 +696,31 @@
    ]
   },
   {
+   "id": "d7b1a6043c",
+   "op": "CON",
+   "line": 894,
+   "before": "f367_ACCT_OPEN_DATE = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 10, false), CS);",
+   "after": "f367_ACCT_OPEN_DATE = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 49, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ACCT-OPEN-DATE is decoded one byte late, and COPAUA0C never references it after the READ of the account record.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
    "id": "41f0f05981",
    "op": "AOR",
    "line": 897,
@@ -487,6 +737,56 @@
     "get-fails-after-caller-area",
     "large-amount-declined",
     "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "d06779c7eb",
+   "op": "CON",
+   "line": 897,
+   "before": "f372_ACCT_ADDR_ZIP = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 10, false), CS);",
+   "after": "f372_ACCT_ADDR_ZIP = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 103, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The program reads credit limits and balance from the account record but never ACCT-ADDR-ZIP, the field decoded at the shifted offset.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "405926c18c",
+   "op": "CON",
+   "line": 898,
+   "before": "f373_ACCT_GROUP_ID = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 10, false), CS);",
+   "after": "f373_ACCT_GROUP_ID = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 113, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ACCT-GROUP-ID has no reference in the procedure division, so decoding it from a shifted position changes no decision or output.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   },
   {
@@ -566,6 +866,31 @@
    "reason": "every read of f211_MQHO_UNUSABLE_HOBJ follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c421e80650",
+   "op": "DEL",
+   "line": 926,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), f390_CUST_DOB_YYYY_MM_DD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), f390_CUST_DOB_YYYY_MM_DD, CS); */",
+   "verdict": "equivalent",
+   "reason": "CUST-DOB of the customer record is not used by any statement; READ INTO replaces the bytes the pack would have written.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   },
   {
@@ -785,6 +1110,56 @@
    ]
   },
   {
+   "id": "f3da8b6b06",
+   "op": "DEL",
+   "line": 1008,
+   "before": "Cobol.putBinary(Field.binary(s_MQM_PUT_MESSAGE_OPTIONS, 28, 9, 0, true, false), f262_MQPMO_INVALIDDESTCOUNT);",
+   "after": "/* Cobol.putBinary(Field.binary(s_MQM_PUT_MESSAGE_OPTIONS, 28, 9, 0, true, false), f262_MQPMO_INVALIDDESTCOUNT); */",
+   "verdict": "equivalent",
+   "reason": "MQPMO-INVALIDDESTCOUNT is an output field of MQ that the program never sets or reads, and its bytes keep the initial zero either way.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "66d1622ff7",
+   "op": "DEL",
+   "line": 1009,
+   "before": "Cobol.putText(Field.alphanumeric(s_MQM_PUT_MESSAGE_OPTIONS, 32, 48, false), f263_MQPMO_RESOLVEDQNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_MQM_PUT_MESSAGE_OPTIONS, 32, 48, false), f263_MQPMO_RESOLVEDQNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "MQPMO-RESOLVEDQNAME is returned by the queue manager, not supplied to it, and the program never looks at it.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
    "id": "a6e8272203",
    "op": "LIT",
    "line": 1009,
@@ -796,6 +1171,56 @@
     "retry-input-0",
     "retry-input-1",
     "retry-input-2"
+   ]
+  },
+  {
+   "id": "b27c4f9e91",
+   "op": "DEL",
+   "line": 1018,
+   "before": "f257_MQPMO_OPTIONS = Cobol.num(Field.binary(s_MQM_PUT_MESSAGE_OPTIONS, 8, 9, 0, true, false), CS).longValue();",
+   "after": "/* f257_MQPMO_OPTIONS = Cobol.num(Field.binary(s_MQM_PUT_MESSAGE_OPTIONS, 8, 9, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "Skipping the read-back of MQPMO-OPTIONS is invisible because the COMPUTE before each MQPUT1 assigns the field again before it is packed.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "e2301d0b2f",
+   "op": "CON",
+   "line": 1018,
+   "before": "f257_MQPMO_OPTIONS = Cobol.num(Field.binary(s_MQM_PUT_MESSAGE_OPTIONS, 8, 9, 0, true, false), CS).longValue();",
+   "after": "f257_MQPMO_OPTIONS = Cobol.num(Field.binary(s_MQM_PUT_MESSAGE_OPTIONS, 8, 10, 0, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "The widened read of MQPMO-OPTIONS after MQPUT1 yields a value that is dead: the next use is preceded by a fresh COMPUTE.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   },
   {
@@ -932,6 +1357,31 @@
     "get-fails-after-caller-area",
     "large-amount-declined",
     "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "54895b0ea1",
+   "op": "DEL",
+   "line": 1041,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 196, 6, false), f18_WS_CUR_DATE_X6, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 196, 6, false), f18_WS_CUR_DATE_X6, CS); */",
+   "verdict": "equivalent",
+   "reason": "Both callers of this pack immediately FORMATTIME into all six bytes of WS-CUR-DATE-X6, padding included, so the previous content never survives.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   },
   {
@@ -1080,6 +1530,31 @@
    ]
   },
   {
+   "id": "9a3f8307fe",
+   "op": "CON",
+   "line": 1207,
+   "before": "java.util.Map.entry(\"8500-EXIT\", 34),",
+   "after": "java.util.Map.entry(\"8500-EXIT\", 35),",
+   "verdict": "equivalent",
+   "reason": "The number listed for 8500-EXIT is looked up only by name from handlers or GO TO, and no statement of this program targets 8500-EXIT that way.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
    "id": "18983a2b97",
    "op": "CON",
    "line": 1242,
@@ -1202,6 +1677,107 @@
    ]
   },
   {
+   "id": "c034a530f2",
+   "op": "LIT",
+   "line": 1351,
+   "before": "f42_PSB_NAME = \"PSBPAUTB\";",
+   "after": "f42_PSB_NAME = \"XSBPAUTB\";",
+   "verdict": "harness-gap",
+   "reason": "The PSB name passed to EXEC DLI SCHD is wrong, which IMS would reject, but neither the Java DL/I runtime nor the oracle stub records or checks the name, so the proof does not compare it.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "cfcb1cf27a",
+   "op": "LIT",
+   "line": 1370,
+   "before": "f63_WS_ACCT_MASTER_READ_FLG = \" \";",
+   "after": "f63_WS_ACCT_MASTER_READ_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-ACCT-MASTER-READ-FLG is tested only for 'Y' or 'N'; a space and an 'X' both satisfy neither condition name.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "c74b05c0d1",
+   "op": "DEL",
+   "line": 1409,
+   "before": "f173_MQOO_BROWSE = 8L;",
+   "after": "/* f173_MQOO_BROWSE = 8L; */",
+   "verdict": "equivalent",
+   "reason": "MQOO-BROWSE is a constant of the MQ copybook that COPAUA0C never references: the queue is opened for shared input only.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails",
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "8cb5e029e0",
+   "op": "DEL",
+   "line": 1489,
+   "before": "f257_MQPMO_OPTIONS = 0L;",
+   "after": "/* f257_MQPMO_OPTIONS = 0L; */",
+   "verdict": "equivalent",
+   "reason": "MQPMO-OPTIONS needs no starting value: its only use as an input is after the COMPUTE that precedes MQPUT1.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
    "id": "f9c8fa2b00",
    "op": "LIT",
    "line": 1489,
@@ -1229,6 +1805,106 @@
     "mqget-fails-after-a-request",
     "nonzero-processing-code",
     "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "ea5f12cdad",
+   "op": "LIT",
+   "line": 1525,
+   "before": "f302_ERR_TIME = \"      \";",
+   "after": "f302_ERR_TIME = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "ERR-TIME is assigned from WS-CUR-TIME-X6 in 9500-LOG-ERROR before the only WRITEQ of the log record.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "1a3fe39586",
+   "op": "LIT",
+   "line": 1545,
+   "before": "f335_PA_MESSAGE_TYPE = \"      \";",
+   "after": "f335_PA_MESSAGE_TYPE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "PA-MESSAGE-TYPE in the detail segment is moved from the request in 8500 before that segment is ever written, so its starting content is overwritten.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "9a0565e030",
+   "op": "LIT",
+   "line": 1574,
+   "before": "f381_CUST_ADDR_LINE_2 = \"                                                  \";",
+   "after": "f381_CUST_ADDR_LINE_2 = \"X                                                 \";",
+   "verdict": "equivalent",
+   "reason": "CUST-ADDR-LINE-2 is never referenced, and a successful READ of the customer record replaces its initial content.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "c66287b913",
+   "op": "LIT",
+   "line": 1578,
+   "before": "f385_CUST_ADDR_ZIP = \"          \";",
+   "after": "f385_CUST_ADDR_ZIP = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "Nothing in the program reads CUST-ADDR-ZIP, so its initial character cannot reach the reply, the segments or the error log.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   },
   {
@@ -1316,6 +1992,31 @@
     "mqget-fails-after-a-request",
     "nonzero-processing-code",
     "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "429d0739ae",
+   "op": "CON",
+   "line": 1896,
+   "before": "f10_WS_MSG_PROCESSED = Cobol.binary(BigDecimal.valueOf(f10_WS_MSG_PROCESSED).add(t3), 4, true, false, CS);",
+   "after": "f10_WS_MSG_PROCESSED = Cobol.binary(BigDecimal.valueOf(f10_WS_MSG_PROCESSED).add(t3), 5, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-MSG-PROCESSED grows by one per message and the loop ends after it passes 500, far below where four or five digit truncation would differ.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   },
   {
@@ -1475,6 +2176,31 @@
    ]
   },
   {
+   "id": "63c7c7fddf",
+   "op": "CON",
+   "line": 2104,
+   "before": "f311_ERR_EVENT_KEY = Cobol.fit(f357_XREF_CARD_NUM, 20);",
+   "after": "f311_ERR_EVENT_KEY = Cobol.fit(f357_XREF_CARD_NUM, 21);",
+   "verdict": "equivalent",
+   "reason": "A 21 character value is cut back to the 20 bytes of ERR-EVENT-KEY when the log record is packed, and the card number is only 16 long.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
    "id": "95249e1d5f",
    "op": "CON",
    "line": 2115,
@@ -1530,6 +2256,131 @@
     "mqget-fails-after-a-request",
     "nonzero-processing-code",
     "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "6d03de40f2",
+   "op": "NEG",
+   "line": 2407,
+   "before": "} else if ((isMerchantFraud())) {",
+   "after": "} else if (!((isMerchantFraud()))) {",
+   "verdict": "unreachable",
+   "reason": "A decline is set only by the two insufficient-funds tests or by a missing account, so an earlier WHEN (3100 or 4100) always matches before MERCHANT-FRAUD is tested.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "22fc802abc",
+   "op": "CON",
+   "line": 2475,
+   "before": "f28_WS_CODE_DISPLAY = Cobol.zoned(BigDecimal.valueOf(f25_WS_COMPCODE), 9, 0, false, false, CS);",
+   "after": "f28_WS_CODE_DISPLAY = Cobol.zoned(BigDecimal.valueOf(f25_WS_COMPCODE), 10, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The completion code is 0 to 2; holding it in ten digits and then displaying nine gives the same ERR-CODE-1 text.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "2c73ead672",
+   "op": "DEL",
+   "line": 2518,
+   "before": "pack_f312_PENDING_AUTH_SUMMARY();",
+   "after": "/* pack_f312_PENDING_AUTH_SUMMARY(); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE re-zeroes every numeric item, and no statement assigns the other summary items, so the bytes already equal what the skipped pack would write.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "31a3a76f5c",
+   "op": "CON",
+   "line": 2531,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 52, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 52, 5, 0, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Zeroing four bytes instead of two at offset 52 also clears the start of PA-APPROVED-AUTH-AMT, which the following statement zeroes in full.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
+   ]
+  },
+  {
+   "id": "6ac864ce2f",
+   "op": "CON",
+   "line": 2531,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 52, 4, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 53, 4, 0, true, false), CS);",
+   "verdict": "case-gap",
+   "reason": "The unzeroed high byte of PA-DECLINED-AUTH-CNT shows only when the storage held a count of 256 or more: a stored summary with that count, read before an authorization for an account with no summary in the same task, would tell the two apart.",
+   "tried": [
+    "atk-approve-new-summary",
+    "atk-cut-after-amount",
+    "atk-cut-after-card",
+    "atk-decline-found-summary",
+    "atk-decline-new-summary",
+    "atk-empty-fields",
+    "atk-isrt-fails",
+    "atk-open-fails",
+    "atk-put1-fails",
+    "atk-second-get-fails",
+    "atk-summary-isrt-fails",
+    "atk-two-declines-one-card",
+    "atk-wide-fields",
+    "atk-xref-missing-put-fails"
    ]
   }
  ]

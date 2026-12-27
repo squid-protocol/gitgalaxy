@@ -1334,32 +1334,32 @@
       "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": -9890.44,
       "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": -9195.86,
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": -9006.73,
-      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": -9067.02,
+      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": -9857.38,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": -9578.5,
-      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": -9937.82,
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": -9147.95,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": -8974.14,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": -8867.32,
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": -9922.63
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": -9914.72,
-      "csharp/roslyn/CSharpSyntaxTree.cs": -10464.92,
+      "csharp/roslyn/CSharpCompilation.cs": -9914.53,
+      "csharp/roslyn/CSharpSyntaxTree.cs": -10464.94,
       "csharp/roslyn/DiagnosticAnalyzer.cs": -10485.78,
       "csharp/roslyn/LanguageParser.cs": -10194.49,
       "csharp/roslyn/License.txt": -9745.84,
-      "csharp/roslyn/MethodCompiler.cs": -10671.6,
-      "csharp/roslyn/Workspace.cs": -9913.18
+      "csharp/roslyn/MethodCompiler.cs": -10671.92,
+      "csharp/roslyn/Workspace.cs": -9912.99
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": -6101.93,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": -6113.8,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": -5485.84,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": -5485.14,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": -6481.6,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": -5419.68,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": -5636.21,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": -5854.49,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": -6030.29,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": -5635.12,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": -5635.06,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": -6336.34,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": -5694.8,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": -6306.1,
@@ -2259,22 +2259,22 @@
       "html/SOURCES.md": -7181.79
     },
     "html/angular_adev_templates": {
-      "html/angular_adev_templates/api-reference-list.component.html": -11303.46,
-      "html/angular_adev_templates/app.component.html": -11789.76,
-      "html/angular_adev_templates/navigation.component.html": -11558.03,
-      "html/angular_adev_templates/playground.component.html": -11157.94,
-      "html/angular_adev_templates/update.component.html": -11465.25
+      "html/angular_adev_templates/api-reference-list.component.html": -11304.14,
+      "html/angular_adev_templates/app.component.html": -11790.44,
+      "html/angular_adev_templates/navigation.component.html": -11558.71,
+      "html/angular_adev_templates/playground.component.html": -11158.62,
+      "html/angular_adev_templates/update.component.html": -11465.93
     },
     "html/baseline": {
       "html/baseline/control_polyglot.html": -11158.72,
       "html/baseline/control_standard.html": -11061.37
     },
     "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": -1619.39,
-      "html/cesium_sandcastle/HelloWorld.html": -1257.66,
-      "html/cesium_sandcastle/LICENSE.md": -1503.21,
-      "html/cesium_sandcastle/bucket.html": -1129.15,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": -1505.82
+      "html/cesium_sandcastle/CesiumViewer_index.html": -1619.41,
+      "html/cesium_sandcastle/HelloWorld.html": -1257.68,
+      "html/cesium_sandcastle/LICENSE.md": -1503.23,
+      "html/cesium_sandcastle/bucket.html": -1129.17,
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": -1505.84
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 7000.52,
@@ -2414,7 +2414,7 @@
       "javascript/react/build.js": 3257.36
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": -1276.9
+      "javascript/react_error_codes/extract-errors.js": -1276.91
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 6206.69,
@@ -3038,7 +3038,7 @@
       "markdown/kubernetes_client_go/ARCHITECTURE.md": 7110.84
     },
     "matlab": {
-      "matlab/SOURCES.md": -1635.54
+      "matlab/SOURCES.md": -1635.56
     },
     "matlab/eeglab": {
       "matlab/eeglab/README.md": -7726.21,
@@ -3274,46 +3274,46 @@
       "php/SOURCES.md": -11678.3
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 9945.72,
+      "php/guzzle/Client.php": 9945.67,
       "php/guzzle/CurlFactory.php": 10405.32,
       "php/guzzle/CurlMultiHandler.php": 10691.22,
-      "php/guzzle/Middleware.php": 10127.78,
+      "php/guzzle/Middleware.php": 10127.29,
       "php/guzzle/Pool.php": 11135.64,
-      "php/guzzle/RequestException.php": 10455.87,
-      "php/guzzle/StreamHandler.php": 10712.56
+      "php/guzzle/RequestException.php": 10455.61,
+      "php/guzzle/StreamHandler.php": 10712.82
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": -10838.62,
-      "php/laravel_core/BladeCompiler.php": -10932.3,
+      "php/laravel_core/Application.php": -10838.91,
+      "php/laravel_core/BladeCompiler.php": -10932.74,
       "php/laravel_core/Collection.php": -10354.44,
-      "php/laravel_core/Container.php": -11199.33,
-      "php/laravel_core/Facade.php": -10023.38,
-      "php/laravel_core/LICENSE.md": -11229.91,
-      "php/laravel_core/Model.php": -10724.45,
-      "php/laravel_core/Router.php": -10148.01
+      "php/laravel_core/Container.php": -11200.08,
+      "php/laravel_core/Facade.php": -10023.37,
+      "php/laravel_core/LICENSE.md": -11230.39,
+      "php/laravel_core/Model.php": -10724.7,
+      "php/laravel_core/Router.php": -10147.98
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": -11347.18,
       "php/laravel_validation_rules/LICENSE.md": -11250.74
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": -683.95,
-      "php/magento2/AbstractModel.php": -1263.97,
-      "php/magento2/Application.php": -451.72,
-      "php/magento2/Http.php": -1082.29,
-      "php/magento2/Interceptor.php": -274.23,
-      "php/magento2/LICENSE.txt": -1410.89,
-      "php/magento2/Mysql.php": -989.97,
-      "php/magento2/ObjectManager.php": -1284.95
+      "php/magento2/AbstractBlock.php": -683.91,
+      "php/magento2/AbstractModel.php": -1264.33,
+      "php/magento2/Application.php": -451.66,
+      "php/magento2/Http.php": -1082.53,
+      "php/magento2/Interceptor.php": -274.19,
+      "php/magento2/LICENSE.txt": -1410.95,
+      "php/magento2/Mysql.php": -989.98,
+      "php/magento2/ObjectManager.php": -1284.99
     },
     "php/symfony": {
-      "php/symfony/Application.php": 4843.23,
-      "php/symfony/ContainerBuilder.php": 5553.75,
-      "php/symfony/EventDispatcher.php": 5320.13,
-      "php/symfony/HttpKernel.php": 5097.35,
-      "php/symfony/Parser.php": 6013.17,
-      "php/symfony/Request.php": 5360.21,
-      "php/symfony/Router.php": 6057.57
+      "php/symfony/Application.php": 4842.8,
+      "php/symfony/ContainerBuilder.php": 5554.53,
+      "php/symfony/EventDispatcher.php": 5320.26,
+      "php/symfony/HttpKernel.php": 5096.81,
+      "php/symfony/Parser.php": 6013.82,
+      "php/symfony/Request.php": 5360.49,
+      "php/symfony/Router.php": 6058.79
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": -11879.27
@@ -3408,7 +3408,7 @@
       "postgresql/pgvector_tests/vector_type.sql": 1967.41
     },
     "powershell": {
-      "powershell/SOURCES.md": -12042.99
+      "powershell/SOURCES.md": -12043.66
     },
     "powershell/PowerToys": {
       "powershell/PowerToys/Build-Awake.ps1": -5759.39,
@@ -3883,8 +3883,8 @@
       "python/scikit-learn_examples/svm_plot_custom_kernel.py": -595.82
     },
     "python/tensorflow_ml_ops": {
-      "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": -1546.95,
-      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": -1846.33
+      "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": -1546.98,
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": -1846.35
     },
     "python/tensorflow_model_fixtures": {
       "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": 12752.21,
@@ -4991,7 +4991,7 @@
       "yaml/SOURCES.md": -5096.44
     },
     "yaml/ansible": {
-      "yaml/ansible/COPYING": -11891.23
+      "yaml/ansible/COPYING": -11891.89
     },
     "yaml/ansible/blocks": {
       "yaml/ansible/blocks/block_fail_tasks.yml": -817.59,

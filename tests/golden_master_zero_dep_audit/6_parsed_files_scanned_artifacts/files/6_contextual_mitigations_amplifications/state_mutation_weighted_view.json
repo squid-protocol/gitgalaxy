@@ -564,19 +564,19 @@
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 4
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 522,
+      "csharp/roslyn/CSharpCompilation.cs": 524,
       "csharp/roslyn/CSharpSyntaxTree.cs": 76,
       "csharp/roslyn/LanguageParser.cs": 2543,
-      "csharp/roslyn/MethodCompiler.cs": 386,
-      "csharp/roslyn/Workspace.cs": 103
+      "csharp/roslyn/MethodCompiler.cs": 390,
+      "csharp/roslyn/Workspace.cs": 105
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 6,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 10,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 12,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 3,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 8,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 183,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 185,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 187,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 13,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 35,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 14,
@@ -1230,15 +1230,15 @@
       "php/guzzle/Middleware.php": 17,
       "php/guzzle/Pool.php": 35,
       "php/guzzle/RequestException.php": 41,
-      "php/guzzle/StreamHandler.php": 214
+      "php/guzzle/StreamHandler.php": 220
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 122,
       "php/laravel_core/BladeCompiler.php": 197,
       "php/laravel_core/Collection.php": 398,
-      "php/laravel_core/Container.php": 319,
+      "php/laravel_core/Container.php": 323,
       "php/laravel_core/Facade.php": 43,
-      "php/laravel_core/Model.php": 290,
+      "php/laravel_core/Model.php": 298,
       "php/laravel_core/Router.php": 146
     },
     "php/laravel_validation_rules": {
@@ -1246,20 +1246,20 @@
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": 225,
-      "php/magento2/AbstractModel.php": 134,
+      "php/magento2/AbstractModel.php": 138,
       "php/magento2/Application.php": 13,
-      "php/magento2/Http.php": 27,
+      "php/magento2/Http.php": 31,
       "php/magento2/Interceptor.php": 57,
-      "php/magento2/Mysql.php": 1522,
+      "php/magento2/Mysql.php": 1528,
       "php/magento2/ObjectManager.php": 13
     },
     "php/symfony": {
-      "php/symfony/Application.php": 589,
-      "php/symfony/ContainerBuilder.php": 533,
+      "php/symfony/Application.php": 591,
+      "php/symfony/ContainerBuilder.php": 535,
       "php/symfony/EventDispatcher.php": 86,
-      "php/symfony/HttpKernel.php": 77,
+      "php/symfony/HttpKernel.php": 81,
       "php/symfony/Parser.php": 155,
-      "php/symfony/Request.php": 747,
+      "php/symfony/Request.php": 751,
       "php/symfony/Router.php": 71
     },
     "php/wordpress": {

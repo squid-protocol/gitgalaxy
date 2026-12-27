@@ -403,6 +403,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 8816,
+    "n_family": 15,
+    "n_oracle": 15,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 8816,
@@ -1424,6 +1434,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6,
+    "n_family": 3,
+    "n_oracle": 2,
+    "pinned": true,
+    "precision": 0.667,
+    "recall": 1.0,
+    "status": "over-counts"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -3308,6 +3328,16 @@
     "precision": 0.932,
     "recall": 1.0,
     "status": "ok"
+   },
+   "encapsulation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 444,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    },
    "func_start": {
     "corpus": "language-crucible v1.9.0",

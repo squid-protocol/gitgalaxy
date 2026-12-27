@@ -19,7 +19,7 @@ def test_every_pinned_ruby_cell_is_at_or_above_the_floor():
     red = {
         fam: (c["recall"], c["precision"])
         for fam, c in _ruby_cells().items()
-        if c["pinned"] and min(c["recall"], c["precision"]) < FLOOR
+        if c["pinned"] and c["status"] != "no-instances" and min(c["recall"], c["precision"]) < FLOOR
     }
     assert red == {}
 

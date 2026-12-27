@@ -113,6 +113,9 @@ Properties worth knowing before extending either:
 ### 5d. `dead_code.py` (Repo-Wide Unreferenced Function Detection, #3266)
 **Role:** Identifies unreferenced functions across the repository using the Phase 4 call graph (`calls_out_to`, `transfers_to`, `decorated_by`, `references_to`, `property_reads`, `ctor_forms`, `fptr_bindings`, `fcall_sites`, and `func_fan_in`) with link-group/case-insensitive matching, self-recursion detection, and false-positive guards for public APIs, entrypoints, and positional languages. Used by `galaxyscope.py` and `metrics/signal_processor.py`.
 
+### 5e. `c_macros.py` (C/C++ Macro Tracking & Conditional Guards, #11876)
+**Role:** Extracts repo-wide C/C++ `#define` definitions (function-like and object-like), scans literal- and directive-shielded source for per-file/per-function macro uses, and captures per-function preprocessor conditional guards (`#if`, `#ifdef`, `#ifndef`, `#elif`, `#elifdef`, `#elifndef`, `#else`) before any dead branches are blanked. Used by `detector.py`, `call_resolver.py`, and `galaxyscope.py`.
+
 ### 6. `spatial_mapper.py` (The Positioning Engine)
 **Role:** 3D Geometric Resolution.
 Transforms the import graph into a deterministic 3D Cartesian coordinate map for the WebGPU visualizer. It groups files into directory clusters relative to high-impact central nodes.

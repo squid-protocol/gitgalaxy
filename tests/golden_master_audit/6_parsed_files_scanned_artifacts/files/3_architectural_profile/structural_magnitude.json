@@ -1336,30 +1336,30 @@
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": 26.3,
       "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": 10.98,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": 21.28,
-      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 9.98,
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 11.88,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": 9.92,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 17.5,
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 27.74
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 2892.64,
-      "csharp/roslyn/CSharpSyntaxTree.cs": 384.66,
+      "csharp/roslyn/CSharpCompilation.cs": 2943.04,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 388.06,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 11.78,
-      "csharp/roslyn/LanguageParser.cs": 9795.14,
+      "csharp/roslyn/LanguageParser.cs": 9816.54,
       "csharp/roslyn/License.txt": 1.0,
-      "csharp/roslyn/MethodCompiler.cs": 1874.16,
-      "csharp/roslyn/Workspace.cs": 905.52
+      "csharp/roslyn/MethodCompiler.cs": 1912.96,
+      "csharp/roslyn/Workspace.cs": 921.32
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 1.0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 104.44,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 37.48,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 40.48,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 32.64,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 17.14,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 34.26,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 33.22,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 618.2,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 497.9,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 501.7,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 56.54,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 130.1,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 36.92,
@@ -3274,23 +3274,23 @@
       "php/SOURCES.md": 1.0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 383.38,
+      "php/guzzle/Client.php": 384.88,
       "php/guzzle/CurlFactory.php": 670.04,
       "php/guzzle/CurlMultiHandler.php": 153.4,
-      "php/guzzle/Middleware.php": 68.88,
+      "php/guzzle/Middleware.php": 75.68,
       "php/guzzle/Pool.php": 68.08,
-      "php/guzzle/RequestException.php": 83.46,
-      "php/guzzle/StreamHandler.php": 464.98
+      "php/guzzle/RequestException.php": 96.76,
+      "php/guzzle/StreamHandler.php": 480.48
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 498.36,
-      "php/laravel_core/BladeCompiler.php": 463.22,
-      "php/laravel_core/Collection.php": 980.38,
-      "php/laravel_core/Container.php": 822.1,
+      "php/laravel_core/Application.php": 499.76,
+      "php/laravel_core/BladeCompiler.php": 466.62,
+      "php/laravel_core/Collection.php": 988.18,
+      "php/laravel_core/Container.php": 837.2,
       "php/laravel_core/Facade.php": 112.12,
       "php/laravel_core/LICENSE.md": 1.0,
-      "php/laravel_core/Model.php": 986.64,
-      "php/laravel_core/Router.php": 556.78
+      "php/laravel_core/Model.php": 1005.64,
+      "php/laravel_core/Router.php": 560.48
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 21.88,
@@ -3298,22 +3298,22 @@
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": 502.64,
-      "php/magento2/AbstractModel.php": 354.48,
+      "php/magento2/AbstractModel.php": 363.38,
       "php/magento2/Application.php": 27.5,
-      "php/magento2/Http.php": 49.52,
+      "php/magento2/Http.php": 56.62,
       "php/magento2/Interceptor.php": 91.9,
       "php/magento2/LICENSE.txt": 1.0,
-      "php/magento2/Mysql.php": 2997.34,
+      "php/magento2/Mysql.php": 3008.94,
       "php/magento2/ObjectManager.php": 29.12
     },
     "php/symfony": {
-      "php/symfony/Application.php": 1187.2,
-      "php/symfony/ContainerBuilder.php": 1438.02,
-      "php/symfony/EventDispatcher.php": 260.74,
-      "php/symfony/HttpKernel.php": 184.58,
+      "php/symfony/Application.php": 1207.4,
+      "php/symfony/ContainerBuilder.php": 1467.12,
+      "php/symfony/EventDispatcher.php": 267.14,
+      "php/symfony/HttpKernel.php": 203.68,
       "php/symfony/Parser.php": 290.72,
-      "php/symfony/Request.php": 1543.88,
-      "php/symfony/Router.php": 164.38
+      "php/symfony/Request.php": 1594.38,
+      "php/symfony/Router.php": 172.38
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 24.92

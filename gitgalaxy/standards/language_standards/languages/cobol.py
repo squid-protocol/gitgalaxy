@@ -161,6 +161,7 @@ DEFINITION: dict[str, Any] = {
     # test -- which builds from LANGUAGE_DEFINITIONS directly -- stays green.
     # That is exactly how #2806 blessed a wrong golden master.
     "boundary_extraction": "cobol",
+    "scarcity_bounds_dialect": "cobol",
     "rules": {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Entscheidungslogik. Control flow that splits execution paths.

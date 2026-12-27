@@ -321,6 +321,7 @@ DEFINITION: dict[str, Any] = {
     # #3477: IMS PSB / DBD macros become ims_gen_data rows (core/ims_gen.py) via
     # mainframe_boundary's `hlasm` dialect -- the #3200 boundary_extraction pattern.
     "boundary_extraction": "hlasm",
+    "scarcity_bounds_dialect": "hlasm",
     # invocation_model: DEFAULT (by_name), deliberately unlike bms/jcl: HLASM
     # reaches the units func_start extracts by writing their names -- `L
     # R15,=V(SUBRTN)` + `BALR 14,15`, the CALL macro, and a DSECT is reached by

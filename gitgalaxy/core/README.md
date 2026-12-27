@@ -110,6 +110,9 @@ Properties worth knowing before extending either:
 ### 5c. `hlasm_statements.py` (Shared HLASM Statement Reader, #11944)
 **Role:** Single SC26-4940 fixed-format statement reader (comments, column-72 continuations with opt-in column-73 drift, sequence columns 73–80, quoted-literal & trailing-comma continuations, remarks stripping, and caller-chosen column 1–15 strictness policies) shared by `hlasm_cics.py`, `cics_macro_level.py`, `bms_screen_fields.py`, `det/hlasm.py`, and `det/contract.py`. Test oracles under `tests/tools/` remain independent.
 
+### 5d. `dead_code.py` (Repo-Wide Unreferenced Function Detection, #3266)
+**Role:** Identifies unreferenced functions across the repository using the Phase 4 call graph (`calls_out_to`, `transfers_to`, `decorated_by`, `references_to`, `property_reads`, `ctor_forms`, `fptr_bindings`, `fcall_sites`, and `func_fan_in`) with link-group/case-insensitive matching, self-recursion detection, and false-positive guards for public APIs, entrypoints, and positional languages. Used by `galaxyscope.py` and `metrics/signal_processor.py`.
+
 ### 6. `spatial_mapper.py` (The Positioning Engine)
 **Role:** 3D Geometric Resolution.
 Transforms the import graph into a deterministic 3D Cartesian coordinate map for the WebGPU visualizer. It groups files into directory clusters relative to high-impact central nodes.

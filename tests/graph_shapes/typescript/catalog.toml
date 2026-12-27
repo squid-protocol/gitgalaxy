@@ -3656,10 +3656,8 @@ id = "CALL-TS-278"
 kind = "call"
 title = "a function inside an exports.x object is not a bare export"
 shape = "call:name"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> mid.ts:add"]
 [case.files]
 "app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
 "mid.ts" = "exports.math = { add: function () { return 1; } };\n"
@@ -3811,3 +3809,27 @@ expect = ["plant.ts:<module> -> pump.ts:Pump"]
 "plant.ts" = "import { Pump } from './pump';\nexport const plant = { pump: new Pump().build() };\n"
 "motor.ts" = "export class Motor {\n  run() {\n    return 2;\n  }\n}\n"
 "pump.ts" = "export class Pump {\n  run() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-291"
+kind = "call"
+title = "a member of the object that is module.exports, imported by name"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:add"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "const math = { add: function () { return 1; } };\nmodule.exports = math;\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-292"
+kind = "call"
+title = "a member of an exported object literal is not an export of its module"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { add } from './mid';\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "export const math = { add: function () { return 1; } };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"

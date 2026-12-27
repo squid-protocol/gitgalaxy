@@ -645,7 +645,7 @@ results file is accepted as a triage input, so a re-run keeps the verdicts of mu
 | COSGN00C (carddemo-signon-generated) | equivalence | 150/202 | 99/149 (66%) | 99/99 (100%) | 0 / 0 / 42 / 8 / 0 |
 | COTRN02C (carddemo-tranadd) | equivalence | 100/770 | 70/91 (77%) | 70/73 (96%) | 3 / 0 / 10 / 8 / 0 |
 | COTRN00C (carddemo-tranlist) | equivalence | 100/697 | 66/91 (73%) | 66/79 (84%) | 13 / 0 / 5 / 7 / 0 |
-| COTRN01C (carddemo-tranview) | equivalence | 100/314 | 67/100 (67%) | 67/67 (100%) | 0 / 0 / 25 / 8 / 0 |
+| COTRN01C (carddemo-tranview) | equivalence | 100/336 | 72/100 (72%) | 72/72 (100%) | 0 / 0 / 26 / 2 / 0 |
 | COTRN01C (carddemo-tranview-generated) | equivalence | 150/314 | 92/150 (61%) | 92/92 (100%) | 0 / 0 / 48 / 10 / 0 |
 | CBTRN03C (carddemo-trnrpt) | equivalence | 100/408 | 68/86 (79%) | 68/79 (86%) | 8 / 3 / 7 / 0 / 0 |
 | COUSR01C (carddemo-useradd) | equivalence | 100/272 | 63/98 (64%) | 63/64 (98%) | 0 / 1 / 27 / 7 / 0 |
@@ -683,20 +683,20 @@ results file is accepted as a triage input, so a re-run keeps the verdicts of mu
 | PCCONF (pc-wizard) | crucible | 24/838 | 15/23 (65%) | 15/15 (100%) | 0 / 0 / 4 / 4 / 0 |
 | PCWIZ (pc-wizard) | crucible | 24/146 | 16/23 (70%) | 16/16 (100%) | 0 / 0 / 4 / 3 / 0 |
 | **all crucible** | | 504 run | **319/476 (67%)** | **319/354 (90%)** | 35 / 0 / 88 / 34 / 0 |
-| **all equivalence** | | 5119 run | **3240/4756 (68%)** | **3240/3746 (86%)** | 353 / 152 / 630 / 380 / 0 + 1 declared |
-| **all estate** | | 5623 run | **3559/5232 (68%)** | **3559/4100 (87%)** | 388 / 152 / 718 / 414 / 0 + 1 declared |
+| **all equivalence** | | 5119 run | **3245/4756 (68%)** | **3245/3751 (87%)** | 353 / 152 / 631 / 374 / 0 + 1 declared |
+| **all estate** | | 5623 run | **3564/5232 (68%)** | **3564/4105 (87%)** | 388 / 152 / 719 / 408 / 0 + 1 declared |
 
 | operator | caught / judged | without equivalent + unreachable |
 |---|---|---|
 | AOR | 254/318 (80%) | 254/286 (89%) |
 | BDM | 28/54 (52%) | 28/31 (90%) |
 | CON | 471/1061 (44%) | 471/586 (80%) |
-| COR | 230/354 (65%) | 230/264 (87%) |
+| COR | 231/354 (65%) | 231/265 (87%) |
 | DEL | 613/885 (69%) | 613/706 (87%) |
-| LIT | 724/990 (73%) | 724/825 (88%) |
+| LIT | 727/990 (73%) | 727/828 (88%) |
 | NEG | 616/707 (87%) | 616/673 (92%) |
 | RET | 49/82 (60%) | 49/70 (70%) |
-| ROR | 574/781 (73%) | 574/659 (87%) |
+| ROR | 575/781 (74%) | 575/660 (87%) |
 
 | port | AOR | BDM | CON | COR | DEL | LIT | NEG | RET | ROR |
 |---|---|---|---|---|---|---|---|---|---|
@@ -722,7 +722,7 @@ results file is accepted as a triage input, so a re-run keeps the verdicts of mu
 | COSGN00C (carddemo-signon-generated) | 2/2 | - | 6/36 | 4/5 | 23/36 | 31/35 | 16/16 | - | 17/19 |
 | COTRN02C (carddemo-tranadd) | 7/7 | 5/7 | 4/12 | 9/12 | 8/12 | 11/12 | 11/11 | 4/7 | 11/11 |
 | COTRN00C (carddemo-tranlist) | 6/9 | - | 10/14 | 8/14 | 11/13 | 10/14 | 11/11 | 2/3 | 8/13 |
-| COTRN01C (carddemo-tranview) | 1/1 | - | 2/24 | 2/3 | 21/24 | 19/24 | 17/17 | - | 5/7 |
+| COTRN01C (carddemo-tranview) | 1/1 | - | 2/24 | 3/3 | 21/24 | 22/24 | 17/17 | - | 6/7 |
 | COTRN01C (carddemo-tranview-generated) | 1/1 | - | 3/43 | 2/3 | 34/43 | 30/36 | 17/17 | - | 5/7 |
 | CBTRN03C (carddemo-trnrpt) | 2/2 | 5/7 | 9/14 | 1/7 | 14/14 | 13/14 | 12/14 | - | 12/14 |
 | COUSR01C (carddemo-useradd) | 1/1 | - | 1/21 | 3/6 | 16/20 | 16/20 | 10/10 | - | 16/20 |

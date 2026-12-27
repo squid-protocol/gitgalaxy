@@ -56,9 +56,8 @@
 <rect x="557.0" y="152.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 870,808 of 870,808 uses (100%), 4 shapes</title></rect>
 <text class="seg" x="561.0" y="162.0">100%</text>
 <text class="small" x="20" y="184">typescript</text>
-<rect x="130.0" y="172.0" width="318.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 4,136,100 of 5,201,523 uses (79.5%), 53 shapes</title></rect>
-<text class="seg" x="134.0" y="182.0">79.5%</text>
-<rect x="450.5" y="172.0" width="13.3" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 198,059 of 5,201,523 uses (3.8%), 1 shapes</title></rect>
+<rect x="130.0" y="172.0" width="333.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 4,334,159 of 5,201,523 uses (83.3%), 54 shapes</title></rect>
+<text class="seg" x="134.0" y="182.0">83.3%</text>
 <rect x="465.8" y="172.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 15,771 of 5,201,523 uses (0.3%), 2 shapes</title></rect>
 <rect x="467.0" y="172.0" width="64.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 851,593 of 5,201,523 uses (16.4%), 1022 shapes</title></rect>
 <text class="small" x="471.0" y="182.0">16.4%</text>

@@ -2,7 +2,9 @@
 INVALID KEY ...), and a typed FILE STATUS item takes the status as it is.
 
 Everything the statement itself moves (status, record, INTO) is done before its phrases, so the group is unpacked
-there. A number read from a file stays byte storage: its digits are not proven."""
+there. A number read from a file stays byte storage: its digits are not proven. A number the runtime itself counts
+(a RELATIVE KEY slot, a record's length) is typed, and so is a FILE STATUS item that is a group member -- unless the
+statement also writes that group's bytes, whose unpack would undo the store."""
 
 from __future__ import annotations
 
@@ -220,3 +222,137 @@ def test_the_typed_port_prints_what_the_byte_port_does(tmp_path, monkeypatch):
     assert runs["ports"] == runs["bytes"]
     for text in ("/ATEND", "/HIT", "DUP ", "RWOK", "/MISS", "/LONG", "SSSS009"):
         assert text in runs["bytes"], text
+
+
+def _counts_source(usage: str) -> str:
+    """A relative file read NEXT into its key item, and a 105-byte record whose length is stored in PIC 9(2)."""
+    selects = [
+        "SELECT RELF ASSIGN TO RELF ORGANIZATION RELATIVE",
+        "    ACCESS DYNAMIC RELATIVE KEY WS-SLOT",
+        "    FILE STATUS ST-A.",
+        "SELECT VARW ASSIGN TO VARF ORGANIZATION SEQUENTIAL",
+        "    FILE STATUS ST-B.",
+        "SELECT VARR ASSIGN TO VARF ORGANIZATION SEQUENTIAL",
+        "    FILE STATUS IN-ST.",
+        "SELECT SORTF ASSIGN TO SORTF.",
+    ]
+    vary = "    RECORD IS VARYING IN SIZE FROM 1 TO 150 DEPENDING ON "
+    files = [
+        "FD  RELF.",
+        "01  R-REC PIC X(4).",
+        "FD  VARW",
+        f"{vary}WS-OUT.",
+        "01  W-REC PIC X(150).",
+        "FD  VARR",
+        f"{vary}WS-LEN.",
+        "01  V-REC PIC X(150).",
+        "SD  SORTF.",
+        "01  O-REC PIC X(150).",
+        "01  O-KEY PIC X(1).",  # the shortest record: USING takes records of 1 to 150 bytes
+    ]
+    data = [
+        "01  WS-STATS.",
+        "    05 ST-A PIC XX.",
+        "    05 ST-B PIC XX.",
+        "01  WS-BUF.",  # READ INTO this group: at end nothing is moved, the status stays
+        "    05 IN-ST  PIC XX.",
+        "    05 IN-REC PIC X(12).",
+        f"01  WS-SLOT PIC 9(4){usage}.",
+        f"01  WS-OUT  PIC 9(3){usage}.",
+        f"01  WS-LEN  PIC 9(2){usage}.",
+        "01  WS-EOF PIC X VALUE 'N'.",
+    ]
+    proc = [
+        "MAIN-PARA.",
+        "    OPEN OUTPUT RELF.",
+        "    MOVE 1 TO WS-SLOT.",
+        "    MOVE 'ONE ' TO R-REC.",
+        "    WRITE R-REC.",
+        "    MOVE 2 TO WS-SLOT.",
+        "    MOVE 'TWO ' TO R-REC.",
+        "    WRITE R-REC.",
+        "    CLOSE RELF.",
+        "    DISPLAY 'ST ' ST-A.",
+        "    OPEN INPUT RELF.",
+        "    PERFORM UNTIL WS-EOF = 'Y'",
+        "        READ RELF NEXT",
+        "            AT END MOVE 'Y' TO WS-EOF",
+        "        END-READ",
+        "        DISPLAY 'SLOT ' WS-SLOT ' ' ST-A",
+        "    END-PERFORM.",
+        "    CLOSE RELF.",
+        "    OPEN OUTPUT VARW.",
+        "    MOVE 105 TO WS-OUT.",
+        "    MOVE 'LONGONE' TO W-REC.",
+        "    WRITE W-REC.",
+        "    DISPLAY 'W ' ST-B.",
+        "    MOVE 7 TO WS-OUT.",
+        "    MOVE 'SHORTER' TO W-REC.",
+        "    WRITE W-REC.",
+        "    CLOSE VARW.",
+        "    OPEN INPUT VARR.",
+        "    MOVE 'N' TO WS-EOF.",
+        "    PERFORM UNTIL WS-EOF = 'Y'",
+        "        READ VARR INTO WS-BUF",
+        "            AT END MOVE 'Y' TO WS-EOF",
+        "        END-READ",
+        "        DISPLAY 'LEN ' WS-LEN ' ' IN-ST ' ' IN-REC",
+        "    END-PERFORM.",
+        "    DISPLAY 'EOF ' IN-ST.",
+        "    CLOSE VARR.",
+        "    SORT SORTF ON ASCENDING KEY O-KEY",
+        "        USING VARR",
+        "        OUTPUT PROCEDURE IS GIVE-PARA.",
+        "    DISPLAY 'LAST ' WS-LEN.",
+        "    GOBACK.",
+        "GIVE-PARA.",
+        "    MOVE 'N' TO WS-EOF.",
+        "    PERFORM UNTIL WS-EOF = 'Y'",
+        "        RETURN SORTF",
+        "            AT END MOVE 'Y' TO WS-EOF",
+        "            NOT AT END DISPLAY 'SORT ' WS-LEN",
+        "        END-RETURN",
+        "    END-PERFORM.",
+    ]
+    return det.fprogram("TCNT", [], selects, files, data, proc)
+
+
+@pytest.mark.parametrize(("usage", "java_type"), [("", "BigDecimal"), (" COMP", "long|int")], ids=["display", "comp"])
+def test_the_runtime_s_counts_and_a_group_s_status_are_typed(tmp_path, monkeypatch, usage, java_type):
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-ports")
+    (tmp_path / "TCNT.cbl").write_text(_counts_source(usage), encoding="utf-8")
+    det._batch_package(tmp_path / "project/src/main/java")
+    r = P.translate(tmp_path / "TCNT.cbl", [], "public class TcntService {\n}\n", det.PKG, None, tmp_path / "project",
+                    typed=True, groups=True, zos_comp5=False, style="structured")  # fmt: skip
+    assert not r.stats["holes"], r.stats["holes"]
+    for field in ("wsSlot", "wsLen"):
+        assert re.search(rf"private (?:{java_type}) {field}\b", r.java), field
+    for field in ("stA", "stB"):  # members of a group no statement writes
+        assert re.search(rf"private String {field}\b", r.java), field
+    assert not re.search(r"private String inSt\b", r.java)  # the statement writes its group's bytes
+    assert re.search(r"wsSlot = .*lastSlot\(\)", r.java)
+    assert re.search(r"wsLen = .*lastLength\(\)", r.java)
+    assert re.search(r"stA = st\d+;", r.java)
+
+
+@pytest.mark.skipif(det._java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+@pytest.mark.parametrize("usage", ["", " COMP"], ids=["display", "comp"])
+def test_the_typed_counts_print_what_the_byte_port_does(tmp_path, monkeypatch, usage):
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-ports")
+    runs = []
+    for typed in (False, True):
+        work = tmp_path / str(typed)
+        work.mkdir()
+        runs.append(det._java_run_batch("TCNT", _counts_source(usage), work, ["RELF", "VARF"],
+                                        typed=typed, groups=typed))  # fmt: skip
+    assert runs[1] == runs[0]
+    for text in (
+        "SLOT 0002 00",
+        "LEN 05 LO NGONE",
+        "LEN 07 SH ORTER",
+        "EOF 10",
+    ):  # 105 in PIC 9(2) loses its high digit
+        if not usage or text.startswith("EOF"):
+            assert text in runs[0], (text, runs[0])

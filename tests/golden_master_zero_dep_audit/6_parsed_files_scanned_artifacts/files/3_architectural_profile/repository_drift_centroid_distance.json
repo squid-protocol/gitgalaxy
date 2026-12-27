@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0.0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4.304
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4.044
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0.0,
@@ -2691,16 +2691,16 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": 4.957,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": 5.444,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": 3.637,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": 6.04,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": 5.851,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 6.516,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 6.476,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": 5.411,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": 5.213,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 6.015,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 5.972,
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 6.353,
-      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 6.11,
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 6.113,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 5.56,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 3.354,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 3.932,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 6.434,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 3.284,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 4.003,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 6.426,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 5.124,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 6.475
     },
@@ -2708,18 +2708,18 @@
       "kotlin/spring_boot_kotlin/LICENSE.txt": 0.0,
       "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 4.6,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": 4.445,
-      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 4.81,
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 4.785,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 6.417,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 4.952,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 6.348,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 5.369,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 4.007,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 4.848,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 6.458,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 4.967,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 6.359,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 4.78,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 4.062,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 4.852,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 6.462,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 3.95,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 6.297,
-      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 5.831,
-      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 4.803
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 5.248,
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 4.805
     },
     "livecode": {
       "livecode/SOURCES.md": 0.0
@@ -3287,7 +3287,7 @@
       "php/laravel_core/BladeCompiler.php": 4.901,
       "php/laravel_core/Collection.php": 5.318,
       "php/laravel_core/Container.php": 5.053,
-      "php/laravel_core/Facade.php": 5.87,
+      "php/laravel_core/Facade.php": 5.839,
       "php/laravel_core/LICENSE.md": 0.0,
       "php/laravel_core/Model.php": 5.375,
       "php/laravel_core/Router.php": 6.215
@@ -3578,7 +3578,7 @@
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 0.0,
-      "python/airflow_opsgenie_tests/test_opsgenie.py": 5.859
+      "python/airflow_opsgenie_tests/test_opsgenie.py": 5.695
     },
     "python/cython": {
       "python/cython/COPYING.txt": 0.0,
@@ -3589,7 +3589,7 @@
       "python/cython/Nodes.py": 7.269
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 5.77,
+      "python/django_db_tests/test_iterator.py": 5.425,
       "python/django_db_tests/test_utils.py": 4.513
     },
     "python/fastapi": {
@@ -3914,36 +3914,36 @@
     },
     "r/dplyr_package": {
       "r/dplyr_package/LICENSE.md": 0.0,
-      "r/dplyr_package/across.R": 5.411,
+      "r/dplyr_package/across.R": 5.399,
       "r/dplyr_package/all-equal.R": 5.903,
-      "r/dplyr_package/arrange.R": 5.45,
+      "r/dplyr_package/arrange.R": 5.003,
       "r/dplyr_package/bind-cols.R": 6.455,
       "r/dplyr_package/bind-rows.R": 6.362,
-      "r/dplyr_package/by.R": 5.275,
+      "r/dplyr_package/by.R": 5.136,
       "r/dplyr_package/case-match.R": 4.961,
       "r/dplyr_package/case-when.R": 5.911,
       "r/dplyr_package/coalesce.R": 5.245,
-      "r/dplyr_package/colwise-arrange.R": 5.709,
-      "r/dplyr_package/colwise-distinct.R": 4.838,
-      "r/dplyr_package/colwise-filter.R": 7.068,
-      "r/dplyr_package/colwise-funs.R": 7.758,
-      "r/dplyr_package/colwise-group-by.R": 5.171,
-      "r/dplyr_package/colwise-mutate.R": 5.547
+      "r/dplyr_package/colwise-arrange.R": 5.586,
+      "r/dplyr_package/colwise-distinct.R": 4.552,
+      "r/dplyr_package/colwise-filter.R": 7.01,
+      "r/dplyr_package/colwise-funs.R": 7.762,
+      "r/dplyr_package/colwise-group-by.R": 4.664,
+      "r/dplyr_package/colwise-mutate.R": 5.39
     },
     "r/rlang_package": {
       "r/rlang_package/LICENSE.md": 0.0,
       "r/rlang_package/aaa-topics.R": 5.303,
       "r/rlang_package/aaa.R": 4.13,
-      "r/rlang_package/arg.R": 6.158,
+      "r/rlang_package/arg.R": 6.146,
       "r/rlang_package/attr.R": 5.077,
-      "r/rlang_package/bytes.R": 5.388,
+      "r/rlang_package/bytes.R": 4.543,
       "r/rlang_package/c-lib.R": 5.928,
       "r/rlang_package/call.R": 6.676,
       "r/rlang_package/cnd-abort.R": 4.665,
       "r/rlang_package/cnd-entrace.R": 8.049,
       "r/rlang_package/cnd-handlers.R": 5.339,
-      "r/rlang_package/cnd-last.R": 4.825,
-      "r/rlang_package/cnd-message.R": 5.614,
+      "r/rlang_package/cnd-last.R": 4.802,
+      "r/rlang_package/cnd-message.R": 5.668,
       "r/rlang_package/cnd-signal.R": 5.573,
       "r/rlang_package/cnd.R": 5.898,
       "r/rlang_package/deparse.R": 4.276
@@ -4838,7 +4838,7 @@
       "typescript/assemblyscript/asconfig.json": 1.349,
       "typescript/assemblyscript/ast.ts": 7.744,
       "typescript/assemblyscript/builtins.ts": 8.215,
-      "typescript/assemblyscript/compiler.ts": 6.368,
+      "typescript/assemblyscript/compiler.ts": 6.361,
       "typescript/assemblyscript/package.json": 0.0,
       "typescript/assemblyscript/parser.ts": 5.74
     },
@@ -4912,7 +4912,7 @@
     "xml/apex": {
       "xml/apex/CanTheUser_Tests.cls": 4.766,
       "xml/apex/CanTheUser_Tests.cls-meta.xml": 0.0,
-      "xml/apex/IterationRecipes_Tests.cls": 5.624,
+      "xml/apex/IterationRecipes_Tests.cls": 5.446,
       "xml/apex/IterationRecipes_Tests.cls-meta.xml": 0.0,
       "xml/apex/LICENSE.md": 0.0,
       "xml/apex/ListSortingRecipes_Tests.cls": 6.751,

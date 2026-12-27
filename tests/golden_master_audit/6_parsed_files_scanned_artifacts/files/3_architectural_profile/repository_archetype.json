@@ -3923,7 +3923,7 @@
       "r/dplyr_package/case-match.R": "State Mutators-Led Files",
       "r/dplyr_package/case-when.R": "Const/Pointer-Heavy Modules",
       "r/dplyr_package/coalesce.R": "Closure-Heavy Files",
-      "r/dplyr_package/colwise-arrange.R": "Macro-Heavy Files",
+      "r/dplyr_package/colwise-arrange.R": "Mixed Snippets",
       "r/dplyr_package/colwise-distinct.R": "Closure-Heavy Files",
       "r/dplyr_package/colwise-filter.R": "Spiky Guard/Const-Heavy Files",
       "r/dplyr_package/colwise-funs.R": "Const/Pointer-Heavy Modules",

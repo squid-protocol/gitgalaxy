@@ -1,5 +1,5 @@
 {
- "commit": "eecda8020",
+ "commit": "29240ec67",
  "components": {
   "capabilities": {
    "groups": [
@@ -1050,10 +1050,10 @@
   },
   "mutation": {
    "adjusted_kill_pct": 86.8,
-   "adjusted_total": 4100,
-   "killed": 3559,
+   "adjusted_total": 4105,
+   "killed": 3564,
    "ports": 59,
-   "raw_kill_pct": 68.0,
+   "raw_kill_pct": 68.1,
    "raw_total": 5232
   },
   "translator": {
@@ -1361,7 +1361,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T07:28:37Z",
+  "as_of": "2026-12-27T08:00:24Z",
   "core": {
    "closed": 305,
    "open": 60,

@@ -2991,13 +2991,13 @@ def _rust_module_call(bucket: _Bucket, caller: _File, segs: list[str], up: int) 
 
 # #11127: Rust's primitive types are lowercase, so a path ending in one is a type only when it is the whole
 # path (`u32::f`, `<u32>::f`) or a qualified one (`<u32 as Go>::f`): `std::str::f` is a module's function
-_RUST_PRIMITIVES = frozenset("bool char str f32 f64 i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize".split())
+_RUST_PRIMITIVES = frozenset("bool char str f32 f64 i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize".split())  # noqa: SIM905
 # std answers these on a primitive: `u32::from(b)` is not the repo's `impl From<Mode> for u32`
 _RUST_PRIMITIVE_STD_NAMES = frozenset(
     """from try_from from_str from_iter default max min clamp cmp partial_cmp eq ne lt le gt ge clone hash fmt
     into try_into to_string to_owned add sub mul div rem neg not bitand bitor bitxor shl shr sum product
     max_value min_value from_str_radix from_be_bytes from_le_bytes from_ne_bytes from_bits from_digit
-    from_utf8""".split()
+    from_utf8""".split()  # noqa: SIM905
 )
 
 

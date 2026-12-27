@@ -9,7 +9,8 @@ Four semantics-preserving passes that make generated Java read and classify like
 4. ``parameterize_leaf_methods`` & ``build_record_dtos``: pass read-only lifted fields as explicit
    parameters to leaf helper methods, and emit Java 17 ``record`` DTOs for ``01`` storage groups.
 5. ``plain_literal_equality`` (#10912): an alphanumeric item compared for (in)equality with a literal is
-   the item's text ``equals`` the literal padded to the item's width.
+   the item's text ``equals`` the literal padded to the item's width; with a ``Cobol.hex`` constant of that width
+   (#11689), ``java.util.Arrays.equals`` of the bytes.
 6. ``plain_figurative_equality`` (#10912): the same for SPACES, ZEROS and LOW-VALUES, the character repeated to the
    item's width.
 7. ``plain_byte_copy`` (#10912, #11689): a MOVE the runtime does as a byte copy (from a byte or edited item or an
@@ -38,7 +39,8 @@ Four semantics-preserving passes that make generated Java read and classify like
 12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
     ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering. (In)equality of two ``UPPER-CASE`` /
     ``LOWER-CASE`` / ``TRIM`` results is ``equals`` too, where both have one width or both are trimmed; one width against
-    a trimmed text is ``equals`` of ``String.format`` padding the trimmed one to that width.
+    a trimmed text is ``equals`` of ``String.format`` padding the trimmed one to that width. A side of a fixed width
+    equals a ``Cobol.hex`` constant of that width by ``equals``.
 13. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
@@ -549,6 +551,9 @@ _CONSTANT_LENGTH = re.compile(r"Integer\.valueOf\((\d+)\)")
 # The literal: printable ASCII with no quote or backslash, so it needs no Java escape and every single-byte record
 # charset encodes it.
 _PLAIN_LITERAL = re.compile(r'"([ !#-\[\]-~]*)"')
+# A hexadecimal literal as ``gen.jstr`` writes it: one byte per printable character, ``\\"``, ``\\\\`` or octal escape.
+_HEX_BYTE = r'\\[0-3][0-7]{2}|\\["\\]|[ !#-\[\]-~]'
+_HEX_LITERAL = re.compile(rf'Cobol\.hex\("((?:{_HEX_BYTE})*)", CS\)')
 _EQUALS_ZERO = re.compile(r" ([=!])= 0\b")
 _ORDERS_ZERO = re.compile(r" ([<>]=?) 0\b")
 
@@ -645,6 +650,12 @@ def _fitted_literal(literal: str, width: int) -> str | None:
     return literal[:width].ljust(width)
 
 
+def _hex_width(expr: str) -> int | None:
+    """The bytes of ``expr`` where the whole of it is a ``Cobol.hex`` constant, else None."""
+    m = _HEX_LITERAL.fullmatch(expr)
+    return None if m is None else len(re.findall(_HEX_BYTE, m[1]))
+
+
 def plain_literal_equality(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.compare(operand, "lit", CS) == 0`` (or ``!= 0``) to ``Cobol.text(operand, CS).equals("lit   ")``.
 
@@ -653,12 +664,18 @@ def plain_literal_equality(java: str) -> tuple[str, int]:
     fixed and the literal no longer than it (or longer only by spaces), that is equality of its text with the literal at
     that width (a printable ASCII text decodes only from those bytes). A subscript outside the storage, which IBM leaves undefined, could stop at an
     early mismatch in the runtime and throws here. Exact from the code alone, so it needs no rule telemetry. Anything
-    else (an unknown width, a longer non-space tail, a numeric literal, a collating sequence) is kept."""
+    else (an unknown width, a longer non-space tail, a numeric literal, a collating sequence) is kept.
+
+    A ``Cobol.hex`` constant (an LE condition token, say) of exactly the operand's width is
+    ``java.util.Arrays.equals`` of the bytes (#11689): not ``Cobol.text``, which under UTF-8 reads different invalid
+    bytes as one U+FFFD. A shorter or longer one is kept."""
     widths = _byte_widths(java)
 
     def plain(args: list[str]) -> str | None:
         literal = _PLAIN_LITERAL.fullmatch(args[1])
         width = _operand_width(args[0], widths)
+        if width is not None and width == _hex_width(args[1]):
+            return f"java.util.Arrays.equals({args[0]}.raw(), {args[1]}.getBytes(CS))"
         if literal is None or width is None or width < 1 or (text := _fitted_literal(literal[1], width)) is None:
             return None
         return f'Cobol.text({args[0]}, CS).equals("{text}")'
@@ -812,6 +829,8 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
         a, b = args[0], args[1]
         if (width := length(a)) is None:
             return None
+        if width == _hex_width(b):
+            return f"{a}.equals({b})"
         if literal := _PLAIN_LITERAL.fullmatch(b):
             if isinstance(width, str):
                 return None if literal[1].endswith(" ") else f"{a}.equals({b})"

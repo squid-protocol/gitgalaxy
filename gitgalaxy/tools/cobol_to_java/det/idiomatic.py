@@ -305,6 +305,19 @@ def parameterize_leaf_methods(java: str, *, max_params: int = 4) -> tuple[str, l
                 call_sites[target].append(ln_idx)
 
     ported = _adapter_code(lines)  # #10906: a port's adapter assigns fields its caller's body never does
+    # ... also through the methods it calls: a FORMATTIME adapter ends in `unpack_wsDate()`, which is what assigns
+    # `wsDate`. Without these lines a method reading the field was given its stale value as a parameter (GenApp
+    # LGUCUS01 WRITE-ERROR-MESSAGE moved blanks to EM-DATE / EM-TIME).
+    by_name: dict[str, list[str]] = {}
+    for mi, m in enumerate(methods):
+        by_name.setdefault(m.name, []).extend(method_codes[mi])
+    seen: set[str] = set()
+    frontier = list(ported)
+    while frontier:
+        called = {n for code in frontier for n in re.findall(r"\b(\w+)\(", code)} & by_name.keys() - seen
+        seen |= called
+        frontier = [c for n in sorted(called) for c in by_name[n]]
+        ported = ported + frontier
     changes: list[dict[str, Any]] = []
     header_edits: dict[int, str] = {}
     call_edits: dict[int, list[tuple[str, str]]] = {}

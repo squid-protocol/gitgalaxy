@@ -1,0 +1,22 @@
+{
+ "family": "test_skip",
+ "child_issue": 12231,
+ "taxonomy": null,
+ "rounds": [
+  {
+   "id": "test_skip-hidden-2026-12-26",
+   "date": "2026-12-26",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 63,
+   "total": 65,
+   "old_found": 27,
+   "old_total": 65,
+   "pr": "#12178",
+   "rules_sha": null,
+   "set_sha256": null,
+   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+  }
+ ],
+ "cells": {}
+}

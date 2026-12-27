@@ -152,6 +152,8 @@ DEFINITION: dict[str, Any] = {
     # string / text block -- test fixtures full of example source) is blanked before
     # `_dependency_capture` runs. Lazy with a fixed terminator: linear per block.
     "import_capture_blank": r'"""[\s\S]*?"""',
+    # #10715: an `import` after a `;` inside a string is text. TOP LEVEL, never inside `rules` (#2806).
+    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'",
     # #3544: `import a.b.C` is .../a/b/C.java, so a candidate must end in a/b/C even when it
     # is the only C.java (network_risk_sensor.py).
     "import_path_mirrors_module_path": True,
@@ -685,7 +687,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;", re.M),
-        "_dependency_capture": re.compile(r"^[ \t]*import[ \t\n]+(?:static[ \t\n]+)?([\w.*]+)[ \t\n]*;", re.M),
+        # #10715: a statement also starts after the `;` or `}` that ends the one before it on the same line.
+        "_dependency_capture": re.compile(
+            r"(?:^|(?<=[;}]))[ \t]*import[ \t\n]+(?:static[ \t\n]+)?([\w.*]+)[ \t\n]*;", re.M
+        ),
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C1 keyed lines join @author
         "ownership": re.compile(

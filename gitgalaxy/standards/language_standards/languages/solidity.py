@@ -103,6 +103,9 @@ DEFINITION: dict[str, Any] = {
     # #10718: any other path with a directory is read as written (remappings, a project
     # root, a package in the repository), never searched for by file name.
     "imports_follow_solidity_paths": True,
+    # #10715: an `import` after a `;` inside a string is text. Comments are stripped before the capture.
+    # TOP LEVEL, never inside `rules` (#2806).
+    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'",
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -278,12 +281,12 @@ DEFINITION: dict[str, Any] = {
         "reflection_metaprogramming": re.compile(r"\b(fallback|receive|assembly|delegatecall|call|staticcall)\b"),
         # 24. import: Dependency Inclusions. Resolving dependencies across files.
         "import": re.compile(
-            r"^[ \t]*import\s+(?:(?:\{[^}]+\}|\*\s+as\s+[a-zA-Z_]\w*)\s+from\s+)?[\"'][^\"']+[\"'](?:\s+as\s+[a-zA-Z_]\w*)?;",
+            r"(?:^|(?<=[;}]))[ \t]*import\s+(?:(?:\{[^}]+\}|\*\s+as\s+[a-zA-Z_]\w*)\s+from\s+)?[\"'][^\"']+[\"'](?:\s+as\s+[a-zA-Z_]\w*)?;",
             re.M,
         ),
         # 24b. _dependency_capture: Graph resolution extracting exactly ONE path string.
         "_dependency_capture": re.compile(
-            r"^[ \t]*import\s+(?:(?:\{[^}]+\}|\*\s+as\s+[a-zA-Z_]\w*)\s+from\s+)?[\"']([^\"']+)[\"'](?:\s+as\s+[a-zA-Z_]\w*)?;",
+            r"(?:^|(?<=[;}]))[ \t]*import\s+(?:(?:\{[^}]+\}|\*\s+as\s+[a-zA-Z_]\w*)\s+from\s+)?[\"']([^\"']+)[\"'](?:\s+as\s+[a-zA-Z_]\w*)?;",
             re.M,
         ),
         # 25. ownership: Authorship indicators. Strictly targets SPDX license tags and authorship notes.

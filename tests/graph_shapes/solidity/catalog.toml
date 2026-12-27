@@ -118,10 +118,8 @@ id = "IMP-SOL-011"
 kind = "import"
 title = "two imports on one line"
 shape = "import:import+relative"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["contracts/Main.sol -> contracts/Helper.sol", "contracts/Main.sol -> contracts/Other.sol"]
-observed = ["contracts/Main.sol -> contracts/Helper.sol"]
 [case.files]
 "contracts/Main.sol" = "import \"./Helper.sol\"; import \"./Other.sol\";\n"
 "contracts/Helper.sol" = "library Helper {}\n"
@@ -219,6 +217,28 @@ expect = ["contracts/Main.sol -> contracts/interfaces/Helper.sol"]
 [case.files]
 "contracts/Main.sol" = "import \"interfaces/Helper.sol\";\n"
 "contracts/interfaces/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-024"
+kind = "import"
+title = "import after a pragma and after a closing brace on one line"
+shape = "import:import+relative"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "pragma solidity ^0.8.0; contract A {} import \"./Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-025"
+kind = "import"
+title = "import text after a semicolon in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "contract Main {\n    string s = \"a; import './Helper.sol';\";\n}\n"
+"contracts/Helper.sol" = "library Helper {}\n"
 
 [[case]]
 id = "CALL-SOL-001"

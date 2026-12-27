@@ -663,7 +663,7 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(
             # #10763: requests only. Deallocators (free, kfree, vfree, devm_kfree,
             # kmem_cache_free) release memory and are counted by `cleanup`.
-            r"\b(malloc|calloc|realloc|reallocarray|posix_memalign|memalign|valloc|aligned_alloc|mmap|alloca"
+            r"\b(malloc|calloc|realloc|reallocarray|posix_memalign|memalign|valloc|aligned_alloc|mmap|alloca|strdup|strndup|asprintf|vasprintf"
             # #8016 kernel allocators
             r"|kmalloc|kzalloc|kcalloc|kmalloc_array|krealloc|vmalloc|vzalloc|kvmalloc|kvzalloc|kvcalloc"
             r"|devm_k[a-z]*alloc|kmem_cache_(?:alloc|zalloc))\s*\("

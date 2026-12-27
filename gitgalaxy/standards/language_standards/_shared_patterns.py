@@ -26,7 +26,7 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 # number, arithmetic, or a name that says so (`frame_len`, `pageSize`, `expectedRows`). Bounded; put straight after the `(`.
 SIZED_ARG = (
     r"[ \t]*(?:\d[\d_]{0,20}(?:[ \t]*[*+<-][^)\n]{0,40})?[ \t]*[,)]"
-    r"|[A-Za-z_][\w.]{0,40}?(?:[Ss]ize|SIZE|[Ll]en|LEN|[Ll]ength|[Cc]ount|COUNT|[Cc]ap|[Cc]apacity|CAPACITY|[Bb]ytes|BYTES"
+    r"|(?:[A-Za-z_][\w.]{0,40}?)?(?:[Ss]ize|SIZE|[Ll]en|LEN|[Ll]ength|[Cc]ount|COUNT|[Cc]ap|[Cc]apacity|CAPACITY|[Bb]ytes|BYTES"
     r"|[Nn]um|[Tt]otal|[Ee]xpected|[Nn]eeded|[Nn]ext|[Tt]arget|[Ll]imit|[Cc]ols|[Rr]ows|[Ww]idth|[Hh]eight)\w{0,15}[ \t]*[,)*+/-]"
     r"|[A-Za-z_][\w.]{0,40}[ \t]*[*<][ \t]*[\w(])"
 )

@@ -59,7 +59,7 @@ _JS_MEMORY_ALLOC = (
     r"|\bnew\s+(?:(?:Int(?:8|16|32)|Uint(?:8|16|32)|Uint8Clamped|Float(?:32|64)|Big(?:Int|Uint)64)Array|Array)[ \t]*\("
     + SIZED_ARG
     # a resizable ArrayBuffer grown in place, on a receiver named like a buffer
-    + r"|\b\w{0,30}[Bb]uf(?:fer)?\w{0,10}\.(?:resize|transfer)[ \t]*\("
+    + r"|\b\w{0,30}[Bb]uf(?:fer)?\w{0,10}\.(?:resize|transfer)[ \t]*\(|\b\w{0,30}[Mm]emory\.grow[ \t]*\("
 )
 _PARAMS = r"((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)"
 # #10124: the host's own loader, spelled with `.` or `?.` (`module?.require(`, `require.main.require(`).

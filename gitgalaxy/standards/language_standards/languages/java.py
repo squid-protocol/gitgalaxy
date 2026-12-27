@@ -59,7 +59,7 @@ _JVM_SERIALIZATION = (
     r"\b(?:ObjectMapper|ObjectInputStream|DocumentBuilder|SAXParser|readValue|readTree|fromJson)\b"
     # the factory chain that ends in a parse: `DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(in)`
     r"|\bnew(?:DocumentBuilder|SAXParser)[ \t]*\([ \t]*\)[ \t]*\.parse[ \t]*\("
-    r"|\.[ \t]*(?:toJson|writeValueAsString|writeValueAsBytes|writeValue|writeObject|readObject|unmarshal|marshal)[ \t]*\("
+    r"|\.[ \t]*(?:toJson|writeValueAsString|writeValueAsBytes|writeValue|writeObject|readObject|unmarshal|marshal|loadFromXML|storeToXML)[ \t]*\("
     r"|\b\w{0,40}(?:[Ss][Aa][Xx]|[Dd]oc(?:ument)?[Bb]uilder|[Xx][Mm][Ll])\w{0,40}\.parse[ \t]*\("
 )
 # telemetry (#12194): log calls on any logger-named receiver (`auditLogger.log(Level.SEVERE, ..)`, kotlin-logging's `logger.warn { }`),
@@ -67,7 +67,7 @@ _JVM_SERIALIZATION = (
 # for logs, Micrometer for metrics, OpenTelemetry for traces).
 _JVM_TELEMETRY = (
     r"\b(?:log|logger|LOGGER|LoggerFactory|LogManager|MDC|Tracer|Span)\.(?:info|error|warn|warning|debug|trace|log)\b|@Slf4j|@Log4j2"
-    r"|\b\w{0,30}[Ll]ogger\.(?:info|error|warn|warning|debug|trace|fatal|severe|fine|finer|finest|config|log|logp)[ \t]*[({]"
+    r"|\b\w{0,30}[Ll]ogger\.(?:info|error|warn|warning|debug|trace|fatal|severe|fine|finer|finest|config|log|logp|entering|exiting|throwing)[ \t]*[({]"
     r"|\bgetLogger\([^()\n]{0,80}\)\.\w{1,12}[ \t]*\("
     r"|\b\w{0,30}(?:[Rr]egistry|[Mm]eter)\.(?:counter|gauge|timer|summary|more)[ \t]*\("
     r"|\b(?:Counter|Timer|Gauge|DistributionSummary)\.builder[ \t]*\("

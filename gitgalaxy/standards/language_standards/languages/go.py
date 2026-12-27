@@ -690,7 +690,7 @@ DEFINITION: dict[str, Any] = {
             # Debug/Info/Warn/Error (+ Context) and Log/LogAttrs.
             r"\b(?:logrus|zerolog|log)\.(?:Info|Warn|Warning|Error|Debug|Trace)(?:f|ln)?\b|\btrace\.Span\b"
             r"|\bslog\.(?:(?:Debug|Info|Warn|Error)(?:Context)?|Log(?:Attrs)?)\b"
-            r"|\blog\.Print(?:f|ln)?\b"
+            r"|\blog\.(?:Print|Fatal|Panic)(?:f|ln)?\b"
             r"|\.(?:Inc|Dec)[ \t]*\([ \t]*\)|\.Observe[ \t]*\("
             r"|\b(?=\w*?[Tt]racer)\w*+\.Start[ \t]*\("
             r"|\b[sS]pan\w*\.(?:End|SetAttributes|SetStatus|RecordError|AddEvent|SetName)[ \t]*\("
@@ -852,6 +852,9 @@ DEFINITION: dict[str, Any] = {
         "serialization_parsing": re.compile(
             r"\b(?:json|xml|yaml|toml|gob|proto|protojson|prototext)\.(?:Marshal|MarshalIndent|Unmarshal|NewDecoder|NewEncoder|MarshalToString)\b"
             r"|\bcsv\.New(?:Reader|Writer)\b"
+            # a decoder, encoder or CSV reader held in a variable named for its format (`jsonDecoder.Decode(&v)`, `csvReader.ReadAll()`)
+            r"|\b\w{0,30}(?:[Jj]son|[Xx]ml|[Yy]aml|[Gg]ob)\w{0,20}\.(?:Decode|Encode)[ \t]*\("
+            r"|\b\w{0,30}[Cc]sv\w{0,20}\.(?:ReadAll|Read|Write|WriteAll)[ \t]*\("
         ),
         # #9813: the evaluating methods of a compiled expression. The names that only *regexp.Regexp has count on any
         # receiver; `Split` (strings.Split / bytes.Split share the name) only on a receiver named like an expression

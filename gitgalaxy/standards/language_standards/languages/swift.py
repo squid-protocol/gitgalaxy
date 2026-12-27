@@ -607,7 +607,7 @@ DEFINITION: dict[str, Any] = {
         # #12209: Foundation's coders and archivers, by either direction, plus Yams (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
             r"\b(JSONDecoder|JSONEncoder|JSONSerialization|PropertyListSerialization|PropertyListDecoder|PropertyListEncoder"
-            r"|NSKeyedUnarchiver|NSKeyedArchiver|XMLParser|XMLDocument|YAMLDecoder|YAMLEncoder)\b"
+            r"|NSKeyedUnarchiver|NSKeyedArchiver|XMLParser|XMLDocument|YAMLDecoder|YAMLEncoder)\b|\bYams\.(?:load|load_all|dump|compose)\b"
         ),
         # `.range(of:` starts on a non-word char, so behind the leading \b it
         # could only match right after a word char (#4108): own alternative.

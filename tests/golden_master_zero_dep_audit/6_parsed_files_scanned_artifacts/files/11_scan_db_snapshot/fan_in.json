@@ -50176,7 +50176,7 @@
         "instantiate_async@1179": 0,
         "lookup@658": 0,
         "lookup@666": 2,
-        "lookup@672": 0,
+        "lookup@672": 1,
         "lookup@682": 0,
         "lookup_export@348": 2,
         "lookup_vmdef@449": 0,

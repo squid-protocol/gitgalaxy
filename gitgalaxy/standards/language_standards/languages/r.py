@@ -100,7 +100,15 @@ DEFINITION: dict[str, Any] = {
             r"|unlink|list\.files|dbConnect|dbGetQuery|dbExecute|dbWriteTable|dbReadTable)\("
         ),
         "api": re.compile(r"(?<![\w.])(?:plumb|pr_get|pr_post|pr_put|pr_delete|pr_handle)\(|\bRestRserve::\w+"),
-        "state_mutation": re.compile(r"<<-|(?<![\w.$@])assign\(|\$[A-Za-z.][\w.]*[ \t]*<-|\[\[?[^\]\n]*\]\]?[ \t]*<-"),
+        # #11125: super-assignment, `assign()`, a write into a field, slot, element or replacement function
+        # (`names(x) <-`), and a re-binding whose value reads the name (`x <- c(x, v)`). Any other re-binding cannot
+        # be told from a first binding on one line: left out.
+        "state_mutation": re.compile(
+            r"<<-|->>|(?<![\w.$@])assign\(|[$@][A-Za-z.][\w.]*[ \t]*<-|\[\[?[^\]\n]*\]\]?[ \t]*<-"
+            r"|(?<![^\n])[ \t]*[A-Za-z.][\w.]{0,60}(?:(?:[$@][A-Za-z.][\w.]{0,60}|\[\[?[^\]\n]{0,80}\]\]?){1,6}[ \t]*=(?!=)"
+            r"|\([^()\n]{0,80}\)[ \t]*<-)"
+            r"|(?<![\w.$@])([A-Za-z.][\w.]{0,60})[ \t]*<-(?!-)[^\n#\"']{0,80}?[(,][ \t]*\1(?![\w.(:$@\[])(?![ \t]*=(?!=))"
+        ),
         "dead_code": re.compile(r"^[ \t]*#[ \t]*(?:library|require|function|print|cat|source|browser)[ \t(]", re.M),
         "doc": re.compile(r"^[ \t]*#'", re.M),
         "test": re.compile(

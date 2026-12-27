@@ -994,6 +994,39 @@ def _objc_name(node):
     return node
 
 
+# #11125: the standard library's in-place mutators (`system`, `sequtils`, `tables`, `sets`, `deques`, `strtabs`).
+_NIM_COUNTERS = frozenset({"inc", "dec", "incl", "excl"})
+_NIM_MUTATORS = _NIM_COUNTERS | frozenset(
+    "add delete insert setLen clear reset del pop addFirst addLast popFirst popLast sort reverse".split()
+)
+
+
+def _nim_mutation(node) -> str | None:
+    """An assignment statement (`var` / `let` / `const` are declaration nodes, a named argument is not a statement),
+    or an in-place mutator called in any of Nim's spellings (`inc x`, `inc(x)`, `x.inc`, `s.add "a"`, `add(s, a)`)."""
+    if node.type == "exprStmt":
+        for child in node.children:
+            if child.type == "=":
+                return "="
+            if child.type == "operator" and _text(child) in ("+=", "-=", "*=", "/=", "&=", "|=", "^=", "%="):
+                return "op="
+        return None
+    if node.type != "primary" or not node.named_children:
+        return None
+    last = node.named_children[0]  # the callee so far: the head, then each `.name`
+    for suffix in node.named_children[1:]:
+        kind = suffix.named_children[0].type if suffix.named_children else ""
+        if kind in ("functionCall", "cmdCall"):
+            break
+        if kind == "qualifiedSuffix":
+            last = suffix
+    else:  # no call: `x.inc` still calls, any other `.name` is a field read
+        word = _text(last).lstrip(".")
+        return word if last.type == "primarySuffix" and word in _NIM_COUNTERS else None
+    word = _text(last).lstrip(".")
+    return word if word in _NIM_MUTATORS else None
+
+
 def _julia_freeze(node) -> str | None:
     return "const" if node.type == "const_statement" else None
 
@@ -1232,6 +1265,117 @@ def _tcl_freeze(node) -> str | None:
     return "trace w" if head[0] == "variable" and re.fullmatch(r"[rua]*w[rua]*", ops) else None
 
 
+def _r_operator(node) -> str:
+    return next((c.type for c in node.children if not c.is_named), "")
+
+
+def _r_scope(node):
+    """The innermost `function` around `node`: a `<-` inside it binds there."""
+    up = node.parent
+    while up is not None and up.type != "function_definition":
+        up = up.parent
+    return up
+
+
+def _r_exclusive(first, second) -> bool:
+    """Are the two nodes in different branches of one `if`?"""
+    around = {}
+    child, up = second, second.parent
+    while up is not None:
+        around[up.id] = child
+        child, up = up, up.parent
+    child, up = first, first.parent
+    while up is not None and up.id not in around:
+        child, up = up, up.parent
+    if up is None or up.type != "if_statement":
+        return False
+    branches = [b for b in (up.child_by_field_name(f) for f in ("consequence", "alternative")) if b is not None]
+    ids = {b.id for b in branches}
+    return child.id in ids and around[up.id].id in ids and child.id != around[up.id].id
+
+
+def _r_rebinds(node, name: str) -> bool:
+    """Is `name` already bound where `node` assigns it: a parameter of the enclosing function, or an earlier
+    assignment or loop variable in that function (not one inside a nested function)."""
+    scope = _r_scope(node)
+    if scope is None:
+        return False
+    params = scope.child_by_field_name("parameters")
+    for param in params.named_children if params is not None else []:
+        bound = param.child_by_field_name("name")
+        if bound is not None and _text(bound) == name:
+            return True
+    stack = [scope.child_by_field_name("body")]
+    while stack:
+        cur = stack.pop()
+        if cur is None or cur.start_byte >= node.start_byte or cur.type == "function_definition":
+            continue
+        stack.extend(cur.children)
+        target = None
+        if cur.type == "for_statement":
+            target = cur.child_by_field_name("variable")
+        elif cur.type == "binary_operator" and _r_operator(cur) in ("<-", "="):
+            target = cur.child_by_field_name("lhs")
+        elif cur.type == "binary_operator" and _r_operator(cur) == "->":
+            target = cur.child_by_field_name("rhs")
+        if target is not None and target.type == "identifier" and _text(target) == name:
+            if not _r_exclusive(cur, node):
+                return True
+    return False
+
+
+def _r_mutation(node) -> str | None:
+    """R has no declaration keyword, so (as Julia) a first binding is not a write. A super-assignment, `assign()`, a
+    data.table `:=` inside `[..]`, an assignment into an element, field, slot or replacement function (`names(x) <-`),
+    and a re-binding of a name its function already bound."""
+    if node.type == "call":
+        called = node.child_by_field_name("function")
+        return "assign" if called is not None and _text(called) == "assign" else None
+    if node.type != "binary_operator":
+        return None
+    op = _r_operator(node)
+    if op in ("<<-", "->>"):
+        return "<<-"
+    if op == ":=":
+        up = node.parent
+        return ":=" if up.type == "argument" and up.parent.parent.type in ("subset", "subset2") else None
+    if op not in ("<-", "=", "->"):
+        return None
+    target = node.child_by_field_name("rhs" if op == "->" else "lhs")
+    if target is None:
+        return None
+    if target.type in ("extract_operator", "subset", "subset2", "call"):
+        return "element <-"
+    return "rebind" if target.type == "identifier" and _r_rebinds(node, _text(target)) else None
+
+
+def _tcl_mutation(node) -> str | None:
+    """Tcl has no declarations, so every `set name value` writes (contract corollary 1); `set name` alone reads.
+    `dict unset` / `array unset` are left to `cleanup`, which owns the word `unset`."""
+    if node.type == "set":
+        parts = [c for c in node.named_children if c.type != "array_index"]
+        # A value is set off by space. The grammar splits `org.x` into a name and a "value" glued to it, and then
+        # may leave the real value outside the node, on the same line.
+        if any(b.start_byte > a.end_byte for a, b in zip(parts, parts[1:])):
+            return "set"
+        after = node.next_sibling
+        glued = len(parts) > 1 and after is not None and after.start_point[0] == node.end_point[0]
+        return "set" if glued and after.start_byte > node.end_byte else None
+    if node.type != "command" or not node.named_children:
+        return None
+    word = _text(node.named_children[0]).removeprefix("::")
+    words = _child(node, "word_list")
+    args = words.named_children if words is not None else []
+    if word in ("incr", "lappend") and args:
+        return word
+    if word in ("append", "lset") and len(args) >= 2:
+        return word
+    sub = _text(args[0]) if args else ""
+    if word == "dict" and sub in ("set", "lappend", "incr", "append") and len(args) >= 3:
+        return "dict " + sub
+    return "array set" if word == "array" and sub == "set" else None
+
+
 _POWERSHELL_MUTATORS = frozenset(
     "add addrange insert insertrange remove removeat removeall removerange clear push pop enqueue dequeue sort reverse "
     "tryadd addfirst addlast removefirst removelast".split()
@@ -1314,7 +1458,9 @@ _FREEZE_ONLY = {
         lambda node: node.child_by_field_name("name"),
         _perl_freeze,
     ),
-    "nim": _FreezeReading("nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze),
+    "nim": _FreezeReading(
+        "nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze, _nim_mutation
+    ),
     "julia": _FreezeReading(
         "julia",
         (".jl",),
@@ -1331,8 +1477,10 @@ _FREEZE_ONLY = {
         _apex_freeze,
         _apex_mutation,
     ),
-    "r": _FreezeReading("r", (".r", ".R"), ("binary_operator",), _r_name, _r_freeze),
-    "tcl": _FreezeReading("tcl", (".tcl",), ("procedure",), lambda node: _child(node, "simple_word"), _tcl_freeze),
+    "r": _FreezeReading("r", (".r", ".R"), ("binary_operator",), _r_name, _r_freeze, _r_mutation),
+    "tcl": _FreezeReading(
+        "tcl", (".tcl",), ("procedure",), lambda node: _child(node, "simple_word"), _tcl_freeze, _tcl_mutation
+    ),
 }
 
 

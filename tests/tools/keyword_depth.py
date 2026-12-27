@@ -168,6 +168,8 @@ def cmd_score(args: argparse.Namespace) -> int:
 
 
 def cmd_real(args: argparse.Namespace) -> int:
+    from gitgalaxy.core.source_text import read_source
+
     corpus = Path(os.environ["LANGUAGE_CRUCIBLE_PATH"]) / "data"
     code = (
         "import json,sys\nfrom gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS as L\n"
@@ -189,7 +191,7 @@ def cmd_real(args: argparse.Namespace) -> int:
         before, after = re.compile(*old[lang]), re.compile(*new[lang])
         lost, gained, counts = [], [], [0, 0]
         for path in files[: args.files]:
-            text = path.read_text(encoding="utf-8", errors="replace")
+            text = read_source(path).text
             if len(text) > MAX_FILE_CHARS:
                 continue
             a = {text.count("\n", 0, m.start()): m for m in before.finditer(text)}

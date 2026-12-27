@@ -1,8 +1,12 @@
 """#12170 follow-up: a lock being created is no site in dart / scala / groovy / objective-c, and removing an element is a write."""
 
+import sys
+from pathlib import Path
+
 import pytest
 
-from tests.tools.family_planted_runner import run_snippet
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from tests.tools.family_planted_runner import run_snippet  # noqa: E402
 
 WRAP = {
     "php": "<?php\nfunction f() {\n  %s\n}\n",

@@ -402,6 +402,16 @@
     "precision": 0.989,
     "recall": 1.0,
     "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 8816,
+    "n_family": 5368,
+    "n_oracle": 5368,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "cpp": {
@@ -1428,6 +1438,16 @@
    "panics_and_aborts": {
     "corpus": "language-crucible v1.9.0",
     "functions": 8,
+    "n_family": 2,
+    "n_oracle": 2,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6,
     "n_family": 2,
     "n_oracle": 2,
     "pinned": true,

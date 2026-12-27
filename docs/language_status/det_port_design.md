@@ -639,7 +639,7 @@ scratch on 31 scenarios, 88 of 88 events ([benchmark](../benchmarks/det-refine-c
 scratch, with no build reused: 54 scenarios, 156 of 156 events equal. Examples: `docs/benchmarks/det-refine-cbact02c/`,
 `docs/benchmarks/det-refine-coactupc/`.
 
-**B3 -- typed state** (`det_port.py --typed`, no model). WORKING-STORAGE items become Java fields of their own type
+**B3 -- typed state** (`det_port.py`, default; no model). WORKING-STORAGE items become Java fields of their own type
 instead of views on byte storage: PIC X(n) a `String` of n characters, a binary integer a `long`, a zoned or packed
 number a `BigDecimal`. Candidates are named elementary items under no OCCURS, no REDEFINES at, above or over them,
 not JUSTIFIED, their name unique. Every use then has a typed form or none:
@@ -686,7 +686,13 @@ SENTINEL's ×0.44 comes from dropping byte storage altogether, which a byte-leve
 proves every case the byte form proves -- all 51 cases translated `--typed`: 49 proven, the 2 KNOWN_UNPROVEN differ
 as before -- across CardDemo, CBSA and GenApp, Db2 included. 1,427 items become plain `String` / `long` /
 `BigDecimal` fields, each with its COBOL name and picture as a comment (`private long f97_APPL_RESULT;  // APPL-RESULT
-PIC S9(9) BINARY`), at +1.0% code lines. `--groups` stays opt-in (+10.7%).
+PIC S9(9) BINARY`), at +1.0% code lines.
+
+**Typed groups are the default too** (`det_port.py` and `port_runner`, #10822; `--no-groups` for standalone items
+only). Items inside a group the program also uses whole become typed fields, and the group's bytes are synced around
+each whole-group use. It trades code lines (+10.7% as measured in 2026-10, before the #10822 slices) for typed data:
+86.6% of the data items the burned estates use are typed. The Python API (`program.translate`) keeps both off unless
+asked.
 
 | 49 programs, each program's service file | COBOL | before #4202 | #4202 | + `initialState()` |
 |---|---|---|---|---|

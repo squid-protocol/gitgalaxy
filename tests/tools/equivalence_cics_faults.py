@@ -511,7 +511,8 @@ DLI_SCHD_STATUSES = ("TC",)
 
 def dli_fault_lines(case: dict[str, Any], sc: dict[str, Any]) -> list[str]:
     """A scenario's `dli_faults` [{"op", "nth", "status"}] as ggdli.c reads them (`FUNCTION NTH STATUS`) and DetDli
-    (`# DLI FUNCTION NTH STATUS`, minus the `# DLI `). A planned call is not performed: DIBSTAT answers the status."""
+    (`# DLI FUNCTION NTH STATUS`, minus the `# DLI `). A planned call is not performed: DIBSTAT answers the status; but a
+    planned FW (a warning) is performed and then answers FW in place of a blank status."""
     import equivalence  # noqa: PLC0415 -- it imports this module
 
     plan = sc.get("dli_faults") or []
@@ -521,11 +522,12 @@ def dli_fault_lines(case: dict[str, Any], sc: dict[str, Any]) -> list[str]:
     out = []
     for f in plan:
         op, status, nth = f.get("op"), str(f.get("status")), f.get("nth", 1)
-        ok = status in (DLI_SCHD_STATUSES if op == "SCHD" else equivalence.DLI_FAULT_STATUSES)
+        ok = status in DLI_SCHD_STATUSES if op == "SCHD" else equivalence.dli_fault_ok(str(op), status)
         if op not in ops or not ok or not (nth == "*" or (isinstance(nth, int) and nth >= 1)):
             raise ec.Unsupported(
                 f"scenario {sc.get('name')}: dli_fault {f}: op {'/'.join(ops)} (SCHD: {'/'.join(DLI_SCHD_STATUSES)}; "
-                f"else {'/'.join(equivalence.DLI_FAULT_STATUSES)}), nth >= 1 or *"
+                f"else {'/'.join(equivalence.DLI_FAULT_STATUSES)}; {'/'.join(equivalence.DLI_WARNING_STATUSES)} on "
+                f"{'/'.join(equivalence.DLI_WARNING_FUNCTIONS)}), nth >= 1 or *"
             )
         out.append(f"{op} {nth} {status}")
     return out

@@ -1232,10 +1232,10 @@
       "cpp/godot/variant.h": 0
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 0,
+      "cpp/mlir/flatbuffer_export.cc": 9,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
-      "cpp/mlir/mlir_graph_optimization_pass.cc": 0,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 26,
       "cpp/mlir/stablehlo.cc": 0,
       "cpp/mlir/tf_mlir_opt_main.cc": 0,
       "cpp/mlir/tf_tfl_translate.cc": 0
@@ -1348,7 +1348,7 @@
       "csharp/roslyn/LanguageParser.cs": 0,
       "csharp/roslyn/License.txt": 0,
       "csharp/roslyn/MethodCompiler.cs": 0,
-      "csharp/roslyn/Workspace.cs": 0
+      "csharp/roslyn/Workspace.cs": 3
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
@@ -1517,7 +1517,7 @@
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": 0,
       "dockerfile/moby/builder/remotecontext/detect.go": 0,
-      "dockerfile/moby/builder/remotecontext/detect_test.go": 0,
+      "dockerfile/moby/builder/remotecontext/detect_test.go": 1,
       "dockerfile/moby/builder/remotecontext/filehash.go": 0,
       "dockerfile/moby/builder/remotecontext/git.go": 0,
       "dockerfile/moby/builder/remotecontext/lazycontext.go": 0,
@@ -1744,7 +1744,7 @@
     },
     "go/core": {
       "go/core/PATENTS": 0,
-      "go/core/main.go": 0,
+      "go/core/main.go": 4,
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
@@ -1757,11 +1757,11 @@
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 0,
-      "go/kubernetes/generic.go": 8,
+      "go/kubernetes/generic.go": 9,
       "go/kubernetes/kubelet.go": 1,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 58,
-      "go/kubernetes/replica_set.go": 5,
+      "go/kubernetes/proxier.go": 66,
+      "go/kubernetes/replica_set.go": 6,
       "go/kubernetes/scheduler.go": 1
     },
     "go/kubernetes_kubectl_tls": {
@@ -2683,7 +2683,7 @@
       "kotlin/okhttp/OkHttp.android.kt": 0,
       "kotlin/okhttp/OkHttp.jvm.kt": 0,
       "kotlin/okhttp/OkHttp.kt": 0,
-      "kotlin/okhttp/build.gradle.kts": 0
+      "kotlin/okhttp/build.gradle.kts": 2
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0,
@@ -3297,13 +3297,13 @@
       "php/laravel_validation_rules/LICENSE.md": 0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 0,
+      "php/magento2/AbstractBlock.php": 1,
       "php/magento2/AbstractModel.php": 0,
       "php/magento2/Application.php": 0,
       "php/magento2/Http.php": 0,
       "php/magento2/Interceptor.php": 0,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 0,
+      "php/magento2/Mysql.php": 2,
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
@@ -4067,7 +4067,7 @@
       "rust/bevy/bevy_ecs_macros.rs": 0,
       "rust/bevy/bevy_ecs_query.rs": 0,
       "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 6,
+      "rust/bevy/bevy_ecs_world.rs": 7,
       "rust/bevy/bevy_reflect_path.rs": 0,
       "rust/bevy/bevy_render_phase.rs": 0,
       "rust/bevy/bevy_schedule_graph.rs": 0
@@ -4115,7 +4115,7 @@
       "rust/tokio/builder.rs": 0,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 0,
+      "rust/tokio/interval.rs": 1,
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
@@ -4719,11 +4719,11 @@
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 0
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 38,
-      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 1,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 16,
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 0,
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 0,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 2,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": 0,
@@ -4873,9 +4873,9 @@
       "typescript/playwright/SECURITY.md": 0,
       "typescript/playwright/SUPPORT.md": 0,
       "typescript/playwright/api.ts": 0,
-      "typescript/playwright/bidiConnection.ts": 0,
+      "typescript/playwright/bidiConnection.ts": 1,
       "typescript/playwright/connection.ts": 0,
-      "typescript/playwright/crConnection.ts": 0,
+      "typescript/playwright/crConnection.ts": 1,
       "typescript/playwright/dispatcher.ts": 0,
       "typescript/playwright/frames.ts": 0,
       "typescript/playwright/protocol.ts": 0

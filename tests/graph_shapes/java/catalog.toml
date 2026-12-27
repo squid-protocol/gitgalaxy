@@ -115,6 +115,49 @@ expect = []
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
 
 [[case]]
+id = "IMP-JV-012"
+kind = "import"
+title = "two imports on one line"
+shape = "import:decl"
+status = "supported"
+expect = ["app/Main.java -> demo/A.java", "app/Main.java -> demo/B.java"]
+[case.files]
+"app/Main.java" = '''
+package app;
+import demo.A; import demo.B;
+public class Main {}
+'''
+"demo/A.java" = '''
+package demo;
+public class A {}
+'''
+"demo/B.java" = '''
+package demo;
+public class B {}
+'''
+
+[[case]]
+id = "IMP-JV-013"
+kind = "import"
+title = "import text after a semicolon in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = '''
+package app;
+public class Main { String s = "x; import demo.A;"; }
+'''
+"demo/A.java" = '''
+package demo;
+public class A {}
+'''
+"demo/B.java" = '''
+package demo;
+public class B {}
+'''
+
+[[case]]
 id = "CALL-JV-001"
 kind = "call"
 title = "unqualified call of a method in the same class"

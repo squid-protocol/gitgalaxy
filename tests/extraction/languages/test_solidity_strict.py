@@ -202,6 +202,15 @@ def test_solidity_import_dependency_capture():
     assert "@openzeppelin/contracts/token/ERC20/IERC20.sol" in m2.groups()
 
 
+def test_solidity_import_after_another_statement_on_one_line():
+    """#10715: the second `import` of a line is captured, and `import` text mid-statement is not."""
+    pattern = SOLIDITY_RULES["_dependency_capture"]
+    line = 'import "./A.sol"; import {B} from "./B.sol";contract C {} import * as D from "./D.sol";'
+    assert [m.group(1) for m in pattern.finditer(line)] == ["./A.sol", "./B.sol", "./D.sol"]
+    assert len(SOLIDITY_RULES["import"].findall(line)) == 3
+    assert pattern.search('uint x = y import "./A.sol";') is None
+
+
 def test_solidity_ipc_rpc_bridges_boundary_regressions():
     """
     Regression test for 2 real bugs found inside the shared \\b(...)\\b

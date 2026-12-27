@@ -958,7 +958,8 @@ static void status(Pcb *p, const char *st) { memcpy(p->mask + 10, st, 2); }
 /* #5857: DL/I status faults, the twin of DetDli.planned. GGDLI_FAULTS names a plan file, one fault per line:
  *     <FUNCTION> <NTH> <STATUS>        e.g.  GNP 3 AM        (NTH `*`: every call)
  * FUNCTION is GU GN GNP ISRT REPL or DLET (a get-hold counts as its get), CHKP, or (#5233) SCHD; every call of it counts, whether or
- * not it faults. The planned call is NOT performed: the PCB (DIBSTAT for CHKP) answers the status. Each fault that
+ * not it faults. The planned call is NOT performed: the PCB (DIBSTAT for CHKP) answers the status, except FW (a warning), which
+ * is performed and then answers FW in place of a blank status. Each fault that
  * fires is appended to GGDLI_FAULTS_LOG as `DLI <FUNCTION> <NTH> <STATUS>`. */
 static const char *planned_dli(const char *fn) {
     typedef struct { char fn[5]; int nth; char st[3]; int seen; } Fault;
@@ -1599,7 +1600,7 @@ static void tm_call(Pcb *p, const char *fn, P *args, int n) {
     status(p, "AD");
 }
 
-static int do_call(P *args, int n) {
+static int do_call_run(P *args, int n, int *fw) {
     load();
     if (n < 2) refuse("a call with fewer than a function and a PCB");
     Pcb *p = find_pcb(args[1]);
@@ -1626,6 +1627,10 @@ static int do_call(P *args, int n) {
     int known = 0;
     for (int i = 0; KNOWN[i]; i++) known |= !strcmp(fn, KNOWN[i]);
     const char *fault = known ? planned_dli(fn) : NULL;
+    if (fault && !strcmp(fault, "FW")) { /* a warning: the call is performed, then answers FW in place of blank (do_call) */
+        *fw = 1;
+        fault = NULL;
+    }
     if (fault) {
         status(p, fault);
         return 0;
@@ -1669,6 +1674,19 @@ static int do_call(P *args, int n) {
         }
     }
     return 0;
+}
+
+/* FW (IBM, EXEC DLI Commands for CICS and IMS, DIB status codes: "More buffer space is required than normally allowed") is
+ * a warning, not a failure: the planned call runs as it would, and a call that answered blank answers FW instead. A call
+ * that answered anything else (GE, GB, ...) keeps its own status. ASSUMPTION (register I5): the command completed. */
+static int do_call(P *args, int n) {
+    int fw = 0;
+    int r = do_call_run(args, n, &fw);
+    if (fw) {
+        Pcb *p = find_pcb(args[1]);
+        if (!memcmp(p->mask + 10, "  ", 2)) status(p, "FW");
+    }
+    return r;
 }
 
 int CBLTDLI(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15,

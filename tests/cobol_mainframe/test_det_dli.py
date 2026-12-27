@@ -3668,6 +3668,51 @@ def test_detdli_a_planned_schd_tc_leaves_the_psb_scheduled(tmp_path, plan, expec
 
 
 @pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+@pytest.mark.parametrize(
+    ("key", "expect"),
+    [
+        # FW is a warning: the call is performed (the segment is read) and answers FW in place of a blank; the next GU is plain
+        ("D200", ["[FWD200OPS             ]", "[  D200OPS             ]"]),
+        # a call that earned its own status keeps it: FW does not replace GE, and the planned call still counts as used
+        ("D999", ["[GE]", "[GE]"]),
+    ],
+)
+def test_detdli_a_planned_fw_performs_the_call_and_warns_only_in_place_of_blank(tmp_path, key, expect):
+    """#11193: IBM (EXEC DLI Commands for CICS and IMS, DIB status codes) returns FW, 'more buffer space is required than
+    normally allowed', for GU GN GNP DLET REPL ISRT. It is a warning, so a planned FW is performed; ASSUMPTION (register I5)."""
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    _stage(tmp_path / "dli")
+    (tmp_path / "plan.txt").write_text("# DLI GU 1 FW\n")
+    src = tmp_path / "src"
+    for rel, text in P.runtime_files("t", batch=False).items():
+        if not rel.startswith(("cobolrt/cics/", "cobolrt/sql/")):
+            (src / "t" / rel).parent.mkdir(parents=True, exist_ok=True)
+            (src / "t" / rel).write_text(text)
+    d = "t.cobolrt.dli.DetDli"
+    k = f'{d}.ssa("DEPT", "DEPTNO", "EQ", v)'
+    steps = [
+        f'{d}.schedule("LVLPSB", true); v.storage().bytes = "{key}".getBytes();',
+        f'p({d}.get("GU", 1, into, {k}) + new String(st.bytes, 0, 20).substring(0, {20 if key == "D200" else 0}));',
+        f'p({d}.get("GU", 1, into, {k}) + new String(st.bytes, 0, 20).substring(0, {20 if key == "D200" else 0}));',
+    ]  # fmt: skip
+    setup = ("t.cobolrt.Storage st = new t.cobolrt.Storage(64); t.cobolrt.Field into = t.cobolrt.Field.group(st, 0, 20); "
+             "t.cobolrt.Storage vs = new t.cobolrt.Storage(4); "
+             "t.cobolrt.Field v = t.cobolrt.Field.alphanumeric(vs, 0, 4, false); ")  # fmt: skip
+    (src / "Main.java").write_text(
+        'public class Main { static void p(String s) { System.out.println("[" + s + "]"); } '
+        f"public static void main(String[] a) {{ {setup}{' '.join(steps)} }} }}\n"
+    )
+    jdk = _jdk()
+    javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"),  # noqa: S603
+                    *map(str, src.rglob("*.java"))], check=True)  # fmt: skip
+    out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", f"-Dgitgalaxy.dli.dir={tmp_path / 'dli'}",  # noqa: S603
+                          f"-Dgitgalaxy.faults.plan={tmp_path / 'plan.txt'}", "-cp", str(tmp_path / "classes"),
+                          "Main"], capture_output=True, check=True).stdout.decode("utf-8").splitlines()  # fmt: skip
+    assert out == expect
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
 def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_number(tmp_path):
     """ISRT of a root and of a child under a qualified parent (blank), a duplicate (II), a missing parent (GE), a
     PROCOPT G PCB (AM); REPL after a get-hold (blank, the segment changed), with no hold (DJ), with the key changed

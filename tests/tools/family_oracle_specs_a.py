@@ -1497,6 +1497,7 @@ class OracleA(TreeSitterOracle):
                     add("pointer", token)
                 for token in fots._mutation_sites(lang, node):
                     add("mutation", token)
+            if lang in ("csharp", "kotlin", "swift", "scala"):
                 for token in fots._encapsulation_sites(lang, node):
                     add("encapsulation", token)
             if lang in ("kotlin", "swift", "scala"):

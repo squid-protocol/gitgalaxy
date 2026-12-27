@@ -25,6 +25,20 @@
    "set_sha256": "20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88",
    "pr": 12283,
    "note": "Wave-1 rules as on main, no rule change. 1 of 48 lookalikes counted. The answer files also hold debug_prints and io; only the telemetry items were scored and committed. Set hash is over the two whole answer files, joined."
+  },
+  {
+   "id": "telemetry-hidden-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 46,
+   "total": 53,
+   "old_found": 20,
+   "old_total": 53,
+   "rules_sha": "1da065070b",
+   "set_sha256": "4099b04b7a845a88992ec2393aa4d8a2daa7a05e2f81a379482f3b6c00060e48",
+   "pr": 12293,
+   "note": "Lookalikes left alone 48/48 (old 47/48). Hidden pair written by the same blind author before the 12-27 rulings, sealed until the rules were frozen. The answer files also hold two neighbouring families; only this family's items were scored and committed, set hash is over the two whole answer files, joined. Old rules = origin/main fbfc86785d. A second pass after the look is in the same PR and is not counted here."
   }
  ],
  "cells": {

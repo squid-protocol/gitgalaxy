@@ -575,7 +575,7 @@ def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
         if lang == "dart":  # only these dart readings have been reviewed (#11125)
-            assert columns == {"def_test", "def_freeze_hits", "state_flux"}
+            assert columns == {"def_test", "def_freeze_hits", "state_flux", "def_encapsulation"}
             continue
         if lang in (
             "ada",
@@ -590,7 +590,8 @@ def test_every_spec_lists_families_the_tool_can_score():
             "solidity",
             "tcl",
         ):  # freeze and state mutation (#11125)
-            assert columns == {"def_freeze_hits", "state_flux"}
+            extra = {"def_encapsulation"} if lang in ("apex", "objective-c", "solidity") else set()
+            assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 

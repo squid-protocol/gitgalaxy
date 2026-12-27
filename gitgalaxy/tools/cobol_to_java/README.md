@@ -125,8 +125,8 @@ The `det` path runs locally and calls no model. `gitgalaxy assess` ([`gitgalaxy/
    the migration worklist (`migration_worklist.md`). It never guesses. Each program with business
    logic gets a porting ticket (`ai_agent_jobs/<PROGRAM>_port_ticket.md`).
 3. **Port (`port_runner run` / `refine` / `submit`).** `run` sends a ticket to the backend named by `--backend`, which is required and has no default:
-   - **The deterministic translator** (`--backend det --source-root ESTATE [--style structured] [--typed]`) uses
-     no model. It translates the statements the burned estates use into calls against `cobolrt`. It records which
+   - **The deterministic translator** (`--backend det --source-root ESTATE [--style structured] [--no-typed] [--no-groups]`) uses
+     no model. Typed state, group items included, is its default. It translates the statements the burned estates use into calls against `cobolrt`. It records which
      paragraph each method came from (`/** <PARAGRAPH>. */` Javadoc, `translation.paragraph_methods` in the event log).
      It never inlines or drops a paragraph, in `dispatch` or `structured` style, and a `*-EXIT` stub keeps its method
      (`tests/cobol_mainframe/test_det_paragraph_provenance_8488.py`). A merged method in a downstream port comes from

@@ -21,6 +21,52 @@
    "reason": "WS-VARIABLES' first byte is WS-PGMNAME, which the port keeps as a typed Java field (initialState sets it to 'COADM01C'); the image byte is never read"
   },
   {
+   "id": "1a845b7bc9",
+   "op": "LIT",
+   "line": 89,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 600 of the 32769-byte DFHCOMMAREA linkage image; COADM01C moves only DFHCOMMAREA(1:EIBCALEN) into the 160-byte common area, which never reaches this far",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
+   "id": "6dbb7ef6fc",
+   "op": "LIT",
+   "line": 106,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 5700 of the 32769-byte DFHCOMMAREA linkage image; the admin menu reads no linkage byte past CARDDEMO-COMMAREA, leaving this one unread",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
    "id": "478e13d484",
    "op": "LIT",
    "line": 107,
@@ -31,6 +77,29 @@
    "tried": [
     "attack-image-full-commarea",
     "attack-image-option-2"
+   ]
+  },
+  {
+   "id": "213ea76945",
+   "op": "LIT",
+   "line": 117,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 9000 of the 32769-byte DFHCOMMAREA linkage image; it is outside the 160 bytes the single MOVE from the linkage area can keep",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
    ]
   },
   {
@@ -60,6 +129,29 @@
    ]
   },
   {
+   "id": "f40db2a6a3",
+   "op": "LIT",
+   "line": 140,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 15900 of the 32769-byte DFHCOMMAREA linkage image; the program hands CARDDEMO-COMMAREA, not DFHCOMMAREA, to RETURN and XCTL, so the byte never leaves",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
    "id": "838354215e",
    "op": "LIT",
    "line": 143,
@@ -83,6 +175,29 @@
    "tried": [
     "attack-image-full-commarea",
     "attack-image-option-2"
+   ]
+  },
+  {
+   "id": "526884a969",
+   "op": "LIT",
+   "line": 144,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 17100 of the 32769-byte DFHCOMMAREA linkage image; with no statement naming that position, a space there and an asterisk there behave alike",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
    ]
   },
   {
@@ -263,6 +378,31 @@
    "reason": "EIBAID one byte on (27): runTask moves the AID into the same Field the EVALUATE reads, and nothing else reads or writes byte 26 or 27 (EIBRCODE)"
   },
   {
+   "id": "ecdc2d458a",
+   "op": "DEL",
+   "line": 440,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS); */",
+   "verdict": "equivalent",
+   "reason": "the only STRING into WS-MESSAGE writes the same not-installed text each time over a buffer that starts as spaces, so skipping the pack of a just-blanked message leaves identical bytes",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm",
+    "send-map-invreq-adm",
+    "send-map-tsioerr-adm"
+   ]
+  },
+  {
    "id": "1cf3fa160e",
    "op": "ROR",
    "line": 462,
@@ -281,6 +421,52 @@
    "reason": "paragraph() is reached only through condition(label) with a HANDLE CONDITION label, and every label COADM01C names is in PARAGRAPHS, so the lookup never misses"
   },
   {
+   "id": "93bbb87fc6",
+   "op": "CON",
+   "line": 475,
+   "before": "java.util.Map.entry(\"BUILD-MENU-OPTIONS\", 6),",
+   "after": "java.util.Map.entry(\"BUILD-MENU-OPTIONS\", 7),",
+   "verdict": "equivalent",
+   "reason": "the paragraph table is consulted only to resolve a HANDLE ABEND label, and COADM01C declares none, so BUILD-MENU-OPTIONS' number is unused",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
+   "id": "28f682f6cd",
+   "op": "LIT",
+   "line": 476,
+   "before": "java.util.Map.entry(\"POPULATE-HEADER-INFO\", 5),",
+   "after": "java.util.Map.entry(\"XOPULATE-HEADER-INFO\", 5),",
+   "verdict": "equivalent",
+   "reason": "POPULATE-HEADER-INFO is never looked up by name: its only callers PERFORM it by number and no HANDLE names it",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
    "id": "7623f132b4",
    "op": "AOR",
    "line": 500,
@@ -288,6 +474,29 @@
    "after": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base - 0, 4, false), CS);",
    "verdict": "equivalent",
    "reason": "base + 0 and base - 0 are the same offset"
+  },
+  {
+   "id": "97c7e66e4c",
+   "op": "AOR",
+   "line": 516,
+   "before": "d.setCdemoFromTranid(Cobol.text(Field.alphanumeric(s, base + 0, 4, false), CS));",
+   "after": "d.setCdemoFromTranid(Cobol.text(Field.alphanumeric(s, base - 0, 4, false), CS));",
+   "verdict": "equivalent",
+   "reason": "base plus zero and base minus zero are the same offset",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
   },
   {
    "id": "2526e77a8a",
@@ -315,6 +524,52 @@
    "after": "/* f7_WS_RESP_CD = 0L; */",
    "verdict": "equivalent",
    "reason": "WS-RESP-CD is VALUE ZEROS, written by RECEIVE's RESP before any read, and never read by COADM01C"
+  },
+  {
+   "id": "283453f5b1",
+   "op": "LIT",
+   "line": 586,
+   "before": "f349_CCDA_MSG_THANK_YOU = \"Thank you for using CardDemo application...       \";",
+   "after": "f349_CCDA_MSG_THANK_YOU = \"Xhank you for using CardDemo application...       \";",
+   "verdict": "equivalent",
+   "reason": "CCDA-MSG-THANK-YOU is copied in with the message copybook and COADM01C never moves or tests it",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
+   "id": "a14607422e",
+   "op": "LIT",
+   "line": 589,
+   "before": "f353_SEC_USR_FNAME = \"                    \";",
+   "after": "f353_SEC_USR_FNAME = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FNAME gets an initial value and no admin-menu statement reads it",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
   },
   {
    "id": "54ab2aa12f",
@@ -353,6 +608,29 @@
    "reason": "COADM01C never reads EIBDATE / EIBTIME (the header date and time come from FUNCTION CURRENT-DATE), so EIBTIME cannot show"
   },
   {
+   "id": "5e780cd648",
+   "op": "LIT",
+   "line": 632,
+   "before": "case \"MSRE\" -> Cobol.move(f365_DFHMSRE, f474_EIBAID, CS);",
+   "after": "case \"XSRE\" -> Cobol.move(f365_DFHMSRE, f474_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "the MSRE attention byte is compared with nothing: the EVALUATE names DFHENTER and DFHPF3, all else is invalid",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
    "id": "70d2c7d787",
    "op": "AOR",
    "line": 632,
@@ -380,6 +658,29 @@
    "reason": "an OPID key no longer sets EIBAID, which keeps its initial byte (a space); COADM01C tests EIBAID only against DFHENTER and DFHPF3, so a space takes WHEN OTHER exactly as OPID does"
   },
   {
+   "id": "5ec9ed82de",
+   "op": "LIT",
+   "line": 646,
+   "before": "case \"PF9\" -> Cobol.move(f379_DFHPF9, f474_EIBAID, CS);",
+   "after": "case \"XF9\" -> Cobol.move(f379_DFHPF9, f474_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "PF9 falls to WHEN OTHER under any label, because the admin menu looks for Enter and PF3 alone",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
    "id": "0d344ce325",
    "op": "CON",
    "line": 649,
@@ -400,6 +701,29 @@
    "after": "case \"XF4\" -> Cobol.move(f374_DFHPF4, f474_EIBAID, CS);",
    "verdict": "equivalent",
    "reason": "a PF4 key no longer sets EIBAID, which keeps its initial byte (a space); COADM01C tests EIBAID only against DFHENTER and DFHPF3, so a space takes WHEN OTHER exactly as PF4 does"
+  },
+  {
+   "id": "0d52f458e3",
+   "op": "LIT",
+   "line": 660,
+   "before": "case \"PF23\" -> Cobol.move(f393_DFHPF23, f474_EIBAID, CS);",
+   "after": "case \"XF23\" -> Cobol.move(f393_DFHPF23, f474_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "a PF23 value renamed changes no comparison; neither WHEN in MAIN-PARA mentions it",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
   },
   {
    "id": "6fadb9f7af",
@@ -470,6 +794,29 @@
    "reason": "COADM01C reads DFHCOMMAREA only as DFHCOMMAREA(1:EIBCALEN) (COADM01C.cbl line 90), so whether the port narrows DFHCOMMAREA to EIBCALEN bytes for a short exact COMMAREA (X23) is unobservable: no reference past EIBCALEN exists to refuse, and the typed COMMAREA the program returns and XCTLs comes from CARDDEMO-COMMAREA. The short-commarea-146 and -159 scenarios reach the branch and agree with the un-narrowed and guard-flipped forms."
   },
   {
+   "id": "6f48f95fd1",
+   "op": "ROR",
+   "line": 706,
+   "before": "return read != null ? read : answer;",
+   "after": "return read == null ? read : answer;",
+   "verdict": "unreachable",
+   "reason": "the guarded call reads a returned byte array, but COADM01C's RETURN passes its COMMAREA record, never raw bytes",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
    "id": "d234a6b495",
    "op": "ROR",
    "line": 738,
@@ -536,6 +883,29 @@
    "reason": "the scan over outer PERFORMs iterates only when a paragraph that is not its range's last returns inside a nested PERFORM; COADM01C's PERFORMs each name one paragraph (from == thru), MAIN-PARA (runTask's 0-7) always ends in RETURN / XCTL, and the GO TO into PGMIDERR-ERR-PARA ends in its RETURN, so the scan never iterates"
   },
   {
+   "id": "e0bf96daa1",
+   "op": "CON",
+   "line": 889,
+   "before": "if (DetCics.resp(xr1) != 0) {",
+   "after": "if (DetCics.resp(xr1) != 1) {",
+   "verdict": "equivalent",
+   "reason": "a successful XCTL never comes back and IBM lists no XCTL condition with RESP 1, so every response that arrives differs from 0 and from 1 alike",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
    "id": "159b74c122",
    "op": "DEL",
    "line": 903,
@@ -584,6 +954,31 @@
    "after": "Cobol.store(f11_WS_IDX, Cobol.receiverNum(f11_WS_IDX, CS).subtract(DM1), false, CS);",
    "verdict": "equivalent",
    "reason": "Stepping WS-IDX up instead of down: with OPTIONI byte 2 blank the mutant reads past OPTIONI into ERRMSGL (a halfword whose high byte is low-values, not a space), so the loop stops at index 3; OPTIONI(1:3) moved into the PIC X(2) WS-OPTION-X truncates to the same two bytes the original gets."
+  },
+  {
+   "id": "3294c9b5fe",
+   "op": "NEG",
+   "line": 986,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "a failing SEND MAP has no RESP and the only HANDLE CONDITION is PGMIDERR, which SEND MAP does not raise, so condition() abends and the test after it never runs",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm",
+    "send-map-invreq-adm",
+    "send-map-tsioerr-adm"
+   ]
   },
   {
    "id": "b1d2a7d0cc",
@@ -671,6 +1066,52 @@
    "reason": "OPTN001 menu title unpack: typed OPTN001 is unpacked into f104_OPTN001I, but COADM01C is a menu screen where menu option titles are never read by the program",
    "tried": [
     "attack-adminmenu-option-empty"
+   ]
+  },
+  {
+   "id": "cca75f77c9",
+   "op": "ROR",
+   "line": 1135,
+   "before": "} else if ((f11_WS_IDX == 8L)) {",
+   "after": "} else if ((f11_WS_IDX != 8L)) {",
+   "verdict": "unreachable",
+   "reason": "the chain reaches the WS-IDX = 8 test only for an index no earlier branch matched, and the loop stops at CDEMO-ADMIN-OPT-COUNT, which is 6",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
+   ]
+  },
+  {
+   "id": "daa0a82962",
+   "op": "DEL",
+   "line": 1137,
+   "before": "Cobol.move(f12_WS_ADMIN_OPT_TXT, f268_OPTN008O, CS);",
+   "after": "/* Cobol.move(f12_WS_ADMIN_OPT_TXT, f268_OPTN008O, CS); */",
+   "verdict": "unreachable",
+   "reason": "OPTN008O is filled for the eighth option, and CDEMO-ADMIN-OPT-COUNT of 6 ends the PERFORM VARYING before index 8",
+   "tried": [
+    "bad-option-typed-errmsg",
+    "bad-option-typed-optn007",
+    "clear-key-full-title-adm",
+    "dto-entry-first-adm",
+    "option-trailing-blank-2",
+    "option-xctl-invreq",
+    "other-key-typed-optn011",
+    "pf1-key-errmsg",
+    "pf23-key",
+    "pf9-key-again",
+    "plain-entry-first",
+    "receive-invreq-adm"
    ]
   },
   {

@@ -55,7 +55,7 @@
 <rect x="142.1" y="150.4" width="9.2" height="131.6" rx="2" fill="#4f9be8"><title>call:chained+in-callback: 184,383 uses in 162 repos (chained-call); Supported; CALL-JS-040</title></rect>
 <rect x="153.2" y="153.1" width="9.2" height="128.9" rx="2" fill="#4f9be8"><title>call:name+in-callback+multiline: 142,989 uses in 133 repos (bare-name-call); Supported; CALL-JS-039</title></rect>
 <rect x="164.4" y="154.5" width="9.2" height="127.5" rx="2" fill="#4f9be8"><title>call:attribute+in-callback+name-argument: 125,321 uses in 240 repos (receiver-qualified-call); Supported; CALL-JS-042</title></rect>
-<rect x="175.5" y="155.0" width="9.2" height="127.0" rx="2" fill="#4f9be8"><title>call:dotted-attribute: 120,538 uses in 234 repos (receiver-qualified-call); Supported; CALL-JS-154, CALL-JS-156, CALL-JS-167, CALL-JS-168, IMP-JS-053</title></rect>
+<rect x="175.5" y="155.0" width="9.2" height="127.0" rx="2" fill="#4f9be8"><title>call:dotted-attribute: 120,538 uses in 234 repos (receiver-qualified-call); Supported; CALL-JS-154, CALL-JS-156, CALL-JS-167, CALL-JS-168, CALL-JS-203, IMP-JS-053</title></rect>
 <rect x="186.7" y="155.2" width="9.2" height="126.8" rx="2" fill="#4f9be8"><title>call:name+multiline: 118,308 uses in 203 repos (bare-name-call); Supported; CALL-JS-124</title></rect>
 <rect x="197.8" y="156.6" width="9.2" height="125.4" rx="2" fill="#4f9be8"><title>new:name: 103,566 uses in 248 repos (constructor-call); Supported; CALL-JS-013, IMP-JS-055</title></rect>
 <rect x="209.0" y="156.9" width="9.2" height="125.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+name-argument: 101,341 uses in 220 repos (receiver-qualified-call); Untested</title></rect>

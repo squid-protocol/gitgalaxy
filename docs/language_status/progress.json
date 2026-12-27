@@ -1,5 +1,5 @@
 {
- "commit": "ccf08c24a",
+ "commit": "fb97ab208",
  "components": {
   "capabilities": {
    "groups": [
@@ -896,7 +896,7 @@
      "closed": 30,
      "closed_caught": 5815,
      "closed_survived": 4163,
-     "equivalent": 5837,
+     "equivalent": 5840,
      "l5": 30,
      "measured": 42,
      "mutants": 74303,
@@ -906,7 +906,7 @@
      "sampled": 14320,
      "sampled_pct": 19.3,
      "survived": 5754,
-     "unreachable": 625
+     "unreachable": 624
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3323,
@@ -1035,7 +1035,7 @@
     "closed": 44,
     "closed_caught": 7447,
     "closed_survived": 5830,
-    "equivalent": 13463,
+    "equivalent": 13466,
     "l5": 44,
     "measured": 92,
     "mutants": 136980,
@@ -1045,7 +1045,7 @@
     "sampled": 39636,
     "sampled_pct": 28.9,
     "survived": 19857,
-    "unreachable": 1958
+    "unreachable": 1957
    }
   },
   "mutation": {
@@ -1361,7 +1361,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T03:39:35Z",
+  "as_of": "2026-12-27T04:58:27Z",
   "core": {
    "closed": 305,
    "open": 60,
@@ -1716,9 +1716,9 @@
    {
     "closed": 0,
     "number": 50,
-    "open": 46,
+    "open": 47,
     "title": "Vocabulary Depth \ud83d\udcda \u2014 Do Keyword Rules Find Every Form Their Contracts Name?",
-    "total": 46
+    "total": 47
    }
   ],
   "sweep": {

@@ -6,15 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 1078 | 5,201,523 | supported 77.1%, partly supported 6.2%, out of contract 0.3%, untested 16.4% |
+| calls | 1078 | 5,201,523 | supported 79.5%, partly supported 3.8%, out of contract 0.3%, untested 16.4% |
 | imports | 247 | 624,201 | supported 44.6%, untested 55.4% |
 
 ![typescript](typescript.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-TS-180, CALL-TS-204, CALL-TS-216, CALL-TS-278 (`call:name`, `call:dotted-attribute+in-callback`, `call:dotted-attribute+multiline` and 1 more) (2.7% of its calls, score 0.152)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+in-callback+name-argument`, `call:name+await+in-callback+name-argument`, `call:name+await` and 2 more) (5.2% of its calls, score 0.015)
+- calls: #11127: CALL-TS-278 (`call:name`) (0.8% of its calls, score 0.047)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+in-callback+name-argument`, `call:name+await+in-callback+name-argument`, `call:name+await` and 2 more) (5.2% of its calls, score 0.005)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:static+named+package+type`, `import:static+named+parent` and 2 more) (27.8% of its imports, score 0.000)
 
 ## Known gaps by uses
@@ -22,9 +22,6 @@
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:name` | 198,059 | 99 | Partly supported | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092, CALL-TS-093, CALL-TS-112, CALL-TS-113, CALL-TS-123, CALL-TS-126, CALL-TS-138, CALL-TS-139, CALL-TS-143, CALL-TS-144, CALL-TS-146, CALL-TS-147, CALL-TS-151, CALL-TS-152, CALL-TS-153, CALL-TS-154, CALL-TS-155, CALL-TS-158, CALL-TS-159, CALL-TS-160, CALL-TS-161, CALL-TS-162, CALL-TS-163, CALL-TS-164, CALL-TS-165, CALL-TS-166, CALL-TS-167, CALL-TS-168, CALL-TS-169, CALL-TS-170, CALL-TS-171, CALL-TS-172, CALL-TS-173, CALL-TS-174, CALL-TS-189, CALL-TS-190, CALL-TS-191, CALL-TS-240, CALL-TS-241, CALL-TS-242, CALL-TS-243, CALL-TS-244, CALL-TS-245, CALL-TS-246, CALL-TS-247, CALL-TS-250, CALL-TS-251, CALL-TS-252, CALL-TS-253, CALL-TS-254, CALL-TS-255, CALL-TS-257, CALL-TS-258, CALL-TS-259, CALL-TS-260, CALL-TS-261, CALL-TS-262, CALL-TS-263, CALL-TS-271, CALL-TS-273, CALL-TS-275, CALL-TS-278, CALL-TS-279, CALL-TS-282, CALL-TS-283, IMP-TS-041 |
-| `call:dotted-attribute+in-callback` | 89,003 | 71 | Partly supported | CALL-TS-203, CALL-TS-204, CALL-TS-205 |
-| `call:dotted-attribute+multiline` | 19,391 | 71 | Partly supported | CALL-TS-206, CALL-TS-207, CALL-TS-216, CALL-TS-217, CALL-TS-218, CALL-TS-219 |
-| `call:chained+multiline` | 15,746 | 80 | Partly supported | CALL-TS-179, CALL-TS-180 |
 
 ## Most-written untested shapes (most repositories first)
 

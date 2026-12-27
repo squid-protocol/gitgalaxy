@@ -44,7 +44,12 @@ CASES = [
     ("kotlin", 'class A { public fun f() { val private = 1; val s = "internal" } }', "f", 0),
     ("scala", "class A { private[this] def f() = { class B { protected var y = 0; private[p] val z = 1 } } }", "f", 3),
     ("scala", 'class A { def f() = { val s = "private" } }', "f", 0),
-    ("ruby", "class A\n  private def f\n    class << self\n      private\n      protected :a\n    end\n  end\nend", "f", 3),
+    (
+        "ruby",
+        "class A\n  private def f\n    class << self\n      private\n      protected :a\n    end\n  end\nend",
+        "f",
+        3,
+    ),
     (
         "ruby",
         "def f\n  private_constant :X\n  x.private\n  send(:private)\n  s = 'private'\n  { private: 1 }\nend",
@@ -60,7 +65,7 @@ CASES = [
     ("solidity", "contract C { function f() private view { uint x; } }", "f", 1),
     ("solidity", "contract C { function f() internal {} }", "f", 1),
     ("solidity", 'contract C { function f() public { string memory s = "private"; } }', "f", 0),
-    ("objective-c", "@implementation A\n- (void)f { NSString *s = @\"private\"; [self private]; }\n@end", "f", 0),
+    ("objective-c", '@implementation A\n- (void)f { NSString *s = @"private"; [self private]; }\n@end', "f", 0),
 ]
 
 

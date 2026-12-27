@@ -1,5 +1,5 @@
 {
- "commit": "063b671c9",
+ "commit": "d7ccfdfa7",
  "components": {
   "capabilities": {
    "groups": [
@@ -901,7 +901,7 @@
      "closed": 34,
      "closed_caught": 6656,
      "closed_survived": 4829,
-     "equivalent": 5856,
+     "equivalent": 5857,
      "l5": 33,
      "measured": 42,
      "mutants": 74588,
@@ -911,7 +911,7 @@
      "sampled": 14331,
      "sampled_pct": 19.2,
      "survived": 5711,
-     "unreachable": 587
+     "unreachable": 588
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3319,
@@ -969,7 +969,7 @@
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 36,
+     "equivalent": 41,
      "l5": 0,
      "measured": 2,
      "mutants": 577,
@@ -1040,7 +1040,7 @@
     "closed": 47,
     "closed_caught": 8237,
     "closed_survived": 6421,
-    "equivalent": 13566,
+    "equivalent": 13572,
     "l5": 46,
     "measured": 92,
     "mutants": 137544,
@@ -1050,7 +1050,7 @@
     "sampled": 39769,
     "sampled_pct": 28.9,
     "survived": 19943,
-    "unreachable": 1924
+    "unreachable": 1925
    }
   },
   "mutation": {
@@ -1366,7 +1366,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T16:13:31Z",
+  "as_of": "2026-12-27T17:49:09Z",
   "core": {
    "closed": 306,
    "open": 59,

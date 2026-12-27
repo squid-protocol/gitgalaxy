@@ -703,7 +703,22 @@ _ENCAPSULATION_FAMILY = (
     "`#name` member, a restricted `pub(...)`, a file-scope `static`, a `private:` label, a lowercase Go name",
     "encapsulation",
 )
-_ENCAPSULATION_LANGS = ("c", "cpp", "csharp", "go", "java", "javascript", "php", "rust", "typescript")
+_ENCAPSULATION_LANGS = (
+    *("c", "cpp", "csharp", "go", "java", "javascript", "php", "rust", "typescript"),
+    *("apex", "dart", "kotlin", "objc", "ruby", "scala", "solidity", "swift"),
+)
+# the node each grammar wraps a visibility keyword in, and the words in it that are not public (C2)
+_MODIFIER_WORDS = {
+    "apex": ("modifier", ("private", "protected")),
+    "kotlin": ("visibility_modifier", ("private", "protected", "internal")),
+    "swift": ("visibility_modifier", ("private", "fileprivate", "internal")),
+    "scala": ("access_modifier", ("private", "protected")),
+    "solidity": ("visibility", ("private", "internal")),
+    "objc": ("visibility_specification", ("@private", "@protected", "@package")),
+}
+_RUBY_HIDERS = ("private", "protected")
+# where a bare `private` is a statement, so a call, and not the read of a value
+_RUBY_STATEMENTS = ("program", "body_statement", "then", "else", "block_body", "begin")
 _HASH_MEMBERS = ("field_definition", "public_field_definition", "method_definition", "method_signature")
 
 
@@ -734,9 +749,65 @@ def _go_unexported_func(fn) -> list[str]:
     return ["lowercase func"]
 
 
+def _ruby_hider_call(node) -> bool:
+    """Is `node` a `private` / `protected` call with no receiver (`private :a`, `private def f`)?"""
+    if node is None or node.type != "call" or node.child_by_field_name("receiver") is not None:
+        return False
+    return _text(node.child_by_field_name("method")) in _RUBY_HIDERS
+
+
+def _ruby_hidden_def(fn) -> list[str]:
+    """`private def f`: the marker wraps the function's own node, which `count` walks from inside."""
+    call = fn.parent.parent if fn.parent is not None and fn.parent.type == "argument_list" else None
+    return [_text(call.child_by_field_name("method"))] if _ruby_hider_call(call) else []
+
+
+def _ruby_hider(node) -> list[str]:
+    parent = node.parent
+    if node.type != "identifier" or parent is None or _text(node) not in _RUBY_HIDERS:
+        return []
+    bare = parent.type in _RUBY_STATEMENTS
+    called = _ruby_hider_call(parent) and parent.child_by_field_name("method").start_byte == node.start_byte
+    return [_text(node)] if bare or called else []
+
+
+def _dart_hidden_declaration(body) -> list[str]:
+    """The markers on the signature of `body` (a sibling of it): a `_name` and `@protected`. A local variable
+    declares no member (C4), and a use of a `_name` declares nothing (C1)."""
+    sig = body.prev_named_sibling
+    while sig is not None and "comment" in sig.type:
+        sig = sig.prev_named_sibling
+    if sig is None or not sig.type.endswith("signature"):
+        return []
+    inner = sig.named_children[0] if sig.type == "method_signature" else sig
+    names = [_text(c) for c in inner.named_children if c.type == "identifier"]
+    if inner.type.endswith("constructor_signature"):
+        names = names[1:]  # the first is the class's name, declared where the class is
+    found = ["_name"] if names and names[-1].startswith("_") else []
+    prev = sig.prev_named_sibling
+    while prev is not None and (prev.type == "annotation" or "comment" in prev.type):
+        if prev.type == "annotation" and _text(prev) == "@protected":
+            found.append("@protected")
+        prev = prev.prev_named_sibling
+    return found
+
+
 def _encapsulation_sites(lang: str, node) -> list[str]:
     """The non-public markers `node` states (docs/encapsulation_rule_contract.md); a use of a hidden name is none."""
     kind = node.type
+    if lang in _MODIFIER_WORDS:
+        wrapper, words = _MODIFIER_WORDS[lang]
+        if lang == "solidity" and kind == "internal" and node.parent.type == "constructor_definition":
+            return ["internal"]  # a constructor's visibility has no wrapper node
+        if kind != wrapper:
+            return []
+        word = _text(node).split("(")[0].split("[")[0]  # swift `private(set)`, scala `private[this]`
+        word = word.lower() if lang == "apex" else word
+        return [word] if word in words else []
+    if lang == "ruby":
+        return _ruby_hider(node)
+    if lang == "dart":
+        return _dart_hidden_declaration(node) if kind == "function_body" else []
     if lang == "java" and kind == "modifiers":
         # newer grammars (language-pack 1.29, CI's pin) wrap the keyword in a `visibility` node; older ones do not
         words = (_text(c) for c in node.children)

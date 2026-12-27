@@ -238,8 +238,9 @@ DEFINITION: dict[str, Any] = {
     "dots_are_part_of_the_name": True,
     # #10716: the capture groups holding a literal path under `$PSScriptRoot`.
     "import_script_dir_groups": ("dir_sq", "dir_dq", "dir_bare"),
-    # #10715: a match that starts inside a string (`"run; . ./a.ps1"`) is text, not a load.
-    "import_skip_literal_spans": r'"(?:[^"`\n]|`.)*+"|\'[^\'\n]*+\'',
+    # #10715: a match that starts inside a string (`"run; . ./a.ps1"`) is text, not a load. The closing quote is
+    # optional so an unclosed one is read once, not once per later quote.
+    "import_skip_literal_spans": r'"(?:[^"`\n]|`.)*+"?|\'[^\'\n]*+\'?',
     "rules": {
         # Epic #3264: PowerShell commands (statement/pipeline/RHS/subexpression) + .NET method/static calls
         "calls_out": _PS_CALLS_OUT,

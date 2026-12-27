@@ -6,6 +6,8 @@ reads the operands of every card from the joined statement, which is independent
 are scored against). It is the project's own reader, so it is not independent of the project.
 
 Readings (from the family contracts and IBM's z/OS MVS JCL Reference, written before the first run):
+  state_mutation  a SET statement, one hit however many symbols it assigns (state_mutation contract, the `jcl` fallback row). A SET
+              before the first EXEC belongs to no step.
   branch      an IF statement or its ELSE arm-opener (branch contract corollary 2: the construct and its arms count, one hit per
               arm-opener). ENDIF is the closing word and counts nothing.
   args        a PARM= operand on the EXEC card (the step's parameter string; one per step).
@@ -55,6 +57,7 @@ FAMILIES: tuple[Family, ...] = (
         "EXEC PGM= naming a program that runs caller-supplied commands: IKJEFT01 / IKJEFT1A / IKJEFT1B, BPXBATCH family, AOPBATCH, IRXJCL, SDSF",
         "high_risk_execution",
     ),
+    Family("state_flux", "mutation", "SET statements in the step (one per statement)", "state_mutation"),
 )
 
 _DANGEROUS = frozenset(
@@ -144,6 +147,9 @@ class JclOracle:
         for _, op, operands in step.cards:
             if op in ("IF", "ELSE"):
                 add("branch", op)
+                continue
+            if op == "SET":
+                add("mutation", "SET")
                 continue
             kws = _keywords(operands)
             if op == "EXEC":

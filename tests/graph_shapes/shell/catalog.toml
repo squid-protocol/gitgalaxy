@@ -128,9 +128,7 @@ id = "IMP-SH-012"
 kind = "import"
 title = "source behind builtin"
 shape = "import:source+builtin+name"
-status = "gap"
-issue = 10715
-observed = []
+status = "supported"
 expect = ["main.sh -> lib.sh"]
 [case.files]
 "main.sh" = "builtin source lib.sh\n"
@@ -189,6 +187,50 @@ status = "supported"
 expect = []
 [case.files]
 "main.sh" = "echo source lib.sh\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-018"
+kind = "import"
+title = "source behind an assignment"
+shape = "import:source+assignment-prefix+name"
+status = "supported"
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = "LANG=C source lib.sh\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-019"
+kind = "import"
+title = "dot load in a brace group"
+shape = "import:dot+in-function+name"
+status = "supported"
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = "init() { . lib.sh; }\n"
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-020"
+kind = "import"
+title = "source in a case arm on one line"
+shape = "import:source+in-case+name"
+status = "supported"
+expect = ["main.sh -> lib.sh"]
+[case.files]
+"main.sh" = 'case "$1" in go) source lib.sh ;; esac\n'
+"lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "IMP-SH-021"
+kind = "import"
+title = "source behind command -v, a lookup"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = "command -v source lib.sh\n"
 "lib.sh" = "help() { echo ok; }\n"
 
 [[case]]

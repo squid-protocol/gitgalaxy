@@ -68,7 +68,9 @@ _C_FNPTR_TYPE = (
 # #11123: the standard library's conversion calls (string to number, multibyte to wide and back)
 # telemetry (#12194): the POSIX syslog calls and systemd's journal (`sd_journal_send`); GLib's `g_log_structured` is one library among
 # several, so a ruled non-site (2026-12-27).
-_C_TELEMETRY = r"\b(?:syslog|openlog|log_info|log_error|log_warn|log_debug|vsyslog|sd_journal_(?:send|print|sendv|printv))\b"
+_C_TELEMETRY = (
+    r"\b(?:syslog|openlog|log_info|log_error|log_warn|log_debug|vsyslog|sd_journal_(?:send|print|sendv|printv))\b"
+)
 # serialization_parsing (#12209): cJSON, jansson, json-c, libxml2, libyaml and protobuf-c by call (library ruling 2026-12-27).
 _C_SERIALIZATION = (
     r"\b(?:cJSON_(?:Parse\w{0,20}|Print\w{0,20})|json_(?:loads?|loadf|load_file|dumps?|dumpf|dump_file|tokener_parse|object_to_json_string\w{0,10})"
@@ -663,9 +665,9 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(
             # #10763: requests only. Deallocators (free, kfree, vfree, devm_kfree,
             # kmem_cache_free) release memory and are counted by `cleanup`.
-            r"\b(malloc|calloc|realloc|aligned_alloc|mmap|alloca"
+            r"\b(malloc|calloc|realloc|reallocarray|posix_memalign|memalign|valloc|aligned_alloc|mmap|alloca"
             # #8016 kernel allocators
-            r"|kmalloc|kzalloc|kcalloc|krealloc|vmalloc|vzalloc"
+            r"|kmalloc|kzalloc|kcalloc|kmalloc_array|krealloc|vmalloc|vzalloc|kvmalloc|kvzalloc|kvcalloc"
             r"|devm_k[a-z]*alloc|kmem_cache_(?:alloc|zalloc))\s*\("
         ),
         # 37. inline_asm (The Bare Metal)

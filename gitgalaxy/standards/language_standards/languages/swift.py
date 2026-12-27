@@ -511,7 +511,12 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `\.allocate\(capacity:` ends on `:` (non-word), so a
         # shared trailing \b could never fire and it never matched.
         # #10892: requests only; `free` / `.deallocate()` are releases, counted by `cleanup`.
-        "memory_alloc": re.compile(r"\b(?:malloc|calloc|ManagedBuffer)\b|\.allocate\(capacity:"),
+        # #12170: the C allocators, raw and typed pointer allocation, capacity reservation, and sized array / Data construction.
+        "memory_alloc": re.compile(
+            r"\b(?:malloc|calloc|realloc|posix_memalign|mmap|ManagedBuffer)\b|\.allocate\((?:capacity|byteCount):"
+            r"|\.[ \t]*reserveCapacity[ \t]*\(|\bData[ \t]*\([ \t]*(?:capacity|count):"
+            r"|\b(?:Array|ContiguousArray)(?:<[^<>\n]{1,40}>)?[ \t]*\([ \t]*repeating:|\][ \t]*\([ \t]*repeating:"
+        ),
         # 37. inline_asm
         "inline_asm": None,  # Swift delegates ASM to C-headers.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---

@@ -18,6 +18,7 @@ from .._shared_patterns import (
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    SIZED_ARG,
     commented_keyword_statement,
 )
 
@@ -784,6 +785,13 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(
             r"\b(Marshal\.AllocHGlobal|GC\.AllocateArray|MemoryPool|ArrayPool<[^>]*>\.Shared\.Rent|ref\s+struct|scoped\s+ref)\b"
+            # #12170 (ruling 2026-12-27): an array with a dimension, a sized collection or builder, resizes, the native allocators
+            # and the other GC array allocators. `new UserSession()` and `Activator.CreateInstance` are no sites.
+            r"|\bnew[ \t]+[\w.]{1,60}(?:<[^<>\n]{0,40}>)?[ \t]*(?:\[[ \t]*(?!0[ \t]*\])[^\]\s][^\]\n]{0,60}\]){1,4}"
+            r"|\bnew[ \t]+(?:List|Dictionary|HashSet|Queue|Stack|StringBuilder|MemoryStream|ArrayList)(?:<[^<>\n]{0,60}>)?[ \t]*\("
+            + SIZED_ARG
+            + r"|\b(?:Array\.Resize|stackalloc|NativeMemory\.(?:Alloc|AllocZeroed|Realloc|AlignedAlloc)|Marshal\.(?:AllocCoTaskMem|ReAllocHGlobal)"
+            r"|GC\.AllocateUninitializedArray)\b|\.[ \t]*EnsureCapacity[ \t]*\("
         ),
         # 37. inline_asm
         "inline_asm": None,

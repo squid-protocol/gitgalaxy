@@ -27,17 +27,18 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .javascript import (
-    _JS_SERIALIZATION,
-    _JS_TELEMETRY,
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
     _JS_LISTENERS,
+    _JS_MEMORY_ALLOC,
     _JS_NOT_MEMBER,
     _JS_PARAMS,
     _JS_REFLECTION,
     _JS_RELEASE_CALLS,
     _JS_RISK,
+    _JS_SERIALIZATION,
     _JS_SYNC_CALLS,
+    _JS_TELEMETRY,
     _JS_TEST_SKIPS,
     _LVALUE,
     _NAME,
@@ -1152,9 +1153,7 @@ DEFINITION: dict[str, Any] = {
         # #2898: `new <AnyCapitalized>` counted every object construction (new Error,
         # new Promise). The registry reads memory_alloc as UNMANAGED allocation only
         # (java/kotlin/scala/dart precedent: Arena/memScoped/ffi.Allocator, honest 0s).
-        "memory_alloc": re.compile(
-            r"\bnew\s+(?:ArrayBuffer|SharedArrayBuffer|WebAssembly\.Memory)\b|\bBuffer\.alloc(?:Unsafe(?:Slow)?)?\s*\("
-        ),
+        "memory_alloc": re.compile(_JS_MEMORY_ALLOC),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---

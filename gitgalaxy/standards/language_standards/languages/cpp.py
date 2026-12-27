@@ -24,8 +24,6 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .c import (
-    _C_SERIALIZATION,
-    _C_TELEMETRY,
     _C_CONCURRENCY_CALLS,
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
@@ -33,8 +31,10 @@ from .c import (
     _C_REFLECTION_CALLS,
     _C_RELEASE_CALLS,
     _C_RISK_CALLS,
+    _C_SERIALIZATION,
     _C_STATE_MUTATION,
     _C_SYNC_CALLS,
+    _C_TELEMETRY,
     _C_TEST_SKIPS,
 )
 
@@ -859,7 +859,13 @@ DEFINITION: dict[str, Any] = {
             + r"]{1,128}[ \t]{0,8}\*{1,8}$)"
         ),
         # 36. memory_alloc (Manual Memory Management)
-        "memory_alloc": re.compile(r"\b(new|malloc|calloc|realloc|aligned_alloc|mmap|alloca)\b"),
+        # #12170: C++ is not garbage-collected: `new` and the malloc family always count (ruling 2026-12-27), as do `make_unique` /
+        # `make_shared` (they wrap `new`), capacity requests on a container, and the allocator's `allocate`.
+        "memory_alloc": re.compile(
+            r"\b(new|malloc|calloc|realloc|reallocarray|posix_memalign|memalign|aligned_alloc|mmap|alloca"
+            r"|make_unique|make_shared|make_unique_for_overwrite|allocate_shared)\b"
+            r"|\.[ \t]*(?:reserve|resize)[ \t]*\([ \t]*[^)\s]|(?:::|\.|->)allocate(?:_at_least)?[ \t]*\("
+        ),
         # 37. inline_asm (The Bare Metal)
         # GCC stacks its qualifiers (`asm volatile goto (`, `asm inline (`, `__asm__ __volatile__ (`).
         "inline_asm": re.compile(

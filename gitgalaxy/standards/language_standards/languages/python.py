@@ -25,6 +25,7 @@ from .._shared_patterns import (
     PY_LLM_VECTOR_STORE,
     PY_ML_TRADITIONAL,
     PY_SCIENTIFIC,
+    SIZED_ARG,
     commented_keyword_statement,
 )
 
@@ -633,7 +634,14 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(r"\b(ctypes\.POINTER|c_void_p|byref)\b"),
         # 36. memory_alloc (Manual Memory Management)
-        "memory_alloc": None,  # Managed by GC.
+        # #12170 (ruling 2026-12-27): a buffer or capacity-sized request is a site even under a garbage collector: bytearray(n), mmap,
+        # shared memory, ctypes buffers and resize, a pre-sized list. Plain objects, `object.__new__` and `array.array` are not.
+        "memory_alloc": re.compile(
+            r"\bbytearray[ \t]*\("
+            + SIZED_ARG
+            + r"|\bmmap\.mmap[ \t]*\(|\bSharedMemory[ \t]*\(|\bcreate_(?:string|unicode)_buffer[ \t]*\(|\bctypes\.resize[ \t]*\("
+            r"|\[(?:0|None)\][ \t]*\*[ \t]*\w"
+        ),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---

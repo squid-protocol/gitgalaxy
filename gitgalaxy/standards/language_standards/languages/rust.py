@@ -714,8 +714,12 @@ DEFINITION: dict[str, Any] = {
         # Raw memory addressing. Shielded from standard multiplication by explicitly mapping to native Rust unsafe pointer primitives and dereferencing.
         "pointers": re.compile(r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b"),
         # 36. memory_alloc (Manual Memory Management)
+        # #12170: Rust is not garbage-collected, so `Box::new` and friends count. Capacity requests of any collection
+        # (`with_capacity`, `reserve`, `resize`), `vec![x; n]`, and the allocator calls. `dealloc` is a free (`cleanup`'s).
         "memory_alloc": re.compile(
-            r"\b(Box::new|Rc::new|Arc::new|Vec::with_capacity|String::with_capacity|alloc::|GlobalAlloc)\b"
+            r"\b(?:Box::new|Rc::new|Arc::new|\w+::with_capacity|GlobalAlloc|(?:std::|core::)?alloc::(?:alloc|alloc_zeroed|realloc))\b"
+            r"|\bvec![ \t]*\[[^\];\n]{1,60};[ \t]*[^\]\n]{1,60}\]"
+            r"|\.[ \t]*(?:reserve|reserve_exact|try_reserve|resize|resize_with)[ \t]*\([ \t]*[^)\s]"
         ),
         # 37. inline_asm (The Bare Metal)
         # BUG FIX: all four alternatives end in `!` (Rust macro-invocation

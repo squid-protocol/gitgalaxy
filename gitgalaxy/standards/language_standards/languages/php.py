@@ -522,7 +522,12 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(r"\b(FFI::cast|FFI::addr|FFI::scope|FFI::new)\b"),
         # 36. memory_alloc
-        "memory_alloc": re.compile(r"\bnew\s+[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*"),
+        # #12170 (ruling 2026-12-27): `new Foo` is an ordinary object, not a site. Sized requests: SplFixedArray, FFI native memory,
+        # `array_fill` and `array_pad` pre-sizing.
+        "memory_alloc": re.compile(
+            r"\bnew[ \t]+SplFixedArray\b|->[ \t]*setSize[ \t]*\(|\bFFI::new[ \t]*\(|\b(?:array_fill|array_pad)[ \t]*\(",
+            re.I,
+        ),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---

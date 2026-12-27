@@ -668,7 +668,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bmap\[[\w.]{1,60}\]\*(?=[" + ID_START + r"(\[*])"
         ),
         # 36. memory_alloc (Manual Memory Management)
-        "memory_alloc": re.compile(r"\b(make|new)\s*\(|sync\.Pool\b"),
+        # #12170 (ruling 2026-12-27): `make` counts when it is sized (`make([]T, n)`, `make(chan T, n)`); `new(T)` and `make(map[K]V)` are no
+        # requests. Plus slices.Grow / Buffer.Grow, reflective slices, sized bufio buffers and mmap.
+        "memory_alloc": re.compile(
+            r"\bmake[ \t]*\([ \t]*(?:\[\][^,()\n]{1,80}|chan[ \t]+[^,()\n]{1,60}|map\[[^\]\n]{1,60}\][^,()\n]{1,60}),"
+            r"|\bsync\.Pool\b|\.[ \t]*Grow[ \t]*\(|\bslices\.Grow\b|\breflect\.MakeSlice\b|\bbufio\.New(?:Reader|Writer)Size\b"
+            r"|\b(?:syscall|unix)\.Mmap\b"
+        ),
         # 37. inline_asm
         "inline_asm": None,  # Go handles ASM in separate .s files.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---

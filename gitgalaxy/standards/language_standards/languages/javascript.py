@@ -24,6 +24,7 @@ from .._shared_patterns import (
     JS_LLM_API,
     JS_LLM_ORCHESTRATOR,
     JS_LLM_VECTOR_STORE,
+    SIZED_ARG,
     commented_keyword_statement,
 )
 
@@ -51,6 +52,14 @@ _JS_TELEMETRY = (
     r"|\.[ \t]*(?:startSpan|startActiveSpan|recordException)[ \t]*\("
     r"|\b[sS]pan\w{0,20}\.(?:setAttributes?|addEvent|setStatus)[ \t]*\("
     r"|\bSentry\.capture\w{1,20}\b"
+)
+# memory_alloc (#12170, ruling 2026-12-27): the buffer types, a sized typed array, a sized `new Array(n)`; not `new Foo()` or `Object.create`.
+_JS_MEMORY_ALLOC = (
+    r"\bnew\s+(?:ArrayBuffer|SharedArrayBuffer|WebAssembly\.Memory)\b|\bBuffer\.alloc(?:Unsafe(?:Slow)?)?\s*\("
+    r"|\bnew\s+(?:(?:Int(?:8|16|32)|Uint(?:8|16|32)|Uint8Clamped|Float(?:32|64)|Big(?:Int|Uint)64)Array|Array)[ \t]*\("
+    + SIZED_ARG
+    # a resizable ArrayBuffer grown in place, on a receiver named like a buffer
+    + r"|\b\w{0,30}[Bb]uf(?:fer)?\w{0,10}\.(?:resize|transfer)[ \t]*\("
 )
 _PARAMS = r"((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)"
 # #10124: the host's own loader, spelled with `.` or `?.` (`module?.require(`, `require.main.require(`).
@@ -753,9 +762,7 @@ DEFINITION: dict[str, Any] = {
         # #2898: `new <AnyCapitalized>` counted every object construction (new Error,
         # new Promise). The registry reads memory_alloc as UNMANAGED allocation only
         # (java/kotlin/scala/dart precedent: Arena/memScoped/ffi.Allocator, honest 0s).
-        "memory_alloc": re.compile(
-            r"\bnew\s+(?:ArrayBuffer|SharedArrayBuffer|WebAssembly\.Memory)\b|\bBuffer\.alloc(?:Unsafe(?:Slow)?)?\s*\("
-        ),
+        "memory_alloc": re.compile(_JS_MEMORY_ALLOC),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---

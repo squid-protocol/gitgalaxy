@@ -228,9 +228,11 @@ DEFINITION: dict[str, Any] = {
             # string literal is not an increment).
             # A DML statement writes the database. `delete`/`undelete` are the
             # `high_risk_execution` rule's tokens and `.clear(` is `cleanup`'s (corollary 4).
-            r"^[ \t]*(?:insert|update|upsert|merge)[ \t]+[a-z_(\[]|\bDatabase\.(?:insert|update|upsert|merge)\s*\("
-            r"|(?:(?<![,(]\n)^|[;{}])[ \t]*[a-z_]\w*(?:\.[a-z_]\w*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>>?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            # Line anchors are spelled as lookarounds, `(?<![^\n])` for a line start and `(?![^\n])`
+            # for a line end: CodeQL reads `^` / `$` in this pattern as unmatchable.
+            r"(?<![^\n])[ \t]*(?:insert|update|upsert|merge)[ \t]+[a-z_(\[]|\bDatabase\.(?:insert|update|upsert|merge)\s*\("
+            r"|(?:(?<![,(]\n)(?<![^\n])|[;{}])[ \t]*[a-z_]\w*(?:\.[a-z_]\w*|\[[^\]\n]{0,80}\])*"
+            r"[ \t]*(?:[-+*/%&|^]|<<|>>>?)?=(?![=>])(?![^\n(]{0,300},[ \t]*(?![^\n]))"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_(*]"
             r"|\.(?:add|addAll|remove|removeAll|retainAll|put|putAll|set|sort)\s*\(",
             re.I | re.M,

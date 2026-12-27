@@ -1707,6 +1707,22 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
+def _ts_class_fields(parsed_files: list[dict[str, Any]]) -> dict[str, tuple[str, dict[str, str]]]:
+    """#11127: TypeScript class key -> (its file, field -> declared type), for class names only one file declares."""
+    found: dict[str, tuple[str, dict[str, str]]] = {}
+    shared: set[str] = set()
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "typescript":
+            continue
+        for cls in f.get("classes", []) or []:
+            if name := str(cls.get("name") or ""):
+                key = _key(_leaf(name)[0], "typescript")
+                if key in found:
+                    shared.add(key)
+                found[key] = (str(f.get("path", "")), cls.get("field_types") or {})
+    return {k: v for k, v in found.items() if k not in shared and v[1]}
+
+
 def _is_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
     bucket = index.get((group, _key(name, lang)))
     return bucket is not None and any(d.kind == "class" for d in bucket.defs)
@@ -2569,6 +2585,11 @@ def _js_import_bindings(aliases: dict[str, str]) -> dict[str, list[tuple[str, st
     return out
 
 
+def _js_nested(bucket: _Bucket, path: str, root: str, chain: list[str]) -> list[_Definition]:
+    """#11127: the functions the literal `root.<chain>` of `path` holds (shape `member:.root.a`)."""
+    return bucket.members_of(path, ".".join(["", root, *chain]))
+
+
 def _js_instance_member(
     bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str]
 ) -> list[_Definition] | None:
@@ -2629,8 +2650,13 @@ def _js_follow(
             return []  # re-exported from outside the repo
         if module:
             return _js_follow(bucket, caller, module, origin, chain, seen)
-        return [] if chain else bucket.members_of(path, origin)
-    held = [] if chain else bucket.members_of(path, name)
+        return _js_nested(bucket, path, origin, chain) if chain else bucket.members_of(path, origin)
+    held = _js_nested(bucket, path, name, chain) if chain else bucket.members_of(path, name)
+    if not held:
+        # `module.exports = { math: { add } }`, `exports.math = {..}`, or the object `module.exports = api` names
+        origin, module = caller.js_exports.get(path, {}).get("=", ("=", ""))
+        if module == "":
+            held = _js_nested(bucket, path, origin, [name, *chain])
     if held or name == "default":  # `export *` passes on no default
         return held
     return list(
@@ -3279,6 +3305,8 @@ def _resolve_one(
         # `this.run()` from a sibling member. The object's own member is the callee, whatever type `api` declares.
         obj = caller.this_object if qualifier == "this" else qualifier
         held = bucket.members_of(caller.path, obj) if obj else []
+        if not held and "." in qualifier and qualifier.split(".", 1)[0] not in caller.shadowed:
+            held = bucket.members_of(caller.path, "." + qualifier)  # #11127: `api.jobs.run()`
         if len(held) == 1:
             return "file", held[0]
         # before any repo-wide owner of the same name: the import says which object this is
@@ -4147,6 +4175,7 @@ def resolve_calls(
                     if ftype and fname not in bucket_f:
                         resolved_ft = (class_alias_targets or {}).get(str(ftype), str(ftype))
                         bucket_f[fname] = resolved_ft
+    ts_class_fields = _ts_class_fields(parsed_files)
     parents = _ancestry(parsed_files)
     # proximity depends only on the caller's directory, so the nearest pick for
     # a candidate set is shared by every caller in that directory
@@ -4386,9 +4415,9 @@ def resolve_calls(
                 k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
             )
             shape = str(func.get("def_shape") or "")
-            caller.this_object = (
-                _object_of(shape) if shape.startswith("member:") and not _held_by_property(shape) else None
-            )
+            own_object = _object_of(shape) if shape.startswith("member:") else None
+            # #11127: a held literal answers `this` only where its whole path is known (`.api.jobs`, not `.jobs`)
+            caller.this_object = None if own_object and own_object.rfind(".") == 0 else own_object
             caller.singleton = shape.startswith(SINGLETON_NEW_SHAPE)
             caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:
@@ -4452,6 +4481,23 @@ def resolve_calls(
             if lang == "kotlin" and "this" in typed:
                 lineage = list(dict.fromkeys((*lineage, *typed["this"])))
             typed_scope: dict[str, set[str]] = {}
+            if lang == "typescript" and ts_class_fields:
+                for dq in {q for qs in qualifier_map.values() for q in qs if q and q.count(".") == 1}:
+                    base_q, _, fld_q = dq.partition(".")
+                    if dq in typed or base_q == "this":
+                        continue
+                    for cls_key in typed.get(base_q) or ():
+                        owner_path, fields = ts_class_fields.get(cls_key) or ("", {})
+                        if not (ft := fields.get(fld_q)):
+                            continue
+                        # a type name several classes share, or one the declaring file cannot see, types nothing
+                        same = index.get((group, _key(ft, lang)))
+                        homes = [d.path for d in same.defs if d.kind == "class"] if same else []
+                        if len(homes) == 1 and (homes[0] == owner_path or homes[0] in imports.get(owner_path, ())):
+                            typed[dq] = _lineage(ft, group, lang, parents)
+                            # the caller sees it through the field, not through its own imports
+                            typed_scope[dq] = {homes[0], *imports.get(homes[0], ())}
+                        break
             for q, c in receiver_types.items():
                 if lang == "rust" and c == "Self" and lineage:
                     typed[q] = lineage  # #8161 (X3): `let x = Self::new()` is the caller's own type

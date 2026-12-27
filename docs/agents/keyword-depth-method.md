@@ -80,6 +80,8 @@ are still unmeasured by this method.
   (keep it).
 - **`GITGALAXY_DISABLE_GIT_HISTORY=1` is for blessing goldens only.** Left set, three tests in
   `tests/core_engine/test_chronometer.py` fail.
+- **`pr_gates.py --fast` does not run every test, and CI runs plain `pytest`.** Before pushing, run the changed test files and
+  `tests/test_source_reads.py` with `PYTHONPATH` unset: a test that imports `tests.tools` needs the repository root on `sys.path`.
 - **Removing hits moves archetypes.** Read the archetype changes in the golden diff before opening the pull request.
 
 ## Skills this uses

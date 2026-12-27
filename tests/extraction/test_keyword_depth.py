@@ -11,11 +11,13 @@ miss or false hit listed on #12170: the xfail is strict, so the fix that makes i
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
-from tests.tools.family_planted_runner import run_snippet
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from tests.tools.family_planted_runner import run_snippet  # noqa: E402
 
 CASES = json.loads((Path(__file__).parent / "keyword_depth" / "cases.json").read_text(encoding="utf-8"))
 

@@ -1,11 +1,15 @@
 """tests/tools/keyword_depth.py: reading a case file, the scoring, and the brief."""
 
 import json
+import sys
+from pathlib import Path
 
 import pytest
 
 from gitgalaxy.standards.signal_contracts import CONTRACTS
-from tests.tools import keyword_depth as kd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from tests.tools import keyword_depth as kd  # noqa: E402
 
 PLANT = {"lang": "python", "category": "cleanup", "kind": "plant", "form": "file close", "code": "handle.close()"}
 FAKE = {"lang": "python", "category": "cleanup", "kind": "fakeout", "form": "flag", "code": "closed = True"}

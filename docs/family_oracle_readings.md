@@ -382,6 +382,26 @@ What differs, and what the first read of the PL/I reader got wrong:
   available or a label is not a function (assembly's `asm` grammar would only read labels). **clist, easytrieve, acs, zscript** have a rule but no
   pinned crucible corpus, so no cell can be scored. These are open sibling gaps, none needed by a burned-estate program.
 
+## `state_mutation`: COBOL, JCL and HLASM (#11125)
+
+Read by the same statement readers as the declaration cells below, from the `state_mutation` contract's fallback table
+([state_mutation_rule_contract.md](state_mutation_rule_contract.md)). A cell scores, per paragraph, step or section, whether the engine and the
+reader both see a write; it does not compare hit counts.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| COBOL | one per writing statement, by verb: `MOVE`, `COMPUTE`, `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `SET`, `INITIALIZE`, `STRING`, `UNSTRING`, `INSPECT`, `EXEC CICS PUT` / `MOVE CONTAINER`. `ACCEPT`, `READ INTO` and a `PERFORM VARYING` index are not in the contract's list | 1.0 / 1.0 (5368 paragraphs with a write) |
+| JCL | a `SET` statement inside a step; one before the first `EXEC` belongs to no step | `no-instances` in the crucible, so no cell is committed |
+| HLASM | an instruction that updates a storage operand in place: `OI` / `NI` / `XI` and `OIY` / `NIY` / `XIY`, `OC` / `NC` / `XC`, `AP` / `SP` / `MP` / `DP`. A plain store (`ST`, `MVC`, `MVI`, `ZAP`) is not counted, as in the `assembly` fallback | 1.0 / 1.0 (2 sections only: thin evidence) |
+
+What differs:
+
+- **HLASM (fixed, #11125):** the rule missed the long-displacement forms `OIY` / `NIY` / `XIY`. No crucible file uses them, so no cell moved.
+- **HLASM open:** add-immediate-to-storage (`ASI`, `AGSI`, `ALSI`, `ALGSI`) also updates storage in place and is counted by neither the rule nor the reader.
+- **COBOL open:** the rule also reads the `SET` of an embedded `EXEC SQL UPDATE` or `SET :host` statement, which the reader does not count. The
+  per-paragraph cell does not show it in the crucible; whether it should count is not ruled.
+- The `assembly` fallback row does not name HLASM; the HLASM list above is this reading, not an owner ruling.
+
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 
 The language pack has no grammar for these, so each is read by the repo's own statement reader (`tests/tools/family_oracle_mainframe_decl.py`): the

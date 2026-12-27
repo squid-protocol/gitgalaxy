@@ -37,6 +37,24 @@ _CMDPOS = (
 )
 # The same without `(` and the backtick: an `echo` opening a `$(...)` or backtick capture is data flow, not console output.
 _CMDPOS_NO_CAPTURE = _CMDPOS.replace("{`)]", "{)]").replace("|({)]", "|{)]")
+# #10715: command position of `source` / `.`, shared by the `import` count and the edge capture. A boundary (#2875 C5:
+# line start, `; | & ( ` `, a keyword; a `{` standing as its own word opens a group) or a case arm's `pattern)`, then
+# up to four words that still run the builtin in this shell (`builtin`, `command -p`, `time -p`, `!`, `eval`, `VAR=x`).
+# `command -v source` only looks it up. A `\` before the word skips an alias. A case arm is read only at a line start,
+# after `;;` or `case x in`, and with a space after the `)`: a sed `\(..\) . x` or a prose `(2). Then` is none. Linear.
+_CASE_PATTERN = r"(?:[^\s()'\"`;&|#=$\\]|\"[^\"\n]{0,80}+\"|'[^'\n]{0,80}+'){1,80}+"
+_SOURCE_CMD = (
+    r"(?:(?:^|;;|;&|\bcase[ \t]++[^\s;]{1,80}+[ \t]++in[ \t])[ \t]*+"
+    + _CASE_PATTERN
+    + r"(?:[ \t]*+\|[ \t]*+"
+    + _CASE_PATTERN
+    + r"){0,8}+\)(?=[ \t])"
+    r"|^|[;|&(`]|(?<![^\s;&|()])\{(?=[ \t])|\b(?:then|else|do|if|elif|until|while)[ \t])[ \t]*+"
+    r"(?:(?:(?:builtin|command(?:[ \t]++-p)?|time(?:[ \t]++-p)?|eval)(?:[ \t]++--)?|!"
+    r"|[A-Za-z_]\w{0,63}+\+?=(?:[^\s;&|()`'\"]|\"[^\"\n]{0,200}\"|'[^'\n]{0,200}'){0,200}+)[ \t]++){0,4}+"
+    r"\\?(?:source[ \t]+|\.[ \t]+)"
+)
+
 # A word that ends at a command's name: not `echo-foo`, `date=1`, `time.sleep` or `exit_code`.
 _ENDW = r"(?![\w=.-])"
 # An `echo` is console output unless piped on (`| tr`) or written to a real file (`> f`; `>&2`, `2>f`, /dev/std* stay console).
@@ -665,9 +683,7 @@ DEFINITION: dict[str, Any] = {
         # 24. import (Dependency Inclusions)
         # #2875 contract C5: command position only -- a lone `.` after a plain space is a
         # path argument (`find -s . -mindepth`, `--init-path . name`), not the source builtin.
-        "import": re.compile(
-            r"(?:^|[;|&(`]|\b(?:then|else|do|if|elif|until|while)[ \t])[ \t]*(?:source[ \t]+|\.[ \t]+)[^\s;]+", re.M
-        ),
+        "import": re.compile(_SOURCE_CMD + r"[^\s;]+", re.M),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (SHELL) ]
@@ -692,7 +708,7 @@ DEFINITION: dict[str, Any] = {
             # Therefore, we explicitly branch: `source` gets a word boundary `\b`,
             # and `.` gets a positive lookahead for whitespace `(?=[ \t])`.
             # =====================================================================
-            r"(?:^|[;|&(`]|\b(?:then|else|do|if|elif|until|while)[ \t])[ \t]*(?:source[ \t]+|\.[ \t]+)['\"]?"  # #2875 C5
+            _SOURCE_CMD + r"['\"]?"  # #2875 C5
             # #3641: `$(dirname "$0")/x.sh` -- a substitution holding spaces and quotes, then a literal path
             r"((?:\$\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,200}\)){0,200}\)){0,200}\)|`[^`\n]{0,200}`)"
             r"['\"]?/[^'\"\s;`]+"

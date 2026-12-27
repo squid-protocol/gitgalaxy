@@ -164,6 +164,7 @@ DEFINITION: dict[str, Any] = {
     # operations (core/jcics.py) via mainframe_boundary's `java` dialect -- the
     # #3200 boundary_extraction pattern; a file without the import costs one scan.
     "boundary_extraction": "java",
+    "scarcity_bounds_dialect": "java",
     # #3835: record each callee's argument counts at its call sites, so the call
     # resolver can choose among same-named overloads (call_resolver.OVERLOAD_LANGS).
     "calls_out_arities": True,

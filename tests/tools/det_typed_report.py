@@ -11,6 +11,11 @@ are the boundary and are not counted. A byte-backed item is either
   that demoted it; `only cause` counts the items with no other one (what fixing that cause alone could type); or
 * never a candidate: the first rule of `liftable_with_reasons` that shuts it out (OCCURS, REDEFINES, ...).
 
+The headline is the #10822 goal measure: typed / (all items - BMS screen-map fields), with the same share again leaving
+out typed items no statement names. The first line's share over all items is not the goal. Run it from a full checkout, or
+set GITGALAXY_MAINFRAME_CORPORA (the fetched third-party corpora) and CICS_/ESTATE_/LANGUAGE_CRUCIBLE_PATH; otherwise the
+cases whose corpus is missing are skipped and a WARNING line says so. A full run takes over ten minutes.
+
 The translator is wrapped, not changed."""
 
 from __future__ import annotations
@@ -67,7 +72,7 @@ def static_cause(item: Any, names: Counter, overlaid: set[str]) -> str:
         first = root.children[0] if root.children else None
         # a BMS symbolic map opens with the 12 bytes of the terminal I/O area prefix, and its output view redefines it
         if first is not None and first.name == "FILLER" and first.size == 12:
-            return "screen map field (BMS symbolic map)"
+            return SCREEN_MAP_CAUSE
         return "record with REDEFINES"
     return "number with no usable initial VALUE" if number else "other"
 
@@ -213,6 +218,28 @@ def summarise(programs: dict[str, dict]) -> dict[str, Any]:
     }
 
 
+SCREEN_MAP_CAUSE = "screen map field (BMS symbolic map)"
+
+
+def screen_map_items(summary: dict[str, Any]) -> int:
+    return summary["static_by_cause"].get(SCREEN_MAP_CAUSE, 0)
+
+
+def goal_measure(summary: dict[str, Any]) -> tuple[int, float, float]:
+    """The #10822 number: (counted items, typed share %, share % leaving out typed items no statement names).
+
+    Counted = every working-storage item except BMS symbolic-map fields, which are the boundary (owner, 2026-12-25).
+    The second share drops the typed items in REDEFINES views no statement names from numerator and denominator, so it
+    shows how much of the share is real use rather than declarations."""
+    t = summary["totals"]
+    counted = sum(t.values()) - screen_map_items(summary)
+    unused = summary.get("typed_unused", 0)
+    share = 100 * t["typed"] / counted if counted else 0.0
+    named = counted - unused
+    named_share = 100 * (t["typed"] - unused) / named if named else 0.0
+    return counted, share, named_share
+
+
 def markdown(report: dict[str, Any], old: dict[str, Any] | None = None) -> str:
     s = report["summary"]
     before = old["summary"] if old else None
@@ -222,10 +249,27 @@ def markdown(report: dict[str, Any], old: dict[str, Any] | None = None) -> str:
 
     t = s["totals"]
     items = sum(t.values())
+    counted, share, named_share = goal_measure(s)
+    skipped = report.get("cases_skipped") or []
     out = [
         (
             f"Commit {report['commit']}: {report['programs_counted']} programs, {items} items, "
-            f"{t['typed']} typed ({100 * t['typed'] / items if items else 0:.1f}%)."
+            f"{t['typed']} typed ({100 * t['typed'] / items if items else 0:.1f}% of all items, screen maps included)."
+        ),
+        (
+            f"**Goal measure (#10822): {t['typed']} of {counted} items typed = {share:.1f}%** "
+            f"(denominator = all items minus {screen_map_items(s)} screen-map fields; "
+            f"{named_share:.1f}% if the {s.get('typed_unused', 0)} typed items no statement names are left out of both)."
+        ),
+        *(
+            [
+                (
+                    f"WARNING: {len(skipped)} cases were skipped (corpus not fetched or a *_CRUCIBLE_PATH unset); "
+                    "do not compare these counts with a full run."
+                )
+            ]
+            if skipped
+            else []
         ),
         *(
             [f"Of the typed, {s['typed_unused']} are declared only: in a REDEFINES view no statement names."]

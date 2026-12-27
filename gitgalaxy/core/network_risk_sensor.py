@@ -702,6 +702,10 @@ class NetworkRiskSensor:
         # decomposed (NFD) must name the same file, so the token is compared in NFC too.
         target_token = nfc(target_token)
         src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
+        # #10715: Apex `Outer.Inner` is the file of class `Outer`; a head that is a namespace or a class
+        # outside the repository draws nothing.
+        if src_def.get("imports_name_inner_classes") and "." in target_token:
+            target_token = target_token.partition(".")[0]
         # #10716: `__DIR__/x.php` (PowerShell `Join-Path $PSScriptRoot x.ps1`) is that one file from the
         # importer's directory; a miss draws no edge.
         script_dir = src_def.get("import_script_dir_expression") or src_def.get("import_script_dir_groups")

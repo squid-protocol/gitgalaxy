@@ -224,6 +224,13 @@ def test_apex_signature_positive_and_negative(signature, positive, negative):
         assert not pattern.search(negative), f"apex {signature!r} incorrectly matched an excluded case: {negative!r}"
 
 
+@pytest.mark.parametrize("prefix", ["'', ", '"", ', "null, ", "null,\n    "])
+def test_apex_dependency_capture_skips_an_empty_namespace(prefix):
+    """#10715: `Type.forName('', 'Helper')` names Helper, not the empty string before it."""
+    m = APEX_RULES["_dependency_capture"].search(f"Type.forName({prefix}'Helper')")
+    assert m and next(g for g in m.groups() if g) == "Helper"
+
+
 def test_apex_dependency_capture_extracts_type_and_namespace():
     pattern = APEX_RULES["_dependency_capture"]
     m = pattern.search("Type.forName('MyNamespace.MyClass')")

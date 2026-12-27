@@ -44,6 +44,10 @@ DEFINITION: dict[str, Any] = {
     # case-insensitive. Measured: no crucible or keyword-rosetta unit moves. TOP LEVEL, never
     # inside `rules` (#2806).
     "identifier_case": "insensitive",
+    # #10715: `Type.forName('helper')` loads Helper.cls, and `'Outer.Inner'` the outer class's file.
+    # TOP LEVEL, never inside `rules` (#2806).
+    "case_insensitive_imports": True,
+    "imports_name_inner_classes": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -325,7 +329,7 @@ DEFINITION: dict[str, Any] = {
         # the reference arm's guard; the contract retires the arm.
         "import": re.compile(r"\bType[ \t]*\.[ \t]*forName[ \t]*\(", re.I),
         "_dependency_capture": re.compile(
-            r"\bType\s*\.\s*forName\s*\(\s*['\"]([^'\"]+)['\"](?:[ \t\n]*,[ \t\n]*['\"]([^'\"]+)['\"])?\s*\)",
+            r"\bType\s*\.\s*forName\s*\(\s*(?:(?:''|\"\"|null)[ \t\n]*,[ \t\n]*)?['\"]([^'\"]+)['\"](?:[ \t\n]*,[ \t\n]*['\"]([^'\"]+)['\"])?\s*\)",
             re.I,
         ),
         # 25. ownership: Authorship indicators.

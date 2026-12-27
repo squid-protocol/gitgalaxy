@@ -205,13 +205,18 @@
    ]
   },
   {
-   "id": "97f555fadf",
+   "id": "090fc91b78",
    "op": "CON",
    "line": 100,
-   "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 12, 2, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "via:dto calls run this DTO-to-record copy. A value inside the PICTURE stores identically. With one digit more the unmutated port already differs from the COBOL (port-differs, principal 1000200000.00: the COBOL keeps it, the port keeps 200000.00), so no kill can be recorded; accounting it needs an owner ruling."
+   "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false).callerBytes(), CS);",
+   "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 12, 2, true, false).callerBytes(), CS);",
+   "verdict": "equivalent",
+   "reason": "EPSMPMT compiles with TRUNC(STD) and EPSPDATA-PRINCIPLE-DATA is a S9(9)V99 COMP item. The copy of the caller's DTO value into it goes through Field.callerBytes(), which replaces the declared digit count with 20 before the store, so one more declared digit is never read; the byte width (8) and the scale are the same, so the same bytes are stored for every value (#11664).",
+   "tried": [
+    "over-picture-both",
+    "over-picture-principal",
+    "over-picture-rate"
+   ]
   },
   {
    "id": "d09dd086ef",
@@ -230,13 +235,18 @@
    ]
   },
   {
-   "id": "36738a4af6",
+   "id": "4561a8fdf4",
    "op": "CON",
    "line": 103,
-   "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 6, 3, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "via:dto calls run this DTO-to-record copy. A value inside the PICTURE stores identically. With one digit more the unmutated port already differs from the COBOL (port-differs, rate 105.000: the COBOL keeps it, the port keeps 5.000), so no kill can be recorded; accounting it needs an owner ruling."
+   "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false).callerBytes(), CS);",
+   "after": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 6, 3, true, false).callerBytes(), CS);",
+   "verdict": "equivalent",
+   "reason": "EPSMPMT compiles with TRUNC(STD) and EPSPDATA-QUOTED-INTEREST-RATE is a S9(2)V9(3) COMP item. The copy of the caller's DTO value into it goes through Field.callerBytes(), which replaces the declared digit count with 20 before the store, so one more declared digit is never read; the byte width (4) and the scale are the same, so the same bytes are stored for every value (#11664).",
+   "tried": [
+    "over-picture-both",
+    "over-picture-principal",
+    "over-picture-rate"
+   ]
   },
   {
    "id": "d650a6f9f1",

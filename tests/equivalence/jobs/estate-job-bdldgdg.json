@@ -1,0 +1,28 @@
+{
+ "kind": "job",
+ "job": "BDLDGDG",
+ "gdgs": {
+  "PROD.BDLD.MASTER": {
+   "limit": 5,
+   "reclen": 40,
+   "generations": [
+    "bdld-master-g1.txt"
+   ]
+  }
+ },
+ "notes": "#12139: job BDLDGDG, one DFSORT step GEN010: PROD.BDLD.MASTER(0) then PROD.BDLD.DELTA, sorted into PROD.BDLD.MASTER(+1). The estate has no DEFINE GDG for the base: LIMIT 5 and the one starting generation are MADE UP (no roll-off happens with them). The estate ships no data: every input is MADE-UP (see the step cases). The oracle is GnuCOBOL (Db2 for Linux), not z/OS.",
+ "steps": [
+  {
+   "case": "est-bdld-sort-bdldgdg",
+   "gdg_in": {
+    "SORTIN1": {
+     "base": "PROD.BDLD.MASTER",
+     "gen": "0"
+    }
+   },
+   "gdg_out": {
+    "SORTOUT": "PROD.BDLD.MASTER"
+   }
+  }
+ ]
+}

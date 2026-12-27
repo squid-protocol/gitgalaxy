@@ -15382,6 +15382,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "state_mutation": {
+    "block_comment": "leak",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "x = 1(x)",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "sync_locks": {
     "block_comment": "leak",
     "comment": "pass",

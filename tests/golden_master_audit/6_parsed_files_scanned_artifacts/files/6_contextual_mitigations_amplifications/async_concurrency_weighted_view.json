@@ -168,12 +168,15 @@
       "matlab/eeglab/eeg_eval.m": 6
     },
     "nim/nim_stdlib": {
-      "nim/nim_stdlib/asyncfile.nim": 26,
-      "nim/nim_stdlib/asyncfutures.nim": 59,
-      "nim/nim_stdlib/asynchttpserver.nim": 116,
-      "nim/nim_stdlib/asyncmacro.nim": 28,
-      "nim/nim_stdlib/asyncnet.nim": 83,
-      "nim/nim_stdlib/concurrency_atomics.nim": 65
+      "nim/nim_stdlib/asyncfile.nim": 71,
+      "nim/nim_stdlib/asyncfutures.nim": 124,
+      "nim/nim_stdlib/asynchttpserver.nim": 136,
+      "nim/nim_stdlib/asyncmacro.nim": 78,
+      "nim/nim_stdlib/asyncnet.nim": 193,
+      "nim/nim_stdlib/asyncstreams.nim": 14,
+      "nim/nim_stdlib/collections_sharedlist.nim": 21,
+      "nim/nim_stdlib/collections_sharedtables.nim": 19,
+      "nim/nim_stdlib/concurrency_atomics.nim": 95
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 12,

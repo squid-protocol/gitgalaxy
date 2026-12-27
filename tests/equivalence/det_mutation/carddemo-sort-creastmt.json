@@ -5,8 +5,8 @@
  "case": "carddemo-sort-creastmt",
  "entry": {
   "program": "DFSORTST",
-  "commit": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
-  "date": "2026-12-26",
+  "commit": "5e67960e83cfca696c011b6765254b39482b5c98",
+  "date": "2026-12-27",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 173,
@@ -14,9 +14,9 @@
   "chosen": 116,
   "coverage": "proven on 1 run, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 45,
+   "killed": 46,
    "timeout": 4,
-   "survived": 56,
+   "survived": 55,
    "stillborn": 11,
    "error": 0,
    "pending": 0
@@ -57,6 +57,7 @@
    "8a198e709f",
    "92998736d8",
    "aa39848cf8",
+   "ad7594d7a3",
    "ae4b03fcb4",
    "b1f50f4b80",
    "b711d71ca2",
@@ -377,16 +378,6 @@
     "twins": 1
    },
    {
-    "id": "ad7594d7a3",
-    "op": "DEL",
-    "file": "service/DfsortstService.java",
-    "line": 219,
-    "before": "initialState();",
-    "after": "/* initialState(); */",
-    "method": "runBatch",
-    "twins": 1
-   },
-   {
     "id": "fbaed07eed",
     "op": "LIT",
     "file": "service/DfsortstService.java",
@@ -649,22 +640,22 @@
   ],
   "inputs": {
    "port": "1ad6ca2dd976f33aa045f16d085ae80a819a529702d86662754e86583ba5141f",
-   "runtime": "dc48616cfe49dc7ed0a7de16b0363d01aec97db4a97a1b8f49b4ec5a2e7ec20c",
-   "generator": "ca3a90a3ae37d0b768a97ba5051bad1585b9dc6c6f3def341eebc82b593f4760",
+   "runtime": "a19b56b9f45f7211d18fbe94e803de794722ca7c76682d60cd3c923bf4815837",
+   "generator": "27e677867820372a2d15d336e27f27eb8a9138ea06b8c1c9440317ee8dd0803f",
    "case": "56b1298de70617e998fc4ebbfb93298cb1a09c9f0ad0833db476c87e83f497b8",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "7b2d14837df8a88a6178f37c8eea2779fef189871e7ce95e233c46b1d4709971",
+   "harness": "50ed4c0e075917dfbdb8cf549ae3dbca5a9901104c6eabbbf5cad5ad058ce1dc",
    "oracle": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
-   "survivors": "59d504515efba988cd2219c0a0d45caa4b58e65277848164938a9181de1e0f52"
+   "survivors": "655e411ce3a18a996c857be37158de1cb0ca59ed6d41dda284f5f6963dd5c4b3"
   },
   "components": {
    "generator": {
     "generator:cobolrt/Cobol.java": "a3c022002f9f2958fcf015b258bbb31e2c1a82fca77788e9535692d9fc4bad24",
     "generator:cobolrt/CobolDataException.java": "182ffa3fa36fe906b28566801e9a7fd7631fb5e8dd282402cd4ea2825c459b91",
-    "generator:cobolrt/CobolProfile.java": "23eb67a406877bf9faa2ef41e391e47a9761c86347f0bbc2d8755d4588624518",
+    "generator:cobolrt/CobolProfile.java": "41b8241c4c898482421f06f50f77100a220c58f753d3f601b11687407bc0afe8",
     "generator:cobolrt/Codec.java": "2a3e22ff504b6f209d8ac047ed24688bd150a0b256ff42cab11d63e32ffc6356",
     "generator:cobolrt/Editing.java": "6cf5c1b11c591954035b5adb21c516375cb525bb68532fa42a3018c1e0f0f1d2",
-    "generator:cobolrt/Field.java": "a4b12b313ae25789fa34988528c85c91a2d0c80f85555e154070ee9f2725809b",
+    "generator:cobolrt/Field.java": "f83c71ff321fa645e123239b3681bfb2ffa90a510e9b1196eb28434bd5cb88d6",
     "generator:cobolrt/Figurative.java": "be9444226c7a0e96840cee639b855212ab715c4cc37222519b2f3a14cbbad867",
     "generator:cobolrt/Funcs.java": "a5280a9f9b197c87d81c7a89899114bd3aef35a24f0c5f470e13418b92805a60",
     "generator:cobolrt/Hfp.java": "165f59b7dcffcc586e1da9180b760b9803902c810dd646888441465cb0e6a4c3",
@@ -685,7 +676,7 @@
     "generator:det/source": "8bd9972c5974993497e5ef946c0982233e3b4e6d97d9830625ec7e6512a3f1e5"
    },
    "harness": {
-    "harness:core": "3fa1ca44f95dbd58b49a983ad6ce27a74b696da1cd4b98496c95358b6ef4d500"
+    "harness:core": "64458e234d38ca64b9c8d069ba7badf5475a4d51b1239a7e8ac277876a8f5ea4"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -695,9 +686,9 @@
   },
   "every": "0338a9a201 041bd55b56 05ffe0eca2 06b2e2af00 08aaa03187 0ab28f3232 0b5f4f2dc6 0c5b9c3912 0d7c85bfcf 100d28a610 10fedcb244 121d80212c 140700b3ba 16ef47aba9 176d1217ba 1853734acb 1906f5341f 193ca94627 19fb94a1cc 1e607d2e64 1faf5b2da6 2112e9ee68 21400a8257 23d8f73ac4 256bb1d66b 2a3a9456ab 2a7f17b9de 2a8524c266 2d82c25b83 2d90d38f97 2e8a91ed35 30886a54ae 30adb921fc 31e9cce0a6 33ed042de8 374dd981f6 3ada49f8c1 3c61d40e75 3dea7619f3 3f6d52e35d 4720f1be13 47f0e0d6e5 4a5431d9c0 4a6f438548 4bfbdbbe47 4cc5c01b40 4ded2fb483 518cbf3b38 52f696cc2b 531138398c 53299bfe0a 533e7d554f 5395bd522e 54591e96d0 55733a95b3 558793c3ce 5735ceeb7c 584b78c2de 5a3de69a98 5a5531ee4a 5af8bf3fc4 5eaac76e4e 5ecd1e7f45 605059d62c 611a6a64c5 61294bdcbf 66c3b277b0 67ed3b5687 687577abfa 68c0bc7d54 692cb6e5f5 697e412ff1 6a42783ff1 6edafd2acf 7037c7d5df 7075d070df 7279076443 72e574a7eb 762fd54863 79df5a33cd 7a46faebfe 7becdac4d4 7c20762732 7c6dbc2413 7d7435711a 7da4d1086c 7ee0866637 805f15467b 84d722e771 8583b0cee4 85bf2a1667 86eb5020fc 872d1c47ad 87ed862a65 87f4303256 8900911c8b 89d88aa3a5 8a198e709f 8cbe366ee4 8e9b21423c 92998736d8 95bdbd41bd 98c11bbc2f 99c6533219 99f97ef884 9c3c4f2c15 9f7cd32757 a15d18908b a73c67716b a812494cd9 a925308eb4 a9dd613a15 aa39848cf8 aa3de9288a aa4ec71543 ad7594d7a3 adf7ef6748 ae4b03fcb4 b0e23caf79 b1f50f4b80 b4e92c75e7 b711d71ca2 b94616996f ba36946f72 bae773b2cc bb3bd09b37 bc8b8401c5 bd2e4ac1e8 bf83287ded c0cb72846d c1cff91642 c3a55cde9b c4c6c4bb0b c4e84adbf2 c50858bc8f c50be100d5 c6ef1e3e24 c7c9748039 c9c7044ea9 ca0fc60ae5 cebcc3fab1 d11166094f d40e1d06e8 d480b1763c d93bd87e40 da51f87f5b dbac660eca dc81352e35 dfd62d0ec7 e08320984e e0b57df9e4 e31cddb3cd e65dbb81ea e84a07e6f3 e9e95990b0 eac4b4c7a7 ee672c7711 eee5fa0617 ef5220c28c ef5c629601 ef81f17c0f f2c275c08c f44ca5d4b7 f477c39f80 f60835e9fb f6fb9fd67b f8018d5d8e f89e024406 fba18ca9c2 fbaed07eed fc7734efb2 fd7733a44c ffd796be71",
   "refreshed": {
-   "from": "2026-12-21",
-   "survivors_rerun": 0,
-   "fresh": 11,
+   "from": "2026-12-26",
+   "survivors_rerun": 2,
+   "fresh": 0,
    "stale": []
   }
  }

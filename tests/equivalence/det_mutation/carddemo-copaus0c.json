@@ -14,9 +14,9 @@
   "chosen": 145,
   "coverage": "proven on 48 scenarios, covering 20/20 paragraphs and 90/93 branches",
   "counts": {
-   "killed": 105,
+   "killed": 106,
    "timeout": 4,
-   "survived": 33,
+   "survived": 32,
    "stillborn": 3,
    "error": 0,
    "pending": 0
@@ -26,6 +26,7 @@
    "04542bea81",
    "04c20f967e",
    "05b557d0f9",
+   "062a72b2b7",
    "08a81a7f14",
    "0953b5723d",
    "0a15a006e4",
@@ -329,16 +330,6 @@
     "twins": 1
    },
    {
-    "id": "062a72b2b7",
-    "op": "LIT",
-    "file": "service/Copaus0cService.java",
-    "line": 1162,
-    "before": "region.run(task, \"COPAUS0C\", this::runTask);",
-    "after": "region.run(task, \"XOPAUS0C\", this::runTask);",
-    "method": "handleLink",
-    "twins": 2
-   },
-   {
     "id": "bc82404f10",
     "op": "DEL",
     "file": "service/Copaus0cService.java",
@@ -546,6 +537,16 @@
    "stale": [
     "case"
    ]
+  },
+  "siblings": {
+   "carddemo-copaus0c-linked": {
+    "case": "9b35d24b5fbf0b68b9e50521947bfeb18995757af420d52ab0bfa83c175a4c1b",
+    "ran": 33,
+    "killed": [
+     "062a72b2b7"
+    ],
+    "date": "2026-12-27"
+   }
   }
  }
 }

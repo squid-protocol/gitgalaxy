@@ -199,7 +199,13 @@ DEFINITION: dict[str, Any] = {
             # a statement, and `++`/`--` must touch an operand (a run of dashes inside a
             # string literal is not an increment).
             # `payable(x)` is a cast (corollary 3); `.push(`/`.pop(` write a storage array.
-            r"(?:^|[;{}(),])[ \t]*\**[A-Za-z_]\w*(?:(?:\.|->)[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            r"(?:^|[;{}(),])[ \t]*\**[A-Za-z_]\w*(?:(?:\.|->)[A-Za-z_]\w*|\[[^\]\n]{0,80}\]|\([^()\n]{0,80}\)\.[A-Za-z_]\w*)*"
+            r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            # A tuple assignment, `(a, , b) = f()`: a tuple of declarations has a type before each name.
+            r"|(?:^|[;{}])[ \t]*\([ \t]*(?:(?:[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*[ \t]*)?,[ \t]*){0,8}"
+            r"(?:[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*[ \t]*)?\)[ \t]*=(?![=>])"
+            # Yul (`assembly`): `x := y` and `a, b := f()` write; `let x := y` declares.
+            r"|(?:^|[{}])[ \t]*(?:[A-Za-z_][\w.]*[ \t]*,[ \t]*){0,8}[A-Za-z_][\w.]*[ \t]*:="
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_(*]"
             r"|\.(?:push|pop)\s*\(",
             re.M,

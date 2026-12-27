@@ -1,7 +1,788 @@
 {
  "family": "io",
  "child_issue": 12184,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-27",
+  "by": "churn worker for #12184",
+  "groups": {
+   "open": "a call or statement that opens a file, stream or other outside resource for moving data",
+   "read": "a call that brings data in from a file, stream or standard input",
+   "write": "a call that sends data out to a file or stream (console and diagnostic writes are debug_prints')",
+   "filesystem": "a call that creates, removes, renames, lists or queries entries on a file system",
+   "network": "a call that sends or receives data over a network: an HTTP request, a socket or a datagram",
+   "data_store": "a client call that moves data to or from an external database, cache or queue",
+   "device_ipc": "a call that moves data through a device, a serial line, a pipe or a memory-mapped file"
+  }
+ },
  "rounds": [],
- "cells": {}
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.python.org/3/library/functions.html",
+      "https://docs.python.org/3/library/io.html",
+      "https://docs.python.org/3/library/pathlib.html",
+      "https://docs.python.org/3/library/os.html",
+      "https://docs.python.org/3/library/urllib.request.html",
+      "https://docs.python.org/3/library/socket.html",
+      "https://docs.python.org/3/library/sqlite3.html",
+      "https://docs.python.org/3/library/mmap.html",
+      "https://requests.readthedocs.io/en/latest/api/"
+     ],
+     "forms": {
+      "open": [
+       "open()"
+      ],
+      "read": [
+       "input()",
+       "readline",
+       "readlines",
+       "read()",
+       "read_text",
+       "read_bytes"
+      ],
+      "write": [
+       "writelines",
+       "write()",
+       "write_text",
+       "write_bytes"
+      ],
+      "filesystem": [
+       "mkdir",
+       "unlink",
+       "iterdir",
+       "glob",
+       "os.remove",
+       "os.rename",
+       "os.listdir",
+       "os.scandir",
+       "os.stat",
+       "os.makedirs"
+      ],
+      "network": [
+       "urlopen",
+       "socket.socket",
+       "create_connection",
+       "sendall",
+       "recv",
+       "sendto",
+       "recvfrom",
+       "requests.get",
+       "requests.post"
+      ],
+      "data_store": [
+       "sqlite3.connect",
+       "execute",
+       "executemany",
+       "fetchone",
+       "fetchall"
+      ],
+      "device_ipc": [
+       "os.pipe",
+       "mmap.mmap"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://nodejs.org/docs/latest/api/fs.html",
+      "https://nodejs.org/docs/latest/api/http.html",
+      "https://nodejs.org/docs/latest/api/net.html",
+      "https://nodejs.org/docs/latest/api/readline.html",
+      "https://nodejs.org/docs/latest/api/process.html",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch",
+      "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest",
+      "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket",
+      "https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API"
+     ],
+     "forms": {
+      "open": [
+       "fs.open",
+       "createReadStream",
+       "createWriteStream"
+      ],
+      "read": [
+       "readFile",
+       "readFileSync",
+       "readline.createInterface",
+       "process.stdin"
+      ],
+      "write": [
+       "writeFile",
+       "writeFileSync",
+       "appendFile"
+      ],
+      "filesystem": [
+       "mkdir",
+       "unlink",
+       "rename",
+       "readdir",
+       "stat"
+      ],
+      "network": [
+       "http.request",
+       "http.get",
+       "http.createServer",
+       "net.connect",
+       "net.createConnection",
+       "fetch()",
+       "XMLHttpRequest",
+       "new WebSocket()"
+      ],
+      "data_store": [
+       "objectStore",
+       "IDBObjectStore.put()",
+       "IDBObjectStore.get()"
+      ],
+      "device_ipc": [
+       "IPC server.listen(path)",
+       "requestPort"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/FileInputStream.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Writer.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/BufferedReader.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Scanner.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/Socket.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/DriverManager.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/channels/FileChannel.html"
+     ],
+     "forms": {
+      "open": [
+       "newBufferedReader",
+       "newInputStream",
+       "newOutputStream",
+       "new FileInputStream()",
+       "FileChannel.open"
+      ],
+      "read": [
+       "readString",
+       "readAllLines",
+       "readAllBytes",
+       "read()",
+       "readLine",
+       "new Scanner(System.in)",
+       "nextLine"
+      ],
+      "write": [
+       "writeString",
+       "Files.write()",
+       "write()"
+      ],
+      "filesystem": [
+       "createDirectory",
+       "createDirectories",
+       "delete",
+       "move",
+       "copy",
+       "exists",
+       "walk"
+      ],
+      "network": [
+       "sendAsync",
+       "HttpClient.send()",
+       "new Socket()",
+       "getInputStream",
+       "getOutputStream"
+      ],
+      "data_store": [
+       "executeQuery",
+       "executeUpdate",
+       "getConnection"
+      ],
+      "device_ipc": [
+       "FileChannel.map()"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://pkg.go.dev/os",
+      "https://pkg.go.dev/bufio",
+      "https://pkg.go.dev/io",
+      "https://pkg.go.dev/net/http",
+      "https://pkg.go.dev/net",
+      "https://pkg.go.dev/database/sql"
+     ],
+     "forms": {
+      "open": [
+       "os.Open",
+       "os.Create",
+       "OpenFile"
+      ],
+      "read": [
+       "ReadFile",
+       "bufio.NewScanner",
+       "ReadString",
+       "ReadAll",
+       "ReadFull"
+      ],
+      "write": [
+       "WriteFile",
+       "WriteString",
+       "Flush",
+       "io.Copy"
+      ],
+      "filesystem": [
+       "Mkdir",
+       "MkdirAll",
+       "Remove",
+       "RemoveAll",
+       "Rename",
+       "ReadDir",
+       "Stat"
+      ],
+      "network": [
+       "http.Get",
+       "http.Post",
+       "NewRequest",
+       "ListenAndServe",
+       "net.Dial",
+       "net.Listen"
+      ],
+      "data_store": [
+       "sql.Open",
+       "QueryRow",
+       "QueryContext",
+       "ExecContext"
+      ],
+      "device_ipc": [
+       "os.Pipe()"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://doc.rust-lang.org/std/fs/index.html",
+      "https://doc.rust-lang.org/std/fs/struct.File.html",
+      "https://doc.rust-lang.org/std/fs/struct.OpenOptions.html",
+      "https://doc.rust-lang.org/std/io/trait.Read.html",
+      "https://doc.rust-lang.org/std/io/trait.Write.html",
+      "https://doc.rust-lang.org/std/io/struct.Stdin.html",
+      "https://doc.rust-lang.org/std/net/struct.TcpStream.html",
+      "https://doc.rust-lang.org/std/net/struct.TcpListener.html",
+      "https://doc.rust-lang.org/std/net/struct.UdpSocket.html",
+      "https://doc.rust-lang.org/std/process/struct.Stdio.html",
+      "https://docs.rs/reqwest/latest/reqwest/",
+      "https://docs.rs/sqlx/latest/sqlx/",
+      "https://docs.rs/sqlx/latest/sqlx/query/struct.Query.html"
+     ],
+     "forms": {
+      "open": [
+       "File::open",
+       "File::create",
+       "OpenOptions"
+      ],
+      "read": [
+       "read_to_string",
+       "read_to_end",
+       "read_exact()",
+       "stdin",
+       "read_line"
+      ],
+      "write": [
+       "fs::write",
+       "write_all",
+       "flush"
+      ],
+      "filesystem": [
+       "create_dir_all",
+       "remove_file",
+       "rename",
+       "read_dir",
+       "metadata"
+      ],
+      "network": [
+       "TcpStream::connect",
+       "TcpListener::bind",
+       "accept",
+       "send_to",
+       "recv_from",
+       "reqwest::get"
+      ],
+      "data_store": [
+       "sqlx::query()",
+       "fetch_one",
+       "fetch_all"
+      ],
+      "device_ipc": [
+       "Stdio::piped()"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/api/system.io.file",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.io.streamreader",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.io.streamwriter",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.io.directory",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.console",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.socket",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.data.common.dbcommand",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.io.memorymappedfiles.memorymappedfile",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.namedpipeclientstream",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.io.ports.serialport"
+     ],
+     "forms": {
+      "open": [
+       "OpenRead",
+       "OpenText",
+       "new StreamReader()",
+       "new StreamWriter()"
+      ],
+      "read": [
+       "ReadAllText",
+       "ReadAllLines",
+       "ReadAllBytes",
+       "ReadLine",
+       "ReadToEnd",
+       "Console.ReadLine()",
+       "ReadKey"
+      ],
+      "write": [
+       "WriteAllText",
+       "AppendAllText",
+       "WriteLine()"
+      ],
+      "filesystem": [
+       "Delete",
+       "Move",
+       "Copy",
+       "Exists",
+       "CreateDirectory",
+       "GetFiles",
+       "EnumerateFiles"
+      ],
+      "network": [
+       "GetAsync",
+       "PostAsync",
+       "SendAsync",
+       "GetStringAsync",
+       "Socket.Connect()",
+       "Socket.Send()",
+       "Socket.Receive()"
+      ],
+      "data_store": [
+       "ExecuteReader",
+       "ExecuteNonQuery",
+       "ExecuteScalar"
+      ],
+      "device_ipc": [
+       "CreateFromFile",
+       "NamedPipeClientStream",
+       "SerialPort"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/c/io",
+      "https://man7.org/linux/man-pages/man2/open.2.html",
+      "https://man7.org/linux/man-pages/man2/read.2.html",
+      "https://man7.org/linux/man-pages/man2/write.2.html",
+      "https://man7.org/linux/man-pages/man2/stat.2.html",
+      "https://man7.org/linux/man-pages/man2/mkdir.2.html",
+      "https://man7.org/linux/man-pages/man2/unlink.2.html",
+      "https://man7.org/linux/man-pages/man3/opendir.3.html",
+      "https://man7.org/linux/man-pages/man2/socket.2.html",
+      "https://man7.org/linux/man-pages/man2/connect.2.html",
+      "https://man7.org/linux/man-pages/man2/send.2.html",
+      "https://man7.org/linux/man-pages/man2/recv.2.html",
+      "https://man7.org/linux/man-pages/man2/mmap.2.html",
+      "https://man7.org/linux/man-pages/man2/pipe.2.html",
+      "https://man7.org/linux/man-pages/man2/ioctl.2.html",
+      "https://www.sqlite.org/c3ref/exec.html",
+      "https://www.postgresql.org/docs/current/libpq-exec.html"
+     ],
+     "forms": {
+      "open": [
+       "fopen",
+       "freopen",
+       "open()"
+      ],
+      "read": [
+       "fread",
+       "fgets",
+       "fgetc",
+       "fscanf",
+       "scanf",
+       "getchar",
+       "read()"
+      ],
+      "write": [
+       "fwrite",
+       "fputs",
+       "fputc",
+       "fprintf",
+       "fflush",
+       "write()"
+      ],
+      "filesystem": [
+       "remove",
+       "rename",
+       "tmpfile",
+       "stat",
+       "fstat",
+       "lstat",
+       "mkdir",
+       "unlink",
+       "opendir"
+      ],
+      "network": [
+       "socket",
+       "connect",
+       "send",
+       "sendto",
+       "sendmsg",
+       "recv",
+       "recvfrom",
+       "recvmsg"
+      ],
+      "data_store": [
+       "sqlite3_exec",
+       "PQexec"
+      ],
+      "device_ipc": [
+       "mmap",
+       "pipe",
+       "ioctl"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/io/basic_fstream",
+      "https://en.cppreference.com/w/cpp/io/basic_ifstream",
+      "https://en.cppreference.com/w/cpp/io/basic_ofstream",
+      "https://en.cppreference.com/w/cpp/io/basic_istream",
+      "https://en.cppreference.com/w/cpp/io/basic_ostream",
+      "https://en.cppreference.com/w/cpp/string/basic_string/getline",
+      "https://en.cppreference.com/w/cpp/io/cin",
+      "https://en.cppreference.com/w/cpp/io/c",
+      "https://en.cppreference.com/w/cpp/filesystem",
+      "https://www.boost.org/doc/libs/release/doc/html/boost_asio/reference.html",
+      "https://man7.org/linux/man-pages/man2/send.2.html",
+      "https://man7.org/linux/man-pages/man2/recv.2.html",
+      "https://man7.org/linux/man-pages/man2/mmap.2.html",
+      "https://www.sqlite.org/c3ref/exec.html"
+     ],
+     "forms": {
+      "open": [
+       "std::fstream",
+       "open",
+       "std::ifstream",
+       "std::ofstream",
+       "std::fopen"
+      ],
+      "read": [
+       "read",
+       "getline",
+       "operator>>",
+       "std::getline",
+       "std::cin",
+       "std::fread"
+      ],
+      "write": [
+       "write",
+       "flush",
+       "operator<<",
+       "std::fwrite"
+      ],
+      "filesystem": [
+       "create_directories",
+       "remove_all",
+       "rename",
+       "directory_iterator",
+       "exists",
+       "file_size"
+      ],
+      "network": [
+       "async_connect",
+       "async_read",
+       "async_write",
+       "send",
+       "recv"
+      ],
+      "data_store": [
+       "sqlite3_exec"
+      ],
+      "device_ipc": [
+       "serial_port",
+       "mmap"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/File.html",
+      "https://docs.ruby-lang.org/en/master/IO.html",
+      "https://docs.ruby-lang.org/en/master/Dir.html",
+      "https://docs.ruby-lang.org/en/master/FileUtils.html",
+      "https://docs.ruby-lang.org/en/master/Net/HTTP.html",
+      "https://docs.ruby-lang.org/en/master/TCPSocket.html",
+      "https://guides.rubyonrails.org/active_record_querying.html"
+     ],
+     "forms": {
+      "open": [
+       "File.open"
+      ],
+      "read": [
+       "readlines",
+       "foreach",
+       "gets",
+       "IO.read"
+      ],
+      "write": [
+       "IO.write",
+       "puts"
+      ],
+      "filesystem": [
+       "File.delete",
+       "File.rename",
+       "exist?",
+       "mkdir",
+       "glob",
+       "each_child",
+       "mkdir_p",
+       "rm_rf",
+       "FileUtils.cp",
+       "FileUtils.mv"
+      ],
+      "network": [
+       "Net::HTTP.get",
+       "Net::HTTP.post",
+       "Net::HTTP.start",
+       "TCPSocket.new"
+      ],
+      "data_store": [
+       "find_by",
+       "where"
+      ],
+      "device_ipc": [
+       "popen",
+       "pipe"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://www.php.net/manual/en/ref.filesystem.php",
+      "https://www.php.net/manual/en/ref.dir.php",
+      "https://www.php.net/manual/en/ref.curl.php",
+      "https://www.php.net/manual/en/ref.sockets.php",
+      "https://www.php.net/manual/en/function.fsockopen.php",
+      "https://www.php.net/manual/en/class.pdo.php",
+      "https://www.php.net/manual/en/class.mysqli.php"
+     ],
+     "forms": {
+      "open": [
+       "fopen"
+      ],
+      "read": [
+       "fread",
+       "fgets",
+       "file_get_contents",
+       "fgetcsv",
+       "readfile"
+      ],
+      "write": [
+       "fwrite",
+       "file_put_contents",
+       "fputcsv"
+      ],
+      "filesystem": [
+       "mkdir",
+       "unlink",
+       "rename",
+       "file_exists",
+       "copy",
+       "filesize",
+       "scandir",
+       "opendir"
+      ],
+      "network": [
+       "curl_exec",
+       "socket_connect",
+       "socket_send",
+       "socket_recv",
+       "fsockopen"
+      ],
+      "data_store": [
+       "new PDO()",
+       "PDO::query",
+       "PDO::exec",
+       "mysqli"
+      ],
+      "device_ipc": [
+       "popen"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.io/",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html",
+      "https://ktor.io/docs/client-requests.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/Socket.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/channels/FileChannel.html"
+     ],
+     "forms": {
+      "open": [
+       "bufferedReader",
+       "bufferedWriter",
+       "inputStream"
+      ],
+      "read": [
+       "readText",
+       "readLines",
+       "readln",
+       "readLine",
+       "forEachLine",
+       "readBytes"
+      ],
+      "write": [
+       "writeText",
+       "appendText",
+       "writeBytes"
+      ],
+      "filesystem": [
+       "deleteRecursively",
+       "copyTo",
+       "walk",
+       "createDirectory",
+       "exists"
+      ],
+      "network": [
+       "client.get",
+       "client.post",
+       "Socket()"
+      ],
+      "data_store": [
+       "executeQuery",
+       "executeUpdate"
+      ],
+      "device_ipc": [
+       "FileChannel.map()"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://developer.apple.com/tutorials/data/documentation/foundation/filehandle.json",
+      "https://developer.apple.com/tutorials/data/documentation/foundation/filemanager.json",
+      "https://developer.apple.com/tutorials/data/documentation/foundation/data.json",
+      "https://developer.apple.com/tutorials/data/documentation/swift/readline(strippingnewline:).json",
+      "https://developer.apple.com/tutorials/data/documentation/foundation/urlsession.json",
+      "https://developer.apple.com/tutorials/data/documentation/network/nwconnection.json",
+      "https://developer.apple.com/tutorials/data/documentation/coredata/nsmanagedobjectcontext.json",
+      "https://developer.apple.com/tutorials/data/documentation/foundation/pipe.json"
+     ],
+     "forms": {
+      "open": [
+       "forReadingFrom",
+       "forWritingTo"
+      ],
+      "read": [
+       "readToEnd",
+       "readDataToEndOfFile",
+       "Data(contentsOf:)",
+       "readLine()"
+      ],
+      "write": [
+       "FileHandle.write()",
+       "data.write(to:)"
+      ],
+      "filesystem": [
+       "createDirectory",
+       "removeItem",
+       "moveItem",
+       "copyItem",
+       "contentsOfDirectory",
+       "fileExists"
+      ],
+      "network": [
+       "URLSession",
+       "dataTask",
+       "data(from",
+       "data(for",
+       "NWConnection"
+      ],
+      "data_store": [
+       "context.fetch()",
+       "context.save()"
+      ],
+      "device_ipc": [
+       "Pipe()"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

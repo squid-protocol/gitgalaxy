@@ -6,6 +6,10 @@ Child issue #12193 (epic #12170). Contract status `declared`; doc `docs/resource
 
 > A site that writes text to the console or a diagnostic stream for a developer to read while the program runs -- a print, echo, dump or trace call -- in its own call or statement form; output addressed to a file or writer, and structured logging (telemetry), are not sites
 
+Owner rulings:
+
+- 2026-12-27 (#12170): console and diagnostic-stream writes are debug_prints' alone; the same call is not also an io site. Reads from standard input, and writes to files, sockets or writers, are not debug_prints.
+
 Group taxonomy: not yet fixed (V1).
 
 ## Rounds

@@ -6,6 +6,10 @@ Child issue #12214 (epic #12170). Contract status `declared`; doc `docs/domain_s
 
 > A site that takes, holds or dereferences a raw memory address -- an address-of, a pointer declaration or dereference, an unsafe pointer or raw-handle type -- in the language's pointer syntax
 
+Owner rulings:
+
+- 2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.
+
 Group taxonomy: not yet fixed (V1).
 
 ## Rounds

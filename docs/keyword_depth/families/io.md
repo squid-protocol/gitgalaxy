@@ -9,6 +9,7 @@ Child issue #12184 (epic #12170). Contract status `stated`; doc `docs/io_rule_co
 Owner rulings:
 
 - 2026-12-11 (#8863): closing a file, socket or connection is not io -- it moves no data; it is cleanup's hit.
+- 2026-12-27 (#12170): writing text to the console or a diagnostic stream for a developer is debug_prints' site, not io; reading standard input and reading or writing files, sockets and other outside systems stay io.
 
 Group taxonomy: not yet fixed (V1).
 

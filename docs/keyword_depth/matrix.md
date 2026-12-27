@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1792 | 1663 | 33 | 0 | 12 | 84 | 0 | 0 |
-| wave 1: core languages | 406 | 310 | 0 | 0 | 12 | 84 | 0 | 0 |
-| wave 2: CICS-estate languages | 169 | 165 | 4 | 0 | 0 | 0 | 0 | 0 |
-| wave 3: the rest | 1217 | 1188 | 29 | 0 | 0 | 0 | 0 | 0 |
+| all waves | 1792 | 1604 | 80 | 12 | 12 | 84 | 0 | 0 |
+| wave 1: core languages | 406 | 298 | 0 | 12 | 12 | 84 | 0 | 0 |
+| wave 2: CICS-estate languages | 169 | 158 | 11 | 0 | 0 | 0 | 0 | 0 |
+| wave 3: the rest | 1217 | 1148 | 69 | 0 | 0 | 0 | 0 | 0 |
 
 ## By family, in rank order
 
@@ -28,7 +28,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 10 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
 | 11 | [`debug_prints`](families/debug_prints.md) | #12193 | 59 | 59 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 59 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 0 | 47 | 12 | 0 | 0 | 0 | 0 | - |
 | 13 | [`scientific`](families/scientific.md) | #12195 | 57 | 57 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
@@ -78,7 +78,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `state_mutation` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `debug_prints` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
-| `telemetry` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `telemetry` | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 |
 | `scientific` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `events` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `thread_sleeps` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |

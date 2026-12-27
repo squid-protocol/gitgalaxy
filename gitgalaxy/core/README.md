@@ -116,6 +116,9 @@ Properties worth knowing before extending either:
 ### 5e. `c_macros.py` (C/C++ Macro Tracking & Conditional Guards, #11876)
 **Role:** Extracts repo-wide C/C++ `#define` definitions (function-like and object-like), scans literal- and directive-shielded source for per-file/per-function macro uses, and captures per-function preprocessor conditional guards (`#if`, `#ifdef`, `#ifndef`, `#elif`, `#elifdef`, `#elifndef`, `#else`) before any dead branches are blanked. Used by `detector.py`, `call_resolver.py`, and `galaxyscope.py`.
 
+### 5f. `yield_topology.py` (Call-Graph Yield Topology, #11522)
+**Role:** Joins time-adjacent surrender signals (`thread_sleeps`, `concurrency`, `sync_locks`, `lazy_evaluation`, `io`) with the resolved function call graph (`call_resolver.py`, `invocation_resolver.py`, `graph_engine.py`) to compute surrender sites, interruptible reach (`is_interruptible`), critical-section reach (`in_critical_section`) with approximate lock-scope confidence (`scoped`, `paired_linear`, `unresolved`, `non_acquiring`), sleep/network-IO critical-section hazards, and yield-free regions (flagging `ambiguous` dispatch rather than treating unknown reach as absent). Global reach flags and SCC condensation depth are O(V + E); per-anchor walks are guarded by a deterministic `WorkBudget`.
+
 ### 6. `spatial_mapper.py` (The Positioning Engine)
 **Role:** 3D Geometric Resolution.
 Transforms the import graph into a deterministic 3D Cartesian coordinate map for the WebGPU visualizer. It groups files into directory clusters relative to high-impact central nodes.

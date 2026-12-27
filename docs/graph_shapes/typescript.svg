@@ -23,12 +23,14 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 1078 shapes, 5,201,523 uses. Supported 83.3%, partly 0.0%, known gap 0.0%, untested 16.4%</text>
-<rect x="64.0" y="104.0" width="741.3" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 4,334,159 of 5,201,523 uses (83.3%), 54 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">83.3%</text>
-<rect x="807.3" y="104.0" width="0.7" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 15,771 of 5,201,523 uses (0.3%), 2 shapes</title></rect>
-<rect x="810.0" y="104.0" width="144.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 851,593 of 5,201,523 uses (16.4%), 1022 shapes</title></rect>
-<text class="small" x="814.0" y="116.0">16.4%</text>
+<text class="head" x="20" y="96">Calls: 1078 shapes, 5,201,523 uses. Supported 85.2%, partly 1.6%, known gap 0.1%, untested 12.7%</text>
+<rect x="64.0" y="104.0" width="758.3" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 4,433,794 of 5,201,523 uses (85.2%), 58 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">85.2%</text>
+<rect x="824.3" y="104.0" width="12.6" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 85,274 of 5,201,523 uses (1.6%), 1 shapes</title></rect>
+<rect x="839.0" y="104.0" width="0.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 6,182 of 5,201,523 uses (0.1%), 1 shapes</title></rect>
+<rect x="840.0" y="104.0" width="0.7" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 15,771 of 5,201,523 uses (0.3%), 2 shapes</title></rect>
+<rect x="842.7" y="104.0" width="111.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 660,502 of 5,201,523 uses (12.7%), 1016 shapes</title></rect>
+<text class="small" x="846.7" y="116.0">12.7%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="257.0" y2="257.0"/>
@@ -57,13 +59,13 @@
 <rect x="186.7" y="154.5" width="9.2" height="127.5" rx="2" fill="#4f9be8"><title>call:attribute+await+in-callback: 126,131 uses in 64 repos (receiver-qualified-call); Supported; CALL-TS-213, CALL-TS-214, CALL-TS-215</title></rect>
 <rect x="197.8" y="155.7" width="9.2" height="126.3" rx="2" fill="#4f9be8"><title>call:name+multiline: 112,890 uses in 84 repos (bare-name-call); Supported; CALL-TS-039</title></rect>
 <rect x="209.0" y="158.3" width="9.2" height="123.7" rx="2" fill="#4f9be8"><title>call:dotted-attribute+in-callback: 89,003 uses in 71 repos (receiver-qualified-call); Supported; CALL-TS-203, CALL-TS-204, CALL-TS-205</title></rect>
-<rect x="220.1" y="158.7" width="9.2" height="123.3" rx="2" fill="#4f9be8"><title>call:dotted-attribute: 85,274 uses in 87 repos (self-receiver-call); Supported; CALL-TS-009, CALL-TS-010, CALL-TS-148, CALL-TS-156, CALL-TS-198, CALL-TS-200, CALL-TS-248, CALL-TS-249, CALL-TS-285, CALL-TS-286, CALL-TS-287, CALL-TS-288, CALL-TS-290, IMP-TS-035</title></rect>
+<rect x="220.1" y="158.7" width="9.2" height="123.3" rx="2" fill="#2f6aa8"><title>call:dotted-attribute: 85,274 uses in 87 repos (self-receiver-call); Partly supported; CALL-TS-009, CALL-TS-010, CALL-TS-148, CALL-TS-156, CALL-TS-198, CALL-TS-200, CALL-TS-248, CALL-TS-249, CALL-TS-285, CALL-TS-286, CALL-TS-287, CALL-TS-288, CALL-TS-290, CALL-TS-304, IMP-TS-035</title></rect>
 <rect x="231.2" y="158.8" width="9.2" height="123.2" rx="2" fill="#4f9be8"><title>call:attribute+in-callback+multiline: 84,798 uses in 73 repos (receiver-qualified-call); Supported; CALL-TS-040</title></rect>
 <rect x="242.4" y="160.2" width="9.2" height="121.8" rx="2" fill="#4f9be8"><title>call:attribute+multiline: 74,414 uses in 89 repos (receiver-qualified-call); Supported; CALL-TS-041</title></rect>
 <rect x="253.6" y="160.5" width="9.2" height="121.5" rx="2" fill="#4f9be8"><title>call:dotted-attribute+name-argument: 72,202 uses in 83 repos (self-receiver-call); Supported; CALL-TS-129</title></rect>
 <rect x="264.7" y="161.3" width="9.2" height="120.7" rx="2" fill="#4f9be8"><title>call:chained+in-callback+multiline: 67,417 uses in 64 repos (chained-call); Supported; CALL-TS-043</title></rect>
-<rect x="275.9" y="161.5" width="9.2" height="120.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await+in-callback: 66,273 uses in 62 repos (bare-name-call); Untested</title></rect>
-<rect x="287.0" y="161.9" width="9.2" height="120.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await+in-callback+name-argument: 63,726 uses in 63 repos (bare-name-call); Untested</title></rect>
+<rect x="275.9" y="161.5" width="9.2" height="120.5" rx="2" fill="#4f9be8"><title>call:name+await+in-callback: 66,273 uses in 62 repos (bare-name-call); Supported; CALL-TS-299</title></rect>
+<rect x="287.0" y="161.9" width="9.2" height="120.1" rx="2" fill="#4f9be8"><title>call:name+await+in-callback+name-argument: 63,726 uses in 63 repos (bare-name-call); Supported; CALL-TS-297</title></rect>
 <rect x="298.1" y="162.2" width="9.2" height="119.8" rx="2" fill="#4f9be8"><title>new:name: 61,850 uses in 91 repos (constructor-call); Supported; IMP-TS-039</title></rect>
 <rect x="309.3" y="163.6" width="9.2" height="118.4" rx="2" fill="#4f9be8"><title>new:name+in-callback: 54,654 uses in 75 repos (constructor-call); Supported; CALL-TS-181, CALL-TS-182</title></rect>
 <rect x="320.4" y="163.7" width="9.2" height="118.3" rx="2" fill="#4f9be8"><title>call:chained: 53,880 uses in 92 repos (chained-call); Supported; CALL-TS-127, CALL-TS-149, CALL-TS-268, CALL-TS-269, CALL-TS-270</title></rect>
@@ -74,7 +76,7 @@
 <rect x="376.2" y="167.9" width="9.2" height="114.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+await+in-callback+name-argument: 36,587 uses in 59 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="387.4" y="168.4" width="9.2" height="113.6" rx="2" fill="#4f9be8"><title>call:chained+in-callback+name-argument: 34,993 uses in 58 repos (chained-call); Supported; CALL-TS-128</title></rect>
 <rect x="398.5" y="169.3" width="9.2" height="112.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await+in-callback+multiline: 32,288 uses in 49 repos (bare-name-call); Untested</title></rect>
-<rect x="409.7" y="170.3" width="9.2" height="111.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+in-callback+name-argument: 29,447 uses in 63 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="409.7" y="170.3" width="9.2" height="111.7" rx="2" fill="#4f9be8"><title>call:dotted-attribute+in-callback+name-argument: 29,447 uses in 63 repos (receiver-qualified-call); Supported; CALL-TS-296</title></rect>
 <rect x="420.8" y="170.8" width="9.2" height="111.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+await+in-callback: 28,113 uses in 52 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="431.9" y="171.2" width="9.2" height="110.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+await+in-callback+multiline: 27,049 uses in 50 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="443.1" y="171.3" width="9.2" height="110.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-jsx: 26,884 uses in 39 repos (bare-name-call); Untested</title></rect>
@@ -92,9 +94,9 @@
 <rect x="576.9" y="177.6" width="9.2" height="104.4" rx="2" fill="#4f9be8"><title>new:name+multiline: 14,938 uses in 78 repos (constructor-call); Supported; IMP-TS-040</title></rect>
 <rect x="588.1" y="178.0" width="9.2" height="104.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>new:name+in-callback+name-argument: 14,518 uses in 61 repos (constructor-call); Untested</title></rect>
 <rect x="599.2" y="178.6" width="9.2" height="103.4" rx="2" fill="#4f9be8"><title>call:attribute+multiline+name-argument: 13,677 uses in 75 repos (receiver-qualified-call); Supported; CALL-TS-132</title></rect>
-<rect x="610.4" y="179.1" width="9.2" height="102.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+await+name-argument: 13,061 uses in 62 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="610.4" y="179.1" width="9.2" height="102.9" rx="2" fill="#4f9be8"><title>call:attribute+await+name-argument: 13,061 uses in 62 repos (receiver-qualified-call); Supported; CALL-TS-300, CALL-TS-301, CALL-TS-302, CALL-TS-303</title></rect>
 <rect x="621.5" y="179.3" width="9.2" height="102.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+await+in-callback+name-argument: 12,781 uses in 46 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="632.6" y="179.7" width="9.2" height="102.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await: 12,402 uses in 66 repos (bare-name-call); Untested</title></rect>
+<rect x="632.6" y="179.7" width="9.2" height="102.3" rx="2" fill="#4f9be8"><title>call:name+await: 12,402 uses in 66 repos (bare-name-call); Supported; CALL-TS-298</title></rect>
 <rect x="643.8" y="180.1" width="9.2" height="101.9" rx="2" fill="#4f9be8"><title>call:chained+name-argument: 11,933 uses in 81 repos (chained-call); Supported; CALL-TS-177, CALL-TS-178</title></rect>
 <rect x="655.0" y="180.4" width="9.2" height="101.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+in-callback+multiline: 11,574 uses in 62 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="666.1" y="180.7" width="9.2" height="101.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+in-jsx: 11,266 uses in 34 repos (receiver-qualified-call); Untested</title></rect>
@@ -113,7 +115,7 @@
 <rect x="811.1" y="185.8" width="9.2" height="96.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+optional: 7,029 uses in 56 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="822.2" y="186.7" width="9.2" height="95.3" rx="2" fill="#6b6f7b"><title>tagged:other: 6,458 uses in 14 repos (bare-name-call); Out of contract; CALL-TS-105, CALL-TS-106</title></rect>
 <rect x="833.4" y="187.1" width="9.2" height="94.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-attribute+name-argument: 6,230 uses in 71 repos (bare-name-call); Untested</title></rect>
-<rect x="844.5" y="187.2" width="9.2" height="94.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+await+name-argument: 6,182 uses in 50 repos (self-receiver-call); Untested</title></rect>
+<rect x="844.5" y="187.2" width="9.2" height="94.8" rx="2" fill="#e5534b"><title>call:dotted-attribute+await+name-argument: 6,182 uses in 50 repos (self-receiver-call); Known gap; CALL-TS-305</title></rect>
 <rect x="855.6" y="187.2" width="9.2" height="94.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await+multiline: 6,179 uses in 54 repos (bare-name-call); Untested</title></rect>
 <rect x="866.8" y="187.2" width="9.2" height="94.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+await+in-callback+name-argument: 6,172 uses in 41 repos (chained-call); Untested</title></rect>
 <rect x="878.0" y="187.5" width="9.2" height="94.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+await: 6,005 uses in 51 repos (self-receiver-call); Untested</title></rect>

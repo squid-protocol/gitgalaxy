@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `ecf3b69d3` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `a48419f84` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -63,7 +63,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | 0 | 0 |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 0 | 3/8 no hole, 8/8 flow | 0 | 0 | 0 | 0 + 2 assumed |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | 0 | 0 |
-| `estate-crucible` | 17 | 0 | 2 | 15 | 6 | 4 | 9/17 no hole, 14/17 flow | 2 | 3 | 0 | 0 |
+| `estate-crucible` | 17 | 0 | 2 | 15 | 6 | 4 | 9/17 no hole, 14/17 flow | 1 | 4 | 0 | 0 |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497).
 
@@ -90,14 +90,14 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 33 | 1 | 58.8% (8144 of 13855) | 19.3% (14331 of 74343) | 5857 | 587 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 33 | 1 | 58.8% (8144 of 13855) | 19.3% (14331 of 74343) | 5856 | 587 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 68.5% (3319 of 4843) | 100.0% (4873 of 4873) | 1235 | 117 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 6 | 0 | 41.9% (3304 of 7879) | 17.7% (8094 of 45609) | 3355 | 878 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.9% (2523 of 9383) | 100.0% (9544 of 9544) | 2125 | 4 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 71.4% (404 of 566) | 99.5% (574 of 577) | 36 | 2 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 0 | 0 | 51.2% (1164 of 2275) | 100.0% (2353 of 2353) | 959 | 336 |
-| **Total** | 158 | 92 | 46 | 1 | 48.6% (18858 of 38801) | 29.0% (39769 of 137299) | 13567 | 1924 |
+| **Total** | 158 | 92 | 46 | 1 | 48.6% (18858 of 38801) | 29.0% (39769 of 137299) | 13566 | 1924 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 5 | 0 | 36.6% (6727 of 18391) | 57.9% (18730 of 32337) | 8959 | 520 |
 
 ## Capability ledger
@@ -174,11 +174,11 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-27T14:07:44Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-27T14:28:24Z.
 
 - `scope:core`: 59 open, 306 closed.
 - Milestone 28: 1 open, 56 closed.
-- Last 7 days: 54 opened, 15 closed, net -39 closed.
+- Last 7 days: 51 opened, 15 closed, net -36 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas

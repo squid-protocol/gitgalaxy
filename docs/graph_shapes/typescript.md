@@ -6,15 +6,23 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 1078 | 5,201,523 | supported 83.3%, out of contract 0.3%, untested 16.4% |
+| calls | 1078 | 5,201,523 | supported 85.2%, partly supported 1.6%, known gap 0.1%, out of contract 0.3%, untested 12.7% |
 | imports | 247 | 624,201 | supported 44.6%, untested 55.4% |
 
 ![typescript](typescript.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+in-callback+name-argument`, `call:name+await+in-callback+name-argument`, `call:name+await` and 2 more) (5.2% of its calls, score 0.000)
+- calls: #11127: CALL-TS-304, CALL-TS-305 (`call:dotted-attribute`, `call:dotted-attribute+await+name-argument`) (1.2% of its calls, score 0.071)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`new:name+in-callback+name-argument`, `call:attribute+await+in-callback+name-argument`, `call:dotted-attribute+in-callback+multiline` and 2 more) (4.8% of its calls, score 0.006)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:static+named+package+type`, `import:static+named+parent` and 2 more) (27.8% of its imports, score 0.000)
+
+## Known gaps by uses
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:dotted-attribute` | 85,274 | 87 | Partly supported | CALL-TS-009, CALL-TS-010, CALL-TS-148, CALL-TS-156, CALL-TS-198, CALL-TS-200, CALL-TS-248, CALL-TS-249, CALL-TS-285, CALL-TS-286, CALL-TS-287, CALL-TS-288, CALL-TS-290, CALL-TS-304, IMP-TS-035 |
+| `call:dotted-attribute+await+name-argument` | 6,182 | 50 | Known gap | CALL-TS-305 |
 
 ## Most-written untested shapes (most repositories first)
 
@@ -27,18 +35,18 @@
 | `call:expression-attribute+name-argument` | 6,230 | 71 | bare-name-call |
 | `import:reexport+named+relative` | 5,006 | 70 | relative-path |
 | `call:attribute+in-callback+multiline+name-argument` | 9,481 | 69 | receiver-qualified-call |
-| `call:name+await` | 12,402 | 66 | bare-name-call |
 | `call:attribute+in-template` | 7,045 | 65 | template-call |
-| `call:name+await+in-callback+name-argument` | 63,726 | 63 | bare-name-call |
-| `call:dotted-attribute+in-callback+name-argument` | 29,447 | 63 | receiver-qualified-call |
 | `import:static+multiline+named+relative` | 4,048 | 63 | relative-path |
-| `call:name+await+in-callback` | 66,273 | 62 | bare-name-call |
-| `call:attribute+await+name-argument` | 13,061 | 62 | receiver-qualified-call |
 | `call:dotted-attribute+in-callback+multiline` | 11,574 | 62 | receiver-qualified-call |
 | `new:name+in-callback+name-argument` | 14,518 | 61 | constructor-call |
 | `import:static+alias+named+package` | 5,072 | 61 | path-with-dirs |
 | `call:dotted-attribute+multiline+name-argument` | 4,156 | 60 | self-receiver-call |
 | `new:name+multiline+name-argument` | 3,631 | 60 | constructor-call |
 | `call:attribute+spread` | 2,535 | 60 | receiver-qualified-call |
+| `call:attribute+await+in-callback+name-argument` | 36,587 | 59 | receiver-qualified-call |
+| `import:static+multiline+named+package` | 7,588 | 59 | path-with-dirs |
+| `call:name+in-template+name-argument` | 7,304 | 59 | template-call |
+| `call:super+constructor+name-argument` | 4,981 | 59 | bare-name-call |
+| `call:attribute+in-template+name-argument` | 3,753 | 59 | template-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

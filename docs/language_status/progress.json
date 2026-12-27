@@ -1,5 +1,5 @@
 {
- "commit": "ecf3b69d3",
+ "commit": "a48419f84",
  "components": {
   "capabilities": {
    "groups": [
@@ -625,8 +625,8 @@
        "levels": {
         "S0": 6,
         "S1": 4,
-        "S2": 2,
-        "S3": 3,
+        "S2": 1,
+        "S3": 4,
         "S4": 0,
         "S5": 0
        },
@@ -900,7 +900,7 @@
      "closed": 34,
      "closed_caught": 6656,
      "closed_survived": 4829,
-     "equivalent": 5857,
+     "equivalent": 5856,
      "l5": 33,
      "measured": 42,
      "mutants": 74343,
@@ -1039,7 +1039,7 @@
     "closed": 47,
     "closed_caught": 8237,
     "closed_survived": 6421,
-    "equivalent": 13567,
+    "equivalent": 13566,
     "l5": 46,
     "measured": 92,
     "mutants": 137299,
@@ -1365,7 +1365,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T14:07:44Z",
+  "as_of": "2026-12-27T14:28:24Z",
   "core": {
    "closed": 306,
    "open": 59,
@@ -1373,8 +1373,8 @@
   },
   "core_last_window": {
    "closed": 15,
-   "net_closed": -39,
-   "opened": 54
+   "net_closed": -36,
+   "opened": 51
   },
   "core_milestone": {
    "closed": 56,
@@ -2624,8 +2624,8 @@
      "levels": {
       "S0": 6,
       "S1": 4,
-      "S2": 2,
-      "S3": 3,
+      "S2": 1,
+      "S3": 4,
       "S4": 0,
       "S5": 0
      },

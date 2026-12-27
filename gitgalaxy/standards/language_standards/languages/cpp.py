@@ -159,6 +159,7 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Uses '//' for line-level literature; multi-line literature
     # (/* */) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "standard_block",
+    "scarcity_bounds_dialect": "c_cpp",
     # #3553: `#include "x.h"` is searched in the including file's own directory first
     # (network_risk_sensor.py tries dirname(importer)/x.h before a name search).
     "imports_resolve_from_importer_dir": True,

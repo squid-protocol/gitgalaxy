@@ -157,6 +157,7 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Uses '//' for line-level literature; multi-line literature
     # (/* */) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "standard_block",
+    "scarcity_bounds_dialect": "csharp",
     # C# `using` directives resolve by declared namespace and type name, never by file path or bare stem
     # (`core/csharp_namespaces.py`); read raw source so raw/verbatim/interpolated string literals and comments
     # are masked in a single C#-aware linear pass before `_dependency_capture` runs.

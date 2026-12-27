@@ -296,6 +296,7 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Rust explicitly allows nested block comments (/* /* */ */),
     # unlike standard C/C++. Standard C parsing would prematurely terminate here.
     "lexical_family": "recursive_block",
+    "scarcity_bounds_dialect": "rust",
     # #3554: a body-less `mod name;` names name.rs or name/mod.rs in its OWNER's module
     # directory -- the file's own directory for mod.rs/lib.rs/main.rs, else <dir>/<stem>/.
     # network_risk_sensor.py resolves a `./name` module token by that tree only.

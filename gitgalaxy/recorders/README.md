@@ -167,7 +167,7 @@ One row per option in source order: `option` (full name, abbreviations spelled o
 
 ### `scarcity_bound_data` — scarcity bounds (#11519)
 
-One row per temporal or concurrent resource bound in source order (Go, Java, Python, JavaScript/TypeScript): `bound_kind` (`pool` / `queue` / `timeout` / `retry` / `iteration` / `interval`), `construct` (the syntactic site), `literal` (the bound expression as written), `unit` (syntactically present unit, e.g. `time.Second`, `TimeUnit.SECONDS`, `Millis`, or NULL), `symbolic` (0 for a numeric literal, 1 for a symbolic constant/variable/config/env lookup) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.
+One row per temporal or concurrent resource bound in source order (Go, Java, Python, JavaScript/TypeScript, C/C++, C#, Rust, COBOL, CSD, JCL, PL/I, HLASM, AGC assembly): `bound_kind` (`pool` / `queue` / `timeout` / `retry` / `iteration` / `interval`), `construct` (the syntactic site), `literal` (the bound expression as written), `unit` (syntactically present unit, e.g. `time.Second`, `TimeUnit.SECONDS`, `Millis`, `SECONDS`, or NULL), `symbolic` (0 for a numeric literal, 1 for a symbolic constant/variable/config/env lookup) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.
 
 ### `data_move_data` — field-level data movement (#3452)
 

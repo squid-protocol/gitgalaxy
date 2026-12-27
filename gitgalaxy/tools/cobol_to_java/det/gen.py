@@ -352,6 +352,7 @@ class Gen:
         self.view_shown: set[int] = set()  # variant-view numbers DISPLAY reads through the view (#10905)
         self.cond_views: dict[int, tuple[list, dict]] = {}  # an 88 method's own view needs, re-registered at each use
         self.touched: dict[int, bool] = {}  # this statement's synced groups -> written (else only read)
+        self.io_typed: set[int] = set()  # #10822: group members this statement assigns from the runtime
         self._reading = 0  # > 0 while an operand is only read
         self.java_root: Path | None = None  # the generated project's src/main/java
         self.id_methods: dict = {}  # entity -> its id_<entity> method lines (det.entity)  # where the program's copybooks are (a DTO field's declaration is read there)  # det.cics.Cics for a CICS program
@@ -1454,7 +1455,9 @@ class Gen:
             if exact:
                 self.initialized.add(id(grp))  # (its numbers left lifted are exact: unpack_ reads them back)
             for x in grp.walk():
-                if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and id(x) not in exact)):
+                if id(x) in self.lifted and (
+                    nested or id(x) in self.io_typed or (self.lifted[id(x)] == "NUM" and id(x) not in exact)
+                ):
                     self.violate(x)
             unpacks.append(f"unpack_{self.ids[id(grp)]}();")
         if split is not None:
@@ -3394,6 +3397,7 @@ class Gen:
     def statement(self, s: S.Stmt, ind: str) -> list[str]:
         self.stats["statements"] += 1
         outer, self.touched = self.touched, {}
+        outer_io, self.io_typed = self.io_typed, set()
         outer_digits, self.digit_targets = self.digit_targets, []
         outer_need, outer_rel = self.view_need, self.view_release
         self.view_need, self.view_release = {}, {}
@@ -3409,6 +3413,7 @@ class Gen:
             return [*notes, f"{ind}// {_comment(s.text)}", f"{ind}if (true) throw new Hole({jstr(why)});"]
         finally:
             self.touched, self.digit_targets = outer, outer_digits
+            self.io_typed = outer_io
             self.view_need, self.view_release = outer_need, outer_rel
 
     def _statement(self, s: S.Stmt, ind: str) -> list[str]:
@@ -5240,8 +5245,8 @@ class Gen:
                     s.data["next"] or fd.access == "SEQUENTIAL"
                 ):  # #11410: the next occupied slot; the key item gets its number
                     out.append(f"{ind}String {st} = {v}.readNext();")
-                    out += [f'{ind}if ({st}.startsWith("0")) {{',
-                            f"{ind}    {self.move_text(f'BigDecimal.valueOf({v}.lastSlot())', rk)}", f"{ind}}}"]  # fmt: skip
+                    slot = self.move_count(f"BigDecimal.valueOf({v}.lastSlot())", rk)
+                    out += [f'{ind}if ({st}.startsWith("0")) {{', f"{ind}    {slot}", f"{ind}}}"]
                 else:
                     out.append(f"{ind}String {st} = {v}.readSlot({self.int_expr(rk)});")
                 out += self.status(fd, st, ind)
@@ -5265,9 +5270,10 @@ class Gen:
             out += self.unhandled_io(fd, s, st, ind, ("10",), ("21", "22", "23", "24"))
             if fd.varying is not None and fd.varying["depending"] is not None:
                 # #11410: the DEPENDING ON item holds each record's length as it is read (as the sort's USING does)
-                target = self.field_expr(E.Ref(fd.varying["depending"]))
+                length = f"java.math.BigDecimal.valueOf({v}.lastLength())"
+                stored = self.move_count(length, E.Ref(fd.varying["depending"]))
                 out.append(f'{ind}if ({st}.startsWith("0")) {{')
-                out.append(f"{ind}    Cobol.move(java.math.BigDecimal.valueOf({v}.lastLength()), {target}, CS);")
+                out.append(f"{ind}    {stored}")
                 out.append(f"{ind}}}")
             if s.data["into"] is not None:
                 rec = self.ids[id(fd.record)]
@@ -5561,8 +5567,8 @@ class Gen:
         # READ sets it; IBM does not say): the port follows it
         dep = []
         if fd.varying is not None:
-            target = self.field_expr(E.Ref(fd.varying["depending"]))
-            dep.append(f"{ind}    Cobol.move(java.math.BigDecimal.valueOf({v}.lastLength()), {target}, CS);")
+            length = f"java.math.BigDecimal.valueOf({v}.lastLength())"
+            dep.append(f"{ind}    {self.move_count(length, E.Ref(fd.varying['depending']))}")
         return [f'{ind}String {st} = {v}.open("INPUT");',
                 f'{ind}Sort.expect({st}, {jstr(what + ": OPEN")}, "00");',
                 f"{ind}while (true) {{", f"{ind}    {st} = {v}.readNext();",
@@ -5610,17 +5616,33 @@ class Gen:
                     f"{ind}}}"]  # fmt: skip
         return out + self.io_phrases(s, st, ind, at_end="10", invalid=())
 
+    def typed_store(self, target: E.Ref) -> tuple | None:
+        """#10822: the lifted item an I/O statement's runtime value (status, slot number, record length) may be
+        assigned to as it is: (kind, Java name, item); None for a byte item or a view's. A group member is noted:
+        after_statement demotes it when the same statement writes its group's bytes."""
+        lt = self.lift(target)
+        if lt is None or self._family_of(lt[2]) is not None:
+            return None
+        self.io_typed.add(id(lt[2]))
+        return lt
+
     def status(self, fd: FileDef, st: str, ind: str) -> list[str]:
         if fd.status is None:
             return []
         target = E.Ref(fd.status[0], fd.status[1:])
-        lt = self.lift(target)
-        # #10822: a typed text item of its own takes the status as it is. A group member goes through the bytes: the
-        # group's unpack after this statement would put the packed value back over a typed store.
-        if lt is not None and lt[0] == "X" and lt[2].parent is None:
+        lt = self.typed_store(target)
+        if lt is not None and lt[0] == "X":  # #10822: a typed text item takes the status as it is
             _, name, it = lt
             return [f"{ind}{name} = {st};" if it.size == 2 else f"{ind}{name} = Cobol.fit({st}, {it.size});"]
         return [ind + self.move_text(st, target)]
+
+    def move_count(self, value: str, target: E.Ref) -> str:
+        """#10822: a number the runtime counts (a RELATIVE KEY slot, a record's length) MOVEd to its item: a typed
+        number stores it (the high-order digits lost as a MOVE loses them), any other item takes the MOVE."""
+        lt = self.typed_store(target)
+        if lt is not None and lt[0] in ("NUM", "BIN") and not lt[2].p_scaled:
+            return self.store_into(target, value, False)
+        return self.move_text(value, target)
 
     def unhandled_io(self, fd: FileDef, s: S.Stmt, st: str, ind: str, at_end: tuple, invalid: tuple) -> list[str]:
         """A READ / WRITE / REWRITE that fails on a file with no FILE STATUS, no phrase for that condition and no

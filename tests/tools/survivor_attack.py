@@ -3034,9 +3034,14 @@ def unread_fact(mutant: dict[str, Any], unread: set[tuple[str, str]]) -> dict[st
     return None
 
 
-def cmd_facts(case: str, work: Path) -> int:
+def settle(
+    case: str, work: Path, survived: list[dict[str, Any]] | None = None
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]], int, bool]:
+    """What the port and the COBOL settle among `survived` (the ledger's survivors by default), with no attempt
+    written: ({id: attempt}, stated survivors, stated reasons the solver questions, whether branch_solver was missing
+    for one that needed it)."""
     port = det_port(case, work)
-    entry = dm.load().get(case) or {}
+    entry = {"survived": survived} if survived is not None else dm.load().get(case) or {}
     kind = json.loads((dm.CASES / case / "case.json").read_text(encoding="utf-8")).get("kind")
     settled: dict[str, dict[str, Any]] = {}
     texts: dict[str, str] = {}
@@ -3068,12 +3073,18 @@ def cmd_facts(case: str, work: Path) -> int:
             print(f"  {s['id']}: stated unreachable, but {fact['fact']}: read the reason, then attack it")
         elif fact:
             settled[s["id"]] = {**fact, "date": time.strftime("%Y-%m-%d")}
+    return settled, stated, questioned, verdicts is None and bool(pending)
+
+
+def cmd_facts(case: str, work: Path) -> int:
+    settled, stated, questioned, no_solver = settle(case, work)
+    entry = dm.load().get(case) or {}
     add_attempts(work, settled)
     total = len(entry.get("survived", []))
     new = sum(1 for mid in settled if mid not in stated)
     print(f"{case}: the port and the COBOL settle {len(settled)} of {total} survivors ({new} not yet stated, "
           f"{len(settled) - new} already stated; {questioned} stated reasons the "
-          f"solver questions); the other {total - len(settled)} need `try`" + ("" if verdicts is not None or not pending else
+          f"solver questions); the other {total - len(settled)} need `try`" + ("" if not no_solver else
           " (no branch_solver: install the `solver` extra for the COBOL facts)"))  # fmt: skip
     return 0
 
@@ -3247,14 +3258,12 @@ def cmd_fault_candidates(cases: list[str], limit: int) -> int:
 _UNREACHABLE_RESULTS = {"no-entry-path", "solver-dead"}
 
 
-def cmd_auto_state(case: str, work: Path, dry_run: bool = False, machine: bool = False) -> int:
-    """Run `facts` for `case` and automatically apply `det_mutation.py state` for every settled survivor."""
-    cmd_facts(case, work)
-    attempts = load_attempts(work)
-    stated = dm.stated(case)
-    entry = dm.load().get(case) or {}
+def facts_triage(
+    survived: list[dict[str, Any]], stated: dict[str, Any], attempts: dict[str, list[dict[str, Any]]]
+) -> dict[str, dict[str, Any]]:
+    """The verdicts `auto-state` would state: one for each unstated survivor with a settled attempt."""
     triage: dict[str, dict[str, Any]] = {}
-    for s in entry.get("survived", []):
+    for s in survived:
         mid = s["id"]
         if mid in stated:
             continue
@@ -3269,6 +3278,16 @@ def cmd_auto_state(case: str, work: Path, dry_run: bool = False, machine: bool =
         if len(reason) < dm.MIN_REASON:
             reason = f"{reason}: settled by static port/COBOL fact"
         triage[mid] = {"verdict": verdict, "reason": reason, "tried": [res]}
+    return triage
+
+
+def cmd_auto_state(case: str, work: Path, dry_run: bool = False, machine: bool = False) -> int:
+    """Run `facts` for `case` and automatically apply `det_mutation.py state` for every settled survivor."""
+    cmd_facts(case, work)
+    attempts = load_attempts(work)
+    stated = dm.stated(case)
+    entry = dm.load().get(case) or {}
+    triage = facts_triage(entry.get("survived", []), stated, attempts)
     if not triage:
         print(f"{case}: auto-state found 0 new settled survivors")
         return 0

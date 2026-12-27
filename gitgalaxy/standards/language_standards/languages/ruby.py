@@ -598,7 +598,7 @@ DEFINITION: dict[str, Any] = {
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: the other disabled-group and pending forms (`xcontext`, `xspecify`, `pending "x"`, test-unit's `omit "x"`)
         "test_skip": re.compile(
-            r"\b(?:skip|xit|xdescribe|mock|stub|double)\b|\b(?:xcontext|xspecify|xscenario|xfeature)\b"
+            r"\b(?:skip|xit|xdescribe)\b|\b(?:xcontext|xspecify|xscenario|xfeature)\b"
             r"|\b(?:pending|omit)(?:[ \t]+['\"]|[ \t]*\(|[ \t]+do\b)"
             + r"|\bomit_(?:if|unless)\b|\bskip_(?:if|unless)\b"
         ),

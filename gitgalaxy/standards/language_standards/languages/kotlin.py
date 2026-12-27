@@ -590,7 +590,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(
-            r"@(?:Ignore|Disabled)|test\.skip\(|\bmockk\b|\bspyK\b|\bfake\("
+            r"@(?:Ignore|Disabled)|test\.skip\("
             + _JVM_TEST_SKIPS
             # #11121's JUnit assumptions, as in Java; Kotest's `x` forms and its `enabled` switch
             + r"|\bassume(?:True|False|That|NotNull|NoException)[ \t]{0,20}\("

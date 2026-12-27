@@ -211,7 +211,7 @@ _APEX_SIMPLE_CASES = [
     ),  # #2878 C6: emptyRecycleBin is high_risk_execution's alone
     ("encapsulation", "private Integer x;", "public Integer x;"),
     ("listeners", "trigger MyTrigger on Account (before insert) {", "public class Foo {"),
-    ("test_skip", "Test.setMock(HttpCalloutMock.class, mock);", "Integer x = 1;"),
+    ("test_skip", "@SuppressWarnings('PMD')", "Test.setMock(HttpCalloutMock.class, mock);"),
 ]
 
 

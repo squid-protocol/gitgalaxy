@@ -1225,7 +1225,7 @@ DEFINITION: dict[str, Any] = {
             + _JS_LISTENERS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b" + _JS_TEST_SKIPS),
+        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe)\b" + _JS_TEST_SKIPS),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
         # BUG FIX: `function\s*\*` shared a trailing `\b` with word-ending
         # siblings, but ends in a literal `*` -- `\b` right after can only

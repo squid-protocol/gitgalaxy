@@ -437,7 +437,7 @@ DEFINITION: dict[str, Any] = {
         # Waiting for state broadcast via hardware IRQs or event listeners.
         "listeners": re.compile(r"\.irq\(|handler=|callback="),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b" + _PY_TEST_SKIPS),
+        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip)\b" + _PY_TEST_SKIPS),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Embedded Python Specifics) ---
         # auth_middleware (#3004): contract-level absence. Single-tenant
         # microcontroller target: no OS identity, no session, no auth framework.

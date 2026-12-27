@@ -581,7 +581,7 @@ DEFINITION: dict[str, Any] = {
         # single-argument calls, but never for the zero-argument form
         # (`double()`), where `)` follows instead.
         "test_skip": re.compile(
-            r"\bXCTSkip\b|\bmock\(|\bstub\(|\bfake\(|\bdouble\("
+            r"\bXCTSkip\b"
             + r"|\bXCTSkip(?:If|Unless)\b|@(?:Test|Suite)[ \t]*\([^\n]{0,200}\.(?:disabled|enabled)\(|(?<![\w.])x(?:it|describe|context)[ \t]*\("
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Swift Specifics) ---

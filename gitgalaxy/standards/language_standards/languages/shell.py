@@ -798,7 +798,7 @@ DEFINITION: dict[str, Any] = {
         # count only in a file that shows the framework (`shell_test_framework`, the same gate as the `test` rule); the other arms
         # are not gated by file, only by the filter's heredoc rule.
         "test_skip": re.compile(
-            r"\b(?:test\.skip|bats_skip|mock|stub)\b|#\s*SKIP\b"
+            r"\b(?:test\.skip|bats_skip)\b|#\s*SKIP\b"
             r"|(?:^|(?<=[;&|({)!])|(?<=\bif)|(?<=\bdo)|(?<=\bthen)|(?<=\belse)|(?<=\bwhile))[ \t]*"
             r"(?P<cmd>startSkipping|skip)(?![\w:.=/-])(?![ \t]*\()",
             re.M,

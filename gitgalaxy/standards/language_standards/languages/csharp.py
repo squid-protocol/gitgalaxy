@@ -861,7 +861,7 @@ DEFINITION: dict[str, Any] = {
         # dominant real xUnit skip idiom (NUnit/MSTest use a standalone
         # `[Ignore]` attribute instead, which was already covered).
         "test_skip": re.compile(
-            r"\[(?:Ignore|Skipped|Explicit)[\](]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|\bmock\(|\bstub\(|\bSubstitute\.For"
+            r"\[(?:Ignore|Skipped|Explicit)[\](]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\("
             # #11121: NUnit / MSTest run-time skips and xUnit's Skip helper
             r"|\bAssert\.(?:Ignore|Inconclusive)[ \t]{0,20}\(|\bSkip\.(?:If|IfNot)[ \t]{0,20}\("
             + r"|\bAssert\.Skip(?:When|Unless)?[ \t]{0,20}\(|\bAssume\.That[ \t]{0,20}\(|\[Platform\([^()\n]{0,200}\bExclude\b"

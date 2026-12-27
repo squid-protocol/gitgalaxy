@@ -155,7 +155,7 @@ _C_SIMPLE_CASES = [
     ("cleanup", "fclose(f);", 'fopen(f, "r");'),
     ("encapsulation", "static int helper(void) {", "int helper(void) {"),
     ("listeners", "signal(SIGINT, handler);", "x = 1;"),
-    ("test_skip", "mock();", "test_run();"),
+    ("test_skip", "IGNORE_TEST(foo)", "mock();"),
     ("serialization_parsing", "cJSON_Parse(str);", "x = 1;"),
     ("regex_execution", "regcomp(&re, pattern, 0);", "x = 1;"),
     ("time_date_logic", "time_t t = time(NULL);", "x = 1;"),
@@ -228,23 +228,6 @@ def test_c_scientific_cblas_prefix_boundary_regression():
     scientific = C_RULES["scientific"]
     assert scientific.search(realistic)
     assert scientific.search("dgemm(args);"), "the already-working bare dgemm form must still work"
-
-
-def test_c_test_skip_empty_call_boundary_regression():
-    """
-    Real bug found and fixed (Rule 10): `mock\\(`/`fake\\(` end in a literal
-    `(` but shared a trailing `\\b` with word-ending siblings -- broke on
-    the truly-empty-argument call form (`mock()`), where the next char
-    after `(` is `)`, not a word char.
-    """
-    old_pattern = re.compile(r"\b(IGNORE_TEST|test\.skip|mock\(|fake\()\b")
-    realistic = "mock();"
-    assert not old_pattern.search(realistic), "sanity check: bug must reproduce against the old pattern"
-
-    test_skip = C_RULES["test_skip"]
-    assert test_skip.search(realistic)
-    assert test_skip.search("fake();")
-    assert test_skip.search("IGNORE_TEST(foo)"), "the already-working IGNORE_TEST form must still work"
 
 
 def test_c_spec_exposure_redos_regression():

@@ -207,7 +207,8 @@ batch's measurement record — these are the deltas against it:
   - `listeners`: a shutdown or crash hook (`addShutdownHook`, `panic::set_hook`) is a site, like a signal handler. Waiting for a
     file descriptor or socket to be ready (`epoll_ctl`, `kevent`, `selectors.register`, NIO `register`) is `events`'. Assigning a
     handler property (`el.onclick = fn`) is a site, as C#'s `+=` is; assigning `null` is not.
-  - `test_skip`: a skip decided while the test runs (`pytest.skip()`, `t.Skip()`, `assumeTrue`) is a site.
+  - `test_skip`: a skip decided while the test runs (`pytest.skip()`, `t.Skip()`, `assumeTrue`) is a site. A
+    mock, stub, fake or spy is not: the test it serves still runs. Removed from the 19 languages that counted one.
   - C++ `listeners` no longer reads a bare `handler`, `callback(` or `connect(a, b)`: a name, a call of the handler, a socket.
 
 ## Addendum: `auth_middleware` joins the family (#3004)

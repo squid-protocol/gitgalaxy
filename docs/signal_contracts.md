@@ -188,6 +188,7 @@ Each ruling reads its row's sentence on a case the sentence leaves to judgment; 
   - 2026-12-11 (#8863): a test framework's fatal call that stops the running test (Go t.Fatal, t.Fatalf, t.FailNow, b.Fatal) is a fatal-error call and a site; a check that stops only when it fails is not (the 2026-11-24 ruling on checks stands).
 - `test_skip`:
   - 2026-12-26 (#12170): a skip decided while the test runs (pytest.skip(), t.Skip(), assumeTrue) is a site.
+  - 2026-12-26 (#12170): a mock, stub, fake or spy is not a site: the test it serves still runs.
 - `thread_sleeps`:
   - 2026-12-11 (#8863): waiting on other work with no time limit (Go wg.Wait(), a thread join, await) is concurrency, not a sleep: every example the sentence names is timed.
   - 2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both thread_sleeps and concurrency -- a deliberate dual.

@@ -697,6 +697,7 @@ _ROWS = [
         issue=2897,
         rulings=(
             "2026-12-26 (#12170): a skip decided while the test runs (pytest.skip(), t.Skip(), assumeTrue) is a site.",
+            "2026-12-26 (#12170): a mock, stub, fake or spy is not a site: the test it serves still runs.",
         ),
     ),
     # --- HYBRID DOMAIN SENSORS ---

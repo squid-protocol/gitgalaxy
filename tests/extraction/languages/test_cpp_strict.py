@@ -108,7 +108,7 @@ _CPP_SIMPLE_CASES = [
     ("cleanup", "delete p;\nfclose(f);", "new Foo();"),
     ("encapsulation", "private:\n    int x;", "public:\n    int x;"),
     ("listeners", "connect(a, &Button::clicked, b, &View::save);", "connect(fd, addr, len);"),
-    ("test_skip", "mock();", "test_run();"),
+    ("test_skip", "GTEST_SKIP();", "mock();"),
     ("serialization_parsing", "nlohmann::json j;", "x = 1;"),
     ("regex_execution", "std::regex_match(s, r);", "x = 1;"),
     ("time_date_logic", "std::chrono::system_clock::now();", "x = 1;"),
@@ -179,22 +179,6 @@ def test_cpp_safety_bypasses_void_pointer_boundary_regression():
     assert safety_bypasses.search("(void*)src")
     assert safety_bypasses.search("void *generic_ptr;"), "the already-working zero-space form must still work"
     assert safety_bypasses.search("std::any x;"), "the already-working std::any form must still work"
-
-
-def test_cpp_test_skip_empty_call_boundary_regression():
-    """
-    Real bug found and fixed (Rule 10): `mock\\(`/`fake\\(` end in a literal
-    `(` but shared a trailing `\\b` with word-ending siblings -- broke on
-    the truly-empty-argument call form (`mock()`), same shape already found
-    and fixed in C (#773).
-    """
-    old_pattern = re.compile(r"\b(GTEST_SKIP|test\.skip|it\.skip|mock\(|fake\()\b")
-    assert not old_pattern.search("mock();"), "sanity check: bug must reproduce"
-
-    test_skip = CPP_RULES["test_skip"]
-    assert test_skip.search("mock();")
-    assert test_skip.search("fake();")
-    assert test_skip.search("GTEST_SKIP();"), "the already-working GTEST_SKIP form must still work"
 
 
 def test_cpp_encapsulation_total_breakage_regression():

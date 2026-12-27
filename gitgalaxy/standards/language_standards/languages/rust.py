@@ -816,8 +816,7 @@ DEFINITION: dict[str, Any] = {
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: `#[ignore = "reason"]` is the same attribute with its reason
         "test_skip": re.compile(
-            r"#\[ignore(?:\]|[ \t]{0,20}=)|test\.skip\(|mock\(|fake\("
-            + r"|#\[cfg_attr\([^\[\]\n]{0,200},[ \t]*ignore\b"
+            r"#\[ignore(?:\]|[ \t]{0,20}=)|test\.skip\(" + r"|#\[cfg_attr\([^\[\]\n]{0,200},[ \t]*ignore\b"
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Rust Specifics) ---
         # auth_middleware (#3004): the credential-verification crates (bcrypt,

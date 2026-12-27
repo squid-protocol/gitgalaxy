@@ -377,6 +377,6 @@ DEFINITION: dict[str, Any] = {
         # Event sinks waiting for state broadcast.
         "listeners": re.compile(r"\b(?:hx-trigger|v-on:|addEventListener)\b|@[a-z]+=|\bon[a-z]+=", re.I),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(?:data-skip|data-ignore|mock-data|test-skip)\b", re.I),
+        "test_skip": re.compile(r"\b(?:data-skip|data-ignore|test-skip)\b", re.I),
     },
 }

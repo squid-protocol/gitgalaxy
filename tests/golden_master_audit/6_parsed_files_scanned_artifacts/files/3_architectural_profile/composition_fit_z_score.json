@@ -68,7 +68,7 @@
       "ada/alire/alire-directories.adb": -0.95,
       "ada/alire/alire-index_on_disk-loading.adb": -0.652,
       "ada/alire/alire-origins.adb": -0.55,
-      "ada/alire/alire-properties-configurations.adb": -0.55,
+      "ada/alire/alire-properties-configurations.adb": -0.232,
       "ada/alire/alire-publish.adb": -1.401,
       "ada/alire/alire-releases.adb": -0.606,
       "ada/alire/alire-releases.ads": 0.196,
@@ -79,7 +79,7 @@
       "ada/alire/alire-solutions.adb": -0.238,
       "ada/alire/alire-solutions.ads": 1.427,
       "ada/alire/alire-solver.adb": -0.745,
-      "ada/alire/alire-test-runner.adb": -1.696,
+      "ada/alire/alire-test-runner.adb": -1.641,
       "ada/alire/alire-toml_index.adb": -1.053,
       "ada/alire/alire-toolchains.adb": -1.262,
       "ada/alire/alire-user_pins.adb": -0.273,
@@ -3258,7 +3258,7 @@
       "perl/mojo/Makefile.PL": -0.609,
       "perl/mojo/Promise.pm": 0.449,
       "perl/mojo/Template.pm": -1.316,
-      "perl/mojo/WebSocket.pm": -0.006
+      "perl/mojo/WebSocket.pm": -0.195
     },
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": -0.512,

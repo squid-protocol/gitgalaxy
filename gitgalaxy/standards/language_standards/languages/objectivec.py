@@ -550,15 +550,25 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*|\[[^\]\n]{0,80}\])*[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
-            r"|\[\s*(?:self|_?(?!_)["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*)\s+set["
+            # #11125: a setter or a Foundation mutator message, whatever its receiver (`[self.view setFrame:r]`,
+            # `[[w child] addObject:x]`). The receiver ends in a name or `]`, so a `- (void)addObject:` declaration,
+            # whose selector follows `)`, is not a send.
+            r"|(?<=[" + ID_CONTINUE + r"\]])\s++(?:"
+            r"(?:set["
             + CAPITAL
             + r"]["
             + ID_CONTINUE
-            + r"]*:",
+            + r"]*+|addObject|addObjectsFromArray|addEntriesFromDictionary|addIndex|addIndexes["
+            + ID_CONTINUE
+            + r"]*+|removeObject["
+            + ID_CONTINUE
+            + r"]*+|removeIndex|insertObject|insertObjects|insertString|replaceObject["
+            + ID_CONTINUE
+            + r"]*+|replaceCharactersInRange|replaceOccurrencesOfString|appendString|appendFormat|appendData|appendBytes"
+            r"|deleteCharactersInRange|exchangeObjectAtIndex|sortUsing["
+            + ID_CONTINUE
+            + r"]++|filterUsingPredicate|unionSet|minusSet|intersectSet|increaseLengthBy|resetBytesInRange):"
+            r"|(?:removeAllObjects|removeLastObject|removeFirstObject|removeAllIndexes)(?=\s*+\]))",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code.

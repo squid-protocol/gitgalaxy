@@ -178,6 +178,8 @@ MADE_UP_STATEMENT = "the data and the record length are made up (owner ruling 20
 # The program id `det/dfsort.py` gives a lowered DFSORT step, and what IBM does when that step's fixed-length SORTOUT
 # LRECL is larger than the length OUTREC builds (#8884, register F4): the step ends, it never pads.
 DFSORT_PROGRAM = "DFSORTST"
+# The same for an IEBGENER copy lowered by `det/dfsort.py` (#12139, BDLDINC).
+IEBGENER_PROGRAM = "IEBGENER"
 DFSORT_SHORT_OUTREC = (
     " (IBM: DFSORT ends the step with ICE043A, reason code 9, 'the record format is fixed length and the output record"
     " length is larger than the input record length or reformatted record length', example OUTREC BUILD=(1,60) with"
@@ -1030,8 +1032,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     steps = job.get("steps") or []
     names = step_names(job)
     program_less = bool(steps) and all("idcams" in s for s in steps)
-    # a utility step has no case of its own to be proven as (#10497): IDCAMS, or a DFSORT step lowered to a case
-    one_sort = len(steps) == 1 and (cases.get(names[0]) or {}).get("program") == DFSORT_PROGRAM
+    # a utility step has no case of its own to be proven as (#10497): IDCAMS, or a DFSORT / IEBGENER step lowered to a case
+    one_sort = len(steps) == 1 and (cases.get(names[0]) or {}).get("program") in (DFSORT_PROGRAM, IEBGENER_PROGRAM)
     # a one-step program job whose case is that JCL job's own step (READXREF: STEP05 is its only program step, #10497)
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
     one_unload = len(steps) == 1 and bool(

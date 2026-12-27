@@ -1,5 +1,6 @@
 """#7065: Batch Badlands (estate-crucible) job cases: the committed files are what the level's own JCL states."""
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/tools"))
 sys.path.insert(0, str(ROOT))
 
+import equivalence_forged_spring  # noqa: E402
 import equivalence_forged_utility  # noqa: E402
 import mainframe_corpus  # noqa: E402
 
@@ -71,3 +73,26 @@ def test_each_committed_sort_is_the_lowering_of_its_jobs_card(case, card, inputs
 def test_bdldnites_sort_input_has_records_the_include_drops():
     statuses = [r[34] for r in (ROOT / "tests/equivalence/est-bdld-sort-bdldnite/sortin.txt").read_text().splitlines()]
     assert "A" in statuses and set(statuses) - {"A"}, "position 35, the byte the JCL reads"
+
+
+def test_bdldincs_committed_program_is_the_lowering_of_its_iebgener_step():
+    """#12139: BDLDINC's INC010 (SYSIN DUMMY) as the plain record copy. ERRMSG's records and LRECL are made up."""
+    case = ROOT / "tests/equivalence/est-bdld-gener-bdldinc"
+    lowered = dfsort.cobol_program(dfsort.iebgener(), 80, ["SYSUT1"], output="SYSUT2", program_id="IEBGENER")
+    assert (case / "IEBGENER.cbl").read_text(encoding="utf-8") == lowered
+    assert {len(r) for r in (case / "sysut1.txt").read_text(encoding="utf-8").splitlines()} == {80}
+
+
+@pytest.mark.parametrize("spooled, status", [(b"a" * 80, "equal"), (b"a" * 79 + b"b", "differs"), (None, "differs")])
+def test_the_spool_file_bdldincs_copy_goes_to_is_compared(tmp_path, spooled, status):
+    """SYSUT2 is a SYSOUT DD: the spec names its spool file, and other bytes (or none) there must not pass."""
+    spec = json.loads((JOBS / "estate-job-bdldinc.forged.json").read_text(encoding="utf-8"))
+    (entry,) = spec["final_outputs"]
+    chain = tmp_path / entry["case"] / entry["dd"]
+    chain.parent.mkdir()
+    chain.write_bytes(b"a" * 80)
+    left = {} if spooled is None else {"size": len(spooled), "sha256": hashlib.sha256(spooled).hexdigest()}
+    got = {entry["dataset"]: left} if left else {}
+    run = {"datasets_by_job": {m: {entry["job"]: got} for m in ("strict", "skip")}}
+    (row,) = equivalence_forged_spring.compare_final(spec, tmp_path, run)
+    assert [row["modes"][m]["status"] for m in ("strict", "skip")] == [status, status]

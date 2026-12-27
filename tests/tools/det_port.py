@@ -585,22 +585,30 @@ def unbuilt_switches(style: str) -> list[str]:
     return [] if style == "structured" else sorted(n for n in P.STRUCTURED_ONLY if P.proto(n))
 
 
+def groups_flags(repo: Path, groups: bool | None) -> list[str]:
+    """The group typing flag `check` hands the tree at `repo`. Nothing when none was given: each tree translates with its
+    own default, so a change of the default shows as moved ports (#10822). `--no-groups` goes only to a tree whose
+    det_port.py knows it: an older one rejects it, and groups are already off there."""
+    if groups is None:
+        return []
+    if groups:
+        return ["--groups"]
+    tool = repo / "tests" / "tools" / "det_port.py"
+    return ["--no-groups"] if tool.is_file() and "--no-groups" in tool.read_text(encoding="utf-8") else []
+
+
 def check(args: argparse.Namespace) -> int:
     """Translate every case with the current code and with the base, and list the ports that changed."""
     work: Path = args.work
     work.mkdir(parents=True, exist_ok=True)
-    flags = (
-        ["--style", args.style]
-        + (["--typed"] if args.typed else ["--no-typed"])
-        + (["--groups"] if args.groups else [])
-    )
+    flags = ["--style", args.style, "--typed" if args.typed else "--no-typed"]
     cases = args.cases or all_cases()
 
     def translate(repo: Path, out: Path) -> None:
         shutil.rmtree(out, ignore_errors=True)
         here = [c for c in cases if (repo / "tests" / "equivalence" / c / "case.json").is_file()]  # (new on one side)
         argv = [sys.executable, str(repo / "tests" / "tools" / "det_port.py"), "run", *here, "--translate-only",
-                "--work", str(out), *flags]  # fmt: skip
+                "--work", str(out), *flags, *groups_flags(repo, args.groups)]  # fmt: skip
         env = dict(os.environ)
         env.setdefault("GITGALAXY_LICENSE_KEY", "COMMUNITY_FREE_TIER")  # (no licence delay per estate scan)
         subprocess.run(argv, cwd=repo, check=True, stdout=subprocess.DEVNULL, env=env)  # noqa: S603
@@ -646,7 +654,7 @@ def check(args: argparse.Namespace) -> int:
     return 1 if changed else 0
 
 
-def main() -> int:
+def arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
@@ -659,8 +667,10 @@ def main() -> int:
     r.add_argument("--translate-only", action="store_true")
     r.add_argument(
         "--groups",
-        action="store_true",
-        help="with --typed: items in groups used whole too, the group's bytes synced (typed groups)",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="with --typed: items in groups used whole too, the group's bytes synced (typed groups; the default since "
+        "#10822; --no-groups for standalone items only)",
     )
     r.add_argument(
         "--typed",
@@ -687,7 +697,16 @@ def main() -> int:
     c.add_argument("--base", type=Path, help="an earlier translate-only work directory, instead of --base-ref")
     c.add_argument("--style", choices=("dispatch", "structured"), default="dispatch")
     c.add_argument("--typed", action=argparse.BooleanOptionalAction, default=True)
-    c.add_argument("--groups", action="store_true")
+    c.add_argument(
+        "--groups",
+        action=argparse.BooleanOptionalAction,
+        help="given to both sides (--no-groups only to a side that knows it); not given: each side's own default",
+    )
+    return ap
+
+
+def main() -> int:
+    ap = arg_parser()
     args = ap.parse_args()
     if unbuilt := unbuilt_switches(args.style):
         ap.error(

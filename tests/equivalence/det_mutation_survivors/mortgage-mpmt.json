@@ -388,15 +388,6 @@
    "reason": "Test harness entry point dispatch in runProgram() at line 135: auxiliary return value or error framing is not asserted by the harness."
   },
   {
-   "id": "43a1beb820",
-   "op": "CON",
-   "line": 138,
-   "before": "perform(0, 4);",
-   "after": "perform(0, 5);",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 138: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
    "id": "54c6c25896",
    "op": "DEL",
    "line": 138,
@@ -415,13 +406,28 @@
    "reason": "Test harness entry point dispatch in runProgram() at line 138: auxiliary return value or error framing is not asserted by the harness."
   },
   {
-   "id": "1f5a2fdc20",
+   "id": "43a1beb820",
    "op": "CON",
-   "line": 166,
+   "line": 154,
    "before": "perform(0, 4);",
    "after": "perform(0, 5);",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in handleCall() at line 166: auxiliary return value or error framing is not asserted by the harness."
+   "verdict": "equivalent",
+   "reason": "A batch run of EPSMPMT enters at A000-MAINLINE, whose last statement is GOBACK; runProgram's range end (A999) can be moved and the program still leaves from the mainline.",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1f5a2fdc20",
+   "op": "CON",
+   "line": 182,
+   "before": "perform(0, 4);",
+   "after": "perform(0, 5);",
+   "verdict": "equivalent",
+   "reason": "EPSMPMT's A000-MAINLINE ends in GOBACK, so the PERFORM that handleCall makes of it never comes back: whether its range ends at A999-RETURN-ERROR-TEXT or one past it is never looked at.",
+   "tried": [
+    "flow-plumbing"
+   ]
   },
   {
    "id": "0a9fff1b33",
@@ -431,6 +437,18 @@
    "after": "protected int paragraphCount() { return 6; }",
    "verdict": "equivalent",
    "reason": "`next == 5` never reaches `next >= paragraphCount()`: no paragraph can end with `return 5;`, and every GO TO target is below 5 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ce49d37e81",
+   "op": "CON",
+   "line": 228,
+   "before": "perform(4, 4);",
+   "after": "perform(4, 5);",
+   "verdict": "equivalent",
+   "reason": "A999-RETURN-ERROR-TEXT finishes with its own GOBACK, so A000-MAINLINE's PERFORM of it never returns and a longer THRU range changes nothing.",
    "tried": [
     "flow-plumbing"
    ]
@@ -479,15 +497,6 @@
    "after": "perform(2, 3);",
    "verdict": "case-gap",
    "reason": "Execution path in paragraph or method p0() at line 267: condition or expression 'perform(2, 2);' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "ce49d37e81",
-   "op": "CON",
-   "line": 270,
-   "before": "perform(4, 4);",
-   "after": "perform(4, 5);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method p0() at line 270: condition or expression 'perform(4, 4);' is unexercised by current test input scenarios."
   },
   {
    "id": "fd167a1eac",

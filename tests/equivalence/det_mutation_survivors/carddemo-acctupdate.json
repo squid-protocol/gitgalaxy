@@ -198,6 +198,23 @@
    ]
   },
   {
+   "id": "138f4a2971",
+   "op": "AOR",
+   "line": 1311,
+   "before": "d.setCarddemoCommarea(out_CarddemoCommarea(s, base + 0));",
+   "after": "d.setCarddemoCommarea(out_CarddemoCommarea(s, base - 0));",
+   "verdict": "equivalent",
+   "reason": "base + 0 and base - 0 are the same offset, so the COMMAREA is read from the same byte.",
+   "tried": [
+    "dates-all-blank-edit",
+    "reissue-month-day-short",
+    "risk-year-two-digits",
+    "search-account-empty-reenter",
+    "search-account-spaces-reenter",
+    "typed-caller-confirms"
+   ]
+  },
+  {
    "id": "b04353d97f",
    "op": "CON",
    "line": 1353,
@@ -521,6 +538,23 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "3aae2aacd9",
+   "op": "NEG",
+   "line": 3774,
+   "before": "if (BigDecimal.valueOf(Funcs.trim(Cobol.text(f11_WS_EDIT_ALPHANUM_ONLY.ref(1, Integer.valueOf(Cobol.num(f12_WS_EDIT_ALPHANUM_LENGTH, CS).intValue())), CS)).length()).compareTo(D0) == 0) {",
+   "after": "if (!(BigDecimal.valueOf(Funcs.trim(Cobol.text(f11_WS_EDIT_ALPHANUM_ONLY.ref(1, Integer.valueOf(Cobol.num(f12_WS_EDIT_ALPHANUM_LENGTH, CS).intValue())), CS)).length()).compareTo(D0) == 0)) {",
+   "verdict": "unreachable",
+   "reason": "COACTUPC never PERFORMs 1240-EDIT-ALPHANUM-OPT and no PERFORM ... THRU range spans it; its only GO TOs are inside it.",
+   "tried": [
+    "dates-all-blank-edit",
+    "reissue-month-day-short",
+    "risk-year-two-digits",
+    "search-account-empty-reenter",
+    "search-account-spaces-reenter",
+    "typed-caller-confirms"
    ]
   },
   {

@@ -243,6 +243,7 @@ def measure_ir(estate: str, root: Path, ir, members: dict[str, str] | None = Non
     from gitgalaxy.core import job_flow
     from gitgalaxy.core.source_text import read_source
 
+    ir.source_root = root  # #12139: an INCLUDE group's and a SYSTSIN member's text is read from the tree
     census = census_jobs(root)
     records: list[JobS1] = []
     seen: Counter = Counter()

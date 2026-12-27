@@ -168,12 +168,15 @@
       "matlab/eeglab/eeg_eval.m": "1 instances"
     },
     "nim/nim_stdlib": {
-      "nim/nim_stdlib/asyncfile.nim": "1 instances",
-      "nim/nim_stdlib/asyncfutures.nim": "3 instances",
-      "nim/nim_stdlib/asynchttpserver.nim": "11 instances",
-      "nim/nim_stdlib/asyncmacro.nim": "2 instances",
-      "nim/nim_stdlib/asyncnet.nim": "5 instances",
-      "nim/nim_stdlib/concurrency_atomics.nim": "2 instances"
+      "nim/nim_stdlib/asyncfile.nim": "10 instances",
+      "nim/nim_stdlib/asyncfutures.nim": "16 instances",
+      "nim/nim_stdlib/asynchttpserver.nim": "15 instances",
+      "nim/nim_stdlib/asyncmacro.nim": "12 instances",
+      "nim/nim_stdlib/asyncnet.nim": "27 instances",
+      "nim/nim_stdlib/asyncstreams.nim": "2 instances",
+      "nim/nim_stdlib/collections_sharedlist.nim": "3 instances",
+      "nim/nim_stdlib/collections_sharedtables.nim": "2 instances",
+      "nim/nim_stdlib/concurrency_atomics.nim": "8 instances"
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "2 instances",

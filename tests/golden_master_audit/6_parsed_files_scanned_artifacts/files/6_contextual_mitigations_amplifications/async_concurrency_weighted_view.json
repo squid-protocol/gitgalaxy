@@ -132,6 +132,12 @@
       "javascript/threejs/GLTFLoader.js": 400,
       "javascript/threejs/WebGLRenderer.js": 10
     },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/dataframe_dataframe.jl": 36,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 18,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 9,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 32
+    },
     "livecode/livecode": {
       "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": 6,
       "livecode/livecode/builder_utilities.livecodescript": 27,

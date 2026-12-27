@@ -1411,6 +1411,8 @@ class BOracle(TreeSitterOracle):
         if ruby_names is not None:
             in_test = _ruby_in_test_context(fn)
             declared = _ruby_declaration(fn)
+            for token in fts._ruby_hidden_def(fn):
+                add("encapsulation", token)
         sh_file = self._file_context(fn, _sh_test_file) if lang == "bash" else None
         if sh_file is not None:
             declared = _sh_test_declaration(fn, sh_file)

@@ -187,3 +187,41 @@ def test_the_fields_ahead_of_a_variable_table_are_a_record_with_no_codec(tmp_pat
         pytest.skip("javac not installed")
     proc = _javac(tmp_path, res)
     assert proc.returncode == 0, f"javac failed:\n{proc.stderr}"
+
+
+def test_a_field_a_port_adapter_assigns_through_a_helper_is_not_passed_as_a_parameter() -> None:
+    """GenApp LGUCUS01 (the det port failed its own proof): the FORMATTIME adapter ends in `unpack_wsDate()`, which is
+    what assigns `wsDate`, so `writeErrorMessage` was given the blank value its caller held (the 01011900 date and the
+    time of the error record came out as spaces). The guard for fields a port assigns looked only at assignments written
+    in the adapter itself."""
+    body = (
+        "public class S {\n"
+        "    private String wsDate;\n"
+        "    private String emDate;\n"
+        "    private String wsLabel;\n"
+        "\n"
+        "    private void unpack_wsDate() {\n"
+        "        wsDate = Cobol.text(area);\n"
+        "    }\n"
+        "\n"
+        "    private void mainPara() {\n"
+        "        writeMsg();\n"
+        "    }\n"
+        "\n"
+        "    private void writeMsg() {\n"
+        "        ports.formattime();\n"
+        "        emDate = Cobol.fit(wsDate, 8);\n"
+        "        System.out.println(wsLabel);\n"
+        "    }\n"
+        "\n"
+        "    private final class PortsAdapter implements Ports {\n"
+        "        public void formattime() {\n"
+        "            unpack_wsDate();\n"
+        "        }\n"
+        "    }\n"
+        "}\n"
+    )
+    out, changes = IDIOM.parameterize_leaf_methods(body)
+    assert changes == [{"method": "writeMsg", "params": ["wsLabel"], "call_sites": 1}], changes
+    assert "writeMsg(String wsLabel)" in out
+    assert "wsDate," not in out.split("writeMsg(")[1].split(")")[0]

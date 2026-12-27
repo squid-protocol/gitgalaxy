@@ -17,13 +17,17 @@ from .._shared_patterns import (
     CALLS_OUT_KOTLIN,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    SIZED_ARG,
     commented_keyword_statement,
     kotlin_calls_out_rewrite,
 )
 from .java import (
     _JVM_LISTENER_CALLS,
+    _JVM_MEMORY_ALLOC,
     _JVM_RISK_CALLS,
+    _JVM_SERIALIZATION,
     _JVM_SYNC_CALLS,
+    _JVM_TELEMETRY,
     _JVM_TEST_SKIPS,
     _JVM_UNSAFE_CALLS,
 )
@@ -526,13 +530,23 @@ DEFINITION: dict[str, Any] = {
         # Kotlin/Native FFI boundaries.
         "pointers": re.compile(r"\b(?:CPointer|COpaquePointer|CFunction|CValue|CPointed)\b"),
         # 36. memory_alloc (Manual Memory Management)
-        "memory_alloc": re.compile(r"\b(?:memScoped|alloc|allocArray|nativeHeap\.alloc)\b"),
+        # #12170: the Java requests plus Kotlin's sized array constructors (`ByteArray(n)`, `Array(n) { }`, `arrayOfNulls`), sized
+        # collections and builders, and `copyOf(n)`.
+        "memory_alloc": re.compile(
+            r"\b(?:memScoped|alloc|allocArray|nativeHeap\.alloc)\b|"
+            + _JVM_MEMORY_ALLOC
+            + r"|\b(?:U?(?:Byte|Short|Int|Long)|Float|Double|Boolean|Char)Array[ \t]*\(|\b(?:Array(?:<[^<>\n]{1,60}>)?|arrayOfNulls(?:<[^<>\n]{1,60}>)?)[ \t]*\("
+            r"|\b(?:ArrayList|HashMap|HashSet|LinkedHashMap|ArrayDeque|StringBuilder)(?:<[^<>\n]{0,60}>)?[ \t]*\("
+            + SIZED_ARG
+            + r"|\.[ \t]*copyOf(?:Range)?[ \t]*\("
+        ),
         # 37. inline_asm
         "inline_asm": None,  # Usually bridged via C-headers in Native.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
-            r"\b(?:Timber|Log|Logger|LoggerFactory)\.(?:i|e|w|d|v|info|error|warn|warning|debug|trace|verbose)\b|@Slf4j"
+            _JVM_TELEMETRY
+            + r"|\b(?:Timber|Log|Logger|LoggerFactory)\.(?:i|e|w|d|v|info|error|warn|warning|debug|trace|verbose)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(r"\b(println|print)\b\s*\("),
@@ -628,8 +642,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # BUG FIX: `Gson\(\)` ends on `)` -- shared trailing \b never
         # fired. Never matched.
+        # #12209: the Java forms plus kotlinx.serialization by type or by instance (`json.decodeFromString`). The
+        # receiver must be a format (`Json`, `cbor`, `protoBuf`, `format`): `Base64.encodeToString` is not one.
         "serialization_parsing": re.compile(
-            r"\b(?:Json\.decodeFromString|Json\.encodeToString|Moshi|ObjectMapper)\b|\bGson\(\)"
+            _JVM_SERIALIZATION
+            + r"|\b\w{0,30}(?:[Jj]son|[Cc]bor|[Pp]roto[Bb]uf|[Yy]aml|[Ff]ormat)\.(?:decodeFrom|encodeTo|parseTo)\w{1,30}\b"
+            r"|\bMoshi\b|\bGson\(\)"
         ),
         # BUG FIX: `Regex\(\)` required LITERALLY EMPTY parens, but
         # Kotlin's `Regex` class has no zero-arg constructor -- real

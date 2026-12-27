@@ -30,12 +30,15 @@ from .javascript import (
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
     _JS_LISTENERS,
+    _JS_MEMORY_ALLOC,
     _JS_NOT_MEMBER,
     _JS_PARAMS,
     _JS_REFLECTION,
     _JS_RELEASE_CALLS,
     _JS_RISK,
+    _JS_SERIALIZATION,
     _JS_SYNC_CALLS,
+    _JS_TELEMETRY,
     _JS_TEST_SKIPS,
     _LVALUE,
     _NAME,
@@ -1150,16 +1153,12 @@ DEFINITION: dict[str, Any] = {
         # #2898: `new <AnyCapitalized>` counted every object construction (new Error,
         # new Promise). The registry reads memory_alloc as UNMANAGED allocation only
         # (java/kotlin/scala/dart precedent: Arena/memScoped/ffi.Allocator, honest 0s).
-        "memory_alloc": re.compile(
-            r"\bnew\s+(?:ArrayBuffer|SharedArrayBuffer|WebAssembly\.Memory)\b|\bBuffer\.alloc(?:Unsafe(?:Slow)?)?\s*\("
-        ),
+        "memory_alloc": re.compile(_JS_MEMORY_ALLOC),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(
-            r"\b(logger|winston|pino|morgan|datadog|prometheus|newrelic|sentry)\.(?:info|error|warn|debug|trace|log)\b"
-        ),
+        "telemetry": re.compile(_JS_TELEMETRY),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         "debug_prints": re.compile(r"\bconsole\.(?:log|warn|error|dir|trace|info|table|time)\b"),
         # # 40. explicit_casts (Explicit Type Casting)
@@ -1250,7 +1249,7 @@ DEFINITION: dict[str, Any] = {
             r"|bcrypt\.compare(?:Sync)?|getServerSession|verifyIdToken)\("
             r"|\breq\.(?:isAuthenticated|log(?:in|out))\("
         ),
-        "serialization_parsing": re.compile(r"\b(JSON\.parse|JSON\.stringify)\b"),
+        "serialization_parsing": re.compile(_JS_SERIALIZATION),
         # regex_execution (#8868): a regex constructor, the string/regex method calls (`.exec(` outside
         # child_process, `.test(`, matchAll, replaceAll), or a regex literal in operand position (after an
         # opener, `=`, `:`, `!`, `&`, `|`, `?` or `return`), never a division or a `//` comment.

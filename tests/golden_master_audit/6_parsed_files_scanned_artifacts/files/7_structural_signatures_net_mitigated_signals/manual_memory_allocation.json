@@ -1202,7 +1202,7 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
       "cpp/NVDA/__init__.py": 0,
-      "cpp/NVDA/braille.py": 0,
+      "cpp/NVDA/braille.py": 3,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
       "cpp/NVDA/core.py": 0,
@@ -1217,35 +1217,35 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 0,
+      "cpp/godot/editor_node.cpp": 2,
       "cpp/godot/editor_node.h": 0,
-      "cpp/godot/gdscript_vm.cpp": 1,
+      "cpp/godot/gdscript_vm.cpp": 10,
       "cpp/godot/main.cpp": 0,
       "cpp/godot/main.h": 0,
-      "cpp/godot/node.cpp": 1,
+      "cpp/godot/node.cpp": 6,
       "cpp/godot/node.h": 0,
-      "cpp/godot/object.cpp": 1,
+      "cpp/godot/object.cpp": 2,
       "cpp/godot/object.h": 0,
-      "cpp/godot/rendering_server_default.cpp": 0,
+      "cpp/godot/rendering_server_default.cpp": 1,
       "cpp/godot/rendering_server_default.h": 0,
-      "cpp/godot/variant.cpp": 0,
+      "cpp/godot/variant.cpp": 10,
       "cpp/godot/variant.h": 0
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 0,
+      "cpp/mlir/flatbuffer_export.cc": 18,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
-      "cpp/mlir/mlir_graph_optimization_pass.cc": 2,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 3,
       "cpp/mlir/stablehlo.cc": 0,
       "cpp/mlir/tf_mlir_opt_main.cc": 0,
-      "cpp/mlir/tf_tfl_translate.cc": 0
+      "cpp/mlir/tf_tfl_translate.cc": 1
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 0,
+      "cpp/powertoys/FancyZones.cpp": 1,
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 0,
-      "cpp/powertoys/logger.cpp": 0,
+      "cpp/powertoys/logger.cpp": 6,
       "cpp/powertoys/main.cpp": 0,
       "cpp/powertoys/powertoy_module.h": 0
     },
@@ -1330,7 +1330,7 @@
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 0,
       "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": 0,
-      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": 0,
+      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": 1,
       "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": 0,
       "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": 0,
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": 0,
@@ -1342,10 +1342,10 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0,
+      "csharp/roslyn/CSharpCompilation.cs": 2,
       "csharp/roslyn/CSharpSyntaxTree.cs": 0,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
-      "csharp/roslyn/LanguageParser.cs": 2,
+      "csharp/roslyn/LanguageParser.cs": 4,
       "csharp/roslyn/License.txt": 0,
       "csharp/roslyn/MethodCompiler.cs": 0,
       "csharp/roslyn/Workspace.cs": 0
@@ -1359,11 +1359,11 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 0,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 2,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 2,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 0
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 1
     },
     "css": {
       "css/SOURCES.md": 0
@@ -1483,32 +1483,32 @@
       "dockerfile/SOURCES.md": 0
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": 5,
-      "dockerfile/moby/builder/dockerfile/buildargs_test.go": 1,
+      "dockerfile/moby/builder/dockerfile/buildargs.go": 0,
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": 0,
       "dockerfile/moby/builder/dockerfile/builder.go": 1,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 2,
       "dockerfile/moby/builder/dockerfile/copy.go": 0,
-      "dockerfile/moby/builder/dockerfile/copy_test.go": 1,
+      "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 6,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 26,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 3,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/evaluator.go": 1,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 1,
-      "dockerfile/moby/builder/dockerfile/imagecontext.go": 1,
-      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 1,
+      "dockerfile/moby/builder/dockerfile/evaluator.go": 0,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 0,
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": 0,
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 0,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 0,
       "dockerfile/moby/builder/dockerfile/internals.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/internals_windows.go": 2,
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/metrics.go": 0,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 0,
@@ -1520,7 +1520,7 @@
       "dockerfile/moby/builder/remotecontext/detect_test.go": 1,
       "dockerfile/moby/builder/remotecontext/filehash.go": 0,
       "dockerfile/moby/builder/remotecontext/git.go": 0,
-      "dockerfile/moby/builder/remotecontext/lazycontext.go": 1,
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": 0,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 0,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 0,
       "dockerfile/moby/builder/remotecontext/remote.go": 1,
@@ -1539,7 +1539,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 4,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 8,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 6,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 1,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 0
@@ -1744,12 +1744,12 @@
     },
     "go/core": {
       "go/core/PATENTS": 0,
-      "go/core/main.go": 1,
-      "go/core/mgc.go": 4,
+      "go/core/main.go": 0,
+      "go/core/mgc.go": 3,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 13,
-      "go/core/server.go": 28,
-      "go/core/syscall_linux.go": 9,
+      "go/core/proc.go": 6,
+      "go/core/server.go": 12,
+      "go/core/syscall_linux.go": 3,
       "go/core/value.go": 5
     },
     "go/go_runtime_rand": {
@@ -1757,12 +1757,12 @@
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 0,
-      "go/kubernetes/generic.go": 8,
+      "go/kubernetes/generic.go": 1,
       "go/kubernetes/kubelet.go": 0,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 7,
-      "go/kubernetes/replica_set.go": 7,
-      "go/kubernetes/scheduler.go": 5
+      "go/kubernetes/proxier.go": 3,
+      "go/kubernetes/replica_set.go": 5,
+      "go/kubernetes/scheduler.go": 1
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 0
@@ -2333,10 +2333,10 @@
     },
     "html/threejs_shader_examples": {
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 0,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 0,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 1,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 0,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 0,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 0
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 3,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 2
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0,
@@ -2367,11 +2367,11 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 0
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 0,
+      "java/springboot/AutoConfigurationImportSelector.java": 1,
       "java/springboot/Binder.java": 0,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
-      "java/springboot/OnClassCondition.java": 0,
+      "java/springboot/OnClassCondition.java": 2,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
       "java/springboot/SpringApplication.java": 0,
       "java/springboot/WebMvcAutoConfiguration.java": 0
@@ -2393,7 +2393,7 @@
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
       "javascript/jquery/deferred.js": 0,
-      "javascript/jquery/event.js": 0,
+      "javascript/jquery/event.js": 1,
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
@@ -2417,13 +2417,13 @@
       "javascript/react_error_codes/extract-errors.js": 0
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 0,
+      "javascript/threejs/BufferGeometry.js": 2,
       "javascript/threejs/Editor.js": 0,
-      "javascript/threejs/GLTFLoader.js": 1,
+      "javascript/threejs/GLTFLoader.js": 2,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 0,
-      "javascript/threejs/WebGLRenderer.js": 0
+      "javascript/threejs/WebGLRenderer.js": 2
     },
     "jcl": {
       "jcl/SOURCES.md": 0
@@ -3274,59 +3274,59 @@
       "php/SOURCES.md": 0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 11,
-      "php/guzzle/CurlFactory.php": 10,
-      "php/guzzle/CurlMultiHandler.php": 2,
-      "php/guzzle/Middleware.php": 3,
-      "php/guzzle/Pool.php": 2,
-      "php/guzzle/RequestException.php": 3,
-      "php/guzzle/StreamHandler.php": 14
+      "php/guzzle/Client.php": 0,
+      "php/guzzle/CurlFactory.php": 0,
+      "php/guzzle/CurlMultiHandler.php": 0,
+      "php/guzzle/Middleware.php": 0,
+      "php/guzzle/Pool.php": 0,
+      "php/guzzle/RequestException.php": 0,
+      "php/guzzle/StreamHandler.php": 0
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 17,
-      "php/laravel_core/BladeCompiler.php": 6,
-      "php/laravel_core/Collection.php": 15,
-      "php/laravel_core/Container.php": 15,
-      "php/laravel_core/Facade.php": 3,
+      "php/laravel_core/Application.php": 0,
+      "php/laravel_core/BladeCompiler.php": 0,
+      "php/laravel_core/Collection.php": 1,
+      "php/laravel_core/Container.php": 0,
+      "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
-      "php/laravel_core/Model.php": 21,
-      "php/laravel_core/Router.php": 28
+      "php/laravel_core/Model.php": 0,
+      "php/laravel_core/Router.php": 0
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 0,
       "php/laravel_validation_rules/LICENSE.md": 0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 1,
-      "php/magento2/AbstractModel.php": 8,
+      "php/magento2/AbstractBlock.php": 0,
+      "php/magento2/AbstractModel.php": 0,
       "php/magento2/Application.php": 0,
       "php/magento2/Http.php": 0,
       "php/magento2/Interceptor.php": 0,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 7,
+      "php/magento2/Mysql.php": 0,
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
-      "php/symfony/Application.php": 48,
-      "php/symfony/ContainerBuilder.php": 52,
+      "php/symfony/Application.php": 0,
+      "php/symfony/ContainerBuilder.php": 0,
       "php/symfony/EventDispatcher.php": 0,
-      "php/symfony/HttpKernel.php": 15,
-      "php/symfony/Parser.php": 30,
-      "php/symfony/Request.php": 35,
-      "php/symfony/Router.php": 4
+      "php/symfony/HttpKernel.php": 0,
+      "php/symfony/Parser.php": 0,
+      "php/symfony/Request.php": 0,
+      "php/symfony/Router.php": 0
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 0
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
-      "php/wordpress/class-wp-query.php": 5,
-      "php/wordpress/formatting.php": 4,
-      "php/wordpress/functions.php": 13,
+      "php/wordpress/class-wp-query.php": 0,
+      "php/wordpress/formatting.php": 0,
+      "php/wordpress/functions.php": 0,
       "php/wordpress/license.txt": 0,
-      "php/wordpress/plugin.php": 1,
-      "php/wordpress/wp-login.php": 9,
-      "php/wordpress/wp-settings.php": 11
+      "php/wordpress/plugin.php": 0,
+      "php/wordpress/wp-login.php": 0,
+      "php/wordpress/wp-settings.php": 0
     },
     "plaintext": {
       "plaintext/SOURCES.md": 0
@@ -3865,7 +3865,7 @@
       "python/numpy/generate_umath_doc.py": 0,
       "python/numpy/lapack_litemodule.c": 0,
       "python/numpy/numpy_api.py": 0,
-      "python/numpy/symbolic.py": 0,
+      "python/numpy/symbolic.py": 4,
       "python/numpy/testutils.py": 0,
       "python/numpy/ufunc_docstrings.py": 0,
       "python/numpy/verify_c_api_version.py": 0
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 0,
+      "python/twisted/defer.py": 1,
       "python/twisted/http.py": 0,
       "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 0
@@ -4066,11 +4066,11 @@
       "rust/bevy/LICENSE-MIT": 0,
       "rust/bevy/bevy_ecs_macros.rs": 2,
       "rust/bevy/bevy_ecs_query.rs": 0,
-      "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 3,
+      "rust/bevy/bevy_ecs_table.rs": 4,
+      "rust/bevy/bevy_ecs_world.rs": 2,
       "rust/bevy/bevy_reflect_path.rs": 0,
       "rust/bevy/bevy_render_phase.rs": 0,
-      "rust/bevy/bevy_schedule_graph.rs": 1
+      "rust/bevy/bevy_schedule_graph.rs": 0
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
@@ -4090,7 +4090,7 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 1,
+      "rust/serde/serde_core_de_impls.rs": 4,
       "rust/serde/serde_core_de_mod.rs": 0,
       "rust/serde/serde_core_macros.rs": 0,
       "rust/serde/serde_derive_de.rs": 0,
@@ -4100,13 +4100,13 @@
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
-      "rust/syn/bigint.rs": 3,
-      "rust/syn/buffer.rs": 2,
+      "rust/syn/bigint.rs": 2,
+      "rust/syn/buffer.rs": 0,
       "rust/syn/classify.rs": 0,
       "rust/syn/custom_keyword.rs": 0,
       "rust/syn/custom_punctuation.rs": 0,
-      "rust/syn/data.rs": 1,
-      "rust/syn/derive.rs": 1
+      "rust/syn/data.rs": 0,
+      "rust/syn/derive.rs": 0
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": 0,
@@ -4118,7 +4118,7 @@
       "rust/tokio/interval.rs": 0,
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 1,
-      "rust/tokio/tests.rs": 2,
+      "rust/tokio/tests.rs": 3,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
       "rust/tokio/tokio_named_pipe.rs": 1,
       "rust/tokio/tokio_udp.rs": 0
@@ -4128,10 +4128,10 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
-      "rust/wasmtime/wasmtime_instance.rs": 2,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 2,
+      "rust/wasmtime/wasmtime_instance.rs": 3,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 0,
       "rust/wasmtime/wasmtime_isle_parser.rs": 5,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 3
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 1
     },
     "scala": {
       "scala/SOURCES.md": 0
@@ -4539,7 +4539,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 3
+      "sql/baseline/schema.php": 0
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,
@@ -4714,7 +4714,7 @@
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 0,
-      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 0,
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 1,
       "swift/swift_nio_core/Sources_NIO_Exports.swift": 0,
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 0
     },
@@ -4837,7 +4837,7 @@
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
       "typescript/assemblyscript/ast.ts": 0,
-      "typescript/assemblyscript/builtins.ts": 0,
+      "typescript/assemblyscript/builtins.ts": 10,
       "typescript/assemblyscript/compiler.ts": 0,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 0

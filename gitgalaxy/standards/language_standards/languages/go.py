@@ -668,7 +668,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bmap\[[\w.]{1,60}\]\*(?=[" + ID_START + r"(\[*])"
         ),
         # 36. memory_alloc (Manual Memory Management)
-        "memory_alloc": re.compile(r"\b(make|new)\s*\(|sync\.Pool\b"),
+        # #12170 (ruling 2026-12-27): `make` counts when it is sized (`make([]T, n)`, `make(chan T, n)`); `new(T)` and `make(map[K]V)` are no
+        # requests. Plus slices.Grow / Buffer.Grow, reflective slices, sized bufio buffers and mmap.
+        "memory_alloc": re.compile(
+            r"\bmake[ \t]*\([ \t]*(?:\[\][^,()\n]{1,80}|chan[ \t]+[^,()\n]{1,60}|map\[[^\]\n]{1,60}\][^,()\n]{1,60}),"
+            r"|\bsync\.Pool\b|\.[ \t]*Grow[ \t]*\(|\bslices\.Grow\b|\breflect\.MakeSlice\b|\bbufio\.New(?:Reader|Writer)Size\b"
+            r"|\b(?:syscall|unix)\.Mmap\b"
+        ),
         # 37. inline_asm
         "inline_asm": None,  # Go handles ASM in separate .s files.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
@@ -684,10 +690,13 @@ DEFINITION: dict[str, Any] = {
             # Debug/Info/Warn/Error (+ Context) and Log/LogAttrs.
             r"\b(?:logrus|zerolog|log)\.(?:Info|Warn|Warning|Error|Debug|Trace)(?:f|ln)?\b|\btrace\.Span\b"
             r"|\bslog\.(?:(?:Debug|Info|Warn|Error)(?:Context)?|Log(?:Attrs)?)\b"
-            r"|\blog\.Print(?:f|ln)?\b"
+            r"|\blog\.(?:Print|Fatal|Panic)(?:f|ln)?\b"
             r"|\.(?:Inc|Dec)[ \t]*\([ \t]*\)|\.Observe[ \t]*\("
             r"|\b(?=\w*?[Tt]racer)\w*+\.Start[ \t]*\("
             r"|\b[sS]pan\w*\.(?:End|SetAttributes|SetStatus|RecordError|AddEvent|SetName)[ \t]*\("
+            # #12194: runtime/trace user annotations, expvar, Prometheus label children and OpenTelemetry instruments
+            r"|\btrace\.(?:Log|Logf|NewTask|WithRegion|StartRegion)\b|\bexpvar\.(?:Get|Publish|New(?:Int|Float|Map|String))\b"
+            r"|\.WithLabelValues[ \t]*\(|\.(?:Add|Record)[ \t]*\([ \t]*ctx\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9811: `func println(...)` declares a function named like the builtin; it prints nothing
@@ -838,8 +847,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:bcrypt\.CompareHashAndPassword|jwt\.Parse(?:WithClaims)?)\("
             r"|\.BasicAuth\("
         ),
+        # #12209: encoding/json, xml, gob, csv, plus gopkg.in/yaml and protobuf (library ruling 2026-12-27). A decoder or encoder
+        # built on a stream is the site (`json.NewDecoder(r).Decode(&v)` is one), not the later method on it.
         "serialization_parsing": re.compile(
-            r"\b(json\.Unmarshal|json\.Marshal|xml\.Unmarshal|xml\.Marshal|gob\.NewEncoder)\b"
+            r"\b(?:json|xml|yaml|toml|gob|proto|protojson|prototext)\.(?:Marshal|MarshalIndent|Unmarshal|NewDecoder|NewEncoder|MarshalToString)\b"
+            r"|\bcsv\.New(?:Reader|Writer)\b"
+            # a decoder, encoder or CSV reader held in a variable named for its format (`jsonDecoder.Decode(&v)`, `csvReader.ReadAll()`)
+            r"|\b\w{0,30}(?:[Jj]son|[Xx]ml|[Yy]aml|[Gg]ob)\w{0,20}\.(?:Decode|Encode)[ \t]*\("
+            r"|\b\w{0,30}[Cc]sv\w{0,20}\.(?:ReadAll|Read|Write|WriteAll)[ \t]*\("
         ),
         # #9813: the evaluating methods of a compiled expression. The names that only *regexp.Regexp has count on any
         # receiver; `Split` (strings.Split / bytes.Split share the name) only on a receiver named like an expression

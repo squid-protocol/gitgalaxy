@@ -3277,3 +3277,16 @@ expect = ["app.js:main -> mid.js:sum"]
 "app.js" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
 "mid.js" = "function sum() {\n  return 1;\n}\nexport function add() {\n  return 2;\n}\nexport default { add: sum };\n"
 "other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-203"
+kind = "call"
+title = "a member of a module.exports literal that holds an instance"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.js:main -> pump.js:run", "plant.js:<module> -> pump.js:Pump"]
+[case.files]
+"app.js" = "const plant = require('./plant');\nfunction main() {\n  return plant.pump.run();\n}\n"
+"plant.js" = "const { Pump } = require('./pump');\nmodule.exports = { pump: new Pump() };\n"
+"motor.js" = "class Motor {\n  run() {\n    return 2;\n  }\n}\nmodule.exports = { Motor };\n"
+"pump.js" = "class Pump {\n  run() {\n    return 1;\n  }\n}\nmodule.exports = { Pump };\n"

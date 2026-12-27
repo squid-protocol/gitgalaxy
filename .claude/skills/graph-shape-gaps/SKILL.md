@@ -123,6 +123,8 @@ fix leaves the mechanism tested in the forms real code uses most.
 - `shape` must be a key the miner reports for that case's own files; an identifier passed as an argument adds
   `+name-argument`, so use literals when the shape does not name it (#10499, #10559, #10833).
 - A new catalog needs a string, comment and name decoy for each edge kind (#10870).
+- A `catalog.toml` `expect` (and `observed`) entry is a string, `"a.ext -> b.ext"`: a `[from, to]` pair fails the case
+  (#12269).
 - The case must give the engine something to draw: a REXX call sits inside a labelled routine (a main-level decoy
   passes vacuously, #10750); a Batch label needs a caller to count as a unit (#10827); a Haskell caller needs a
   signature with an arrow or `IO` (#10579); a C-family `.h` needs a `.c` file too, or no include edge is drawn (#10857).

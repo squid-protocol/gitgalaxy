@@ -287,6 +287,9 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   above, re-measured 2026-12-17 and still MIXED, so not promoted (13 spot cases, translate only, no proof: typed share
   0.304 → 0.603, lines +20%, runtime calls per 100 lines +11%). Under the switch, a program entered by CALL types no
   LOCAL-STORAGE view family.
+  A condition that only reads a typed item's characters (part of a text item compared, or a class test such as
+  `IS NUMERIC`) reads its value and keeps it typed (2026-12-27, 443 cases: typed 13,191 → 13,228; demoted by `IF`
+  55 → 19 items). A numeric literal compared with part of an item still reads the bytes.
   `det_typed_report.py` splits the items left bytes in a record with `REDEFINES` by overlay (2026-12-26, 439 cases:
   1,547 items, 1,197 of them in a view no statement names). No shape left is both large and safe: letting a named `X`
   item of a two-group union through where the other view names nothing over its bytes typed 9 more, so it was not done.

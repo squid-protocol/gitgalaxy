@@ -128,3 +128,30 @@ def test_classify_counts_a_declared_unused_item_as_typed_and_shows_it_apart():
     assert summary["typed_unused"] == 1 and summary["totals"]["typed"] == 1
     text = R.markdown({"commit": "x", "programs_counted": 1, "summary": summary})
     assert "Of the typed, 1 are declared only" in text
+
+
+def _summary(typed, demoted, static, screen, unused=0):
+    return {
+        "totals": {"typed": typed, "demoted": demoted, "static": static},
+        "demoted_by_cause": {},
+        "static_by_cause": {R.SCREEN_MAP_CAUSE: screen},
+        "redefines_named": {},
+        "typed_unused": unused,
+        "by_corpus": {},
+    }
+
+
+def test_goal_measure_leaves_screen_maps_out_of_the_denominator():
+    # 2026-12-27 main: 13,228 typed, 701 demoted, 12,678 static of which 11,329 screen maps, 1,197 declared only.
+    counted, share, named_share = R.goal_measure(_summary(13228, 701, 12678, 11329, 1197))
+    assert counted == 15278
+    assert round(share, 1) == 86.6
+    assert round(named_share, 1) == 85.4
+
+
+def test_markdown_headlines_the_goal_measure_and_warns_about_skipped_cases():
+    report = {"commit": "x", "programs_counted": 1, "summary": _summary(85, 5, 110, 100), "cases_skipped": ["a", "b"]}
+    text = R.markdown(report)
+    assert "Goal measure (#10822): 85 of 100 items typed = 85.0%" in text
+    assert "WARNING: 2 cases were skipped" in text
+    assert "WARNING" not in R.markdown({**report, "cases_skipped": []})

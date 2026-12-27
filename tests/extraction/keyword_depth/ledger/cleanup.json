@@ -1,0 +1,22 @@
+{
+ "family": "cleanup",
+ "child_issue": 12188,
+ "taxonomy": null,
+ "rounds": [
+  {
+   "id": "cleanup-hidden-2026-12-26",
+   "date": "2026-12-26",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 124,
+   "total": 143,
+   "old_found": 54,
+   "old_total": 143,
+   "pr": "#12175",
+   "rules_sha": null,
+   "set_sha256": null,
+   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+  }
+ ],
+ "cells": {}
+}

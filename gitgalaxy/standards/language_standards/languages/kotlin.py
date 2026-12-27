@@ -20,7 +20,13 @@ from .._shared_patterns import (
     commented_keyword_statement,
     kotlin_calls_out_rewrite,
 )
-from .java import _JVM_SYNC_CALLS
+from .java import (
+    _JVM_LISTENER_CALLS,
+    _JVM_RISK_CALLS,
+    _JVM_SYNC_CALLS,
+    _JVM_TEST_SKIPS,
+    _JVM_UNSAFE_CALLS,
+)
 
 # An extension function's receiver type and its dot, shared by `args` and
 # `func_start`. #3608: the receiver can be generic (`Collection<CodeBlock>.`,
@@ -245,13 +251,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # 7. safety_bypasses (Unsafe Constructs: !! force unwrap, unsafe casts, lateinit, @Suppress)
         # Force unwrapping, unsafe casts, and suppression.
-        "safety_bypasses": re.compile(r"!!|as(?!\?)\b|\blateinit\s+var\b|@Suppress\b"),
+        "safety_bypasses": re.compile(r"!!|as(?!\?)\b|\blateinit\s+var\b|@Suppress\b" + r"|" + _JVM_UNSAFE_CALLS),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and raw system triggers. EXCLUDES println (Phase 5).
         # #2878 contract C2: bare `Runtime.getRuntime` is every `.availableProcessors()`; the
         # spawn/halt calls are the sites.
+        # #12170: the java twin; kotlin builds without `new`.
         "high_risk_execution": re.compile(
-            r"\b(?:System\.exit|exitProcess|Runtime\.getRuntime\(\)\.(?:exec|halt)|Thread\.stop)\b"
+            _JVM_RISK_CALLS + r"|\bexitProcess\b|(?<!: )(?<!class )\b(?:ProcessBuilder|URLClassLoader)[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #9330: the contract is an operation that moves data, so the sites are the calls (a
@@ -341,13 +348,35 @@ DEFINITION: dict[str, Any] = {
             r"/\*\*(?!\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/|@param|@return|@property|@receiver|@constructor|@throws|@see|@since"
         ),
         # 14. test (Testing & Assertions)
+        # #10807: framework imports (one hit per import line, C4 / #9623), JUnit 4/5 + Mockito + MockK annotations,
+        # and Mockito named outside imports. Backtick test functions (`fun `...`()`) are not matched separately because
+        # every JUnit/kotlin.test case already carries `@Test` (51/51 in crucible) and unannotated backtick names are
+        # Java-keyword escapes (`fun `is`()`).
         "test": re.compile(
-            r"@(?:Test|ParameterizedTest|BeforeTest|AfterTest)|\b(?:assert[A-Za-z0-9_]*|mockk|spyk|test)\s*\(|\b(?:shouldBe|shouldNotBe)\b|\b(?:every|verify)\s*\{"
+            r"(?m:^[ \t]*import[ \t]+(?:org\.junit|org\.mockito|io\.mockk|io\.kotest|kotlin\.test"
+            r"|kotlinx\.coroutines\.test|org\.assertj|com\.google\.common\.truth|org\.hamcrest"
+            r"|org\.robolectric|org\.spekframework)\b[^\n]{0,300})"
+            r"|@(?:Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate"
+            r"|Before|After|BeforeEach|AfterEach|BeforeClass|AfterClass|BeforeAll|AfterAll|BeforeTest|AfterTest"
+            r"|Mock|InjectMocks|Spy|Captor|MockK|RelaxedMockK|SpyK|InjectMockKs|MockkBean|SpykBean"
+            r"|Nested|DisplayName|ExtendWith|RunWith|TestInstance)\b"
+            r"|\bMockito\b"
+            r"|\b(?:assert[A-Za-z0-9_]{0,40}|mockk|spyk|test)[ \t]*\("
+            r"|\b(?:shouldBe|shouldNotBe)\b"
+            r"|\b(?:every|coEvery|verify|coVerify)[ \t]*\{"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(suspend|launch|async|CoroutineScope|GlobalScope|Dispatchers|Flow|StateFlow|SharedFlow|Channel|yield|runBlocking|withContext|Mutex)\b"
+            # #12170: the call that starts, schedules or awaits work. A type (`Flow<T>`, `Deferred<T>`), a dispatcher's name and a
+            # `Mutex` (sync_locks') do none of it.
+            r"\bsuspend\b|(?<!fun )\b(?:launch|async|runBlocking|withContext|coroutineScope|supervisorScope)\b[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?[({]"
+            r"|\bCoroutineScope[ \t]*\(|\.await[ \t]*\([ \t]*\)|\.?\b(?:awaitAll|joinAll|launchIn)[ \t]*\(|(?<![\w.])yield[ \t]*\([ \t]*\)"
+            r"|(?<![\w.])(?<!fun )(?:thread|Thread)[ \t]*[({]|\bThread\.(?:startVirtualThread|ofVirtual|ofPlatform)\b"
+            r"|\.(?:submit|execute)[ \t]*\{|(?:[eE]xecutor|[pP]ool)\w{0,20}\.(?:submit|execute)[ \t]*\("
+            r"|\.(?:invokeAll|invokeAny|schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
+            r"|\bCompletableFuture\.(?:(?:run|supply)Async|allOf|anyOf)\b|(?<![\w.])(?:fixedRateTimer|timer)[ \t]*\(|(?<![\w.])select[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?\{|\.parallelStream[ \t]*\("
+            r"|(?:(?:[tT]hread|[wW]orker|[jJ]ob)\w{0,20}|\b(?:t|th|thr)\d?)\.(?:start|join)[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
@@ -423,8 +452,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and optimization hooks.
+        # #12170: compile-time and interop markers (`inline`, `tailrec`, `@JvmStatic`) are not sites (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
-            r"::class|\bjavaClass\b|@JvmOverloads|@JvmStatic|@JvmField|@JvmName|\b(inline|crossinline|noinline|invoke|context|tailrec)\b"
+            r"::class\b|\bjavaClass\b|\bClass\.forName[ \t]*\(|\bProxy\.newProxyInstance[ \t]*\(|\b(?:[mM]ethod|\w{1,30}Method)\.invoke[ \t]*\("
+            r"|\.(?:getDeclared\w{1,20}|getMethods?|getFields?|getConstructors?|getAnnotation\w{0,10}|newInstance|setAccessible|callBy|createInstance|findAnnotation\w{0,10}|isSubclassOf|loadClass)[ \t]*(?:<[^<>\n]{1,60}>)?[ \t]*\("
+            r"|\.(?:isAccessible|primaryConstructor|declared(?:Member\w{0,20}|Functions|Methods|Fields|Constructors)|member(?:Properties|Functions|ExtensionFunctions)|java(?:Method|Field|Getter|Constructor))\b"
+            r"|\b\w{0,30}[cC]lass\.(?:annotations|constructors|members|supertypes|superclasses)\b|(?<!\w)(?:f|field|\w{1,30}(?<![tT]ext)Field)\.[ \t]*(?:set|get)[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;?", re.M),
@@ -442,9 +475,13 @@ DEFINITION: dict[str, Any] = {
             r"^(?:@[\w.:]{1,120}(?:\([^)\n]{0,200}\))?[ \t]+"
             r"|(?:public|internal|protected|const|inline|expect|actual|lateinit|external|suspend|operator|infix|tailrec)"
             r"[ \t]+){0,8}"
-            r"(?:va[lr]|fun(?=[^(=\n]{0,200}`))[ \t]+(?:<[^>\n]{1,100}>[ \t]*)?"
+            r"(?:va[lr]|typealias|fun(?=[^(=\n]{0,200}`))[ \t]+(?:<[^>\n]{1,100}>[ \t]*)?"
             r"(?:[" + ID_START + r"][" + ID_CONTINUE + r".]{0,120}(?:<[^\n=:]{0,120}>)?\??\.)?"
-            r"`?([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})`?(?=[ \t]*(?:[:=(]|by\b|get\b|$))",
+            r"`?(["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]{0,127})`?(?=[ \t]*(?:[:=(]|by\b|get\b|<[^=\n]{1,100}>[ \t]*=|$))",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)
@@ -564,9 +601,20 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*Listener)\s*[\(\{]"
+            + _JVM_LISTENER_CALLS
+            # #12170: Android and Beans registrations, an event bus, and the listener annotations
+            + r"|\.(?:add\w{0,50}Listener|registerOn\w{1,50}Listener|registerReceiver|addObserver|observeForever)[ \t]*[({]"
+            r"|\b\w{0,30}[Bb]us(?:\.getDefault\(\))?\.register[ \t]*\(|@(?:Kafka|Rabbit|Event|Jms)Listener\b"
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|\bmockk\b|\bspyK\b|\bfake\("),
+        "test_skip": re.compile(
+            r"@(?:Ignore|Disabled)|test\.skip\("
+            + _JVM_TEST_SKIPS
+            # #11121's JUnit assumptions, as in Java; Kotest's `x` forms and its `enabled` switch
+            + r"|\bassume(?:True|False|That|NotNull|NoException)[ \t]{0,20}\("
+            r"|(?<![\w.])x(?:test|it|describe|context|should|feature|scenario|given|expect)[ \t]*\("
+            r"|\.config[ \t]*\([^()\n]{0,200}\benabled[ \t]*=[ \t]*false\b"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Kotlin Specifics) ---
         # auth_middleware (#3004): Spring's method-security annotations, Ktor's
         # Authentication plugin install and authenticate route block (guarded

@@ -1,0 +1,36 @@
+{
+ "kind": "job",
+ "job": "BDLDOVR",
+ "notes": "#12139: job BDLDOVR runs proc BDLDPRC with RPT=DAILY, PARM.RPT020='QUARTERLY' and COND.RPT020=(4,LT,SRT010). SRT010 is a DFSORT step with the same card and record length as BDLDSET's SET010, so its case is reused. RPT020 (BDLDRPT) gets the 9-byte PARM and moves its first 8 bytes. With SRT010 at RC 0 the COND test (4 < 0) is false and RPT020 runs. The estate ships no data: every input is MADE-UP (see the step cases). The oracle is GnuCOBOL (Db2 for Linux), not z/OS. S3: one launch of the generated BDLDOVR job; SORTIN is staged with the records the reference sort read, and QTR.SRT010's temporary &&WORK is copied out as the job ends and compared with the reference SORTOUT. RPT020.RPTOUT is DD SYSOUT=B in the JCL, so the generated job's report is read from that spool.",
+ "steps": [
+  {
+   "case": "est-bdld-sort-bdldset"
+  },
+  {
+   "case": "est-bdld-bdldrpt",
+   "parm": "QUARTERLY",
+   "job": "BDLDOVR",
+   "forged_job": {
+    "job": "BDLDOVR",
+    "step": "QTR.RPT020",
+    "config": "BdldovrJobConfig",
+    "dds": "DDS_QTR_RPT020",
+    "whole_job": {
+     "starts": {
+      "PROD.BDLD.TRANS": {
+       "step": "est-bdld-sort-bdldset",
+       "dd": "SORTIN"
+      }
+     },
+     "writes": {
+      "QTR.SRT010": {
+       "step": "est-bdld-sort-bdldset",
+       "dd": "SORTOUT",
+       "dsn": "&&WORK"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

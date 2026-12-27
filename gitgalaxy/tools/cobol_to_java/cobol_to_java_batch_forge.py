@@ -469,11 +469,13 @@ class BatchForge:
                 self.estate_dds.setdefault(d["dsn"], []).append(d)
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
+        self.sysin_symbolic_dds: set[tuple] = set()
         self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str]]] = {}  # #10086
         self.card_datasets: set[str] = set()  # #10492: data sets an IEBGENER step fills with in-stream cards
         for d in (sections.get("job_sysin") or {}).get("facts", []):
             if d.get("symbolic"):
                 self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
+                self.sysin_symbolic_dds.add((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""))
             self.sysin.setdefault((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
                 d.get("body") or ""
             )
@@ -609,8 +611,6 @@ class BatchForge:
                           dds.get((unit, s["ordinal"], ps["step"] if inner is not None else None), []),
                           self.programs.get(prog or ""))  # fmt: skip
                 st.parm = _passed_parm(ps.get("parm"))
-                if st.key:  # #10086: an estate program is handed the in-stream decks the step codes
-                    st.instream = sorted(self.sysin_lines.get((unit, s["ordinal"], st.proc_step), []))
                 st.if_chain = self._if_chain(s, ps, inner is not None)
                 if prog in COPY:
                     st.refused = self._iebgener_refusal(unit, s["ordinal"], st)
@@ -623,6 +623,7 @@ class BatchForge:
                 if not st.refused and (unit, s["ordinal"], st.proc_step) in self.sysin_symbolic:
                     st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
+                self._hand_decks(st, unit, s["ordinal"])
                 self._assume(unit, s["ordinal"], st)
                 st.concat_refused = self._concat_refusal(st)
                 if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`
@@ -1408,6 +1409,19 @@ class BatchForge:
         if len(found) > 1:
             return "the FDs of the dataset state different record lengths (" + ", ".join(map(str, sorted(found))) + ")"
         return next(iter(found.items())) if found else None
+
+    def _hand_decks(self, st: Step, unit: tuple, ordinal: int) -> None:
+        """#10086: an estate program is handed the in-stream decks the step codes, run directly or through a runner
+        (the step's DDs are allocated to every program in it, so this follows `_through_runner`, which names that
+        program). SYSTSIN under a runner is the runner's own command input, not handed on."""
+        if not st.key:
+            return
+        where = (unit, ordinal, st.proc_step)
+        skip = {"SYSTSIN"} if st.runner else set()
+        st.instream = sorted(x for x in self.sysin_lines.get(where, []) if x[1] not in skip)
+        # a runner's own refusal overwrote the symbolic-deck one, so it is asked again of the decks handed over
+        if st.runner and not st.refused and any((*where, x[1]) in self.sysin_symbolic_dds for x in st.instream):
+            st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
 
     def _through_runner(self, st: Step, runs: list[dict], unit: tuple = ("", None), ordinal: int = 0) -> None:
         """#3710: a runner step runs the program its SYSTSIN / PARM names -- the estate program

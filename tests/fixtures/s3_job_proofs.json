@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "08f1ba5ec",
+  "commit": "8519a476b",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -22,10 +22,15 @@
     "carddemo-job-readcust",
     "carddemo-job-readxref",
     "carddemo-job-reprtest.forged",
+    "carddemo-job-s4-authorizations",
     "carddemo-job-s4-billpay",
     "carddemo-job-s4-billpay.forged",
     "carddemo-job-s4-first-day",
     "carddemo-job-s4-first-day (derived)",
+    "carddemo-job-s4-first-day-sorttest.forged",
+    "carddemo-job-s4-first-day.forged",
+    "carddemo-job-s4-transaction-types",
+    "carddemo-job-s4-transaction-types.forged",
     "carddemo-job-sorttest.forged",
     "carddemo-job-tcatbalf (derived)",
     "carddemo-job-trancatg (derived)",
@@ -41,11 +46,20 @@
     "carddemo-nightly.forged",
     "cbsa-job-bankdata",
     "cbsa-job-btchsql",
+    "cbsa-job-s4-accounts",
+    "estate-job-bdldckj",
+    "estate-job-bdldgdg.forged",
+    "estate-job-bdldnite",
+    "estate-job-bdldovr",
     "estate-job-bdldset.forged",
     "genapp-job-genadb2",
     "genapp-job-genavsam (derived)",
+    "genapp-job-s4-db2",
+    "genapp-job-s4-vsam (derived)",
     "hcaz-job-hczmdb2",
-    "hcaz-job-hczmdb2-db1s"
+    "hcaz-job-hczmdb2-db1s",
+    "hcaz-job-s4-patient",
+    "hcaz-job-s4-patient-db1s"
   ],
   "estates": {
     "aws-mainframe-modernization-carddemo": {
@@ -122,9 +136,14 @@
     },
     "estate-crucible": {
       "proven_jobs": [
+        "BDLDCKJ",
+        "BDLDNITE",
+        "BDLDOVR",
         "BDLDSET"
       ],
-      "not_proven": {}
+      "not_proven": {
+        "BDLDGDG": "not run equal through the generated job: GEN010"
+      }
     },
     "example-health-apis": {
       "proven_jobs": [],

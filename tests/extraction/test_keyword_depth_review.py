@@ -1,8 +1,12 @@
 """Review findings on #12170: near-misses and lost forms an independent reviewer proved on real code. (language, family, count, code)."""
 
+import sys
+from pathlib import Path
+
 import pytest
 
-from tests.tools.family_planted_runner import run_snippet
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from tests.tools.family_planted_runner import run_snippet  # noqa: E402
 
 FN = {
     "c": "void f(void) {\n  %s\n}\n",
@@ -49,6 +53,12 @@ IN_FUNCTION = [
     ("swift", "cleanup", 1, "defer { app.shutdown() }"),
     ("swift", "cleanup", 1, "defer { rmdir(p) }"),
     ("swift", "cleanup", 1, "defer { isBusy = false }"),
+    ("swift", "sync_locks", 2, "lock.lock(whenValue: 1); lock.unlock(withValue: 0)"),
+    ("swift", "sync_locks", 1, "if condition.lock(whenValue: 1, timeoutSeconds: 1) { }"),
+    ("swift", "sync_locks", 1, "guard lock.lock(before: deadline) else { return }"),
+    ("swift", "sync_locks", 0, "door.lock(code: 4)"),
+    ("go", "test_skip", 1, 'Skip("needs a cluster")'),
+    ("go", "test_skip", 1, 'b.Skip("not possible")'),
 ]
 WHOLE_FILE = [
     ("cpp", "cleanup", 0, "void Widget::destroy() {\n}\n"),
@@ -62,6 +72,12 @@ WHOLE_FILE = [
     ("javascript", "cleanup", 0, "class A {\n  close(fd) {\n    return fd;\n  }\n}\n"),
     ("typescript", "cleanup", 0, "class A {\n  close(fd: number): void {\n  }\n}\n"),
     ("typescript", "cleanup", 1, "function f() {\n  conn.close(cb);\n}\n"),
+    ("go", "test_skip", 0, "package p\n\nfunc (d *Decbuf) Skip(l int) {\n}\n"),
+    ("typescript", "sync_locks", 1, "function f() {\n  return mutex.locked(async () => {\n    run();\n  });\n}\n"),
+    ("typescript", "sync_locks", 1, "function f() {\n  return this.semaphore.locked(async () => run());\n}\n"),
+    ("javascript", "sync_locks", 0, "function f() {\n  return mutex.locked();\n}\n"),
+    ("javascript", "sync_locks", 0, "function f() {\n  return stream.locked;\n}\n"),
+    ("javascript", "sync_locks", 1, "function f() {\n  return ok ? lock.release() : null;\n}\n"),
     ("kotlin", "sync_locks", 0, "class A {\n  fun notify() {\n  }\n}\n"),
 ]
 

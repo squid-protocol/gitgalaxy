@@ -531,7 +531,7 @@ SHELL_SKIP_FILES = [
     (_BATS + 'echo "to skip: skip"\n# skip\n', 0),
     (_BATS + "cat <<EOF\nskip\nEOF\n", 0),
     ("skip() { :; }\n" + _BATS + "skip\n", 0),
-    ("check() {\n  mock server\n}\n#SKIP\n", 1),
+    ("check() {\n  mock server\n}\n#SKIP\n", 0),
 ]
 
 

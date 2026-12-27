@@ -160,15 +160,6 @@
    ]
   },
   {
-   "id": "cb78971382",
-   "op": "ROR",
-   "line": 402,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() >= 1) {",
-   "verdict": "equivalent",
-   "reason": "abended() runs caBack only for a LINKed task (level > 1); COBIL00C runs as a terminal task (level 1), whose COMMAREA object is not observable (CICS discards it; linked_result drops it)"
-  },
-  {
    "id": "052fc635cb",
    "op": "LIT",
    "line": 414,
@@ -263,15 +254,6 @@
    ]
   },
   {
-   "id": "22e2ddbb80",
-   "op": "DEL",
-   "line": 673,
-   "before": "calen = cx(task, cb.length);",
-   "after": "/* calen = cx(task, cb.length); */",
-   "verdict": "unreachable",
-   "reason": "the raw / exact COMMAREA path runs only for a det-port program that LINKed COBIL00C with its COMMAREA's bytes; no CardDemo program LINKs COBIL00C (a terminal transaction entered by XCTL), the case passes the typed COMMAREA"
-  },
-  {
    "id": "15f54c8f75",
    "op": "COR",
    "line": 684,
@@ -297,15 +279,6 @@
    "after": "if (caWhole != null) {",
    "verdict": "unreachable",
    "reason": "the catch of IndexOutOfBoundsException runs only if the program indexes DFHCOMMAREA past its storage; COBIL00C reads only DFHCOMMAREA(1:EIBCALEN) and EIBCALEN is the 218 bytes the storage holds, so none is thrown"
-  },
-  {
-   "id": "2ddbb21017",
-   "op": "ROR",
-   "line": 764,
-   "before": "return lastLinkBytes == null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "after": "return lastLinkBytes != null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "verdict": "unreachable",
-   "reason": "the raw / exact COMMAREA path runs only for a det-port program that LINKed COBIL00C with its COMMAREA's bytes; no CardDemo program LINKs COBIL00C (a terminal transaction entered by XCTL), the case passes the typed COMMAREA"
   },
   {
    "id": "306336791f",

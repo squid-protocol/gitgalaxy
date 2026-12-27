@@ -56,6 +56,30 @@ _JVM_SYNC_CALLS = (
     r"|\.[ \t]*(?:signal|signalAll|countDown)[ \t]*\([ \t]*\)|(?<!void )(?<!fun )\bnotify(?:All)?[ \t]*\([ \t]*\)"
 )
 
+# #12170: ends a process, starts a program, runs script text, loads native code or jars, rewrites a loaded class, or wipes a store.
+_JVM_RISK_CALLS = (
+    r"\b(?:Runtime\.getRuntime\(\)\.(?:exec|halt|exit|load|loadLibrary)|System\.(?:exit|load|loadLibrary)|URLClassLoader\.newInstance|DefaultExecutor\(\)\.execute)[ \t]*\("
+    r"|\bThread\.stop\b|\.[ \t]*(?:destroyForcibly|redefineClasses|retransformClasses|flushAll|flushDB|flushDb)[ \t]*\("
+    r"|\.[ \t]*(?:downcallHandle|parseExpression)[ \t]*\(|\bSymbolLookup\.libraryLookup[ \t]*\("
+    r"|(?:[eE]ngine|[cC]ompiledScript|[sS]hell)\w{0,20}(?:\([^()\n]{0,60}\))?\.[ \t]*eval(?:uate)?[ \t]*\(|(?<![\w.])(?:[pP]roc|[pP]rocess|\w{1,30}Process)\.[ \t]*destroy[ \t]*\("
+)
+
+# #12170: raw memory is `safety_bypasses`' alone (owner ruling 2026-12-26).
+_JVM_UNSAFE_CALLS = r"\bUnsafe\.getUnsafe[ \t]*\(|\b(?:unsafe|UNSAFE|theUnsafe|U)\.[ \t]*(?:get|put|allocate|reallocate|free|copy|set)[A-Z]?\w{0,30}[ \t]*\("
+
+_JVM_LISTENER_CALLS = (
+    # #12170: shutdown and crash hooks (owner ruling 2026-12-26), queue consumers, a directory watch, a signal handler. Registering a
+    # channel with a selector is `events`'.
+    r"|\.[ \t]*(?:addShutdownHook|set(?:Default)?UncaughtExceptionHandler|basicConsume)[ \t]*[({]"
+    r"|\.[ \t]*register[ \t]*\([^()\n]{0,200}\b(?:StandardWatchEventKinds\.|ENTRY_(?:CREATE|MODIFY|DELETE)\b)|\bSignal\.handle[ \t]*\("
+)
+_JVM_TEST_SKIPS = (
+    # #12170: JUnit 5's conditional annotations, TestNG's switch, and the exceptions that skip a running test
+    r"|@Enabled(?:If|On|For)\w{0,40}|@Test[ \t]*\([^()\n]{0,200}\benabled[ \t]*=[ \t]*false\b"
+    r"|\bthrow[ \t]+(?:new[ \t]+)?(?:SkipException|TestAbortedException|AssumptionViolatedException)\b"
+)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
@@ -362,14 +386,14 @@ DEFINITION: dict[str, Any] = {
         # #10796: a null comparison (`== null`, `!= null`, `null ==`) is the guard, not the bypass
         "safety_bypasses": re.compile(
             r"(?<![=!]=)(?<![=!]= )\bnull\b(?![ \t]*[=!]=)|return\s+null(?![ \t]*[=!]=)|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
+            r"|" + _JVM_UNSAFE_CALLS
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and raw memory/execution risks. EXCLUDES prints (Phase 5).
         # #2878 contract C2: `ProcessBuilder builder;` declares a variable; `new ProcessBuilder(`
         # is the site.
-        "high_risk_execution": re.compile(
-            r"\b(?:Runtime\.getRuntime\(\)\.(?:exec|halt)|System\.exit|Thread\.stop|Unsafe)\b|\bnew\s+ProcessBuilder\b"
-        ),
+        # #12170: `Unsafe` moved to `safety_bypasses` (owner ruling 2026-12-26).
+        "high_risk_execution": re.compile(_JVM_RISK_CALLS + r"|\bnew\s+(?:ProcessBuilder|URLClassLoader)\b"),
         # 9. io (I/O & Network Boundaries)
         # The det port's runtime (cobolrt) is the I/O boundary of a translated COBOL program: its calls
         # stand where the COBOL had READ / WRITE / EXEC SQL, and the program itself names no File or
@@ -537,6 +561,8 @@ DEFINITION: dict[str, Any] = {
             # receiver to type), as `producer.send(new ProducerRecord(..))` is one send. Owner Q16 (2026-12-02): awaiting a result (`future.join()` / `.get()`) is not a site. #10894 (2026-12-11 ruling): an untimed `t.join()` on a declared Thread is one (`join(ms)` is timed).
             r"|\bnew[ \t]+(?:[a-z]\w*\.)*Thread[ \t]*\("
             r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_thread>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*(?:start|join)[ \t]*\([ \t]*\)"
+            # #12170: parallel streams, and the async continuations of CompletableFuture
+            + r"|\bCompletableFuture\.(?:allOf|anyOf)[ \t]*\(|\.[ \t]*parallelStream[ \t]*\(|\.[ \t]*parallel[ \t]*\([ \t]*\)|\.[ \t]*(?:then|when|handle)\w{0,20}Async[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@ModelAttribute` starts with `@` (non-word), so the
@@ -603,7 +629,7 @@ DEFINITION: dict[str, Any] = {
             # `c.getAnnotation(X.class)`, `ctor.newInstance()`), each call one site; a `Field`'s `f.set(o, v)` is read off a field-named receiver (`f`,
             # `field`, `fooField`). The type name `MethodHandles` (a return type) is not a call. `getMethod(` needs an argument (`request.getMethod()`
             # is HTTP), and a `*Factory.newInstance()` is an XML / service factory, not `Constructor.newInstance`.
-            r"\b(reflect\.|native|Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle|Linker\.nativeLinker)\b"
+            r"\b(native|Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle|Linker\.nativeLinker)\b"
             r"|\bMethodHandles\.[a-z]\w*[ \t]*\(|\bArray\.(?:newInstance|getLength)[ \t]*\("
             r"|\.[ \t]*(?:getDeclared(?:Methods?|Fields?|Constructors?|Annotations?|Classes)|getMethods|getFields?|getConstructors?|getAnnotations"
             r"|isAnnotationPresent|setAccessible|invoke|invokeExact|getClassLoader|loadClass|defineClass"
@@ -821,13 +847,14 @@ DEFINITION: dict[str, Any] = {
             # or handler (`setOnClickListener(..)`, `setActionListener(..)`, JavaFX `setOnAction(..)` / `setOnMouseClicked(..)`: `set<X>Listener` and `setOn<Event>`), and
             # `Observable.addObserver(..)`; plus a bus handler registration (`bus.register(this)`).
             r"|\.[ \t]*(?:add\w*Listener|set\w*Listener|setOn[A-Z]\w*|addObserver)[ \t]*\("
-            r"|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)"
+            r"|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)" + _JVM_LISTENER_CALLS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: JUnit's assumptions abort (skip) the test when they fail: `Assumptions.assumeTrue(`, a static-imported `assumeFalse(`.
         "test_skip": re.compile(
-            r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"
+            r"@(?:Ignore|Disabled)|test\.skip\("
             r"|\bAssumptions\.assume[A-Z]\w{0,40}[ \t]{0,20}\(|\bassume(?:True|False|That|NotNull|NoException)[ \t]{0,20}\("
+            + _JVM_TEST_SKIPS
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Java Specifics) ---
         # auth_middleware (#3004): Spring Security's method-security annotations

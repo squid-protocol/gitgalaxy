@@ -16,6 +16,7 @@
 # OUTPUT statement of the same step, else the job-level one.
 # Refused by name (JclDataflowRefused): see the `scenarios.json` "refused" list. A concatenation is listed only when
 # every member has a dataset to list; `job_flow`'s UNCARRIED mark (#10086) or a mix of DD kinds refuses it.
+# A lone in-stream DD that `job_flow` keeps (an INSTREAM row, #10086) is answered as `instream`.
 from __future__ import annotations
 
 import re
@@ -28,7 +29,7 @@ class JclDataflowRefused(ValueError):
     """A data-flow construct IBM's text does not settle here, or a JCL error: refused by name, never guessed."""
 
 
-_DD_KINDS = ("DD", "DUMMY", "TEMP", "SYSOUT", "UNCARRIED")
+_DD_KINDS = ("DD", "DUMMY", "TEMP", "SYSOUT", "INSTREAM", "UNCARRIED")
 
 
 def _end_word(row: dict[str, Any], existing: bool) -> str:
@@ -84,6 +85,9 @@ def resolve_dataflow(
             elif len({r["kind"] for r in group}) > 1:
                 # not "len(group) > 1": steps sharing a name repeat a ddname here, and those rows are no concatenation
                 raise JclDataflowRefused(f"{key}: DDs of different kinds under one ddname are not answered here")
+            elif group[0]["kind"] == "INSTREAM":
+                # JCL Reference, DD * / DD DATA: the records that follow are the step's input data set (no dataset name)
+                answers[key] = {"instream": True}
             elif group[0]["kind"] == "TEMP":
                 answers[key] = {"temporary": "system-named"}
             elif group[0]["kind"] == "SYSOUT":

@@ -390,15 +390,6 @@
    "reason": "IndexOutOfBoundsException catch block is unreachable because COTRN01C does not index past commarea."
   },
   {
-   "id": "df464b5b55",
-   "op": "COR",
-   "line": 773,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "lastLinkBytes facade helper method is not called in any test scenario."
-  },
-  {
    "id": "5e393dcbe6",
    "op": "DEL",
    "line": 801,

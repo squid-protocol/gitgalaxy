@@ -139,8 +139,17 @@ DEFINITION: dict[str, Any] = {
             + r"(?:ref|ptr|object|enum|tuple|concept|distinct)\b",
             re.M,
         ),
+        # #11125: `op=`, `inc` / `dec` / `incl` / `excl`, in-place mutators (`s.add(v)`, `s.add v`), and a plain `=`
+        # that cannot be a declaration: to `result`, to a field or element (`a.b =`, `a[i] =`), or after an inline
+        # condition (`if c: x = v`). A bare `x = v` on its own line reads like a line of a `var` section: left out.
         "state_mutation": re.compile(
-            r"[+\-*/&]=(?!=)|\b(?:inc|dec|incl|excl)\b|\.(?:add|delete|insert|setLen|clear|reset|del|pop)\("
+            r"[+\-*/&]=(?!=)|\b(?:inc|dec|incl|excl)\b"
+            r"|\.(?:add|delete|insert|setLen|clear|reset|del|pop|addFirst|addLast|popFirst|popLast|sort|reverse)"
+            r"(?:\(|(?=[ \t]+[\"\w@]))"
+            r"|(?:(?<![^\n])[ \t]*(?:(?:if|elif|else|of|for|while|except)\b[^\n:\"#]{0,80}:[ \t]*)?"
+            r"(?:result(?![\w])|[A-Za-z]\w{0,60}(?=[.\[]))(?:\.\w{1,60}|\[[^\]\n]{0,60}\]){0,8}"
+            r"|(?<![^\n])[ \t]*(?:if|elif|else|of|for|while|except)\b[^\n:\"#]{0,80}:[ \t]*[A-Za-z]\w{0,60})"
+            r"[ \t]*=(?![=])(?![ \t]*(?:ref|ptr|object|enum|tuple|distinct)\b)"
         ),
         "dead_code": re.compile(
             r"^[ \t]*#[ \t]*(?:proc|func|method|template|macro|let|var|const|echo|import|when|if|for|while)\b", re.M

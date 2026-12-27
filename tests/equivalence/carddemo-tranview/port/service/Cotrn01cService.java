@@ -147,7 +147,8 @@ public class Cotrn01cService {
             returnToPrevScreen(c);
             return;
         }
-        c.commarea = task.commarea(Cotrn01cCarddemoCommarea.class);
+        // MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA: a copy, a LINK caller's area is never written back
+        c.commarea = copyCommarea(task.commarea(Cotrn01cCarddemoCommarea.class));
         Cotrn01cCarddemoCommarea cc = c.commarea;
 
         if (!pgmReenter(cc)) {
@@ -428,6 +429,33 @@ public class Cotrn01cService {
         cc.setCdemoCt01TrnSelFlg(x("", 1));
         cc.setCdemoCt01TrnSelected(x("", 16));
         return cc;
+    }
+
+    private static Cotrn01cCarddemoCommarea copyCommarea(Cotrn01cCarddemoCommarea s) {
+        Cotrn01cCarddemoCommarea c = new Cotrn01cCarddemoCommarea();
+        c.setCdemoFromTranid(s.getCdemoFromTranid());
+        c.setCdemoFromProgram(s.getCdemoFromProgram());
+        c.setCdemoToTranid(s.getCdemoToTranid());
+        c.setCdemoToProgram(s.getCdemoToProgram());
+        c.setCdemoUserId(s.getCdemoUserId());
+        c.setCdemoUserType(s.getCdemoUserType());
+        c.setCdemoPgmContext(s.getCdemoPgmContext());
+        c.setCdemoCustId(s.getCdemoCustId());
+        c.setCdemoCustFname(s.getCdemoCustFname());
+        c.setCdemoCustMname(s.getCdemoCustMname());
+        c.setCdemoCustLname(s.getCdemoCustLname());
+        c.setCdemoAcctId(s.getCdemoAcctId());
+        c.setCdemoAcctStatus(s.getCdemoAcctStatus());
+        c.setCdemoCardNum(s.getCdemoCardNum());
+        c.setCdemoLastMap(s.getCdemoLastMap());
+        c.setCdemoLastMapset(s.getCdemoLastMapset());
+        c.setCdemoCt01TrnidFirst(s.getCdemoCt01TrnidFirst());
+        c.setCdemoCt01TrnidLast(s.getCdemoCt01TrnidLast());
+        c.setCdemoCt01PageNum(s.getCdemoCt01PageNum());
+        c.setCdemoCt01NextPageFlg(s.getCdemoCt01NextPageFlg());
+        c.setCdemoCt01TrnSelFlg(s.getCdemoCt01TrnSelFlg());
+        c.setCdemoCt01TrnSelected(s.getCdemoCt01TrnSelected());
+        return c;
     }
 
     /** Another program LINKed / XCTLed to this one (#4343): the program at that level in the region

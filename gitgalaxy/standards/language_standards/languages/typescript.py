@@ -27,11 +27,16 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .javascript import (
+    _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
+    _JS_LISTENERS,
     _JS_NOT_MEMBER,
     _JS_PARAMS,
+    _JS_REFLECTION,
     _JS_RELEASE_CALLS,
+    _JS_RISK,
     _JS_SYNC_CALLS,
+    _JS_TEST_SKIPS,
     _LVALUE,
     _NAME,
     _js_calls_out_pre_shield,
@@ -820,8 +825,9 @@ DEFINITION: dict[str, Any] = {
         # Process killers and catastrophic vulnerabilities. EXCLUDES TODO (debt) and console.log (print).
         # #2878 contract C2: innerHTML/outerHTML count as the assignment sink, not a read or a
         # method named innerHTML; `debugger` is the statement, not `'./debugger'`; C5 alert is output.
+        # #12170: the javascript rule.
         "high_risk_execution": re.compile(
-            r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort)|execSync|new\s+Function)\b|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|(?:^|[;{}])[ \t]*debugger\b",
+            _JS_RISK,
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -955,9 +961,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)
-        "concurrency": re.compile(
-            r"\b(async|await|Promise|requestAnimationFrame|setImmediate|setTimeout|setInterval|Worker|postMessage|Observable|Subject|Subscription)\b"
-        ),
+        "concurrency": re.compile(_JS_CONCURRENCY),
         # 16. ui_framework (UI / View Components)
         # #8011: a capitalised `<Foo` is JSX only with an attribute, a self-close or a closing tag;
         # `<Foo>expr` alone is an old-style type assertion (`<NamedTypeNode>factory.create()`).
@@ -1014,10 +1018,8 @@ DEFINITION: dict[str, Any] = {
         # on the truly-empty-argument call form (`foo.bind()`), where
         # the next char after `(` is `)`, not a word char. Already
         # self-delimited by their leading `.`; pulled out of the group.
-        "reflection_metaprogramming": re.compile(
-            r"\b(?:arguments\.|prototype|__proto__|Object\.assign|Reflect|Proxy|Object\.defineProperty)\b"
-            r"|\.bind\(|\.call\(|\.apply\("
-        ),
+        # #12170: the javascript rule.
+        "reflection_metaprogramming": re.compile(_JS_REFLECTION),
         # hardware_bridge / cryptography (#4108): typescript imports the same packages as its
         # javascript superset (`import * as crypto from 'crypto'`); the rules were never wired here.
         "hardware_bridge": JS_HARDWARE_BRIDGE,
@@ -1219,9 +1221,11 @@ DEFINITION: dict[str, Any] = {
         # (JSX text "Blocked on child", a parameter `on?: boolean`, an `effect` variable).
         "listeners": re.compile(
             r"\b(?:addEventListener|subscribe)\b|\.on\s*\(|(?<!function )\b(?:watch|watchEffect|useEffect|effect)\s*\("
+            + r"|\.(?:once|addListener|prependListener|prependOnceListener)[ \t]*\((?![^()\n]*\)[ \t]*\{)"
+            + _JS_LISTENERS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b"),
+        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe)\b" + _JS_TEST_SKIPS),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
         # BUG FIX: `function\s*\*` shared a trailing `\b` with word-ending
         # siblings, but ends in a literal `*` -- `\b` right after can only

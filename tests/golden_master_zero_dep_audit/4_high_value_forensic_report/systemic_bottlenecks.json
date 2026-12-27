@@ -31,9 +31,9 @@
       },
       {
         "btw": 0.0,
-        "path": "crystal/crystal_stdlib_http/common.cr",
+        "path": "ada/alire/alire-releases.adb",
         "score": 0.001,
-        "state_mutation": 100.0
+        "state_mutation": 57.4417
       }
     ],
     "fragile_dependency_chain": [
@@ -72,8 +72,8 @@
       {
         "doc": 100.0,
         "path": "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
-        "pr": 10.657,
-        "score": 1065.7
+        "pr": 10.656,
+        "score": 1065.6
       },
       {
         "doc": 96.9697,
@@ -84,20 +84,20 @@
       {
         "doc": 94.2623,
         "path": "nim/nim_stdlib/collections_sequtils.nim",
-        "pr": 5.638,
-        "score": 531.451
+        "pr": 5.637,
+        "score": 531.357
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 4.944,
-        "score": 494.4
+        "pr": 4.943,
+        "score": 494.3
       },
       {
         "doc": 100.0,
         "path": "elixir/elixir_stdlib/access.ex",
-        "pr": 4.894,
-        "score": 489.4
+        "pr": 4.893,
+        "score": 489.3
       }
     ]
   }

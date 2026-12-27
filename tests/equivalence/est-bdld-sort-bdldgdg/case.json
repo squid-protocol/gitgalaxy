@@ -1,0 +1,31 @@
+{
+ "corpus": "estate-crucible",
+ "program": "DFSORTST",
+ "program_source": "@case/DFSORTST.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDGDG",
+ "step": "GEN010",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SORTIN1": {
+   "input": "@case/sortin1.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "SORTIN2": {
+   "input": "@case/sortin2.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "SORTOUT": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/BDLD/copybook/BDLREC.cpy"
+  }
+ },
+ "notes": "estate-crucible Batch Badlands (#12139, BDLD): job BDLDGDG step GEN010, a DFSORT step: SORT FIELDS=(1,10,CH,A), SORTIN the concatenation of PROD.BDLD.MASTER(0) (SORTIN1) and PROD.BDLD.DELTA (SORTIN2). DFSORTST.cbl is that step lowered by gitgalaxy/tools/cobol_to_java/det/dfsort.py; GnuCOBOL runs it (the oracle), the port is its det translation. The estate ships no data: the input is MADE-UP records in the BDLREC layout (seed 12139), no key repeated (the step has no EQUALS, register F4). The oracle is GnuCOBOL, not z/OS."
+}

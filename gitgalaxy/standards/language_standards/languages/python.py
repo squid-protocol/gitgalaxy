@@ -83,6 +83,24 @@ _PRAGMAS = (
 _RAW_PRAGMA = r"|#(?:[^\n]*?[ \t]#)??[ \t]*(?P<hit>" + "|".join(_PRAGMAS) + r")[^\n]*"
 _RAW_COMMENT = r"|#[^\n]*"
 
+_PY_CONCURRENCY = (
+    # #12170: the site that starts, schedules or awaits work, not the module's name (`import asyncio`, `x: asyncio.Task`)
+    r"\b(?:async|await)\b"
+    r"|\b(?:asyncio|anyio|trio|futures)\.(?:run|gather|wait|wait_for|as_completed|to_thread|ensure_future|run_coroutine_threadsafe)[ \t]*\("
+    r"|(?<!def )\b(?:create_task|gather|ensure_future|run_in_executor|run_until_complete|run_forever|start_soon)[ \t]*\("
+    r"|\.(?:call_later|call_soon|call_soon_threadsafe|call_at|apply_async|map_async|starmap_async|imap_unordered)[ \t]*\("
+    r"|(?<!class )(?<!def )\b(?:Thread|Timer|TaskGroup|ThreadPool|(?:ThreadPool|ProcessPool)Executor)[ \t]*\("
+    r"|\b(?:multiprocessing|mp|ctx)\.(?:Process|Pool)[ \t]*\("
+    r"|(?:[eE]xecutor|[pP]ool|\bex)\w{0,20}\.submit[ \t]*\("
+    r"|(?:(?:[tT]hread|[wW]orker|[pP]rocess)\w{0,20}|\b(?:t|p|th|thr|timer)\d?)\.(?:start|join)[ \t]*\([ \t]*\)"
+)
+_PY_TEST_SKIPS = (
+    # #12170: the conditional forms, and a skip decided while the test runs (owner ruling 2026-12-26)
+    r"|\bpytest\.mark\.skipif\b|\bunittest\.skip(?:If|Unless)\b|(?<!\S)@skip(?:If|Unless)?\w{0,30}[ \t]*\("
+    r"|\bpytest\.(?:skip|importorskip)[ \t]*\(|\.skipTest[ \t]*\(|\braise[ \t]+(?:unittest\.)?SkipTest\b"
+)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Python 3.14",
@@ -354,7 +372,10 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(eval|exec|subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|shell=True|sys\.exit|os\._exit|os\.abort)\b"
             # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
-            r"|(?<![.\w])exit(?=[ \t]*\()"
+            r"|(?<![.\w])(?<!def )exit(?=[ \t]*\()"
+            r"|(?<![.\w])(?<!def )(?:Popen|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
+            r"|\bos\.(?:kill|killpg|popen|startfile|posix_spawnp?|fork|forkpty)[ \t]*\(|\brunpy\.run_(?:path|module)[ \t]*\(|\bpty\.spawn[ \t]*\(|\bmmap\.mmap[ \t]*\([^;{}]{0,200}?PROT_EXEC"
+            r"|\bcreate_subprocess_(?:exec|shell)[ \t]*\(|\.(?:flushall|flushdb|drop_database)[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #8860: I/O is a boundary crossing. The `os.`/`sys.` alternatives name the I/O members
@@ -456,9 +477,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)
-        "concurrency": re.compile(
-            r"\b(async|await|asyncio|threading|multiprocessing|ThreadPoolExecutor|TaskGroup|gather|create_task)\b"
-        ),
+        "concurrency": re.compile(_PY_CONCURRENCY),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(streamlit|django\.shortcuts|flask\.render_template|gradio|dash|fasthtml|jinja2|render)\b"
@@ -517,13 +536,14 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Metaprogramming and class-level binding.
         "reflection_metaprogramming": re.compile(
-            r"__(?:getattr|setattr|del|call|new|metaclass|dict|dir|import)__|\b(?:getattr|setattr|inspect\.)\b"
+            r"__(?:getattr|setattr|subclasses|del|call|new|metaclass|dict|dir|import)__|\b(?:getattr|setattr|inspect\.)\b"
             # #9626: introspection builtins are reflection sites; a bare call only (not `o.dir(`, `def dir(`).
             # hasattr is safety's and globals() is globals', so they stay there.
             + r"|(?<![\w.])(?<!def )(?:vars|dir|delattr)[ \t]*\("
             # #9600: dynamic class construction, the 3-arg `type(name, bases, ns)` only (two top-level commas on one
             # line); `type(x)` is a type query. Args are one-level-paren-aware and the alternatives are disjoint.
             + r"|(?<![\w.])(?<!def )(?<!class )type[ \t]*\((?:[^,()\n]|\([^()\n]*\))+,(?:[^,()\n]|\([^()\n]*\))+,"
+            + r"|(?<![\w])(?:typing\.)?get_type_hints[ \t]*\(|\bsys\._getframe[ \t]*\(|\btypes\.(?:new_class|FunctionType|MethodType|SimpleNamespace)[ \t]*\("
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": PY_LLM_API,
@@ -724,10 +744,16 @@ DEFINITION: dict[str, Any] = {
             # Django: `@receiver(..)`, and `.connect(` on the built-in signals
             r"|(?<!\S)@(?:[\w.]{1,200}\.)?receiver[ \t]*\("
             r"|\b(?:(?:pre|post)_(?:init|save|delete|migrate)|m2m_changed|class_prepared|request_started|request_finished"
-            r"|got_request_exception|setting_changed|template_rendered|connection_created)\.connect[ \t]*\(",
+            r"|got_request_exception|setting_changed|template_rendered|connection_created)\.connect[ \t]*\("
+            # #12170: Tk variable traces, AMQP consumers, Redis patterns, Qt signals, and the exit and crash hooks (ruling
+            # 2026-12-26). `selector.register` / `loop.add_reader` wait for a descriptor: `events`'.
+            + r"|\.(?:trace_add|trace_variable|basic_consume|psubscribe|add_observer)[ \t]*\(|\batexit\.register\b"
+            r"|\b(?:sys|threading)\.(?:excepthook|unraisablehook)[ \t]*=(?!=)"
+            r"|\.(?:clicked|triggered|toggled|pressed|released|activated|timeout|finished|started|\w{1,30}(?:Changed|Clicked|Pressed|Finished|Edited))"
+            r"\.connect[ \t]*\(",
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
+        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip)\b" + _PY_TEST_SKIPS),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
         "lazy_evaluation": re.compile(r"\b(yield|yield\s+from|Generator|AsyncGenerator|Iterator|AsyncIterator)\b"),
         "vectorized_math": re.compile(

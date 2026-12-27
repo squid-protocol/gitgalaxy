@@ -103,6 +103,47 @@ _C_SYNC_CALLS = (
     r"|EnterCriticalSection|LeaveCriticalSection|(?:Acquire|Release)SRWLock\w+|Interlocked\w+|ReleaseMutex|ReleaseSemaphore|SetEvent|WaitFor(?:Single|Multiple)Objects?)\s*\("
 )
 
+# #12170: ends the process, runs another program, loads native code, or makes memory executable. A call, not a declaration or a method.
+_C_RISK_CALLS = (
+    r"(?<![\w.>:*])(?:(?<![\w*][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t]))(?:(?<!\w)::|std::)?(?:system|abort|exit|_exit|_Exit|quick_exit|longjmp|siglongjmp|raise|kill|killpg"
+    r"|popen|_popen|fork|vfork|exec[lv][pe]{0,2}|execvpe|fexecve|posix_spawnp?|syscall|ptrace|dlopen|dlmopen"
+    r"|LoadLibrary(?:Ex)?[AW]?|CreateProcess[AW]?|ShellExecute(?:Ex)?[AW]?|WinExec|TerminateProcess|ExitProcess)[ \t]*\("
+    r"|\bmemcached_flush[ \t]*\(|\b(?:mprotect|mmap|VirtualProtect|VirtualAlloc)[ \t]*\([^;{}]{0,200}?(?:PROT_EXEC|PAGE_EXECUTE)"
+)
+
+# #12170: looks a symbol, a type name or a property up at run time.
+_C_REFLECTION_CALLS = (
+    r"(?<![\w.>])(?:dlsym|dlvsym|dladdr1?|GetProcAddress|backtrace_symbols(?:_fd)?"
+    r"|g_object_(?:get|set)(?:_property|_valist)?|g_type_(?:name|from_name|query)|g_object_class_(?:find_property|list_properties)|G_OBJECT_TYPE_NAME)[ \t]*\("
+)
+
+_C_CALL_SITE = r"(?<![\w.>:*])(?:(?<![\w*][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t]))(?:(?<!\w)::|std::)?"
+_C_CONCURRENCY_CALLS = (
+    # #12170: starting, joining or scheduling work. A lock or an atomic is `sync_locks`'; `thread_local` starts nothing.
+    _C_CALL_SITE + r"(?:thrd_(?:create|join)|pthread_(?:create|join)|kthread_(?:run|create|create_on_node|stop)"
+    r"|queue_(?:delayed_)?work(?:_on)?|schedule_(?:delayed_)?work(?:_on)?|flush_work(?:queue)?|mod_timer|add_timer|hrtimer_start"
+    r"|timer_settime|setitimer|aio_(?:read|write)|lio_listio|io_submit|io_uring_submit"
+    r"|uv_(?:queue_work|timer_start|thread_create|thread_join|async_send)"
+    r"|g_thread_(?:new|try_new|join|pool_push)|g_(?:timeout|idle)_add\w{0,20}"
+    r"|CreateThread|_beginthread(?:ex)?|QueueUserWorkItem|SubmitThreadpoolWork|SetTimer|dispatch_(?:async|after)(?:_f)?)[ \t]*\("
+    r"|\#[ \t]*pragma[ \t]+omp[ \t]+(?:parallel|task|target|sections|teams)\b"
+)
+_C_LISTENER_CALLS = (
+    # #12170: installing a handler. SIG_IGN / SIG_DFL receive nothing, `sigaction(sig, NULL, &old)` only reads, and waiting for a
+    # descriptor to be ready (epoll, kqueue, uv_poll) is `events`' (owner ruling 2026-12-26).
+    _C_CALL_SITE + r"(?:signal[ \t]*\((?![ \t]*int\b)(?![^()\n]{0,120}\bSIG_(?:IGN|DFL)\b)"
+    r"|sigaction[ \t]*\([^(),\n]{1,60},[ \t]*(?!NULL\b|nullptr\b|0\b|const\b)"
+    r"|(?:atexit|at_quick_exit|set_terminate|inotify_add_watch|uv_(?:signal|fs_event|fs_poll)_start|g_signal_connect\w{0,20}"
+    r"|rd_kafka_subscribe|mosquitto_(?:subscribe\w{0,12}|\w{1,20}_callback_set)|register_\w{0,40}notifier|SetConsoleCtrlHandler"
+    r"|SetUnhandledExceptionFilter|SetWindowsHookEx[AW]?|glfwSet\w{1,30}Callback)[ \t]*\()"
+)
+_C_TEST_SKIPS = (
+    # #12170: Unity, GLib, Criterion, KUnit, kselftest, munit. CMocka's bare `skip();` reads like any scanner's own `skip()`.
+    r"|\bTEST_IGNORE(?:_MESSAGE)?[ \t]*\(|\b(?:g_test_skip(?:_printf)?|cr_skip(?:_test)?)[ \t]*\(|\bTest\([^()\n]{0,200}\.disabled[ \t]*=[ \t]*(?:true|1)\b"
+    r"|\bkunit_(?:skip|mark_skipped)[ \t]*\(|\bksft_(?:test_result|exit)_skip[ \t]*\(|\breturn[ \t]+MUNIT_SKIP\b"
+)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "C23 (ISO/IEC 9899:2024 - constexpr, #embed, [[attributes]], nullptr, typeof)",
@@ -347,9 +388,8 @@ DEFINITION: dict[str, Any] = {
         # Process killers and context switches. EXCLUDES prints (Phase 5).
         # #2878 contract C2: call form (the crucible's only hit was `"Load system defaults"`);
         # C1a exit/abort join (cpp/objective-c parity); setjmp is the landing point.
-        "high_risk_execution": re.compile(
-            r"\b(?:system|popen|exec[lv][pe]?|execve|fork|abort|exit|_Exit|longjmp)\s*\("
-        ),
+        # #12170: see `_C_RISK_CALLS`.
+        "high_risk_execution": re.compile(_C_RISK_CALLS),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
             r"\b(?:fopen|fread|fwrite|fscanf|sscanf|socket|recv|send|open|read|write|stat|fseek|rename)\b\s*\("
@@ -489,10 +529,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
-        "concurrency": re.compile(
-            r"\b(thrd_create|thrd_join|mtx_lock|pthread_create|pthread_join|pthread_mutex_lock|atomic_int|_Atomic|memory_order_[a-z]+|thread_local)\b"
-            r"|\bInterlocked(?:Increment|Decrement|CompareExchange|Exchange)\w*\s*\("
-        ),
+        "concurrency": re.compile(_C_CONCURRENCY_CALLS),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(GtkWidget|CreateWindow|MessageBox|XOpenDisplay|gtk_window_new|Fl_Window|initscr|wprintw)\b"
@@ -543,9 +580,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Macros with args and unstructured jumps.
-        "reflection_metaprogramming": re.compile(
-            r"^#\s*define\s+[" + ID_START + r"][" + ID_CONTINUE + r"]*\([^)]*\)|\bgoto\b", re.M
-        ),
+        # #12170: `#define` is `macros`' (owner ruling 2026-12-26) and `goto` is nobody's (high_risk_execution contract C3).
+        "reflection_metaprogramming": re.compile(_C_REFLECTION_CALLS),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r'^[ \t]*#[ \t]*(?:include_next|include|embed)\s*[<"][^>"]+[>"]', re.M),
         "_dependency_capture": re.compile(
@@ -704,13 +740,13 @@ DEFINITION: dict[str, Any] = {
         "encapsulation": re.compile(r"^[ \t]*static\b", re.M),
         # 48. listeners (Event Listeners / Observers)
         # #9604: bare `callback` / `handler` are identifiers, not registrations.
-        "listeners": re.compile(r"\b(on_event|signal\(|sigaction\()"),
+        "listeners": re.compile(r"\bon_event\b|" + _C_LISTENER_CALLS),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (Rule 10): `mock\(`/`fake\(` end in a literal `(` but
         # shared a trailing `\b` with word-ending siblings -- broke on
         # the truly-empty-argument call form (`mock()`), where the next
         # char after `(` is `)`, not a word char.
-        "test_skip": re.compile(r"\b(?:IGNORE_TEST|test\.skip)\b|mock\(|fake\("),
+        "test_skip": re.compile(r"\b(?:IGNORE_TEST|test\.skip)\b" + _C_TEST_SKIPS),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C Specifics) ---
         # auth_middleware (#3004): PAM's verification conversation, the POSIX
         # identity switches, and the Win32 logon/token queries. Call-anchored so

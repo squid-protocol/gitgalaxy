@@ -36,6 +36,9 @@ definition; the maintainer can overrule it by editing the sentence):
    parameter. Applied in python, embedded_python, javascript, typescript, java, go, rust, csharp, cpp, ruby, php, kotlin, swift
    and c. Where a method name has another common meaning (`.wait(`, `.release(`, `.acquire(`), the rule asks for the primitive's
    name in the receiver.
+   The same day, for `concurrency`: a plain channel send or receive is not a site (Go `select` is). The rules of the same
+   languages now count the call that starts, schedules or awaits work, not a type name (`Task`, `Promise<T>`, `Send`), a lock or an
+   atomic.
 3. **Ruled by the owner (2026-11-24, comment on #8862):**
    - **`assert` is not an abort** for `panics_and_aborts`: it is a check, not a statement that ends the execution context.
      A language rule that counts it (Lua) is a rule bug; if assertions are wanted they become their own family.

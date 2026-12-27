@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 0,
       "assembly/cosmopolitan/ape.S": 0,
-      "assembly/cosmopolitan/loader.c": 16,
+      "assembly/cosmopolitan/loader.c": 0,
       "assembly/cosmopolitan/notice.inc": 0,
       "assembly/cosmopolitan/start.S": 0
     },
@@ -529,13 +529,13 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 2,
-      "c/cpython/ceval.c": 80,
-      "c/cpython/compile.c": 15,
-      "c/cpython/dictobject.c": 136,
-      "c/cpython/frameobject.c": 7,
-      "c/cpython/gc.c": 13,
-      "c/cpython/object.c": 20,
-      "c/cpython/typeobject.c": 162
+      "c/cpython/ceval.c": 0,
+      "c/cpython/compile.c": 0,
+      "c/cpython/dictobject.c": 0,
+      "c/cpython/frameobject.c": 0,
+      "c/cpython/gc.c": 0,
+      "c/cpython/object.c": 0,
+      "c/cpython/typeobject.c": 0
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
@@ -547,7 +547,7 @@
       "c/doom/m_fixed.h": 0,
       "c/doom/p_mobj.c": 0,
       "c/doom/p_mobj.h": 0,
-      "c/doom/r_bsp.c": 4,
+      "c/doom/r_bsp.c": 0,
       "c/doom/r_defs.h": 0,
       "c/doom/w_wad.c": 0,
       "c/doom/z_zone.c": 0
@@ -556,23 +556,23 @@
       "c/freebsd_openpam/pam_acct_mgmt.c": 0
     },
     "c/micropython": {
-      "c/micropython/compile.c": 63,
+      "c/micropython/compile.c": 0,
       "c/micropython/compile.h": 0,
-      "c/micropython/emitnative.c": 19,
-      "c/micropython/gc.c": 37,
+      "c/micropython/emitnative.c": 0,
+      "c/micropython/gc.c": 0,
       "c/micropython/gc.h": 0,
       "c/micropython/modmachine.c": 0,
-      "c/micropython/modmachine.h": 2,
-      "c/micropython/objtype.c": 2,
-      "c/micropython/objtype.h": 2,
+      "c/micropython/modmachine.h": 0,
+      "c/micropython/objtype.c": 0,
+      "c/micropython/objtype.h": 0,
       "c/micropython/vfs.c": 0,
       "c/micropython/vfs.h": 0,
-      "c/micropython/vm.c": 50
+      "c/micropython/vm.c": 0
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 22,
+      "c/sqlite/lemon.c": 0,
       "c/sqlite/parse.y": 0
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 5,
-      "cobol/gnucobol_internals/fileio.c": 12,
-      "cobol/gnucobol_internals/numeric.c": 7,
+      "cobol/gnucobol_internals/codegen.c": 0,
+      "cobol/gnucobol_internals/fileio.c": 0,
+      "cobol/gnucobol_internals/numeric.c": 0,
       "cobol/gnucobol_internals/parser.y": 4,
       "cobol/gnucobol_internals/scanner.l": 6,
       "cobol/gnucobol_internals/syn_misc.at": 0
@@ -1208,7 +1208,7 @@
       "cpp/NVDA/core.py": 1,
       "cpp/NVDA/ensureuv.ps1": 1,
       "cpp/NVDA/espeak.py": 1,
-      "cpp/NVDA/inProcess.cpp": 1,
+      "cpp/NVDA/inProcess.cpp": 0,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 0,
       "cpp/NVDA/storage.cpp": 0
@@ -1219,20 +1219,20 @@
       "cpp/godot/LICENSE.txt": 0,
       "cpp/godot/editor_node.cpp": 0,
       "cpp/godot/editor_node.h": 0,
-      "cpp/godot/gdscript_vm.cpp": 70,
-      "cpp/godot/main.cpp": 3,
-      "cpp/godot/main.h": 2,
-      "cpp/godot/node.cpp": 1,
-      "cpp/godot/node.h": 29,
-      "cpp/godot/object.cpp": 3,
-      "cpp/godot/object.h": 32,
+      "cpp/godot/gdscript_vm.cpp": 0,
+      "cpp/godot/main.cpp": 0,
+      "cpp/godot/main.h": 0,
+      "cpp/godot/node.cpp": 0,
+      "cpp/godot/node.h": 0,
+      "cpp/godot/object.cpp": 0,
+      "cpp/godot/object.h": 0,
       "cpp/godot/rendering_server_default.cpp": 0,
-      "cpp/godot/rendering_server_default.h": 50,
-      "cpp/godot/variant.cpp": 8,
-      "cpp/godot/variant.h": 17
+      "cpp/godot/rendering_server_default.h": 0,
+      "cpp/godot/variant.cpp": 0,
+      "cpp/godot/variant.h": 0
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 1,
+      "cpp/mlir/flatbuffer_export.cc": 0,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 0,
@@ -1314,7 +1314,7 @@
     },
     "csharp/powershell_commands_utility": {
       "csharp/powershell_commands_utility/LICENSE.txt": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": 9,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": 3,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": 0,
@@ -1322,7 +1322,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 0,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 2,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 0
@@ -1336,15 +1336,15 @@
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": 0,
       "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": 0,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": 0,
-      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 0,
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 1,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": 0,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 0,
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0,
-      "csharp/roslyn/CSharpSyntaxTree.cs": 0,
-      "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
+      "csharp/roslyn/CSharpCompilation.cs": 1,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 1,
+      "csharp/roslyn/DiagnosticAnalyzer.cs": 1,
       "csharp/roslyn/LanguageParser.cs": 0,
       "csharp/roslyn/License.txt": 0,
       "csharp/roslyn/MethodCompiler.cs": 2,
@@ -1745,15 +1745,15 @@
     "go/core": {
       "go/core/PATENTS": 0,
       "go/core/main.go": 0,
-      "go/core/mgc.go": 11,
+      "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 57,
+      "go/core/proc.go": 0,
       "go/core/server.go": 0,
-      "go/core/syscall_linux.go": 68,
-      "go/core/value.go": 167
+      "go/core/syscall_linux.go": 0,
+      "go/core/value.go": 14
     },
     "go/go_runtime_rand": {
-      "go/go_runtime_rand/rand.go": 1
+      "go/go_runtime_rand/rand.go": 0
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 0,
@@ -1820,8 +1820,8 @@
       "groovy/godot_android_gradle/java_settings.gradle": 0
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 5,
-      "groovy/gradle/DefaultProject.java": 1,
+      "groovy/gradle/DefaultPluginManager.java": 3,
+      "groovy/gradle/DefaultProject.java": 0,
       "groovy/gradle/DefaultTask.java": 0
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": 0,
       "groovy/spock/SpecParser.java": 6,
-      "groovy/spock/SpecRewriter.java": 10,
+      "groovy/spock/SpecRewriter.java": 8,
       "groovy/spock/SpockTransform.java": 0
     },
     "groovy/spock_core_groovy": {
@@ -2364,7 +2364,7 @@
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 1
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 0
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 4,
@@ -2373,7 +2373,7 @@
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 1,
       "java/springboot/ServletWebServerApplicationContext.java": 2,
-      "java/springboot/SpringApplication.java": 8,
+      "java/springboot/SpringApplication.java": 7,
       "java/springboot/WebMvcAutoConfiguration.java": 5
     },
     "javascript": {
@@ -2409,7 +2409,7 @@
       "javascript/react/BabelPlugin.ts": 0,
       "javascript/react/ReactFiberBeginWork.js": 2,
       "javascript/react/ReactFiberWorkLoop.js": 10,
-      "javascript/react/ReactFlightServer.js": 28,
+      "javascript/react/ReactFlightServer.js": 30,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 0
     },
@@ -2678,48 +2678,48 @@
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Call.kt": 1,
-      "kotlin/okhttp/Dispatcher.kt": 1,
+      "kotlin/okhttp/Dispatcher.kt": 0,
       "kotlin/okhttp/LICENSE.txt": 0,
-      "kotlin/okhttp/OkHttp.android.kt": 1,
-      "kotlin/okhttp/OkHttp.jvm.kt": 1,
+      "kotlin/okhttp/OkHttp.android.kt": 0,
+      "kotlin/okhttp/OkHttp.jvm.kt": 0,
       "kotlin/okhttp/OkHttp.kt": 0,
       "kotlin/okhttp/build.gradle.kts": 1
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": 2,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": 1,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": 1,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 1,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 1,
-      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 2,
+      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 1,
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 2,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 23,
-      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 6,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 21,
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 2,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 2
     },
     "kotlin/spring_boot_kotlin": {
       "kotlin/spring_boot_kotlin/LICENSE.txt": 0,
       "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": 1,
-      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 6,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 8,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 20,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 8,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 41,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 2,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 22,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 17,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 1,
-      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 6,
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": 0,
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 2,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 4,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 3,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 6,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 14,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 1,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 19,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 16,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 0,
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 3,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 2,
-      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 76
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 29
     },
     "livecode": {
       "livecode/SOURCES.md": 0
@@ -3189,7 +3189,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 0,
-      "objective-c/worldwideweb/HText.c": 1,
+      "objective-c/worldwideweb/HText.c": 0,
       "objective-c/worldwideweb/HyperManager.m": 0,
       "objective-c/worldwideweb/HyperText.h": 0,
       "objective-c/worldwideweb/HyperText.m": 0,
@@ -3279,54 +3279,54 @@
       "php/guzzle/CurlMultiHandler.php": 3,
       "php/guzzle/Middleware.php": 0,
       "php/guzzle/Pool.php": 0,
-      "php/guzzle/RequestException.php": 0,
-      "php/guzzle/StreamHandler.php": 1
+      "php/guzzle/RequestException.php": 1,
+      "php/guzzle/StreamHandler.php": 4
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 0,
-      "php/laravel_core/BladeCompiler.php": 3,
-      "php/laravel_core/Collection.php": 0,
-      "php/laravel_core/Container.php": 11,
-      "php/laravel_core/Facade.php": 1,
+      "php/laravel_core/Application.php": 8,
+      "php/laravel_core/BladeCompiler.php": 5,
+      "php/laravel_core/Collection.php": 14,
+      "php/laravel_core/Container.php": 16,
+      "php/laravel_core/Facade.php": 5,
       "php/laravel_core/LICENSE.md": 0,
-      "php/laravel_core/Model.php": 14,
-      "php/laravel_core/Router.php": 6
+      "php/laravel_core/Model.php": 55,
+      "php/laravel_core/Router.php": 10
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 0,
       "php/laravel_validation_rules/LICENSE.md": 0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 1,
-      "php/magento2/AbstractModel.php": 0,
+      "php/magento2/AbstractBlock.php": 3,
+      "php/magento2/AbstractModel.php": 3,
       "php/magento2/Application.php": 0,
       "php/magento2/Http.php": 0,
-      "php/magento2/Interceptor.php": 0,
+      "php/magento2/Interceptor.php": 11,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 1,
+      "php/magento2/Mysql.php": 5,
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
-      "php/symfony/Application.php": 0,
-      "php/symfony/ContainerBuilder.php": 8,
+      "php/symfony/Application.php": 6,
+      "php/symfony/ContainerBuilder.php": 18,
       "php/symfony/EventDispatcher.php": 0,
-      "php/symfony/HttpKernel.php": 0,
+      "php/symfony/HttpKernel.php": 10,
       "php/symfony/Parser.php": 0,
-      "php/symfony/Request.php": 2,
-      "php/symfony/Router.php": 0
+      "php/symfony/Request.php": 10,
+      "php/symfony/Router.php": 9
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 0
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
-      "php/wordpress/class-wp-query.php": 3,
-      "php/wordpress/formatting.php": 1,
-      "php/wordpress/functions.php": 5,
+      "php/wordpress/class-wp-query.php": 7,
+      "php/wordpress/formatting.php": 8,
+      "php/wordpress/functions.php": 45,
       "php/wordpress/license.txt": 0,
-      "php/wordpress/plugin.php": 0,
+      "php/wordpress/plugin.php": 4,
       "php/wordpress/wp-login.php": 0,
-      "php/wordpress/wp-settings.php": 0
+      "php/wordpress/wp-settings.php": 2
     },
     "plaintext": {
       "plaintext/SOURCES.md": 0
@@ -3863,7 +3863,7 @@
       "python/numpy/generate_ufunc_api.py": 0,
       "python/numpy/generate_umath.py": 0,
       "python/numpy/generate_umath_doc.py": 0,
-      "python/numpy/lapack_litemodule.c": 11,
+      "python/numpy/lapack_litemodule.c": 0,
       "python/numpy/numpy_api.py": 0,
       "python/numpy/symbolic.py": 1,
       "python/numpy/testutils.py": 0,
@@ -4021,23 +4021,23 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 1,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 1,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 0
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 1
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0,
-      "ruby/rails/Rakefile": 0,
-      "ruby/rails/base.rb": 3,
-      "ruby/rails/blob.rb": 2,
+      "ruby/rails/Rakefile": 1,
+      "ruby/rails/base.rb": 8,
+      "ruby/rails/blob.rb": 7,
       "ruby/rails/generator.rb": 0,
       "ruby/rails/inbound_emails_controller.rb": 1,
-      "ruby/rails/metal.rb": 11,
+      "ruby/rails/metal.rb": 12,
       "ruby/rails/routing.rb": 0
     },
     "ruby/rails_http_token_auth": {
@@ -4064,10 +4064,10 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 0,
-      "rust/bevy/bevy_ecs_query.rs": 0,
-      "rust/bevy/bevy_ecs_table.rs": 12,
-      "rust/bevy/bevy_ecs_world.rs": 0,
+      "rust/bevy/bevy_ecs_macros.rs": 57,
+      "rust/bevy/bevy_ecs_query.rs": 2,
+      "rust/bevy/bevy_ecs_table.rs": 0,
+      "rust/bevy/bevy_ecs_world.rs": 31,
       "rust/bevy/bevy_reflect_path.rs": 0,
       "rust/bevy/bevy_render_phase.rs": 0,
       "rust/bevy/bevy_schedule_graph.rs": 0
@@ -4090,10 +4090,10 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 20,
+      "rust/serde/serde_core_de_impls.rs": 28,
       "rust/serde/serde_core_de_mod.rs": 1,
       "rust/serde/serde_core_macros.rs": 3,
-      "rust/serde/serde_derive_de.rs": 0,
+      "rust/serde/serde_derive_de.rs": 50,
       "rust/serde/serde_internals_ast.rs": 0,
       "rust/serde/serde_internals_attr.rs": 0,
       "rust/serde/test_annotations.rs": 0
@@ -4103,8 +4103,8 @@
       "rust/syn/bigint.rs": 0,
       "rust/syn/buffer.rs": 0,
       "rust/syn/classify.rs": 0,
-      "rust/syn/custom_keyword.rs": 9,
-      "rust/syn/custom_punctuation.rs": 13,
+      "rust/syn/custom_keyword.rs": 15,
+      "rust/syn/custom_punctuation.rs": 15,
       "rust/syn/data.rs": 0,
       "rust/syn/derive.rs": 0
     },
@@ -4115,9 +4115,9 @@
       "rust/tokio/builder.rs": 0,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 1,
+      "rust/tokio/interval.rs": 0,
       "rust/tokio/lib.rs": 0,
-      "rust/tokio/maybe_done.rs": 1,
+      "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
       "rust/tokio/tokio_named_pipe.rs": 0,
@@ -4127,7 +4127,7 @@
       "rust/tokio_util_rand/rand.rs": 0
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_component_macro.rs": 0,
+      "rust/wasmtime/wasmtime_component_macro.rs": 10,
       "rust/wasmtime/wasmtime_instance.rs": 0,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 0,
       "rust/wasmtime/wasmtime_isle_parser.rs": 0,
@@ -4177,8 +4177,8 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
       "scheme/racket/cpnanopass.ss": 91,
-      "scheme/racket/eval.c": 45,
-      "scheme/racket/fun.c": 9,
+      "scheme/racket/eval.c": 0,
+      "scheme/racket/fun.c": 0,
       "scheme/racket/io.ss": 75,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0
@@ -4539,7 +4539,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 0
+      "sql/baseline/schema.php": 2
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,
@@ -4697,7 +4697,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 0,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 0,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 1,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": 1,
@@ -4706,7 +4706,7 @@
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": 0,
       "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 0,
-      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 1,
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 0,
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 0,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0,

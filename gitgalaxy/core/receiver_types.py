@@ -161,13 +161,21 @@ _RS_LET_LITERAL = re.compile(
     r"(?=[ \t\r\n]*(?:[,;\]{(]|::[ \t]*(?:new\w{0,40}|default|from\w{0,40}|with_\w{1,40})[ \t]*\())"
 )
 _RS_NOT_ELEMENTS = frozenset({"Some", "Ok", "Err", "None"})
-# the collection walked: a local, or a field of `self`
-_RS_COLLECTION = r"(?<![\w.])(?P<x>(?:self\.)?[a-z_]\w{0,63})"
-_RS_ITER = r"[ \t\r\n]{0,80}\.(?P<it>iter|iter_mut|into_iter|values|values_mut|into_values)\(\)"
+# adapters that hand on an `Option` of the same value
+_RS_VIEW = r"(?:[ \t\r\n]{0,80}\.(?:as_ref|as_mut|as_deref|as_deref_mut|take|clone|copied|cloned)\(\))?"
+# a local, or a field of `self`
+_RS_NAMED = r"(?<![\w.])(?P<x>(?:self\.)?[a-z_]\w{0,63})"
+# the collection walked: named, or the one an `Option` / `Result` hands out (`xs.as_ref().unwrap()`, `xs?`)
+_RS_COLLECTION = (
+    _RS_NAMED + r"(?P<open>" + _RS_VIEW + r"[ \t\r\n]{0,80}(?:\.(?:unwrap\(\)|expect\([^()]{0,120}\))|\?))?"
+)
+_RS_ITER = _RS_VIEW + r"[ \t\r\n]{0,80}\.(?P<it>iter|iter_mut|into_iter|values|values_mut|into_values)\(\)"
 # adapters that hand on the same elements
 _RS_SAME = (
     r"(?:[ \t\r\n]{0,80}\.(?:(?:rev|copied|cloned|peekable|cycle)\(\)|(?:skip|take|step_by)\([^()|]{0,40}\))){0,4}"
 )
+# `.iter().flatten()`: the elements inside an `Option<Vec<T>>`, or of a `Vec<Option<T>>`
+_RS_FLAT = r"(?P<flat>[ \t\r\n]{0,80}\.flatten\(\)" + _RS_SAME + r")?"
 _RS_ENUMERATE = r"(?P<en>[ \t\r\n]{0,80}\.enumerate\(\))?"
 # `x` / `&mut x`, or the `(i, x)` an `enumerate()` gives
 _RS_BOUND = (
@@ -176,7 +184,7 @@ _RS_BOUND = (
 )
 # the name an adapter over `xs.iter()` gives its closure: one element of `xs`
 _RS_ELEMENT_CLOSURE = re.compile(
-    _RS_COLLECTION + _RS_ITER + _RS_SAME + _RS_ENUMERATE + r"[ \t\r\n]{0,80}\."
+    _RS_COLLECTION + _RS_ITER + _RS_SAME + _RS_FLAT + _RS_ENUMERATE + r"[ \t\r\n]{0,80}\."
     r"(?:for_each|try_for_each|map|filter|filter_map|flat_map|find|find_map|any|all|position|take_while|skip_while|inspect)"
     r"\([ \t\r\n]{0,80}(?:move[ \t]+)?(?P<bar>\|)[ \t]*" + _RS_BOUND + r"[ \t]*\|"
 )
@@ -190,12 +198,18 @@ _RS_ELEMENT_FOR = re.compile(
     + _RS_ITER
     + r")?"
     + _RS_SAME
+    + _RS_FLAT
     + _RS_ENUMERATE
     + r"[ \t\r\n]{0,80}\{"
 )
 # the `Option` of one element: `xs.first()`, `m.get(&k)`, `xs.pop()`, `xs.iter().find(..)`
 _RS_OPTION = (
-    _RS_COLLECTION + r"(?:" + _RS_ITER + _RS_SAME + r"[ \t\r\n]{0,80}\.(?:next\(\)|last\(\)|nth\([^()]{0,40}\)"
+    _RS_COLLECTION
+    + r"(?:"
+    + _RS_ITER
+    + _RS_SAME
+    + _RS_FLAT
+    + r"[ \t\r\n]{0,80}\.(?:next\(\)|last\(\)|nth\([^()]{0,40}\)"
     r"|find\((?:[^()]|\([^()]{0,40}\)){0,120}\))"
     r"|[ \t\r\n]{0,80}\.(?:(?:first|last|front|back)(?:_mut)?\(\)|pop(?:_front|_back)?\(\)"
     r"|get(?:_mut)?\((?:(?!\.\.)[^()]){0,40}\)))"
@@ -211,10 +225,18 @@ _RS_BOUND_NAME = r"\([ \t]*(?:&[ \t]*)?(?:(?:ref|mut)[ \t]+){0,2}(?P<n>[a-z_]\w{
 _RS_SOME = r"\b(?P<w>Some|Ok|Err)" + _RS_BOUND_NAME
 _RS_LET_SOME = re.compile(r"\blet[ \t]+" + _RS_SOME + r"[ \t]*=(?!=)")
 _RS_ARM_SOME = re.compile(_RS_SOME + r"(?=[ \t\r\n]*(?:if\b[^{};]{0,120}?)?=>)")
-# `Message::Start(p)` as a pattern: `p` is what the variant holds
-_RS_VARIANT_OF = r"\b(?P<e>[A-Z]\w{0,127})::(?P<v>[A-Z]\w{0,127})" + _RS_BOUND_NAME
+# `Message::Start(p)` / `Job::Pair(a, b)` / `Job::Run { pump, motor: m, .. }` as a pattern
+_RS_VARIANT_OF = (
+    r"\b(?P<e>[A-Z]\w{0,127})::(?P<v>[A-Z]\w{0,127})[ \t\r\n]{0,80}"
+    r"(?:\((?P<tup>[^(){}]{0,200})\)|\{(?P<rec>[^(){}]{0,200})\})"
+)
 _RS_LET_VARIANT = re.compile(r"\blet[ \t]+(?:(?:Some|Ok)\([ \t]*)?" + _RS_PATH + _RS_VARIANT_OF + r"[ \t)]*=(?!=)")
 _RS_ARM_VARIANT = re.compile(_RS_VARIANT_OF + r"(?=[ \t\r\n)]*+(?:if\b[^{};]{0,120}?)?=>)")
+# one item of such a pattern: the name bound, after the field it is taken from in a `{..}` one
+_RS_ITEM = re.compile(
+    r"[ \t\r\n]*+(?:(?P<f>[a-z_]\w{0,63})[ \t]*+:[ \t\r\n]*+)?(?:&[ \t]*+)?(?:(?:ref|mut)[ \t]++){0,2}"
+    r"(?P<n>[a-z_]\w{0,63})[ \t\r\n]*+\Z"
+)
 _RS_SOME_OF = re.compile(r"[ \t\r\n]*+(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_OPTION + r"[ \t\r\n]*+(?=\{|else\b|&&)")
 _RS_MATCH_OF = re.compile(r"\bmatch[ \t]++(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_OPTION + r"[ \t\r\n]*+\{")
 # `let xs = Vec::new()` / `HashMap::with_capacity(n)` / `vec![]`: what it holds is what is put in later
@@ -237,9 +259,15 @@ _RS_MANY = re.compile(
     + _RS_TYPE
     + r"[ \t\r\n]*+[>\]][ \t\r\n]*+(?:,[^;=(){}]{0,120})?>\Z"
 )
-# adapters that hand on an `Option` of the same value
-_RS_VIEW = r"(?:[ \t\r\n]{0,80}\.(?:as_ref|as_mut|as_deref|as_deref_mut|take|clone|copied|cloned)\(\))?"
-_RS_MAYBE = _RS_COLLECTION + _RS_VIEW
+# the value of a written `<HashMap<K, V>>` / `<BTreeMap<K, V>, E>`
+_RS_MAPPED = re.compile(
+    r"<[ \t\r\n]*+(?:&[ \t]*+)?(?:'\w{1,32}[ \t]+)?(?:mut[ \t]+)?(?:"
+    + _RS_PATH
+    + r"(?:HashMap|BTreeMap)<)[^<>;=(){}]{1,80}?,[ \t\r\n]*+"
+    + _RS_TYPE
+    + r"[ \t\r\n]*+>[ \t\r\n]*+(?:,[^;=(){}]{0,120})?>\Z"
+)
+_RS_MAYBE = _RS_NAMED + _RS_VIEW
 # `Some(p) = &self.pump` / `match pump.as_ref() {`: the whole `Option` is what is matched
 _RS_SOME_OF_MAYBE = re.compile(r"[ \t\r\n]*+(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_MAYBE + r"[ \t\r\n]*+(?=\{|else\b|&&)")
 _RS_MATCH_MAYBE = re.compile(r"\bmatch[ \t]++(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_MAYBE + r"[ \t\r\n]*+\{")
@@ -248,6 +276,13 @@ _RS_UNWRAP = _RS_MAYBE + r"[ \t\r\n]{0,80}(?:\.(?:unwrap\(\)|expect\([^()]{0,120
 _RS_UNWRAP_END = re.compile(_RS_UNWRAP + r"\Z")
 _RS_LET_UNWRAP = re.compile(
     r"\blet[ \t]+(?:mut[ \t]+)?[a-z_]\w{0,63}[ \t]*=[ \t\r\n]*+(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_UNWRAP + r"[ \t]*+;"
+)
+# `r.unwrap_err()`: what a `Result` holds when it failed
+_RS_UNWRAP_ERR_END = re.compile(_RS_MAYBE + r"[ \t\r\n]{0,80}\.(?:unwrap_err\(\)|expect_err\([^()]{0,120}\))\Z")
+# `r.map_err(|e| ..)`: the closure is given the error
+_RS_ERR_CLOSURE = re.compile(
+    _RS_MAYBE + r"[ \t\r\n]{0,80}\.(?:map_err|inspect_err|is_err_and)"
+    r"\([ \t\r\n]{0,80}(?:move[ \t]+)?(?P<bar>\|)[ \t]*+(?:&[ \t]*+)?(?:mut[ \t]+)?(?P<one>[a-z_]\w{0,63})[ \t]*+\|"
 )
 # `pump.as_ref().map(|p| ..)`: the closure is given the value inside
 _RS_MAYBE_CLOSURE = re.compile(
@@ -316,11 +351,14 @@ _RS_TAILS = re.compile(r"[ \t\r\n]*+(?:\?[ \t\r\n]*+)?(?:\.(?:unwrap|expect)[ \t
 _RS_DEREF_WRAPPERS = frozenset({"Box", "Rc", "Arc"})
 _RS_STRUCT_OPEN = re.compile(r"\bstruct[ \t]+[A-Za-z_]\w{0,127}[^;{]{0,400}\{")
 _RS_ENUM_OPEN = re.compile(r"\benum[ \t]+(?P<name>[A-Za-z_]\w{0,127})[^;{]{0,400}\{")
-# a tuple variant holding one value: `Start(Box<Pump>)`
+# a variant that holds values: `Start(Box<Pump>)`, `Pair(Pump, Motor)`, `Run { pump: Pump }`
 _RS_VARIANT = re.compile(
-    r"(?:^|[{,])[ \t\r\n]*(?:#\[[^\]]{0,200}\][ \t\r\n]*){0,4}(?P<v>[A-Z]\w{0,127})[ \t]*\([ \t\r\n]*+"
-    + _RS_TYPE
-    + r"[ \t\r\n]*+,?[ \t\r\n]*+\)"
+    r"(?:^|[{,])[ \t\r\n]*(?:#\[[^\]]{0,200}\][ \t\r\n]*){0,4}(?P<v>[A-Z]\w{0,127})[ \t\r\n]{0,80}(?P<open>[({])"
+)
+# one value such a variant declares: `#[from] Pump`, `pub pump: Box<Pump>`
+_RS_HELD = re.compile(
+    r"[ \t\r\n]*+(?:#\[[^\]]{0,200}\][ \t\r\n]*+){0,4}(?:pub(?:\([^)]{0,40}\))?[ \t]+)?"
+    r"(?:(?P<n>[a-z_]\w{0,63})[ \t]*+:(?!:)[ \t\r\n]*+)?" + _RS_TYPE + r"[ \t\r\n]*+\Z"
 )
 _RS_FN_BODY_OPEN = re.compile(r"\bfn[ \t]+\w{1,128}[^;{]{0,800}\{")
 _RS_FIELD = re.compile(
@@ -422,6 +460,7 @@ def _note_wrapped(found: _Found, name: str, m: re.Match[str], bounds: dict[str, 
     g = _rs_arguments(m.string, m.start("g"))
     _note(found, name + "?", _rs_written(_RS_INNER.match(g), bounds))
     _note(found, name + "?[]", _rs_written(_RS_MANY.match(g), bounds))
+    _note(found, name + "?{}", _rs_written(_RS_MAPPED.match(g), bounds))
     if wrapper == "Result":
         _note(found, name + "!", _rs_written(_RS_ERROR.search(g), bounds))
 
@@ -471,7 +510,7 @@ def _rust_filled(text: str, empties: dict[str, str], elements: _Found, fields: _
                 _note(found, name + "[]", literal.group("t"))
         elif source := _RS_EXTEND_FROM.match(text, pos):
             known = {**elements, **found}
-            if hit := _rust_element(source.group("x"), None, known, fields):
+            if hit := _rust_element(_rs_x(source), None, known, fields):
                 _note(found, name + "[]", hit[1])
     return found
 
@@ -483,7 +522,7 @@ def _rust_collected(text: str, elements: _Found, fields: _Found) -> None:
     for _, name, m in sorted(lets, key=lambda item: item[0]):
         cls = None
         if m.re is _RS_LET_COLLECT:
-            hit = _rust_element(m.group("x"), None, elements, fields)
+            hit = _rust_element(_rs_x(m), None, elements, fields)
             cls = hit[1] if hit else None
         else:
             end = _close(text, m.start("paren"))
@@ -505,6 +544,8 @@ def _rust_elements(text: str, fields: _Found | None = None) -> _Found:
             leaf = _rs_leaf(m)
             leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
             _note(found, m.group("n") + mark, leaf if len(leaf) > 1 else None)
+            if mark == "[]":
+                _note_wrapped(found, m.group("n") + mark, m, bounds)
     for pattern in (_RS_PARAM, _RS_LET_TYPED):
         for m in pattern.finditer(text):
             _note_wrapped(found, m.group("n"), m, bounds)
@@ -523,11 +564,11 @@ def _rust_elements(text: str, fields: _Found | None = None) -> _Found:
             else:
                 empties[name] = mark
         else:  # rebound to something whose elements the scan does not read
-            found[name + "[]"] = found[name + "{}"] = ""
+            found[name + "[]"] = found[name + "{}"] = found[name + "[]?"] = ""
             # an `Option` rebound to its own value (`let p = p.unwrap();`) is still that `Option` above it
             unwrapped = _RS_LET_UNWRAP.match(text, m.start())
             if not unwrapped:
-                found[name + "?"] = found[name + "!"] = found[name + "?[]"] = ""
+                found[name + "?"] = found[name + "!"] = found[name + "?[]"] = found[name + "?{}"] = ""
             elif many := _rust_inner(unwrapped.group("x"), found, fields or {}, "?[]"):
                 if found[name + "[]"] == "":
                     del found[name + "[]"]
@@ -541,17 +582,18 @@ def _rust_elements(text: str, fields: _Found | None = None) -> _Found:
 
 def _rust_unwrapped_collections(text: str, elements: _Found, fields: _Found) -> None:
     """`Some(xs)` / `Ok(xs)` bound out of an `Option` / `Result` of a collection: `xs[]` is its element."""
-    for m in _RS_LET_SOME.finditer(text):
-        of = _RS_SOME_OF_MAYBE.match(text, m.end())
-        if of and m.group("w") != "Err" and (cls := _rust_inner(of.group("x"), elements, fields, "?[]")):
-            _note(elements, m.group("n") + "[]", cls)
-    for m in _RS_MATCH_MAYBE.finditer(text):
-        end = _close(text, m.end() - 1)
-        cls = _rust_inner(m.group("x"), elements, fields, "?[]")
-        if cls and end > 0:
-            for arm in _RS_ARM_SOME.finditer(text, m.end(), end):
-                if arm.group("w") != "Err":
-                    _note(elements, arm.group("n") + "[]", cls)
+    for held, mark in (("?[]", "[]"), ("?{}", "{}")):
+        for m in _RS_LET_SOME.finditer(text):
+            of = _RS_SOME_OF_MAYBE.match(text, m.end())
+            if of and m.group("w") != "Err" and (cls := _rust_inner(of.group("x"), elements, fields, held)):
+                _note(elements, m.group("n") + mark, cls)
+        for m in _RS_MATCH_MAYBE.finditer(text):
+            end = _close(text, m.end() - 1)
+            cls = _rust_inner(m.group("x"), elements, fields, held)
+            if cls and end > 0:
+                for arm in _RS_ARM_SOME.finditer(text, m.end(), end):
+                    if arm.group("w") != "Err":
+                        _note(elements, arm.group("n") + mark, cls)
 
 
 def _rust_inner(x: str, elements: _Found, fields: _Found, mark: str = "?") -> str | None:
@@ -560,11 +602,20 @@ def _rust_inner(x: str, elements: _Found, fields: _Found, mark: str = "?") -> st
     return table.get(name + mark) or None
 
 
-def _rust_element(x: str, iterator: str | None, elements: _Found, fields: _Found) -> tuple[str, str] | None:
-    """(receiver name, class) for one element of the collection written `x` and walked by `iterator`."""
+def _rs_x(m: re.Match[str]) -> str:
+    """The collection a `_RS_COLLECTION` match walks: `xs?` when it is the one inside `Option` `xs`."""
+    return m.group("x") + ("?" if m.group("open") else "")
+
+
+def _rust_element(
+    x: str, iterator: str | None, elements: _Found, fields: _Found, flat: str | None = None
+) -> tuple[str, str] | None:
+    """(receiver name, class) for one element of the collection written `x` and walked by `iterator`, then `flat`."""
     table, name = (fields, x[5:]) if x.startswith("self.") else (elements, x)
     # `.values()` walks a map's values; `.iter()` of a map gives pairs; an index or `get` reads either
     marks = ("[]", "{}") if iterator is None else ("{}",) if "values" in iterator else ("[]",)
+    if flat:
+        marks = ("?[]", "[]?")
     for mark in marks:
         if cls := table.get(name + mark):
             return x + mark, cls
@@ -586,11 +637,16 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
     while j > 0 and text[j - 1] in " \t\r\n" and pos - j < 160:
         j -= 1
     if access := _RS_ACCESS_END.search(text, max(0, j - 240), j):
-        hit = _rust_element(access.group("x"), access.group("it"), _rust_elements(typing_text, fields), fields or {})
+        hit = _rust_element(
+            _rs_x(access), access.group("it"), _rust_elements(typing_text, fields), fields or {}, access.group("flat")
+        )
         return hit[0] if hit else None
     if unwrapped := _RS_UNWRAP_END.search(text, max(0, j - 240), j):
         x = unwrapped.group("x")
         return x + "?" if _rust_inner(x, _rust_elements(typing_text, fields), fields or {}) else None
+    if failed := _RS_UNWRAP_ERR_END.search(text, max(0, j - 240), j):
+        x = failed.group("x")
+        return x + "!" if _rust_inner(x, _rust_elements(typing_text, fields), fields or {}, "!") else None
     closer = text[j - 1] if j > 0 else ""
     if closer == '"':
         start = text.rfind('"', max(0, j - 400), j - 1)
@@ -614,7 +670,7 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
         if ".." in inner:
             return None  # a range index is a slice, not an element
         m = re.search(_RS_COLLECTION + r"\Z", head)
-        hit = _rust_element(m.group("x"), None, _rust_elements(typing_text, fields), fields or {}) if m else None
+        hit = _rust_element(_rs_x(m), None, _rust_elements(typing_text, fields), fields or {}) if m else None
         return hit[0] if hit else None
     before = head.rstrip()
     if before.endswith((")", "]", "!", "?")) or (before.endswith(">") and not before.endswith("=>")):
@@ -636,7 +692,9 @@ def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
     for m in _RS_LET_ANY.finditer(text):
         if m.start() not in typed_lets and not _RS_LET_TYPED.match(text, m.start()):
             access = _RS_LET_ACCESS.match(text, m.start())
-            hit = _rust_element(access.group("x"), access.group("it"), elements, fields or {}) if access else None
+            hit = None
+            if access:
+                hit = _rust_element(_rs_x(access), access.group("it"), elements, fields or {}, access.group("flat"))
             unwrapped = None if hit else _RS_LET_UNWRAP.match(text, m.start())
             inner = _rust_inner(unwrapped.group("x"), elements, fields or {}) if unwrapped else None
             if unwrapped and inner and unwrapped.group("x") == m.group("n"):
@@ -652,16 +710,17 @@ def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
     for pattern, out in ((_RS_ELEMENT_FOR, from_for), (_RS_ELEMENT_CLOSURE, from_closure)):
         for m in pattern.finditer(text):
             name = m.group("second") if m.group("en") else m.group("one")
-            x, walked = m.group("x"), m.group("it") or "iter"
+            x, walked = _rs_x(m), m.group("it") or "iter"
             if m.group("second") and not m.group("en") and "values" not in walked:
                 name, walked = m.group("second"), "values"  # `(k, v)` over a map: `v` is one of its values
-            hit = _rust_element(x, walked, elements, fields or {})
+            hit = _rust_element(x, walked, elements, fields or {}, m.group("flat"))
             if name and hit:
                 at = m.start("p") if pattern is _RS_ELEMENT_FOR else m.end("bar")
                 out[(at, name)] = hit[1]
-    for m in _RS_MAYBE_CLOSURE.finditer(text):
-        if cls := _rust_inner(m.group("x"), elements, fields or {}):
-            from_closure[(m.end("bar"), m.group("one"))] = cls
+    for pattern, mark in ((_RS_MAYBE_CLOSURE, "?"), (_RS_ERR_CLOSURE, "!")):
+        for m in pattern.finditer(text):
+            if cls := _rust_inner(m.group("x"), elements, fields or {}, mark):
+                from_closure[(m.end("bar"), m.group("one"))] = cls
     for m in _RS_FOR.finditer(text):
         for n in _RS_NAME.findall(m.group("p")):
             _note(found, n, None if n in shadowed else from_for.get((m.start("p"), n)))
@@ -698,7 +757,7 @@ def _rust_some(text: str, found: _Found, elements: _Found, fields: _Found) -> No
     for m in _RS_LET_SOME.finditer(text):
         cls = None
         if of := _RS_SOME_OF.match(text, m.end()):
-            hit = _rust_element(of.group("x"), of.group("it"), elements, fields)
+            hit = _rust_element(_rs_x(of), of.group("it"), elements, fields, of.group("flat"))
             cls = hit[1] if hit else None
         elif of := _RS_SOME_OF_MAYBE.match(text, m.end()):
             cls = _rust_inner(of.group("x"), elements, fields, "!" if m.group("w") == "Err" else "?")
@@ -710,12 +769,12 @@ def _rust_some(text: str, found: _Found, elements: _Found, fields: _Found) -> No
         bindings[at] = (name, None)
     for pattern in (_RS_LET_VARIANT, _RS_ARM_VARIANT):
         for m in pattern.finditer(text):
-            enum = "" if m.group("e") == "Self" else m.group("e")
-            bindings[m.start("n")] = (m.group("n"), fields.get(enum + "::" + m.group("v")))
+            for at, name, cls in _rs_variant_bindings(m, fields):
+                bindings[at] = (name, cls)
     # (the match, what its `Some` / `Ok` arms bind, what its `Err` arm binds)
     matches: list[tuple[re.Match[str], str | None, str | None]] = []
     for m in _RS_MATCH_OF.finditer(text):
-        hit = _rust_element(m.group("x"), m.group("it"), elements, fields)
+        hit = _rust_element(_rs_x(m), m.group("it"), elements, fields, m.group("flat"))
         matches.append((m, hit[1] if hit else None, None))
     for m in _RS_MATCH_MAYBE.finditer(text):
         held = _rust_inner(m.group("x"), elements, fields)
@@ -761,6 +820,8 @@ def _rust_fields(code: str) -> _Found:
                 if depth_ok(f.start("n")):
                     leaf = _rs_leaf(f)
                     _note(found, f.group("n") + mark, leaf if len(leaf) > 1 else None)
+                    if mark == "[]":
+                        _note_wrapped(found, f.group("n") + mark, f, {})
     for m in _RS_ENUM_OPEN.finditer(text):
         start = m.end() - 1
         end = closes.get(start, -1)
@@ -770,10 +831,44 @@ def _rust_fields(code: str) -> _Found:
         depth_ok = _depth_one_spans(body)
         for v in _RS_VARIANT.finditer(body):
             if depth_ok(v.start("v")):
-                # `::V` answers a `Self::V` pattern, and is None when two enums of the file disagree
-                for enum in (m.group("name"), ""):
-                    _note(found, enum + "::" + v.group("v"), _rs_written(v, {}))
+                for slot, cls in _rs_variant_values(body, v.start("open")):
+                    # `::V` answers a `Self::V` pattern, and is None when two enums of the file disagree
+                    for enum in (m.group("name"), ""):
+                        _note(found, enum + "::" + v.group("v") + "." + slot, cls)
     return found
+
+
+def _rs_variant_values(body: str, opened: int) -> Iterator[tuple[str, str | None]]:
+    """(position or field name, class) for each value the variant whose `(` / `{` is at `opened` holds."""
+    depth, at, position = 0, opened + 1, 0
+    for k in range(opened, len(body)):
+        ch = body[k]
+        if ch in "{([<":
+            depth += 1
+        elif ch in "})]>" and body[k - 1 : k + 1] != "->":
+            depth -= 1
+        if depth and not (depth == 1 and ch == ","):
+            continue
+        if held := _RS_HELD.match(body[at:k]):
+            yield held.group("n") or str(position), _rs_written(held, {})
+        if not depth:
+            return
+        at, position = k + 1, position + 1
+
+
+def _rs_variant_bindings(m: re.Match[str], fields: _Found) -> Iterator[tuple[int, str, str | None]]:
+    """(where it starts, name, class) for each name the variant pattern `m` binds."""
+    enum = "" if m.group("e") == "Self" else m.group("e")
+    part = "tup" if m.group("tup") is not None else "rec"
+    at = m.start(part)
+    for position, item in enumerate(m.group(part).split(",")):
+        if item.strip() == "..":
+            return  # what follows it in a tuple pattern counts from the end
+        bound = _RS_ITEM.match(item)
+        if bound and bound.group("n") != "_" and (part == "rec" or not bound.group("f")):
+            slot = str(position) if part == "tup" else bound.group("f") or bound.group("n")
+            yield at + bound.start("n"), bound.group("n"), fields.get(enum + "::" + m.group("v") + "." + slot)
+        at += len(item) + 1
 
 
 def _depth_one_spans(body: str) -> Callable[[int], bool]:
@@ -1388,7 +1483,7 @@ def receiver_types(lang: str, text: str, receivers: Iterable[str], fields: _Foun
         return _zig_receiver_types(text, receivers, fields or {})
     local = _rust_declared(text, fields) if lang == "rust" else _DECLARED[lang](text)
     out: dict[str, str] = {}
-    if lang == "rust" and any(r.endswith(("[]", "{}", "?")) for r in receivers):
+    if lang == "rust" and any(r.endswith(("[]", "{}", "?", "!")) for r in receivers):
         local.update(_rust_elements(text, fields))
     for r in receivers:
         own = next((p for p in _OWN_PREFIXES if r.startswith(p)), None)

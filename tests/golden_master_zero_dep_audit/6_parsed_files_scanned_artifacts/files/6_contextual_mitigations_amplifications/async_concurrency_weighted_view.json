@@ -1,5 +1,8 @@
 {
   "groups": {
+    "ada/alire": {
+      "ada/alire/alire-directories.adb": 9
+    },
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": 6,
       "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": 158,
@@ -46,20 +49,15 @@
       "cobol/zECS/ZECS000.cbl": 25,
       "cobol/zECS/ZECSPLT.cbl": 6
     },
-    "cpp/NVDA": {
-      "cpp/NVDA/braille.py": 8
-    },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 6
+      "cpp/powertoys/FancyZones.cpp": 6,
+      "cpp/powertoys/centralized_kb_hook.cpp": 6
     },
     "crystal/crystal_stdlib_http": {
       "crystal/crystal_stdlib_http/server.cr": 13
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 73,
-      "csharp/roslyn/CSharpSyntaxTree.cs": 17,
-      "csharp/roslyn/MethodCompiler.cs": 35,
-      "csharp/roslyn/Workspace.cs": 21
+      "csharp/roslyn/Workspace.cs": 14
     },
     "dart/dart_sdk_analyzer": {
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 47
@@ -76,11 +74,6 @@
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": 74
     },
-    "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 18,
-      "embedded_python/meow_turtle/logging.py": 13,
-      "embedded_python/meow_turtle/sensors.py": 13
-    },
     "erlang/ranch_socket_pool": {
       "erlang/ranch_socket_pool/ranch_conns_sup.erl": 49,
       "erlang/ranch_socket_pool/ranch_server.erl": 30
@@ -94,7 +87,7 @@
     },
     "go/core": {
       "go/core/mgc.go": 18,
-      "go/core/server.go": 62
+      "go/core/server.go": 68
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 15,
@@ -134,13 +127,19 @@
     },
     "javascript/react": {
       "javascript/react/ReactFiberWorkLoop.js": 7,
-      "javascript/react/ReactFlightServer.js": 103,
+      "javascript/react/ReactFlightServer.js": 91,
       "javascript/react/build.js": 21
     },
     "javascript/threejs": {
       "javascript/threejs/Editor.js": 8,
       "javascript/threejs/GLTFLoader.js": 400,
       "javascript/threejs/WebGLRenderer.js": 10
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/dataframe_dataframe.jl": 36,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 18,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 9,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 32
     },
     "livecode/livecode": {
       "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": 6,
@@ -172,12 +171,15 @@
       "matlab/eeglab/eeg_eval.m": 6
     },
     "nim/nim_stdlib": {
-      "nim/nim_stdlib/asyncfile.nim": 26,
-      "nim/nim_stdlib/asyncfutures.nim": 59,
-      "nim/nim_stdlib/asynchttpserver.nim": 116,
-      "nim/nim_stdlib/asyncmacro.nim": 28,
-      "nim/nim_stdlib/asyncnet.nim": 83,
-      "nim/nim_stdlib/concurrency_atomics.nim": 65
+      "nim/nim_stdlib/asyncfile.nim": 71,
+      "nim/nim_stdlib/asyncfutures.nim": 124,
+      "nim/nim_stdlib/asynchttpserver.nim": 136,
+      "nim/nim_stdlib/asyncmacro.nim": 78,
+      "nim/nim_stdlib/asyncnet.nim": 193,
+      "nim/nim_stdlib/asyncstreams.nim": 14,
+      "nim/nim_stdlib/collections_sharedlist.nim": 21,
+      "nim/nim_stdlib/collections_sharedtables.nim": 19,
+      "nim/nim_stdlib/concurrency_atomics.nim": 95
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 12,
@@ -197,25 +199,21 @@
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 20
     },
-    "php/magento2": {
-      "php/magento2/AbstractBlock.php": 13
-    },
-    "php/symfony": {
-      "php/symfony/ContainerBuilder.php": 6
-    },
-    "php/wordpress": {
-      "php/wordpress/functions.php": 30
+    "php/guzzle": {
+      "php/guzzle/Client.php": 24,
+      "php/guzzle/CurlMultiHandler.php": 8
     },
     "powershell/core": {
       "powershell/core/RegisterMicrosoftUpdate.ps1": 18,
       "powershell/core/SSHRemoting.Basic.Tests.ps1": 6
     },
     "python/airflow": {
-      "python/airflow/s3.py": 74
+      "python/airflow/s3.py": 72,
+      "python/airflow/scheduler_job_runner.py": 12
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": 16,
-      "python/fastapi/fastapi/routing.py": 133
+      "python/fastapi/fastapi/routing.py": 135
     },
     "python/fastapi/tests": {
       "python/fastapi/tests/test_dependency_cache.py": 11,
@@ -235,16 +233,14 @@
     },
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/aranet___init__.py": 9,
-      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 51
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 49
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 8
     },
     "rust/bevy": {
-      "rust/bevy/bevy_ecs_world.rs": 29
-    },
-    "rust/tokio": {
-      "rust/tokio/builder.rs": 112
+      "rust/bevy/bevy_ecs_query.rs": 72,
+      "rust/bevy/bevy_ecs_world.rs": 24
     },
     "scala/kafka": {
       "scala/kafka/ReplicaManager.scala": 9
@@ -275,40 +271,41 @@
       "shell/serenity/builtin.sh": 12
     },
     "swift/alamofire": {
-      "swift/alamofire/Request.swift": 140,
-      "swift/alamofire/Session.swift": 74
+      "swift/alamofire/Request.swift": 67,
+      "swift/alamofire/Session.swift": 36
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 25
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 12
     },
     "swift/swift_nio_core": {
-      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 12,
-      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 41
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 40
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 72,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 8,
-      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 20
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 53,
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 8
     },
     "tcl/sqlite": {
       "tcl/sqlite/testrunner.tcl": 32
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/TaskEither.ts": 17
     },
     "typescript/pixijs_examples": {
       "typescript/pixijs_examples/events_dragging.ts": 18
     },
     "typescript/playwright": {
       "typescript/playwright/bidiConnection.ts": 10,
-      "typescript/playwright/connection.ts": 27,
+      "typescript/playwright/connection.ts": 24,
       "typescript/playwright/crConnection.ts": 31,
-      "typescript/playwright/dispatcher.ts": 63,
-      "typescript/playwright/frames.ts": 557
+      "typescript/playwright/dispatcher.ts": 60,
+      "typescript/playwright/frames.ts": 453
     },
     "typescript/vscode": {
-      "typescript/vscode/async.ts": 697,
-      "typescript/vscode/codeEditorWidget.ts": 15,
+      "typescript/vscode/async.ts": 548,
+      "typescript/vscode/codeEditorWidget.ts": 16,
       "typescript/vscode/extHost.api.impl.ts": 49,
-      "typescript/vscode/ipc.ts": 110,
-      "typescript/vscode/lifecycle.ts": 13
+      "typescript/vscode/ipc.ts": 108,
+      "typescript/vscode/lifecycle.ts": 15
     },
     "yaml/vscode_workflows": {
       "yaml/vscode_workflows/pr.yml": 6

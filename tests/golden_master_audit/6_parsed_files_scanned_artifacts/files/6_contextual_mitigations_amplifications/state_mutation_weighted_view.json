@@ -37,26 +37,26 @@
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 276
     },
     "ada/alire": {
-      "ada/alire/alire-conditional_trees.adb": 7,
-      "ada/alire/alire-crate_configuration.adb": 38,
-      "ada/alire/alire-directories.adb": 56,
-      "ada/alire/alire-index_on_disk-loading.adb": 41,
-      "ada/alire/alire-origins.adb": 41,
-      "ada/alire/alire-properties-configurations.adb": 103,
-      "ada/alire/alire-publish.adb": 8,
-      "ada/alire/alire-releases.adb": 35,
-      "ada/alire/alire-roots-editable.adb": 11,
-      "ada/alire/alire-roots.adb": 17,
-      "ada/alire/alire-solutions-diffs.adb": 15,
-      "ada/alire/alire-solutions.adb": 42,
-      "ada/alire/alire-solver.adb": 84,
-      "ada/alire/alire-test-runner.adb": 55,
+      "ada/alire/alire-conditional_trees.adb": 48,
+      "ada/alire/alire-crate_configuration.adb": 66,
+      "ada/alire/alire-directories.adb": 65,
+      "ada/alire/alire-index_on_disk-loading.adb": 53,
+      "ada/alire/alire-origins.adb": 56,
+      "ada/alire/alire-properties-configurations.adb": 134,
+      "ada/alire/alire-publish.adb": 20,
+      "ada/alire/alire-releases.adb": 77,
+      "ada/alire/alire-roots-editable.adb": 16,
+      "ada/alire/alire-roots.adb": 50,
+      "ada/alire/alire-solutions-diffs.adb": 28,
+      "ada/alire/alire-solutions.adb": 130,
+      "ada/alire/alire-solver.adb": 107,
+      "ada/alire/alire-test-runner.adb": 115,
       "ada/alire/alire-toml_index.adb": 33,
-      "ada/alire/alire-toolchains.adb": 18,
+      "ada/alire/alire-toolchains.adb": 46,
       "ada/alire/alire-user_pins.adb": 30,
-      "ada/alire/alire-vcss-git.adb": 20,
-      "ada/alire/alr-commands-init.adb": 37,
-      "ada/alire/alr-commands-self_update.adb": 7,
+      "ada/alire/alire-vcss-git.adb": 32,
+      "ada/alire/alr-commands-init.adb": 43,
+      "ada/alire/alr-commands-self_update.adb": 15,
       "ada/alire/alr-commands-show.adb": 7,
       "ada/alire/alr-commands.adb": 25
     },
@@ -103,7 +103,7 @@
     "apex/apex-recipes": {
       "apex/apex-recipes/QueueableRecipes.cls": 6,
       "apex/apex-recipes/SOQLRecipes.cls": 9,
-      "apex/apex-recipes/SOQLRecipes_Tests.cls": 51
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": 45
     },
     "apex/fflib_apex_common": {
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 22,
@@ -916,23 +916,29 @@
       "javascript/threejs/WebGLRenderer.js": 834
     },
     "julia/dataframes_jl": {
-      "julia/dataframes_jl/abstractdataframe_iteration.jl": 19,
-      "julia/dataframes_jl/abstractdataframe_reshape.jl": 19,
-      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 39,
-      "julia/dataframes_jl/abstractdataframe_show.jl": 6,
-      "julia/dataframes_jl/abstractdataframe_sort.jl": 19,
-      "julia/dataframes_jl/abstractdataframe_subset.jl": 19,
-      "julia/dataframes_jl/dataframe_dataframe.jl": 68,
-      "julia/dataframes_jl/dataframe_insertion.jl": 200,
-      "julia/dataframes_jl/dataframerow_dataframerow.jl": 6,
-      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 22,
-      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 9,
-      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 6,
-      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 48,
-      "julia/dataframes_jl/groupeddataframe_utils.jl": 7,
-      "julia/dataframes_jl/join_core.jl": 60,
-      "julia/dataframes_jl/other_broadcasting.jl": 37,
-      "julia/dataframes_jl/other_index.jl": 78
+      "julia/dataframes_jl/abstractdataframe_io.jl": 36,
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": 49,
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": 79,
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 72,
+      "julia/dataframes_jl/abstractdataframe_show.jl": 58,
+      "julia/dataframes_jl/abstractdataframe_sort.jl": 33,
+      "julia/dataframes_jl/abstractdataframe_subset.jl": 45,
+      "julia/dataframes_jl/abstractdataframe_unique.jl": 40,
+      "julia/dataframes_jl/dataframe_dataframe.jl": 213,
+      "julia/dataframes_jl/dataframe_insertion.jl": 288,
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": 14,
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": 9,
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 77,
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 56,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 35,
+      "julia/dataframes_jl/groupeddataframe_show.jl": 21,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 227,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 120,
+      "julia/dataframes_jl/join_core.jl": 255,
+      "julia/dataframes_jl/join_inplace.jl": 20,
+      "julia/dataframes_jl/other_broadcasting.jl": 101,
+      "julia/dataframes_jl/other_index.jl": 123,
+      "julia/dataframes_jl/other_metadata.jl": 118
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Dispatcher.kt": 35,
@@ -1111,44 +1117,53 @@
       "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 70
     },
     "nim/nim_stdlib": {
-      "nim/nim_stdlib/algorithm.nim": 114,
-      "nim/nim_stdlib/asyncfile.nim": 42,
-      "nim/nim_stdlib/asyncfutures.nim": 50,
-      "nim/nim_stdlib/asynchttpserver.nim": 54,
-      "nim/nim_stdlib/asyncmacro.nim": 31,
-      "nim/nim_stdlib/asyncnet.nim": 47,
-      "nim/nim_stdlib/base64.nim": 27,
-      "nim/nim_stdlib/bitops.nim": 6,
-      "nim/nim_stdlib/collections_critbits.nim": 56,
-      "nim/nim_stdlib/collections_deques.nim": 28,
-      "nim/nim_stdlib/collections_heapqueue.nim": 23,
-      "nim/nim_stdlib/collections_lists.nim": 69,
-      "nim/nim_stdlib/collections_sequtils.nim": 92,
-      "nim/nim_stdlib/collections_setimpl.nim": 18,
-      "nim/nim_stdlib/collections_sets.nim": 68,
-      "nim/nim_stdlib/collections_sharedlist.nim": 9,
-      "nim/nim_stdlib/collections_sharedtables.nim": 3,
-      "nim/nim_stdlib/collections_tableimpl.nim": 19,
-      "nim/nim_stdlib/concurrency_atomics.nim": 5
+      "nim/nim_stdlib/algorithm.nim": 229,
+      "nim/nim_stdlib/asyncfile.nim": 167,
+      "nim/nim_stdlib/asyncfutures.nim": 157,
+      "nim/nim_stdlib/asynchttpserver.nim": 116,
+      "nim/nim_stdlib/asyncmacro.nim": 175,
+      "nim/nim_stdlib/asyncnet.nim": 175,
+      "nim/nim_stdlib/asyncstreams.nim": 39,
+      "nim/nim_stdlib/base64.nim": 62,
+      "nim/nim_stdlib/bitops.nim": 166,
+      "nim/nim_stdlib/browsers.nim": 6,
+      "nim/nim_stdlib/cgi.nim": 34,
+      "nim/nim_stdlib/collections_chains.nim": 36,
+      "nim/nim_stdlib/collections_critbits.nim": 131,
+      "nim/nim_stdlib/collections_deques.nim": 93,
+      "nim/nim_stdlib/collections_hashcommon.nim": 8,
+      "nim/nim_stdlib/collections_heapqueue.nim": 67,
+      "nim/nim_stdlib/collections_lists.nim": 309,
+      "nim/nim_stdlib/collections_rtarrays.nim": 3,
+      "nim/nim_stdlib/collections_sequtils.nim": 274,
+      "nim/nim_stdlib/collections_setimpl.nim": 84,
+      "nim/nim_stdlib/collections_sets.nim": 153,
+      "nim/nim_stdlib/collections_sharedlist.nim": 35,
+      "nim/nim_stdlib/collections_sharedtables.nim": 26,
+      "nim/nim_stdlib/collections_tableimpl.nim": 70,
+      "nim/nim_stdlib/colors.nim": 43,
+      "nim/nim_stdlib/complex.nim": 117,
+      "nim/nim_stdlib/concurrency_atomics.nim": 12,
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": 24
     },
     "nix/ghostty": {
       "nix/ghostty/build.zig": 3
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 37,
-      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 39,
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 57,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 293,
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 164,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 222,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 55,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 85,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 50,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 9,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 37,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 76,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 330,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 170,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 224,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 67,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 95,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 53,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 10,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 42,
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 27,
       "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 6,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 9,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 10,
       "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 22
     },
     "objective-c/godot_ios": {
@@ -1158,18 +1173,18 @@
       "objective-c/godot_ios/main_ios.mm": 4
     },
     "objective-c/tensorflow_lite_objc": {
-      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 45,
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 63,
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": 3,
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 36,
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": 4,
-      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 46,
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 49,
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 33
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 54,
+      "objective-c/worldwideweb/Anchor.m": 85,
       "objective-c/worldwideweb/HText.c": 322,
-      "objective-c/worldwideweb/HyperManager.m": 91,
-      "objective-c/worldwideweb/HyperText.m": 862,
+      "objective-c/worldwideweb/HyperManager.m": 97,
+      "objective-c/worldwideweb/HyperText.m": 864,
       "objective-c/worldwideweb/TcpAccess.m": 13
     },
     "ocaml/janestreet_base": {
@@ -1182,31 +1197,31 @@
       "perl/ack3_tests/file-permission.t": 6
     },
     "perl/bugzilla": {
-      "perl/bugzilla/Auth.pm": 39,
-      "perl/bugzilla/Bug.pm": 1252,
-      "perl/bugzilla/CGI.pm": 102,
-      "perl/bugzilla/DB.pm": 142,
+      "perl/bugzilla/Auth.pm": 42,
+      "perl/bugzilla/Bug.pm": 1318,
+      "perl/bugzilla/CGI.pm": 92,
+      "perl/bugzilla/DB.pm": 158,
       "perl/bugzilla/Requirements.pm": 77
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 4468,
+      "perl/exiftool/ExifTool.pm": 4548,
       "perl/exiftool/RandomAccess.pm": 214,
-      "perl/exiftool/exiftool": 2803
+      "perl/exiftool/exiftool": 2875
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 42,
-      "perl/mojo/Promise.pm": 66,
-      "perl/mojo/Template.pm": 127,
-      "perl/mojo/WebSocket.pm": 55
+      "perl/mojo/Promise.pm": 75,
+      "perl/mojo/Template.pm": 134,
+      "perl/mojo/WebSocket.pm": 64
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 267,
-      "perl/spamassassin/HTML.pm": 478,
+      "perl/spamassassin/AsyncLoop.pm": 279,
+      "perl/spamassassin/HTML.pm": 481,
       "perl/spamassassin/Makefile.PL": 179,
-      "perl/spamassassin/Message.pm": 454,
-      "perl/spamassassin/Parser.pm": 520,
-      "perl/spamassassin/PerMsgStatus.pm": 933,
-      "perl/spamassassin/SpamAssassin.pm": 424
+      "perl/spamassassin/Message.pm": 499,
+      "perl/spamassassin/Parser.pm": 532,
+      "perl/spamassassin/PerMsgStatus.pm": 951,
+      "perl/spamassassin/SpamAssassin.pm": 443
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 202,
@@ -1456,25 +1471,31 @@
       "python/wtfpython/notebook_generator.py": 187
     },
     "r/dplyr_package": {
-      "r/dplyr_package/across.R": 18,
-      "r/dplyr_package/arrange.R": 3,
-      "r/dplyr_package/bind-cols.R": 3,
-      "r/dplyr_package/bind-rows.R": 6,
-      "r/dplyr_package/case-when.R": 15,
-      "r/dplyr_package/colwise-funs.R": 4,
-      "r/dplyr_package/colwise-mutate.R": 12
+      "r/dplyr_package/across.R": 77,
+      "r/dplyr_package/all-equal.R": 6,
+      "r/dplyr_package/arrange.R": 32,
+      "r/dplyr_package/bind-cols.R": 11,
+      "r/dplyr_package/bind-rows.R": 21,
+      "r/dplyr_package/by.R": 28,
+      "r/dplyr_package/case-when.R": 33,
+      "r/dplyr_package/coalesce.R": 6,
+      "r/dplyr_package/colwise-filter.R": 9,
+      "r/dplyr_package/colwise-funs.R": 34,
+      "r/dplyr_package/colwise-mutate.R": 39
     },
     "r/rlang_package": {
-      "r/rlang_package/bytes.R": 5,
-      "r/rlang_package/call.R": 9,
-      "r/rlang_package/cnd-abort.R": 65,
-      "r/rlang_package/cnd-entrace.R": 3,
-      "r/rlang_package/cnd-handlers.R": 4,
-      "r/rlang_package/cnd-last.R": 30,
-      "r/rlang_package/cnd-message.R": 7,
-      "r/rlang_package/cnd-signal.R": 15,
-      "r/rlang_package/cnd.R": 18,
-      "r/rlang_package/deparse.R": 69
+      "r/rlang_package/arg.R": 30,
+      "r/rlang_package/attr.R": 6,
+      "r/rlang_package/bytes.R": 12,
+      "r/rlang_package/call.R": 42,
+      "r/rlang_package/cnd-abort.R": 118,
+      "r/rlang_package/cnd-entrace.R": 9,
+      "r/rlang_package/cnd-handlers.R": 8,
+      "r/rlang_package/cnd-last.R": 33,
+      "r/rlang_package/cnd-message.R": 31,
+      "r/rlang_package/cnd-signal.R": 26,
+      "r/rlang_package/cnd.R": 46,
+      "r/rlang_package/deparse.R": 157
     },
     "rexx/dbb_mortgage_rexx": {
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 109,
@@ -1796,8 +1817,8 @@
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 7,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 9,
-      "solidity/openzeppelin/Governor.sol": 20
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 14,
+      "solidity/openzeppelin/Governor.sol": 21
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 18,
@@ -1805,9 +1826,14 @@
       "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 12
     },
     "solidity/solady_utils": {
-      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 3,
-      "solidity/solady_utils/src_utils_LibRLP.sol": 8,
-      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 8
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 20,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 22,
+      "solidity/solady_utils/src_utils_Base58.sol": 79,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 65,
+      "solidity/solady_utils/src_utils_Initializable.sol": 8,
+      "solidity/solady_utils/src_utils_LibRLP.sol": 77,
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 8,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 69
     },
     "sql/baseline": {
       "sql/baseline/schema.php": 324
@@ -1859,10 +1885,10 @@
     },
     "tcl/macports_port_api": {
       "tcl/macports_port_api/fetch_common.tcl": 152,
-      "tcl/macports_port_api/library.tcl": 9,
+      "tcl/macports_port_api/library.tcl": 3,
       "tcl/macports_port_api/portactivate.tcl": 19,
       "tcl/macports_port_api/portbuild.tcl": 40,
-      "tcl/macports_port_api/portbump.tcl": 175,
+      "tcl/macports_port_api/portbump.tcl": 181,
       "tcl/macports_port_api/portchecksum.tcl": 134,
       "tcl/macports_port_api/portclean.tcl": 88,
       "tcl/macports_port_api/portdeactivate.tcl": 4,
@@ -1870,7 +1896,7 @@
       "tcl/macports_port_api/portdistcheck.tcl": 66,
       "tcl/macports_port_api/portdistfiles.tcl": 13,
       "tcl/macports_port_api/portextract.tcl": 37,
-      "tcl/macports_port_api/portfetch.tcl": 231,
+      "tcl/macports_port_api/portfetch.tcl": 222,
       "tcl/macports_port_api/portinstall.tcl": 191,
       "tcl/macports_port_api/portlint.tcl": 548,
       "tcl/macports_port_api/portlivecheck.tcl": 163,
@@ -1878,17 +1904,17 @@
       "tcl/macports_port_api/portmain.tcl": 66
     },
     "tcl/macports_registry": {
-      "tcl/macports_registry/portimage.tcl": 572,
+      "tcl/macports_registry/portimage.tcl": 568,
       "tcl/macports_registry/portuninstall.tcl": 246,
-      "tcl/macports_registry/receipt_flat.tcl": 310,
+      "tcl/macports_registry/receipt_flat.tcl": 296,
       "tcl/macports_registry/receipt_sqlite.tcl": 129,
       "tcl/macports_registry/registry.tcl": 208,
       "tcl/macports_registry/registry_util.tcl": 50
     },
     "tcl/sqlite": {
-      "tcl/sqlite/malloc_common.tcl": 301,
+      "tcl/sqlite/malloc_common.tcl": 300,
       "tcl/sqlite/speedtest.tcl": 258,
-      "tcl/sqlite/tester.tcl": 1298,
+      "tcl/sqlite/tester.tcl": 1273,
       "tcl/sqlite/testrunner.tcl": 1103
     },
     "typescript/angular_zonejs_mocha": {

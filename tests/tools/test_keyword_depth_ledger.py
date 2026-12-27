@@ -1,0 +1,92 @@
+"""tests/tools/keyword_depth_ledger.py: the levels, the audit and the committed ledger (#12170)."""
+
+import copy
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from tests.tools import keyword_depth_ledger as kdl  # noqa: E402
+
+FACT = {"first": 5, "holdout": 4, "plants": 7, "lookalikes": 2, "xfail": 0}
+
+
+def _ledger(**over):
+    base = {"family": "cleanup", "child_issue": 1, "taxonomy": None, "rounds": [], "cells": {}}
+    return {**base, **over}
+
+
+def _hidden():
+    return {"id": "r", "date": "2026-12-26", "kind": "hidden", "writer": "w", "found": 1, "total": 2}
+
+
+def test_a_cell_with_nothing_is_v0():
+    assert kdl.levels(_ledger(), "go", None) == (0, 0)
+
+
+def test_a_first_set_needs_plants_and_lookalikes():
+    assert kdl.levels(_ledger(), "go", {**FACT, "holdout": 0, "lookalikes": 0})[0] == 0
+    assert kdl.levels(_ledger(), "go", {**FACT, "holdout": 0})[0] == 3
+
+
+def test_a_hidden_set_needs_its_round_on_record():
+    assert kdl.levels(_ledger(), "go", FACT)[0] == 3
+    assert kdl.levels(_ledger(rounds=[_hidden()]), "go", FACT)[0] == 4
+
+
+def test_a_skipped_rung_leaves_the_unbroken_level_behind():
+    assert kdl.levels(_ledger(rounds=[_hidden()]), "go", FACT) == (4, 0)
+    full = _ledger(
+        rounds=[_hidden()],
+        taxonomy={"date": "d", "by": "b"},
+        cells={
+            "go": {"attest": {"inventory": {"date": "d"}, "review": {"date": "d", "by": "r"}, "locked": {"date": "d"}}}
+        },
+    )
+    assert kdl.levels(full, "go", FACT) == (6, 6)
+
+
+def test_the_committed_ledger_audits_clean():
+    # Fails when a family or language is added without `ledger init`, a page is stale (`ledger render`), or an attestation is incomplete.
+    assert kdl.audit() == []
+
+
+def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
+    data = kdl.all_cells()
+    measured = [(family, lang) for family, lang in data["facts"] if lang in data["cells"][family]]
+    first_sets = {"serialization_parsing", "telemetry"}
+    assert sum(1 for family, _ in measured if family not in first_sets) == 84
+    assert kdl.tally(data)[4] >= 84
+    core = set("python javascript java go rust csharp cpp ruby php kotlin swift c".split())
+    for first_set in first_sets:
+        first = {lang for family, lang in measured if family == first_set}
+        assert first == core
+        assert {kdl.level_of(data, first_set, lang)[0] for lang in first} == {3}
+
+
+@pytest.mark.parametrize(
+    ("edit", "expect"),
+    [
+        (
+            lambda d: d["ledgers"]["cleanup"]["cells"].update({"cobol": {"attest": {"review": {"date": "d"}}}}),
+            "needs a date and a reviewer",
+        ),
+        (
+            lambda d: d["ledgers"]["cleanup"]["cells"].update({"cobol": {"attest": {"locked": {"date": "d"}}}}),
+            "locked without a review",
+        ),
+        (
+            lambda d: d["ledgers"]["cleanup"]["cells"].update({"cobol": {"attest": {"bogus": {"date": "d"}}}}),
+            "unknown attestation",
+        ),
+        (lambda d: d["ledgers"]["cleanup"]["cells"].update({"nosuchlang": {"attest": {}}}), "has no rule for cleanup"),
+        (lambda d: d["ledgers"]["cleanup"]["rounds"][0].update({"writer": ""}), "lacks writer"),
+        (lambda d: d["ledgers"]["cleanup"].update({"rounds": []}), "no hidden round recorded"),
+        (lambda d: d["ledgers"].pop("cleanup"), "no ledger file"),
+    ],
+)
+def test_the_audit_names_each_kind_of_problem(edit, expect):
+    data = copy.deepcopy(kdl.all_cells())
+    edit(data)
+    assert any(expect in problem for problem in kdl.audit(data))

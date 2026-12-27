@@ -10531,6 +10531,12 @@
           "Step": "RUN"
         },
         {
+          "DD": "RECIN",
+          "Kind": "INSTREAM",
+          "Line": 11,
+          "Step": "RUN"
+        },
+        {
           "DD": "SYSTSIN",
           "Kind": "INSTREAM",
           "Line": 14,
@@ -10616,6 +10622,12 @@
           "Kind": "SYSOUT",
           "Line": 10,
           "SYSOUT": "*",
+          "Step": "RUN"
+        },
+        {
+          "DD": "CARDIN",
+          "Kind": "INSTREAM",
+          "Line": 11,
           "Step": "RUN"
         },
         {

@@ -92,10 +92,8 @@ id = "IMP-APX-004"
 kind = "import"
 title = "the class name in another letter case"
 shape = "import:forname"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["App.cls -> Helper.cls"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -154,10 +152,8 @@ id = "IMP-APX-006"
 kind = "import"
 title = "an empty namespace and a class"
 shape = "import:forname+namespaced"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["App.cls -> Helper.cls"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -214,10 +210,8 @@ id = "IMP-APX-008"
 kind = "import"
 title = "an inner class by dotted name"
 shape = "import:forname+dotted"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["App.cls -> Helper.cls"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -476,10 +470,8 @@ id = "CALL-APX-002"
 kind = "call"
 title = "class name in another letter case"
 shape = "call:selector+in-method"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["App.cls:run -> Helper.cls:go"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -1655,6 +1647,72 @@ public class Helper {
 "Other.cls" = '''
 public class Other {
   public static void AuraEnabled() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-016"
+kind = "import"
+title = "an empty namespace and a class"
+shape = "import:forname+namespaced"
+status = "supported"
+expect = ["App.cls -> Helper.cls"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = Type.forName('', 'helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public static void go() {
+  }
+}
+'''
+
+[[case]]
+id = "IMP-APX-017"
+kind = "import"
+title = "a dotted name whose head is not a class in the repository"
+shape = "import:forname+dotted"
+status = "supported"
+expect = []
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Type t = Type.forName('otherpkg.Helper');
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public static void go() {
+  }
+}
+'''
+
+[[case]]
+id = "CALL-APX-042"
+kind = "call"
+title = "constructor in another letter case"
+shape = "call:new+in-method"
+status = "supported"
+expect = ["App.cls:run -> Helper.cls:Helper"]
+[case.files]
+"App.cls" = '''
+public class App {
+  public void run() {
+    Object h = new HELPER();
+  }
+}
+'''
+"Helper.cls" = '''
+public class Helper {
+  public Helper() {
   }
 }
 '''

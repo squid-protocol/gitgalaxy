@@ -22,7 +22,7 @@ _POS = [
     ("sync_locks", "EnterCriticalSection(&cs);"),
     ("sync_locks", "AcquireSRWLockExclusive(&l);"),
     ("sync_locks", "InterlockedIncrement(&n);"),
-    ("concurrency", "InterlockedCompareExchange(&n, 1, 0);"),
+    ("sync_locks", "InterlockedCompareExchange(&n, 1, 0);"),
     ("io", "data = readl_relaxed(base);"),
     ("io", "writel_relaxed(data, base);"),
     ("io", "v = readl(base + 4);"),

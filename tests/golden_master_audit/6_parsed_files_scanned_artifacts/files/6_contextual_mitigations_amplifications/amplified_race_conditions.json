@@ -1,5 +1,8 @@
 {
   "groups": {
+    "ada/alire": {
+      "ada/alire/alire-directories.adb": "1 instances"
+    },
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": "1 instances",
       "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": "24 instances",
@@ -46,19 +49,14 @@
       "cobol/zECS/ZECS000.cbl": "4 instances",
       "cobol/zECS/ZECSPLT.cbl": "1 instances"
     },
-    "cpp/NVDA": {
-      "cpp/NVDA/braille.py": "1 instances"
-    },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": "1 instances"
+      "cpp/powertoys/FancyZones.cpp": "1 instances",
+      "cpp/powertoys/centralized_kb_hook.cpp": "1 instances"
     },
     "crystal/crystal_stdlib_http": {
       "crystal/crystal_stdlib_http/server.cr": "2 instances"
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": "12 instances",
-      "csharp/roslyn/CSharpSyntaxTree.cs": "2 instances",
-      "csharp/roslyn/MethodCompiler.cs": "5 instances",
       "csharp/roslyn/Workspace.cs": "1 instances"
     },
     "dart/dart_sdk_analyzer": {
@@ -76,11 +74,6 @@
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": "10 instances"
     },
-    "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": "3 instances",
-      "embedded_python/meow_turtle/logging.py": "2 instances",
-      "embedded_python/meow_turtle/sensors.py": "2 instances"
-    },
     "erlang/ranch_socket_pool": {
       "erlang/ranch_socket_pool/ranch_conns_sup.erl": "5 instances",
       "erlang/ranch_socket_pool/ranch_server.erl": "3 instances"
@@ -94,7 +87,7 @@
     },
     "go/core": {
       "go/core/mgc.go": "3 instances",
-      "go/core/server.go": "10 instances"
+      "go/core/server.go": "11 instances"
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": "2 instances",
@@ -134,13 +127,19 @@
     },
     "javascript/react": {
       "javascript/react/ReactFiberWorkLoop.js": "1 instances",
-      "javascript/react/ReactFlightServer.js": "13 instances",
+      "javascript/react/ReactFlightServer.js": "12 instances",
       "javascript/react/build.js": "2 instances"
     },
     "javascript/threejs": {
       "javascript/threejs/Editor.js": "1 instances",
       "javascript/threejs/GLTFLoader.js": "61 instances",
       "javascript/threejs/WebGLRenderer.js": "1 instances"
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/dataframe_dataframe.jl": "6 instances",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "2 instances",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "1 instances",
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "5 instances"
     },
     "livecode/livecode": {
       "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": "1 instances",
@@ -172,12 +171,15 @@
       "matlab/eeglab/eeg_eval.m": "1 instances"
     },
     "nim/nim_stdlib": {
-      "nim/nim_stdlib/asyncfile.nim": "1 instances",
-      "nim/nim_stdlib/asyncfutures.nim": "3 instances",
-      "nim/nim_stdlib/asynchttpserver.nim": "11 instances",
-      "nim/nim_stdlib/asyncmacro.nim": "2 instances",
-      "nim/nim_stdlib/asyncnet.nim": "5 instances",
-      "nim/nim_stdlib/concurrency_atomics.nim": "2 instances"
+      "nim/nim_stdlib/asyncfile.nim": "10 instances",
+      "nim/nim_stdlib/asyncfutures.nim": "16 instances",
+      "nim/nim_stdlib/asynchttpserver.nim": "15 instances",
+      "nim/nim_stdlib/asyncmacro.nim": "12 instances",
+      "nim/nim_stdlib/asyncnet.nim": "27 instances",
+      "nim/nim_stdlib/asyncstreams.nim": "2 instances",
+      "nim/nim_stdlib/collections_sharedlist.nim": "3 instances",
+      "nim/nim_stdlib/collections_sharedtables.nim": "2 instances",
+      "nim/nim_stdlib/concurrency_atomics.nim": "8 instances"
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "2 instances",
@@ -197,21 +199,17 @@
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": "2 instances"
     },
-    "php/magento2": {
-      "php/magento2/AbstractBlock.php": "2 instances"
-    },
-    "php/symfony": {
-      "php/symfony/ContainerBuilder.php": "1 instances"
-    },
-    "php/wordpress": {
-      "php/wordpress/functions.php": "5 instances"
+    "php/guzzle": {
+      "php/guzzle/Client.php": "4 instances",
+      "php/guzzle/CurlMultiHandler.php": "1 instances"
     },
     "powershell/core": {
       "powershell/core/RegisterMicrosoftUpdate.ps1": "3 instances",
       "powershell/core/SSHRemoting.Basic.Tests.ps1": "1 instances"
     },
     "python/airflow": {
-      "python/airflow/s3.py": "8 instances"
+      "python/airflow/s3.py": "8 instances",
+      "python/airflow/scheduler_job_runner.py": "2 instances"
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": "2 instances",
@@ -241,10 +239,8 @@
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": "1 instances"
     },
     "rust/bevy": {
+      "rust/bevy/bevy_ecs_query.rs": "1 instances",
       "rust/bevy/bevy_ecs_world.rs": "1 instances"
-    },
-    "rust/tokio": {
-      "rust/tokio/builder.rs": "18 instances"
     },
     "scala/kafka": {
       "scala/kafka/ReplicaManager.scala": "1 instances"
@@ -275,23 +271,24 @@
       "shell/serenity/builtin.sh": "2 instances"
     },
     "swift/alamofire": {
-      "swift/alamofire/Request.swift": "18 instances",
-      "swift/alamofire/Session.swift": "5 instances"
+      "swift/alamofire/Request.swift": "10 instances",
+      "swift/alamofire/Session.swift": "3 instances"
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": "4 instances"
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": "2 instances"
     },
     "swift/swift_nio_core": {
-      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": "1 instances",
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": "6 instances"
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": "9 instances",
-      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "1 instances",
-      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "3 instances"
+      "swift/vapor_sources/Sources_Vapor_Application.swift": "6 instances",
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "1 instances"
     },
     "tcl/sqlite": {
       "tcl/sqlite/testrunner.tcl": "5 instances"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/TaskEither.ts": "2 instances"
     },
     "typescript/pixijs_examples": {
       "typescript/pixijs_examples/events_dragging.ts": "3 instances"
@@ -301,14 +298,14 @@
       "typescript/playwright/connection.ts": "3 instances",
       "typescript/playwright/crConnection.ts": "2 instances",
       "typescript/playwright/dispatcher.ts": "8 instances",
-      "typescript/playwright/frames.ts": "48 instances"
+      "typescript/playwright/frames.ts": "40 instances"
     },
     "typescript/vscode": {
-      "typescript/vscode/async.ts": "90 instances",
+      "typescript/vscode/async.ts": "78 instances",
       "typescript/vscode/codeEditorWidget.ts": "2 instances",
       "typescript/vscode/extHost.api.impl.ts": "5 instances",
-      "typescript/vscode/ipc.ts": "13 instances",
-      "typescript/vscode/lifecycle.ts": "1 instances"
+      "typescript/vscode/ipc.ts": "16 instances",
+      "typescript/vscode/lifecycle.ts": "2 instances"
     },
     "yaml/vscode_workflows": {
       "yaml/vscode_workflows/pr.yml": "1 instances"

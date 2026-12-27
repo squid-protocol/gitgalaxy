@@ -140,8 +140,8 @@ def test_the_named_steps_pass_the_check():
     [
         (("writes",), {}, "writes or defines something"),
         (("writes", "S1.PRC001", "dd"), "IN", "not a compared output"),
-        (("writes", "S1.PRC001", "dd"), "NOPE", "no earlier step"),
-        (("writes", "S1.PRC001", "step"), "report", "no earlier step"),
+        (("writes", "S1.PRC001", "dd"), "NOPE", "no other step"),
+        (("writes", "S1.PRC001", "step"), "report", "no other step"),
         (("starts", KSDS, "step"), "report", "no earlier step"),
         (("stubs",), {}, "is {'starts', 'writes', 'defines'}"),
     ],
@@ -216,3 +216,159 @@ def test_a_reader_may_take_an_idcams_cluster_with_its_own_alternate_keys():
 def test_any_other_feed_of_a_copied_file_is_refused(change):
     with pytest.raises(ej.Unsupported):
         _feed(**change)
+
+
+def _input_start(step=None, spec=None):
+    """A job whose first step's input DD is what the generated job finds (#12139)."""
+    cases = {"sort": {"datasets": {"SORTIN": spec or {"input": "in.txt", "reclen": 4}}}}
+    whole = {"starts": {"APP.TRANS": {"step": "sort", "dd": "SORTIN"}}, "writes": {}}
+    whole["writes"]["SRT"] = {"step": "sort", "dd": "SORTOUT", "dsn": "APP.WORK"}
+    cases["sort"]["datasets"]["SORTOUT"] = {"reclen": 4, "compare": True}
+    job = {"steps": [{"case": "sort", **(step or {})}, {"case": "report", "forged_job": {"whole_job": whole}}]}
+    return job, cases
+
+
+def test_an_input_start_is_the_records_the_reference_step_read(tmp_path):
+    job, cases = _input_start()
+    ej.check_whole_job(job, 1, cases)
+    staged = ej.stage_whole_job(job, 1, cases, {"sort": {"SORTOUT": b"bbbb"}}, tmp_path, {"sort": {"SORTIN": b"zzzz"}})
+    assert Path(staged["APP.TRANS"]).read_bytes() == b"zzzz"
+    with pytest.raises(ej.Unsupported, match="left no"):  # nothing read: never an empty or made-up file
+        ej.stage_whole_job(job, 1, cases, {}, tmp_path, {})
+
+
+def test_a_compared_output_that_is_missing_never_falls_back_to_the_input(tmp_path):
+    job, cases = _input_start(spec={"input": "in.txt", "reclen": 4, "compare": True})
+    with pytest.raises(ej.Unsupported, match="left no"):
+        ej.stage_whole_job(job, 1, cases, {}, tmp_path, {"sort": {"SORTIN": b"zzzz"}})
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"step": {"feeds": {"SORTIN": {"step": "x", "dd": "O"}}}}, "name the step that wrote it"),
+        ({"step": {"gdg_in": {"SORTIN": {"base": "B", "gen": 0}}}}, "name the step that wrote it"),
+        ({"spec": {"reclen": 4}}, "neither an input nor"),
+        ({"spec": {"input": "i", "reclen": 4, "organization": "indexed"}}, "sequential fixed-length"),
+        ({"spec": {"input": "i", "reclen": 4, "record_format": "V"}}, "sequential fixed-length"),
+    ],
+)
+def test_an_input_start_that_is_not_the_cases_own_records_is_refused(change, why):
+    with pytest.raises(ej.Unsupported, match=why):
+        ej.check_whole_job(*_input_start_args(change))
+
+
+def _input_start_args(change):
+    job, cases = _input_start(**change)
+    return job, 1, cases
+
+
+_TEMP = {**WHOLE, "writes": {"QTR.SRT010": {"step": "unload", "dd": "OUT", "dsn": "&&WORK"}}}
+
+
+def test_a_temporary_is_copied_out_as_the_job_ends_and_not_after():
+    before, after = java_side.whole_job_java({"job": "OVR", "whole_job": _TEMP})
+    key = java_side.job_step_key("QTR.SRT010")
+    assert f'keepTemporary("OVR", "QTR.SRT010", "&&WORK", "{key}");' in before
+    assert "keepWritten" not in after
+    helpers = java_side.kept_at_end_java({"whole_job": _TEMP}, [])
+    assert "registerJobExecutionListener" in helpers and '"_TEMP"' in helpers
+    assert java_side.kept_at_end_java({"whole_job": WHOLE}, []) == ""
+    bad = {**_TEMP, "writes": {"S1": {"step": "unload", "dd": "OUT", "dsn": '&&A"); evil("'}}}
+    with pytest.raises(SystemExit, match="not JCL step or data set names"):
+        java_side.whole_job_java({"job": "OVR", "whole_job": bad})
+
+
+def _forged(step, compare=True):
+    fj = {"job": "OVR", "step": step, "config": "OvrJobConfig", "dds": "DDS_QTR_RPT020"}
+    return {"name": "rpt", "forged_job": fj, "datasets": {"RPTOUT": {"compare": compare}}}
+
+
+def test_a_compared_output_the_jcl_spools_is_read_from_the_spool():
+    call, helpers = java_side.forged_job_parts(_forged("QTR.RPT020"))  # a proc's step name
+    assert '"QTR.RPT020"' in call
+    assert '"SYSOUT".equals(dd.kind()) && "RPTOUT".equals(dd.name())' in helpers
+    assert "void keepSpool(" in helpers and "mine.size() == 1" in helpers  # two spools of a name: neither is picked
+    assert "keepSpool" not in java_side.forged_job_parts(_forged("QTR.RPT020", compare=False))[1]
+
+
+@pytest.mark.parametrize("step", ['S2"); evil("', "QTR.", ".RPT020"])
+def test_a_step_name_that_is_not_a_jcl_step_is_refused(step):
+    with pytest.raises(SystemExit, match="are not names"):
+        java_side.forged_job_parts(_forged(step))
+
+
+# ---- a launch that starts before the job's last steps (#12139) ----
+def _later(codes=b"RPT RC=0\nERR BYPASSED\n", wrote=b"aaaa", rc=0, later=True):
+    """LOAD is the launch (case `load`); RPT writes after it (case `rpt`); ERR is the IF's ELSE branch."""
+    cases = {"load": {"datasets": {}}, "rpt": {"datasets": {"OUT": {"reclen": 4, "compare": True}}}}
+    fj = {"step": "LOAD", "whole_job": {"starts": {}, "writes": {"RPT": {"step": "rpt", "dd": "OUT", "dsn": "*"}}}}
+    job = {"steps": [{"case": "load", "forged_job": fj}, {"case": "rpt"}], "jcl_ifs": [("LOAD", 0, ["RPT"], ["ERR"])]}
+    ej.check_whole_job(job, 0, cases)
+    report = {"steps": [{"case": "load", "return_code": {"cobol": rc}}, {"case": "rpt", "rc": 0}]}
+    java = {java_side.JOB_STEP_CODES: codes, java_side.job_step_key("RPT"): wrote}
+    return ej.compare_whole_job(job, 0, cases, {"rpt": {"OUT": b"aaaa"}}, report, java, later=later)
+
+
+def test_a_later_step_and_the_bypassed_branch_are_judged_after_the_chain():
+    assert _later(later=False) == {}  # nothing to hold them to before the reference side ran them
+    got = _later()
+    assert got["RPT"]["ok"] and got["ERR"]["ok"] and got["ERR"]["return_code"]["java"] == "BYPASSED"
+
+
+@pytest.mark.parametrize(
+    "change, bad",
+    [
+        ({"wrote": b"bbbb"}, "RPT"),
+        ({"codes": b"RPT RC=0\nERR RC=0\n"}, "ERR"),  # the job ran the branch IBM bypasses
+        ({"codes": b"RPT RC=0\n"}, "ERR"),
+        ({"rc": 4}, "RPT"),  # the IF is false, so IBM bypasses the THEN step the case names
+    ],
+)
+def test_a_wrong_later_step_or_branch_is_a_difference(change, bad):
+    assert not _later(**change)[bad]["ok"]
+
+
+def test_an_if_with_no_reference_return_code_is_not_ok():
+    got = _later(rc=None)
+    assert not got["LOAD"]["ok"] and "no reference return code" in got["LOAD"]["stopped"]
+
+
+def test_the_decks_if_blocks_are_read():
+    deck = "//J JOB\n//A EXEC PGM=X\n// IF (A.RC = 0) THEN\n//B EXEC PGM=Y\n// ELSE\n//C EXEC PGM=Z\n// ENDIF\n"
+    assert ej.jcl_ifs(deck) == [("A", 0, ["B"], ["C"])]
+
+
+@pytest.mark.parametrize(
+    "deck, why",
+    [
+        ("// IF (A.RC > 0) THEN\n// ENDIF\n", "only `step.RC = n`"),
+        ("// IF (A.RC = 0) THEN\n// IF (B.RC = 0) THEN\n// ENDIF\n// ENDIF\n", "nested IF"),
+        ("// ELSE\n", "with no IF"),
+        ("// IF (A.RC = 0) THEN\n", "no complete IF"),
+        ("//A EXEC PGM=X\n", "no complete IF"),
+        ("// INCLUDE MEMBER=M\n", "INCLUDE"),
+    ],
+)
+def test_any_other_if_is_refused(deck, why):
+    with pytest.raises(ej.Unsupported, match=why):
+        ej.jcl_ifs("//J JOB\n" + deck)
+
+
+def test_the_other_program_steps_of_a_launch_bring_their_ports(monkeypatch, tmp_path):
+    monkeypatch.setattr(ej, "det_port_dir", lambda name, case, corpus, work: tmp_path / name if name == "det" else None)
+    monkeypatch.setattr(ej, "has_committed_port", lambda name, case: name == "hand")
+    writes = {s: {"step": n} for s, n in [("A", "det"), ("B", "hand"), ("C", "sort"), ("D", "load")]}
+    step = {"case": "load", "forged_job": {"whole_job": {"writes": writes}}}
+    cases = {n: {} for n in ("det", "hand", "sort", "load")}
+    got = ej.launched_ports(step, cases, tmp_path, tmp_path)
+    assert got == [str(tmp_path / "det"), str(ej.JOBS.parent / "hand" / "port")]
+
+
+def test_a_step_output_is_copied_before_a_later_step_deletes_it_and_a_spool_is_read():
+    writes = {**_TEMP["writes"], "RPT": {"step": "report", "dd": "RPTOUT", "dsn": "*"}}
+    before, after = java_side.whole_job_java({"job": "OVR", "whole_job": {**_TEMP, "writes": writes}})
+    assert f'keepSpool("OVR", "RPTOUT", out.resolve("{java_side.job_step_key("RPT")}"));' in before
+    assert "keepWritten" not in after  # a spool is no data set
+    helpers = java_side.kept_at_end_java({"whole_job": _TEMP}, [])
+    assert "registerStepExecutionListener" in helpers

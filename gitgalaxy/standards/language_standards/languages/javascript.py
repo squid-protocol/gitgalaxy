@@ -113,10 +113,11 @@ _LVALUE = (
 )
 
 # #12170: Web Locks, `Atomics` and the lock libraries' calls; a variable or type named `lock` / `mutex` and one being created are not
-# sites (owner ruling 2026-12-26). `release()` is what `await mutex.acquire()` returns. Shared with TypeScript.
+# sites (owner ruling 2026-12-26). `release()` is what `await mutex.acquire()` returns;
+# `mutex.locked(async () => ..)` runs its argument under the lock (`locked()` only asks). Shared with TypeScript.
 _JS_SYNC_CALLS = (
     r"\bAtomics\.(?!isLockFree\b)\w+[ \t]*\(|\bnavigator\.locks\.request[ \t]*\(|\.[ \t]*(?:lock|unlock|tryLock|runExclusive|waitForUnlock)[ \t]*\("
-    r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w{0,40}\.(?:acquire|tryAcquire|release)[ \t]*\(|(?<![\w.$])(?<!function )release[ \t]*\([ \t]*\)(?![ \t]*[:{])"
+    r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w{0,40}\.(?:(?:acquire|tryAcquire|release)[ \t]*\(|locked[ \t]*\((?![ \t]*\)))|(?<![\w.$])(?<!function )release[ \t]*\([ \t]*\)(?![ \t]*[:{])"
 )
 
 # #12170: releases that name their resource: timers and frames, an observer or connection, an object URL, browser storage, a subscription
@@ -126,6 +127,42 @@ _JS_RELEASE_CALLS = (
     r"|\.[ \t]*(?:disconnect|unsubscribe|removeListener|removeAllListeners)[ \t]*\(|\bURL\.revokeObjectURL[ \t]*\(|\bindexedDB\.deleteDatabase[ \t]*\(|[pP]ool\w{0,20}\.end[ \t]*\(|\b(?:local|session)Storage\.(?:removeItem|clear)[ \t]*\("
     r"|^[ \t]*(?:await[ \t]+)?using[ \t]+[\w$]+[ \t]*=|\bfinally\b|\b(?:fs|fsp|fse|promises)\.(?:rm|remove)\s*\("
 )
+
+# #12170: shared with typescript. `re.exec(` and `$.fork(` are methods, so a bare call or a child_process receiver is needed.
+_JS_RISK = (
+    r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort|kill|dlopen|reallyExit)|execSync|new\s+Function|importScripts)\b"
+    r"|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|\.insertAdjacentHTML[ \t]*\(|(?:^|[;{}])[ \t]*debugger\b"
+    r"|(?<![\w$.])(?<!function )(?:exec|execFile|execFileSync|spawn|spawnSync)[ \t]*\(|(?:child_?[pP]rocess|\bcp)\.(?:exec|execFile|execFileSync|spawn|spawnSync|fork)[ \t]*\("
+    r"|\bvm\.(?:runIn\w{1,20}|compileFunction)[ \t]*\(|\bnew[ \t]+vm\.(?:Script|SourceTextModule)\b"
+    r"|\bWebAssembly\.(?:instantiate|compile)(?:Streaming)?[ \t]*\(|\bnew[ \t]+WebAssembly\.(?:Module|Instance)\b"
+    r"|\.(?:flushall|flushAll|flushdb|flushDb|flushDB|dropDatabase)[ \t]*\("
+)
+
+# #12170: shared with typescript.
+_JS_REFLECTION = (
+    r"\b(?:arguments\.|prototype|__proto__|Proxy"
+    r"|Object\.(?:defineProperty|defineProperties|getOwnPropertyNames|getOwnPropertySymbols|getOwnPropertyDescriptors?|getPrototypeOf|setPrototypeOf)"
+    r"|Reflect\.[A-Za-z]+)\b|\.(?:bind|call|apply)\("
+)
+
+_JS_CONCURRENCY = (
+    # #12170: the site that starts, schedules or awaits work. A type name (`Promise<T>`, `x instanceof Promise`) does none of it.
+    r"\b(?:async|await|requestAnimationFrame|requestIdleCallback|setImmediate|setTimeout|setInterval|queueMicrotask|postMessage)\b"
+    r"|\bnew[ \t]+(?:Promise|(?:Shared)?Worker)\b|\bPromise\.(?:all|allSettled|any|race|resolve|reject|withResolvers|try)\b"
+    r"|\.then\(|\.catch\("
+)
+_JS_LISTENERS = (
+    # #12170: a handler property (`socket.onmessage = fn`; `= null` takes one away), an observer started, a queue consumer
+    r"|\.on(?!ly\b|ce\b|line\b)[a-z]{3,24}[ \t]*=(?!=)(?![ \t]*(?:null|undefined)\b)"
+    r"|\.observe[ \t]*\((?![^()\n]*\)[ \t]*\{)|\.consume[ \t]*\([^()\n]{1,120},"
+)
+_JS_TEST_SKIPS = (
+    # #12170: the other skip forms of Jest, Vitest, Mocha, Playwright and node:test (`{ skip: .. }` only as a test's option)
+    r"|\b(?:test|it|describe|suite|context|specify)(?:\.\w{1,20})?\.(?:skip|skipIf|runIf|fixme)\b(?![ \t]*=)|\b(?:xtest|xcontext|xspecify)\b"
+    r"|\b(?:t|ctx|this)\.skip[ \t]*\("
+    r"|\b(?:test|it|describe)\([^\n{}]{0,200},[ \t]*\{[ \t]*skip[ \t]*:(?![ \t]*false\b)"
+)
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -411,8 +448,9 @@ DEFINITION: dict[str, Any] = {
         # Catastrophic vulnerabilities. EXCLUDES console.log (print_hits) and TODO (debt).
         # #2878 contract C2: innerHTML/outerHTML count as the assignment sink, not a read or a
         # method named innerHTML; `debugger` is the statement, not `'./debugger'`; C5 alert is output.
+        # #12170: see `_JS_RISK`.
         "high_risk_execution": re.compile(
-            r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort)|execSync|new\s+Function)\b|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|(?:^|[;{}])[ \t]*debugger\b",
+            _JS_RISK,
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -540,9 +578,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
-        "concurrency": re.compile(
-            r"\b(async|await|Promise|requestAnimationFrame|setImmediate|setTimeout|setInterval|queueMicrotask|Worker|postMessage)\b|\.then\(|\.catch\("
-        ),
+        "concurrency": re.compile(_JS_CONCURRENCY),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r'<[A-Z]\w+|className=|use(?:State|Effect|Context|Reducer|Ref|Memo|Callback|Transition)|props\.|this\.state|document\.(?:getElementById|querySelector|addEventListener)|["\']use\s+(?:client|server)["\']'
@@ -583,13 +619,8 @@ DEFINITION: dict[str, Any] = {
         "hardware_bridge": JS_HARDWARE_BRIDGE,
         "cryptography": JS_CRYPTOGRAPHY,
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
-        "reflection_metaprogramming": re.compile(
-            # #9855: the introspection calls (`getOwnPropertyNames`, `getPrototypeOf`, `setPrototypeOf`, descriptors).
-            # #9856: `Reflect.apply(...)` is ONE call: the `Reflect.<fn>` arm swallows its `.apply(`.
-            r"\b(?:arguments\.|prototype|__proto__|Proxy"
-            r"|Object\.(?:defineProperty|defineProperties|getOwnPropertyNames|getOwnPropertyDescriptors?|getPrototypeOf|setPrototypeOf)"
-            r"|Reflect\.[A-Za-z]+)\b|\.(?:bind|call|apply)\("
-        ),
+        # #12170: see `_JS_REFLECTION`.
+        "reflection_metaprogramming": re.compile(_JS_REFLECTION),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": JS_LLM_API,
         "llm_orchestrator": JS_LLM_ORCHESTRATOR,
@@ -793,9 +824,10 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\.(?:once|addListener|prependListener|prependOnceListener)[ \t]*\("
             + _NOT_DECL_OPENED
+            + _JS_LISTENERS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b"),
+        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe)\b" + _JS_TEST_SKIPS),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
         "lazy_evaluation": re.compile(r"\b(yield|yield\s*\*|function\s*\*)\b"),
         # #4108: tf.js spells its products camelCase (`tf.matMul`, `batchMatMul`, `einsum`, `outerProduct`).

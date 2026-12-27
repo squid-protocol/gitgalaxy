@@ -211,7 +211,7 @@ _APEX_SIMPLE_CASES = [
     ),  # #2878 C6: emptyRecycleBin is high_risk_execution's alone
     ("encapsulation", "private Integer x;", "public Integer x;"),
     ("listeners", "trigger MyTrigger on Account (before insert) {", "public class Foo {"),
-    ("test_skip", "Test.setMock(HttpCalloutMock.class, mock);", "Integer x = 1;"),
+    ("test_skip", "@SuppressWarnings('PMD')", "Test.setMock(HttpCalloutMock.class, mock);"),
 ]
 
 
@@ -222,6 +222,13 @@ def test_apex_signature_positive_and_negative(signature, positive, negative):
     assert pattern.search(positive), f"apex {signature!r} failed to match its own documented positive case"
     if negative is not None:
         assert not pattern.search(negative), f"apex {signature!r} incorrectly matched an excluded case: {negative!r}"
+
+
+@pytest.mark.parametrize("prefix", ["'', ", '"", ', "null, ", "null,\n    "])
+def test_apex_dependency_capture_skips_an_empty_namespace(prefix):
+    """#10715: `Type.forName('', 'Helper')` names Helper, not the empty string before it."""
+    m = APEX_RULES["_dependency_capture"].search(f"Type.forName({prefix}'Helper')")
+    assert m and next(g for g in m.groups() if g) == "Helper"
 
 
 def test_apex_dependency_capture_extracts_type_and_namespace():

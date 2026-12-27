@@ -126,6 +126,19 @@
    ]
   },
   {
+   "id": "57e4765f26",
+   "op": "CON",
+   "line": 114,
+   "before": "private final Field f83_PA_AUTH_ORIG_DATE = Field.alphanumeric(s_DFHCOMMAREA, 28, 6, false);",
+   "after": "private final Field f83_PA_AUTH_ORIG_DATE = Field.alphanumeric(s_DFHCOMMAREA, 28, 7, false);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-ORIG-DATE is read only by reference modification at positions 1-2, 3-4 and 5-6, so a seventh byte on the Field is never read",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
+   ]
+  },
+  {
    "id": "9476636397",
    "op": "CON",
    "line": 123,
@@ -161,6 +174,19 @@
     "dto-remove-wide",
     "dto-update-fails",
     "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "9763285a37",
+   "op": "CON",
+   "line": 132,
+   "before": "private final Field f102_PA_MERCHANT_STATE = Field.alphanumeric(s_DFHCOMMAREA, 167, 2, false);",
+   "after": "private final Field f102_PA_MERCHANT_STATE = Field.alphanumeric(s_DFHCOMMAREA, 167, 3, false);",
+   "verdict": "equivalent",
+   "reason": "the only use of the 3-byte Field is the MOVE to the 2-byte MERCHANT-STATE host variable, which cuts the third byte",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
    ]
   },
   {
@@ -288,6 +314,18 @@
    ]
   },
   {
+   "id": "065e7b5fc8",
+   "op": "DEL",
+   "line": 244,
+   "before": "f52_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 50, 6, false), CS);",
+   "after": "/* f52_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 50, 6, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f52_MESSAGE_TYPE reads a host variable back after a statement writes it, and no statement of COPAUS2C writes MESSAGE-TYPE: nothing calls the method",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "5dfc046cf3",
    "op": "DEL",
    "line": 264,
@@ -307,6 +345,18 @@
    "after": "/* fill_Copaus2cDfhcommarea(d, s, base); */",
    "verdict": "unreachable",
    "reason": "out_Copaus2cDfhcommarea() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "212fb21adf",
+   "op": "DEL",
+   "line": 288,
+   "before": "f56_AUTH_RESP_REASON = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 70, 4, false), CS);",
+   "after": "/* f56_AUTH_RESP_REASON = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 70, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "no statement of the program sets AUTH-RESP-REASON from the database, so its read-back method unpack_f56 has no caller",
    "tried": [
     "no-entry-path"
    ]
@@ -345,6 +395,18 @@
    "reason": "f116_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d882006b72",
+   "op": "CON",
+   "line": 338,
+   "before": "Cobol.putBinary(Field.binary(s_DCLAUTHFRDS, 101, 4, 0, true, false), f62_POS_ENTRY_MODE);",
+   "after": "Cobol.putBinary(Field.binary(s_DCLAUTHFRDS, 101, 4, 1, true, false), f62_POS_ENTRY_MODE);",
+   "verdict": "equivalent",
+   "reason": "putBinary stores the long into the 2 bytes at offset 101 whatever digit count the Field declares, and both counts give 2 bytes",
+   "tried": [
+    "runtime-identical"
    ]
   },
   {
@@ -408,6 +470,19 @@
    ]
   },
   {
+   "id": "e0461cb922",
+   "op": "CON",
+   "line": 361,
+   "before": "return Field.binary(s_DCLAUTHFRDS, 118, 4, 0, true, false);",
+   "after": "return Field.binary(s_DCLAUTHFRDS, 119, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "the Field returned one byte late reads X'0016' low byte and the first name byte, at least 5632, which varcharIn clamps to the 22-byte text: the same length 22 the program always sets",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
+   ]
+  },
+  {
    "id": "1f58a180f5",
    "op": "DEL",
    "line": 363,
@@ -427,6 +502,43 @@
    "after": "/* f65_MERCHANT_NAME_LEN = Cobol.num(Field.binary(s_DCLAUTHFRDS, 118, 4, 0, true, false), CS).longValue(); */",
    "verdict": "unreachable",
    "reason": "the line is in the unpack of host variable MERCHANT-NAME-LEN, which nothing in the program calls: MERCHANT-NAME-LEN is only moved into and packed for the INSERT / UPDATE, never read back from DCLAUTHFRDS",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e65fb96540",
+   "op": "CON",
+   "line": 377,
+   "before": "f66_MERCHANT_NAME_TEXT = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 120, 22, false), CS);",
+   "after": "f66_MERCHANT_NAME_TEXT = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 120, 23, false), CS);",
+   "verdict": "unreachable",
+   "reason": "MERCHANT-NAME-TEXT is only sent to Db2 by the INSERT, never fetched: unpack_f66 has no caller",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e1f740a194",
+   "op": "CON",
+   "line": 393,
+   "before": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 155, 2, false), f68_MERCHANT_STATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 155, 3, false), f68_MERCHANT_STATE, CS);",
+   "verdict": "equivalent",
+   "reason": "the third byte written lands on the first byte of MERCHANT-ZIP, which pack_f69 rewrites before the INSERT reads it; merchantState is still returned as 2 bytes",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
+   ]
+  },
+  {
+   "id": "178dc2495b",
+   "op": "CON",
+   "line": 399,
+   "before": "f68_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 155, 2, false), CS);",
+   "after": "f68_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 156, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "the port calls unpack_f68_MERCHANT_STATE from nowhere, as COPAUS2C has no SELECT or FETCH into the host variable",
    "tried": [
     "no-entry-path"
    ]
@@ -503,6 +615,32 @@
    ]
   },
   {
+   "id": "62d4e9fc14",
+   "op": "CON",
+   "line": 497,
+   "before": "Cobol.move(d.getPaCardExpiryDate() == null ? \"\" : d.getPaCardExpiryDate(), Field.alphanumeric(s, base + 60, 4, false), CS);",
+   "after": "Cobol.move(d.getPaCardExpiryDate() == null ? \"\" : d.getPaCardExpiryDate(), Field.alphanumeric(s, base + 60, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "a fifth expiry-date byte lands at offset 64, where the next MOVE writes all 6 bytes of PA-MESSAGE-TYPE over it",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
+   ]
+  },
+  {
+   "id": "52aca4712d",
+   "op": "CON",
+   "line": 504,
+   "before": "Cobol.move(d.getPaTransactionAmt() == null ? BigDecimal.ZERO : new BigDecimal(d.getPaTransactionAmt().toString()), Field.packed(s, base + 94, 12, 2, true), CS);",
+   "after": "Cobol.move(d.getPaTransactionAmt() == null ? BigDecimal.ZERO : new BigDecimal(d.getPaTransactionAmt().toString()), Field.packed(s, base + 94, 13, 2, true), CS);",
+   "verdict": "harness-gap",
+   "reason": "a typed caller passing PA-APPROVED-AMT with 11 integer digits keeps the high digit in the pad nibble under the mutant and gets it back in the DTO; a numeric DTO value wider than its PIC cannot be given to the proof",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
+   ]
+  },
+  {
    "id": "5580bbbb04",
    "op": "CON",
    "line": 504,
@@ -514,6 +652,19 @@
     "probe-full",
     "probe-no-aid",
     "probe-no-amt"
+   ]
+  },
+  {
+   "id": "c94664431f",
+   "op": "CON",
+   "line": 512,
+   "before": "Cobol.move(d.getPaMerchantState() == null ? \"\" : d.getPaMerchantState(), Field.alphanumeric(s, base + 167, 2, false), CS);",
+   "after": "Cobol.move(d.getPaMerchantState() == null ? \"\" : d.getPaMerchantState(), Field.alphanumeric(s, base + 167, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "a third state byte lands at offset 169, where the next MOVE writes all 9 bytes of PA-MERCHANT-ZIP over it",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
    ]
   },
   {
@@ -542,6 +693,19 @@
     "probe-full",
     "probe-no-aid",
     "probe-no-amt"
+   ]
+  },
+  {
+   "id": "cf153c7262",
+   "op": "AOR",
+   "line": 524,
+   "before": "d.setWsAcctId(Cobol.num(Field.zoned(s, base + 0, 11, 0, false, false, false), CS).longValue());",
+   "after": "d.setWsAcctId(Cobol.num(Field.zoned(s, base - 0, 11, 0, false, false, false), CS).longValue());",
+   "verdict": "equivalent",
+   "reason": "base + 0 and base - 0 are the same offset",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
    ]
   },
   {
@@ -594,6 +758,19 @@
     "probe-full",
     "probe-no-aid",
     "probe-no-amt"
+   ]
+  },
+  {
+   "id": "c20ec7aca2",
+   "op": "CON",
+   "line": 539,
+   "before": "d.setPaTransactionAmt(Cobol.num(Field.packed(s, base + 94, 12, 2, true), CS));",
+   "after": "d.setPaTransactionAmt(Cobol.num(Field.packed(s, base + 94, 13, 2, true), CS));",
+   "verdict": "equivalent",
+   "reason": "12 and 13 digit packed fields are both 7 bytes, and the packed read takes every digit nibble of those 7 bytes whatever the declared digit count",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
    ]
   },
   {
@@ -738,6 +915,18 @@
    ]
   },
   {
+   "id": "819cad3aef",
+   "op": "DEL",
+   "line": 583,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "the mutated initial EIB image is overwritten by a store in each method before any read of the block",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
    "id": "9b9a3918d0",
    "op": "DEL",
    "line": 587,
@@ -812,6 +1001,18 @@
    "after": "Cobol.store(f115_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
    "reason": "EIBDATE is computed differently, but COPAUS2C never reads EIBDATE (its report date comes from ASKTIME / FORMATTIME) and DFHEIBLK is not returned to the caller",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f4a1896b69",
+   "op": "DEL",
+   "line": 647,
+   "before": "Cobol.store(f117_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f117_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTASKN is stored and never read by the program, and it shares its bytes with no EIB item that is read",
    "tried": [
     "eib-resp-unread"
    ]
@@ -928,6 +1129,18 @@
    ]
   },
   {
+   "id": "98cc064374",
+   "op": "DEL",
+   "line": 745,
+   "before": "Cobol.store(f142_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f142_EIBRESP, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "COPAUS2C never tests EIBRESP: the field is only stored into and no other EIB item overlaps it",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "f410cc3753",
    "op": "CON",
    "line": 747,
@@ -944,6 +1157,19 @@
     "dto-remove-wide",
     "dto-update-fails",
     "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "b054cf7d86",
+   "op": "CON",
+   "line": 785,
+   "before": "f57_PROCESSING_CODE = Cobol.moveText(f93_PA_PROCESSING_CODE, 6, CS);",
+   "after": "f57_PROCESSING_CODE = Cobol.moveText(f93_PA_PROCESSING_CODE, 7, CS);",
+   "verdict": "equivalent",
+   "reason": "PROCESSING-CODE is only packed into its 6 bytes: a 7-character value from the 6-digit source is cut back to the same 6 characters",
+   "tried": [
+    "dto-long-tails",
+    "dto-no-fraud-report-date"
    ]
   }
  ]

@@ -295,3 +295,22 @@ def test_a_member_written_by_an_abending_step_still_passes_the_temporary_pds_on(
     answers, temps = _run(text, "J", {"A": {"abend": "S0C7"}, "B": {"rc": 0}})
     assert answers["B.I"] == {"datasets": ["&&LIB(ONE)"]}
     assert temps["&&LIB"] == {"created_by": "A.O", "received_by": ["B.I"], "deleted_after": "B"}
+
+
+@pytest.mark.parametrize("operand", ["*", "DATA"])
+def test_a_lone_in_stream_dd_is_answered_as_in_stream(operand):
+    # #10086: JCL Reference, DD * / DD DATA: an input data set of the step, not an omitted DD
+    text = f"//J JOB 1\n//S1 EXEC PGM=POSTIT\n//INFILE DD {operand}\nA\n/*\n//SYSIN DD *\nB\n/*\n"
+    answers, temps = _run(text, "J", {"S1": {"rc": 0}})
+    assert answers == {"S1.INFILE": {"instream": True}, "S1.SYSIN": {"instream": True}} and temps == {}
+
+
+def test_a_bypassed_steps_in_stream_dd_has_no_answer():
+    text = "//J JOB 1\n//S1 EXEC PGM=POSTIT\n//S2 EXEC PGM=POSTIT,COND=(0,LE)\n//SYSIN DD *\nB\n/*\n"
+    assert "S2.SYSIN" not in _run(text, "J", {"S1": {"rc": 0}})[0]
+
+
+def test_an_in_stream_member_of_a_concatenation_is_still_refused():
+    text = "//J JOB 1\n//S1 EXEC PGM=POSTIT\n//IN DD DSN=A.B,DISP=SHR\n//  DD *\nB\n/*\n"
+    with pytest.raises(JclDataflowRefused, match="names no dataset"):
+        _run(text, "J", {"S1": {"rc": 0}})

@@ -23,7 +23,18 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
-from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_RELEASE_CALLS, _C_STATE_MUTATION, _C_SYNC_CALLS
+from .c import (
+    _C_CONCURRENCY_CALLS,
+    _C_CONVERSION_GUARD,
+    _C_CONVERSIONS,
+    _C_LISTENER_CALLS,
+    _C_REFLECTION_CALLS,
+    _C_RELEASE_CALLS,
+    _C_RISK_CALLS,
+    _C_STATE_MUTATION,
+    _C_SYNC_CALLS,
+    _C_TEST_SKIPS,
+)
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
 _CPP_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
@@ -593,7 +604,12 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C2: call form -- Godot's `bool exit = false; exit = true;` is an
         # identifier, `"Thread exit status"` is prose; C5 memcpy/memset are memory primitives,
         # not a danger family; setjmp is the landing point, longjmp the site.
-        "high_risk_execution": re.compile(r"\b(?:system|abort|exit|_Exit|quick_exit|std::terminate|longjmp)\s*\("),
+        # #12170: the C calls plus the C++ and Qt forms.
+        "high_risk_execution": re.compile(
+            _C_RISK_CALLS
+            + r"|\bstd::terminate[ \t]*\(|\b(?:boost::process|bp)::(?:system|child|spawn)\b|(?:\.|->)(?:flushdb|flushall)[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
+            r"|(?<!\w)(?:[pP]roc|[pP]rocess|m_process)(?:\.|->)(?:start|startDetached|startCommand|kill|terminate)[ \t]*\("
+        ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
             r"\b(std::fstream|std::ifstream|std::ofstream|std::filesystem|fopen|fread|fwrite|socket|recv|send|asio::|curl_easy_perform|std::cin)\b"
@@ -687,7 +703,14 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(std::thread|std::jthread|std::mutex|std::future|std::promise|std::async|std::latch|std::barrier|std::condition_variable|std::semaphore|co_await|std::coroutine_handle)\b"
+            # #12170: starting, scheduling or awaiting work, not a type in a signature. `std::mutex` and the other primitives are
+            # `sync_locks`'.
+            r"\bco_await\b|\bstd::j?thread\s{0,20}(?:\w{1,60}\s{0,20})?[({]|\bstd::async\b\s{0,20}[<(]"
+            r"|\bstd::(?:packaged_task|promise)\s{0,20}<[^;{}]{1,120}>\s{0,20}\w{0,60}\s{0,20}[;({]"
+            r"|\bstd::execution::par(?:_unseq)?\b|\basio::(?:post|dispatch|defer|co_spawn)\s{0,20}\(|\btbb::parallel_\w{1,20}"
+            r"|\bQTimer::singleShot\s{0,20}\(|\bQtConcurrent::\w{1,30}\s{0,20}\("
+            r"|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)(?:\.|->)join\s{0,20}\(\s{0,20}\)|[fF]ut(?:ure)?\w{0,20}(?:\.|->)(?:get|wait)\s{0,20}\(\s{0,20}\)|"
+            + _C_CONCURRENCY_CALLS
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX (Rule 9): `slots:`/`signals:` end in `:` (non-word) but
@@ -749,10 +772,10 @@ DEFINITION: dict[str, Any] = {
         # non-word, so no boundary transition ever occurs and this
         # alternative could never fire. Pulled out with only a leading
         # `\b`.
+        # #12170: compile-time features (`decltype`, `if constexpr`) are not sites and `#define` is `macros`' (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
-            r"\b(?:if\s+constexpr|if\s+consteval|std::enable_if|std::is_same|std::any_cast|std::bit_cast|decltype)\b|\bsizeof\.\.\.|#define\s+["
-            + ID_START
-            + r"]"
+            _C_REFLECTION_CALLS
+            + r"|\btypeid[ \t]*\(|\b(?:abi::)?__cxa_demangle[ \t]*\(|\bQMetaObject::\w{1,30}[ \t]*\(|(?:->|\.)metaObject\(\)|(?:->|\.)(?:setProperty[ \t]*\(|property[ \t]*\([ \t]*\")|\bstd::stacktrace::current[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(
@@ -1006,17 +1029,29 @@ DEFINITION: dict[str, Any] = {
         # Removed the trailing `\b`; the literal `:` is already
         # unambiguous.
         # #2766: `internal:` removed -- not a C++ access label.
-        "encapsulation": re.compile(r"\b(?:private|protected):"),
+        # #11125: a `static` at column 0 is at namespace scope, with internal linkage (the C rule's case). An
+        # indented `static` is left out: it is mostly a class member or a local, neither of which hides a name.
+        "encapsulation": re.compile(r"\b(?:private|protected):|^static\b", re.M),
         # 48. listeners (Event Listeners / Observers)
         # #2899: `on` and `callback` anchored to their call form -- bare, they matched
         # prose in strings and ordinary identifiers.
-        "listeners": re.compile(r"\bon\s*\(|\bcallback\s*\(|\b(addEventListener|subscribe|connect|handler)\b"),
+        "listeners": re.compile(  # #12170: a registration call. A bare `handler` / `callback` / `connect` is a name, and `connect(fd, addr, len)` opens a socket.
+            r"(?:\.|->)(?:on|once|addEventListener|[sS]ubscribe|installEventFilter|async_wait)\s{0,20}\("
+            r"|\bconnect\s{0,20}\([^;{}]{0,300}?(?:\bSIGNAL\s{0,20}\(|\bSLOT\s{0,20}\(|&\s{0,5}[A-Za-z_]\w{0,60}::)"
+            r"|\.connect\s{0,20}\(\s{0,20}(?:\[|&|(?:boost|std)::bind)|" + _C_LISTENER_CALLS
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (Rule 10): `mock\(`/`fake\(` end in a literal `(` but
         # shared a trailing `\b` with word-ending siblings -- broke on
         # the truly-empty-argument call form (`mock()`), same shape
         # already found and fixed in C (#773).
-        "test_skip": re.compile(r"\b(?:GTEST_SKIP|test\.skip|it\.skip)\b|mock\(|fake\("),
+        "test_skip": re.compile(
+            r"\b(?:GTEST_SKIP|test\.skip|it\.skip)\b"
+            + _C_TEST_SKIPS
+            # GoogleTest's DISABLED_ names, Catch2's SKIP and hidden tags, Boost.Test, doctest, Qt Test
+            + r"|\b(?:TYPED_)?TEST(?:_[FP])?[ \t]*\([^()]{0,200}\bDISABLED_\w|\b(?:SKIP|QSKIP)[ \t]*\("
+            r"|\bTEST_CASE[ \t]*\([^()\n]{0,200}\"\[\.|\bunit_test::disabled\b|\bdoctest::skip\b"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C++ Specifics) ---
         # auth_middleware (#3004): c's PAM/POSIX/Win32 vocabulary verbatim plus
         # the jwt-cpp verification calls.

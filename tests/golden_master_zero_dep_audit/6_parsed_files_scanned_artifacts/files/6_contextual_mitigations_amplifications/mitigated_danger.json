@@ -209,8 +209,8 @@
       "rust/tokio/tokio_mpsc_bounded.rs": "2 instances"
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_instance.rs": "3 instances",
-      "rust/wasmtime/wasmtime_ir_instructions.rs": "1 instances",
+      "rust/wasmtime/wasmtime_instance.rs": "5 instances",
+      "rust/wasmtime/wasmtime_ir_instructions.rs": "3 instances",
       "rust/wasmtime/wasmtime_pulley_interp.rs": "7 instances"
     },
     "shell/kubernetes": {

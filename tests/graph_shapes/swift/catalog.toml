@@ -516,3 +516,36 @@ observed = []
 "Sources/Main.swift" = "class Main {\n    let h: Motor\n    init(h: Motor) { self.h = h }\n    func go() { h.inst() }\n}\n"
 "Sources/Engine.swift" = "class Engine {\n    func inst() {}\n}\n"
 "Sources/Motor.swift" = "class Motor {\n    func inst() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-041"
+kind = "call"
+title = "a bare call in a computed property is dropped, the one in a method still links"
+shape = "call:name+in-accessor"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:other"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    var size: Int {\n        make()\n    }\n    func go() {\n        other()\n    }\n}\n"
+"Sources/Helper.swift" = "func make() -> Int { return 1 }\nfunc other() {}\n"
+
+[[case]]
+id = "CALL-SW-042"
+kind = "call"
+title = "a receiver call with a trailing closure links the static method"
+shape = "call:selector+trailing-closure"
+status = "supported"
+expect = ["Sources/Main.swift:<module> -> Sources/Helper.swift:run"]
+[case.files]
+"Sources/Main.swift" = "Helper.run { }\n"
+"Sources/Helper.swift" = "public struct Helper {\n    public static func run(_ body: () -> Void) { body() }\n}\n"
+
+[[case]]
+id = "CALL-SW-043"
+kind = "call"
+title = "a call of a subscripted closure draws nothing, the call around it links"
+shape = "call:other+in-lambda"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:run"]
+[case.files]
+"Sources/Main.swift" = "func go() {\n    run { table[0]() }\n}\n"
+"Sources/Helper.swift" = "func run(_ body: () -> Void) { body() }\nfunc table() {}\n"

@@ -121,6 +121,10 @@ One row per DFHLS2WS / DFHLS2JS (provider) or DFHWS2LS / DFHJS2LS (requester) st
 
 One row per extracted dispatch-role evidence site on a code file (`role`: `host` | `delegated` | `guest`; `kind`: `event_demux_loop` | `custom_queue_drain` | `tick_step_loop` | `defined_yield_point` | `runtime_delegation` | `handler_registration` | `runtime_async`; `construct`, optional `runtime` name for delegated sites, and `line_number`). Per-file, cascade-deleted with `file_data`, restored on delta scans. Repo-level classification (`guest` / `host` / `mixed`, naming host components, delegated runtimes, and the delegation caveat) is stored in `repo_data.dispatch_role` and `repo_data.dispatch_role_summary`.
 
+### Time-blindness grade columns (`#11524`)
+
+Per-file grades (`unexposed` / `blind` / `blind (runtime defaults unread)` / `edge-aware` / `partial` / `bounded`) are persisted on `file_data.time_blindness_grade`; repo-level grade and auditable JSON summary (naming unbounded files, unbounded entry points, recognized default-deadline runtimes, and caveats) are persisted on `repo_data.time_blindness_grade` and `repo_data.time_blindness_summary`.
+
 ### `job_submit_data` — internal-reader job submission (#3448)
 
 One row per COBOL literal `//NAME JOB` / `//STEP EXEC` card or JCL DD routed to `SYSOUT=(x,INTRDR)`: `kind` (`JOB` / `EXEC` / `INTRDR`), `step_name`, `submit_name` (the `name` payload key), `target_kind` (`PROC` / `PGM` / `DSN`), `target` and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.

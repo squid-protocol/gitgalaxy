@@ -96,6 +96,9 @@
 # serialise, spawn_detached, collect, cancel, step_guard) mapped losslessly
 # from CICS/JCL rows and extracted from Go, Python, Java, JS/TS, C/C++, C#,
 # Rust, and AGC assembly.
+# Since #11520, guest-or-host dispatch role evidence sites (dispatch_role_data,
+# per EngineFile.dispatch_role_sites): per-file host, delegated, and guest
+# dispatch-loop evidence sites for the time-management axis (#11518).
 # Since #3455, file definitions: each FILE-CONTROL SELECT's organisation,
 # access mode and keys (file_control_data, per EngineFile.file_control) and each
 # IDCAMS DEFINE CLUSTER / AIX / PATH in JCL (vsam_define_data, per
@@ -775,6 +778,17 @@ class EngineTemporalVerb:
 
 
 @dataclass
+class EngineDispatchRoleSite:
+    """One guest/host/delegated dispatch-role evidence site (#11520), from `dispatch_role_data`."""
+
+    role: str
+    kind: str
+    construct: str
+    runtime: str | None
+    line: int
+
+
+@dataclass
 class EngineFileControl:
     """One FILE-CONTROL SELECT (#3455), from `file_control_data`. `organization`
     is None when the clause is absent (COBOL's default is SEQUENTIAL);
@@ -1006,6 +1020,7 @@ class EngineFile:
     compiler_options: list = field(default_factory=list)  # EngineCompilerOption, source order, #3828
     scarcity_bounds: list = field(default_factory=list)  # EngineScarcityBound, source order, #11519
     temporal_verbs: list = field(default_factory=list)  # EngineTemporalVerb, source order, #11521
+    dispatch_role_sites: list = field(default_factory=list)  # EngineDispatchRoleSite, source order, #11520
     # #3490: symbolic maps generated from BMS source for COPY members no real
     # copybook answers (EngineFile, file_path `<bms>#<MAPSET>`); never in `files`.
     symbolic_copies: list = field(default_factory=list)
@@ -7833,6 +7848,23 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             timing=row[5],
                             detail=row[6],
                             line=int(row[7] or 0),
+                        )
+                    )
+        # #11520: guest-or-host dispatch role evidence sites. A pre-#11520 database has none.
+        if _has_table(cur, "dispatch_role_data"):
+            for row in cur.execute(
+                "SELECT file_id, role, kind, construct, runtime, line_number FROM dispatch_role_data "
+                "WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, id",
+                (repo_name, commit_hash),
+            ):
+                if row[0] in by_id:
+                    by_id[row[0]].dispatch_role_sites.append(
+                        EngineDispatchRoleSite(
+                            role=row[1] or "",
+                            kind=row[2] or "",
+                            construct=row[3] or "",
+                            runtime=row[4],
+                            line=int(row[5] or 0),
                         )
                     )
         # #3452: field-level data movement. A pre-#3452 database has none.

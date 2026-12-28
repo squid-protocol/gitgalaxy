@@ -756,7 +756,13 @@ def translate_dli(body: str) -> list[str]:
                 raise Unsupported(
                     "EXEC DLI SCHD: only PSB(name), PSB('name') or PSB((area)) with NODHABEND", ["EXEC DLI"]
                 )
-            return [f"CALL 'GGDLISCHD' USING BY REFERENCE DIBSTAT BY VALUE {1 if m.group('nodh') else 0}"]
+            area = m.group("area")  # #11193: the PSB name goes to the stub too, upper-cased as det/dli.py does
+            name = None if area else (m.group("lit") or m.group("name")).upper()
+            return [
+                f"CALL 'GGDLIPSB' USING BY REFERENCE {area}" if area else f"CALL 'GGDLIPSB' USING BY CONTENT '{name}'",
+                f"    BY VALUE LENGTH OF {area}" if area else f"    BY VALUE {len(name)}",
+                f"CALL 'GGDLISCHD' USING BY REFERENCE DIBSTAT BY VALUE {1 if m.group('nodh') else 0}",
+            ]
         if verb == "TERM":
             if text.split()[1:]:
                 raise Unsupported("EXEC DLI TERM: no option is modelled", ["EXEC DLI"])
@@ -2989,6 +2995,8 @@ def outputs(out: Path, case: dict[str, Any], corpus: Path, ca_fields: list[dict[
     dli = {p.stem: p.read_bytes() for p in sorted(out.glob("*.out")) if (out.parent / f"seed.{p.stem}").is_file()}
     if dli or any(out.parent.glob("seed.*")):  # #5278: the databases the task left (the stub's exit dump), by DBD;
         res["dli"] = dli  # none when it never scheduled the PSB: the port's DetDli.leave dumps nothing then either
+    if (out / "psb.sched").is_file():  # #11193: the PSB name of each SCHD, in order, in hex
+        res["dli_psbs"] = (out / "psb.sched").read_text(encoding="ascii").splitlines()
     left = out / "commarea.out"  # a LINKed program's result: the COMMAREA it left (ggcics GGCAOUT)
     res["linked_commarea"] = (
         decode_record(oracle_commarea(left.read_bytes(), ca_fields, case), ca_fields, enc, exact=True, unnamed=True)
@@ -4321,6 +4329,16 @@ class EquivalenceRunTest {{
         return left;
     }}
 
+    /** #11193: the PSB name of each SCHD, in order, as DetDli.leave wrote it (hex, the stub's psb.sched). */
+    static List<String> dliPsbs(Path dir) {{
+        Path f = dir.resolve("psb.sched");
+        try {{
+            return Files.exists(f) ? Files.readAllLines(f) : List.of();
+        }} catch (java.io.IOException e) {{
+            throw new java.io.UncheckedIOException(e);
+        }}
+    }}
+
     /** #4892: the queues the task left (null: it had no queue manager), its normal end committing it. */
     static Object mqEnd(CicsTask task) {{
         try {{
@@ -4656,7 +4674,9 @@ class EquivalenceRunTest {{
             if (sc.hasNonNull("dli")) {{  // #5278: the databases the task left, by DBD, as the stub's exit dump
                 Map<String, Object> left = new LinkedHashMap<>();
                 left.put("event", "DLI-DBS");
-                left.put("dbs", dliLeft(out.resolve(sc.get("name").asText() + ".dli"), sc.get("dli").get("dbs")));
+                Path dli = out.resolve(sc.get("name").asText() + ".dli");
+                left.put("dbs", dliLeft(dli, sc.get("dli").get("dbs")));
+                left.put("psbs", dliPsbs(dli));
                 events.add(left);
             }}
             if (commarea != null) {{  // a LINKed program's result: the COMMAREA it leaves (equivalence_cics.linked_result)

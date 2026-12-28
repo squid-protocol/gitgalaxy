@@ -30945,8 +30945,7 @@
   "group": "unwrap",
   "form": "null-forgiving postfix operator",
   "expected": 1,
-  "code": "string email = account.Email!;",
-  "xfail": true
+  "code": "string email = account.Email!;"
  },
  {
   "id": "csharp-safety_bypasses-first-02",
@@ -30987,8 +30986,7 @@
   "group": "unchecked",
   "form": "unchecked overflow bypass",
   "expected": 1,
-  "code": "int hash = unchecked(seed * 31 + keyCode);",
-  "xfail": true
+  "code": "int hash = unchecked(seed * 31 + keyCode);"
  },
  {
   "id": "csharp-safety_bypasses-first-06",
@@ -31018,8 +31016,7 @@
   "group": "swallow",
   "form": "empty catch swallowed exception",
   "expected": 1,
-  "code": "try { File.Delete(tempPath); }\ncatch (Exception) { }",
-  "xfail": true
+  "code": "try { File.Delete(tempPath); }\ncatch (Exception) { }"
  },
  {
   "id": "csharp-safety_bypasses-first-09",
@@ -31079,8 +31076,7 @@
   "group": "reinterpretation",
   "form": "reinterpret_cast expression",
   "expected": 1,
-  "code": "auto* hdr = reinterpret_cast<const FrameHeader*>(packet_bytes);",
-  "xfail": true
+  "code": "auto* hdr = reinterpret_cast<const FrameHeader*>(packet_bytes);"
  },
  {
   "id": "cpp-safety_bypasses-first-02",
@@ -31090,8 +31086,7 @@
   "group": "constness",
   "form": "const_cast expression",
   "expected": 1,
-  "code": "char* raw_str = const_cast<char*>(readonly_name);",
-  "xfail": true
+  "code": "char* raw_str = const_cast<char*>(readonly_name);"
  },
  {
   "id": "cpp-safety_bypasses-first-03",
@@ -31101,8 +31096,7 @@
   "group": "reinterpretation",
   "form": "std::reinterpret_pointer_cast call",
   "expected": 1,
-  "code": "auto bytes = std::reinterpret_pointer_cast<std::byte>(shared_block);",
-  "xfail": true
+  "code": "auto bytes = std::reinterpret_pointer_cast<std::byte>(shared_block);"
  },
  {
   "id": "cpp-safety_bypasses-first-04",
@@ -31112,8 +31106,7 @@
   "group": "constness",
   "form": "std::const_pointer_cast call",
   "expected": 1,
-  "code": "auto mutable_cfg = std::const_pointer_cast<Settings>(frozen_cfg);",
-  "xfail": true
+  "code": "auto mutable_cfg = std::const_pointer_cast<Settings>(frozen_cfg);"
  },
  {
   "id": "cpp-safety_bypasses-first-05",
@@ -31133,8 +31126,7 @@
   "group": "suppression",
   "form": "GCC diagnostic ignore pragma",
   "expected": 1,
-  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_connect(endpoint);\n#pragma GCC diagnostic pop",
-  "xfail": true
+  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_connect(endpoint);\n#pragma GCC diagnostic pop"
  },
  {
   "id": "cpp-safety_bypasses-first-07",
@@ -31144,8 +31136,7 @@
   "group": "escape",
   "form": "std::launder call",
   "expected": 1,
-  "code": "auto* node = std::launder(storage_ptr);",
-  "xfail": true
+  "code": "auto* node = std::launder(storage_ptr);"
  },
  {
   "id": "cpp-safety_bypasses-first-08",
@@ -31195,8 +31186,7 @@
   "group": "reinterpretation",
   "form": "raw buffer pointer cast",
   "expected": 1,
-  "code": "const uint8_t *raw = packet_buf;\nconst struct frame_hdr *hdr = (const struct frame_hdr *)raw;",
-  "xfail": true
+  "code": "const uint8_t *raw = packet_buf;\nconst struct frame_hdr *hdr = (const struct frame_hdr *)raw;"
  },
  {
   "id": "c-safety_bypasses-first-02",
@@ -31227,8 +31217,7 @@
   "group": "suppression",
   "form": "GCC diagnostic ignore pragma",
   "expected": 1,
-  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_open_device(dev_id);\n#pragma GCC diagnostic pop",
-  "xfail": true
+  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_open_device(dev_id);\n#pragma GCC diagnostic pop"
  },
  {
   "id": "c-safety_bypasses-first-05",
@@ -31514,8 +31503,7 @@
   "group": "unwrap",
   "form": "forced optional unwrap !",
   "expected": 1,
-  "code": "let host = urlComponents.host!",
-  "xfail": true
+  "code": "let host = urlComponents.host!"
  },
  {
   "id": "swift-safety_bypasses-first-02",
@@ -31525,8 +31513,7 @@
   "group": "cast",
   "form": "forced downcast as!",
   "expected": 1,
-  "code": "let row = cell as! SummaryRowCell",
-  "xfail": true
+  "code": "let row = cell as! SummaryRowCell"
  },
  {
   "id": "swift-safety_bypasses-first-03",
@@ -31536,8 +31523,7 @@
   "group": "unwrap",
   "form": "forced try! expression",
   "expected": 1,
-  "code": "let data = try! jsonEncoder.encode(metrics)",
-  "xfail": true
+  "code": "let data = try! jsonEncoder.encode(metrics)"
  },
  {
   "id": "swift-safety_bypasses-first-04",
@@ -31587,8 +31573,7 @@
   "group": "escape",
   "form": "Unmanaged passUnretained escape",
   "expected": 1,
-  "code": "let opaque = Unmanaged.passUnretained(handler).toOpaque()",
-  "xfail": true
+  "code": "let opaque = Unmanaged.passUnretained(handler).toOpaque()"
  },
  {
   "id": "swift-safety_bypasses-first-09",
@@ -31598,8 +31583,7 @@
   "group": "swallow",
   "form": "empty catch block",
   "expected": 1,
-  "code": "do {\n    try fileManager.removeItem(at: staleFile)\n} catch {\n}",
-  "xfail": true
+  "code": "do {\n    try fileManager.removeItem(at: staleFile)\n} catch {\n}"
  },
  {
   "id": "swift-safety_bypasses-first-10",
@@ -32351,8 +32335,7 @@
   "group": "value_selection",
   "form": "null-conditional navigation",
   "expected": 0,
-  "code": "var city = customer?.Address?.City;",
-  "xfail": true
+  "code": "var city = customer?.Address?.City;"
  },
  {
   "id": "csharp-branch-first-12",
@@ -32744,8 +32727,7 @@
   "group": "value_selection",
   "form": "nullsafe property access",
   "expected": 0,
-  "code": "$country = $session?->account?->country;",
-  "xfail": true
+  "code": "$country = $session?->account?->country;"
  },
  {
   "id": "php-branch-first-12",
@@ -32755,8 +32737,7 @@
   "group": "value_selection",
   "form": "nullable type hint",
   "expected": 0,
-  "code": "$identity = fn(?string $name): ?string => $name;",
-  "xfail": true
+  "code": "$identity = fn(?string $name): ?string => $name;"
  },
  {
   "id": "php-branch-first-13",
@@ -35048,6 +35029,624 @@
   "code": "let reportURL = baseDir.appendingPathComponent(\"daily.csv\")"
  },
  {
+  "id": "swift-safety_bypasses-holdout-01",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "forced optional unwrap",
+  "expected": 1,
+  "code": "let host = endpoint.host!"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-02",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "forced try expression",
+  "expected": 1,
+  "code": "let manifest = try! decoder.decode(Manifest.self, from: rawData)"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-03",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "forced downcast as!",
+  "expected": 1,
+  "code": "let header = containerView.viewWithTag(tagId) as! ProfileHeaderView"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-04",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unsafeDowncast unchecked cast",
+  "expected": 1,
+  "code": "let node = unsafeDowncast(item, to: TreeNode.self)"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-05",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "unsafeBitCast reinterpretation",
+  "expected": 1,
+  "code": "let rawBits = unsafeBitCast(pixelColor, to: UInt32.self)"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-06",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "raw pointer assumingMemoryBound",
+  "expected": 1,
+  "code": "let headerPtr = rawBuffer.assumingMemoryBound(to: PacketHeader.self)"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-07",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "withUnsafeBytes raw memory view",
+  "expected": 1,
+  "code": "let digest = withUnsafeBytes(of: frameHeader) { computeHash($0) }"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-08",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "unowned(unsafe) reference",
+  "expected": 1,
+  "code": "unowned(unsafe) let target = parentController"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-09",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "concurrency",
+  "form": "nonisolated(unsafe) declaration",
+  "expected": 1,
+  "code": "nonisolated(unsafe) var sharedCursor = startOffset"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-10",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "do {\n    try fileManager.removeItem(at: tempURL)\n} catch {}"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-11",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "negation",
+  "form": "logical negation and not-equals",
+  "expected": 0,
+  "code": "if !session.isExpired && statusCode != 401 {\n    refreshToken()\n}"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-12",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "safe downcast with guard",
+  "expected": 0,
+  "code": "guard let header = containerView.viewWithTag(tagId) as? ProfileHeaderView else {\n    return\n}"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-13",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "catch block logging error",
+  "expected": 0,
+  "code": "do {\n    try store.persist(snapshot)\n} catch {\n    logger.error(error.localizedDescription)\n}"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-14",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "precondition runtime check",
+  "expected": 0,
+  "code": "precondition(bufferSize > 0, \"Buffer size must be positive\")"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-01",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "pointer reinterpreting cast",
+  "expected": 1,
+  "code": "const unsigned char *bytes = (const unsigned char *)packet;"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-02",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "integer-to-pointer address cast",
+  "expected": 1,
+  "code": "volatile uint32_t *status_reg = (volatile uint32_t *)0x40021000UL;"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-03",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "pointer-to-integer cast",
+  "expected": 1,
+  "code": "uintptr_t raw_addr = (uintptr_t)node_ptr;",
+  "xfail": true
+ },
+ {
+  "id": "c-safety_bypasses-holdout-04",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "function pointer cast",
+  "expected": 1,
+  "code": "int (*callback)(int) = (int (*)(int))dlsym(plugin_handle, \"on_event\");",
+  "xfail": true
+ },
+ {
+  "id": "c-safety_bypasses-holdout-05",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "union type punning",
+  "expected": 1,
+  "code": "union { float f; uint32_t bits; } pun;\npun.f = sample;\nuint32_t raw_bits = pun.bits;",
+  "xfail": true
+ },
+ {
+  "id": "c-safety_bypasses-holdout-06",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "void cast discarding return value",
+  "expected": 1,
+  "code": "(void)write(log_fd, line, line_len);",
+  "xfail": true
+ },
+ {
+  "id": "c-safety_bypasses-holdout-07",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "GCC diagnostic pragma suppression",
+  "expected": 1,
+  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_crypto_init(&state);\n#pragma GCC diagnostic pop"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-08",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "pointer",
+  "form": "plain address-of and dereference",
+  "expected": 0,
+  "code": "int *cursor = &total;\n*cursor += delta;"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-09",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "plain numeric widening cast",
+  "expected": 0,
+  "code": "double average = (double)total_sum / item_count;"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-10",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "assert precondition check",
+  "expected": 0,
+  "code": "assert(packet != NULL && packet->size > 0);"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-11",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "negation",
+  "form": "logical negation and not-equals guard",
+  "expected": 0,
+  "code": "if (!is_ready && retry_count != max_retries) {\n    return -1;\n}"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-01",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "reinterpret_cast type reinterpretation",
+  "expected": 1,
+  "code": "auto* raw_bytes = reinterpret_cast<const uint8_t*>(frame_ptr);"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-02",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "const_cast qualifier removal",
+  "expected": 1,
+  "code": "legacy_send(const_cast<char*>(message.data()), message.size());"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-03",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "C-style pointer reinterpreting cast",
+  "expected": 1,
+  "code": "auto* header = (PacketHeader*)raw_buffer;"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-04",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unchecked static_cast from void pointer",
+  "expected": 1,
+  "code": "void* opaque = session.user_data();\nauto* ctx = static_cast<RequestContext*>(opaque);"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-05",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "std::bit_cast bit reinterpretation",
+  "expected": 1,
+  "code": "uint32_t raw_bits = std::bit_cast<uint32_t>(sample_value);"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-06",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "std::reinterpret_pointer_cast smart pointer cast",
+  "expected": 1,
+  "code": "auto raw_view = std::reinterpret_pointer_cast<std::byte>(packet_ptr);"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-07",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty catch-all block",
+  "expected": 1,
+  "code": "try {\n    cache.flush();\n} catch (...) {\n}"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-08",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "static_cast to void discarding result",
+  "expected": 1,
+  "code": "static_cast<void>(writer.flush());",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-09",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "compiler diagnostic pragma suppression",
+  "expected": 1,
+  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_init(&ctx);\n#pragma GCC diagnostic pop"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-10",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "runtime-checked dynamic_cast",
+  "expected": 0,
+  "code": "if (auto* btn = dynamic_cast<IconButton*>(widget)) {\n    btn->highlight();\n}"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-11",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "numeric widening static_cast",
+  "expected": 0,
+  "code": "double ratio = static_cast<double>(completed_jobs) / total_jobs;"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-12",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "catch block logging error",
+  "expected": 0,
+  "code": "try {\n    db.commit();\n} catch (const std::exception& err) {\n    logger.error(err.what());\n}"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-13",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "pointer",
+  "form": "plain pointer declaration and member access",
+  "expected": 0,
+  "code": "Node* current = &root_node;\ncurrent->visited = true;"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-01",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "null-forgiving operator",
+  "expected": 1,
+  "code": "string endpoint = config.BaseUrl!;"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-02",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "unsafe code block",
+  "expected": 1,
+  "code": "unsafe {\n    int* ptr = &counter;\n    *ptr += 1;\n}"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-03",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "overflow",
+  "form": "unchecked arithmetic expression",
+  "expected": 1,
+  "code": "int hash = unchecked(seed * 397 ^ itemId);"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-04",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "escape",
+  "form": "dynamic type escape hatch",
+  "expected": 1,
+  "code": "dynamic payload = JsonSerializer.Deserialize<object>(rawJson);\nstring name = payload.UserName;"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-05",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n    File.Delete(tempPath);\n} catch (IOException) {\n}"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-06",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "pragma warning disable",
+  "expected": 1,
+  "code": "#pragma warning disable CS0618\nvar client = new LegacyWebClient();\n#pragma warning restore CS0618"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-07",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "Unsafe.As unchecked reference cast",
+  "expected": 1,
+  "code": "var order = Unsafe.As<OrderRecord>(rawItem);"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-08",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "MemoryMarshal.Cast span reinterpretation",
+  "expected": 1,
+  "code": "Span<uint> words = MemoryMarshal.Cast<byte, uint>(rawBytes);"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-09",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "Unsafe.SkipInit uninitialized variable",
+  "expected": 1,
+  "code": "Unsafe.SkipInit(out PacketHeader header);",
+  "xfail": true
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-10",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "Unsafe.AsRef readonly bypass",
+  "expected": 1,
+  "code": "ref var mutableHeader = ref Unsafe.AsRef(in readonlyHeader);"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-11",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "navigation",
+  "form": "null-conditional and coalescing",
+  "expected": 0,
+  "code": "string host = config?.Endpoint?.Host ?? \"localhost\";"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-12",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "negation",
+  "form": "logical negation and not-equals",
+  "expected": 0,
+  "code": "if (!session.IsExpired && statusCode != 401) {\n    RefreshToken();\n}"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-13",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "catch block logging error",
+  "expected": 0,
+  "code": "try {\n    File.Delete(tempPath);\n} catch (IOException ex) {\n    logger.LogWarning(ex, \"Cleanup failed\");\n}"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-14",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "safe cast with null check",
+  "expected": 0,
+  "code": "var order = rawItem as OrderRecord;\nif (order is not null) {\n    ProcessOrder(order);\n}"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-01",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n  localStorage.removeItem(cacheKey);\n} catch (err) {}"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-02",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty promise catch handler",
+  "expected": 1,
+  "code": "sendTelemetry(payload).catch(() => {});"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-03",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty then rejection handler",
+  "expected": 1,
+  "code": "saveDraft(document).then(markSaved, () => {});",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-04",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "TypedArray buffer reinterpretation",
+  "expected": 1,
+  "code": "const floats = new Float32Array([sample]);\nconst rawBits = new Uint32Array(floats.buffer)[0];",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-05",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "eslint-disable-next-line suppression",
+  "expected": 1,
+  "code": "// eslint-disable-next-line no-param-reassign\nrequest.retryCount = 0;"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-06",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "catch block returning fallback",
+  "expected": 0,
+  "code": "try {\n  return JSON.parse(rawPayload);\n} catch (err) {\n  return defaultPayload;\n}"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-07",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "promise catch returning fallback",
+  "expected": 0,
+  "code": "const profile = await fetchProfile(userId).catch((err) => {\n  logger.warn(\"Profile fetch failed\", err);\n  return defaultProfile;\n});"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-08",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "navigation",
+  "form": "optional chaining and nullish coalescing",
+  "expected": 0,
+  "code": "const host = config?.endpoint?.host ?? \"localhost\";"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-09",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "negation",
+  "form": "double negation and strict not-equals",
+  "expected": 0,
+  "code": "const hasAccess = !!session.token && role !== \"guest\";"
+ },
+ {
   "id": "python-panics_and_aborts-first-01",
   "lang": "python",
   "family": "panics_and_aborts",
@@ -36403,5 +37002,3154 @@
   "form": "returning Result failure",
   "expected": 0,
   "code": "if token.isEmpty {\n    return .failure(AuthError.missingToken)\n}"
+ },
+ {
+  "id": "python-branch-holdout-01",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if account.balance < minimum_balance:\n    flag_overdraft(account.id)"
+ },
+ {
+  "id": "python-branch-holdout-02",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "conditional expression",
+  "expected": 1,
+  "code": "discount = 0.15 if member.tier == \"gold\" else 0.0"
+ },
+ {
+  "id": "python-branch-holdout-03",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for record in batch_records:\n    persist_record(record)"
+ },
+ {
+  "id": "python-branch-holdout-04",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while retries < max_retries:\n    retries += attempt_upload(payload)"
+ },
+ {
+  "id": "python-branch-holdout-05",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "match",
+  "form": "match-case statement",
+  "expected": 1,
+  "code": "match command.action:\n    case \"restart\":\n        restart_worker(command.target)"
+ },
+ {
+  "id": "python-branch-holdout-06",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "comprehension",
+  "form": "list comprehension",
+  "expected": 1,
+  "code": "emails = [user.email for user in active_users]"
+ },
+ {
+  "id": "python-branch-holdout-07",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "comprehension",
+  "form": "generator expression",
+  "expected": 1,
+  "code": "prices = (item.unit_price for item in invoice.items)"
+ },
+ {
+  "id": "python-branch-holdout-08",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "boolean operators",
+  "expected": 0,
+  "code": "can_publish = user.is_editor and not post.is_locked or user.is_admin"
+ },
+ {
+  "id": "python-branch-holdout-09",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-except handler",
+  "expected": 0,
+  "code": "try:\n    settings = load_settings(config_path)\nexcept FileNotFoundError:\n    settings = default_settings()"
+ },
+ {
+  "id": "python-branch-holdout-10",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "stdlib filter call",
+  "expected": 0,
+  "code": "valid_orders = list(filter(is_valid_order, pending_orders))"
+ },
+ {
+  "id": "python-branch-holdout-11",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "literal",
+  "form": "keywords in string literal",
+  "expected": 0,
+  "code": "notice = \"Configure if or while rules before starting the job\""
+ },
+ {
+  "id": "javascript-branch-holdout-01",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (cart.total > freeShippingLimit) {\n  applyFreeShipping(cart);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-02",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "const badge = profile.verified ? \"verified\" : \"standard\";"
+ },
+ {
+  "id": "javascript-branch-holdout-03",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (event.type) {\n  case \"click\":\n    trackClick(event.target);\n    break;\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-04",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "C-style for loop",
+  "expected": 1,
+  "code": "for (let i = 0; i < items.length; i++) {\n  renderRow(items[i]);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-05",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-of loop",
+  "expected": 1,
+  "code": "for (const message of inbox) {\n  archiveMessage(message);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-06",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for (const key in headers) {\n  normalized[key.toLowerCase()] = headers[key];\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-07",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (cursor < buffer.length) {\n  cursor = readFrame(buffer, cursor);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-08",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n  attempt = retryRequest(endpoint);\n} while (attempt.retryable);"
+ },
+ {
+  "id": "javascript-branch-holdout-09",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "optional chaining operator",
+  "expected": 0,
+  "code": "const city = customer?.address?.city;"
+ },
+ {
+  "id": "javascript-branch-holdout-10",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical boolean operators",
+  "expected": 0,
+  "code": "const allowed = session.active && user.role === \"admin\" || isLocalDev;"
+ },
+ {
+  "id": "javascript-branch-holdout-11",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch handler",
+  "expected": 0,
+  "code": "try {\n  parsed = JSON.parse(rawBody);\n} catch (err) {\n  reportParseError(err);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-12",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "array filter and map",
+  "expected": 0,
+  "code": "const activeNames = users.filter((u) => u.active).map((u) => u.name);"
+ },
+ {
+  "id": "java-branch-holdout-01",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (order.getTotal() > approvalLimit) {\n    requestManagerApproval(order);\n}"
+ },
+ {
+  "id": "java-branch-holdout-02",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "String tier = points >= 1000 ? \"gold\" : \"standard\";"
+ },
+ {
+  "id": "java-branch-holdout-03",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (statusCode) {\n    case 200:\n        handleSuccess(response);\n        break;\n}"
+ },
+ {
+  "id": "java-branch-holdout-04",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch expression",
+  "expected": 1,
+  "code": "int timeout = switch (env) {\n    case \"prod\" -> 30;\n    default -> 5;\n};"
+ },
+ {
+  "id": "java-branch-holdout-05",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "classic for loop",
+  "expected": 1,
+  "code": "for (int i = 0; i < records.size(); i++) {\n    indexRecord(records.get(i));\n}"
+ },
+ {
+  "id": "java-branch-holdout-06",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "enhanced for-each loop",
+  "expected": 1,
+  "code": "for (Invoice invoice : pendingInvoices) {\n    schedulePayment(invoice);\n}"
+ },
+ {
+  "id": "java-branch-holdout-07",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (scanner.hasNextLine()) {\n    processLine(scanner.nextLine());\n}"
+ },
+ {
+  "id": "java-branch-holdout-08",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    bytesRead = stream.read(buffer);\n} while (bytesRead > 0);"
+ },
+ {
+  "id": "java-branch-holdout-09",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "type",
+  "form": "wildcard generic type",
+  "expected": 0,
+  "code": "List<? extends Number> measurements = loadSeries(sensorId);"
+ },
+ {
+  "id": "java-branch-holdout-10",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch handler",
+  "expected": 0,
+  "code": "try {\n    connection.commit();\n} catch (SQLException ex) {\n    rollbackQuietly(connection);\n}"
+ },
+ {
+  "id": "java-branch-holdout-11",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical boolean operators",
+  "expected": 0,
+  "code": "boolean eligible = account.isVerified() && account.getAge() >= 18;"
+ },
+ {
+  "id": "java-branch-holdout-12",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "collection forEach call",
+  "expected": 0,
+  "code": "pendingTasks.forEach(worker::submit);"
+ },
+ {
+  "id": "go-branch-holdout-01",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if err != nil {\n\tlogFailure(err)\n}"
+ },
+ {
+  "id": "go-branch-holdout-02",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "three-clause for loop",
+  "expected": 1,
+  "code": "for i := 0; i < len(chunks); i++ {\n\twriteChunk(dst, chunks[i])\n}"
+ },
+ {
+  "id": "go-branch-holdout-03",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "condition-only for loop",
+  "expected": 1,
+  "code": "for cursor < len(payload) {\n\tcursor += decodeEntry(payload[cursor:])\n}"
+ },
+ {
+  "id": "go-branch-holdout-04",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-range loop",
+  "expected": 1,
+  "code": "for idx, item := range orders {\n\tdispatchOrder(idx, item)\n}"
+ },
+ {
+  "id": "go-branch-holdout-05",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "expression switch statement",
+  "expected": 1,
+  "code": "switch resp.StatusCode {\ncase 200:\n\tacceptBody(resp.Body)\n}"
+ },
+ {
+  "id": "go-branch-holdout-06",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "type switch statement",
+  "expected": 1,
+  "code": "switch val := event.(type) {\ncase string:\n\tlogText(val)\n}"
+ },
+ {
+  "id": "go-branch-holdout-07",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "select",
+  "form": "channel select statement",
+  "expected": 1,
+  "code": "select {\ncase inbox <- event:\ndefault:\n\tdropEvent(event)\n}"
+ },
+ {
+  "id": "go-branch-holdout-08",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical boolean operators",
+  "expected": 0,
+  "code": "canRetry := attempts < maxAttempts && !ctxCanceled || forceRetry"
+ },
+ {
+  "id": "go-branch-holdout-09",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "transfer",
+  "form": "unconditional goto statement",
+  "expected": 0,
+  "code": "goto cleanup\ncleanup:\n\tcloseSocket(conn)"
+ },
+ {
+  "id": "go-branch-holdout-10",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "literal",
+  "form": "keywords in string literal",
+  "expected": 0,
+  "code": "msg := \"use switch or select if multiple channels are ready\""
+ },
+ {
+  "id": "go-branch-holdout-11",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "stdlib bytes.Map call",
+  "expected": 0,
+  "code": "normalized := bytes.Map(unicode.ToLower, rawHeader)"
+ },
+ {
+  "id": "rust-branch-holdout-01",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if retry_count > max_retries {\n    abort_transfer(session);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-02",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if-let pattern conditional",
+  "expected": 1,
+  "code": "if let Some(token) = headers.get(\"authorization\") {\n    validate_token(token);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-03",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "let-else diverging binding",
+  "expected": 1,
+  "code": "let Some(config) = load_config(path) else {\n    return Err(ConfigError::Missing);\n};"
+ },
+ {
+  "id": "rust-branch-holdout-04",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "match",
+  "form": "match expression",
+  "expected": 1,
+  "code": "let code = match status {\n    Status::Ready => 200,\n    Status::Busy => 503,\n};"
+ },
+ {
+  "id": "rust-branch-holdout-05",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for entry in directory_entries {\n    index_file(entry);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-06",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while remaining > 0 {\n    remaining -= drain_batch(&mut queue);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-07",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while-let pattern loop",
+  "expected": 1,
+  "code": "while let Some(frame) = decoder.next_frame() {\n    dispatch_frame(frame);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-08",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical boolean operators",
+  "expected": 0,
+  "code": "let allowed = user.is_active && user.level >= 2 || is_override;"
+ },
+ {
+  "id": "rust-branch-holdout-09",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "iterator filter method",
+  "expected": 0,
+  "code": "let active: Vec<_> = workers.iter().filter(|w| w.is_ready()).collect();"
+ },
+ {
+  "id": "rust-branch-holdout-10",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "Option unwrap_or call",
+  "expected": 0,
+  "code": "let port = parsed_port.unwrap_or(8080);"
+ },
+ {
+  "id": "rust-branch-holdout-11",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "literal",
+  "form": "keywords in string literal",
+  "expected": 0,
+  "code": "let help = \"Use match or while to control execution flow\";"
+ },
+ {
+  "id": "csharp-branch-holdout-01",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (invoice.Amount > creditLimit)\n{\n    HoldShipment(invoice.Id);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-02",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "string status = retries == 0 ? \"fresh\" : \"retried\";"
+ },
+ {
+  "id": "csharp-branch-holdout-03",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (command) {\n    case \"sync\":\n        RunSync();\n        break;\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-04",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch expression",
+  "expected": 1,
+  "code": "decimal fee = tier switch {\n    \"enterprise\" => 0m,\n    _ => 15m\n};"
+ },
+ {
+  "id": "csharp-branch-holdout-05",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "classic for loop",
+  "expected": 1,
+  "code": "for (int i = 0; i < batch.Count; i++)\n{\n    UploadRecord(batch[i]);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-06",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "foreach loop",
+  "expected": 1,
+  "code": "foreach (var item in pendingOrders)\n{\n    DispatchOrder(item);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-07",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (reader.Read())\n{\n    CollectRow(reader);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-08",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    bytesRead = stream.Read(buffer, 0, buffer.Length);\n} while (bytesRead > 0);"
+ },
+ {
+  "id": "csharp-branch-holdout-09",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "type",
+  "form": "nullable value type",
+  "expected": 0,
+  "code": "int? retryDelaySeconds = settings.DefaultDelay;"
+ },
+ {
+  "id": "csharp-branch-holdout-10",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "null-conditional operator",
+  "expected": 0,
+  "code": "string city = customer?.BillingAddress?.City;"
+ },
+ {
+  "id": "csharp-branch-holdout-11",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch handler",
+  "expected": 0,
+  "code": "try {\n    SaveSnapshot(state);\n} catch (IOException ex) {\n    LogWriteError(ex);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-12",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "list ForEach call",
+  "expected": 0,
+  "code": "pendingOrders.ForEach(DispatchOrder);"
+ },
+ {
+  "id": "cpp-branch-holdout-01",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (retries >= max_retries) {\n    abort_transfer(session);\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-02",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement with initializer",
+  "expected": 1,
+  "code": "if (auto it = cache.find(key); it != cache.end()) {\n    touch_entry(it->second);\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-03",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (queue.size() > batch_limit) {\n    flush_batch(queue);\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-04",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    n = read_frame(stream, buffer);\n} while (n > 0);"
+ },
+ {
+  "id": "cpp-branch-holdout-05",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for (std::size_t i = 0; i < records.size(); ++i) {\n    total += records[i].weight;\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-06",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "range-based for loop",
+  "expected": 1,
+  "code": "for (const auto &header : request.headers()) {\n    encoder.write_header(header);\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-07",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "int timeout_ms = is_priority ? fast_timeout : default_timeout;"
+ },
+ {
+  "id": "cpp-branch-holdout-08",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (state) {\n    case State::Connected:\n        send_heartbeat(peer);\n        break;\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-09",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch exception block",
+  "expected": 0,
+  "code": "try {\n    parser.parse(input);\n} catch (const std::runtime_error &err) {\n    log_error(err.what());\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-10",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "optional value_or call",
+  "expected": 0,
+  "code": "int port = config.port().value_or(8080);"
+ },
+ {
+  "id": "cpp-branch-holdout-11",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "std::for_each library loop",
+  "expected": 0,
+  "code": "std::for_each(jobs.begin(), jobs.end(), submit_job);"
+ },
+ {
+  "id": "cpp-branch-holdout-12",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "alternative logical operator keywords",
+  "expected": 0,
+  "code": "bool can_retry = not is_closed and (attempts < 3 or force_retry);"
+ },
+ {
+  "id": "ruby-branch-holdout-01",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if retry_count > max_retries\n  mark_failed(job)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-02",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "modifier if statement",
+  "expected": 1,
+  "code": "cache.delete(session_id) if expired"
+ },
+ {
+  "id": "ruby-branch-holdout-03",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "unless statement",
+  "expected": 1,
+  "code": "unless authorized\n  reject_request(req)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-04",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "modifier unless statement",
+  "expected": 1,
+  "code": "logger.info(message) unless silent_mode"
+ },
+ {
+  "id": "ruby-branch-holdout-05",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "timeout = high_priority ? 5 : 30"
+ },
+ {
+  "id": "ruby-branch-holdout-06",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while remaining > 0\n  remaining -= send_chunk(socket, buffer)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-07",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "until loop",
+  "expected": 1,
+  "code": "until buffer.length >= target_size\n  buffer << stream.read(1024)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-08",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for header in request.headers\n  emit_header(header)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-09",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "case-when statement",
+  "expected": 1,
+  "code": "case status_code\nwhen 200\n  handle_success(body)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-10",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "match",
+  "form": "case-in pattern matching",
+  "expected": 1,
+  "code": "case event\nin { kind: \"charge\", amount: total }\n  record_payment(total)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-11",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "safe navigation operator",
+  "expected": 0,
+  "code": "city = order&.shipping_address&.city"
+ },
+ {
+  "id": "ruby-branch-holdout-12",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "begin-rescue exception block",
+  "expected": 0,
+  "code": "begin\n  client.fetch(url)\nrescue TimeoutError => err\n  logger.error(err.message)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-13",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "Enumerable select call",
+  "expected": 0,
+  "code": "active_users = users.select { |u| u.verified }"
+ },
+ {
+  "id": "ruby-branch-holdout-14",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical operators and predicate method",
+  "expected": 0,
+  "code": "allowed = (user.admin? || owner_id == current_id) && !suspended"
+ },
+ {
+  "id": "php-branch-holdout-01",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if ($attempts >= $maxAttempts) {\n    $queue->reject($job);\n}"
+ },
+ {
+  "id": "php-branch-holdout-02",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while ($offset < $totalBytes) {\n    $offset += $stream->writeChunk($data, $offset);\n}"
+ },
+ {
+  "id": "php-branch-holdout-03",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    $batch = $cursor->nextBatch(100);\n} while (count($batch) > 0);"
+ },
+ {
+  "id": "php-branch-holdout-04",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for ($i = 0; $i < $limit; $i++) {\n    $sum += $amounts[$i];\n}"
+ },
+ {
+  "id": "php-branch-holdout-05",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "foreach loop",
+  "expected": 1,
+  "code": "foreach ($headers as $name => $value) {\n    $response->setHeader($name, $value);\n}"
+ },
+ {
+  "id": "php-branch-holdout-06",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch ($method) {\n    case 'POST':\n        $this->handleCreate($request);\n        break;\n}"
+ },
+ {
+  "id": "php-branch-holdout-07",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "match",
+  "form": "match expression",
+  "expected": 1,
+  "code": "$label = match ($statusCode) {\n    200 => 'ok',\n};"
+ },
+ {
+  "id": "php-branch-holdout-08",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "$ttl = $isCached ? 300 : 60;"
+ },
+ {
+  "id": "php-branch-holdout-09",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "coalesce",
+  "form": "null-coalescing operator",
+  "expected": 1,
+  "code": "$port = $envPort ?? 8080;"
+ },
+ {
+  "id": "php-branch-holdout-10",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "coalesce",
+  "form": "null-coalescing assignment operator",
+  "expected": 1,
+  "code": "$cache[$key] ??= loadDefault($key);"
+ },
+ {
+  "id": "php-branch-holdout-11",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "nullsafe operator",
+  "expected": 0,
+  "code": "$country = $session->getUser()?->getAddress()?->country;"
+ },
+ {
+  "id": "php-branch-holdout-12",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch exception block",
+  "expected": 0,
+  "code": "try {\n    $pdo->commit();\n} catch (PDOException $e) {\n    $logger->error($e->getMessage());\n}"
+ },
+ {
+  "id": "php-branch-holdout-13",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "array_filter library call",
+  "expected": 0,
+  "code": "$valid = array_filter($records, fn($row) => $row['active']);"
+ },
+ {
+  "id": "php-branch-holdout-14",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "type",
+  "form": "nullable parameter type",
+  "expected": 0,
+  "code": "$storeLabel = static function (?string $label) use ($cache): void {\n    $cache->set('label', $label);\n};"
+ },
+ {
+  "id": "kotlin-branch-holdout-01",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (retryCount >= maxRetries) {\n    cancelJob(jobId)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-02",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "when statement with subject",
+  "expected": 1,
+  "code": "when (statusCode) {\n    200 -> recordSuccess(response)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-03",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "subjectless when statement",
+  "expected": 1,
+  "code": "when {\n    latencyMs > thresholdMs -> emitAlert(service)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-04",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (buffer.hasRemaining()) {\n    channel.write(buffer)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-05",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    bytesRead = input.read(chunk)\n} while (bytesRead > 0)"
+ },
+ {
+  "id": "kotlin-branch-holdout-06",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for (record in pendingRecords) {\n    publisher.publish(record)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-07",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "coalesce",
+  "form": "Elvis operator",
+  "expected": 1,
+  "code": "val timeoutMs = config.timeoutMs ?: 5000L"
+ },
+ {
+  "id": "kotlin-branch-holdout-08",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "safe call operator and nullable type",
+  "expected": 0,
+  "code": "val region: String? = account?.profile?.region"
+ },
+ {
+  "id": "kotlin-branch-holdout-09",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch exception block",
+  "expected": 0,
+  "code": "try {\n    decoder.decode(payload)\n} catch (ex: IllegalArgumentException) {\n    logger.warn(ex.message)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-10",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "stdlib filter and forEach calls",
+  "expected": 0,
+  "code": "orders.filter { it.total > 0 }.forEach { queue.enqueue(it) }"
+ },
+ {
+  "id": "kotlin-branch-holdout-11",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical operators in return",
+  "expected": 0,
+  "code": "return isAuthenticated && (hasWriteScope || isOwner)"
+ },
+ {
+  "id": "swift-branch-holdout-01",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if retryCount >= maxRetries {\n    cancelRequest(taskID)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-02",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if-let optional binding",
+  "expected": 1,
+  "code": "if let token = cachedToken {\n    attachAuth(token)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-03",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "guard",
+  "form": "guard statement",
+  "expected": 1,
+  "code": "guard let session = activeSession else {\n    return\n}"
+ },
+ {
+  "id": "swift-branch-holdout-04",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch connectionState {\ncase .connected:\n    sendPing(socket)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-05",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while pendingCount > 0 {\n    pendingCount -= drainBatch(queue)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-06",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "repeat-while loop",
+  "expected": 1,
+  "code": "repeat {\n    bytesRead = stream.read(into: &buffer)\n} while bytesRead > 0"
+ },
+ {
+  "id": "swift-branch-holdout-07",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for header in request.headers {\n    serializer.append(header)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-08",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "let timeout = isUrgent ? 5.0 : 30.0"
+ },
+ {
+  "id": "swift-branch-holdout-09",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "coalesce",
+  "form": "nil-coalescing operator",
+  "expected": 1,
+  "code": "let host = configuredHost ?? \"localhost\""
+ },
+ {
+  "id": "swift-branch-holdout-10",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "optional chaining and optional type",
+  "expected": 0,
+  "code": "let firstTag: String? = profile?.tags?[0]"
+ },
+ {
+  "id": "swift-branch-holdout-11",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "do-try-catch error handling",
+  "expected": 0,
+  "code": "do {\n    try decoder.decode(Payload.self, from: data)\n} catch {\n    logger.error(error.localizedDescription)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-12",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "Sequence filter and map calls",
+  "expected": 0,
+  "code": "let names = accounts.filter { $0.isActive }.map { $0.username }"
+ },
+ {
+  "id": "swift-branch-holdout-13",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical operators in return",
+  "expected": 0,
+  "code": "return hasToken && (isVerified || bypassCheck)"
+ },
+ {
+  "id": "c-branch-holdout-01",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (bytes_read < 0) {\n    log_io_error(fd);\n}"
+ },
+ {
+  "id": "c-branch-holdout-02",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (remaining > 0) {\n    remaining -= send_chunk(sock, buf, remaining);\n}"
+ },
+ {
+  "id": "c-branch-holdout-03",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    ready = poll_socket(fd, timeout_ms);\n} while (ready == 0);"
+ },
+ {
+  "id": "c-branch-holdout-04",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for (size_t i = 0; i < count; i++) {\n    checksum ^= payload[i];\n}"
+ },
+ {
+  "id": "c-branch-holdout-05",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "size_t limit = requested > max_cap ? requested : max_cap;"
+ },
+ {
+  "id": "c-branch-holdout-06",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (frame_type) {\n    case FRAME_DATA:\n        dispatch_frame(conn, buf);\n        break;\n}"
+ },
+ {
+  "id": "c-branch-holdout-07",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical AND and OR operators",
+  "expected": 0,
+  "code": "int valid = has_header && payload_len <= max_len || allow_empty;"
+ },
+ {
+  "id": "c-branch-holdout-08",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "transfer",
+  "form": "goto jump statement",
+  "expected": 0,
+  "code": "close_connection(ctx);\ngoto cleanup;"
+ },
+ {
+  "id": "c-branch-holdout-09",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "bsearch library call",
+  "expected": 0,
+  "code": "const Entry *found = bsearch(&key, table, count, sizeof(Entry), cmp_entry);"
+ },
+ {
+  "id": "c-branch-holdout-10",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "literal",
+  "form": "branch keywords in string and identifier",
+  "expected": 0,
+  "code": "const char *switch_msg = \"if retry while pending\";\nlog_status(switch_msg);"
+ },
+ {
+  "id": "python-safety-first-01",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "try with typed except handler",
+  "expected": 1,
+  "code": "try:\n    port = int(raw_port)\nexcept ValueError as err:\n    record_parse_failure(err)"
+ },
+ {
+  "id": "python-safety-first-02",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "assertion",
+  "form": "assert statement",
+  "expected": 1,
+  "code": "assert batch_size > 0, \"batch_size must be positive\""
+ },
+ {
+  "id": "python-safety-first-03",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "isinstance runtime type check",
+  "expected": 1,
+  "code": "if isinstance(payload, dict):\n    process_record(payload)"
+ },
+ {
+  "id": "python-safety-first-04",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "math.isfinite numeric check",
+  "expected": 1,
+  "code": "if not math.isfinite(ratio):\n    ratio = 0.0",
+  "xfail": true
+ },
+ {
+  "id": "python-safety-first-05",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "sys.excepthook failure handler",
+  "expected": 1,
+  "code": "sys.excepthook = report_unhandled_crash",
+  "xfail": true
+ },
+ {
+  "id": "python-safety-first-06",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "watchdog",
+  "form": "faulthandler crash handler",
+  "expected": 1,
+  "code": "faulthandler.enable()"
+ },
+ {
+  "id": "python-safety-first-07",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "watchdog",
+  "form": "signal.alarm watchdog timer",
+  "expected": 1,
+  "code": "signal.alarm(timeout_seconds)"
+ },
+ {
+  "id": "python-safety-first-08",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "sys.setrecursionlimit stack guard",
+  "expected": 1,
+  "code": "sys.setrecursionlimit(2000)",
+  "xfail": true
+ },
+ {
+  "id": "python-safety-first-09",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "Pydantic model_validate call",
+  "expected": 1,
+  "code": "cfg = ServiceConfig.model_validate(raw_payload)",
+  "xfail": true
+ },
+ {
+  "id": "python-safety-first-10",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "catchall",
+  "form": "catch-all except Exception",
+  "expected": 0,
+  "code": "try:\n    record = decode_frame(raw_bytes)\nexcept Exception:\n    record = None",
+  "xfail": true
+ },
+ {
+  "id": "python-safety-first-11",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "reflection",
+  "form": "getattr reflection lookup",
+  "expected": 0,
+  "code": "retries = getattr(client_cfg, \"max_retries\", 3)"
+ },
+ {
+  "id": "python-safety-first-12",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "raise exception statement",
+  "expected": 0,
+  "code": "if timeout <= 0:\n    raise ValueError(\"timeout must be positive\")"
+ },
+ {
+  "id": "python-safety-first-13",
+  "lang": "python",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "warnings.filterwarnings suppression",
+  "expected": 0,
+  "code": "warnings.filterwarnings(\"ignore\", category=DeprecationWarning)"
+ },
+ {
+  "id": "javascript-safety-first-01",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "try catch block",
+  "expected": 1,
+  "code": "try {\n  parsed = JSON.parse(rawBody);\n} catch (err) {\n  logParseError(err);\n}"
+ },
+ {
+  "id": "javascript-safety-first-02",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "optional chaining operator",
+  "expected": 1,
+  "code": "const email = profile?.email;"
+ },
+ {
+  "id": "javascript-safety-first-03",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "fallback",
+  "form": "nullish coalescing operator",
+  "expected": 1,
+  "code": "const port = config.port ?? 3000;"
+ },
+ {
+  "id": "javascript-safety-first-04",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "assertion",
+  "form": "console.assert runtime check",
+  "expected": 1,
+  "code": "console.assert(items.length > 0, \"expected non-empty batch\");"
+ },
+ {
+  "id": "javascript-safety-first-05",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "Number.isFinite numeric check",
+  "expected": 1,
+  "code": "if (!Number.isFinite(latencyMs)) {\n  latencyMs = 0;\n}"
+ },
+ {
+  "id": "javascript-safety-first-06",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "Promise catch handler",
+  "expected": 1,
+  "code": "fetchMetrics(host).catch((err) => reportFetchFailure(err));"
+ },
+ {
+  "id": "javascript-safety-first-07",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "process uncaughtException handler",
+  "expected": 1,
+  "code": "process.on(\"uncaughtException\", (err) => {\n  flushCrashReport(err);\n});"
+ },
+ {
+  "id": "javascript-safety-first-08",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "watchdog",
+  "form": "AbortSignal.timeout watchdog",
+  "expected": 1,
+  "code": "const signal = AbortSignal.timeout(5000);",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety-first-09",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "Object.freeze immutability hardening",
+  "expected": 1,
+  "code": "const settings = Object.freeze({ retries: 3, timeoutMs: 2000 });",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety-first-10",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "Zod safeParse validation",
+  "expected": 1,
+  "code": "const result = orderSchema.safeParse(rawPayload);",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety-first-11",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "comparison",
+  "form": "typeof and strict equality",
+  "expected": 0,
+  "code": "if (typeof userId === \"string\" && userId !== \"\") {\n  lookupAccount(userId);\n}"
+ },
+ {
+  "id": "javascript-safety-first-12",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "test",
+  "form": "assert.equal test assertion",
+  "expected": 0,
+  "code": "assert.equal(response.statusCode, 200);"
+ },
+ {
+  "id": "javascript-safety-first-13",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "throw error statement",
+  "expected": 0,
+  "code": "if (amount < 0) {\n  throw new RangeError(\"amount cannot be negative\");\n}"
+ },
+ {
+  "id": "javascript-safety-first-14",
+  "lang": "javascript",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "disabled TLS verification",
+  "expected": 0,
+  "code": "const agent = new https.Agent({ rejectUnauthorized: false });"
+ },
+ {
+  "id": "java-safety-first-01",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "try with typed catch handler",
+  "expected": 1,
+  "code": "try {\n    port = Integer.parseInt(rawPort);\n} catch (NumberFormatException ex) {\n    logInvalidPort(ex);\n}"
+ },
+ {
+  "id": "java-safety-first-02",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "assertion",
+  "form": "assert statement",
+  "expected": 1,
+  "code": "assert batchSize > 0 : \"batchSize must be positive\";"
+ },
+ {
+  "id": "java-safety-first-03",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "Objects.requireNonNull guard",
+  "expected": 1,
+  "code": "this.repository = Objects.requireNonNull(repository, \"repository required\");"
+ },
+ {
+  "id": "java-safety-first-04",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "Objects.checkIndex bounds check",
+  "expected": 1,
+  "code": "Objects.checkIndex(offset, buffer.length);"
+ },
+ {
+  "id": "java-safety-first-05",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "fallback",
+  "form": "Optional.orElse fallback",
+  "expected": 1,
+  "code": "String region = maybeRegion.orElse(\"us-east-1\");"
+ },
+ {
+  "id": "java-safety-first-06",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "Thread uncaught exception handler",
+  "expected": 1,
+  "code": "Thread.setDefaultUncaughtExceptionHandler((thread, err) -> reportCrash(thread, err));"
+ },
+ {
+  "id": "java-safety-first-07",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "CompletableFuture.exceptionally recovery",
+  "expected": 1,
+  "code": "var quoted = fetchQuote(sku).exceptionally(err -> fallbackQuote(err));",
+  "xfail": true
+ },
+ {
+  "id": "java-safety-first-08",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "Math.addExact overflow guard",
+  "expected": 1,
+  "code": "long totalBytes = Math.addExact(headerBytes, bodyBytes);",
+  "xfail": true
+ },
+ {
+  "id": "java-safety-first-09",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "Collections.unmodifiableList hardening",
+  "expected": 1,
+  "code": "List<String> allowedRoles = Collections.unmodifiableList(rawRoles);",
+  "xfail": true
+ },
+ {
+  "id": "java-safety-first-10",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "Guava Preconditions.checkArgument",
+  "expected": 1,
+  "code": "Preconditions.checkArgument(maxRetries >= 0, \"maxRetries must be non-negative\");"
+ },
+ {
+  "id": "java-safety-first-11",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "annotation",
+  "form": "Optional generic variable declaration",
+  "expected": 0,
+  "code": "Optional<String> cachedToken = findCachedToken(userId);"
+ },
+ {
+  "id": "java-safety-first-12",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "throw exception statement",
+  "expected": 0,
+  "code": "if (limit <= 0) {\n    throw new IllegalArgumentException(\"limit must be positive\");\n}"
+ },
+ {
+  "id": "java-safety-first-13",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "SuppressWarnings unchecked cast",
+  "expected": 0,
+  "code": "@SuppressWarnings(\"unchecked\")\nList<Order> orders = (List<Order>) rawPayload;"
+ },
+ {
+  "id": "java-safety-first-14",
+  "lang": "java",
+  "family": "safety",
+  "set": "first",
+  "group": "test",
+  "form": "JUnit assertEquals check",
+  "expected": 0,
+  "code": "assertEquals(200, response.statusCode());"
+ },
+ {
+  "id": "go-safety-first-01",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "if err != nil guard",
+  "expected": 1,
+  "code": "if err != nil {\n\treturn 0, err\n}"
+ },
+ {
+  "id": "go-safety-first-02",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "recover panic handler",
+  "expected": 1,
+  "code": "if r := recover(); r != nil {\n\tlogCrash(r)\n}"
+ },
+ {
+  "id": "go-safety-first-03",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "errors.Is sentinel match",
+  "expected": 1,
+  "code": "if errors.Is(err, os.ErrNotExist) {\n\tuseDefaultConfig()\n}"
+ },
+ {
+  "id": "go-safety-first-04",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "errors.As typed error match",
+  "expected": 1,
+  "code": "var netErr net.Error\nif errors.As(err, &netErr) {\n\tscheduleRetry(netErr)\n}"
+ },
+ {
+  "id": "go-safety-first-05",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "comma-ok type assertion",
+  "expected": 1,
+  "code": "if msg, ok := raw.(string); ok {\n\tenqueueText(msg)\n}"
+ },
+ {
+  "id": "go-safety-first-06",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "comma-ok map lookup",
+  "expected": 1,
+  "code": "if rate, ok := rateTable[region]; ok {\n\tapplyRate(rate)\n}"
+ },
+ {
+  "id": "go-safety-first-07",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "watchdog",
+  "form": "context.WithTimeout deadline",
+  "expected": 1,
+  "code": "reqCtx, cancel := context.WithTimeout(parentCtx, 5*time.Second)",
+  "xfail": true
+ },
+ {
+  "id": "go-safety-first-08",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "math.IsNaN float check",
+  "expected": 1,
+  "code": "if math.IsNaN(score) {\n\tscore = 0.0\n}",
+  "xfail": true
+ },
+ {
+  "id": "go-safety-first-09",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "http.MaxBytesReader body cap",
+  "expected": 1,
+  "code": "r.Body = http.MaxBytesReader(w, r.Body, 1<<20)",
+  "xfail": true
+ },
+ {
+  "id": "go-safety-first-10",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "cleanup",
+  "form": "defer resource close",
+  "expected": 0,
+  "code": "defer conn.Close()"
+ },
+ {
+  "id": "go-safety-first-11",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "concurrency",
+  "form": "sync.Once execution guard",
+  "expected": 0,
+  "code": "var once sync.Once\nonce.Do(loadTemplates)"
+ },
+ {
+  "id": "go-safety-first-12",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "ignored error blank assignment",
+  "expected": 0,
+  "code": "_ = os.Remove(tempPath)"
+ },
+ {
+  "id": "go-safety-first-13",
+  "lang": "go",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "returning new formatted error",
+  "expected": 0,
+  "code": "if port <= 0 {\n\treturn fmt.Errorf(\"invalid port: %d\", port)\n}"
+ },
+ {
+  "id": "rust-safety-first-01",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "fallback",
+  "form": "unwrap_or fallback",
+  "expected": 1,
+  "code": "let timeout = parsed_timeout.unwrap_or(30);"
+ },
+ {
+  "id": "rust-safety-first-02",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "if let Some presence guard",
+  "expected": 1,
+  "code": "if let Some(host) = env_host {\n    connect_peer(host);\n}"
+ },
+ {
+  "id": "rust-safety-first-03",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "match Ok and Err handler",
+  "expected": 1,
+  "code": "match parse_header(raw) {\n    Ok(hdr) => apply_header(hdr),\n    Err(err) => record_header_error(err),\n}",
+  "xfail": true
+ },
+ {
+  "id": "rust-safety-first-04",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "assertion",
+  "form": "assert! runtime invariant",
+  "expected": 1,
+  "code": "assert!(batch_size > 0, \"batch_size must be positive\");",
+  "xfail": true
+ },
+ {
+  "id": "rust-safety-first-05",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "panic::catch_unwind boundary",
+  "expected": 1,
+  "code": "let outcome = std::panic::catch_unwind(|| run_plugin(input));"
+ },
+ {
+  "id": "rust-safety-first-06",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "panic::set_hook failure handler",
+  "expected": 1,
+  "code": "std::panic::set_hook(Box::new(|info| report_panic(info)));"
+ },
+ {
+  "id": "rust-safety-first-07",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "checked_add overflow guard",
+  "expected": 1,
+  "code": "let next_offset = offset.checked_add(chunk_len);",
+  "xfail": true
+ },
+ {
+  "id": "rust-safety-first-08",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "saturating_sub underflow clamp",
+  "expected": 1,
+  "code": "let remaining = quota.saturating_sub(consumed);",
+  "xfail": true
+ },
+ {
+  "id": "rust-safety-first-09",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "TryFrom fallible conversion",
+  "expected": 1,
+  "code": "let count = u32::try_from(raw_len);",
+  "xfail": true
+ },
+ {
+  "id": "rust-safety-first-10",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "is_finite float validation",
+  "expected": 1,
+  "code": "if !ratio.is_finite() {\n    ratio = 0.0;\n}",
+  "xfail": true
+ },
+ {
+  "id": "rust-safety-first-11",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "forced expect unwrap",
+  "expected": 0,
+  "code": "let port: u16 = raw_port.parse().expect(\"valid port\");"
+ },
+ {
+  "id": "rust-safety-first-12",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "unsafe block",
+  "expected": 0,
+  "code": "unsafe {\n    ptr::write(dst, value);\n}"
+ },
+ {
+  "id": "rust-safety-first-13",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "panic! abort macro",
+  "expected": 0,
+  "code": "if workers == 0 {\n    panic!(\"worker count must be non-zero\");\n}"
+ },
+ {
+  "id": "rust-safety-first-14",
+  "lang": "rust",
+  "family": "safety",
+  "set": "first",
+  "group": "annotation",
+  "form": "Result type annotation",
+  "expected": 0,
+  "code": "let parsed: Result<Config, io::Error> = load_config(path);"
+ },
+ {
+  "id": "csharp-safety-first-01",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "try with typed catch handler",
+  "expected": 1,
+  "code": "try {\n    port = int.Parse(rawPort);\n} catch (FormatException ex) {\n    LogInvalidPort(ex);\n}"
+ },
+ {
+  "id": "csharp-safety-first-02",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "null-conditional member access",
+  "expected": 1,
+  "code": "var region = account?.Region;"
+ },
+ {
+  "id": "csharp-safety-first-03",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "fallback",
+  "form": "null-coalescing operator",
+  "expected": 1,
+  "code": "var timeout = configuredTimeout ?? 30;"
+ },
+ {
+  "id": "csharp-safety-first-04",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "checked arithmetic overflow guard",
+  "expected": 1,
+  "code": "int totalBytes = checked(headerBytes + bodyBytes);"
+ },
+ {
+  "id": "csharp-safety-first-05",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "is type pattern guard",
+  "expected": 1,
+  "code": "if (payload is OrderEvent evt) {\n    ProcessOrder(evt);\n}"
+ },
+ {
+  "id": "csharp-safety-first-06",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "assertion",
+  "form": "Debug.Assert invariant check",
+  "expected": 1,
+  "code": "Debug.Assert(batchSize > 0, \"batchSize must be positive\");"
+ },
+ {
+  "id": "csharp-safety-first-07",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "ArgumentNullException.ThrowIfNull guard",
+  "expected": 1,
+  "code": "ArgumentNullException.ThrowIfNull(connection);"
+ },
+ {
+  "id": "csharp-safety-first-08",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "validation",
+  "form": "int.TryParse fallible parse",
+  "expected": 1,
+  "code": "if (int.TryParse(rawPort, out int port)) {\n    BindPort(port);\n}",
+  "xfail": true
+ },
+ {
+  "id": "csharp-safety-first-09",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "AppDomain UnhandledException handler",
+  "expected": 1,
+  "code": "AppDomain.CurrentDomain.UnhandledException += (sender, args) => ReportCrash(args.ExceptionObject);",
+  "xfail": true
+ },
+ {
+  "id": "csharp-safety-first-10",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "watchdog",
+  "form": "CancellationTokenSource.CancelAfter watchdog",
+  "expected": 1,
+  "code": "timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));",
+  "xfail": true
+ },
+ {
+  "id": "csharp-safety-first-11",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "null-forgiving operator",
+  "expected": 0,
+  "code": "var host = settings.Endpoint!;"
+ },
+ {
+  "id": "csharp-safety-first-12",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "unsafe pointer block",
+  "expected": 0,
+  "code": "unsafe {\n    *bufferPtr = 0;\n}"
+ },
+ {
+  "id": "csharp-safety-first-13",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "throw exception statement",
+  "expected": 0,
+  "code": "if (retries < 0)\n    throw new ArgumentOutOfRangeException(nameof(retries));",
+  "xfail": true
+ },
+ {
+  "id": "csharp-safety-first-14",
+  "lang": "csharp",
+  "family": "safety",
+  "set": "first",
+  "group": "annotation",
+  "form": "nullable type annotation",
+  "expected": 0,
+  "code": "string? nickname = FindNickname(userId);"
+ },
+ {
+  "id": "cpp-safety-first-01",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "try block with typed catch",
+  "expected": 1,
+  "code": "try {\n    header = parse_packet(raw_bytes);\n} catch (const std::runtime_error& err) {\n    log_failure(err.what());\n}"
+ },
+ {
+  "id": "cpp-safety-first-02",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "assert",
+  "form": "cassert runtime assertion",
+  "expected": 1,
+  "code": "assert(frame_len <= kMaxPayloadBytes);"
+ },
+ {
+  "id": "cpp-safety-first-03",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "clamp",
+  "form": "std::clamp range clamping",
+  "expected": 1,
+  "code": "int target_rate = std::clamp(requested_rate, kMinRate, kMaxRate);",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety-first-04",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "validate",
+  "form": "std::in_range integer bounds check",
+  "expected": 1,
+  "code": "if (!std::in_range<uint16_t>(raw_port)) {\n    return kInvalidPort;\n}",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety-first-05",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "safecast",
+  "form": "dynamic_cast checked downcast",
+  "expected": 1,
+  "code": "if (auto* conn = dynamic_cast<TlsSession*>(base_session)) {\n    conn->renew_ticket();\n}",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety-first-06",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "fallback",
+  "form": "optional value_or fallback",
+  "expected": 1,
+  "code": "int timeout_ms = cfg.read_timeout.value_or(5000);"
+ },
+ {
+  "id": "cpp-safety-first-07",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "std::get_if variant check",
+  "expected": 1,
+  "code": "if (const auto* err = std::get_if<TimeoutError>(&reply)) {\n    record_timeout(err->elapsed_ms);\n}",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety-first-08",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "std::set_terminate failure handler",
+  "expected": 1,
+  "code": "std::set_terminate(flush_crash_logs);",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety-first-09",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "bounds",
+  "form": "container at bounds-checked access",
+  "expected": 1,
+  "code": "uint8_t tag = frame_bytes.at(offset);",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety-first-10",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "assert",
+  "form": "Abseil ABSL_CHECK runtime check",
+  "expected": 1,
+  "code": "ABSL_CHECK(session_id > 0) << \"invalid session\";",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety-first-11",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "type",
+  "form": "std::optional variable declaration",
+  "expected": 0,
+  "code": "std::optional<SessionToken> cached_token = std::nullopt;",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety-first-12",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "reinterpret_cast unchecked cast",
+  "expected": 0,
+  "code": "auto* raw_hdr = reinterpret_cast<PacketHeader*>(scratch_buf);"
+ },
+ {
+  "id": "cpp-safety-first-13",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "throw std::invalid_argument",
+  "expected": 0,
+  "code": "throw std::invalid_argument(\"negative batch size\");"
+ },
+ {
+  "id": "cpp-safety-first-14",
+  "lang": "cpp",
+  "family": "safety",
+  "set": "first",
+  "group": "test",
+  "form": "GoogleTest EXPECT_EQ assertion",
+  "expected": 0,
+  "code": "EXPECT_EQ(parsed_header.version, 2);"
+ },
+ {
+  "id": "c-safety-first-01",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "setjmp recovery point",
+  "expected": 1,
+  "code": "if (setjmp(recovery_env) != 0) {\n    return ERR_DECODE;\n}",
+  "xfail": true
+ },
+ {
+  "id": "c-safety-first-02",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "assert",
+  "form": "assert runtime check",
+  "expected": 1,
+  "code": "assert(header != NULL && payload_len <= MAX_FRAME);"
+ },
+ {
+  "id": "c-safety-first-03",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "overflow",
+  "form": "builtin checked multiply overflow",
+  "expected": 1,
+  "code": "if (__builtin_mul_overflow(item_count, item_size, &alloc_bytes)) {\n    return NULL;\n}",
+  "xfail": true
+ },
+ {
+  "id": "c-safety-first-04",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "sigaction fault signal handler",
+  "expected": 1,
+  "code": "if (sigaction(SIGSEGV, &fault_act, NULL) < 0) {\n    log_errno(\"sigaction\");\n}",
+  "xfail": true
+ },
+ {
+  "id": "c-safety-first-05",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "watchdog",
+  "form": "POSIX alarm watchdog timer",
+  "expected": 1,
+  "code": "alarm(watchdog_secs);",
+  "xfail": true
+ },
+ {
+  "id": "c-safety-first-06",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "explicit_bzero secret zeroization",
+  "expected": 1,
+  "code": "explicit_bzero(session_key, sizeof(session_key));",
+  "xfail": true
+ },
+ {
+  "id": "c-safety-first-07",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "mprotect guard page hardening",
+  "expected": 1,
+  "code": "if (mprotect(guard_page, page_size, PROT_NONE) != 0) {\n    return -1;\n}",
+  "xfail": true
+ },
+ {
+  "id": "c-safety-first-08",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "bounds",
+  "form": "memcpy_s bounds-checked copy",
+  "expected": 1,
+  "code": "if (memcpy_s(dst_buf, dst_cap, src_buf, copy_len) != 0) {\n    return ERR_BOUNDS;\n}",
+  "xfail": true
+ },
+ {
+  "id": "c-safety-first-09",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "set_constraint_handler_s failure handler",
+  "expected": 1,
+  "code": "set_constraint_handler_s(log_constraint_violation);",
+  "xfail": true
+ },
+ {
+  "id": "c-safety-first-10",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "validate",
+  "form": "GLib g_return_val_if_fail guard",
+  "expected": 1,
+  "code": "g_return_val_if_fail(conn != NULL, -1);",
+  "xfail": true
+ },
+ {
+  "id": "c-safety-first-11",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "abort immediate termination",
+  "expected": 0,
+  "code": "if (state == STATE_CORRUPT) {\n    abort();\n}"
+ },
+ {
+  "id": "c-safety-first-12",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "cleanup",
+  "form": "free memory release",
+  "expected": 0,
+  "code": "free(packet_buf);"
+ },
+ {
+  "id": "c-safety-first-13",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "concurrency",
+  "form": "pthread_once initializer",
+  "expected": 0,
+  "code": "pthread_once(&table_init_once, build_crc_table);"
+ },
+ {
+  "id": "c-safety-first-14",
+  "lang": "c",
+  "family": "safety",
+  "set": "first",
+  "group": "string",
+  "form": "safety words inside string literal",
+  "expected": 0,
+  "code": "const char *alert_text = \"assert failed: watchdog fallback\";"
+ },
+ {
+  "id": "ruby-safety-first-01",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "begin with typed rescue",
+  "expected": 1,
+  "code": "begin\n  payload = JSON.parse(raw_body)\nrescue JSON::ParserError => err\n  logger.warn(err.message)\nend"
+ },
+ {
+  "id": "ruby-safety-first-02",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "Kernel#catch guarded block",
+  "expected": 1,
+  "code": "result = catch(:abort_import) do\n  process_rows(batch)\nend"
+ },
+ {
+  "id": "ruby-safety-first-03",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "safe navigation operator",
+  "expected": 1,
+  "code": "email = current_user&.primary_email"
+ },
+ {
+  "id": "ruby-safety-first-04",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "fallback",
+  "form": "Hash#fetch default fallback",
+  "expected": 1,
+  "code": "retries = config.fetch(:max_retries, 3)"
+ },
+ {
+  "id": "ruby-safety-first-05",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "Hash#dig safe nested lookup",
+  "expected": 1,
+  "code": "region = payload.dig(:meta, :datacenter, :region)",
+  "xfail": true
+ },
+ {
+  "id": "ruby-safety-first-06",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "validate",
+  "form": "Kernel#Integer safe parsing",
+  "expected": 1,
+  "code": "port = Integer(raw_port, exception: false)",
+  "xfail": true
+ },
+ {
+  "id": "ruby-safety-first-07",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "defined? existence guard",
+  "expected": 1,
+  "code": "if defined?(custom_endpoint)\n  target_url = custom_endpoint\nend",
+  "xfail": true
+ },
+ {
+  "id": "ruby-safety-first-08",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "watchdog",
+  "form": "Timeout.timeout execution watchdog",
+  "expected": 1,
+  "code": "response = Timeout.timeout(5) do\n  http_client.get(endpoint)\nend",
+  "xfail": true
+ },
+ {
+  "id": "ruby-safety-first-09",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "Signal.trap failure handler",
+  "expected": 1,
+  "code": "Signal.trap(\"ALRM\") { mark_request_expired(req_id) }",
+  "xfail": true
+ },
+ {
+  "id": "ruby-safety-first-10",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "OpenSSL constant-time comparison",
+  "expected": 1,
+  "code": "matched = OpenSSL.fixed_length_secure_compare(sig_bytes, expected_bytes)",
+  "xfail": true
+ },
+ {
+  "id": "ruby-safety-first-11",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "raise ArgumentError",
+  "expected": 0,
+  "code": "raise ArgumentError, \"page size must be positive\""
+ },
+ {
+  "id": "ruby-safety-first-12",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "disabled TLS certificate verification",
+  "expected": 0,
+  "code": "http.verify_mode = OpenSSL::SSL::VERIFY_NONE"
+ },
+ {
+  "id": "ruby-safety-first-13",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "test",
+  "form": "Minitest assert_equal assertion",
+  "expected": 0,
+  "code": "assert_equal 200, response.status"
+ },
+ {
+  "id": "ruby-safety-first-14",
+  "lang": "ruby",
+  "family": "safety",
+  "set": "first",
+  "group": "ctor",
+  "form": "RuntimeError exception constructor",
+  "expected": 0,
+  "code": "err = RuntimeError.new(\"fallback timeout exceeded\")"
+ },
+ {
+  "id": "php-safety-first-01",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "try block with typed catch",
+  "expected": 1,
+  "code": "try {\n    $record = $parser->decodeFrame($rawBody);\n} catch (JsonException $err) {\n    $logger->warning($err->getMessage());\n}"
+ },
+ {
+  "id": "php-safety-first-02",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "assert",
+  "form": "assert runtime assertion",
+  "expected": 1,
+  "code": "assert($batchSize > 0 && $batchSize <= 1000, 'batch size out of bounds');"
+ },
+ {
+  "id": "php-safety-first-03",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "validate",
+  "form": "filter_var input validation",
+  "expected": 1,
+  "code": "$validEmail = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);",
+  "xfail": true
+ },
+ {
+  "id": "php-safety-first-04",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "fallback",
+  "form": "null coalescing operator",
+  "expected": 1,
+  "code": "$timeout = $config['timeout_ms'] ?? 3000;"
+ },
+ {
+  "id": "php-safety-first-05",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "nullsafe operator",
+  "expected": 1,
+  "code": "$country = $order->getShippingAddress()?->countryCode;"
+ },
+ {
+  "id": "php-safety-first-06",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "isset presence guard",
+  "expected": 1,
+  "code": "if (isset($headers['X-Request-Id'])) {\n    $traceId = $headers['X-Request-Id'];\n}"
+ },
+ {
+  "id": "php-safety-first-07",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "set_exception_handler global handler",
+  "expected": 1,
+  "code": "set_exception_handler([$crashReporter, 'captureThrowable']);",
+  "xfail": true
+ },
+ {
+  "id": "php-safety-first-08",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "watchdog",
+  "form": "set_time_limit execution watchdog",
+  "expected": 1,
+  "code": "set_time_limit(30);",
+  "xfail": true
+ },
+ {
+  "id": "php-safety-first-09",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "hash_equals constant-time check",
+  "expected": 1,
+  "code": "$signatureValid = hash_equals($expectedMac, $providedMac);",
+  "xfail": true
+ },
+ {
+  "id": "php-safety-first-10",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "hardening",
+  "form": "sodium_memzero secret zeroization",
+  "expected": 1,
+  "code": "sodium_memzero($secretKey);",
+  "xfail": true
+ },
+ {
+  "id": "php-safety-first-11",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "error suppression operator",
+  "expected": 0,
+  "code": "$raw = @file_get_contents($cachePath);"
+ },
+ {
+  "id": "php-safety-first-12",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "throw InvalidArgumentException",
+  "expected": 0,
+  "code": "throw new InvalidArgumentException('negative offset');"
+ },
+ {
+  "id": "php-safety-first-13",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "test",
+  "form": "PHPUnit assertSame assertion",
+  "expected": 0,
+  "code": "$this->assertSame(200, $response->getStatusCode());"
+ },
+ {
+  "id": "php-safety-first-14",
+  "lang": "php",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "disabled SSL peer verification",
+  "expected": 0,
+  "code": "curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);"
+ },
+ {
+  "id": "kotlin-safety-first-01",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "try block with typed catch",
+  "expected": 1,
+  "code": "try {\n    packet = decoder.parse(rawBytes)\n} catch (err: IOException) {\n    logger.warn(err.message)\n}"
+ },
+ {
+  "id": "kotlin-safety-first-02",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "runCatching guarded block",
+  "expected": 1,
+  "code": "val parsed = runCatching { parseManifest(rawJson) }"
+ },
+ {
+  "id": "kotlin-safety-first-03",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "validate",
+  "form": "require precondition validation",
+  "expected": 1,
+  "code": "require(batchSize in 1..500) { \"batchSize out of range\" }"
+ },
+ {
+  "id": "kotlin-safety-first-04",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "clamp",
+  "form": "coerceIn range clamping",
+  "expected": 1,
+  "code": "val clampedRetries = requestedRetries.coerceIn(1, 10)",
+  "xfail": true
+ },
+ {
+  "id": "kotlin-safety-first-05",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "safe call operator",
+  "expected": 1,
+  "code": "val host = activeEndpoint?.hostname"
+ },
+ {
+  "id": "kotlin-safety-first-06",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "fallback",
+  "form": "elvis fallback operator",
+  "expected": 1,
+  "code": "val port = envPort ?: 8080"
+ },
+ {
+  "id": "kotlin-safety-first-07",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "safecast",
+  "form": "as? safe cast operator",
+  "expected": 1,
+  "code": "val tlsConn = rawSession as? TlsConnection"
+ },
+ {
+  "id": "kotlin-safety-first-08",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "bounds",
+  "form": "getOrNull bounds-safe access",
+  "expected": 1,
+  "code": "val nextFrame = frameQueue.getOrNull(cursor)",
+  "xfail": true
+ },
+ {
+  "id": "kotlin-safety-first-09",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "default uncaught exception handler",
+  "expected": 1,
+  "code": "Thread.setDefaultUncaughtExceptionHandler { _, err ->\n    crashSink.record(err)\n}",
+  "xfail": true
+ },
+ {
+  "id": "kotlin-safety-first-10",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "watchdog",
+  "form": "kotlinx.coroutines withTimeout watchdog",
+  "expected": 1,
+  "code": "val reply = withTimeout(5000L) {\n    rpcClient.fetchStatus(nodeId)\n}",
+  "xfail": true
+ },
+ {
+  "id": "kotlin-safety-first-11",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "forced non-null unwrap !!",
+  "expected": 0,
+  "code": "val token = cachedSession!!.accessToken"
+ },
+ {
+  "id": "kotlin-safety-first-12",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "type",
+  "form": "nullable type annotation",
+  "expected": 0,
+  "code": "var pendingLease: LeaseRecord? = null"
+ },
+ {
+  "id": "kotlin-safety-first-13",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "unchecked as cast",
+  "expected": 0,
+  "code": "val payload = rawObject as Map<String, Any>"
+ },
+ {
+  "id": "kotlin-safety-first-14",
+  "lang": "kotlin",
+  "family": "safety",
+  "set": "first",
+  "group": "test",
+  "form": "JUnit assertEquals assertion",
+  "expected": 0,
+  "code": "assertEquals(200, response.statusCode)"
+ },
+ {
+  "id": "swift-safety-first-01",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "do-catch typed error handler",
+  "expected": 1,
+  "code": "do {\n    manifest = try decoder.decode(Manifest.self, from: data)\n} catch DecodingError.keyNotFound(let key, _) {\n    logger.error(key.stringValue)\n}"
+ },
+ {
+  "id": "swift-safety-first-02",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "validate",
+  "form": "precondition runtime check",
+  "expected": 1,
+  "code": "precondition(chunkSize > 0, \"chunkSize must be positive\")"
+ },
+ {
+  "id": "swift-safety-first-03",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "assert",
+  "form": "assert debug runtime check",
+  "expected": 1,
+  "code": "assert(offset <= payload.count, \"offset exceeds buffer\")"
+ },
+ {
+  "id": "swift-safety-first-04",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "guard",
+  "form": "guard let optional binding",
+  "expected": 1,
+  "code": "guard let session = activeSessions[sessionID] else {\n    return nil\n}"
+ },
+ {
+  "id": "swift-safety-first-05",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "optional chaining operator",
+  "expected": 1,
+  "code": "let street = order.shippingAddress?.streetName",
+  "xfail": true
+ },
+ {
+  "id": "swift-safety-first-06",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "fallback",
+  "form": "nil-coalescing operator",
+  "expected": 1,
+  "code": "let retryLimit = config.maxRetries ?? 3"
+ },
+ {
+  "id": "swift-safety-first-07",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "absence",
+  "form": "optional try? error conversion",
+  "expected": 1,
+  "code": "let cachedConfig = try? JSONDecoder().decode(AppConfig.self, from: rawData)"
+ },
+ {
+  "id": "swift-safety-first-08",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "safecast",
+  "form": "as? conditional downcast",
+  "expected": 1,
+  "code": "let httpResp = urlResponse as? HTTPURLResponse"
+ },
+ {
+  "id": "swift-safety-first-09",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "overflow",
+  "form": "multipliedReportingOverflow arithmetic check",
+  "expected": 1,
+  "code": "let (totalBytes, didOverflow) = itemCount.multipliedReportingOverflow(by: strideBytes)",
+  "xfail": true
+ },
+ {
+  "id": "swift-safety-first-10",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "handler",
+  "form": "NSSetUncaughtExceptionHandler failure handler",
+  "expected": 1,
+  "code": "NSSetUncaughtExceptionHandler { exception in\n    recordCrashException(exception)\n}",
+  "xfail": true
+ },
+ {
+  "id": "swift-safety-first-11",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "bypass",
+  "form": "forced unwrap operator !",
+  "expected": 0,
+  "code": "let endpointURL = URL(string: rawEndpoint)!"
+ },
+ {
+  "id": "swift-safety-first-12",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "cleanup",
+  "form": "defer resource cleanup block",
+  "expected": 0,
+  "code": "defer {\n    fileHandle.closeFile()\n}"
+ },
+ {
+  "id": "swift-safety-first-13",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "panic",
+  "form": "fatalError unconditional trap",
+  "expected": 0,
+  "code": "fatalError(\"unsupported protocol version\")"
+ },
+ {
+  "id": "swift-safety-first-14",
+  "lang": "swift",
+  "family": "safety",
+  "set": "first",
+  "group": "test",
+  "form": "XCTAssertEqual test assertion",
+  "expected": 0,
+  "code": "XCTAssertEqual(decoded.statusCode, 200)"
  }
 ]

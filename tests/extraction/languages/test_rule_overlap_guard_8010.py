@@ -46,7 +46,6 @@ INTENDED = {
     ("c", "typedef", "api+structural_boundaries"),
     ("rust", "macro_rules!", "macros+reflection_metaprogramming"),
     ("rust", "#[doc(hidden)]", "decorators+doc"),
-    ("csharp", "?.", "branch+safety"),
     ("csharp", "await", "concurrency+structural_boundaries"),
     # #2878 C1/C1b: aborts and spawns are high-risk execution and also their own signal.
     ("rust", "panic!", "high_risk_execution+panics_and_aborts"),

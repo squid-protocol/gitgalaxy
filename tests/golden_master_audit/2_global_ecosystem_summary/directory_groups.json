@@ -354,7 +354,7 @@
         "concurrency": 0.0,
         "dead_code": 79.38,
         "documentation": 76.28,
-        "safety_score": 42.88,
+        "safety_score": 43.15,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -848,7 +848,7 @@
         "concurrency": 0.0,
         "dead_code": 25.96,
         "documentation": 100.0,
-        "safety_score": 60.93,
+        "safety_score": 61.3,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -867,7 +867,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 53.85,
-        "safety_score": 48.03,
+        "safety_score": 48.26,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.31,
@@ -905,7 +905,7 @@
         "concurrency": 0.0,
         "dead_code": 23.14,
         "documentation": 58.33,
-        "safety_score": 36.11,
+        "safety_score": 45.0,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -924,7 +924,7 @@
         "concurrency": 0.0,
         "dead_code": 25.0,
         "documentation": 25.0,
-        "safety_score": 40.79,
+        "safety_score": 40.98,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 25.0,
@@ -1228,7 +1228,7 @@
         "concurrency": 0.0,
         "dead_code": 23.49,
         "documentation": 70.77,
-        "safety_score": 52.5,
+        "safety_score": 52.72,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
@@ -1304,7 +1304,7 @@
         "concurrency": 0.0,
         "dead_code": 33.11,
         "documentation": 29.19,
-        "safety_score": 37.8,
+        "safety_score": 37.94,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
@@ -1323,7 +1323,7 @@
         "concurrency": 0.0,
         "dead_code": 45.55,
         "documentation": 37.1,
-        "safety_score": 44.99,
+        "safety_score": 46.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.62,
@@ -1342,7 +1342,7 @@
         "concurrency": 0.0,
         "dead_code": 35.8,
         "documentation": 91.43,
-        "safety_score": 36.14,
+        "safety_score": 36.34,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -1361,7 +1361,7 @@
         "concurrency": 4.69,
         "dead_code": 60.29,
         "documentation": 85.71,
-        "safety_score": 46.25,
+        "safety_score": 46.52,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -1551,7 +1551,7 @@
         "concurrency": 0.0,
         "dead_code": 13.95,
         "documentation": 15.94,
-        "safety_score": 43.54,
+        "safety_score": 43.82,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
@@ -1566,11 +1566,11 @@
       "avg_exposures": {
         "api_exposure": 7.5,
         "churn": 0.0,
-        "cognitive_load": 3.37,
+        "cognitive_load": 3.3,
         "concurrency": 0.0,
         "dead_code": 14.44,
         "documentation": 35.0,
-        "safety_score": 19.89,
+        "safety_score": 24.89,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -1579,45 +1579,45 @@
         "verification": 2.35
       },
       "file_count": 12,
-      "total_mass": 261.94
+      "total_mass": 260.04
     },
     "csharp/roslyn": {
       "avg_exposures": {
         "api_exposure": 3.95,
         "churn": 0.0,
-        "cognitive_load": 20.1,
+        "cognitive_load": 19.78,
         "concurrency": 4.45,
         "dead_code": 15.26,
         "documentation": 51.42,
-        "safety_score": 36.31,
+        "safety_score": 36.73,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
-        "state_flux": 62.16,
+        "state_flux": 61.95,
         "tech_debt": 51.34,
         "verification": 57.48
       },
       "file_count": 7,
-      "total_mass": 15994.7
+      "total_mass": 15864.9
     },
     "csharp/runtime_linq": {
       "avg_exposures": {
         "api_exposure": 5.58,
         "churn": 0.0,
-        "cognitive_load": 22.36,
+        "cognitive_load": 21.89,
         "concurrency": 0.0,
         "dead_code": 1.3,
         "documentation": 74.11,
-        "safety_score": 43.46,
+        "safety_score": 43.49,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
-        "state_flux": 69.24,
+        "state_flux": 69.02,
         "tech_debt": 49.01,
         "verification": 26.12
       },
       "file_count": 13,
-      "total_mass": 1949.3
+      "total_mass": 1942.5
     },
     "css": {
       "avg_exposures": {
@@ -4667,7 +4667,7 @@
         "concurrency": 0.0,
         "dead_code": 17.77,
         "documentation": 100.0,
-        "safety_score": 59.95,
+        "safety_score": 60.01,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4853,30 +4853,30 @@
       "avg_exposures": {
         "api_exposure": 3.68,
         "churn": 0.0,
-        "cognitive_load": 38.59,
+        "cognitive_load": 39.64,
         "concurrency": 29.07,
         "dead_code": 15.06,
         "documentation": 20.53,
-        "safety_score": 64.41,
+        "safety_score": 64.33,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 98.32,
         "tech_debt": 65.42,
-        "verification": 35.35
+        "verification": 35.34
       },
       "file_count": 7,
-      "total_mass": 1929.32
+      "total_mass": 1892.22
     },
     "php/laravel_core": {
       "avg_exposures": {
         "api_exposure": 6.8,
         "churn": 0.0,
-        "cognitive_load": 28.79,
+        "cognitive_load": 29.97,
         "concurrency": 0.0,
         "dead_code": 3.15,
         "documentation": 0.45,
-        "safety_score": 51.07,
+        "safety_score": 51.0,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -4885,7 +4885,7 @@
         "verification": 60.3
       },
       "file_count": 8,
-      "total_mass": 4471.0
+      "total_mass": 4420.6
     },
     "php/laravel_validation_rules": {
       "avg_exposures": {
@@ -4910,30 +4910,30 @@
       "avg_exposures": {
         "api_exposure": 3.74,
         "churn": 0.0,
-        "cognitive_load": 28.12,
+        "cognitive_load": 27.65,
         "concurrency": 0.0,
         "dead_code": 14.76,
         "documentation": 0.0,
-        "safety_score": 55.41,
+        "safety_score": 55.11,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
         "state_flux": 87.49,
         "tech_debt": 76.38,
-        "verification": 31.21
+        "verification": 31.2
       },
       "file_count": 8,
-      "total_mass": 4081.1
+      "total_mass": 4053.5
     },
     "php/symfony": {
       "avg_exposures": {
         "api_exposure": 5.38,
         "churn": 0.0,
-        "cognitive_load": 54.04,
+        "cognitive_load": 53.35,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 42.54,
-        "safety_score": 63.92,
+        "safety_score": 63.76,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4942,7 +4942,7 @@
         "verification": 57.88
       },
       "file_count": 7,
-      "total_mass": 5202.82
+      "total_mass": 5069.52
     },
     "php/symfony_emoji_data": {
       "avg_exposures": {
@@ -5674,7 +5674,7 @@
         "concurrency": 0.0,
         "dead_code": 6.06,
         "documentation": 31.55,
-        "safety_score": 51.94,
+        "safety_score": 51.96,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 44.74,
@@ -6377,7 +6377,7 @@
         "concurrency": 1.95,
         "dead_code": 54.19,
         "documentation": 85.48,
-        "safety_score": 53.94,
+        "safety_score": 54.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
@@ -7118,7 +7118,7 @@
         "concurrency": 26.18,
         "dead_code": 5.65,
         "documentation": 12.85,
-        "safety_score": 39.91,
+        "safety_score": 40.32,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -7156,7 +7156,7 @@
         "concurrency": 0.0,
         "dead_code": 48.63,
         "documentation": 69.71,
-        "safety_score": 46.75,
+        "safety_score": 46.87,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
@@ -7175,7 +7175,7 @@
         "concurrency": 8.95,
         "dead_code": 17.57,
         "documentation": 33.7,
-        "safety_score": 30.64,
+        "safety_score": 33.85,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,

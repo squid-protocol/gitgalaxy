@@ -40,7 +40,7 @@ SCENARIOS = [
     "typed-commarea-entry", "short-request", "full-then-short-request", "start-data-too-long",
     "new-summaries-after-declined", "ends-after-merchant-id",
     "amount-at-account-available", "nonzero-processing-code", "mqget-fails-after-a-request",
-    "two-declines-one-card",
+    "two-declines-one-card", "new-summary-after-large-declined-count",
 ]  # fmt: skip
 
 

@@ -308,7 +308,13 @@ DEFINITION: dict[str, Any] = {
     ),
     # #10717: a `use` / `require` inside a one-line quoted string is text. Escapes are read and a literal ends at its
     # line, so an apostrophe elsewhere (a regex, `q()`) costs at most that line.
-    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'",
+    # #10715: `open` consumes an unclosed quote, so it is read once, not once from every later quote. It hides
+    # nothing (galaxyscope._literal_text_test).
+    # Such a quote may open a multi-line `eval '...'`, whose `use` lines are real imports.
+    "import_skip_literal_spans": (
+        r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'"
+        r"|(?P<open>\"(?:[^\"\\\n]|\\.)*+|'(?:[^'\\\n]|\\.)*+)"
+    ),
     # #6572: a heredoc body (`<<'EOT'`, `<<EOT`, `<<"EOT"`, `<<~EOT`) is text, never code: its `use A::B;` lines are
     # no imports. This is the OPENER only (galaxyscope._blank_with_heredocs finds the terminator line, with no EOF
     # fallback, so a shift `$x << FOO` with no such line blanks nothing). Searching the terminator in the pattern

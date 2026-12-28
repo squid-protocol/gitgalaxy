@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 6.148,
       "assembly/cosmopolitan/ape.S": 5.163,
-      "assembly/cosmopolitan/loader.c": 6.065,
+      "assembly/cosmopolitan/loader.c": 6.124,
       "assembly/cosmopolitan/notice.inc": 0.0,
       "assembly/cosmopolitan/start.S": 4.885
     },
@@ -529,13 +529,13 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 7.342,
-      "c/cpython/ceval.c": 6.032,
-      "c/cpython/compile.c": 4.494,
-      "c/cpython/dictobject.c": 9.868,
-      "c/cpython/frameobject.c": 6.593,
-      "c/cpython/gc.c": 6.32,
-      "c/cpython/object.c": 6.663,
-      "c/cpython/typeobject.c": 8.371
+      "c/cpython/ceval.c": 6.042,
+      "c/cpython/compile.c": 4.496,
+      "c/cpython/dictobject.c": 9.872,
+      "c/cpython/frameobject.c": 6.598,
+      "c/cpython/gc.c": 6.339,
+      "c/cpython/object.c": 6.676,
+      "c/cpython/typeobject.c": 8.391
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -549,30 +549,30 @@
       "c/doom/p_mobj.h": 3.336,
       "c/doom/r_bsp.c": 8.152,
       "c/doom/r_defs.h": 3.795,
-      "c/doom/w_wad.c": 6.153,
-      "c/doom/z_zone.c": 6.356
+      "c/doom/w_wad.c": 6.181,
+      "c/doom/z_zone.c": 6.475
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": 4.962
     },
     "c/micropython": {
-      "c/micropython/compile.c": 6.259,
+      "c/micropython/compile.c": 6.262,
       "c/micropython/compile.h": 5.668,
-      "c/micropython/emitnative.c": 7.338,
-      "c/micropython/gc.c": 6.983,
+      "c/micropython/emitnative.c": 7.337,
+      "c/micropython/gc.c": 7.024,
       "c/micropython/gc.h": 4.779,
-      "c/micropython/modmachine.c": 6.553,
+      "c/micropython/modmachine.c": 6.55,
       "c/micropython/modmachine.h": 5.147,
-      "c/micropython/objtype.c": 7.57,
+      "c/micropython/objtype.c": 7.574,
       "c/micropython/objtype.h": 4.909,
-      "c/micropython/vfs.c": 6.765,
-      "c/micropython/vfs.h": 4.431,
+      "c/micropython/vfs.c": 6.774,
+      "c/micropython/vfs.h": 4.514,
       "c/micropython/vm.c": 6.07
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 8.054,
+      "c/sqlite/lemon.c": 8.093,
       "c/sqlite/parse.y": 8.968
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 8.424,
-      "cobol/gnucobol_internals/fileio.c": 8.202,
-      "cobol/gnucobol_internals/numeric.c": 6.209,
+      "cobol/gnucobol_internals/codegen.c": 8.438,
+      "cobol/gnucobol_internals/fileio.c": 8.21,
+      "cobol/gnucobol_internals/numeric.c": 6.206,
       "cobol/gnucobol_internals/parser.y": 8.849,
       "cobol/gnucobol_internals/scanner.l": 8.936,
       "cobol/gnucobol_internals/syn_misc.at": 3.843
@@ -1208,7 +1208,7 @@
       "cpp/NVDA/core.py": 5.702,
       "cpp/NVDA/ensureuv.ps1": 6.713,
       "cpp/NVDA/espeak.py": 6.472,
-      "cpp/NVDA/inProcess.cpp": 6.421,
+      "cpp/NVDA/inProcess.cpp": 6.429,
       "cpp/NVDA/nvdaControllerInternal.cpp": 7.161,
       "cpp/NVDA/readme.md": 0.0,
       "cpp/NVDA/storage.cpp": 5.202
@@ -1217,34 +1217,34 @@
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": 8.616,
+      "cpp/godot/editor_node.cpp": 8.614,
       "cpp/godot/editor_node.h": 6.405,
-      "cpp/godot/gdscript_vm.cpp": 9.643,
+      "cpp/godot/gdscript_vm.cpp": 9.653,
       "cpp/godot/main.cpp": 5.887,
       "cpp/godot/main.h": 3.87,
-      "cpp/godot/node.cpp": 9.761,
-      "cpp/godot/node.h": 7.534,
-      "cpp/godot/object.cpp": 8.073,
-      "cpp/godot/object.h": 7.354,
+      "cpp/godot/node.cpp": 9.759,
+      "cpp/godot/node.h": 7.536,
+      "cpp/godot/object.cpp": 8.09,
+      "cpp/godot/object.h": 7.35,
       "cpp/godot/rendering_server_default.cpp": 8.408,
       "cpp/godot/rendering_server_default.h": 7.026,
-      "cpp/godot/variant.cpp": 8.688,
-      "cpp/godot/variant.h": 7.821
+      "cpp/godot/variant.cpp": 8.88,
+      "cpp/godot/variant.h": 7.856
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 7.278,
+      "cpp/mlir/flatbuffer_export.cc": 7.271,
       "cpp/mlir/glob_lit_test.bzl": 6.201,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 7.165,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 8.054,
       "cpp/mlir/stablehlo.cc": 3.381,
       "cpp/mlir/tf_mlir_opt_main.cc": 3.47,
-      "cpp/mlir/tf_tfl_translate.cc": 3.506
+      "cpp/mlir/tf_tfl_translate.cc": 3.509
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 6.97,
+      "cpp/powertoys/FancyZones.cpp": 6.961,
       "cpp/powertoys/FancyZones.h": 4.712,
       "cpp/powertoys/ImageResizerExt.cpp": 6.222,
-      "cpp/powertoys/centralized_kb_hook.cpp": 7.048,
+      "cpp/powertoys/centralized_kb_hook.cpp": 7.038,
       "cpp/powertoys/logger.cpp": 6.912,
       "cpp/powertoys/main.cpp": 8.143,
       "cpp/powertoys/powertoy_module.h": 5.329
@@ -1319,41 +1319,41 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": 6.455,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": 6.105,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": 5.459,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 5.659,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 5.648,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 3.612,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 4.416,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 7.711,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 6.649,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 2.986,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 4.837
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 4.906
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 3.162,
       "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": 7.585,
       "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": 7.635,
       "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": 2.835,
-      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": 5.914,
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": 6.206,
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": 3.402,
       "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": 4.871,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": 5.668,
-      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 4.543,
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 4.021,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": 6.041,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 5.333,
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 6.109
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 8.036,
-      "csharp/roslyn/CSharpSyntaxTree.cs": 6.347,
+      "csharp/roslyn/CSharpCompilation.cs": 8.052,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 6.54,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 6.403,
-      "csharp/roslyn/LanguageParser.cs": 7.583,
+      "csharp/roslyn/LanguageParser.cs": 7.582,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": 7.274,
-      "csharp/roslyn/Workspace.cs": 6.821
+      "csharp/roslyn/MethodCompiler.cs": 7.512,
+      "csharp/roslyn/Workspace.cs": 6.916
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 7.219,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 6.596,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 6.565,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 4.62,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 6.391,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 5.42,
@@ -3189,7 +3189,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 7.11,
-      "objective-c/worldwideweb/HText.c": 6.559,
+      "objective-c/worldwideweb/HText.c": 6.574,
       "objective-c/worldwideweb/HyperManager.m": 6.796,
       "objective-c/worldwideweb/HyperText.h": 7.973,
       "objective-c/worldwideweb/HyperText.m": 7.647,
@@ -3274,23 +3274,23 @@
       "php/SOURCES.md": 0.0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 6.137,
+      "php/guzzle/Client.php": 6.136,
       "php/guzzle/CurlFactory.php": 7.02,
       "php/guzzle/CurlMultiHandler.php": 5.47,
-      "php/guzzle/Middleware.php": 5.959,
+      "php/guzzle/Middleware.php": 5.58,
       "php/guzzle/Pool.php": 5.486,
-      "php/guzzle/RequestException.php": 4.797,
-      "php/guzzle/StreamHandler.php": 7.619
+      "php/guzzle/RequestException.php": 4.961,
+      "php/guzzle/StreamHandler.php": 7.616
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 6.069,
-      "php/laravel_core/BladeCompiler.php": 4.859,
-      "php/laravel_core/Collection.php": 5.246,
-      "php/laravel_core/Container.php": 4.97,
+      "php/laravel_core/Application.php": 6.088,
+      "php/laravel_core/BladeCompiler.php": 4.863,
+      "php/laravel_core/Collection.php": 5.204,
+      "php/laravel_core/Container.php": 5.12,
       "php/laravel_core/Facade.php": 5.782,
       "php/laravel_core/LICENSE.md": 0.0,
-      "php/laravel_core/Model.php": 5.305,
-      "php/laravel_core/Router.php": 6.023
+      "php/laravel_core/Model.php": 5.312,
+      "php/laravel_core/Router.php": 6.017
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 4.027,
@@ -3298,22 +3298,22 @@
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": 5.021,
-      "php/magento2/AbstractModel.php": 5.606,
+      "php/magento2/AbstractModel.php": 5.785,
       "php/magento2/Application.php": 4.335,
-      "php/magento2/Http.php": 6.102,
+      "php/magento2/Http.php": 6.114,
       "php/magento2/Interceptor.php": 5.729,
       "php/magento2/LICENSE.txt": 0.0,
-      "php/magento2/Mysql.php": 6.451,
+      "php/magento2/Mysql.php": 6.45,
       "php/magento2/ObjectManager.php": 4.014
     },
     "php/symfony": {
-      "php/symfony/Application.php": 6.112,
-      "php/symfony/ContainerBuilder.php": 6.206,
-      "php/symfony/EventDispatcher.php": 10.015,
-      "php/symfony/HttpKernel.php": 7.2,
+      "php/symfony/Application.php": 6.026,
+      "php/symfony/ContainerBuilder.php": 6.184,
+      "php/symfony/EventDispatcher.php": 9.961,
+      "php/symfony/HttpKernel.php": 6.893,
       "php/symfony/Parser.php": 5.163,
-      "php/symfony/Request.php": 6.385,
-      "php/symfony/Router.php": 5.033
+      "php/symfony/Request.php": 6.874,
+      "php/symfony/Router.php": 5.02
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 1.725
@@ -3863,7 +3863,7 @@
       "python/numpy/generate_ufunc_api.py": 4.664,
       "python/numpy/generate_umath.py": 6.585,
       "python/numpy/generate_umath_doc.py": 4.835,
-      "python/numpy/lapack_litemodule.c": 6.372,
+      "python/numpy/lapack_litemodule.c": 6.384,
       "python/numpy/numpy_api.py": 4.587,
       "python/numpy/symbolic.py": 5.976,
       "python/numpy/testutils.py": 7.176,
@@ -4177,8 +4177,8 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
       "scheme/racket/cpnanopass.ss": 7.263,
-      "scheme/racket/eval.c": 6.835,
-      "scheme/racket/fun.c": 7.711,
+      "scheme/racket/eval.c": 6.854,
+      "scheme/racket/fun.c": 7.718,
       "scheme/racket/io.ss": 6.509,
       "scheme/racket/schemify.rkt": 6.181,
       "scheme/racket/thread.rkt": 6.045
@@ -4669,10 +4669,10 @@
       "swift/alamofire/AFError.swift": 4.225,
       "swift/alamofire/Alamofire.podspec": 3.673,
       "swift/alamofire/Package.swift": 2.006,
-      "swift/alamofire/ParameterEncoder.swift": 6.133,
-      "swift/alamofire/Request.swift": 6.433,
+      "swift/alamofire/ParameterEncoder.swift": 6.152,
+      "swift/alamofire/Request.swift": 6.421,
       "swift/alamofire/Response.swift": 5.902,
-      "swift/alamofire/Session.swift": 6.129
+      "swift/alamofire/Session.swift": 6.12
     },
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 6.195,
@@ -4692,11 +4692,11 @@
       "swift/swift_argument_parser/LICENSE.txt": 0.0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 4.232,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 5.557,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 7.892,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 7.883,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 3.375,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 4.06,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 6.496,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 9.202,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 9.2,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 6.309,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 6.272,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 5.656,
@@ -4705,13 +4705,13 @@
     },
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": 0.0,
-      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 6.035,
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 6.325,
       "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 5.539,
-      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 6.221,
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 6.305,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 5.284,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 5.446,
-      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 6.738,
-      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 6.278,
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 6.936,
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 6.414,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 2.911,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 5.643,
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 6.087,

@@ -1485,16 +1485,16 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 5.424,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 3.955,
-      "dockerfile/moby/builder/dockerfile/builder.go": 5.924,
+      "dockerfile/moby/builder/dockerfile/builder.go": 5.937,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 6.231,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 5.521,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 5.78,
-      "dockerfile/moby/builder/dockerfile/copy.go": 5.714,
+      "dockerfile/moby/builder/dockerfile/copy.go": 6.355,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 5.364,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 5.906,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 2.927,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 6.286,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 8.405,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 6.284,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 8.403,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 5.44,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 7.178,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 6.445,
@@ -1508,15 +1508,15 @@
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 6.658,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 6.408,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 4.271,
-      "dockerfile/moby/builder/dockerfile/internals_windows.go": 6.948,
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": 6.952,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 3.92,
       "dockerfile/moby/builder/dockerfile/metrics.go": 5.406,
-      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 4.406,
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 4.4,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 5.544
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": 5.06,
-      "dockerfile/moby/builder/remotecontext/detect.go": 6.576,
+      "dockerfile/moby/builder/remotecontext/detect.go": 6.627,
       "dockerfile/moby/builder/remotecontext/detect_test.go": 6.481,
       "dockerfile/moby/builder/remotecontext/filehash.go": 4.814,
       "dockerfile/moby/builder/remotecontext/git.go": 4.541,
@@ -1524,24 +1524,24 @@
       "dockerfile/moby/builder/remotecontext/mimetype.go": 6.036,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 4.314,
       "dockerfile/moby/builder/remotecontext/remote.go": 6.607,
-      "dockerfile/moby/builder/remotecontext/remote_test.go": 6.484,
-      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 8.562,
+      "dockerfile/moby/builder/remotecontext/remote_test.go": 6.47,
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 8.589,
       "dockerfile/moby/builder/remotecontext/utils_test.go": 5.305
     },
     "dockerfile/moby/builder/remotecontext/git": {
       "dockerfile/moby/builder/remotecontext/git/gitutils.go": 6.252,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 6.353
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 6.342
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 3.571,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 5.652,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 5.869,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 5.16,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 6.415,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 7.413,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.656,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 5.96,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 5.37,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 5.973,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 5.356,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 4.123
     },
     "dockerfile/moby/builder/remotecontext/urlutil": {
@@ -1745,23 +1745,23 @@
     "go/core": {
       "go/core/PATENTS": 0.0,
       "go/core/main.go": 8.504,
-      "go/core/mgc.go": 5.983,
+      "go/core/mgc.go": 5.997,
       "go/core/mutex.go": 4.351,
-      "go/core/proc.go": 7.875,
-      "go/core/server.go": 7.028,
-      "go/core/syscall_linux.go": 7.085,
-      "go/core/value.go": 8.505
+      "go/core/proc.go": 7.93,
+      "go/core/server.go": 7.017,
+      "go/core/syscall_linux.go": 7.121,
+      "go/core/value.go": 8.519
     },
     "go/go_runtime_rand": {
-      "go/go_runtime_rand/rand.go": 7.682
+      "go/go_runtime_rand/rand.go": 7.948
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 4.58,
-      "go/kubernetes/generic.go": 6.161,
+      "go/kubernetes/generic.go": 6.138,
       "go/kubernetes/kubelet.go": 4.894,
       "go/kubernetes/options.go": 5.004,
-      "go/kubernetes/proxier.go": 7.235,
-      "go/kubernetes/replica_set.go": 5.459,
+      "go/kubernetes/proxier.go": 7.23,
+      "go/kubernetes/replica_set.go": 5.514,
       "go/kubernetes/scheduler.go": 6.4
     },
     "go/kubernetes_kubectl_tls": {
@@ -2368,12 +2368,12 @@
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 6.908,
-      "java/springboot/Binder.java": 5.891,
+      "java/springboot/Binder.java": 5.898,
       "java/springboot/JarLauncher.java": 5.04,
       "java/springboot/LICENSE.txt": 0.0,
       "java/springboot/OnClassCondition.java": 7.074,
       "java/springboot/ServletWebServerApplicationContext.java": 7.058,
-      "java/springboot/SpringApplication.java": 6.64,
+      "java/springboot/SpringApplication.java": 6.643,
       "java/springboot/WebMvcAutoConfiguration.java": 7.122
     },
     "javascript": {
@@ -4064,10 +4064,10 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
-      "rust/bevy/bevy_ecs_macros.rs": 9.2,
-      "rust/bevy/bevy_ecs_query.rs": 6.447,
-      "rust/bevy/bevy_ecs_table.rs": 6.453,
-      "rust/bevy/bevy_ecs_world.rs": 7.099,
+      "rust/bevy/bevy_ecs_macros.rs": 9.228,
+      "rust/bevy/bevy_ecs_query.rs": 6.543,
+      "rust/bevy/bevy_ecs_table.rs": 6.787,
+      "rust/bevy/bevy_ecs_world.rs": 7.103,
       "rust/bevy/bevy_reflect_path.rs": 6.325,
       "rust/bevy/bevy_render_phase.rs": 5.984,
       "rust/bevy/bevy_schedule_graph.rs": 6.519
@@ -4079,7 +4079,7 @@
       "rust/bevy_asset_examples/rotation.rs": 6.023
     },
     "rust/holylang": {
-      "rust/holylang/ast.rs": 4.686,
+      "rust/holylang/ast.rs": 4.793,
       "rust/holylang/compile.rs": 6.836,
       "rust/holylang/error.rs": 3.701,
       "rust/holylang/main.rs": 6.865,
@@ -4090,48 +4090,48 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
-      "rust/serde/serde_core_de_impls.rs": 5.253,
+      "rust/serde/serde_core_de_impls.rs": 5.241,
       "rust/serde/serde_core_de_mod.rs": 5.229,
       "rust/serde/serde_core_macros.rs": 2.802,
       "rust/serde/serde_derive_de.rs": 4.818,
       "rust/serde/serde_internals_ast.rs": 6.234,
-      "rust/serde/serde_internals_attr.rs": 6.909,
-      "rust/serde/test_annotations.rs": 5.941
+      "rust/serde/serde_internals_attr.rs": 6.904,
+      "rust/serde/test_annotations.rs": 5.935
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0.0,
       "rust/syn/bigint.rs": 5.722,
-      "rust/syn/buffer.rs": 6.242,
+      "rust/syn/buffer.rs": 6.261,
       "rust/syn/classify.rs": 6.508,
-      "rust/syn/custom_keyword.rs": 5.957,
-      "rust/syn/custom_punctuation.rs": 5.336,
+      "rust/syn/custom_keyword.rs": 6.032,
+      "rust/syn/custom_punctuation.rs": 5.361,
       "rust/syn/data.rs": 8.896,
       "rust/syn/derive.rs": 10.523
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": 5.376,
       "rust/tokio/block_on.rs": 4.867,
-      "rust/tokio/blocking.rs": 4.561,
-      "rust/tokio/builder.rs": 5.629,
-      "rust/tokio/config.rs": 6.183,
+      "rust/tokio/blocking.rs": 4.649,
+      "rust/tokio/builder.rs": 5.556,
+      "rust/tokio/config.rs": 6.294,
       "rust/tokio/fuzz.rs": 3.614,
-      "rust/tokio/interval.rs": 6.064,
-      "rust/tokio/lib.rs": 6.306,
-      "rust/tokio/maybe_done.rs": 4.831,
+      "rust/tokio/interval.rs": 6.089,
+      "rust/tokio/lib.rs": 6.472,
+      "rust/tokio/maybe_done.rs": 4.881,
       "rust/tokio/tests.rs": 4.955,
       "rust/tokio/tokio_mpsc_bounded.rs": 5.409,
-      "rust/tokio/tokio_named_pipe.rs": 6.055,
-      "rust/tokio/tokio_udp.rs": 5.873
+      "rust/tokio/tokio_named_pipe.rs": 6.086,
+      "rust/tokio/tokio_udp.rs": 5.897
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": 6.573
+      "rust/tokio_util_rand/rand.rs": 6.595
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 8.117,
-      "rust/wasmtime/wasmtime_instance.rs": 6.57,
+      "rust/wasmtime/wasmtime_instance.rs": 6.574,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 7.22,
       "rust/wasmtime/wasmtime_isle_parser.rs": 8.428,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.638
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.65
     },
     "scala": {
       "scala/SOURCES.md": 0.0

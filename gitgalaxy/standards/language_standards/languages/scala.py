@@ -437,14 +437,14 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards): monadic error handling (Option/Try) and assertions.
         # C1: constructors/types/sealed/| Null invisible. Try kept: guarded-region opener (immutability_locks dual pre-exists — doc-noted).
         "safety": re.compile(r"\b(require|assert|assume)\b|\bTry\s*[({]"),
-        # 7. safety_bypasses (null, Any, asInstanceOf, .get, .nn, refutable val, empty catch, suppressions)
+        # 7. safety_bypasses (Unsafe Constructs: null, Any, asInstanceOf, .get, .nn, refutable val, empty catch, suppressions)
         # #12190: a null comparison (== null, eq null, case null) is the guard, `isInstanceOf` is a checked type test,
         # and `.get(key)` is a lookup: only the argument-less `.get` forces a value.
         "safety_bypasses": re.compile(
             r"\bcatch\s*\{\s*case\s+[^={}\n]{1,120}=>\s*(?:\(\)\s*)?\}"
             r"|(?<![=!]=)(?<![=!]= )(?<!\beq )(?<!\bne )(?<!\bcase )\bnull\b(?![ \t]*[=!]=)"
             r"|\b(?:asInstanceOf|Any|AnyRef|unsafeNulls)\b|\.get\b(?!Class)(?![ \t]*(?:\[|\((?![ \t]*\))))"
-            r"|(?<=[\w)\]])\.nn\b(?![ \t]*[(=]|\.[_{*])"
+            r"|(?<=[\w)\]])\.nn\b(?![ \t]*[\(=])(?!\.[_{*])"
             r"|\bval[ \t]+(?:Some|Right|Left|Success|Failure)[ \t]*\("
             r"|@unchecked\b|@(?:annotation\.)?nowarn\b|@(?:java\.lang\.)?SuppressWarnings\b"
             r"|\.setAccessible\s*\(\s*true\b|\bIOUtils\.closeQuietly[ \t]*\(|\bignoring[ \t]*\([ \t]*classOf\b"

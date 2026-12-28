@@ -2828,8 +2828,8 @@
       "lua/SOURCES.md": 0.0
     },
     "lua/cosmopolitan": {
-      "lua/cosmopolitan/all.lua": 7.819,
-      "lua/cosmopolitan/api.lua": 6.714,
+      "lua/cosmopolitan/all.lua": 7.855,
+      "lua/cosmopolitan/api.lua": 6.711,
       "lua/cosmopolitan/attrib.lua": 6.916,
       "lua/cosmopolitan/big.lua": 7.578,
       "lua/cosmopolitan/binarytrees.lua": 4.966,
@@ -2850,7 +2850,7 @@
       "lua/cosmopolitan/fetch.lua": 5.433,
       "lua/cosmopolitan/files.lua": 7.966,
       "lua/cosmopolitan/finger.lua": 2.19,
-      "lua/cosmopolitan/gc.lua": 7.56,
+      "lua/cosmopolitan/gc.lua": 7.571,
       "lua/cosmopolitan/gengc.lua": 7.82,
       "lua/cosmopolitan/gensvg.lua": 5.39,
       "lua/cosmopolitan/goto.lua": 6.644,

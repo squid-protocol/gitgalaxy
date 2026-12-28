@@ -3977,22 +3977,22 @@
     },
     "lua/cosmopolitan": {
       "avg_exposures": {
-        "api_exposure": 12.4,
+        "api_exposure": 12.91,
         "churn": 0.0,
         "cognitive_load": 45.39,
         "concurrency": 21.23,
-        "dead_code": 7.37,
+        "dead_code": 7.26,
         "documentation": 86.05,
         "safety_score": 41.47,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 77.01,
-        "tech_debt": 14.53,
+        "tech_debt": 14.35,
         "verification": 38.49
       },
       "file_count": 43,
-      "total_mass": 10335.1
+      "total_mass": 10337.1
     },
     "lua/darwin-xnu": {
       "avg_exposures": {

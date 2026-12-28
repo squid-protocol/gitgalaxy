@@ -78,8 +78,8 @@
       {
         "doc": 96.9697,
         "path": "python/fastapi/fastapi/applications.py",
-        "pr": 7.361,
-        "score": 713.794
+        "pr": 7.36,
+        "score": 713.697
       },
       {
         "doc": 94.2623,
@@ -96,8 +96,8 @@
       {
         "doc": 100.0,
         "path": "elixir/elixir_stdlib/access.ex",
-        "pr": 4.893,
-        "score": 489.3
+        "pr": 4.897,
+        "score": 489.7
       }
     ]
   }

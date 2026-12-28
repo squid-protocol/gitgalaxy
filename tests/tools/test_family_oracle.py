@@ -591,7 +591,11 @@ def test_every_spec_lists_families_the_tool_can_score():
             "tcl",
         ):  # freeze and state mutation (#11125)
             extra = {"def_encapsulation"} if lang in ("apex", "objective-c", "solidity") else set()
+            extra |= {"state_pointers"} if lang in ("fortran", "nim") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
+            continue
+        if lang == "zig":  # pointers only (#11125)
+            assert columns == {"state_pointers"}, lang
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 
@@ -1113,3 +1117,137 @@ def test_cobol_has_no_paragraph_level_lock():
 
 def test_cobol_pointer_rule_is_linear():
     assert_scales_linearly(lambda n: _POINTERS.findall("SET A B C " * n), 20000, 80000)
+
+
+# `pointers` for Fortran, Nim and Zig, and the rules the reading corrected (#11125)
+_PTR_LANGS = ("fortran", "nim", "zig")
+_PTR_RULES = {lang: LANGUAGE_DEFINITIONS[lang]["rules"]["pointers"] for lang in _PTR_LANGS}
+_PTR_WRAP = {
+    "fortran": "subroutine f(p, t)\n {}\nend subroutine f\n",
+    "nim": "proc f(a: int) =\n  {}\n",
+    "zig": "fn f(a: u8) void {{\n  {}\n}}\n",
+}
+
+_PTR_SITES = {
+    "fortran": [
+        "integer, pointer :: q",
+        "pointer :: p",
+        "q => t",
+        "node%next => head",
+        "list(i)%p => t(1:n)",
+        "if (flag) q => null()",
+        "10 q => t",
+        "type(c_ptr) :: h",
+        "type ( c_funptr ), value :: h",
+        "h = c_loc(t)",
+        "h = c_funloc(cb)",
+        "call c_f_pointer(h, q)",
+        "call c_f_procpointer(h, q)",
+    ],
+    "nim": [
+        "var p: ptr int",
+        "let q = addr a",
+        "let q = unsafeAddr a",
+        "var r: pointer",
+        "var s: cstring",
+        "let v = node[]",
+        "node[] = 1",
+        "let v = a.next[]",
+    ],
+    "zig": [
+        "var p: *u8 = undefined;",
+        "var p: *const u8 = undefined;",
+        "var p: ?**Node = null;",
+        "var p: *@This() = undefined;",
+        "var p: [*]u8 = undefined;",
+        "var p: [*:0]const u8 = undefined;",
+        "var p: ?[*c]u8 = null;",
+        "const q = &a;",
+        "const v = p.*;",
+        "for (&items) |*it| {}",
+        "for (xs, ys) |x, *y| {}",
+        "if (opt) |*v| {}",
+    ],
+}
+
+_PTR_LOOKALIKES = {
+    "fortran": [
+        "use m, only: a => b",
+        "procedure :: close => lib_close",
+        "generic :: assignment(=) => copy",
+        "associate (x => y)\n end associate",
+        "select type (x => y)\n end select",
+        "select type(x=>y)\n end select",
+        "use, intrinsic :: iso_fortran_env, only: stdin => input_unit, &\n stdout => output_unit",
+        "if (a >= b) x = 1",
+        "integer :: stack_pointer_size",
+        "type(string_t) :: s",
+    ],
+    "nim": [
+        "type Foo = ref object",
+        "proc g(e: ref Exception) = discard",
+        "var s: seq[int] = @[]",
+        "var t = []",
+        "let v = a[1]",
+        "proc `[]`(x: Foo, i: int): int = 0",
+        "let addrs = 1",
+    ],
+    "zig": [
+        "const c = a * b;",
+        "const c = a ** 3;",
+        "c *= 2;",
+        "c *%= 2;",
+        "const c = a *| b;",
+        "const c = a & b;",
+        "c &= b;",
+        "if (x and y) {}",
+        "for (items) |it| {}",
+    ],
+}
+
+
+def _pointer_count(lang, statement):
+    pack = pytest.importorskip("tree_sitter_language_pack")
+    if lang == "zig":
+        # Older packs ship another Zig grammar (`Decl`, `VarDecl`), which this reading does not model. CI pins the new one.
+        root = pack.get_parser("zig").parse(b"fn f() void {}\n").root_node
+        if root.children[0].type == "Decl":
+            pytest.skip("this tree-sitter-language-pack ships the older Zig grammar")
+    source = _PTR_WRAP[lang].format(statement)
+    oracle = fo.get_oracle(lang)
+    fn = next(node for (name, _), node in oracle.index(source).items() if name == "f")
+    return oracle.count(fn)[0].get("pointer", 0)
+
+
+@pytest.mark.parametrize("lang", _PTR_LANGS)
+def test_the_pointer_family_is_registered(lang):
+    pytest.importorskip("tree_sitter_language_pack")
+    assert "state_pointers" in {f.column for f in fo.get_oracle(lang).families}
+
+
+@pytest.mark.parametrize(("lang", "statement"), [(lang, s) for lang in _PTR_LANGS for s in _PTR_SITES[lang]])
+def test_pointer_oracle_and_rule_see_every_form(lang, statement):
+    assert _pointer_count(lang, statement), "oracle"
+    assert _PTR_RULES[lang].search(f"  {statement}"), "rule"
+
+
+@pytest.mark.parametrize(("lang", "statement"), [(lang, s) for lang in _PTR_LANGS for s in _PTR_LOOKALIKES[lang]])
+def test_pointer_oracle_and_rule_refuse_every_lookalike(lang, statement):
+    assert not _pointer_count(lang, statement), "oracle"
+    assert not _PTR_RULES[lang].search(f"  {statement}"), "rule"
+
+
+@pytest.mark.parametrize(
+    ("lang", "unit"),
+    [
+        ("fortran", "a("),
+        ("fortran", "a%b"),
+        ("fortran", "; x "),
+        ("fortran", "if (a"),
+        ("nim", "a["),
+        ("zig", " *"),
+        ("zig", "[*:a"),
+    ],
+)
+def test_the_pointer_rule_is_linear(lang, unit):
+    assert_scales_linearly(lambda n: _PTR_RULES[lang].findall(unit * (n // len(unit))), 40_000, 320_000)

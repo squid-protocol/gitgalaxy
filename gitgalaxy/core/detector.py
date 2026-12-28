@@ -97,6 +97,7 @@ from gitgalaxy.core.receiver_types import (
     js_returned_names,
     js_shadowed_heads,
     js_type_namespaces,
+    member_field_types,
     objc_receiver_types,
     rust_receiver,
     ts_fields_and_namespaces,
@@ -1505,6 +1506,8 @@ _QUALIFIER_SEPARATORS_NO_ARROW = tuple(s for s in _QUALIFIER_SEPARATORS if s != 
 # #10702: OCaml reads `->` as a match-arm / lambda arrow and `::` as list cons: only `Mod.f` is a qualifier.
 _DOT_ONLY_QUALIFIER_LANGS = frozenset({"ocaml"})
 _QUALIFIER_SEPARATORS_DOT_ONLY = (".",)
+# #11127: TypeScript's non-null assertion is read through, `db!.users.save(`
+_TS_QUALIFIER_SEPARATORS = ("->", "::", "?.", "!.", ".")
 _QUALIFIER_MAX_SEGMENTS = 4
 _RUBYISH = frozenset({"ruby", "crystal"})
 # #10123: the head of a singleton method (`def self.build`, `def Maker.build`): `self` there is the class, so a
@@ -1723,6 +1726,8 @@ _ERLANG_SEPARATORS = (":",)  # #10701: `lib:help(`
 def _qualifier_separators(lang_id: str) -> tuple[str, ...]:
     if lang_id == "erlang":
         return _ERLANG_SEPARATORS
+    if lang_id == "typescript":
+        return _TS_QUALIFIER_SEPARATORS
     if lang_id in _DOT_ONLY_QUALIFIER_LANGS:
         return _QUALIFIER_SEPARATORS_DOT_ONLY
     return _QUALIFIER_SEPARATORS_NO_ARROW if lang_id in _LAMBDA_ARROW_LANGS else _QUALIFIER_SEPARATORS
@@ -1859,6 +1864,32 @@ def _match_paren_end(text: str, open_at: int, limit: int = 4000) -> int:
 
 
 _ZIG_BARE_NAME = re.compile(r"[A-Za-z_]\w*")
+# #10711: `@import("file.zig").f(..)` calls through the file it names, with no const to bind it.
+_ZIG_INLINE_IMPORT_RECEIVER = re.compile(
+    r'@import\([ \t]{0,40}"[^"\n]{0,300}"[ \t]{0,40}\)[ \t\r\n]{0,80}\.[ \t\r\n]{0,80}$'
+)
+_ZIG_IMPORT_OPEN = re.compile(r'@import\([ \t]{0,40}"([^"\n]{0,300})"')
+
+
+def zig_inline_import_alias(path: str) -> str:
+    """The pseudo-alias an inline `@import("path")` receiver is bound under: one segment, so no `.` of the path
+    reads as a member access."""
+    return "@import:" + path.replace("%", "%25").replace(".", "%2E")
+
+
+def _zig_inline_import_qualifier(block: str, shielded: str, pos: int) -> str | None:
+    """The pseudo-alias of the `@import("x.zig").` that ends at `pos` of the shielded text, or None. The shield empties
+    the path, so it is read from `block` by its place among the file's `@import("` openings; the two must agree on
+    how many there are."""
+    receiver = _ZIG_INLINE_IMPORT_RECEIVER.search(shielded, max(0, pos - 500), pos)
+    if not receiver:
+        return None
+    paths = [m.group(1) for m in _ZIG_IMPORT_OPEN.finditer(block)]
+    opens = [m.start() for m in _ZIG_IMPORT_OPEN.finditer(shielded)]
+    if len(paths) != len(opens):
+        return None
+    path = paths[opens.index(receiver.start())]
+    return zig_inline_import_alias(path) if path.endswith(".zig") else None
 
 
 def _zig_at_call_target(text: str, pos: int) -> tuple[str, str] | None:
@@ -2475,6 +2506,44 @@ def _solidity_class_parents(stream: str, name_end: int, body_end: int) -> list[s
                 done = bool(name) and not name.endswith(".") and stream[i + 1 : i + 2] != "."
         i += 1
     return list(dict.fromkeys(p for p in parents if p and p[0] not in "0123456789"))
+
+
+# #10707: an enum's raw value type is written where a parent would be, and is none
+_SWIFT_RAW_VALUE_TYPE = re.compile(r"(?:Swift\.)?(?:String|Character|U?Int(?:8|16|32|64)?|Double|Float)\Z")
+
+
+def _swift_class_parents(stream: str, name_end: int, body_end: int, is_enum: bool) -> list[str]:
+    """#10707: the types a Swift header inherits from, as written: `class C<T>: Base, Proto where T: P {`.
+
+    Order is kept: a superclass is written first, and `super.m()` looks only there.
+    """
+    limit = min(len(stream), body_end, name_end + 3000)
+    depth = 0
+    start = -1
+    parts: list[str] = []
+    for i in range(name_end, limit):
+        ch = stream[i]
+        if ch in "<(":
+            depth += 1
+        elif ch == ")" or (ch == ">" and stream[i - 1] != "-"):
+            depth -= 1
+        elif depth > 0:
+            continue
+        elif ch == ":" and start < 0:
+            start = i + 1
+        elif start < 0:
+            if not ch.isspace():
+                return []  # no inheritance clause
+        elif ch == ",":
+            parts.append(stream[start:i])
+            start = i + 1
+        elif ch == "{" or (
+            stream.startswith("where", i) and stream[i - 1].isspace() and stream[i + 5 : i + 6].isspace()
+        ):
+            parts.append(stream[start:i])
+            break
+    names = [p.strip() for p in parts]
+    return [n for n in names if n and not (is_enum and _SWIFT_RAW_VALUE_TYPE.match(n))]
 
 
 def _kotlin_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
@@ -4214,6 +4283,44 @@ def _ruby_ctor_ends_expression(text: str, pos: int) -> bool:
             return False
     tail = text[pos : pos + 40].lstrip(" \t")
     return not (tail[:1] in (".", "[") or tail[:2] in ("&.", "||", "&&", "::") or re.match(r"(?:or|and)\b", tail))
+
+
+# #11127: the class a Perl lexical is constructed from (`my $h = Helper->new(...)`, `new Helper`)
+_PERL_NAME = r"[A-Za-z_]\w{0,80}(?:::\w{1,80}){0,20}"
+_PERL_CTOR = re.compile(rf"\s{{0,80}}(?:({_PERL_NAME})\s{{0,20}}->\s{{0,20}}new\b|new[ \t]{{1,20}}({_PERL_NAME}))")
+_PERL_CTOR_END = re.compile(r"\s{0,80}(?:;|\}|\|\||//|or\b|if\b|unless\b|\Z)")
+_PERL_SCALAR_BIND = re.compile(r"(?<![\\$])\$(\w{1,80})\s{0,40}(?:\|\||//|&&|\.)?=(?![=~>])")
+# a name bound by a list assignment, a loop variable or a signature has no known class
+_PERL_OTHER_BIND = re.compile(
+    r"\(([^()=;]{0,300})\)\s{0,40}=(?![=~>])"
+    r"|\bfor(?:each)?\s{1,20}(?:my\s{1,20})?(\$\w{1,80})"
+    r"|\bsub\b[^({;]{0,120}\(([^()]{0,300})\)"
+)
+
+
+def _perl_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
+    """Receiver name -> the class every `$name =` in the unit constructs; a name with any other binding is left out."""
+    found: dict[str, str] = {}
+    other = {n for m in _PERL_OTHER_BIND.finditer(text) for n in re.findall(r"\$(\w{1,80})", m.group(0))}
+    for m in _PERL_SCALAR_BIND.finditer(text):
+        name = m.group(1)
+        if name not in receivers:
+            continue
+        ctor = _PERL_CTOR.match(text, m.end()) if m.group(0)[-2:] not in ("|=", "/=", "&=", ".=") else None
+        end = ctor.end() if ctor else 0
+        if ctor:
+            paren = len(text) - len(text[end:].lstrip())
+            if text[paren : paren + 1] == "(":
+                depth = 0
+                for end in range(paren, len(text)):
+                    depth += {"(": 1, ")": -1}.get(text[end], 0)
+                    if not depth:
+                        break
+                end += 1
+        cls = (ctor.group(1) or ctor.group(2)) if ctor and _PERL_CTOR_END.match(text, end) else ""
+        if found.setdefault(name, cls) != cls:
+            found[name] = ""
+    return {k: v for k, v in found.items() if v and k not in other}
 
 
 def _ruby_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
@@ -8320,6 +8427,10 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = _dart_class_parents(
                         class_safe_stream, match.end(1), end_idx, "mixin " in match.group(0)
                     )
+                elif self.primary_lang_id == "swift" and name != "Anonymous_Class":
+                    classes[-1]["inheritance"] = _swift_class_parents(
+                        class_safe_stream, match.end(1), end_idx, "enum" in match.group(0).split()
+                    )
                 elif self.primary_lang_id == "solidity" and not inheritance:
                     classes[-1]["inheritance"] = _solidity_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
@@ -8500,12 +8611,16 @@ class StructuralExtractor:
             for cls in classes:
                 class_methods = class_methods_by_id[id(cls)]
                 cls["method_count"] = len(class_methods)
-                if self.primary_lang_id == "typescript" and id(cls) in class_body_spans:
+                if self.primary_lang_id in ("javascript", "typescript") and id(cls) in class_body_spans:
                     span = class_body_spans[id(cls)]  # #11127: `db.users.save()` reads `users`' declared type
                     ts_fields = file_field_types(
-                        "typescript", "class " + class_safe_stream[span[0] : span[1]]
+                        self.primary_lang_id, "class " + class_safe_stream[span[0] : span[1]]
                     )  # span: name on
                     if ts_fields and (known := {k: v for k, v in ts_fields.items() if v}):
+                        cls["field_types"] = known
+                if self.primary_lang_id in ("java", "csharp") and id(cls) in class_body_spans:
+                    span = class_body_spans[id(cls)]  # #11127: the same, for Java fields and C# properties
+                    if known := member_field_types(class_safe_stream[span[0] : span[1]]):
                         cls["field_types"] = known
                 if self.primary_lang_id == "cpp" and id(cls) in class_body_spans:
                     # #8161 (P5): member declarations with defaults / variadics, for out-of-line definitions
@@ -17815,6 +17930,8 @@ class StructuralExtractor:
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier
                     )
+                    if self.primary_lang_id == "zig" and qualifier:
+                        qualifier = _zig_inline_import_qualifier(block, safe_block, name_start) or qualifier
                     # #5628: a bare `leaf(` may reach a different unit of that name, in this file
                     # or another: kept, and the call resolver drops it when it only resolves to
                     # the unit itself. Anything written with a receiver or scope is the unit itself.
@@ -18213,6 +18330,12 @@ class StructuralExtractor:
         cpp_char_width = ""
         cpp_arg0_kind = ""
         kt_scope_text: str | None = None
+        if receiver_text is not None and self.primary_lang_id == "perl":
+            # a method on a constructed object is recorded as the class's own, as `Helper->help` is written
+            built = _perl_receiver_types(receiver_text, {q for c in calls_out for q in qualifiers_seen.get(c, ()) if q})
+            for c, quals in qualifiers_seen.items():
+                if any(q in built for q in quals):
+                    qualifiers_seen[c] = [built[q].replace("::", ".") if q in built else q for q in quals]
         if receiver_text is not None and self.languages.get(self.primary_lang_id, {}).get("calls_out_receiver_types"):
             receivers = {q for c in calls_out for q in qualifiers_seen.get(c, ()) if q and q != "<expr>"}
             if self.primary_lang_id in ("python", "embedded_python"):
@@ -18226,9 +18349,9 @@ class StructuralExtractor:
                         base_seg = ch.split(".", 1)[0]
                         if base_seg and not base_seg.endswith("()"):
                             receivers.add(base_seg)
-            if self.primary_lang_id == "typescript":
-                # #11127: the base of a field-of-field receiver (`db.users` -> `db`)
-                receivers |= {q.partition(".")[0] for q in receivers if q.count(".") == 1 and q[:5] != "this."}
+            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp"):
+                # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
+                receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] != "this."}
             if receivers and self.primary_lang_id == "java":
                 receiver_types = _java_receiver_types(receiver_text, receivers, self._file_declared_types)
             elif receivers and self.primary_lang_id in TYPED_LANGS:

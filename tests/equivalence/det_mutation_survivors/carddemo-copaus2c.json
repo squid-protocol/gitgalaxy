@@ -31,6 +31,21 @@
    ]
   },
   {
+   "id": "d2f67c6626",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAMAAAAAAAADCAgICAgICAAACAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAADAAAAAAM\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAMAAAAAAAADCAgICAgICAAACAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAADAAAAAAM\"));",
+   "verdict": "equivalent",
+   "reason": "The changed byte is the first byte of CARD-NUM in DCLAUTHFRDS as first loaded. All 16 bytes of CARD-NUM are written from the typed field, set from PA-CARD-NUM, before either statement binds them.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
    "id": "055dead933",
    "op": "LIT",
    "line": 73,
@@ -47,6 +62,21 @@
     "dto-remove-wide",
     "dto-update-fails",
     "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "13dc36d639",
+   "op": "LIT",
+   "line": 76,
+   "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "verdict": "equivalent",
+   "reason": "The changed bytes sit about 1800 bytes into the DFHCOMMAREA storage image. The record ends at byte 272 and no field of the program is declared past it, so nothing reads them.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
    ]
   },
   {
@@ -107,25 +137,6 @@
    ]
   },
   {
-   "id": "97b2e6ea08",
-   "op": "CON",
-   "line": 105,
-   "before": "private final Field f18_WS_AUTH_SSS = Field.alphanumeric(s_WS_VARIABLES, 36, 3, false);",
-   "after": "private final Field f18_WS_AUTH_SSS = Field.alphanumeric(s_WS_VARIABLES, 37, 3, false);",
-   "verdict": "harness-gap",
-   "reason": "separated only by how Db2 reads a blank inside the timestamp string ('SS ddd00' for 'SSddd000'); the Db2 LUW of the harness reads the same instant, only Db2 for z/OS (not available) could say whether it does otherwise, and neither leg records the bound host-variable text",
-   "tried": [
-    "dto-again-wide",
-    "dto-insert-fails",
-    "dto-merchant-name-tab",
-    "dto-new-negative",
-    "dto-no-status-or-message",
-    "dto-remove-wide",
-    "dto-update-fails",
-    "report-fraud-sss-007"
-   ]
-  },
-  {
    "id": "57e4765f26",
    "op": "CON",
    "line": 114,
@@ -136,6 +147,21 @@
    "tried": [
     "dto-long-tails",
     "dto-no-fraud-report-date"
+   ]
+  },
+  {
+   "id": "ef163defd8",
+   "op": "CON",
+   "line": 122,
+   "before": "private final Field f103_PA_MERCHANT_ZIP = Field.alphanumeric(s_DFHCOMMAREA, 169, 9, false);",
+   "after": "private final Field f103_PA_MERCHANT_ZIP = Field.alphanumeric(s_DFHCOMMAREA, 169, 10, false);",
+   "verdict": "equivalent",
+   "reason": "Widening the PA-MERCHANT-ZIP field to 10 bytes reads one byte of the next item, and every use moves it into a 9-character target that keeps the leftmost 9, so the extra byte is cut off.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
    ]
   },
   {
@@ -187,6 +213,18 @@
    "tried": [
     "dto-long-tails",
     "dto-no-fraud-report-date"
+   ]
+  },
+  {
+   "id": "9a66e96765",
+   "op": "CON",
+   "line": 135,
+   "before": "private final Field f142_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f142_EIBRESP = Field.binary(s_DFHEIBLK, 76, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f142_EIBRESP is only stored into: bytes 76..79 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -276,6 +314,21 @@
    ]
   },
   {
+   "id": "6898a9a3c8",
+   "op": "DEL",
+   "line": 209,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 10, 9, false), f5_WS_AUTH_TIME_AN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 10, 9, false), f5_WS_AUTH_TIME_AN, CS); */",
+   "verdict": "equivalent",
+   "reason": "The removed write puts the old WS-AUTH-TIME-AN text into its 9 bytes only so that the COMPUTE can store over them; the zoned store that follows rewrites all 9 bytes before anything reads them.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
    "id": "bef5fe5b75",
    "op": "DEL",
    "line": 209,
@@ -285,6 +338,36 @@
    "reason": "unpack_f49_AUTH_TS() is reached from no entry point of the program",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "e35ff31d16",
+   "op": "CON",
+   "line": 222,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 25, 2, false), f11_WS_AUTH_DD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 25, 3, false), f11_WS_AUTH_DD, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-AUTH-DD is always a 2-character substring of the formatted date, and the text put copies only as many bytes as the value has, so a length of 3 writes the same 2 bytes.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
+   "id": "22c938a63f",
+   "op": "CON",
+   "line": 224,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 31, 2, false), f15_WS_AUTH_MI, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 31, 3, false), f15_WS_AUTH_MI, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-AUTH-MI is always a 2-character piece of the time, and the text put copies only as many bytes as the value has, so a length of 3 writes the same 2 bytes and leaves the next separator alone.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
    ]
   },
   {
@@ -314,6 +397,30 @@
    ]
   },
   {
+   "id": "b6d7a453f6",
+   "op": "CON",
+   "line": 232,
+   "before": "f7_WS_AUTH_YY = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 19, 2, false), CS);",
+   "after": "f7_WS_AUTH_YY = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 20, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_AUTH_TS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "b8faefa8fb",
+   "op": "DEL",
+   "line": 235,
+   "before": "f13_WS_AUTH_HH = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 28, 2, false), CS);",
+   "after": "/* f13_WS_AUTH_HH = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 28, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_AUTH_TS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "065e7b5fc8",
    "op": "DEL",
    "line": 244,
@@ -323,6 +430,51 @@
    "reason": "unpack_f52_MESSAGE_TYPE reads a host variable back after a statement writes it, and no statement of COPAUS2C writes MESSAGE-TYPE: nothing calls the method",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "c48b3bc4a4",
+   "op": "CON",
+   "line": 246,
+   "before": "Cobol.putBinary(Field.binary(s_SQLCA, 16, 4, 0, true, true), f30_SQLERRML);",
+   "after": "Cobol.putBinary(Field.binary(s_SQLCA, 17, 4, 0, true, true), f30_SQLERRML);",
+   "verdict": "equivalent",
+   "reason": "Moving the SQLERRML write one byte on puts it over the start of SQLERRMC, which is rewritten next and which the program never reads. SQLCODE ahead of it is untouched.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
+   "id": "f5cbafadb9",
+   "op": "DEL",
+   "line": 246,
+   "before": "Cobol.putBinary(Field.binary(s_SQLCA, 16, 4, 0, true, true), f30_SQLERRML);",
+   "after": "/* Cobol.putBinary(Field.binary(s_SQLCA, 16, 4, 0, true, true), f30_SQLERRML); */",
+   "verdict": "equivalent",
+   "reason": "The removed write fills SQLERRML in the SQLCA bytes ahead of a statement. The program reads only SQLCODE and SQLSTATE afterwards, and the statement sets both itself.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
+   "id": "e4512b0ab6",
+   "op": "CON",
+   "line": 258,
+   "before": "Cobol.putText(Field.alphanumeric(s_SQLCA, 129, 1, false), f44_SQLWARN9, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SQLCA, 130, 1, false), f44_SQLWARN9, CS);",
+   "verdict": "equivalent",
+   "reason": "Writing SQLWARN9 one byte on lands on SQLWARNA, which is written immediately afterwards, and stops short of SQLSTATE. No SQLWARN flag is ever tested by the program.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
    ]
   },
   {
@@ -338,6 +490,51 @@
    ]
   },
   {
+   "id": "144adf3226",
+   "op": "DEL",
+   "line": 266,
+   "before": "f26_SQLCAID = Cobol.text(Field.alphanumeric(s_SQLCA, 0, 8, false), CS);",
+   "after": "/* f26_SQLCAID = Cobol.text(Field.alphanumeric(s_SQLCA, 0, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "SQLCAID is the eye-catcher of the SQLCA. The program never tests or moves it, so not reading it back from the bytes after a statement changes nothing it does.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
+   "id": "bb7a12d75c",
+   "op": "CON",
+   "line": 271,
+   "before": "f32_SQLERRP = Cobol.text(Field.alphanumeric(s_SQLCA, 88, 8, false), CS);",
+   "after": "f32_SQLERRP = Cobol.text(Field.alphanumeric(s_SQLCA, 88, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The changed length alters only how many bytes of SQLERRP are read back into its typed copy, which the program never uses.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
+   "id": "c7627c43de",
+   "op": "CON",
+   "line": 271,
+   "before": "f32_SQLERRP = Cobol.text(Field.alphanumeric(s_SQLCA, 88, 8, false), CS);",
+   "after": "f32_SQLERRP = Cobol.text(Field.alphanumeric(s_SQLCA, 89, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The shifted offset changes only the typed copy of SQLERRP read back after a statement. SQLERRP is never moved or tested by the program and is not returned.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
    "id": "2d70b52b4d",
    "op": "DEL",
    "line": 281,
@@ -350,6 +547,21 @@
    ]
   },
   {
+   "id": "13190ea071",
+   "op": "DEL",
+   "line": 282,
+   "before": "f45_SQLWARNA = Cobol.text(Field.alphanumeric(s_SQLCA, 130, 1, false), CS);",
+   "after": "/* f45_SQLWARNA = Cobol.text(Field.alphanumeric(s_SQLCA, 130, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "SQLWARNA is read back into its typed copy and then never tested by the program, so leaving the old value there cannot be seen.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
    "id": "212fb21adf",
    "op": "DEL",
    "line": 288,
@@ -357,6 +569,18 @@
    "after": "/* f56_AUTH_RESP_REASON = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 70, 4, false), CS); */",
    "verdict": "unreachable",
    "reason": "no statement of the program sets AUTH-RESP-REASON from the database, so its read-back method unpack_f56 has no caller",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1ce7ae7476",
+   "op": "CON",
+   "line": 294,
+   "before": "f48_CARD_NUM = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 0, 16, false), CS);",
+   "after": "f48_CARD_NUM = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 0, 17, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f48_CARD_NUM() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
    ]
@@ -381,6 +605,18 @@
    "after": "/* f60_MERCHANT_CATAGORY_CODE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 94, 4, false), CS); */",
    "verdict": "unreachable",
    "reason": "the line is in the unpack of host variable MERCHANT-CATAGORY-CODE, which nothing in the program calls: MERCHANT-CATAGORY-CODE is only moved into and packed for the INSERT / UPDATE, never read back from DCLAUTHFRDS",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "41417fbef9",
+   "op": "CON",
+   "line": 338,
+   "before": "f52_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 50, 6, false), CS);",
+   "after": "f52_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 50, 7, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f52_MESSAGE_TYPE() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
    ]
@@ -519,6 +755,18 @@
    ]
   },
   {
+   "id": "45b6796aa7",
+   "op": "CON",
+   "line": 393,
+   "before": "f57_PROCESSING_CODE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 74, 6, false), CS);",
+   "after": "f57_PROCESSING_CODE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 75, 6, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f57_PROCESSING_CODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "e1f740a194",
    "op": "CON",
    "line": 393,
@@ -633,11 +881,14 @@
    "line": 504,
    "before": "Cobol.move(d.getPaTransactionAmt() == null ? BigDecimal.ZERO : new BigDecimal(d.getPaTransactionAmt().toString()), Field.packed(s, base + 94, 12, 2, true), CS);",
    "after": "Cobol.move(d.getPaTransactionAmt() == null ? BigDecimal.ZERO : new BigDecimal(d.getPaTransactionAmt().toString()), Field.packed(s, base + 94, 13, 2, true), CS);",
-   "verdict": "harness-gap",
-   "reason": "a typed caller passing PA-APPROVED-AMT with 11 integer digits keeps the high digit in the pad nibble under the mutant and gets it back in the DTO; a numeric DTO value wider than its PIC cannot be given to the proof",
+   "verdict": "undefined-by-ibm",
+   "reason": "The mutant narrows the packed MOVE of PA-TRANSACTION-AMT from S9(10)V99 by one integer digit, which on 7 packed bytes lets the 13th nibble through. Only a DTO amount wider than the PICTURE (11234567890.12) reaches it: the COBOL record holds 1234567890.12, the unmutated port matches it and the mutant does not (survivor_attack try, dto_raw, killed). Over-long input, evidence policy 7.",
+   "undefined": {
+    "item": "PA-TRANSACTION-AMT",
+    "input": "dto_raw PA-TRANSACTION-AMT \"11234567890.12\" (PIC S9(10)V99 COMP-3) on a copy of the dto_entry scenario dto-new-fraud-full-width"
+   },
    "tried": [
-    "dto-long-tails",
-    "dto-no-fraud-report-date"
+    "dto-amount-over-wide"
    ]
   },
   {
@@ -693,6 +944,18 @@
     "probe-full",
     "probe-no-aid",
     "probe-no-amt"
+   ]
+  },
+  {
+   "id": "4bf0943430",
+   "op": "DEL",
+   "line": 515,
+   "before": "f70_TRANSACTION_ID = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 166, 15, false), CS);",
+   "after": "/* f70_TRANSACTION_ID = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 166, 15, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f70_TRANSACTION_ID() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -946,6 +1209,21 @@
    ]
   },
   {
+   "id": "3ccad10b71",
+   "op": "CON",
+   "line": 589,
+   "before": "Cobol.move(d.getPaCardNum() == null ? \"\" : d.getPaCardNum(), Field.alphanumeric(s, base + 40, 16, false), CS);",
+   "after": "Cobol.move(d.getPaCardNum() == null ? \"\" : d.getPaCardNum(), Field.alphanumeric(s, base + 40, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "A 17th byte padded after the card number falls on the first byte of PA-AUTH-TYPE, which is moved in afterwards and overwrites it.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
    "id": "2baf925294",
    "op": "AOR",
    "line": 595,
@@ -979,6 +1257,21 @@
    "reason": "MERCHANT-ID's initial value changes, but the first paragraph moves PA-MERCHANT-ID over all 15 bytes before the INSERT, its only read, so the initial value is never seen",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "5c6de2c406",
+   "op": "CON",
+   "line": 605,
+   "before": "Cobol.move(d.getPaMerchantCity() == null ? \"\" : d.getPaMerchantCity(), Field.alphanumeric(s, base + 154, 13, false), CS);",
+   "after": "Cobol.move(d.getPaMerchantCity() == null ? \"\" : d.getPaMerchantCity(), Field.alphanumeric(s, base + 154, 14, false), CS);",
+   "verdict": "equivalent",
+   "reason": "A 14th byte padded after the merchant city falls on the first byte of PA-MERCHANT-STATE, which is moved in afterwards and overwrites it.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
    ]
   },
   {
@@ -1044,6 +1337,21 @@
    ]
   },
   {
+   "id": "29d46c221b",
+   "op": "LIT",
+   "line": 681,
+   "before": "f5_WS_AUTH_TIME_AN = \"000000000\";",
+   "after": "f5_WS_AUTH_TIME_AN = \"X00000000\";",
+   "verdict": "equivalent",
+   "reason": "The changed initial text of WS-AUTH-TIME-AN is put into the 9 time bytes and at once overwritten by the zoned COMPUTE store, after which the field is read back from the bytes.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
    "id": "4a49119392",
    "op": "CON",
    "line": 684,
@@ -1060,6 +1368,45 @@
     "dto-remove-wide",
     "dto-update-fails",
     "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "6adc878edb",
+   "op": "LIT",
+   "line": 686,
+   "before": "f15_WS_AUTH_MI = \"  \";",
+   "after": "f15_WS_AUTH_MI = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f15_WS_AUTH_MI's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e3cad2a8b7",
+   "op": "LIT",
+   "line": 687,
+   "before": "f17_WS_AUTH_SS = \"  \";",
+   "after": "f17_WS_AUTH_SS = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f17_WS_AUTH_SS's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "6df07564b0",
+   "op": "LIT",
+   "line": 692,
+   "before": "f26_SQLCAID = \"        \";",
+   "after": "f26_SQLCAID = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "The starting text of SQLCAID only reaches the SQLCA eye-catcher ahead of a statement, and the program reads nothing from that item.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
    ]
   },
   {
@@ -1082,6 +1429,63 @@
    ]
   },
   {
+   "id": "59bce5ccff",
+   "op": "LIT",
+   "line": 702,
+   "before": "f39_SQLWARN4 = \" \";",
+   "after": "f39_SQLWARN4 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The starting value of SQLWARN4 goes into the SQLCA before a statement and is never tested, moved or returned by the program.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
+   "id": "7a8d40f723",
+   "op": "LIT",
+   "line": 706,
+   "before": "f43_SQLWARN8 = \" \";",
+   "after": "f43_SQLWARN8 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "Nothing in the program looks at SQLWARN8, so the value it starts with in the SQLCA has no effect on any statement or message.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
+   "id": "dec0b6cb42",
+   "op": "LIT",
+   "line": 708,
+   "before": "f45_SQLWARNA = \" \";",
+   "after": "f45_SQLWARNA = \"X\";",
+   "verdict": "equivalent",
+   "reason": "SQLWARNA starts with a different character, but it is only written into the SQLCA and read back over, never used in a decision or a message.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
+   "id": "a9d95ddf88",
+   "op": "LIT",
+   "line": 710,
+   "before": "f48_CARD_NUM = \"                \";",
+   "after": "f48_CARD_NUM = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "f48_CARD_NUM's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "5b038566d3",
    "op": "CON",
    "line": 719,
@@ -1101,6 +1505,42 @@
    ]
   },
   {
+   "id": "6daf0187f6",
+   "op": "LIT",
+   "line": 719,
+   "before": "f57_PROCESSING_CODE = \"      \";",
+   "after": "f57_PROCESSING_CODE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "f57_PROCESSING_CODE's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e5b37284f0",
+   "op": "LIT",
+   "line": 722,
+   "before": "f60_MERCHANT_CATAGORY_CODE = \"    \";",
+   "after": "f60_MERCHANT_CATAGORY_CODE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f60_MERCHANT_CATAGORY_CODE's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "0bd1afe227",
+   "op": "LIT",
+   "line": 727,
+   "before": "f66_MERCHANT_NAME_TEXT = \"                      \";",
+   "after": "f66_MERCHANT_NAME_TEXT = \"X                     \";",
+   "verdict": "equivalent",
+   "reason": "f66_MERCHANT_NAME_TEXT's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "c69d2cdf3e",
    "op": "LIT",
    "line": 729,
@@ -1115,6 +1555,18 @@
    ]
   },
   {
+   "id": "8339d1313d",
+   "op": "LIT",
+   "line": 733,
+   "before": "f72_AUTH_FRAUD = \" \";",
+   "after": "f72_AUTH_FRAUD = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f72_AUTH_FRAUD's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "ccdcd89763",
    "op": "DEL",
    "line": 738,
@@ -1126,6 +1578,21 @@
     "probe-full",
     "probe-no-aid",
     "probe-no-amt"
+   ]
+  },
+  {
+   "id": "ff12c068a7",
+   "op": "DEL",
+   "line": 738,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f22_WS_SQLSTATE, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f22_WS_SQLSTATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-SQLSTATE is read only by the two error STRINGs, and each is directly preceded by MOVE SQLSTATE TO WS-SQLSTATE, so its initial zeros are never seen.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
    ]
   },
   {
@@ -1160,6 +1627,30 @@
    ]
   },
   {
+   "id": "a4560ead7e",
+   "op": "AOR",
+   "line": 769,
+   "before": "Cobol.store(f115_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f115_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f115_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d78a1b31ff",
+   "op": "AOR",
+   "line": 770,
+   "before": "Cobol.store(f114_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f114_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f114_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "b054cf7d86",
    "op": "CON",
    "line": 785,
@@ -1170,6 +1661,36 @@
    "tried": [
     "dto-long-tails",
     "dto-no-fraud-report-date"
+   ]
+  },
+  {
+   "id": "0eed61c3e8",
+   "op": "CON",
+   "line": 912,
+   "before": "f59_APPROVED_AMT = Cobol.packed(Cobol.num(f95_PA_APPROVED_AMT, CS), 12, 2, true, false, CS);",
+   "after": "f59_APPROVED_AMT = Cobol.packed(Cobol.num(f95_PA_APPROVED_AMT, CS), 13, 2, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "APPROVED-AMT receives PA-APPROVED-AMT, which is S9(10)V99 and so has at most 12 digits; allowing a 13th digit truncates nothing differently.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
+   ]
+  },
+  {
+   "id": "9e9dde016f",
+   "op": "CON",
+   "line": 936,
+   "before": "f72_AUTH_FRAUD = Cobol.moveText(f110_WS_FRD_ACTION, 1, CS);",
+   "after": "f72_AUTH_FRAUD = Cobol.moveText(f110_WS_FRD_ACTION, 2, CS);",
+   "verdict": "equivalent",
+   "reason": "The one-character action padded to 2 leaves a second space that is dropped when the value is packed into the 1-byte AUTH-FRAUD, which is what both statements bind.",
+   "tried": [
+    "x-dto-over-wide-numbers",
+    "x-dup-merge-code",
+    "x-insert-warning-code",
+    "x-small-values"
    ]
   }
  ]

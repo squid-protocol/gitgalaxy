@@ -293,3 +293,29 @@ family addition that widens the archetype vector, unlike #3004's dormant-slot ac
   the new key and archetypes are unchanged at scan time (this is the "non-breaking"
   property #3084's filing noted). The retrain owed at merge (batched with #3157's) makes
   the dimension live; `feature_contract_sha` re-pins in the retrain PR, not the signal PR.
+
+## Addendum: `serialization_parsing` scope (#12209)
+
+- **Sentence** (unchanged): *A call that encodes to or decodes from a structured interchange format -- JSON, XML, YAML,
+  CSV, protocol buffers, a marshal or unmarshal -- at its invocation.*
+- **Owner ruling, 2026-12-27**: count only real calls that read or write a structured format. OUT: base64/hex/URL
+  encoding, fixed binary packing, building a parser without calling it. IN: HTML parsing.
+- **Applied so far**: go and rust. So `json.NewDecoder(r)`, `csv.NewWriter(f)` or `gob.NewEncoder(w)` alone is no site;
+  the `Decode` / `Read` / `Write` call on the value is. Go reads those calls from the value's declared type or
+  constructor (`core/go_bound_calls.py`). The other
+  languages follow the #12293 rules, which this ruling has not been checked against.
+
+## Addendum: `telemetry` rulings (2026-12-27, #12194)
+
+- **Sentence** (unchanged, `docs/planted_family_contracts.md`): *A call that records a log line, a metric or a trace
+  through a logging or observability framework, as opposed to a bare print to standard output.*
+- **Owner rulings, 2026-12-27**:
+  1. Logger setup and logger annotations do not count: `getLogger`, `openlog`, `@Slf4j`, `[LoggerMessage]`.
+  2. Creating a metric instrument does not count; only recording to it does.
+  3. An "is debug on?" check does not count: `isDebugEnabled`, `log_enabled!`, `tracing::enabled!`.
+  4. A standard-library log writer counts: go `log.Printf` is not a bare print.
+- **Applied so far**: java, kotlin, c, cpp, go and rust. The other languages have not been checked against these four.
+- **Reading used**: a tracing attribute that opens a span (rust `#[instrument]`) records a trace and still counts;
+  ruling 1 is about logger setup.
+- **Known limit**: an instrument held in a variable is known by its name (`requestCounter.increment()`), so one named
+  otherwise is missed, and a plain adder named like an instrument counts.

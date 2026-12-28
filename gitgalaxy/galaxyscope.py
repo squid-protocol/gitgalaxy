@@ -41,6 +41,7 @@ from gitgalaxy.core.dead_code import attach_dead_code_metrics
 from gitgalaxy.core.deadline_propagation import annotate_function_deadlines, attach_deadline_propagation
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
+from gitgalaxy.core.dispatch_role import classify_repo_dispatch_role, extract_dispatch_role_sites
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
 from gitgalaxy.core.guidestar_lens import GuideStarLens
@@ -72,9 +73,15 @@ from gitgalaxy.core.source_text import parse_source_encoding, read_source, resol
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
 from gitgalaxy.core.template_holes import blank_import_text, import_view
+from gitgalaxy.core.temporal_verbs import (
+    extract_temporal_verbs,
+    map_cics_tasks_to_temporal_verbs,
+    map_job_flow_to_temporal_verbs,
+)
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
+from gitgalaxy.core.yield_topology import annotate_function_lock_scopes, attach_yield_topology
 from gitgalaxy.metrics.chronometer import Chronometer
 from gitgalaxy.metrics.signal_processor import SignalProcessor
 from gitgalaxy.metrics.statistical_auditor import StatisticalAuditor
@@ -509,8 +516,9 @@ def _blank_with_heredocs(blank: str, heredoc_opener: str, content: str, heredoc_
 
 
 def _literal_text_test(literals: "re.Pattern[str] | str", content: str) -> "Callable[[re.Match[str]], bool]":
-    """A test for an import match: True when it starts inside a literal span `literals` finds in `content` (#10717)."""
-    spans = [m.span() for m in re.finditer(literals, content)]
+    """A test for an import match: True when it starts inside a literal span `literals` finds in `content` (#10717).
+    A match of its `open` group (an unclosed quote, consumed to stay linear, #10715) is no literal."""
+    spans = [m.span() for m in re.finditer(literals, content) if m.lastgroup != "open"]
     starts = [start for start, _ in spans]
 
     def is_text(match: "re.Match[str]") -> bool:
@@ -806,7 +814,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                 blank,
                 lambda m: (
                     m.group()
-                    if only_multiline and "\n" not in m.group() and not m.group().startswith(comment_prefix)
+                    # #10715: the `open` group is an escaped quote outside a literal, kept as written.
+                    if m.lastgroup == "open"
+                    or (only_multiline and "\n" not in m.group() and not m.group().startswith(comment_prefix))
                     else re.sub(r"[^\n]", " ", m.group())
                 ),
                 content,
@@ -1562,12 +1572,18 @@ _ZIG_IMPORT_CONST = re.compile(
     r'@import\([ \t]{0,40}"([^"\n]{1,300}\.zig)"[ \t]{0,40}\)[ \t]{0,40};',
     re.M,
 )
+_ZIG_INLINE_IMPORT_MEMBER = re.compile(r'@import\([ \t]{0,40}"([^"\n]{1,300}\.zig)"[ \t]{0,40}\)[ \t\r\n]{0,80}\.')
 
 
 def _zig_namespace_imports(code: str) -> dict[str, str]:
     """#10711: `{const name: imported path}` for a Zig file's top-level `.zig` imports. A named package
     (`@import("std")`) is not a path and binds nothing."""
-    return {m.group(1): m.group(2) for m in _ZIG_IMPORT_CONST.finditer(code)}
+    from gitgalaxy.core.detector import zig_inline_import_alias
+
+    found = {m.group(1): m.group(2) for m in _ZIG_IMPORT_CONST.finditer(code)}
+    for m in _ZIG_INLINE_IMPORT_MEMBER.finditer(code):
+        found[zig_inline_import_alias(m.group(1))] = m.group(1)
+    return found
 
 
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
@@ -2255,6 +2271,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             special_names: list = []  # #3820: SPECIAL-NAMES CURRENCY / DECIMAL-POINT (cobol)
             compiler_options: list = []  # #3828: CBL / PROCESS card options (cobol)
             scarcity_bounds: list = []  # #11519: scarcity bounds (go, java, python, js/ts)
+            temporal_verbs: list = []  # #11521: language-neutral temporal verbs (cics, jcl, go)
+            dispatch_role_sites: list = []  # #11520: guest/host/delegated evidence sites
 
             # 1. Extract raw file dependencies. An inert (static-asset) language
             # normally skips this whole phase, but one that explicitly DECLARES
@@ -2430,6 +2448,34 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 except Exception:
                     logging.exception("Scarcity bounds extraction failed for language '%s'.", lang_id)
 
+            # #11521: language-neutral temporal verbs (defer, await_event, serialise, spawn_detached,
+            # collect, cancel, step_guard). Mapped losslessly from CICS/JCL rows; non-mainframe
+            # languages opt in via top-level `temporal_verbs_dialect` (never in `rules`, #2806).
+            if cics_tasks:
+                temporal_verbs.extend(map_cics_tasks_to_temporal_verbs(cics_tasks))
+            if job_flow:
+                temporal_verbs.extend(map_job_flow_to_temporal_verbs(job_flow))
+            temporal_dialect = lang_defs.get(lang_id, {}).get("temporal_verbs_dialect")
+            if temporal_dialect:
+                try:
+                    temporal_verbs.extend(extract_temporal_verbs(temporal_dialect, refraction["code_stream"]))
+                except Exception:
+                    logging.exception("Temporal verbs extraction failed for language '%s'.", lang_id)
+            if len(temporal_verbs) > 1:
+                temporal_verbs.sort(key=lambda r: int(r.get("line", 0) or 0))
+
+            # #11522: intra-function lock-scope extraction (only runs on functions with sync_locks > 0).
+            if not is_inert and logic_data.get("functions"):
+                try:
+                    annotate_function_lock_scopes(
+                        lang_id,
+                        refraction["code_stream"],
+                        logic_data["functions"],
+                        rules=lang_defs.get(lang_id, {}).get("rules"),
+                    )
+                except Exception:
+                    logging.exception("Lock scope annotation failed for language '%s'.", lang_id)
+
             # #11523: per-function deadline parameter & forwarding extraction (Go, Python).
             if not is_inert and logic_data.get("functions"):
                 try:
@@ -2441,6 +2487,13 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     )
                 except Exception:
                     logging.exception("Deadline propagation annotation failed for language '%s'.", lang_id)
+
+            # #11520: guest-or-host dispatch role evidence sites across code languages.
+            if not is_inert:
+                try:
+                    dispatch_role_sites = extract_dispatch_role_sites(lang_id, refraction["code_stream"])
+                except Exception:
+                    logging.exception("Dispatch role extraction failed for language '%s'.", lang_id)
 
             if is_file_profiling:
                 phase_times["6_Import_Regex"] = time.perf_counter() - t_imports
@@ -2554,6 +2607,10 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             "compiler_options": compiler_options,
             # #11519: scarcity bounds -> scarcity_bound_data.
             "scarcity_bounds": scarcity_bounds,
+            # #11521: language-neutral temporal verbs -> temporal_verb_data.
+            "temporal_verbs": temporal_verbs,
+            # #11520: guest/host/delegated evidence sites -> dispatch_role_data.
+            "dispatch_role_sites": dispatch_role_sites,
             "popularity_hits": popularity_hits,
             "regex_telemetry": (logic_data.pop("regex_telemetry", {}) if is_profiling else {}),
         }
@@ -3200,8 +3257,12 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            if getattr(self, "yield_topology_summary", None) is not None:  # #11522: call-graph yield topology
+                summary["yield_topology"] = self.yield_topology_summary
             if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
                 summary["deadline_propagation"] = self.deadline_propagation_summary
+            # #11520: repo-level guest / host / mixed classification with evidence sites.
+            summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 
             # #371/#1159: the repo baseline is repo-wide (only knowable once summary
             # is computed), but record_keeper.py/llm_recorder.py read it per-file
@@ -4146,6 +4207,11 @@ class Orchestrator:
             dead_stats["unreferenced_functions_count"],
             dead_stats["population_functions_count"],
         )
+        # #11522: call-graph yield topology (surrender sites, interruptible reach,
+        # critical-section reach, yield-free regions).
+        t_yield = time.time()
+        self.yield_topology_summary = attach_yield_topology(self.parsed_files, self.fcall_sites)
+        logger.debug(f"⏱️ EXECUTION_TIME [Yield Topology]: {time.time() - t_yield:.2f}s")
         # #11523: call-graph deadline propagation (carried / dropped / absent / re-created + frontier depth).
         t_deadline = time.time()
         self.deadline_propagation_summary = attach_deadline_propagation(self.parsed_files, self.fcall_sites)
@@ -5448,8 +5514,12 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            if getattr(self, "yield_topology_summary", None) is not None:  # #11522: call-graph yield topology
+                summary["yield_topology"] = self.yield_topology_summary
             if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
                 summary["deadline_propagation"] = self.deadline_propagation_summary
+            # #11520: repo-level guest / host / mixed classification with evidence sites.
+            summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 
             # #371/#1159: see the identical backfill in the main pipeline above.
             repo_macro = summary.get("repo_macro_species", {})

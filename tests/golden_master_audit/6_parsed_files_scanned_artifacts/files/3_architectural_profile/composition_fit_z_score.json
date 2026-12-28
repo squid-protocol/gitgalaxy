@@ -70,7 +70,7 @@
       "ada/alire/alire-origins.adb": -0.55,
       "ada/alire/alire-properties-configurations.adb": -0.232,
       "ada/alire/alire-publish.adb": -1.401,
-      "ada/alire/alire-releases.adb": -0.606,
+      "ada/alire/alire-releases.adb": -0.737,
       "ada/alire/alire-releases.ads": 0.196,
       "ada/alire/alire-roots-editable.adb": -0.903,
       "ada/alire/alire-roots.adb": -0.832,
@@ -87,7 +87,7 @@
       "ada/alire/alr-commands-init.adb": -0.232,
       "ada/alire/alr-commands-self_update.adb": 0.639,
       "ada/alire/alr-commands-show.adb": 0.505,
-      "ada/alire/alr-commands.adb": -1.491
+      "ada/alire/alr-commands.adb": -1.641
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": 0.562,
@@ -535,7 +535,7 @@
       "c/cpython/frameobject.c": -0.147,
       "c/cpython/gc.c": -1.007,
       "c/cpython/object.c": -1.253,
-      "c/cpython/typeobject.c": -0.168
+      "c/cpython/typeobject.c": -0.169
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": -0.756,
+      "c/sqlite/lemon.c": -0.677,
       "c/sqlite/parse.y": 1.699
     },
     "cobol": {
@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 1.995,
+      "cobol/gnucobol_internals/codegen.c": 2.019,
       "cobol/gnucobol_internals/fileio.c": 1.429,
       "cobol/gnucobol_internals/numeric.c": 0.186,
       "cobol/gnucobol_internals/parser.y": 1.135,
@@ -1201,8 +1201,8 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": -0.368,
-      "cpp/NVDA/braille.py": -0.855,
+      "cpp/NVDA/__init__.py": -0.32,
+      "cpp/NVDA/braille.py": -0.771,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
       "cpp/NVDA/core.py": -1.42,
@@ -1228,7 +1228,7 @@
       "cpp/godot/object.h": -0.839,
       "cpp/godot/rendering_server_default.cpp": -0.675,
       "cpp/godot/rendering_server_default.h": 0.414,
-      "cpp/godot/variant.cpp": 0.417,
+      "cpp/godot/variant.cpp": 0.471,
       "cpp/godot/variant.h": 0.686
     },
     "cpp/mlir": {
@@ -1336,30 +1336,30 @@
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": -0.58,
       "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": 0.483,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": 1.101,
-      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": -1.12,
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": -1.152,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": 0.652,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 1.481,
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 1.756
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0.239,
-      "csharp/roslyn/CSharpSyntaxTree.cs": -0.7,
+      "csharp/roslyn/CSharpCompilation.cs": 0.224,
+      "csharp/roslyn/CSharpSyntaxTree.cs": -0.703,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 1.902,
       "csharp/roslyn/LanguageParser.cs": -0.652,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": -1.448,
-      "csharp/roslyn/Workspace.cs": 0.644
+      "csharp/roslyn/MethodCompiler.cs": -1.457,
+      "csharp/roslyn/Workspace.cs": 0.618
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": -1.213,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 0.349,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 0.331,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": -0.837,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 0.478,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": -0.657,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 1.402,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": -0.114,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.429,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.425,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": -0.236,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 1.143,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 1.092,
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 0.0,
       "fortran/wrf/cleanCMake.sh": 0.638,
-      "fortran/wrf/configure_reader.py": 0.475,
+      "fortran/wrf/configure_reader.py": 0.079,
       "fortran/wrf/gen_be_wrapper.ksh": -0.102,
       "fortran/wrf/module_configure.F": 0.337,
       "fortran/wrf/module_domain.F": 0.161,
@@ -2700,7 +2700,7 @@
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 0.253,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": -0.675,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0.151,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 2.22,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 1.896,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": -0.998,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": -0.712
     },
@@ -3097,7 +3097,7 @@
       "nim/nim_stdlib/asyncfutures.nim": -1.378,
       "nim/nim_stdlib/asynchttpserver.nim": -0.523,
       "nim/nim_stdlib/asyncmacro.nim": -1.677,
-      "nim/nim_stdlib/asyncnet.nim": -2.243,
+      "nim/nim_stdlib/asyncnet.nim": -2.193,
       "nim/nim_stdlib/asyncstreams.nim": -0.11,
       "nim/nim_stdlib/base64.nim": -1.593,
       "nim/nim_stdlib/bitops.nim": 0.652,
@@ -3203,7 +3203,7 @@
       "ocaml/janestreet_base/applicative.ml": 0.517,
       "ocaml/janestreet_base/applicative.mli": 0.0,
       "ocaml/janestreet_base/applicative_intf.ml": 0.7,
-      "ocaml/janestreet_base/array.ml": -0.894,
+      "ocaml/janestreet_base/array.ml": -0.979,
       "ocaml/janestreet_base/array.mli": 0.0,
       "ocaml/janestreet_base/array0.ml": -0.917,
       "ocaml/janestreet_base/array0.mli": -0.268,
@@ -3277,20 +3277,20 @@
       "php/guzzle/Client.php": -0.514,
       "php/guzzle/CurlFactory.php": -0.366,
       "php/guzzle/CurlMultiHandler.php": 0.147,
-      "php/guzzle/Middleware.php": 0.91,
+      "php/guzzle/Middleware.php": 1.156,
       "php/guzzle/Pool.php": 0.315,
-      "php/guzzle/RequestException.php": -0.995,
-      "php/guzzle/StreamHandler.php": -0.297
+      "php/guzzle/RequestException.php": 0.925,
+      "php/guzzle/StreamHandler.php": -0.306
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 0.469,
-      "php/laravel_core/BladeCompiler.php": -1.037,
-      "php/laravel_core/Collection.php": -0.137,
-      "php/laravel_core/Container.php": -0.739,
+      "php/laravel_core/BladeCompiler.php": -1.04,
+      "php/laravel_core/Collection.php": 0.08,
+      "php/laravel_core/Container.php": -0.719,
       "php/laravel_core/Facade.php": -1.602,
       "php/laravel_core/LICENSE.md": 0.0,
-      "php/laravel_core/Model.php": -0.767,
-      "php/laravel_core/Router.php": -0.701
+      "php/laravel_core/Model.php": -0.62,
+      "php/laravel_core/Router.php": -0.637
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": -0.524,
@@ -3307,13 +3307,13 @@
       "php/magento2/ObjectManager.php": -0.254
     },
     "php/symfony": {
-      "php/symfony/Application.php": -1.056,
-      "php/symfony/ContainerBuilder.php": 0.014,
+      "php/symfony/Application.php": -0.763,
+      "php/symfony/ContainerBuilder.php": 0.267,
       "php/symfony/EventDispatcher.php": -0.276,
-      "php/symfony/HttpKernel.php": 0.018,
+      "php/symfony/HttpKernel.php": -0.02,
       "php/symfony/Parser.php": -0.916,
-      "php/symfony/Request.php": -0.92,
-      "php/symfony/Router.php": -2.139
+      "php/symfony/Request.php": -0.755,
+      "php/symfony/Router.php": -2.158
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 0.395
@@ -3664,7 +3664,7 @@
       "python/fastapi/tests/test_dependency_paramless.py": 1.262,
       "python/fastapi/tests/test_dependency_partial.py": -0.711,
       "python/fastapi/tests/test_dependency_pep695.py": 1.573,
-      "python/fastapi/tests/test_dependency_security_overrides.py": 1.086,
+      "python/fastapi/tests/test_dependency_security_overrides.py": 1.659,
       "python/fastapi/tests/test_dependency_wrapped.py": -0.984,
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 1.855,
       "python/fastapi/tests/test_dependency_yield_scope.py": 0.184,
@@ -3854,8 +3854,8 @@
       "python/numpy/__init__.py": 0.0,
       "python/numpy/_linalg.py": 1.086,
       "python/numpy/cfuncs.py": 0.424,
-      "python/numpy/core.py": -1.233,
-      "python/numpy/crackfortran.py": -0.951,
+      "python/numpy/core.py": -1.178,
+      "python/numpy/crackfortran.py": -0.802,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 0.742,
       "python/numpy/genapi.py": -0.52,
@@ -3897,7 +3897,7 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": -0.792,
-      "python/twisted/http.py": -1.656,
+      "python/twisted/http.py": -1.644,
       "python/twisted/reflect.py": -1.571,
       "python/twisted/transport.py": -1.36
     },
@@ -4017,7 +4017,7 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": 0.0,
-      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 2.16,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 1.086,
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -0.114,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": -0.336,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1.152,
@@ -4065,7 +4065,7 @@
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
       "rust/bevy/bevy_ecs_macros.rs": 0.594,
-      "rust/bevy/bevy_ecs_query.rs": 2.215,
+      "rust/bevy/bevy_ecs_query.rs": 2.203,
       "rust/bevy/bevy_ecs_table.rs": 1.364,
       "rust/bevy/bevy_ecs_world.rs": 1.242,
       "rust/bevy/bevy_reflect_path.rs": -0.022,
@@ -4228,7 +4228,7 @@
       "shell/brew/brew": 0.38,
       "shell/brew/brew.rb": 0.214,
       "shell/brew/cask.rb": 0.687,
-      "shell/brew/download_strategy.rb": 0.113,
+      "shell/brew/download_strategy.rb": 0.101,
       "shell/brew/formula.rb": 0.593,
       "shell/brew/formula_installer.rb": 0.0,
       "shell/brew/sandbox.rb": 0.0

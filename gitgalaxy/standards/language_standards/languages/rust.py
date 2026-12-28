@@ -297,6 +297,7 @@ DEFINITION: dict[str, Any] = {
     # unlike standard C/C++. Standard C parsing would prematurely terminate here.
     "lexical_family": "recursive_block",
     "scarcity_bounds_dialect": "rust",
+    "temporal_verbs_dialect": "rust",
     # #3554: a body-less `mod name;` names name.rs or name/mod.rs in its OWNER's module
     # directory -- the file's own directory for mod.rs/lib.rs/main.rs, else <dir>/<stem>/.
     # network_risk_sensor.py resolves a `./name` module token by that tree only.
@@ -316,10 +317,13 @@ DEFINITION: dict[str, Any] = {
     "local_import_prefixes": ("crate::", "self::", "super::"),
     # #10717: a `use` / `mod` / `extern crate` inside a string literal is text. Raw strings (`r#"..."#`, bounded so an
     # unclosed one rescans at most that far) and char literals (`'"'` opens no string) are read; escapes are read.
+    # #10715: `open` consumes an unclosed quote, so it is read once, not once from every later quote. It hides
+    # nothing (galaxyscope._literal_text_test).
     "import_skip_literal_spans": (
         r"(?<![\w])b?r(#*+)\"[\s\S]{0,200000}?\"\1"
         r"|\"(?:[^\"\\]|\\[\s\S])*+\""
         r"|'(?:\\(?:u\{[0-9a-fA-F_]{1,6}\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])'"
+        r"|(?P<open>\"(?:[^\"\\]|\\[\s\S])*+)"
     ),
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
@@ -738,11 +742,19 @@ DEFINITION: dict[str, Any] = {
         # end in `!` but shared a trailing `\b` with `instrument` -- Rust
         # macro-invocation syntax is always followed by `(`, never a word
         # char, so none of the tracing/log macros ever matched.
-        # #12194: `metrics` macros and tracing's span macros, plus OpenTelemetry's `in_span` / `global::tracer`.
+        # #12194: `metrics` macros and tracing's span macros, plus OpenTelemetry's spans. Ruling 2026-12-27: `describe_*!`,
+        # `global::meter` and a bare `counter!("x")` only make an instrument; the site is the call that records to it (a
+        # chained method, the old macros' value argument, or a method on a held instrument). `#[instrument]` records a span.
         "telemetry": re.compile(
             r"\b(?:log::|tracing::)?(?:info|warn|error|debug|trace|span)!|\binstrument\b"
-            r"|\b(?:metrics::)?(?:counter|gauge|histogram|describe_counter|describe_gauge|describe_histogram|increment_counter)!"
-            r"|\b(?:info|warn|error|debug|trace)_span!|\.[ \t]*in_span[ \t]*\(|\bglobal::(?:tracer|meter)[ \t]*\("
+            r"|\b(?:metrics::)?(?:counter|gauge|histogram)![ \t]*(?:"
+            r"\((?:[^()]|\((?:[^()]|\([^()\n]{0,60}\)){0,100}\)){0,200}\)"
+            r"\s{0,40}\.[ \t]*(?:increment|decrement|set|record|absolute)[ \t]*\("
+            r"|\(\s{0,40}[^,()\n]{1,80},\s{0,40}(?![&\"\s])(?:[^,()=\n\"]|\([^()\n]{0,60}\)|=(?!>)){1,80}[,)])"
+            r"|\b(?:metrics::)?(?:increment_counter|absolute_counter|increment_gauge|decrement_gauge)!"
+            r"|\b\w{0,30}(?:counter|gauge|histogram)\.(?:increment|decrement|record|add|set)[ \t]*\("
+            r"|\b(?:info|warn|error|debug|trace)_span!|\.[ \t]*in_span[ \t]*\("
+            r"|\bglobal::tracer[ \t]*\([^()\n]{0,80}\)\s{0,40}\.[ \t]*start[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # BUG FIX: all five alternatives end in `!` but shared a trailing
@@ -771,6 +783,9 @@ DEFINITION: dict[str, Any] = {
         # #8868: `use std::process::exit;` makes a bare exit(1) a process-exit call (not a method, not a definition).
         "panics_and_aborts": re.compile(
             r"(?:panic|unreachable|unimplemented)!|\b(?:abort|process::exit|fatalError)\b|(?<![.\w])(?<!fn )exit[ \t]*\("
+            # #12185: `todo!` panics; the std calls that raise a payload or mark a path unreachable. Call form, so a `use`
+            # or a definition is not a site. Open: `assert!(false)`.
+            r"|\btodo!|(?<![.\w])(?<!fn )(?:panic_any|resume_unwind|unreachable_unchecked)(?=[ \t]*(?:::<|\())"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #8868: time::sleep (tokio/async_std) and a bare sleep( after `use std::thread::sleep;`.
@@ -838,12 +853,31 @@ DEFINITION: dict[str, Any] = {
             r"|\bHttpAuthentication::[" + ID_CONTINUE + r"]+\("
             r"|\bnix::unistd::sete?[ug]id\("
         ),
-        # #12209: serde_json, serde_yaml, toml, bincode, csv, quick_xml and the other serde formats by their conversion functions
-        # and readers/writers, plus prost's `encode_to_vec` (library ruling 2026-12-27).
+        # #12209: calls that read or write a structured format, at the invocation (`(` required: a `use` line, a derive
+        # or a type name is not a call). Out (owner ruling): base64 / hex / URL encoding, fixed binary packing, and
+        # building a parser or writer without calling it.
         "serialization_parsing": re.compile(
-            r"\b(?:serde_json|serde_yaml|serde_yml|toml|bincode|rmp_serde|ciborium|serde_cbor|postcard|quick_xml|csv)::"
-            r"(?:from_\w{1,20}|to_\w{1,20}|serialize|deserialize|encode|decode|Deserializer|Serializer|Reader|Writer|ReaderBuilder|WriterBuilder|de::\w{1,20}|se::\w{1,20})\b"
-            r"|\.[ \t]*encode_to_vec[ \t]*\("
+            # serde-family crate paths: `serde_json::from_reader(`, `quick_xml::de::from_str::<T>(`
+            r"\b(?:(?:serde_json|serde_yaml|serde_yml|serde_cbor|serde_xml_rs|simd_json|sonic_rs|json5|toml|toml_edit"
+            r"|quick_xml|ron|bincode|postcard|rmp_serde|ciborium|csv)"
+            r"(?:::(?:de|se|ser|serde|encode|decode))?"
+            r"::(?:(?:from|to)_(?:str|string|string_pretty|slice|vec|vec_pretty|reader|writer|writer_pretty|value"
+            r"|bytes|allocvec|stdvec)|(?:de)?serialize(?:_from|_into)?|into_writer|(?:en|de)code_(?:to_vec|from_slice"
+            r"|into_std_write|from_std_read))"
+            # protobuf through the prost trait, and HTML parsers
+            r"|Message::(?:encode|decode)(?:_length_delimited)?(?:_to_vec)?"
+            r"|Html::parse_(?:document|fragment)|kuchiki::parse_html|Dom::parse)"
+            r"(?:::<[^\n(]{0,80}>)?\("
+            # serde and CSV methods, XML events, protobuf to bytes: `.deserialize::<Row>()`, `.write_record(`
+            # `::` only after a type (`T::`, `u64::`, `<X as Y>::`): a lowercase module's `deserialize` can be a code generator
+            r"|(?:\.|(?:>|\b(?:[A-Z][A-Za-z0-9_]{0,60}|[ui](?:8|16|32|64|128|size)|f32|f64|bool|char|str))::)"
+            r"(?:de)?serialize(?:::<[^\n(]{0,80}>)?\("
+            r"|\.(?:(?:read|write)_(?:byte_)?record|read_event(?:_into(?:_async)?)?|write_event"
+            r"|encode_(?:length_delimited_)?to_vec)\("
+            # a CSV reader's record iterator, on a receiver named like one
+            r"|\b(?:rdr|reader|csv)[A-Za-z0-9_]{0,20}\.(?:byte_)?records\(\)"
+            # an HTTP body decoded or encoded as JSON (reqwest)
+            r"|\.json(?:::<[^\n(]{0,80}>\(|\(&|\(\)[ \t]{0,4}\.await\b)"
         ),
         "regex_execution": re.compile(r"\b(Regex::new)\b"),
         "time_date_logic": re.compile(

@@ -828,17 +828,234 @@ def _encapsulation_sites(lang: str, node) -> list[str]:
     return []
 
 
-_POINTER_LANGS = ("c", "cpp", "go", "rust")  # C# adds the row in `OracleA`
+_POINTER_LANGS = ("c", "cpp", "go", "rust", "java")  # C# adds the row in `OracleA`
 _C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
 _CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
 # a Rust macro's arguments are an opaque token tree, so the raw pointer types in one are read from its text
 _RUST_POINTER_IN_MACRO = re.compile(r"\*(?:const|mut)\b|\bNonNull\b")
 
 
+_FORTRAN_ADDRESS_TYPES = frozenset({"c_ptr", "c_funptr"})
+_FORTRAN_ADDRESS_CALLS = frozenset({"c_loc", "c_funloc", "c_f_pointer", "c_f_procpointer"})  # not casts: see the ruling
+_NIM_ADDRESS_NAMES = frozenset({"addr", "unsafeAddr", "pointer", "cstring"})  # `ref` is a traced, safe reference
+# a name under one of these is being declared (`addr: int`, `proc addr`), not used
+_NIM_DECLARING = frozenset({"paramColonEquals", "declColonEquals", "routine"})
+_ADA_ADDRESS_ATTRIBUTES = frozenset({"unchecked_access", "unrestricted_access", "address"})  # `'Access`: the token
+_SWIFT_POINTER_TYPES = frozenset(
+    f"Unsafe{mutable}{raw}{buffer}Pointer"
+    for mutable in ("", "Mutable")
+    for raw in ("", "Raw")
+    for buffer in ("", "Buffer")
+) | {"AutoreleasingUnsafeMutablePointer", "OpaquePointer", "CVaListPointer", "Unmanaged"}
+_SWIFT_POINTER_MEMBERS = frozenset({"pointee", "baseAddress", "withMemoryRebound", "bindMemory", "assumingMemoryBound"})
+# the calls that lend their closure a pointer (not `withUnsafeContinuation` / `withUnsafeCurrentTask`)
+_SWIFT_POINTER_CALLS = frozenset(
+    f"withUnsafe{mutable}{what}"
+    for mutable in ("", "Mutable")
+    for what in ("Pointer", "Pointers", "PointerToElements", "PointerToHeader", "Bytes", "BufferPointer")
+) | {
+    "withUnsafeTemporaryAllocation",
+    "withUnsafeFileSystemRepresentation",
+    "withCString",
+    "withUTF8",
+    "withContiguousStorageIfAvailable",
+    "withContiguousMutableStorageIfAvailable",
+}
+
+# dart:ffi's address types and the calls that take an address; `.ref` / `.value` need the receiver's type, so are not read
+_DART_POINTER_NAMES = frozenset({"Pointer", "NativeFunction", "Opaque", "IntPtr", "UintPtr", "nullptr", "addressOf"})
+_HASKELL_POINTER_TYPES = frozenset({"Ptr", "ForeignPtr", "FunPtr", "StablePtr", "IntPtr", "WordPtr", "Addr#"})
+_HASKELL_POINTER_VARS = frozenset(
+    "nullPtr nullFunPtr plusPtr minusPtr advancePtr alignPtr castPtr castFunPtr peekByteOff pokeByteOff peekElemOff "
+    "pokeElemOff peekArray pokeArray withForeignPtr unsafeForeignPtrToPtr".split()
+)
+_HASKELL_FOREIGN_IMPORT = re.compile(rb"(?m)^import\s+(?:qualified\s+)?Foreign\b")
+# Ctypes' pointer API; a type descriptor (`Ctypes.int`) is not a pointer
+_OCAML_POINTER_NAMES = frozenset(
+    "ptr ptr_opt addr allocate allocate_n from_voidp to_voidp null is_null ptr_of_raw_address raw_address_of_ptr "
+    "ptr_compare ptr_diff string_from_ptr".split()
+)
+# names only Ctypes gives a meaning; `ptr`, `addr` or `null` need the module or an `open Ctypes`
+_OCAML_OWN_NAMES = frozenset({"from_voidp", "to_voidp", "ptr_of_raw_address", "raw_address_of_ptr"})
+_OCAML_OPERATORS = frozenset({"!@", "<-@", "+@", "-@", "|->"})
+_OCAML_OPENS_CTYPES = re.compile(rb"\bopen!?\s+Ctypes\b")
+
+
+# Julia's address types and the calls that take or dereference an address. `Ref` is a safe reference, and
+# `unsafe_copyto!` also has an array form that takes no address, so neither is read.
+_JULIA_POINTER_TYPES = frozenset({"Ptr", "Cstring", "Cwstring"})
+_JULIA_POINTER_CALLS = frozenset(
+    "pointer pointer_from_objref unsafe_pointer_to_objref unsafe_load unsafe_store! unsafe_wrap unsafe_string".split()
+)
+# .NET's raw-handle types, and the `Marshal` methods that read, write or copy through an address. `[ref]` is no pointer
+_POWERSHELL_POINTER_TYPES = frozenset({"intptr", "uintptr"})
+_POWERSHELL_MARSHAL = re.compile(r"(?:read|write|ptrtostring)\w*|ptrtostructure|structuretoptr|copy")
+
+
+def _julia_pointer_sites(node) -> list[str]:
+    if node.type == "identifier":
+        return [_text(node)] if _text(node) in _JULIA_POINTER_TYPES else []
+    if node.type not in ("call_expression", "broadcast_call_expression"):
+        return []
+    called = node.named_children[0]
+    if called.type == "field_expression":  # `Base.pointer(x)`
+        called = called.named_children[-1]
+    return [_text(called)] if _text(called) in _JULIA_POINTER_CALLS else []
+
+
+def _powershell_pointer_sites(node) -> list[str]:
+    if node.type == "type_name":
+        name = _text(node).lower().removeprefix("system.")
+        return [name] if name in _POWERSHELL_POINTER_TYPES else []
+    if node.type != "invokation_expression":
+        return []
+    called = {c.type: _text(c).lower() for c in node.named_children}
+    owner = called.get("type_literal", "").strip("[]").rsplit(".", 1)[-1]
+    method = called.get("member_name", "")
+    return [method] if owner == "marshal" and _POWERSHELL_MARSHAL.fullmatch(method) else []
+
+
+def _file_has(node, pattern: re.Pattern[bytes]) -> bool:
+    while node.parent is not None:
+        node = node.parent
+    return pattern.search(node.text) is not None
+
+
+def _haskell_pointer_sites(node) -> list[str]:
+    name, parent = _text(node), node.parent
+    if node.type in ("name", "constructor"):
+        return [name] if name in _HASKELL_POINTER_TYPES else []
+    if node.type != "variable":
+        return []
+    if parent.type in ("function", "bind", "signature") and parent.child_by_field_name("name") == node:
+        return []  # a definition of the name, not a use
+    if name in _HASKELL_POINTER_VARS:
+        return [name]
+    if name not in ("peek", "poke"):  # `W.peek` is a StackSet's, `Foreign.peek` reads memory
+        return []
+    if parent.type == "qualified":
+        return [name] if _text(parent.child_by_field_name("module")).startswith("Foreign") else []
+    return [name] if _file_has(node, _HASKELL_FOREIGN_IMPORT) else []
+
+
+def _ocaml_pointer_sites(node) -> list[str]:
+    if node.type.endswith("_operator"):
+        return [_text(node)] if _text(node) in _OCAML_OPERATORS else []
+    if node.type not in ("value_path", "type_constructor_path"):
+        return []
+    *path, name = _text(node).split(".")
+    if node.type == "type_constructor_path":
+        if name not in ("ptr", "ptr_opt"):
+            return []
+    elif name == "start" and path[-1:] == ["CArray"]:
+        return ["CArray.start"]
+    elif name not in _OCAML_POINTER_NAMES:
+        return []
+    if path[:1] == ["Ctypes"] or (not path and name in _OCAML_OWN_NAMES):
+        return [name]
+    return [name] if not path and _file_has(node, _OCAML_OPENS_CTYPES) else []
+
+
+# the FFM API's address-holding types (`MemoryLayout` and `ValueLayout.JAVA_INT` describe bytes and hold no address)
+_JAVA_ADDRESS_TYPES = frozenset({"MemorySegment", "MemoryAddress", "AddressLayout", "SymbolLookup"})
+_JAVA_ADDRESS_LAYOUTS = frozenset({"ADDRESS", "ADDRESS_UNALIGNED", "OfAddress"})
+_JAVA_UNSAFE_RECEIVER = re.compile(r"(?:[Uu]nsafe|UNSAFE)(?:\(\))?$")
+
+
+def _java_pointer_sites(node) -> list[str]:
+    t = node.type
+    if t in ("identifier", "type_identifier"):
+        name = _text(node)
+        if name in _JAVA_ADDRESS_TYPES:
+            return [name]
+        owner = node.parent
+        if name in _JAVA_ADDRESS_LAYOUTS and owner.type in ("field_access", "scoped_type_identifier"):
+            return [name] if _text(owner).split(".")[-2:-1] == ["ValueLayout"] else []
+        return []
+    if t != "method_invocation":
+        return []
+    called, receiver = node.child_by_field_name("name"), node.child_by_field_name("object")
+    if receiver is None or _text(called) not in ("getAddress", "putAddress"):
+        return []
+    return [_text(called)] if _JAVA_UNSAFE_RECEIVER.search(_text(receiver)) else []
+
+
 def _pointer_sites(lang: str, node) -> list[str]:
     """The tokens of the raw-address sites `node` itself is."""
     t = node.type
     operator = node.children[0].type if node.children else ""
+    if lang == "java":
+        return _java_pointer_sites(node)
+    if lang == "julia":
+        return _julia_pointer_sites(node)
+    if lang == "powershell":
+        return _powershell_pointer_sites(node)
+    if lang == "r":  # an R value holds an address only as an `externalptr`; `.Call` is a foreign call, not an address
+        if t != "identifier" or _text(node) != "externalptr":
+            return []
+        # `externalptr = ...` names an argument (a `switch` arm over `typeof`), it holds nothing
+        label = node.parent.type == "argument" and node.parent.child_by_field_name("name") == node
+        return [] if label else ["externalptr"]
+    if lang == "haskell":
+        return _haskell_pointer_sites(node)
+    if lang == "ocaml":
+        return _ocaml_pointer_sites(node)
+    if lang == "dart":
+        leaf = t in ("identifier", "type_identifier") and _text(node) in _DART_POINTER_NAMES
+        return [_text(node)] if leaf else []
+    if lang == "zig":
+        if t == "pointer_type":  # `*T`, `[*]T`, `[*:0]T`, `[*c]T`
+            return ["*"]
+        if t == "dereference_expression":
+            return [".*"]
+        if t == "payload":  # `|*x|`, `|a, *b|`: the capture takes the element's address
+            return ["*"] * sum(1 for child in node.children if child.type == "*")
+        return ["&"] if t == "unary_expression" and operator == "&" else []
+    if lang == "ada":
+        if t == "access":  # every access definition, and the `'Access` attribute
+            return ["access"]
+        if t == "attribute_designator":
+            name = next((_text(c).lower() for c in node.children if c.type == "identifier"), "")
+            return [f"'{name}"] if name in _ADA_ADDRESS_ATTRIBUTES else []
+        if t == "identifier" and node.parent.type == "selected_component" and _text(node).lower() == "all":
+            return [".all"]
+        if t == "selected_component" and "".join(_text(node).split()).lower() == "system.address":
+            return ["System.Address"]
+        return []
+    if lang == "swift":
+        if t not in ("simple_identifier", "type_identifier"):
+            return []
+        name, parent = _text(node), node.parent.type
+        if name in _SWIFT_POINTER_TYPES:
+            return [name]
+        if name in _SWIFT_POINTER_MEMBERS:
+            return [name] if parent == "navigation_suffix" else []
+        declared = parent in ("function_declaration", "protocol_function_declaration")
+        return [name] if name in _SWIFT_POINTER_CALLS and not declared else []
+    if lang == "fortran":
+        if t in ("type_qualifier", "procedure_attribute") and _text(node).lower() == "pointer":
+            return ["pointer"]
+        if t == "cray_pointer_declaration":
+            return ["pointer"]
+        # the `=>` of `select type (y => x)` parses as this node too, and is no pointer
+        if t == "pointer_association_statement" and node.parent.type != "selector":
+            return ["=>"]
+        if t == "derived_type":
+            name = next((_text(c).lower() for c in node.named_children if c.type == "type_name"), "")
+            return [name] if name in _FORTRAN_ADDRESS_TYPES else []
+        if t in ("call_expression", "subroutine_call"):
+            name = next((_text(c).lower() for c in node.named_children if c.type == "identifier"), "")
+            return [name] if name in _FORTRAN_ADDRESS_CALLS else []
+        return []
+    if lang == "nim":
+        if t == "keyw" and _text(node) == "ptr":
+            return ["ptr"]
+        if t == "indexSuffix" and len(node.children) == 2:  # the dereference `p[]`
+            return ["[]"]
+        if t == "ident" and _text(node) in _NIM_ADDRESS_NAMES:
+            declared = node.parent.type == "symbol" and node.parent.parent.type in _NIM_DECLARING
+            return [] if declared else [_text(node)]
+        return []
     if lang in ("c", "cpp"):
         if t in ("pointer_declarator", "abstract_pointer_declarator"):
             return ["*"]

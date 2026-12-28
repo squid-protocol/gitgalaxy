@@ -1760,8 +1760,8 @@
       "go/kubernetes/generic.go": 9,
       "go/kubernetes/kubelet.go": 1,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 66,
-      "go/kubernetes/replica_set.go": 6,
+      "go/kubernetes/proxier.go": 63,
+      "go/kubernetes/replica_set.go": 5,
       "go/kubernetes/scheduler.go": 1
     },
     "go/kubernetes_kubectl_tls": {

@@ -1,0 +1,40 @@
+{
+  "kind": "job",
+  "job": "BDLDSYS",
+  "corpus": "estate-crucible",
+  "notes": "BDLD job BDLDSYS (#12139): SYS010 is BDLDRPT with no PARM, SYS020 (COND=EVEN) an IEBGENER copy of PROD.BDLD.ERRMSG to SYSOUT; both step cases are reused. SYS030, COND=((4,LT,SYS010),ONLY), runs only after an abend, so IBM bypasses it and it is not a chain step. The estate ships no data: PROD.BDLD.ERRMSG is made-up records. The oracle is GnuCOBOL, not z/OS. S3: the generated job is entered at the program step with PROD.BDLD.ERRMSG staged from the copy step's input file; the copy's spool is compared.",
+  "jcl_only": {
+    "deck": "@corpus/estate/apps/BDLD/jcl/BDLDSYS.jcl"
+  },
+  "steps": [
+    {
+      "case": "est-bdld-bdldrpt",
+      "job": "BDLDSYS",
+      "forged_job": {
+        "job": "BDLDSYS",
+        "step": "SYS010",
+        "config": "BdldsysJobConfig",
+        "dds": "DDS_SYS010",
+        "whole_job": {
+          "starts": {
+            "PROD.BDLD.ERRMSG": {
+              "step": "est-bdld-gener-bdldinc",
+              "dd": "SYSUT1"
+            }
+          },
+          "writes": {
+            "SYS020": {
+              "step": "est-bdld-gener-bdldinc",
+              "dd": "SYSUT2",
+              "dsn": "*"
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "est-bdld-gener-bdldinc",
+      "job": "BDLDSYS"
+    }
+  ]
+}

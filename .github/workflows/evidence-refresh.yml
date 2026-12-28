@@ -1742,6 +1742,30 @@ jobs:
           path: ${{ runner.temp }}/estate-evidence
           retention-days: 1
 
+      # #11660: one row per program of every estate (mutants, killed, survived, accounted, unaccounted, statements, LOC),
+      # read from the reports just built. Built here because LOC is counted in the corpora this job checked out. Written
+      # outside evidence_report/ (a stray file there) and best-effort: a failure never blocks the reports.
+      - name: Roll up the mutants per file (#11660)
+        id: mutantfiles
+        if: always() && steps.report.outcome == 'success'
+        continue-on-error: true
+        run: |
+          cd gitgalaxy
+          out="$RUNNER_TEMP/mutant-files"
+          mkdir -p "$out"
+          PYTHONPATH="$PWD" python tests/tools/mutant_file_report.py \
+            --reports docs/language_status/evidence_report --out "$out/mutant_files.md"
+          PYTHONPATH="$PWD" python tests/tools/mutant_file_report.py \
+            --reports docs/language_status/evidence_report --json --out "$out/mutant_files.json"
+
+      - name: Keep the mutants-per-file report for the publish job
+        if: always() && steps.mutantfiles.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutant-file-report
+          path: ${{ runner.temp }}/mutant-files
+          retention-days: 1
+
       - name: Summary
         if: always()
         run: |
@@ -2051,6 +2075,27 @@ jobs:
           python tests/tools/cluster_catalog.py --json --previous "$catalog" --out "$catalog"
           python tests/tools/generated_branch.py publish --stamp cluster-catalog \
             --message "survivor cell catalog as of main $SHA" "$catalog"
+
+      # #11660: the mutants-per-file report the refresh job rolled up. Last and `!cancelled()`, so neither it nor the
+      # publishes above can block each other; a missing artifact skips.
+      - name: Download the mutants-per-file report
+        id: mutantfiles
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mutant-file-report
+          path: main/docs/language_status/mutant_files
+
+      - name: Publish the mutants-per-file report to the generated branch
+        if: ${{ !cancelled() && steps.mutantfiles.outcome == 'success' }}
+        env:
+          SHA: ${{ needs.refresh.outputs.sha }}
+        run: |
+          cd main
+          python tests/tools/generated_branch.py publish --stamp mutant-files \
+            --message "mutants per file as of main $SHA" \
+            docs/language_status/mutant_files/mutant_files.md docs/language_status/mutant_files/mutant_files.json
 
   publish-blockers:
     needs: [refresh]

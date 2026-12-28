@@ -575,7 +575,7 @@ def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
         if lang == "dart":  # only these dart readings have been reviewed (#11125)
-            assert columns == {"def_test", "def_freeze_hits", "state_flux", "def_encapsulation"}
+            assert columns == {"def_test", "def_freeze_hits", "state_flux", "def_encapsulation", "state_pointers"}
             continue
         if lang in (
             "ada",
@@ -591,7 +591,11 @@ def test_every_spec_lists_families_the_tool_can_score():
             "tcl",
         ):  # freeze and state mutation (#11125)
             extra = {"def_encapsulation"} if lang in ("apex", "objective-c", "solidity") else set()
+            extra |= {"state_pointers"} if lang in ("ada", "fortran", "julia", "nim", "powershell", "r") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
+            continue
+        if lang in ("haskell", "ocaml", "zig"):  # pointers only (#11125)
+            assert columns == {"state_pointers"}, lang
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 
@@ -1113,3 +1117,413 @@ def test_cobol_has_no_paragraph_level_lock():
 
 def test_cobol_pointer_rule_is_linear():
     assert_scales_linearly(lambda n: _POINTERS.findall("SET A B C " * n), 20000, 80000)
+
+
+# `pointers` for Fortran, Nim, Zig, Ada and Swift, and the rules the reading corrected (#11125)
+_PTR_LANGS = (
+    "fortran",
+    "nim",
+    "zig",
+    "ada",
+    "swift",
+    "dart",
+    "haskell",
+    "ocaml",
+    "julia",
+    "powershell",
+    "r",
+    "python",
+    "java",
+)
+_PTR_RULES = {lang: LANGUAGE_DEFINITIONS[lang]["rules"]["pointers"] for lang in _PTR_LANGS}
+_PTR_WRAP = {
+    "fortran": "subroutine f(p, t)\n {}\nend subroutine f\n",
+    "nim": "proc f(a: int) =\n  {}\n",
+    "zig": "fn f(a: u8) void {{\n  {}\n}}\n",
+    "ada": "package body P is\n procedure f is\n {}\n end f;\nend P;\n",
+    "swift": "func f() {{\n  {}\n}}\n",
+    "dart": "void f() {{\n  {}\n}}\n",
+    "haskell": "import Foreign\nf p = do\n  {}\n",
+    "ocaml": "open Ctypes\nlet f p =\n  {}\n",
+    "julia": "function f(p)\n  {}\nend\n",
+    "powershell": "function f($p) {{\n  {}\n}}\n",
+    "r": "f <- function(p) {{\n  {}\n}}\n",
+    "python": "import ctypes\nfrom ctypes import *\ndef f(p, x, lib):\n    {}\n",
+    "java": "class C {{\n  void f(long p) {{\n  {}\n  }}\n}}\n",
+}
+
+_PTR_SITES = {
+    "python": [
+        "PI = POINTER(c_int)",
+        "q = ctypes.POINTER(ctypes.c_int)",
+        "q = ctypes.pointer(x)",
+        "lib.g(byref(x))",
+        "lib.g(ctypes.byref(x))",
+        "a = addressof(x)",
+        "a = ctypes.c_void_p(p)",
+        "s = c_char_p(p)",
+        "w = c_wchar_p(p)",
+        "v = T.from_address(p)",
+        "s = string_at(p, 4)",
+        "s = ctypes.wstring_at(p)",
+        "ctypes.memmove(p, x, 4)",
+        "ctypes.memset(p, 0, 4)",
+        "cb = CFUNCTYPE(None)",
+        "q = x.ctypes.data",
+        "q = x.ctypes.data_as(PI)",
+        "q = ffi.addressof(x)",
+        "q = ffi.from_buffer(x)",
+        "s = ffi.string(p)",
+        "s = self._ffi.buffer(p, 4)",
+    ],
+    "java": [
+        "MemorySegment s = arena.allocate(8);",
+        "MemoryAddress a = s.address();",
+        "AddressLayout l = null;",
+        "SymbolLookup lk = Linker.nativeLinker().defaultLookup();",
+        "var h = linker.downcallHandle(FunctionDescriptor.of(ValueLayout.ADDRESS));",
+        "var l = java.lang.foreign.ValueLayout.ADDRESS_UNALIGNED;",
+        "ValueLayout.OfAddress l = null;",
+        "long a = unsafe.getAddress(p);",
+        "UNSAFE.putAddress(p, 0L);",
+        "long a = Unsafe.getUnsafe().getAddress(p);",
+    ],
+    "fortran": [
+        "integer, pointer :: q",
+        "pointer :: p",
+        "q => t",
+        "node%next => head",
+        "list(i)%p => t(1:n)",
+        "if (flag) q => null()",
+        "10 q => t",
+        "type(c_ptr) :: h",
+        "type ( c_funptr ), value :: h",
+        "h = c_loc(t)",
+        "h = c_funloc(cb)",
+        "call c_f_pointer(h, q)",
+        "call c_f_procpointer(h, q)",
+    ],
+    "nim": [
+        "var p: ptr int",
+        "let q = addr a",
+        "let q = unsafeAddr a",
+        "var r: pointer",
+        "var s: cstring",
+        "let v = node[]",
+        "node[] = 1",
+        "let v = a.next[]",
+    ],
+    "zig": [
+        "var p: *u8 = undefined;",
+        "var p: *const u8 = undefined;",
+        "var p: ?**Node = null;",
+        "var p: *@This() = undefined;",
+        "var p: [*]u8 = undefined;",
+        "var p: [*:0]const u8 = undefined;",
+        "var p: ?[*c]u8 = null;",
+        "const q = &a;",
+        "const v = p.*;",
+        "for (&items) |*it| {}",
+        "for (xs, ys) |x, *y| {}",
+        "if (opt) |*v| {}",
+    ],
+    # a declaration, then a statement, each in the declarative part or a `begin` block
+    "ada": [
+        "type P is access Integer; begin null;",
+        "type P is access all Integer; begin null;",
+        "type P is access constant Integer; begin null;",
+        "type P is not null access procedure (X : Integer); begin null;",
+        "Q : access Integer; begin null;",
+        "procedure g (X : not null access Integer); begin null;",
+        "function g return access Integer; begin null;",
+        "begin Q := X'Access;",
+        "begin Q := X'Unchecked_Access;",
+        "begin Q := X'Unrestricted_Access;",
+        "begin A := X'Address;",
+        "A : System.Address; begin null;",
+        "begin W.all := 1;",
+        "begin V.all (3) := 0;",
+    ],
+    "swift": [
+        "var p: UnsafePointer<Int>",
+        "var p: UnsafeMutablePointer<Int>",
+        "var p: UnsafeRawPointer",
+        "var p: UnsafeMutableRawBufferPointer",
+        "var p: Swift.UnsafeRawBufferPointer",
+        "var p: AutoreleasingUnsafeMutablePointer<Int>",
+        "var p: OpaquePointer",
+        "var p: CVaListPointer",
+        "var p: Unmanaged<A>",
+        "let p = UnsafeMutablePointer<Int>(q)",
+        "let v = p.pointee",
+        "let v = b.baseAddress",
+        "p.withMemoryRebound(to: Int.self) { $0 }",
+        "let q = r.bindMemory(to: Int.self, capacity: 1)",
+        "let q = r.assumingMemoryBound(to: Int.self)",
+        "withUnsafePointer(to: &x) { $0 }",
+        "Swift.withUnsafeMutablePointer(to: &x) { $0 }",
+        "a.withUnsafeMutableBytes { $0 }",
+        "s.withCString { $0 }",
+        "s.withUTF8 { $0 }",
+        "a.withContiguousStorageIfAvailable { $0 }",
+    ],
+    "dart": [
+        "Pointer<Int32> p;",
+        "ffi.Pointer<ffi.Int8> p;",
+        "Pointer<NativeFunction<Void Function()>> cb;",
+        "final p = Pointer.fromAddress(0);",
+        "IntPtr h;",
+        "final q = nullptr;",
+        "final a = Native.addressOf(x);",
+    ],
+    "haskell": [
+        "x <- peek p",
+        "poke p 1",
+        "Foreign.peek p",
+        "let q = p `plusPtr` 4",
+        "withForeignPtr fp $ \\q -> pure ()",
+        "v <- peekByteOff p 2",
+        "let z = nullPtr",
+        "let r = (undefined :: Ptr Word8)",
+    ],
+    "ocaml": [
+        "Ctypes.allocate Ctypes.int 1",
+        "Ctypes.addr p",
+        "let v = !@ p in v",
+        "p <-@ 2",
+        "let q = p +@ 1 in q",
+        "from_voidp int p",
+        "Ctypes.CArray.start p",
+        "(p : int Ctypes.ptr)",
+    ],
+    "julia": [
+        "q = Ptr{Cvoid}(0)",
+        "s = convert(Cstring, x)",
+        "w = Cwstring",
+        "q = pointer(a)",
+        "q = Base.pointer(a, 2)",
+        "q = pointer.(as)",
+        "q = pointer_from_objref(x)",
+        "x = unsafe_pointer_to_objref(p)",
+        "v = unsafe_load(p, 2)",
+        "unsafe_store!(p, v)",
+        "a = unsafe_wrap(Array, p, n)",
+        "s = unsafe_string(p)",
+    ],
+    "powershell": [
+        "$h = [IntPtr]::Zero",
+        "$h = [System.IntPtr]::Zero",
+        "$h = [uintptr]$x",
+        "[IntPtr[]]$handles = @()",
+        "[System.Runtime.InteropServices.Marshal]::ReadInt32($p)",
+        "[Marshal]::WriteByte($p, 0, 1)",
+        "$s = [Runtime.InteropServices.Marshal]::PtrToStringUni($p)",
+        "[Marshal]::PtrToStructure($p, [type]'S')",
+        "[Marshal]::StructureToPtr($s, $p, $false)",
+        "[Marshal]::Copy($p, $bytes, 0, 4)",
+    ],
+    "r": ["if (is(x, externalptr)) 1", "y <- new(externalptr)"],
+}
+
+_PTR_LOOKALIKES = {
+    "python": [
+        "pointer = 1",
+        "p = make_pointer(x)",
+        "x = 1  # the pointer to the next node",
+        "s = 'raw pointer'",
+        "n = id(x)",
+        "import ctypes",
+        "n = ctypes.sizeof(x)",
+        "buf = ctypes.create_string_buffer(4)",
+        "h = ffi.new('int *')",
+        "data = x.data",
+        "s = obj.string(p)",
+    ],
+    "java": [
+        "MemoryLayout l = null;",
+        "var l = ValueLayout.JAVA_INT;",
+        "int v = unsafe.getInt(obj, off);",
+        "var a = request.getAddress();",
+        "var a = person.putAddress(home);",
+        "int pointer = 0;",
+    ],
+    "fortran": [
+        "use m, only: a => b",
+        "procedure :: close => lib_close",
+        "generic :: assignment(=) => copy",
+        "associate (x => y)\n end associate",
+        "select type (x => y)\n end select",
+        "select type(x=>y)\n end select",
+        "use, intrinsic :: iso_fortran_env, only: stdin => input_unit, &\n stdout => output_unit",
+        "if (a >= b) x = 1",
+        "integer :: stack_pointer_size",
+        "type(string_t) :: s",
+    ],
+    "nim": [
+        "type Foo = ref object",
+        "proc g(e: ref Exception) = discard",
+        "var s: seq[int] = @[]",
+        "var t = []",
+        "let v = a[1]",
+        "proc `[]`(x: Foo, i: int): int = 0",
+        "let addrs = 1",
+    ],
+    "zig": [
+        "const c = a * b;",
+        "const c = a ** 3;",
+        "c *= 2;",
+        "c *%= 2;",
+        "const c = a *| b;",
+        "const c = a & b;",
+        "c &= b;",
+        "if (x and y) {}",
+        "for (items) |it| {}",
+    ],
+    "ada": [
+        "use all type Ada.Strings.Unbounded.String_Access; begin null;",
+        "B : Boolean := (for all I in A'Range => A (I) = 0); begin null;",
+        "B : Integer := All_Items; begin null;",
+        "Access_Count : Integer; begin null;",
+        "begin Address := 1;",
+        "begin N := X'Length;",
+    ],
+    "swift": [
+        "g(&x)",
+        "swap(&a, &b)",
+        "let v = a & b",
+        "await withUnsafeContinuation { $0 }",
+        "await withUnsafeThrowingContinuation { $0 }",
+        "withUnsafeCurrentTask { $0 }",
+        "func withUnsafeBytes() {}",
+        "let pointee = 1",
+        "var managedPointerCount = 0",
+    ],
+    "dart": [
+        "// an opaque background\n  g();",
+        "paint(opaque: false);",
+        "final opaque = 1;",
+        "final e = PointerEvent();",
+    ],
+    "haskell": ["W.peek ws", "let pointer = 1", "peeks p"],
+    "ocaml": [
+        "let n = ref 0 in n",
+        "Obj.magic p",
+        "Ctypes.int",
+        "let f = int @-> returning int in f",
+    ],
+    "julia": [
+        "r = Ref(1)",
+        "c = Ref{Cint}(0)",
+        "x = Ref{Any}[]",
+        "n = unsafe_trunc(Int, y)",
+        "n = pointer_count(t)",
+        "n = sizeof(Int)",
+        "pointer = 1",
+        "i = unsafe_getindex(a, 1)",
+    ],
+    "powershell": [
+        "[int]::TryParse($s, [ref]$n)",
+        "$m = [ref]$value",
+        "$b = [Marshal]::SizeOf($s)",
+        "$p = [Marshal]::AllocHGlobal(4)",
+        "[Marshal]::FreeHGlobal($p)",
+        "[Marshal]::ReleaseComObject($o)",
+        "$pointer = 1",
+    ],
+    "r": [
+        "z <- .Call(C_sum, x)",
+        "z <- .External(C_fn, x)",
+        "z <- .C('f', x)",
+        "z <- .Fortran('f', x)",
+        "my.externalptr <- 1",
+        "n <- externalptr_count",
+        "switch(typeof(x), externalptr = 1)",
+    ],
+}
+
+
+def _pointer_count(lang, statement):
+    pack = pytest.importorskip("tree_sitter_language_pack")
+    if lang == "zig":
+        # Older packs ship another Zig grammar (`Decl`, `VarDecl`), which this reading does not model. CI pins the new one.
+        root = pack.get_parser("zig").parse(b"fn f() void {}\n").root_node
+        if root.children[0].type == "Decl":
+            pytest.skip("this tree-sitter-language-pack ships the older Zig grammar")
+    source = _PTR_WRAP[lang].format(statement)
+    oracle = fo.get_oracle(lang)
+    fn = next(node for (name, _), node in oracle.index(source).items() if name == "f")
+    return oracle.count(fn)[0].get("pointer", 0)
+
+
+@pytest.mark.parametrize("lang", _PTR_LANGS)
+def test_the_pointer_family_is_registered(lang):
+    pytest.importorskip("tree_sitter_language_pack")
+    assert "state_pointers" in {f.column for f in fo.get_oracle(lang).families}
+
+
+@pytest.mark.parametrize(("lang", "statement"), [(lang, s) for lang in _PTR_LANGS for s in _PTR_SITES[lang]])
+def test_pointer_oracle_and_rule_see_every_form(lang, statement):
+    assert _pointer_count(lang, statement), "oracle"
+    assert _PTR_RULES[lang].search(f"  {statement}"), "rule"
+
+
+@pytest.mark.parametrize(("lang", "statement"), [(lang, s) for lang in _PTR_LANGS for s in _PTR_LOOKALIKES[lang]])
+def test_pointer_oracle_and_rule_refuse_every_lookalike(lang, statement):
+    assert not _pointer_count(lang, statement), "oracle"
+    assert not _PTR_RULES[lang].search(f"  {statement}"), "rule"
+
+
+@pytest.mark.parametrize("statement", ['String s = "MemorySegment";', "// a MemorySegment lives off heap\n  g();"])
+def test_java_pointer_reader_ignores_strings_and_comments(statement):
+    # the engine strips both before its rules run, so only the reader is asked
+    assert not _pointer_count("java", statement)
+
+
+@pytest.mark.parametrize(
+    ("header", "statement", "sites"),
+    [
+        ("import ctypes as ct", "q = ct.POINTER(ct.c_int)", 1),
+        ("import ctypes as ct", "q = ct.pointer(x)", 1),
+        ("from ctypes import pointer as ptr", "q = ptr(x)", 1),
+        ("from ctypes import c_void_p as vp", "a = vp(p)", 1),
+        ("from mylib import pointer", "q = pointer(x)", 0),
+        ("from .ctypes import byref", "lib.g(byref(x))", 0),
+        ("def pointer(x):\n    return x", "q = pointer(x)", 0),
+    ],
+)
+def test_python_pointer_reader_follows_the_import_binding(header, statement, sites):
+    pytest.importorskip("tree_sitter_language_pack")
+    oracle = fo.get_oracle("python")
+    index = oracle.index(f"{header}\n\ndef f(p, x, lib):\n    {statement}\n")
+    fn = next(node for (name, _), node in index.items() if name == "f")
+    assert oracle.count(fn)[0].get("pointer", 0) == sites
+
+
+@pytest.mark.parametrize(
+    ("lang", "unit"),
+    [
+        ("fortran", "a("),
+        ("fortran", "a%b"),
+        ("fortran", "; x "),
+        ("fortran", "if (a"),
+        ("nim", "a["),
+        ("zig", " *"),
+        ("zig", "[*:a"),
+        ("ada", "'Unchecked_"),
+        ("ada", "System."),
+        ("swift", "withUnsafeMutable"),
+        ("swift", ".with"),
+        ("julia", "pointer"),
+        ("julia", "unsafe_load."),
+        ("powershell", "[System."),
+        ("powershell", "Marshal]::Read"),
+        ("r", "externalptr."),
+        ("python", "ctypes."),
+        ("python", "affi."),
+        ("python", "byref "),
+        ("java", "unsafe()."),
+        ("java", "ValueLayout."),
+    ],
+)
+def test_the_pointer_rule_is_linear(lang, unit):
+    assert_scales_linearly(lambda n: _PTR_RULES[lang].findall(unit * (n // len(unit))), 40_000, 320_000)

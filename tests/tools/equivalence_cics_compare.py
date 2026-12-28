@@ -181,7 +181,8 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
     if res.get("mq_queues") is not None:  # #4892: the queues the task leaves (its normal end commits it)
         out.append({"event": "MQ-QUEUES", "queues": res["mq_queues"]})
     if res.get("dli") is not None:  # #5278: the databases the task leaves, each in hierarchic sequence
-        out.append({"event": "DLI-DBS", "dbs": {k: v.hex().upper() for k, v in res["dli"].items()}})
+        out.append({"event": "DLI-DBS", "dbs": {k: v.hex().upper() for k, v in res["dli"].items()},
+                    "psbs": res.get("dli_psbs", [])})  # fmt: skip
     if res.get("linked_commarea") is not None:
         out.append({"event": "COMMAREA", "commarea": res["linked_commarea"]})
     return out
@@ -347,6 +348,8 @@ def compare_events(
             for name in sorted(set(cd) | set(jd)):
                 if cd.get(name) != jd.get(name):
                     bad.append({"field": f"dbs.{name}", "cobol": cd.get(name), "java": jd.get(name)})
+            if (c.get("psbs") or []) != (j.get("psbs") or []):  # #11193: the PSB each SCHD named, in order
+                bad.append({"field": "psbs", "cobol": c.get("psbs"), "java": j.get("psbs")})
         if c["event"] == "START":  # #4270: what CicsTask.start records besides the transid and RESP, both ways
             for key in ("termid", "interval", "time", "reqid", "protect", "resp2", "expires", "from",
                         "rtransid", "rtermid", "queue", "channel"):  # fmt: skip

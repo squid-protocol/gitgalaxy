@@ -727,8 +727,12 @@ class RecordKeeper:
         # #4421: the --copy-libraries reports (collisions #4265, gaps #4420) as JSON lists, NULL when no
         # libraries were declared; a --db-only scan and GalaxyIR read them from here, not the run summary.
         _ensure_columns(cursor, "repo_data", ["copy_member_collisions TEXT", "copy_member_gaps TEXT"])
+        # #11522: repo-level call-graph yield topology summary JSON.
+        _ensure_columns(cursor, "repo_data", ["yield_topology_summary TEXT"])
         # #11523: repo-level call-graph deadline propagation summary JSON.
         _ensure_columns(cursor, "repo_data", ["deadline_propagation_summary TEXT"])
+        # #11520: repo-level guest/host/mixed classification and JSON summary.
+        _ensure_columns(cursor, "repo_data", ["dispatch_role TEXT", "dispatch_role_summary TEXT"])
 
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS folder_data (
@@ -984,6 +988,9 @@ class RecordKeeper:
                 is_documented INTEGER DEFAULT 0,
                 has_header_comment INTEGER DEFAULT 0,
                 is_unreferenced INTEGER DEFAULT 0,
+                is_interruptible INTEGER DEFAULT 0,
+                in_critical_section INTEGER DEFAULT 0,
+                lock_scope_info TEXT,
                 deadline_status TEXT,
                 deadline_frontier_depth INTEGER,
                 deadline_info TEXT,
@@ -1462,6 +1469,10 @@ class RecordKeeper:
         self._heal_column(cursor, "function_data", "func_fan_out", "INTEGER")
         # #3266: repo-wide unreferenced function flag (dead_code.py).
         self._heal_column(cursor, "function_data", "is_unreferenced", "INTEGER DEFAULT 0")
+        # #11522: call-graph yield topology flags + intra-function lock scope JSON (yield_topology.py).
+        self._heal_column(cursor, "function_data", "is_interruptible", "INTEGER DEFAULT 0")
+        self._heal_column(cursor, "function_data", "in_critical_section", "INTEGER DEFAULT 0")
+        self._heal_column(cursor, "function_data", "lock_scope_info", "TEXT")
         # #11523: deadline propagation status, frontier depth, and per-function deadline info JSON.
         self._heal_column(cursor, "function_data", "deadline_status", "TEXT")
         self._heal_column(cursor, "function_data", "deadline_frontier_depth", "INTEGER")
@@ -2265,6 +2276,9 @@ class RecordKeeper:
                         int(bool(func.get("is_documented", False))),
                         int(bool(func.get("has_header_comment", False))),
                         int(bool(func.get("is_unreferenced", False))),
+                        int(bool(func.get("is_interruptible", False))),
+                        int(bool(func.get("in_critical_section", False))),
+                        json.dumps(func["lock_scope_info"], sort_keys=True) if func.get("lock_scope_info") else None,
                         func.get("deadline_status"),
                         func.get("deadline_frontier_depth"),
                         json.dumps(func["deadline_info"], sort_keys=True) if func.get("deadline_info") else None,
@@ -2341,7 +2355,7 @@ class RecordKeeper:
             cursor.executemany(
                 f"""
                 INSERT INTO function_data
-                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, is_unreferenced, deadline_status, deadline_frontier_depth, deadline_info, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact, macros_used, macro_guards)
+                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, is_unreferenced, is_interruptible, in_critical_section, lock_scope_info, deadline_status, deadline_frontier_depth, deadline_info, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact, macros_used, macro_guards)
                 VALUES ({func_placeholders})
             """,  # noqa: S608
                 all_func_rows,
@@ -2805,12 +2819,32 @@ class RecordKeeper:
                     f"UPDATE repo_data SET {key} = ? WHERE repo_name = ? AND commit_hash = ?",  # noqa: S608 -- key is one of two literals
                     (json.dumps(summary[key], sort_keys=True), repo_name, commit_hash),
                 )
+        # #11522: repo-level call-graph yield topology summary JSON.
+        yield_topology_info = summary.get("yield_topology")
+        if isinstance(yield_topology_info, dict):
+            cursor.execute(
+                "UPDATE repo_data SET yield_topology_summary = ? WHERE repo_name = ? AND commit_hash = ?",
+                (json.dumps(yield_topology_info, sort_keys=True), repo_name, commit_hash),
+            )
         # #11523: repo-level call-graph deadline propagation summary JSON.
         deadline_prop_info = summary.get("deadline_propagation")
         if isinstance(deadline_prop_info, dict):
             cursor.execute(
                 "UPDATE repo_data SET deadline_propagation_summary = ? WHERE repo_name = ? AND commit_hash = ?",
                 (json.dumps(deadline_prop_info, sort_keys=True), repo_name, commit_hash),
+            )
+        # #11520: repo-level guest/host/mixed classification + evidence summary.
+        dispatch_role_info = summary.get("dispatch_role")
+        if isinstance(dispatch_role_info, dict):
+            cursor.execute(
+                "UPDATE repo_data SET dispatch_role = ?, dispatch_role_summary = ? "
+                "WHERE repo_name = ? AND commit_hash = ?",
+                (
+                    dispatch_role_info.get("classification"),
+                    json.dumps(dispatch_role_info, sort_keys=True),
+                    repo_name,
+                    commit_hash,
+                ),
             )
         # #3313 step 4: repo-level wrapper-aware totals, summed from this snapshot's
         # file_data rows so the two can never disagree.

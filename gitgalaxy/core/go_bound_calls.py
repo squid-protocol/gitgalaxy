@@ -306,6 +306,12 @@ _PKGS: dict[str, _Pkg] = {
     "errgroup": _Pkg(("golang.org/x/sync/errgroup",), ("errgroup",)),
     "testing": _Pkg(("testing",), ("testing",)),
     "regexp": _Pkg(("regexp",), ("regexp",)),
+    "json": _Pkg(("encoding/json", "github.com/goccy/go-json"), ("json",)),
+    "xml": _Pkg(("encoding/xml",), ("xml",)),
+    "gob": _Pkg(("encoding/gob",), ("gob",)),
+    "yaml": _Pkg(("gopkg.in/yaml.v2", "gopkg.in/yaml.v3", "sigs.k8s.io/yaml"), ("yaml",)),
+    "csv": _Pkg(("encoding/csv",), ("csv",)),
+    "html": _Pkg(("golang.org/x/net/html",), ("html",)),
     "logging": _Pkg(
         ("go.uber.org/zap", "github.com/sirupsen/logrus", "github.com/rs/zerolog", "log/slog", "golang.org/x/exp/slog"),
         ("zap", "logrus", "zerolog", "slog"),
@@ -313,7 +319,7 @@ _PKGS: dict[str, _Pkg] = {
 }
 _ALL_PATHS = frozenset(p for pkg in _PKGS.values() for p in pkg.paths)
 
-_KIND_LIST = (
+_KIND_LIST: tuple[_Kind, ...] = (
     _Kind(
         "time.Time",
         "time",
@@ -439,6 +445,34 @@ _KIND_LIST = (
         derive=_LOGGER_DERIVE,
         name_re=_LOGGER_NAME,
     ),
+)
+
+
+def _codec(pkg: str, type_name: str, *methods: str) -> _Kind:
+    """A decoder / encoder / reader of a structured format (#12209): building one reads and writes nothing, so only its
+    `methods` count. Its constructor is the package's `New<Type>`."""
+    name = f"{pkg}.{type_name}"
+    return _Kind(
+        name,
+        pkg,
+        frozenset({type_name}),
+        {"New" + type_name: name},
+        methods={"serialization_parsing": frozenset(methods)},
+    )
+
+
+_KIND_LIST += (
+    _codec("json", "Decoder", "Decode", "Token"),
+    _codec("json", "Encoder", "Encode"),
+    _codec("xml", "Decoder", "Decode", "DecodeElement", "Token", "RawToken"),
+    _codec("xml", "Encoder", "Encode", "EncodeElement", "EncodeToken"),
+    _codec("gob", "Decoder", "Decode", "DecodeValue"),
+    _codec("gob", "Encoder", "Encode", "EncodeValue"),
+    _codec("yaml", "Decoder", "Decode"),
+    _codec("yaml", "Encoder", "Encode"),
+    _codec("csv", "Reader", "Read", "ReadAll"),
+    _codec("csv", "Writer", "Write", "WriteAll"),
+    _codec("html", "Tokenizer", "Next"),
 )
 _KINDS: dict[str, _Kind] = {k.name: k for k in _KIND_LIST}
 

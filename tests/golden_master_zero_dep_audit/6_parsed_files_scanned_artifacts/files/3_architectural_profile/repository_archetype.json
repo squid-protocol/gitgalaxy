@@ -3277,7 +3277,7 @@
       "php/guzzle/Client.php": "Const/Pointer-Heavy Modules",
       "php/guzzle/CurlFactory.php": "Const/Pointer-Heavy Modules",
       "php/guzzle/CurlMultiHandler.php": "Spiky Guard/Const-Heavy Files",
-      "php/guzzle/Middleware.php": "Annotation/Test-Heavy Files",
+      "php/guzzle/Middleware.php": "Closure/Test-Heavy Files",
       "php/guzzle/Pool.php": "Spiky Guard/Const-Heavy Files",
       "php/guzzle/RequestException.php": "Spiky Guard/Const-Heavy Files",
       "php/guzzle/StreamHandler.php": "Const/Pointer-Heavy Modules"
@@ -3312,7 +3312,7 @@
       "php/symfony/EventDispatcher.php": "Pointer/Const-Heavy Modules",
       "php/symfony/HttpKernel.php": "Const/Guard-Heavy Files",
       "php/symfony/Parser.php": "Pointer/Const-Heavy Modules",
-      "php/symfony/Request.php": "Const/Pointer-Heavy Modules",
+      "php/symfony/Request.php": "Spiky Guard/Const-Heavy Files",
       "php/symfony/Router.php": "Spiky Guard/Const-Heavy Files"
     },
     "php/symfony_emoji_data": {
@@ -3664,7 +3664,7 @@
       "python/fastapi/tests/test_dependency_paramless.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_partial.py": "Generic/Annotation-Heavy Files",
       "python/fastapi/tests/test_dependency_pep695.py": "Guard/Test-Heavy Files",
-      "python/fastapi/tests/test_dependency_security_overrides.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_dependency_security_overrides.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_wrapped.py": "Generic/Annotation-Heavy Files",
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_yield_scope.py": "Annotation/Test-Heavy Files",

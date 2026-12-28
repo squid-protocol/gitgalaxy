@@ -439,6 +439,13 @@ class StateRehydrator:
                         "is_documented": bool(r["is_documented"]) if "is_documented" in rk else False,
                         "has_header_comment": bool(r["has_header_comment"]) if "has_header_comment" in rk else False,
                         "is_unreferenced": bool(r["is_unreferenced"]) if "is_unreferenced" in rk else False,
+                        "is_interruptible": bool(r["is_interruptible"]) if "is_interruptible" in rk else False,
+                        "in_critical_section": bool(r["in_critical_section"]) if "in_critical_section" in rk else False,
+                        "lock_scope_info": (
+                            _json_dict(r["lock_scope_info"])
+                            if "lock_scope_info" in rk and r["lock_scope_info"] is not None
+                            else None
+                        ),
                         "deadline_status": r["deadline_status"] if "deadline_status" in rk else None,
                         "deadline_frontier_depth": (
                             int(r["deadline_frontier_depth"])

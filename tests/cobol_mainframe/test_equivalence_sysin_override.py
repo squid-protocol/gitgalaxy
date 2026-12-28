@@ -55,11 +55,13 @@ def test_the_cbpaup0c_scenarios_each_state_a_card_that_differs():
         "freq-inner-blank",
         "freq-all-zero-digits",
         "thousandth-checkpoint",
+        "thousand-and-more-summaries-freq-one",
     }
-    assert len({*cards.values(), case["sysin"]}) == 14  # negative-date-key repeats debug-on's card on other data
+    assert len({*cards.values(), case["sysin"]}) == 15  # negative-date-key repeats debug-on's card on other data
     # the control-card runs inject no file status, bar the frequency cards (their CHKP drops the position, so a GN
-    # answers AM to end the step); the rest fail one DL/I call each on the base card
-    frequent = {n for n in cards if n in ("checkpoint-freq-compare", "thousandth-checkpoint") or n.startswith("freq-")}
+    # answers AM or GB to end the step); the rest fail one DL/I call each on the base card
+    many = ("checkpoint-freq-compare", "thousandth-checkpoint", "thousand-and-more-summaries-freq-one")
+    frequent = {n for n in cards if n in many or n.startswith("freq-")}
     assert all(faults[n]["plan"] == [] for n in cards if n not in frequent)
     assert {n for n in faults if n not in cards} == {"gn-error", "gnp-error", "dlet-detail-error", "chkp-error"}
     assert all(eq.run_sysin(case, faults[n]) == case["sysin"] for n in faults if n not in cards)

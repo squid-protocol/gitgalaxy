@@ -24,10 +24,14 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .c import (
+    _C_CHECK_OFF,
     _C_CONCURRENCY_CALLS,
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
+    _C_FATAL_CALLS,
     _C_LISTENER_CALLS,
+    _C_POINTER_CAST,
+    _C_RAW_SUPPRESSIONS,
     _C_REFLECTION_CALLS,
     _C_RELEASE_CALLS,
     _C_RISK_CALLS,
@@ -104,6 +108,7 @@ DEFINITION: dict[str, Any] = {
         "status": "production",
     },
     # COMPREHENSIVE SURFACE AREA: Standard sources, headers, template implementations, inline implementations, and legacy UNIX casing conventions.
+    "raw_directive_rules": {"safety_bypasses": re.compile(_C_RAW_SUPPRESSIONS)},
     "extensions": [
         ".cpp",
         ".cc",
@@ -162,6 +167,7 @@ DEFINITION: dict[str, Any] = {
     # (/* */) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "standard_block",
     "scarcity_bounds_dialect": "c_cpp",
+    "temporal_verbs_dialect": "c_cpp",
     # #3553: `#include "x.h"` is searched in the including file's own directory first
     # (network_risk_sensor.py tries dirname(importer)/x.h before a name search).
     "imports_resolve_from_importer_dir": True,
@@ -601,7 +607,13 @@ DEFINITION: dict[str, Any] = {
         # common `void* p`/`void * p` forms and any non-identifier
         # continuation (`(void*)src`). Pulled out with only a leading
         # `\b`.
-        "safety_bypasses": re.compile(r"\bstd::any\b|\bvoid\s*\*|catch\s*\(\s*\.\.\.\s*\)"),
+        # #12190: the casts that reinterpret or drop const, C-style pointer casts, and a check switched off.
+        "safety_bypasses": re.compile(
+            r"\bstd::any\b|\bvoid\s*\*|catch\s*\(\s*\.\.\.\s*\)"
+            r"|\b(?:reinterpret_cast|const_cast)\b"
+            r"|\bstd::(?:reinterpret_pointer_cast|const_pointer_cast|launder|bit_cast)\b"
+            r"|" + _C_POINTER_CAST + r"|" + _C_CHECK_OFF
+        ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and low-level blits. EXCLUDES prints (Phase 5).
         # #2878 contract C2: call form -- Godot's `bool exit = false; exit = true;` is an
@@ -973,6 +985,12 @@ DEFINITION: dict[str, Any] = {
         # string (`"leaked at exit (run with"`) is not a call; `throw` and `std::terminate` stay keywords.
         "panics_and_aborts": re.compile(
             r"\bthrow\b|\bstd::terminate\b|(?<![.>\w])(?:(?:abort|_Exit|quick_exit|longjmp)[ \t]*\(|exit\()"
+            # #12185: C's fatal calls, the standard library's rethrows, and the test frameworks' unconditional failures
+            # (GoogleTest `FAIL()` / `GTEST_FAIL()`, Catch2 `FAIL("..")`, `BOOST_FAIL(..)`). `std::unreachable()` is the
+            # C arm. Open: `rethrow_if_nested` (conditional), `assert(false)`, Win32 `ExitProcess`.
+            r"|(?<![.>\w])(?:rethrow_exception|throw_with_nested)[ \t]*\("
+            r"|(?<![.>\w])(?<!define )(?:(?:GTEST_)?FAIL[ \t]*\([ \t]*[)\"]|BOOST_FAIL[ \t]*\()"
+            r"|" + _C_FATAL_CALLS
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Admission of race conditions or lazy polling.

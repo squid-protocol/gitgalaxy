@@ -256,3 +256,33 @@ def test_in_stream_and_dsn_naming_sysout_overrides_of_a_dataset_dd_stay_refused_
         resolve_job(_SYSOUT_BASE + "//C EXEC PR\n//A.D DD *\n", {}, "J")
     with pytest.raises(JclProcRefused, match="not answered"):
         resolve_job(_SYSOUT_BASE + "//C EXEC PR\n//A.D DD SYSOUT=A,DSN=X.Y\n", {}, "J")
+
+
+_TWO_STEPS = (
+    "//J JOB\n//PR PROC\n//A EXEC PGM=X\n//D DD DSN=P.ONE,DISP=SHR\n"
+    "//B EXEC PGM=Y\n//D DD DSN=P.TWO,DISP=SHR\n// PEND\n//C EXEC PR\n"
+)
+
+
+def _resolved(over):
+    got = resolve_job(_TWO_STEPS + over, {}, "J")
+    return got["C.A"]["dd"], got["C.B"]["dd"]
+
+
+def _flowed(over):
+    rows = expand_flow_rows(job_flow.jcl_job_flow(_TWO_STEPS + over), "J")
+    return tuple(
+        {r["dd_name"]: r["dsn"] for r in rows if r["kind"] == "DD" and r["step_name"] == step} for step in "AB"
+    )
+
+
+@pytest.mark.parametrize("answer", [_resolved, _flowed])
+@pytest.mark.parametrize("operand", ["DUMMY", "DSN=NULLFILE", "SYSOUT=A"])
+def test_an_override_without_a_procstepname_follows_the_named_step_else_the_first_10086(answer, operand):
+    assert answer(f"//D DD {operand}\n") == ({}, {"D": "P.TWO"})
+    assert answer(f"//B.X DD DUMMY\n//D DD {operand}\n") == ({"D": "P.ONE"}, {})
+
+
+@pytest.mark.parametrize("answer", [_resolved, _flowed])
+def test_a_dataset_override_without_a_procstepname_replaces_the_first_steps_10086(answer):
+    assert answer("//D DD DSN=Z.Z,DISP=SHR\n") == ({"D": "Z.Z"}, {"D": "P.TWO"})

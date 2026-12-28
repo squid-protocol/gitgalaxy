@@ -35,6 +35,7 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Digitized source uses '#' for line-level Commented / Non-Executable Text.
     "lexical_family": "line_exclusive",
     "scarcity_bounds_dialect": "agc_assembly",
+    "temporal_verbs_dialect": "agc_assembly",
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #9968: a whole label token (`TC 2PHSCHNG`, `TC -1CHK`, `TC P34/P74A` -- the old `[A-Z][A-Z0-9]*`

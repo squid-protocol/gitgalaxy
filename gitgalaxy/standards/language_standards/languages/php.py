@@ -20,7 +20,15 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #12190: static-analyser suppressions are comments, counted from the raw text; the string arms consume quoted text
+# (one line each).
+_PHP_RAW_SUPPRESSIONS = (
+    r"(?P<hit>@phpstan-ignore|@psalm-suppress\b|\bphpcs:(?:ignore|disable))[^\n]*"
+    r"|\"(?:\\.|[^\"\\\n])*+\"?|'(?:\\.|[^'\\\n])*+'?"
+)
+
 DEFINITION: dict[str, Any] = {
+    "raw_directive_rules": {"safety_bypasses": re.compile(_PHP_RAW_SUPPRESSIONS)},
     "_meta": {
         "target_version": "PHP 8.5.x / Modern Laravel 11+, Symfony 7+, & PSR-12 Paradigms",
         "last_updated": "2026-02-18",
@@ -131,7 +139,9 @@ DEFINITION: dict[str, Any] = {
         # null-coalescing `??`/`??=` are unaffected: no valid PHP operator
         # use of `?` sits immediately after `<` or immediately before `>`.
         "branch": re.compile(
-            r"(?<!\$)(?<!->)(?<!::)\b(if|else|elseif|switch|case|default|foreach|for|while|do|break|continue|match)\b|(?<!<)\?\?|(?<!<)\?(?!>)"
+            r"(?<!\$)(?<!->)(?<!::)\b(if|else|elseif|switch|case|default|foreach|for|while|do|break|continue|match)\b|(?<!<)\?\?|"
+            # A lone `?` is a ternary. `?->`, `?Type $x`, `): ?Type` and `const ?Type X` choose no path (#12183).
+            r"(?<!<)(?<!:)(?<!:\s)(?<!\bconst )\?(?!>|->|\\?[A-Za-z_][\w\\]{0,200}\s{0,20}(?:&\s{0,5}|\.\.\.\s{0,5})?\$)"
         ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
@@ -181,6 +191,13 @@ DEFINITION: dict[str, Any] = {
         # Widened to also allow `$` immediately after `@`.
         "safety_bypasses": re.compile(
             r"@(?:[a-zA-Z_\x80-\U0010ffff]|\$)|\b(unserialize|extract|parse_str|phpinfo)\b|error_reporting\s*\(\s*0\s*\)|(?<![=!])==(?!=)|!=(?!=)"
+            # #12190: an empty `catch`, and an error or exception handler that does nothing
+            r"|\bFFI::cast[ \t]*\("
+            r"|\bcatch[ \t\n]{0,40}\([^()]{0,200}\)[ \t\n]{0,40}\{[ \t\n]{0,200}\}"
+            r"|\bset_(?:error|exception)_handler[ \t\n]{0,40}\([ \t\n]{0,40}(?:static[ \t]+)?"
+            r"(?:fn[ \t]*\([^()]{0,120}\)(?:[ \t]*:[ \t]*\??\w{1,40})?[ \t]*=>[ \t]*(?:true|null)\b"
+            r"|function[ \t]*\([^()]{0,120}\)(?:[ \t]*:[ \t]*\??\w{1,40})?[ \t\n]{0,40}\{[ \t\n]{0,40}"
+            r"(?:return[ \t]+true[ \t]*;[ \t\n]{0,40})?\})"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Shell execution and process killers. EXCLUDES prints (Phase 5).

@@ -91,6 +91,14 @@
 # Since #11519, scarcity bounds (scarcity_bound_data, per EngineFile.scarcity_bounds):
 # the numeric or symbolic bounds attached to pools, queues, timeouts, retries,
 # iteration caps and intervals (Go, Java, Python, JavaScript/TypeScript).
+# Since #11521, language-neutral temporal verbs (temporal_verb_data, per
+# EngineFile.temporal_verbs): the seven canonical verbs (defer, await_event,
+# serialise, spawn_detached, collect, cancel, step_guard) mapped losslessly
+# from CICS/JCL rows and extracted from Go, Python, Java, JS/TS, C/C++, C#,
+# Rust, and AGC assembly.
+# Since #11520, guest-or-host dispatch role evidence sites (dispatch_role_data,
+# per EngineFile.dispatch_role_sites): per-file host, delegated, and guest
+# dispatch-loop evidence sites for the time-management axis (#11518).
 # Since #3455, file definitions: each FILE-CONTROL SELECT's organisation,
 # access mode and keys (file_control_data, per EngineFile.file_control) and each
 # IDCAMS DEFINE CLUSTER / AIX / PATH in JCL (vsam_define_data, per
@@ -754,6 +762,33 @@ class EngineScarcityBound:
 
 
 @dataclass
+class EngineTemporalVerb:
+    """One language-neutral temporal verb (#11521), from `temporal_verb_data`:
+    canonical verb (defer / await_event / serialise / spawn_detached / collect /
+    cancel / step_guard), language-specific source_verb, optional target, pairing
+    token, timing expression, detail qualifier, and line number."""
+
+    verb: str
+    source_verb: str
+    target: str | None
+    token: str | None
+    timing: str | None
+    detail: str | None
+    line: int
+
+
+@dataclass
+class EngineDispatchRoleSite:
+    """One guest/host/delegated dispatch-role evidence site (#11520), from `dispatch_role_data`."""
+
+    role: str
+    kind: str
+    construct: str
+    runtime: str | None
+    line: int
+
+
+@dataclass
 class EngineFileControl:
     """One FILE-CONTROL SELECT (#3455), from `file_control_data`. `organization`
     is None when the clause is absent (COBOL's default is SEQUENTIAL);
@@ -984,6 +1019,8 @@ class EngineFile:
     special_names: list = field(default_factory=list)  # EngineSpecialName, source order, #3820
     compiler_options: list = field(default_factory=list)  # EngineCompilerOption, source order, #3828
     scarcity_bounds: list = field(default_factory=list)  # EngineScarcityBound, source order, #11519
+    temporal_verbs: list = field(default_factory=list)  # EngineTemporalVerb, source order, #11521
+    dispatch_role_sites: list = field(default_factory=list)  # EngineDispatchRoleSite, source order, #11520
     # #3490: symbolic maps generated from BMS source for COPY members no real
     # copybook answers (EngineFile, file_path `<bms>#<MAPSET>`); never in `files`.
     symbolic_copies: list = field(default_factory=list)
@@ -5058,6 +5095,30 @@ class GalaxyIR:
         return None
 
     @staticmethod
+    def _unqualified_dds(call: EngineJobFlow, rows: list, inner: list) -> list:
+        """#10086: `rows` with each DUMMY / SYSOUT DD coded on `call` without a procstepname re-pointed at the step it
+        belongs to. JCL Reference, "Adding an OUTPUT JCL or DD statement": the step named by the previous DD / OUTPUT
+        statement that named one, else the procedure's first step. A qualifier spelled like the calling step reads as
+        unqualified unless the procedure has a step of that name (job_flow rows do not keep the difference)."""
+        if not inner:
+            return rows
+        names = {(s.step_name or "").upper() for s in inner}
+        scope, caller = (call.in_proc or "").upper(), (call.step_name or "").upper()
+        step, mine, out = inner[0].step_name, False, []
+        for r in rows:
+            if (r.in_proc or "").upper() == scope:
+                if r.kind == "STEP":
+                    mine = r is call
+                elif mine:
+                    qualifier = (r.step_name or "").upper()
+                    if qualifier in names or (r.dd_name and qualifier != caller):
+                        step = r.step_name
+                    elif r.dd_name and r.kind in ("DUMMY", "SYSOUT"):
+                        r = dataclasses.replace(r, step_name=step)
+            out.append(r)
+        return out
+
+    @staticmethod
     def _override_refusal(call: EngineJobFlow, rows: list, proc_rows: list, inner: list) -> str | None:
         """#4891: why `job_dds` cannot carry a DD statement coded after the EXEC of a procedure: one naming no
         dataset (in-stream, DISP only; not DUMMY, NULLFILE or SYSOUT, which `job_dds` carries as the DD's replacement, #10086) over a
@@ -5069,6 +5130,7 @@ class GalaxyIR:
             return None
         if proc_rows is rows and not call.in_proc and inner[0].line > call.line:
             return f"calls procedure {call.proc} before the in-stream PROC statement that defines it"
+        rows = GalaxyIR._unqualified_dds(call, rows, inner)
         names = [(s.step_name or "").upper() for s in inner]
         scope = (call.in_proc or "").upper()  # the job's statements, or the calling procedure's
         bound: dict[str, set] = {}
@@ -5144,6 +5206,7 @@ class GalaxyIR:
                 return f"nests procedures and {exec_row.proc} holds a SET statement: not answered"
             if why := self._override_refusal(exec_row, scope_rows, proc_rows, inner):
                 return why
+            scope_rows = self._unqualified_dds(exec_row, scope_rows, inner)
             over: list = []  # the DD statements coded after this EXEC, in-stream data included
             aimed: list = []  # its qualified DD * / DATA statements: only their target step is checked
             mine = False
@@ -5321,8 +5384,8 @@ class GalaxyIR:
 
     def job_sysin(self) -> list:
         """The in-stream control decks of each job step (#4268): per JOB card (#10008, `job_index`), one row per
-        `DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL or DFSPARM (a DFSORT / utility step's control
-        statements, core/job_flow.py), with `file`, `job`, `step` (the job step the DD follows), `ordinal`,
+        in-stream DD core/job_flow.py keeps as an INSTREAM row (control decks such as SYSIN, and a step's data DDs,
+        #10086; `jcl_dataflow` / the forge tell them apart by DD name), with `file`, `job`, `step` (the job step the DD follows), `ordinal`,
         `program` (EXEC PGM=, None for a PROC call), `proc_step` (the procedure step of a `//PROCSTEP.SYSIN`
         override, else None), `dd`, `line`, `body` (as written) and `lines`. A deck inside a PROC definition (#4890)
         is listed under the job step that calls the procedure, with `proc_step` the procedure step it follows and
@@ -5543,7 +5606,9 @@ class GalaxyIR:
                         if pf is None:
                             continue
                         theirs = by_step(rows if pf is f else pf.job_flow, inner[0].in_proc if inner else st.proc)
-                        over = mine.get(id(st), [])  # #8886: `//PROCSTEP.DD` after the EXEC overrides the proc's DD
+                        over = by_step(self._unqualified_dds(st, rows, inner), None).get(
+                            id(st), []
+                        )  # #8886: `//PROCSTEP.DD` after the EXEC overrides the proc's DD
                         values = self._call_symbols(st, rows, rows if pf is f else pf.job_flow, inner)
                         for ps in inner:
                             mine_ps = [r for r in over if (r.step_name or "").upper() == (ps.step_name or "").upper()]
@@ -7792,6 +7857,42 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             unit=row[4],
                             symbolic=bool(row[5]),
                             line=int(row[6] or 0),
+                        )
+                    )
+        # #11521: language-neutral temporal verbs (CICS/JCL mapped + Go extracted).
+        if _has_table(cur, "temporal_verb_data"):
+            for row in cur.execute(
+                "SELECT file_id, verb, source_verb, target, token, timing, detail, line_number "
+                "FROM temporal_verb_data WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, id",
+                (repo_name, commit_hash),
+            ):
+                if row[0] in by_id:
+                    by_id[row[0]].temporal_verbs.append(
+                        EngineTemporalVerb(
+                            verb=row[1] or "",
+                            source_verb=row[2] or "",
+                            target=row[3],
+                            token=row[4],
+                            timing=row[5],
+                            detail=row[6],
+                            line=int(row[7] or 0),
+                        )
+                    )
+        # #11520: guest-or-host dispatch role evidence sites. A pre-#11520 database has none.
+        if _has_table(cur, "dispatch_role_data"):
+            for row in cur.execute(
+                "SELECT file_id, role, kind, construct, runtime, line_number FROM dispatch_role_data "
+                "WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, id",
+                (repo_name, commit_hash),
+            ):
+                if row[0] in by_id:
+                    by_id[row[0]].dispatch_role_sites.append(
+                        EngineDispatchRoleSite(
+                            role=row[1] or "",
+                            kind=row[2] or "",
+                            construct=row[3] or "",
+                            runtime=row[4],
+                            line=int(row[5] or 0),
                         )
                     )
         # #3452: field-level data movement. A pre-#3452 database has none.

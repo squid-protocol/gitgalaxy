@@ -111,7 +111,8 @@ DEFINITION: dict[str, Any] = {
     # #6572: a `%` comment and a "..." string (which may span lines) hold no imports. A comment is consumed first
     # so a stray `"` in it cannot open a string; escapes are honoured; capped, so linear. Only a string spanning
     # lines is blanked: a one-line `-include("x.hrl").` keeps its quoted path.
-    "import_capture_blank": r"%[^\n]*" + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"',
+    # #10715: `open` is an escaped quote outside a literal: it never opens one, so an unclosed quote is read once.
+    "import_capture_blank": r"%[^\n]*" + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"' + r'|(?P<open>\\")',
     "import_capture_multiline_only": True,
     # Erlang `-behaviour(mod)` / `-import(mod, ...)` / `-include("x.hrl")` name Erlang source/header files only
     # (never docs like `doc/src/manual/cowboy_stream.asciidoc`).

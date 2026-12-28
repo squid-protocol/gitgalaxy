@@ -3,45 +3,80 @@
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": [
         {
+          "Construct": "LONGCALL",
+          "Kind": "delay",
+          "Line": 229,
+          "Literal": "SAVET-30",
+          "Symbolic": true
+        },
+        {
           "Construct": "TWIDDLE",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 251,
           "Literal": "5SEC",
           "Symbolic": true
         },
         {
           "Construct": "TWIDDLE",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 265,
           "Literal": "4.9SEC",
           "Symbolic": true
         },
         {
           "Construct": "TWIDDLE",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 293,
           "Literal": "S24.9SEC",
           "Symbolic": true
         },
         {
           "Construct": "TWIDDLE",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 359,
           "Literal": "5SEC",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 398,
           "Literal": "ZOOMTIME",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 477,
           "Literal": "ZOOMTIME",
+          "Symbolic": true
+        },
+        {
+          "Construct": "FIXDELAY",
+          "Kind": "delay",
+          "Line": 530,
+          "Literal": "50",
+          "Symbolic": false
+        },
+        {
+          "Construct": "TWIDDLE",
+          "Kind": "delay",
+          "Line": 643,
+          "Literal": "BIT1",
+          "Symbolic": true
+        },
+        {
+          "Construct": "FIXDELAY",
+          "Kind": "delay",
+          "Line": 716,
+          "Literal": "100",
+          "Symbolic": false
+        },
+        {
+          "Construct": "TWIDDLE",
+          "Kind": "delay",
+          "Line": 866,
+          "Literal": "BIT1",
           "Symbolic": true
         }
       ],
@@ -64,37 +99,44 @@
       "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": [
         {
           "Construct": "TWIDDLE",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 945,
           "Literal": "1SEC",
           "Symbolic": true
         },
         {
           "Construct": "TWIDDLE",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 1146,
           "Literal": "FIVE",
+          "Symbolic": true
+        },
+        {
+          "Construct": "VARDELAY",
+          "Kind": "delay",
+          "Line": 1154,
+          "Literal": "SEVEN",
           "Symbolic": true
         }
       ],
       "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": [
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 2358,
           "Literal": "ONE",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 2374,
           "Literal": "MONDEL",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 3666,
           "Literal": "SHOLTS",
           "Symbolic": true
@@ -102,8 +144,15 @@
       ],
       "agc_assembly/apollo-11/WAITLIST.agc": [
         {
+          "Construct": "FIXDELAY",
+          "Kind": "delay",
+          "Line": 211,
+          "Literal": "500",
+          "Symbolic": false
+        },
+        {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 545,
           "Literal": "BIT14",
           "Symbolic": true
@@ -130,14 +179,14 @@
       "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": [
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 374,
           "Literal": "SIX",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 406,
           "Literal": ".5SEC",
           "Symbolic": true
@@ -162,51 +211,63 @@
           "Line": 658,
           "Literal": "FIVE",
           "Symbolic": true
+        },
+        {
+          "Construct": "DELAYJOB",
+          "Kind": "delay",
+          "Line": 856,
+          "Literal": "FIVE",
+          "Symbolic": true
         }
       ],
       "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": [
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 92,
           "Literal": "BIT6",
           "Symbolic": true
         },
         {
+          "Construct": "VARDELAY",
+          "Kind": "delay",
+          "Line": 115,
+          "Literal": "BIT11",
+          "Symbolic": true
+        },
+        {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 139,
           "Literal": "SIX",
           "Symbolic": true
         },
         {
+          "Construct": "VARDELAY",
+          "Kind": "delay",
+          "Line": 172,
+          "Literal": "TWO",
+          "Symbolic": true
+        },
+        {
+          "Construct": "FIXDELAY",
+          "Kind": "delay",
+          "Line": 205,
+          "Literal": "150",
+          "Symbolic": false
+        },
+        {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 330,
           "Literal": "BIT10",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 335,
           "Literal": "2SECS",
-          "Symbolic": true
-        },
-        {
-          "Construct": "WAITLIST",
-          "Kind": "timeout",
-          "Line": 440,
-          "Literal": "FOUR",
-          "Symbolic": true
-        }
-      ],
-      "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": [
-        {
-          "Construct": "WAITLIST",
-          "Kind": "timeout",
-          "Line": 99,
-          "Literal": "ONE",
           "Symbolic": true
         }
       ],
@@ -313,42 +374,72 @@
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 399,
           "Literal": "90SECS",
           "Symbolic": true
         },
         {
+          "Construct": "VARDELAY",
+          "Kind": "delay",
+          "Line": 406,
+          "Literal": "90SECS",
+          "Symbolic": true
+        },
+        {
+          "Construct": "VARDELAY",
+          "Kind": "delay",
+          "Line": 440,
+          "Literal": "BIT11",
+          "Symbolic": true
+        },
+        {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 457,
           "Literal": "4SECS",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 486,
           "Literal": "BIT6",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 611,
           "Literal": "SIX",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 1212,
+          "Literal": "200MS",
+          "Symbolic": true
+        },
+        {
+          "Construct": "VARDELAY",
+          "Kind": "delay",
+          "Line": 1227,
           "Literal": "200MS",
           "Symbolic": true
         }
       ]
     },
     "agc_assembly/apollo-11_luminary099_lm": {
+      "agc_assembly/apollo-11_luminary099_lm/ATTITUDE_MANEUVER_ROUTINE.agc": [
+        {
+          "Construct": "WAITLIST",
+          "Kind": "delay",
+          "Line": 1018,
+          "Literal": "TWO",
+          "Symbolic": true
+        }
+      ],
       "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": [
         {
           "Construct": "TIME6",
@@ -368,9 +459,16 @@
       "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": [
         {
           "Construct": "TWIDDLE",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 176,
           "Literal": "BIT4",
+          "Symbolic": true
+        },
+        {
+          "Construct": "VARDELAY",
+          "Kind": "delay",
+          "Line": 255,
+          "Literal": "BIT3",
           "Symbolic": true
         }
       ],
@@ -385,15 +483,22 @@
       ],
       "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": [
         {
+          "Construct": "VARDELAY",
+          "Kind": "delay",
+          "Line": 74,
+          "Literal": "2SECS",
+          "Symbolic": true
+        },
+        {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 134,
           "Literal": "OCT24",
           "Symbolic": true
         },
         {
           "Construct": "WAITLIST",
-          "Kind": "timeout",
+          "Kind": "delay",
           "Line": 1472,
           "Literal": "170MS",
           "Symbolic": true

@@ -1707,20 +1707,68 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
-def _ts_class_fields(parsed_files: list[dict[str, Any]]) -> dict[str, tuple[str, dict[str, str]]]:
-    """#11127: TypeScript class key -> (its file, field -> declared type), for class names only one file declares."""
-    found: dict[str, tuple[str, dict[str, str]]] = {}
+_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp")
+_ClassFields = dict[str, tuple[str, dict[str, str], tuple[str, ...]]]
+
+
+def _class_fields(parsed_files: list[dict[str, Any]], lang: str) -> _ClassFields:
+    """#11127: class key -> (its file, field -> declared type, the file's imports), for class names only one file declares."""
+    found: _ClassFields = {}
     shared: set[str] = set()
     for f in parsed_files:
-        if str(f.get("lang_id", "")).lower() != "typescript":
+        if str(f.get("lang_id", "")).lower() != lang:
             continue
         for cls in f.get("classes", []) or []:
             if name := str(cls.get("name") or ""):
-                key = _key(_leaf(name)[0], "typescript")
+                key = _key(_leaf(name)[0], lang)
                 if key in found:
                     shared.add(key)
-                found[key] = (str(f.get("path", "")), cls.get("field_types") or {})
+                raw = tuple(str(i) for i in f.get("raw_imports") or ())
+                found[key] = (str(f.get("path", "")), cls.get("field_types") or {}, raw)
     return {k: v for k, v in found.items() if k not in shared and v[1]}
+
+
+def _field_type_visible(home: str, ft: str, owner_path: str, raw: tuple[str, ...], seen: set[str], lang: str) -> bool:
+    """Whether the file declaring a field of type `ft` can mean the repo class in `home`."""
+    if lang == "csharp" or home == owner_path or home in seen:
+        return True  # C# namespaces are no paths: the one class of that name, as for a single typed receiver
+    if lang != "java" or any(i.endswith("." + ft) for i in raw):
+        return False  # Java: `import org.lib.Repo;` names another class than a neighbour's `Repo`
+    return _package_dir(_dirname(home), lang) == _package_dir(_dirname(owner_path), lang)
+
+
+def _field_walk(
+    class_fields: _ClassFields,
+    start: list[str] | None,
+    hops: list[str],
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    parents: _Parents,
+    imports: dict[str, set[str]],
+    lang: str,
+) -> tuple[list[str], str] | str | None:
+    """#11127: (lineage, file) of the class `<start>.<hop>.<hop>` holds, one declared field type at a time.
+
+    A field typed as something no repo class is named after returns that type name: the object is a library's.
+    """
+    classes, home = start or [], ""
+    for hop in hops:
+        owner = next((c for c in classes if hop in class_fields.get(c, ("", {}, ()))[1]), None)
+        if owner is None:
+            return None
+        owner_path, fields, raw = class_fields[owner]
+        ft = fields[hop]
+        if not _is_class(index, group, ft, lang):
+            return ft
+        # a type name several classes share, or one the declaring file cannot see, types nothing
+        same = index.get((group, _key(ft, lang)))
+        homes = [d.path for d in same.defs if d.kind == "class"] if same else []
+        if len(homes) != 1 or not _field_type_visible(
+            homes[0], ft, owner_path, raw, imports.get(owner_path, set()), lang
+        ):
+            return None
+        classes, home = _lineage(ft, group, lang, parents), homes[0]
+    return (classes, home) if home else None
 
 
 def _is_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
@@ -2205,9 +2253,10 @@ def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> lis
     if not owner:
         return []
     out = [_key(_leaf(owner)[0], lang)]
-    if lang in ("ruby", "crystal"):
+    if lang in ("ruby", "crystal", "swift"):
         # #3641, #10123 (Crystal looks up the same way): Ruby's order, depth first as recorded (mixins in lookup order, then the superclass): a mixin's own
         # mixins come before the superclass
+        # #10707: Swift writes the superclass first, and its whole chain answers before a protocol's extension
         stack = list(reversed(parents.get((group, out[0]), {})))
         while stack and len(out) < 16:
             c = stack.pop()
@@ -2287,6 +2336,7 @@ class _File:
         "rust",
         "shadowed",
         "singleton",
+        "super_lineage",
         "super_stems",
         "this_object",
     )
@@ -2302,6 +2352,8 @@ class _File:
     ) -> None:
         self.path = path
         self.super_stems: dict[str, set[str]] = {}
+        # #10707 (Swift): what `super.` reaches, the superclass's lineage without the protocols; None: every parent
+        self.super_lineage: list[str] | None = None
         # #3641 (CALL-PY-048): receiver heads the unit being resolved binds as variables (`def f(h): h.g()`)
         self.shadowed: frozenset[str] = frozenset()
         # #10124: the object the unit being resolved is a non-arrow member of: what its `this` is
@@ -3321,7 +3373,7 @@ def _resolve_one(
             return "none", None
         return _ladder(bucket.methods, caller, True, cache)
     if qualifier in _SUPER_RECEIVERS:
-        for owner_key in lineage[1:]:
+        for owner_key in lineage[1:] if caller.super_lineage is None else caller.super_lineage:
             d = owned(owner_key)
             if d is not None:
                 return "class", d
@@ -4175,7 +4227,7 @@ def resolve_calls(
                     if ftype and fname not in bucket_f:
                         resolved_ft = (class_alias_targets or {}).get(str(ftype), str(ftype))
                         bucket_f[fname] = resolved_ft
-    ts_class_fields = _ts_class_fields(parsed_files)
+    chain_fields = {lang: _class_fields(parsed_files, lang) for lang in _FIELD_CHAIN_LANGS}
     parents = _ancestry(parsed_files)
     # proximity depends only on the caller's directory, so the nearest pick for
     # a candidate set is shared by every caller in that directory
@@ -4395,6 +4447,10 @@ def resolve_calls(
                 for mod in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split()
                 for name in (*parents.get((group, "+" + _key(mod, lang)), ()), mod)
             ]
+            caller.super_lineage = None
+            if lang == "swift" and lineage:
+                first = next(iter(parents.get((group, lineage[0]), {})), None)
+                caller.super_lineage = _lineage(first, group, lang, parents)
             # and the modules a concern's `included do` adds to whatever class runs the concern's own methods
             for mixed in [*(parents.get((group, "+" + lineage[0]), {}) if lineage else ()), *wrapped]:
                 lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]
@@ -4496,23 +4552,23 @@ def resolve_calls(
             if lang == "kotlin" and "this" in typed:
                 lineage = list(dict.fromkeys((*lineage, *typed["this"])))
             typed_scope: dict[str, set[str]] = {}
-            if lang == "typescript" and ts_class_fields:
-                for dq in {q for qs in qualifier_map.values() for q in qs if q and q.count(".") == 1}:
-                    base_q, _, fld_q = dq.partition(".")
-                    if dq in typed or base_q == "this":
+            if chain_fields.get(lang):
+                for dq in {q for qs in qualifier_map.values() for q in qs if q and "." in q}:
+                    # `db.users` starts at the type of `db`; `this.db.users` at the caller's own class
+                    base_q, *hops = dq.split(".")
+                    # a qualifier is at most four names, so a four-name one not rooted at `this` may be cut off
+                    if dq in typed or (len(hops) > 2 and base_q != "this"):
                         continue
-                    for cls_key in typed.get(base_q) or ():
-                        owner_path, fields = ts_class_fields.get(cls_key) or ("", {})
-                        if not (ft := fields.get(fld_q)):
-                            continue
-                        # a type name several classes share, or one the declaring file cannot see, types nothing
-                        same = index.get((group, _key(ft, lang)))
-                        homes = [d.path for d in same.defs if d.kind == "class"] if same else []
-                        if len(homes) == 1 and (homes[0] == owner_path or homes[0] in imports.get(owner_path, ())):
-                            typed[dq] = _lineage(ft, group, lang, parents)
-                            # the caller sees it through the field, not through its own imports
-                            typed_scope[dq] = {homes[0], *imports.get(homes[0], ())}
-                        break
+                    start = lineage if base_q == "this" else typed.get(base_q)
+                    hit = _field_walk(chain_fields[lang], start, hops, index, group, parents, imports, lang)
+                    if isinstance(hit, str):
+                        if lang in ("java", "csharp"):  # no repo method that shares the name answers it
+                            receiver_types = {**receiver_types, dq: hit}
+                    elif hit is not None:
+                        # the caller sees the class through the fields, not through its own imports
+                        typed[dq], home = hit
+                        if lang in ("javascript", "typescript"):
+                            typed_scope[dq] = {home, *imports.get(home, ())}
             for q, c in receiver_types.items():
                 if lang == "rust" and c == "Self" and lineage:
                     typed[q] = lineage  # #8161 (X3): `let x = Self::new()` is the caller's own type

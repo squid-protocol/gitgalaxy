@@ -228,7 +228,9 @@ DEFINITION: dict[str, Any] = {
     + r"'''[\s\S]*?'''"
     + _SIGIL_BLANK
     + r"|#[^\n]*"
-    + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"',
+    + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"'
+    # #10715: `open` is an escaped quote outside a literal: it never opens one, so an unclosed quote is read once.
+    + r'|(?P<open>\\")',
     "rules": {
         # #11122: a `defmodule` / `def` in a `@moduledoc` / `@doc` heredoc (a usage example) declares nothing; these two
         # families are exempt from the default string mask, so the filter is named here (ruby's #10123 precedent)

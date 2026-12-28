@@ -406,6 +406,8 @@ class AuditRecorder:
                         "Is Documented": int(func.get("is_documented", False)),
                         "Has Header Comment": int(func.get("has_header_comment", False)),
                         "Is Unreferenced": int(bool(func.get("is_unreferenced", False))),
+                        "Is Interruptible": int(bool(func.get("is_interruptible", False))),
+                        "In Critical Section": int(bool(func.get("in_critical_section", False))),
                         "Deadline Status": func.get("deadline_status"),
                         "Deadline Frontier Depth": func.get("deadline_frontier_depth"),
                         # gitgalaxy#8009: named by the signal's display name, not "Reflection".
@@ -717,6 +719,19 @@ class AuditRecorder:
                 fa: f"{round(100 * ct / _fcd_total, 1)}% ({ct})" for fa, ct in _fcd.items()
             }
 
+        # #11522: Call-graph yield topology (surrender sites, interruptible reach,
+        # critical-section reach & hazards, yield-free regions, and caveats).
+        _yt = summary.pop("yield_topology", None)
+        if isinstance(_yt, dict):
+            summary["Yield Topology"] = {
+                "Counts": _yt.get("counts", {}),
+                "Deepest Interruptible Subtrees": _yt.get("deepest_interruptible_subtrees", []),
+                "Widest Critical-Section Reaches": _yt.get("widest_critical_section_reaches", []),
+                "Critical-Section Hazards": _yt.get("critical_section_hazards", []),
+                "Largest Yield-Free Regions": _yt.get("largest_yield_free_regions", []),
+                "Caveats": _yt.get("caveats", []),
+            }
+
         # #11523: Call-graph deadline propagation (carried/dropped/absent/re-created + frontier depth).
         _dp = summary.pop("deadline_propagation", None)
         if isinstance(_dp, dict):
@@ -727,6 +742,27 @@ class AuditRecorder:
                 "Entry Points": _dp.get("entry_points", []),
                 "Matching Rules": _dp.get("matching_rules", {}),
                 "Caveats": _dp.get("caveats", []),
+            }
+
+        # #11520: Guest / Host / Mixed dispatch-role classification with auditable evidence sites.
+        _dr = summary.pop("dispatch_role", None)
+        if isinstance(_dr, dict):
+            summary["Dispatch Role (Guest / Host)"] = {
+                "Classification": _dr.get("classification", "guest"),
+                "Runtime Stance": _dr.get("runtime_stance", "passive"),
+                "Delegated Runtimes": _dr.get("delegated_runtimes", []),
+                "Host Components": _dr.get("host_components", []),
+                "Evidence Counts": {
+                    "Host Files": _dr.get("host_file_count", 0),
+                    "Host Sites": _dr.get("host_site_count", 0),
+                    "Delegated Files": _dr.get("delegated_file_count", 0),
+                    "Delegated Sites": _dr.get("delegated_site_count", 0),
+                    "Guest Files": _dr.get("guest_file_count", 0),
+                    "Guest Sites": _dr.get("guest_site_count", 0),
+                    "Test-Only Host Files": _dr.get("test_only_host_file_count", 0),
+                },
+                "Evidence Sites": _dr.get("evidence_sites", []),
+                "Delegation Caveat": _dr.get("caveat", ""),
             }
 
         mission_audit = {

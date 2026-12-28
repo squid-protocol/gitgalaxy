@@ -37,6 +37,8 @@ by Evidence Refresh: it flags a new recurring open-survivor shape (`survivor_att
 survivors, cases, estates and status; Evidence Refresh publishes the catalog to the `generated` branch.
 `tools/cluster_worklist.py` dry-runs the facts pass per cell (settled today or needs a fix) and ranks the cells;
 it states no verdict, and the list is `docs/language_status/cluster_worklist.md`.
+`tools/mutant_file_report.py` (#11660) lays out each program's mutants, survivors, statements and lines as one table;
+Evidence Refresh publishes it to the `generated` branch.
 
 ## Index
 

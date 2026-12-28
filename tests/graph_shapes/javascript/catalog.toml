@@ -3357,3 +3357,29 @@ expect = ["app.js:main -> api.js:add"]
 "api.js" = "module.exports = { math: { add(a) { return a } } }\n"
 "app.js" = "const api = require('./api')\nfunction main(x) {\n  api.math.add(x)\n}\n"
 "other.js" = "function add(a) { return a }\n"
+
+[[case]]
+id = "CALL-JS-210"
+kind = "call"
+title = "a method of a field's field through this, typed by new"
+shape = "call:dotted-attribute+name-argument"
+status = "supported"
+expect = ["app.js:add -> repo.js:save", "app.js:constructor -> db.js:constructor", "db.js:constructor -> repo.js:Repo"]
+[case.files]
+"app.js" = "const { Db } = require('./db')\nclass S {\n  constructor() { this.db = new Db() }\n  add(u) {\n    this.db.users.save(u)\n  }\n}\n"
+"db.js" = "const { Repo } = require('./repo')\nclass Db {\n  constructor() { this.users = new Repo() }\n}\nmodule.exports = { Db }\n"
+"other.js" = "class Other {\n  save(u) { return u }\n}\nmodule.exports = { Other }\n"
+"repo.js" = "class Repo {\n  save(u) { return u }\n}\nmodule.exports = { Repo }\n"
+
+[[case]]
+id = "CALL-JS-211"
+kind = "call"
+title = "a method of a field's field on a local instance"
+shape = "call:dotted-attribute+name-argument"
+status = "supported"
+expect = ["app.js:add -> db.js:constructor", "app.js:add -> repo.js:save", "db.js:constructor -> repo.js:Repo"]
+[case.files]
+"app.js" = "const { Db } = require('./db')\nfunction add(u) {\n  const db = new Db()\n  db.users.save(u)\n}\n"
+"db.js" = "const { Repo } = require('./repo')\nclass Db {\n  constructor() { this.users = new Repo() }\n}\nmodule.exports = { Db }\n"
+"other.js" = "class Other {\n  save(u) { return u }\n}\nmodule.exports = { Other }\n"
+"repo.js" = "class Repo {\n  save(u) { return u }\n}\nmodule.exports = { Repo }\n"

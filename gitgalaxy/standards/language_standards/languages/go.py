@@ -94,13 +94,16 @@ DEFINITION: dict[str, Any] = {
     "shebangs": ["go", "gorun", "yaegi"],
     "lexical_family": "standard_block",
     "scarcity_bounds_dialect": "go",
+    "temporal_verbs_dialect": "go",
     # #3798: an import path resolves through go.mod (core/go_modules.py), never the name search.
     "imports_follow_go_modules": True,
     # #6572: a multi-line backtick raw string (a test's embedded program, a template) is data, never
     # code: its `import ( "fmt" )` lines are not imports. The pattern walks the "..." / '.' / one-line
     # literals too, so a backtick inside one never shifts the pairing; only a literal spanning lines is
     # blanked, which keeps a one-line ``import `fmt` ``.
-    "import_capture_blank": (r"`[^`]{0,50000}`" + r'|"(?:[^"\\\n]|\\.){0,1000}"' + r"|'(?:[^'\\\n]|\\.){0,8}'"),
+    "import_capture_blank": (
+        r"`[^`]{0,50000}`" + r'|"(?:[^"\\\n]|\\.){0,1000}"' + r"|'(?:[^'\\\n]|\\.){0,8}'" + r'|(?P<open>\\")'
+    ),
     "import_capture_multiline_only": True,
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
@@ -695,9 +698,16 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:Inc|Dec)[ \t]*\([ \t]*\)|\.Observe[ \t]*\("
             r"|\b(?=\w*?[Tt]racer)\w*+\.Start[ \t]*\("
             r"|\b[sS]pan\w*\.(?:End|SetAttributes|SetStatus|RecordError|AddEvent|SetName)[ \t]*\("
-            # #12194: runtime/trace user annotations, expvar, Prometheus label children and OpenTelemetry instruments
-            r"|\btrace\.(?:Log|Logf|NewTask|WithRegion|StartRegion)\b|\bexpvar\.(?:Get|Publish|New(?:Int|Float|Map|String))\b"
-            r"|\.WithLabelValues[ \t]*\(|\.(?:Add|Record)[ \t]*\([ \t]*ctx\b"
+            # #12194: runtime/trace user annotations and OpenTelemetry instruments. Ruling 2026-12-27: an expvar variable or a
+            # Prometheus label child counts where it is recorded to, not where it is made or looked up (`.Inc` / `.Observe`
+            # above already read theirs).
+            r"|\btrace\.(?:Log|Logf|NewTask|WithRegion|StartRegion)\b"
+            r"|\bexpvar\.(?:Get|New(?:Int|Float|Map|String))[ \t]*\([^()\n]{0,80}\)(?:\.\(\*expvar\.\w{1,12}\))?"
+            r"\.(?:Add|AddFloat|Set)[ \t]*\("
+            r"|\.WithLabelValues[ \t]*\((?:[^()]|\([^()]{0,60}\)){0,200}\)\.\s{0,40}"
+            r"(?:Inc|Dec|Add|Sub|Set|SetToCurrentTime|Observe|AddWithExemplar|ObserveWithExemplar)[ \t]*\("
+            r"|\.SetToCurrentTime[ \t]*\([ \t]*\)"
+            r"|\.(?:Add|Record)[ \t]*\([ \t]*ctx\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9811: `func println(...)` declares a function named like the builtin; it prints nothing
@@ -722,7 +732,9 @@ DEFINITION: dict[str, Any] = {
         # #10894: testify's calls that stop the test unconditionally (a check, `require.NoError`, stops only when it
         # fails). `t.Fatal` / `t.FailNow` and a logger's Fatal need the receiver's type: core/go_bound_calls.py
         "panics_and_aborts": re.compile(
-            r"\b(panic|os\.Exit|log\.(?:Fatal|Panic)(?:f|ln)?|require\.Fail(?:Now)?f?|assert\.FailNowf?)\b"
+            r"\b(panic|os\.Exit|log\.(?:Fatal|Panic)(?:f|ln)?|require\.Fail(?:Now)?f?|assert\.FailNowf?"
+            # #12185: syscall.Exit, and the package-level ending calls of logrus, klog and glog
+            r"|syscall\.Exit|logrus\.(?:Exit|(?:Fatal|Panic)(?:f|ln)?)|(?:klog|glog)\.(?:Fatal|Exit)(?:f|ln|Depth)?)\b"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9814: runtime.Gosched() yields the processor, it neither blocks nor delays
@@ -848,14 +860,23 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:bcrypt\.CompareHashAndPassword|jwt\.Parse(?:WithClaims)?)\("
             r"|\.BasicAuth\("
         ),
-        # #12209: encoding/json, xml, gob, csv, plus gopkg.in/yaml and protobuf (library ruling 2026-12-27). A decoder or encoder
-        # built on a stream is the site (`json.NewDecoder(r).Decode(&v)` is one), not the later method on it.
+        # #12209: calls that read or write a structured format, at the invocation. Out (owner ruling): base64 / hex /
+        # URL encoding, fixed binary packing, and building a decoder or encoder without calling it. A decoder's,
+        # encoder's, CSV reader's / writer's or HTML tokenizer's own calls are read by core/go_bound_calls.py from the
+        # value's declared type or constructor.
         "serialization_parsing": re.compile(
-            r"\b(?:json|xml|yaml|toml|gob|proto|protojson|prototext)\.(?:Marshal|MarshalIndent|Unmarshal|NewDecoder|NewEncoder|MarshalToString)\b"
-            r"|\bcsv\.New(?:Reader|Writer)\b"
-            # a decoder, encoder or CSV reader held in a variable named for its format (`jsonDecoder.Decode(&v)`, `csvReader.ReadAll()`)
-            r"|\b\w{0,30}(?:[Jj]son|[Xx]ml|[Yy]aml|[Gg]ob)\w{0,20}\.(?:Decode|Encode)[ \t]*\("
-            r"|\b\w{0,30}[Cc]sv\w{0,20}\.(?:ReadAll|Read|Write|WriteAll)[ \t]*\("
+            r"\b(?:(?:json|xml|yaml|toml|msgpack|cbor|bson|asn1|jsoniter|proto|protojson|prototext|jsonpb)\."
+            r"(?:Marshal|Unmarshal)(?:Indent|Strict|WithOptions|ToString|FromString)?"
+            r"|toml\.Decode(?:File|FS)?"
+            r"|html\.Parse(?:Fragment)?(?:WithOptions)?"
+            r"|goquery\.NewDocumentFromReader"
+            r")\("
+            # a type's own codec method, or a web framework's request binder; `.` keeps the definition out
+            r"|\.(?:(?:Unm|M)arshal(?:JSON|YAML|XML)|(?:ShouldBind|Bind)(?:JSON|XML|YAML|TOML))\("
+            # a decoder, encoder, CSV reader or writer held in a field named for its format and role (`s.jsonDecoder.Decode(&v)`,
+            # `csvReader.ReadAll()`). The role is required, so `jsonBase64.Encode` and `csvFile.Write` stay out.
+            r"|\b\w{0,30}(?:[Jj]son|[Xx]ml|[Yy]aml|[Gg]ob)(?:Dec|Enc)(?:oder)?\.(?:Decode|Encode)[ \t]*\("
+            r"|\b\w{0,30}[Cc]sv(?:Reader|Writer)\.(?:ReadAll|Read|Write|WriteAll)[ \t]*\("
         ),
         # #9813: the evaluating methods of a compiled expression. The names that only *regexp.Regexp has count on any
         # receiver; `Split` (strings.Split / bytes.Split share the name) only on a receiver named like an expression

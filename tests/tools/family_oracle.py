@@ -283,6 +283,13 @@ FAMILIES: tuple[Family, ...] = (
         "and a `self._x` / `cls._x` binding; a dunder or a use of the name declares nothing",
         "encapsulation",
     ),
+    Family(
+        "state_pointers",
+        "pointer",
+        "a site that takes, holds or dereferences a raw memory address through `ctypes` (by the file's import), cffi's "
+        "`ffi` or numpy's `.ctypes.data` (not `cast`: safety's, not `ffi.new`: memory_alloc's)",
+        "pointers",
+    ),
 )
 
 
@@ -550,6 +557,47 @@ def _encapsulation_sites(fn: ast.AST, c: _Counts) -> None:
                 c.add("encapsulation", "self._")
 
 
+# the ctypes names that build, hold or follow an address (`cast` is safety's; `create_string_buffer` allocates)
+_CTYPES_POINTER_NAMES = frozenset(
+    {"POINTER", "pointer", "byref", "addressof", "c_void_p", "c_char_p", "c_wchar_p", "string_at", "wstring_at"}
+    | {"memmove", "memset", "CFUNCTYPE", "PYFUNCTYPE", "WINFUNCTYPE"}
+)
+_FFI_POINTER_METHODS = frozenset({"addressof", "from_buffer", "memmove", "string", "unpack", "buffer"})
+_NO_CTYPES_IMPORT: tuple[dict[str, str], frozenset[str]] = ({}, frozenset({"ctypes"}))
+
+
+def _ctypes_bindings(tree: ast.AST) -> tuple[dict[str, str], frozenset[str]]:
+    """The names a file's imports bind to ctypes pointer names, and the names that mean the module itself."""
+    names: dict[str, str] = {}
+    modules = {"ctypes"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.update(a.asname for a in node.names if a.name == "ctypes" and a.asname)
+        elif isinstance(node, ast.ImportFrom) and node.module == "ctypes" and not node.level:
+            for alias in node.names:
+                if alias.name == "*":
+                    names.update((n, n) for n in _CTYPES_POINTER_NAMES)
+                elif alias.name in _CTYPES_POINTER_NAMES:
+                    names[alias.asname or alias.name] = alias.name
+    return names, frozenset(modules)
+
+
+def _pointer_sites(fn: ast.FunctionDef | ast.AsyncFunctionDef, c: _Counts) -> None:
+    """`pointers` (#11125): a name counts by what the file's import binds it to, not by its spelling."""
+    names, modules = getattr(fn, "_ctypes", _NO_CTYPES_IMPORT)
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in names:
+            c.add("pointer", names[node.id])
+        elif isinstance(node, ast.Attribute):
+            base = node.value
+            owner = base.id if isinstance(base, ast.Name) else base.attr if isinstance(base, ast.Attribute) else ""
+            from_module = isinstance(base, ast.Name) and base.id in modules and node.attr in _CTYPES_POINTER_NAMES
+            from_ffi = owner.endswith("ffi") and node.attr in _FFI_POINTER_METHODS
+            array_data = owner == "ctypes" and isinstance(base, ast.Attribute) and node.attr in ("data", "data_as")
+            if from_module or from_ffi or array_data or node.attr == "from_address":
+                c.add("pointer", node.attr)
+
+
 def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
     """What `fn` (its whole span, nested definitions included) does, counted from its syntax tree."""
     c = _Counts()
@@ -629,6 +677,7 @@ def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
     _write_sites(fn, c)
     _freeze_sites(fn, c)
     _encapsulation_sites(fn, c)
+    _pointer_sites(fn, c)
     c.n["doc"] = 1 if ast.get_docstring(fn) else 0
     return c
 
@@ -641,7 +690,12 @@ class _PythonOracle:
 
     @staticmethod
     def index(text: str) -> dict:
-        return _index_functions(ast.parse(text))
+        tree = ast.parse(text)
+        index = _index_functions(tree)
+        bindings = _ctypes_bindings(tree)
+        for fn in index.values():
+            fn._ctypes = bindings  # type: ignore[attr-defined]  # the file's imports, for `_pointer_sites`
+        return index
 
     @staticmethod
     def count(node: ast.FunctionDef | ast.AsyncFunctionDef) -> tuple[collections.Counter, dict]:

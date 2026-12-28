@@ -1187,6 +1187,10 @@ def generated_seed(case: dict[str, Any], corpus: Path) -> str:
 # returned (the program's reaction to them is compared through its outputs). COMMIT / ROLLBACK are not statements
 # the Java side runs (they end the harness's unit of work, #4269), so they are not compared, nor a FETCH of a cursor
 # they closed (-501, the stub's); a warning (SQLCODE > 0 other than +100) counts as success.
+# A case with "compare_sql_params": true too (#11193) also compares, byte for byte, each character value bound to a
+# statement: Db2 can read two different strings as one value (a TIMESTAMP_FORMAT input), so no answer shows it. Not
+# compared: numbers (the sides bind different types), a multi-row INSERT's rows but the last, a statement with an
+# injected fault, and one the JDBC driver refused on the client (-180).
 _ASSIGN = (-304, -305)
 
 
@@ -1203,7 +1207,21 @@ def _settle(e: dict[str, Any]) -> dict[str, Any]:
         code = 0
     state = {0: "00000", 100: "02000"}.get(code, e["sqlstate"])
     rows = e["rows"] if code >= 0 and (e["kind"] == "U" or e["ended"]) else None
-    return {"verb": e["verb"], "sqlcode": code, "sqlstate": state, "rows": rows}
+    out = {"verb": e["verb"], "sqlcode": code, "sqlstate": state, "rows": rows}
+    if "params" in e and not e.get("fault") and code != -180:
+        out["params"] = e["params"]
+    return out
+
+
+def _param(e: dict[str, Any] | None, parts: list[str]) -> bool:
+    """A `PARAMS` / `PARAM <position> <hex>` line of either log, taken into the statement `e` it follows."""
+    if not parts or parts[0] not in ("PARAMS", "PARAM"):
+        return False
+    if e is not None:
+        values = e.setdefault("params", {})
+        if parts[0] == "PARAM":
+            values[parts[1]] = "" if parts[2] == "-" else bytes.fromhex(parts[2]).decode("latin-1")
+    return True
 
 
 def cobol_outcomes(text: str) -> list[dict[str, Any]]:
@@ -1211,19 +1229,23 @@ def cobol_outcomes(text: str) -> list[dict[str, Any]]:
     query (OPEN, its FETCHes, CLOSE: one query, its rows those FETCHed)."""
     out: list[dict[str, Any]] = []
     open_q: dict[str, dict[str, Any]] = {}
+    ran: dict[str, Any] | None = None  # the statement the last outcome line added: its PARAM lines follow it
     for ln in text.splitlines():
         parts = ln.split()
+        if _param(ran, parts):
+            continue
         if len(parts) != 7:
             continue
         kind, cursor, verb, code, state, rows, fault = parts[0], parts[1], parts[2], int(parts[3]), parts[4], int(
             parts[5]), parts[6] == "1"  # fmt: skip
+        ran = None
         if kind in ("COMMIT", "ROLLBACK", "CLOSE"):
             continue
         if kind == "OPEN":
             e = {"verb": verb, "sqlcode": code, "sqlstate": state, "rows": 0, "ended": code < 0, "kind": "Q",
                  "fault": fault}  # fmt: skip
             out.append(e)
-            open_q[cursor] = e
+            open_q[cursor] = ran = e
         elif kind == "FETCH":
             e = open_q.get(cursor)
             if e is None:
@@ -1244,25 +1266,29 @@ def cobol_outcomes(text: str) -> list[dict[str, Any]]:
                 code, state, n = 0, "00000", 2  # (the Java side reads every row: at least 2)
             else:
                 n = 1 if 0 <= code != 100 else 0
-            out.append({"verb": verb, "sqlcode": code, "sqlstate": state, "rows": n, "ended": True, "kind": "Q",
-                        "fault": fault})  # fmt: skip
+            ran = {"verb": verb, "sqlcode": code, "sqlstate": state, "rows": n, "ended": True, "kind": "Q",
+                   "fault": fault}  # fmt: skip
+            out.append(ran)
         else:  # EXEC
-            out.append({"verb": verb, "sqlcode": code, "sqlstate": state, "rows": rows, "ended": True, "kind": "U",
-                        "fault": fault})  # fmt: skip
+            ran = {"verb": verb, "sqlcode": code, "sqlstate": state, "rows": rows, "ended": True, "kind": "U",
+                   "fault": fault}  # fmt: skip
+            out.append(ran)
     return [_settle(e) for e in out]
 
 
 def java_outcomes(text: str) -> list[dict[str, Any]]:
     """EquivalenceDb2Config's log as the statements Db2 answered."""
-    out = []
+    out: list[dict[str, Any]] = []
     for ln in text.splitlines():
         parts = ln.split()
+        if _param(out[-1] if out else None, parts):
+            continue
         if len(parts) != 6:
             continue
         verb, code, state, rows, ended, kind = parts
-        out.append(_settle({"verb": verb, "sqlcode": int(code), "sqlstate": state, "rows": int(rows),
-                            "ended": ended == "1" or kind == "U", "kind": kind}))  # fmt: skip
-    return out
+        out.append({"verb": verb, "sqlcode": int(code), "sqlstate": state, "rows": int(rows),
+                    "ended": ended == "1" or kind == "U", "kind": kind})  # fmt: skip
+    return [_settle(e) for e in out]
 
 
 def compare_outcomes(cobol: list[dict[str, Any]], java: list[dict[str, Any]]) -> dict[str, Any]:
@@ -1281,6 +1307,10 @@ def compare_outcomes(cobol: list[dict[str, Any]], java: list[dict[str, Any]]) ->
                   if a[f] != b[f]]  # fmt: skip
         if a["rows"] is not None and b["rows"] is not None and a["rows"] != b["rows"]:
             fields.append({"field": "rows", "cobol": a["rows"], "java": b["rows"]})
+        if "params" in a:  # the COBOL side logs them only for a case that asks
+            x, y = a["params"], b.get("params", {})
+            fields += [{"field": f"param {k}", "cobol": x.get(k), "java": y.get(k)}
+                       for k in sorted(x.keys() | y.keys(), key=int) if x.get(k) != y.get(k)]  # fmt: skip
         if fields:
             diffs.append({"statement": i + 1, "record": i + 1, "fields": fields})
     # (`records` / `record` too: a batch report's outputs are read as record diffs, a statement a record)
@@ -1308,7 +1338,13 @@ def cobol_docker_args(case: dict[str, Any] | None = None) -> list[str]:
             "DATETIMESTRINGFORMAT=ISO;")  # fmt: skip
     if qualifier(case):
         conn += f"CURRENTSCHEMA={qualifier(case)};"
-    return ["--network", NETWORK, "-e", f"GGSQL_CONN={conn}"]
+    args = ["--network", NETWORK, "-e", f"GGSQL_CONN={conn}"]
+    return args + ["-e", "GGSQL_PARAMS=1"] if compares_params(case) else args
+
+
+def compares_params(case: dict[str, Any] | None) -> bool:
+    """#11193: the case compares the character values each statement was given."""
+    return bool(((case or {}).get("db2") or {}).get("compare_sql_params"))
 
 
 def cobol_env(stmts: str) -> str:
@@ -1332,6 +1368,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -1355,6 +1393,7 @@ public class EquivalenceDb2Config {
         String state = "00000";
         long rows;
         boolean ended;
+        Map<Integer, String> params;
 
         Outcome(String verb, char kind) {
             this.verb = verb;
@@ -1395,6 +1434,16 @@ public class EquivalenceDb2Config {
         for (Outcome o : LOG) {
             b.append(o.verb).append(' ').append(o.code).append(' ').append(o.state).append(' ').append(o.rows)
                     .append(' ').append(o.ended ? 1 : 0).append(' ').append(o.kind).append('\\n');
+            if (o.params != null) {
+                b.append("PARAMS\\n");
+                o.params.forEach((i, v) -> {
+                    b.append("PARAM ").append(i).append(' ').append(v.isEmpty() ? "-" : "");
+                    for (byte x : v.getBytes(StandardCharsets.ISO_8859_1)) {
+                        b.append(String.format("%02x", x & 0xff));
+                    }
+                    b.append('\\n');
+                });
+            }
         }
         try {
             Files.writeString(Path.of(logPath), b.toString(), StandardCharsets.ISO_8859_1);
@@ -1445,9 +1494,19 @@ public class EquivalenceDb2Config {
 
     static Object statement(java.sql.Statement st, String sql, Class<?> type) {
         Outcome[] last = new Outcome[1];
+        Map<Integer, String> bound = new TreeMap<>();
         return Proxy.newProxyInstance(EquivalenceDb2Config.class.getClassLoader(), new Class<?>[] {type},
                 (p, m, a) -> {
                     String n = m.getName();
+                    if (n.equals("clearParameters")) {
+                        bound.clear();
+                    } else if (n.startsWith("set") && a != null && a.length >= 2 && a[0] instanceof Integer i) {
+                        if (a[1] instanceof String v) {
+                            bound.put(i, v);
+                        } else {
+                            bound.remove(i);
+                        }
+                    }
                     if (n.equals("getResultSet")) {
                         return rows((java.sql.ResultSet) call(st, m, a), last[0]);
                     }
@@ -1472,6 +1531,9 @@ public class EquivalenceDb2Config {
                     String text = sql != null ? sql : (a != null && a.length > 0 && a[0] instanceof String s ? s : "");
                     Outcome o = start(text, n.equals("executeQuery") ? 'Q' : 'U');
                     last[0] = o;
+                    if (o != null && Boolean.getBoolean("gitgalaxy.db2.sqlparams")) {
+                        o.params = new TreeMap<>(bound);
+                    }
                     try {
                         Object r = call(st, m, a);
                         if (o == null) {
@@ -1556,5 +1618,6 @@ def patch_project(project: Path, package: str) -> None:
 
 def java_props(case: dict[str, Any] | None = None) -> str:
     schema = f":currentSchema={qualifier(case)};" if qualifier(case) else ""
+    params = " -Dgitgalaxy.db2.sqlparams=true" if compares_params(case) else ""
     return (f"-Dgitgalaxy.db2.url=jdbc:db2://localhost:{PORT}/{DATABASE}{schema} -Dgitgalaxy.db2.user={USER} "
-            f"-Dgitgalaxy.db2.password={PASSWORD}")  # fmt: skip
+            f"-Dgitgalaxy.db2.password={PASSWORD}{params}")  # fmt: skip

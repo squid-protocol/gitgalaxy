@@ -48,7 +48,9 @@ DEFINITION: dict[str, Any] = {
     + "|"
     + r"#[^\n]*"
     + "|"
-    + r'(?!"\.\.?"/)"(?:[^"\\\n]|\\.){0,20000}"',
+    + r'(?!"\.\.?"/)"(?:[^"\\\n]|\\.){0,20000}"'
+    # #10715: `open` is an escaped quote outside a literal: it never opens one, so an unclosed quote is read once.
+    + r'|(?P<open>\\")',
     "import_name_quote": '"',
     # #10704: `import "util"` names its module in a one-line string, so only a multi-line literal and a `#` comment are
     # blanked (the one-line strings stay for quote parity); an import keyword inside one never starts a line.
@@ -219,7 +221,8 @@ DEFINITION: dict[str, Any] = {
         ),
         "dependency_injection": None,  # #12132: a `concept` constrains a type (class_start reads it). Stated absence.
         "macros": re.compile(r"^[ \t]*(?:template|macro)\b|\bstatic:|\bquote[ \t]+do\b", re.M),
-        "pointers": re.compile(r"\b(?:ptr|addr|unsafeAddr|pointer|cstring|ref)\b"),
+        # #11125: `ref` is a traced, safe reference, not a raw address; `p[]` dereferences one or the other.
+        "pointers": re.compile(r"\b(?:ptr|addr|unsafeAddr|pointer|cstring)\b|(?<=[\w)\]])\[\]"),
         "memory_alloc": re.compile(
             r"\b(?:alloc|alloc0|allocShared|allocShared0|createShared|realloc|reallocShared|newSeq|newSeqOfCap|newString"
             r"|newStringOfCap|newSeqUninitialized|GC_fullCollect|GC_disable|GC_enable|GC_ref|GC_unref)\b"

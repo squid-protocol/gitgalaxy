@@ -1677,31 +1677,6 @@
    ]
   },
   {
-   "id": "c034a530f2",
-   "op": "LIT",
-   "line": 1351,
-   "before": "f42_PSB_NAME = \"PSBPAUTB\";",
-   "after": "f42_PSB_NAME = \"XSBPAUTB\";",
-   "verdict": "harness-gap",
-   "reason": "The PSB name passed to EXEC DLI SCHD is wrong, which IMS would reject, but neither the Java DL/I runtime nor the oracle stub records or checks the name, so the proof does not compare it.",
-   "tried": [
-    "atk-approve-new-summary",
-    "atk-cut-after-amount",
-    "atk-cut-after-card",
-    "atk-decline-found-summary",
-    "atk-decline-new-summary",
-    "atk-empty-fields",
-    "atk-isrt-fails",
-    "atk-open-fails",
-    "atk-put1-fails",
-    "atk-second-get-fails",
-    "atk-summary-isrt-fails",
-    "atk-two-declines-one-card",
-    "atk-wide-fields",
-    "atk-xref-missing-put-fails"
-   ]
-  },
-  {
    "id": "cfcb1cf27a",
    "op": "LIT",
    "line": 1370,
@@ -2334,6 +2309,18 @@
    ]
   },
   {
+   "id": "65bf7606e6",
+   "op": "AOR",
+   "line": 2520,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 0, 11, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() - 0, 11, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "`.offset() + 0` became `.offset() - 0` in the ZEROS move over PENDING-AUTH-SUMMARY's first item: the same int offset, so the same bytes are written on every input.",
+   "tried": [
+    "zero-offset"
+   ]
+  },
+  {
    "id": "31a3a76f5c",
    "op": "CON",
    "line": 2531,
@@ -2341,31 +2328,6 @@
    "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 52, 5, 0, true, false), CS);",
    "verdict": "equivalent",
    "reason": "Zeroing four bytes instead of two at offset 52 also clears the start of PA-APPROVED-AUTH-AMT, which the following statement zeroes in full.",
-   "tried": [
-    "atk-approve-new-summary",
-    "atk-cut-after-amount",
-    "atk-cut-after-card",
-    "atk-decline-found-summary",
-    "atk-decline-new-summary",
-    "atk-empty-fields",
-    "atk-isrt-fails",
-    "atk-open-fails",
-    "atk-put1-fails",
-    "atk-second-get-fails",
-    "atk-summary-isrt-fails",
-    "atk-two-declines-one-card",
-    "atk-wide-fields",
-    "atk-xref-missing-put-fails"
-   ]
-  },
-  {
-   "id": "6ac864ce2f",
-   "op": "CON",
-   "line": 2531,
-   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 52, 4, 0, true, false), CS);",
-   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 53, 4, 0, true, false), CS);",
-   "verdict": "case-gap",
-   "reason": "The unzeroed high byte of PA-DECLINED-AUTH-CNT shows only when the storage held a count of 256 or more: a stored summary with that count, read before an authorization for an account with no summary in the same task, would tell the two apart.",
    "tried": [
     "atk-approve-new-summary",
     "atk-cut-after-amount",

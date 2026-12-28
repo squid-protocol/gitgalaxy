@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from gitgalaxy.core.call_resolver import _ts_class_fields
-from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.call_resolver import _class_fields
+from gitgalaxy.core.detector import StructuralExtractor, _call_qualifier, _qualifier_separators
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 
@@ -32,9 +32,20 @@ def test_a_held_literal_records_its_path_only_when_known(code: str, expected: st
     assert _shapes(code) == [expected]
 
 
-def test_typescript_field_types_need_one_declaring_file() -> None:
+def test_field_types_need_one_declaring_file() -> None:
     def parsed(path: str, name: str) -> dict:
         return {"path": path, "lang_id": "typescript", "classes": [{"name": name, "field_types": {"users": "Repo"}}]}
 
-    assert _ts_class_fields([parsed("db.ts", "Db")]) == {"Db": ("db.ts", {"users": "Repo"})}
-    assert _ts_class_fields([parsed("db.ts", "Db"), parsed("other.ts", "Db")]) == {}
+    assert _class_fields([parsed("db.ts", "Db")], "typescript") == {"Db": ("db.ts", {"users": "Repo"}, ())}
+    assert _class_fields([parsed("db.ts", "Db"), parsed("other.ts", "Db")], "typescript") == {}
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("db!.users.save(", "db.users"),
+        ("this.db!.users!.save(", "this.db.users"),
+    ],
+)
+def test_typescript_non_null_assertion_is_part_of_the_qualifier(text: str, expected: str) -> None:
+    assert _call_qualifier(text, text.index("save"), _qualifier_separators("typescript")) == expected

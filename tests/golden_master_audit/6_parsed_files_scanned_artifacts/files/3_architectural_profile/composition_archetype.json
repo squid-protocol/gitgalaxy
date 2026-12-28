@@ -3279,7 +3279,7 @@
       "php/guzzle/CurlMultiHandler.php": "Defensive Guards Files",
       "php/guzzle/Middleware.php": "Callbacks & Closures Files",
       "php/guzzle/Pool.php": "Large Core Modules",
-      "php/guzzle/RequestException.php": "Large Core Modules",
+      "php/guzzle/RequestException.php": "Parameter Forwarders Files",
       "php/guzzle/StreamHandler.php": "Defensive Guards Files"
     },
     "php/laravel_core": {

@@ -29,6 +29,7 @@ python tests/tools/keyword_depth.py score first-a.json first-b.json
 ```
 
 Sort each miss: a real gap, a form another family owns, or a bad case. Record the scores before changing a rule.
+- Say in the brief that a lookalike (fake-out) must not contain a guarded-region opener: a "catch-all except" one carries a `try:` that the `safety` contract counts.
 
 ## 3. Rules
 
@@ -38,6 +39,7 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - Change the twins too, and share a constant where the vocabulary is the same.
 - `python tests/tools/keyword_depth.py real FAMILY --base origin/main` for each family. Read the gained and lost lines. Fix what is wrong.
 - `python tests/tools/redos_recheck.py --base origin/main`.
+- A rule for a bare postfix `!` needs a follow-set lookahead, or the `!` inside a string ("goodbye!") counts.
 
 ## 4. Freeze, then one look
 
@@ -50,6 +52,7 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 
 - Fix the leftovers worth fixing. `keyword_depth.py add FILE... --set first`, then `--set holdout`. `add` restarts case
   numbering on each call, so pass all answer files of one set in one call, or it stops on "already committed" (#12276).
+- `add` imports every family in an answer file: cut a shared round's `cases.json` down to your family first (#12348).
 - For each case marked `xfail`: leave it as a known gap, or replace the mark with `expected: 0` and a `ruling` naming the owner.
 - Update the contract doc with each ruling, and the results table in the method page.
 - Run the language, extraction, planted and family-validity tests in parallel groups. A failing old test is overturned by a named
@@ -59,5 +62,5 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
   (`ship-pr`). Merging is the owner's call.
   Read the hits themselves: a wrong form can pass both blind sets and show only there (a bare `::verb(` arm in a Rust
   rule also matches module functions, such as proc-macro code generators, #12295).
-- Record the round in `tests/extraction/keyword_depth/ledger/<family>.json` (`rounds`: writer model id, first-look score, the frozen-rules commit and the hidden file's sha256, PR), attest any V1/V2/V5/V6 step done, then `python tests/tools/keyword_depth.py ledger render`. The family's child issue and `docs/keyword_depth/matrix.md` are the tracker; #12170 no longer is.
+- Record the round in `tests/extraction/keyword_depth/ledger/<family>.json` (`rounds`: writer model id, first-look score, the frozen-rules commit and the hidden file's sha256, PR), attest any V1/V2/V5/V6 step done, then `python tests/tools/keyword_depth.py ledger render` (a new hidden round needs `old_total`, or render fails with KeyError). The family's child issue and `docs/keyword_depth/matrix.md` are the tracker; #12170 no longer is.
 - Say which model wrote the cases. A hidden set from a different writer than the first set is an extra independence check, not a replacement.

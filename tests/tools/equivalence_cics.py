@@ -756,7 +756,13 @@ def translate_dli(body: str) -> list[str]:
                 raise Unsupported(
                     "EXEC DLI SCHD: only PSB(name), PSB('name') or PSB((area)) with NODHABEND", ["EXEC DLI"]
                 )
-            return [f"CALL 'GGDLISCHD' USING BY REFERENCE DIBSTAT BY VALUE {1 if m.group('nodh') else 0}"]
+            area = m.group("area")  # #11193: the PSB name goes to the stub too, upper-cased as det/dli.py does
+            name = None if area else (m.group("lit") or m.group("name")).upper()
+            return [
+                f"CALL 'GGDLIPSB' USING BY REFERENCE {area}" if area else f"CALL 'GGDLIPSB' USING BY CONTENT '{name}'",
+                f"    BY VALUE LENGTH OF {area}" if area else f"    BY VALUE {len(name)}",
+                f"CALL 'GGDLISCHD' USING BY REFERENCE DIBSTAT BY VALUE {1 if m.group('nodh') else 0}",
+            ]
         if verb == "TERM":
             if text.split()[1:]:
                 raise Unsupported("EXEC DLI TERM: no option is modelled", ["EXEC DLI"])
@@ -2989,6 +2995,8 @@ def outputs(out: Path, case: dict[str, Any], corpus: Path, ca_fields: list[dict[
     dli = {p.stem: p.read_bytes() for p in sorted(out.glob("*.out")) if (out.parent / f"seed.{p.stem}").is_file()}
     if dli or any(out.parent.glob("seed.*")):  # #5278: the databases the task left (the stub's exit dump), by DBD;
         res["dli"] = dli  # none when it never scheduled the PSB: the port's DetDli.leave dumps nothing then either
+    if (out / "psb.sched").is_file():  # #11193: the PSB name of each SCHD, in order, in hex
+        res["dli_psbs"] = (out / "psb.sched").read_text(encoding="ascii").splitlines()
     left = out / "commarea.out"  # a LINKed program's result: the COMMAREA it left (ggcics GGCAOUT)
     res["linked_commarea"] = (
         decode_record(oracle_commarea(left.read_bytes(), ca_fields, case), ca_fields, enc, exact=True, unnamed=True)
@@ -3160,7 +3168,7 @@ def dto_raw_overlay(
     put the DTO back to what the area holds (a program that never touches the area round-trips what it loaded, and
     the normalised input hides a deleted `fill_` setter) leaves the uncut text and differs from the COBOL area.
     A null is a field the typed caller never set (#11193): the record must hold spaces there.
-    Alphanumeric fields only: a number has no text to overrun."""
+    A DISPLAY or packed number (#11193) is decimal text the PICTURE would cut to the record's value (`_overruns`)."""
     raw = sc.get("dto_raw")
     if raw is None:
         return ca
@@ -3168,12 +3176,45 @@ def dto_raw_overlay(
     if not sc.get("dto_entry") or not isinstance(raw, dict) or not raw:
         raise Unsupported(f'scenario {name}: "dto_raw" is a non-empty object on a "dto_entry" scenario', ["COMMAREA"])
     text = alphanumeric(ca_fields)
-    unset = {k for k, v in raw.items() if v is None and not str((sc.get("commarea") or {}).get(k, "")).strip()}
-    bad = sorted(k for k, v in raw.items() if k not in text or not (isinstance(v, str) or k in unset))
+    record = sc.get("commarea") or {}
+    unset = {k for k, v in raw.items() if v is None and not str(record.get(k, "")).strip()}
+    scalars = set(_leaves(shape).values()) - {v for v in _leaves(shape).values() if isinstance(v, TableField)}
+    numbers = {f["name"]: f for f in ca_fields if f["name"] in scalars}
+    bad = sorted(
+        k
+        for k, v in raw.items()
+        if not (k in text and (isinstance(v, str) or k in unset))
+        and not (k in numbers and _overruns(v, record.get(k), numbers[k]))
+    )
     if bad:
         raise Unsupported(f'scenario {name}: "dto_raw" names {bad}: only alphanumeric fields, with text, or null '
-                          "where the record holds spaces", ["COMMAREA"])  # fmt: skip
+                          "where the record holds spaces, or a DISPLAY / packed number, as decimal text its PICTURE "
+                          "cuts to the record's value", ["COMMAREA"])  # fmt: skip
     return {**ca, **to_java(raw, shape, text)}
+
+
+def _overruns(raw: Any, held: Any, field: dict[str, Any]) -> bool:
+    """#11193: whether `raw` is a number too wide for `field` that cuts, as a MOVE does (high-order integer digits and
+    low-order decimals), to `held`, the scenario's record value. Binary usage is out: its cut depends on TRUNC."""
+    usage = (field.get("usage") or "").upper()
+    num = common._pic_numeric(field.get("pic") or "")
+    if num is None or usage not in ("", "DISPLAY", "COMP-3", "COMPUTATIONAL-3", "PACKED-DECIMAL"):
+        return False
+    signed, digits, scale = num
+    if not isinstance(raw, str) or not re.fullmatch(r"-?[0-9]+(\.[0-9]+)?", raw):
+        return False
+    value = Decimal(raw)
+    # the DTO's JSON number is a double (`to_java`): a fraction it cannot hold is not the value stated
+    if value != int(value) and Decimal(repr(float(value))) != value:
+        return False
+    if value < 0 and not signed:
+        return False
+    cut = Decimal(int(abs(value) * 10**scale) % 10**digits) / 10**scale
+    try:
+        record = Decimal(str(held))
+    except ArithmeticError:
+        return False
+    return (cut if value >= 0 else -cut) == record and value != record
 
 
 def dto_short_overlay(sc: dict[str, Any], ca: dict[str, Any], shape: dict[str, Any], ca_fields: list[dict[str, Any]],
@@ -4288,6 +4329,16 @@ class EquivalenceRunTest {{
         return left;
     }}
 
+    /** #11193: the PSB name of each SCHD, in order, as DetDli.leave wrote it (hex, the stub's psb.sched). */
+    static List<String> dliPsbs(Path dir) {{
+        Path f = dir.resolve("psb.sched");
+        try {{
+            return Files.exists(f) ? Files.readAllLines(f) : List.of();
+        }} catch (java.io.IOException e) {{
+            throw new java.io.UncheckedIOException(e);
+        }}
+    }}
+
     /** #4892: the queues the task left (null: it had no queue manager), its normal end committing it. */
     static Object mqEnd(CicsTask task) {{
         try {{
@@ -4623,7 +4674,9 @@ class EquivalenceRunTest {{
             if (sc.hasNonNull("dli")) {{  // #5278: the databases the task left, by DBD, as the stub's exit dump
                 Map<String, Object> left = new LinkedHashMap<>();
                 left.put("event", "DLI-DBS");
-                left.put("dbs", dliLeft(out.resolve(sc.get("name").asText() + ".dli"), sc.get("dli").get("dbs")));
+                Path dli = out.resolve(sc.get("name").asText() + ".dli");
+                left.put("dbs", dliLeft(dli, sc.get("dli").get("dbs")));
+                left.put("psbs", dliPsbs(dli));
                 events.add(left);
             }}
             if (commarea != null) {{  // a LINKed program's result: the COMMAREA it leaves (equivalence_cics.linked_result)

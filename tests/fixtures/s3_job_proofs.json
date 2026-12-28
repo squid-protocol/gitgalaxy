@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "bc41c8639",
+  "commit": "dcf20492e",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -51,8 +51,10 @@
     "estate-job-bdldgdg.forged",
     "estate-job-bdldinc.forged",
     "estate-job-bdldnite",
+    "estate-job-bdldout",
     "estate-job-bdldovr",
     "estate-job-bdldset.forged",
+    "estate-job-bdldsys",
     "genapp-job-genadb2",
     "genapp-job-genavsam (derived)",
     "genapp-job-s4-db2",
@@ -138,14 +140,15 @@
     "estate-crucible": {
       "proven_jobs": [
         "BDLDCKJ",
+        "BDLDGDG",
         "BDLDINC",
         "BDLDNITE",
+        "BDLDOUT",
         "BDLDOVR",
-        "BDLDSET"
+        "BDLDSET",
+        "BDLDSYS"
       ],
-      "not_proven": {
-        "BDLDGDG": "not run equal through the generated job: GEN010"
-      }
+      "not_proven": {}
     },
     "example-health-apis": {
       "proven_jobs": [],

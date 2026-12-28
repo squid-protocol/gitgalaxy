@@ -1,0 +1,5977 @@
+{
+  "groups": {
+    "agc_assembly/apollo-11": {
+      "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 170,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 262,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 303,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 440,
+          "Source Verb": "CCS NEWJOB",
+          "Target": "NEWJOB",
+          "Verb": "step_guard"
+        }
+      ],
+      "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 53,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 97,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 125,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 143,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 155,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 166,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 197,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 205,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 218,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": [
+        {
+          "Line": 78,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 92,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 116,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 131,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 146,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 159,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 173,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 176,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 229,
+          "Source Verb": "LONGCALL",
+          "Target": "TIG-35",
+          "Timing": "SAVET-30",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 233,
+          "Source Verb": "PHASCHNG",
+          "Target": "20254",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 238,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 246,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 251,
+          "Source Verb": "TWIDDLE",
+          "Target": "TIG-30",
+          "Timing": "5SEC",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 254,
+          "Source Verb": "PHASCHNG",
+          "Target": "40154",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 263,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 265,
+          "Source Verb": "TWIDDLE",
+          "Target": "TIG-30.1",
+          "Timing": "4.9SEC",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "priority PRIO17",
+          "Line": 269,
+          "Source Verb": "NOVAC",
+          "Target": "P41BLANK",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 273,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 277,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "priority PRIO17",
+          "Line": 280,
+          "Source Verb": "NOVAC",
+          "Target": "TIG-30A",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 284,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 293,
+          "Source Verb": "TWIDDLE",
+          "Target": "TIG-5",
+          "Timing": "S24.9SEC",
+          "Verb": "defer"
+        },
+        {
+          "Line": 304,
+          "Source Verb": "TWIDDLE",
+          "Target": "ULLGTASK",
+          "Verb": "defer"
+        },
+        {
+          "Line": 340,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 348,
+          "Source Verb": "PHASCHNG",
+          "Target": "1",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 350,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 359,
+          "Source Verb": "TWIDDLE",
+          "Target": "TIG-0",
+          "Timing": "5SEC",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "priority PRIO20",
+          "Line": 374,
+          "Source Verb": "FINDVAC",
+          "Target": "S40.13",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 378,
+          "Source Verb": "PHASCHNG",
+          "Target": "00053",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 384,
+          "Source Verb": "PHASCHNG",
+          "Target": "40074",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 386,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 398,
+          "Source Verb": "WAITLIST",
+          "Target": "P63ZOOM",
+          "Timing": "ZOOMTIME",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 402,
+          "Source Verb": "2PHSCHNG",
+          "Target": "40033 05014",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 477,
+          "Source Verb": "WAITLIST",
+          "Target": "P40ZOOM",
+          "Timing": "ZOOMTIME",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 481,
+          "Source Verb": "2PHSCHNG",
+          "Target": "40033 05014",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 527,
+          "Source Verb": "PHASCHNG",
+          "Target": "40054",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 530,
+          "Source Verb": "FIXDELAY",
+          "Timing": "50",
+          "Verb": "defer"
+        },
+        {
+          "Line": 540,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "priority PRIO16",
+          "Line": 553,
+          "Source Verb": "NOVAC",
+          "Target": "TIGNOW",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 557,
+          "Source Verb": "PHASCHNG",
+          "Target": "6",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 560,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 579,
+          "Source Verb": "PHASCHNG",
+          "Target": "3",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 581,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 607,
+          "Source Verb": "PHASCHNG",
+          "Target": "00004",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 609,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 624,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 626,
+          "Source Verb": "PHASCHNG",
+          "Target": "00003",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 629,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 630,
+          "Source Verb": "KILLTASK",
+          "Target": "ZOOM",
+          "Verb": "cancel"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 642,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 643,
+          "Source Verb": "TWIDDLE",
+          "Target": "TIG-5",
+          "Timing": "BIT1",
+          "Verb": "defer"
+        },
+        {
+          "Line": 645,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 694,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 695,
+          "Source Verb": "TWIDDLE",
+          "Target": "CLOKTASK",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 697,
+          "Source Verb": "2PHSCHNG",
+          "Target": "40036 05024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO27",
+          "Line": 712,
+          "Source Verb": "NOVAC",
+          "Target": "CLOKJOB",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 716,
+          "Source Verb": "FIXDELAY",
+          "Timing": "100",
+          "Verb": "defer"
+        },
+        {
+          "Line": 723,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 732,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 734,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 735,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "release",
+          "Line": 737,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 788,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 793,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 797,
+          "Source Verb": "KILLTASK",
+          "Target": "ULLGTASK",
+          "Verb": "cancel"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 799,
+          "Source Verb": "PHASCHNG",
+          "Target": "1",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 805,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO13",
+          "Line": 810,
+          "Source Verb": "FINDVAC",
+          "Target": "ASTNRET",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 814,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 821,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "priority PRIO12",
+          "Line": 826,
+          "Source Verb": "FINDVAC",
+          "Target": "POSTBURN",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 831,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 835,
+          "Source Verb": "PHASCHNG",
+          "Target": "00134",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 838,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "priority PRIO17",
+          "Line": 841,
+          "Source Verb": "FINDVAC",
+          "Target": "CUTOFF",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 848,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 852,
+          "Source Verb": "PHASCHNG",
+          "Target": "07024",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 858,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 865,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 866,
+          "Source Verb": "TWIDDLE",
+          "Target": "IGNITION",
+          "Timing": "BIT1",
+          "Verb": "defer"
+        },
+        {
+          "Line": 877,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 997,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11/EXECUTIVE.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 37,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 52,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 97,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 107,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 179,
+          "Source Verb": "CCS NEWJOB",
+          "Target": "NEWJOB",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 211,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 265,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 278,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 290,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 291,
+          "Source Verb": "CCS NEWJOB",
+          "Target": "NEWJOB",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "release",
+          "Line": 293,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 368,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 457,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 461,
+          "Source Verb": "CCS NEWJOB",
+          "Target": "NEWJOB",
+          "Verb": "step_guard"
+        }
+      ],
+      "agc_assembly/apollo-11/INTERPRETER.agc": [
+        {
+          "Detail": "release",
+          "Line": 47,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 85,
+          "Source Verb": "CCS NEWJOB",
+          "Target": "NEWJOB",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3006,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3034,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": [
+        {
+          "Detail": "restart_point",
+          "Line": 117,
+          "Source Verb": "PHASCHNG",
+          "Target": "00035",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 119,
+          "Source Verb": "PHASCHNG",
+          "Target": "05023",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 246,
+          "Source Verb": "NEWPHASE",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 344,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 847,
+          "Source Verb": "PHASCHNG",
+          "Target": "00035",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 854,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 881,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 922,
+          "Source Verb": "PHASCHNG",
+          "Target": "00003",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO22",
+          "Line": 935,
+          "Source Verb": "FINDVAC",
+          "Target": "RODCOMP",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 939,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 941,
+          "Source Verb": "PHASCHNG",
+          "Target": "00003",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 945,
+          "Source Verb": "TWIDDLE",
+          "Target": "RODTASK",
+          "Timing": "1SEC",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 948,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 1146,
+          "Source Verb": "TWIDDLE",
+          "Target": "REDESMON",
+          "Timing": "FIVE",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1154,
+          "Source Verb": "VARDELAY",
+          "Timing": "SEVEN",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1172,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        }
+      ],
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": [
+        {
+          "Line": 463,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 464,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 484,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 562,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 615,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 632,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 674,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 681,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 729,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 736,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 790,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 796,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1771,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 1785,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2354,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 2358,
+          "Source Verb": "WAITLIST",
+          "Target": "MONREQ",
+          "Timing": "ONE",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "release",
+          "Line": 2364,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 2374,
+          "Source Verb": "WAITLIST",
+          "Target": "MONREQ",
+          "Timing": "MONDEL",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "priority CHRPRIO",
+          "Line": 2379,
+          "Source Verb": "NOVAC",
+          "Target": "MONDO",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 2383,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2388,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2394,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2395,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2437,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2449,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2472,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2678,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2701,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 2746,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2840,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 2933,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2939,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2941,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3053,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3063,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3160,
+          "Source Verb": "JOBSLEEP",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 3162,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3286,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "priority CHRPRIO",
+          "Line": 3288,
+          "Source Verb": "NOVAC",
+          "Target": "DSPMMJB",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "release",
+          "Line": 3292,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3312,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3323,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3326,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "wake",
+          "Line": 3327,
+          "Source Verb": "JOBWAKE",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 3330,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "release",
+          "Line": 3342,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3345,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3417,
+          "Source Verb": "NOVAC",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 3418,
+          "Source Verb": "WAITLIST",
+          "Verb": "defer"
+        },
+        {
+          "Line": 3419,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3420,
+          "Source Verb": "FINDVAC",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 3561,
+          "Source Verb": "JOBSLEEP",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3593,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "wake",
+          "Line": 3601,
+          "Source Verb": "JOBWAKE",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "release",
+          "Line": 3602,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3638,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3666,
+          "Source Verb": "WAITLIST",
+          "Target": "TSTLTS2",
+          "Timing": "SHOLTS",
+          "Verb": "defer"
+        },
+        {
+          "Line": 3670,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "priority CHRPRIO",
+          "Line": 3687,
+          "Source Verb": "NOVAC",
+          "Target": "TSTLTS3",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 3691,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3694,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3718,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3747,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3775,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3790,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3798,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        }
+      ],
+      "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": [
+        {
+          "Detail": "priority PRIO27",
+          "Line": 146,
+          "Source Verb": "NOVAC",
+          "Target": "1/ACCJOB",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": [
+        {
+          "Detail": "restart_point",
+          "Line": 40,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 204,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 210,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 227,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 231,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 236,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 286,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 289,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11/WAITLIST.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 129,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 138,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 182,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 192,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 193,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "priority PRIO35",
+          "Line": 202,
+          "Source Verb": "NOVAC",
+          "Target": "NBDONLY",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 206,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 211,
+          "Source Verb": "FIXDELAY",
+          "Timing": "500",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "release",
+          "Line": 437,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 535,
+          "Source Verb": "WAITLIST",
+          "Target": "GETCADR",
+          "Verb": "defer"
+        },
+        {
+          "Line": 545,
+          "Source Verb": "WAITLIST",
+          "Target": "LONGCYCL",
+          "Timing": "BIT14",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "agc_assembly/apollo-11_comanche055_cm": {
+      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 145,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "priority BIT14",
+          "Line": 150,
+          "Source Verb": "FINDVAC",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 264,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 374,
+          "Source Verb": "WAITLIST",
+          "Target": "CA+ECE",
+          "Timing": "SIX",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 393,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 406,
+          "Source Verb": "WAITLIST",
+          "Target": "TVCEXEC",
+          "Timing": ".5SEC",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 429,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 713,
+          "Source Verb": "PHASCHNG",
+          "Target": "14",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 835,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 854,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 856,
+          "Source Verb": "DELAYJOB",
+          "Timing": "FIVE",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 900,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 905,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 910,
+          "Source Verb": "PHASCHNG",
+          "Target": "14",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 958,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1053,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1060,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 1086,
+          "Source Verb": "SPVAC",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 1095,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1102,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 1125,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 59,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 92,
+          "Source Verb": "WAITLIST",
+          "Target": "IMUZERO2",
+          "Timing": "BIT6",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "release",
+          "Line": 104,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 115,
+          "Source Verb": "VARDELAY",
+          "Timing": "BIT11",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 134,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 139,
+          "Source Verb": "WAITLIST",
+          "Target": "COARS",
+          "Timing": "SIX",
+          "Verb": "defer"
+        },
+        {
+          "Line": 172,
+          "Source Verb": "VARDELAY",
+          "Timing": "TWO",
+          "Verb": "defer"
+        },
+        {
+          "Line": 205,
+          "Source Verb": "FIXDELAY",
+          "Timing": "150",
+          "Verb": "defer"
+        },
+        {
+          "Line": 262,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 316,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 330,
+          "Source Verb": "WAITLIST",
+          "Target": "IFAILOK",
+          "Timing": "BIT10",
+          "Verb": "defer"
+        },
+        {
+          "Line": 335,
+          "Source Verb": "WAITLIST",
+          "Target": "IMUFINED",
+          "Timing": "2SECS",
+          "Verb": "defer"
+        },
+        {
+          "Line": 346,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 352,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 362,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 365,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 395,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 405,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 417,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 440,
+          "Source Verb": "WAITLIST",
+          "Target": "STRTGYRO",
+          "Verb": "defer"
+        },
+        {
+          "Line": 479,
+          "Source Verb": "JOBSLEEP",
+          "Token": "LGWAKE",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "wake",
+          "Line": 519,
+          "Source Verb": "JOBWAKE",
+          "Token": "LGWAKE",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 604,
+          "Source Verb": "WAITLIST",
+          "Target": "STRTGYRO",
+          "Verb": "defer"
+        },
+        {
+          "Line": 611,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 622,
+          "Source Verb": "WAITLIST",
+          "Target": "8192AUG",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "wake",
+          "Line": 737,
+          "Source Verb": "JOBWAKE",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 743,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 748,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 807,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 828,
+          "Source Verb": "JOBSLEEP",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 957,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 965,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 978,
+          "Source Verb": "PHASCHNG",
+          "Target": "07024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "release",
+          "Line": 1008,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1036,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 91,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 99,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": [
+        {
+          "Detail": "release",
+          "Line": 91,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 99,
+          "Source Verb": "WAITLIST",
+          "Target": "MANUSTOP",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "release",
+          "Line": 103,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 104,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 140,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 169,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 177,
+          "Source Verb": "WAITLIST",
+          "Target": "UPDTCALL",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "release",
+          "Line": 181,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 185,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "priority PRIO26",
+          "Line": 189,
+          "Source Verb": "FINDVAC",
+          "Target": "NEWDELHI",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 193,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 214,
+          "Source Verb": "SPVAC",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 216,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": [
+        {
+          "Detail": "restart_point",
+          "Line": 734,
+          "Source Verb": "PHASCHNG",
+          "Target": "04022",
+          "Verb": "step_guard"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": [
+        {
+          "Detail": "priority PRIO34",
+          "Line": 263,
+          "Source Verb": "NOVAC",
+          "Target": "AMBGUPDT",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "priority PRIO34",
+          "Line": 605,
+          "Source Verb": "NOVAC",
+          "Target": "AMBGUPDT",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 54,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 65,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 161,
+          "Source Verb": "PHASCHNG",
+          "Target": "10035",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 763,
+          "Source Verb": "PHASCHNG",
+          "Target": "00474",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO16",
+          "Line": 769,
+          "Source Verb": "PRIOCHNG",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1319,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 1320,
+          "Source Verb": "CCS NEWJOB",
+          "Target": "NEWJOB",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO16",
+          "Line": 1333,
+          "Source Verb": "NOVAC",
+          "Target": "P67.1",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 1340,
+          "Source Verb": "2PHSCHNG",
+          "Target": "00414 10035",
+          "Verb": "step_guard"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 45,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 53,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 65,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 70,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 110,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 121,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 156,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 187,
+          "Source Verb": "JOBSLEEP",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "wake",
+          "Line": 193,
+          "Source Verb": "JOBWAKE",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 195,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 231,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 257,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 263,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 272,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 275,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": [
+        {
+          "Detail": "priority CHRPRIO",
+          "Line": 172,
+          "Source Verb": "NOVAC",
+          "Target": "PROCKEY",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 399,
+          "Source Verb": "WAITLIST",
+          "Target": "ENDTNON",
+          "Timing": "90SECS",
+          "Verb": "defer"
+        },
+        {
+          "Line": 406,
+          "Source Verb": "VARDELAY",
+          "Timing": "90SECS",
+          "Verb": "defer"
+        },
+        {
+          "Line": 423,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 440,
+          "Source Verb": "VARDELAY",
+          "Timing": "BIT11",
+          "Verb": "defer"
+        },
+        {
+          "Line": 457,
+          "Source Verb": "WAITLIST",
+          "Target": "PFAILOK",
+          "Timing": "4SECS",
+          "Verb": "defer"
+        },
+        {
+          "Line": 461,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 486,
+          "Source Verb": "WAITLIST",
+          "Target": "UNZ2",
+          "Timing": "BIT6",
+          "Verb": "defer"
+        },
+        {
+          "Line": 611,
+          "Source Verb": "WAITLIST",
+          "Target": "CA+ECE",
+          "Timing": "SIX",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1212,
+          "Source Verb": "WAITLIST",
+          "Target": "ENDZOPT",
+          "Timing": "200MS",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1227,
+          "Source Verb": "VARDELAY",
+          "Timing": "200MS",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1239,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        }
+      ]
+    },
+    "agc_assembly/apollo-11_luminary099_lm": {
+      "agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc": [
+        {
+          "Line": 101,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 124,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 168,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 285,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 531,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 603,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 611,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 635,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 650,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 852,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 864,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 934,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 938,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/ASCENT_GUIDANCE.agc": [
+        {
+          "Detail": "restart_point",
+          "Line": 38,
+          "Source Verb": "PHASCHNG",
+          "Target": "00035",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 373,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 375,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 480,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 488,
+          "Source Verb": "TWIDDLE",
+          "Target": "ENGOFF1",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 490,
+          "Source Verb": "PHASCHNG",
+          "Target": "47014",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO17",
+          "Line": 505,
+          "Source Verb": "FINDVAC",
+          "Target": "CUTOFF",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 509,
+          "Source Verb": "PHASCHNG",
+          "Target": "07024",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 515,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 530,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 545,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 555,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 558,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/ATTITUDE_MANEUVER_ROUTINE.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 1017,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 1018,
+          "Source Verb": "WAITLIST",
+          "Target": "GOODMANU",
+          "Timing": "TWO",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1022,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": [
+        {
+          "Detail": "priority PRIO27",
+          "Line": 79,
+          "Source Verb": "NOVAC",
+          "Target": "1/ACCSET",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": [
+        {
+          "Line": 90,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 166,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 176,
+          "Source Verb": "TWIDDLE",
+          "Target": "INTLZE",
+          "Timing": "BIT4",
+          "Verb": "defer"
+        },
+        {
+          "Line": 178,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 186,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 255,
+          "Source Verb": "VARDELAY",
+          "Timing": "BIT3",
+          "Verb": "defer"
+        },
+        {
+          "Line": 526,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/P-AXIS_RCS_AUTOPILOT.agc": [
+        {
+          "Detail": "acquire",
+          "Line": 663,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 679,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 876,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 892,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 934,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 941,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 945,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 948,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/P12.agc": [
+        {
+          "Detail": "restart_point",
+          "Line": 35,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 69,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 108,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 121,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 165,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 171,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 174,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": [
+        {
+          "Detail": "priority PRIO21",
+          "Line": 45,
+          "Source Verb": "NOVAC",
+          "Target": "LASTBIAS",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "priority PRIO22",
+          "Line": 67,
+          "Source Verb": "FINDVAC",
+          "Target": "NORMLIZE",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 74,
+          "Source Verb": "VARDELAY",
+          "Timing": "2SECS",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "priority PRIO20",
+          "Line": 98,
+          "Source Verb": "FINDVAC",
+          "Target": "SERVICER",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 134,
+          "Source Verb": "WAITLIST",
+          "Target": "R10,R11",
+          "Timing": "OCT24",
+          "Verb": "defer"
+        },
+        {
+          "Line": 147,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 175,
+          "Source Verb": "PHASCHNG",
+          "Target": "16035",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 307,
+          "Source Verb": "PHASCHNG",
+          "Target": "00374",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO25",
+          "Line": 311,
+          "Source Verb": "NOVAC",
+          "Target": "COMFAIL",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 321,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 328,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 363,
+          "Source Verb": "2PHSCHNG",
+          "Target": "5 05022",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 441,
+          "Source Verb": "PHASCHNG",
+          "Target": "00035",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 444,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 490,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 493,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "priority PRIO32",
+          "Line": 680,
+          "Source Verb": "NOVAC",
+          "Target": "LRHJOB",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 702,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "priority PRIO32",
+          "Line": 708,
+          "Source Verb": "FINDVAC",
+          "Target": "HIGATJOB",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 777,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 805,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 843,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "priority PRIO32",
+          "Line": 1390,
+          "Source Verb": "NOVAC",
+          "Target": "LRVJOB",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 1472,
+          "Source Verb": "WAITLIST",
+          "Target": "RDGIMS",
+          "Timing": "170MS",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1488,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 1516,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1541,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 1559,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1568,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1572,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1602,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "priority PRIO23",
+          "Line": 1628,
+          "Source Verb": "PRIOCHNG",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 1634,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1641,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1642,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        }
+      ]
+    },
+    "c/doom": {
+      "c/doom/i_system.c": [
+        {
+          "Line": 132,
+          "Source Verb": "sleep",
+          "Timing": "0",
+          "Verb": "defer"
+        },
+        {
+          "Line": 134,
+          "Source Verb": "usleep",
+          "Timing": "count * (1000000/70)",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "cobol/cics-banking-sample-application-cbsa": {
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY1.cbl": [
+        {
+          "Line": 127,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY2.cbl": [
+        {
+          "Line": 126,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY3.cbl": [
+        {
+          "Line": 126,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY4.cbl": [
+        {
+          "Line": 127,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY5.cbl": [
+        {
+          "Line": 126,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CREACC.cbl": [
+        {
+          "Detail": "acquire LENGTH(16)",
+          "Line": 390,
+          "Source Verb": "ENQ",
+          "Target": "NCS-ACC-NO-NAME",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release LENGTH(16)",
+          "Line": 412,
+          "Source Verb": "DEQ",
+          "Target": "NCS-ACC-NO-NAME",
+          "Verb": "serialise"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRECUST.cbl": [
+        {
+          "Detail": "acquire LENGTH(16)",
+          "Line": 504,
+          "Source Verb": "ENQ",
+          "Target": "NCS-CUST-NO-NAME",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release LENGTH(16)",
+          "Line": 529,
+          "Source Verb": "DEQ",
+          "Target": "NCS-CUST-NO-NAME",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "CHANNEL(CIPCREDCHANN)",
+          "Line": 640,
+          "Source Verb": "RUN",
+          "Target": "OCR[0-9]",
+          "Token": "WS-ANY-CHILD-TKN",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 681,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "CHANNEL(WS-ANY-CHILD-FETCH-CHAN) NOSUSPEND COMPSTATUS(WS-CHILD-FETCH-COMPST) ABCODE(WS-ANY-CHILD-FETCH-ABCODE)",
+          "Line": 697,
+          "Source Verb": "FETCH ANY",
+          "Token": "WS-ANY-CHILD-FETCH-TKN",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1103,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1361,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1395,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/DELCUS.cbl": [
+        {
+          "Line": 368,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 505,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/INQCUST.cbl": [
+        {
+          "Line": 287,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 586,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 622,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 653,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl": [
+        {
+          "Line": 1279,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(1)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1476,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(1)",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "cobol/cics-genapp": {
+      "cobol/cics-genapp/lgicvs01.cbl": [
+        {
+          "Detail": "acquire LENGTH(Length Of STSQ-NAME)",
+          "Line": 129,
+          "Source Verb": "ENQ",
+          "Target": "GENACNTL",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release LENGTH(Length Of STSQ-NAME)",
+          "Line": 189,
+          "Source Verb": "DEQ",
+          "Target": "GENACNTL",
+          "Verb": "serialise"
+        }
+      ],
+      "cobol/cics-genapp/lgtestc1.cbl": [
+        {
+          "Detail": "acquire LENGTH(Length Of STSQ-NAME)",
+          "Line": 285,
+          "Source Verb": "ENQ",
+          "Target": "GENACNTL",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release LENGTH(Length Of STSQ-NAME)",
+          "Line": 343,
+          "Source Verb": "DEQ",
+          "Target": "GENACNTL",
+          "Verb": "serialise"
+        }
+      ],
+      "cobol/cics-genapp/lgwebst5.cbl": [
+        {
+          "Line": 761,
+          "Source Verb": "START",
+          "Target": "SSST",
+          "Timing": "AFTER MINUTES(1)",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 761,
+          "Source Verb": "START",
+          "Target": "SSST",
+          "Timing": "AFTER MINUTES(1)",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "cobol/gnucobol_internals": {
+      "cobol/gnucobol_internals/fileio.c": [
+        {
+          "Line": 1870,
+          "Source Verb": "alarm",
+          "Timing": "wait_time",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1875,
+          "Source Verb": "alarm",
+          "Timing": "0",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1886,
+          "Source Verb": "alarm",
+          "Timing": "0",
+          "Verb": "defer"
+        },
+        {
+          "Line": 3195,
+          "Source Verb": "waitpid",
+          "Target": "f->file_pid",
+          "Token": "f->file_pid",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3201,
+          "Source Verb": "waitpid",
+          "Target": "f->file_pid",
+          "Token": "f->file_pid",
+          "Verb": "collect"
+        }
+      ]
+    },
+    "cobol/zECS": {
+      "cobol/zECS/ZECS000.cbl": [
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 257,
+          "Source Verb": "RETRIEVE",
+          "Target": "ZC-PARM",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire LENGTH(LENGTH OF ZC-EXPIRE-ENQ) NOSUSPEND TASK",
+          "Line": 312,
+          "Source Verb": "ENQ",
+          "Target": "ZC-EXPIRE-ENQ",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 563,
+          "Source Verb": "DELAY",
+          "Timing": "INTERVAL(0)",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 713,
+          "Source Verb": "START",
+          "Target": "EIBTRNID",
+          "Timing": "INTERVAL(1500)",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 713,
+          "Source Verb": "START",
+          "Target": "EIBTRNID",
+          "Timing": "INTERVAL(1500)",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 732,
+          "Source Verb": "START",
+          "Target": "EIBTRNID",
+          "Timing": "INTERVAL(0002)",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 732,
+          "Source Verb": "START",
+          "Target": "EIBTRNID",
+          "Timing": "INTERVAL(0002)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/zECS/ZECSPLT.cbl": [
+        {
+          "Detail": "LENGTH(4)",
+          "Line": 126,
+          "Source Verb": "START",
+          "Target": "ZX-TRANID",
+          "Verb": "spawn_detached"
+        }
+      ]
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/braille.py": [
+        {
+          "Detail": "scoped",
+          "Line": 2950,
+          "Source Verb": "with_lock",
+          "Target": "self.queuedWriteLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "scoped",
+          "Line": 3386,
+          "Source Verb": "with_lock",
+          "Target": "self.queuedWriteLock",
+          "Verb": "serialise"
+        }
+      ],
+      "cpp/NVDA/core.py": [
+        {
+          "Detail": "scoped",
+          "Line": 480,
+          "Source Verb": "with_lock",
+          "Target": "_shuttingDownFlagLock",
+          "Verb": "serialise"
+        }
+      ]
+    },
+    "cpp/godot": {
+      "cpp/godot/gdscript_vm.cpp": [
+        {
+          "Detail": "acquire",
+          "Line": 787,
+          "Source Verb": "mutex.lock",
+          "Target": "initializer_mutex",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 797,
+          "Source Verb": "mutex.unlock",
+          "Target": "initializer_mutex",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 812,
+          "Source Verb": "mutex.unlock",
+          "Target": "initializer_mutex",
+          "Verb": "serialise"
+        }
+      ],
+      "cpp/godot/object.cpp": [
+        {
+          "Detail": "acquire",
+          "Line": 2243,
+          "Source Verb": "mutex.lock",
+          "Target": "_instance_binding_mutex",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2253,
+          "Source Verb": "mutex.unlock",
+          "Target": "_instance_binding_mutex",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2374,
+          "Source Verb": "mutex.lock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2382,
+          "Source Verb": "mutex.unlock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2442,
+          "Source Verb": "mutex.lock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2459,
+          "Source Verb": "mutex.unlock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2480,
+          "Source Verb": "mutex.unlock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2489,
+          "Source Verb": "mutex.lock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2494,
+          "Source Verb": "mutex.unlock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2500,
+          "Source Verb": "mutex.unlock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2515,
+          "Source Verb": "mutex.unlock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2523,
+          "Source Verb": "mutex.lock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2565,
+          "Source Verb": "mutex.unlock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        }
+      ],
+      "cpp/godot/object.h": [
+        {
+          "Detail": "acquire",
+          "Line": 909,
+          "Source Verb": "mutex.lock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 914,
+          "Source Verb": "mutex.unlock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 920,
+          "Source Verb": "mutex.unlock",
+          "Target": "spin_lock",
+          "Verb": "serialise"
+        }
+      ]
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/main.cpp": [
+        {
+          "Line": 88,
+          "Source Verb": "std::thread",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 214,
+          "Source Verb": "Sleep",
+          "Timing": "10000",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "csharp/powershell_commands_utility": {
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": [
+        {
+          "Detail": "acquire",
+          "Line": 73,
+          "Source Verb": "lock",
+          "Target": "Events.ReceivedEvents.SyncRoot",
+          "Verb": "serialise"
+        }
+      ]
+    },
+    "csharp/powertoys_common": {
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": [
+        {
+          "Line": 35,
+          "Source Verb": "Thread.Sleep",
+          "Timing": "100",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpCompilation.cs": [
+        {
+          "Detail": "acquire",
+          "Line": 2721,
+          "Source Verb": "lock",
+          "Target": "_lazyCompilationUnitCompletedTrees",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 2760,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3066,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3069,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3077,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3109,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3114,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3124,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3485,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3498,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3507,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3897,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3919,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 5141,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "_cancellationToken",
+          "Verb": "step_guard"
+        }
+      ],
+      "csharp/roslyn/LanguageParser.cs": [
+        {
+          "Line": 1724,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 2565,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3209,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        }
+      ],
+      "csharp/roslyn/MethodCompiler.cs": [
+        {
+          "Line": 379,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "_cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 396,
+          "Source Verb": "Task.Run",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 425,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "_cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 442,
+          "Source Verb": "Task.Run",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 459,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "_cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 488,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "_cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 491,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "_cancellationToken",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 940,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "_cancellationToken",
+          "Verb": "step_guard"
+        }
+      ],
+      "csharp/roslyn/Workspace.cs": [
+        {
+          "Line": 701,
+          "Source Verb": "CancellationTokenSource.Cancel",
+          "Target": "_updateSourceGeneratorsQueueTokenSource",
+          "Token": "_updateSourceGeneratorsQueueTokenSource",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 702,
+          "Source Verb": "CancellationTokenSource.Cancel",
+          "Target": "_workQueueTokenSource",
+          "Token": "_workQueueTokenSource",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 717,
+          "Source Verb": "Task.Factory.StartNew",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 731,
+          "Source Verb": "CancellationToken.guard",
+          "Target": "cancellationToken",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/builder.go": [
+        {
+          "Line": 84,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancel",
+          "Token": "cancel",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 283,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 284,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        }
+      ],
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": [
+        {
+          "Line": 49,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 52,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 53,
+          "Source Verb": "chan_recv",
+          "Target": "errCh",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 55,
+          "Source Verb": "chan_recv",
+          "Target": "attached",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 60,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 61,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 62,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 69,
+          "Source Verb": "chan_recv",
+          "Target": "finished",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 81,
+          "Source Verb": "chan_recv",
+          "Target": "errCh",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 94,
+          "Source Verb": "chan_recv",
+          "Target": "waitC",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 101,
+          "Source Verb": "chan_recv",
+          "Target": "cancelErrCh",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 105,
+          "Source Verb": "chan_recv",
+          "Target": "cancelErrCh",
+          "Verb": "await_event"
+        }
+      ]
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": [
+        {
+          "Line": 186,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        }
+      ]
+    },
+    "go/core": {
+      "go/core/main.go": [
+        {
+          "Line": 396,
+          "Source Verb": "Timer.Stop",
+          "Target": "base.Timer",
+          "Token": "base.Timer",
+          "Verb": "cancel"
+        }
+      ],
+      "go/core/mgc.go": [
+        {
+          "Line": 214,
+          "Source Verb": "go",
+          "Target": "bgsweep",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 215,
+          "Source Verb": "go",
+          "Target": "bgscavenge",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 216,
+          "Source Verb": "chan_recv",
+          "Target": "c",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 217,
+          "Source Verb": "chan_recv",
+          "Target": "c",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 1677,
+          "Source Verb": "go",
+          "Target": "gcBgMarkWorker",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 1687,
+          "Source Verb": "chan_recv",
+          "Target": "ready",
+          "Verb": "await_event"
+        }
+      ],
+      "go/core/mutex.go": [
+        {
+          "Detail": "acquire",
+          "Line": 46,
+          "Source Verb": "Mutex.Lock",
+          "Target": "m.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "try_acquire",
+          "Line": 55,
+          "Source Verb": "Mutex.TryLock",
+          "Target": "m.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 65,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "m.mu",
+          "Verb": "serialise"
+        }
+      ],
+      "go/core/proc.go": [
+        {
+          "Line": 367,
+          "Source Verb": "go",
+          "Target": "forcegchelper",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 7113,
+          "Source Verb": "go",
+          "Target": "updateMaxProcsGoroutine",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "go/core/server.go": [
+        {
+          "Detail": "acquire",
+          "Line": 312,
+          "Source Verb": "Mutex.Lock",
+          "Target": "c.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 313,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "c.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 576,
+          "Source Verb": "Mutex.Lock",
+          "Target": "w.writeContinueMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 578,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "w.writeContinueMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 698,
+          "Source Verb": "Mutex.Lock",
+          "Target": "cr.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 704,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "cr.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 723,
+          "Source Verb": "go",
+          "Target": "cr.backgroundRead",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 775,
+          "Source Verb": "Cond.Wait",
+          "Target": "cr.cond",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 970,
+          "Source Verb": "Mutex.Lock",
+          "Target": "w.writeContinueMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 976,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "w.writeContinueMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1425,
+          "Source Verb": "Mutex.Lock",
+          "Target": "bdy.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 1437,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "bdy.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 1835,
+          "Source Verb": "time.Sleep",
+          "Timing": "rstAvoidanceDelay",
+          "Verb": "defer"
+        },
+        {
+          "Line": 2003,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancelCtx",
+          "Token": "cancelCtx",
+          "Verb": "cancel"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2236,
+          "Source Verb": "Mutex.Lock",
+          "Target": "c.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2237,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "c.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2250,
+          "Source Verb": "Mutex.Lock",
+          "Target": "w.lazyCloseNotifyMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2251,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "w.lazyCloseNotifyMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2265,
+          "Source Verb": "Mutex.Lock",
+          "Target": "w.lazyCloseNotifyMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2266,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "w.lazyCloseNotifyMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire_read",
+          "Line": 2747,
+          "Source Verb": "RWMutex.RLock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release_read",
+          "Line": 2748,
+          "Source Verb": "RWMutex.RUnlock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire_read",
+          "Line": 2826,
+          "Source Verb": "RWMutex.RLock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release_read",
+          "Line": 2827,
+          "Source Verb": "RWMutex.RUnlock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2936,
+          "Source Verb": "Mutex.Lock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2937,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3139,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3140,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3147,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3148,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "s.listenerGroup",
+          "Token": "s.listenerGroup",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3149,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3190,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3193,
+          "Source Verb": "go",
+          "Target": "f",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "release",
+          "Line": 3195,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3196,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "s.listenerGroup",
+          "Token": "s.listenerGroup",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3210,
+          "Source Verb": "time.NewTimer",
+          "Timing": "nextPollInterval()",
+          "Token": "timer",
+          "Verb": "defer"
+        },
+        {
+          "Line": 3211,
+          "Source Verb": "Timer.Stop",
+          "Target": "timer",
+          "Token": "timer",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 3216,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 3217,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "context_err",
+          "Line": 3218,
+          "Source Verb": "ctx.Err",
+          "Target": "ctx",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3219,
+          "Source Verb": "chan_recv",
+          "Target": "timer.C",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3231,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3233,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3239,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3240,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3486,
+          "Source Verb": "time.Sleep",
+          "Timing": "tempDelay",
+          "Verb": "defer"
+        },
+        {
+          "Line": 3501,
+          "Source Verb": "go",
+          "Target": "c.serve",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3634,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3635,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3653,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3654,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3826,
+          "Source Verb": "go",
+          "Target": "fn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 3832,
+          "Source Verb": "chan_recv",
+          "Target": "errc",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "once",
+          "Line": 3853,
+          "Source Verb": "Once.Do",
+          "Target": "s.nextProtoOnce",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "once",
+          "Line": 3866,
+          "Source Verb": "Once.Do",
+          "Target": "s.nextProtoOnce",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3947,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancelCtx",
+          "Token": "cancelCtx",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 3957,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 3966,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 3967,
+          "Source Verb": "chan_recv",
+          "Target": "panicChan",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 3969,
+          "Source Verb": "chan_recv",
+          "Target": "done",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3970,
+          "Source Verb": "Mutex.Lock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3971,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3979,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3980,
+          "Source Verb": "Mutex.Lock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3981,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "context_err",
+          "Line": 3982,
+          "Source Verb": "ctx.Err",
+          "Target": "ctx",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3983,
+          "Source Verb": "context_error_guard",
+          "Target": "context.DeadlineExceeded",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 4019,
+          "Source Verb": "Mutex.Lock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 4020,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 4048,
+          "Source Verb": "Mutex.Lock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 4049,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "once",
+          "Line": 4062,
+          "Source Verb": "Once.Do",
+          "Target": "oc.once",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 4125,
+          "Source Verb": "Mutex.Lock",
+          "Target": "uniqNameMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 4126,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "uniqNameMu",
+          "Verb": "serialise"
+        }
+      ]
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": [
+        {
+          "Line": 147,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancel",
+          "Token": "cancel",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 179,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancel",
+          "Token": "cancel",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 216,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancel",
+          "Token": "cancel",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 376,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 424,
+          "Source Verb": "go",
+          "Target": "csiNodeUpdaterVar.Run",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "go/kubernetes/generic.go": [
+        {
+          "Detail": "acquire",
+          "Line": 156,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.runningMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 157,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.runningMu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 161,
+          "Source Verb": "go",
+          "Target": "wait.Until",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 166,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.runningMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 167,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.runningMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 235,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.relistLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 236,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.relistLock",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 338,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 491,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 492,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 517,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 518,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 537,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 538,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 559,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 560,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        }
+      ],
+      "go/kubernetes/kubelet.go": [
+        {
+          "Line": 309,
+          "Source Verb": "go",
+          "Target": "m.dynamicCertificateContent.Run",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "go/kubernetes/proxier.go": [
+        {
+          "Detail": "acquire",
+          "Line": 615,
+          "Source Verb": "Mutex.Lock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 618,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 651,
+          "Source Verb": "Mutex.Lock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 654,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 662,
+          "Source Verb": "Mutex.Lock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 664,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 675,
+          "Source Verb": "Mutex.Lock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 676,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        }
+      ],
+      "go/kubernetes/replica_set.go": [
+        {
+          "Line": 291,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "wg",
+          "Token": "wg",
+          "Verb": "collect"
+        },
+        {
+          "Line": 303,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 724,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 737,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "wg",
+          "Token": "wg",
+          "Verb": "collect"
+        },
+        {
+          "Line": 739,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 740,
+          "Source Verb": "chan_recv",
+          "Target": "errCh",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 895,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 902,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "wg",
+          "Token": "wg",
+          "Verb": "collect"
+        },
+        {
+          "Line": 906,
+          "Source Verb": "chan_recv",
+          "Target": "errCh",
+          "Verb": "await_event"
+        }
+      ],
+      "go/kubernetes/scheduler.go": [
+        {
+          "Line": 550,
+          "Source Verb": "go",
+          "Target": "wait.UntilWithContext",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 552,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        }
+      ]
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECSNC.asm": [
+        {
+          "Detail": "LENGTH(4)",
+          "Line": 162,
+          "Source Verb": "START",
+          "Target": "Z_EXP",
+          "Verb": "spawn_detached"
+        }
+      ]
+    },
+    "java/springboot": {
+      "java/springboot/OnClassCondition.java": [
+        {
+          "Line": 154,
+          "Source Verb": "new Thread",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 168,
+          "Source Verb": "Future.join",
+          "Target": "this.thread",
+          "Token": "this.thread",
+          "Verb": "collect"
+        },
+        {
+          "Line": 170,
+          "Source Verb": "catch_temporal",
+          "Target": "InterruptedException",
+          "Verb": "step_guard"
+        }
+      ],
+      "java/springboot/SpringApplication.java": [
+        {
+          "Detail": "acquire",
+          "Line": 1552,
+          "Source Verb": "synchronized",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 1714,
+          "Source Verb": "new Thread",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 1717,
+          "Source Verb": "Thread.sleep",
+          "Timing": "Long.MAX_VALUE",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1719,
+          "Source Verb": "catch_temporal",
+          "Target": "InterruptedException",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 1736,
+          "Source Verb": "Thread.interrupt",
+          "Target": "thread",
+          "Token": "thread",
+          "Verb": "cancel"
+        }
+      ]
+    },
+    "javascript/jquery": {
+      "javascript/jquery/ajax.js": [
+        {
+          "Line": 694,
+          "Source Verb": "setTimeout",
+          "Target": "function() { jqXHR.abort( ); }",
+          "Timing": "s.timeout",
+          "Verb": "defer"
+        },
+        {
+          "Line": 739,
+          "Source Verb": "clearTimeout",
+          "Target": "timeoutTimer",
+          "Token": "timeoutTimer",
+          "Verb": "cancel"
+        }
+      ],
+      "javascript/jquery/deferred.js": [
+        {
+          "Line": 224,
+          "Source Verb": "setTimeout",
+          "Target": "process",
+          "Verb": "defer"
+        }
+      ],
+      "javascript/jquery/event.js": [
+        {
+          "Line": 179,
+          "Source Verb": "addEventListener",
+          "Target": "type",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 767,
+          "Source Verb": "addEventListener",
+          "Target": "delegateType",
+          "Verb": "await_event"
+        }
+      ]
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": [
+        {
+          "Line": 56,
+          "Source Verb": "setImmediate",
+          "Target": "() => server.close()",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "javascript/react": {
+      "javascript/react/ReactFlightServer.js": [
+        {
+          "Line": 1253,
+          "Source Verb": "addEventListener",
+          "Target": "abortStream",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 1389,
+          "Source Verb": "addEventListener",
+          "Target": "abortIterable",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 3330,
+          "Source Verb": "addEventListener",
+          "Target": "abortBlob",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 4142,
+          "Source Verb": "AbortController.abort",
+          "Target": "request.cacheController",
+          "Token": "request.cacheController",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 6151,
+          "Source Verb": "AbortController.abort",
+          "Target": "request.cacheController",
+          "Token": "request.cacheController",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 6300,
+          "Source Verb": "AbortController.abort",
+          "Target": "request.cacheController",
+          "Token": "request.cacheController",
+          "Verb": "cancel"
+        }
+      ]
+    },
+    "javascript/threejs": {
+      "javascript/threejs/GLTFLoader.js": [
+        {
+          "Line": 841,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 951,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1069,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1136,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1187,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1238,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1333,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1380,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1436,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1747,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2393,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2394,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2395,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2396,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2653,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2659,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2683,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2990,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3108,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3602,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3678,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3788,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3822,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4009,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4092,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4094,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4095,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4096,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4097,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4098,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4214,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4216,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4328,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4453,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 4837,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        }
+      ],
+      "javascript/threejs/WebGLRenderer.js": [
+        {
+          "Line": 382,
+          "Source Verb": "addEventListener",
+          "Target": "onContextLost",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 383,
+          "Source Verb": "addEventListener",
+          "Target": "onContextRestore",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 384,
+          "Source Verb": "addEventListener",
+          "Target": "onContextCreationError",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 1514,
+          "Source Verb": "setTimeout",
+          "Target": "checkMaterialsReady",
+          "Timing": "10",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1530,
+          "Source Verb": "setTimeout",
+          "Target": "checkMaterialsReady",
+          "Timing": "10",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1581,
+          "Source Verb": "addEventListener",
+          "Target": "onXRSessionStart",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 1582,
+          "Source Verb": "addEventListener",
+          "Target": "onXRSessionEnd",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 2171,
+          "Source Verb": "addEventListener",
+          "Target": "onMaterialDispose",
+          "Verb": "await_event"
+        }
+      ]
+    },
+    "jcl/cics-banking-sample-application-cbsa": {
+      "jcl/cics-banking-sample-application-cbsa/BATCH.jcl": [
+        {
+          "Detail": "(7,LT,COBOL)",
+          "Line": 42,
+          "Source Verb": "EXEC COND",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICS.jcl": [
+        {
+          "Detail": "(7,LT,COBOL)",
+          "Line": 43,
+          "Source Verb": "EXEC COND",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl": [
+        {
+          "Detail": "(1,NE,CICSCNTL)",
+          "Line": 43,
+          "Source Verb": "EXEC COND",
+          "Target": "CICS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(1,NE,DTCNTL)",
+          "Line": 143,
+          "Source Verb": "EXEC COND",
+          "Target": "PRTDMPA",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(1,NE,DTCNTL)",
+          "Line": 154,
+          "Source Verb": "EXEC COND",
+          "Target": "PRTDMPB",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(1,NE,DTCNTL)",
+          "Line": 167,
+          "Source Verb": "EXEC COND",
+          "Target": "PRTAUXT",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(1,NE,DTCNTL)",
+          "Line": 177,
+          "Source Verb": "EXEC COND",
+          "Target": "PRTBUXT",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/adef121.jcl": [
+        {
+          "Detail": "(7,LT,DEFINE1)",
+          "Line": 55,
+          "Source Verb": "EXEC COND",
+          "Target": "CUSTDATA",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(7,LT,DEFINE2)",
+          "Line": 65,
+          "Source Verb": "EXEC COND",
+          "Target": "POLYDATA",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-genapp/asmmap.jcl": [
+        {
+          "Detail": "(7,LT,ASMMAP)",
+          "Line": 39,
+          "Source Verb": "EXEC COND",
+          "Target": "LINKMAP",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-genapp/cobol.jcl": [
+        {
+          "Detail": "(7,LT,COBL)",
+          "Line": 56,
+          "Source Verb": "EXEC COND",
+          "Target": "COPYLINK",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(7,LT,COBL)",
+          "Line": 67,
+          "Source Verb": "EXEC COND",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-genapp/db2cre.jcl": [
+        {
+          "Detail": "(4,LT)",
+          "Line": 91,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 142,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 184,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 221,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 256,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 294,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 342,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 375,
+          "Source Verb": "EXEC COND",
+          "Target": "CRGRACC",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-genapp/defdrep.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 37,
+          "Source Verb": "EXEC COND",
+          "Target": "DREPINIT",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/ADDAMT.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "STEP2",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0001J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0002J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0003J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0004J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0005J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0006J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0007J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0008J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0009J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0010J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0011J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0012J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0013J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 9,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0014J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 9,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0033J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "COBRUN",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "RC = 0 AND RC = 0",
+          "Line": 19,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL006AJ.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0106J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/COBRUN.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "STEP2",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/DB2CBL.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 9,
+          "Source Verb": "JCL IF",
+          "Target": "COBOL",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(8,LT,COBOL)",
+          "Line": 41,
+          "Source Verb": "EXEC COND",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "RC <= 4",
+          "Line": 41,
+          "Source Verb": "JCL IF",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "RC <= 4",
+          "Line": 53,
+          "Source Verb": "JCL IF",
+          "Target": "BIND",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/EMPPAY.JCL": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWCL.jcl": [
+        {
+          "Detail": "RC < 8",
+          "Line": 31,
+          "Source Verb": "JCL IF",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWCLG.jcl": [
+        {
+          "Detail": "RC < 8",
+          "Line": 33,
+          "Source Verb": "JCL IF",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "RC < 8",
+          "Line": 44,
+          "Source Verb": "JCL IF",
+          "Target": "GO",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/LOADTBL.jcl": [
+        {
+          "Detail": "(0,NE)",
+          "Line": 22,
+          "Source Verb": "EXEC COND",
+          "Target": "RUNSTAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/SRCHBINJ.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/SRCHSERJ.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "jcl/zopeneditor-sample": {
+      "jcl/zopeneditor-sample/ALLOCATE.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 50,
+          "Source Verb": "EXEC COND",
+          "Target": "ALLOCAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/ASMALLOC.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 44,
+          "Source Verb": "EXEC COND",
+          "Target": "ALLOCAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/INCLUDE.jcl": [
+        {
+          "Detail": "(16,LT)",
+          "Line": 1,
+          "Source Verb": "JOB COND",
+          "Target": "IBMUSER",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/PLIALLOC.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 50,
+          "Source Verb": "EXEC COND",
+          "Target": "ALLOCAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/REXALLOC.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 41,
+          "Source Verb": "EXEC COND",
+          "Target": "ALLOCAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/RUNASAM1.jcl": [
+        {
+          "Detail": "(4,LT)",
+          "Line": 1,
+          "Source Verb": "JOB COND",
+          "Target": "WAZIASM1",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/RUNPSAM1.jcl": [
+        {
+          "Detail": "(4,LT)",
+          "Line": 1,
+          "Source Verb": "JOB COND",
+          "Target": "ZDEPSM1",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "python/airflow": {
+      "python/airflow/s3.py": [
+        {
+          "Line": 597,
+          "Source Verb": "asyncio.gather",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1507,
+          "Source Verb": "time.sleep",
+          "Timing": "500",
+          "Verb": "defer"
+        }
+      ],
+      "python/airflow/scheduler_job_runner.py": [
+        {
+          "Line": 328,
+          "Source Verb": "signal.signal",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 329,
+          "Source Verb": "signal.signal",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 330,
+          "Source Verb": "signal.signal",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 337,
+          "Source Verb": "signal.signal",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 1656,
+          "Source Verb": "time.sleep",
+          "Timing": "min(self._scheduler_idle_sleep_time, next_event or 0)",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "python/airflow_ai_providers": {
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": [
+        {
+          "Line": 466,
+          "Source Verb": "time.sleep",
+          "Timing": "wait_seconds",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "python/cython": {
+      "python/cython/Nodes.py": [
+        {
+          "Detail": "release",
+          "Line": 9252,
+          "Source Verb": "Lock.release",
+          "Target": "self.lock_temp",
+          "Verb": "serialise"
+        }
+      ]
+    },
+    "python/fastapi/fastapi": {
+      "python/fastapi/fastapi/routing.py": [
+        {
+          "Line": 575,
+          "Source Verb": "except_temporal",
+          "Target": "TimeoutError",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_sse.py": [
+        {
+          "Line": 279,
+          "Source Verb": "asyncio.sleep",
+          "Timing": "0.3",
+          "Verb": "defer"
+        },
+        {
+          "Line": 286,
+          "Source Verb": "time.sleep",
+          "Timing": "0.3",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "python/homeassistant_ble_integrations": {
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": [
+        {
+          "Line": 81,
+          "Source Verb": "except_temporal",
+          "Target": "TimeoutError",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 99,
+          "Source Verb": "except_temporal",
+          "Target": "TimeoutError",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "python/twisted": {
+      "python/twisted/defer.py": [
+        {
+          "Line": 1217,
+          "Source Verb": "cancelled_guard",
+          "Target": "futureAgain",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 1221,
+          "Source Verb": "cancelled_guard",
+          "Target": "future",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 1225,
+          "Source Verb": "cancelled_guard",
+          "Target": "future",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 1263,
+          "Source Verb": "Task.cancel",
+          "Target": "future",
+          "Token": "future",
+          "Verb": "cancel"
+        }
+      ]
+    },
+    "rust/tokio": {
+      "rust/tokio/tests.rs": [
+        {
+          "Line": 22,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 48,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 74,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 82,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 90,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 121,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 129,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 137,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 173,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 183,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 205,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 216,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 226,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 287,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 353,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 388,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 391,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 401,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 436,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 441,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 447,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 476,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 482,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 485,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 491,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 521,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 526,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 529,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 552,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 556,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 562,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 567,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 581,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 600,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 605,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 627,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 633,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 639,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 661,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 667,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 673,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 693,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 699,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 705,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 725,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 731,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 737,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 753,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 756,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 786,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 789,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 817,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 820,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 850,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 853,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 875,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 893,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 936,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 943,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 950,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 970,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 976,
+          "Source Verb": "task::spawn",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "rust/tokio/tokio_mpsc_bounded.rs": [
+        {
+          "Line": 245,
+          "Source Verb": "Channel.recv",
+          "Target": "self.chan",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 651,
+          "Source Verb": "Channel.recv",
+          "Target": "self.chan",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 925,
+          "Source Verb": "Semaphore.try_acquire",
+          "Target": "semaphore",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1278,
+          "Source Verb": "Semaphore.acquire",
+          "Target": "semaphore",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1328,
+          "Source Verb": "Semaphore.try_acquire",
+          "Target": "semaphore",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1410,
+          "Source Verb": "Semaphore.try_acquire",
+          "Target": "semaphore",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1478,
+          "Source Verb": "Semaphore.try_acquire",
+          "Target": "semaphore",
+          "Verb": "serialise"
+        }
+      ]
+    },
+    "typescript/playwright": {
+      "typescript/playwright/connection.ts": [
+        {
+          "Line": 333,
+          "Source Verb": "Worker",
+          "Target": "parent",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "typescript/playwright/crConnection.ts": [
+        {
+          "Line": 211,
+          "Source Verb": "addEventListener",
+          "Target": "parentSession",
+          "Verb": "await_event"
+        }
+      ],
+      "typescript/playwright/dispatcher.ts": [
+        {
+          "Line": 90,
+          "Source Verb": "addEventListener",
+          "Target": "this._object as unknown as EventEmitter",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 139,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 139,
+          "Source Verb": "AbortController.abort",
+          "Target": "controller",
+          "Token": "controller",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 146,
+          "Source Verb": "AbortController.abort",
+          "Target": "controller",
+          "Token": "controller",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 412,
+          "Source Verb": "setTimeout",
+          "Target": "f",
+          "Timing": "slowMo",
+          "Verb": "defer"
+        }
+      ],
+      "typescript/playwright/frames.ts": [
+        {
+          "Line": 556,
+          "Source Verb": "Promise.race",
+          "Target": "[ cb(), promise ]",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 928,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1070,
+          "Source Verb": "addEventListener",
+          "Target": "this._page.browserContext",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 1079,
+          "Source Verb": "Promise.race",
+          "Target": "[actionPromise, errorPromise]",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 1097,
+          "Source Verb": "setTimeout",
+          "Target": "f",
+          "Timing": "timeout",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1563,
+          "Source Verb": "setTimeout",
+          "Target": "next",
+          "Timing": "polling",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1618,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1708,
+          "Source Verb": "setTimeout",
+          "Target": "() => { this._firedNetworkIdleSelf = true; this._page.mainFrame()._recalculateNetworkIdle(); }",
+          "Timing": "500",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1716,
+          "Source Verb": "clearTimeout",
+          "Target": "this._networkIdleTimer",
+          "Token": "this._networkIdleTimer",
+          "Verb": "cancel"
+        }
+      ]
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": [
+        {
+          "Line": 136,
+          "Source Verb": "Promise.race",
+          "Target": "promises",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 153,
+          "Source Verb": "setTimeout",
+          "Target": "() => { promiseResolve?.(undefined); onTimeout?.(); }",
+          "Timing": "timeout",
+          "Token": "timer",
+          "Verb": "defer"
+        },
+        {
+          "Line": 158,
+          "Source Verb": "Promise.race",
+          "Target": "[ promise.finally(() => clearTimeout(timer)), new Promise<T | undefined>(resolve => promiseResolve = resolve) ]",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 159,
+          "Source Verb": "clearTimeout",
+          "Target": "timer",
+          "Token": "timer",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 331,
+          "Source Verb": "setTimeout",
+          "Target": "() => { scheduled = false; fn(); }",
+          "Timing": "timeout",
+          "Token": "handle",
+          "Verb": "defer"
+        },
+        {
+          "Line": 338,
+          "Source Verb": "clearTimeout",
+          "Target": "handle",
+          "Token": "handle",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 346,
+          "Source Verb": "queueMicrotask",
+          "Target": "() => { if (scheduled) { scheduled = false; fn(); } }",
+          "Verb": "defer"
+        },
+        {
+          "Line": 527,
+          "Source Verb": "setTimeout",
+          "Target": "() => this.open()",
+          "Timing": "autoOpenTimeMs",
+          "Verb": "defer"
+        },
+        {
+          "Line": 531,
+          "Source Verb": "clearTimeout",
+          "Target": "this._timeout",
+          "Token": "this._timeout",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 544,
+          "Source Verb": "setTimeout",
+          "Target": "() => { disposable.dispose(); resolve(); }",
+          "Timing": "millis",
+          "Token": "handle",
+          "Verb": "defer"
+        },
+        {
+          "Line": 549,
+          "Source Verb": "clearTimeout",
+          "Target": "handle",
+          "Token": "handle",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 574,
+          "Source Verb": "setTimeout",
+          "Target": "() => { handler(); if (store) { disposable.dispose(); } }",
+          "Timing": "timeout",
+          "Token": "timer",
+          "Verb": "defer"
+        },
+        {
+          "Line": 581,
+          "Source Verb": "clearTimeout",
+          "Target": "timer",
+          "Token": "timer",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 1036,
+          "Source Verb": "clearTimeout",
+          "Target": "this._token",
+          "Token": "this._token",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 1047,
+          "Source Verb": "setTimeout",
+          "Target": "() => { this._token = undefined; runner(); }",
+          "Timing": "timeout",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1062,
+          "Source Verb": "setTimeout",
+          "Target": "() => { this._token = undefined; runner(); }",
+          "Timing": "timeout",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1085,
+          "Source Verb": "setInterval",
+          "Target": "() => { runner(); }",
+          "Timing": "interval",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1090,
+          "Source Verb": "clearInterval",
+          "Target": "handle",
+          "Token": "handle",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 1129,
+          "Source Verb": "clearTimeout",
+          "Target": "this.timeoutToken",
+          "Token": "this.timeoutToken",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 1139,
+          "Source Verb": "setTimeout",
+          "Target": "this.timeoutHandler",
+          "Timing": "delay",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1211,
+          "Source Verb": "clearInterval",
+          "Target": "this.intervalToken",
+          "Token": "this.intervalToken",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 1225,
+          "Source Verb": "setInterval",
+          "Target": "this.intervalHandler",
+          "Timing": "1000",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1243,
+          "Source Verb": "clearInterval",
+          "Target": "this.intervalToken",
+          "Token": "this.intervalToken",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 1820,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1994,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2000,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2023,
+          "Source Verb": "queueMicrotask",
+          "Verb": "defer"
+        },
+        {
+          "Line": 2373,
+          "Source Verb": "queueMicrotask",
+          "Verb": "defer"
+        },
+        {
+          "Line": 2409,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 2415,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        }
+      ],
+      "typescript/vscode/gulpfile.vscode.ts": [
+        {
+          "Line": 654,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        },
+        {
+          "Line": 681,
+          "Source Verb": "Promise.all",
+          "Verb": "collect"
+        }
+      ],
+      "typescript/vscode/ipc.ts": [
+        {
+          "Line": 346,
+          "Source Verb": "setTimeout",
+          "Target": "() => this.flushPendingRequests(channelName)",
+          "Timing": "0",
+          "Verb": "defer"
+        },
+        {
+          "Line": 481,
+          "Source Verb": "setTimeout",
+          "Target": "() => { console.error( ); if (request.type === RequestType.Promise) { this.sendResponse({ id: request.id, data: { name:",
+          "Token": "timer",
+          "Verb": "defer"
+        },
+        {
+          "Line": 501,
+          "Source Verb": "clearTimeout",
+          "Target": "request.timeoutTimer",
+          "Token": "request.timeoutTimer",
+          "Verb": "cancel"
+        }
+      ],
+      "typescript/vscode/lifecycle.ts": [
+        {
+          "Line": 238,
+          "Source Verb": "setTimeout",
+          "Target": "() => { if (!(x as any)[__is_disposable_tracked__]) { console.log(stack); } }",
+          "Timing": "3000",
+          "Verb": "defer"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "Temporal Verbs"
+  ]
+}

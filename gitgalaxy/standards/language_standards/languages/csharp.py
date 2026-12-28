@@ -159,6 +159,7 @@ DEFINITION: dict[str, Any] = {
     # (/* */) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "standard_block",
     "scarcity_bounds_dialect": "csharp",
+    "temporal_verbs_dialect": "csharp",
     # C# `using` directives resolve by declared namespace and type name, never by file path or bare stem
     # (`core/csharp_namespaces.py`); read raw source so raw/verbatim/interpolated string literals and comments
     # are masked in a single C#-aware linear pass before `_dependency_capture` runs.
@@ -221,7 +222,7 @@ DEFINITION: dict[str, Any] = {
         # Decisions and logical jumps. EXCLUDES throw (Error Exits).
         # Includes pattern matching (and, or, not) and null-coalescing.
         "branch": re.compile(
-            r"\b(if|else|switch|case|default|for|foreach|while|do|continue|break|yield\s+return|yield\s+break)\b|\?\?|\?\.|(?<=\s)\?(?=\s)"
+            r"\b(if|else|switch|case|default|for|foreach|while|do|continue|break|yield\s+return|yield\s+break)\b|\?\?|(?<=\s)\?(?=\s)"
         ),
         "short_circuit": re.compile(r"&&|\|\||\b(?:and|or)\b"),
         # 2. args (Calls & Signatures With Arguments)
@@ -491,6 +492,11 @@ DEFINITION: dict[str, Any] = {
         # Null-forgiving operator, dynamic, and unsafe bypasses.
         "safety_bypasses": re.compile(
             r"!\.|\bnull!|#pragma\s+warning\s+disable|\.Result\b|\.Wait\(\)|\b(dynamic)\b"
+            # #12190: a postfix null-forgiving `!`, a check switched off, and a swallowed exception.
+            r"|(?<=[\w)\]])!(?=[ \t]*[;,)\]}\[])|\bunchecked\s{0,40}+[({]|#nullable[ \t]+disable\b"
+            r"|\bSuppressMessage(?:Attribute)?[ \t]*\("
+            r"|\bcatch\b(?:[ \t]*\([^()\n]{0,120}\))?(?:\s{0,40}+when[ \t]*\((?:[^()\n]|\([^()\n]{0,60}\)){0,120}\))?"
+            r"\s{0,40}+\{\s{0,200}+\}"
             r"|\bunsafe\b(?=\s*\{)|\bunsafe[ \t]+(?:static|class|struct|void|partial|delegate|\w+[ \t*]+\w+[ \t]*\()|\bMarshal\.(?:Read|Write|PtrTo|StructureTo|Copy)\w{0,30}|\bUnsafe\.(?:As|Add|Read|Write|AsRef|AsPointer)\w{0,20}|\bMemoryMarshal\.\w+"
         ),
         # 8. danger (High-Risk Execution / System Calls)

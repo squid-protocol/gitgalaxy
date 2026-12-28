@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 from tests.tools import keyword_depth_ledger as kdl  # noqa: E402
 
 FACT = {"first": 5, "holdout": 4, "plants": 7, "lookalikes": 2, "xfail": 0}
@@ -55,18 +56,27 @@ def test_the_committed_ledger_audits_clean():
 def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     data = kdl.all_cells()
     measured = [(family, lang) for family, lang in data["facts"] if lang in data["cells"][family]]
-    first_sets = {"serialization_parsing", "telemetry", "memory_alloc"}
-    unlooked = {"branch", "io", "safety_bypasses"}  # V3: the blind first set is scored, no hidden set has been opened
-    assert sum(1 for family, _ in measured if family not in first_sets | unlooked) == 84
+    first_sets = {"serialization_parsing", "telemetry", "memory_alloc", "branch"}
+    sliced = {"safety_bypasses"}  # looked at in language slices
+    # V3: the blind first set is scored, no hidden set has been opened
+    unlooked = {"io", "panics_and_aborts", "safety", "state_mutation"}
+    assert sum(1 for family, _ in measured if family not in first_sets | sliced | unlooked) == 84
     assert kdl.tally(data)[4] >= 84
     core = set("python javascript java go rust csharp cpp ruby php kotlin swift c".split())
     for first_set in first_sets:
         first = {lang for family, lang in measured if family == first_set}
         assert first == core
-        # V4: the hidden set's first look is recorded for all three (#12293); the rest of the family stays at its measured level
+        # V4: the hidden set's first look is recorded for each (#12293, branch #12183); the rest of the family stays at its measured level
         assert {kdl.level_of(data, first_set, lang)[0] for lang in first} == {4}
+    # #12190 V4 slices 1 and 2: the hidden looks cover these nine; go, java and rust wait for their rules at V3
+    looked = set("swift c cpp csharp javascript python ruby php kotlin".split())
+    for family in sliced:
+        first = {lang for f, lang in measured if f == family}
+        assert first == core
+        assert {kdl.level_of(data, family, lang)[0] for lang in looked} == {4}
+        assert {kdl.level_of(data, family, lang) for lang in first - looked} == {(3, 3)}
     for family_at_v3 in unlooked:
-        first = {lang for family, lang in measured if family == family_at_v3}
+        first = {lang for f, lang in measured if f == family_at_v3}
         assert first == core
         assert {kdl.level_of(data, family_at_v3, lang) for lang in first} == {(3, 3)}
 
@@ -96,3 +106,22 @@ def test_the_audit_names_each_kind_of_problem(edit, expect):
     data = copy.deepcopy(kdl.all_cells())
     edit(data)
     assert any(expect in problem for problem in kdl.audit(data))
+
+
+def test_each_test_skip_inventory_answers_every_taxonomy_group():
+    # #12231 (V1, V2): a group with no form in a language needs its reason, and no inventory may name a group outside the taxonomy.
+    data = kdl.all_cells()
+    ledger = data["ledgers"]["test_skip"]
+    groups = set(ledger["taxonomy"]["groups"])
+    core = "python javascript java go rust csharp cpp ruby php kotlin swift c".split()
+    for lang, cell in ledger["cells"].items():
+        inventory = cell["attest"]["inventory"]
+        forms, absent = inventory["forms"], inventory.get("not_applicable", {})
+        assert set(forms) | set(absent) == groups and not set(forms) & set(absent), lang
+        assert all(forms.values()) and all(absent.values()), lang
+        # The core 12 have their rounds; the rest stop at the inventory (V2).
+        assert kdl.level_of(data, "test_skip", lang) == ((4, 4) if lang in core else (2, 2)), lang
+    assert set(core) < set(ledger["cells"])
+    # Every language whose registry has a test_skip rule answers: forms, or a stated "no test-skip form".
+    ruled = {lang for lang, spec in LANGUAGE_DEFINITIONS.items() if spec.get("rules", {}).get("test_skip")}
+    assert ruled <= set(ledger["cells"])

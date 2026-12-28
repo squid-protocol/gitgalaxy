@@ -48,6 +48,7 @@ import mmap
 import re
 import sys
 from collections.abc import Iterator
+from itertools import zip_longest
 from pathlib import Path
 from typing import IO, Any
 
@@ -738,12 +739,11 @@ def diff_db(case: dict[str, Any], corpus: Path, name: str, cobol: bytes, java: b
     if cobol == java and "comp5_byte_order" not in common.declared_differences(case):
         records = sum(1 for _ in _walk(cobol, sizes))
         return {"records": records, "equal": records, "filler_differs": 0, "diffs": []}
-    left, right = split(cobol, sizes), split(java, sizes)
     diffs: list[dict[str, Any]] = []
     enc = common.data_encoding(case)
-    for k in range(max(len(left), len(right))):
-        a = left[k] if k < len(left) else None
-        b = right[k] if k < len(right) else None
+    records = 0  # #11193: paired as they are read: a short or differing output of a large database is never two lists
+    for k, (a, b) in enumerate(zip_longest(_walk(cobol, sizes), _walk(java, sizes))):
+        records = k + 1
         if a is None or b is None or a[0] != b[0]:
             diffs.append({"segment": k + 1, "cobol": a[0] if a else None, "java": b[0] if b else None})
             continue
@@ -757,7 +757,6 @@ def diff_db(case: dict[str, Any], corpus: Path, name: str, cobol: bytes, java: b
         d = common.diff_records(a[1], b[1], len(a[1]), layout, case.get("code_page", "cp037"), enc,
                                 oracle_comp5_reversed=zos5)  # fmt: skip
         diffs.append({"segment": k + 1, "name": a[0], "diffs": d["diffs"]})
-    records = max(len(left), len(right))
     return {"records": records, "equal": records - len(diffs), "filler_differs": 0, "diffs": diffs}
 
 

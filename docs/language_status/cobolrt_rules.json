@@ -4457,8 +4457,7 @@
     "get",
     "firstSatisfying",
     "deepest",
-    "nextInSeq",
-    "place"
+    "nextInSeq"
    ],
    "ibm": {
     "doc": "ims-apis",

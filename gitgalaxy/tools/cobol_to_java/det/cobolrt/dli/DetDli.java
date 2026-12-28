@@ -55,7 +55,7 @@ public final class DetDli {
         int seg;
         byte[] data;
         Node parent;
-        int at; // where it last sat among its parent's children (place)
+        int at; // where it last sat among its parent's children (nextInSeq)
         final List<Node> kids = new ArrayList<>();
     }
 
@@ -997,21 +997,17 @@ public final class DetDli {
         }
         while (n.parent != null) {
             List<Node> sib = n.parent.kids;
-            int i = place(sib, n);
+            // #11193: the place n last sat at, searched again only when an ISRT or DLET moved it (-1: deleted)
+            if (n.at < 0 || n.at >= sib.size() || sib.get(n.at) != n) {
+                n.at = sib.indexOf(n);
+            }
+            int i = n.at;
             if (i + 1 < sib.size()) {
                 return sib.get(i + 1);
             }
             n = n.parent;
         }
         return null;
-    }
-
-    // #11193: a child's place among its siblings, searched again only when an ISRT or DLET moved it (-1: deleted)
-    private static int place(List<Node> sib, Node n) {
-        if (n.at < 0 || n.at >= sib.size() || sib.get(n.at) != n) {
-            n.at = sib.indexOf(n);
-        }
-        return n.at;
     }
 
     private static Node dbFirst(int d) {

@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "tests" / "tools"))
 
 import equivalence as eq  # noqa: E402
+import equivalence_common as common  # noqa: E402
 import equivalence_ims as ei  # noqa: E402
 from _timing import assert_scales_linearly  # noqa: E402
 from javac_server import javac as javac_run  # noqa: E402
@@ -373,3 +374,13 @@ def test_a_large_output_is_mapped_and_compares_by_its_bytes(tmp_path, monkeypatc
     assert left == a.read_bytes() and a.read_bytes() == left
     assert left != other and c.read_bytes() != left and left != b""
     assert ei.read_output(tmp_path / "none") == b""
+
+
+def test_the_step_file_limit_follows_a_large_seed_and_never_drops_under_the_cap(tmp_path, monkeypatch):
+    assert common.step_file_limit_kb(tmp_path) == common.STEP_FILE_LIMIT_KB
+    monkeypatch.setattr(common, "STEP_FILE_LIMIT_KB", 4)
+    (tmp_path / "dli").mkdir()
+    (tmp_path / "dli" / "seed.A").write_bytes(b"x" * 8192)
+    (tmp_path / "dli" / "other").write_bytes(b"x" * 99999)
+    assert common.step_file_limit_kb(tmp_path) == 16
+    assert common.guarded("c", 1, 16).startswith("ulimit -f 16; ")

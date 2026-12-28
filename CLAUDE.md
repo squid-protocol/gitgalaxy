@@ -45,6 +45,7 @@ explicit confirmation each time. Commit only files relevant to the change (never
 **Before the first push of any PR, follow the `ship-pr` skill**: which checks to run for what changed, then `pr_ship.py`.
 
 - **PR file cap:** headless agents only (`.claude/rules/pr-file-cap.md`).
+- **PR ownership:** a headed agent asked to make (or take over) a PR and merge it watches and fixes it until it merges (`.claude/rules/pr-ownership.md`).
 - `.gitignore` ignores `*.json` repo-wide: a new committed JSON (data, a baseline, generated package
   data) needs a `!path` whitelist line like the existing ones, or `git add -f`. Confirm with
   `git ls-files <path>` before pushing.

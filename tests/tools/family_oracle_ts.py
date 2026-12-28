@@ -828,7 +828,18 @@ def _encapsulation_sites(lang: str, node) -> list[str]:
     return []
 
 
-_POINTER_LANGS = ("c", "cpp", "go", "rust", "java", "kotlin", "ruby", "lua", "php")  # C# adds the row in `OracleA`
+_POINTER_LANGS = (
+    "c",
+    "cpp",
+    "go",
+    "rust",
+    "java",
+    "kotlin",
+    "ruby",
+    "lua",
+    "php",
+    "scala",
+)  # C# adds the row in `OracleA`
 _C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
 _CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
 # a Rust macro's arguments are an opaque token tree, so the raw pointer types in one are read from its text
@@ -1069,6 +1080,81 @@ def _php_pointer_sites(node) -> list[str]:
     return [name] if name in names else []
 
 
+# Scala Native's address types and conversions. `CStruct` is a layout and holds no address; `stackalloc` and `alloc`
+# are memory_alloc's. `ptr.` and `!ptr` are read by name: a dereference of any other name needs the value's type.
+_SCALA_POINTER_NAMES = frozenset("CString CVoidPtr toPtr fromCString toCString fromCWideString toCWideString".split())
+_SCALA_FUNC_POINTER = re.compile(r"CFuncPtr\d{0,2}$")
+
+
+def _within(node, *types: str) -> bool:
+    while node.parent is not None:
+        node = node.parent
+        if node.type in types:
+            return True
+    return False
+
+
+def _scala_pointer_sites(node) -> list[str]:
+    t = node.type
+    if t == "field_expression":  # `ptr.x`, `a.ptr.x`
+        value = node.child_by_field_name("value")
+        if value is not None and value.type == "field_expression":
+            value = value.child_by_field_name("field")
+        return ["ptr."] if value is not None and value.type == "identifier" and _text(value) == "ptr" else []
+    if t == "prefix_expression":
+        named = node.named_children
+        bare = node.children[0].type == "!" and len(named) == 1 and _text(named[0]) == "ptr"
+        return ["!ptr"] if bare else []
+    if t not in ("identifier", "type_identifier") or _within(node, "import_declaration"):
+        return []
+    name = _text(node)
+    if name == "Ptr":
+        after = node.next_sibling
+        return ["Ptr"] if after is not None and after.type == "type_arguments" else []
+    return [name] if name in _SCALA_POINTER_NAMES or _SCALA_FUNC_POINTER.match(name) else []
+
+
+# .NET's native-address types, `fixed`, `&&x`, and the `Marshal` calls that take or give an address (PowerShell's list
+# plus the delegate and pinned-array ones). `byref` / `inref` / `outref` are managed references.
+_FSHARP_POINTER_NAMES = frozenset("nativeptr NativePtr nativeint unativeint voidptr IntPtr UIntPtr".split())
+_FSHARP_MARSHAL = re.compile(
+    r"(?:^|\.)Marshal\.(Read\w*|Write\w*|PtrToString\w*|PtrToStructure|StructureToPtr|Copy"
+    r"|GetFunctionPointerForDelegate|GetDelegateForFunctionPointer|UnsafeAddrOfPinnedArrayElement)$"
+)
+
+
+def _fsharp_pointer_sites(node) -> list[str]:
+    t = node.type
+    if t == "fixed":
+        return ["fixed"]
+    if t == "prefix_op":
+        return ["&&"] if _text(node) == "&&" else []
+    if t in ("long_identifier", "dot_expression"):
+        called = _FSHARP_MARSHAL.search("".join(_text(node).split()))
+        return [f"Marshal.{called[1]}"] if called else []
+    return [_text(node)] if t == "identifier" and _text(node) in _FSHARP_POINTER_NAMES else []
+
+
+def _crystal_pointer_sites(node) -> list[str]:
+    t = node.type
+    if t == "pointer_type":  # `T*`; `T**` nests, and is one declaration
+        return [] if node.parent.type == "pointer_type" else ["*"]
+    if t == "op_call":  # `.as(T*)` parses as a multiplication with no right operand
+        operator = node.child_by_field_name("operator") or next(
+            (c for c in node.children if c.type == "operator"), None
+        )
+        last = node.children[-1]
+        empty = last.type == "identifier" and not _text(last)
+        return ["*"] if empty and operator is not None and set(_text(operator)) == {"*"} else []
+    if t == "constant" and _text(node) == "Pointer":
+        held = node.parent if node.parent.type == "generic_instance_type" else node
+        method = held.next_named_sibling
+        return [] if method is not None and _text(method) == "malloc" else ["Pointer"]  # memory_alloc's
+    if t == "identifier" and _text(node) in ("pointerof", "to_unsafe"):
+        return [_text(node)]
+    return []
+
+
 def _pointer_sites(lang: str, node) -> list[str]:
     """The tokens of the raw-address sites `node` itself is."""
     t = node.type
@@ -1083,6 +1169,12 @@ def _pointer_sites(lang: str, node) -> list[str]:
         return _lua_pointer_sites(node)
     if lang == "php":
         return _php_pointer_sites(node)
+    if lang == "scala":
+        return _scala_pointer_sites(node)
+    if lang == "fsharp":
+        return _fsharp_pointer_sites(node)
+    if lang == "crystal":
+        return _crystal_pointer_sites(node)
     if lang == "julia":
         return _julia_pointer_sites(node)
     if lang == "powershell":

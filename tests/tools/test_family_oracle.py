@@ -594,7 +594,7 @@ def test_every_spec_lists_families_the_tool_can_score():
             extra |= {"state_pointers"} if lang in ("ada", "fortran", "julia", "nim", "powershell", "r") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
-        if lang in ("haskell", "ocaml", "zig"):  # pointers only (#11125)
+        if lang in ("crystal", "fsharp", "haskell", "ocaml", "zig"):  # pointers only (#11125)
             assert columns == {"state_pointers"}, lang
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
@@ -1605,3 +1605,130 @@ def test_python_pointer_reader_follows_the_import_binding(header, statement, sit
 )
 def test_the_pointer_rule_is_linear(lang, unit):
     assert_scales_linearly(lambda n: _PTR_RULES[lang].findall(unit * (n // len(unit))), 40_000, 320_000)
+
+
+# #11125: the `pointers` parser cells for Scala, F# and Crystal. The oracle reads the parse, not the rule.
+_SFC_WRAP = {
+    "scala": "def f(a: Int) = {{\n  {}\n}}\n",
+    "fsharp": "let f (a: int) =\n    {}\n    a\n",
+    "crystal": "def f(a)\n  {}\nend\n",
+}
+
+# (statement, sites it holds)
+_SFC_SITES = {
+    "scala": [
+        ("val p: Ptr[Int] = q", 1),
+        ("val p: Ptr[Ptr[Byte]] = q", 2),
+        ("val s: CString = q", 1),
+        ("val s: CVoidPtr = q", 1),
+        ("val g: CFuncPtr1[Int, Unit] = q", 1),
+        ("val g = CFuncPtr.fromScalaFunction(h)", 1),
+        ("val p = x.toPtr", 1),
+        ("val s = fromCString(p)", 1),
+        ("val s = toCString(x)", 1),
+        ("val s = fromCWideString(p, c)", 1),
+        ("val v = !ptr", 1),
+        ("!ptr.x = 1", 1),
+        ("val e = ptr.isEmpty", 1),
+    ],
+    "fsharp": [
+        ("let p : nativeptr<int> = q", 1),
+        ("let x = NativePtr.read p", 1),
+        ("let n = nativeint 3", 1),
+        ("let n = unativeint 3", 1),
+        ("let v : voidptr = q", 1),
+        ("let z = IntPtr.Zero", 1),
+        ("let u = UIntPtr.Zero", 1),
+        ("use p = fixed arr", 1),
+        ("let x = &&y", 1),
+        ("let h = g (&&y)", 1),
+        ("let h = Marshal.ReadInt32(p)", 1),
+        ("Marshal.Copy(p, arr, 0, 4)", 1),
+        ("let h = System.Runtime.InteropServices.Marshal.PtrToStringAnsi(p)", 1),
+    ],
+    "crystal": [
+        ("x = pointerof(y)", 1),
+        ("x = y.to_unsafe", 1),
+        ("x = Pointer(Int32).null", 1),
+        ("x = y.as(Int32*)", 1),
+        ("x = y.as(UInt8**)", 1),
+        ("x = sizeof(LibC::Char*)", 1),
+    ],
+}
+
+# no raw address: a safe or managed reference, a layout or size type, an allocation, a product, a longer name, a string
+_SFC_LOOKALIKES = {
+    "scala": [
+        "val s: CStruct2[Int, Int] = q",
+        "val p = stackalloc()",
+        "import scala.scalanative.unsafe._",
+        "val x = PtrLike(1)",
+        "val x = myptr.isEmpty",
+        "val x = aptr + 1",
+    ],
+    "fsharp": [
+        "let x : byref<int> = y",
+        "let x : inref<int> = y",
+        "let x : outref<int> = y",
+        "let b = a && y",
+        "let b = a &&y",
+        "let n = Marshal.SizeOf<int>()",
+        "let h = Marshal.AllocHGlobal(4)",
+        "let h = MyMarshal.Copy(p)",
+        "let fixedSize = 1",
+    ],
+    "crystal": [
+        "x = A * B",
+        "x = C**2",
+        "x = a*b",
+        "g(*args)",
+        "g(**opts)",
+        "x = Pointer(Int32).malloc(1)",
+        "x = Pointer.malloc(2)",
+        "x = PointerLike.new",
+    ],
+}
+
+_SFC_LANGS = sorted(_SFC_SITES)
+
+
+def _sfc_rule(lang: str):
+    return LANGUAGE_DEFINITIONS[lang]["rules"]["pointers"]
+
+
+def _sfc_count(lang: str, statement: str) -> int:
+    pytest.importorskip("tree_sitter_language_pack")
+    oracle = fo.get_oracle(lang)
+    assert oracle is not None
+    ((_, fn),) = oracle.index(_SFC_WRAP[lang].format(statement)).items()
+    return oracle.count(fn)[0].get("pointer", 0)
+
+
+@pytest.mark.parametrize(("lang", "statement", "n"), [(lang, s, n) for lang in _SFC_LANGS for s, n in _SFC_SITES[lang]])
+def test_sfc_pointer_rule_and_reader_count_a_site(lang: str, statement: str, n: int) -> None:
+    assert len(_sfc_rule(lang).findall(statement)) == n
+    assert _sfc_count(lang, statement) == n
+
+
+@pytest.mark.parametrize(("lang", "statement"), [(lang, s) for lang in _SFC_LANGS for s in _SFC_LOOKALIKES[lang]])
+def test_sfc_pointer_rule_and_reader_skip_a_lookalike(lang: str, statement: str) -> None:
+    assert not _sfc_rule(lang).search(statement)
+    assert _sfc_count(lang, statement) == 0
+
+
+@pytest.mark.parametrize("lang", _SFC_LANGS)
+def test_sfc_pointer_several_sites_add_up_and_a_plain_function_holds_none(lang: str) -> None:
+    statements = [s for s, _ in _SFC_SITES[lang][:2]]
+    assert _sfc_count(lang, "\n  ".join(statements) if lang != "fsharp" else "\n    ".join(statements)) == sum(
+        n for _, n in _SFC_SITES[lang][:2]
+    )
+    assert _sfc_count(lang, "println(1)" if lang != "fsharp" else 'printfn "%d" a') == 0
+
+
+def test_sfc_pointer_fsharp_reads_a_member_method() -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    oracle = fo.get_oracle("fsharp")
+    index = oracle.index("type T() =\n    member this.M(p: nativeint) = IntPtr p\n")
+    ((key, fn),) = index.items()
+    assert key == ("M", 2)
+    assert oracle.count(fn)[0].get("pointer", 0) == 2

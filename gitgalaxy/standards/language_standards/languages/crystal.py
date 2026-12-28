@@ -271,7 +271,12 @@ DEFINITION: dict[str, Any] = {
             r"|record[ \t]|delegate[ \t]|forward_missing_to[ \t]|def_(?:equals|hash|clone|equals_and_hash)\b)",
             re.M,
         ),
-        "pointers": re.compile(r"\b(?:Pointer|pointerof|to_unsafe)\b"),
+        # pointers: `Pointer`, `pointerof`, `to_unsafe` and the `T*` type suffix (not a product or a splat).
+        # `Pointer.malloc` is memory_alloc's (#11125).
+        "pointers": re.compile(
+            r"\bPointer\b(?!(?:\([^()\n]{0,80}\))?\.malloc\b)|\b(?:pointerof|to_unsafe)\b"
+            r"|(?<![\w.])[A-Z]\w{0,80}\*{1,3}(?=[ \t]{0,8}(?:->|[,)\]|=\n#.]|\Z))"
+        ),
         "memory_alloc": re.compile(
             r"\b(?:Pointer\.malloc|Slice\.malloc|GC\.[a-z_]+|LibC\.(?:malloc|calloc|realloc|free))\b|\.realloc\("
         ),

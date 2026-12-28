@@ -639,6 +639,40 @@ def test_a_binary_declaration_is_not_settled_when_written_aliased_nonzero_or_out
     assert _zero_fact(_ZERO, _DECL.replace("s_RC, 0, 4", "s_RC, 3, 4")) is None  # a window past the 4 bytes
 
 
+_AT = "Cobol.moveFigurative(Figurative.ZEROS, Field.{kind}(s.storage(), s.offset() + {at}, 4, 0, true), CS);"
+
+
+def _offset_fact(before, after):
+    return sa.port_fact(
+        f"class S {{\n    void p() {{\n        {before}\n    }}\n}}\n", {"line": 3, "before": before, "after": after}
+    )
+
+
+@pytest.mark.parametrize("kind", ["packed", "binary", "zoned"])
+def test_a_zero_offset_turned_into_minus_zero_is_settled(kind):
+    before = _AT.format(kind=kind, at=0)
+    assert _offset_fact(before, before.replace("+ 0,", "- 0,"))["result"] == "zero-offset"
+    two = "Cobol.move(a.offset() + 0, b.offset() + 0);"
+    assert _offset_fact(two, "Cobol.move(a.offset() + 0, b.offset() - 0);")["result"] == "zero-offset"
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("f(s.offset() + 1, 4);", "f(s.offset() - 1, 4);"),
+        ("f(s.offset() + 10, 4);", "f(s.offset() - 10, 4);"),
+        ("f(s.offset() + 0x1F, 4);", "f(s.offset() - 0x1F, 4);"),
+        ("f(s.offset() + 0, 4);", "f(s.offset() + 1, 4);"),
+        ("f(s.offset() + 0, 4);", "f(s.offset() - 0, 5);"),
+        ("f(a.offset() + 0, b.offset() + 0);", "f(a.offset() - 0, b.offset() - 0);"),
+        ("f(total + 0, 4);", "f(total - 0, 4);"),
+        ('f("A" + 0, 4);', 'f("A" - 0, 4);'),
+    ],
+)
+def test_any_other_change_of_an_addition_is_not_a_zero_offset(before, after):
+    assert _offset_fact(before, after) is None
+
+
 _FLOW = """\
 public class XService {
     private static final int GOTO = 1 << 20;

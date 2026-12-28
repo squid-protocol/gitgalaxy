@@ -182,7 +182,8 @@ DEFINITION: dict[str, Any] = {
             r"|with_dir|local_dir|stub|mock)\("
         ),
         "macros": None,  # #12095: `{{ }}`, `enquo` and `bquote` quote expressions at run time; R has no compile-time expansion. Stated absence.
-        "pointers": re.compile(r"(?<![\w.$@])\.(?:Call|External|C|Fortran)\(|\bexternalptr\b"),
+        # #11125: `.Call` / `.C` are foreign calls, not addresses; an R value holds one only as an `externalptr`
+        "pointers": re.compile(r"(?<![\w.])externalptr(?![\w.])(?![ \t]*=(?!=))"),
         "memory_alloc": re.compile(
             r"(?<![\w.$@])(?:vector|numeric|integer|character|logical|double)\([ \t]*(?:\d|length\(|[\"']"
             r"|mode)|(?<![\w.$@])(?:object\.size|tracemem|mem_used)\("

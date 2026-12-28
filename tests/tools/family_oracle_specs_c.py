@@ -1632,6 +1632,7 @@ _FREEZE_ONLY = {
         lambda node: _child(node, "function_name", "simple_name"),
         _powershell_freeze,
         _powershell_mutation,
+        pointers=True,
     ),
     "perl": _FreezeReading(
         "perl",
@@ -1654,6 +1655,7 @@ _FREEZE_ONLY = {
         _julia_name,
         _julia_freeze,
         _julia_mutation,
+        pointers=True,
     ),
     "apex": _FreezeReading(
         "apex",
@@ -1663,7 +1665,7 @@ _FREEZE_ONLY = {
         _apex_freeze,
         _apex_mutation,
     ),
-    "r": _FreezeReading("r", (".r", ".R"), ("binary_operator",), _r_name, _r_freeze, _r_mutation),
+    "r": _FreezeReading("r", (".r", ".R"), ("binary_operator",), _r_name, _r_freeze, _r_mutation, pointers=True),
     "tcl": _FreezeReading(
         "tcl", (".tcl",), ("procedure",), lambda node: _child(node, "simple_word"), _tcl_freeze, _tcl_mutation
     ),

@@ -492,6 +492,27 @@ Read from the language pack's parser nodes, per function, on the pinned language
   counts, and `S.peek` through an alias does not. `castPtr` counts as a pointer site, though a reinterpreting cast is `safety_bypasses'`
   (ruling 2026-12-27) and Haskell's rule for that signal has no `castPtr`.
 
+## `pointers`: Julia, PowerShell and R (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Julia | `Ptr`, `Cstring`, `Cwstring`; calls of `pointer`, `pointer_from_objref`, `unsafe_pointer_to_objref`, `unsafe_load`, `unsafe_store!`, `unsafe_wrap`, `unsafe_string`, broadcast and `Base.` forms included | `no-instances` (949 functions) |
+| PowerShell | the `IntPtr` / `UIntPtr` types (`System.` and array forms); `Marshal::` `Read*`, `Write*`, `PtrToString*`, `PtrToStructure`, `StructureToPtr`, `Copy` | 1.0 / 1.0 (473 functions, 1 function with sites) |
+| R | the name `externalptr` | `no-instances` (442 functions) |
+
+- **Julia (fixed):** `Ref`, a safe reference, was every one of the 82 raw hits in the corpus. `pointer_from_objref`,
+  `unsafe_pointer_to_objref` and `unsafe_string` were missed.
+- **PowerShell (fixed):** `[ref]$x`, a by-reference argument, counted. `[System.IntPtr]`, `[IntPtr[]]` and the `Marshal`
+  calls through an address were missed.
+- **R (fixed):** `.Call`, `.External`, `.C` and `.Fortran` counted (80 raw hits). They call foreign code and hold no
+  address. `externalptr = ...`, a `switch` label, counted too.
+- **Julia open:** `unsafe_copyto!` (its array form takes no address) and `unsafe_convert` without a `Ptr` are counted by
+  neither side, as are `Ref{T}` in a `ccall` signature and an alias of `Ptr`.
+- **PowerShell open:** `New-Object IntPtr`, `Marshal` reached through a variable, and `GetDelegateForFunctionPointer`.
+- **R open:** a function that takes or returns an external pointer without naming the type (most `.Call` wrappers).
+
 - Objective-C and the other languages have a `pointers` rule and no cell yet. Objective-C needs a ruling first: `NSString *s` is pointer
   syntax for an ARC-managed reference.
 

@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 49,
       "assembly/cosmopolitan/ape.S": 3,
-      "assembly/cosmopolitan/loader.c": 9,
+      "assembly/cosmopolitan/loader.c": 24,
       "assembly/cosmopolitan/notice.inc": 0,
       "assembly/cosmopolitan/start.S": 0
     },
@@ -529,13 +529,13 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 141,
-      "c/cpython/ceval.c": 42,
-      "c/cpython/compile.c": 5,
-      "c/cpython/dictobject.c": 161,
-      "c/cpython/frameobject.c": 25,
-      "c/cpython/gc.c": 22,
-      "c/cpython/object.c": 45,
-      "c/cpython/typeobject.c": 193
+      "c/cpython/ceval.c": 52,
+      "c/cpython/compile.c": 10,
+      "c/cpython/dictobject.c": 171,
+      "c/cpython/frameobject.c": 28,
+      "c/cpython/gc.c": 30,
+      "c/cpython/object.c": 53,
+      "c/cpython/typeobject.c": 234
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
@@ -549,30 +549,30 @@
       "c/doom/p_mobj.h": 0,
       "c/doom/r_bsp.c": 0,
       "c/doom/r_defs.h": 0,
-      "c/doom/w_wad.c": 5,
-      "c/doom/z_zone.c": 18
+      "c/doom/w_wad.c": 7,
+      "c/doom/z_zone.c": 28
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": 0
     },
     "c/micropython": {
-      "c/micropython/compile.c": 89,
+      "c/micropython/compile.c": 91,
       "c/micropython/compile.h": 0,
-      "c/micropython/emitnative.c": 2,
-      "c/micropython/gc.c": 24,
+      "c/micropython/emitnative.c": 3,
+      "c/micropython/gc.c": 35,
       "c/micropython/gc.h": 0,
-      "c/micropython/modmachine.c": 0,
+      "c/micropython/modmachine.c": 1,
       "c/micropython/modmachine.h": 0,
-      "c/micropython/objtype.c": 10,
+      "c/micropython/objtype.c": 12,
       "c/micropython/objtype.h": 0,
-      "c/micropython/vfs.c": 1,
-      "c/micropython/vfs.h": 0,
-      "c/micropython/vm.c": 3
+      "c/micropython/vfs.c": 5,
+      "c/micropython/vfs.h": 2,
+      "c/micropython/vm.c": 7
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 44,
+      "c/sqlite/lemon.c": 115,
       "c/sqlite/parse.y": 5
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 66,
-      "cobol/gnucobol_internals/fileio.c": 127,
-      "cobol/gnucobol_internals/numeric.c": 2,
+      "cobol/gnucobol_internals/codegen.c": 106,
+      "cobol/gnucobol_internals/fileio.c": 144,
+      "cobol/gnucobol_internals/numeric.c": 19,
       "cobol/gnucobol_internals/parser.y": 3,
       "cobol/gnucobol_internals/scanner.l": 33,
       "cobol/gnucobol_internals/syn_misc.at": 0
@@ -1208,7 +1208,7 @@
       "cpp/NVDA/core.py": 33,
       "cpp/NVDA/ensureuv.ps1": 2,
       "cpp/NVDA/espeak.py": 6,
-      "cpp/NVDA/inProcess.cpp": 0,
+      "cpp/NVDA/inProcess.cpp": 2,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 0,
       "cpp/NVDA/storage.cpp": 1
@@ -1217,36 +1217,36 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 2,
+      "cpp/godot/editor_node.cpp": 6,
       "cpp/godot/editor_node.h": 1,
-      "cpp/godot/gdscript_vm.cpp": 1,
+      "cpp/godot/gdscript_vm.cpp": 47,
       "cpp/godot/main.cpp": 1,
       "cpp/godot/main.h": 0,
-      "cpp/godot/node.cpp": 1,
-      "cpp/godot/node.h": 1,
-      "cpp/godot/object.cpp": 13,
-      "cpp/godot/object.h": 0,
+      "cpp/godot/node.cpp": 9,
+      "cpp/godot/node.h": 4,
+      "cpp/godot/object.cpp": 30,
+      "cpp/godot/object.h": 3,
       "cpp/godot/rendering_server_default.cpp": 0,
       "cpp/godot/rendering_server_default.h": 3,
-      "cpp/godot/variant.cpp": 1,
-      "cpp/godot/variant.h": 31
+      "cpp/godot/variant.cpp": 259,
+      "cpp/godot/variant.h": 39
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 0,
+      "cpp/mlir/flatbuffer_export.cc": 7,
       "cpp/mlir/glob_lit_test.bzl": 9,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 0,
       "cpp/mlir/stablehlo.cc": 0,
       "cpp/mlir/tf_mlir_opt_main.cc": 0,
-      "cpp/mlir/tf_tfl_translate.cc": 0
+      "cpp/mlir/tf_tfl_translate.cc": 2
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 0,
+      "cpp/powertoys/FancyZones.cpp": 7,
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
-      "cpp/powertoys/centralized_kb_hook.cpp": 0,
+      "cpp/powertoys/centralized_kb_hook.cpp": 1,
       "cpp/powertoys/logger.cpp": 1,
-      "cpp/powertoys/main.cpp": 2,
+      "cpp/powertoys/main.cpp": 3,
       "cpp/powertoys/powertoy_module.h": 0
     },
     "cpp/serenity_ak_siphash_cpu": {
@@ -1319,20 +1319,20 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 0,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 1,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 0
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 2
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 0,
       "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": 0,
       "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": 0,
       "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": 0,
-      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": 0,
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": 3,
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": 0,
       "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": 0,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": 0,
@@ -1342,18 +1342,18 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 7,
+      "csharp/roslyn/CSharpCompilation.cs": 16,
       "csharp/roslyn/CSharpSyntaxTree.cs": 7,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
-      "csharp/roslyn/LanguageParser.cs": 1,
+      "csharp/roslyn/LanguageParser.cs": 11,
       "csharp/roslyn/License.txt": 0,
-      "csharp/roslyn/MethodCompiler.cs": 2,
-      "csharp/roslyn/Workspace.cs": 13
+      "csharp/roslyn/MethodCompiler.cs": 10,
+      "csharp/roslyn/Workspace.cs": 35
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 0,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 1,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 0,
@@ -3189,7 +3189,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 1,
-      "objective-c/worldwideweb/HText.c": 15,
+      "objective-c/worldwideweb/HText.c": 17,
       "objective-c/worldwideweb/HyperManager.m": 4,
       "objective-c/worldwideweb/HyperText.h": 0,
       "objective-c/worldwideweb/HyperText.m": 7,
@@ -3863,7 +3863,7 @@
       "python/numpy/generate_ufunc_api.py": 4,
       "python/numpy/generate_umath.py": 11,
       "python/numpy/generate_umath_doc.py": 0,
-      "python/numpy/lapack_litemodule.c": 16,
+      "python/numpy/lapack_litemodule.c": 17,
       "python/numpy/numpy_api.py": 0,
       "python/numpy/symbolic.py": 10,
       "python/numpy/testutils.py": 3,
@@ -4177,8 +4177,8 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
       "scheme/racket/cpnanopass.ss": 6,
-      "scheme/racket/eval.c": 128,
-      "scheme/racket/fun.c": 261,
+      "scheme/racket/eval.c": 145,
+      "scheme/racket/fun.c": 279,
       "scheme/racket/io.ss": 0,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0
@@ -4669,10 +4669,10 @@
       "swift/alamofire/AFError.swift": 0,
       "swift/alamofire/Alamofire.podspec": 0,
       "swift/alamofire/Package.swift": 0,
-      "swift/alamofire/ParameterEncoder.swift": 0,
-      "swift/alamofire/Request.swift": 0,
+      "swift/alamofire/ParameterEncoder.swift": 2,
+      "swift/alamofire/Request.swift": 1,
       "swift/alamofire/Response.swift": 0,
-      "swift/alamofire/Session.swift": 0
+      "swift/alamofire/Session.swift": 1
     },
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 0,
@@ -4692,11 +4692,11 @@
       "swift/swift_argument_parser/LICENSE.txt": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 0,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 0,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 3,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 0,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 0,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 1,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 0,
@@ -4705,13 +4705,13 @@
     },
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": 0,
-      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 0,
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 3,
       "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 1,
-      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0,
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 7,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 0,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0,
-      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 0,
-      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 0,
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 7,
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 5,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 0,
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 0,

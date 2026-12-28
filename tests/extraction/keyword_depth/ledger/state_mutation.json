@@ -1,7 +1,478 @@
 {
  "family": "state_mutation",
  "child_issue": 12191,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "churn worker for #12191",
+  "groups": {
+   "assignment": "a plain assignment that gives an existing variable a new value",
+   "compound": "a compound or logical assignment, or an increment or decrement",
+   "element": "a write to a field, element, slice or pointer target of existing data, including removing one element with a language operator",
+   "mutator": "an in-place method or function that changes a container or object: add, remove, sort, clear, merge",
+   "buffer": "a write into an existing buffer or string builder by a library call",
+   "cell": "a write through an atomic, a mutable cell or a reflective setter"
+  }
+ },
  "rounds": [],
- "cells": {}
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.python.org/3/reference/simple_stmts.html",
+      "https://docs.python.org/3/library/stdtypes.html",
+      "https://docs.python.org/3/library/heapq.html"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value on an existing name (a first binding is not counted, #11125)",
+       "global / nonlocal rebinding"
+      ],
+      "compound": [
+       "augmented assignment: +=, -=, *=, /=, //=, %=, **=, @=, &=, |=, ^=, >>=, <<="
+      ],
+      "element": [
+       "obj.attr =",
+       "seq[i] =",
+       "seq[a:b] =",
+       "del d[k]"
+      ],
+      "mutator": [
+       "list append/extend/insert/remove/pop/clear/sort/reverse",
+       "dict update/setdefault/pop/popitem/clear",
+       "set add/discard/remove/update",
+       "heapq heappush/heappop/heapify"
+      ],
+      "cell": [
+       "setattr / delattr"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Assignment",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/assign",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect/set"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value"
+      ],
+      "compound": [
+       "+= and the other compound operators",
+       "&&=, ||=, ??=",
+       "++ / --"
+      ],
+      "element": [
+       "obj.prop =",
+       "arr[i] =",
+       "delete obj.prop"
+      ],
+      "mutator": [
+       "Array push/pop/shift/unshift/splice/sort/reverse/fill/copyWithin",
+       "Map / Set set/add/delete/clear",
+       "Object.assign",
+       "DOM mutators (ruling 2026-12-02)"
+      ],
+      "cell": [
+       "Reflect.set",
+       "Object.defineProperty"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/package-summary.html"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value"
+      ],
+      "compound": [
+       "compound operators",
+       "++ / --"
+      ],
+      "element": [
+       "this.field =",
+       "arr[i] ="
+      ],
+      "mutator": [
+       "List / Set / Map add/put/remove/clear/sort",
+       "setters on a receiver"
+      ],
+      "buffer": [
+       "StringBuilder append/insert/delete",
+       "Arrays.fill/sort",
+       "System.arraycopy"
+      ],
+      "cell": [
+       "Atomic* set/incrementAndGet/compareAndSet",
+       "Field.set"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://go.dev/ref/spec",
+      "https://pkg.go.dev/builtin",
+      "https://pkg.go.dev/sync/atomic",
+      "https://pkg.go.dev/bytes",
+      "https://pkg.go.dev/sort"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value"
+      ],
+      "compound": [
+       "op= assignment",
+       "++ / --"
+      ],
+      "element": [
+       "s.field =",
+       "a[i] =",
+       "m[k] =",
+       "*p ="
+      ],
+      "mutator": [
+       "delete(m, k)",
+       "clear",
+       "sort.Slice / slices.Sort"
+      ],
+      "buffer": [
+       "copy(dst, src)",
+       "Builder / Buffer WriteString"
+      ],
+      "cell": [
+       "atomic Add/Store/Swap/CompareAndSwap"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://doc.rust-lang.org/reference/expressions/operator-expr.html",
+      "https://doc.rust-lang.org/std/vec/struct.Vec.html",
+      "https://doc.rust-lang.org/std/mem/index.html",
+      "https://doc.rust-lang.org/std/sync/atomic/index.html",
+      "https://doc.rust-lang.org/std/cell/index.html"
+     ],
+     "forms": {
+      "assignment": [
+       "place = value"
+      ],
+      "compound": [
+       "compound operators"
+      ],
+      "element": [
+       "s.field =",
+       "v[i] =",
+       "*r ="
+      ],
+      "mutator": [
+       "push/pop/insert/remove/clear/truncate/sort/retain/extend"
+      ],
+      "buffer": [
+       "push_str",
+       "copy_from_slice",
+       "fill"
+      ],
+      "cell": [
+       "mem::replace / mem::swap / mem::take",
+       "atomic store / fetch_add",
+       "Cell::set / RefCell replace"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/assignment-operator",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.text.stringbuilder",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.array",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.threading.interlocked"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value"
+      ],
+      "compound": [
+       "compound operators",
+       "??=",
+       "++ / --"
+      ],
+      "element": [
+       "this.Field =",
+       "arr[i] ="
+      ],
+      "mutator": [
+       "Add/Insert/Remove/Clear/Sort",
+       "Enqueue/Dequeue/Push/Pop"
+      ],
+      "buffer": [
+       "StringBuilder Append/AppendLine/Insert",
+       "Array.Fill/Copy/Sort"
+      ],
+      "cell": [
+       "Interlocked.*",
+       "PropertyInfo.SetValue"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/operator_assignment",
+      "https://en.cppreference.com/w/cpp/container",
+      "https://en.cppreference.com/w/cpp/algorithm",
+      "https://en.cppreference.com/w/cpp/atomic/atomic"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value"
+      ],
+      "compound": [
+       "compound operators",
+       "++ / --"
+      ],
+      "element": [
+       "obj.field =",
+       "p->field =",
+       "a[i] =",
+       "*p ="
+      ],
+      "mutator": [
+       "push_back/emplace/insert/erase/clear/resize",
+       "std::sort and other in-place algorithms"
+      ],
+      "buffer": [
+       "std::fill / std::copy",
+       "memcpy / memset",
+       "stream or string append"
+      ],
+      "cell": [
+       "atomic store / exchange / fetch_add"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/operator_assignment",
+      "https://en.cppreference.com/w/c/string/byte",
+      "https://en.cppreference.com/w/c/io/fprintf",
+      "https://en.cppreference.com/w/c/algorithm/qsort",
+      "https://en.cppreference.com/w/c/atomic"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value"
+      ],
+      "compound": [
+       "compound operators",
+       "++ / --"
+      ],
+      "element": [
+       "s.field =",
+       "p->field =",
+       "a[i] =",
+       "*p ="
+      ],
+      "mutator": [
+       "qsort"
+      ],
+      "buffer": [
+       "memcpy / memmove / memset",
+       "strcpy / strncpy / strcat",
+       "snprintf / sprintf into a buffer"
+      ],
+      "cell": [
+       "atomic_store / atomic_fetch_add"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/syntax/assignment_rdoc.html",
+      "https://docs.ruby-lang.org/en/master/Array.html",
+      "https://docs.ruby-lang.org/en/master/Hash.html",
+      "https://docs.ruby-lang.org/en/master/String.html"
+     ],
+     "forms": {
+      "assignment": [
+       "local, instance, class and global variable assignment (#2817)"
+      ],
+      "compound": [
+       "+=, ||=, &&= and the rest"
+      ],
+      "element": [
+       "obj.attr =",
+       "a[i] =",
+       "h[k] ="
+      ],
+      "mutator": [
+       "<<, push, delete, clear, merge!",
+       "bang methods: sort!, strip!, map!"
+      ],
+      "buffer": [
+       "concat on a String"
+      ],
+      "cell": [
+       "instance_variable_set"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.php.net/manual/en/language.operators.assignment.php",
+      "https://www.php.net/manual/en/language.operators.increment.php",
+      "https://www.php.net/manual/en/ref.array.php",
+      "https://www.php.net/manual/en/function.unset.php"
+     ],
+     "forms": {
+      "assignment": [
+       "$name = value"
+      ],
+      "compound": [
+       "compound operators",
+       "??=",
+       "++ / --"
+      ],
+      "element": [
+       "$obj->prop =",
+       "$a[$k] =",
+       "$a[] =",
+       "unset($a[$k])"
+      ],
+      "mutator": [
+       "array_push/array_pop/array_shift/array_unshift/array_splice",
+       "sort and its variants"
+      ],
+      "buffer": [
+       ".= string append"
+      ],
+      "cell": [
+       "ReflectionProperty::setValue"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://kotlinlang.org/spec/statements.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-string-builder/"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value"
+      ],
+      "compound": [
+       "augmented assignment",
+       "++ / --"
+      ],
+      "element": [
+       "obj.prop =",
+       "list[i] =",
+       "map[k] ="
+      ],
+      "mutator": [
+       "add/addAll/put/remove/clear/sort/shuffle"
+      ],
+      "buffer": [
+       "StringBuilder append/insert",
+       "fill / copyInto"
+      ],
+      "cell": [
+       "Atomic* set / incrementAndGet"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/basicoperators/",
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/collectiontypes/",
+      "https://developer.apple.com/documentation/swift/array",
+      "https://developer.apple.com/documentation/swift/dictionary"
+     ],
+     "forms": {
+      "assignment": [
+       "name = value"
+      ],
+      "compound": [
+       "+= and the other compound operators"
+      ],
+      "element": [
+       "obj.property =",
+       "a[i] =",
+       "dict[k] ="
+      ],
+      "mutator": [
+       "append/insert/remove/removeAll/removeValue/updateValue",
+       "sort/reverse/shuffle/toggle"
+      ],
+      "cell": [
+       "storeBytes / pointee ="
+      ]
+     }
+    }
+   }
+  }
+ }
 }

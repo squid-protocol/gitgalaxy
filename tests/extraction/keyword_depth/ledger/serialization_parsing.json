@@ -39,6 +39,19 @@
    "set_sha256": "2627e8cc1dd0f4279be5d90ee892572fded7731c803466cfdcfe90649b77af64",
    "pr": 12293,
    "note": "Lookalikes left alone 48/48 (old 48/48). Hidden pair written by the same blind author before the 12-27 rulings, sealed until the rules were frozen. The answer files also hold two neighbouring families; only this family's items were scored and committed, set hash is over the two whole answer files, joined. Old rules = origin/main fbfc86785d. A second pass after the look is in the same PR and is not counted here."
+  },
+  {
+   "id": "serialization_parsing-hidden-2026-12-27-go-rust",
+   "date": "2026-12-27",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 19,
+   "total": 20,
+   "old_found": 6,
+   "old_total": 20,
+   "rules_sha": "1303ac7a06",
+   "set_sha256": "0777b9b33424880e63b596387bc9d6b96c6993580b354c3b5eae6c480a1410d9",
+   "note": "Go and Rust only. First look at frozen rules; 8 of 8 lookalikes left alone (main: 8 of 8). The one miss, quick_xml::se::to_string, was fixed after the score."
   }
  ],
  "cells": {

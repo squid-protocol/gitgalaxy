@@ -106,3 +106,15 @@ def test_a_record_with_no_copybook_is_compared_byte_for_byte(tmp_path):
     for java, equal in ((cobol["SYSUT2"], True), (b"a" * 80 + b"b" * 79 + b"c", False), (b"a" * 80, False)):
         run = equivalence.compare_one_run(case, tmp_path, cobol, {"SYSUT2": java}, None)
         assert run["ok"] is equal
+
+
+@pytest.mark.parametrize(
+    ("job", "program_step", "copy_step"), [("out", "OUT010", "OUT020"), ("sys", "SYS010", "SYS020")]
+)
+def test_the_program_and_copy_jobs_stage_the_file_only_the_copy_reads(job, program_step, copy_step):
+    case = json.loads((JOBS / f"estate-job-bdld{job}.json").read_text(encoding="utf-8"))
+    forged = case["steps"][0]["forged_job"]
+    assert forged["step"] == program_step
+    assert forged["whole_job"]["starts"] == {"PROD.BDLD.ERRMSG": {"step": "est-bdld-gener-bdldinc", "dd": "SYSUT1"}}
+    assert forged["whole_job"]["writes"][copy_step] == {"step": "est-bdld-gener-bdldinc", "dd": "SYSUT2", "dsn": "*"}
+    assert case.get("jcl_only", {}).get("deck", "").endswith("BDLDSYS.jcl") == (job == "sys")

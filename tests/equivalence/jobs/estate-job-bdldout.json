@@ -1,0 +1,37 @@
+{
+  "kind": "job",
+  "job": "BDLDOUT",
+  "corpus": "estate-crucible",
+  "notes": "BDLD job BDLDOUT (#12139): OUT010 is BDLDRPT with no PARM, OUT020 an IEBGENER copy of PROD.BDLD.ERRMSG to SYSOUT; both step cases are reused (same program, PARM and record length). The OUTPUT statements (destinations, copies) route the spool and change no record; they are not compared. The estate ships no data: PROD.BDLD.ERRMSG is made-up records. The oracle is GnuCOBOL, not z/OS. S3: the generated job is entered at the program step with PROD.BDLD.ERRMSG staged from the copy step's input file; the copy's spool is compared.",
+  "steps": [
+    {
+      "case": "est-bdld-bdldrpt",
+      "job": "BDLDOUT",
+      "forged_job": {
+        "job": "BDLDOUT",
+        "step": "OUT010",
+        "config": "BdldoutJobConfig",
+        "dds": "DDS_OUT010",
+        "whole_job": {
+          "starts": {
+            "PROD.BDLD.ERRMSG": {
+              "step": "est-bdld-gener-bdldinc",
+              "dd": "SYSUT1"
+            }
+          },
+          "writes": {
+            "OUT020": {
+              "step": "est-bdld-gener-bdldinc",
+              "dd": "SYSUT2",
+              "dsn": "*"
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "est-bdld-gener-bdldinc",
+      "job": "BDLDOUT"
+    }
+  ]
+}

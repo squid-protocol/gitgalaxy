@@ -372,3 +372,70 @@ def test_a_step_output_is_copied_before_a_later_step_deletes_it_and_a_spool_is_r
     assert "keepWritten" not in after  # a spool is no data set
     helpers = java_side.kept_at_end_java({"whole_job": _TEMP}, [])
     assert "registerStepExecutionListener" in helpers
+
+
+def _later_start(spec=None, step=None):
+    """A program step followed by a copy step whose input no step of the job writes (#12139)."""
+    job, cases = _input_start(step, spec)
+    job["steps"].reverse()
+    return job, cases
+
+
+def test_a_later_steps_input_file_can_be_a_start(tmp_path):
+    job, cases = _later_start()
+    ej.check_whole_job(job, 0, cases)
+    staged = ej.stage_whole_job(job, 0, cases, {}, tmp_path, {}, lambda step, dd: b"given-"[:4])
+    assert Path(staged["APP.TRANS"]).read_bytes() == b"give"
+    with pytest.raises(ej.Unsupported, match="left no"):  # no reader of the file: nothing is made up
+        ej.stage_whole_job(job, 0, cases, {}, tmp_path, {})
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"spec": {"input": "in.txt", "reclen": 4, "compare": True}}, {"step": {"inputs": {"SORTIN": "@case/x"}}}],
+)
+def test_a_later_start_is_only_the_cases_own_input_file(change):
+    job, cases = _later_start(**change)
+    with pytest.raises(ej.Unsupported):
+        ej.check_whole_job(job, 0, cases)
+
+
+def test_a_later_start_a_step_writes_is_refused():
+    job, cases = _later_start()
+    job["steps"][0]["forged_job"]["whole_job"]["writes"]["SRT"]["dsn"] = "APP.TRANS"
+    with pytest.raises(ej.Unsupported, match="not a given input"):
+        ej.check_whole_job(job, 0, cases)
+
+
+ONLY_DECK = """//J JOB
+//A EXEC PGM=P
+//B EXEC PGM=IEBGENER,COND=EVEN
+//C EXEC PGM=IEBGENER,COND=((4,LT,A),ONLY)
+"""
+
+
+def test_a_cond_only_step_and_the_steps_before_it_are_read_from_the_jcl():
+    assert ej.jcl_only_steps(ONLY_DECK) == [("C", ["A", "B"])]
+    for deck in ("//J JOB\n//A EXEC PGM=P\n", "//J JOB\n//A EXEC MYPROC\n//C EXEC PGM=P,COND=ONLY\n"):
+        with pytest.raises(ej.Unsupported):
+            ej.jcl_only_steps(deck)
+
+
+@pytest.mark.parametrize(
+    ("second", "code", "ok"),
+    [
+        ({"rc": 0}, "BYPASSED", True),
+        ({"rc": 0}, "COMPLETED", False),  # the generated job ran it
+        ({"rc": 0, "abend": {"cobol": "S0C7"}}, "BYPASSED", False),  # IBM would run it
+        (None, "BYPASSED", False),  # no reference run: nothing shows there was no abend
+    ],
+)
+def test_a_cond_only_step_is_bypassed_only_when_nothing_before_it_abended(second, code, ok):
+    whole = {"starts": {}, "writes": {"B": {"step": "copy"}}}
+    job = {
+        "steps": [{"case": "main", "forged_job": {"step": "A", "whole_job": whole}}, {"case": "copy"}],
+        "jcl_only": ej.jcl_only_steps(ONLY_DECK),
+    }
+    ran = [{"case": "main", "return_code": {"cobol": 0}}]
+    ran += [] if second is None else [{"case": "copy", **second}]
+    assert ej.if_bypass_rows(job, 0, {"steps": ran}, {"C": code})["C"]["ok"] is ok

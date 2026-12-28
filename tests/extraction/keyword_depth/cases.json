@@ -35694,8 +35694,7 @@
   "group": "unreachable",
   "form": "typing.assert_never unreachable marker",
   "expected": 1,
-  "code": "match status:\n    case Status.OK:\n        return result\n    case _:\n        typing.assert_never(status)",
-  "xfail": true
+  "code": "match status:\n    case Status.OK:\n        return result\n    case _:\n        typing.assert_never(status)"
  },
  {
   "id": "python-panics_and_aborts-first-07",
@@ -36019,8 +36018,7 @@
   "group": "exit",
   "form": "syscall.Exit immediate exit",
   "expected": 1,
-  "code": "if pid == 0 {\n\tsyscall.Exit(1)\n}",
-  "xfail": true
+  "code": "if pid == 0 {\n\tsyscall.Exit(1)\n}"
  },
  {
   "id": "go-panics_and_aborts-first-09",
@@ -36030,8 +36028,7 @@
   "group": "fatal",
   "form": "logrus.Fatalf fatal exit",
   "expected": 1,
-  "code": "if err != nil {\n\tlogrus.Fatalf(\"cannot bind port %d: %v\", port, err)\n}",
-  "xfail": true
+  "code": "if err != nil {\n\tlogrus.Fatalf(\"cannot bind port %d: %v\", port, err)\n}"
  },
  {
   "id": "go-panics_and_aborts-first-10",
@@ -36111,8 +36108,7 @@
   "group": "unreachable",
   "form": "todo macro",
   "expected": 1,
-  "code": "if format == Format::Parquet {\n    todo!(\"add parquet writer\");\n}",
-  "xfail": true
+  "code": "if format == Format::Parquet {\n    todo!(\"add parquet writer\");\n}"
  },
  {
   "id": "rust-panics_and_aborts-first-05",
@@ -36142,8 +36138,7 @@
   "group": "panic",
   "form": "std::panic::panic_any call",
   "expected": 1,
-  "code": "if let Err(payload) = result {\n    std::panic::panic_any(payload);\n}",
-  "xfail": true
+  "code": "if let Err(payload) = result {\n    std::panic::panic_any(payload);\n}"
  },
  {
   "id": "rust-panics_and_aborts-first-08",
@@ -36153,8 +36148,7 @@
   "group": "panic",
   "form": "std::panic::resume_unwind call",
   "expected": 1,
-  "code": "if let Err(err) = join_result {\n    std::panic::resume_unwind(err);\n}",
-  "xfail": true
+  "code": "if let Err(err) = join_result {\n    std::panic::resume_unwind(err);\n}"
  },
  {
   "id": "rust-panics_and_aborts-first-09",
@@ -36355,8 +36349,7 @@
   "group": "unreachable",
   "form": "std::unreachable marker",
   "expected": 1,
-  "code": "if (mode == Mode::Invalid) {\n    std::unreachable();\n}",
-  "xfail": true
+  "code": "if (mode == Mode::Invalid) {\n    std::unreachable();\n}"
  },
  {
   "id": "cpp-panics_and_aborts-first-07",
@@ -36366,8 +36359,7 @@
   "group": "reraise",
   "form": "std::rethrow_exception call",
   "expected": 1,
-  "code": "if (saved_error) {\n    std::rethrow_exception(saved_error);\n}",
-  "xfail": true
+  "code": "if (saved_error) {\n    std::rethrow_exception(saved_error);\n}"
  },
  {
   "id": "cpp-panics_and_aborts-first-08",
@@ -36377,8 +36369,7 @@
   "group": "throw",
   "form": "std::throw_with_nested call",
   "expected": 1,
-  "code": "std::throw_with_nested(std::runtime_error(\"config decode failed\"));",
-  "xfail": true
+  "code": "std::throw_with_nested(std::runtime_error(\"config decode failed\"));"
  },
  {
   "id": "cpp-panics_and_aborts-first-09",
@@ -36388,8 +36379,7 @@
   "group": "fatal",
   "form": "GoogleTest FAIL macro",
   "expected": 1,
-  "code": "if (!result.has_value()) {\n    FAIL() << \"missing decoded frame\";\n}",
-  "xfail": true
+  "code": "if (!result.has_value()) {\n    FAIL() << \"missing decoded frame\";\n}"
  },
  {
   "id": "cpp-panics_and_aborts-first-10",
@@ -36469,8 +36459,7 @@
   "group": "fatal",
   "form": "errx fatal error call",
   "expected": 1,
-  "code": "if (magic != EXPECTED_MAGIC) {\n    errx(EXIT_FAILURE, \"corrupt superblock header\");\n}",
-  "xfail": true
+  "code": "if (magic != EXPECTED_MAGIC) {\n    errx(EXIT_FAILURE, \"corrupt superblock header\");\n}"
  },
  {
   "id": "c-panics_and_aborts-first-05",
@@ -36480,8 +36469,7 @@
   "group": "signal",
   "form": "raise SIGABRT call",
   "expected": 1,
-  "code": "if (checksum_bad) {\n    raise(SIGABRT);\n}",
-  "xfail": true
+  "code": "if (checksum_bad) {\n    raise(SIGABRT);\n}"
  },
  {
   "id": "c-panics_and_aborts-first-06",
@@ -36491,8 +36479,7 @@
   "group": "unreachable",
   "form": "C23 unreachable macro",
   "expected": 1,
-  "code": "switch (kind) {\n    case KIND_EOF: return 0;\n    default: unreachable();\n}",
-  "xfail": true
+  "code": "switch (kind) {\n    case KIND_EOF: return 0;\n    default: unreachable();\n}"
  },
  {
   "id": "c-panics_and_aborts-first-07",
@@ -36502,8 +36489,7 @@
   "group": "abort",
   "form": "__builtin_trap intrinsic",
   "expected": 1,
-  "code": "if (guard_corrupted) {\n    __builtin_trap();\n}",
-  "xfail": true
+  "code": "if (guard_corrupted) {\n    __builtin_trap();\n}"
  },
  {
   "id": "c-panics_and_aborts-first-08",
@@ -36513,8 +36499,7 @@
   "group": "unreachable",
   "form": "GLib g_assert_not_reached macro",
   "expected": 1,
-  "code": "if (state > STATE_CLOSED) {\n    g_assert_not_reached();\n}",
-  "xfail": true
+  "code": "if (state > STATE_CLOSED) {\n    g_assert_not_reached();\n}"
  },
  {
   "id": "c-panics_and_aborts-first-09",

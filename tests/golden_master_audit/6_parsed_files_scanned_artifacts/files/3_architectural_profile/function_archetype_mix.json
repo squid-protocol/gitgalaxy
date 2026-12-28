@@ -13309,9 +13309,9 @@
         "Type Conversions": 4
       },
       "rust/bevy/bevy_ecs_query.rs": {
-        "Annotated / Decorated Methods": 3,
+        "Annotated / Decorated Methods": 2,
         "Callbacks & Closures": 2,
-        "Defensive Guards": 1,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 11,
         "State Mutators": 1,
         "Test Methods": 14

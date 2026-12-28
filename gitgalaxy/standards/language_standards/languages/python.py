@@ -683,7 +683,9 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"\b(?:raise|sys\.exit|os\._exit)\b|(?<!def )\b(?:quit|exit|abort)(?=\s*\()"
             # #10894 (2026-12-11 ruling): `pytest.fail(...)` stops the running test unconditionally
-            r"|\bpytest\.fail\b"
+            # #12185: `pytest.exit` ends the session, unittest's `self.fail(..)` the test, and `assert_never(..)` marks
+            # an unreachable path. Open: `signal.raise_signal`, an imported bare `fail`.
+            r"|\bpytest\.(?:fail|exit)\b|\bself\.fail(?=[ \t]*\()|(?<!def )\bassert_never(?=[ \t]*\()"
         ),  # #9594: `def exit(` declares
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9592: timed waits (`ev.wait(timeout=2)`, `ev.wait(2.0)`, `t.join(timeout=1)`, `wait_for(.., timeout=)`),

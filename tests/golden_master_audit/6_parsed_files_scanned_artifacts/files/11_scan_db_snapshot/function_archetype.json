@@ -48839,7 +48839,7 @@
         "debug_checked_unwrap@44": "State Mutators",
         "debug_checked_unwrap@53": "Annotated / Decorated Methods",
         "debug_checked_unwrap@70": "Annotated / Decorated Methods",
-        "debug_checked_unwrap@87": "Annotated / Decorated Methods",
+        "debug_checked_unwrap@87": "Defensive Guards",
         "derived_worldqueries@528": "Test Methods",
         "get_many_only_mut_checks_duplicates@446": "Test Methods",
         "has_query@497": "Test Methods",

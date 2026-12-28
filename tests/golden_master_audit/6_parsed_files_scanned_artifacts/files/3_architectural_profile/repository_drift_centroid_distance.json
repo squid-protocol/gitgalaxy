@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 6.148,
       "assembly/cosmopolitan/ape.S": 5.163,
-      "assembly/cosmopolitan/loader.c": 6.124,
+      "assembly/cosmopolitan/loader.c": 6.121,
       "assembly/cosmopolitan/notice.inc": 0.0,
       "assembly/cosmopolitan/start.S": 4.885
     },
@@ -1756,7 +1756,7 @@
       "go/go_runtime_rand/rand.go": 7.682
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 4.596,
+      "go/kubernetes/csi_plugin.go": 4.58,
       "go/kubernetes/generic.go": 6.161,
       "go/kubernetes/kubelet.go": 4.894,
       "go/kubernetes/options.go": 5.004,
@@ -4065,9 +4065,9 @@
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
       "rust/bevy/bevy_ecs_macros.rs": 9.2,
-      "rust/bevy/bevy_ecs_query.rs": 6.409,
+      "rust/bevy/bevy_ecs_query.rs": 6.447,
       "rust/bevy/bevy_ecs_table.rs": 6.453,
-      "rust/bevy/bevy_ecs_world.rs": 7.098,
+      "rust/bevy/bevy_ecs_world.rs": 7.099,
       "rust/bevy/bevy_reflect_path.rs": 6.325,
       "rust/bevy/bevy_render_phase.rs": 5.984,
       "rust/bevy/bevy_schedule_graph.rs": 6.519
@@ -4085,7 +4085,7 @@
       "rust/holylang/main.rs": 6.865,
       "rust/holylang/parser.rs": 7.713,
       "rust/holylang/semantic.rs": 10.467,
-      "rust/holylang/transpiler.rs": 7.383
+      "rust/holylang/transpiler.rs": 7.392
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
@@ -4131,7 +4131,7 @@
       "rust/wasmtime/wasmtime_instance.rs": 6.57,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 7.22,
       "rust/wasmtime/wasmtime_isle_parser.rs": 8.428,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.639
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.638
     },
     "scala": {
       "scala/SOURCES.md": 0.0

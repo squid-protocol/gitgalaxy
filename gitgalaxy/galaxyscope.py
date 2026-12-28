@@ -38,6 +38,7 @@ from gitgalaxy.core.call_resolver import class_alias_tables_full, confident_file
 from gitgalaxy.core.copy_libraries import load_copy_libraries
 from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dead_code import attach_dead_code_metrics
+from gitgalaxy.core.deadline_propagation import annotate_function_deadlines, attach_deadline_propagation
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.dispatch_role import classify_repo_dispatch_role, extract_dispatch_role_sites
@@ -887,7 +888,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
         under = next((match.group(g) for g in script_dir_groups if match.group(g)), None)
         if under:
             if lang_def.get("import_script_dir_words"):  # Tcl `file join`: each word is one path part
-                under = "/".join(under.split())
+                under = "/".join(w.strip('"') for w in under.split())
             tokens.add("__DIR__/" + under.replace("\\", "/").lstrip("/"))
             continue
         if local_group and match.group(local_group):
@@ -2495,6 +2496,19 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     )
                 except Exception:
                     logging.exception("Lock scope annotation failed for language '%s'.", lang_id)
+
+            # #11523: per-function deadline parameter & forwarding extraction (Go, Python).
+            if not is_inert and logic_data.get("functions"):
+                try:
+                    annotate_function_deadlines(
+                        lang_id,
+                        refraction["code_stream"],
+                        logic_data["functions"],
+                        rules=lang_defs.get(lang_id, {}).get("rules"),
+                    )
+                except Exception:
+                    logging.exception("Deadline propagation annotation failed for language '%s'.", lang_id)
+
             # #11520: guest-or-host dispatch role evidence sites across code languages.
             if not is_inert:
                 try:
@@ -3266,6 +3280,8 @@ class Orchestrator:
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
             if getattr(self, "yield_topology_summary", None) is not None:  # #11522: call-graph yield topology
                 summary["yield_topology"] = self.yield_topology_summary
+            if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
+                summary["deadline_propagation"] = self.deadline_propagation_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 
@@ -4217,6 +4233,10 @@ class Orchestrator:
         t_yield = time.time()
         self.yield_topology_summary = attach_yield_topology(self.parsed_files, self.fcall_sites)
         logger.debug(f"⏱️ EXECUTION_TIME [Yield Topology]: {time.time() - t_yield:.2f}s")
+        # #11523: call-graph deadline propagation (carried / dropped / absent / re-created + frontier depth).
+        t_deadline = time.time()
+        self.deadline_propagation_summary = attach_deadline_propagation(self.parsed_files, self.fcall_sites)
+        logger.debug(f"⏱️ EXECUTION_TIME [Deadline Propagation]: {time.time() - t_deadline:.2f}s")
 
     def _dockerfile_stage_names(self) -> set[str]:
         """Lowercased `FROM <image> AS <stage>` names across every Dockerfile in the scan (#4982).
@@ -5517,6 +5537,8 @@ class Orchestrator:
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
             if getattr(self, "yield_topology_summary", None) is not None:  # #11522: call-graph yield topology
                 summary["yield_topology"] = self.yield_topology_summary
+            if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
+                summary["deadline_propagation"] = self.deadline_propagation_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 

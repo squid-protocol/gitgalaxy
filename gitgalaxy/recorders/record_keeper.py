@@ -729,6 +729,8 @@ class RecordKeeper:
         _ensure_columns(cursor, "repo_data", ["copy_member_collisions TEXT", "copy_member_gaps TEXT"])
         # #11522: repo-level call-graph yield topology summary JSON.
         _ensure_columns(cursor, "repo_data", ["yield_topology_summary TEXT"])
+        # #11523: repo-level call-graph deadline propagation summary JSON.
+        _ensure_columns(cursor, "repo_data", ["deadline_propagation_summary TEXT"])
         # #11520: repo-level guest/host/mixed classification and JSON summary.
         _ensure_columns(cursor, "repo_data", ["dispatch_role TEXT", "dispatch_role_summary TEXT"])
 
@@ -989,6 +991,9 @@ class RecordKeeper:
                 is_interruptible INTEGER DEFAULT 0,
                 in_critical_section INTEGER DEFAULT 0,
                 lock_scope_info TEXT,
+                deadline_status TEXT,
+                deadline_frontier_depth INTEGER,
+                deadline_info TEXT,
                 {", ".join(hit_cols)},
                 impact REAL DEFAULT 0.0,
                 macros_used TEXT,
@@ -1468,6 +1473,10 @@ class RecordKeeper:
         self._heal_column(cursor, "function_data", "is_interruptible", "INTEGER DEFAULT 0")
         self._heal_column(cursor, "function_data", "in_critical_section", "INTEGER DEFAULT 0")
         self._heal_column(cursor, "function_data", "lock_scope_info", "TEXT")
+        # #11523: deadline propagation status, frontier depth, and per-function deadline info JSON.
+        self._heal_column(cursor, "function_data", "deadline_status", "TEXT")
+        self._heal_column(cursor, "function_data", "deadline_frontier_depth", "INTEGER")
+        self._heal_column(cursor, "function_data", "deadline_info", "TEXT")
         # #3362: COBOL GO TO targets (JSON list), beside calls_out_to; and which
         # kind of link an fcall_data row is ('call' | 'transfer').
         self._heal_column(cursor, "function_data", "transfers_to", "TEXT")
@@ -2270,6 +2279,9 @@ class RecordKeeper:
                         int(bool(func.get("is_interruptible", False))),
                         int(bool(func.get("in_critical_section", False))),
                         json.dumps(func["lock_scope_info"], sort_keys=True) if func.get("lock_scope_info") else None,
+                        func.get("deadline_status"),
+                        func.get("deadline_frontier_depth"),
+                        json.dumps(func["deadline_info"], sort_keys=True) if func.get("deadline_info") else None,
                         *func_hits,
                         # #3220: trailing impact column (matches the INSERT list below).
                         round(float(func.get("impact", 0.0) or 0.0), 1),
@@ -2343,7 +2355,7 @@ class RecordKeeper:
             cursor.executemany(
                 f"""
                 INSERT INTO function_data
-                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, is_unreferenced, is_interruptible, in_critical_section, lock_scope_info, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact, macros_used, macro_guards)
+                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, is_unreferenced, is_interruptible, in_critical_section, lock_scope_info, deadline_status, deadline_frontier_depth, deadline_info, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact, macros_used, macro_guards)
                 VALUES ({func_placeholders})
             """,  # noqa: S608
                 all_func_rows,
@@ -2813,6 +2825,13 @@ class RecordKeeper:
             cursor.execute(
                 "UPDATE repo_data SET yield_topology_summary = ? WHERE repo_name = ? AND commit_hash = ?",
                 (json.dumps(yield_topology_info, sort_keys=True), repo_name, commit_hash),
+            )
+        # #11523: repo-level call-graph deadline propagation summary JSON.
+        deadline_prop_info = summary.get("deadline_propagation")
+        if isinstance(deadline_prop_info, dict):
+            cursor.execute(
+                "UPDATE repo_data SET deadline_propagation_summary = ? WHERE repo_name = ? AND commit_hash = ?",
+                (json.dumps(deadline_prop_info, sort_keys=True), repo_name, commit_hash),
             )
         # #11520: repo-level guest/host/mixed classification + evidence summary.
         dispatch_role_info = summary.get("dispatch_role")

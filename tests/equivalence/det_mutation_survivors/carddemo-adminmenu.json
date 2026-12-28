@@ -1127,18 +1127,6 @@
    ]
   },
   {
-   "id": "112062b500",
-   "op": "LIT",
-   "line": 1165,
-   "before": "DetCics.typed(f182_ERRMSGI, f177_ERRMSGL, typed8.get(\"ERRMSG\"), CS);",
-   "after": "DetCics.typed(f182_ERRMSGI, f177_ERRMSGL, typed8.get(\"XRRMSG\"), CS);",
-   "verdict": "equivalent",
-   "reason": "ERRMSG map field unpack: typed ERRMSG is unpacked into f182_ERRMSGI, but COADM01C only outputs to ERRMSGO and never reads ERRMSGI on any path",
-   "tried": [
-    "attack-adminmenu-option-empty"
-   ]
-  },
-  {
    "id": "41ba758446",
    "op": "ROR",
    "line": 1229,

@@ -1707,7 +1707,7 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
-_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go")
+_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala")
 # `T`, `E2`: a type parameter by convention, whose bound the walk does not read
 _TYPE_PARAMETER = re.compile(r"[A-Z][0-9]?\Z")
 _ClassFields = dict[str, tuple[str, dict[str, str], tuple[str, ...]]]
@@ -1723,7 +1723,8 @@ def _class_fields(parsed_files: list[dict[str, Any]], lang: str) -> _ClassFields
         for cls in f.get("classes", []) or []:
             if name := str(cls.get("name") or ""):
                 key = _key(_leaf(name)[0], lang)
-                if key in found:
+                # Scala's `class Db` and its companion `object Db` are two rows of one file with one field map
+                if key in found and (lang != "scala" or found[key][0] != str(f.get("path", ""))):
                     shared.add(key)
                 raw = tuple(str(i) for i in f.get("raw_imports") or ())
                 found[key] = (str(f.get("path", "")), cls.get("field_types") or {}, raw)
@@ -1734,7 +1735,7 @@ def _field_type_visible(home: str, ft: str, owner_path: str, raw: tuple[str, ...
     """Whether the file declaring a field of type `ft` can mean the repo class in `home`."""
     if lang == "csharp" or home == owner_path or home in seen:
         return True  # C# namespaces are no paths: the one class of that name, as for a single typed receiver
-    if lang not in ("java", "kotlin") or any(i.endswith("." + ft) for i in raw):
+    if lang not in ("java", "kotlin", "scala") or any(i.endswith("." + ft) for i in raw):
         return False  # Java: `import org.lib.Repo;` names another class than a neighbour's `Repo`
     return _package_dir(_dirname(home), lang) == _package_dir(_dirname(owner_path), lang)
 
@@ -1792,7 +1793,7 @@ def _field_walk(
             homes = [h for h in homes if _dirname(h) == _dirname(owner_path)]
             if not homes:
                 return None
-        elif len(homes) != 1 or not _field_type_visible(
+        elif len(set(homes) if lang == "scala" else homes) != 1 or not _field_type_visible(
             homes[0], ft, owner_path, raw, imports.get(owner_path, set()), lang
         ):
             return None
@@ -4622,7 +4623,7 @@ def resolve_calls(
                     if isinstance(hit, str):
                         if lang in ("java", "csharp"):  # no repo method that shares the name answers it
                             receiver_types = {**receiver_types, dq: hit}
-                        elif lang in ("go", "kotlin"):
+                        elif lang in ("go", "kotlin", "scala"):
                             library_fields[dq] = hit
                     elif hit is not None:
                         # the caller sees the class through the fields, not through its own imports
@@ -5030,7 +5031,7 @@ def resolve_calls(
                         if impls:  # #11127: `impl .. for str` in the repo: its method, not another type's
                             external_recv = False
                             step, dst = "typed", _nearest_of(impls, caller.parts) or min(impls, key=lambda d: d.path)
-                    elif lang == "java":
+                    elif lang in ("java", "scala"):
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
                     elif lang in ("python", "embedded_python"):
                         # #10711/#10712: `sys.exit()`, or `done = threading.Event(); done.set()`

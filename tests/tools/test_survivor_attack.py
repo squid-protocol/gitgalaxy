@@ -2858,3 +2858,97 @@ def test_standalone_entry_is_not_settled_on_any_doubt_11664():
     assert _standalone(called) != "standalone-entry"
     for kind in ("batch", "cics", None):
         assert _standalone(kind=kind) != "standalone-entry"
+
+
+# ---- group-typing glue (#10822 made --groups the default): pack_/unpack_ helpers and typed starting values ----------
+GLUE = '''public class GlueService {
+    private static final byte[] IMAGE_s_G = Base64.getDecoder().decode(String.join("",
+        "ICAgICAgICAgICAgICAgICAgICA="));
+    private final Storage s_G = new Storage(IMAGE_s_G.length);
+    private String f2_G_A;  // G-A PIC X(04)
+    private String f3_G_B;  // G-B PIC X(04)
+    private BigDecimal f4_G_N;  // G-N PIC 9(02)
+
+    private void initialState() {
+        System.arraycopy(IMAGE_s_G, 0, s_G.bytes, 0, IMAGE_s_G.length);
+        f2_G_A = "    ";
+    }
+
+    private Field pack_f1_G() {
+        Cobol.putText(Field.alphanumeric(s_G, 0, 4, false), f2_G_A, CS);
+        Cobol.putText(Field.alphanumeric(s_G, 4, 4, false), f3_G_B, CS);
+        Cobol.store(Field.zoned(s_G, 8, 2, 0, false, false, false), f4_G_N, false, CS);
+        Cobol.putText(Field.alphanumeric(s_G, 10, 4, false), f2_G_A, CS);
+        return f1_G;
+    }
+
+    private void unpack_f1_G() {
+        f2_G_A = Cobol.text(Field.alphanumeric(s_G, 0, 4, false), CS);
+        f3_G_B = Cobol.text(Field.alphanumeric(s_G, 4, 4, false), CS);
+    }
+}
+'''
+
+
+def _glue_mutant(before: str, after: str) -> dict:
+    line = next(i for i, ln in enumerate(GLUE.splitlines(), 1) if ln.strip() == before.strip())
+    return {"line": line, "before": before, "after": after}
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "settled"),
+    [
+        # longer text write, the spill (byte 4) rewritten by the next statement: nothing can see it
+        ("Cobol.putText(Field.alphanumeric(s_G, 0, 4, false), f2_G_A, CS);",
+         "Cobol.putText(Field.alphanumeric(s_G, 0, 5, false), f2_G_A, CS);", True),
+        # a spill over the zoned item that the next statement rewrites
+        ("Cobol.putText(Field.alphanumeric(s_G, 4, 4, false), f3_G_B, CS);",
+         "Cobol.putText(Field.alphanumeric(s_G, 4, 6, false), f3_G_B, CS);", True),
+        # the spill reaches past what the later statements write (bytes 14-15): seen
+        ("Cobol.putText(Field.alphanumeric(s_G, 10, 4, false), f2_G_A, CS);",
+         "Cobol.putText(Field.alphanumeric(s_G, 10, 6, false), f2_G_A, CS);", False),
+        # moved, not longer: its own bytes change
+        ("Cobol.putText(Field.alphanumeric(s_G, 0, 4, false), f2_G_A, CS);",
+         "Cobol.putText(Field.alphanumeric(s_G, 1, 4, false), f2_G_A, CS);", False),
+        # a zoned write made longer shifts its digits: never this fact
+        ("Cobol.store(Field.zoned(s_G, 8, 2, 0, false, false, false), f4_G_N, false, CS);",
+         "Cobol.store(Field.zoned(s_G, 8, 3, 0, false, false, false), f4_G_N, false, CS);", False),
+    ],
+)
+def test_a_longer_pack_write_whose_spill_the_same_helper_rewrites_is_unobservable(before, after, settled):
+    fact = sa.pack_neighbor_overwrite(GLUE, sa.methods(GLUE), _glue_mutant(before, after))
+    assert bool(fact) is settled
+    if settled:
+        assert fact["result"] == "solver-unobservable"
+
+
+def test_a_longer_pack_write_past_the_storage_end_is_seen():
+    """The image is 20 bytes: a write reaching byte 20 fails at run time, which a test sees."""
+    old, new = "Field.alphanumeric(s_G, 10, 4, false), f2_G_A", "Field.alphanumeric(s_G, 16, 4, false), f2_G_A"
+    text = GLUE.replace(old, new)
+    m = {"before": "Cobol.putText(Field.alphanumeric(s_G, 16, 4, false), f2_G_A, CS);",
+         "after": "Cobol.putText(Field.alphanumeric(s_G, 16, 5, false), f2_G_A, CS);"}
+    m["line"] = next(i for i, ln in enumerate(text.splitlines(), 1) if ln.strip() == m["before"])
+    assert sa.pack_neighbor_overwrite(text, sa.methods(text), m) is None
+
+
+def test_glue_item_names_the_item_record_and_group_of_each_glue_line():
+    pack = _glue_mutant("Cobol.putText(Field.alphanumeric(s_G, 4, 4, false), f3_G_B, CS);", "/* DEL */")
+    unpack = _glue_mutant("f3_G_B = Cobol.text(Field.alphanumeric(s_G, 4, 4, false), CS);", "/* DEL */")
+    init = _glue_mutant('f2_G_A = "    ";', 'f2_G_A = "X   ";')
+    assert sa.glue_item(GLUE, pack) == ("G-B", "G", "G")
+    assert sa.glue_item(GLUE, unpack) == ("G-B", "G", "G")
+    assert sa.glue_item(GLUE, init) == ("G-A", "G", None)
+    assert sa.glue_item(GLUE, {**init, "line": init["line"] + 1}) is None  # moved: other code
+
+
+def test_glue_of_an_unread_item_is_settled_only_when_its_helper_cannot_run():
+    unpack = _glue_mutant("f3_G_B = Cobol.text(Field.alphanumeric(s_G, 4, 4, false), CS);", "/* DEL */")
+    pack = _glue_mutant("Cobol.putText(Field.alphanumeric(s_G, 4, 4, false), f3_G_B, CS);", "/* DEL */")
+    init = _glue_mutant('f2_G_A = "    ";', 'f2_G_A = "X   ";')
+    assert sa.glue_unread_fact(GLUE, unpack, {("G", "G-B")})["result"] == "solver-unread"
+    assert sa.glue_unread_fact(GLUE, init, {("G", "G-A")})["result"] == "solver-unread"
+    assert sa.glue_unread_fact(GLUE, unpack, {("G", "G-A")}) is None  # another item unread
+    # a pack line also needs its group unread: a used group runs the helper, and the write lands in bytes it shows
+    assert sa.glue_unread_fact(GLUE, pack, {("G", "G-B")}) is None
+    assert sa.glue_unread_fact(GLUE, pack, {("G", "G-B"), ("G", "G")})["result"] == "solver-unread"

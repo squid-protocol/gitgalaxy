@@ -21,6 +21,7 @@
    "writer": "gemini-4-neon-high",
    "found": 102,
    "total": 120,
+   "pr": 12348,
    "rules_sha": "c8366c3d48",
    "set_sha256": "75f1c2f0b74396eed17b3ba03ca96f28823cbe1308e9452a184bc8ee6e09f070",
    "note": "plants only; 47 of 48 lookalikes left alone, the false hit and the 18 misses are xfail cases. set_sha256 is of the two writer cases.json files concatenated (a then b); the sets were read and scored before the V2 inventory was committed"

@@ -40,6 +40,7 @@ import re
 from collections import deque
 from typing import Any
 
+from gitgalaxy.core import agc_executive
 from gitgalaxy.core.call_resolver import CONFIDENT_RESOLUTIONS
 from gitgalaxy.core.graph_engine import GraphIndex, WorkBudget, WorkBudgetExceeded
 
@@ -54,6 +55,11 @@ SURRENDER_SIGNALS: tuple[str, ...] = (
     "io",
 )
 
+# Apollo AGC assembly masks interrupts instead of taking a lock and yields by calling its Executive, so its lock
+# scope and yield points come from `agc_executive`, not from the patterns below.
+AGC_LANG = "agc_assembly"
+YIELD_CALL = "yield_call"
+
 # Latency-hazard signals inside a critical section (sleep or blocking/network I/O).
 HAZARD_SLEEP_SIGNALS: tuple[str, ...] = ("thread_sleeps",)
 HAZARD_NETWORK_IO_SIGNALS: tuple[str, ...] = ("io", "ipc_rpc_bridges")
@@ -64,6 +70,11 @@ DEFAULT_WORK_BUDGET = 2_000_000
 TOP_K = 20
 
 # Caveats carried in every repo summary / audit report.
+AGC_MASK_CAVEAT = (
+    "AGC assembly: a critical section is code run with interrupts masked (INHINT to RELINT), read in source order. "
+    "Its reach stops at the first routine that lifts the mask or yields. A task the Waitlist starts also runs with "
+    "interrupts masked; that is not counted here."
+)
 LOCK_SCOPE_CAVEAT = (
     "Lock scope from regex is approximate: block-scoped guards (with, defer Unlock, "
     "synchronized, C# lock, RAII guards) are tracked as 'scoped', straight-line "
@@ -382,13 +393,42 @@ def analyze_lock_scope(
     }
 
 
+def _agc_scope_info(func_code: str) -> dict[str, Any] | None:
+    """The lock scope of an AGC routine, plus the calls (`yield_calls`) that may hand the processor to another job."""
+    masked = agc_executive.masked_regions(func_code)
+    yields = agc_executive.surrender_points(func_code)
+    schedules = sorted({r.target for r in agc_executive.executive_requests(func_code) if r.target})
+    # INHINT is one switch for the whole machine, not a lock that nests: a RELINT anywhere lifts it, and so does
+    # handing over to another job.
+    unmasks = bool(yields) or "RELINT" in func_code
+    if masked is None and not unmasks and not schedules:
+        return None
+    info: dict[str, Any] = {
+        "confidence": "non_acquiring",
+        "mechanism": "non_acquiring",
+        "locked_calls": [],
+        "direct_hazards": [],
+        "yield_calls": yields,
+        "schedules": schedules,
+        "unmasks": unmasks,
+    }
+    if masked is not None:
+        info["confidence"] = "paired_linear" if masked.straight_line else "unresolved"
+        info["mechanism"] = "interrupts_masked"
+        info["locked_calls"] = masked.calls
+    return info
+
+
 def annotate_function_lock_scopes(
     lang_id: str,
     code_stream: str,
     functions: list[dict[str, Any]],
     rules: dict[str, Any] | None = None,
 ) -> None:
-    """Attach `lock_scope_info` to every function in *functions* that has `sync_locks > 0`."""
+    """Attach `lock_scope_info` to every function in *functions* that has `sync_locks > 0`.
+
+    An AGC routine also gets it when it calls something that yields (`yield_calls`), masked or not.
+    """
     if not functions or not code_stream:
         return
     stream_len = len(code_stream)
@@ -396,7 +436,8 @@ def annotate_function_lock_scopes(
         if not isinstance(func, dict) or func.get("is_synthetic_slice"):
             continue
         hv = func.get("hit_vector")
-        if not isinstance(hv, dict) or (hv.get("sync_locks", 0) or 0) <= 0:
+        is_agc = lang_id == AGC_LANG
+        if not is_agc and (not isinstance(hv, dict) or (hv.get("sync_locks", 0) or 0) <= 0):
             continue
         start_idx = func.get("start_idx")
         end_idx = func.get("end_idx")
@@ -405,6 +446,11 @@ def annotate_function_lock_scopes(
         if start_idx < 0 or end_idx <= start_idx or start_idx >= stream_len:
             continue
         func_code = code_stream[start_idx : min(end_idx, stream_len)]
+        if is_agc:
+            info = _agc_scope_info(func_code)
+            if info is not None:
+                func["lock_scope_info"] = info
+            continue
         calls_out = [str(c) for c in (func.get("calls_out_to") or ()) if isinstance(c, str)]
         func["lock_scope_info"] = analyze_lock_scope(lang_id, func_code, calls_out, rules=rules)
 
@@ -507,12 +553,14 @@ def compute_yield_topology(
     nodes: list[str] = []
     node_meta: list[FunctionKey] = []
     is_real: list[bool] = []
+    is_agc: list[bool] = []
     node_hv: list[dict[str, Any]] = []
     node_lock_info: list[dict[str, Any] | None] = []
     seen_nodes: set[str] = set()
 
     for f in parsed_files or ():
         path = str(f.get("path") or "")
+        agc_file = f.get("lang_id") == AGC_LANG
         for func in f.get("functions") or ():
             if not isinstance(func, dict):
                 continue
@@ -525,6 +573,7 @@ def compute_yield_topology(
             nodes.append(nid_str)
             node_meta.append((path, name, line))
             is_real.append(not bool(func.get("is_synthetic_slice")))
+            is_agc.append(agc_file)
             hv = func.get("hit_vector")
             node_hv.append(hv if isinstance(hv, dict) else {})
             lsi = func.get("lock_scope_info")
@@ -551,7 +600,8 @@ def compute_yield_topology(
         src_id = node_id_map.get(src_str)
         if src_id is None:
             continue
-        if res == "ambiguous":
+        # An AGC name resolves inside its own program, so one that names no routine is a jump through a memory cell.
+        if res == "ambiguous" or (res == "external" and is_agc[src_id]):
             ambiguous_out[src_id] += 1
             ambiguous_total += 1
             continue
@@ -561,8 +611,10 @@ def compute_yield_topology(
         dst_id = node_id_map.get(dst_str)
         if dst_id is None or dst_id == src_id:
             continue
-        edges_dedup.setdefault((src_str, dst_str), None)
         callee = s.get("callee")
+        if is_agc[src_id] and callee in ((node_lock_info[src_id] or {}).get("schedules") or ()):
+            continue  # run later by the Waitlist or the Executive, not under this caller
+        edges_dedup.setdefault((src_str, dst_str), None)
         if isinstance(callee, str) and callee:
             edge_callees.setdefault((src_id, dst_id), set()).add(callee)
 
@@ -578,6 +630,8 @@ def compute_yield_topology(
     surrender_kinds: list[tuple[str, ...]] = [()] * n
     is_surrender: list[bool] = [False] * n
     surrender_by_kind: dict[str, int] = dict.fromkeys(SURRENDER_SIGNALS, 0)
+    if any(is_agc):
+        surrender_by_kind[YIELD_CALL] = 0
 
     lock_holders: list[tuple[int, str, str, set[str] | None, list[str]]] = []
     lock_holders_by_conf: dict[str, int] = {
@@ -629,6 +683,9 @@ def compute_yield_topology(
             if (hv.get(sig, 0) or 0) > 0:
                 kinds.append(sig)
                 surrender_by_kind[sig] += 1
+        if lsi is not None and lsi.get("yield_calls"):
+            kinds.append(YIELD_CALL)
+            surrender_by_kind[YIELD_CALL] += 1
         if kinds:
             is_surrender[v] = True
             surrender_kinds[v] = tuple(kinds)
@@ -745,6 +802,9 @@ def compute_yield_topology(
         if conf in ("scoped", "paired_linear"):
             scoped_seed_nodes.update(seeds)
 
+    # A masked stretch ends inside the first routine it reaches that lifts the mask, so its reach stops there.
+    ends_mask = [is_agc[v] and bool((node_lock_info[v] or {}).get("unmasks")) for v in range(n)]
+
     def _multi_forward_bfs(seeds: set[int]) -> list[bool]:
         visited = [False] * n
         dq: deque[int] = deque()
@@ -754,6 +814,8 @@ def compute_yield_topology(
                 dq.append(s_node)
         while dq:
             u = dq.popleft()
+            if ends_mask[u]:
+                continue
             for e in range(out_offsets[u], out_offsets[u + 1]):
                 w = out_targets[e]
                 if not visited[w]:
@@ -809,7 +871,8 @@ def compute_yield_topology(
                     max_d = du
                 ambig_in_reach += ambiguous_out[u]
                 if is_real[u]:
-                    h_kinds = _hazard_kinds_for_hv(node_hv[u])
+                    # AGC has neither hazard: sleeping lifts the mask, and `io` is a write to a hardware channel.
+                    h_kinds = [] if is_agc[u] else _hazard_kinds_for_hv(node_hv[u])
                     if h_kinds:
                         hazards_raw.append(
                             {
@@ -821,6 +884,8 @@ def compute_yield_topology(
                                 "mechanism": mech,
                             }
                         )
+                if ends_mask[u]:
+                    continue
                 deg = out_offsets[u + 1] - out_offsets[u]
                 budget.charge(deg + 1)
                 for e in range(out_offsets[u], out_offsets[u + 1]):
@@ -982,7 +1047,7 @@ def compute_yield_topology(
         "widest_critical_section_reaches": widest_reaches_raw[:TOP_K],
         "critical_section_hazards": hazards_raw[:TOP_K],
         "largest_yield_free_regions": yf_regions_raw[:TOP_K],
-        "caveats": [LOCK_SCOPE_CAVEAT, AMBIGUOUS_DISPATCH_CAVEAT],
+        "caveats": [LOCK_SCOPE_CAVEAT, AMBIGUOUS_DISPATCH_CAVEAT, *([AGC_MASK_CAVEAT] if any(is_agc) else [])],
     }
 
     return per_func_flags, repo_summary

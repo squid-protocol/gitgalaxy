@@ -567,29 +567,26 @@
   {
    "id": "d75810276d",
    "op": "DEL",
-   "line": 120,
+   "line": 139,
    "before": "initialState();",
    "after": "/* initialState(); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 120: auxiliary return value or error framing is not asserted by the harness."
+   "verdict": "unreachable",
+   "reason": "deleting initialState() in runProgram: EPSNBRVL has PROCEDURE DIVISION USING EPS-NUMBER-VALIDATION and EPSCMORT CALLs it with that item (handleCall). A run of it with no caller gives the USING item no storage, so no COBOL run enters runProgram.",
+   "tried": [
+    "standalone-entry"
+   ]
   },
   {
-   "id": "1eea14cb07",
-   "op": "CON",
-   "line": 123,
-   "before": "perform(0, 2);",
-   "after": "perform(1, 2);",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 123: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "c6974c4106",
+   "id": "44f23438ed",
    "op": "DEL",
-   "line": 123,
-   "before": "perform(0, 2);",
-   "after": "/* perform(0, 2); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 123: auxiliary return value or error framing is not asserted by the harness."
+   "line": 140,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "deleting resetPerform() in runProgram: EPSNBRVL has PROCEDURE DIVISION USING EPS-NUMBER-VALIDATION and EPSCMORT CALLs it with that item (handleCall). A run of it with no caller gives the USING item no storage, so no COBOL run enters runProgram.",
+   "tried": [
+    "standalone-entry"
+   ]
   },
   {
    "id": "0fe6be744c",
@@ -601,6 +598,30 @@
    "reason": "runProgram performs EPSNBRVL from A000-MAINLINE; that paragraph leaves the program by GOBACK, so the last paragraph named for the range is never compared.",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1eea14cb07",
+   "op": "CON",
+   "line": 142,
+   "before": "perform(0, 2);",
+   "after": "perform(1, 2);",
+   "verdict": "unreachable",
+   "reason": "starting runProgram's perform range at paragraph 1: EPSNBRVL has PROCEDURE DIVISION USING EPS-NUMBER-VALIDATION and EPSCMORT CALLs it with that item (handleCall). A run of it with no caller gives the USING item no storage, so no COBOL run enters runProgram.",
+   "tried": [
+    "standalone-entry"
+   ]
+  },
+  {
+   "id": "c6974c4106",
+   "op": "DEL",
+   "line": 142,
+   "before": "perform(0, 2);",
+   "after": "/* perform(0, 2); */",
+   "verdict": "unreachable",
+   "reason": "deleting perform(0, 2) in runProgram: EPSNBRVL has PROCEDURE DIVISION USING EPS-NUMBER-VALIDATION and EPSCMORT CALLs it with that item (handleCall). A run of it with no caller gives the USING item no storage, so no COBOL run enters runProgram.",
+   "tried": [
+    "standalone-entry"
    ]
   },
   {

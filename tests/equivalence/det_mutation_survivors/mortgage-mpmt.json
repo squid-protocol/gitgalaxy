@@ -381,29 +381,26 @@
   {
    "id": "e389b4d4ab",
    "op": "DEL",
-   "line": 135,
+   "line": 151,
    "before": "initialState();",
    "after": "/* initialState(); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 135: auxiliary return value or error framing is not asserted by the harness."
+   "verdict": "unreachable",
+   "reason": "deleting initialState() in runProgram: EPSMPMT has PROCEDURE DIVISION USING EPSPDATA and EPSCSMRT CALLs it with that area (handleCall). A run of it with no caller gives the USING item no storage, so no COBOL run enters runProgram.",
+   "tried": [
+    "standalone-entry"
+   ]
   },
   {
-   "id": "54c6c25896",
+   "id": "d602335792",
    "op": "DEL",
-   "line": 138,
-   "before": "perform(0, 4);",
-   "after": "/* perform(0, 4); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 138: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "e58aa0de45",
-   "op": "CON",
-   "line": 138,
-   "before": "perform(0, 4);",
-   "after": "perform(1, 4);",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 138: auxiliary return value or error framing is not asserted by the harness."
+   "line": 152,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "deleting resetPerform() in runProgram: EPSMPMT has PROCEDURE DIVISION USING EPSPDATA and EPSCSMRT CALLs it with that area (handleCall). A run of it with no caller gives the USING item no storage, so no COBOL run enters runProgram.",
+   "tried": [
+    "standalone-entry"
+   ]
   },
   {
    "id": "43a1beb820",
@@ -415,6 +412,30 @@
    "reason": "A batch run of EPSMPMT enters at A000-MAINLINE, whose last statement is GOBACK; runProgram's range end (A999) can be moved and the program still leaves from the mainline.",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "54c6c25896",
+   "op": "DEL",
+   "line": 154,
+   "before": "perform(0, 4);",
+   "after": "/* perform(0, 4); */",
+   "verdict": "unreachable",
+   "reason": "deleting perform(0, 4) in runProgram: EPSMPMT has PROCEDURE DIVISION USING EPSPDATA and EPSCSMRT CALLs it with that area (handleCall). A run of it with no caller gives the USING item no storage, so no COBOL run enters runProgram.",
+   "tried": [
+    "standalone-entry"
+   ]
+  },
+  {
+   "id": "e58aa0de45",
+   "op": "CON",
+   "line": 154,
+   "before": "perform(0, 4);",
+   "after": "perform(1, 4);",
+   "verdict": "unreachable",
+   "reason": "starting runProgram's perform range at paragraph 1: EPSMPMT has PROCEDURE DIVISION USING EPSPDATA and EPSCSMRT CALLs it with that area (handleCall). A run of it with no caller gives the USING item no storage, so no COBOL run enters runProgram.",
+   "tried": [
+    "standalone-entry"
    ]
   },
   {

@@ -51,6 +51,7 @@ DEFINITION: dict[str, Any] = {
         r"#[^\n]*|//[^\n]*|/\*[\s\S]{0,20000}?\*/"
         r"|<<-?[ \t]*([A-Za-z_]\w{0,40})[ \t]*\r?\n[\s\S]{0,50000}?\r?\n[ \t]*\1(?![\w])"
         r'|"(?:[^"\\\n]|\\.){0,2000}"'
+        r'|(?P<open>\\")'
     ),
     "import_capture_multiline_only": True,
     "rules": {

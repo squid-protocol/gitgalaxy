@@ -452,7 +452,25 @@ The rules before this reading already passed the cell bar, so the disagreements 
 - **Nim open:** the implicit dereference of `p.field` through a `ref` or `ptr` has no token; `cast[...]` belongs to `safety_bypasses`.
 - **Zig open:** the implicit dereference of `p.field`; `@ptrFromInt` / `@intFromPtr` are counted by neither side; a `*name` inside a multiline
   string literal can still reach the rule (one function in the crucible).
-- Objective-C, Ada, Swift and the other languages have a `pointers` rule and no cell yet.
+
+## `pointers`: Ada and Swift (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Ada | every `access` (access types, anonymous `access T`, access-to-subprogram), `.all`, `'Access` / `'Unchecked_Access` / `'Unrestricted_Access`, `'Address`, `System.Address` | 1.0 / 0.988 (81 functions) |
+| Swift | the unsafe pointer types, `OpaquePointer`, `CVaListPointer`, `Unmanaged`; `.pointee`, `.baseAddress`, `.bindMemory`, `.assumingMemoryBound`, `.withMemoryRebound`; the standard library's `with...` calls that lend a pointer | `no-instances` (352 functions) |
+
+- **Ada (fixed):** only `is access`, `access all`, `access constant` and two attributes counted, so anonymous access types, `.all`,
+  `'Unrestricted_Access`, `'Address` and `System.Address` were missed.
+- **Swift (fixed):** a bare `&x` counted. It is an inout argument, a safe reference, and the pinned corpus had no other hit, so the
+  cell is now `no-instances`. The raw buffer pointers, the other members and the `with...` calls were missed.
+- **Ada open:** a bare `Address` after `use System;` is counted by neither side; `access` inside a string literal can reach the rule.
+- **Swift open:** `toOpaque()`, `ManagedBufferPointer`, a bare `pointee` / `baseAddress` inside a pointer's own extension, `&x` passed to a C
+  function, and project-defined `with...Unsafe...` wrappers are counted by neither side.
+- Objective-C and the other languages have a `pointers` rule and no cell yet. Objective-C needs a ruling first: `NSString *s` is pointer
+  syntax for an ARC-managed reference.
 
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 

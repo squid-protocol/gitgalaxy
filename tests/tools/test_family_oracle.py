@@ -591,7 +591,7 @@ def test_every_spec_lists_families_the_tool_can_score():
             "tcl",
         ):  # freeze and state mutation (#11125)
             extra = {"def_encapsulation"} if lang in ("apex", "objective-c", "solidity") else set()
-            extra |= {"state_pointers"} if lang in ("fortran", "nim") else set()
+            extra |= {"state_pointers"} if lang in ("ada", "fortran", "nim") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
         if lang == "zig":  # pointers only (#11125)
@@ -1119,13 +1119,15 @@ def test_cobol_pointer_rule_is_linear():
     assert_scales_linearly(lambda n: _POINTERS.findall("SET A B C " * n), 20000, 80000)
 
 
-# `pointers` for Fortran, Nim and Zig, and the rules the reading corrected (#11125)
-_PTR_LANGS = ("fortran", "nim", "zig")
+# `pointers` for Fortran, Nim, Zig, Ada and Swift, and the rules the reading corrected (#11125)
+_PTR_LANGS = ("fortran", "nim", "zig", "ada", "swift")
 _PTR_RULES = {lang: LANGUAGE_DEFINITIONS[lang]["rules"]["pointers"] for lang in _PTR_LANGS}
 _PTR_WRAP = {
     "fortran": "subroutine f(p, t)\n {}\nend subroutine f\n",
     "nim": "proc f(a: int) =\n  {}\n",
     "zig": "fn f(a: u8) void {{\n  {}\n}}\n",
+    "ada": "package body P is\n procedure f is\n {}\n end f;\nend P;\n",
+    "swift": "func f() {{\n  {}\n}}\n",
 }
 
 _PTR_SITES = {
@@ -1168,6 +1170,46 @@ _PTR_SITES = {
         "for (xs, ys) |x, *y| {}",
         "if (opt) |*v| {}",
     ],
+    # a declaration, then a statement, each in the declarative part or a `begin` block
+    "ada": [
+        "type P is access Integer; begin null;",
+        "type P is access all Integer; begin null;",
+        "type P is access constant Integer; begin null;",
+        "type P is not null access procedure (X : Integer); begin null;",
+        "Q : access Integer; begin null;",
+        "procedure g (X : not null access Integer); begin null;",
+        "function g return access Integer; begin null;",
+        "begin Q := X'Access;",
+        "begin Q := X'Unchecked_Access;",
+        "begin Q := X'Unrestricted_Access;",
+        "begin A := X'Address;",
+        "A : System.Address; begin null;",
+        "begin W.all := 1;",
+        "begin V.all (3) := 0;",
+    ],
+    "swift": [
+        "var p: UnsafePointer<Int>",
+        "var p: UnsafeMutablePointer<Int>",
+        "var p: UnsafeRawPointer",
+        "var p: UnsafeMutableRawBufferPointer",
+        "var p: Swift.UnsafeRawBufferPointer",
+        "var p: AutoreleasingUnsafeMutablePointer<Int>",
+        "var p: OpaquePointer",
+        "var p: CVaListPointer",
+        "var p: Unmanaged<A>",
+        "let p = UnsafeMutablePointer<Int>(q)",
+        "let v = p.pointee",
+        "let v = b.baseAddress",
+        "p.withMemoryRebound(to: Int.self) { $0 }",
+        "let q = r.bindMemory(to: Int.self, capacity: 1)",
+        "let q = r.assumingMemoryBound(to: Int.self)",
+        "withUnsafePointer(to: &x) { $0 }",
+        "Swift.withUnsafeMutablePointer(to: &x) { $0 }",
+        "a.withUnsafeMutableBytes { $0 }",
+        "s.withCString { $0 }",
+        "s.withUTF8 { $0 }",
+        "a.withContiguousStorageIfAvailable { $0 }",
+    ],
 }
 
 _PTR_LOOKALIKES = {
@@ -1202,6 +1244,25 @@ _PTR_LOOKALIKES = {
         "c &= b;",
         "if (x and y) {}",
         "for (items) |it| {}",
+    ],
+    "ada": [
+        "use all type Ada.Strings.Unbounded.String_Access; begin null;",
+        "B : Boolean := (for all I in A'Range => A (I) = 0); begin null;",
+        "B : Integer := All_Items; begin null;",
+        "Access_Count : Integer; begin null;",
+        "begin Address := 1;",
+        "begin N := X'Length;",
+    ],
+    "swift": [
+        "g(&x)",
+        "swap(&a, &b)",
+        "let v = a & b",
+        "await withUnsafeContinuation { $0 }",
+        "await withUnsafeThrowingContinuation { $0 }",
+        "withUnsafeCurrentTask { $0 }",
+        "func withUnsafeBytes() {}",
+        "let pointee = 1",
+        "var managedPointerCount = 0",
     ],
 }
 
@@ -1247,6 +1308,10 @@ def test_pointer_oracle_and_rule_refuse_every_lookalike(lang, statement):
         ("nim", "a["),
         ("zig", " *"),
         ("zig", "[*:a"),
+        ("ada", "'Unchecked_"),
+        ("ada", "System."),
+        ("swift", "withUnsafeMutable"),
+        ("swift", ".with"),
     ],
 )
 def test_the_pointer_rule_is_linear(lang, unit):

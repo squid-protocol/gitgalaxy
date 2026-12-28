@@ -516,10 +516,15 @@ DEFINITION: dict[str, Any] = {
             + r"]*"
         ),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
+        # #11125: a bare `&x` is an inout argument (a safe reference), not a site.
+        # The unsafe pointer types, the pointer members, and the `with...` calls that lend one.
         "pointers": re.compile(
-            r"\b(?:Unsafe(?:Mutable)?(?:Raw|Buffer)?Pointer|OpaquePointer|CVaListPointer|Unmanaged)\b|\.pointee\b|(?<=[=\s,(])&["
-            + ID_CONTINUE
-            + r"]+"
+            r"\b(?:Unsafe(?:Mutable)?(?:Raw)?(?:Buffer)?Pointer|AutoreleasingUnsafeMutablePointer|OpaquePointer"
+            r"|CVaListPointer|Unmanaged)\b"
+            r"|\.(?:pointee|baseAddress|withMemoryRebound|bindMemory|assumingMemoryBound)\b"
+            r"|(?<!func )\bwith(?:Unsafe(?:Mutable)?(?:Pointers?(?:To(?:Elements|Header))?|Bytes|BufferPointer)"
+            r"|UnsafeTemporaryAllocation|UnsafeFileSystemRepresentation|CString|UTF8"
+            r"|Contiguous(?:Mutable)?StorageIfAvailable)\b"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # BUG FIX: `\.allocate\(capacity:` ends on `:` (non-word), so a

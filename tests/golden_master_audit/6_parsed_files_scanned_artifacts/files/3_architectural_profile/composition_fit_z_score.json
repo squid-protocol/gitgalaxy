@@ -70,7 +70,7 @@
       "ada/alire/alire-origins.adb": -0.55,
       "ada/alire/alire-properties-configurations.adb": -0.232,
       "ada/alire/alire-publish.adb": -1.401,
-      "ada/alire/alire-releases.adb": -0.606,
+      "ada/alire/alire-releases.adb": -0.737,
       "ada/alire/alire-releases.ads": 0.196,
       "ada/alire/alire-roots-editable.adb": -0.903,
       "ada/alire/alire-roots.adb": -0.832,
@@ -87,7 +87,7 @@
       "ada/alire/alr-commands-init.adb": -0.232,
       "ada/alire/alr-commands-self_update.adb": 0.639,
       "ada/alire/alr-commands-show.adb": 0.505,
-      "ada/alire/alr-commands.adb": -1.491
+      "ada/alire/alr-commands.adb": -1.641
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": 0.562,

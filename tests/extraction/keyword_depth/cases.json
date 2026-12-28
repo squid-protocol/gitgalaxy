@@ -42596,5 +42596,27 @@
   "expected": 1,
   "code": "let span = global::tracer(\"ingest\").start(\"parse\");",
   "ruling": "owner 2026-12-27 (#12194)"
+ },
+ {
+  "id": "kotlin-telemetry-first-12",
+  "lang": "kotlin",
+  "family": "telemetry",
+  "set": "first",
+  "group": "metric",
+  "form": "trailing lambda record",
+  "expected": 1,
+  "code": "meterRegistry.timer(\"db.query\").record { repo.load(id) }",
+  "ruling": "owner 2026-12-27 (#12194)"
+ },
+ {
+  "id": "go-telemetry-first-20",
+  "lang": "go",
+  "family": "telemetry",
+  "set": "first",
+  "group": "metric",
+  "form": "call after a trailing dot",
+  "expected": 1,
+  "code": "queueDepth.WithLabelValues(shard).\n    Set(float64(n))",
+  "ruling": "owner 2026-12-27 (#12194)"
  }
 ]

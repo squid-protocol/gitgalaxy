@@ -76,12 +76,12 @@ _JVM_TELEMETRY = (
     # created (or looked up) and recorded to in one chain
     r"|\b\w{0,30}(?:[Rr]egistry|[Mm]eter)\.(?:counter|timer|summary)[ \t]*"
     + _JVM_ARGS
-    + r"\s{0,40}\.[ \t]*(?:increment|record|recordCallable)[ \t]*\("
+    + r"\s{0,40}\.[ \t]*(?:increment[ \t]*\(|(?:record|recordCallable)[ \t]*[({])"
     r"|\b(?:Counter|Timer|DistributionSummary)\.builder[ \t]*\([^;]{0,300}?\.register[ \t]*\([^()\n]{0,60}\)"
-    r"\s{0,40}\.[ \t]*(?:increment|record|recordCallable)[ \t]*\("
+    r"\s{0,40}\.[ \t]*(?:increment[ \t]*\(|(?:record|recordCallable)[ \t]*[({])"
     # a held instrument, known by its name
     r"|\b\w{0,30}(?:[Cc]ounter|COUNTER)\.(?:increment|add)[ \t]*\("
-    r"|\b\w{0,30}(?:[Tt]imer|TIMER|[Hh]istogram|HISTOGRAM|[Ss]ummary|SUMMARY)\.(?:record|recordCallable)[ \t]*\("
+    r"|\b\w{0,30}(?:[Tt]imer|TIMER|[Hh]istogram|HISTOGRAM|[Ss]ummary|SUMMARY)\.(?:record|recordCallable)[ \t]*[({]"
     r"|\.[ \t]*(?:spanBuilder|startSpan|startActiveSpan|recordException)[ \t]*\("
 )
 # memory_alloc (#12170, ruling 2026-12-27): an array with a dimension, a sized collection or builder, NIO buffers, Arrays.copyOf, a manual

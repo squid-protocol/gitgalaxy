@@ -702,7 +702,7 @@ DEFINITION: dict[str, Any] = {
             r"|\btrace\.(?:Log|Logf|NewTask|WithRegion|StartRegion)\b"
             r"|\bexpvar\.(?:Get|New(?:Int|Float|Map|String))[ \t]*\([^()\n]{0,80}\)(?:\.\(\*expvar\.\w{1,12}\))?"
             r"\.(?:Add|AddFloat|Set)[ \t]*\("
-            r"|\.WithLabelValues[ \t]*\((?:[^()]|\([^()]{0,60}\)){0,200}\)\."
+            r"|\.WithLabelValues[ \t]*\((?:[^()]|\([^()]{0,60}\)){0,200}\)\.\s{0,40}"
             r"(?:Inc|Dec|Add|Sub|Set|SetToCurrentTime|Observe|AddWithExemplar|ObserveWithExemplar)[ \t]*\("
             r"|\.SetToCurrentTime[ \t]*\([ \t]*\)"
             r"|\.(?:Add|Record)[ \t]*\([ \t]*ctx\b"

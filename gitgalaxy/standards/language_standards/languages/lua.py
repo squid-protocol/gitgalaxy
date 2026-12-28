@@ -257,11 +257,12 @@ DEFINITION: dict[str, Any] = {
             r"\b(__index|__newindex|__call|__add|__sub|__mul|__div|__mod|__pow|__unm|__idiv|__band|__bor|__bxor|__bnot|__shl|__shr|__concat|__len|__eq|__lt|__le|__gc|__close|__mode)\b"
         ),
         # 24. import (Dependency Inclusions)
+        # `loadfile("x.lua")` reads the file as `dofile` does (#10716).
         # #9474: a protected loader call (`pcall(require, 'x')`, `xpcall(dofile, handler, 'x')`) binds the unit too.
         # #3641: possessive blanks around the optional `(`: linear, same matches
         "import": re.compile(
-            r"\b(?:require|dofile)\b[ \t\n]*+\(?[ \t\n]*+['\"]"
-            r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]",
+            r"\b(?:require|dofile|loadfile)\b[ \t\n]*+\(?[ \t\n]*+['\"]"
+            r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile|loadfile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]",
             re.M,
         ),
         # #3641: possessive blanks around the optional `(`: linear, same matches
@@ -290,7 +291,10 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:require(?:(?<![.:]require)|(?<=\.\.require)|(?<=(?<![\w.:])_G\.require)|(?<=(?<![\w.:])_ENV\.require))"
             r"|dofile(?:(?<![.:]dofile)|(?<=\.\.dofile)|(?<=(?<![\w.:])_G\.dofile)|(?<=(?<![\w.:])_ENV\.dofile)))"
             r"[ \t\n]*+\(?[ \t\n]*+['\"]([^'\"]+)['\"]"
-            r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]([^'\"]+)['\"]",
+            # #10716: `loadfile("x.lua")` compiles that file. A literal that is only the head of a
+            # concatenation (`loadfile("a/" .. name)`) names no file.
+            r"|(?<![\w.:])(?:(?:_G|_ENV)\.)?loadfile[ \t\n]*+\(?[ \t\n]*+['\"]([^'\"]+)['\"](?![ \t\n]*+\.\.)"
+            r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile|loadfile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]([^'\"]+)['\"]",
             re.M,
         ),
         # 25. ownership: Authorship metadata in comments.

@@ -20,6 +20,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | 2026-12-27 | first | gemini-4-neon-high | 42/75 (56%) | - | 12307 |
 | 2026-12-27 | hidden | gemini-4-neon-high | 33/41 (80%) | 17/41 (41%) | 12314 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 24/27 (88%) | 11/27 (40%) | 12347 |
+| 2026-12-28 | hidden | gemini-4-neon-high | 24/27 (88%) | 15/27 (55%) | 12387 |
 
 ## Cells
 
@@ -45,13 +46,13 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 11 | 0 | 7 | 4 | 2 |
+| go | 1 | V4 | 11 | 12 | 15 | 8 | 0 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V3 | 9 | 0 | 5 | 4 | 1 |
+| java | 1 | V4 | 9 | 13 | 14 | 8 | 1 |
 | javascript | 1 | V4 | 8 | 9 | 9 | 8 | 2 |
 | jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -73,7 +74,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V4 | 8 | 8 | 8 | 8 | 0 |
-| rust | 1 | V3 | 13 | 0 | 9 | 4 | 2 |
+| rust | 1 | V4 | 13 | 14 | 19 | 8 | 1 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -93,7 +94,8 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | assert | . | . | 1 | . | 1 | . | . | 1 | 2 | . | 1 | . |
 | assertion | 2 | 1 | . | . | . | . | . | 1 | . | . | . | 2 |
-| cast | 4 | 7 | 3 | . | . | . | 3 | . | 2 | . | . | 6 |
+| bounds | . | . | . | . | . | . | . | . | . | . | 1 | . |
+| cast | 4 | 7 | 3 | 3 | 2 | . | 3 | . | 2 | . | 2 | 6 |
 | catch | . | 1 | . | . | . | . | 2 | 3 | 1 | 2 | . | 1 |
 | check | . | . | . | . | . | . | . | . | . | 1 | . | . |
 | checked | . | . | 1 | 2 | 1 | 1 | . | . | 1 | . | . | . |
@@ -102,25 +104,26 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | conversion | . | . | . | . | . | . | . | 1 | . | . | . | . |
 | declaration | 1 | 1 | . | 1 | . | 1 | 1 | . | 1 | . | . | . |
 | error | 2 | 3 | 2 | . | . | 5 | . | . | . | . | . | 2 |
-| escape | . | 1 | 2 | . | . | . | 1 | . | 2 | 2 | . | 2 |
+| escape | . | 1 | 2 | . | 1 | . | 1 | . | 2 | 2 | . | 2 |
 | guard | . | . | . | . | . | . | 1 | . | 2 | . | . | . |
 | handling | . | . | 1 | 1 | 1 | 2 | . | . | 1 | . | 2 | . |
-| memory | . | . | 2 | . | . | . | 1 | 1 | 1 | . | . | 2 |
+| memory | . | . | 2 | 4 | 3 | . | 1 | 1 | 1 | . | 2 | 2 |
 | navigation | . | . | 1 | . | . | 1 | 1 | 1 | . | 1 | . | 1 |
 | negation | 1 | . | 1 | . | . | 1 | . | . | . | 1 | . | 1 |
 | overflow | . | . | 1 | . | . | . | . | . | . | . | . | . |
 | pointer | 1 | 1 | . | . | . | . | . | . | . | . | . | . |
+| reflection | . | . | . | 1 | 1 | . | . | . | . | . | . | . |
 | reinterpretation | 5 | 4 | 3 | 3 | 1 | 1 | . | . | 2 | . | 1 | 4 |
 | rescue | . | . | . | . | . | . | . | . | . | 2 | . | . |
 | safe | . | . | 1 | . | 1 | . | . | . | . | . | 1 | . |
 | safecast | . | . | . | . | . | . | 1 | . | . | . | . | . |
 | safenav | . | . | . | . | . | . | 1 | 1 | . | 1 | . | . |
 | suppress | . | . | . | . | . | . | 1 | 4 | 3 | 1 | . | . |
-| suppression | 2 | 2 | 2 | 1 | 1 | 3 | 1 | 2 | 3 | . | 1 | . |
-| swallow | . | 1 | 1 | 1 | 1 | 2 | 2 | 4 | 4 | 4 | 1 | 1 |
+| suppression | 2 | 2 | 2 | 1 | 2 | 3 | 1 | 2 | 3 | . | 2 | . |
+| swallow | . | 1 | 1 | 5 | 3 | 2 | 2 | 4 | 4 | 4 | 2 | 1 |
 | unchecked | . | . | 1 | . | . | . | . | . | . | . | . | . |
-| unsafe | . | . | 1 | 1 | 1 | . | . | . | . | . | 3 | . |
-| unwrap | . | . | 3 | 1 | 1 | . | 3 | . | . | 1 | 3 | 5 |
+| unsafe | . | . | 1 | 1 | 1 | . | . | . | . | . | 4 | . |
+| unwrap | . | . | 3 | 1 | 4 | . | 3 | . | . | 1 | 9 | 5 |
 
 ## Forms
 
@@ -215,17 +218,29 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `go-safety_bypasses-first-01` | first | unwrap | unchecked single-value type assertion | missed |
+| `go-safety_bypasses-first-01` | first | unwrap | unchecked single-value type assertion | counted |
 | `go-safety_bypasses-first-02` | first | reinterpretation | unsafe.Pointer raw pointer conversion | counted |
 | `go-safety_bypasses-first-03` | first | reinterpretation | unsafe.Slice raw memory slice | counted |
 | `go-safety_bypasses-first-04` | first | reinterpretation | unsafe.String raw memory string | counted |
 | `go-safety_bypasses-first-05` | first | unsafe | unsafe.Add pointer arithmetic | counted |
 | `go-safety_bypasses-first-06` | first | swallow | blank identifier swallowed error | counted |
-| `go-safety_bypasses-first-07` | first | suppression | nolint directive suppression | missed |
+| `go-safety_bypasses-first-07` | first | suppression | nolint directive suppression | counted |
 | `go-safety_bypasses-first-08` | first | checked | comma-ok checked type assertion | left alone |
 | `go-safety_bypasses-first-09` | first | handling | error check returning wrapped error | left alone |
 | `go-safety_bypasses-first-10` | first | checked | type switch safe narrowing | left alone |
 | `go-safety_bypasses-first-11` | first | declaration | typed variable declaration without bypass | left alone |
+| `go-safety_bypasses-holdout-01` | holdout | cast | unchecked type assertion | counted |
+| `go-safety_bypasses-holdout-02` | holdout | swallow | discarded error return | counted |
+| `go-safety_bypasses-holdout-03` | holdout | swallow | ignored recover call | counted |
+| `go-safety_bypasses-holdout-04` | holdout | memory | unsafe.Pointer reinterpretation | counted |
+| `go-safety_bypasses-holdout-05` | holdout | memory | unsafe.Add pointer arithmetic | counted |
+| `go-safety_bypasses-holdout-06` | holdout | memory | unsafe.Slice unchecked slice | counted |
+| `go-safety_bypasses-holdout-07` | holdout | memory | unsafe.String zero-copy alias | counted |
+| `go-safety_bypasses-holdout-08` | holdout | reflection | reflect UnsafePointer escape | counted |
+| `go-safety_bypasses-holdout-09` | holdout | cast | comma-ok safe type assertion | left alone |
+| `go-safety_bypasses-holdout-10` | holdout | swallow | range loop blank index | left alone |
+| `go-safety_bypasses-holdout-11` | holdout | swallow | recover with logging | left alone |
+| `go-safety_bypasses-holdout-12` | holdout | cast | numeric widening conversion | left alone |
 
 ### java
 
@@ -235,11 +250,24 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-safety_bypasses-first-02` | first | swallow | empty catch swallowed exception | counted |
 | `java-safety_bypasses-first-03` | first | suppression | SuppressWarnings compiler suppression | counted |
 | `java-safety_bypasses-first-04` | first | unsafe | sun.misc.Unsafe escape hatch | counted |
-| `java-safety_bypasses-first-05` | first | reinterpretation | MemorySegment.reinterpret raw memory | missed |
+| `java-safety_bypasses-first-05` | first | reinterpretation | MemorySegment.reinterpret raw memory | counted |
 | `java-safety_bypasses-first-06` | first | handling | catch logging error | left alone |
 | `java-safety_bypasses-first-07` | first | checked | instanceof checked pattern match | left alone |
 | `java-safety_bypasses-first-08` | first | safe | Optional.orElse safe fallback | left alone |
 | `java-safety_bypasses-first-09` | first | assert | comment-free ordinary assertion | left alone |
+| `java-safety_bypasses-holdout-01` | holdout | unwrap | Optional.get forced unwrap | counted |
+| `java-safety_bypasses-holdout-02` | holdout | cast | unchecked generic cast | counted |
+| `java-safety_bypasses-holdout-03` | holdout | escape | raw generic type | missed |
+| `java-safety_bypasses-holdout-04` | holdout | swallow | empty catch block | counted |
+| `java-safety_bypasses-holdout-05` | holdout | suppression | SuppressWarnings annotation | counted |
+| `java-safety_bypasses-holdout-06` | holdout | reflection | reflection setAccessible bypass | counted |
+| `java-safety_bypasses-holdout-07` | holdout | memory | Unsafe raw memory read | counted |
+| `java-safety_bypasses-holdout-08` | holdout | memory | Unsafe allocateInstance bypass | counted |
+| `java-safety_bypasses-holdout-09` | holdout | memory | MemorySegment reinterpret | counted |
+| `java-safety_bypasses-holdout-10` | holdout | unwrap | Optional.orElse default value | left alone |
+| `java-safety_bypasses-holdout-11` | holdout | cast | instanceof pattern safe cast | left alone |
+| `java-safety_bypasses-holdout-12` | holdout | swallow | catch block with logging | left alone |
+| `java-safety_bypasses-holdout-13` | holdout | unwrap | requireNonNull precondition | left alone |
 
 ### javascript
 
@@ -373,12 +401,26 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-safety_bypasses-first-05` | first | reinterpretation | std::mem::transmute raw reinterpretation | counted |
 | `rust-safety_bypasses-first-06` | first | unsafe | MaybeUninit::assume_init bypass | counted |
 | `rust-safety_bypasses-first-07` | first | unsafe | slice::get_unchecked bounds bypass | counted |
-| `rust-safety_bypasses-first-08` | first | suppression | allow attribute lint suppression | missed |
-| `rust-safety_bypasses-first-09` | first | swallow | let underscore swallowed Result | missed |
+| `rust-safety_bypasses-first-08` | first | suppression | allow attribute lint suppression | counted |
+| `rust-safety_bypasses-first-09` | first | swallow | let underscore swallowed Result | counted |
 | `rust-safety_bypasses-first-10` | first | safe | unwrap_or safe fallback | left alone |
 | `rust-safety_bypasses-first-11` | first | handling | question mark error propagation | left alone |
 | `rust-safety_bypasses-first-12` | first | handling | if let Err logging | left alone |
 | `rust-safety_bypasses-first-13` | first | assert | comment-free ordinary assertion | left alone |
+| `rust-safety_bypasses-holdout-01` | holdout | unwrap | Option or Result unwrap | counted |
+| `rust-safety_bypasses-holdout-02` | holdout | unwrap | Result expect unwrap | counted |
+| `rust-safety_bypasses-holdout-03` | holdout | unwrap | unchecked unwrap | counted |
+| `rust-safety_bypasses-holdout-04` | holdout | unsafe | unsafe block | counted |
+| `rust-safety_bypasses-holdout-05` | holdout | memory | mem::transmute reinterpretation | counted |
+| `rust-safety_bypasses-holdout-06` | holdout | bounds | unchecked slice indexing | counted |
+| `rust-safety_bypasses-holdout-07` | holdout | memory | unchecked UTF-8 conversion | counted |
+| `rust-safety_bypasses-holdout-08` | holdout | cast | raw pointer reinterpret cast | missed |
+| `rust-safety_bypasses-holdout-09` | holdout | swallow | discarded Result via let _ | counted |
+| `rust-safety_bypasses-holdout-10` | holdout | suppression | allow lint attribute | counted |
+| `rust-safety_bypasses-holdout-11` | holdout | unwrap | unwrap_or default value | left alone |
+| `rust-safety_bypasses-holdout-12` | holdout | unwrap | explicit panic macro | left alone |
+| `rust-safety_bypasses-holdout-13` | holdout | cast | numeric widening cast | left alone |
+| `rust-safety_bypasses-holdout-14` | holdout | unwrap | if let optional binding | left alone |
 
 ### swift
 

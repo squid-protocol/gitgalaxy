@@ -2053,7 +2053,7 @@
       "groovy/spock_smoke_specs/MisspelledFixtureMethods.groovy": 3.551,
       "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": 3.612,
       "groovy/spock_smoke_specs/NameClashes.groovy": 4.319,
-      "groovy/spock_smoke_specs/RecorderScope.groovy": 4.989,
+      "groovy/spock_smoke_specs/RecorderScope.groovy": 4.903,
       "groovy/spock_smoke_specs/SetupBlocks.groovy": 3.743,
       "groovy/spock_smoke_specs/SharedFields.groovy": 3.355,
       "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": 5.44

@@ -2053,7 +2053,7 @@
       "groovy/spock_smoke_specs/MisspelledFixtureMethods.groovy": 0,
       "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": 0,
       "groovy/spock_smoke_specs/NameClashes.groovy": 0,
-      "groovy/spock_smoke_specs/RecorderScope.groovy": 1,
+      "groovy/spock_smoke_specs/RecorderScope.groovy": 0,
       "groovy/spock_smoke_specs/SetupBlocks.groovy": 0,
       "groovy/spock_smoke_specs/SharedFields.groovy": 0,
       "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": 0

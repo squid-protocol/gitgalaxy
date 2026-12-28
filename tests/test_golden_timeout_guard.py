@@ -128,3 +128,14 @@ def test_the_workers_fuse_reason_is_a_timeout_exclusion():
     reason = "Unparsable (Structural Saturation / Global Regex Timeout)"  # galaxyscope.py's TIMEOUT FAILSAFE
     entry = {"Path": "css/bootstrap.rtl.css", "Diagnostic Reason": reason}
     assert guard.timeout_exclusions({QUEUE: [entry]}) == [("css/bootstrap.rtl.css", reason)]
+
+
+@pytest.mark.parametrize(("raw", "want"), [(None, 60), ("", 60), ("180", 180), ("0", 60), ("-5", 60), ("ten", 60)])
+def test_the_fuse_is_60_seconds_unless_a_positive_whole_number_is_set(monkeypatch, raw, want):  # #12359
+    from gitgalaxy import galaxyscope
+
+    if raw is None:
+        monkeypatch.delenv("GITGALAXY_FILE_FUSE_S", raising=False)
+    else:
+        monkeypatch.setenv("GITGALAXY_FILE_FUSE_S", raw)
+    assert galaxyscope.file_fuse_seconds() == want

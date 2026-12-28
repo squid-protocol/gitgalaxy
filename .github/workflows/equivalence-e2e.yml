@@ -35,6 +35,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}  # a later merge must not cancel the run that checks the earlier one
 
+env:
+  # #12360: a checkout whose fetch stalled for 15 minutes used up a shard's timeout. git now drops a transfer under
+  # 1000 bytes/s for 60 s, and actions/checkout tries again.
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   plan:
     if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled()) }}  # #5104: draft PRs skip heavy CI
@@ -129,6 +135,11 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+
+      # #12360: 50000 (equivalence_db2.PORT) is in the ephemeral range, so another test's outgoing connection could hold it
+      # when the proof starts Db2. Reserved, the kernel hands it to nobody who does not ask for it by number.
+      - name: Reserve the Db2 port
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=50000
 
       # #7002: a shard's Db2-backed proof (cbsa-updacc) starts the Db2 container; its cold icr.io pull timed out on main.
       # Same cache entry and background load as the db2 job (main saves it), so the harness finds the image on the host

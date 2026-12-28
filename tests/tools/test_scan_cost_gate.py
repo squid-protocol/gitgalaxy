@@ -54,6 +54,40 @@ def test_a_newly_dropped_file_fails_and_is_final():
     assert v["new_drops"] == ["a.js"] and not gate.timing_only(v)
 
 
+def test_the_gate_scans_with_a_longer_fuse_than_the_product(monkeypatch, tmp_path):  # #12359
+    from gitgalaxy import galaxyscope
+
+    assert galaxyscope.FILE_FUSE_S == gate.PRODUCT_FUSE_S
+    seen = {}
+
+    def scan(cmd, **kw):
+        seen.update(kw["env"])
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(gate.subprocess, "run", scan)
+    gate.measure(tmp_path, tmp_path, history=False)
+    monkeypatch.setenv("GITGALAXY_FILE_FUSE_S", seen["GITGALAXY_FILE_FUSE_S"])
+    assert galaxyscope.file_fuse_seconds() == gate.FUSE_S == 180
+
+
+def test_a_file_at_the_products_fuse_is_a_warning_not_a_failure():  # #12359: checker.ts on a slow runner
+    v = gate.judge(_run(700.0, {"checker.ts": _ok(59.0)}), _run(702.0, {"checker.ts": _ok(61.0)}))
+    assert v["fails"] == [] and any("checker.ts 59s->61s" in w for w in v["warns"])
+    assert gate.judge(_run(700.0, {"checker.ts": _ok(61.0)}), _run(700.0, {"checker.ts": _ok(61.0)}))["warns"] == []
+
+
+def test_a_runner_that_slows_down_after_the_first_scan_is_not_a_regression():  # #12359: 550 s -> 680 s, a no-op change
+    base, head = gate.merge_min([_run(550.0), _run(682.0)]), gate.merge_min([_run(680.0), _run(681.0)])
+    assert head["cpu_s"] / base["cpu_s"] > gate.TOTAL_FAIL
+    assert gate.judge(base, head)["fails"] == []
+
+
+def test_a_real_whole_scan_regression_fails_in_every_round():
+    base = gate.merge_min([_run(550.0), _run(682.0), _run(680.0)])
+    head = gate.merge_min([_run(825.0), _run(818.0), _run(816.0)])  # 1.2x once the runner has slowed down
+    assert gate.judge(base, head)["fails"]
+
+
 def test_a_file_missing_from_head_fails():
     v = gate.judge(_run(5.0, {"a.js": _ok(0.5), "b.js": _ok(0.5)}), _run(5.0, {"a.js": _ok(0.5)}))
     assert any("missing from the head" in f for f in v["fails"]) and not gate.timing_only(v)

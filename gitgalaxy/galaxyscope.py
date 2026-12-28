@@ -269,13 +269,22 @@ class RegexFuseTimeout(BaseException):
     """
 
 
+FILE_FUSE_S = 60
+
+
+def file_fuse_seconds() -> int:
+    """Seconds one file may take before the failsafe drops it: 60, or a positive whole GITGALAXY_FILE_FUSE_S (#12359)."""
+    raw = os.environ.get("GITGALAXY_FILE_FUSE_S", "")
+    return int(raw) if raw.isascii() and raw.isdigit() and int(raw) > 0 else FILE_FUSE_S
+
+
 def execution_timeout_failsafe(_signum, _frame):
     """
     Hardware-level OS interrupt for Catastrophic Backtracking (ReDoS) protection.
 
     Registered via the Unix 'signal' library, this failsafe forcibly halts the worker
     process if a malformed file traps the regex engine in an exponential evaluation loop
-    for more than 60 seconds, preventing pipeline starvation.
+    for more than file_fuse_seconds(), preventing pipeline starvation.
     """
     raise RegexFuseTimeout("Structural Saturation (ReDoS Timeout)")
 
@@ -1907,7 +1916,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
 
         if is_posix:
             signal.signal(signal.SIGALRM, execution_timeout_failsafe)
-            signal.alarm(60)  # 60-second fuse for POSIX systems
+            signal.alarm(file_fuse_seconds())  # the fuse for POSIX systems
 
         try:
             # Phase 3: Linguistic Detector
@@ -2494,7 +2503,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 logic_data["regex_telemetry"][f"{lang_id}::Worker_Popularity_Tokens"] = t_end - t_token
 
         except (TimeoutError, RegexFuseTimeout):
-            logger.warning(f"TIMEOUT FAILSAFE: '{rel_path}' exceeded 60s. Relegating to Unparsable Artifacts.")
+            logger.warning(
+                f"TIMEOUT FAILSAFE: '{rel_path}' exceeded {file_fuse_seconds()}s. Relegating to Unparsable Artifacts."
+            )
             observation["status"] = "parser_bypass"
             observation["reason"] = "Unparsable (Structural Saturation / Global Regex Timeout)"
             observation["size_bytes"] = filter_res.get("size_bytes", 0)

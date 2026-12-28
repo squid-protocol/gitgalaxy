@@ -8,6 +8,7 @@ mode). See tests/core_engine/test_language_standards_strict.py's git history
 for the original single-file layout and section banners (Issue references, etc).
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -18,8 +19,10 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
 if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
+from _timing import assert_scales_linearly  # noqa: E402 # type: ignore
 
 # ==============================================================================
 # SOLIDITY: STRICT STRUCTURAL SIGNATURE COVERAGE (Issue #611)
@@ -346,3 +349,10 @@ def test_solidity_data_location_keyword_is_not_a_cast():
     casts = SOLIDITY_RULES["explicit_casts"]
     assert casts.search("uint256(x);")
     assert not casts.search("uint256 memory x;"), "explicit_casts incorrectly matched a memory location keyword"
+
+
+@pytest.mark.parametrize("unit", ['\\"', "\\'", '"\\', "'\\"])
+def test_solidity_import_literal_spans_are_linear_on_unclosed_quotes(unit):
+    """#10715: an unclosed quote is read once, not once again from every later quote."""
+    spans = re.compile(LANGUAGE_DEFINITIONS["solidity"]["import_skip_literal_spans"])
+    assert_scales_linearly(lambda n: list(spans.finditer(unit * n)), 20_000, 80_000)

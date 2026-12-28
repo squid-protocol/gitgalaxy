@@ -72,6 +72,11 @@ from gitgalaxy.core.source_text import parse_source_encoding, read_source, resol
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
 from gitgalaxy.core.template_holes import blank_import_text, import_view
+from gitgalaxy.core.temporal_verbs import (
+    extract_temporal_verbs,
+    map_cics_tasks_to_temporal_verbs,
+    map_job_flow_to_temporal_verbs,
+)
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
@@ -2255,6 +2260,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             special_names: list = []  # #3820: SPECIAL-NAMES CURRENCY / DECIMAL-POINT (cobol)
             compiler_options: list = []  # #3828: CBL / PROCESS card options (cobol)
             scarcity_bounds: list = []  # #11519: scarcity bounds (go, java, python, js/ts)
+            temporal_verbs: list = []  # #11521: language-neutral temporal verbs (cics, jcl, go)
             dispatch_role_sites: list = []  # #11520: guest/host/delegated evidence sites
 
             # 1. Extract raw file dependencies. An inert (static-asset) language
@@ -2431,6 +2437,22 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 except Exception:
                     logging.exception("Scarcity bounds extraction failed for language '%s'.", lang_id)
 
+            # #11521: language-neutral temporal verbs (defer, await_event, serialise, spawn_detached,
+            # collect, cancel, step_guard). Mapped losslessly from CICS/JCL rows; non-mainframe
+            # languages opt in via top-level `temporal_verbs_dialect` (never in `rules`, #2806).
+            if cics_tasks:
+                temporal_verbs.extend(map_cics_tasks_to_temporal_verbs(cics_tasks))
+            if job_flow:
+                temporal_verbs.extend(map_job_flow_to_temporal_verbs(job_flow))
+            temporal_dialect = lang_defs.get(lang_id, {}).get("temporal_verbs_dialect")
+            if temporal_dialect:
+                try:
+                    temporal_verbs.extend(extract_temporal_verbs(temporal_dialect, refraction["code_stream"]))
+                except Exception:
+                    logging.exception("Temporal verbs extraction failed for language '%s'.", lang_id)
+            if len(temporal_verbs) > 1:
+                temporal_verbs.sort(key=lambda r: int(r.get("line", 0) or 0))
+
             # #11520: guest-or-host dispatch role evidence sites across code languages.
             if not is_inert:
                 try:
@@ -2550,6 +2572,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             "compiler_options": compiler_options,
             # #11519: scarcity bounds -> scarcity_bound_data.
             "scarcity_bounds": scarcity_bounds,
+            # #11521: language-neutral temporal verbs -> temporal_verb_data.
+            "temporal_verbs": temporal_verbs,
             # #11520: guest/host/delegated evidence sites -> dispatch_role_data.
             "dispatch_role_sites": dispatch_role_sites,
             "popularity_hits": popularity_hits,

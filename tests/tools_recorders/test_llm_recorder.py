@@ -488,6 +488,7 @@ def test_fact_lines_table_drives_the_section(recorder):
         "special_names",
         "compiler_options",
         "scarcity_bounds",
+        "temporal_verbs",
         "dispatch_role_sites",
     }
 

@@ -91,6 +91,11 @@
 # Since #11519, scarcity bounds (scarcity_bound_data, per EngineFile.scarcity_bounds):
 # the numeric or symbolic bounds attached to pools, queues, timeouts, retries,
 # iteration caps and intervals (Go, Java, Python, JavaScript/TypeScript).
+# Since #11521, language-neutral temporal verbs (temporal_verb_data, per
+# EngineFile.temporal_verbs): the seven canonical verbs (defer, await_event,
+# serialise, spawn_detached, collect, cancel, step_guard) mapped losslessly
+# from CICS/JCL rows and extracted from Go, Python, Java, JS/TS, C/C++, C#,
+# Rust, and AGC assembly.
 # Since #11520, guest-or-host dispatch role evidence sites (dispatch_role_data,
 # per EngineFile.dispatch_role_sites): per-file host, delegated, and guest
 # dispatch-loop evidence sites for the time-management axis (#11518).
@@ -757,6 +762,22 @@ class EngineScarcityBound:
 
 
 @dataclass
+class EngineTemporalVerb:
+    """One language-neutral temporal verb (#11521), from `temporal_verb_data`:
+    canonical verb (defer / await_event / serialise / spawn_detached / collect /
+    cancel / step_guard), language-specific source_verb, optional target, pairing
+    token, timing expression, detail qualifier, and line number."""
+
+    verb: str
+    source_verb: str
+    target: str | None
+    token: str | None
+    timing: str | None
+    detail: str | None
+    line: int
+
+
+@dataclass
 class EngineDispatchRoleSite:
     """One guest/host/delegated dispatch-role evidence site (#11520), from `dispatch_role_data`."""
 
@@ -998,6 +1019,7 @@ class EngineFile:
     special_names: list = field(default_factory=list)  # EngineSpecialName, source order, #3820
     compiler_options: list = field(default_factory=list)  # EngineCompilerOption, source order, #3828
     scarcity_bounds: list = field(default_factory=list)  # EngineScarcityBound, source order, #11519
+    temporal_verbs: list = field(default_factory=list)  # EngineTemporalVerb, source order, #11521
     dispatch_role_sites: list = field(default_factory=list)  # EngineDispatchRoleSite, source order, #11520
     # #3490: symbolic maps generated from BMS source for COPY members no real
     # copybook answers (EngineFile, file_path `<bms>#<MAPSET>`); never in `files`.
@@ -7807,6 +7829,25 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             unit=row[4],
                             symbolic=bool(row[5]),
                             line=int(row[6] or 0),
+                        )
+                    )
+        # #11521: language-neutral temporal verbs (CICS/JCL mapped + Go extracted).
+        if _has_table(cur, "temporal_verb_data"):
+            for row in cur.execute(
+                "SELECT file_id, verb, source_verb, target, token, timing, detail, line_number "
+                "FROM temporal_verb_data WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, id",
+                (repo_name, commit_hash),
+            ):
+                if row[0] in by_id:
+                    by_id[row[0]].temporal_verbs.append(
+                        EngineTemporalVerb(
+                            verb=row[1] or "",
+                            source_verb=row[2] or "",
+                            target=row[3],
+                            token=row[4],
+                            timing=row[5],
+                            detail=row[6],
+                            line=int(row[7] or 0),
                         )
                     )
         # #11520: guest-or-host dispatch role evidence sites. A pre-#11520 database has none.

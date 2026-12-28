@@ -44,6 +44,7 @@ from gitgalaxy.core.fact_channels import (
     special_names,
     sql_statement,
     sql_table,
+    temporal_verb,
     transaction,
     uow_handler,
     vsam_define,
@@ -78,6 +79,7 @@ CHANNELS: tuple[FactChannel, ...] = (
     transaction.CHANNEL,
     copy_statement.CHANNEL,
     scarcity_bound.CHANNEL,
+    temporal_verb.CHANNEL,
     dispatch_role.CHANNEL,
 )
 

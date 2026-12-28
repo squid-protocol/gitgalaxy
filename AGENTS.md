@@ -41,6 +41,10 @@ GitGalaxy enforces a zero-tolerance policy against lossy reads (enforced by `tes
 
 The per-PR hand-written file cap (its number is in your launch prompt) is for **headless** agents only (churn workers, unattended sessions; it is data-driven from squid-bot's PR-size dashboard). If a person is working with you in the session (you are **headed**), there is **no file cap**: structure the PR for clarity. If no human has written to you, you are headless. Full rule: `.claude/rules/pr-file-cap.md`.
 
+# PR ownership (headed agents)
+
+If a person asks you to make a PR and merge it, or to take one over, the PR is yours until it merges: mark it ready, add `shepherd:merge` (again after every push), watch its checks across turns, fix every real failure and conflict, and confirm the merged SHA before reporting done. Never leave it sitting. Full rule: `.claude/rules/pr-ownership.md`.
+
 # Formatting Pipeline
 
 Before pushing code, always add `ruff format <files>` to your pre-commit pipeline to avoid failing the Ruff Audit CI checks. The strict zero-tolerance baseline will reject any code that `ruff` would reformat.

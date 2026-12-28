@@ -2850,7 +2850,7 @@
       "lua/cosmopolitan/fetch.lua": 8910.79,
       "lua/cosmopolitan/files.lua": 7856.73,
       "lua/cosmopolitan/finger.lua": 8395.68,
-      "lua/cosmopolitan/gc.lua": 7420.06,
+      "lua/cosmopolitan/gc.lua": 7420.04,
       "lua/cosmopolitan/gengc.lua": 8648.99,
       "lua/cosmopolitan/gensvg.lua": 7835.95,
       "lua/cosmopolitan/goto.lua": 8160.93,

@@ -472,9 +472,16 @@ DEFINITION: dict[str, Any] = {
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Actively bypasses type safety (unwraps and forced expectations).
+        # #12190: also a discarded `.ok();` statement, `let _ =` of a call or macro (not one that propagates with `?` or
+        # unwraps), an `allow` attribute, and `unsafe fn` / `unsafe extern` (never the function-pointer type).
         "safety_bypasses": re.compile(
-            r"\b(unwrap|expect|unwrap_err|unwrap_unchecked)\b"
-            r"|\bunsafe\b(?=[ \t\n]*(?:\{|impl\b))|\btransmute(?:_copy)?\b(?=[ \t]*(?:::<|\())|\bfrom_raw_parts(?:_mut)?[ \t]*\(|\b(?:unreachable_unchecked|from_utf8_unchecked|get_unchecked(?:_mut)?|assume_init)[ \t]*\("
+            r"(?<![^\n{;])[ \t]{0,80}(?![ \t]|(?:let|return|break)\b)(?:(?!\.unwrap|\.expect)[^=;\n{}]){0,160}?\.ok\(\)[ \t]*;"
+            r"|\blet[ \t]+_[ \t]*(?::[^=;\n]{1,60})?=(?![^;\n]{0,200}(?:\?;|\.(?:unwrap|expect)\())(?=[^;{}\n]{0,160}?[\w>]!?[(\[])"
+            r"|#!?\[\s{0,40}(?:cfg_attr\s*\([^\[\]]{0,120}?,\s{0,40})?allow\s*\("
+            r"|\bunsafe\b(?=[ \t\n]*(?:fn[ \t]+\w|extern\b(?![ \t]*(?:\"[^\"\n]{0,20}\"[ \t]*)?fn[ \t]*\()))"
+            r"|\b(unwrap|expect|unwrap_err|unwrap_unchecked)\b"
+            r"|\bunsafe\b(?=[ \t\n]*(?:\{|impl\b))|\btransmute(?:_copy)?\b(?=[ \t]*(?:::<|\())|\bfrom_raw_parts(?:_mut)?[ \t]*\(|\b(?:unreachable_unchecked|from_utf8_unchecked|get_unchecked(?:_mut)?|assume_init)[ \t]*\(",
+            re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process-killing commands. EXCLUDES TODO (debt) and println! (print_hits).

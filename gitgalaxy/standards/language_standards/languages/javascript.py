@@ -28,6 +28,16 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #12193: `fs.writeSync` to fd 1 / 2 is a console write (debug_prints), not file io.
+_JS_CONSOLE_FD = r"[ \t]*\([ \t]*(?:[12][ \t]*,|process\.std(?:out|err)\.fd\b)"
+# The call form only: a bare reference or `.bind` writes nothing; `groupEnd`, `clear` and `profile` write no text.
+_JS_DEBUG_PRINTS = (
+    r"\bconsole(?:\??\.(?:log|warn|error|dir|dirxml|trace|info|debug|table|group|groupCollapsed|count|countReset"
+    r"|time|timeLog|timeEnd|assert)|\[[ \t]*['\"`][^'\"`\n]*['\"`][ \t]*\])(?:\??\.(?:call|apply))?[ \t]*(?:\?\.[ \t]*)?\("
+    r"|\bprocess\.std(?:out|err)\.write[ \t]*\(|\bprocess\.emitWarning[ \t]*\("
+    r"|\bDeno\.std(?:out|err)\.write(?:Sync)?[ \t]*\(|\bfs\.writeSync" + _JS_CONSOLE_FD + ""
+)
+
 # #10124: `require` / `import` is the loader only when it is not the tail of another name. A member
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
 # spread (`...require(`) and the host's loader (`module.`, `window.`, `global.`, `globalThis.`, `System.import`).
@@ -494,7 +504,9 @@ DEFINITION: dict[str, Any] = {
             # C1: the facility names fire bare (`const web = fetch`). #9930: as the name of a facility, not as a PROPERTY of
             # another object: `o.fetch = null`, `this.fs`, `api.fetch(id)` name a member, not the facility (`window.fetch` /
             # `globalThis.fetch` / `self.fetch` are the facility reached through its global object and stay).
-            r"(?<![.$])\b(?:fetch|axios|fs)\b|\b(?:window|globalThis|self)\.fetch\b"
+            r"(?<![.$])\b(?!fs\.writeSync"
+            + _JS_CONSOLE_FD
+            + r")(?:fetch|axios|fs)\b|\b(?:window|globalThis|self)\.fetch\b"
             r"|\b(?:localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|child_process)\b"
             # #9837: a WebSocket connection and the beacon API are network I/O
             r"|\bnew\s+WebSocket\b|\bsendBeacon\s*\("
@@ -776,11 +788,7 @@ DEFINITION: dict[str, Any] = {
         # the Console API's whole output set: log, info, debug, warn, error, trace, dir, dirxml, table, group,
         # groupCollapsed, count, countReset, time, timeLog, timeEnd. Owner ruling 2026-12-02 (Q7): `process.stdout.write`
         # and `process.stderr.write` are the same console stream.
-        "debug_prints": re.compile(
-            r"\bconsole(?:\.(?:log|warn|error|dir|dirxml|trace|info|debug|table|group|groupCollapsed|count|countReset"
-            r"|time|timeLog|timeEnd)|\[[ \t]*['\"`][^'\"`\n]*['\"`][ \t]*\])(?:\.(?:call|apply))?[ \t]*\("
-            r"|\bprocess\.std(?:out|err)\.write[ \t]*\("
-        ),
+        "debug_prints": re.compile(_JS_DEBUG_PRINTS),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(_JS_CONVERSION_CALL),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)

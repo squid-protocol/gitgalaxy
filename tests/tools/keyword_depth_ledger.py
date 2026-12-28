@@ -278,6 +278,30 @@ def status_text(data: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def cells_text(
+    data: dict[str, Any],
+    level: int | None = None,
+    family: str | None = None,
+    lang: str | None = None,
+    wave: int | None = None,
+    at_least: bool = False,
+) -> str:
+    """One line per cell matching the filters: who is at which level. `level` is the reached level (`at_least`: that or higher)."""
+    lines = []
+    for name in data["order"]:
+        if family and name != family:
+            continue
+        for code in data["cells"][name]:
+            if (lang and code != lang) or (wave and wave_of(code, data["waves"]) != wave):
+                continue
+            reached = level_of(data, name, code)[0]
+            if level is not None and (reached < level if at_least else reached != level):
+                continue
+            lines.append(f"{name:<28} {code:<14} wave {wave_of(code, data['waves'])}  {cell_label(data, name, code)}")
+    lines.append(f"{len(lines)} cell(s)")
+    return "\n".join(lines)
+
+
 def rendered(data: dict[str, Any]) -> dict[Path, str]:
     """Every page the ledger renders, by path."""
     pages = {DOCS / "matrix.md": render_matrix(data), DOCS / "log.md": render_log(data)}

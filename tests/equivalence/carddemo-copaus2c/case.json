@@ -20,7 +20,9 @@
   "seed": "@case/seed.sql",
   "compare": [
    "CARDDEMO.AUTHFRDS"
-  ]
+  ],
+  "compare_sql": true,
+  "compare_sql_params": true
  },
  "commarea": {
   "segments": [

@@ -107,25 +107,6 @@
    ]
   },
   {
-   "id": "97b2e6ea08",
-   "op": "CON",
-   "line": 105,
-   "before": "private final Field f18_WS_AUTH_SSS = Field.alphanumeric(s_WS_VARIABLES, 36, 3, false);",
-   "after": "private final Field f18_WS_AUTH_SSS = Field.alphanumeric(s_WS_VARIABLES, 37, 3, false);",
-   "verdict": "harness-gap",
-   "reason": "separated only by how Db2 reads a blank inside the timestamp string ('SS ddd00' for 'SSddd000'); the Db2 LUW of the harness reads the same instant, only Db2 for z/OS (not available) could say whether it does otherwise, and neither leg records the bound host-variable text",
-   "tried": [
-    "dto-again-wide",
-    "dto-insert-fails",
-    "dto-merchant-name-tab",
-    "dto-new-negative",
-    "dto-no-status-or-message",
-    "dto-remove-wide",
-    "dto-update-fails",
-    "report-fraud-sss-007"
-   ]
-  },
-  {
    "id": "57e4765f26",
    "op": "CON",
    "line": 114,

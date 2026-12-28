@@ -439,6 +439,53 @@ def test_dto_raw_overlays_uncut_text_on_a_dto_entry_scenario_9630():
             ec.dto_raw_overlay(bad, ca, shape, fields)
 
 
+@pytest.mark.parametrize(
+    ("pic", "usage", "raw", "held", "java"),
+    [
+        ("9(3)", None, "1234", 234, 1234),
+        ("9(3)", "DISPLAY", "1007", "7", 1007),
+        ("S9(3)", "COMP-3", "-1234", "-234", -1234),
+        ("S9(10)V99", "COMP-3", "11234567890.12", "1234567890.12", 11234567890.12),
+        ("9(3)V99", "PACKED-DECIMAL", "1.239", "1.23", 1.239),
+    ],
+)
+def test_dto_raw_takes_a_number_its_picture_would_cut_11193(pic, usage, raw, held, java):
+    """#11193: a typed caller can hand the port a number wider than the PIC; the COBOL record holds the cut value."""
+    fields = [{"name": "CA-N", "pic": pic, "usage": usage}]
+    sc = {"name": "s", "dto_entry": True, "dto_raw": {"CA-N": raw}, "commarea": {"CA-N": held}}
+    assert ec.dto_raw_overlay(sc, {"caN": 0}, {"caN": "CA-N"}, fields) == {"caN": java}
+
+
+@pytest.mark.parametrize(
+    ("pic", "usage", "raw", "held"),
+    [
+        ("9(3)", None, "234", 234),  # already fits: nothing is cut
+        ("9(3)", None, "1234", 235),  # not what the record holds
+        ("9(3)", None, "1234", None),  # no record value
+        ("9(3)", None, 1234, 234),  # not text
+        ("9(3)", None, "12x4", 234),
+        ("9(3)", None, "-1234", 234),  # a sign the field cannot hold
+        ("S9(3)", None, "-1234", 234),
+        ("9(3)", "COMP", "1234", 234),  # binary: TRUNC decides
+        ("9(3)", "COMP-5", "1234", 234),
+        ("ZZ9", None, "1234", 234),  # edited
+        ("9(3)V9(17)", None, "1.000000000000000011", "1.00000000000000001"),  # not a double
+    ],
+)
+def test_dto_raw_refuses_any_other_number_11193(pic, usage, raw, held):
+    fields = [{"name": "CA-N", "pic": pic, "usage": usage}]
+    sc = {"name": "s", "dto_entry": True, "dto_raw": {"CA-N": raw}, "commarea": {"CA-N": held}}
+    with pytest.raises(ec.Unsupported, match="dto_raw"):
+        ec.dto_raw_overlay(sc, {"caN": 0}, {"caN": "CA-N"}, fields)
+
+
+def test_dto_raw_refuses_a_numeric_table_11193():
+    fields = [{"name": "CA-N", "pic": "9(3)", "usage": None}]
+    sc = {"name": "s", "dto_entry": True, "dto_raw": {"CA-N": "1234"}, "commarea": {"CA-N": 234}}
+    with pytest.raises(ec.Unsupported, match="dto_raw"):
+        ec.dto_raw_overlay(sc, {}, {"caN": ec.TableField("CA-N")}, fields)
+
+
 def test_plain_entry_asks_for_the_overload_with_no_bytes_9630():
     """#9630: `plain_entry` picks handleTransaction(transid, request). Absent is off; refused by name when it is not
     true, on a LINKed program, or beside bytes that overload cannot take. The Java never falls back."""

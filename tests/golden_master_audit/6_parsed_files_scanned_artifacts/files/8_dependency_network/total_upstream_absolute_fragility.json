@@ -1549,7 +1549,7 @@
       "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": 8
     },
     "dockerfile/moby/test_targets": {
-      "dockerfile/moby/test_targets/daemon.Dockerfile": 39,
+      "dockerfile/moby/test_targets/daemon.Dockerfile": 41,
       "dockerfile/moby/test_targets/generate-files.Dockerfile": 1,
       "dockerfile/moby/test_targets/syscall.Dockerfile": 0,
       "dockerfile/moby/test_targets/windows.Dockerfile": 0
@@ -2828,7 +2828,7 @@
       "lua/SOURCES.md": 0
     },
     "lua/cosmopolitan": {
-      "lua/cosmopolitan/all.lua": 30,
+      "lua/cosmopolitan/all.lua": 32,
       "lua/cosmopolitan/api.lua": 1,
       "lua/cosmopolitan/attrib.lua": 8,
       "lua/cosmopolitan/big.lua": 1,

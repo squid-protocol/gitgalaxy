@@ -1,7 +1,404 @@
 {
  "family": "panics_and_aborts",
  "child_issue": 12185,
- "taxonomy": null,
- "rounds": [],
- "cells": {}
+ "taxonomy": {
+  "date": "2026-12-27",
+  "by": "churn worker for #12185",
+  "groups": {
+   "raise": "a statement or call that throws or raises an exception or error, a rethrow included",
+   "panic": "a panic or fatal-error call that ends the program or unwinds it",
+   "unreachable": "a marker that fails unconditionally where control must not arrive or code is not written",
+   "process_exit": "a call or keyword that ends the process with an exit status",
+   "abort": "a call that aborts, terminates, halts or reverts without the normal exit path",
+   "test_fatal": "a test framework's unconditional call that stops the running test (ruling of 2026-12-11, #8863)"
+  }
+ },
+ "rounds": [
+  {
+   "id": "panics_and_aborts-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 58,
+   "total": 85,
+   "pr": 12326,
+   "rules_sha": "7dd80b9dcd",
+   "set_sha256": "9f5d8dc0c566c84f27ab4d9d87180437a64e0dc55e5932e5adf767d30802dd19",
+   "note": "Rules as on main, no rule change. 0 of 48 lookalikes counted. The answer files also hold two neighbouring families; only this family's items were scored and committed. Set hash is over the two whole answer files, joined."
+  }
+ ],
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.python.org/3/reference/simple_stmts.html",
+      "https://docs.python.org/3/library/sys.html",
+      "https://docs.python.org/3/library/os.html",
+      "https://docs.python.org/3/library/constants.html",
+      "https://docs.python.org/3/library/unittest.html",
+      "https://docs.pytest.org/en/stable/reference/reference.html"
+     ],
+     "forms": {
+      "raise": [
+       "raise"
+      ],
+      "process_exit": [
+       "sys.exit",
+       "os._exit",
+       "exit",
+       "quit"
+      ],
+      "abort": [
+       "os.abort"
+      ],
+      "test_fatal": [
+       "pytest.fail",
+       "self.fail"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/throw",
+      "https://nodejs.org/api/process.html",
+      "https://nodejs.org/api/assert.html"
+     ],
+     "forms": {
+      "raise": [
+       "throw"
+      ],
+      "process_exit": [
+       "process.exit"
+      ],
+      "abort": [
+       "process.abort"
+      ],
+      "test_fatal": [
+       "assert.fail"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.oracle.com/javase/tutorial/essential/exceptions/throwing.html",
+      "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html",
+      "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Runtime.html",
+      "https://junit.org/junit5/docs/current/api/org.junit.jupiter.api/org/junit/jupiter/api/Assertions.html"
+     ],
+     "forms": {
+      "raise": [
+       "throw"
+      ],
+      "process_exit": [
+       "System.exit"
+      ],
+      "abort": [
+       "halt"
+      ],
+      "test_fatal": [
+       "Assertions.fail",
+       "fail"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://pkg.go.dev/builtin",
+      "https://pkg.go.dev/os",
+      "https://pkg.go.dev/log",
+      "https://pkg.go.dev/testing",
+      "https://pkg.go.dev/runtime"
+     ],
+     "forms": {
+      "panic": [
+       "panic",
+       "log.Fatal",
+       "log.Fatalf",
+       "log.Fatalln",
+       "log.Panic",
+       "log.Panicf"
+      ],
+      "process_exit": [
+       "os.Exit"
+      ],
+      "abort": [
+       "runtime.Goexit"
+      ],
+      "test_fatal": [
+       "t.Fatal",
+       "t.Fatalf",
+       "t.FailNow",
+       "b.Fatal"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://doc.rust-lang.org/std/macro.panic.html",
+      "https://doc.rust-lang.org/std/macro.unreachable.html",
+      "https://doc.rust-lang.org/std/macro.todo.html",
+      "https://doc.rust-lang.org/std/macro.unimplemented.html",
+      "https://doc.rust-lang.org/std/process/index.html",
+      "https://doc.rust-lang.org/std/panic/fn.resume_unwind.html",
+      "https://doc.rust-lang.org/std/panic/fn.panic_any.html",
+      "https://doc.rust-lang.org/std/hint/fn.unreachable_unchecked.html"
+     ],
+     "forms": {
+      "panic": [
+       "panic!",
+       "panic_any",
+       "resume_unwind"
+      ],
+      "unreachable": [
+       "unreachable!",
+       "todo!",
+       "unimplemented!",
+       "unreachable_unchecked"
+      ],
+      "process_exit": [
+       "process::exit"
+      ],
+      "abort": [
+       "process::abort"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/exception-handling-statements",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.environment",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.exceptionservices.exceptiondispatchinfo"
+     ],
+     "forms": {
+      "raise": [
+       "throw",
+       "Throw"
+      ],
+      "process_exit": [
+       "Environment.Exit"
+      ],
+      "abort": [
+       "FailFast"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/throw",
+      "https://en.cppreference.com/w/cpp/error/rethrow_exception",
+      "https://en.cppreference.com/w/cpp/error/terminate",
+      "https://en.cppreference.com/w/cpp/utility/program/exit",
+      "https://en.cppreference.com/w/cpp/utility/program/quick_exit",
+      "https://en.cppreference.com/w/cpp/utility/program/abort",
+      "https://en.cppreference.com/w/cpp/utility/unreachable"
+     ],
+     "forms": {
+      "raise": [
+       "throw",
+       "std::rethrow_exception"
+      ],
+      "unreachable": [
+       "std::unreachable"
+      ],
+      "process_exit": [
+       "std::exit",
+       "std::quick_exit",
+       "std::_Exit"
+      ],
+      "abort": [
+       "std::abort",
+       "std::terminate"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/Kernel.html",
+      "https://docs.ruby-lang.org/en/master/Process.html"
+     ],
+     "forms": {
+      "raise": [
+       "raise",
+       "fail",
+       "throw"
+      ],
+      "process_exit": [
+       "exit",
+       "exit!",
+       "Process.exit"
+      ],
+      "abort": [
+       "abort"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://www.php.net/manual/en/class.exception.php",
+      "https://www.php.net/manual/en/function.exit.php",
+      "https://www.php.net/manual/en/function.die.php",
+      "https://www.php.net/manual/en/function.trigger-error.php"
+     ],
+     "forms": {
+      "raise": [
+       "throw"
+      ],
+      "panic": [
+       "trigger_error"
+      ],
+      "process_exit": [
+       "exit",
+       "die"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://kotlinlang.org/docs/exceptions.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.system/exit-process.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/error.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-t-o-d-o.html",
+      "https://kotlinlang.org/api/core/kotlin-test/kotlin.test/fail.html"
+     ],
+     "forms": {
+      "raise": [
+       "throw"
+      ],
+      "panic": [
+       "error"
+      ],
+      "unreachable": [
+       "TODO"
+      ],
+      "process_exit": [
+       "exitProcess"
+      ],
+      "test_fatal": [
+       "fail"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/ErrorHandling.md",
+      "https://man7.org/linux/man-pages/man3/exit.3.html",
+      "https://man7.org/linux/man-pages/man3/abort.3.html",
+      "https://developer.apple.com/documentation/swift/fatalerror(_:file:line:)",
+      "https://developer.apple.com/documentation/swift/preconditionfailure(_:file:line:)",
+      "https://developer.apple.com/documentation/swift/assertionfailure(_:file:line:)",
+      "https://developer.apple.com/documentation/xctest/xctfail(_:file:line:)"
+     ],
+     "forms": {
+      "raise": [
+       "throw"
+      ],
+      "panic": [
+       "fatalError"
+      ],
+      "unreachable": [
+       "preconditionFailure",
+       "assertionFailure"
+      ],
+      "process_exit": [
+       "exit"
+      ],
+      "abort": [
+       "abort"
+      ],
+      "test_fatal": [
+       "XCTFail"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/c/program/exit",
+      "https://en.cppreference.com/w/c/program/_Exit",
+      "https://en.cppreference.com/w/c/program/quick_exit",
+      "https://en.cppreference.com/w/c/program/abort",
+      "https://en.cppreference.com/w/c/program/unreachable",
+      "https://en.cppreference.com/w/c/program/longjmp",
+      "https://man7.org/linux/man-pages/man3/err.3.html",
+      "https://man7.org/linux/man-pages/man2/_exit.2.html"
+     ],
+     "forms": {
+      "panic": [
+       "err",
+       "errx"
+      ],
+      "unreachable": [
+       "unreachable"
+      ],
+      "process_exit": [
+       "exit",
+       "_exit",
+       "_Exit",
+       "quick_exit"
+      ],
+      "abort": [
+       "abort",
+       "longjmp"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

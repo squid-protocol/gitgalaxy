@@ -2,8 +2,12 @@ package __PACKAGE__.cobolrt.dli;
 
 import __PACKAGE__.cobolrt.Field;
 import __PACKAGE__.cobolrt.Storage;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -51,6 +55,7 @@ public final class DetDli {
         int seg;
         byte[] data;
         Node parent;
+        int at; // where it last sat among its parent's children (place)
         final List<Node> kids = new ArrayList<>();
     }
 
@@ -208,6 +213,7 @@ public final class DetDli {
             i++;
         }
         parent.kids.add(i, n);
+        n.at = i;
         n.parent = parent;
     }
 
@@ -288,39 +294,41 @@ public final class DetDli {
         if (!Files.exists(seed)) {
             return; // no seed: an empty database
         }
-        byte[] b = Files.readAllBytes(seed);
         Node[] last = new Node[SEGS.size()];
-        int i = 0;
-        while (i + 8 <= b.length) {
-            int s = findSeg(d, name8(b, i));
-            if (s < 0) {
-                throw refuse("a seed segment the DBD does not define");
-            }
-            Segm sg = SEGS.get(s);
-            if (i + 8 + sg.bytes > b.length) {
-                throw refuse("a truncated seed");
-            }
-            Node n = new Node();
-            n.seg = s;
-            n.data = Arrays.copyOfRange(b, i + 8, i + 8 + sg.bytes);
-            i += 8 + sg.bytes;
-            Node parent = sg.parent < 0 ? ROOTS.get(d) : last[sg.parent];
-            if (parent == null) {
-                throw refuse("a seed segment before its parent");
-            }
-            if (!parent.kids.isEmpty()) {
-                Node prev = parent.kids.get(parent.kids.size() - 1);
-                if (prev.seg > s
-                        || (prev.seg == s && sg.key >= 0 && keyCmp(prev, n.data, keyAt(n)) >= 0)) {
-                    throw refuse("a seed not in hierarchic sequence (twins in byte order of their keys)");
+        byte[] nm = new byte[8];
+        // #11193: read a segment at a time, so a seed past the 2 GB array limit loads
+        try (InputStream in = new BufferedInputStream(Files.newInputStream(seed), 1 << 16)) {
+            while (in.readNBytes(nm, 0, 8) == 8) {
+                int s = findSeg(d, name8(nm, 0));
+                if (s < 0) {
+                    throw refuse("a seed segment the DBD does not define");
                 }
-            }
-            n.parent = parent;
-            parent.kids.add(n);
-            last[s] = n;
-            for (int c = 0; c < SEGS.size(); c++) {
-                if (SEGS.get(c).db == d && SEGS.get(c).level > sg.level) {
-                    last[c] = null;
+                Segm sg = SEGS.get(s);
+                Node n = new Node();
+                n.seg = s;
+                n.data = new byte[sg.bytes];
+                if (in.readNBytes(n.data, 0, sg.bytes) != sg.bytes) {
+                    throw refuse("a truncated seed");
+                }
+                Node parent = sg.parent < 0 ? ROOTS.get(d) : last[sg.parent];
+                if (parent == null) {
+                    throw refuse("a seed segment before its parent");
+                }
+                if (!parent.kids.isEmpty()) {
+                    Node prev = parent.kids.get(parent.kids.size() - 1);
+                    if (prev.seg > s
+                            || (prev.seg == s && sg.key >= 0 && keyCmp(prev, n.data, keyAt(n)) >= 0)) {
+                        throw refuse("a seed not in hierarchic sequence (twins in byte order of their keys)");
+                    }
+                }
+                n.parent = parent;
+                n.at = parent.kids.size();
+                parent.kids.add(n);
+                last[s] = n;
+                for (int c = 0; c < SEGS.size(); c++) {
+                    if (SEGS.get(c).db == d && SEGS.get(c).level > sg.level) {
+                        last[c] = null;
+                    }
                 }
             }
         }
@@ -933,9 +941,11 @@ public final class DetDli {
         }
         try {
             for (int d = 0; d < DBS.size(); d++) {
-                ByteArrayOutputStream o = new ByteArrayOutputStream();
-                dump(o, ROOTS.get(d));
-                Files.write(Path.of(out).resolve(DBS.get(d) + ".out"), o.toByteArray());
+                // #11193: streamed, so a database past the 2 GB array limit is written
+                Path file = Path.of(out).resolve(DBS.get(d) + ".out");
+                try (OutputStream o = new BufferedOutputStream(Files.newOutputStream(file), 1 << 16)) {
+                    dump(o, ROOTS.get(d));
+                }
             }
             for (Pcb p : PCBS) { // #5233: each GSAM database, the records its PCB took
                 if (p.gsam) {
@@ -968,14 +978,14 @@ public final class DetDli {
         }
     }
 
-    private static void dump(ByteArrayOutputStream o, Node n) {
+    private static void dump(OutputStream o, Node n) throws IOException {
         for (Node c : n.kids) {
             byte[] nm = new byte[8];
             Arrays.fill(nm, (byte) ' ');
             byte[] t = SEGS.get(c.seg).name.getBytes(StandardCharsets.ISO_8859_1);
             System.arraycopy(t, 0, nm, 0, t.length);
-            o.writeBytes(nm);
-            o.writeBytes(c.data);
+            o.write(nm);
+            o.write(c.data);
             dump(o, c);
         }
     }
@@ -987,13 +997,21 @@ public final class DetDli {
         }
         while (n.parent != null) {
             List<Node> sib = n.parent.kids;
-            int i = sib.indexOf(n);
+            int i = place(sib, n);
             if (i + 1 < sib.size()) {
                 return sib.get(i + 1);
             }
             n = n.parent;
         }
         return null;
+    }
+
+    // #11193: a child's place among its siblings, searched again only when an ISRT or DLET moved it (-1: deleted)
+    private static int place(List<Node> sib, Node n) {
+        if (n.at < 0 || n.at >= sib.size() || sib.get(n.at) != n) {
+            n.at = sib.indexOf(n);
+        }
+        return n.at;
     }
 
     private static Node dbFirst(int d) {

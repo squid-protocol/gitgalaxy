@@ -65,6 +65,7 @@ typedef struct Node {
     int seg;
     unsigned char *data;
     struct Node *parent, *first, *next;
+    struct Node *tail; /* load_db only: the last child it appended */
 } Node;
 enum { POS_START, POS_AT, POS_UNKNOWN };
 enum { PAR_NONE, PAR_AT, PAR_UNKNOWN };
@@ -212,11 +213,7 @@ static void load_db(int d) {
         Node *parent = segs[s].parent < 0 ? &dbs[d].root : last[segs[s].parent];
         if (!parent) refuse("a seed segment before its parent");
         /* the seed must already be in hierarchic sequence: appended, it lands last among its parent's children */
-        Node *t = parent->first, *prev = NULL;
-        while (t) {
-            prev = t;
-            t = t->next;
-        }
+        Node *prev = parent->tail; /* #11193: kept, not walked to: a walk per segment made a large load quadratic */
         if (prev && (prev->seg > s || (prev->seg == s && segs[s].key >= 0 && key_cmp(prev, n->data + flds[segs[s].key].start - 1) >= 0)))
             refuse("a seed not in hierarchic sequence (twins in byte order of their keys)");
         n->parent = parent;
@@ -224,6 +221,7 @@ static void load_db(int d) {
             prev->next = n;
         else
             parent->first = n;
+        parent->tail = n;
         last[s] = n;
         for (int c = 0; c < nseg; c++)
             if (segs[c].db == d && segs[c].level > segs[s].level) last[c] = NULL;

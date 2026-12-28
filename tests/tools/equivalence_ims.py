@@ -43,10 +43,12 @@ documents the format); each side writes <DBD>.out, the database as the step left
 
 from __future__ import annotations
 
+import io
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
@@ -421,6 +423,48 @@ def _insert(
     entries.insert(at + 1, (-1 - len(entries), seg, bytes(data)))
 
 
+def _count_start(ins: dict[str, Any]) -> int:
+    """The number `count_up` starts at, the `times` statement checked."""
+    times, start = ins.get("times", 1), ins.get("fields", {}).get(ins.get("count_up"))
+    if not isinstance(times, int) or times < 1 or not isinstance(start, int):
+        raise Unsupported("ims_seed: `times` wants a positive number and `count_up` a field stated as a number")
+    return start
+
+
+def _write_run(
+    out: IO[bytes],
+    entries: list[tuple[int, str, bytes]],
+    ins: dict[str, Any],
+    case: dict[str, Any],
+    corpus: Path,
+    db: dict[str, Any],
+    sizes: dict[str, int],
+    enc: str,
+) -> None:
+    """#11193: a `times` + `count_up` run after the last record, written after `entries` without being held: the bytes
+    `_copies` would give. The first copy goes through `_insert`; only the counted field changes after it."""
+    start = _count_start(ins)
+    _insert(entries, {**ins, "like": ins.get("like", ins["after"])}, case, corpus, db, sizes, enc)
+    seg, first = entries[-1][1], entries[-1][2]
+    head = seg.ljust(8).encode("ascii")
+    out.write(b"".join(n.ljust(8).encode("ascii") + d for _, n, d in entries))
+    f = next((f for f in _layout(case, corpus, seg) or [] if f["name"] == ins["count_up"]))
+    key = next((k for k in next(s for s in db["segments"] if s["name"] == seg)["fields"] if k["seq"]), None)
+    lo, hi = (key["start"] - 1, key["start"] - 1 + key["bytes"]) if key else (0, 0)
+    data, at, sign = bytearray(first), slice(f["offset"], f["offset"] + f["bytes"]), common.sign_page(enc)
+    prev = first[lo:hi]
+    for value in range(start + 1, start + ins["times"]):
+        data[at] = equivalence_inputs.encode_field(value, f["pic"], f["usage"], f["bytes"], sign, enc)
+        if key:
+            now = bytes(data[lo:hi])
+            if now <= prev:
+                raise Unsupported(f"ims_seed: the {seg} sequence key {key['name']} would not stay unique and ascending "
+                                  f"at {ins['count_up']} {value}")  # fmt: skip
+            prev = now
+        out.write(head)
+        out.write(data)
+
+
 def _copies(entries: list[tuple[int, str, bytes]], ins: dict[str, Any]) -> Any:
     """#11193: one stated insert, or `"times": N, "count_up": F`: N of them in a row, field F one higher in each
     (N segments of one type without stating each). Read one at a time: a copy follows the one inserted before it."""
@@ -428,9 +472,7 @@ def _copies(entries: list[tuple[int, str, bytes]], ins: dict[str, Any]) -> Any:
     if times == 1 and field is None:
         yield ins
         return
-    start = ins.get("fields", {}).get(field)
-    if not isinstance(times, int) or times < 1 or not isinstance(start, int):
-        raise Unsupported("ims_seed: `times` wants a positive number and `count_up` a field stated as a number")
+    start = _count_start(ins)
     one = {**ins, "like": ins.get("like", ins["after"])}
     for i in range(times):
         yield {**one, "fields": {**ins["fields"], field: start + i}}
@@ -446,6 +488,14 @@ def check_seed_names(scenario: dict[str, Any] | None, dbds: dict[str, dict[str, 
 
 def seed(case: dict[str, Any], corpus: Path, name: str, db: dict[str, Any],
          scenario: dict[str, Any] | None = None) -> bytes:  # fmt: skip
+    """`write_seed`, held in memory."""
+    out = io.BytesIO()
+    write_seed(out, case, corpus, name, db, scenario)
+    return out.getvalue()
+
+
+def write_seed(out: IO[bytes], case: dict[str, Any], corpus: Path, name: str, db: dict[str, Any],
+               scenario: dict[str, Any] | None = None) -> None:  # fmt: skip
     """One database's seed, in the format both sides read (8-byte segment name, then its data). #6072: a scenario's
     `"ims_seed": {"<DBD>": {"insert": [{"after": N, "segment": S, "like": M, "fields": {...}}]}}` adds segments to an
     unload seed (N, M: unload record numbers, as `skip` counts them), for the task of that scenario only."""
@@ -454,7 +504,7 @@ def seed(case: dict[str, Any], corpus: Path, name: str, db: dict[str, Any],
     if not spec:
         if over:
             raise Unsupported(f"ims_seed: DBD {name} has no seed to add to")
-        return b""
+        return
     enc = common.data_encoding(case)
     sizes = {s["name"]: s["bytes"] for s in db["segments"]}
     if "left" in spec:  # a job case's earlier step left it (equivalence_job_ims.py): already in this format
@@ -467,8 +517,8 @@ def seed(case: dict[str, Any], corpus: Path, name: str, db: dict[str, Any],
             raise Unsupported(f"DBD {name}: what the earlier step left is not its segments ({e})") from e
         if not whole:
             raise Unsupported(f"DBD {name}: what the earlier step left ends inside a segment")
-        return left
-    out = bytearray()
+        out.write(left)
+        return
     if "unload" in spec:
         layouts: dict[str, list[dict[str, Any]]] = {}
         skip = set(spec.get("skip", []))  # record numbers left out (a root whose packed key is blank: GU would refuse)
@@ -484,12 +534,19 @@ def seed(case: dict[str, Any], corpus: Path, name: str, db: dict[str, Any],
                     raise Unsupported(f"segment {seg}: no copybook to lay its EBCDIC bytes out by (ims.segments)")
                 layouts[seg] = lay
             entries.append((n, seg, from_ebcdic(data[: sizes[seg]].ljust(sizes[seg], b"\x40"), layouts[seg], enc)))
-        for stated in (over or {}).get("insert", []):
+        inserts = (over or {}).get("insert", [])
+        for i, stated in enumerate(inserts):
+            # #11193: the last statement, a counted run after the last record: nothing can name its records, so they
+            # are written as they are made
+            if (i == len(inserts) - 1 and stated.get("times", 1) != 1 and "count_up" in stated
+                    and entries and stated["after"] == entries[-1][0]):  # fmt: skip
+                _write_run(out, entries, stated, case, corpus, {**db, "name": name}, sizes, enc)
+                return
             for ins in _copies(entries, stated):
                 _insert(entries, ins, case, corpus, {**db, "name": name}, sizes, enc)
         for _, seg, data in entries:
-            out += seg.ljust(8).encode("ascii") + data
-        return bytes(out)
+            out.write(seg.ljust(8).encode("ascii") + data)
+        return
     if over:
         raise Unsupported(f"ims_seed: DBD {name}'s seed is stated segments, not an unload: nothing to insert into")
     for s in spec["segments"]:
@@ -497,8 +554,7 @@ def seed(case: dict[str, Any], corpus: Path, name: str, db: dict[str, Any],
         data = bytes.fromhex(s["hex"]) if "hex" in s else common.text_bytes(s["text"], size, enc)
         if len(data) != size:
             raise Unsupported(f"seed segment {s['segment']}: {len(data)} bytes, BYTES={size}")
-        out += s["segment"].ljust(8).encode("ascii") + data
-    return bytes(out)
+        out.write(s["segment"].ljust(8).encode("ascii") + data)
 
 
 def config(dbds: dict[str, dict[str, Any]], pcbs: list[dict[str, Any]]) -> tuple[str, str]:
@@ -595,7 +651,8 @@ def stage(case: dict[str, Any], corpus: Path, source: str, dest: Path,
     for name, db in dbds.items():
         if db.get("gsam"):  # load mode: nothing to seed
             continue
-        (dest / f"seed.{name}").write_bytes(seed(case, corpus, name, db, scenario))
+        with (dest / f"seed.{name}").open("wb") as out:
+            write_seed(out, case, corpus, name, db, scenario)
     return pcbs
 
 
@@ -624,15 +681,18 @@ def cobol_driver(program_entry: str, pcbs: list[dict[str, Any]], io: bool = Fals
 
 def split(data: bytes, sizes: dict[str, int]) -> list[tuple[str, bytes]]:
     """A database file (seed or output) as [(segment, data)]."""
-    out, i = [], 0
+    return list(_walk(data, sizes))
+
+
+def _walk(data: bytes, sizes: dict[str, int]) -> Iterator[tuple[str, bytes]]:
+    i = 0
     while i + 8 <= len(data):
         name = data[i : i + 8].decode("ascii").rstrip()
         n = sizes.get(name)
         if n is None:
             raise ValueError(f"segment {name!r} at {i}: not in the DBD")
-        out.append((name, data[i + 8 : i + 8 + n]))
+        yield name, data[i + 8 : i + 8 + n]
         i += 8 + n
-    return out
 
 
 def diff_db(case: dict[str, Any], corpus: Path, name: str, cobol: bytes, java: bytes) -> dict[str, Any]:
@@ -642,6 +702,10 @@ def diff_db(case: dict[str, Any], corpus: Path, name: str, cobol: bytes, java: b
     if dbds[name].get("gsam"):
         return diff_gsam(case, corpus, name, dbds[name]["gsam"], cobol, java)
     sizes = {s["name"]: s["bytes"] for s in dbds[name]["segments"]}
+    # #11193: identical files (no COMP-5 side to reverse) are walked for their framing, never held as two lists
+    if cobol == java and "comp5_byte_order" not in common.declared_differences(case):
+        records = sum(1 for _ in _walk(cobol, sizes))
+        return {"records": records, "equal": records, "filler_differs": 0, "diffs": []}
     left, right = split(cobol, sizes), split(java, sizes)
     diffs: list[dict[str, Any]] = []
     enc = common.data_encoding(case)

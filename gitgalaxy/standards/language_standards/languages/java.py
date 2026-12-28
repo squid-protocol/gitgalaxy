@@ -129,7 +129,16 @@ _JVM_TEST_SKIPS = (
 )
 
 
+# #12190: IDE, Sonar and Checkstyle suppressions are comments, counted from the raw text; the other arms consume strings
+# and comments.
+_JAVA_RAW_SUPPRESSIONS = (
+    r"(?P<hit>(?://|/\*)[ \t]*+(?:noinspection\b|NOSONAR\b|CHECKSTYLE[:.][ \t]?OFF\b))[^\n]*"
+    r"|\"\"\"(?s:.*?)(?:\"\"\"|\Z)"
+    r"|\"(?:\\.|[^\"\\\n])*+\"?|'(?:\\.|[^'\\\n])*+'?|/\*(?s:.*?)(?:\*/|\Z)|//[^\n]*"
+)
+
 DEFINITION: dict[str, Any] = {
+    "raw_directive_rules": {"safety_bypasses": re.compile(_JAVA_RAW_SUPPRESSIONS)},
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
         "last_updated": "2026-02-18",
@@ -438,8 +447,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # #10796: a null comparison (`== null`, `!= null`, `null ==`) is the guard, not the bypass
+        # #12190: also an empty `catch` of any type (first, so a broad one counts once), a cast to a generic type or a type
+        # variable, `orElseThrow()` with no argument, `setAccessible(true)`, `@SafeVarargs` and `MemorySegment.reinterpret`.
         "safety_bypasses": re.compile(
-            r"(?<![=!]=)(?<![=!]= )\bnull\b(?![ \t]*[=!]=)|return\s+null(?![ \t]*[=!]=)|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
+            r"\bcatch\s*\([^()]{1,160}\)\s*\{\s*\}"
+            r"|\([A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>(?:\[\])*\)\s*(?!->)(?=[A-Za-z_$(])"
+            r"|(?<!\bif )(?<!\bif)(?<!\bwhile )\([A-Z](?:\[\])*\)\s*(?=[A-Za-z_$])"
+            r"|\.orElseThrow\s*\(\s*\)|\.setAccessible\s*\(\s*true\b|@SafeVarargs\b|\.reinterpret\s*\("
+            r"|(?<![=!]=)(?<![=!]= )\bnull\b(?![ \t]*[=!]=)|return\s+null(?![ \t]*[=!]=)|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
             r"|" + _JVM_UNSAFE_CALLS
         ),
         # 8. danger (High-Risk Execution / System Calls)

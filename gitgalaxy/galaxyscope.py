@@ -797,7 +797,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     `module_path_segments_group` (Ruby `File.join`) holds a list of quoted segments of one local path.
     `import_script_dir_expression` (PHP `__DIR__ . '/x.php'`, #10716) reads a concatenation as one token.
     `import_script_dir_groups` (PowerShell `Join-Path $PSScriptRoot 'x.ps1'`, #10716) names the groups holding a
-    literal path under the script's own directory.
+    literal path under the script's own directory; with `import_script_dir_words` (Tcl `file join`) the group
+    holds space-separated path parts.
     `imports_follow_macro_includes` (C family) reads `#include HDR` through this file's `#define HDR "x.h"`.
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
@@ -885,6 +886,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             continue
         under = next((match.group(g) for g in script_dir_groups if match.group(g)), None)
         if under:
+            if lang_def.get("import_script_dir_words"):  # Tcl `file join`: each word is one path part
+                under = "/".join(w.strip('"') for w in under.split())
             tokens.add("__DIR__/" + under.replace("\\", "/").lstrip("/"))
             continue
         if local_group and match.group(local_group):

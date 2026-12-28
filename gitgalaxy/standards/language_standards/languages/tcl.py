@@ -368,6 +368,10 @@ DEFINITION: dict[str, Any] = {
     # #10717: `set text {package require x}` holds data: a brace opened as the value of set/variable/lappend is text.
     "import_skip_after": r"\b(?:set|variable|lappend)[ \t]+\S{1,200}[ \t]+\Z",
     "import_target_langs": frozenset({"tcl"}),
+    # #10716: `source [file join [file dirname [info script]] lib x.tcl]`: the group holds the literal words
+    # joined onto the script's own directory, one path part each.
+    "import_script_dir_groups": ("dir_words",),
+    "import_script_dir_words": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3359 (contract C7): command position, minus the upper-case SQL keywords
@@ -577,7 +581,12 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         "_dependency_capture": re.compile(
-            r"(?:^[ \t]*|[;\[{][ \t]*)(?:package[ \t]+require|source|load)[ \t]+(?:-exact[ \t]+|-encoding[ \t]+\S+[ \t]+)?(?:\{?[\"']?)([^\"'\s#{}\[\];]+)",
+            r"(?:^[ \t]*|[;\[{][ \t]*)(?:package[ \t]+require|source|load)[ \t]+(?:-exact[ \t]+|-encoding[ \t]+\S+[ \t]+)?(?:\{?[\"']?)(?!-)([^\"'\s#{}\[\];]+)"
+            # #10716: only literal words; a `$var` word or another base directory is unknown and draws nothing.
+            r"|(?:^[ \t]*|[;\[{][ \t]*)source[ \t]+(?:-encoding[ \t]+\S+[ \t]+)?\[[ \t]*file[ \t]+join[ \t]+"
+            r"\[[ \t]*file[ \t]+dirname[ \t]+(?:\[[ \t]*info[ \t]+script[ \t]*\]"
+            r"|\[[ \t]*file[ \t]+normalize[ \t]+\[[ \t]*info[ \t]+script[ \t]*\][ \t]*\])[ \t]*\]"
+            r"""(?P<dir_words>(?:[ \t]+(?:[\w.+-][\w./+-]*|"[\w.+-][\w./+-]*")){1,8})[ \t]*\]""",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

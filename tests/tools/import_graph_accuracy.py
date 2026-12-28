@@ -137,7 +137,8 @@ RESOLUTION RULES (the language's, never the engine's)
               (suffix match), a bare name is a module (Name.psm1 / Name.psd1 anywhere). `using
               namespace|assembly` names no file; a `. $f` is dynamic.
   tcl         `source p`: a literal path against the file, else its literal tail by suffix
-              (`[file join $d a b.tcl]` -> a/b.tcl); a fully dynamic path is not scored.
+              (`[file join $d a b.tcl]` -> a/b.tcl; `[file dirname [info script]]` is the file's own directory);
+              a fully dynamic path is not scored.
               `package require X`: the files that `package provide X` (or a `X-1.0.tm` module), including a
               provide a plugin manager `eval`s into its child interpreter. A require the grammar loses (before
               a `;# comment`, or after a parse error) is read from command position in the text.
@@ -2399,12 +2400,17 @@ def _tcl_provides(group: Group) -> dict[str, set[str]]:
     return group._cache["tcl"]
 
 
+# the script's own directory, which a relative tail is already read against (#10716)
+_TCL_SCRIPT_DIR = re.compile(r"\[file\s+dirname\s+(?:\[file\s+normalize\s+\[info\s+script\]\]|\[info\s+script\])\]")
+
+
 def _tcl_source_tail(arg: Any, src: bytes, keep: list[str]) -> str | None:
     """The literal path a `source` argument spells: `x.tcl`, `$dir/x.tcl` -> `x.tcl`,
     `[file join $dir a b.tcl]` -> `a/b.tcl`. Fully dynamic (`$f`, `[lindex ...]`) -> None."""
     text = _text(arg, src).strip()
     first = keep[0] if keep else ""
     text = text[text.index(first) :] if first and first in text else text  # drop leading -options
+    text = _TCL_SCRIPT_DIR.sub("", text)
     if text.startswith("[") and text.endswith("]"):
         words = [w for w in re.findall(r"\S+", text[1:-1])[1:] if w.lower() != "join"]
         if not words:

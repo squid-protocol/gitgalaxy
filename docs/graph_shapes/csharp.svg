@@ -46,7 +46,7 @@
 <text class="axis" x="60" y="156.4" text-anchor="end">1,000,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">10,000,000</text>
-<rect x="64.0" y="150.4" width="9.2" height="131.6" rx="2" fill="#4f9be8"><title>call:selector+in-method: 1,384,083 uses in 31 repos (receiver-qualified-call); Supported; CALL-CS-002</title></rect>
+<rect x="64.0" y="150.4" width="9.2" height="131.6" rx="2" fill="#4f9be8"><title>call:selector+in-method: 1,384,083 uses in 31 repos (receiver-qualified-call); Supported; CALL-CS-002, CALL-CS-028, CALL-CS-030, CALL-CS-031, CALL-CS-032</title></rect>
 <rect x="75.2" y="154.9" width="9.2" height="127.1" rx="2" fill="#4f9be8"><title>call:name+in-method: 854,504 uses in 27 repos (bare-name-call); Supported; CALL-CS-001</title></rect>
 <rect x="86.3" y="165.9" width="9.2" height="116.1" rx="2" fill="#4f9be8"><title>call:new+in-method: 263,138 uses in 27 repos (constructor-call); Supported; CALL-CS-006</title></rect>
 <rect x="97.5" y="168.0" width="9.2" height="114.0" rx="2" fill="#4f9be8"><title>call:chained+in-method: 209,111 uses in 23 repos (chained-call); Supported; CALL-CS-005</title></rect>
@@ -76,7 +76,7 @@
 <rect x="365.1" y="196.0" width="9.2" height="86.0" rx="2" fill="#4f9be8"><title>call:new+in-method+qualified: 10,265 uses in 12 repos (constructor-call); Supported; CALL-CS-007</title></rect>
 <rect x="376.2" y="197.0" width="9.2" height="85.0" rx="2" fill="#4f9be8"><title>call:name+in-ctor: 9,273 uses in 16 repos (bare-name-call); Supported; CALL-CS-010</title></rect>
 <rect x="387.4" y="198.7" width="9.2" height="83.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-lambda: 7,674 uses in 9 repos (bare-name-call); Untested</title></rect>
-<rect x="398.5" y="199.5" width="9.2" height="82.5" rx="2" fill="#4f9be8"><title>call:selector+in-method+nullsafe: 7,089 uses in 10 repos (receiver-qualified-call); Supported; CALL-CS-008</title></rect>
+<rect x="398.5" y="199.5" width="9.2" height="82.5" rx="2" fill="#4f9be8"><title>call:selector+in-method+nullsafe: 7,089 uses in 10 repos (receiver-qualified-call); Supported; CALL-CS-008, CALL-CS-029</title></rect>
 <rect x="409.7" y="199.9" width="9.2" height="82.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-accessor: 6,746 uses in 12 repos (constructor-call); Untested</title></rect>
 <rect x="420.8" y="201.4" width="9.2" height="80.6" rx="2" fill="#4f9be8"><title>call:base+in-method: 5,786 uses in 13 repos (self-receiver-call); Supported; CALL-CS-004</title></rect>
 <rect x="431.9" y="202.0" width="9.2" height="80.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained: 5,403 uses in 10 repos (receiver-qualified-call); Untested</title></rect>

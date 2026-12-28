@@ -17,6 +17,7 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-27 | `io` | first | gemini-4-neon-high | 74/115 (64%) | - | c055f9b50e | 20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88 | 12316 |
 | 2026-12-27 | `memory_alloc` | first | gemini-4-neon-high | 36/110 (32%) | - | fbfc86785d | 27d10c99724afae4bf338f3317459bcdd7ffd893e8990688c510ba79f5940d3c | 12293 |
 | 2026-12-27 | `memory_alloc` | hidden | gemini-4-neon-high | 87/114 (76%) | 35/114 (30%) | 1da065070b | fd3e2f58f469d8194e67317312ac4081b0e8d869216bb238c14efa21d4ecb9b2 | 12293 |
+| 2026-12-27 | `panics_and_aborts` | first | gemini-4-neon-high | 58/85 (68%) | - | 7dd80b9dcd | 9f5d8dc0c566c84f27ab4d9d87180437a64e0dc55e5932e5adf767d30802dd19 | 12326 |
 | 2026-12-27 | `safety_bypasses` | first | gemini-4-neon-high | 42/75 (56%) | - | 017381bfe2 | 9f5d8dc0c566c84f27ab4d9d87180437a64e0dc55e5932e5adf767d30802dd19 | 12307 |
 | 2026-12-27 | `safety_bypasses` | hidden | gemini-4-neon-high | 33/41 (80%) | 17/41 (41%) | 97c4dd1b9a | 92af654c1fd157a82c83df24f9f5553ddb4551c6f1acaead72eb47616d2f759e | 12314 |
 | 2026-12-27 | `serialization_parsing` | first | gemini-4-neon-high | 47/124 (37%) | - | abd64091cf | 312f9250169019063662638ca0cd214bb4b3d21bfaeaa506d20b99a7aca1ab72 | #12276 |

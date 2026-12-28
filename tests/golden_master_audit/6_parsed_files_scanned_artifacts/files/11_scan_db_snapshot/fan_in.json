@@ -65393,7 +65393,7 @@
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": {
-        "AOFType@120": 2,
+        "AOFType@120": 3,
         "checkpoint@197": 0,
         "close@162": 1,
         "close@560": 5,
@@ -67401,7 +67401,7 @@
         "saveState@4060": 1,
         "serve@4068": 1,
         "serveUpdateResults@4201": 1,
-        "translateC@4626": 0,
+        "translateC@4626": 1,
         "updateModule@4533": 3,
         "warnAboutForeignBinaries@6547": 1,
         "wasi_cwd@60": 0,

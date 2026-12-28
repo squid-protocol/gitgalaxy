@@ -1810,9 +1810,9 @@ def _go_embedding(class_fields: _ClassFields, classes: list[str], hop: str) -> l
             break
         for name, typ in fields.items():
             inner = _key(typ, "go")
-            if name.startswith("*") and inner not in seen and inner in class_fields:
-                if _dirname(class_fields[inner][0]) == _dirname(path):
-                    seen.append(inner)
+            embedded = name.startswith("*") and inner not in seen and inner in class_fields
+            if embedded and _dirname(class_fields[inner][0]) == _dirname(path):
+                seen.append(inner)
     return seen
 
 

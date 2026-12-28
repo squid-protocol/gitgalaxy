@@ -337,3 +337,6 @@ paths:
   from the match); `tree-sitter-language-pack` 1.21.0 cannot parse a PowerShell `-Option A, B` (write `A,B`; 1.24.0 can)
   (#12088). Solidity splits an assembly `let a, b := g()` into a `yul_variable_declaration` (`let a,`) and a
   `yul_assignment` (`b := g()`): a parser oracle skips the second (#12251).
+* **`det_mutation.py fetch` leaves ignored runs that change `evidence_report.py --deltas`,** so
+  `test_deltas_are_advisory_and_name_the_level_changes` fails locally: move `tests/equivalence/det_mutation/` and
+  `det_mutation_auto/` aside before `pr_gates --fast`, never the committed `det_mutation_survivors/` (#12389).

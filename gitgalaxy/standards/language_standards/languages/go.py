@@ -101,7 +101,9 @@ DEFINITION: dict[str, Any] = {
     # code: its `import ( "fmt" )` lines are not imports. The pattern walks the "..." / '.' / one-line
     # literals too, so a backtick inside one never shifts the pairing; only a literal spanning lines is
     # blanked, which keeps a one-line ``import `fmt` ``.
-    "import_capture_blank": (r"`[^`]{0,50000}`" + r'|"(?:[^"\\\n]|\\.){0,1000}"' + r"|'(?:[^'\\\n]|\\.){0,8}'"),
+    "import_capture_blank": (
+        r"`[^`]{0,50000}`" + r'|"(?:[^"\\\n]|\\.){0,1000}"' + r"|'(?:[^'\\\n]|\\.){0,8}'" + r'|(?P<open>\\")'
+    ),
     "import_capture_multiline_only": True,
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).

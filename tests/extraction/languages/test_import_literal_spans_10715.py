@@ -11,7 +11,7 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from _timing import assert_scales_linearly  # type: ignore
+from _timing import REDOS_LIMIT_S, assert_cpu_below, assert_scales_linearly  # type: ignore
 
 
 def _tokens(lang: str, code: str) -> set[str]:
@@ -66,9 +66,22 @@ def test_r_import_capture_blank_is_linear_on_unclosed_single_quotes():
     assert_scales_linearly(lambda n: blank.sub("", "\\'" * n), 20_000, 80_000)
 
 
+@pytest.mark.parametrize("unit", ['\\"', '"\\', '\\"\n', "\\'", "'\\", "\\`"])
+@pytest.mark.parametrize("lang", ["go", "hcl"])
+def test_capped_import_capture_blank_reads_unclosed_quotes_once(lang, unit):
+    # The string alternatives are length-capped, so a re-scan per quote is linear too, only ~1000x slower: a
+    # ratio cannot see it. 400k characters take ~0.02 s of CPU, and 5 s (Go) or 10 s (HCL) when re-scanned.
+    blank = re.compile(LANGUAGE_DEFINITIONS[lang]["import_capture_blank"])
+    text = unit * (400_000 // len(unit))
+    assert_cpu_below(lambda: blank.sub("", text), REDOS_LIMIT_S)
+
+
 @pytest.mark.parametrize(
     "lang, code, expected",
     [
+        ("go", '// say \\"\nimport "a/b"\n', "a/b"),
+        ("hcl", '# say \\"\nmodule "m" {\n  source = "./mod"\n}\n', "./mod"),
+        ("hcl", 'a = "oops\nmodule "m" {\n  source = "./mod"\n}\n', "./mod"),
         ("elixir", 'a = ?"\nimport A.B\n', "A.B"),
         ("erlang", 'f() -> $".\n-import(a, [b/0]).\n', "a"),
         ("nim", 'let a = "oops\nimport b\n', "b"),
@@ -89,6 +102,8 @@ def test_an_unclosed_quote_blanks_nothing(lang, code, expected):
         ("nim", 'let a = """\nimport no\n"""\n', "no"),
         ("julia", 'a = "\nusing No\n"\n', "No"),
         ("r", 'a <- "\nlibrary(no)\n"\n', "no"),
+        ("go", 'var a = "\\""\nvar b = `\nimport "no/text"\n`\n', "no/text"),
+        ("hcl", 'a = "\\""\nb = <<EOT\nmodule "m" {\n  source = "./no"\n}\nEOT\n', "./no"),
     ],
 )
 def test_an_import_inside_a_multiline_literal_is_still_text(lang, code, hidden):

@@ -19,9 +19,9 @@
       "Delegated Files": 18,
       "Delegated Sites": 30,
       "Guest Files": 73,
-      "Guest Sites": 265,
-      "Host Files": 30,
-      "Host Sites": 177,
+      "Guest Sites": 266,
+      "Host Files": 29,
+      "Host Sites": 176,
       "Test-Only Host Files": 0
     },
     "Evidence Sites": [
@@ -243,7 +243,6 @@
       "cpp/godot",
       "zig/zig",
       "rust/tokio",
-      "go/core",
       "nim/nim_stdlib"
     ],
     "Runtime Stance": "mixed_delegated"

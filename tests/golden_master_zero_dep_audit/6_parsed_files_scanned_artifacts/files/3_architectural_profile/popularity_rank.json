@@ -1511,7 +1511,7 @@
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/metrics.go": 0,
-      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 6,
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 3,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 3
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -1757,7 +1757,7 @@
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 0,
-      "go/kubernetes/generic.go": 1,
+      "go/kubernetes/generic.go": 0,
       "go/kubernetes/kubelet.go": 0,
       "go/kubernetes/options.go": 1,
       "go/kubernetes/proxier.go": 0,
@@ -2831,7 +2831,7 @@
       "lua/cosmopolitan/all.lua": 2,
       "lua/cosmopolitan/api.lua": 9,
       "lua/cosmopolitan/attrib.lua": 1,
-      "lua/cosmopolitan/big.lua": 1,
+      "lua/cosmopolitan/big.lua": 0,
       "lua/cosmopolitan/binarytrees.lua": 0,
       "lua/cosmopolitan/bitwise.lua": 1,
       "lua/cosmopolitan/bwcoercion.lua": 1,
@@ -2850,7 +2850,7 @@
       "lua/cosmopolitan/fetch.lua": 2,
       "lua/cosmopolitan/files.lua": 1,
       "lua/cosmopolitan/finger.lua": 0,
-      "lua/cosmopolitan/gc.lua": 1,
+      "lua/cosmopolitan/gc.lua": 0,
       "lua/cosmopolitan/gengc.lua": 1,
       "lua/cosmopolitan/gensvg.lua": 0,
       "lua/cosmopolitan/goto.lua": 1,

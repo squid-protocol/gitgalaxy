@@ -1532,9 +1532,6 @@
         "fcall:dockerfile/moby/builder/dockerfile/imageprobe.go",
         "fcall:dockerfile/moby/builder/dockerfile/internals.go"
       ],
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": [
-        "fcall:dockerfile/moby/builder/dockerfile/mockbackend_test.go"
-      ],
       "dockerfile/moby/builder/dockerfile/copy.go": [
         "fcall:dockerfile/moby/builder/dockerfile/copy_unix.go",
         "fcall:dockerfile/moby/builder/dockerfile/imagecontext.go",
@@ -1555,8 +1552,7 @@
         "fcall:dockerfile/moby/builder/dockerfile/evaluator.go",
         "fcall:dockerfile/moby/builder/dockerfile/imagecontext.go",
         "fcall:dockerfile/moby/builder/dockerfile/imageprobe.go",
-        "fcall:dockerfile/moby/builder/dockerfile/internals.go",
-        "fcall:dockerfile/moby/builder/dockerfile/mockbackend_test.go"
+        "fcall:dockerfile/moby/builder/dockerfile/internals.go"
       ],
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": [
         "fcall:dockerfile/moby/builder/dockerfile/buildargs.go",
@@ -1590,9 +1586,6 @@
         "fcall:dockerfile/moby/builder/dockerfile/dispatchers_test.go",
         "fcall:dockerfile/moby/builder/dockerfile/evaluator.go",
         "fcall:dockerfile/moby/builder/dockerfile/utils_test.go"
-      ],
-      "dockerfile/moby/builder/dockerfile/imagecontext.go": [
-        "fcall:dockerfile/moby/builder/dockerfile/mockbackend_test.go"
       ],
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": [
         "fcall:dockerfile/moby/builder/dockerfile/imagecontext.go"
@@ -2013,11 +2006,6 @@
       ],
       "go/core/syscall_linux.go": [
         "fcall:go/core/value.go"
-      ]
-    },
-    "go/kubernetes": {
-      "go/kubernetes/proxier.go": [
-        "fcall:go/kubernetes/generic.go"
       ]
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -3135,7 +3123,6 @@
         "import:elixir/phoenix_framework/debug.ex",
         "import:lua/cosmopolitan/api.lua",
         "import:lua/cosmopolitan/attrib.lua",
-        "import:lua/cosmopolitan/big.lua",
         "import:lua/cosmopolitan/bitwise.lua",
         "import:lua/cosmopolitan/calls.lua",
         "import:lua/cosmopolitan/closure.lua",
@@ -3147,7 +3134,6 @@
         "import:lua/cosmopolitan/errors.lua",
         "import:lua/cosmopolitan/events.lua",
         "import:lua/cosmopolitan/files.lua",
-        "import:lua/cosmopolitan/gc.lua",
         "import:lua/cosmopolitan/gengc.lua",
         "import:lua/cosmopolitan/goto.lua",
         "import:lua/cosmopolitan/locals.lua",

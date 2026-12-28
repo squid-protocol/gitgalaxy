@@ -11471,7 +11471,6 @@
       "lua/cosmopolitan/all.lua": [
         "api.lua",
         "attrib.lua",
-        "big.lua",
         "bitwise.lua",
         "calls.lua",
         "closure.lua",
@@ -11484,7 +11483,6 @@
         "errors.lua",
         "events.lua",
         "files.lua",
-        "gc.lua",
         "gengc.lua",
         "goto.lua",
         "locals.lua",
@@ -11500,8 +11498,7 @@
         "verybig.lua"
       ],
       "lua/cosmopolitan/api.lua": [
-        "debug",
-        "nomenaoexistente"
+        "debug"
       ],
       "lua/cosmopolitan/attrib.lua": [
         "A",

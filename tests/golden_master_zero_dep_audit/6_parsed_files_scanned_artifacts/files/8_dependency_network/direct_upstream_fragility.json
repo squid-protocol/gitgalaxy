@@ -2828,8 +2828,8 @@
       "lua/SOURCES.md": 0
     },
     "lua/cosmopolitan": {
-      "lua/cosmopolitan/all.lua": 29,
-      "lua/cosmopolitan/api.lua": 2,
+      "lua/cosmopolitan/all.lua": 27,
+      "lua/cosmopolitan/api.lua": 1,
       "lua/cosmopolitan/attrib.lua": 21,
       "lua/cosmopolitan/big.lua": 1,
       "lua/cosmopolitan/binarytrees.lua": 0,

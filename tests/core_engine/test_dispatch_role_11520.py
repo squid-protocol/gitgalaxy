@@ -430,3 +430,34 @@ def test_go_heap_pop_dijkstra_is_not_host_but_popped_task_run_is():
     assert not _host_sites("go", dijkstra)
     sched = "func f() {\n for q.Len() > 0 {\n  t := heap.Pop(q).(*Task)\n  t.Run()\n }\n}\n"
     assert _host_sites("go", sched)
+
+
+def test_c_one_slot_and_single_fd_waits_are_not_host():
+    for call in (
+        "count = epoll_wait(epoll_fd, &event, 1, 2000);",
+        "r = port_getn(loop->fs_fd, &pe, 1, &n, &timeout);",
+        "r = select(args.pipe[0] + 1, &fds, NULL, NULL, &tv);",
+        "rc = select(fd + 1, &pollfd, NULL, NULL, &zt);",
+        "if (kevent(loop->backend_fd, events, nevents, NULL, 0, NULL)) abort();",
+    ):
+        code = f"void f(void) {{\n  do {{\n    {call}\n  }} while (r == -1 && errno == EINTR);\n}}\n"
+        assert not _host_sites("c", code), call
+
+
+def test_c_multi_source_waits_are_still_host():
+    for call in (
+        "n = epoll_wait(epfd, events, 64, timeout);",
+        "r = select(max_fd + 1, &rd, &wr, NULL, NULL);",
+        "n = kevent(kq, changes, nchanges, events, 64, &ts);",
+        "r = port_getn(port, events, 64, &n, &ts);",
+    ):
+        code = f"void f(void) {{\n  for (;;) {{\n    {call}\n  }}\n}}\n"
+        assert _host_sites("c", code), call
+
+
+def test_nim_poll_is_host_only_under_an_unconditional_loop():
+    own = "proc runForever*() =\n  while true:\n    poll()\n"
+    assert _host_sites("nim", own)
+    for header in ("while not(finished):", "while counter < 2:", "for i in 0..<10:"):
+        waiting = f"proc waitFor() =\n  {header}\n    poll()\n"
+        assert not _host_sites("nim", waiting), header

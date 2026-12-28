@@ -141,6 +141,19 @@ _RE_STRONG_DEMUX = re.compile(
 )
 _RE_POSIX_DEMUX = re.compile(r"(?<![.\w>])(?:select|poll)\s{0,8}\(")
 _RE_SINGLE_FD_POLL = re.compile(r"(?<![.\w>])poll\s{0,8}\([^,\n]{1,60},\s{0,8}1\s{0,8},")
+# Waits that cannot choose between sources (#12328): a one-slot event buffer (`epoll_wait(.., &ev, 1, ..)`,
+# `port_getn(.., &pe, 1, ..)`), a `select` on a single `fd + 1`, and a `kevent` that only submits changes (no output
+# list). Typical of connect/EINTR-retry waits and changelist flushes.
+_RE_ONE_SLOT_WAIT = re.compile(r"\b(?:epoll_p?wait|port_getn)\s{0,8}\([^,\n]{1,60},[^,\n]{1,60},\s{0,8}1\s{0,8},")
+_RE_SINGLE_FD_SELECT = re.compile(
+    r"(?<![.\w>])select\s{0,8}\(\s{0,8}(?![^,\n]{0,40}(?:max|high|top|nfds|n_fds))[\w.\[\]>-]{1,40}\s{0,8}\+\s{0,8}1\s{0,8},"
+)
+_RE_KEVENT_CHANGES_ONLY = re.compile(
+    r"\bkevent6?4?\s{0,8}\([^;\n]{1,120},\s{0,8}(?:NULL|nullptr|0)\s{0,8},\s{0,8}0\s{0,8},\s{0,8}(?:NULL|nullptr|0)\s{0,8}\)"
+)
+# A Nim `poll()` is the runtime's own loop only under an unconditional `while true`; `while not fut.finished: poll()`
+# and `for i in 0..<10: poll()` drive someone else's loop until a condition holds.
+_RE_UNCONDITIONAL_LOOP = re.compile(r"^\s{0,80}while\s{1,8}(?:true|1)\s{0,8}:")
 _RE_SELECTOR_DEMUX = re.compile(r"\b(?:selector|poller|epoll|kqueue|select)\.(?:select|selectNow|poll|wait)\s{0,8}\(")
 _RE_RUST_SELECT = re.compile(r"\b(?:tokio::select!|futures::select!|select!)\s{0,8}\{")
 _RE_GO_SELECT_OPEN = re.compile(r"\bselect\s{0,8}\{")
@@ -428,6 +441,7 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
     loop_depths: list[int] = []
     pending_brace_loop = False
     loop_indents: list[int] = []
+    loop_headers: list[str] = []
     window_remaining = 0
 
     # Go `for { select { case ... } }` and Rust `loop { select! { arm => ... } }` tracker:
@@ -452,9 +466,11 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
         if use_indent:
             while loop_indents and indent <= loop_indents[-1]:
                 loop_indents.pop()
+                loop_headers.pop()
             in_loop = bool(loop_indents)
             if _RE_INDENT_LOOP.match(line):
                 loop_indents.append(indent)
+                loop_headers.append(line)
                 in_loop = True
         elif use_window:
             if _RE_WINDOW_LOOP.search(line):
@@ -528,10 +544,16 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
 
         if in_loop:
             m_demux = _RE_STRONG_DEMUX.search(line)
+            if m_demux and (_RE_ONE_SLOT_WAIT.search(line) or _RE_KEVENT_CHANGES_ONLY.search(line)):
+                m_demux = None
             if m_demux:
                 _emit("host", "event_demux_loop", m_demux.group(0).rstrip("(").strip(), line_no)
             elif is_c_like and (m_posix := _RE_POSIX_DEMUX.search(line)):
-                if not _RE_SINGLE_FD_POLL.search(line):
+                if _RE_SINGLE_FD_POLL.search(line) or _RE_SINGLE_FD_SELECT.search(line):
+                    pass
+                elif lang == "nim" and not (loop_headers and _RE_UNCONDITIONAL_LOOP.match(loop_headers[-1])):
+                    pass
+                else:
                     _emit("host", "event_demux_loop", m_posix.group(0).rstrip("(").strip(), line_no)
             elif m_sel := _RE_SELECTOR_DEMUX.search(line):
                 _emit("host", "event_demux_loop", m_sel.group(0).rstrip("(").strip(), line_no)

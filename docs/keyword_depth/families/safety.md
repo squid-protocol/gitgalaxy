@@ -6,6 +6,10 @@ Child issue #12186 (epic #12170). Contract status `stated`; doc `docs/safety_rul
 
 > A site that handles or forestalls a runtime failure at the value level -- a guarded region's opener or its typed handler, a runtime assertion or validation call, a fallback or handled-absence form, an installed failure handler or watchdog, or a hardening instruction -- in a form an ordinary identifier, type annotation or constructor cannot match
 
+Owner rulings:
+
+- 2026-12-28 (#12170, PR #12413): the language's built-in runtime assertion is safety's in every language (C1): Rust `assert!` / `assert_eq!` / `assert_ne!`, Kotlin `assert(`, Swift `assert` / `precondition`; see test's ruling of the same day.
+
 Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 
 ## Rounds

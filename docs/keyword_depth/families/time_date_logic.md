@@ -9,6 +9,10 @@ Child issue #12205 (epic #12170). Contract status `declared`; doc `docs/domain_s
 Owner rulings:
 
 - 2026-12-27 (#12170): parsing a date or time string into a calendar value (strptime, DateTime.Parse, time.Parse, LocalDate.parse) is a site: it instantiates a calendar value.
+- 2026-12-28 (#12170, PR #12413): Owner Q5 (2026-12-02), extended to every language: reading a calendar field or epoch value of an existing date (`getFullYear`, `.Year`, `t.Unix()`, `toEpochMilli`, `.timestamp()`) is not a site; converting a duration's units (`toMillis`, `inWholeMilliseconds`) is.
+- 2026-12-28 (#12170, PR #12413): timers (`setTimeout`, `time.NewTicker`, `Timer.scheduledTimer`) are thread_sleeps' (2026-12-11), not time_date_logic.
+- 2026-12-28 (#12170, PR #12413): a benchmark or elapsed-time helper (`measureTimeMillis`, `Stopwatch.StartNew`, `timeit`, `Benchmark.measure`, XCTest `measure {}`) is a clock read; recording into a telemetry timer stays telemetry's.
+- 2026-12-28 (#12170, PR #12413): libraries counted besides the standard library, at most two per language: Python dateutil and pytz; JavaScript date-fns and moment; Kotlin kotlinx-datetime; Rust chrono and time; C# NodaTime; C++ Howard Hinnant's date and Boost.Date_Time; Ruby ActiveSupport; PHP Carbon; Go, C and Swift the standard library only.
 
 Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed session.
 
@@ -28,7 +32,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | c | 1 | V3 | 14 | 0 | 10 | 4 | 1 |
 | clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V3 | 14 | 0 | 10 | 4 | 7 |
+| cpp | 1 | V3 | 14 | 0 | 9 | 5 | 8 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | csharp | 1 | V3 | 14 | 0 | 10 | 4 | 3 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -44,7 +48,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V3 | 14 | 0 | 10 | 4 | 1 |
-| javascript | 1 | V3 | 14 | 0 | 10 | 4 | 2 |
+| javascript | 1 | V3 | 14 | 0 | 8 | 6 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V3 | 14 | 0 | 10 | 4 | 1 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -128,7 +132,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-time_date_logic-first-05` | first | calendar | chrono floor day truncation | missed |
 | `cpp-time_date_logic-first-06` | first | timezone | chrono locate_zone lookup | missed |
 | `cpp-time_date_logic-first-07` | first | timezone | chrono zoned_time constructor | missed |
-| `cpp-time_date_logic-first-08` | first | convert | system_clock to_time_t conversion | counted |
+| `cpp-time_date_logic-first-08` | first | convert | system_clock to_time_t conversion | false hit (ruled: owner ruling 2026-12-28 (#12170): to_time_t reads the epoch value of an existing time point, not a site) |
 | `cpp-time_date_logic-first-09` | first | format | std::put_time stream formatting | missed |
 | `cpp-time_date_logic-first-10` | first | arithmetic | std::difftime calculation | missed |
 | `cpp-time_date_logic-first-11` | first | sleep | thread sleep wait | left alone |
@@ -205,8 +209,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-time_date_logic-first-06` | first | format | Date.prototype.toLocaleDateString | counted |
 | `javascript-time_date_logic-first-07` | first | timezone | Date.prototype.getTimezoneOffset | counted |
 | `javascript-time_date_logic-first-08` | first | clock | performance.now monotonic | counted |
-| `javascript-time_date_logic-first-09` | first | date | dayjs constructor | missed |
-| `javascript-time_date_logic-first-10` | first | parse | Luxon DateTime.fromISO | missed |
+| `javascript-time_date_logic-first-09` | first | date | dayjs constructor | left alone (ruled: owner ruling 2026-12-28 (#12170): dayjs is not a counted library (JavaScript: date-fns and moment only)) |
+| `javascript-time_date_logic-first-10` | first | parse | Luxon DateTime.fromISO | left alone (ruled: owner ruling 2026-12-28 (#12170): Luxon DateTime.fromISO is not a counted library (JavaScript: date-fns and moment only)) |
 | `javascript-time_date_logic-first-11` | first | sleep | setTimeout timed wait | left alone |
 | `javascript-time_date_logic-first-12` | first | integer | plain duration integer | left alone |
 | `javascript-time_date_logic-first-13` | first | string | console.log date string | left alone |

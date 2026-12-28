@@ -258,9 +258,6 @@
        "#[fixture] (rstest)"
       ],
       "assertion": [
-       "assert!",
-       "assert_eq!",
-       "assert_ne!",
        "assert_matches!",
        "prop_assert! / prop_assert_eq!"
       ],

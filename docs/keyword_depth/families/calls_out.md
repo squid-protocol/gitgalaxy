@@ -6,6 +6,14 @@ Child issue #12187 (epic #12170). Contract status `declared`; doc `docs/calls_ou
 
 > One entry is one distinct callable unit, by name, that the function's own body invokes -- a call, a constructor or conversion, a macro, or a verb-form invocation (CALL, PERFORM, EXEC PGM=, a command word) -- other than the function itself
 
+Owner rulings:
+
+- 2026-12-28 (#12170, PR #12413): a named infix call (Kotlin `key to value`, `0 until n`, `n downTo 0`) is a call of that name; Kotlin's bitwise operator functions written infix (`shl`, `shr`, `ushr`, `and`, `or`, `xor`) are operators, bitwise_ops' alone.
+- 2026-12-28 (#12170, PR #12413): the C++ named casts (`static_cast`, `dynamic_cast`, `reinterpret_cast`, `const_cast`) are keywords (C2), not calls, and their target type is no callee.
+- 2026-12-28 (#12170, PR #12413): a composite or struct literal (Go `T{..}`, Rust `Foo { .. }`) runs no callable and is not a call; a Rust tuple-struct `Point(1, 2)` stays one (C3).
+- 2026-12-28 (#12170, PR #12413): constructor chaining is a call wherever it reaches a real constructor: Java `this(..)` / `super(..)`, C# `: this(..)` / `: base(..)`, Kotlin `: this(..)` / `: super(..)`, JavaScript and TypeScript `super(..)`, Swift `super.init`, PHP `parent::__construct`; the entry name follows #3772. This overturns #3361 (a constructor's `super(x)` is not a call).
+- 2026-12-28 (#12170, PR #12413): Ruby `super` calls the parent's method of the same name, as Python `super().m()` does (#8161), and is a call.
+
 Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12187, headed session.
 
 ## Rounds
@@ -28,7 +36,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12187, headed se
 | c | 1 | V3 | 10 | 0 | 6 | 4 | 1 |
 | clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V3 | 14 | 0 | 10 | 4 | 0 |
+| cpp | 1 | V3 | 14 | 0 | 9 | 5 | 1 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | csharp | 1 | V3 | 12 | 0 | 8 | 4 | 0 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -141,7 +149,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-calls_out-first-06` | first | templatecall | explicit template function call | counted |
 | `cpp-calls_out-first-07` | first | constructor | value constructor call | counted |
 | `cpp-calls_out-first-08` | first | constructor | new constructor expression | counted |
-| `cpp-calls_out-first-09` | first | conversion | static_cast type conversion | counted |
+| `cpp-calls_out-first-09` | first | conversion | static_cast type conversion | false hit (ruled: owner ruling 2026-12-28 (#12170): C++ named casts (static_cast) are keywords, not calls, and the target type is no callee) |
 | `cpp-calls_out-first-10` | first | macro | assert macro invocation | counted |
 | `cpp-calls_out-first-11` | first | declaration | function prototype declaration | left alone |
 | `cpp-calls_out-first-12` | first | type | function pointer type alias | left alone |

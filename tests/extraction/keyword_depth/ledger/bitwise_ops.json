@@ -5,10 +5,10 @@
   "date": "2026-12-28",
   "by": "Claude (claude-sonnet) for #12200, headed session",
   "groups": {
-   "mask": "a binary and, or, xor or and-not operator between two value operands",
-   "complement": "a unary operator that inverts the bits of one value",
-   "shift": "an operator that shifts a value's bits left or right, the unsigned and overflow shifts included",
-   "compound": "a compound assignment whose operator is a bitwise or shift operator"
+   "mask": "a binary and, or, xor or and-not operator between two integer or flag operands (a set, dict or array union or intersection and a type union are not sites)",
+   "complement": "a unary operator that inverts the bits of one integer value (a logical not of a bool is not a site)",
+   "shift": "an operator that shifts an integer's bits left or right, the unsigned and overflow shifts included (stream <<, >>, a list append << and a closure pipe are not sites)",
+   "compound": "a compound assignment whose operator is a bitwise or shift operator, on integer or flag operands (a state_mutation site too)"
   }
  },
  "rounds": [
@@ -171,7 +171,7 @@
        "a ^ b"
       ],
       "complement": [
-       "!a on an integer"
+       "!a on a visibly integer operand (a literal, a cast or a typed constant)"
       ],
       "shift": [
        "a << n",

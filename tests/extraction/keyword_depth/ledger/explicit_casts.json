@@ -5,11 +5,11 @@
   "date": "2026-12-28",
   "by": "Claude (claude-sonnet) for #12202, headed session",
   "groups": {
-   "cast": "a cast expression, operator or keyword that converts a value to a written target type",
+   "cast": "a cast expression, operator, keyword or function that converts or reinterprets a value as a written target type; every reinterpretation is also a safety_bypasses site, and a type test (is, instanceof, isinstance, a type switch), with or without a binding, is not a form",
    "checked_cast": "a cast that checks the run-time type and fails or yields an empty value, or a forced cast written with its own operator",
    "constructor": "a type's name or constructor called on a value to convert it to that type",
-   "parse": "a call that reads text as a number or another scalar value (boolean, date, enum), per the 2026-12-27 ruling for numbers",
-   "conversion_call": "a method or library function whose purpose is to return the value as another type, value-to-text included",
+   "parse": "a call that reads text as a number or another scalar value (boolean, date, enum), per the 2026-12-27 and 2026-12-28 rulings",
+   "conversion_call": "a method or library function whose purpose is to return the value as another type, value-to-text and collection conversions included; formatting calls are not casts",
    "encoding": "a call that converts between text, bytes and character codes"
   }
  },
@@ -40,7 +40,9 @@
      ],
      "forms": {
       "cast": [
-       "typing.cast()"
+       "typing.cast()",
+       "ctypes.cast()",
+       "memoryview.cast()"
       ],
       "constructor": [
        "int(x)",
@@ -61,7 +63,8 @@
       "parse": [
        "int(text) / float(text)",
        "date/datetime.fromisoformat",
-       "datetime.strptime"
+       "datetime.strptime",
+       "Enum class called on a value, Color(text)"
       ],
       "conversion_call": [
        "repr",
@@ -108,7 +111,8 @@
       "parse": [
        "parseInt / parseFloat",
        "Number.parseInt / Number.parseFloat",
-       "Date.parse"
+       "Date.parse",
+       "new Date(text)"
       ],
       "conversion_call": [
        "x.toString()",
@@ -148,7 +152,7 @@
        "new String(bytes or chars)"
       ],
       "parse": [
-       "Integer.parseInt and the other wrappers' parseX",
+       "Integer.parseInt and the other wrappers' parseX, Boolean.parseBoolean included",
        "wrapper decode()",
        "LocalDate.parse and other java.time parse",
        "Enum.valueOf"
@@ -184,6 +188,9 @@
       "https://pkg.go.dev/time#Parse"
      ],
      "forms": {
+      "cast": [
+       "pointer reinterpretation (*T)(unsafe.Pointer(p))"
+      ],
       "checked_cast": [
        "type assertion x.(T), one- and two-result forms"
       ],
@@ -199,7 +206,8 @@
       "conversion_call": [
        "strconv.Itoa",
        "strconv.Format* / Append*",
-       "strconv.Quote"
+       "strconv.Quote",
+       "slices.Collect / maps.Collect"
       ],
       "encoding": [
        "utf8.EncodeRune / DecodeRune",
@@ -223,16 +231,19 @@
      ],
      "forms": {
       "cast": [
-       "x as T"
+       "x as T",
+       "std::mem::transmute / transmute_copy",
+       "pointer .cast::<T>()"
       ],
       "checked_cast": [
        "downcast / downcast_ref / downcast_mut"
       ],
       "parse": [
-       "str::parse::<T>()",
+       "str::parse::<T>(), bool and FromStr enums included",
        "T::from_str",
        "T::from_str_radix",
-       "char::to_digit"
+       "char::to_digit",
+       "chrono parse_from_str / parse_from_rfc3339"
       ],
       "conversion_call": [
        "T::from / T::try_from",
@@ -267,7 +278,9 @@
      "forms": {
       "cast": [
        "(T)x",
-       "Enumerable.Cast<T>()"
+       "Enumerable.Cast<T>()",
+       "Unsafe.As",
+       "MemoryMarshal.Cast"
       ],
       "checked_cast": [
        "x as T"
@@ -279,7 +292,9 @@
        "int.Parse / TryParse and the other primitives",
        "DateTime.Parse / ParseExact / TryParse",
        "Enum.Parse / TryParse",
-       "Guid.Parse"
+       "Guid.Parse",
+       "bool.Parse / TryParse",
+       "DateOnly / TimeOnly / DateTimeOffset.Parse"
       ],
       "conversion_call": [
        "Convert.ToInt32 and the Convert.To* family",
@@ -318,7 +333,8 @@
        "functional T(x) / T{x}",
        "std::static_pointer_cast / const_pointer_cast / reinterpret_pointer_cast",
        "std::chrono::duration_cast / time_point_cast",
-       "std::any_cast"
+       "std::any_cast",
+       "std::bit_cast"
       ],
       "checked_cast": [
        "dynamic_cast<T>",
@@ -327,12 +343,14 @@
       "parse": [
        "std::stoi / stol / stoll / stoul / stof / stod",
        "std::from_chars",
-       "std::atoi / strtol / strtod"
+       "std::atoi / strtol / strtod",
+       "std::chrono::parse"
       ],
       "conversion_call": [
        "std::to_string",
        "std::to_chars",
-       "std::to_integer"
+       "std::to_integer",
+       "std::ranges::to<C>()"
       ],
       "encoding": [
        "std::wstring_convert to_bytes / from_bytes",
@@ -427,7 +445,8 @@
      "forms": {
       "cast": [
        "(int) / (integer) / (bool) / (float) / (double) / (string) / (array) / (object) / (binary)",
-       "settype()"
+       "settype()",
+       "FFI::cast()"
       ],
       "parse": [
        "intval / floatval / doubleval",
@@ -464,7 +483,9 @@
      ],
      "forms": {
       "cast": [
-       "x as T"
+       "x as T",
+       "unsafeCast<T>()",
+       "reinterpret<T>()"
       ],
       "checked_cast": [
        "x as? T",
@@ -503,7 +524,10 @@
      ],
      "forms": {
       "cast": [
-       "x as T"
+       "x as T",
+       "unsafeBitCast",
+       "unsafeDowncast",
+       "assumingMemoryBound / bindMemory / withMemoryRebound"
       ],
       "checked_cast": [
        "x as? T",
@@ -521,7 +545,9 @@
       "parse": [
        "Int(text) / Double(text)",
        "Int(text, radix:)",
-       "ISO8601DateFormatter / DateFormatter date(from:)"
+       "ISO8601DateFormatter / DateFormatter date(from:)",
+       "Bool(text)",
+       "EnumType(rawValue:)"
       ],
       "conversion_call": [
        "String(describing:) / String(reflecting:)",

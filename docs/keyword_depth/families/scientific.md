@@ -6,6 +6,15 @@ Child issue #12195 (epic #12170). Contract status `declared`; doc `docs/domain_s
 
 > A call into, or an import of, a numeric, scientific or rendering library facility -- a math function, a linear-algebra or matrix type, an array, plotting or GPU library -- in its qualified, typed or call form
 
+Owner rulings:
+
+- 2026-12-28 (#12170, PR #12413): a machine primitive type name (Rust `f32` / `f64`, Swift `Double` / `Float`, C `_Float16`, `complex`, a bare `I`) is not a site; a library numeric, matrix or array type is (the contract's typed form).
+- 2026-12-28 (#12170, PR #12413): judged by function, not by import: power, root, exponential, logarithm, trigonometric, hyperbolic and special functions are sites in every language, Python's builtin `pow` included; the utilities `abs`, `round`, `min`, `max`, `floor`, `ceil` and `trunc` are sites in no language.
+- 2026-12-28 (#12170, PR #12413): a collection aggregate (`.average()`, LINQ `Average` / `Sum`, `reduce`) is comprehensions'; a library statistics call (`statistics.mean`, `np.mean`) stays a site.
+- 2026-12-28 (#12170, PR #12413): libraries counted besides the standard library: up to two dominant ones per job the contract names (elementary math, linear algebra and arrays, plotting, GPU), in the form of telemetry's 2026-12-27 ruling; Python's plotting library is matplotlib.
+- 2026-12-28 (#12170, PR #12413): a linear-algebra call vectorized_math also names (`np.dot`, `matmul`, `einsum`) is a site of each.
+- 2026-12-28 (#12170, PR #12413): integer bit-manipulation library calls (popcount, rotate, leading or trailing zeros: Go `bits.*`, C++ `std::popcount`, Rust `count_ones`, Java `Integer.bitCount`) are neither scientific nor bitwise_ops.
+
 Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed session.
 
 ## Rounds
@@ -24,11 +33,11 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 | agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V3 | 14 | 0 | 10 | 4 | 9 |
+| c | 1 | V3 | 14 | 0 | 8 | 6 | 7 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V3 | 14 | 0 | 10 | 4 | 8 |
+| cpp | 1 | V3 | 14 | 0 | 9 | 5 | 7 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V3 | 12 | 0 | 8 | 4 | 3 |
+| csharp | 1 | V3 | 12 | 0 | 7 | 5 | 4 |
 | css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -43,10 +52,10 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V3 | 9 | 0 | 5 | 4 | 2 |
-| javascript | 1 | V3 | 11 | 0 | 7 | 4 | 7 |
+| java | 1 | V3 | 9 | 0 | 4 | 5 | 3 |
+| javascript | 1 | V3 | 11 | 0 | 5 | 6 | 5 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V3 | 14 | 0 | 10 | 4 | 4 |
+| kotlin | 1 | V3 | 14 | 0 | 9 | 5 | 5 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -56,7 +65,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 | objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V3 | 14 | 0 | 10 | 4 | 8 |
+| php | 1 | V3 | 14 | 0 | 9 | 5 | 7 |
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -70,7 +79,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V3 | 14 | 0 | 10 | 4 | 9 |
+| swift | 1 | V3 | 14 | 0 | 9 | 5 | 8 |
 | tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -122,8 +131,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-scientific-first-03` | first | log | log10 call in condition | missed |
 | `c-scientific-first-04` | first | exp | exp call | counted |
 | `c-scientific-first-05` | first | power | pow call | missed |
-| `c-scientific-first-06` | first | rounding | ceil call | missed |
-| `c-scientific-first-07` | first | abs | fabs call in condition | missed |
+| `c-scientific-first-06` | first | rounding | ceil call | left alone (ruled: owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language) |
+| `c-scientific-first-07` | first | abs | fabs call in condition | left alone (ruled: owner ruling 2026-12-28 (#12170): utility abs (fabs) is not a scientific site in any language) |
 | `c-scientific-first-08` | first | complex | C99 cabs complex magnitude call | missed |
 | `c-scientific-first-09` | first | rendering | OpenGL glDrawArrays call | missed |
 | `c-scientific-first-10` | first | special | GSL Bessel special function call | missed |
@@ -139,7 +148,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-scientific-first-01` | first | root | std::sqrt call | missed |
 | `cpp-scientific-first-02` | first | trig | std::atan2 call | missed |
 | `cpp-scientific-first-03` | first | log | std::log10 call in condition | missed |
-| `cpp-scientific-first-04` | first | rounding | std::ceil call | missed |
+| `cpp-scientific-first-04` | first | rounding | std::ceil call | left alone (ruled: owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language) |
 | `cpp-scientific-first-05` | first | power | std::pow call | missed |
 | `cpp-scientific-first-06` | first | special | std::erfc special function call | missed |
 | `cpp-scientific-first-07` | first | complex | std::complex type declaration | counted |
@@ -157,7 +166,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 |---|---|---|---|---|
 | `csharp-scientific-first-01` | first | call | System.Math static call | counted |
 | `csharp-scientific-first-02` | first | call | System.MathF single-precision call | counted |
-| `csharp-scientific-first-03` | first | condition | Math call inside conditional | counted |
+| `csharp-scientific-first-03` | first | condition | Math call inside conditional | false hit (ruled: owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language) |
 | `csharp-scientific-first-04` | first | matrix | System.Numerics Matrix4x4 call | counted |
 | `csharp-scientific-first-05` | first | call | System.Numerics Complex call | counted |
 | `csharp-scientific-first-06` | first | type | System.Numerics Quaternion typed variable | missed |
@@ -188,7 +197,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 |---|---|---|---|---|
 | `java-scientific-first-01` | first | call | java.lang.Math static call | counted |
 | `java-scientific-first-02` | first | call | StrictMath static call | counted |
-| `java-scientific-first-03` | first | condition | Math call inside branch | counted |
+| `java-scientific-first-03` | first | condition | Math call inside branch | false hit (ruled: owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language) |
 | `java-scientific-first-04` | first | matrix | Commons Math real matrix creation | missed |
 | `java-scientific-first-05` | first | array | ND4J linspace array creation | missed |
 | `java-scientific-first-06` | first | arithmetic | ordinary integer arithmetic | left alone |
@@ -201,12 +210,12 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | case | set | group | form | status |
 |---|---|---|---|---|
 | `javascript-scientific-first-01` | first | call | Math static function call | missed |
-| `javascript-scientific-first-02` | first | condition | Math call inside condition | missed |
+| `javascript-scientific-first-02` | first | condition | Math call inside condition | left alone (ruled: owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language) |
 | `javascript-scientific-first-03` | first | array | Float64Array typed array allocation | missed |
 | `javascript-scientific-first-04` | first | gpu | WebGL rendering context acquisition | missed |
 | `javascript-scientific-first-05` | first | gpu | WebGPU adapter request call | missed |
 | `javascript-scientific-first-06` | first | matrix | Three.js Matrix4 constructor | missed |
-| `javascript-scientific-first-07` | first | plotting | Plotly chart rendering call | missed |
+| `javascript-scientific-first-07` | first | plotting | Plotly chart rendering call | left alone (ruled: owner ruling 2026-12-28 (#12170): Plotly is not one of JavaScript's two dominant plotting libraries (d3, Chart.js)) |
 | `javascript-scientific-first-08` | first | arithmetic | ordinary integer arithmetic | left alone |
 | `javascript-scientific-first-09` | first | declaration | user-defined math-named function | left alone |
 | `javascript-scientific-first-10` | first | string | math names inside string literal | left alone |
@@ -220,7 +229,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-scientific-first-02` | first | trig | kotlin.math.atan2 call | counted |
 | `kotlin-scientific-first-03` | first | log | kotlin.math.log10 in condition | counted |
 | `kotlin-scientific-first-04` | first | exp | kotlin.math.exp call | counted |
-| `kotlin-scientific-first-05` | first | rounding | kotlin.math.ceil call | counted |
+| `kotlin-scientific-first-05` | first | rounding | kotlin.math.ceil call | false hit (ruled: owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language) |
 | `kotlin-scientific-first-06` | first | hypot | kotlin.math.hypot call | counted |
 | `kotlin-scientific-first-07` | first | hyperbolic | kotlin.math.tanh call | counted |
 | `kotlin-scientific-first-08` | first | power | JVM Math.pow call | missed |
@@ -240,7 +249,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-scientific-first-03` | first | log | log10 call in condition | missed |
 | `php-scientific-first-04` | first | exp | exp call | counted |
 | `php-scientific-first-05` | first | power | pow call | counted |
-| `php-scientific-first-06` | first | rounding | ceil call | missed |
+| `php-scientific-first-06` | first | rounding | ceil call | left alone (ruled: owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language) |
 | `php-scientific-first-07` | first | hypot | hypot call | missed |
 | `php-scientific-first-08` | first | bcmath | BCMath bcsqrt call | missed |
 | `php-scientific-first-09` | first | matrix | MathPHP MatrixFactory call | missed |
@@ -309,7 +318,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-scientific-first-03` | first | log | log10 call in condition | missed |
 | `swift-scientific-first-04` | first | exp | exp call | missed |
 | `swift-scientific-first-05` | first | power | pow call | counted |
-| `swift-scientific-first-06` | first | rounding | ceil call | missed |
+| `swift-scientific-first-06` | first | rounding | ceil call | left alone (ruled: owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language) |
 | `swift-scientific-first-07` | first | hypot | hypot call | missed |
 | `swift-scientific-first-08` | first | special | erfc special function call | missed |
 | `swift-scientific-first-09` | first | matrix | simd 4x4 matrix initializer | missed |

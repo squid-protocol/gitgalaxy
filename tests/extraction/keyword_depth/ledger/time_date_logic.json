@@ -38,7 +38,8 @@
       "https://docs.python.org/3/library/zoneinfo.html",
       "https://docs.python.org/3/library/calendar.html",
       "https://dateutil.readthedocs.io/en/stable/parser.html",
-      "https://dateutil.readthedocs.io/en/stable/relativedelta.html"
+      "https://dateutil.readthedocs.io/en/stable/relativedelta.html",
+      "https://docs.python.org/3/library/timeit.html"
      ],
      "forms": {
       "clock_read": [
@@ -55,7 +56,10 @@
        "time.process_time",
        "time.thread_time",
        "time.localtime",
-       "time.gmtime"
+       "time.gmtime",
+       "timeit.timeit",
+       "timeit.repeat",
+       "timeit.default_timer"
       ],
       "construction": [
        "datetime(...)",
@@ -389,7 +393,8 @@
        "Stopwatch.GetTimestamp",
        "Environment.TickCount",
        "Environment.TickCount64",
-       "TimeProvider.System.GetUtcNow"
+       "TimeProvider.System.GetUtcNow",
+       "Stopwatch.GetElapsedTime"
       ],
       "construction": [
        "new DateTime",
@@ -423,8 +428,7 @@
        "AddSeconds",
        "date.Subtract",
        "end - start",
-       "DateTime.Compare",
-       "Stopwatch.GetElapsedTime"
+       "DateTime.Compare"
       ],
       "time_zone": [
        "TimeZoneInfo.FindSystemTimeZoneById",
@@ -631,8 +635,7 @@
        "new DateTime",
        "new DateTimeImmutable",
        "date_create",
-       "Carbon::now",
-       "now"
+       "Carbon::now"
       ],
       "construction": [
        "mktime",
@@ -656,7 +659,6 @@
       "formatting": [
        "date",
        "gmdate",
-       "idate",
        "strftime",
        "->format",
        "date_format",
@@ -767,7 +769,8 @@
       "https://developer.apple.com/documentation/foundation/dateformatter",
       "https://developer.apple.com/documentation/foundation/timezone",
       "https://developer.apple.com/documentation/swift/continuousclock",
-      "https://developer.apple.com/documentation/dispatch/dispatchtime"
+      "https://developer.apple.com/documentation/dispatch/dispatchtime",
+      "https://developer.apple.com/documentation/xctest/xctestcase/measure(_:)"
      ],
      "forms": {
       "clock_read": [
@@ -779,7 +782,8 @@
        "DispatchTime.now",
        "DispatchWallTime.now",
        "CFAbsoluteTimeGetCurrent",
-       "mach_absolute_time"
+       "mach_absolute_time",
+       "measure {} (XCTest)"
       ],
       "construction": [
        "Date(timeIntervalSince1970:)",

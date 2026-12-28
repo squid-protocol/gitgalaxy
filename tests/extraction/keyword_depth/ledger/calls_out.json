@@ -7,10 +7,10 @@
   "groups": {
    "function_call": "a function or built-in called by its name, bare or behind a namespace or module path, with a parenthesized argument list, a decorator factory included",
    "method_call": "a member called by name through a receiver, a type or a scope (static, safe-navigation and chained calls included); the entry is the member's name",
-   "construction": "a constructor, variant or type conversion written by name, a superclass constructor call included where the language's ruling counts it",
+   "construction": "a constructor, variant or type conversion written by name, constructor chaining (this, super, base) included wherever it reaches a real constructor; a keyword cast or a composite or struct literal is not one",
    "macro": "a macro invoked by name",
    "generic_call": "a call or construction with explicit type or template arguments between the name and the argument list",
-   "parenless": "an invocation by name with no parenthesized argument list: a command form, a block or closure argument, a template tag, a component element or an infix name"
+   "parenless": "an invocation by name with no parenthesized argument list: a command form, a block or closure argument, a template tag, a component element or a named infix function (not a bitwise operator function)"
   }
  },
  "rounds": [
@@ -88,6 +88,7 @@
       "construction": [
        "new Foo(a), new ns.Foo(a)",
        "new Foo without an argument list",
+       "constructor chaining super(a)",
        "conversion String(x), Number(x), BigInt(x)"
       ],
       "parenless": [
@@ -120,7 +121,7 @@
       "construction": [
        "new Foo(a), new pkg.Foo(a), outer.new Inner()",
        "anonymous class new Iface() { }",
-       "superclass constructor super(a) (#3772); this(a) is not counted"
+       "constructor chaining super(a) and this(a) (entry name follows #3772)"
       ],
       "generic_call": [
        "obj.<T>m(x), Type.<T>m(x)",
@@ -222,7 +223,8 @@
       "construction": [
        "new Foo(a), new Ns.Foo(a)",
        "object or collection initializer new Foo { X = 1 }",
-       "target-typed new(a) names no type; : base(a) / : this(a) are keywords, not counted"
+       "target-typed new(a) names no type",
+       "constructor chaining : base(a) and : this(a)"
       ],
       "generic_call": [
        "M<T>(x), obj.M<T>(x)",
@@ -265,8 +267,7 @@
       ],
       "generic_call": [
        "f<T>(x), ns::f<T>(x), obj.m<T>(x)",
-       "std::make_unique<T>(a)",
-       "named casts static_cast<T>(x) and the like (contract border, unruled)"
+       "std::make_unique<T>(a)"
       ]
      }
     }
@@ -314,7 +315,8 @@
        "obj.m(x), obj.m, obj&.m",
        "Mod::m(x), Mod.m",
        "attribute write obj.x = v calls x=",
-       "&.name or .name leading a continuation line"
+       "&.name or .name leading a continuation line",
+       "super(x) calls the parent's method of the same name"
       ],
       "construction": [
        "Foo.new(a), Foo::Bar.new (entry is new, resolved to the class)",
@@ -324,7 +326,8 @@
        "command form puts x, attr a, b",
        "command inside a line x = f y",
        "bare name given a block run do .. end, wrap { }",
-       "obj.m arg without parentheses"
+       "obj.m arg without parentheses",
+       "bare super and super arg call the parent's method of the same name"
       ]
      }
     }
@@ -383,6 +386,7 @@
       ],
       "construction": [
        "Foo(a) constructor call without new",
+       "constructor chaining : this(a) and : super(a)",
        "conversion method x.toInt()"
       ],
       "generic_call": [
@@ -391,7 +395,7 @@
       ],
       "parenless": [
        "trailing lambda run { }, xs.map { }",
-       "infix function call a to b, a shl b (contract border, unruled)"
+       "named infix call key to value, 0 until n, n downTo 0"
       ]
      }
     }

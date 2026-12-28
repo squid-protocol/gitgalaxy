@@ -5,7 +5,7 @@
   "date": "2026-12-28",
   "by": "Claude (claude-sonnet) for #12195, headed session",
   "groups": {
-   "elementary": "a math-library function or constant on scalar numbers: powers, roots, exponential, logarithm, trigonometric, hyperbolic, rounding, absolute value and special functions",
+   "elementary": "a math-library function or constant on scalar numbers: powers, roots, exponential, logarithm, trigonometric, hyperbolic and special functions",
    "random": "a library call or generator type that produces random numbers or samples a distribution",
    "statistics": "a library function that computes a statistic of a data set, such as a mean, median, variance or regression",
    "number_type": "a library numeric type beyond the machine primitives (complex, big integer, decimal, rational), named or called",
@@ -42,7 +42,8 @@
       "https://docs.python.org/3/library/decimal.html",
       "https://docs.python.org/3/library/fractions.html",
       "https://numpy.org/doc/stable/reference/",
-      "https://docs.scipy.org/doc/scipy/reference/"
+      "https://docs.scipy.org/doc/scipy/reference/",
+      "https://matplotlib.org/stable/api/"
      ],
      "forms": {
       "elementary": [
@@ -54,9 +55,6 @@
        "math.sin",
        "math.cos",
        "math.atan2",
-       "math.floor",
-       "math.ceil",
-       "math.fabs",
        "math.gamma",
        "math.isclose",
        "math.hypot",
@@ -97,8 +95,7 @@
       ],
       "number_type": [
        "decimal.Decimal",
-       "fractions.Fraction",
-       "complex"
+       "fractions.Fraction"
       ],
       "linear_algebra": [
        "np.linalg.solve",
@@ -120,6 +117,13 @@
        "np.ndarray",
        "array.array"
       ],
+      "graphics": [
+       "plt.plot",
+       "plt.scatter",
+       "plt.figure",
+       "plt.subplots",
+       "plt.show"
+      ],
       "import": [
        "import math",
        "import cmath",
@@ -129,7 +133,9 @@
        "from fractions import Fraction",
        "import numpy",
        "import scipy",
-       "from scipy import"
+       "from scipy import",
+       "import matplotlib",
+       "import matplotlib.pyplot"
       ]
      }
     }
@@ -145,7 +151,8 @@
       "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API",
       "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
       "https://d3js.org/d3-array",
-      "https://threejs.org/docs/"
+      "https://threejs.org/docs/",
+      "https://www.chartjs.org/docs/latest/"
      ],
      "forms": {
       "elementary": [
@@ -156,13 +163,6 @@
        "Math.sin",
        "Math.cos",
        "Math.atan2",
-       "Math.floor",
-       "Math.ceil",
-       "Math.round",
-       "Math.trunc",
-       "Math.abs",
-       "Math.max",
-       "Math.min",
        "Math.hypot",
        "Math.sign",
        "Math.PI",
@@ -194,7 +194,6 @@
        "Float32Array",
        "Float64Array",
        "d3.range",
-       "d3.extent",
        "d3.sum"
       ],
       "graphics": [
@@ -206,13 +205,16 @@
        "THREE.PerspectiveCamera",
        "THREE.Mesh",
        "d3.scaleLinear",
-       "d3.axisBottom"
+       "d3.axisBottom",
+       "new Chart"
       ],
       "import": [
        "import from 'three'",
        "import from 'd3'",
        "require('three')",
-       "require('d3')"
+       "require('d3')",
+       "import from 'chart.js'",
+       "require('chart.js')"
       ]
      }
     }
@@ -240,12 +242,6 @@
        "Math.sin",
        "Math.cos",
        "Math.atan2",
-       "Math.floor",
-       "Math.ceil",
-       "Math.round",
-       "Math.abs",
-       "Math.max",
-       "Math.min",
        "Math.hypot",
        "Math.PI",
        "StrictMath.sqrt"
@@ -303,7 +299,6 @@
       "https://pkg.go.dev/math",
       "https://pkg.go.dev/math/cmplx",
       "https://pkg.go.dev/math/big",
-      "https://pkg.go.dev/math/bits",
       "https://pkg.go.dev/math/rand/v2",
       "https://pkg.go.dev/gonum.org/v1/gonum",
       "https://pkg.go.dev/gonum.org/v1/plot"
@@ -317,19 +312,12 @@
        "math.Sin",
        "math.Cos",
        "math.Atan2",
-       "math.Floor",
-       "math.Ceil",
-       "math.Abs",
-       "math.Max",
-       "math.Min",
        "math.Hypot",
        "math.Inf",
        "math.IsNaN",
        "math.Pi",
        "cmplx.Sqrt",
-       "cmplx.Abs",
-       "bits.OnesCount",
-       "bits.LeadingZeros"
+       "cmplx.Abs"
       ],
       "random": [
        "rand.Intn",
@@ -351,8 +339,7 @@
        "big.NewInt",
        "big.NewFloat",
        "big.NewRat",
-       "big.Int",
-       "complex"
+       "big.Int"
       ],
       "linear_algebra": [
        "mat.NewDense",
@@ -363,7 +350,6 @@
       "array": [
        "floats.Sum",
        "floats.Add",
-       "floats.Max",
        "floats.Norm"
       ],
       "graphics": [
@@ -375,7 +361,6 @@
        "\"math\"",
        "\"math/cmplx\"",
        "\"math/big\"",
-       "\"math/bits\"",
        "\"math/rand\"",
        "\"math/rand/v2\"",
        "\"gonum.org/v1/gonum/...\"",
@@ -408,10 +393,6 @@
        ".sin()",
        ".cos()",
        ".atan2()",
-       ".floor()",
-       ".ceil()",
-       ".round()",
-       ".abs()",
        ".hypot()",
        "f64::sqrt",
        "std::f64::consts::PI"
@@ -474,12 +455,6 @@
        "Math.Sin",
        "Math.Cos",
        "Math.Atan2",
-       "Math.Floor",
-       "Math.Ceiling",
-       "Math.Round",
-       "Math.Abs",
-       "Math.Max",
-       "Math.Min",
        "Math.Clamp",
        "Math.PI",
        "MathF.Sqrt",
@@ -546,10 +521,6 @@
        "std::sin",
        "std::cos",
        "std::atan2",
-       "std::floor",
-       "std::ceil",
-       "std::round",
-       "std::abs",
        "std::hypot",
        "std::lerp",
        "std::gcd",
@@ -579,10 +550,8 @@
        "std::valarray",
        "std::mdspan",
        "std::simd",
-       "std::accumulate",
        "std::inner_product",
        "std::iota",
-       "std::reduce",
        "Eigen::ArrayXd",
        "__m128",
        "__m256",
@@ -631,13 +600,8 @@
        "cos",
        "tan",
        "atan2",
-       "floor",
-       "ceil",
-       "round",
-       "fabs",
        "fmod",
        "hypot",
-       "abs",
        "M_PI",
        "isnan"
       ],
@@ -646,9 +610,6 @@
        "srand"
       ],
       "number_type": [
-       "double complex",
-       "float complex",
-       "_Complex_I",
        "cabs",
        "creal",
        "cimag",
@@ -772,12 +733,6 @@
        "cos",
        "tan",
        "atan2",
-       "floor",
-       "ceil",
-       "round",
-       "abs",
-       "max",
-       "min",
        "fmod",
        "intdiv",
        "hypot",
@@ -836,13 +791,6 @@
        "cos",
        "tan",
        "atan2",
-       "floor",
-       "ceil",
-       "round",
-       "roundToInt",
-       "abs",
-       "max",
-       "min",
        "hypot",
        "PI",
        "kotlin.math.sqrt",
@@ -909,14 +857,8 @@
        "cos",
        "tan",
        "atan2",
-       "floor",
-       "ceil",
-       "round",
-       "fabs",
        "hypot",
-       "abs",
        ".squareRoot()",
-       ".rounded()",
        "Double.pi"
       ],
       "random": [

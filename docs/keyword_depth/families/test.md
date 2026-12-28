@@ -6,6 +6,14 @@ Child issue #12198 (epic #12170). Contract status `stated`; doc `docs/test_rule_
 
 > A site that engages a testing framework: a test-case or fixture declaration, a framework assertion or expectation, or the framework named as such
 
+Owner rulings:
+
+- 2026-12-28 (#12170, PR #12413): creating, programming or verifying a test double (Mockito `mock` / `verify`, `new Mock<`, MockK `mockk`, RSpec `allow(..).to receive`) is a site; this records what the language sections already count (mocks are not test_skip, 2026-12-26).
+- 2026-12-28 (#12170, PR #12413): an expected-failure marker whose test still runs (`pytest.mark.xfail`, `XCTExpectFailure`, `withKnownIssue`, `.failing`) is test, not test_skip; `xfail(run=False)` does not run and is test_skip.
+- 2026-12-28 (#12170, PR #12413): the language's built-in runtime assertion is safety's under C1 in every language: Rust `assert!` / `assert_eq!` / `assert_ne!`, Kotlin `assert(`, Swift `assert` / `precondition`, as C, Python and Lua already are. This overturns #11123 (`assert!` and Kotlin `assert(` are test's). A framework's assertion (`XCTAssert*`, kotlin.test `assertEquals`, JUnit `assert*`) stays test.
+- 2026-12-28 (#12170, PR #12413): runner controls (`t.Parallel`, `t.Helper`, `t.Log`, `jest.setTimeout`, `jest.useFakeTimers`, `@Timeout`, `@Tag`) are not sites; the test-context calls that declare, fail or clean up are: Go `t.Run` (case), `t.Error` / `t.Errorf` / `t.Fail` / `t.FailNow` / `t.Fatal` (failure; `t.Fatal` is also panics_and_aborts'), `t.Cleanup` / `addCleanup` (fixture), Minitest `flunk` and kotlin.test `fail`.
+- 2026-12-28 (#12170, PR #12413): a call of an assertion helper the file itself declares is the file's own helper and not a site, in every language (as Java and Kotlin, #11121); an inherited helper still counts.
+
 Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12198, headed session.
 
 ## Rounds
@@ -37,7 +45,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12198, headed se
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 14 | 0 | 10 | 4 | 9 |
+| go | 1 | V3 | 14 | 0 | 7 | 7 | 6 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -62,7 +70,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12198, headed se
 | python | 1 | V3 | 14 | 0 | 10 | 4 | 4 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
-| rust | 1 | V3 | 9 | 0 | 6 | 3 | 2 |
+| rust | 1 | V3 | 9 | 0 | 5 | 4 | 3 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -163,10 +171,10 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-test-first-01` | first | declaration | function literal taking *testing.T | missed |
 | `go-test-first-02` | first | subtest | testing.T Run subtest call | missed |
 | `go-test-first-03` | first | assertion | testing.T Errorf failure call | missed |
-| `go-test-first-04` | first | helper | testing.TB Helper marker call | missed |
+| `go-test-first-04` | first | helper | testing.TB Helper marker call | left alone (ruled: owner ruling 2026-12-28 (#12170): runner controls (Helper) are not test sites) |
 | `go-test-first-05` | first | fixture | testing.T Cleanup registration | missed |
-| `go-test-first-06` | first | runner | testing.T Parallel directive | missed |
-| `go-test-first-07` | first | benchmark | testing.B ResetTimer call | missed |
+| `go-test-first-06` | first | runner | testing.T Parallel directive | left alone (ruled: owner ruling 2026-12-28 (#12170): runner controls (t.Parallel) are not test sites) |
+| `go-test-first-07` | first | benchmark | testing.B ResetTimer call | left alone (ruled: owner ruling 2026-12-28 (#12170): a runner control (b.ResetTimer) does not declare, fail or clean up, so it is not a test site) |
 | `go-test-first-08` | first | server | httptest.NewServer test server | missed |
 | `go-test-first-09` | first | assertion | testify assert.Equal call | counted |
 | `go-test-first-10` | first | suite | testify suite.Run invocation | missed |
@@ -279,7 +287,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-test-first-04` | first | config | Rust #[cfg_attr(test, ...)] attribute | missed |
 | `rust-test-first-05` | first | declaration | tokio::test async test attribute | counted |
 | `rust-test-first-06` | first | struct | plain struct named Test | left alone |
-| `rust-test-first-07` | first | assert | plain assert! macro in non-test code | counted (ruled: test contract: Rust assert! is the framework form and counts as test; the writer brief did not say so) |
+| `rust-test-first-07` | first | assert | plain assert! macro in non-test code | false hit (ruled: owner ruling 2026-12-28 (#12170): the built-in runtime assertion (assert!) is safety's under C1, not test; overturns #11123) |
 | `rust-test-first-08` | first | skip | Rust #[ignore] test skip attribute | left alone |
 | `rust-test-first-09` | first | import | use import of unrelated module | left alone |
 

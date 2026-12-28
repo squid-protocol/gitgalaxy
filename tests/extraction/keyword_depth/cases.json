@@ -45007,8 +45007,10 @@
   "set": "first",
   "group": "conversion",
   "form": "static_cast type conversion",
-  "expected": 1,
-  "code": "double ratio = static_cast<double>(hits);"
+  "expected": 0,
+  "code": "double ratio = static_cast<double>(hits);",
+  "ruling": "owner ruling 2026-12-28 (#12170): C++ named casts (static_cast) are keywords, not calls, and the target type is no callee",
+  "xfail": true
  },
  {
   "id": "cpp-calls_out-first-10",
@@ -45799,9 +45801,9 @@
   "set": "first",
   "group": "condition",
   "form": "Math call inside condition",
-  "expected": 1,
+  "expected": 0,
   "code": "if (Math.abs(delta) < epsilon) {\n    converged = true;\n}",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language"
  },
  {
   "id": "javascript-scientific-first-03",
@@ -45854,9 +45856,9 @@
   "set": "first",
   "group": "plotting",
   "form": "Plotly chart rendering call",
-  "expected": 1,
+  "expected": 0,
   "code": "Plotly.newPlot(\"chart\", traces, layout);",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): Plotly is not one of JavaScript's two dominant plotting libraries (d3, Chart.js)"
  },
  {
   "id": "javascript-scientific-first-08",
@@ -45925,8 +45927,10 @@
   "set": "first",
   "group": "condition",
   "form": "Math call inside branch",
-  "expected": 1,
-  "code": "if (Math.abs(residual) < tolerance) {\n    converged = true;\n}"
+  "expected": 0,
+  "code": "if (Math.abs(residual) < tolerance) {\n    converged = true;\n}",
+  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language",
+  "xfail": true
  },
  {
   "id": "java-scientific-first-04",
@@ -46212,8 +46216,10 @@
   "set": "first",
   "group": "condition",
   "form": "Math call inside conditional",
-  "expected": 1,
-  "code": "if (Math.Abs(delta) < epsilon)\n{\n    converged = true;\n}"
+  "expected": 0,
+  "code": "if (Math.Abs(delta) < epsilon)\n{\n    converged = true;\n}",
+  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language",
+  "xfail": true
  },
  {
   "id": "csharp-scientific-first-04",
@@ -46348,9 +46354,9 @@
   "set": "first",
   "group": "rounding",
   "form": "std::ceil call",
-  "expected": 1,
+  "expected": 0,
   "code": "double steps = std::ceil(total_ms / frame_ms);",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language"
  },
  {
   "id": "cpp-scientific-first-05",
@@ -46516,9 +46522,9 @@
   "set": "first",
   "group": "rounding",
   "form": "ceil call",
-  "expected": 1,
+  "expected": 0,
   "code": "double pages = ceil(total_bytes / 4096.0);",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language"
  },
  {
   "id": "c-scientific-first-07",
@@ -46527,9 +46533,9 @@
   "set": "first",
   "group": "abs",
   "form": "fabs call in condition",
-  "expected": 1,
+  "expected": 0,
   "code": "if (fabs(err) < 1e-6) {\n    converged = 1;\n}",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility abs (fabs) is not a scientific site in any language"
  },
  {
   "id": "c-scientific-first-08",
@@ -46806,9 +46812,9 @@
   "set": "first",
   "group": "rounding",
   "form": "ceil call",
-  "expected": 1,
+  "expected": 0,
   "code": "$pages = (int) ceil($totalRows / $perPage);",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language"
  },
  {
   "id": "php-scientific-first-07",
@@ -46942,8 +46948,10 @@
   "set": "first",
   "group": "rounding",
   "form": "kotlin.math.ceil call",
-  "expected": 1,
-  "code": "val pages = kotlin.math.ceil(total.toDouble() / pageSize)"
+  "expected": 0,
+  "code": "val pages = kotlin.math.ceil(total.toDouble() / pageSize)",
+  "ruling": "owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language",
+  "xfail": true
  },
  {
   "id": "kotlin-scientific-first-06",
@@ -47100,9 +47108,9 @@
   "set": "first",
   "group": "rounding",
   "form": "ceil call",
-  "expected": 1,
+  "expected": 0,
   "code": "let pages = ceil(totalBytes / 4096.0)",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language"
  },
  {
   "id": "swift-scientific-first-07",
@@ -47554,9 +47562,9 @@
   "set": "first",
   "group": "helper",
   "form": "testing.TB Helper marker call",
-  "expected": 1,
+  "expected": 0,
   "code": "tb.Helper()",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): runner controls (Helper) are not test sites"
  },
  {
   "id": "go-test-first-05",
@@ -47576,9 +47584,9 @@
   "set": "first",
   "group": "runner",
   "form": "testing.T Parallel directive",
-  "expected": 1,
+  "expected": 0,
   "code": "t.Parallel()",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): runner controls (t.Parallel) are not test sites"
  },
  {
   "id": "go-test-first-07",
@@ -47587,9 +47595,9 @@
   "set": "first",
   "group": "benchmark",
   "form": "testing.B ResetTimer call",
-  "expected": 1,
+  "expected": 0,
   "code": "b.ResetTimer()",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): a runner control (b.ResetTimer) does not declare, fail or clean up, so it is not a test site"
  },
  {
   "id": "go-test-first-08",
@@ -47732,9 +47740,10 @@
   "set": "first",
   "group": "assert",
   "form": "plain assert! macro in non-test code",
-  "expected": 1,
+  "expected": 0,
   "code": "assert!(capacity > 0, \"capacity must be positive\");",
-  "ruling": "test contract: Rust assert! is the framework form and counts as test; the writer brief did not say so"
+  "ruling": "owner ruling 2026-12-28 (#12170): the built-in runtime assertion (assert!) is safety's under C1, not test; overturns #11123",
+  "xfail": true
  },
  {
   "id": "rust-test-first-08",
@@ -50459,8 +50468,10 @@
   "set": "first",
   "group": "parse",
   "form": "strconv.Atoi text parsing",
-  "expected": 0,
-  "code": "port, err := strconv.Atoi(portStr)"
+  "expected": 1,
+  "code": "port, err := strconv.Atoi(portStr)",
+  "ruling": "owner ruling 2026-12-28 (#12170): a conversion call is an explicit cast (Owner Q1); strconv.Atoi text-to-number is named a site by the 2026-12-27 ruling",
+  "xfail": true
  },
  {
   "id": "go-explicit_casts-first-09",
@@ -51612,9 +51623,9 @@
   "set": "first",
   "group": "date",
   "form": "dayjs constructor",
-  "expected": 1,
+  "expected": 0,
   "code": "const scheduled = dayjs(rawTimestamp);",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): dayjs is not a counted library (JavaScript: date-fns and moment only)"
  },
  {
   "id": "javascript-time_date_logic-first-10",
@@ -51623,9 +51634,9 @@
   "set": "first",
   "group": "parse",
   "form": "Luxon DateTime.fromISO",
-  "expected": 1,
+  "expected": 0,
   "code": "const parsed = DateTime.fromISO(isoString);",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): Luxon DateTime.fromISO is not a counted library (JavaScript: date-fns and moment only)"
  },
  {
   "id": "javascript-time_date_logic-first-11",
@@ -52299,8 +52310,10 @@
   "set": "first",
   "group": "convert",
   "form": "system_clock to_time_t conversion",
-  "expected": 1,
-  "code": "std::time_t epoch_sec = std::chrono::system_clock::to_time_t(created_at);"
+  "expected": 0,
+  "code": "std::time_t epoch_sec = std::chrono::system_clock::to_time_t(created_at);",
+  "ruling": "owner ruling 2026-12-28 (#12170): to_time_t reads the epoch value of an existing time point, not a site",
+  "xfail": true
  },
  {
   "id": "cpp-time_date_logic-first-09",

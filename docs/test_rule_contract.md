@@ -32,6 +32,9 @@ assertion guards the running program — it fires in deployment, not under a
 harness — so safety's contract claims it, and in every affected language the
 safety rule already owned the token (mass conserved): C's `assert(` (assert.h),
 python's and embedded_python's `assert` statement, Lua's builtin `assert(`.
+Owner ruling 2026-12-28 (#12170, PR #12413) extends C1 to every language: Rust `assert!` /
+`assert_eq!` / `assert_ne!`, Kotlin `assert(` and Swift `assert` / `precondition` are safety's, overturning
+#11123 (the rules still count Rust's and Kotlin's as test until the rule change lands).
 This is #2626's python resolution stated as a rule for language 47:
 embedded_python still carried the bare `assert` token #2626 removed from
 python (the twin was missed), and c's rule ended `|\bassert\s*\(`. A
@@ -171,7 +174,7 @@ morphology.
 | powershell | 203 | 2 | conforms (Pester `Should`/`Describe`/`It` forms) |
 | python | 1221 | 2 | conforms (#2626 already removed `assert`; framework names + `def test_`); #9623: an import line and a dotted chain (`unittest.TestCase`, `pytest.fixture`) are one site each; `embedded_python` likewise |
 | ruby | 2 → 0 | 2 | validated (#2853): C3 anchors describe/context/it/before/after/let/subject/expect and minitest assert_*/refute_* to their framework forms; prose (`# context`, `assertions`) no longer fires |
-| rust | 464 | 2 | conforms (`#[test]`/`assert!` macros — the macro *is* the framework form) |
+| rust | 464 | 2 | conforms (`#[test]`/`assert!` macros — the macro *is* the framework form); `assert!` moves to safety under the 2026-12-28 C1 ruling |
 | scala | 0 | 2 | conforms (framework names + `it should`) |
 | scheme | 0 | 2 | conforms (paren-anchored srfi-64 forms) |
 | shell | 59 | 2 | shunit2 and bats vocabularies, gated on the file (see "Shell framework forms") |

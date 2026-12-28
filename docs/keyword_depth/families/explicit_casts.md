@@ -9,6 +9,11 @@ Child issue #12202 (epic #12170). Contract status `declared`; doc `docs/domain_s
 Owner rulings:
 
 - 2026-12-27 (#12170): converting text to a number through a parse or conversion call (int("3"), parseInt, strconv.Atoi, Integer.parseInt) is a site, as int(x) on a float is; serialization_parsing stays limited to structured interchange formats.
+- 2026-12-28 (#12170, PR #12413): every reinterpretation is a site of both explicit_casts and safety_bypasses, whatever its spelling: `reinterpret_cast`, a C pointer cast `(char*)obj`, Rust `transmute`, Swift `unsafeBitCast`, C# `Unsafe.As`, Python `ctypes.cast`.
+- 2026-12-28 (#12170, PR #12413): a forced cast (Swift `as!`) is a site of both families; Kotlin `as` is always an explicit_casts site and a safety_bypasses site only when its target is a generic type or a type parameter, as Java's `(T)x` (#12190).
+- 2026-12-28 (#12170, PR #12413): a type test (`is`, `instanceof`, `isinstance`, a type switch), with or without a pattern binding, converts nothing and is not a site.
+- 2026-12-28 (#12170, PR #12413): Owner Q1 (2026-12-02), recorded here: a conversion call is an explicit cast. Value-to-text (`toString()`, `to_string()`, `to_s`, `ToString()`, `strconv.Itoa`), collection conversion (`toList()`, `ToList()`, `Array(xs)`, `list(x)`, `toTypedArray()`) and text to a boolean, enum or date (`Boolean.parseBoolean`, `Enum.Parse`, `LocalDate.parse`) are sites in every language; a date parse is also a time_date_logic site.
+- 2026-12-28 (#12170, PR #12413): `String(format:)` and other formatting calls are not casts.
 
 Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed session.
 
@@ -38,7 +43,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 11 | 0 | 7 | 4 | 0 |
+| go | 1 | V3 | 11 | 0 | 8 | 3 | 1 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -153,7 +158,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-explicit_casts-first-05` | first | conversion | string conversion from bytes | counted |
 | `go-explicit_casts-first-06` | first | conversion | time.Duration named type conversion | counted |
 | `go-explicit_casts-first-07` | first | conversion | rune conversion | counted |
-| `go-explicit_casts-first-08` | first | parse | strconv.Atoi text parsing | left alone |
+| `go-explicit_casts-first-08` | first | parse | strconv.Atoi text parsing | missed (ruled: owner ruling 2026-12-28 (#12170): a conversion call is an explicit cast (Owner Q1); strconv.Atoi text-to-number is named a site by the 2026-12-27 ruling) |
 | `go-explicit_casts-first-09` | first | format | fmt.Sprintf string formatting | left alone |
 | `go-explicit_casts-first-10` | first | declaration | typed declaration without conversion | left alone |
 | `go-explicit_casts-first-11` | first | allocation | make slice allocation | left alone |

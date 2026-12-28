@@ -6,6 +6,13 @@ Child issue #12200 (epic #12170). Contract status `declared`; doc `docs/domain_s
 
 > A bitwise operator applied between value operands -- shift, and, or, xor, or the unary complement -- in operator position
 
+Owner rulings:
+
+- 2026-12-28 (#12170, PR #12413): a compound bitwise or shift assignment (`&=`, `|=`, `^=`, `<<=`, `>>=`, `>>>=`) is a site, and a state_mutation site too.
+- 2026-12-28 (#12170, PR #12413): a bit-manipulation library call (popcount, rotate, leading zeros) is no site: the contract is operator position only, and the call is not scientific either.
+- 2026-12-28 (#12170, PR #12413): Rust `!x` is a complement site only where an operand is visibly an integer (a literal, a cast or a typed constant); on a bool it is logical not.
+- 2026-12-28 (#12170, PR #12413): a site needs integer or flag operands: set, dict or array union and intersection (Python `s1 | s2`, Ruby `a & b` on arrays), stream `<<` / `>>`, Ruby `list << x`, type unions and closure pipes are not sites. Where text cannot tell an integer operation from an overload, the counted overload is a known false hit, not a rule target; C++ `a | b` and `a & b` between names count.
+
 Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12200, headed session.
 
 ## Rounds

@@ -744,7 +744,7 @@ expect = ["Main.java:main -> Util.java:id"]
 id = "CALL-JV-054"
 kind = "call"
 title = "a method of a field's field through this"
-shape = "call:selector+dot+in-method+receiver-chained"
+shape = "call:selector+in-method"
 status = "supported"
 expect = ["S.java:add -> Repo.java:save"]
 [case.files]
@@ -757,7 +757,7 @@ expect = ["S.java:add -> Repo.java:save"]
 id = "CALL-JV-055"
 kind = "call"
 title = "a field chain whose head is a field or a parameter"
-shape = "call:selector+dot+in-method+receiver-chained"
+shape = "call:selector+in-method"
 status = "supported"
 expect = ["S.java:add -> Repo.java:save", "S.java:put -> Repo.java:save"]
 [case.files]
@@ -770,7 +770,7 @@ expect = ["S.java:add -> Repo.java:save", "S.java:put -> Repo.java:save"]
 id = "CALL-JV-056"
 kind = "call"
 title = "a field chain that starts at an inherited field"
-shape = "call:selector+dot+in-method+receiver-chained"
+shape = "call:selector+in-method"
 status = "supported"
 expect = ["S.java:add -> Repo.java:save"]
 [case.files]
@@ -784,7 +784,7 @@ expect = ["S.java:add -> Repo.java:save"]
 id = "CALL-JV-057"
 kind = "call"
 title = "a method three typed fields deep"
-shape = "call:selector+dot+in-method+receiver-chained"
+shape = "call:selector+in-method"
 status = "supported"
 expect = ["S.java:add -> Repo.java:save"]
 [case.files]
@@ -798,7 +798,7 @@ expect = ["S.java:add -> Repo.java:save"]
 id = "CALL-JV-058"
 kind = "call"
 title = "a field typed as a library class draws no edge"
-shape = "call:selector+dot+in-method+receiver-chained"
+shape = "call:selector+in-method"
 status = "supported"
 expect = []
 [case.files]

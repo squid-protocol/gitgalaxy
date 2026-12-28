@@ -463,7 +463,7 @@ observed = []
 id = "CALL-CS-028"
 kind = "call"
 title = "a method of a property's object through this"
-shape = "call:selector+in-method+receiver-chained"
+shape = "call:selector+in-method"
 status = "supported"
 expect = ["S.cs:Add -> Repo.cs:Save"]
 [case.files]
@@ -476,7 +476,7 @@ expect = ["S.cs:Add -> Repo.cs:Save"]
 id = "CALL-CS-029"
 kind = "call"
 title = "a null-conditional call through a field's property"
-shape = "call:selector+in-method+receiver-chained"
+shape = "call:selector+in-method+nullsafe"
 status = "supported"
 expect = ["S.cs:Add -> Repo.cs:Save", "S.cs:Put -> Repo.cs:Save"]
 [case.files]
@@ -489,7 +489,7 @@ expect = ["S.cs:Add -> Repo.cs:Save", "S.cs:Put -> Repo.cs:Save"]
 id = "CALL-CS-030"
 kind = "call"
 title = "a chain that starts at an inherited property"
-shape = "call:selector+in-method+receiver-chained"
+shape = "call:selector+in-method"
 status = "supported"
 expect = ["S.cs:Add -> Repo.cs:Save"]
 [case.files]
@@ -503,7 +503,7 @@ expect = ["S.cs:Add -> Repo.cs:Save"]
 id = "CALL-CS-031"
 kind = "call"
 title = "a method three typed members deep"
-shape = "call:selector+in-method+receiver-chained"
+shape = "call:selector+in-method"
 status = "supported"
 expect = ["S.cs:Add -> Repo.cs:Save"]
 [case.files]
@@ -517,7 +517,7 @@ expect = ["S.cs:Add -> Repo.cs:Save"]
 id = "CALL-CS-032"
 kind = "call"
 title = "a property typed as a library class draws no edge"
-shape = "call:selector+in-method+receiver-chained"
+shape = "call:selector+in-method"
 status = "supported"
 expect = []
 [case.files]

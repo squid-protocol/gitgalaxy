@@ -5,6 +5,7 @@ save (a Python module alias, a JS namespace import, a Go import name) was missin
 now records its fact version by language, and a delta scans an older file again.
 """
 
+import json
 import os
 import shutil
 import sqlite3
@@ -138,7 +139,7 @@ def test_stale_paths_are_the_files_of_a_language_saved_at_an_older_version(scans
 
     db = tmp_path / "partial.db"
     shutil.copy(scans["current"], db)
-    lower = '{"embedded_python": 1, "go": 1, "javascript": 0, "python": 1, "typescript": 1}'
+    lower = json.dumps({**FACT_VERSIONS, "javascript": 0})
     _query(db, "UPDATE repo_data SET fact_versions = ?", (lower,))
     assert FACT_VERSIONS["javascript"] > 0
     assert _stale(db) == ["web/decoy.js", "web/helpers.js", "web/main.js"]

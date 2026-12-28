@@ -1,0 +1,1151 @@
+{
+  "path": [
+    "2. Global Ecosystem Summary",
+    "Deadline Propagation"
+  ],
+  "value": {
+    "By Language": {
+      "agc_assembly": {
+        "absent": 92,
+        "absent_io_exposed": 62,
+        "carried": 1,
+        "dropped": 6,
+        "dropped_at_depth_1": 6,
+        "entry_points_total": 99,
+        "re-created": 0
+      },
+      "cobol": {
+        "absent": 4688,
+        "absent_io_exposed": 2414,
+        "carried": 0,
+        "dropped": 0,
+        "dropped_at_depth_1": 0,
+        "entry_points_total": 4688,
+        "re-created": 0
+      },
+      "csharp": {
+        "absent": 577,
+        "absent_io_exposed": 15,
+        "carried": 29,
+        "dropped": 1,
+        "dropped_at_depth_1": 1,
+        "entry_points_total": 607,
+        "re-created": 0
+      },
+      "go": {
+        "absent": 430,
+        "absent_io_exposed": 25,
+        "carried": 11,
+        "dropped": 4,
+        "dropped_at_depth_1": 1,
+        "entry_points_total": 446,
+        "re-created": 1
+      },
+      "hlasm": {
+        "absent": 9,
+        "absent_io_exposed": 3,
+        "carried": 0,
+        "dropped": 0,
+        "dropped_at_depth_1": 0,
+        "entry_points_total": 9,
+        "re-created": 0
+      },
+      "java": {
+        "absent": 443,
+        "absent_io_exposed": 25,
+        "carried": 0,
+        "dropped": 0,
+        "dropped_at_depth_1": 0,
+        "entry_points_total": 443,
+        "re-created": 0
+      },
+      "javascript": {
+        "absent": 392,
+        "absent_io_exposed": 51,
+        "carried": 0,
+        "dropped": 0,
+        "dropped_at_depth_1": 0,
+        "entry_points_total": 392,
+        "re-created": 0
+      },
+      "kotlin": {
+        "absent": 160,
+        "absent_io_exposed": 8,
+        "carried": 1,
+        "dropped": 0,
+        "dropped_at_depth_1": 0,
+        "entry_points_total": 161,
+        "re-created": 0
+      },
+      "pli": {
+        "absent": 30,
+        "absent_io_exposed": 6,
+        "carried": 0,
+        "dropped": 0,
+        "dropped_at_depth_1": 0,
+        "entry_points_total": 30,
+        "re-created": 0
+      },
+      "python": {
+        "absent": 1306,
+        "absent_io_exposed": 85,
+        "carried": 8,
+        "dropped": 0,
+        "dropped_at_depth_1": 0,
+        "entry_points_total": 1314,
+        "re-created": 0
+      },
+      "rust": {
+        "absent": 1472,
+        "absent_io_exposed": 95,
+        "carried": 6,
+        "dropped": 1,
+        "dropped_at_depth_1": 1,
+        "entry_points_total": 1480,
+        "re-created": 1
+      },
+      "typescript": {
+        "absent": 3704,
+        "absent_io_exposed": 193,
+        "carried": 525,
+        "dropped": 6,
+        "dropped_at_depth_1": 4,
+        "entry_points_total": 4235,
+        "re-created": 0
+      }
+    },
+    "Caveats": [
+      "A deadline passed into an external/framework call that cannot be traced inside this repository is reported as 'carried' to the boundary and 'unknown_beyond_external' beyond it. Runtime/framework default timeouts are unread.",
+      "Calls with 'ambiguous' resolution (call_resolver.py vocabulary) are not guessed; paths encountering them carry boundary_status 'unknown_ambiguous'.",
+      "A status of 'dropped' at frontier_depth 1 (accepted at the boundary, not forwarded to callees) is an architectural observation, not an error. Storing ctx/timeout on a struct or request object instead of passing it down the parameter chain also appears as a parameter-chain drop."
+    ],
+    "Counts": {
+      "absent": 13303,
+      "absent_io_exposed": 2982,
+      "carried": 581,
+      "carried_to_external_boundary": 46,
+      "dropped": 18,
+      "dropped_at_depth_1": 13,
+      "entry_points_total": 13904,
+      "re-created": 2,
+      "work_budget_exhausted": false
+    },
+    "Entry Points": [
+      {
+        "boundary_status": "re-created",
+        "deadline_params": [
+          "pluginClientTimeout"
+        ],
+        "dies_at": {
+          "callee": "NodeGetInfo",
+          "name": "RegisterPlugin",
+          "path": "go/kubernetes/csi_plugin.go",
+          "start_line": 118
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_deadline_param",
+        "name": "RegisterPlugin",
+        "path": "go/kubernetes/csi_plugin.go",
+        "start_line": 118,
+        "status": "re-created"
+      },
+      {
+        "boundary_status": "re-created",
+        "deadline_params": [
+          "resolution"
+        ],
+        "dies_at": {
+          "callee": "<fresh_timeout>",
+          "name": "metrics_poll_count_histogram_resolution",
+          "path": "rust/tokio/builder.rs",
+          "start_line": 1551
+        },
+        "frontier_depth": 1,
+        "io_exposed": false,
+        "language": "rust",
+        "match_rule": "rust_deadline_type",
+        "name": "metrics_poll_count_histogram_resolution",
+        "path": "rust/tokio/builder.rs",
+        "start_line": 1551,
+        "status": "re-created"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "SHOLTS"
+        ],
+        "dies_at": {
+          "callee": "ENDOFJOB",
+          "name": "TSTLTS1",
+          "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "start_line": 3653
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "agc_assembly",
+        "match_rule": "agc_waitlist_delay",
+        "name": "TSTLTS1",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 3653,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "BIT14"
+        ],
+        "dies_at": {
+          "callee": "WAITLIST",
+          "name": "LONGCYCL",
+          "path": "agc_assembly/apollo-11/WAITLIST.agc",
+          "start_line": 514
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "agc_assembly",
+        "match_rule": "agc_waitlist_delay",
+        "name": "LONGCYCL",
+        "path": "agc_assembly/apollo-11/WAITLIST.agc",
+        "start_line": 514,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "FIVE"
+        ],
+        "dies_at": {
+          "callee": "IBNKCALL",
+          "name": "V37",
+          "path": "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc",
+          "start_line": 815
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "agc_assembly",
+        "match_rule": "agc_waitlist_delay",
+        "name": "V37",
+        "path": "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc",
+        "start_line": 815,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "BIT11",
+          "4SECS",
+          "BIT6"
+        ],
+        "dies_at": {
+          "callee": "C33TEST",
+          "name": "UNZ2",
+          "path": "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc",
+          "start_line": 433
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "agc_assembly",
+        "match_rule": "agc_waitlist_delay",
+        "name": "UNZ2",
+        "path": "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc",
+        "start_line": 433,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "2SECS"
+        ],
+        "dies_at": {
+          "callee": "NORMLIZE",
+          "name": "PREREAD",
+          "path": "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc",
+          "start_line": 42
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "agc_assembly",
+        "match_rule": "agc_waitlist_delay",
+        "name": "PREREAD",
+        "path": "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc",
+        "start_line": 42,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "OCT24"
+        ],
+        "dies_at": {
+          "callee": "SERVICER",
+          "name": "PIPSDONE",
+          "path": "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc",
+          "start_line": 92
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "agc_assembly",
+        "match_rule": "agc_waitlist_delay",
+        "name": "PIPSDONE",
+        "path": "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc",
+        "start_line": 92,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "perReadTimeout",
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "BasicHtmlWebResponseObject",
+          "name": "BasicHtmlWebResponseObject",
+          "path": "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs",
+          "start_line": 32
+        },
+        "frontier_depth": 1,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_deadline_param",
+        "name": "BasicHtmlWebResponseObject",
+        "path": "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs",
+        "start_line": 32,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": {
+          "callee": "Done",
+          "name": "Shutdown",
+          "path": "go/core/server.go",
+          "start_line": 3187
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "Shutdown",
+        "path": "go/core/server.go",
+        "start_line": 3187,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": {
+          "callee": "reserve",
+          "name": "send_timeout",
+          "path": "rust/tokio/tokio_mpsc_bounded.rs",
+          "start_line": 986
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "rust",
+        "match_rule": "rust_deadline_type",
+        "name": "send_timeout",
+        "path": "rust/tokio/tokio_mpsc_bounded.rs",
+        "start_line": 986,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": {
+          "callee": "_retryWithProgressIfNotConnected",
+          "name": "rafrafTimeoutScreenshotElementWithProgress",
+          "path": "typescript/playwright/frames.ts",
+          "start_line": 1192
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "rafrafTimeoutScreenshotElementWithProgress",
+        "path": "typescript/playwright/frames.ts",
+        "start_line": 1192,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": {
+          "callee": "waitForTimeout",
+          "name": "waitForTimeout",
+          "path": "typescript/playwright/frames.ts",
+          "start_line": 1407
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "waitForTimeout",
+        "path": "typescript/playwright/frames.ts",
+        "start_line": 1407,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "timeoutMs"
+        ],
+        "dies_at": {
+          "callee": "_extendBuffer",
+          "name": "peekTimeout",
+          "path": "typescript/vscode/async.ts",
+          "start_line": 2613
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "peekTimeout",
+        "path": "typescript/vscode/async.ts",
+        "start_line": 2613,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "getDelayedChannel",
+          "name": "call",
+          "path": "typescript/vscode/ipc.ts",
+          "start_line": 865
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "call",
+        "path": "typescript/vscode/ipc.ts",
+        "start_line": 865,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": {
+          "callee": "slowStartBatch",
+          "name": "manageReplicas",
+          "path": "go/kubernetes/replica_set.go",
+          "start_line": 649
+        },
+        "frontier_depth": 2,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "syncReplicaSet",
+        "path": "go/kubernetes/replica_set.go",
+        "start_line": 755,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": {
+          "callee": "whenInitialized",
+          "name": "requestPromise",
+          "path": "typescript/vscode/ipc.ts",
+          "start_line": 571
+        },
+        "frontier_depth": 2,
+        "io_exposed": true,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "call",
+        "path": "typescript/vscode/ipc.ts",
+        "start_line": 556,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": {
+          "callee": "onRawMessage",
+          "name": "constructor",
+          "path": "typescript/vscode/ipc.ts",
+          "start_line": 337
+        },
+        "frontier_depth": 2,
+        "io_exposed": true,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "constructor",
+        "path": "typescript/vscode/ipc.ts",
+        "start_line": 990,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": {
+          "callee": "Cleanup",
+          "name": "dispatchAdd",
+          "path": "dockerfile/moby/builder/dockerfile/dispatchers.go",
+          "start_line": 95
+        },
+        "frontier_depth": 3,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "BuildFromConfig",
+        "path": "dockerfile/moby/builder/dockerfile/builder.go",
+        "start_line": 322,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": {
+          "callee": "Cleanup",
+          "name": "dispatchAdd",
+          "path": "dockerfile/moby/builder/dockerfile/dispatchers.go",
+          "start_line": 95
+        },
+        "frontier_depth": 5,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "Build",
+        "path": "dockerfile/moby/builder/dockerfile/builder.go",
+        "start_line": 65,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "AddRange",
+          "CheckCompliance",
+          "Complete",
+          "EnsureAnonymousTypeTemplates",
+          "FilterAndAppendDiagnostics",
+          "For",
+          "ForceComplete",
+          "GetRoot",
+          "GetUnusedFieldWarnings",
+          "WriteDocumentationCommentXml"
+        ],
+        "frontier_depth": 10,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetParseDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 2988,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "AddRange",
+          "CheckCompliance",
+          "Complete",
+          "EnsureAnonymousTypeTemplates",
+          "FilterAndAppendDiagnostics",
+          "For",
+          "ForceComplete",
+          "GetRoot",
+          "GetUnusedFieldWarnings",
+          "WriteDocumentationCommentXml"
+        ],
+        "frontier_depth": 10,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetDeclarationDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 2997,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "AddRange",
+          "CheckCompliance",
+          "Complete",
+          "EnsureAnonymousTypeTemplates",
+          "FilterAndAppendDiagnostics",
+          "For",
+          "ForceComplete",
+          "GetRoot",
+          "GetUnusedFieldWarnings",
+          "WriteDocumentationCommentXml"
+        ],
+        "frontier_depth": 10,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetMethodBodyDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 3005,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "AddRange",
+          "CheckCompliance",
+          "Complete",
+          "EnsureAnonymousTypeTemplates",
+          "FilterAndAppendDiagnostics",
+          "For",
+          "ForceComplete",
+          "GetRoot",
+          "GetUnusedFieldWarnings",
+          "WriteDocumentationCommentXml"
+        ],
+        "frontier_depth": 10,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 3014,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "AddRange",
+          "CheckCompliance",
+          "Complete",
+          "EnsureAnonymousTypeTemplates",
+          "FilterAndAppendDiagnostics",
+          "For",
+          "ForceComplete",
+          "GetRoot",
+          "GetUnusedFieldWarnings",
+          "WriteDocumentationCommentXml"
+        ],
+        "frontier_depth": 9,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetDiagnostics",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 3026,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "AddRange",
+          "CheckCompliance",
+          "Complete",
+          "EnsureAnonymousTypeTemplates",
+          "FilterAndAppendAndFreeDiagnostics",
+          "ForceComplete",
+          "GetDiagnostics",
+          "GetRoot",
+          "GetUnusedFieldWarnings",
+          "WriteDocumentationCommentXml"
+        ],
+        "frontier_depth": 8,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "GetDiagnosticsForSyntaxTree",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 3478,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "AddRange",
+          "CheckCompliance",
+          "Complete",
+          "EnsureAnonymousTypeTemplates",
+          "FilterAndAppendDiagnostics",
+          "For",
+          "ForceComplete",
+          "GetRoot",
+          "GetUnusedFieldWarnings",
+          "ProcessSynthesizedMembers",
+          "WriteDocumentationCommentXml"
+        ],
+        "frontier_depth": 6,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "CompileMethods",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 3640,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": null,
+        "frontier_depth": 5,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "CommonGetEntryPoint",
+        "path": "csharp/roslyn/CSharpCompilation.cs",
+        "start_line": 4747,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "ContainerCreateIgnoreImagesArgsEscaped",
+          "ContainerStart",
+          "ContainerWait",
+          "G"
+        ],
+        "frontier_depth": 4,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "parseChownFlag",
+        "path": "dockerfile/moby/builder/dockerfile/internals_windows.go",
+        "start_line": 32,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "complete",
+        "deadline_params": [
+          "cancellationToken"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "csharp",
+        "match_rule": "csharp_cancellation_token",
+        "name": "ParseText",
+        "path": "csharp/roslyn/CSharpSyntaxTree.cs",
+        "start_line": 469,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i32_atomic_rmw8_add_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8045,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i32_atomic_rmw16_add_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8055,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i32_atomic_rmw_add",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8065,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw8_add_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8075,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw16_add_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8085,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw32_add_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8095,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw_add",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8105,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i32_atomic_rmw8_sub_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8115,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i32_atomic_rmw16_sub_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8125,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i32_atomic_rmw_sub",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8135,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw8_sub_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8145,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw16_sub_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8155,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw32_sub_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8165,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw_sub",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8175,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i32_atomic_rmw8_and_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8185,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i32_atomic_rmw16_and_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8195,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i32_atomic_rmw_and",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8205,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw8_and_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8215,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw16_and_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8225,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 3,
+        "io_exposed": false,
+        "language": "typescript",
+        "match_rule": "ts_deadline_param",
+        "name": "builtin_i64_atomic_rmw32_and_u",
+        "path": "typescript/assemblyscript/builtins.ts",
+        "start_line": 8235,
+        "status": "carried"
+      }
+    ],
+    "Frontier Depth Histogram": {
+      "0": 59,
+      "1": 91,
+      "10": 4,
+      "2": 397,
+      "3": 44,
+      "4": 1,
+      "5": 2,
+      "6": 1,
+      "8": 1,
+      "9": 1
+    },
+    "Matching Rules": {
+      "agc_assembly": {
+        "agc_task_cancel": "Explicit task cancellation via `KILLTASK` or `WAITKIL`.",
+        "agc_waitlist_delay": "Waitlist/Executive call (`WAITLIST`, `TWIDDLE`, `LONGCALL`, `DELAYJOB`, `VARDELAY`) loading a symbolic delay into accumulator `A` (via `agc_executive.executive_requests`).",
+        "recreation": "`FIXDELAY` or `WAITLIST`/`TWIDDLE`/`LONGCALL`/`DELAYJOB` loading a hardcoded delay constant (e.g. `5SEC`, `.5SEC`, `10CS`)."
+      },
+      "cobol": {
+        "cobol_using_deadline": "`PROCEDURE DIVISION USING` / `ENTRY USING` parameter named `*TIMEOUT*`, `*DEADLINE*`, `*INTERVAL*`, `*WAIT*`, or `*DTIMOUT*`.",
+        "recreation": "`EXEC CICS DELAY`/`START`/`POST` with a hardcoded literal `INTERVAL`/`FOR`/`SECONDS` not referencing the caller's parameter."
+      },
+      "csharp": {
+        "csharp_cancellation_token": "Parameter typed `CancellationToken`.",
+        "csharp_deadline_param": "Parameter typed `TimeSpan` or named `timeout`, `deadline`, `cancellationToken`, `cancelToken`, `*Timeout`, or `*Deadline`.",
+        "recreation": "Fresh unlinked `new CancellationTokenSource(<literal_or_TimeSpan>)` discarding the caller's token; `CancellationToken.None` is tracked as a drop."
+      },
+      "go": {
+        "go_context_type": "Parameter typed `context.Context` (or `*context.Context`).",
+        "go_deadline_param": "Parameter named `ctx`, `context`, `timeout`, `deadline`, `*_timeout`, or `*_deadline` with a `time.Duration`, `time.Time`, or `Context` type.",
+        "recreation": "`context.WithTimeout`/`WithDeadline` (including `*Cause`) rooted at `context.Background()` or `context.TODO()`, discarding the caller's context."
+      },
+      "hlasm": {
+        "hlasm_deadline_param": "Macro/CSECT parameter or `EXEC CICS`/`STIMER`/`DFHIC` operand referencing a symbolic timeout, deadline, or interval (`TIMEOUT`, `DEADLINE`, `INTERVAL`, `BINTVL`, `DINTVL`).",
+        "recreation": "`EXEC CICS DELAY`/`START`/`POST` or `STIMER`/`STIMERM`/`DFHIC` with a hardcoded literal interval not referencing the caller's parameter."
+      },
+      "java": {
+        "java_deadline_param": "Parameter named `timeout`, `deadline`, `ctx`, `cancelToken`, `cancellationToken`, `*Timeout`, or `*Deadline`.",
+        "java_deadline_type": "Parameter typed `Duration`, `Instant`, `Deadline`, `Context` (gRPC/Netty), `CancellationToken`, or `Timeout`.",
+        "recreation": "Fresh `Duration.of*`, `Instant.now().plus*`, `Deadline.after`, or `withDeadlineAfter` minted without referencing the caller's parameter; `Context.ROOT` is tracked as a drop."
+      },
+      "javascript": {
+        "js_abort_signal": "Parameter (or destructured option) named `signal`, `abortSignal`, or `abort_signal`.",
+        "js_deadline_param": "Parameter (or destructured option) named `timeout`, `timeoutMs`, `deadline`, `ctx`, `cancelToken`, `cancellationToken`, `*Timeout`, or `*Deadline`.",
+        "recreation": "Fresh `AbortSignal.timeout(<literal>)`, unlinked `new AbortController()`, or `timeout: <literal>` not referencing the caller's parameter."
+      },
+      "kotlin": {
+        "kotlin_deadline_param": "Parameter named `timeout`, `timeoutMillis`, `deadline`, `ctx`, `*Timeout`, or `*Deadline`.",
+        "kotlin_deadline_type": "Parameter typed `Duration`, `Instant`, `Deadline`, `Context`, or `CancellationToken`.",
+        "recreation": "Fresh `withTimeout(<literal>)`, `withTimeoutOrNull(<literal>)`, or `Duration.of*` not referencing the caller's parameter."
+      },
+      "pli": {
+        "pli_deadline_param": "`PROCEDURE`/`PROC` parameter named `*TIMEOUT*`, `*DEADLINE*`, `*INTERVAL*`, `*WAIT_TIME*`, or `CTX`.",
+        "recreation": "`EXEC CICS DELAY`/`START`/`POST` or `DELAY(<literal>)` with a hardcoded literal not referencing the caller's parameter."
+      },
+      "python": {
+        "py_timeout_param": "Parameter named `timeout`, `timeouts`, `deadline`, `ctx`, `cancel_token`, `cancellation_token`, `cancel_scope`, `*_timeout`, or `*_deadline` (including keyword-only parameters; `**kwargs` is never guessed).",
+        "py_timeout_type": "Parameter type annotation referencing `Timeout`, `TimeoutTypes`, `CancelScope`, or `CancellationToken`.",
+        "recreation": "Fresh literal/constant `timeout=<value>` or `asyncio.timeout(<value>)` / `asyncio.wait_for(..., timeout=<value>)` not referencing the caller's deadline parameter."
+      },
+      "rust": {
+        "recreation": "Fresh `Duration::from_*` or `tokio::time::timeout(Duration::from_*, ...)` not referencing the caller's parameter.",
+        "rust_deadline_param": "Parameter named `timeout`, `deadline`, `ctx`, `cancel_token`, `cancellation_token`, `*_timeout`, or `*_deadline`.",
+        "rust_deadline_type": "Parameter typed `Duration`, `Instant`, or `CancellationToken`."
+      },
+      "typescript": {
+        "recreation": "Fresh `AbortSignal.timeout(<literal>)`, unlinked `new AbortController()`, or `timeout: <literal>` not referencing the caller's parameter.",
+        "ts_abort_signal": "Parameter typed `AbortSignal` or named `signal` / `abortSignal`.",
+        "ts_deadline_param": "Parameter (or destructured option) named `timeout`, `timeoutMs`, `deadline`, `ctx`, `cancelToken`, `cancellationToken`, `*Timeout`, or `*Deadline`."
+      }
+    }
+  }
+}

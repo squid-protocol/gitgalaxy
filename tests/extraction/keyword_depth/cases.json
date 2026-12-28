@@ -45674,8 +45674,7 @@
   "group": "import",
   "form": "stdlib math module import",
   "expected": 1,
-  "code": "import math",
-  "xfail": true
+  "code": "import math"
  },
  {
   "id": "python-scientific-first-02",
@@ -45685,8 +45684,7 @@
   "group": "import",
   "form": "from-import of stdlib math function",
   "expected": 1,
-  "code": "from math import sqrt",
-  "xfail": true
+  "code": "from math import sqrt"
  },
  {
   "id": "python-scientific-first-03",
@@ -45696,8 +45694,7 @@
   "group": "call",
   "form": "qualified stdlib math call",
   "expected": 1,
-  "code": "distance = math.hypot(dx, dy)",
-  "xfail": true
+  "code": "distance = math.hypot(dx, dy)"
  },
  {
   "id": "python-scientific-first-04",
@@ -45707,8 +45704,7 @@
   "group": "condition",
   "form": "math predicate in conditional",
   "expected": 1,
-  "code": "if math.isnan(reading):\n    reading = 0.0",
-  "xfail": true
+  "code": "if math.isnan(reading):\n    reading = 0.0"
  },
  {
   "id": "python-scientific-first-05",
@@ -45718,8 +45714,7 @@
   "group": "call",
   "form": "complex math stdlib call",
   "expected": 1,
-  "code": "phase = cmath.phase(impedance)",
-  "xfail": true
+  "code": "phase = cmath.phase(impedance)"
  },
  {
   "id": "python-scientific-first-06",
@@ -45729,8 +45724,7 @@
   "group": "array",
   "form": "NumPy array generation call",
   "expected": 1,
-  "code": "grid = np.linspace(0.0, 1.0, steps)",
-  "xfail": true
+  "code": "grid = np.linspace(0.0, 1.0, steps)"
  },
  {
   "id": "python-scientific-first-07",
@@ -45740,8 +45734,7 @@
   "group": "plotting",
   "form": "Matplotlib plot call",
   "expected": 1,
-  "code": "plt.plot(timestamps, values)",
-  "xfail": true
+  "code": "plt.plot(timestamps, values)"
  },
  {
   "id": "python-scientific-first-08",
@@ -45791,8 +45784,7 @@
   "group": "call",
   "form": "Math static function call",
   "expected": 1,
-  "code": "const length = Math.hypot(dx, dy);",
-  "xfail": true
+  "code": "const length = Math.hypot(dx, dy);"
  },
  {
   "id": "javascript-scientific-first-02",
@@ -45813,8 +45805,7 @@
   "group": "array",
   "form": "Float64Array typed array allocation",
   "expected": 1,
-  "code": "const samples = new Float64Array(sampleCount);",
-  "xfail": true
+  "code": "const samples = new Float64Array(sampleCount);"
  },
  {
   "id": "javascript-scientific-first-04",
@@ -45824,8 +45815,7 @@
   "group": "gpu",
   "form": "WebGL rendering context acquisition",
   "expected": 1,
-  "code": "const gl = canvas.getContext(\"webgl2\");",
-  "xfail": true
+  "code": "const gl = canvas.getContext(\"webgl2\");"
  },
  {
   "id": "javascript-scientific-first-05",
@@ -45835,8 +45825,7 @@
   "group": "gpu",
   "form": "WebGPU adapter request call",
   "expected": 1,
-  "code": "const adapter = navigator.gpu.requestAdapter();",
-  "xfail": true
+  "code": "const adapter = navigator.gpu.requestAdapter();"
  },
  {
   "id": "javascript-scientific-first-06",
@@ -45846,8 +45835,7 @@
   "group": "matrix",
   "form": "Three.js Matrix4 constructor",
   "expected": 1,
-  "code": "const transform = new THREE.Matrix4();",
-  "xfail": true
+  "code": "const transform = new THREE.Matrix4();"
  },
  {
   "id": "javascript-scientific-first-07",
@@ -45929,8 +45917,7 @@
   "form": "Math call inside branch",
   "expected": 0,
   "code": "if (Math.abs(residual) < tolerance) {\n    converged = true;\n}",
-  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language"
  },
  {
   "id": "java-scientific-first-04",
@@ -45940,8 +45927,7 @@
   "group": "matrix",
   "form": "Commons Math real matrix creation",
   "expected": 1,
-  "code": "var matrix = MatrixUtils.createRealMatrix(rows, cols);",
-  "xfail": true
+  "code": "var matrix = MatrixUtils.createRealMatrix(rows, cols);"
  },
  {
   "id": "java-scientific-first-05",
@@ -45951,8 +45937,7 @@
   "group": "array",
   "form": "ND4J linspace array creation",
   "expected": 1,
-  "code": "var grid = Nd4j.linspace(0, 1, count);",
-  "xfail": true
+  "code": "var grid = Nd4j.linspace(0, 1, count);"
  },
  {
   "id": "java-scientific-first-06",
@@ -46032,8 +46017,7 @@
   "group": "matrix",
   "form": "Gonum dense matrix allocation",
   "expected": 1,
-  "code": "m := mat.NewDense(rows, cols, values)",
-  "xfail": true
+  "code": "m := mat.NewDense(rows, cols, values)"
  },
  {
   "id": "go-scientific-first-05",
@@ -46043,8 +46027,7 @@
   "group": "plotting",
   "form": "Gonum line plotter creation",
   "expected": 1,
-  "code": "line, err := plotter.NewLine(points)",
-  "xfail": true
+  "code": "line, err := plotter.NewLine(points)"
  },
  {
   "id": "go-scientific-first-06",
@@ -46104,8 +46087,7 @@
   "group": "method",
   "form": "float method math call",
   "expected": 1,
-  "code": "let dist = dx.hypot(dy);",
-  "xfail": true
+  "code": "let dist = dx.hypot(dy);"
  },
  {
   "id": "rust-scientific-first-03",
@@ -46125,8 +46107,7 @@
   "group": "condition",
   "form": "float math method in conditional",
   "expected": 1,
-  "code": "if delta.sin() > threshold {\n    flagged = true;\n}",
-  "xfail": true
+  "code": "if delta.sin() > threshold {\n    flagged = true;\n}"
  },
  {
   "id": "rust-scientific-first-05",
@@ -46166,8 +46147,7 @@
   "group": "declaration",
   "form": "user-defined math-named function",
   "expected": 0,
-  "code": "fn sqrt(value: f64) -> f64 {\n    value * 0.5\n}",
-  "xfail": true
+  "code": "fn sqrt(value: f64) -> f64 {\n    value * 0.5\n}"
  },
  {
   "id": "rust-scientific-first-09",
@@ -46218,8 +46198,7 @@
   "form": "Math call inside conditional",
   "expected": 0,
   "code": "if (Math.Abs(delta) < epsilon)\n{\n    converged = true;\n}",
-  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language"
  },
  {
   "id": "csharp-scientific-first-04",
@@ -46249,8 +46228,7 @@
   "group": "type",
   "form": "System.Numerics Quaternion typed variable",
   "expected": 1,
-  "code": "Quaternion orientation = default;",
-  "xfail": true
+  "code": "Quaternion orientation = default;"
  },
  {
   "id": "csharp-scientific-first-07",
@@ -46260,8 +46238,7 @@
   "group": "matrix",
   "form": "MathNet.Numerics dense matrix creation",
   "expected": 1,
-  "code": "var matrix = DenseMatrix.CreateIdentity(size);",
-  "xfail": true
+  "code": "var matrix = DenseMatrix.CreateIdentity(size);"
  },
  {
   "id": "csharp-scientific-first-08",
@@ -46271,8 +46248,7 @@
   "group": "array",
   "form": "TorchSharp tensor linspace call",
   "expected": 1,
-  "code": "var grid = torch.linspace(0.0, 1.0, steps);",
-  "xfail": true
+  "code": "var grid = torch.linspace(0.0, 1.0, steps);"
  },
  {
   "id": "csharp-scientific-first-09",
@@ -46322,8 +46298,7 @@
   "group": "root",
   "form": "std::sqrt call",
   "expected": 1,
-  "code": "double dist = std::sqrt(dx * dx + dy * dy);",
-  "xfail": true
+  "code": "double dist = std::sqrt(dx * dx + dy * dy);"
  },
  {
   "id": "cpp-scientific-first-02",
@@ -46333,8 +46308,7 @@
   "group": "trig",
   "form": "std::atan2 call",
   "expected": 1,
-  "code": "double heading = std::atan2(delta_y, delta_x);",
-  "xfail": true
+  "code": "double heading = std::atan2(delta_y, delta_x);"
  },
  {
   "id": "cpp-scientific-first-03",
@@ -46344,8 +46318,7 @@
   "group": "log",
   "form": "std::log10 call in condition",
   "expected": 1,
-  "code": "if (std::log10(signal) > threshold) {\n    clipped = true;\n}",
-  "xfail": true
+  "code": "if (std::log10(signal) > threshold) {\n    clipped = true;\n}"
  },
  {
   "id": "cpp-scientific-first-04",
@@ -46366,8 +46339,7 @@
   "group": "power",
   "form": "std::pow call",
   "expected": 1,
-  "code": "double decay = std::pow(base_rate, elapsed_sec);",
-  "xfail": true
+  "code": "double decay = std::pow(base_rate, elapsed_sec);"
  },
  {
   "id": "cpp-scientific-first-06",
@@ -46377,8 +46349,7 @@
   "group": "special",
   "form": "std::erfc special function call",
   "expected": 1,
-  "code": "double tail = 0.5 * std::erfc(z_score * 0.70710678);",
-  "xfail": true
+  "code": "double tail = 0.5 * std::erfc(z_score * 0.70710678);"
  },
  {
   "id": "cpp-scientific-first-07",
@@ -46398,8 +46369,7 @@
   "group": "array",
   "form": "std::valarray numeric array",
   "expected": 1,
-  "code": "std::valarray<double> samples(sample_count);",
-  "xfail": true
+  "code": "std::valarray<double> samples(sample_count);"
  },
  {
   "id": "cpp-scientific-first-09",
@@ -46419,8 +46389,7 @@
   "group": "rendering",
   "form": "GLM perspective projection call",
   "expected": 1,
-  "code": "auto proj = glm::perspective(fov_rad, aspect, near_z, far_z);",
-  "xfail": true
+  "code": "auto proj = glm::perspective(fov_rad, aspect, near_z, far_z);"
  },
  {
   "id": "cpp-scientific-first-11",
@@ -46480,8 +46449,7 @@
   "group": "trig",
   "form": "atan2 call",
   "expected": 1,
-  "code": "double heading = atan2(north, east);",
-  "xfail": true
+  "code": "double heading = atan2(north, east);"
  },
  {
   "id": "c-scientific-first-03",
@@ -46491,8 +46459,7 @@
   "group": "log",
   "form": "log10 call in condition",
   "expected": 1,
-  "code": "if (log10(power_mw) < floor_db) {\n    muted = 1;\n}",
-  "xfail": true
+  "code": "if (log10(power_mw) < floor_db) {\n    muted = 1;\n}"
  },
  {
   "id": "c-scientific-first-04",
@@ -46512,8 +46479,7 @@
   "group": "power",
   "form": "pow call",
   "expected": 1,
-  "code": "double gain = pow(10.0, db_value / 20.0);",
-  "xfail": true
+  "code": "double gain = pow(10.0, db_value / 20.0);"
  },
  {
   "id": "c-scientific-first-06",
@@ -46545,8 +46511,7 @@
   "group": "complex",
   "form": "C99 cabs complex magnitude call",
   "expected": 1,
-  "code": "double mag = cabs(impedance);",
-  "xfail": true
+  "code": "double mag = cabs(impedance);"
  },
  {
   "id": "c-scientific-first-09",
@@ -46556,8 +46521,7 @@
   "group": "rendering",
   "form": "OpenGL glDrawArrays call",
   "expected": 1,
-  "code": "glDrawArrays(GL_TRIANGLES, 0, vertex_count);",
-  "xfail": true
+  "code": "glDrawArrays(GL_TRIANGLES, 0, vertex_count);"
  },
  {
   "id": "c-scientific-first-10",
@@ -46567,8 +46531,7 @@
   "group": "special",
   "form": "GSL Bessel special function call",
   "expected": 1,
-  "code": "double val = gsl_sf_bessel_J0(radius);",
-  "xfail": true
+  "code": "double val = gsl_sf_bessel_J0(radius);"
  },
  {
   "id": "c-scientific-first-11",
@@ -46608,8 +46571,7 @@
   "group": "method",
   "form": "logger callback named log",
   "expected": 0,
-  "code": "logger->log(LEVEL_INFO, \"connected\");",
-  "xfail": true
+  "code": "logger->log(LEVEL_INFO, \"connected\");"
  },
  {
   "id": "ruby-scientific-first-01",
@@ -46689,8 +46651,7 @@
   "group": "import",
   "form": "require matrix library",
   "expected": 1,
-  "code": "require \"matrix\"",
-  "xfail": true
+  "code": "require \"matrix\""
  },
  {
   "id": "ruby-scientific-first-09",
@@ -46710,8 +46671,7 @@
   "group": "array",
   "form": "Numo::NArray zeros allocation",
   "expected": 1,
-  "code": "grid = Numo::DFloat.zeros(rows, cols)",
-  "xfail": true
+  "code": "grid = Numo::DFloat.zeros(rows, cols)"
  },
  {
   "id": "ruby-scientific-first-11",
@@ -46771,8 +46731,7 @@
   "group": "trig",
   "form": "atan2 call",
   "expected": 1,
-  "code": "$angle = atan2($deltaY, $deltaX);",
-  "xfail": true
+  "code": "$angle = atan2($deltaY, $deltaX);"
  },
  {
   "id": "php-scientific-first-03",
@@ -46782,8 +46741,7 @@
   "group": "log",
   "form": "log10 call in condition",
   "expected": 1,
-  "code": "if (log10($amplitude) > $cutoff) {\n    $clipped = true;\n}",
-  "xfail": true
+  "code": "if (log10($amplitude) > $cutoff) {\n    $clipped = true;\n}"
  },
  {
   "id": "php-scientific-first-04",
@@ -46824,8 +46782,7 @@
   "group": "hypot",
   "form": "hypot call",
   "expected": 1,
-  "code": "$radius = hypot($offsetX, $offsetY);",
-  "xfail": true
+  "code": "$radius = hypot($offsetX, $offsetY);"
  },
  {
   "id": "php-scientific-first-08",
@@ -46835,8 +46792,7 @@
   "group": "bcmath",
   "form": "BCMath bcsqrt call",
   "expected": 1,
-  "code": "$root = bcsqrt($balance, 6);",
-  "xfail": true
+  "code": "$root = bcsqrt($balance, 6);"
  },
  {
   "id": "php-scientific-first-09",
@@ -46846,8 +46802,7 @@
   "group": "matrix",
   "form": "MathPHP MatrixFactory call",
   "expected": 1,
-  "code": "$mat = \\MathPHP\\LinearAlgebra\\MatrixFactory::create($rows);",
-  "xfail": true
+  "code": "$mat = \\MathPHP\\LinearAlgebra\\MatrixFactory::create($rows);"
  },
  {
   "id": "php-scientific-first-10",
@@ -46857,8 +46812,7 @@
   "group": "tensor",
   "form": "Rubix Tensor Matrix creation",
   "expected": 1,
-  "code": "$tensor = \\Rubix\\Tensor\\Matrix::quick($rows);",
-  "xfail": true
+  "code": "$tensor = \\Rubix\\Tensor\\Matrix::quick($rows);"
  },
  {
   "id": "php-scientific-first-11",
@@ -46898,8 +46852,7 @@
   "group": "method",
   "form": "logger method named log",
   "expected": 0,
-  "code": "$logger->log(\"info\", \"cache warmed\");",
-  "xfail": true
+  "code": "$logger->log(\"info\", \"cache warmed\");"
  },
  {
   "id": "kotlin-scientific-first-01",
@@ -46950,8 +46903,7 @@
   "form": "kotlin.math.ceil call",
   "expected": 0,
   "code": "val pages = kotlin.math.ceil(total.toDouble() / pageSize)",
-  "ruling": "owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language"
  },
  {
   "id": "kotlin-scientific-first-06",
@@ -46981,8 +46933,7 @@
   "group": "power",
   "form": "JVM Math.pow call",
   "expected": 1,
-  "code": "val scale = Math.pow(2.0, exponent)",
-  "xfail": true
+  "code": "val scale = Math.pow(2.0, exponent)"
  },
  {
   "id": "kotlin-scientific-first-09",
@@ -46992,8 +46943,7 @@
   "group": "array",
   "form": "Multik ndarray zeros call",
   "expected": 1,
-  "code": "val grid = org.jetbrains.kotlinx.multik.api.mk.zeros<Double>(rows, cols)",
-  "xfail": true
+  "code": "val grid = org.jetbrains.kotlinx.multik.api.mk.zeros<Double>(rows, cols)"
  },
  {
   "id": "kotlin-scientific-first-10",
@@ -47003,8 +46953,7 @@
   "group": "matrix",
   "form": "Commons Math real matrix creation",
   "expected": 1,
-  "code": "val matrix = org.apache.commons.math3.linear.MatrixUtils.createRealMatrix(data)",
-  "xfail": true
+  "code": "val matrix = org.apache.commons.math3.linear.MatrixUtils.createRealMatrix(data)"
  },
  {
   "id": "kotlin-scientific-first-11",
@@ -47024,8 +46973,7 @@
   "group": "declaration",
   "form": "local function named log",
   "expected": 0,
-  "code": "fun log(entry: String) {\n    entries.add(entry)\n}",
-  "xfail": true
+  "code": "fun log(entry: String) {\n    entries.add(entry)\n}"
  },
  {
   "id": "kotlin-scientific-first-13",
@@ -47055,8 +47003,7 @@
   "group": "root",
   "form": "FloatingPoint.squareRoot method call",
   "expected": 1,
-  "code": "let dist = (dx * dx + dy * dy).squareRoot()",
-  "xfail": true
+  "code": "let dist = (dx * dx + dy * dy).squareRoot()"
  },
  {
   "id": "swift-scientific-first-02",
@@ -47066,8 +47013,7 @@
   "group": "trig",
   "form": "atan2 call",
   "expected": 1,
-  "code": "let angle = atan2(deltaY, deltaX)",
-  "xfail": true
+  "code": "let angle = atan2(deltaY, deltaX)"
  },
  {
   "id": "swift-scientific-first-03",
@@ -47077,8 +47023,7 @@
   "group": "log",
   "form": "log10 call in condition",
   "expected": 1,
-  "code": "if log10(signal) < noiseFloor {\n    isSilent = true\n}",
-  "xfail": true
+  "code": "if log10(signal) < noiseFloor {\n    isSilent = true\n}"
  },
  {
   "id": "swift-scientific-first-04",
@@ -47088,8 +47033,7 @@
   "group": "exp",
   "form": "exp call",
   "expected": 1,
-  "code": "let weight = exp(-decay * elapsed)",
-  "xfail": true
+  "code": "let weight = exp(-decay * elapsed)"
  },
  {
   "id": "swift-scientific-first-05",
@@ -47120,8 +47064,7 @@
   "group": "hypot",
   "form": "hypot call",
   "expected": 1,
-  "code": "let radius = hypot(offsetX, offsetY)",
-  "xfail": true
+  "code": "let radius = hypot(offsetX, offsetY)"
  },
  {
   "id": "swift-scientific-first-08",
@@ -47131,8 +47074,7 @@
   "group": "special",
   "form": "erfc special function call",
   "expected": 1,
-  "code": "let tail = erfc(zScore)",
-  "xfail": true
+  "code": "let tail = erfc(zScore)"
  },
  {
   "id": "swift-scientific-first-09",
@@ -47142,8 +47084,7 @@
   "group": "matrix",
   "form": "simd 4x4 matrix initializer",
   "expected": 1,
-  "code": "let transform = simd_float4x4(1.0)",
-  "xfail": true
+  "code": "let transform = simd_float4x4(1.0)"
  },
  {
   "id": "swift-scientific-first-10",
@@ -47153,8 +47094,7 @@
   "group": "gpu",
   "form": "Metal default GPU device call",
   "expected": 1,
-  "code": "let device = MTLCreateSystemDefaultDevice()",
-  "xfail": true
+  "code": "let device = MTLCreateSystemDefaultDevice()"
  },
  {
   "id": "swift-scientific-first-11",

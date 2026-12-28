@@ -219,7 +219,53 @@ PY_HARDWARE_BRIDGE = _py_package_import(
 )
 # scientific (#9479): anchored on the top-level package like the families above, so `airflow.providers.pandas`
 # and `a.numpy` (someone else's module named like the library) stay silent.
-PY_SCIENTIFIC = _py_package_import(r"numpy|pandas|scipy|matplotlib|opencv|cv2")
+# #12195 (owner rulings 2026-12-28): judged by function, not import. The standard library's math, cmath, random,
+# statistics, decimal and fractions modules count, imported or called, as do numpy, scipy and matplotlib (the plotting
+# library) calls and the builtin `pow(`. The utilities abs, round, min, max, floor, ceil and trunc are sites in no
+# language: `math.floor` and `np.max` are not counted. `statistics` and `random` are also common variable names, so
+# only their own functions count.
+_PY_NP_UTILITIES = (
+    r"abs|absolute|fabs|round|around|rint|fix|min|max|amin|amax|minimum|maximum|nanmin|nanmax|floor|ceil|trunc"
+)
+PY_SCIENTIFIC = re.compile(
+    _py_package_import(
+        r"numpy|pandas|scipy|matplotlib|opencv|cv2|math|cmath|random|statistics|decimal|fractions"
+    ).pattern
+    + r"|(?<![\w.])c?math\.(?!(?:fabs|floor|ceil|trunc)\b)[A-Za-z_]"
+    + r"|(?<![\w.])(?:np|numpy)\.(?!(?:"
+    + _PY_NP_UTILITIES
+    + r")\b)[A-Za-z_]"
+    + r"|(?<![\w.])(?:scipy|plt|pyplot|matplotlib)\.[A-Za-z_]"
+    + r"|(?<![\w.])statistics\.(?:f?mean|geometric_mean|harmonic_mean|median\w{0,8}|mode|multimode|quantiles|p?stdev"
+    + r"|p?variance|covariance|correlation|linear_regression|NormalDist|kde\w{0,8})\b"
+    + r"|(?<![\w.])random\.(?:random|randint|randrange|randbytes|getrandbits|uniform|triangular|choices?|shuffle|sample|seed"
+    + r"|gauss|normalvariate|lognormvariate|expovariate|vonmisesvariate|gammavariate|betavariate|paretovariate"
+    + r"|weibullvariate|binomialvariate|Random|SystemRandom)\b"
+    + r"|(?<![\w.])(?<!class )(?:decimal\.|fractions\.)?(?:Decimal|Fraction)[ \t]*\("
+    + r"|(?<![\w.])(?<!def )pow[ \t]*\(",
+    re.M,
+)
+
+
+def bare_math_call(names: str) -> str:
+    """scientific (#12195, owner rulings 2026-12-28): a global math function (`sqrt`, `atan2`, `log10`) in its call form.
+
+    Not a member call (`logger->log(`, `$x->log(`, `obj.log(`, `Foo::log(`), not a declaration (`fun log(`, `func log(`,
+    `function log(`, `double log(double);`: a name or keyword before the blanks) and not a call whose first argument is a
+    string literal (`log("connected")` is someone's logger; no math function takes text). The character before the blanks
+    must be an operator or punctuation, or the line start, or the blanks follow an expression keyword (`return`, `if`,
+    `guard`, `echo`, ...). Each lookbehind is fixed-width and fails at every blank but the first of a run, so the scan
+    stays linear.
+    """
+    return (
+        r"(?:(?<![\w.$ \t])(?<!->)(?<!::)[ \t]{0,64}"
+        r"|\b(?:return|if|while|guard|else|case|in|try|await|throw|yield|echo|print|and|or|not)[ \t]{1,8})"
+        r"(?:" + names + r")[ \t]*\((?![ \t]*[\"'])"
+    )
+
+
+# The JavaScript / TypeScript `Math` object (#12195): any member but the ruled-out utilities.
+JS_MATH_CALL = r"(?<![\w.$])Math\.(?!(?:abs|round|min|max|floor|ceil|trunc)\b)[A-Za-z_]"
 PY_CRYPTOGRAPHY = _py_package_import(
     r"cryptography|OpenSSL|crypto|bcrypt|x509|tls|ssl|jsonwebtoken|argon2|hashlib|hmac"
 )

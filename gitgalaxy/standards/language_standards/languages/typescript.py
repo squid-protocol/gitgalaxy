@@ -24,6 +24,7 @@ from .._shared_patterns import (
     JS_LLM_API,
     JS_LLM_ORCHESTRATOR,
     JS_LLM_VECTOR_STORE,
+    JS_MATH_CALL,
     commented_keyword_statement,
 )
 from .javascript import (
@@ -1016,7 +1017,8 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(Math\.|tf\.|THREE\.|d3\.|gl-matrix|random)\b"),
+        # #12195: `Math.` shares javascript's `JS_MATH_CALL` (its utilities are sites in no language, ruling 2026-12-28).
+        "scientific": re.compile(JS_MATH_CALL + r"|\b(tf\.|THREE\.|d3\.|gl-matrix|random)\b"),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # BUG FIX: `.bind(`, `.call(`, `.apply(` shared a trailing `\b`
         # with word-ending siblings, but end in a literal `(` -- broke

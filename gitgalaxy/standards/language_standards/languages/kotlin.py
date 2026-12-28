@@ -18,6 +18,7 @@ from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     SIZED_ARG,
+    bare_math_call,
     commented_keyword_statement,
     kotlin_calls_out_rewrite,
 )
@@ -25,6 +26,7 @@ from .java import (
     _JVM_LISTENER_CALLS,
     _JVM_MEMORY_ALLOC,
     _JVM_RISK_CALLS,
+    _JVM_SCIENTIFIC_LIBS,
     _JVM_SERIALIZATION,
     _JVM_SYNC_CALLS,
     _JVM_TELEMETRY,
@@ -467,8 +469,19 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:map|mapNotNull|filter|filterNot|reduce|fold|flatMap|zip|associate|groupBy|forEach|any|all|none|find)\b"
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): a `kotlin.math` / `Math` / `StrictMath` member but the utilities (abs, round,
+        # floor, ceil, truncate, min, max: sites in no language), a bare kotlin.math function in its call form (not `fun log(`,
+        # not `logger.log(`), the `.pow(` extension, the number and random types, multik (`mk.`) and the JVM libraries.
         "scientific": re.compile(
-            r"\b(kotlin\.math\.|java\.lang\.Math\.|StrictMath\.|Random\.|sin|cos|tan|sqrt|exp|log|abs|BigDecimal|BigInteger)\b"
+            r"(?:\bkotlin\.math\.|\bjava\.lang\.Math\.|(?<![\w.$])(?:Math|StrictMath|FastMath)\.)"
+            r"(?!(?:abs|absExact|absoluteValue|round|rint|roundToInt|roundToLong|floor|ceil|truncate|min|max)\b)[A-Za-z_]"
+            r"|"
+            + bare_math_call(
+                r"sqrt|cbrt|exp|expm1|ln|ln1p|log|log2|log10|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|hypot"
+            )
+            + r"|\.pow[ \t]*\(|\b(?:BigDecimal|BigInteger|Random\.|SecureRandom)\b"
+            r"|\bmk\.(?:ndarray|zeros|ones|identity|linalg|math|stat|d[1-4n]array|arange|linspace|rand)\b|"
+            + _JVM_SCIENTIFIC_LIBS
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and optimization hooks.

@@ -21,6 +21,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 18/53 (33%) | - | 12283 |
 | 2026-12-27 | hidden | gemini-4-neon-high | 46/53 (86%) | 20/53 (37%) | 12293 |
+| 2026-12-28 | hidden | gemini-4-neon-high | 21/41 (51%) | 20/41 (48%) | - |
 
 ## Cells
 
@@ -36,7 +37,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cpp | 1 | V4 | 8 | 7 | 6 | 9 | 0 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4 | 11 | 10 | 13 | 8 | 0 |
+| csharp | 1 | V4 | 11 | 24 | 23 | 12 | 4 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -65,7 +66,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4 | 7 | 7 | 6 | 8 | 0 |
+| php | 1 | V4 | 7 | 15 | 10 | 12 | 0 |
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -79,7 +80,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V4 | 9 | 10 | 11 | 8 | 0 |
+| swift | 1 | V4 | 9 | 22 | 19 | 12 | 0 |
 | tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | yacc | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -90,20 +91,22 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| check | . | . | 1 | . | . | . | . | . | . | . | . | . |
 | declaration | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 |
+| event | . | . | . | . | . | . | . | . | . | . | . | 1 |
 | file | 2 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | . | 1 | 1 | 2 |
 | import | . | . | . | . | . | 1 | . | . | 2 | 2 | 2 | . |
 | level-check | . | . | . | 1 | 2 | . | . | . | . | . | 2 | . |
-| log | 3 | 2 | 3 | 5 | 4 | 1 | 3 | 2 | 5 | 2 | 1 | 3 |
+| log | 3 | 2 | 8 | 5 | 4 | 1 | 3 | 5 | 5 | 2 | 1 | 7 |
 | logging | 2 | 2 | 3 | 6 | 4 | 1 | 3 | 1 | 5 | 1 | 1 | 3 |
-| math | 1 | . | . | . | . | . | . | . | . | . | . | . |
-| metric | . | . | 2 | 9 | 7 | 1 | 4 | . | 1 | 1 | 7 | 1 |
+| math | 1 | . | . | . | . | . | . | 1 | . | . | . | . |
+| metric | . | . | 4 | 9 | 7 | 1 | 4 | . | 1 | 1 | 7 | 2 |
 | metrics | . | . | 2 | . | 1 | . | 1 | . | 1 | 1 | . | 1 |
-| print | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| setup | 1 | 1 | . | . | 2 | . | 1 | . | . | . | . | . |
+| print | 2 | 2 | 3 | 2 | 2 | 2 | 2 | 3 | 2 | 2 | 2 | 3 |
+| setup | 1 | 1 | 2 | . | 2 | . | 1 | 2 | . | . | . | 2 |
 | string | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 |
 | syslog | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | . |
-| trace | . | 1 | 2 | 1 | . | . | . | 1 | 1 | 1 | 1 | 2 |
+| trace | . | 1 | 5 | 1 | . | . | . | 2 | 1 | 1 | 1 | 5 |
 | tracing | . | . | 1 | 1 | 1 | 1 | . | 1 | 1 | 1 | 1 | 1 |
 | writer | . | . | 1 | 1 | 1 | . | . | . | . | . | . | . |
 
@@ -176,6 +179,20 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-telemetry-holdout-08` | holdout | declaration | logger variable assignment | left alone |
 | `csharp-telemetry-holdout-09` | holdout | string | log level string literal | left alone |
 | `csharp-telemetry-holdout-10` | holdout | file | StreamWriter.WriteLine call | left alone |
+| `csharp-telemetry-holdout-11` | holdout | log | ILogger extension method | counted |
+| `csharp-telemetry-holdout-12` | holdout | log | ILogger.Log with LogLevel | missed |
+| `csharp-telemetry-holdout-13` | holdout | metric | Metrics Counter.Add | counted |
+| `csharp-telemetry-holdout-14` | holdout | metric | Metrics Histogram.Record | counted |
+| `csharp-telemetry-holdout-15` | holdout | trace | ActivitySource.StartActivity | counted |
+| `csharp-telemetry-holdout-16` | holdout | trace | Activity.AddEvent | counted |
+| `csharp-telemetry-holdout-17` | holdout | log | EventSource.WriteEvent | missed |
+| `csharp-telemetry-holdout-18` | holdout | log | Trace.TraceWarning | missed |
+| `csharp-telemetry-holdout-19` | holdout | log | Serilog static log | counted |
+| `csharp-telemetry-holdout-20` | holdout | trace | OpenTelemetry StartActiveSpan | missed |
+| `csharp-telemetry-holdout-21` | holdout | print | Console.Error.WriteLine | left alone |
+| `csharp-telemetry-holdout-22` | holdout | check | ILogger.IsEnabled check | left alone |
+| `csharp-telemetry-holdout-23` | holdout | setup | Meter.CreateCounter setup | left alone |
+| `csharp-telemetry-holdout-24` | holdout | setup | ILoggerFactory.CreateLogger | left alone |
 
 ### go
 
@@ -307,6 +324,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-telemetry-holdout-05` | holdout | declaration | logger variable assignment | left alone |
 | `php-telemetry-holdout-06` | holdout | string | string mentioning log level | left alone |
 | `php-telemetry-holdout-07` | holdout | file | fwrite direct file write | left alone |
+| `php-telemetry-holdout-08` | holdout | log | PHP syslog | counted |
+| `php-telemetry-holdout-09` | holdout | log | PHP error_log | counted |
+| `php-telemetry-holdout-10` | holdout | log | PSR-3 LoggerInterface call | counted |
+| `php-telemetry-holdout-11` | holdout | trace | OpenTelemetry startSpan | counted |
+| `php-telemetry-holdout-12` | holdout | print | stderr fwrite | left alone |
+| `php-telemetry-holdout-13` | holdout | setup | PHP openlog setup | left alone |
+| `php-telemetry-holdout-14` | holdout | setup | Monolog Logger constructor | left alone |
+| `php-telemetry-holdout-15` | holdout | math | PHP math log | left alone |
 
 ### python
 
@@ -405,4 +430,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-telemetry-holdout-08` | holdout | declaration | Logger initialization only | left alone |
 | `swift-telemetry-holdout-09` | holdout | string | string mentioning log level | left alone |
 | `swift-telemetry-holdout-10` | holdout | file | FileHandle direct write | left alone |
+| `swift-telemetry-holdout-11` | holdout | log | os.Logger level method | counted |
+| `swift-telemetry-holdout-12` | holdout | log | os.Logger.log with level | counted |
+| `swift-telemetry-holdout-13` | holdout | log | os_log function | counted |
+| `swift-telemetry-holdout-14` | holdout | trace | os_signpost function | counted |
+| `swift-telemetry-holdout-15` | holdout | trace | OSSignposter.beginInterval | counted |
+| `swift-telemetry-holdout-16` | holdout | trace | OSSignposter.emitEvent | counted |
+| `swift-telemetry-holdout-17` | holdout | log | swift-log metadata log | counted |
+| `swift-telemetry-holdout-18` | holdout | metric | swift-metrics Timer.recordNanoseconds | counted |
+| `swift-telemetry-holdout-19` | holdout | print | Swift print | left alone |
+| `swift-telemetry-holdout-20` | holdout | setup | os.Logger initializer | left alone |
+| `swift-telemetry-holdout-21` | holdout | setup | swift-metrics Counter init | left alone |
+| `swift-telemetry-holdout-22` | holdout | event | NotificationCenter.post | left alone |
 

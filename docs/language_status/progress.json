@@ -1,5 +1,5 @@
 {
- "commit": "46c0ec4f6",
+ "commit": "9f3031efb",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 178,
+    "entries": 180,
     "refused": 75
    },
    "rows": [
@@ -629,8 +629,8 @@
        ],
        "jobs": 17,
        "levels": {
-        "S0": 5,
-        "S1": 2,
+        "S0": 4,
+        "S1": 3,
         "S2": 0,
         "S3": 8,
         "S4": 0,
@@ -655,13 +655,13 @@
         "holes_by_kind": {
          "application": 1,
          "build": 3,
-         "utility": 3
+         "utility": 2
         },
         "jobs": 17,
-        "no_hole": 10,
+        "no_hole": 11,
         "not_measured": 0,
         "tested": 17,
-        "wired_both": 10
+        "wired_both": 11
        },
        "s2_without_s1": [],
        "wired_jobs": [
@@ -674,7 +674,8 @@
         "BDLDOVR",
         "BDLDPRCJ",
         "BDLDSET",
-        "BDLDSYS"
+        "BDLDSYS",
+        "BDLDUTIL"
        ]
       }
      },
@@ -1372,7 +1373,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T13:21:11Z",
+  "as_of": "2026-12-28T13:56:27Z",
   "core": {
    "closed": 306,
    "open": 59,
@@ -2635,8 +2636,8 @@
      ],
      "jobs": 17,
      "levels": {
-      "S0": 5,
-      "S1": 2,
+      "S0": 4,
+      "S1": 3,
       "S2": 0,
       "S3": 8,
       "S4": 0,
@@ -2661,13 +2662,13 @@
       "holes_by_kind": {
        "application": 1,
        "build": 3,
-       "utility": 3
+       "utility": 2
       },
       "jobs": 17,
-      "no_hole": 10,
+      "no_hole": 11,
       "not_measured": 0,
       "tested": 17,
-      "wired_both": 10
+      "wired_both": 11
      },
      "s2_without_s1": [],
      "wired_jobs": [
@@ -2680,7 +2681,8 @@
       "BDLDOVR",
       "BDLDPRCJ",
       "BDLDSET",
-      "BDLDSYS"
+      "BDLDSYS",
+      "BDLDUTIL"
      ]
     }
    }

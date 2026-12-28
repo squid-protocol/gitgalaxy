@@ -6,38 +6,33 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 184 | 439,121 | supported 75.4%, known gap 0.1%, untested 24.5% |
+| calls | 184 | 439,121 | supported 75.6%, partly supported 14.3%, untested 10.0% |
 | imports | 4 | 16,161 | supported 99.7%, untested 0.3% |
 
 ![swift](swift.svg)
 
 ## Next in the priority order
 
-- calls: #10707: CALL-SW-003 (`call:super+in-method`) (0.4% of its calls, score 0.003)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+in-accessor`, `call:chained+in-lambda` and 2 more) (12.1% of its calls, score 0.001)
+- calls: #11127: CALL-SW-039, CALL-SW-040 (`call:selector+in-method`, `call:name+in-init`) (2.9% of its calls, score 0.021)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:name+in-lambda+trailing-closure`, `call:name+multiline` and 2 more) (8.8% of its calls, score 0.003)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:import+attribute+kind`) (0.7% of its imports, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:super+in-method` | 519 | 15 | Known gap | CALL-SW-003 |
+| `call:selector+in-method` | 55,559 | 21 | Partly supported | CALL-SW-004, CALL-SW-005, CALL-SW-040 |
+| `call:name+in-init` | 7,282 | 15 | Partly supported | CALL-SW-011, CALL-SW-039 |
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:name` | 37,545 | 20 | bare-name-call |
-| `call:name+in-accessor` | 7,086 | 16 | bare-name-call |
-| `call:selector+in-method+multiline+trailing-closure` | 2,638 | 16 | other-call-shape |
-| `call:chained+in-lambda` | 3,564 | 14 | bare-name-call |
 | `call:name+multiline` | 2,132 | 14 | bare-name-call |
-| `call:name+in-method+multiline+trailing-closure` | 3,812 | 13 | other-call-shape |
 | `call:other` | 2,728 | 13 | bare-name-call |
 | `call:self+in-lambda` | 2,040 | 13 | self-receiver-call |
 | `call:chained+in-accessor` | 677 | 13 | bare-name-call |
 | `call:name+in-lambda+trailing-closure` | 2,388 | 12 | bare-name-call |
-| `call:self+in-init` | 1,595 | 12 | self-receiver-call |
 | `call:selector+in-lambda+trailing-closure` | 1,533 | 12 | other-call-shape |
 | `call:chained+in-method+trailing-closure` | 666 | 12 | other-call-shape |
 | `call:selector+in-lambda+nullsafe` | 314 | 12 | receiver-qualified-call |
@@ -47,5 +42,11 @@
 | `call:chained+in-method+multiline+trailing-closure` | 1,010 | 11 | other-call-shape |
 | `call:other+in-method+trailing-closure` | 575 | 11 | other-call-shape |
 | `call:implicit-member+in-accessor` | 517 | 11 | bare-name-call |
+| `call:other+in-accessor` | 491 | 11 | other-call-shape |
+| `call:implicit-member+multiline` | 448 | 11 | bare-name-call |
+| `call:chained+in-lambda+multiline+trailing-closure` | 410 | 11 | other-call-shape |
+| `call:selector+in-accessor+trailing-closure` | 383 | 11 | other-call-shape |
+| `call:name+in-accessor+multiline` | 342 | 11 | bare-name-call |
+| `call:selector+in-init+multiline` | 256 | 11 | receiver-qualified-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

@@ -204,6 +204,8 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X87 | JCL | a DFSRRC00 PARM=(ULU,DFSURGU0,dbd) step ends RC 0 and logs what was not done | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_assumed_steps_11320.py) |
 | X88 | JCL | a TSO step whose whole SYSTSIN is `%TXT2PDF BROWSE Y IN DD:ddname OUT 'dsn'` writes the PDF with cobolrt/job/Txt2pdf.java, from the exec's user manual; the exec's bytes, messages and return code are not known | ASSUMED | yes, CardDemo TXT2PDF1 (tests/equivalence/jobs/carddemo-job-txt2pdf1.json); fixture tests/cobol_mainframe/test_batch_txt2pdf_step_11320.py |
 | X89 | JCL | a PGM=FTP step with no PARM whose SYSIN is a logon and then ASCII, PWD, DIR, CD, PUT 'dsn' name and QUIT sends the data sets to the FTP server with cobolrt/job/FtpSend.java; any other session is refused by name | ASSUMED | yes, CardDemo FTPJCLS (tests/equivalence/jobs/carddemo-job-ftpjcls.json); fixture tests/cobol_mainframe/test_batch_ftp_step_10493.py |
+| X90 | JCL | SUM FIELDS over ZD writes a positive sum of two or more records as printable digits; without EQUALS the step stops by name when the kept record would matter | ASSUMED | yes, BDLD BDLDUTIL (estate-crucible level app, JCL steps only) |
+| X91 | JCL | when a later lowered sort states no length for its input, the length an earlier copy or sort step of the job used for that data set is taken | ASSUMED | yes, BDLD BDLDUTIL (estate-crucible level app, JCL steps only) |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
@@ -6928,6 +6930,29 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **Declared differences.** The client opens the data connections (EPSV, then PASV), where z/OS by default (FWFRIENDLY FALSE)
   has the server open them. The OUTPUT listing (messages, DIR's lines) is not written. FTP sends the logon and the data in clear, as the JCL's own step does.
 
+### X90. DFSORT positive zoned-decimal sums are written with zone F (ZDPRINT in effect) — ASSUMED
+- **What.** `det/dfsort.py` adds `ZD` summary fields (#12139). A sum of two or more records that is positive is written as
+  printable digits (zone F); a negative one keeps zone D; a record that was not summed keeps its own bytes.
+- **IBM (z/OS DFSORT Application Programming Guide, SC23-6878, "SUM control statement" and "SUM statement notes").**
+  Positive summed ZD results are printable when ZDPRINT is in effect, and unsummed positive ZD values keep their original
+  signs. With EQUALS the first record of summed records is kept; with NOEQUALS the record kept is unpredictable.
+- **ASSUMED, never proven:** the installation runs with ZDPRINT (no estate states it). The cited pages do not state the
+  default.
+- **NOEQUALS.** No record is chosen for the estate. The lowered program compares the bytes outside the key and the
+  summary fields that reach the output, and stops with return code 16 when two summed records differ there.
+- **Not modelled.** `NZDPRINT`, `OVFLO`, and summary formats other than PD and ZD are refused or stop by name.
+- **To verify on z/OS:** the zone of a positive summed ZD field under the site's defaults.
+
+### X91. A sort's record length may come from an earlier step of the same job that reads the data set unchanged — ASSUMED
+- **What.** A DFSORT or ICETOOL step needs the record length. When neither a DD, the job nor the estate states one for a
+  data set, the length under which an earlier lowered step of the same job copied or sorted that data set (without
+  rebuilding it) is used (#12139).
+- **IBM (z/OS DFSORT Application Programming Guide, SC23-6878).** DFSORT takes the input record length from the data set's
+  DCB attributes (its label) at run time, which the JCL need not repeat. The wording is paraphrased.
+- **ASSUMED, never proven:** the data set has not been rewritten with another length between the two steps. No
+  estate statement says so.
+- **To verify on z/OS:** the LRECL in the label of the input data set.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -9787,4 +9812,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 178 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 180 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

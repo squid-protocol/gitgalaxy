@@ -39,9 +39,9 @@
     "fragile_dependency_chain": [
       {
         "close": 0.0444,
-        "err": 54.8638,
+        "err": 54.6244,
         "path": "python/fastapi/fastapi/applications.py",
-        "score": 2.438
+        "score": 2.427
       },
       {
         "close": 0.0433,

@@ -739,3 +739,70 @@ expect = ["Main.java:main -> Util.java:id"]
 [case.files]
 "Main.java" = "public class Main {\n    public static void main(String[] a) { Util.<java.util.List<String>>id(null); }\n}\n"
 "Util.java" = "public class Util {\n    public static <T> T id(T x) { return x; }\n}\n"
+
+[[case]]
+id = "CALL-JV-054"
+kind = "call"
+title = "a method of a field's field through this"
+shape = "call:selector+dot+in-method+receiver-chained"
+status = "supported"
+expect = ["S.java:add -> Repo.java:save"]
+[case.files]
+"S.java" = "public class S {\n  private final Db db;\n  void add(String u) {\n    this.db.users.save(u);\n  }\n}\n"
+"Db.java" = "public class Db {\n  public Repo users;\n}\n"
+"Repo.java" = "public class Repo {\n  public String save(String u) { return u; }\n}\n"
+"Other.java" = "public class Other {\n  public String save(String u) { return u; }\n}\n"
+
+[[case]]
+id = "CALL-JV-055"
+kind = "call"
+title = "a field chain whose head is a field or a parameter"
+shape = "call:selector+dot+in-method+receiver-chained"
+status = "supported"
+expect = ["S.java:add -> Repo.java:save", "S.java:put -> Repo.java:save"]
+[case.files]
+"S.java" = "public class S {\n  private Db db;\n  void add(String u) {\n    db.users.save(u);\n  }\n  void put(Db other, String u) {\n    other.users.save(u);\n  }\n}\n"
+"Db.java" = "public class Db {\n  public Repo users;\n}\n"
+"Repo.java" = "public class Repo {\n  public String save(String u) { return u; }\n}\n"
+"Other.java" = "public class Other {\n  public String save(String u) { return u; }\n}\n"
+
+[[case]]
+id = "CALL-JV-056"
+kind = "call"
+title = "a field chain that starts at an inherited field"
+shape = "call:selector+dot+in-method+receiver-chained"
+status = "supported"
+expect = ["S.java:add -> Repo.java:save"]
+[case.files]
+"S.java" = "public class S extends Base {\n  void add(String u) {\n    this.db.users.save(u);\n  }\n}\n"
+"Base.java" = "public class Base {\n  protected Db db;\n}\n"
+"Db.java" = "public class Db {\n  public Repo users;\n}\n"
+"Repo.java" = "public class Repo {\n  public String save(String u) { return u; }\n}\n"
+"Other.java" = "public class Other {\n  public String save(String u) { return u; }\n}\n"
+
+[[case]]
+id = "CALL-JV-057"
+kind = "call"
+title = "a method three typed fields deep"
+shape = "call:selector+dot+in-method+receiver-chained"
+status = "supported"
+expect = ["S.java:add -> Repo.java:save"]
+[case.files]
+"S.java" = "public class S {\n  private Ctx ctx;\n  void add(String u) {\n    this.ctx.db.users.save(u);\n  }\n}\n"
+"Ctx.java" = "public class Ctx {\n  public Db db;\n}\n"
+"Db.java" = "public class Db {\n  public Repo users;\n}\n"
+"Repo.java" = "public class Repo {\n  public String save(String u) { return u; }\n}\n"
+"Other.java" = "public class Other {\n  public String save(String u) { return u; }\n}\n"
+
+[[case]]
+id = "CALL-JV-058"
+kind = "call"
+title = "a field typed as a library class draws no edge"
+shape = "call:selector+dot+in-method+receiver-chained"
+status = "supported"
+expect = []
+[case.files]
+"S.java" = "public class S {\n  private Db db;\n  void add(String u) {\n    this.db.users.save(u);\n  }\n}\n"
+"Db.java" = "import org.lib.Store;\npublic class Db {\n  public Store users;\n}\n"
+"Repo.java" = "public class Repo {\n  public String save(String u) { return u; }\n}\n"
+"Other.java" = "public class Other {\n  public String save(String u) { return u; }\n}\n"

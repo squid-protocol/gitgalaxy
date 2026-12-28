@@ -1466,6 +1466,38 @@ _OWN_PREFIXES = ("self.", "this.")
 _IMPLICIT_THIS_LANGS = frozenset({"cpp"})
 
 
+# a Java / C# field or property; a dotted type (`org.lib.Repo`) or an array types nothing
+_MEMBER_DECL = re.compile(
+    r"(?<![\w$.])(?P<t>[A-Z]\w{0,127})(?:[ \t]*+<[^;=(){}]{0,200}>)?(?:[ \t]*+\?)?[ \t\r\n]++"
+    r"(?P<n>[A-Za-z_$][\w$]{0,127})[ \t\r\n]*+(?=[=;,{])"
+)
+_MEMBER_TOKEN = re.compile(r"[{}()]")
+
+
+def member_field_types(code: str) -> dict[str, str]:
+    """#11127: field / property -> declared type for one Java or C# class (`code`: literal-shielded, name on).
+
+    Only the class's own members: method and accessor bodies, nested classes and parameter lists are dropped.
+    """
+    kept: list[str] = []
+    depth = parens = last = 0
+    for m in _MEMBER_TOKEN.finditer(code):
+        kept.append(code[last : m.start()] if depth == 1 and not parens else " ")
+        last, token = m.end(), m.group()
+        if token == "{":
+            depth += 1
+        elif token == "}":
+            depth -= 1
+        elif depth == 1:
+            parens = parens + 1 if token == "(" else max(parens - 1, 0)
+        if depth <= 2:
+            kept.append(token)
+    found: _Found = {}
+    for d in _MEMBER_DECL.finditer("".join(kept)):
+        _note(found, d.group("n"), d.group("t"))
+    return {k: v for k, v in found.items() if v}
+
+
 def file_field_types(lang: str, code: str) -> _Found | None:
     """Every field the file's struct/class declarations type -> its class name (None when two disagree)."""
     fn = _FIELDS.get(lang)

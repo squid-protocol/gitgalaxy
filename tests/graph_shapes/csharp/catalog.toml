@@ -458,3 +458,70 @@ observed = []
 [case.files]
 "Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
 "Main.cs" = "public class App\n{\n    private Motor motor = new Motor();\n}\n"
+
+[[case]]
+id = "CALL-CS-028"
+kind = "call"
+title = "a method of a property's object through this"
+shape = "call:selector+in-method+receiver-chained"
+status = "supported"
+expect = ["S.cs:Add -> Repo.cs:Save"]
+[case.files]
+"S.cs" = "public class S {\n  private readonly Db db;\n  void Add(string u) {\n    this.db.Users.Save(u);\n  }\n}\n"
+"Db.cs" = "public class Db {\n  public Repo Users { get; set; }\n}\n"
+"Repo.cs" = "public class Repo {\n  public string Save(string u) { return u; }\n}\n"
+"Other.cs" = "public class Other {\n  public string Save(string u) { return u; }\n}\n"
+
+[[case]]
+id = "CALL-CS-029"
+kind = "call"
+title = "a null-conditional call through a field's property"
+shape = "call:selector+in-method+receiver-chained"
+status = "supported"
+expect = ["S.cs:Add -> Repo.cs:Save", "S.cs:Put -> Repo.cs:Save"]
+[case.files]
+"S.cs" = "public class S {\n  private Db db;\n  void Add(string u) {\n    db.Users?.Save(u);\n  }\n  void Put(Db other, string u) {\n    other?.Users.Save(u);\n  }\n}\n"
+"Db.cs" = "public class Db {\n  public Repo Users { get; set; }\n}\n"
+"Repo.cs" = "public class Repo {\n  public string Save(string u) { return u; }\n}\n"
+"Other.cs" = "public class Other {\n  public string Save(string u) { return u; }\n}\n"
+
+[[case]]
+id = "CALL-CS-030"
+kind = "call"
+title = "a chain that starts at an inherited property"
+shape = "call:selector+in-method+receiver-chained"
+status = "supported"
+expect = ["S.cs:Add -> Repo.cs:Save"]
+[case.files]
+"S.cs" = "public class S : Base {\n  void Add(string u) {\n    this.Db.Users.Save(u);\n  }\n}\n"
+"Base.cs" = "public class Base {\n  protected Db Db { get; }\n}\n"
+"Db.cs" = "public class Db {\n  public Repo Users { get; set; }\n}\n"
+"Repo.cs" = "public class Repo {\n  public string Save(string u) { return u; }\n}\n"
+"Other.cs" = "public class Other {\n  public string Save(string u) { return u; }\n}\n"
+
+[[case]]
+id = "CALL-CS-031"
+kind = "call"
+title = "a method three typed members deep"
+shape = "call:selector+in-method+receiver-chained"
+status = "supported"
+expect = ["S.cs:Add -> Repo.cs:Save"]
+[case.files]
+"S.cs" = "public class S {\n  private Ctx ctx;\n  void Add(string u) {\n    this.ctx.Db.Users.Save(u);\n  }\n}\n"
+"Ctx.cs" = "public class Ctx {\n  public Db Db;\n}\n"
+"Db.cs" = "public class Db {\n  public Repo Users { get; set; }\n}\n"
+"Repo.cs" = "public class Repo {\n  public string Save(string u) { return u; }\n}\n"
+"Other.cs" = "public class Other {\n  public string Save(string u) { return u; }\n}\n"
+
+[[case]]
+id = "CALL-CS-032"
+kind = "call"
+title = "a property typed as a library class draws no edge"
+shape = "call:selector+in-method+receiver-chained"
+status = "supported"
+expect = []
+[case.files]
+"S.cs" = "public class S {\n  private Db db;\n  void Add(string u) {\n    this.db.Users.Save(u);\n  }\n}\n"
+"Db.cs" = "using Lib;\npublic class Db {\n  public Store Users { get; set; }\n}\n"
+"Repo.cs" = "public class Repo {\n  public string Save(string u) { return u; }\n}\n"
+"Other.cs" = "public class Other {\n  public string Save(string u) { return u; }\n}\n"

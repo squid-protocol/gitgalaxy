@@ -1505,6 +1505,8 @@ _QUALIFIER_SEPARATORS_NO_ARROW = tuple(s for s in _QUALIFIER_SEPARATORS if s != 
 # #10702: OCaml reads `->` as a match-arm / lambda arrow and `::` as list cons: only `Mod.f` is a qualifier.
 _DOT_ONLY_QUALIFIER_LANGS = frozenset({"ocaml"})
 _QUALIFIER_SEPARATORS_DOT_ONLY = (".",)
+# #11127: TypeScript's non-null assertion is read through, `db!.users.save(`
+_TS_QUALIFIER_SEPARATORS = ("->", "::", "?.", "!.", ".")
 _QUALIFIER_MAX_SEGMENTS = 4
 _RUBYISH = frozenset({"ruby", "crystal"})
 # #10123: the head of a singleton method (`def self.build`, `def Maker.build`): `self` there is the class, so a
@@ -1723,6 +1725,8 @@ _ERLANG_SEPARATORS = (":",)  # #10701: `lib:help(`
 def _qualifier_separators(lang_id: str) -> tuple[str, ...]:
     if lang_id == "erlang":
         return _ERLANG_SEPARATORS
+    if lang_id == "typescript":
+        return _TS_QUALIFIER_SEPARATORS
     if lang_id in _DOT_ONLY_QUALIFIER_LANGS:
         return _QUALIFIER_SEPARATORS_DOT_ONLY
     return _QUALIFIER_SEPARATORS_NO_ARROW if lang_id in _LAMBDA_ARROW_LANGS else _QUALIFIER_SEPARATORS
@@ -8500,10 +8504,10 @@ class StructuralExtractor:
             for cls in classes:
                 class_methods = class_methods_by_id[id(cls)]
                 cls["method_count"] = len(class_methods)
-                if self.primary_lang_id == "typescript" and id(cls) in class_body_spans:
+                if self.primary_lang_id in ("javascript", "typescript") and id(cls) in class_body_spans:
                     span = class_body_spans[id(cls)]  # #11127: `db.users.save()` reads `users`' declared type
                     ts_fields = file_field_types(
-                        "typescript", "class " + class_safe_stream[span[0] : span[1]]
+                        self.primary_lang_id, "class " + class_safe_stream[span[0] : span[1]]
                     )  # span: name on
                     if ts_fields and (known := {k: v for k, v in ts_fields.items() if v}):
                         cls["field_types"] = known
@@ -18226,9 +18230,9 @@ class StructuralExtractor:
                         base_seg = ch.split(".", 1)[0]
                         if base_seg and not base_seg.endswith("()"):
                             receivers.add(base_seg)
-            if self.primary_lang_id == "typescript":
-                # #11127: the base of a field-of-field receiver (`db.users` -> `db`)
-                receivers |= {q.partition(".")[0] for q in receivers if q.count(".") == 1 and q[:5] != "this."}
+            if self.primary_lang_id in ("javascript", "typescript"):
+                # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
+                receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] != "this."}
             if receivers and self.primary_lang_id == "java":
                 receiver_types = _java_receiver_types(receiver_text, receivers, self._file_declared_types)
             elif receivers and self.primary_lang_id in TYPED_LANGS:

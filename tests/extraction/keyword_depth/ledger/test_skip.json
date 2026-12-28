@@ -511,14 +511,11 @@
       "decorator": [
        "@Ignore",
        "@Ignore(\"why\")",
-       "@IgnoreRest",
-       "@PendingFeature",
        "@Disabled"
       ],
       "conditional": [
        "@IgnoreIf({ os.windows })",
-       "@Requires({ os.linux })",
-       "@PendingFeatureIf({ os.windows })"
+       "@Requires({ os.linux })"
       ]
      },
      "not_applicable": {
@@ -526,7 +523,7 @@
      },
      "borders": [
       "@IgnoreRest silences the other methods, not the one it marks",
-      "@PendingFeature runs the test and expects a failure"
+      "expected failure (the test runs): @PendingFeature, @PendingFeatureIf; the current rule counts @PendingFeature"
      ]
     }
    }

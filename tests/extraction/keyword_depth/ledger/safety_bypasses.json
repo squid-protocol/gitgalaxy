@@ -50,7 +50,7 @@
    "total": 27,
    "old_found": 11,
    "old_total": 27,
-   "pr": 0,
+   "pr": 12347,
    "rules_sha": "e7849aaeeb",
    "set_sha256": "ee25bba5304028ea8e56043f893b3f3bf5f50a7c27e4ad1629c27b4c6fcbe7ae",
    "note": "V4 slice 2: python, ruby, php, kotlin rules (embedded_python twin). 0 of 16 lookalikes counted. One look, after the freeze commit; old is the same set on main. The 3 misses were fixed after the look."

@@ -4,12 +4,12 @@
     "Function Archetype Distribution"
   ],
   "value": {
-    "Annotated / Decorated Methods": "3.4% (2073)",
+    "Annotated / Decorated Methods": "3.4% (2072)",
     "Branch-Dense Kernels": "5.1% (3168)",
     "C Struct Operations": "0.2% (94)",
     "Callbacks & Closures": "3.7% (2297)",
     "Compute Cores": "9.5% (5888)",
-    "Defensive Guards": "10.7% (6619)",
+    "Defensive Guards": "10.7% (6620)",
     "Encapsulated Accessors": "4.0% (2456)",
     "Generic / Templated Code": "6.1% (3742)",
     "Interface Declarations": "15.1% (9331)",

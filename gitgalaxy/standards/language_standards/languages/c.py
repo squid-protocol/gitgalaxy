@@ -127,6 +127,22 @@ _C_RELEASE_CALLS = (
 
 # #12170: lock / unlock / wait / signal / atomic calls, in call form. Creating or destroying a lock (`pthread_mutex_init`) and a lock
 # type are not sites (owner ruling 2026-12-26). Shared with C++ and Swift.
+# #12185: C's other ending calls, shared with C++ (which adds its own). Call form only; a member call is not the libc one.
+# `err(3)` needs an exit-status first argument, so a logging helper `err(dev, "...")` and a declaration `err(int code, ..)`
+# are not sites. `panic` needs a literal format (Lua's `static int panic(lua_State *L)` declares). `raise` counts only for
+# a signal whose default action ends the process. Open: `assert(0)`, `error(status, ..)`, `kill(getpid(), ..)`,
+# `err(rc, ..)`, `panic(msg)`.
+_C_FATAL_CALLS = (
+    r"(?<![.>\w])(?<!define )(?<!void )(?:"
+    r"err[ \t]*\([ \t]*(?:\d{1,4}|EXIT_(?:FAILURE|SUCCESS)|EX_[A-Z]{1,16}|eval|exit_?(?:code|status))[ \t]*,"
+    r"|(?:errx|verr|verrx)[ \t]*\((?![ \t]*(?:int|const)\b)"
+    r"|raise[ \t]*\([ \t]*SIG(?:ABRT|KILL|TERM|SEGV|ILL|FPE|BUS|QUIT)\b"
+    r"|(?:unreachable|g_assert_not_reached|__builtin_(?:trap|abort|unreachable)|BUG)[ \t]*\([ \t]*\)"
+    r"|g_error[ \t]*\((?![ \t]*(?:const|void|gchar)\b)"
+    r"|panic[ \t]*\([ \t]*\""
+    r")"
+)
+
 _C_SYNC_CALLS = (
     r"(?:(?<![\w*][ \t])(?<![\w*][ \t]{2})|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t]))(?:(?<=std::)|(?<!\w::))\b(?:pthread_(?:mutex|rwlock|spin)_\w{0,8}lock|pthread_cond_(?:wait|timedwait|signal|broadcast)|pthread_barrier_wait|pthread_once|call_once"
     r"|mtx_(?:un|try|timed)?lock|cnd_(?:wait|timedwait|signal|broadcast)|sem_(?:wait|trywait|timedwait|post)|flock|lockf"
@@ -744,7 +760,7 @@ DEFINITION: dict[str, Any] = {
         # #9334: call form only (the contract's "in statement or call form"): a parameter or field named `exit`, or the word
         # `abort` inside a string ("abort-current-continuation"), is not an abort; a member call (`x.abort()`) is not
         # the libc one.
-        "panics_and_aborts": re.compile(r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\("),
+        "panics_and_aborts": re.compile(r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\(|" + _C_FATAL_CALLS),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(sleep|usleep|nanosleep|thrd_sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)

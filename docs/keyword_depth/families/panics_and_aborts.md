@@ -29,10 +29,10 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V3 | 12 | 0 | 8 | 4 | 5 |
+| c | 1 | V3 | 12 | 0 | 8 | 4 | 0 |
 | clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
+| cpp | 1 | V3 | 13 | 0 | 9 | 4 | 0 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | csharp | 1 | V3 | 10 | 0 | 6 | 4 | 1 |
 | css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -45,7 +45,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 13 | 0 | 9 | 4 | 5 |
+| go | 1 | V3 | 13 | 0 | 9 | 4 | 3 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -68,11 +68,11 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V3 | 12 | 0 | 8 | 4 | 1 |
+| python | 1 | V3 | 12 | 0 | 8 | 4 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
-| rust | 1 | V3 | 12 | 0 | 8 | 4 | 3 |
+| rust | 1 | V3 | 12 | 0 | 8 | 4 | 0 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -122,11 +122,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-panics_and_aborts-first-01` | first | abort | abort call | counted |
 | `c-panics_and_aborts-first-02` | first | exit | exit call | counted |
 | `c-panics_and_aborts-first-03` | first | exit | _Exit immediate exit call | counted |
-| `c-panics_and_aborts-first-04` | first | fatal | errx fatal error call | missed |
-| `c-panics_and_aborts-first-05` | first | signal | raise SIGABRT call | missed |
-| `c-panics_and_aborts-first-06` | first | unreachable | C23 unreachable macro | missed |
-| `c-panics_and_aborts-first-07` | first | abort | __builtin_trap intrinsic | missed |
-| `c-panics_and_aborts-first-08` | first | unreachable | GLib g_assert_not_reached macro | missed |
+| `c-panics_and_aborts-first-04` | first | fatal | errx fatal error call | counted |
+| `c-panics_and_aborts-first-05` | first | signal | raise SIGABRT call | counted |
+| `c-panics_and_aborts-first-06` | first | unreachable | C23 unreachable macro | counted |
+| `c-panics_and_aborts-first-07` | first | abort | __builtin_trap intrinsic | counted |
+| `c-panics_and_aborts-first-08` | first | unreachable | GLib g_assert_not_reached macro | counted |
 | `c-panics_and_aborts-first-09` | first | assertion | conditional assert check | left alone |
 | `c-panics_and_aborts-first-10` | first | return | returning error code | left alone |
 | `c-panics_and_aborts-first-11` | first | logging | fprintf log containing fatal | left alone |
@@ -141,10 +141,10 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-panics_and_aborts-first-03` | first | abort | std::abort call | counted |
 | `cpp-panics_and_aborts-first-04` | first | terminate | std::terminate call | counted |
 | `cpp-panics_and_aborts-first-05` | first | exit | std::exit call | counted |
-| `cpp-panics_and_aborts-first-06` | first | unreachable | std::unreachable marker | missed |
-| `cpp-panics_and_aborts-first-07` | first | reraise | std::rethrow_exception call | missed |
-| `cpp-panics_and_aborts-first-08` | first | throw | std::throw_with_nested call | missed |
-| `cpp-panics_and_aborts-first-09` | first | fatal | GoogleTest FAIL macro | missed |
+| `cpp-panics_and_aborts-first-06` | first | unreachable | std::unreachable marker | counted |
+| `cpp-panics_and_aborts-first-07` | first | reraise | std::rethrow_exception call | counted |
+| `cpp-panics_and_aborts-first-08` | first | throw | std::throw_with_nested call | counted |
+| `cpp-panics_and_aborts-first-09` | first | fatal | GoogleTest FAIL macro | counted |
 | `cpp-panics_and_aborts-first-10` | first | assertion | conditional assert check | left alone |
 | `cpp-panics_and_aborts-first-11` | first | catch | exception catch handler | left alone |
 | `cpp-panics_and_aborts-first-12` | first | return | returning error value | left alone |
@@ -176,8 +176,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-panics_and_aborts-first-05` | first | fatal | testing.T.Fatalf test fatal | missed |
 | `go-panics_and_aborts-first-06` | first | fatal | testing.T.FailNow test abort | missed |
 | `go-panics_and_aborts-first-07` | first | fatal | testing.B.Fatal benchmark fatal | missed |
-| `go-panics_and_aborts-first-08` | first | exit | syscall.Exit immediate exit | missed |
-| `go-panics_and_aborts-first-09` | first | fatal | logrus.Fatalf fatal exit | missed |
+| `go-panics_and_aborts-first-08` | first | exit | syscall.Exit immediate exit | counted |
+| `go-panics_and_aborts-first-09` | first | fatal | logrus.Fatalf fatal exit | counted |
 | `go-panics_and_aborts-first-10` | first | return | returning error value | left alone |
 | `go-panics_and_aborts-first-11` | first | catch | recover handling panic | left alone |
 | `go-panics_and_aborts-first-12` | first | check | testify require conditional check | left alone |
@@ -251,7 +251,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-panics_and_aborts-first-03` | first | exit | sys.exit process exit | counted |
 | `python-panics_and_aborts-first-04` | first | exit | os._exit immediate exit | counted |
 | `python-panics_and_aborts-first-05` | first | abort | os.abort process abort | counted |
-| `python-panics_and_aborts-first-06` | first | unreachable | typing.assert_never unreachable marker | missed |
+| `python-panics_and_aborts-first-06` | first | unreachable | typing.assert_never unreachable marker | counted |
 | `python-panics_and_aborts-first-07` | first | fatal | pytest.fail test fatal | counted |
 | `python-panics_and_aborts-first-08` | first | abort | flask.abort request abort | counted |
 | `python-panics_and_aborts-first-09` | first | assert | conditional assert check | left alone |
@@ -284,11 +284,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-panics_and_aborts-first-01` | first | panic | panic macro | counted |
 | `rust-panics_and_aborts-first-02` | first | unreachable | unreachable macro | counted |
 | `rust-panics_and_aborts-first-03` | first | unreachable | unimplemented macro | counted |
-| `rust-panics_and_aborts-first-04` | first | unreachable | todo macro | missed |
+| `rust-panics_and_aborts-first-04` | first | unreachable | todo macro | counted |
 | `rust-panics_and_aborts-first-05` | first | exit | std::process::exit process exit | counted |
 | `rust-panics_and_aborts-first-06` | first | abort | std::process::abort immediate abort | counted |
-| `rust-panics_and_aborts-first-07` | first | panic | std::panic::panic_any call | missed |
-| `rust-panics_and_aborts-first-08` | first | panic | std::panic::resume_unwind call | missed |
+| `rust-panics_and_aborts-first-07` | first | panic | std::panic::panic_any call | counted |
+| `rust-panics_and_aborts-first-08` | first | panic | std::panic::resume_unwind call | counted |
 | `rust-panics_and_aborts-first-09` | first | assert | assert macro conditional check | left alone |
 | `rust-panics_and_aborts-first-10` | first | return | returning Err value | left alone |
 | `rust-panics_and_aborts-first-11` | first | catch | catch_unwind handling panic | left alone |

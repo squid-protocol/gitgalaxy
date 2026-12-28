@@ -775,6 +775,9 @@ DEFINITION: dict[str, Any] = {
         # #8868: `use std::process::exit;` makes a bare exit(1) a process-exit call (not a method, not a definition).
         "panics_and_aborts": re.compile(
             r"(?:panic|unreachable|unimplemented)!|\b(?:abort|process::exit|fatalError)\b|(?<![.\w])(?<!fn )exit[ \t]*\("
+            # #12185: `todo!` panics; the std calls that raise a payload or mark a path unreachable. Call form, so a `use`
+            # or a definition is not a site. Open: `assert!(false)`.
+            r"|\btodo!|(?<![.\w])(?<!fn )(?:panic_any|resume_unwind|unreachable_unchecked)(?=[ \t]*(?:::<|\())"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #8868: time::sleep (tokio/async_std) and a bare sleep( after `use std::thread::sleep;`.

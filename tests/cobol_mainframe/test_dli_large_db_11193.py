@@ -372,7 +372,8 @@ def test_a_large_output_is_mapped_and_compares_by_its_bytes(tmp_path, monkeypatc
     c.write_bytes(b"0123456789abcdeX")
     left, right, other = ei.read_output(a), ei.read_output(b), ei.read_output(c)
     assert not isinstance(left, bytes) and len(left) == 16 and left[0:4] == b"0123"
-    assert left == right and not left != right
+    assert left == right
+    assert (left != right) is False  # __ne__ is the class's own
     assert left == a.read_bytes() and a.read_bytes() == left
     assert left != other and c.read_bytes() != left and left != b""
     assert ei.read_output(tmp_path / "none") == b""

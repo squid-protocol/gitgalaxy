@@ -828,7 +828,7 @@ def _encapsulation_sites(lang: str, node) -> list[str]:
     return []
 
 
-_POINTER_LANGS = ("c", "cpp", "go", "rust")  # C# adds the row in `OracleA`
+_POINTER_LANGS = ("c", "cpp", "go", "rust", "java")  # C# adds the row in `OracleA`
 _C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
 _CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
 # a Rust macro's arguments are an opaque token tree, so the raw pointer types in one are read from its text
@@ -956,10 +956,36 @@ def _ocaml_pointer_sites(node) -> list[str]:
     return [name] if not path and _file_has(node, _OCAML_OPENS_CTYPES) else []
 
 
+# the FFM API's address-holding types (`MemoryLayout` and `ValueLayout.JAVA_INT` describe bytes and hold no address)
+_JAVA_ADDRESS_TYPES = frozenset({"MemorySegment", "MemoryAddress", "AddressLayout", "SymbolLookup"})
+_JAVA_ADDRESS_LAYOUTS = frozenset({"ADDRESS", "ADDRESS_UNALIGNED", "OfAddress"})
+_JAVA_UNSAFE_RECEIVER = re.compile(r"(?:[Uu]nsafe|UNSAFE)(?:\(\))?$")
+
+
+def _java_pointer_sites(node) -> list[str]:
+    t = node.type
+    if t in ("identifier", "type_identifier"):
+        name = _text(node)
+        if name in _JAVA_ADDRESS_TYPES:
+            return [name]
+        owner = node.parent
+        if name in _JAVA_ADDRESS_LAYOUTS and owner.type in ("field_access", "scoped_type_identifier"):
+            return [name] if _text(owner).split(".")[-2:-1] == ["ValueLayout"] else []
+        return []
+    if t != "method_invocation":
+        return []
+    called, receiver = node.child_by_field_name("name"), node.child_by_field_name("object")
+    if receiver is None or _text(called) not in ("getAddress", "putAddress"):
+        return []
+    return [_text(called)] if _JAVA_UNSAFE_RECEIVER.search(_text(receiver)) else []
+
+
 def _pointer_sites(lang: str, node) -> list[str]:
     """The tokens of the raw-address sites `node` itself is."""
     t = node.type
     operator = node.children[0].type if node.children else ""
+    if lang == "java":
+        return _java_pointer_sites(node)
     if lang == "julia":
         return _julia_pointer_sites(node)
     if lang == "powershell":

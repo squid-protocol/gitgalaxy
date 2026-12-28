@@ -19,6 +19,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 42/75 (56%) | - | 12307 |
 | 2026-12-27 | hidden | gemini-4-neon-high | 33/41 (80%) | 17/41 (41%) | 12314 |
+| 2026-12-28 | hidden | gemini-4-neon-high | 24/27 (88%) | 11/27 (40%) | 12347 |
 
 ## Cells
 
@@ -54,7 +55,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | javascript | 1 | V4 | 8 | 9 | 9 | 8 | 2 |
 | jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V3 | 7 | 0 | 3 | 4 | 1 |
+| kotlin | 1 | V4 | 7 | 12 | 11 | 8 | 0 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -64,14 +65,14 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V3 | 8 | 0 | 4 | 4 | 2 |
+| php | 1 | V4 | 8 | 11 | 11 | 8 | 0 |
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
+| python | 1 | V4 | 13 | 12 | 17 | 8 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V3 | 8 | 0 | 4 | 4 | 3 |
+| ruby | 1 | V4 | 8 | 8 | 8 | 8 | 0 |
 | rust | 1 | V3 | 13 | 0 | 9 | 4 | 2 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -90,31 +91,36 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| assert | . | . | 1 | . | 1 | . | . | . | 1 | . | 1 | . |
+| assert | . | . | 1 | . | 1 | . | . | 1 | 2 | . | 1 | . |
 | assertion | 2 | 1 | . | . | . | . | . | 1 | . | . | . | 2 |
-| cast | 4 | 7 | 3 | . | . | . | 1 | . | 1 | . | . | 6 |
-| catch | . | 1 | . | . | . | . | 1 | 2 | . | . | . | 1 |
+| cast | 4 | 7 | 3 | . | . | . | 3 | . | 2 | . | . | 6 |
+| catch | . | 1 | . | . | . | . | 2 | 3 | 1 | 2 | . | 1 |
 | check | . | . | . | . | . | . | . | . | . | 1 | . | . |
 | checked | . | . | 1 | 2 | 1 | 1 | . | . | 1 | . | . | . |
 | concurrency | . | . | . | . | . | . | . | . | . | . | . | 1 |
 | constness | 1 | 2 | . | . | . | . | . | . | . | . | . | . |
+| conversion | . | . | . | . | . | . | . | 1 | . | . | . | . |
 | declaration | 1 | 1 | . | 1 | . | 1 | 1 | . | 1 | . | . | . |
 | error | 2 | 3 | 2 | . | . | 5 | . | . | . | . | . | 2 |
-| escape | . | 1 | 2 | . | . | . | . | . | 1 | 1 | . | 2 |
+| escape | . | 1 | 2 | . | . | . | 1 | . | 2 | 2 | . | 2 |
+| guard | . | . | . | . | . | . | 1 | . | 2 | . | . | . |
 | handling | . | . | 1 | 1 | 1 | 2 | . | . | 1 | . | 2 | . |
-| memory | . | . | 2 | . | . | . | . | . | . | . | . | 2 |
+| memory | . | . | 2 | . | . | . | 1 | 1 | 1 | . | . | 2 |
 | navigation | . | . | 1 | . | . | 1 | 1 | 1 | . | 1 | . | 1 |
-| negation | 1 | . | 1 | . | . | 1 | . | . | . | . | . | 1 |
+| negation | 1 | . | 1 | . | . | 1 | . | . | . | 1 | . | 1 |
 | overflow | . | . | 1 | . | . | . | . | . | . | . | . | . |
 | pointer | 1 | 1 | . | . | . | . | . | . | . | . | . | . |
 | reinterpretation | 5 | 4 | 3 | 3 | 1 | 1 | . | . | 2 | . | 1 | 4 |
 | rescue | . | . | . | . | . | . | . | . | . | 2 | . | . |
 | safe | . | . | 1 | . | 1 | . | . | . | . | . | 1 | . |
+| safecast | . | . | . | . | . | . | 1 | . | . | . | . | . |
+| safenav | . | . | . | . | . | . | 1 | 1 | . | 1 | . | . |
+| suppress | . | . | . | . | . | . | 1 | 4 | 3 | 1 | . | . |
 | suppression | 2 | 2 | 2 | 1 | 1 | 3 | 1 | 2 | 3 | . | 1 | . |
-| swallow | . | 1 | 1 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 |
+| swallow | . | 1 | 1 | 1 | 1 | 2 | 2 | 4 | 4 | 4 | 1 | 1 |
 | unchecked | . | . | 1 | . | . | . | . | . | . | . | . | . |
 | unsafe | . | . | 1 | 1 | 1 | . | . | . | . | . | 3 | . |
-| unwrap | . | . | 3 | 1 | 1 | . | 1 | . | . | 1 | 3 | 5 |
+| unwrap | . | . | 3 | 1 | 1 | . | 3 | . | . | 1 | 3 | 5 |
 
 ## Forms
 
@@ -263,24 +269,47 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 |---|---|---|---|---|
 | `kotlin-safety_bypasses-first-01` | first | unwrap | non-null assertion !! operator | counted |
 | `kotlin-safety_bypasses-first-02` | first | suppression | @Suppress annotation | counted |
-| `kotlin-safety_bypasses-first-03` | first | swallow | empty catch block | missed |
+| `kotlin-safety_bypasses-first-03` | first | swallow | empty catch block | counted |
 | `kotlin-safety_bypasses-first-04` | first | cast | safe cast as? operator | left alone |
 | `kotlin-safety_bypasses-first-05` | first | catch | catch block logging error | left alone |
 | `kotlin-safety_bypasses-first-06` | first | navigation | safe call with Elvis default | left alone |
 | `kotlin-safety_bypasses-first-07` | first | declaration | plain typed declaration | left alone |
+| `kotlin-safety_bypasses-holdout-01` | holdout | unwrap | not-null assertion !! | counted |
+| `kotlin-safety_bypasses-holdout-02` | holdout | unwrap | Result.getOrThrow forced unwrap | counted |
+| `kotlin-safety_bypasses-holdout-03` | holdout | cast | unchecked generic cast | counted |
+| `kotlin-safety_bypasses-holdout-04` | holdout | cast | unsafeCast unchecked cast | counted |
+| `kotlin-safety_bypasses-holdout-05` | holdout | escape | dynamic escape-hatch type | counted |
+| `kotlin-safety_bypasses-holdout-06` | holdout | memory | cinterop reinterpret pointer cast | counted |
+| `kotlin-safety_bypasses-holdout-07` | holdout | swallow | empty catch block | counted |
+| `kotlin-safety_bypasses-holdout-08` | holdout | suppress | @Suppress annotation | counted |
+| `kotlin-safety_bypasses-holdout-09` | holdout | safenav | safe call and elvis default | left alone |
+| `kotlin-safety_bypasses-holdout-10` | holdout | safecast | safe cast as? | left alone |
+| `kotlin-safety_bypasses-holdout-11` | holdout | catch | catch block logging error | left alone |
+| `kotlin-safety_bypasses-holdout-12` | holdout | guard | null guard with negation | left alone |
 
 ### php
 
 | case | set | group | form | status |
 |---|---|---|---|---|
 | `php-safety_bypasses-first-01` | first | suppression | error control @ operator | counted |
-| `php-safety_bypasses-first-02` | first | swallow | empty catch block | missed |
+| `php-safety_bypasses-first-02` | first | swallow | empty catch block | counted |
 | `php-safety_bypasses-first-03` | first | suppression | error_reporting(0) suppression | counted |
-| `php-safety_bypasses-first-04` | first | swallow | no-op set_error_handler | missed |
+| `php-safety_bypasses-first-04` | first | swallow | no-op set_error_handler | counted |
 | `php-safety_bypasses-first-05` | first | catch | catch block logging error | left alone |
 | `php-safety_bypasses-first-06` | first | catch | catch block re-throwing error | left alone |
 | `php-safety_bypasses-first-07` | first | assertion | ordinary assert call | left alone |
 | `php-safety_bypasses-first-08` | first | navigation | nullsafe operator chain | left alone |
+| `php-safety_bypasses-holdout-01` | holdout | suppress | error control operator @ | counted |
+| `php-safety_bypasses-holdout-02` | holdout | swallow | empty catch block | counted |
+| `php-safety_bypasses-holdout-03` | holdout | suppress | error_reporting(0) suppression | counted |
+| `php-safety_bypasses-holdout-04` | holdout | swallow | no-op set_error_handler | counted |
+| `php-safety_bypasses-holdout-05` | holdout | memory | FFI::cast pointer reinterpretation | counted |
+| `php-safety_bypasses-holdout-06` | holdout | suppress | phpstan-ignore-next-line directive | counted |
+| `php-safety_bypasses-holdout-07` | holdout | suppress | phpcs:ignore directive | counted |
+| `php-safety_bypasses-holdout-08` | holdout | safenav | nullsafe and null-coalescing | left alone |
+| `php-safety_bypasses-holdout-09` | holdout | catch | catch block logging error | left alone |
+| `php-safety_bypasses-holdout-10` | holdout | conversion | runtime scalar cast | left alone |
+| `php-safety_bypasses-holdout-11` | holdout | assert | assert precondition with not-equals | left alone |
 
 ### python
 
@@ -289,29 +318,49 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-safety_bypasses-first-01` | first | cast | typing.cast unchecked cast | counted |
 | `python-safety_bypasses-first-02` | first | escape | typing.Any escape-hatch type | counted |
 | `python-safety_bypasses-first-03` | first | swallow | except pass swallowed exception | counted |
-| `python-safety_bypasses-first-04` | first | swallow | contextlib.suppress swallowed exception | missed |
+| `python-safety_bypasses-first-04` | first | swallow | contextlib.suppress swallowed exception | counted |
 | `python-safety_bypasses-first-05` | first | suppression | type ignore suppression | counted |
 | `python-safety_bypasses-first-06` | first | suppression | noqa lint suppression | counted |
-| `python-safety_bypasses-first-07` | first | suppression | typing.no_type_check decorator | missed |
-| `python-safety_bypasses-first-08` | first | reinterpretation | ctypes.cast raw pointer reinterpretation | missed |
-| `python-safety_bypasses-first-09` | first | reinterpretation | memoryview.cast raw memory reinterpretation | missed |
+| `python-safety_bypasses-first-07` | first | suppression | typing.no_type_check decorator | counted |
+| `python-safety_bypasses-first-08` | first | reinterpretation | ctypes.cast raw pointer reinterpretation | counted |
+| `python-safety_bypasses-first-09` | first | reinterpretation | memoryview.cast raw memory reinterpretation | counted |
 | `python-safety_bypasses-first-10` | first | handling | except logging error | left alone |
 | `python-safety_bypasses-first-11` | first | assert | comment-free ordinary assertion | left alone |
 | `python-safety_bypasses-first-12` | first | checked | isinstance runtime type check | left alone |
 | `python-safety_bypasses-first-13` | first | declaration | typed variable declaration without bypass | left alone |
+| `python-safety_bypasses-holdout-01` | holdout | swallow | empty except pass | counted |
+| `python-safety_bypasses-holdout-02` | holdout | swallow | contextlib.suppress | counted |
+| `python-safety_bypasses-holdout-03` | holdout | cast | typing.cast unchecked cast | counted |
+| `python-safety_bypasses-holdout-04` | holdout | escape | Any escape-hatch type | counted |
+| `python-safety_bypasses-holdout-05` | holdout | suppress | type: ignore directive | counted |
+| `python-safety_bypasses-holdout-06` | holdout | suppress | typing.no_type_check decorator | counted |
+| `python-safety_bypasses-holdout-07` | holdout | memory | ctypes.cast pointer reinterpretation | counted |
+| `python-safety_bypasses-holdout-08` | holdout | suppress | noqa lint suppression | counted |
+| `python-safety_bypasses-holdout-09` | holdout | assert | assert non-null precondition | left alone |
+| `python-safety_bypasses-holdout-10` | holdout | catch | except block logging error | left alone |
+| `python-safety_bypasses-holdout-11` | holdout | guard | none guard with explicit raise | left alone |
+| `python-safety_bypasses-holdout-12` | holdout | guard | isinstance checked type guard | left alone |
 
 ### ruby
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `ruby-safety_bypasses-first-01` | first | swallow | empty rescue block | missed |
-| `ruby-safety_bypasses-first-02` | first | swallow | inline rescue nil | missed |
-| `ruby-safety_bypasses-first-03` | first | unwrap | Sorbet T.must forced unwrap | missed |
+| `ruby-safety_bypasses-first-01` | first | swallow | empty rescue block | counted |
+| `ruby-safety_bypasses-first-02` | first | swallow | inline rescue nil | counted |
+| `ruby-safety_bypasses-first-03` | first | unwrap | Sorbet T.must forced unwrap | counted |
 | `ruby-safety_bypasses-first-04` | first | escape | Sorbet T.unsafe escape hatch | counted |
 | `ruby-safety_bypasses-first-05` | first | rescue | rescue block logging error | left alone |
 | `ruby-safety_bypasses-first-06` | first | rescue | rescue block re-raising error | left alone |
 | `ruby-safety_bypasses-first-07` | first | navigation | safe navigation chain | left alone |
 | `ruby-safety_bypasses-first-08` | first | check | checked is_a? type guard | left alone |
+| `ruby-safety_bypasses-holdout-01` | holdout | swallow | empty rescue block | counted |
+| `ruby-safety_bypasses-holdout-02` | holdout | swallow | inline rescue nil | counted |
+| `ruby-safety_bypasses-holdout-03` | holdout | suppress | rubocop:disable directive | counted |
+| `ruby-safety_bypasses-holdout-04` | holdout | escape | Sorbet T.unsafe escape hatch | counted |
+| `ruby-safety_bypasses-holdout-05` | holdout | safenav | safe navigation operator | left alone |
+| `ruby-safety_bypasses-holdout-06` | holdout | catch | rescue block logging error | left alone |
+| `ruby-safety_bypasses-holdout-07` | holdout | catch | rescue returning default value | left alone |
+| `ruby-safety_bypasses-holdout-08` | holdout | negation | double logical negation | left alone |
 
 ### rust
 

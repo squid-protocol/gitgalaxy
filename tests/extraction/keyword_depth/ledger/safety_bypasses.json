@@ -40,6 +40,20 @@
    "rules_sha": "97c4dd1b9a",
    "set_sha256": "92af654c1fd157a82c83df24f9f5553ddb4551c6f1acaead72eb47616d2f759e",
    "note": "V4 slice 1: swift, c, cpp, csharp rules, plus javascript with no rule change. 0 of 20 lookalikes counted. One look, after the freeze commit; old is the same set on main."
+  },
+  {
+   "id": "safety_bypasses-hidden-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 24,
+   "total": 27,
+   "old_found": 11,
+   "old_total": 27,
+   "pr": 12347,
+   "rules_sha": "e7849aaeeb",
+   "set_sha256": "ee25bba5304028ea8e56043f893b3f3bf5f50a7c27e4ad1629c27b4c6fcbe7ae",
+   "note": "V4 slice 2: python, ruby, php, kotlin rules (embedded_python twin). 0 of 16 lookalikes counted. One look, after the freeze commit; old is the same set on main. The 3 misses were fixed after the look."
   }
  ],
  "cells": {
@@ -74,6 +88,11 @@
       "suppression": [
        "# type: ignore",
        "# noqa"
+      ],
+      "reinterpret": [
+       "ctypes.cast()",
+       "memoryview().cast()",
+       "from_address() / from_buffer()"
       ]
      }
     }
@@ -380,7 +399,8 @@
       ],
       "check_off": [
        "send to a private method",
-       "instance_variable_get / set"
+       "instance_variable_get / set",
+       "OpenSSL::SSL::VERIFY_NONE"
       ],
       "escape_type": [
        "T.untyped"
@@ -424,6 +444,9 @@
       "suppression": [
        "// @phpstan-ignore",
        "@psalm-suppress"
+      ],
+      "reinterpret": [
+       "FFI::cast()"
       ]
      }
     }
@@ -463,6 +486,10 @@
       ],
       "suppression": [
        "@Suppress"
+      ],
+      "reinterpret": [
+       "unsafeCast()",
+       "cinterop reinterpret<T>()"
       ]
      }
     }

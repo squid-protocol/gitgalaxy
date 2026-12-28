@@ -312,6 +312,8 @@ A translator fix is never a hand edit of a port.
   `/home/joe/gitgalaxy/ibm-manuals/` (lines wrap: collapse whitespace before grep).
 - A `ggdli.c` struct or stack change can expose an uninitialised read: compile with
   `cobc -A -ftrivial-auto-var-init=pattern` to make it repeatable (#10080).
+- Don't change the arguments of a `tests/equivalence/ims/ggdli.c` entry point: hand-written COBOL in `test_det_dli.py`
+  calls them directly. Add a new entry instead (#12333).
 - A fixture JSON in `tests/equivalence/jcl/*/` with a `scenarios` key is read by `capability_ledger.jcl_answer_sets` and
   needs `given`; non-engine cases use another key, and new answer kinds go inside `scenarios` with a marker key
   (#8847, #8851). Never `mv expected.txt` in `tests/equivalence/vsam/fixture/`: RRDLVL's file lives there (#8849).

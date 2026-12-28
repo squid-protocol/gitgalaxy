@@ -286,9 +286,12 @@ DEFINITION: dict[str, Any] = {
     "import_capture_blank": r'"""[\s\S]*?"""',
     # #10717: an `import` inside a one-line string or char literal is text (`"""` blocks are blanked above). Escapes are
     # read and a literal ends at its line, so a stray quote costs at most that line.
-    # The closing quote is optional so an unclosed one is read once, not once per later quote.
-    # A char literal is bounded and keeps its quote (`'sym` is a symbol).
-    "import_skip_literal_spans": (r"\"(?:[^\"\\\n]|\\.)*+\"?|'(?:\\(?:u[0-9a-fA-F]{4}|[^\n])|[^'\\\n])'"),
+    # #10715: `open` consumes an unclosed quote, so it is read once, not once from every later quote. It hides
+    # nothing (galaxyscope._literal_text_test).
+    "import_skip_literal_spans": (
+        r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:\\(?:u[0-9a-fA-F]{4}|[^\n])|[^'\\\n])'"
+        r"|(?P<open>\"(?:[^\"\\\n]|\\.)*+)"
+    ),
     # #3595: a Scala import names a declaration by PACKAGE and NAME -- one file declares
     # many classes (circe's Error.scala holds DecodingFailure), an object member is its
     # object's file, and a wildcard of a package object (`io.circe.syntax._`) is that

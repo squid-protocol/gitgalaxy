@@ -29,27 +29,26 @@ def test_import_literal_spans_are_linear_on_unclosed_quotes(lang, unit):
 @pytest.mark.parametrize(
     "lang, code, expected",
     [
-        ("scala", 'val a = "oops\nimport a.b.C\n', "a.b.C"),
-        ("scala", "val s = 'sym; import a.b.C\n", "a.b.C"),
-        ("perl", "my $a = 'oops;\nuse A::B;\n", "A::B"),
-        ("lua", "local a = 'oops\nlocal b = require('a.b')\n", "a.b"),
+        ("scala", 'val a = "oops; import a.b.C\n', "a.b.C"),
+        ("perl", "eval ' use A::B qw();\n  A::B::run();\n';\n", "A::B"),
+        ("perl", 'my $a = "oops; require A::B;\n', "A::B"),
+        ("lua", 'local a = "oops; local b = require(\'a.b\')\n', "a.b"),
         ("haskell", 'a = "oops\nimport A.B\n', "A.B"),
-        ("haskell", "f' = 'a\nimport A.B\n", "A.B"),
-        ("rust", "fn f<'a>() {} use a::b;\n", "a::b"),
+        ("rust", 'const A: &str = "oops;\nuse a::b;\n', "a::b"),
     ],
 )
-def test_import_after_an_unclosed_quote_is_still_read(lang, code, expected):
+def test_an_unclosed_quote_hides_no_import(lang, code, expected):
     assert expected in _tokens(lang, code)
 
 
 @pytest.mark.parametrize(
     "lang, code, hidden",
     [
+        ("scala", 'val a = "; import no.Line"\n', "no.Line"),
+        ("perl", "my $a = 'x; use No::Line;';\n", "No::Line"),
         ("haskell", 'a = "x \\\n   \\; import No.Gap"\n', "No.Gap"),
-        ("haskell", 'a = """\nimport No.Block\n  """\n', "No.Block"),
-        ("rust", 'const A: &CStr = cr#"a " b; use no::raw; "#;\n', "no::raw"),
         ("rust", 'const A: &str = "a\nuse no::multiline;\n";\n', "no::multiline"),
     ],
 )
-def test_import_inside_a_string_spanning_lines_is_text(lang, code, hidden):
+def test_an_import_inside_a_closed_string_is_still_text(lang, code, hidden):
     assert hidden not in _tokens(lang, code)

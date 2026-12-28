@@ -75,10 +75,12 @@ DEFINITION: dict[str, Any] = {
     "import_directory_init_files": ("init.lua", "init.luau"),
     # #10717: a `require` inside a string or long bracket string is text. Escapes are read, so `\\"` does not close
     # a string; a long string is bounded, so an unclosed `[[` rescans at most that far.
-    # The closing quote is optional so an unclosed one is read once, not once per later quote.
+    # #10715: `open` consumes an unclosed quote, so it is read once, not once from every later quote. It hides
+    # nothing (galaxyscope._literal_text_test).
     "import_skip_literal_spans": (
-        r"\"(?:[^\"\\\n]|\\.)*+\"?|'(?:[^'\\\n]|\\.)*+'?"
+        r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'"
         r"|\[(=*+)\[[\s\S]{0,20000}?\]\1\]"
+        r"|(?P<open>\"(?:[^\"\\\n]|\\.)*+|'(?:[^'\\\n]|\\.)*+)"
     ),
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm

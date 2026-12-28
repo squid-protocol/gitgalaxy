@@ -127,9 +127,13 @@ def _run_put_in_place(tmp_path, files, symlink=None):
         (base / symlink).symlink_to(base)
     dest = tmp_path / "gitgalaxy" / "tests" / "equivalence" / "det_mutation"
     dest.mkdir(parents=True)
+    tools = tmp_path / "gitgalaxy" / "tests" / "tools"  # copies: the step runs `det_mutation.py adopt` (#11193)
+    tools.mkdir(parents=True)
+    for name in ("det_mutation.py", "job_cores.py"):
+        shutil.copy(Path(__file__).parent / name, tools / name)
     r = subprocess.run(
         ["bash", "-c", _put_in_place_script()],
-        env={"PATH": "/usr/bin:/bin", "RUNNER_TEMP": str(temp)},
+        env={"PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", "RUNNER_TEMP": str(temp)},
         cwd=tmp_path,
         capture_output=True,
         text=True,

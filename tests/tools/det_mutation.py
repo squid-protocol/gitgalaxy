@@ -1705,6 +1705,71 @@ def fetch(root: Path = REPO, remote: str = "origin") -> list[str]:
     return done
 
 
+# ---- handing runs between CI jobs (#11193) ---------------------------------------------------------------------------
+# A night's shard starts from the runs published when it fetched them and finishes hours later. Its ledger may only
+# replace the published one it was derived from: a run published meanwhile is newer work, and copying the shard's files
+# over it lost a whole re-run (#12380, overwritten on 2026-12-28).
+def _run_files(root: Path) -> dict[str, Path]:
+    """Every run ledger under `root`, by repo-relative path: regular .json files only, no symlinks."""
+    out = {}
+    for d in (LEDGER, AUTO):
+        for f in sorted((root / d.relative_to(REPO)).glob("*.json")):
+            if f.is_file() and not f.is_symlink():
+                out[f.relative_to(root).as_posix()] = f
+    return out
+
+
+def _digest(f: Path) -> str:
+    return hashlib.sha256(f.read_bytes()).hexdigest()
+
+
+def snapshot(dest: Path, root: Path = REPO) -> None:
+    """Record which run ledgers are in the tree now: what `stage` compares against."""
+    dest.write_text(json.dumps({rel: _digest(f) for rel, f in _run_files(root).items()}) + "\n", encoding="utf-8")
+
+
+def stage(base: Path, out: Path, name: str, root: Path = REPO) -> list[str]:
+    """Copy the ledgers written since `snapshot` to out/records/, and what each replaced to out/base-<name>.json."""
+    held = json.loads(base.read_text(encoding="utf-8"))
+    written = {}
+    for rel, f in _run_files(root).items():
+        if held.get(rel) == _digest(f):
+            continue
+        written[rel] = held.get(rel)
+        (out / "records" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (out / "records" / rel).write_bytes(f.read_bytes())
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"base-{name}.json").write_text(json.dumps(written) + "\n", encoding="utf-8")
+    return list(written)
+
+
+def adopt(src: Path, root: Path = REPO) -> list[str]:
+    """Put staged ledgers (src/records/) into the tree, each only where the tree still holds the one it was derived from
+    (src/base-*.json) or none. A ledger with no record of its base is not adopted over an existing one: the published run
+    stays, and a case it leaves stale reads L4 until the next night. Returns the paths written."""
+    bases: dict[str, set[str | None]] = {}
+    for f in sorted(src.glob("base-*.json")):
+        for rel, digest in json.loads(f.read_text(encoding="utf-8")).items():
+            bases.setdefault(rel, set()).add(digest)
+    done = []
+    for rel, f in _run_files(src / "records").items():
+        dest = root / rel
+        if dest.is_symlink():
+            continue
+        if dest.exists():
+            now = _digest(dest)
+            if now == _digest(f):
+                continue
+            if now not in bases.get(rel, set()):
+                print(f"::warning title=det mutation::{rel} was published again after this run started: the published "
+                      "one is kept", file=sys.stderr)  # fmt: skip
+                continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(f.read_bytes())
+        done.append(rel)
+    return done
+
+
 # "Nothing shows it" is a statement about our instrument, not about the program. Five MQGMO-WAITINTERVAL mutants were
 # stated on what the MQ stub does with the interval; all five died once the stub recorded it (#12118). So a reason may
 # not rest on what a stub or model does with a value the program hands it (MODEL_USES), and "the proof does not compare
@@ -2038,6 +2103,14 @@ def main(argv: list[str] | None = None) -> int:
     rs.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs())
     sub.add_parser("check")
     sub.add_parser("fetch", help="put the published runs in the working tree (they are not on main)")
+    sn = sub.add_parser("snapshot", help="record the run ledgers in the tree, before a run writes more")
+    sn.add_argument("dest", type=Path)
+    sg = sub.add_parser("stage", help="copy the ledgers written since `snapshot`, with what each replaced")
+    sg.add_argument("base", type=Path)
+    sg.add_argument("out", type=Path)
+    sg.add_argument("name")
+    ad = sub.add_parser("adopt", help="put staged ledgers in the tree unless a newer run is there; prints those put")
+    ad.add_argument("src", type=Path)
     sc = sub.add_parser("stale-check")
     sc.add_argument("--vs", metavar="REF", help="only the cases this branch changes against REF (merge base)")
     t = sub.add_parser("table")
@@ -2067,6 +2140,16 @@ def main(argv: list[str] | None = None) -> int:
         return rescope(args.cases, args.work, args.jobs)
     if args.cmd == "fetch":
         print(f"det mutation: {len(fetch())} published file(s) fetched")
+        return 0
+    if args.cmd == "snapshot":
+        snapshot(args.dest)
+        return 0
+    if args.cmd == "stage":
+        print(f"det mutation: {len(stage(args.base, args.out, args.name))} ledger(s) staged", file=sys.stderr)
+        return 0
+    if args.cmd == "adopt":
+        for rel in adopt(args.src):
+            print(rel)
         return 0
     if args.cmd == "stale-check":
         return stale_check(args.vs)

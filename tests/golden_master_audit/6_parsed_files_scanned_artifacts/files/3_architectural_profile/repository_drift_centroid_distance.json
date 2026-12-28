@@ -4167,7 +4167,7 @@
       "scala/kafka/KafkaApis.scala": 7.832,
       "scala/kafka/KafkaRaftManager.scala": 6.24,
       "scala/kafka/LogManager.scala": 6.841,
-      "scala/kafka/Partition.scala": 6.378,
+      "scala/kafka/Partition.scala": 6.382,
       "scala/kafka/ReplicaManager.scala": 7.958,
       "scala/kafka/SocketServer.scala": 6.617
     },

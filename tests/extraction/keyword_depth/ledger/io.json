@@ -37,7 +37,7 @@
    "rules_sha": "65e739ebc9",
    "set_sha256": "1a90681957e548400f509777690f05569773990323341ec641e1e955067afe67",
    "note": "Python, javascript, java, go and rust only; a fresh set written after the rule freeze (the set written with the first one was not used). One look: 27 of 50 on main, 31 with the frozen rules; 3 of 20 lookalikes counted on both. No rule changed after it.",
-   "pr": 0
+   "pr": 12415
   },
   {
    "id": "io-hidden-csharp-2026-12-28",
@@ -49,7 +49,7 @@
    "rules_sha": "9a08e7f942",
    "set_sha256": "cf82f351bdad8ceab991c8ea008590862635e799fcfd856bac104071fc4008f1",
    "note": "C# only, its own set written after its rule freeze. One look: 3 of 10 on main, 7 with the frozen rules; 0 of 4 lookalikes counted on both. No rule changed after it.",
-   "pr": 0
+   "pr": 12415
   }
  ],
  "cells": {

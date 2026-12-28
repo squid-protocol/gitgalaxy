@@ -1677,31 +1677,6 @@
    ]
   },
   {
-   "id": "c034a530f2",
-   "op": "LIT",
-   "line": 1351,
-   "before": "f42_PSB_NAME = \"PSBPAUTB\";",
-   "after": "f42_PSB_NAME = \"XSBPAUTB\";",
-   "verdict": "harness-gap",
-   "reason": "The PSB name passed to EXEC DLI SCHD is wrong, which IMS would reject, but neither the Java DL/I runtime nor the oracle stub records or checks the name, so the proof does not compare it.",
-   "tried": [
-    "atk-approve-new-summary",
-    "atk-cut-after-amount",
-    "atk-cut-after-card",
-    "atk-decline-found-summary",
-    "atk-decline-new-summary",
-    "atk-empty-fields",
-    "atk-isrt-fails",
-    "atk-open-fails",
-    "atk-put1-fails",
-    "atk-second-get-fails",
-    "atk-summary-isrt-fails",
-    "atk-two-declines-one-card",
-    "atk-wide-fields",
-    "atk-xref-missing-put-fails"
-   ]
-  },
-  {
    "id": "cfcb1cf27a",
    "op": "LIT",
    "line": 1370,

@@ -1504,7 +1504,7 @@
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 0,
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 0,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 0,
-      "dockerfile/moby/builder/dockerfile/internals.go": 0,
+      "dockerfile/moby/builder/dockerfile/internals.go": 1,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 0,
@@ -4090,13 +4090,13 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 0,
-      "rust/serde/serde_core_de_mod.rs": 0,
+      "rust/serde/serde_core_de_impls.rs": 12,
+      "rust/serde/serde_core_de_mod.rs": 2,
       "rust/serde/serde_core_macros.rs": 0,
-      "rust/serde/serde_derive_de.rs": 0,
+      "rust/serde/serde_derive_de.rs": 2,
       "rust/serde/serde_internals_ast.rs": 0,
       "rust/serde/serde_internals_attr.rs": 0,
-      "rust/serde/test_annotations.rs": 0
+      "rust/serde/test_annotations.rs": 6
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,

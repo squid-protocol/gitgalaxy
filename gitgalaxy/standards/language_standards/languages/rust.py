@@ -839,12 +839,31 @@ DEFINITION: dict[str, Any] = {
             r"|\bHttpAuthentication::[" + ID_CONTINUE + r"]+\("
             r"|\bnix::unistd::sete?[ug]id\("
         ),
-        # #12209: serde_json, serde_yaml, toml, bincode, csv, quick_xml and the other serde formats by their conversion functions
-        # and readers/writers, plus prost's `encode_to_vec` (library ruling 2026-12-27).
+        # #12209: calls that read or write a structured format, at the invocation (`(` required: a `use` line, a derive
+        # or a type name is not a call). Out (owner ruling): base64 / hex / URL encoding, fixed binary packing, and
+        # building a parser or writer without calling it.
         "serialization_parsing": re.compile(
-            r"\b(?:serde_json|serde_yaml|serde_yml|toml|bincode|rmp_serde|ciborium|serde_cbor|postcard|quick_xml|csv)::"
-            r"(?:from_\w{1,20}|to_\w{1,20}|serialize|deserialize|encode|decode|Deserializer|Serializer|Reader|Writer|ReaderBuilder|WriterBuilder|de::\w{1,20}|se::\w{1,20})\b"
-            r"|\.[ \t]*encode_to_vec[ \t]*\("
+            # serde-family crate paths: `serde_json::from_reader(`, `quick_xml::de::from_str::<T>(`
+            r"\b(?:(?:serde_json|serde_yaml|serde_yml|serde_cbor|serde_xml_rs|simd_json|sonic_rs|json5|toml|toml_edit"
+            r"|quick_xml|ron|bincode|postcard|rmp_serde|ciborium|csv)"
+            r"(?:::(?:de|se|ser|serde|encode|decode))?"
+            r"::(?:(?:from|to)_(?:str|string|string_pretty|slice|vec|vec_pretty|reader|writer|writer_pretty|value"
+            r"|bytes|allocvec|stdvec)|(?:de)?serialize(?:_from|_into)?|into_writer|(?:en|de)code_(?:to_vec|from_slice"
+            r"|into_std_write|from_std_read))"
+            # protobuf through the prost trait, and HTML parsers
+            r"|Message::(?:encode|decode)(?:_length_delimited)?(?:_to_vec)?"
+            r"|Html::parse_(?:document|fragment)|kuchiki::parse_html|Dom::parse)"
+            r"(?:::<[^\n(]{0,80}>)?\("
+            # serde and CSV methods, XML events, protobuf to bytes: `.deserialize::<Row>()`, `.write_record(`
+            # `::` only after a type (`T::`, `u64::`, `<X as Y>::`): a lowercase module's `deserialize` can be a code generator
+            r"|(?:\.|(?:>|\b(?:[A-Z][A-Za-z0-9_]{0,60}|[ui](?:8|16|32|64|128|size)|f32|f64|bool|char|str))::)"
+            r"(?:de)?serialize(?:::<[^\n(]{0,80}>)?\("
+            r"|\.(?:(?:read|write)_(?:byte_)?record|read_event(?:_into(?:_async)?)?|write_event"
+            r"|encode_(?:length_delimited_)?to_vec)\("
+            # a CSV reader's record iterator, on a receiver named like one
+            r"|\b(?:rdr|reader|csv)[A-Za-z0-9_]{0,20}\.(?:byte_)?records\(\)"
+            # an HTTP body decoded or encoded as JSON (reqwest)
+            r"|\.json(?:::<[^\n(]{0,80}>\(|\(&|\(\)[ \t]{0,4}\.await\b)"
         ),
         "regex_execution": re.compile(r"\b(Regex::new)\b"),
         "time_date_logic": re.compile(

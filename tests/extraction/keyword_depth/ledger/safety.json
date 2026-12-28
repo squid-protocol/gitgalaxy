@@ -1,7 +1,614 @@
 {
  "family": "safety",
  "child_issue": 12186,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-27",
+  "by": "churn worker for #12186",
+  "groups": {
+   "guarded_region": "the opener of a region whose failure is caught or recovered, or the protected call that stands for one",
+   "typed_handler": "a handler arm or clause that receives a failure, including a cleanup-on-failure arm the language spells as part of the region",
+   "assertion": "a runtime assertion or precondition that fails the program when an expectation does not hold",
+   "validation_call": "a call or marker that checks a value's type, shape, range or presence at run time before it is used",
+   "handled_absence": "a fallback, default, optional-chaining or bind-or-else form that handles a missing value or result",
+   "error_check": "an explicit test of an error or status result that decides what happens next",
+   "handler_install": "installing a process-wide failure handler, signal or crash hook, or a watchdog that acts on a failure",
+   "hardening": "an instruction or directive that asks for extra run-time protection or a bounded form of a risky operation"
+  }
+ },
  "rounds": [],
- "cells": {}
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.python.org/3/reference/compound_stmts.html",
+      "https://docs.python.org/3/reference/simple_stmts.html",
+      "https://docs.python.org/3/library/functions.html",
+      "https://docs.python.org/3/library/sys.html",
+      "https://docs.python.org/3/library/faulthandler.html",
+      "https://docs.python.org/3/library/signal.html",
+      "https://docs.python.org/3/library/contextlib.html"
+     ],
+     "forms": {
+      "guarded_region": [
+       "try:"
+      ],
+      "typed_handler": [
+       "except ValueError:",
+       "except* OSError:",
+       "except (KeyError, TypeError):"
+      ],
+      "assertion": [
+       "assert"
+      ],
+      "validation_call": [
+       "isinstance()",
+       "issubclass()",
+       "hasattr()"
+      ],
+      "handled_absence": [
+       "dict.get(key, default)",
+       "getattr(obj, name, default)",
+       "next(it, default)"
+      ],
+      "handler_install": [
+       "sys.excepthook =",
+       "faulthandler.enable()",
+       "signal.signal()",
+       "signal.alarm()"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/catch",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number",
+      "https://nodejs.org/api/process.html",
+      "https://nodejs.org/api/assert.html",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Window/error_event"
+     ],
+     "forms": {
+      "guarded_region": [
+       "try {"
+      ],
+      "typed_handler": [
+       "catch (e) {",
+       "catch {",
+       ".catch(handler)"
+      ],
+      "assertion": [
+       "assert(cond)",
+       "console.assert()"
+      ],
+      "validation_call": [
+       "Array.isArray()",
+       "Number.isFinite()",
+       "Number.isInteger()",
+       "Object.hasOwn()"
+      ],
+      "handled_absence": [
+       "??",
+       "??=",
+       "?."
+      ],
+      "handler_install": [
+       "process.on('uncaughtException')",
+       "process.on('unhandledRejection')",
+       "window.onerror =",
+       "addEventListener('unhandledrejection')"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html",
+      "https://jakarta.ee/specifications/bean-validation/3.0/",
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html",
+      "https://jakarta.ee/specifications/bean-validation/3.0/jakarta-bean-validation-spec-3.0.html"
+     ],
+     "forms": {
+      "guarded_region": [
+       "try {",
+       "try (resource)"
+      ],
+      "typed_handler": [
+       "catch (IOException e)",
+       ".exceptionally()"
+      ],
+      "assertion": [
+       "assert"
+      ],
+      "validation_call": [
+       "Objects.requireNonNull()",
+       "Objects.checkIndex()",
+       "instanceof",
+       "@NotNull",
+       "@Valid"
+      ],
+      "handled_absence": [
+       "Optional.orElse()",
+       "orElseGet()",
+       "orElseThrow()",
+       "getOrDefault()",
+       "Objects.requireNonNullElse()"
+      ],
+      "handler_install": [
+       "Thread.setDefaultUncaughtExceptionHandler()",
+       "setUncaughtExceptionHandler()"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://go.dev/ref/spec",
+      "https://go.dev/blog/error-handling-and-go",
+      "https://pkg.go.dev/errors",
+      "https://pkg.go.dev/builtin",
+      "https://pkg.go.dev/os/signal",
+      "https://pkg.go.dev/context"
+     ],
+     "forms": {
+      "guarded_region": [
+       "recover()"
+      ],
+      "error_check": [
+       "if err != nil",
+       "errors.Is()",
+       "errors.As()",
+       "errors.Join()"
+      ],
+      "handled_absence": [
+       "v, ok := m[k]",
+       "v, ok := x.(T)",
+       "v, ok := <-ch",
+       "cmp.Or()"
+      ],
+      "handler_install": [
+       "signal.Notify()",
+       "signal.NotifyContext()"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://doc.rust-lang.org/reference/expressions/if-expr.html",
+      "https://doc.rust-lang.org/reference/statements.html",
+      "https://doc.rust-lang.org/reference/expressions/operator-expr.html",
+      "https://doc.rust-lang.org/std/option/enum.Option.html",
+      "https://doc.rust-lang.org/std/result/enum.Result.html",
+      "https://doc.rust-lang.org/std/panic/fn.catch_unwind.html",
+      "https://doc.rust-lang.org/std/panic/fn.set_hook.html",
+      "https://doc.rust-lang.org/std/macro.assert.html",
+      "https://doc.rust-lang.org/std/macro.debug_assert.html",
+      "https://doc.rust-lang.org/std/primitive.u32.html"
+     ],
+     "forms": {
+      "guarded_region": [
+       "std::panic::catch_unwind()"
+      ],
+      "typed_handler": [
+       "Err(e) => arm",
+       "None => arm",
+       ".inspect_err()"
+      ],
+      "assertion": [
+       "assert!()",
+       "assert_eq!()",
+       "debug_assert!()"
+      ],
+      "validation_call": [
+       "try_from()",
+       "checked_add()",
+       ".get(i)"
+      ],
+      "handled_absence": [
+       "if let",
+       "while let",
+       "let ... else",
+       "unwrap_or()",
+       "unwrap_or_default()",
+       "ok_or()",
+       "map_or()",
+       "saturating_sub()"
+      ],
+      "handler_install": [
+       "std::panic::set_hook()"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/exception-handling-statements",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/checked-and-unchecked",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/null-coalescing-operator",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/type-testing-and-cast",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception.throwifnull",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.debug.assert",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.appdomain.unhandledexception",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.int32.tryparse",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2.trygetvalue",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.componentmodel.dataannotations.requiredattribute"
+     ],
+     "forms": {
+      "guarded_region": [
+       "try {",
+       "checked {"
+      ],
+      "typed_handler": [
+       "catch (IOException ex)",
+       "finally {",
+       "catch ... when"
+      ],
+      "assertion": [
+       "Debug.Assert()",
+       "Trace.Assert()",
+       "Contract.Requires()"
+      ],
+      "validation_call": [
+       "ArgumentNullException.ThrowIfNull()",
+       "ArgumentException.ThrowIfNullOrEmpty()",
+       "is pattern",
+       "int.TryParse()",
+       "[Required]"
+      ],
+      "handled_absence": [
+       "??",
+       "??=",
+       "?.",
+       "?[]",
+       "as",
+       "TryGetValue()",
+       "GetValueOrDefault()"
+      ],
+      "handler_install": [
+       "AppDomain.CurrentDomain.UnhandledException +=",
+       "TaskScheduler.UnobservedTaskException +="
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/try_catch",
+      "https://en.cppreference.com/w/cpp/error/assert",
+      "https://en.cppreference.com/w/cpp/language/static_assert",
+      "https://en.cppreference.com/w/cpp/utility/optional/value_or",
+      "https://en.cppreference.com/w/cpp/error/set_terminate",
+      "https://en.cppreference.com/w/cpp/utility/program/signal",
+      "https://en.cppreference.com/w/cpp/language/noexcept_spec",
+      "https://en.cppreference.com/w/cpp/language/dynamic_cast",
+      "https://en.cppreference.com/w/cpp/language/attributes/nodiscard"
+     ],
+     "forms": {
+      "guarded_region": [
+       "try {"
+      ],
+      "typed_handler": [
+       "catch (const std::exception& e)",
+       "catch (...)"
+      ],
+      "assertion": [
+       "assert()",
+       "static_assert()"
+      ],
+      "validation_call": [
+       "dynamic_cast test",
+       ".at(i)",
+       ".has_value()"
+      ],
+      "handled_absence": [
+       ".value_or()"
+      ],
+      "error_check": [
+       "std::error_code test"
+      ],
+      "handler_install": [
+       "std::set_terminate()",
+       "std::signal()",
+       "std::set_new_handler()"
+      ],
+      "hardening": [
+       "noexcept",
+       "std::unique_ptr / shared_ptr owner",
+       "std::lock_guard",
+       "[[nodiscard]]"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/syntax/exceptions_rdoc.html",
+      "https://docs.ruby-lang.org/en/master/syntax/calling_methods_rdoc.html",
+      "https://docs.ruby-lang.org/en/master/Hash.html",
+      "https://docs.ruby-lang.org/en/master/Kernel.html",
+      "https://sorbet.org/docs/type-assertions",
+      "https://docs.ruby-lang.org/en/master/Object.html",
+      "https://docs.ruby-lang.org/en/master/Psych.html"
+     ],
+     "forms": {
+      "guarded_region": [
+       "begin ... rescue",
+       "catch(:tag)"
+      ],
+      "typed_handler": [
+       "rescue StandardError => e",
+       "ensure",
+       "retry"
+      ],
+      "validation_call": [
+       "is_a?",
+       "kind_of?",
+       "respond_to?",
+       "T.must",
+       "T.let",
+       "YAML.safe_load"
+      ],
+      "handled_absence": [
+       "&.",
+       "Hash#fetch",
+       "||=",
+       "dig"
+      ],
+      "handler_install": [
+       "at_exit",
+       "Signal.trap / trap"
+      ],
+      "hardening": [
+       "freeze",
+       "# frozen_string_literal: true"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://www.php.net/manual/en/class.exception.php",
+      "https://www.php.net/manual/en/function.assert.php",
+      "https://www.php.net/manual/en/language.operators.comparison.php",
+      "https://www.php.net/manual/en/language.oop5.basic.php",
+      "https://www.php.net/manual/en/function.set-error-handler.php",
+      "https://www.php.net/manual/en/function.set-exception-handler.php",
+      "https://www.php.net/manual/en/function.register-shutdown-function.php",
+      "https://www.php.net/manual/en/language.types.declarations.php",
+      "https://www.php.net/manual/en/function.filter-var.php"
+     ],
+     "forms": {
+      "guarded_region": [
+       "try {"
+      ],
+      "typed_handler": [
+       "catch (InvalidArgumentException $e)",
+       "finally {"
+      ],
+      "assertion": [
+       "assert()"
+      ],
+      "validation_call": [
+       "isset()",
+       "empty()",
+       "is_null()",
+       "instanceof",
+       "filter_var()",
+       "is_array()"
+      ],
+      "handled_absence": [
+       "??",
+       "??=",
+       "?->",
+       "?:"
+      ],
+      "handler_install": [
+       "set_error_handler()",
+       "set_exception_handler()",
+       "register_shutdown_function()",
+       "pcntl_signal()"
+      ],
+      "hardening": [
+       "declare(strict_types=1)"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://kotlinlang.org/docs/exceptions.html",
+      "https://kotlinlang.org/docs/null-safety.html",
+      "https://kotlinlang.org/docs/typecasts.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/require.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/run-catching.html",
+      "https://kotlinlang.org/docs/coroutines-and-channels.html",
+      "https://kotlinlang.org/docs/exception-handling.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/require-not-null.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/on-failure.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/get-or-else.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/get-or-default.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/or-empty.html"
+     ],
+     "forms": {
+      "guarded_region": [
+       "try {",
+       "runCatching {"
+      ],
+      "typed_handler": [
+       "catch (e: IOException)",
+       "finally {",
+       ".onFailure {"
+      ],
+      "assertion": [
+       "require()",
+       "requireNotNull()",
+       "check()",
+       "checkNotNull()",
+       "assert()"
+      ],
+      "validation_call": [
+       "is / !is"
+      ],
+      "handled_absence": [
+       "?.",
+       "?:",
+       "as?",
+       "getOrElse()",
+       "getOrDefault()",
+       "orEmpty()"
+      ],
+      "handler_install": [
+       "CoroutineExceptionHandler { }",
+       "Thread.setDefaultUncaughtExceptionHandler()"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/errorhandling",
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/thebasics",
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/optionalchaining",
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/controlflow",
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/typecasting",
+      "https://developer.apple.com/documentation/swift/assert(_:_:file:line:)",
+      "https://developer.apple.com/documentation/foundation/nssetuncaughtexceptionhandler(_:)",
+      "https://man7.org/linux/man-pages/man2/signal.2.html"
+     ],
+     "forms": {
+      "guarded_region": [
+       "do {",
+       "try",
+       "try?"
+      ],
+      "typed_handler": [
+       "catch",
+       "catch let error as DecodingError"
+      ],
+      "assertion": [
+       "assert()",
+       "precondition()",
+       "assertionFailure()"
+      ],
+      "validation_call": [
+       "is",
+       "as?"
+      ],
+      "handled_absence": [
+       "if let",
+       "guard let",
+       "guard var",
+       "??",
+       "?."
+      ],
+      "handler_install": [
+       "NSSetUncaughtExceptionHandler()",
+       "signal()"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/c/error/assert",
+      "https://en.cppreference.com/w/c/language/_Static_assert",
+      "https://en.cppreference.com/w/c/program/signal",
+      "https://en.cppreference.com/w/c/program/setjmp",
+      "https://en.cppreference.com/w/c/error/errno",
+      "https://en.cppreference.com/w/c/numeric",
+      "https://en.cppreference.com/w/c/string/byte/strncpy",
+      "https://en.cppreference.com/w/c/io/fprintf",
+      "https://man7.org/linux/man-pages/man2/sigaction.2.html",
+      "https://en.cppreference.com/w/c/memory/calloc",
+      "https://en.cppreference.com/w/c/language/nullptr"
+     ],
+     "forms": {
+      "guarded_region": [
+       "setjmp()"
+      ],
+      "assertion": [
+       "assert()",
+       "static_assert",
+       "_Static_assert"
+      ],
+      "error_check": [
+       "if (fp == NULL)",
+       "if (rc < 0)",
+       "errno test",
+       "ferror()"
+      ],
+      "handler_install": [
+       "signal()",
+       "sigaction()",
+       "atexit()",
+       "alarm()"
+      ],
+      "hardening": [
+       "snprintf()",
+       "strncpy()",
+       "strncat()",
+       "calloc()",
+       "ckd_add() / ckd_mul()",
+       "unreachable()",
+       "nullptr"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

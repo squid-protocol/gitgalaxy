@@ -177,7 +177,8 @@ def test_the_forge_lowers_an_icetool_copy_and_takes_its_length_for_the_jobs_late
         {"dd": "INDD", "dsn": "APP.IN", "lrecl": 12, "recfm": "FB"},
         {"dd": "OUTDD", "dsn": "APP.COPY", "lrecl": 12, "recfm": "FB"},
     ]
-    forge = _forge("ICETOOL", {"TOOLIN": " COPY FROM(INDD) TO(OUTDD)\n"}, dds)
+    decks = {"TOOLIN": " COPY FROM(INDD) TO(OUTDD) USING(CTL1)\n", "CTL1CNTL": " OMIT COND=(5,1,CH,EQ,C'X')\n"}
+    forge = _forge("ICETOOL", decks, dds)
     forge.sources()
     (step,) = [s for j in forge.jobs for s in j.steps if s.program == "ICETOOL"]
     assert step.lowered, forge._step_todo(step)

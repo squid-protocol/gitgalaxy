@@ -1210,8 +1210,8 @@ class BatchForge:
             return "has its ICETOOL statements in a dataset (not read)"
         if not toolin:
             return "is ICETOOL, not DFSORT control statements"
-        cntl = {d["dd"]: "\n".join(self._deck(unit, ordinal, st, d["dd"])) for d in st.dds
-                if str(d.get("dd") or "").endswith("CNTL")}  # fmt: skip
+        cntl = {k[3]: "\n".join(self._deck(unit, ordinal, st, k[3])) for k in self.sysin
+                if k[:2] == (unit, ordinal) and str(k[3]).endswith("CNTL")}  # fmt: skip
         try:
             ctl, source, target = dfsort.parse_icetool("\n".join(toolin), cntl)
         except dfsort.Refused as e:

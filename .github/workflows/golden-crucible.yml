@@ -53,6 +53,9 @@ jobs:
       fail-fast: false
       matrix:
         mode: [full-precision, zero-dependency]
+    env:
+      # #12020: checker.ts takes about 60 s on a slow runner, the scan's own per-file limit, so the golden lost it at random
+      GITGALAXY_FILE_FUSE_S: "180"
 
     steps:
       - name: Checkout GitGalaxy PR

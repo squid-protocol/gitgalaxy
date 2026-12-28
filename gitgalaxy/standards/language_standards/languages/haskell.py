@@ -1177,7 +1177,12 @@ DEFINITION: dict[str, Any] = {
             r"(?m)\{-#\s*LANGUAGE\s++[^#]*+#-\}|\$[(a-z_A-Z0-9\']|^[ \t]*#(?:define|undef|if|ifdef|ifndef|elif|else|endif|include)\b",
             re.M,
         ),
-        "pointers": re.compile(r"\b(Ptr|ForeignPtr|FunPtr|StablePtr|peek|poke|castPtr|plusPtr|nullPtr|Storable)\b"),
+        # #11125: `W.peek` is a StackSet's, so `peek` / `poke` count bare or Foreign-qualified only.
+        "pointers": re.compile(
+            r"\b(?:Ptr|ForeignPtr|FunPtr|StablePtr|IntPtr|WordPtr|nullPtr|nullFunPtr|plusPtr|minusPtr|advancePtr|alignPtr"
+            r"|castPtr|castFunPtr|peekByteOff|pokeByteOff|peekElemOff|pokeElemOff|peekArray|pokeArray|withForeignPtr"
+            r"|unsafeForeignPtrToPtr)\b|\bAddr#|(?<![\w.'])(?:peek|poke)\b|\bForeign\.(?:\w+\.){0,2}(?:peek|poke)\b"
+        ),
         # #10892: `free` is a release, counted by `cleanup`.
         "memory_alloc": re.compile(r"\b(malloc|mallocBytes|alloca|allocaBytes|Foreign\.Marshal)\b"),
         "inline_asm": None,  # #12095: `foreign import` binds a foreign function; it embeds no machine code. Stated absence.

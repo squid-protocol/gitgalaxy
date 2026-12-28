@@ -190,7 +190,13 @@ DEFINITION: dict[str, Any] = {
         ),
         "dependency_injection": re.compile(r"\bfunctor\b|^[ \t]*module[ \t]+[A-Z]\w*[ \t]*\([A-Z]\w*[ \t]*:", re.M),
         "macros": re.compile(r"\[%+[a-z_][\w.]*|\{%[a-z_]\w*|\blet%\w+"),
-        "pointers": re.compile(r"\bref[ \t]+[\w(\[{'\"]|\bCtypes\.\w+|\bObj\.(?:magic|repr|obj)\b"),
+        # #11125: Ctypes' pointer API. A `ref` cell is a safe reference, `Obj.magic` a safety bypass, `Ctypes.int` a type.
+        "pointers": re.compile(
+            r"\bCtypes\.(?:CArray\.start|ptr|ptr_opt|addr|allocate|allocate_n|from_voidp|to_voidp|null|is_null"
+            r"|ptr_of_raw_address|raw_address_of_ptr|ptr_compare|ptr_diff|string_from_ptr)\b"
+            r"|\bCArray\.start\b|(?<![.\w'])(?:from_voidp|to_voidp|ptr_of_raw_address|raw_address_of_ptr)\b"
+            r"|!@|<-@|\+@|-@(?!>)|\|->"
+        ),
         "memory_alloc": re.compile(
             r"\b(?:Bytes\.(?:create|make|extend)|Array\.(?:make|create_float|init)|Buffer\.create"
             r"|Bigarray\.\w+\.create|Gc\.\w+|Hashtbl\.create|Weak\.create|Ephemeron\.\w+)\b"

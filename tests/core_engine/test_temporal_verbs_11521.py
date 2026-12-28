@@ -12,7 +12,7 @@ Covers:
   5. Linear-time ReDoS safety on pathological inputs.
 """
 
-import time
+from _timing import REDOS_LIMIT_S, assert_cpu_below
 
 from gitgalaxy.core.cics_tasks import _TASK_VERBS, extract_cics_tasks
 from gitgalaxy.core.job_flow import jcl_job_flow
@@ -393,10 +393,11 @@ def test_go_extractor_scales_linearly_on_pathological_input():
         + "\n"
         + "a.b.c.d.e.f.g.h.Wait()\n" * 200
     )
-    t0 = time.perf_counter()
-    extract_go_temporal_verbs(evil)
-    elapsed = time.perf_counter() - t0
-    assert elapsed < 0.5, f"temporal_verbs took {elapsed:.3f}s on pathological input"
+    assert_cpu_below(
+        lambda: extract_go_temporal_verbs(evil),
+        REDOS_LIMIT_S,
+        what="go temporal_verbs pathological input",
+    )
 
 
 # ==============================================================================

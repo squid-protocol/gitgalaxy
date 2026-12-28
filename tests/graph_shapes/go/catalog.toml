@@ -721,3 +721,83 @@ expect = ["main.go:main -> main.go:helper"]
 [case.files]
 "go.mod" = "module example.com/app\n\ngo 1.21\n"
 "main.go" = "package main\n\nfunc helper[A any, B any](a A, b B) int { return 1 }\n\nfunc main() {\n\thelper[int, string](1, 2)\n}\n"
+
+[[case]]
+id = "CALL-GO-051"
+kind = "call"
+title = "a method on a field of the receiver's field (s.db.users.Save)"
+shape = "call:selector+in-func"
+status = "supported"
+expect = ["s.go:Add -> repo.go:Save"]
+[case.files]
+"s.go" = "package main\n\ntype S struct {\n\tdb *Db\n}\n\nfunc (s *S) Add(u string) {\n\ts.db.users.Save(u)\n}\n"
+"db.go" = "package main\n\ntype Db struct {\n\tusers *Repo\n}\n"
+"repo.go" = "package main\n\ntype Repo struct{}\n\nfunc (r *Repo) Save(u string) {}\n"
+"other.go" = "package main\n\ntype Other struct{}\n\nfunc (o *Other) Save(u string) {}\n"
+
+[[case]]
+id = "CALL-GO-052"
+kind = "call"
+title = "a method on a field of a parameter's type"
+shape = "call:selector+in-func"
+status = "supported"
+expect = ["s.go:Put -> repo.go:Save"]
+[case.files]
+"s.go" = "package main\n\nfunc Put(d *Db, u string) {\n\td.users.Save(u)\n}\n"
+"db.go" = "package main\n\ntype Db struct {\n\tusers *Repo\n}\n"
+"repo.go" = "package main\n\ntype Repo struct{}\n\nfunc (r *Repo) Save(u string) {}\n"
+"other.go" = "package main\n\ntype Other struct{}\n\nfunc (o *Other) Save(u string) {}\n"
+
+[[case]]
+id = "CALL-GO-053"
+kind = "call"
+title = "a chain through an embedded struct's field"
+shape = "call:selector+in-func"
+status = "supported"
+expect = ["s.go:Add -> repo.go:Save"]
+[case.files]
+"s.go" = "package main\n\ntype S struct {\n\tdb *Db\n}\n\nfunc (s *S) Add(u string) {\n\ts.db.users.Save(u)\n}\n"
+"db.go" = "package main\n\ntype Base struct {\n\tusers *Repo\n}\n\ntype Db struct {\n\tBase\n}\n"
+"repo.go" = "package main\n\ntype Repo struct{}\n\nfunc (r *Repo) Save(u string) {}\n"
+"other.go" = "package main\n\ntype Other struct{}\n\nfunc (o *Other) Save(u string) {}\n"
+
+[[case]]
+id = "CALL-GO-054"
+kind = "call"
+title = "a chain three fields deep from the receiver"
+shape = "call:selector+in-func"
+status = "supported"
+expect = ["s.go:Add -> repo.go:Save"]
+[case.files]
+"s.go" = "package main\n\ntype S struct {\n\tdb *Db\n}\n\nfunc (s *S) Add(u string) {\n\ts.db.store.users.Save(u)\n}\n"
+"db.go" = "package main\n\ntype Db struct {\n\tstore *Store\n}\n\ntype Store struct {\n\tusers *Repo\n}\n"
+"repo.go" = "package main\n\ntype Repo struct{}\n\nfunc (r *Repo) Save(u string) {}\n"
+"other.go" = "package main\n\ntype Other struct{}\n\nfunc (o *Other) Save(u string) {}\n"
+
+[[case]]
+id = "CALL-GO-055"
+kind = "call"
+title = "a field typed as another package's struct"
+shape = "call:selector+in-func"
+status = "supported"
+expect = ["s.go:Add -> store/repo.go:Save"]
+[case.files]
+"go.mod" = "module example.com/app\n\ngo 1.21\n"
+"s.go" = "package main\n\ntype S struct {\n\tdb *Db\n}\n\nfunc (s *S) Add(u string) {\n\ts.db.users.Save(u)\n}\n"
+"db.go" = "package main\n\nimport \"example.com/app/store\"\n\ntype Db struct {\n\tusers *store.Repo\n}\n"
+"store/repo.go" = "package store\n\ntype Repo struct{}\n\nfunc (r *Repo) Save(u string) {}\n"
+"other.go" = "package main\n\ntype Other struct{}\n\nfunc (o *Other) Save(u string) {}\n"
+
+[[case]]
+id = "CALL-GO-056"
+kind = "call"
+title = "a field typed as a library struct draws no edge"
+shape = "call:selector+in-func"
+status = "supported"
+expect = []
+[case.files]
+"s.go" = "package main\n\ntype S struct {\n\tdb *Db\n}\n\nfunc (s *S) Add(u string) {\n\ts.db.users.Save(u)\n}\n"
+"db.go" = "package main\n\nimport \"example.org/lib\"\n\ntype Db struct {\n\tusers *lib.Repo\n}\n"
+"repo.go" = "package main\n\ntype Repo struct{}\n\nfunc (r *Repo) Save(u string) {}\n"
+"other.go" = "package main\n\ntype Other struct{}\n\nfunc (o *Other) Save(u string) {}\n"
+"go.mod" = "module example.com/app\n\ngo 1.21\n"

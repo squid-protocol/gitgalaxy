@@ -828,7 +828,7 @@ def _encapsulation_sites(lang: str, node) -> list[str]:
     return []
 
 
-_POINTER_LANGS = ("c", "cpp", "go", "rust", "java", "kotlin", "ruby")  # C# adds the row in `OracleA`
+_POINTER_LANGS = ("c", "cpp", "go", "rust", "java", "kotlin", "ruby", "lua", "php")  # C# adds the row in `OracleA`
 _C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
 _CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
 # a Rust macro's arguments are an opaque token tree, so the raw pointer types in one are read from its text
@@ -1038,6 +1038,37 @@ def _ruby_pointer_sites(node) -> list[str]:
     return [name] if _RUBY_POINTER_ACCESS.match(name) else []
 
 
+# LuaJIT's calls that take, hold or follow an address. `cdef` / `typeof` / `sizeof` describe types.
+_LUA_POINTER_CALLS = frozenset({"cast", "new", "string", "copy", "fill", "addressof"})
+# PHP's FFI: the static calls, and the two an `$ffi` instance also carries. `FFI::new` is memory_alloc's.
+_PHP_FFI_STATIC = frozenset({"cast", "addr", "string", "memcpy", "memset", "memcmp"})
+_PHP_FFI_METHODS = frozenset({"cast", "addr"})
+_PHP_FFI_OBJECTS = frozenset({"$ffi", "$this->ffi"})
+
+
+def _lua_pointer_sites(node) -> list[str]:
+    if node.type != "dot_index_expression":
+        return []
+    table, field = node.child_by_field_name("table"), node.child_by_field_name("field")
+    held = _text(table).split(".")[-1] == "ffi" and _text(field) in _LUA_POINTER_CALLS
+    return [f"ffi.{_text(field)}"] if held else []
+
+
+def _php_pointer_sites(node) -> list[str]:
+    if node.type == "scoped_call_expression":
+        owner, names = node.child_by_field_name("scope"), _PHP_FFI_STATIC
+        if _text(owner).split("\\")[-1] != "FFI":
+            return []
+    elif node.type == "member_call_expression":
+        owner, names = node.child_by_field_name("object"), _PHP_FFI_METHODS
+        if _text(owner) not in _PHP_FFI_OBJECTS:
+            return []
+    else:
+        return []
+    name = _text(node.child_by_field_name("name"))
+    return [name] if name in names else []
+
+
 def _pointer_sites(lang: str, node) -> list[str]:
     """The tokens of the raw-address sites `node` itself is."""
     t = node.type
@@ -1048,6 +1079,10 @@ def _pointer_sites(lang: str, node) -> list[str]:
         return _kotlin_pointer_sites(node)
     if lang == "ruby":
         return _ruby_pointer_sites(node)
+    if lang == "lua":
+        return _lua_pointer_sites(node)
+    if lang == "php":
+        return _php_pointer_sites(node)
     if lang == "julia":
         return _julia_pointer_sites(node)
     if lang == "powershell":

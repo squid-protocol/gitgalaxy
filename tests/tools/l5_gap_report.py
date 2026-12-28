@@ -132,7 +132,7 @@ def collect(
                 "has_entry": bool(entry),
                 "l5": bool(m.get("l5")),
                 "current": bool(m.get("current")),
-                "at_l5": bool(m.get("l5") and m.get("current")),  # what evidence_report.level_of actually requires
+                "at_l5": bool(m.get("l5")),  # what evidence_report.level_of requires (a stale run keeps L5, 2026-12-28)
                 "gaps": len(gaps),
                 "harness_gap": sum(s.get("verdict") == "harness-gap" for s in gaps),
                 "case_gap": sum(s.get("verdict") == "case-gap" for s in gaps),

@@ -84,20 +84,20 @@
       {
         "doc": 94.2623,
         "path": "nim/nim_stdlib/collections_sequtils.nim",
-        "pr": 5.645,
-        "score": 532.111
+        "pr": 5.644,
+        "score": 532.016
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 4.95,
-        "score": 495.0
+        "pr": 4.949,
+        "score": 494.9
       },
       {
         "doc": 100.0,
         "path": "elixir/elixir_stdlib/access.ex",
-        "pr": 4.9,
-        "score": 490.0
+        "pr": 4.904,
+        "score": 490.4
       }
     ]
   }

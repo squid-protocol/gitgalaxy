@@ -304,6 +304,8 @@ docs/language_status/readiness_report.md
 # rosetta_snapshot.json) and published; the sources stay committed.
 docs/self_scan/family_validity_chart.svg
 docs/self_scan/family_validity_matrix.svg
+# #12170: the vocabulary-depth matrix picture is rendered from the committed ledger files and published, never committed.
+docs/keyword_depth/matrix.svg
 docs/language_sheets/*.md
 docs/language_sheets/*.svg
 # #5280, #5286: the progress page, its slide and its issues cache (tests/tools/progress_report.py)

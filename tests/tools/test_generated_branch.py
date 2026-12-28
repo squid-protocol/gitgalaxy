@@ -146,6 +146,7 @@ MOVED = {
         "docs/language_status/progress.svg",  # #5286
         "docs/self_scan/family_validity_chart.svg",  # #8863
         "docs/self_scan/family_validity_matrix.svg",
+        "docs/keyword_depth/matrix.svg",  # #12170
         *(f"docs/language_sheets/{n}" for n in generated_docs_sheet_names()),
         "docs/agents/baselines-register.md",  # #9665
         *(rel for rel in generated_docs_pages() if rel.startswith("docs/graph_shapes/")),  # graph-shape coverage

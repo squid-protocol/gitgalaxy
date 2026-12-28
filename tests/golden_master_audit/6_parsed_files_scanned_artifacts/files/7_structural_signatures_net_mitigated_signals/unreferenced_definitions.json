@@ -2850,7 +2850,7 @@
       "lua/cosmopolitan/fetch.lua": 0,
       "lua/cosmopolitan/files.lua": 0,
       "lua/cosmopolitan/finger.lua": 0,
-      "lua/cosmopolitan/gc.lua": 2,
+      "lua/cosmopolitan/gc.lua": 0,
       "lua/cosmopolitan/gengc.lua": 0,
       "lua/cosmopolitan/gensvg.lua": 0,
       "lua/cosmopolitan/goto.lua": 0,

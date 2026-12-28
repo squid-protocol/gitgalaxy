@@ -2406,7 +2406,10 @@ def _tcl_source_tail(arg: Any, src: bytes, keep: list[str]) -> str | None:
     first = keep[0] if keep else ""
     text = text[text.index(first) :] if first and first in text else text  # drop leading -options
     if text.startswith("[") and text.endswith("]"):
-        words = [w for w in re.findall(r"\S+", text[1:-1])[1:] if w.lower() != "join"]
+        inner, nested = text[1:-1], True
+        while nested:  # `[file dirname [info script]]` is one word of the join, a base directory (#10716)
+            inner, nested = re.subn(r"\[[^\[\]]*\]", "$_", inner)
+        words = [w for w in re.findall(r"\S+", inner)[1:] if w.lower() != "join"]
         if not words:
             return None
         tail = []

@@ -1,0 +1,617 @@
+{
+  "schema_version": 1,
+  "issue": 11526,
+  "epic": 11518,
+  "status": "preregistered_unmeasured",
+  "preregistered_before_clock_card": true,
+  "engine_sha_at_preregistration": "89cff93876",
+  "about": "Pre-registered hand-labelled corpus for the #11526 time-architecture separation test (epic #11518). Every label, rung, stance, shape mixture, and source citation was written from reading real repository source BEFORE #11525 (the clock card) was implemented or run against any repo in this set (label first, measure second). Nothing from these third-party repositories is committed here (see docs/research/third-party-material-policy.md).",
+  "groups": {
+    "preemptive": "Arbitrating, preemptive, hard-bounded executives with an internal ready set, priority rule, and explicit preemption or restart checkpoints.",
+    "linear": "Run-to-completion batch estates and CLI pipelines that execute sequentially (or with bounded fan-out), finish, and exit without a long-lived server loop.",
+    "reactive": "Request-driven web services and frameworks that register handlers and delegate scheduling, lifecycle, and I/O multiplexing to an external runtime or container.",
+    "queued": "Broker-backed worker services and distributed task queues with explicit concurrency bounds, retry/backoff policies, leases/TTLs, and dequeue loops.",
+    "clockwork": "Cron and ticker-driven schedulers or daemons that wake themselves on calendar or interval ticks rather than waiting for external requests.",
+    "time_blind": "Libraries that perform stream or file I/O with no clocks, deadlines, timeouts, timers, or scheduling loops anywhere in production code."
+  },
+  "repos": [
+    {
+      "id": "apollo11-luminary099",
+      "repo": "chrislgarry/Apollo-11",
+      "url": "https://github.com/chrislgarry/Apollo-11",
+      "commit": "d2474c779319edc653d745d397222b99431ca57f",
+      "subpath": "Luminary099",
+      "license": "Public Domain (PDM-1.0)",
+      "languages": ["agc"],
+      "anchor": true,
+      "expected_group": "preemptive",
+      "expected_rung": "time-arbitrating",
+      "expected_stance": "self_hosted",
+      "expected_shape_primary": "preemptive",
+      "expected_shape_secondary": ["clockwork"],
+      "source_evidence": [
+        {
+          "file": "Luminary099/EXECUTIVE.agc",
+          "lines": "37-60, 133-210, 388-418",
+          "observation": "Priority job executive (NOVAC/FINDVAC/CHANJOB/EJSCAN) managing 8 core sets (NO.CORES DEC 7, COREINC DEC 12) and 5 VAC areas (VAC1USE..VAC5USE), raising OCT 1201/1202 BAILOUT1 on exhaustion and comparing NEWPRIO against PRIORITY to set NEWJOB."
+        },
+        {
+          "file": "Luminary099/WAITLIST.agc",
+          "lines": "47-56, 86, 245-266",
+          "observation": "T3RUPT centisecond (10 ms) hardware-timer Waitlist scheduler holding up to 9 timed tasks in LST1/LST2, raising OCT 1203 on overflow."
+        },
+        {
+          "file": "Luminary099/ERASABLE_ASSIGNMENTS.agc",
+          "lines": "374-381, 434-443, 466-479, 829-830",
+          "observation": "Hard static memory budgets: 84D words for dynamic core sets, 5 VAC areas of 43 words (ERASE +42D), 6 restart phase groups (PHASE1..PHASE6 paired with one's-complement -PHASEn), and LST1 (+7) / LST2 (+17D)."
+        },
+        {
+          "file": "Luminary099/CONIC_SUBROUTINES.agc",
+          "lines": "214-217, 604-606, 1009-1011",
+          "observation": "Explicit 20-pass iteration cap (SSP ITERCTR 20D) bounding Kepler/Lambert convergence time; complemented by ORBITAL_INTEGRATION.agc:862-870 (20D off average-G, 5 during active powered flight)."
+        }
+      ],
+      "justification": "Anchor case. The Apollo 11 Lunar Module flight computer (Luminary099) is a self-hosted, hard-bounded real-time executive with hardware-interrupt preemption (T3/T4/T5/T6/KEYRUPT), priority-ordered job dispatch (EXECUTIVE), a centisecond timed task list (WAITLIST), fixed core-set/VAC/Waitlist capacities with deterministic bailout alarms (1201/1202/1203), 6-group restart checkpoints (PHASCHNG), and hard 20-pass/5-pass math iteration caps."
+    },
+    {
+      "id": "freertos-kernel",
+      "repo": "FreeRTOS/FreeRTOS-Kernel",
+      "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel",
+      "commit": "c47de1b5fa835d94dca33d393ff0cd9a24fa4945",
+      "subpath": null,
+      "license": "MIT",
+      "languages": ["c"],
+      "anchor": false,
+      "expected_group": "preemptive",
+      "expected_rung": "time-arbitrating",
+      "expected_stance": "self_hosted",
+      "expected_shape_primary": "preemptive",
+      "expected_shape_secondary": ["clockwork"],
+      "source_evidence": [
+        {
+          "file": "tasks.c",
+          "lines": "202-210, 478, 1902-1906",
+          "observation": "Array of prioritised ready lists pxReadyTasksLists[configMAX_PRIORITIES] with highest-priority selection macro taskSELECT_HIGHEST_PRIORITY_TASK."
+        },
+        {
+          "file": "tasks.c",
+          "lines": "2505, 4828, 5212, 5297",
+          "observation": "Tick interrupt handler xTaskIncrementTick, context switcher vTaskSwitchContext, and bounded tick sleep vTaskDelay(xTicksToDelay)."
+        }
+      ],
+      "justification": "Canonical preemptive RTOS kernel in C. Owns its own priority-indexed ready lists, hardware tick interrupt, preemptive context switch, time-slicing, and tick-bounded blocking primitives."
+    },
+    {
+      "id": "threadx",
+      "repo": "eclipse-threadx/threadx",
+      "url": "https://github.com/eclipse-threadx/threadx",
+      "commit": "b2868c3d2849aab95d04cedcf8885d3f81798c86",
+      "subpath": null,
+      "license": "MIT",
+      "languages": ["c"],
+      "anchor": false,
+      "expected_group": "preemptive",
+      "expected_rung": "time-arbitrating",
+      "expected_stance": "self_hosted",
+      "expected_shape_primary": "preemptive",
+      "expected_shape_secondary": ["clockwork"],
+      "source_evidence": [
+        {
+          "file": "common/inc/tx_api.h",
+          "lines": "2106-2112",
+          "observation": "Compile-time bounded priority table TX_MAX_PRIORITIES (enforced multiple of 32) backing the priority bitmap scheduler."
+        },
+        {
+          "file": "common/src/tx_thread_system_preempt_check.c",
+          "lines": "65",
+          "observation": "Preemption-threshold check _tx_thread_system_preempt_check arbitrating when a higher-priority ready thread preempts the running thread."
+        },
+        {
+          "file": "common/src/tx_thread_time_slice.c",
+          "lines": "69",
+          "observation": "_tx_thread_time_slice enforces per-thread time-slice quanta alongside _tx_timer_expiration_process (common/src/tx_timer_expiration_process.c:72)."
+        }
+      ],
+      "justification": "Preemptive real-time OS kernel with fixed priority bounds (TX_MAX_PRIORITIES), preemption-threshold arbitration, tick-driven timer expiration, and time-slicing."
+    },
+    {
+      "id": "zopeneditor-sample",
+      "repo": "IBM/zopeneditor-sample",
+      "url": "https://github.com/IBM/zopeneditor-sample",
+      "commit": "8f9835308de6159eb54f226041d5f81a780cb8eb",
+      "subpath": null,
+      "license": "Apache-2.0",
+      "languages": ["cobol", "jcl", "pli"],
+      "anchor": false,
+      "expected_group": "linear",
+      "expected_rung": "time-blind",
+      "expected_stance": "passive",
+      "expected_shape_primary": "linear",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "JCL/RUN.jcl",
+          "lines": "1-30",
+          "observation": "Batch JCL step invoking COBOL/PL/I programs sequentially with DD allocations and no CICS or internal scheduling."
+        },
+        {
+          "file": "COBOL/SAM1.cbl",
+          "lines": "1-80",
+          "observation": "Sequential batch COBOL file-processing program (OPEN/READ/WRITE/CLOSE/STOP RUN) with no timers, waits, or deadlines."
+        }
+      ],
+      "justification": "Pinned mainframe batch corpus (already in tests/cobol_mainframe/corpora.json). Pure sequential JCL-driven COBOL and PL/I batch programs that run to completion and exit."
+    },
+    {
+      "id": "carddemo",
+      "repo": "aws-samples/aws-mainframe-modernization-carddemo",
+      "url": "https://github.com/aws-samples/aws-mainframe-modernization-carddemo",
+      "commit": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e",
+      "subpath": null,
+      "license": "Apache-2.0",
+      "languages": ["cobol", "jcl", "bms"],
+      "anchor": false,
+      "expected_group": "linear",
+      "expected_rung": "time-aware",
+      "expected_stance": "delegated",
+      "expected_shape_primary": "linear",
+      "expected_shape_secondary": ["reactive"],
+      "source_evidence": [
+        {
+          "file": "app/jcl/ACCTFILE.jcl",
+          "lines": "1-40",
+          "observation": "Multi-step JCL batch job suite (app/jcl/*.jcl) driving sequential COBOL batch programs (app/cbl/CBACT01C..04C, CBTRN01C..03C, CBSTM03A/B, CBEXPORT/CBIMPORT)."
+        },
+        {
+          "file": "app/cbl/COBSWAIT.cbl",
+          "lines": "1-40",
+          "observation": "Explicit batch wait utility alongside CICS online pseudo-conversational transaction programs (app/cbl/COSGN00C, COMEN01C, COACTVWC, COACTUPC) delegated to CICS."
+        }
+      ],
+      "justification": "Pinned mainframe estate (tests/cobol_mainframe/corpora.json). Primarily a JCL/COBOL batch estate (linear) with a secondary CICS online transaction tier (reactive, delegated to CICS) — included deliberately to test mixed linear+reactive profiles."
+    },
+    {
+      "id": "ripgrep",
+      "repo": "BurntSushi/ripgrep",
+      "url": "https://github.com/BurntSushi/ripgrep",
+      "commit": "6892bc2b7efe5909cbbeec8f757ed2c4c76b1d30",
+      "subpath": null,
+      "license": "MIT OR Unlicense",
+      "languages": ["rust"],
+      "anchor": false,
+      "expected_group": "linear",
+      "expected_rung": "time-blind",
+      "expected_stance": "passive",
+      "expected_shape_primary": "linear",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "crates/core/main.rs",
+          "lines": "44, 77-88, 107-160",
+          "observation": "CLI entry point parses arguments, dispatches to single-threaded search() or bounded-thread search_parallel(), writes matches to stdout, and exits with ExitCode."
+        }
+      ],
+      "justification": "Modern run-to-completion CLI pipeline in Rust (already in tests/import_graph_corpus.json). Performs parallel directory traversal and search, prints results, and exits with no server loop, timers, or deadlines."
+    },
+    {
+      "id": "spring-petclinic",
+      "repo": "spring-projects/spring-petclinic",
+      "url": "https://github.com/spring-projects/spring-petclinic",
+      "commit": "3be767b4d6ebde5e331302c546d31a3e6884737c",
+      "subpath": null,
+      "license": "Apache-2.0",
+      "languages": ["java"],
+      "anchor": false,
+      "expected_group": "reactive",
+      "expected_rung": "time-aware",
+      "expected_stance": "delegated",
+      "expected_shape_primary": "reactive",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+          "lines": "33",
+          "observation": "Delegates server lifecycle and request dispatch to SpringApplication.run(PetClinicApplication.class, args) (Spring Boot / embedded Tomcat)."
+        },
+        {
+          "file": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "lines": "72-89",
+          "observation": "Declarative @GetMapping / @PostMapping HTTP route handlers across OwnerController, PetController, VisitController, VetController, and WelcomeController; no internal scheduler or @Scheduled tasks."
+        }
+      ],
+      "justification": "Canonical Spring Boot web service in Java. Pure reactive request-handler architecture delegating socket accept, thread pooling, and timeouts entirely to the Spring/Tomcat runtime."
+    },
+    {
+      "id": "gin",
+      "repo": "gin-gonic/gin",
+      "url": "https://github.com/gin-gonic/gin",
+      "commit": "43fe48e8a0f44af783116cdb010725e6bb50255f",
+      "subpath": null,
+      "license": "MIT",
+      "languages": ["go"],
+      "anchor": false,
+      "expected_group": "reactive",
+      "expected_rung": "time-aware",
+      "expected_stance": "delegated",
+      "expected_shape_primary": "reactive",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "gin.go",
+          "lines": "581, 602, 656",
+          "observation": "Delegates HTTP/TLS/HTTP3 serving directly to Go net/http (server.ListenAndServe, ListenAndServeTLS) and http3.ListenAndServeQUIC."
+        }
+      ],
+      "justification": "Go HTTP web framework (already in tests/import_graph_corpus.json and verified guest/delegated in dispatch_role_handcheck_11520.md). Routes inbound requests through middleware chains while delegating scheduling and connection timeouts to Go net/http."
+    },
+    {
+      "id": "express",
+      "repo": "expressjs/express",
+      "url": "https://github.com/expressjs/express",
+      "commit": "9a34acf03cb818ff3f8bc40e44176e277a25cbb9",
+      "subpath": null,
+      "license": "MIT",
+      "languages": ["javascript"],
+      "anchor": false,
+      "expected_group": "reactive",
+      "expected_rung": "time-aware",
+      "expected_stance": "delegated",
+      "expected_shape_primary": "reactive",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "lib/application.js",
+          "lines": "591-599",
+          "observation": "app.listen creates http.createServer(this) and delegates event-loop dispatch and socket lifecycle to Node.js http/libuv."
+        }
+      ],
+      "justification": "JavaScript HTTP web framework (already in tests/import_graph_corpus.json and verified guest/delegated in dispatch_role_handcheck_11520.md). Pure reactive request/middleware dispatch delegated to the Node.js runtime."
+    },
+    {
+      "id": "asynq",
+      "repo": "hibiken/asynq",
+      "url": "https://github.com/hibiken/asynq",
+      "commit": "b40eda466caf5df82a2a1f89a35fdb4541c92e90",
+      "subpath": null,
+      "license": "MIT",
+      "languages": ["go"],
+      "anchor": false,
+      "expected_group": "queued",
+      "expected_rung": "time-aware",
+      "expected_stance": "mixed",
+      "expected_shape_primary": "queued",
+      "expected_shape_secondary": ["clockwork"],
+      "source_evidence": [
+        {
+          "file": "server.go",
+          "lines": "36-51, 102, 152, 202, 401-416",
+          "observation": "Redis-backed Server with bounded Concurrency semaphore, weighted priority Queues map, RetryDelayFunc backoff, defaultShutdownTimeout = 8 * time.Second, and periodic heartbeater."
+        }
+      ],
+      "justification": "Redis-backed distributed task queue and worker server in Go. Primary shape is queued (broker dequeue, bounded worker concurrency, retry backoff, shutdown timeout) with secondary clockwork (heartbeat and periodic task scheduler)."
+    },
+    {
+      "id": "rq",
+      "repo": "rq/rq",
+      "url": "https://github.com/rq/rq",
+      "commit": "2a41c55348fc2ced8e5bcfad5b14a6a80b9bd9f3",
+      "subpath": null,
+      "license": "BSD-2-Clause",
+      "languages": ["python"],
+      "anchor": false,
+      "expected_group": "queued",
+      "expected_rung": "time-aware",
+      "expected_stance": "delegated",
+      "expected_shape_primary": "queued",
+      "expected_shape_secondary": ["clockwork"],
+      "source_evidence": [
+        {
+          "file": "rq/worker/base.py",
+          "lines": "621, 1158",
+          "observation": "BaseWorker.work() and dequeue_job_and_maintain_ttl() implement the Redis queue dequeue loop with explicit job timeouts and TTL maintenance."
+        },
+        {
+          "file": "rq/defaults.py",
+          "lines": "53, 64",
+          "observation": "Explicit scarcity bounds DEFAULT_WORKER_TTL = 420 and DEFAULT_RESULT_TTL = 500, alongside rq/timeouts.py, rq/scheduler.py, and rq/cron.py."
+        }
+      ],
+      "justification": "Redis-backed Python job queue and worker pool. Primary shape is queued (broker dequeue, job timeouts, worker/result TTLs, worker pool) with secondary clockwork (scheduler and cron maintenance)."
+    },
+    {
+      "id": "bullmq",
+      "repo": "taskforcesh/bullmq",
+      "url": "https://github.com/taskforcesh/bullmq",
+      "commit": "9ef67b84349c62d6e6bc41b4ec2c894d1fddbf2e",
+      "subpath": null,
+      "license": "MIT",
+      "languages": ["typescript"],
+      "anchor": false,
+      "expected_group": "queued",
+      "expected_rung": "time-aware",
+      "expected_stance": "delegated",
+      "expected_shape_primary": "queued",
+      "expected_shape_secondary": ["clockwork"],
+      "source_evidence": [
+        {
+          "file": "src/classes/worker.ts",
+          "lines": "200, 304-308, 342-345, 692, 1434",
+          "observation": "Redis-backed Worker with bounded concurrency (default 1), lockDuration: 30000 ms, lockRenewTime = lockDuration / 2, asyncFifoQueue backpressure, and periodic stalledInterval: 30000 ms checks."
+        }
+      ],
+      "justification": "Redis-backed TypeScript message/job queue and worker runtime. Primary shape is queued (broker-backed FIFO/delayed queues, concurrency cap, lock leases, retry backoff) with secondary clockwork (periodic lock renewal and stalled-job sweeps)."
+    },
+    {
+      "id": "supercronic",
+      "repo": "aptible/supercronic",
+      "url": "https://github.com/aptible/supercronic",
+      "commit": "f3c366a413c50a240d91f52df125c3d5d2ad2896",
+      "subpath": null,
+      "license": "MIT",
+      "languages": ["go"],
+      "anchor": false,
+      "expected_group": "clockwork",
+      "expected_rung": "time-aware",
+      "expected_stance": "delegated",
+      "expected_shape_primary": "clockwork",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "cron/cron.go",
+          "lines": "125-132, 170-186",
+          "observation": "monitorJob and startJob compute next wake time via expression.Next(t) and block on select { case <-time.After(time.Until(t)): ... } to fire crontab commands on schedule."
+        }
+      ],
+      "justification": "Container-oriented cron daemon in Go. Wakes itself on computed cron schedule ticks via time.After and spawns configured commands, with cancellation via context.Context."
+    },
+    {
+      "id": "schedule",
+      "repo": "dbader/schedule",
+      "url": "https://github.com/dbader/schedule",
+      "commit": "82a43db1b938d8fdf60103bd41f329e06c8d3651",
+      "subpath": null,
+      "license": "MIT",
+      "languages": ["python"],
+      "anchor": false,
+      "expected_group": "clockwork",
+      "expected_rung": "time-aware",
+      "expected_stance": "passive",
+      "expected_shape_primary": "clockwork",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "schedule/__init__.py",
+          "lines": "79, 89, 120, 162, 672, 700-733",
+          "observation": "Scheduler.every() / run_pending() / _schedule_next_run() compute next_run against datetime.datetime.now() and sleep via time.sleep(delay_seconds)."
+        }
+      ],
+      "justification": "Periodic in-process job scheduling library in Python. Pure clockwork design centered on calendar/interval next_run calculation and periodic execution."
+    },
+    {
+      "id": "node-cron",
+      "repo": "node-cron/node-cron",
+      "url": "https://github.com/node-cron/node-cron",
+      "commit": "c1de4fb3b1a25a96de9359bfd06f423108c4f550",
+      "subpath": null,
+      "license": "ISC",
+      "languages": ["typescript"],
+      "anchor": false,
+      "expected_group": "clockwork",
+      "expected_rung": "time-aware",
+      "expected_stance": "delegated",
+      "expected_shape_primary": "clockwork",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "src/scheduler/runner.ts",
+          "lines": "58, 166-174, 237, 418",
+          "observation": "Runner.start() arms self-rescheduling setTimeout(heartBeat, getDelay(expectedNextExecution)) heartbeats with drift/safe-range clamping (~24.85 days) and jitter timers."
+        }
+      ],
+      "justification": "Cron task scheduler in TypeScript for Node.js. Pure clockwork architecture built around cron pattern matching and self-rearming setTimeout heartbeats."
+    },
+    {
+      "id": "gson",
+      "repo": "google/gson",
+      "url": "https://github.com/google/gson",
+      "commit": "854c8255b625cf1e13c701a83ea9ccb4caaa576a",
+      "subpath": null,
+      "license": "Apache-2.0",
+      "languages": ["java"],
+      "anchor": false,
+      "expected_group": "time_blind",
+      "expected_rung": "time-blind",
+      "expected_stance": "passive",
+      "expected_shape_primary": "none",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "gson/src/main/java/com/google/gson/stream/JsonReader.java",
+          "lines": "250, 322",
+          "observation": "Blocking stream I/O over java.io.Reader (and JsonWriter.java:202, 231 over java.io.Writer) with no deadlines, timeouts, timers, or scheduling loops."
+        }
+      ],
+      "justification": "Pure Java JSON serialization library with stream I/O (already in tests/import_graph_corpus.json and verified guest/passive in dispatch_role_handcheck_11520.md). Performs blocking Reader/Writer I/O with zero timeouts, clocks, or concurrency."
+    },
+    {
+      "id": "serde-json",
+      "repo": "serde-rs/json",
+      "url": "https://github.com/serde-rs/json",
+      "commit": "afdf6fc67247dd7fa4fcde1381e6ecc6bcc7a30e",
+      "subpath": null,
+      "license": "MIT OR Apache-2.0",
+      "languages": ["rust"],
+      "anchor": false,
+      "expected_group": "time_blind",
+      "expected_rung": "time-blind",
+      "expected_stance": "passive",
+      "expected_shape_primary": "none",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "src/de.rs",
+          "lines": "75-82, 2624-2626",
+          "observation": "Blocking stream deserialization over std::io::Read (and serialization over io::Write in src/ser.rs:24-65) with zero timers, deadlines, or threads."
+        }
+      ],
+      "justification": "Pure Rust JSON serialization library with blocking std::io::Read/Write I/O (already in tests/import_graph_corpus.json). Completely time-blind: no clocks, deadlines, timeouts, or concurrency."
+    },
+    {
+      "id": "pyyaml",
+      "repo": "yaml/pyyaml",
+      "url": "https://github.com/yaml/pyyaml",
+      "commit": "a93e028b5f193cbd80e188f983fa2ff8d30c02f2",
+      "subpath": null,
+      "license": "MIT",
+      "languages": ["python"],
+      "anchor": false,
+      "expected_group": "time_blind",
+      "expected_rung": "time-blind",
+      "expected_stance": "passive",
+      "expected_shape_primary": "none",
+      "expected_shape_secondary": [],
+      "source_evidence": [
+        {
+          "file": "lib/yaml/reader.py",
+          "lines": "178",
+          "observation": "Blocking stream.read(size) in Reader (and stream.write(...) in lib/yaml/emitter.py:795-900) with zero timeouts, timers, threads, or async constructs across lib/yaml/."
+        }
+      ],
+      "justification": "Pure Python YAML parser and emitter with blocking stream I/O. Zero clocks, deadlines, timers, or scheduling primitives anywhere in lib/yaml/."
+    }
+  ],
+  "agc_ground_truth": {
+    "repo_id": "apollo11-luminary099",
+    "program": "Luminary099 (Apollo 11 Lunar Module AGC)",
+    "about": "Exact ground-truth architectural facts and hard budget numbers read directly from Luminary099 .agc source before running #11525. Each budget entry states whether the bound is syntactically present as a literal constant or encoded structurally (e.g., unrolled instructions / ERASE spans), so Phase 2 can audit both exact recovery and explained misses.",
+    "scheduler": {
+      "mechanism": "Priority-ordered job executive (EXECUTIVE) with cooperative preemption check (CCS NEWJOB / CHANG1 / CHANG2) plus hardware interrupt preemption (T3RUPT/WAITLIST, T4RUPT, T5RUPT, T6RUPT, KEYRUPT, UPRUPT).",
+      "priority_rule": "Positive PRIORITY = active job, negative = dormant/asleep, -0 = free core set; NOVAC/FINDVAC compares NEWPRIO against active PRIORITY to set NEWJOB; EJSCAN linearly scans core sets for highest active PRIORITY.",
+      "source_citations": [
+        "Luminary099/EXECUTIVE.agc:37-60",
+        "Luminary099/EXECUTIVE.agc:166-198",
+        "Luminary099/EXECUTIVE.agc:210-266",
+        "Luminary099/EXECUTIVE.agc:388-418"
+      ]
+    },
+    "budgets": [
+      {
+        "name": "core_sets_dynamic_count",
+        "value": 7,
+        "unit": "core_sets",
+        "meaning": "7 dynamically allocated extra core sets (8 total including running core set 0); exhaustion triggers OCT 1202 BAILOUT1.",
+        "syntactically_present": true,
+        "literal_form": "NO.CORES DEC 7",
+        "expected_bounds_channel_status": "recoverable",
+        "source_citations": [
+          "Luminary099/EXECUTIVE.agc:157-160",
+          "Luminary099/EXECUTIVE.agc:207-208"
+        ]
+      },
+      {
+        "name": "core_set_register_stride",
+        "value": 12,
+        "unit": "words",
+        "meaning": "12 registers per core set (84D total erasable words for the 7 extra core sets).",
+        "syntactically_present": true,
+        "literal_form": "COREINC DEC 12",
+        "expected_bounds_channel_status": "recoverable",
+        "source_citations": [
+          "Luminary099/EXECUTIVE.agc:318",
+          "Luminary099/ERASABLE_ASSIGNMENTS.agc:374"
+        ]
+      },
+      {
+        "name": "vac_areas_count",
+        "value": 5,
+        "unit": "vac_areas",
+        "meaning": "5 Vector Accumulator (VAC) work areas for interpretive jobs; exhaustion triggers OCT 1201 BAILOUT1.",
+        "syntactically_present": false,
+        "literal_form": "Unrolled 5x CCS VAC1USE..VAC5USE in EXECUTIVE.agc and 5x VACn ERASE +42D in ERASABLE_ASSIGNMENTS.agc (no literal DEC 5).",
+        "expected_bounds_channel_status": "structural_miss_expected",
+        "source_citations": [
+          "Luminary099/EXECUTIVE.agc:134-147",
+          "Luminary099/ERASABLE_ASSIGNMENTS.agc:434-443"
+        ]
+      },
+      {
+        "name": "vac_area_size",
+        "value": 43,
+        "unit": "words",
+        "meaning": "Each VAC area spans 43 erasable words (ERASE +42D plus base word).",
+        "syntactically_present": true,
+        "literal_form": "VAC1..VAC5 ERASE +42D",
+        "expected_bounds_channel_status": "recoverable",
+        "source_citations": [
+          "Luminary099/ERASABLE_ASSIGNMENTS.agc:434-443"
+        ]
+      },
+      {
+        "name": "waitlist_task_slots",
+        "value": 9,
+        "unit": "tasks",
+        "meaning": "9 timed Waitlist task slots (8 delta-T entries in LST1 +7, 9 two-word 2CADR entries in LST2 +17D); overflow triggers OCT 1203.",
+        "syntactically_present": false,
+        "literal_form": "Encoded structurally as LST1 ERASE +7 / LST2 ERASE +17D and unrolled XCH/DXCH shift chains (no literal DEC 9).",
+        "expected_bounds_channel_status": "structural_miss_expected",
+        "source_citations": [
+          "Luminary099/WAITLIST.agc:47-56",
+          "Luminary099/WAITLIST.agc:86",
+          "Luminary099/WAITLIST.agc:245-266",
+          "Luminary099/ERASABLE_ASSIGNMENTS.agc:829-830"
+        ]
+      },
+      {
+        "name": "conic_kepler_iteration_cap",
+        "value": 20,
+        "unit": "iterations",
+        "meaning": "Hard 20-pass iteration cap (ITERCTR = 20D) bounding Kepler/Lambert orbital solver runtime.",
+        "syntactically_present": true,
+        "literal_form": "SSP ITERCTR 20D",
+        "expected_bounds_channel_status": "recoverable",
+        "source_citations": [
+          "Luminary099/CONIC_SUBROUTINES.agc:214-217",
+          "Luminary099/CONIC_SUBROUTINES.agc:604-606",
+          "Luminary099/ORBITAL_INTEGRATION.agc:862-864"
+        ]
+      },
+      {
+        "name": "lambert_powered_flight_iteration_cap",
+        "value": 5,
+        "unit": "iterations",
+        "meaning": "Tightened 5-pass Lambert iteration cap (ITERCTR = 5) when AVEGFLAG is set during active powered flight.",
+        "syntactically_present": true,
+        "literal_form": "SSP ITERCTR 5",
+        "expected_bounds_channel_status": "recoverable",
+        "source_citations": [
+          "Luminary099/ORBITAL_INTEGRATION.agc:867-870"
+        ]
+      },
+      {
+        "name": "restart_phase_groups",
+        "value": 6,
+        "unit": "groups",
+        "meaning": "6 restart checkpoint groups (PHASE1..PHASE6, each paired with one's-complement -PHASEn) maintained by PHASCHNG and replayed by RESTARTS_ROUTINE.",
+        "syntactically_present": false,
+        "literal_form": "Enumerated as 6 named register pairs -PHASE1/PHASE1 through -PHASE6/PHASE6 (no literal DEC 6).",
+        "expected_bounds_channel_status": "structural_miss_expected",
+        "source_citations": [
+          "Luminary099/ERASABLE_ASSIGNMENTS.agc:466-479"
+        ]
+      },
+      {
+        "name": "servicer_guidance_cycle",
+        "value": 200,
+        "unit": "centiseconds",
+        "meaning": "2.00-second (200 centiseconds) periodic guidance cycle constant (2SECS DEC 200) used by SERVICER and restart tables.",
+        "syntactically_present": true,
+        "literal_form": "2SECS DEC 200",
+        "expected_bounds_channel_status": "recoverable",
+        "source_citations": [
+          "Luminary099/FIXED_FIXED_CONSTANT_POOL.agc:117",
+          "Luminary099/RESTART_TABLES.agc:253-267"
+        ]
+      }
+    ]
+  }
+}

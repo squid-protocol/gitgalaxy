@@ -660,20 +660,12 @@ DEFINITION: dict[str, Any] = {
         "macros": re.compile(
             r"\b(inline\s+def|transparent\s+inline|macro|scala\.quoted|Expr|Type|Quotes)\b|\$\{.*?\}|\'\{"
         ),
-        # 35. pointers: Memory Map. Scala Native C-Interop pointers.
-        # BUG FIX: `Ptr\[[^\]]+\]` ends on the closing `]` (non-word),
-        # so the shared trailing \b could never fire -- unlike
-        # `decode\[` elsewhere (bounded only by the opening `[`, always
-        # followed by a word-char type name), this alternative matches
-        # through the CLOSING bracket, and whatever follows a type
-        # declaration (` = `, `;`, a newline) is never a word
-        # character. Never matched. Also bounded the previously
-        # unbounded `[^\]]+` to `{1,200}`. (`!ptr` is left as-is: it's
-        # harmlessly masked by `ptr\.` matching the same text via its
-        # own valid boundary, since `!` immediately preceding `ptr` is
-        # a valid non-word-to-word transition.)
+        # 35. pointers: Scala Native's C interop: `Ptr[T]`, the C address types (`CString`, `CVoidPtr`, `CFuncPtrN`),
+        # the conversions to and from them, and `ptr.` / `!ptr` by name. `CStructN` is a layout; `alloc` /
+        # `stackalloc` are memory_alloc's (#11125). The `scalanative.unsafe` import counts, as #7863 pins it.
         "pointers": re.compile(
-            r"\bPtr\[[^\]]{1,200}\]|(?:\b(?:scala\.scalanative\.unsafe|ptr\.|CFuncPtr|CStruct\d+)|(?<![\w-])!ptr)\b"
+            r"\bPtr\[|\b(?:scala\.scalanative\.unsafe|CString|CVoidPtr|CFuncPtr\d{0,2}|toPtr|(?:from|to)C(?:Wide)?String)\b"
+            r"|(?:\bptr\.|(?<![\w-])!ptr)\b"
         ),
         # 36. memory_alloc: Manual Memory Management. Heap and Native allocations.
         # BUG FIX: `zone[ \t]*\{` ends on `{` and `alloc\[[^\]]+\]` ends

@@ -1,0 +1,25 @@
+{
+ "corpus": "estate-crucible",
+ "program": "IEBGENER",
+ "program_source": "@case/IEBGENER.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDUTIL",
+ "step": "GEN020",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SYSUT1": {
+   "input": "@case/sysut1.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "SYSUT2": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true
+  }
+ },
+ "notes": "estate-crucible Batch Badlands: job BDLDUTIL step GEN020, IEBGENER with SYSIN DUMMY, lowered by det/dfsort.py (`iebgener`). The estate ships no data: PROD.BDLD.XREFIN is MADE-UP 40-byte records (#12139). The oracle is GnuCOBOL, not z/OS."
+}

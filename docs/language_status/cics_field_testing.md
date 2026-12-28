@@ -31,7 +31,6 @@ counted in it (their fact counts are not recorded here).
 | CICS resources | 8 | 0 | 6 | 3,699 | 1 | 0 | 3 | 111 | 2.7% | open | 189 more clean fresh facts |
 | dynamic call targets | 8 | 0 | 5 | 306 | 0 | 0 | 5 | 90 | 3.3% | open | 210 more clean fresh facts |
 | copybook paths | 7 | 0 | 4 | 503 | 9 | 1 | 1 | 72 | 4.2% | open | 1 more clean fresh round(s), 228 more clean fresh facts |
-| dead | 6 | 0 | 4 | 177 | 0 | 7 | 4 | 68 | 4.4% | open | 232 more clean fresh facts |
 | call targets | 9 | 0 | 6 | 202 | 1 | 1 | 3 | 60 | 5.0% | open | 240 more clean fresh facts |
 | program_id | 9 | 0 | 6 | 168 | 3 | 0 | 2 | 39 | 7.7% | open | 261 more clean fresh facts |
 | file I/O moves | 3 | 0 | 1 | 247 | 0 | 0 | 1 | 38 | 7.9% | open | 1 more clean fresh round(s), 262 more clean fresh facts |
@@ -50,8 +49,9 @@ counted in it (their fact counts are not recorded here).
 | IMS segment access | 2 | 0 | 1 | 21 | 0 | 0 | 1 | 1 | - | open | 1 more clean fresh round(s), 299 more clean fresh facts |
 | async children | 2 | 0 | 1 | 6 | 0 | 0 | 1 | 1 | - | open | 1 more clean fresh round(s), 299 more clean fresh facts |
 | data moves | 9 | 0 | 6 | 13,905 | 5 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
-| JCL job flow | 7 | 0 | 4 | 1,784 | 3 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
+| JCL job flow | 7 | 0 | 4 | 1,784 | 3 | 1 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | CALL USING | 6 | 0 | 3 | 153 | 1 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
+| dead | 6 | 0 | 4 | 177 | 1 | 7 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | CICS RIDFLD | 5 | 0 | 0 | 781 | 0 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | copybook layouts | 5 | 0 | 0 | 2,759 | 1 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | refmod spans | 5 | 0 | 0 | 373 | 1 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
@@ -153,6 +153,8 @@ counted in it (their fact counts are not recorded here).
 | D058 | review, after 9 | engine | fact | JCL job flow | #10727 | A job step that runs a procedure (EXEC name or EXEC PROC=name) was read into the job flow but drew no exec edge to the member holding that procedure, so a cataloged procedure had no caller in the dependency graph. The call-graph resolver now draws one edge per such step, not for a procedure the same job defines in-stream; the member is chosen by nearest path, not by JCLLIB order. |
 | D059 | 4 | engine | attribute | record fields | #10924 | A one-field DFHCOMMAREA (PIC X(n)) let a WIDER caller record define the program's COMMAREA: GenApp's LGSTSQ declares COMMA-DATA X(90) at byte 0, but its contract DTO took the callers' 99-byte CA-ERROR-MSG, CA-DATA at byte 9. A one-field area now yields only to a caller record that fits in its n bytes; a wider one is a conflict, as D025's concrete areas are. |
 | D060 | review, after 9 | forge | fact | file control | #11410 | A KSDS that no JCL DD and no IDCAMS DEFINE binds (the program's own SELECT / RECORD KEY / FD are all the source says of it) got no VSAM store, so the forge made no entity or repository and the det port left every statement on the file a hole (port blocker P148, AIXAFSQ). Such an INDEXED SELECT is now its own store, keyed by DD name and record shape, when its DD is an external name that no job gives anything. |
+| D061 | review, after 9 | engine | fact | dead | #12139 | Coverage reachability followed a SORT / MERGE OUTPUT PROCEDURE's PROCESSING sibling but not INPUT / OUTPUT PROCEDURE, so every paragraph a SORT verb runs read as dead and left the paragraph and branch totals (BDLDUTIL's SRT040 program: 1/1 paragraphs, 0/0 branches). Not fixed here. |
+| D062 | review, after 9 | forge | fact | JCL job flow | #12139 | The generated IDCAMS step takes a flat input data set's LRECL from its line lengths, so a fixed-block data set (no newlines) is read as one record and REPRO is refused ('between record lengths'): BDLDUTIL's IDC010, 8 records of 40 read as 320. Not fixed here. |
 
 Key errors (the census's findings against the answer key itself) are counted from each key's
 rulings, not logged by hand. The engine agreeing with a key is only as good as the key: a key

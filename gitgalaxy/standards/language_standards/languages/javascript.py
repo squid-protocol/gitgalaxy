@@ -505,9 +505,18 @@ DEFINITION: dict[str, Any] = {
             # C1: the facility names fire bare (`const web = fetch`). #9930: as the name of a facility, not as a PROPERTY of
             # another object: `o.fetch = null`, `this.fs`, `api.fetch(id)` name a member, not the facility (`window.fetch` /
             # `globalThis.fetch` / `self.fetch` are the facility reached through its global object and stay).
-            r"(?<![.$])\b(?!fs\.writeSync"
+            # #12184: not the import's own words (C2): `require("node:fs")`, `from 'fs'`, `import fs`, `const fs = require(..)`.
+            r"(?<![.$'\"])(?<!node:)(?<!import )(?<!\* as )\b(?!fs\.writeSync"
             + _JS_CONSOLE_FD
-            + r")(?:fetch|axios|fs)\b|\b(?:window|globalThis|self)\.fetch\b"
+            + r")(?:fetch|axios|fs)\b(?![ \t]*(?:=[ \t]*(?:await[ \t]+)?(?:require|import)\b|from\b))"
+            r"|\b(?:window|globalThis|self)\.fetch\b"
+            # #12184: an fs function imported by name is called bare; a declaration or a method shorthand is not a call.
+            r"|(?<![.$\w])(?<!function )(?:(?:readFile|writeFile|appendFile|readdir|readlink|copyFile)(?:Sync)?"
+            r"|createReadStream|createWriteStream|(?:mkdir|unlink|stat|lstat|exists|rename|open|read|write)Sync)"
+            r"[ \t]*\((?![^()\n]{0,200}\)[ \t]*\{)"
+            # Node's socket, datagram and DNS openers, and a server-sent event stream.
+            r"|\b(?:net|tls)\.(?:connect|createConnection|createServer)\b|\bdgram\.createSocket\b"
+            r"|\bdns\.(?:promises\.)?(?:lookup|reverse|resolve\w{0,8})[ \t]*\(|\bnew[ \t]+EventSource\b"
             r"|\b(?:localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|child_process)\b"
             # #9837: a WebSocket connection and the beacon API are network I/O
             r"|\bnew\s+WebSocket\b|\bsendBeacon\s*\("

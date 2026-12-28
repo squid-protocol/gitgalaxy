@@ -680,6 +680,16 @@
     "recall": 0.995,
     "status": "ok",
     "unit": "declarations"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 361,
+    "n_family": 2,
+    "n_oracle": 2,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "csd": {
@@ -1162,6 +1172,16 @@
     "recall": 0.97,
     "status": "ok",
     "unit": "declarations"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 268,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    }
   },
   "go": {
@@ -3957,6 +3977,16 @@
     "precision": 0.965,
     "recall": 1.0,
     "status": "ok"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 575,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    },
    "regex_execution": {
     "corpus": "kafka",

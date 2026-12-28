@@ -508,11 +508,15 @@ DEFINITION: dict[str, Any] = {
             # #8868: named-type opens and the bare io::stdin/stdout/stderr handles
             # #9340: `std::io::Error` / `ErrorKind` / `Result` / `IoSlice` and the address types (`std::net::SocketAddr`, `IpAddr`, `Shutdown`) name a
             # value that crosses no boundary: they are not an operation that moves data.
-            r"\b(std::fs|File::|std::net(?!::(?:SocketAddr|IpAddr|Ipv[46]Addr|AddrParseError|Shutdown)\b)|tokio::net"
-            r"|tokio::fs|reqwest|std::io(?!::(?:Error|ErrorKind|Result|IoSlice|IoSliceMut)\b)|hyper::|sqlx::|diesel::|sea_orm::"
+            # #12184: a `use` line is the import's (C2), and an `io::Cursor` is a buffer in memory.
+            r"(?<!\buse )(?<!\buse ::)(?<!\buse std::)\b(std::fs|File::|std::net(?!::(?:SocketAddr|IpAddr|Ipv[46]Addr|AddrParseError|Shutdown)\b)|tokio::net"
+            r"|tokio::fs|reqwest|std::io(?!::(?:Error|ErrorKind|Result|IoSlice|IoSliceMut|Cursor)\b)|hyper::|sqlx::|diesel::|sea_orm::"
             r"|OpenOptions::|TcpListener::|TcpStream::|UdpSocket::|UnixStream::|UnixListener::|UnixDatagram::|io::(?:stdin|stdout|stderr)"
             # `use std::fs;` then `fs::read(..)`: the std::fs token only matches the full path
-            r"|(?<![\w:])fs::(?:read|write|read_to_string|read_dir|create_dir(?:_all)?|remove_(?:file|dir|dir_all)|copy|rename|metadata))\b"
+            r"|(?<![\w:])fs::(?:read|write|read_to_string|read_dir|create_dir(?:_all)?|remove_(?:file|dir|dir_all)|copy|rename|metadata"
+            r"|canonicalize|exists|hard_link|read_link|set_permissions|soft_link|symlink_metadata))\b"
+            # #12184: datagram names no other type carries; a bare `.read(` / `.write_all(` / `.recv(` may be a buffer's or a channel's.
+            r"|\.(?:send_to|recv_from|peek_from)[ \t]*\("
         ),
         # 10. api (Public / Exported Surface)
         # Code exposed to the outside world.

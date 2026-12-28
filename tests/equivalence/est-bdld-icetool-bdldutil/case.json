@@ -1,0 +1,25 @@
+{
+ "corpus": "estate-crucible",
+ "program": "DFSORTST",
+ "program_source": "@case/DFSORTST.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDUTIL",
+ "step": "ICE030",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "INDD": {
+   "input": "@case/indd.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "OUTDD": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true
+  }
+ },
+ "notes": "estate-crucible Batch Badlands: job BDLDUTIL step ICE030, ICETOOL COPY with OMIT COND=(35,1,CH,EQ,C'X'), lowered by det/dfsort.py (`parse_icetool`). The estate ships no data: PROD.BDLD.XREFIN is MADE-UP 40-byte records (#12139). The oracle is GnuCOBOL, not z/OS."
+}

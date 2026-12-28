@@ -327,7 +327,7 @@
       "found_by": "pin",
       "issue": 3520,
       "fixed_by": "#3522",
-      "summary": "Nordic national characters (\u00c6\u00d8\u00c5) truncated PL/I / HLASM / JCL identifiers: units misnamed, calls unlinked."
+      "summary": "Nordic national characters (ÆØÅ) truncated PL/I / HLASM / JCL identifiers: units misnamed, calls unlinked."
     },
     {
       "id": "D016",
@@ -585,7 +585,7 @@
       "severity": "fact",
       "found_by": "fresh-estate scan (#3806)",
       "issue": 3955,
-      "summary": "Japanese user-defined words were invisible (the name classes were ASCII plus the European national characters): a Japanese PROGRAM-ID gave no program, so it was dropped from refraction; a data name starting with a Japanese character was missing and one with a Japanese tail was truncated (`X\u9805\u76ee` -> `X`); Japanese sections and paragraphs were missing; and `_` was missing from the level-start class (`FIXED_FLD` -> `FIXED`).",
+      "summary": "Japanese user-defined words were invisible (the name classes were ASCII plus the European national characters): a Japanese PROGRAM-ID gave no program, so it was dropped from refraction; a data name starting with a Japanese character was missing and one with a Japanese tail was truncated (`X項目` -> `X`); Japanese sections and paragraphs were missing; and `_` was missing from the level-start class (`FIXED_FLD` -> `FIXED`).",
       "fixed_by": "#3967"
     },
     {
@@ -617,7 +617,7 @@
       "severity": "fact",
       "found_by": "fresh-estate scan (#3806)",
       "issue": 3991,
-      "summary": "#3955 follow-up: full-width hyphens (U+FF0D, U+2212) and full-width digits still ended a COBOL word, so Japanese data names were truncated and could collide (`\uff34\uff25\uff33\uff34\u2212\uff24\uff21\uff34\uff21\uff11` and `\uff34\uff25\uff33\uff34\u2212\uff32\uff25\uff23\uff2f\uff32\uff24\uff11` both `\uff34\uff25\uff33\uff34`) and sections such as `\uff33\u2212\u521d\u671f\u5316 SECTION` were dropped.",
+      "summary": "#3955 follow-up: full-width hyphens (U+FF0D, U+2212) and full-width digits still ended a COBOL word, so Japanese data names were truncated and could collide (`ＴＥＳＴ−ＤＡＴＡ１` and `ＴＥＳＴ−ＲＥＣＯＲＤ１` both `ＴＥＳＴ`) and sections such as `Ｓ−初期化 SECTION` were dropped.",
       "fixed_by": "#3995"
     },
     {
@@ -1025,6 +1025,34 @@
       "found_by": "review",
       "issue": 11410,
       "summary": "A KSDS that no JCL DD and no IDCAMS DEFINE binds (the program's own SELECT / RECORD KEY / FD are all the source says of it) got no VSAM store, so the forge made no entity or repository and the det port left every statement on the file a hole (port blocker P148, AIXAFSQ). Such an INDEXED SELECT is now its own store, keyed by DD name and record shape, when its DD is an external name that no job gives anything."
+    },
+    {
+      "id": "D061",
+      "estate": null,
+      "after_round": 9,
+      "side": "engine",
+      "fields": [
+        "dead"
+      ],
+      "language": "cobol",
+      "severity": "fact",
+      "found_by": "review",
+      "issue": 12139,
+      "summary": "Coverage reachability followed a SORT / MERGE OUTPUT PROCEDURE's PROCESSING sibling but not INPUT / OUTPUT PROCEDURE, so every paragraph a SORT verb runs read as dead and left the paragraph and branch totals (BDLDUTIL's SRT040 program: 1/1 paragraphs, 0/0 branches). Not fixed here."
+    },
+    {
+      "id": "D062",
+      "estate": null,
+      "after_round": 9,
+      "side": "forge",
+      "fields": [
+        "JCL job flow"
+      ],
+      "language": "cobol",
+      "severity": "fact",
+      "found_by": "review",
+      "issue": 12139,
+      "summary": "The generated IDCAMS step takes a flat input data set's LRECL from its line lengths, so a fixed-block data set (no newlines) is read as one record and REPRO is refused ('between record lengths'): BDLDUTIL's IDC010, 8 records of 40 read as 320. Not fixed here."
     }
   ],
   "fields": {

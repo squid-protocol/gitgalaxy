@@ -25,6 +25,20 @@
    "rules_sha": "a321796c2d",
    "set_sha256": "5c838a64340b09f2f33f271fa9ae8c1c19d6d4d964764457930d393e0caab6bd",
    "note": "plants only; 40 of 48 lookalikes left alone, the 8 false hits are xfail cases"
+  },
+  {
+   "id": "branch-hidden-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 95,
+   "total": 95,
+   "old_found": 95,
+   "old_total": 95,
+   "pr": 12320,
+   "rules_sha": "1e1bb40eaf",
+   "set_sha256": "2eda7fcf7a99c89f130816983c48f92c064af54e4e156421622c46fc6093150e",
+   "note": "one look after the freeze; 48 of 48 lookalikes left alone (origin/main 45 of 48); the writer was told to leave the unruled forms (condition-less loops, compile-time selection) out"
   }
  ],
  "cells": {

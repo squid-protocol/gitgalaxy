@@ -297423,8 +297423,8 @@
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": [],
       "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": [
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "60.0%",
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "20.0%",
           "End Line": 42,
           "Function Name": "GetVersionFromAssembly",
           "Has Header Comment": 0,
@@ -297435,7 +297435,7 @@
           "Lines of Code (LOC)": 7,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 36,
-          "Structural Impact": 4.3
+          "Structural Impact": 2.4
         }
       ],
       "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": [
@@ -297613,8 +297613,8 @@
     "csharp/roslyn": {
       "csharp/roslyn/CSharpCompilation.cs": [
         {
-          "Control Flow Branches": 87,
-          "Control Flow Ratio": "52.4%",
+          "Control Flow Branches": 84,
+          "Control Flow Ratio": "50.6%",
           "End Line": 4659,
           "Function Name": "CommonCreateBuiltinOperator",
           "Has Header Comment": 0,
@@ -297625,7 +297625,7 @@
           "Lines of Code (LOC)": 225,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 4435,
-          "Structural Impact": 208.0
+          "Structural Impact": 201.3
         },
         {
           "Control Flow Branches": 47,
@@ -297643,8 +297643,8 @@
           "Structural Impact": 108.2
         },
         {
-          "Control Flow Branches": 81,
-          "Control Flow Ratio": "57.4%",
+          "Control Flow Branches": 78,
+          "Control Flow Ratio": "55.3%",
           "End Line": 4652,
           "Function Name": "validateSignature",
           "Has Header Comment": 0,
@@ -297655,11 +297655,11 @@
           "Lines of Code (LOC)": 190,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 4463,
-          "Structural Impact": 91.5
+          "Structural Impact": 88.5
         },
         {
-          "Control Flow Branches": 37,
-          "Control Flow Ratio": "26.8%",
+          "Control Flow Branches": 36,
+          "Control Flow Ratio": "26.1%",
           "End Line": 3393,
           "Function Name": "GetDiagnosticsForMethodBodiesInTree",
           "Has Header Comment": 0,
@@ -297670,7 +297670,7 @@
           "Lines of Code (LOC)": 183,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 3211,
-          "Structural Impact": 85.2
+          "Structural Impact": 83.2
         },
         {
           "Control Flow Branches": 24,
@@ -297688,8 +297688,8 @@
           "Structural Impact": 65.8
         },
         {
-          "Control Flow Branches": 27,
-          "Control Flow Ratio": "37.0%",
+          "Control Flow Branches": 25,
+          "Control Flow Ratio": "34.2%",
           "End Line": 2838,
           "Function Name": "ReportUnusedImports",
           "Has Header Comment": 0,
@@ -297700,11 +297700,11 @@
           "Lines of Code (LOC)": 92,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2747,
-          "Structural Impact": 60.6
+          "Structural Impact": 56.6
         },
         {
-          "Control Flow Branches": 20,
-          "Control Flow Ratio": "23.0%",
+          "Control Flow Branches": 19,
+          "Control Flow Ratio": "21.8%",
           "End Line": 3751,
           "Function Name": "CompileMethods",
           "Has Header Comment": 0,
@@ -297715,7 +297715,7 @@
           "Lines of Code (LOC)": 112,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 3640,
-          "Structural Impact": 57.0
+          "Structural Impact": 54.6
         },
         {
           "Control Flow Branches": 15,
@@ -297763,8 +297763,8 @@
           "Structural Impact": 45.8
         },
         {
-          "Control Flow Branches": 10,
-          "Control Flow Ratio": "21.3%",
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "19.1%",
           "End Line": 603,
           "Function Name": "CSharpCompilation",
           "Has Header Comment": 0,
@@ -297775,7 +297775,7 @@
           "Lines of Code (LOC)": 53,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 551,
-          "Structural Impact": 43.8
+          "Structural Impact": 40.1
         },
         {
           "Control Flow Branches": 15,
@@ -297823,8 +297823,8 @@
           "Structural Impact": 29.6
         },
         {
-          "Control Flow Branches": 10,
-          "Control Flow Ratio": "30.3%",
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "27.3%",
           "End Line": 3442,
           "Function Name": "GetSourceDeclarationDiagnostics",
           "Has Header Comment": 0,
@@ -297835,7 +297835,7 @@
           "Lines of Code (LOC)": 48,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 3395,
-          "Structural Impact": 29.3
+          "Structural Impact": 26.9
         },
         {
           "Control Flow Branches": 16,
@@ -297883,21 +297883,6 @@
           "Structural Impact": 21.5
         },
         {
-          "Control Flow Branches": 10,
-          "Control Flow Ratio": "35.7%",
-          "End Line": 2301,
-          "Function Name": "ReturnsAwaitableToVoidOrInt",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 35,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2267,
-          "Structural Impact": 20.8
-        },
-        {
           "Control Flow Branches": 12,
           "Control Flow Ratio": "33.3%",
           "End Line": 4962,
@@ -297941,6 +297926,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 4689,
           "Structural Impact": 19.3
+        },
+        {
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "32.1%",
+          "End Line": 2301,
+          "Function Name": "ReturnsAwaitableToVoidOrInt",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 35,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2267,
+          "Structural Impact": 19.1
         },
         {
           "Control Flow Branches": 6,
@@ -298123,36 +298123,6 @@
           "Structural Impact": 13.1
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "14.3%",
-          "End Line": 480,
-          "Function Name": "CreateScriptCompilation",
-          "Has Header Comment": 1,
-          "Input Parameters": 7,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 22,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 459,
-          "Structural Impact": 12.4
-        },
-        {
-          "Control Flow Branches": 9,
-          "Control Flow Ratio": "25.7%",
-          "End Line": 894,
-          "Function Name": "HasSubmissionResult",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 43,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 852,
-          "Structural Impact": 12.2
-        },
-        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "5.3%",
           "End Line": 532,
@@ -298168,34 +298138,19 @@
           "Structural Impact": 11.6
         },
         {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "30.0%",
-          "End Line": 797,
-          "Function Name": "WithScriptCompilationInfo",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 28,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 770,
-          "Structural Impact": 11.3
-        },
-        {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "28.6%",
-          "End Line": 1162,
-          "Function Name": "GetSyntaxTreesByMappedPath",
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "22.9%",
+          "End Line": 894,
+          "Function Name": "HasSubmissionResult",
           "Has Header Comment": 0,
-          "Input Parameters": 1,
+          "Input Parameters": 0,
           "Is Documented": 0,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 29,
+          "Lines of Code (LOC)": 43,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1134,
-          "Structural Impact": 11.3
+          "Start Line": 852,
+          "Structural Impact": 11.2
         },
         {
           "Control Flow Branches": 4,
@@ -298303,6 +298258,21 @@
           "Structural Impact": 10.2
         },
         {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "23.8%",
+          "End Line": 1162,
+          "Function Name": "GetSyntaxTreesByMappedPath",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 29,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1134,
+          "Structural Impact": 9.9
+        },
+        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "21.1%",
           "End Line": 2637,
@@ -298363,6 +298333,21 @@
           "Structural Impact": 9.7
         },
         {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "9.5%",
+          "End Line": 480,
+          "Function Name": "CreateScriptCompilation",
+          "Has Header Comment": 1,
+          "Input Parameters": 7,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 22,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 459,
+          "Structural Impact": 9.6
+        },
+        {
           "Control Flow Branches": 5,
           "Control Flow Ratio": "25.0%",
           "End Line": 1547,
@@ -298391,21 +298376,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 617,
           "Structural Impact": 9.4
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "44.4%",
-          "End Line": 615,
-          "Function Name": "ValidateDebugEntryPoint",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 11,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 605,
-          "Structural Impact": 9.2
         },
         {
           "Control Flow Branches": 3,
@@ -298679,21 +298649,6 @@
         },
         {
           "Control Flow Branches": 4,
-          "Control Flow Ratio": "26.7%",
-          "End Line": 2735,
-          "Function Name": "CompleteTree",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 18,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2718,
-          "Structural Impact": 8.0
-        },
-        {
-          "Control Flow Branches": 4,
           "Control Flow Ratio": "22.2%",
           "End Line": 3555,
           "Function Name": "AppendDefaultVersionResource",
@@ -298783,6 +298738,21 @@
           "Structural Impact": 6.7
         },
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "20.0%",
+          "End Line": 2735,
+          "Function Name": "CompleteTree",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2718,
+          "Structural Impact": 6.6
+        },
+        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "13.3%",
           "End Line": 2418,
@@ -298795,21 +298765,6 @@
           "Lines of Code (LOC)": 25,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2394,
-          "Structural Impact": 6.4
-        },
-        {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "21.4%",
-          "End Line": 3830,
-          "Function Name": "VisitNamedType",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 14,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 3817,
           "Structural Impact": 6.4
         },
         {
@@ -298874,6 +298829,21 @@
         },
         {
           "Control Flow Branches": 2,
+          "Control Flow Ratio": "22.2%",
+          "End Line": 615,
+          "Function Name": "ValidateDebugEntryPoint",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 605,
+          "Structural Impact": 5.7
+        },
+        {
+          "Control Flow Branches": 2,
           "Control Flow Ratio": "7.4%",
           "End Line": 765,
           "Function Name": "WithOptions",
@@ -298930,21 +298900,6 @@
           "Lines of Code (LOC)": 6,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 286,
-          "Structural Impact": 5.5
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "36.4%",
-          "End Line": 1161,
-          "Function Name": "computeMappedPathToSyntaxTree",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 11,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1151,
           "Structural Impact": 5.5
         },
         {
@@ -299024,6 +298979,21 @@
         },
         {
           "Control Flow Branches": 2,
+          "Control Flow Ratio": "14.3%",
+          "End Line": 3830,
+          "Function Name": "VisitNamedType",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3817,
+          "Structural Impact": 4.9
+        },
+        {
+          "Control Flow Branches": 2,
           "Control Flow Ratio": "18.2%",
           "End Line": 5279,
           "Function Name": "ShouldCheckTypeForMembers",
@@ -299081,6 +299051,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 3026,
           "Structural Impact": 4.6
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "27.3%",
+          "End Line": 1161,
+          "Function Name": "computeMappedPathToSyntaxTree",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1151,
+          "Structural Impact": 4.5
         },
         {
           "Control Flow Branches": 2,
@@ -299141,6 +299126,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 4964,
           "Structural Impact": 4.3
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "5.0%",
+          "End Line": 797,
+          "Function Name": "WithScriptCompilationInfo",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 28,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 770,
+          "Structural Impact": 4.2
         },
         {
           "Control Flow Branches": 1,
@@ -299504,21 +299504,6 @@
         },
         {
           "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
-          "End Line": 1910,
-          "Function Name": "GetTypeByMetadataName",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1905,
-          "Structural Impact": 3.1
-        },
-        {
-          "Control Flow Branches": 1,
           "Control Flow Ratio": "20.0%",
           "End Line": 2881,
           "Function Name": "RecordImportInternal",
@@ -299665,21 +299650,6 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 4342,
-          "Structural Impact": 3.0
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 4974,
-          "Function Name": "SymbolDeclaredEvent",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 4971,
           "Structural Impact": 3.0
         },
         {
@@ -300191,6 +300161,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 5245,
           "Structural Impact": 1.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 1910,
+          "Function Name": "GetTypeByMetadataName",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1905,
+          "Structural Impact": 1.7
         },
         {
           "Control Flow Branches": 0,
@@ -300750,6 +300735,21 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 4974,
+          "Function Name": "SymbolDeclaredEvent",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 4971,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 5081,
           "Function Name": "GetSymbolsWithName",
           "Has Header Comment": 0,
@@ -301080,8 +301080,8 @@
           "Structural Impact": 29.6
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "35.0%",
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "30.0%",
           "End Line": 745,
           "Function Name": "IsGeneratedCode",
           "Has Header Comment": 0,
@@ -301092,22 +301092,7 @@
           "Lines of Code (LOC)": 23,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 723,
-          "Structural Impact": 15.0
-        },
-        {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "16.1%",
-          "End Line": 590,
-          "Function Name": "WithChanges",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 37,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 554,
-          "Structural Impact": 12.2
+          "Structural Impact": 13.3
         },
         {
           "Control Flow Branches": 3,
@@ -301138,6 +301123,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 198,
           "Structural Impact": 11.9
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "12.9%",
+          "End Line": 590,
+          "Function Name": "WithChanges",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 37,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 554,
+          "Structural Impact": 10.5
         },
         {
           "Control Flow Branches": 2,
@@ -301984,21 +301984,6 @@
           "Structural Impact": 200.4
         },
         {
-          "Control Flow Branches": 93,
-          "Control Flow Ratio": "32.7%",
-          "End Line": 2986,
-          "Function Name": "ParseMemberDeclarationOrStatementCore",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 428,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2559,
-          "Structural Impact": 154.3
-        },
-        {
           "Control Flow Branches": 103,
           "Control Flow Ratio": "78.6%",
           "End Line": 11343,
@@ -302012,6 +301997,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 11213,
           "Structural Impact": 153.6
+        },
+        {
+          "Control Flow Branches": 92,
+          "Control Flow Ratio": "32.4%",
+          "End Line": 2986,
+          "Function Name": "ParseMemberDeclarationOrStatementCore",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 428,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2559,
+          "Structural Impact": 152.9
         },
         {
           "Control Flow Branches": 96,
@@ -302074,8 +302074,8 @@
           "Structural Impact": 109.1
         },
         {
-          "Control Flow Branches": 51,
-          "Control Flow Ratio": "22.5%",
+          "Control Flow Branches": 50,
+          "Control Flow Ratio": "22.0%",
           "End Line": 2028,
           "Function Name": "ParseMainTypeDeclaration",
           "Has Header Comment": 0,
@@ -302086,22 +302086,7 @@
           "Lines of Code (LOC)": 277,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1752,
-          "Structural Impact": 103.9
-        },
-        {
-          "Control Flow Branches": 48,
-          "Control Flow Ratio": "26.8%",
-          "End Line": 3951,
-          "Function Name": "TryParseConversionOperatorDeclaration",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 227,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 3725,
-          "Structural Impact": 96.2
+          "Structural Impact": 102.2
         },
         {
           "Control Flow Branches": 49,
@@ -302119,19 +302104,19 @@
           "Structural Impact": 95.0
         },
         {
-          "Control Flow Branches": 25,
-          "Control Flow Ratio": "37.3%",
-          "End Line": 14544,
-          "Function Name": "ParseCommaSeparatedSyntaxList",
+          "Control Flow Branches": 47,
+          "Control Flow Ratio": "26.3%",
+          "End Line": 3951,
+          "Function Name": "TryParseConversionOperatorDeclaration",
           "Has Header Comment": 0,
-          "Input Parameters": 9,
+          "Input Parameters": 2,
           "Is Documented": 0,
           "Is Public": 0,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 101,
+          "Lines of Code (LOC)": 227,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 14444,
-          "Structural Impact": 87.3
+          "Start Line": 3725,
+          "Structural Impact": 94.5
         },
         {
           "Control Flow Branches": 47,
@@ -302147,6 +302132,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 11078,
           "Structural Impact": 85.9
+        },
+        {
+          "Control Flow Branches": 24,
+          "Control Flow Ratio": "35.8%",
+          "End Line": 14544,
+          "Function Name": "ParseCommaSeparatedSyntaxList",
+          "Has Header Comment": 0,
+          "Input Parameters": 9,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 101,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 14444,
+          "Structural Impact": 84.1
         },
         {
           "Control Flow Branches": 24,
@@ -302389,21 +302389,6 @@
           "Structural Impact": 52.6
         },
         {
-          "Control Flow Branches": 11,
-          "Control Flow Ratio": "12.0%",
-          "End Line": 2027,
-          "Function Name": "constructTypeDeclaration",
-          "Has Header Comment": 0,
-          "Input Parameters": 14,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 100,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1928,
-          "Structural Impact": 51.5
-        },
-        {
           "Control Flow Branches": 26,
           "Control Flow Ratio": "47.3%",
           "End Line": 1357,
@@ -302432,6 +302417,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 6769,
           "Structural Impact": 49.3
+        },
+        {
+          "Control Flow Branches": 10,
+          "Control Flow Ratio": "10.9%",
+          "End Line": 2027,
+          "Function Name": "constructTypeDeclaration",
+          "Has Header Comment": 0,
+          "Input Parameters": 14,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 100,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1928,
+          "Structural Impact": 47.6
         },
         {
           "Control Flow Branches": 25,
@@ -303199,21 +303199,6 @@
           "Structural Impact": 21.9
         },
         {
-          "Control Flow Branches": 13,
-          "Control Flow Ratio": "41.9%",
-          "End Line": 12609,
-          "Function Name": "ParseArgumentExpression",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 42,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 12568,
-          "Structural Impact": 21.9
-        },
-        {
           "Control Flow Branches": 6,
           "Control Flow Ratio": "12.5%",
           "End Line": 4224,
@@ -303351,6 +303336,21 @@
         {
           "Control Flow Branches": 12,
           "Control Flow Ratio": "38.7%",
+          "End Line": 12609,
+          "Function Name": "ParseArgumentExpression",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 42,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12568,
+          "Structural Impact": 20.5
+        },
+        {
+          "Control Flow Branches": 12,
+          "Control Flow Ratio": "38.7%",
           "End Line": 4384,
           "Function Name": "ParseAccessorList",
           "Has Header Comment": 0,
@@ -303439,21 +303439,6 @@
           "Structural Impact": 18.4
         },
         {
-          "Control Flow Branches": 9,
-          "Control Flow Ratio": "56.2%",
-          "End Line": 2966,
-          "Function Name": "isAcceptableNonDeclarationStatement",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 21,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2946,
-          "Structural Impact": 18.4
-        },
-        {
           "Control Flow Branches": 6,
           "Control Flow Ratio": "25.0%",
           "End Line": 4595,
@@ -303529,21 +303514,6 @@
           "Structural Impact": 17.5
         },
         {
-          "Control Flow Branches": 13,
-          "Control Flow Ratio": "25.5%",
-          "End Line": 3950,
-          "Function Name": "tryParseExplicitInterfaceSpecifier",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 64,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 3887,
-          "Structural Impact": 17.2
-        },
-        {
           "Control Flow Branches": 6,
           "Control Flow Ratio": "31.6%",
           "End Line": 3011,
@@ -303572,6 +303542,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 10636,
           "Structural Impact": 16.7
+        },
+        {
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 2966,
+          "Function Name": "isAcceptableNonDeclarationStatement",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2946,
+          "Structural Impact": 16.6
         },
         {
           "Control Flow Branches": 10,
@@ -303604,21 +303589,6 @@
           "Structural Impact": 16.4
         },
         {
-          "Control Flow Branches": 10,
-          "Control Flow Ratio": "71.4%",
-          "End Line": 560,
-          "Function Name": "IsMemberDeclarationOnlyValidWithinTypeDeclaration",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 14,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 547,
-          "Structural Impact": 16.3
-        },
-        {
           "Control Flow Branches": 12,
           "Control Flow Ratio": "38.7%",
           "End Line": 6754,
@@ -303632,6 +303602,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 6689,
           "Structural Impact": 16.3
+        },
+        {
+          "Control Flow Branches": 12,
+          "Control Flow Ratio": "23.5%",
+          "End Line": 3950,
+          "Function Name": "tryParseExplicitInterfaceSpecifier",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 64,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3887,
+          "Structural Impact": 16.2
         },
         {
           "Control Flow Branches": 8,
@@ -303754,21 +303739,6 @@
           "Structural Impact": 15.5
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "17.4%",
-          "End Line": 3166,
-          "Function Name": "TryParseIndexerOrPropertyDeclaration",
-          "Has Header Comment": 0,
-          "Input Parameters": 7,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 27,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 3140,
-          "Structural Impact": 15.5
-        },
-        {
           "Control Flow Branches": 12,
           "Control Flow Ratio": "38.7%",
           "End Line": 2481,
@@ -303812,6 +303782,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 14247,
           "Structural Impact": 15.2
+        },
+        {
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "64.3%",
+          "End Line": 560,
+          "Function Name": "IsMemberDeclarationOnlyValidWithinTypeDeclaration",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 547,
+          "Structural Impact": 14.8
         },
         {
           "Control Flow Branches": 10,
@@ -303919,21 +303904,6 @@
           "Structural Impact": 13.3
         },
         {
-          "Control Flow Branches": 10,
-          "Control Flow Ratio": "27.0%",
-          "End Line": 13403,
-          "Function Name": "ParseArrayOrObjectCreationExpression",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 46,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 13358,
-          "Structural Impact": 13.3
-        },
-        {
           "Control Flow Branches": 11,
           "Control Flow Ratio": "55.0%",
           "End Line": 13937,
@@ -304009,6 +303979,21 @@
           "Structural Impact": 12.8
         },
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "13.0%",
+          "End Line": 3166,
+          "Function Name": "TryParseIndexerOrPropertyDeclaration",
+          "Has Header Comment": 0,
+          "Input Parameters": 7,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 27,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3140,
+          "Structural Impact": 12.7
+        },
+        {
           "Control Flow Branches": 9,
           "Control Flow Ratio": "21.4%",
           "End Line": 13875,
@@ -304037,6 +304022,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 6907,
           "Structural Impact": 12.4
+        },
+        {
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "24.3%",
+          "End Line": 13403,
+          "Function Name": "ParseArrayOrObjectCreationExpression",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 46,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13358,
+          "Structural Impact": 12.3
         },
         {
           "Control Flow Branches": 7,
@@ -309067,8 +309067,8 @@
       "csharp/roslyn/License.txt": [],
       "csharp/roslyn/MethodCompiler.cs": [
         {
-          "Control Flow Branches": 116,
-          "Control Flow Ratio": "31.7%",
+          "Control Flow Branches": 115,
+          "Control Flow Ratio": "31.4%",
           "End Line": 2323,
           "Function Name": "BindMethodBody",
           "Has Header Comment": 1,
@@ -309079,11 +309079,11 @@
           "Lines of Code (LOC)": 441,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1883,
-          "Structural Impact": 410.1
+          "Structural Impact": 406.8
         },
         {
-          "Control Flow Branches": 94,
-          "Control Flow Ratio": "24.9%",
+          "Control Flow Branches": 92,
+          "Control Flow Ratio": "24.3%",
           "End Line": 1409,
           "Function Name": "CompileMethod",
           "Has Header Comment": 0,
@@ -309094,22 +309094,7 @@
           "Lines of Code (LOC)": 487,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 923,
-          "Structural Impact": 257.1
-        },
-        {
-          "Control Flow Branches": 25,
-          "Control Flow Ratio": "20.5%",
-          "End Line": 1798,
-          "Function Name": "GenerateMethodBody",
-          "Has Header Comment": 1,
-          "Input Parameters": 16,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 168,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1631,
-          "Structural Impact": 115.6
+          "Structural Impact": 252.2
         },
         {
           "Control Flow Branches": 60,
@@ -309125,6 +309110,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 455,
           "Structural Impact": 97.5
+        },
+        {
+          "Control Flow Branches": 20,
+          "Control Flow Ratio": "16.4%",
+          "End Line": 1798,
+          "Function Name": "GenerateMethodBody",
+          "Has Header Comment": 1,
+          "Input Parameters": 16,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 168,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1631,
+          "Structural Impact": 95.0
         },
         {
           "Control Flow Branches": 16,
@@ -309157,8 +309157,8 @@
           "Structural Impact": 59.7
         },
         {
-          "Control Flow Branches": 30,
-          "Control Flow Ratio": "43.5%",
+          "Control Flow Branches": 29,
+          "Control Flow Ratio": "42.0%",
           "End Line": 2259,
           "Function Name": "addIdentifiers",
           "Has Header Comment": 1,
@@ -309169,7 +309169,7 @@
           "Lines of Code (LOC)": 78,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2182,
-          "Structural Impact": 57.6
+          "Structural Impact": 55.9
         },
         {
           "Control Flow Branches": 21,
@@ -309247,8 +309247,8 @@
           "Structural Impact": 29.8
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "13.7%",
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "11.8%",
           "End Line": 1468,
           "Function Name": "EmitSkeletonMethodInExtension",
           "Has Header Comment": 0,
@@ -309259,7 +309259,7 @@
           "Lines of Code (LOC)": 57,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1412,
-          "Structural Impact": 14.2
+          "Structural Impact": 12.7
         },
         {
           "Control Flow Branches": 4,
@@ -309305,21 +309305,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 856,
           "Structural Impact": 10.1
-        },
-        {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "38.5%",
-          "End Line": 2375,
-          "Function Name": "VisitUnboundLambda",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 15,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2361,
-          "Structural Impact": 9.2
         },
         {
           "Control Flow Branches": 3,
@@ -309380,6 +309365,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 87,
           "Structural Impact": 7.4
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "23.1%",
+          "End Line": 2375,
+          "Function Name": "VisitUnboundLambda",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2361,
+          "Structural Impact": 6.4
         },
         {
           "Control Flow Branches": 3,
@@ -309909,8 +309909,8 @@
           "Structural Impact": 69.1
         },
         {
-          "Control Flow Branches": 21,
-          "Control Flow Ratio": "20.6%",
+          "Control Flow Branches": 19,
+          "Control Flow Ratio": "18.6%",
           "End Line": 420,
           "Function Name": "SetCurrentSolutionAsync",
           "Has Header Comment": 0,
@@ -309921,7 +309921,7 @@
           "Lines of Code (LOC)": 172,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 249,
-          "Structural Impact": 66.8
+          "Structural Impact": 61.5
         },
         {
           "Control Flow Branches": 10,
@@ -309939,8 +309939,8 @@
           "Structural Impact": 35.7
         },
         {
-          "Control Flow Branches": 18,
-          "Control Flow Ratio": "20.7%",
+          "Control Flow Branches": 17,
+          "Control Flow Ratio": "19.5%",
           "End Line": 1984,
           "Function Name": "ApplyProjectChanges",
           "Has Header Comment": 1,
@@ -309951,22 +309951,7 @@
           "Lines of Code (LOC)": 130,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1855,
-          "Structural Impact": 33.4
-        },
-        {
-          "Control Flow Branches": 8,
-          "Control Flow Ratio": "19.0%",
-          "End Line": 526,
-          "Function Name": "SetCurrentSolutionAsync",
-          "Has Header Comment": 1,
-          "Input Parameters": 7,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 61,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 466,
-          "Structural Impact": 28.5
+          "Structural Impact": 32.0
         },
         {
           "Control Flow Branches": 10,
@@ -309982,6 +309967,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1524,
           "Structural Impact": 23.6
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "14.3%",
+          "End Line": 526,
+          "Function Name": "SetCurrentSolutionAsync",
+          "Has Header Comment": 1,
+          "Input Parameters": 7,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 61,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 466,
+          "Structural Impact": 22.8
         },
         {
           "Control Flow Branches": 11,
@@ -310165,21 +310165,6 @@
         },
         {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "16.7%",
-          "End Line": 703,
-          "Function Name": "Dispose",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 21,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 683,
-          "Structural Impact": 5.3
-        },
-        {
-          "Control Flow Branches": 2,
           "Control Flow Ratio": "13.3%",
           "End Line": 198,
           "Function Name": "SetCurrentSolutionEx",
@@ -310252,6 +310237,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2385,
           "Structural Impact": 4.0
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "8.3%",
+          "End Line": 703,
+          "Function Name": "Dispose",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 683,
+          "Structural Impact": 3.9
         },
         {
           "Control Flow Branches": 1,
@@ -312226,8 +312226,8 @@
           "Structural Impact": 4.6
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 82,
           "Function Name": "Dispose",
           "Has Header Comment": 0,
@@ -312238,7 +312238,7 @@
           "Lines of Code (LOC)": 7,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 76,
-          "Structural Impact": 2.4
+          "Structural Impact": 1.4
         },
         {
           "Control Flow Branches": 0,
@@ -313318,8 +313318,8 @@
           "Structural Impact": 10.6
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "21.1%",
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "15.8%",
           "End Line": 420,
           "Function Name": "ComputeKeys",
           "Has Header Comment": 0,
@@ -313330,7 +313330,7 @@
           "Lines of Code (LOC)": 24,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 397,
-          "Structural Impact": 9.9
+          "Structural Impact": 8.1
         },
         {
           "Control Flow Branches": 3,
@@ -554006,8 +554006,8 @@
           "Structural Impact": 6.4
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "50.0%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
           "End Line": 210,
           "Function Name": "getConfig",
           "Has Header Comment": 1,
@@ -554018,7 +554018,7 @@
           "Lines of Code (LOC)": 6,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 205,
-          "Structural Impact": 6.0
+          "Structural Impact": 4.5
         },
         {
           "Control Flow Branches": 0,
@@ -554597,21 +554597,6 @@
       ],
       "php/guzzle/Middleware.php": [
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "26.7%",
-          "End Line": 150,
-          "Function Name": "tap",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 16,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 135,
-          "Structural Impact": 9.5
-        },
-        {
           "Control Flow Branches": 3,
           "Control Flow Ratio": "13.0%",
           "End Line": 224,
@@ -554627,19 +554612,19 @@
           "Structural Impact": 9.3
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "15.8%",
-          "End Line": 77,
-          "Function Name": "httpErrors",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "13.3%",
+          "End Line": 150,
+          "Function Name": "tap",
           "Has Header Comment": 1,
-          "Input Parameters": 1,
+          "Input Parameters": 2,
           "Is Documented": 1,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 20,
+          "Lines of Code (LOC)": 16,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 58,
-          "Structural Impact": 6.7
+          "Start Line": 135,
+          "Structural Impact": 6.0
         },
         {
           "Control Flow Branches": 2,
@@ -554658,6 +554643,21 @@
         },
         {
           "Control Flow Branches": 2,
+          "Control Flow Ratio": "10.5%",
+          "End Line": 77,
+          "Function Name": "httpErrors",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 58,
+          "Structural Impact": 5.2
+        },
+        {
+          "Control Flow Branches": 2,
           "Control Flow Ratio": "9.5%",
           "End Line": 48,
           "Function Name": "cookies",
@@ -554672,8 +554672,8 @@
           "Structural Impact": 4.2
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 184,
           "Function Name": "retry",
           "Has Header Comment": 1,
@@ -554684,7 +554684,7 @@
           "Lines of Code (LOC)": 6,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 179,
-          "Structural Impact": 3.8
+          "Structural Impact": 2.0
         },
         {
           "Control Flow Branches": 0,
@@ -554811,8 +554811,8 @@
       ],
       "php/guzzle/RequestException.php": [
         {
-          "Control Flow Branches": 9,
-          "Control Flow Ratio": "21.4%",
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "14.3%",
           "End Line": 112,
           "Function Name": "create",
           "Has Header Comment": 1,
@@ -554823,11 +554823,11 @@
           "Lines of Code (LOC)": 50,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 63,
-          "Structural Impact": 27.0
+          "Structural Impact": 19.6
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "23.1%",
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "7.7%",
           "End Line": 44,
           "Function Name": "__construct",
           "Has Header Comment": 0,
@@ -554838,7 +554838,7 @@
           "Lines of Code (LOC)": 14,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 31,
-          "Structural Impact": 10.5
+          "Structural Impact": 5.6
         },
         {
           "Control Flow Branches": 1,
@@ -554856,21 +554856,6 @@
           "Structural Impact": 3.7
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 128,
-          "Function Name": "getResponse",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 125,
-          "Structural Impact": 2.2
-        },
-        {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
           "End Line": 120,
@@ -554883,6 +554868,21 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 117,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 128,
+          "Function Name": "getResponse",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 125,
           "Structural Impact": 1.2
         },
         {
@@ -555024,36 +555024,6 @@
         },
         {
           "Control Flow Branches": 4,
-          "Control Flow Ratio": "10.3%",
-          "End Line": 158,
-          "Function Name": "createResponse",
-          "Has Header Comment": 1,
-          "Input Parameters": 4,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 49,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 110,
-          "Structural Impact": 13.6
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "33.3%",
-          "End Line": 105,
-          "Function Name": "invokeStats",
-          "Has Header Comment": 0,
-          "Input Parameters": 5,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 12,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 94,
-          "Structural Impact": 12.8
-        },
-        {
-          "Control Flow Branches": 4,
           "Control Flow Ratio": "21.1%",
           "End Line": 540,
           "Function Name": "add_verify",
@@ -555066,6 +555036,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 519,
           "Structural Impact": 12.3
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "7.7%",
+          "End Line": 158,
+          "Function Name": "createResponse",
+          "Has Header Comment": 1,
+          "Input Parameters": 4,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 49,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 110,
+          "Structural Impact": 11.4
         },
         {
           "Control Flow Branches": 4,
@@ -555174,6 +555159,21 @@
         },
         {
           "Control Flow Branches": 1,
+          "Control Flow Ratio": "8.3%",
+          "End Line": 105,
+          "Function Name": "invokeStats",
+          "Has Header Comment": 0,
+          "Input Parameters": 5,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 94,
+          "Structural Impact": 5.5
+        },
+        {
+          "Control Flow Branches": 1,
           "Control Flow Ratio": "9.1%",
           "End Line": 574,
           "Function Name": "add_progress",
@@ -555250,21 +555250,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 621,
           "Structural Impact": 9.1
-        },
-        {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 246,
-          "Function Name": "configure",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 13,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 234,
-          "Structural Impact": 6.3
         },
         {
           "Control Flow Branches": 3,
@@ -555355,6 +555340,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1002,
           "Structural Impact": 5.0
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "16.7%",
+          "End Line": 246,
+          "Function Name": "configure",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 234,
+          "Structural Impact": 4.9
         },
         {
           "Control Flow Branches": 2,
@@ -556981,21 +556981,6 @@
         {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "16.7%",
-          "End Line": 854,
-          "Function Name": "anonymousComponentPath",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 14,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 841,
-          "Structural Impact": 5.9
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "16.7%",
           "End Line": 935,
           "Function Name": "aliasComponent",
           "Has Header Comment": 1,
@@ -557022,21 +557007,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 956,
           "Structural Impact": 5.7
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 871,
-          "Function Name": "anonymousComponentNamespace",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 9,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 863,
-          "Structural Impact": 5.6
         },
         {
           "Control Flow Branches": 1,
@@ -557097,6 +557067,36 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 226,
           "Structural Impact": 4.7
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "8.3%",
+          "End Line": 854,
+          "Function Name": "anonymousComponentPath",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 841,
+          "Structural Impact": 4.2
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 871,
+          "Function Name": "anonymousComponentNamespace",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 863,
+          "Structural Impact": 3.9
         },
         {
           "Control Flow Branches": 1,
@@ -558092,21 +558092,6 @@
         },
         {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "28.6%",
-          "End Line": 431,
-          "Function Name": "filter",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 8,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 424,
-          "Structural Impact": 4.6
-        },
-        {
-          "Control Flow Branches": 2,
           "Control Flow Ratio": "40.0%",
           "End Line": 609,
           "Function Name": "has",
@@ -558182,36 +558167,6 @@
         },
         {
           "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 445,
-          "Function Name": "first",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 442,
-          "Structural Impact": 3.7
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 803,
-          "Function Name": "last",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 800,
-          "Structural Impact": 3.7
-        },
-        {
-          "Control Flow Branches": 1,
           "Control Flow Ratio": "12.5%",
           "End Line": 919,
           "Function Name": "multiply",
@@ -558253,6 +558208,21 @@
           "Lines of Code (LOC)": 8,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 388,
+          "Structural Impact": 3.2
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "14.3%",
+          "End Line": 431,
+          "Function Name": "filter",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 424,
           "Structural Impact": 3.2
         },
         {
@@ -558314,36 +558284,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1766,
           "Structural Impact": 3.2
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 736,
-          "Function Name": "containsOneItem",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 733,
-          "Structural Impact": 3.0
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 749,
-          "Function Name": "containsManyItems",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 746,
-          "Structural Impact": 3.0
         },
         {
           "Control Flow Branches": 0,
@@ -558453,6 +558393,21 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 445,
+          "Function Name": "first",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 442,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 671,
           "Function Name": "intersectUsing",
           "Has Header Comment": 1,
@@ -558478,6 +558433,21 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 691,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 803,
+          "Function Name": "last",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 800,
           "Structural Impact": 1.9
         },
         {
@@ -558823,6 +558793,36 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 679,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 736,
+          "Function Name": "containsOneItem",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 733,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 749,
+          "Function Name": "containsManyItems",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 746,
           "Structural Impact": 1.6
         },
         {
@@ -559323,21 +559323,6 @@
           "Structural Impact": 18.1
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "33.3%",
-          "End Line": 1354,
-          "Function Name": "resolveClass",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 32,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1323,
-          "Structural Impact": 15.5
-        },
-        {
           "Control Flow Branches": 8,
           "Control Flow Ratio": "33.3%",
           "End Line": 1252,
@@ -559366,6 +559351,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 358,
           "Structural Impact": 13.8
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "28.6%",
+          "End Line": 1354,
+          "Function Name": "resolveClass",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 32,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1323,
+          "Structural Impact": 13.7
         },
         {
           "Control Flow Branches": 7,
@@ -559398,8 +559398,8 @@
           "Structural Impact": 11.8
         },
         {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "26.1%",
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "21.7%",
           "End Line": 334,
           "Function Name": "getScopedTyped",
           "Has Header Comment": 1,
@@ -559410,52 +559410,7 @@
           "Lines of Code (LOC)": 28,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 307,
-          "Structural Impact": 11.3
-        },
-        {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "45.5%",
-          "End Line": 1450,
-          "Function Name": "beforeResolving",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 12,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1439,
-          "Structural Impact": 11.0
-        },
-        {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "45.5%",
-          "End Line": 1469,
-          "Function Name": "resolving",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 12,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1458,
-          "Structural Impact": 11.0
-        },
-        {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "45.5%",
-          "End Line": 1488,
-          "Function Name": "afterResolving",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 12,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1477,
-          "Structural Impact": 11.0
+          "Structural Impact": 9.9
         },
         {
           "Control Flow Branches": 4,
@@ -559530,6 +559485,51 @@
           "Lines of Code (LOC)": 16,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 975,
+          "Structural Impact": 9.3
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "36.4%",
+          "End Line": 1450,
+          "Function Name": "beforeResolving",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1439,
+          "Structural Impact": 9.3
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "36.4%",
+          "End Line": 1469,
+          "Function Name": "resolving",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1458,
+          "Structural Impact": 9.3
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "36.4%",
+          "End Line": 1488,
+          "Function Name": "afterResolving",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1477,
           "Structural Impact": 9.3
         },
         {
@@ -560058,36 +560058,6 @@
           "Structural Impact": 3.0
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 1741,
-          "Function Name": "resolveEnvironmentUsing",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1738,
-          "Structural Impact": 3.0
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 1791,
-          "Function Name": "setInstance",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1788,
-          "Structural Impact": 3.0
-        },
-        {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
           "End Line": 733,
@@ -560495,6 +560465,21 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 1741,
+          "Function Name": "resolveEnvironmentUsing",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1738,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 1771,
           "Function Name": "flush",
           "Has Header Comment": 1,
@@ -560505,6 +560490,21 @@
           "Lines of Code (LOC)": 11,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1761,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 1791,
+          "Function Name": "setInstance",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1788,
           "Structural Impact": 1.6
         },
         {
@@ -560933,21 +560933,6 @@
           "Structural Impact": 19.6
         },
         {
-          "Control Flow Branches": 8,
-          "Control Flow Ratio": "40.0%",
-          "End Line": 2682,
-          "Function Name": "resolveClassAttribute",
-          "Has Header Comment": 1,
-          "Input Parameters": 3,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 28,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
-          "Start Line": 2655,
-          "Structural Impact": 19.4
-        },
-        {
           "Control Flow Branches": 10,
           "Control Flow Ratio": "30.3%",
           "End Line": 720,
@@ -560961,6 +560946,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 4,
           "Start Line": 680,
           "Structural Impact": 17.6
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "30.0%",
+          "End Line": 2682,
+          "Function Name": "resolveClassAttribute",
+          "Has Header Comment": 1,
+          "Input Parameters": 3,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 28,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
+          "Start Line": 2655,
+          "Structural Impact": 15.4
         },
         {
           "Control Flow Branches": 5,
@@ -561248,21 +561248,6 @@
           "Structural Impact": 5.7
         },
         {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "11.1%",
-          "End Line": 2131,
-          "Function Name": "replicate",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 22,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2110,
-          "Structural Impact": 5.3
-        },
-        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "20.0%",
           "End Line": 1956,
@@ -561444,6 +561429,21 @@
         },
         {
           "Control Flow Branches": 1,
+          "Control Flow Ratio": "5.6%",
+          "End Line": 2131,
+          "Function Name": "replicate",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 22,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2110,
+          "Structural Impact": 3.9
+        },
+        {
+          "Control Flow Branches": 1,
           "Control Flow Ratio": "14.3%",
           "End Line": 2826,
           "Function Name": "__callStatic",
@@ -561606,66 +561606,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 1964,
           "Structural Impact": 3.1
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 605,
-          "Function Name": "handleLazyLoadingViolationUsing",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 602,
-          "Structural Impact": 3.0
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 627,
-          "Function Name": "handleDiscardedAttributeViolationUsing",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 624,
-          "Structural Impact": 3.0
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 649,
-          "Function Name": "handleMissingAttributeViolationUsing",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 646,
-          "Structural Impact": 3.0
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 2142,
-          "Function Name": "replicateQuietly",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2139,
-          "Structural Impact": 3.0
         },
         {
           "Control Flow Branches": 0,
@@ -562495,6 +562435,21 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 605,
+          "Function Name": "handleLazyLoadingViolationUsing",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 602,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 616,
           "Function Name": "preventSilentlyDiscardingAttributes",
           "Has Header Comment": 1,
@@ -562510,6 +562465,21 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 627,
+          "Function Name": "handleDiscardedAttributeViolationUsing",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 624,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 638,
           "Function Name": "preventAccessingMissingAttributes",
           "Has Header Comment": 1,
@@ -562520,6 +562490,21 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 635,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 649,
+          "Function Name": "handleMissingAttributeViolationUsing",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 646,
           "Structural Impact": 1.6
         },
         {
@@ -562640,6 +562625,21 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2043,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 2142,
+          "Function Name": "replicateQuietly",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2139,
           "Structural Impact": 1.6
         },
         {
@@ -563576,21 +563576,6 @@
         },
         {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "33.3%",
-          "End Line": 149,
-          "Function Name": "__construct",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 144,
-          "Structural Impact": 5.5
-        },
-        {
-          "Control Flow Branches": 2,
           "Control Flow Ratio": "16.7%",
           "End Line": 633,
           "Function Name": "convertToControllerAction",
@@ -563711,18 +563696,18 @@
         },
         {
           "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 1188,
-          "Function Name": "model",
+          "Control Flow Ratio": "16.7%",
+          "End Line": 149,
+          "Function Name": "__construct",
           "Has Header Comment": 1,
-          "Input Parameters": 3,
+          "Input Parameters": 2,
           "Is Documented": 1,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
+          "Lines of Code (LOC)": 6,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1185,
-          "Structural Impact": 4.2
+          "Start Line": 144,
+          "Structural Impact": 3.8
         },
         {
           "Control Flow Branches": 1,
@@ -564022,6 +564007,21 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 1010,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 1188,
+          "Function Name": "model",
+          "Has Header Comment": 1,
+          "Input Parameters": 3,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1185,
           "Structural Impact": 2.2
         },
         {
@@ -565626,21 +565626,6 @@
           "Structural Impact": 16.3
         },
         {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "21.7%",
-          "End Line": 215,
-          "Function Name": "__construct",
-          "Has Header Comment": 1,
-          "Input Parameters": 5,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 25,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
-          "Start Line": 191,
-          "Structural Impact": 15.9
-        },
-        {
           "Control Flow Branches": 6,
           "Control Flow Ratio": "35.3%",
           "End Line": 383,
@@ -565654,6 +565639,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 367,
           "Structural Impact": 13.0
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "13.0%",
+          "End Line": 215,
+          "Function Name": "__construct",
+          "Has Header Comment": 1,
+          "Input Parameters": 5,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 25,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 191,
+          "Structural Impact": 11.0
         },
         {
           "Control Flow Branches": 6,
@@ -566515,8 +566515,8 @@
       ],
       "php/magento2/Http.php": [
         {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "9.5%",
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "4.8%",
           "End Line": 101,
           "Function Name": "__construct",
           "Has Header Comment": 1,
@@ -566527,7 +566527,7 @@
           "Lines of Code (LOC)": 21,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 81,
-          "Structural Impact": 10.5
+          "Structural Impact": 7.4
         },
         {
           "Control Flow Branches": 5,
@@ -566940,21 +566940,6 @@
           "Structural Impact": 17.1
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "13.3%",
-          "End Line": 346,
-          "Function Name": "__construct",
-          "Has Header Comment": 1,
-          "Input Parameters": 7,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 36,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 311,
-          "Structural Impact": 15.9
-        },
-        {
           "Control Flow Branches": 7,
           "Control Flow Ratio": "22.6%",
           "End Line": 1815,
@@ -567178,6 +567163,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1033,
           "Structural Impact": 11.1
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "6.7%",
+          "End Line": 346,
+          "Function Name": "__construct",
+          "Has Header Comment": 1,
+          "Input Parameters": 7,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 36,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 311,
+          "Structural Impact": 10.3
         },
         {
           "Control Flow Branches": 4,
@@ -568852,21 +568852,6 @@
       "php/symfony/Application.php": [
         {
           "Control Flow Branches": 31,
-          "Control Flow Ratio": "41.3%",
-          "End Line": 275,
-          "Function Name": "run",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 90,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
-          "Start Line": 186,
-          "Structural Impact": 59.9
-        },
-        {
-          "Control Flow Branches": 31,
           "Control Flow Ratio": "53.4%",
           "End Line": 997,
           "Function Name": "doRenderThrowable",
@@ -568879,6 +568864,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 3,
           "Start Line": 927,
           "Structural Impact": 59.0
+        },
+        {
+          "Control Flow Branches": 29,
+          "Control Flow Ratio": "38.7%",
+          "End Line": 275,
+          "Function Name": "run",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 90,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
+          "Start Line": 186,
+          "Structural Impact": 56.5
         },
         {
           "Control Flow Branches": 24,
@@ -568956,21 +568956,6 @@
           "Structural Impact": 33.2
         },
         {
-          "Control Flow Branches": 13,
-          "Control Flow Ratio": "43.3%",
-          "End Line": 895,
-          "Function Name": "all",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 36,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 860,
-          "Structural Impact": 21.6
-        },
-        {
           "Control Flow Branches": 10,
           "Control Flow Ratio": "35.7%",
           "End Line": 459,
@@ -568984,6 +568969,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 427,
           "Structural Impact": 20.7
+        },
+        {
+          "Control Flow Branches": 12,
+          "Control Flow Ratio": "40.0%",
+          "End Line": 895,
+          "Function Name": "all",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 36,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 860,
+          "Structural Impact": 20.2
         },
         {
           "Control Flow Branches": 13,
@@ -569031,8 +569031,8 @@
           "Structural Impact": 12.9
         },
         {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "26.1%",
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "21.7%",
           "End Line": 623,
           "Function Name": "addCommand",
           "Has Header Comment": 1,
@@ -569043,7 +569043,7 @@
           "Lines of Code (LOC)": 33,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 591,
-          "Structural Impact": 11.5
+          "Structural Impact": 10.1
         },
         {
           "Control Flow Branches": 7,
@@ -569062,21 +569062,6 @@
         },
         {
           "Control Flow Branches": 3,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 108,
-          "Function Name": "__construct",
-          "Has Header Comment": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 12,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 97,
-          "Structural Impact": 8.6
-        },
-        {
-          "Control Flow Branches": 3,
           "Control Flow Ratio": "16.7%",
           "End Line": 655,
           "Function Name": "get",
@@ -569089,6 +569074,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 630,
           "Structural Impact": 7.0
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "16.7%",
+          "End Line": 108,
+          "Function Name": "__construct",
+          "Has Header Comment": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 97,
+          "Structural Impact": 6.6
         },
         {
           "Control Flow Branches": 3,
@@ -569104,21 +569104,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1354,
           "Structural Impact": 6.5
-        },
-        {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "60.0%",
-          "End Line": 665,
-          "Function Name": "has",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 660,
-          "Structural Impact": 6.0
         },
         {
           "Control Flow Branches": 4,
@@ -569137,21 +569122,6 @@
         },
         {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "40.0%",
-          "End Line": 1236,
-          "Function Name": "extractNamespace",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1231,
-          "Structural Impact": 5.5
-        },
-        {
-          "Control Flow Branches": 2,
           "Control Flow Ratio": "18.2%",
           "End Line": 913,
           "Function Name": "getAbbreviations",
@@ -569167,18 +569137,18 @@
         },
         {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "50.0%",
-          "End Line": 1176,
-          "Function Name": "getCommandName",
+          "Control Flow Ratio": "40.0%",
+          "End Line": 665,
+          "Function Name": "has",
           "Has Header Comment": 1,
           "Input Parameters": 1,
           "Is Documented": 1,
-          "Is Public": 0,
+          "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
+          "Lines of Code (LOC)": 6,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1173,
-          "Structural Impact": 4.4
+          "Start Line": 660,
+          "Structural Impact": 4.5
         },
         {
           "Control Flow Branches": 1,
@@ -569211,6 +569181,21 @@
           "Structural Impact": 4.0
         },
         {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "20.0%",
+          "End Line": 1236,
+          "Function Name": "extractNamespace",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1231,
+          "Structural Impact": 3.8
+        },
+        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "18.2%",
           "End Line": 1383,
@@ -569241,36 +569226,6 @@
           "Structural Impact": 3.5
         },
         {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "33.3%",
-          "End Line": 390,
-          "Function Name": "reset",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 385,
-          "Structural Impact": 3.3
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "20.0%",
-          "End Line": 162,
-          "Function Name": "setAlarmInterval",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 5,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 158,
-          "Structural Impact": 3.1
-        },
-        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "16.7%",
           "End Line": 583,
@@ -569284,6 +569239,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 578,
           "Structural Impact": 3.1
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "25.0%",
+          "End Line": 1176,
+          "Function Name": "getCommandName",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1173,
+          "Structural Impact": 3.0
         },
         {
           "Control Flow Branches": 1,
@@ -569317,48 +569287,18 @@
         },
         {
           "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 121,
-          "Function Name": "getDispatcher",
+          "Control Flow Ratio": "16.7%",
+          "End Line": 390,
+          "Function Name": "reset",
           "Has Header Comment": 0,
           "Input Parameters": 0,
           "Is Documented": 0,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
+          "Lines of Code (LOC)": 6,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 118,
-          "Structural Impact": 2.2
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 134,
-          "Function Name": "getArgumentResolver",
-          "Has Header Comment": 0,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 131,
-          "Structural Impact": 2.2
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 170,
-          "Function Name": "getAlarmInterval",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 167,
-          "Structural Impact": 2.2
+          "Start Line": 385,
+          "Structural Impact": 2.3
         },
         {
           "Control Flow Branches": 1,
@@ -569374,6 +569314,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 400,
           "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 162,
+          "Function Name": "setAlarmInterval",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 158,
+          "Structural Impact": 1.7
         },
         {
           "Control Flow Branches": 0,
@@ -569603,6 +569558,51 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 121,
+          "Function Name": "getDispatcher",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 118,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 134,
+          "Function Name": "getArgumentResolver",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 131,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 170,
+          "Function Name": "getAlarmInterval",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 167,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 467,
           "Function Name": "getHelp",
           "Has Header Comment": 1,
@@ -569708,8 +569708,8 @@
       ],
       "php/symfony/ContainerBuilder.php": [
         {
-          "Control Flow Branches": 70,
-          "Control Flow Ratio": "54.7%",
+          "Control Flow Branches": 69,
+          "Control Flow Ratio": "53.9%",
           "End Line": 1246,
           "Function Name": "createService",
           "Has Header Comment": 1,
@@ -569720,7 +569720,7 @@
           "Lines of Code (LOC)": 163,
           "Metaprogramming (Macros, Reflection, goto) Hits": 3,
           "Start Line": 1084,
-          "Structural Impact": 182.1
+          "Structural Impact": 179.6
         },
         {
           "Control Flow Branches": 26,
@@ -569738,8 +569738,8 @@
           "Structural Impact": 57.2
         },
         {
-          "Control Flow Branches": 23,
-          "Control Flow Ratio": "46.0%",
+          "Control Flow Branches": 22,
+          "Control Flow Ratio": "44.0%",
           "End Line": 1577,
           "Function Name": "resolveEnvPlaceholders",
           "Has Header Comment": 1,
@@ -569750,7 +569750,7 @@
           "Lines of Code (LOC)": 57,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1521,
-          "Structural Impact": 50.9
+          "Structural Impact": 48.9
         },
         {
           "Control Flow Branches": 28,
@@ -569768,21 +569768,6 @@
           "Structural Impact": 44.7
         },
         {
-          "Control Flow Branches": 16,
-          "Control Flow Ratio": "31.4%",
-          "End Line": 634,
-          "Function Name": "doGet",
-          "Has Header Comment": 0,
-          "Input Parameters": 4,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 59,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 576,
-          "Structural Impact": 41.0
-        },
-        {
           "Control Flow Branches": 25,
           "Control Flow Ratio": "40.3%",
           "End Line": 728,
@@ -569798,8 +569783,23 @@
           "Structural Impact": 40.4
         },
         {
-          "Control Flow Branches": 17,
-          "Control Flow Ratio": "47.2%",
+          "Control Flow Branches": 15,
+          "Control Flow Ratio": "29.4%",
+          "End Line": 634,
+          "Function Name": "doGet",
+          "Has Header Comment": 0,
+          "Input Parameters": 4,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 59,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 576,
+          "Structural Impact": 38.7
+        },
+        {
+          "Control Flow Branches": 15,
+          "Control Flow Ratio": "41.7%",
           "End Line": 429,
           "Function Name": "getReflectionClass",
           "Has Header Comment": 1,
@@ -569810,7 +569810,7 @@
           "Lines of Code (LOC)": 42,
           "Metaprogramming (Macros, Reflection, goto) Hits": 5,
           "Start Line": 388,
-          "Structural Impact": 33.3
+          "Structural Impact": 29.8
         },
         {
           "Control Flow Branches": 12,
@@ -569858,36 +569858,6 @@
           "Structural Impact": 19.7
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "46.7%",
-          "End Line": 1491,
-          "Function Name": "registerAliasForArgument",
-          "Has Header Comment": 1,
-          "Input Parameters": 4,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 19,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1473,
-          "Structural Impact": 18.8
-        },
-        {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "58.3%",
-          "End Line": 1781,
-          "Function Name": "shareService",
-          "Has Header Comment": 0,
-          "Input Parameters": 4,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 13,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1769,
-          "Structural Impact": 18.5
-        },
-        {
           "Control Flow Branches": 8,
           "Control Flow Ratio": "38.1%",
           "End Line": 465,
@@ -569918,6 +569888,21 @@
           "Structural Impact": 16.7
         },
         {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 1781,
+          "Function Name": "shareService",
+          "Has Header Comment": 0,
+          "Input Parameters": 4,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1769,
+          "Structural Impact": 16.3
+        },
+        {
           "Control Flow Branches": 9,
           "Control Flow Ratio": "42.9%",
           "End Line": 1821,
@@ -569931,6 +569916,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1795,
           "Structural Impact": 15.5
+        },
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 1491,
+          "Function Name": "registerAliasForArgument",
+          "Has Header Comment": 1,
+          "Input Parameters": 4,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1473,
+          "Structural Impact": 14.4
         },
         {
           "Control Flow Branches": 5,
@@ -570009,36 +570009,6 @@
         },
         {
           "Control Flow Branches": 4,
-          "Control Flow Ratio": "50.0%",
-          "End Line": 539,
-          "Function Name": "set",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 11,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 529,
-          "Structural Impact": 9.2
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "57.1%",
-          "End Line": 574,
-          "Function Name": "get",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 8,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 567,
-          "Structural Impact": 9.1
-        },
-        {
-          "Control Flow Branches": 4,
           "Control Flow Ratio": "33.3%",
           "End Line": 1690,
           "Function Name": "getServiceConditionals",
@@ -570069,18 +570039,33 @@
         },
         {
           "Control Flow Branches": 3,
-          "Control Flow Ratio": "33.3%",
-          "End Line": 489,
-          "Function Name": "loadFromExtension",
+          "Control Flow Ratio": "37.5%",
+          "End Line": 539,
+          "Function Name": "set",
           "Has Header Comment": 1,
           "Input Parameters": 2,
           "Is Documented": 1,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 12,
+          "Lines of Code (LOC)": 11,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 478,
+          "Start Line": 529,
           "Structural Impact": 7.5
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "42.9%",
+          "End Line": 574,
+          "Function Name": "get",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 567,
+          "Structural Impact": 7.3
         },
         {
           "Control Flow Branches": 3,
@@ -570126,6 +570111,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 909,
           "Structural Impact": 6.1
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "22.2%",
+          "End Line": 489,
+          "Function Name": "loadFromExtension",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 478,
+          "Structural Impact": 5.8
         },
         {
           "Control Flow Branches": 2,
@@ -570248,36 +570248,6 @@
           "Structural Impact": 3.9
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 953,
-          "Function Name": "register",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 950,
-          "Structural Impact": 3.7
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 973,
-          "Function Name": "autowire",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 970,
-          "Structural Impact": 3.7
-        },
-        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "20.0%",
           "End Line": 1793,
@@ -570306,21 +570276,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 335,
           "Structural Impact": 3.3
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "16.7%",
-          "End Line": 166,
-          "Function Name": "__construct",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 7,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
-          "Start Line": 160,
-          "Structural Impact": 3.2
         },
         {
           "Control Flow Branches": 1,
@@ -570475,6 +570430,21 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 953,
+          "Function Name": "register",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 950,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 962,
           "Function Name": "registerChild",
           "Has Header Comment": 1,
@@ -570485,6 +570455,21 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 959,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 973,
+          "Function Name": "autowire",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 970,
           "Structural Impact": 1.9
         },
         {
@@ -570516,6 +570501,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1601,
           "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 166,
+          "Function Name": "__construct",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 160,
+          "Structural Impact": 1.8
         },
         {
           "Control Flow Branches": 0,
@@ -570880,8 +570880,8 @@
           "Structural Impact": 34.3
         },
         {
-          "Control Flow Branches": 18,
-          "Control Flow Ratio": "81.8%",
+          "Control Flow Branches": 17,
+          "Control Flow Ratio": "77.3%",
           "End Line": 109,
           "Function Name": "getListenerPriority",
           "Has Header Comment": 0,
@@ -570892,7 +570892,7 @@
           "Lines of Code (LOC)": 25,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 85,
-          "Structural Impact": 34.2
+          "Structural Impact": 32.4
         },
         {
           "Control Flow Branches": 10,
@@ -570910,8 +570910,8 @@
           "Structural Impact": 16.8
         },
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "53.8%",
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "46.2%",
           "End Line": 60,
           "Function Name": "dispatch",
           "Has Header Comment": 0,
@@ -570922,7 +570922,7 @@
           "Lines of Code (LOC)": 16,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 45,
-          "Structural Impact": 14.7
+          "Structural Impact": 12.9
         },
         {
           "Control Flow Branches": 7,
@@ -570955,21 +570955,6 @@
           "Structural Impact": 12.0
         },
         {
-          "Control Flow Branches": 6,
-          "Control Flow Ratio": "33.3%",
-          "End Line": 83,
-          "Function Name": "getListeners",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 22,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 62,
-          "Structural Impact": 11.0
-        },
-        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "40.0%",
           "End Line": 208,
@@ -571000,8 +570985,23 @@
           "Structural Impact": 10.5
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "33.3%",
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "27.8%",
+          "End Line": 83,
+          "Function Name": "getListeners",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 22,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 62,
+          "Structural Impact": 9.6
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "25.0%",
           "End Line": 124,
           "Function Name": "hasListeners",
           "Has Header Comment": 0,
@@ -571012,7 +571012,7 @@
           "Lines of Code (LOC)": 14,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 111,
-          "Structural Impact": 7.8
+          "Structural Impact": 6.4
         },
         {
           "Control Flow Branches": 1,
@@ -571047,8 +571047,8 @@
       ],
       "php/symfony/HttpKernel.php": [
         {
-          "Control Flow Branches": 10,
-          "Control Flow Ratio": "37.0%",
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "33.3%",
           "End Line": 280,
           "Function Name": "handleThrowable",
           "Has Header Comment": 1,
@@ -571059,22 +571059,7 @@
           "Lines of Code (LOC)": 38,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 243,
-          "Structural Impact": 26.5
-        },
-        {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "19.4%",
-          "End Line": 210,
-          "Function Name": "handleRaw",
-          "Has Header Comment": 1,
-          "Input Parameters": 3,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 53,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 158,
-          "Structural Impact": 18.6
+          "Structural Impact": 24.3
         },
         {
           "Control Flow Branches": 10,
@@ -571093,6 +571078,21 @@
         },
         {
           "Control Flow Branches": 6,
+          "Control Flow Ratio": "16.7%",
+          "End Line": 210,
+          "Function Name": "handleRaw",
+          "Has Header Comment": 1,
+          "Input Parameters": 3,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 53,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 158,
+          "Structural Impact": 16.6
+        },
+        {
+          "Control Flow Branches": 6,
           "Control Flow Ratio": "17.6%",
           "End Line": 111,
           "Function Name": "handle",
@@ -571108,22 +571108,7 @@
         },
         {
           "Control Flow Branches": 4,
-          "Control Flow Ratio": "40.0%",
-          "End Line": 70,
-          "Function Name": "__construct",
-          "Has Header Comment": 0,
-          "Input Parameters": 5,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 10,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 61,
-          "Structural Impact": 12.7
-        },
-        {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "26.3%",
+          "Control Flow Ratio": "21.1%",
           "End Line": 148,
           "Function Name": "terminateWithException",
           "Has Header Comment": 0,
@@ -571134,11 +571119,26 @@
           "Lines of Code (LOC)": 23,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 126,
-          "Structural Impact": 11.5
+          "Structural Impact": 9.8
         },
         {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "14.3%",
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "20.0%",
+          "End Line": 70,
+          "Function Name": "__construct",
+          "Has Header Comment": 0,
+          "Input Parameters": 5,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 61,
+          "Structural Impact": 7.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 226,
           "Function Name": "filterResponse",
           "Has Header Comment": 1,
@@ -571149,22 +571149,7 @@
           "Lines of Code (LOC)": 10,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 217,
-          "Structural Impact": 5.0
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 238,
-          "Function Name": "finishRequest",
-          "Has Header Comment": 1,
-          "Input Parameters": 3,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 235,
-          "Structural Impact": 4.2
+          "Structural Impact": 2.7
         },
         {
           "Control Flow Branches": 0,
@@ -571179,6 +571164,21 @@
           "Lines of Code (LOC)": 9,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 113,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 238,
+          "Function Name": "finishRequest",
+          "Has Header Comment": 1,
+          "Input Parameters": 3,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 235,
           "Structural Impact": 2.2
         }
       ],
@@ -571381,8 +571381,8 @@
           "Structural Impact": 147.7
         },
         {
-          "Control Flow Branches": 24,
-          "Control Flow Ratio": "51.1%",
+          "Control Flow Branches": 23,
+          "Control Flow Ratio": "48.9%",
           "End Line": 2190,
           "Function Name": "getTrustedValues",
           "Has Header Comment": 1,
@@ -571393,26 +571393,11 @@
           "Lines of Code (LOC)": 56,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2135,
-          "Structural Impact": 46.1
+          "Structural Impact": 44.4
         },
         {
-          "Control Flow Branches": 15,
-          "Control Flow Ratio": "37.5%",
-          "End Line": 550,
-          "Function Name": "duplicate",
-          "Has Header Comment": 1,
-          "Input Parameters": 6,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 43,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 508,
-          "Structural Impact": 44.5
-        },
-        {
-          "Control Flow Branches": 20,
-          "Control Flow Ratio": "47.6%",
+          "Control Flow Branches": 18,
+          "Control Flow Ratio": "42.9%",
           "End Line": 1387,
           "Function Name": "getFormat",
           "Has Header Comment": 1,
@@ -571423,7 +571408,22 @@
           "Lines of Code (LOC)": 50,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1338,
-          "Structural Impact": 38.9
+          "Structural Impact": 35.4
+        },
+        {
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "22.5%",
+          "End Line": 550,
+          "Function Name": "duplicate",
+          "Has Header Comment": 1,
+          "Input Parameters": 6,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 43,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 508,
+          "Structural Impact": 28.6
         },
         {
           "Control Flow Branches": 21,
@@ -571516,36 +571516,6 @@
           "Structural Impact": 13.9
         },
         {
-          "Control Flow Branches": 8,
-          "Control Flow Ratio": "40.0%",
-          "End Line": 1702,
-          "Function Name": "getPreferredLanguage",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 24,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1679,
-          "Structural Impact": 13.9
-        },
-        {
-          "Control Flow Branches": 8,
-          "Control Flow Ratio": "53.3%",
-          "End Line": 1672,
-          "Function Name": "getPreferredFormat",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 18,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1655,
-          "Structural Impact": 13.6
-        },
-        {
           "Control Flow Branches": 10,
           "Control Flow Ratio": "52.6%",
           "End Line": 988,
@@ -571577,21 +571547,6 @@
         },
         {
           "Control Flow Branches": 5,
-          "Control Flow Ratio": "33.3%",
-          "End Line": 2102,
-          "Function Name": "getUrlencodedPrefix",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 20,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2083,
-          "Structural Impact": 11.4
-        },
-        {
-          "Control Flow Branches": 5,
           "Control Flow Ratio": "29.4%",
           "End Line": 655,
           "Function Name": "setTrustedProxies",
@@ -571604,6 +571559,51 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 637,
           "Structural Impact": 11.3
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "30.0%",
+          "End Line": 1702,
+          "Function Name": "getPreferredLanguage",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1679,
+          "Structural Impact": 11.1
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "40.0%",
+          "End Line": 1672,
+          "Function Name": "getPreferredFormat",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1655,
+          "Structural Impact": 10.8
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "26.7%",
+          "End Line": 2102,
+          "Function Name": "getUrlencodedPrefix",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2083,
+          "Structural Impact": 9.7
         },
         {
           "Control Flow Branches": 7,
@@ -571666,21 +571666,6 @@
           "Structural Impact": 8.1
         },
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "80.0%",
-          "End Line": 1419,
-          "Function Name": "getRequestFormat",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1414,
-          "Structural Impact": 7.4
-        },
-        {
           "Control Flow Branches": 3,
           "Control Flow Ratio": "30.0%",
           "End Line": 2263,
@@ -571696,51 +571681,6 @@
           "Structural Impact": 6.3
         },
         {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "33.3%",
-          "End Line": 717,
-          "Function Name": "normalizeQueryString",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 11,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 707,
-          "Structural Impact": 6.2
-        },
-        {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "42.9%",
-          "End Line": 759,
-          "Function Name": "setAllowedHttpMethodOverride",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 8,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 752,
-          "Structural Impact": 6.1
-        },
-        {
-          "Control Flow Branches": 3,
-          "Control Flow Ratio": "42.9%",
-          "End Line": 1307,
-          "Function Name": "getMimeType",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 8,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1300,
-          "Structural Impact": 6.1
-        },
-        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "23.5%",
           "End Line": 2007,
@@ -571754,21 +571694,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1988,
           "Structural Impact": 6.0
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "40.0%",
-          "End Line": 1533,
-          "Function Name": "getProtocolVersion",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 12,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1522,
-          "Structural Impact": 5.6
         },
         {
           "Control Flow Branches": 4,
@@ -571831,6 +571756,21 @@
           "Structural Impact": 5.0
         },
         {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "22.2%",
+          "End Line": 717,
+          "Function Name": "normalizeQueryString",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 707,
+          "Structural Impact": 4.8
+        },
+        {
           "Control Flow Branches": 3,
           "Control Flow Ratio": "27.3%",
           "End Line": 788,
@@ -571848,6 +571788,36 @@
         {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "28.6%",
+          "End Line": 759,
+          "Function Name": "setAllowedHttpMethodOverride",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 752,
+          "Structural Impact": 4.6
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "28.6%",
+          "End Line": 1307,
+          "Function Name": "getMimeType",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1300,
+          "Structural Impact": 4.6
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "28.6%",
           "End Line": 1321,
           "Function Name": "getMimeTypes",
           "Has Header Comment": 1,
@@ -571861,19 +571831,34 @@
           "Structural Impact": 4.6
         },
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "30.0%",
+          "End Line": 1533,
+          "Function Name": "getProtocolVersion",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1522,
+          "Structural Impact": 4.6
+        },
+        {
           "Control Flow Branches": 2,
-          "Control Flow Ratio": "50.0%",
-          "End Line": 496,
-          "Function Name": "setFactory",
+          "Control Flow Ratio": "40.0%",
+          "End Line": 1419,
+          "Function Name": "getRequestFormat",
           "Has Header Comment": 1,
           "Input Parameters": 1,
           "Is Documented": 1,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
+          "Lines of Code (LOC)": 6,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 493,
-          "Structural Impact": 4.4
+          "Start Line": 1414,
+          "Structural Impact": 4.5
         },
         {
           "Control Flow Branches": 2,
@@ -572026,21 +572011,6 @@
           "Structural Impact": 3.5
         },
         {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "22.2%",
-          "End Line": 1021,
-          "Function Name": "getUserInfo",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 11,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1011,
-          "Structural Impact": 3.5
-        },
-        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "11.1%",
           "End Line": 2077,
@@ -572054,21 +572024,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 2066,
           "Structural Impact": 3.4
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "40.0%",
-          "End Line": 1147,
-          "Function Name": "getQueryString",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 6,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1142,
-          "Structural Impact": 3.3
         },
         {
           "Control Flow Branches": 1,
@@ -572103,8 +572058,8 @@
         {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "25.0%",
-          "End Line": 1427,
-          "Function Name": "setRequestFormat",
+          "End Line": 496,
+          "Function Name": "setFactory",
           "Has Header Comment": 1,
           "Input Parameters": 1,
           "Is Documented": 1,
@@ -572112,8 +572067,23 @@
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1424,
+          "Start Line": 493,
           "Structural Impact": 3.0
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "11.1%",
+          "End Line": 1021,
+          "Function Name": "getUserInfo",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1011,
+          "Structural Impact": 2.5
         },
         {
           "Control Flow Branches": 1,
@@ -572147,18 +572117,18 @@
         },
         {
           "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 769,
-          "Function Name": "getAllowedHttpMethodOverride",
+          "Control Flow Ratio": "20.0%",
+          "End Line": 1147,
+          "Function Name": "getQueryString",
           "Has Header Comment": 1,
           "Input Parameters": 0,
           "Is Documented": 1,
           "Is Public": 1,
           "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
+          "Lines of Code (LOC)": 6,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 766,
-          "Structural Impact": 2.2
+          "Start Line": 1142,
+          "Structural Impact": 2.3
         },
         {
           "Control Flow Branches": 1,
@@ -572173,21 +572143,6 @@
           "Lines of Code (LOC)": 5,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 794,
-          "Structural Impact": 2.2
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 870,
-          "Function Name": "getClientIp",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 867,
           "Structural Impact": 2.2
         },
         {
@@ -572253,36 +572208,6 @@
         {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "25.0%",
-          "End Line": 996,
-          "Function Name": "getUser",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 993,
-          "Structural Impact": 2.2
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 1004,
-          "Function Name": "getPassword",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1001,
-          "Structural Impact": 2.2
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
           "End Line": 1048,
           "Function Name": "getRequestUri",
           "Has Header Comment": 1,
@@ -572293,21 +572218,6 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1045,
-          "Structural Impact": 2.2
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "25.0%",
-          "End Line": 1437,
-          "Function Name": "getContentTypeFormat",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1434,
           "Structural Impact": 2.2
         },
         {
@@ -572523,6 +572433,21 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 1427,
+          "Function Name": "setRequestFormat",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1424,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 1465,
           "Function Name": "setLocale",
           "Has Header Comment": 1,
@@ -572643,6 +572568,36 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 769,
+          "Function Name": "getAllowedHttpMethodOverride",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 766,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 870,
+          "Function Name": "getClientIp",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 867,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 878,
           "Function Name": "getScriptName",
           "Has Header Comment": 1,
@@ -572653,6 +572608,36 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 875,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 996,
+          "Function Name": "getUser",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 993,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 1004,
+          "Function Name": "getPassword",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1001,
           "Structural Impact": 1.2
         },
         {
@@ -572683,6 +572668,21 @@
           "Lines of Code (LOC)": 4,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1292,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 1437,
+          "Function Name": "getContentTypeFormat",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1434,
           "Structural Impact": 1.2
         },
         {
@@ -572778,21 +572778,6 @@
       ],
       "php/symfony/Router.php": [
         {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "36.4%",
-          "End Line": 65,
-          "Function Name": "__construct",
-          "Has Header Comment": 0,
-          "Input Parameters": 6,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Is Unreferenced": 0,
-          "Lines of Code (LOC)": 11,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 55,
-          "Structural Impact": 13.8
-        },
-        {
           "Control Flow Branches": 7,
           "Control Flow Ratio": "70.0%",
           "End Line": 305,
@@ -572851,6 +572836,21 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 2,
           "Start Line": 236,
           "Structural Impact": 7.7
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "9.1%",
+          "End Line": 65,
+          "Function Name": "__construct",
+          "Has Header Comment": 0,
+          "Input Parameters": 6,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Is Unreferenced": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 55,
+          "Structural Impact": 5.8
         },
         {
           "Control Flow Branches": 2,

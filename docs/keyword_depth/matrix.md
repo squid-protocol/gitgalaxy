@@ -8,8 +8,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 1283 | 330 | 0 | 60 | 120 | 0 | 0 |
-| wave 1: core languages | 407 | 227 | 0 | 0 | 60 | 120 | 0 | 0 |
+| all waves | 1793 | 1283 | 330 | 0 | 48 | 132 | 0 | 0 |
+| wave 1: core languages | 407 | 227 | 0 | 0 | 48 | 132 | 0 | 0 |
 | wave 2: CICS-estate languages | 169 | 121 | 48 | 0 | 0 | 0 | 0 | 0 |
 | wave 3: the rest | 1217 | 935 | 282 | 0 | 0 | 0 | 0 | 0 |
 
@@ -17,7 +17,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | rank | family | issue | languages | V0 | V1 | V2 | V3 | V4 | V5 | V6 | latest hidden first look |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 51 | 0 | 12 | 0 | 0 | 0 | - |
+| 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 51 | 0 | 0 | 12 | 0 | 0 | 95/95 (was 95) |
 | 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
 | 3 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
 | 4 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
@@ -67,7 +67,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | family | python | javascript | java | go | rust | csharp | cpp | ruby | php | kotlin | swift | c |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `branch` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `branch` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `io` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `panics_and_aborts` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `safety` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |

@@ -47,7 +47,7 @@ Description is what C#'s *actual* regex matches, not the generic cross-language 
 **Topology & structure**
 | Key | What it captures for C# |
 |---|---|
-| `branch` | `if else switch case default for foreach while do catch finally continue break goto try yield return yield break`, pattern-matching `and or not`, `?? ?. ` and the standalone ternary `?` |
+| `branch` | `if else switch case default for foreach while do catch finally continue break goto try yield return yield break`, pattern-matching `and or not`, `??` and the standalone ternary `?` (not `?.`, #12183) |
 | `args` | Three signature shapes via the "Ghost Args Shield": Branch 1 standard methods (requires a return type before the name), Branch 2 constructors (no return type, so anchored instead to a trailing `:`/`{` or `base`/`this` initializer), Branch 3 fat-arrow lambdas — designed to demand structural proof rather than hallucinate ordinary invocations as definitions |
 | `structural_boundaries` | `var return class interface struct record enum using namespace yield await delegate event init required field implements extends declare`, `=>` |
 | `func_start` | The "Iron Wall" extractor: steps over up to 5 stacked `[Attribute]` lines (including vertically-split ones), an "Instantiation Shield" rejecting `new Foo(...)` as a false constructor match, bounded modifier/return-type walking immune to ReDoS, an "explicit interface implementation" name form (`IFoo.DoWork`), and a bare-`;`-terminated "zero-prefix" branch gated behind an Invocation Shield requiring the signature to actually open a block (`{` or `=>`) |

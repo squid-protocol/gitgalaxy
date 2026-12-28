@@ -2403,6 +2403,14 @@ def _tcl_provides(group: Group) -> dict[str, set[str]]:
 # the script's own directory, which a relative tail is already read against (#10716)
 _TCL_SCRIPT_DIR = re.compile(r"\[file\s+dirname\s+(?:\[file\s+normalize\s+\[info\s+script\]\]|\[info\s+script\])\]")
 
+# a whole `source [file join <script dir> a b.tcl]` command (bare words), for the ones the grammar loses
+_TCL_SOURCE_LINE = re.compile(
+    r"(?:^|;)[ \t]*source[ \t]+(?:-encoding[ \t]+\S+[ \t]+)?\[file[ \t]+join[ \t]+"
+    + _TCL_SCRIPT_DIR.pattern
+    + r"(?P<words>(?:[ \t]+[^\s\[\]$\"{}]+)+)\][ \t]*(?=;|$)",
+    re.M,
+)
+
 
 def _tcl_source_tail(arg: Any, src: bytes, keep: list[str]) -> str | None:
     """The literal path a `source` argument spells: `x.tcl`, `$dir/x.tcl` -> `x.tcl`,
@@ -2433,6 +2441,7 @@ def tcl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     provides = _tcl_provides(group)
     seen: set[tuple[int, str]] = set()  # (line, package) the grammar already read
+    sourced: set[int] = set()  # lines whose `source` the grammar already read
     for n in _walk(_ts_tree("tcl", src)):
         if n.type != "command":
             continue
@@ -2443,6 +2452,7 @@ def tcl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         verb = _text(name, src)
         words = args.named_children
         if verb == "source":
+            sourced.add(n.start_point[0])
             words = [w for w in words if not _text(w, src).startswith("-")]
             tail = _tcl_source_tail(args, src, [_text(w, src) for w in words]) if words else None
             if tail and not tail.startswith("/"):
@@ -2457,6 +2467,9 @@ def tcl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     for m in _TCL_REQUIRE.finditer(text):
         if (text.count("\n", 0, m.start(1)), m.group(1)) not in seen:
             out.append(set(provides.get(m.group(1), ())))
+    for m in _TCL_SOURCE_LINE.finditer(text):
+        if text.count("\n", 0, m.start("words")) not in sourced:
+            out.append(group.exact(posixpath.join(posixpath.dirname(rel), *m.group("words").split())))
     return out
 
 

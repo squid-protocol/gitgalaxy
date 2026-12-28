@@ -1610,3 +1610,13 @@ def test_only_ada_splits_a_several_file_miss(tmp_path, monkeypatch, lang, name):
     monkeypatch.setitem(iga.EXTRACTORS, lang, lambda src, rel, group: [{"x/u", "y/u"}])
     r = iga.score_group(tmp_path, {"m": lang}, set(), (lang,))[lang]
     assert [c for c, _, _ in r["causes"]] == [name]
+
+
+@needs_ts
+def test_tcl_source_the_grammar_loses_is_still_read(tmp_path, monkeypatch):
+    """#10716: tree-sitter-tcl loses some `source` commands to error recovery (tcllib math/numtheory.tcl)."""
+    g = _group(tmp_path, dict.fromkeys(["m/main.tcl", "m/a.tcl"], ""))
+    line = b"source [file join [file dirname [info script]] a.tcl]\n"
+    assert iga.tcl_imports(line, "m/main.tcl", g) == [{"m/a.tcl"}]  # read once, not twice
+    monkeypatch.setattr(iga, "_walk", lambda tree: [])
+    assert iga.tcl_imports(b"# " + line + line, "m/main.tcl", g) == [{"m/a.tcl"}]

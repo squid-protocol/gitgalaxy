@@ -982,7 +982,7 @@ expect = ["main.pl:<module> -> main.pl:check"]
 id = "CALL-PL-040"
 kind = "call"
 title = "a chained method call on a constructor's result"
-shape = "call:method+chained+in-sub"
+shape = "call:chained-method+in-sub+no-parens"
 status = "supported"
 expect = ["main.pl:run -> lib/Helper.pm:new", "main.pl:run -> lib/Helper.pm:help"]
 [case.files]

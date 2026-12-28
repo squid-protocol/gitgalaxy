@@ -778,8 +778,6 @@ _IO_POSITIVE = [
     "os.read(fd, 1)",
     "os.write(fd, b)",
     "sys.stdin.read()",
-    "sys.stdout.write(s)",
-    "sys.stderr.write(s)",
     # #9593: network clients
     "urllib.request.urlopen(url)",
     "urllib.request.urlretrieve(u, p)",
@@ -815,6 +813,9 @@ _IO_NEGATIVE = [
     "x.read_texts(1)",
     "os.getcwd()",
     "sys.platform",
+    # #12193 (ruling 2026-12-27): a console write is debug_prints' alone.
+    "sys.stdout.write(s)",
+    "sys.stderr.write(s)",
 ]
 
 
@@ -1005,8 +1006,9 @@ def test_python_io_ignores_input_lookalikes_9621(src):
     assert not PY_RULES["io"].search(src)
 
 
-def test_python_debug_prints_still_matches_input_9621():
-    assert PY_RULES["debug_prints"].search("input('x')")
+def test_python_debug_prints_leaves_stdin_reads_to_io_12193():
+    # Ruling 2026-12-27 supersedes #9621's overlap: reading standard input is not a debug print.
+    assert not PY_RULES["debug_prints"].search("input('x')")
 
 
 @pytest.mark.parametrize(

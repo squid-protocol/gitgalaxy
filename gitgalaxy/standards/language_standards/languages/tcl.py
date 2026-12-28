@@ -586,7 +586,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?:^[ \t]*|[;\[{][ \t]*)source[ \t]+(?:-encoding[ \t]+\S+[ \t]+)?\[[ \t]*file[ \t]+join[ \t]+"
             r"\[[ \t]*file[ \t]+dirname[ \t]+(?:\[[ \t]*info[ \t]+script[ \t]*\]"
             r"|\[[ \t]*file[ \t]+normalize[ \t]+\[[ \t]*info[ \t]+script[ \t]*\][ \t]*\])[ \t]*\]"
-            r"(?P<dir_words>(?:[ \t]+[\w.+-][\w./+-]*){1,8})[ \t]*\]",
+            r"""(?P<dir_words>(?:[ \t]+(?:[\w.+-][\w./+-]*|"[\w.+-][\w./+-]*")){1,8})[ \t]*\]""",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

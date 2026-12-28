@@ -174,6 +174,7 @@ def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dic
         cached_store_dead,
         cached_wide_truncated,
         pack_spill_unread,
+        pack_neighbor_overwrite,
         output_only_arg,
         put_binary_layout,
         subscript_one_stride,
@@ -2131,6 +2132,58 @@ def _bytes_unread(text: str, storage: str, lo: int, hi: int, skip: set[int]) -> 
     return True
 
 
+_GLUE_PUT_TEXT = re.compile(
+    r"^\s*Cobol\.putText\(Field\.alphanumeric\((s_\w+), (\d+), (\d+), false\), (f\d+_\w+), CS\);\s*$"
+)
+_GLUE_WRITE = re.compile(
+    r"^\s*Cobol\.(?:putText|store)\(Field\.(\w+)\((s_\w+), (\d+), (\d+)[^;]*\), "
+    r"f\d+_\w+(?:, (?:true|false))?, CS\);\s*$"
+)
+
+
+def pack_neighbor_overwrite(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A group-typing pack helper (`pack_<group>()`, #10822) writes each typed field into the group's bytes, one
+    straight-line statement per field. A text field's write made longer at the same offset writes the same first bytes
+    (left-justified, space-padded) and spills only into bytes that later statements of the same helper write again
+    before it returns: nothing can read the spilled bytes in between, so no input sees the change. A zoned / packed
+    write made longer is not this: its digits shift right."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    line = int(mutant["line"])
+    owner = enclosing(spans, line) or ""
+    if not owner.startswith("pack_"):
+        return None
+    mb, ma = _GLUE_PUT_TEXT.match(before), _GLUE_PUT_TEXT.match(after)
+    if not mb or not ma or (mb.group(1), mb.group(2), mb.group(4)) != (ma.group(1), ma.group(2), ma.group(4)):
+        return None
+    storage, o, n, n2 = mb.group(1), int(mb.group(2)), int(mb.group(3)), int(ma.group(3))
+    img = _image(text, storage)
+    if n2 <= n or img is None or o + n2 > len(img):
+        return None  # (past the storage's end the write fails: that is seen)
+    span = _span(spans, line)
+    if span is None:
+        return None
+    lines = text.splitlines()
+    need = set(range(o + n, o + n2))
+    for ln in lines[line : span[1]]:  # the statements after the mutant's, to the helper's end
+        if need and (w := _GLUE_WRITE.match(ln)):
+            size = _field_bytes(w.group(1), int(w.group(4)))
+            if size is None:
+                return None
+            if w.group(2) == storage:
+                need -= set(range(int(w.group(3)), int(w.group(3)) + size))
+            continue
+        if not need:
+            break
+        return None  # anything else before the spill is covered: it might read it
+    if need:
+        return None
+    return {"result": "solver-unobservable",
+            "fact": f"{owner}: bytes {o + n}-{o + n2 - 1} of {storage} the longer write reaches are written again by "
+                    "the same helper's later statements before it returns"}  # fmt: skip
+
+
 def pack_spill_unread(
     text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
 ) -> dict[str, str] | None:
@@ -3035,6 +3088,58 @@ def field_of(before: str) -> tuple[str, str] | None:
     return (m.group(1).replace("_", "-"), m.group(2).replace("_", "-")) if m else None
 
 
+_GLUE_GET = re.compile(r"^\s*(f\d+_\w+) = Cobol\.(?:text|num)\(Field\.\w+\((s_\w+), \d+, \d+[^;]*\), CS\);\s*$")
+_GLUE_SET = re.compile(
+    r"^\s*Cobol\.(?:putText|store)\(Field\.\w+\((s_\w+), \d+, \d+[^;]*\), (f\d+_\w+)(?:, (?:true|false))?, CS\);\s*$"
+)
+_GLUE_INIT = re.compile(r"^\s*(f\d+_\w+) = [^;]+;\s*$")
+
+
+def _cobol(name: str) -> str:
+    """`f12_WS_X` / `s_WS_X` -> `WS-X`."""
+    return re.sub(r"^(?:f\d+|s)_", "", name).replace("_", "-").upper()
+
+
+def glue_item(text: str, mutant: dict[str, Any]) -> tuple[str, str, str | None] | None:
+    """(item, record, group) a group-typing glue line is about (#10822): a `pack_<group>()` write of a typed field into
+    the record's bytes, an `unpack_<group>()` read back, or the typed field's starting value in `initialState()`.
+    `group` is the helper's own item (None for a starting value). None for any other line, or a moved one."""
+    before = str(mutant.get("before") or "").strip()
+    lines, at = text.splitlines(), int(mutant.get("line") or 0) - 1
+    if not before or not 0 <= at < len(lines) or lines[at].strip() != before:
+        return None
+    owner = enclosing(methods(text), at + 1) or ""
+    if owner.startswith("pack_") and (m := _GLUE_SET.match(before)):
+        return _cobol(m.group(2)), _cobol(m.group(1)), _cobol(owner[len("pack_") :])
+    if owner.startswith("unpack_") and (m := _GLUE_GET.match(before)):
+        return _cobol(m.group(1)), _cobol(m.group(2)), _cobol(owner[len("unpack_") :])
+    if owner == "initialState" and (m := _GLUE_INIT.match(before)):
+        var = m.group(1)
+        for ln in lines:  # the record is the storage the field's glue reads or writes
+            if (g := _GLUE_GET.match(ln)) and g.group(1) == var:
+                return _cobol(var), _cobol(g.group(2)), None
+            if (g := _GLUE_SET.match(ln)) and g.group(2) == var:
+                return _cobol(var), _cobol(g.group(1)), None
+    return None
+
+
+def glue_unread_fact(text: str, mutant: dict[str, Any], unread: set[tuple[str, str]]) -> dict[str, str] | None:
+    """A glue line of an item no reachable statement uses (branch_solver: nor an ancestor of it, nor a record the
+    runtime touches): the typed value it sets is read only by its own glue, which runs only for statements naming the
+    item or a group above it. A pack line also needs the helper's group unread, so the helper itself never runs."""
+    got = glue_item(text, mutant)
+    if got is None:
+        return None
+    item, record, group = got
+    if (record, item) not in unread:
+        return None
+    is_pack = str(mutant.get("before") or "").lstrip().startswith("Cobol.")
+    if is_pack and group is not None and group != item and (record, group) not in unread:
+        return None
+    return {"result": "solver-unread", "fact": f"branch_solver: no reachable statement uses {item} ({record}); this "
+            "line is its group-typing glue"}  # fmt: skip
+
+
 def solver_unread(case: str, work: Path) -> set[tuple[str, str]] | None:
     """(record, item) of the WORKING-STORAGE items no reachable statement uses (branch_solver.py fields), or None."""
     try:
@@ -3108,11 +3213,20 @@ def settle(
             if now[s["file"]].get(s["id"], s.get("line")) != s.get("line"):
                 continue  # the fact is about an identical line, not this mutant's
             settled[s["id"]] = {**fact, "date": time.strftime("%Y-%m-%d")}
-    fields = [s for s in entry.get("survived", []) if field_of(s.get("before") or "")]
+    def _text(s: dict[str, Any]) -> str:
+        return texts.setdefault(s["file"], (port / s["file"]).read_text(encoding="utf-8"))
+
+    glue = {s["id"] for s in entry.get("survived", []) if s["id"] not in settled and glue_item(_text(s), s)}
+    fields = [s for s in entry.get("survived", []) if field_of(s.get("before") or "") or s["id"] in glue]
     unread = solver_unread(case, work) if fields else None
     obs = solver_observability(case, work) if fields else None
     for s in fields:
         if s["id"] in settled:
+            continue
+        if s["id"] in glue:
+            fact = glue_unread_fact(_text(s), s, unread) if unread else None
+            if fact:
+                settled[s["id"]] = {**fact, "date": time.strftime("%Y-%m-%d")}
             continue
         fact = unread_fact(s, unread) if unread else None
         why = obs.judge(s["before"], s["after"]) if obs is not None and not fact else None

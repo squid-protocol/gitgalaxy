@@ -74,7 +74,6 @@ def test_the_ledgers_reach_the_refresh_job_and_the_generated_branch_not_the_bot_
     assert not [p for p in cpr["with"]["add-paths"].split() if "det_mutation" in p]  # L5 floats: never a PR
     publish = steps_text(jobs["publish-report"])
     assert "--stamp detmut-runs" in publish
-    assert "tests/equivalence/det_mutation tests/equivalence/det_mutation_auto" in publish
     for name in ("det-mutation", "refresh", "cluster-audit"):
         assert "det_mutation.py fetch" in steps_text(jobs[name]), name
 
@@ -94,6 +93,30 @@ def test_a_failed_ledger_job_blocks_auto_merge(jobs):
 def test_the_artifact_step_takes_only_ledger_json(jobs):
     step = next(s for s in jobs["refresh"]["steps"] if s.get("name", "").startswith("Put the renewed det mutation"))
     assert "! -name '*.json'" in step["run"] and "-type l" in step["run"]
+
+
+def test_a_run_published_meanwhile_is_never_copied_over(jobs):
+    """#11193: every hand-over is snapshot -> stage -> adopt, so a ledger only replaces the one it was derived from."""
+
+    def run(job, name):
+        return next(s for s in jobs[job]["steps"] if s.get("name", s.get("id", "")).startswith(name))["run"]
+
+    shard = run("det-mutation", "Renew the stale det mutation")
+    assert (
+        shard.index("det_mutation.py fetch") < shard.index("det_mutation.py snapshot") < shard.index("refresh --shard")
+    )
+    assert "det_mutation.py stage" in run("det-mutation", "Stage the ledgers")
+    fetch = run("refresh", "Fetch the published det mutation")
+    assert fetch.index("det_mutation.py fetch") < fetch.index("det_mutation.py snapshot")
+    assert "det_mutation.py adopt" in run("refresh", "Put the renewed det mutation")
+    assert "det_mutation.py stage" in run("refresh", "Stage the det mutation runs")
+    publish = run("publish-report", "Publish the det mutation runs")
+    assert publish.index("det_mutation.py fetch") < publish.index("det_mutation.py adopt") < publish.index("publish --stamp")  # fmt: skip
+    assert '"${runs[@]}"' in publish  # only what was adopted is pushed
+    for job in ("det-mutation", "refresh", "publish-report"):
+        for step in jobs[job]["steps"]:  # no raw copy of ledgers over the fetched ones
+            assert not re.search(r"cp -r [^\n]*det_mutation(_auto)?\b(?!_receipts)", step.get("run", "")), step["name"]
+            assert step.get("with", {}).get("name") != "detmut-runs" or "equivalence" not in step["with"]["path"]
 
 
 def test_the_blocker_feed_failure_fails_the_run_after_the_records_are_kept(jobs):

@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -136,15 +136,6 @@
    "after": "private final Field f262_TPROCDTC = Field.alphanumeric(s_COTRN1AI, 374, 2, false);",
    "verdict": "equivalent",
    "reason": "f262_TPROCDTC BMS color attribute byte is default and unobservable in screen comparisons."
-  },
-  {
-   "id": "4190975e9a",
-   "op": "CON",
-   "line": 325,
-   "before": "private final Field f286_MZIPC = Field.alphanumeric(s_COTRN1AI, 476, 1, false);",
-   "after": "private final Field f286_MZIPC = Field.alphanumeric(s_COTRN1AI, 477, 1, false);",
-   "verdict": "equivalent",
-   "reason": "f286_MZIPC BMS color attribute byte is default and unobservable in screen comparisons."
   },
   {
    "id": "2ac2218dad",

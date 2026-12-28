@@ -13,7 +13,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 96/96 (100%) | - | 12310 |
-| 2026-12-27 | hidden | gemini-4-neon-high | 95/95 (100%) | 95/95 (100%) | - |
+| 2026-12-27 | hidden | gemini-4-neon-high | 95/95 (100%) | 95/95 (100%) | 12320 |
 
 ## Cells
 

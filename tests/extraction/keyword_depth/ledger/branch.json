@@ -35,7 +35,7 @@
    "total": 95,
    "old_found": 95,
    "old_total": 95,
-   "pr": null,
+   "pr": 12320,
    "rules_sha": "1e1bb40eaf",
    "set_sha256": "2eda7fcf7a99c89f130816983c48f92c064af54e4e156421622c46fc6093150e",
    "note": "one look after the freeze; 48 of 48 lookalikes left alone (origin/main 45 of 48); the writer was told to leave the unruled forms (condition-less loops, compile-time selection) out"

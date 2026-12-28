@@ -793,8 +793,10 @@ _PS_REQUIRES_SCAN = re.compile(
     re.I | re.M,
 )
 _PS_REQUIRED_LIST = re.compile(r"(?:^|[ \t])-modules?[ \t]+", re.I)
-# one list entry: a `@{...}` specification, a quoted name or a bare one
-_PS_REQUIRED_MODULE = re.compile(r"""[ \t]*(?:@\{([^{}]*)\}|'([^'\n]+)'|"([^"\n]+)"|([^\s,'"@{}-][^\s,'"{}]*))[ \t]*""")
+# one list entry (a `@{...}` specification, a quoted name or a bare one) and the comma before the next one
+_PS_REQUIRED_MODULE = re.compile(
+    r"""(?:@\{([^{}]*)\}|'([^'\n]+)'|"([^"\n]+)"|([^\s,'"@{}-][^\s,'"{}]*))(?:[ \t]*(,)[ \t]*)?"""
+)
 _PS_SPECIFICATION_NAME = re.compile(r"""\bModuleName[ \t]*=[ \t]*(?:'([^'\n]+)'|"([^"\n]+)")""", re.I)
 
 
@@ -808,7 +810,7 @@ def requires_directive_tokens(content: str) -> set[str]:
             continue
         position = listed.end()
         while entry := _PS_REQUIRED_MODULE.match(directive, position):
-            table, single, double, bare = entry.groups()
+            table, single, double, bare, comma = entry.groups()
             if table is not None:
                 named = _PS_SPECIFICATION_NAME.search(table)
                 name = (named.group(1) or named.group(2)) if named else None
@@ -816,9 +818,9 @@ def requires_directive_tokens(content: str) -> set[str]:
                 name = single or double or bare
             if name and "$" not in name:
                 tokens.add(name.replace("\\", "/"))
-            if not directive.startswith(",", entry.end()):
+            if not comma:
                 break
-            position = entry.end() + 1
+            position = entry.end()
     return tokens
 
 

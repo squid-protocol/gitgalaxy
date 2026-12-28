@@ -610,7 +610,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?P<dir_bare>[^\s'\"()$`*?;-][^\s'\"()$`*?;]*))[ \t]*\)"
             # #10715: `ipmo` and parameters before the module (`-Name`); a bare operand is never a parameter,
             # a parenthesised expression or a splat, and may be a `a, b` list.
-            r"|(?:^|(?<=[;{]))[ \t]*(?:(?:Import-Module|ipmo)" + _PS_IMPORT_PARAMETERS + r"(?:[ \t]+|(?<=:))"
+            r"|(?:^|(?<=[;{]))[ \t]*(?:(?:Import-Module|ipmo)" + _PS_IMPORT_PARAMETERS + r"(?:[ \t\n]+|(?<=:))"
             r"|using[ \t\n]+(?:module|assembly"
             r"(?![ \t\n]+(?:'[\w-]+'|\"[\w-]+\"|[\w-]+(?=[\s;#]|$))))[ \t\n]+)"
             r"(?:'([^'\n]+)'|\"([^\"\n]+)\"|([^'\"\s;(@-][^'\"\s;,]*(?:,[ \t]*[^'\"\s;,(@-][^'\"\s;,]*)*))"

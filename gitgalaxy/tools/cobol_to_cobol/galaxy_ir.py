@@ -5384,8 +5384,8 @@ class GalaxyIR:
 
     def job_sysin(self) -> list:
         """The in-stream control decks of each job step (#4268): per JOB card (#10008, `job_index`), one row per
-        `DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL or DFSPARM (a DFSORT / utility step's control
-        statements, core/job_flow.py), with `file`, `job`, `step` (the job step the DD follows), `ordinal`,
+        in-stream DD core/job_flow.py keeps as an INSTREAM row (control decks such as SYSIN, and a step's data DDs,
+        #10086; `jcl_dataflow` / the forge tell them apart by DD name), with `file`, `job`, `step` (the job step the DD follows), `ordinal`,
         `program` (EXEC PGM=, None for a PROC call), `proc_step` (the procedure step of a `//PROCSTEP.SYSIN`
         override, else None), `dd`, `line`, `body` (as written) and `lines`. A deck inside a PROC definition (#4890)
         is listed under the job step that calls the procedure, with `proc_step` the procedure step it follows and

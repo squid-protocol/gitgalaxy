@@ -60,6 +60,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
+from gitgalaxy.core.job_flow import is_control_dd
 from gitgalaxy.core.jcl_runners import systsin_programs
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
@@ -492,8 +493,8 @@ class BatchForge:
         # earlier job catalogued, e.g. the KSDS TRANBKP STEP10 DEFINEs); the deck is run before that step, no RC kept
         self.catalog_seeds: dict[str, str] = {str(k).upper(): v for k, v in (estate.get("catalog_seeds") or {}).items()}
         # #4891: the GDG catalog entries the estate's IDCAMS decks define, which the generated resolver rolls off by
-        # #10492: an in-stream SYSUT1 is the data IEBGENER copies, never control statements
-        decks = [body for key, bodies in self.sysin.items() if key[3] != "SYSUT1" for body in bodies]
+        # #10492 / #10086: only a control DD's deck holds control statements; any other in-stream DD is data
+        decks = [body for key, bodies in self.sysin.items() if is_control_dd(key[3]) for body in bodies]
         decks += list(self.members.values())
         self.gdg_defines = sorted({entry for deck in decks for entry in _gdg_defines(deck)})
         self.gdg_bases |= {entry[0] for entry in self.gdg_defines}

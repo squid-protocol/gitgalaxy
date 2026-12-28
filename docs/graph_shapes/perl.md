@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 389 | 549,093 | supported 66.2%, partly supported 2.6%, known gap 0.3%, out of contract 0.2%, untested 30.7% |
+| calls | 389 | 549,093 | supported 82.6%, partly supported 2.6%, known gap 0.3%, out of contract 0.2%, untested 14.3% |
 | imports | 147 | 43,885 | supported 97.5%, known gap 0.1%, untested 2.4% |
 
 ![perl](perl.svg)
@@ -14,8 +14,8 @@
 ## Next in the priority order
 
 - calls: #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) (1.4% of its calls, score 0.007)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method`, `call:method+in-sub`, `call:method+in-sub+no-parens` and 2 more) (12.3% of its calls, score 0.002)
 - calls: #10707: CALL-PL-018 (`call:super+in-sub`) (0.4% of its calls, score 0.002)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-sub+multiline`, `call:qualified`, `call:chained-method+in-sub` and 2 more) (9.2% of its calls, score 0.001)
 - imports: #11127: IMP-PL-046 (`import:use+base`) (0.1% of its imports, score 0.001)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:require+bareword+in-eval+in-phaser`, `import:no+in-phaser+pragma+string-arg`, `import:use+in-phaser` and 2 more) (0.6% of its imports, score 0.000)
 
@@ -36,17 +36,11 @@
 | shape | uses | repos | family |
 |---|---:|---:|---|
 | `call:name+in-sub+multiline+no-parens` | 2,650 | 27 | other-call-shape |
-| `call:method` | 27,972 | 23 | receiver-qualified-call |
 | `call:name+in-sub+multiline` | 4,063 | 23 | bare-name-call |
-| `call:method+in-sub` | 20,737 | 22 | receiver-qualified-call |
-| `call:method+in-sub+no-parens` | 9,879 | 22 | other-call-shape |
 | `call:bareword` | 1,378 | 21 | other-call-shape |
-| `call:method+no-parens` | 9,155 | 19 | other-call-shape |
 | `call:qualified` | 3,651 | 19 | scoped-call |
 | `call:chained-method+in-sub` | 2,908 | 18 | receiver-qualified-call |
 | `call:method+in-sub+multiline` | 1,562 | 18 | receiver-qualified-call |
-| `call:name+in-closure+no-parens` | 12,895 | 17 | other-call-shape |
-| `call:chained-method+in-sub+no-parens` | 2,215 | 17 | other-call-shape |
 | `call:class-method+in-sub+no-parens` | 2,152 | 17 | other-call-shape |
 | `call:expression-method+in-sub` | 1,895 | 17 | bare-name-call |
 | `call:method+multiline` | 1,218 | 16 | receiver-qualified-call |
@@ -55,5 +49,11 @@
 | `call:name+in-phaser` | 1,302 | 15 | bare-name-call |
 | `call:name+in-phaser+no-parens` | 1,690 | 14 | other-call-shape |
 | `call:class-method+multiline` | 1,284 | 14 | receiver-qualified-call |
+| `call:amp-deref+in-sub` | 956 | 14 | bare-name-call |
+| `call:method+in-closure+in-sub+no-parens` | 931 | 14 | other-call-shape |
+| `call:self-method+in-sub+multiline` | 764 | 14 | receiver-qualified-call |
+| `call:qualified+in-sub+multiline` | 465 | 14 | scoped-call |
+| `call:name+in-eval+in-sub` | 332 | 14 | bare-name-call |
+| `call:qualified+in-sub+no-parens` | 303 | 14 | other-call-shape |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

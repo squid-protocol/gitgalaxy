@@ -23,13 +23,12 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 12 shapes, 11,815 uses. Supported 9.4%, partly 0.0%, known gap 28.9%, untested 61.7%</text>
-<rect x="64.0" y="104.0" width="81.7" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,109 of 11,815 uses (9.4%), 2 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">9.4%</text>
-<rect x="147.7" y="104.0" width="255.7" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 3,413 of 11,815 uses (28.9%), 2 shapes</title></rect>
-<text class="seg" x="151.7" y="116.0">28.9%</text>
-<rect x="405.4" y="104.0" width="548.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 7,293 of 11,815 uses (61.7%), 8 shapes</title></rect>
-<text class="small" x="409.4" y="116.0">61.7%</text>
+<text class="head" x="20" y="96">Calls: 12 shapes, 11,815 uses. Supported 40.7%, partly 0.0%, known gap 56.7%, untested 2.6%</text>
+<rect x="64.0" y="104.0" width="361.4" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 4,813 of 11,815 uses (40.7%), 4 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">40.7%</text>
+<rect x="427.4" y="104.0" width="503.4" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 6,694 of 11,815 uses (56.7%), 5 shapes</title></rect>
+<text class="seg" x="431.4" y="116.0">56.7%</text>
+<rect x="932.7" y="104.0" width="21.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 308 of 11,815 uses (2.6%), 3 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="244.5" y2="244.5"/>
@@ -41,12 +40,12 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">10,000</text>
 <rect x="64.0" y="150.9" width="42.6" height="131.1" rx="2" fill="#e5534b"><title>call:qualified: 3,142 uses in 3 repos (receiver-qualified-call); Known gap; CALL-ADA-003</title></rect>
-<rect x="108.6" y="154.1" width="42.6" height="127.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name: 2,578 uses in 5 repos (bare-name-call); Untested</title></rect>
-<rect x="153.2" y="164.9" width="42.6" height="117.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+statement: 1,325 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="197.8" y="166.6" width="42.6" height="115.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+multiline: 1,195 uses in 4 repos (other-call-shape); Untested</title></rect>
-<rect x="242.4" y="167.6" width="42.6" height="114.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+statement: 1,126 uses in 5 repos (bare-name-call); Untested</title></rect>
+<rect x="108.6" y="154.1" width="42.6" height="127.9" rx="2" fill="#4f9be8"><title>call:name: 2,578 uses in 5 repos (bare-name-call); Supported; CALL-ADA-009</title></rect>
+<rect x="153.2" y="164.9" width="42.6" height="117.1" rx="2" fill="#e5534b"><title>call:qualified+statement: 1,325 uses in 3 repos (receiver-qualified-call); Known gap; CALL-ADA-011</title></rect>
+<rect x="197.8" y="166.6" width="42.6" height="115.4" rx="2" fill="#e5534b"><title>call:qualified+multiline: 1,195 uses in 4 repos (other-call-shape); Known gap; CALL-ADA-013</title></rect>
+<rect x="242.4" y="167.6" width="42.6" height="114.4" rx="2" fill="#4f9be8"><title>call:name+statement: 1,126 uses in 5 repos (bare-name-call); Supported; CALL-ADA-010</title></rect>
 <rect x="287.0" y="172.4" width="42.6" height="109.6" rx="2" fill="#4f9be8"><title>call:name+multiline+statement: 835 uses in 3 repos (other-call-shape); Supported; CALL-ADA-004</title></rect>
-<rect x="331.6" y="173.9" width="42.6" height="108.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+multiline+statement: 761 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="331.6" y="173.9" width="42.6" height="108.1" rx="2" fill="#e5534b"><title>call:qualified+multiline+statement: 761 uses in 3 repos (other-call-shape); Known gap; CALL-ADA-012</title></rect>
 <rect x="376.2" y="190.0" width="42.6" height="92.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 284 uses in 4 repos (other-call-shape); Untested</title></rect>
 <rect x="420.8" y="190.6" width="42.6" height="91.4" rx="2" fill="#4f9be8"><title>call:name+no-parens+statement: 274 uses in 5 repos (other-call-shape); Supported; CALL-ADA-001, CALL-ADA-005</title></rect>
 <rect x="465.4" y="190.8" width="42.6" height="91.2" rx="2" fill="#e5534b"><title>call:qualified+no-parens+statement: 271 uses in 3 repos (other-call-shape); Known gap; CALL-ADA-002</title></rect>

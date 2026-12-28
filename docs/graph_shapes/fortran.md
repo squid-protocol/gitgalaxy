@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 114 | 146,916 | supported 56.7%, partly supported 12.4%, known gap 0.0%, out of contract 1.3%, untested 29.7% |
+| calls | 114 | 146,916 | supported 64.8%, partly supported 12.4%, known gap 0.0%, out of contract 1.3%, untested 21.6% |
 | imports | 50 | 15,738 | supported 67.9%, untested 32.1% |
 
 ![fortran](fortran.svg)
@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) (2.7% of its calls, score 0.005)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:function+in-if+in-program`, `call:function+in-function+in-if`, `call:subroutine+in-if+in-program` and 2 more) (18.1% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:subroutine+in-if+in-program+multiline`, `call:subroutine+in-function+in-if`, `call:function+in-if+in-subroutine+multiline` and 2 more) (10.3% of its calls, score 0.001)
 - calls: #10711: CALL-FTN-016, CALL-FTN-017, CALL-FTN-018 (`call:type-bound+in-subroutine+no-args`, `call:type-bound+chained+in-subroutine+no-args`, `call:type-bound+element-receiver+in-subroutine+no-args`) (0.1% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+in-subroutine+only`, `import:use+in-program+only`, `import:#include+in-subroutine` and 2 more) (29.9% of its imports, score 0.000)
 
@@ -31,11 +31,6 @@
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:function+in-if+in-program` | 2,514 | 10 | bare-name-call |
-| `call:function+in-function+in-if` | 1,602 | 9 | bare-name-call |
-| `call:subroutine+in-if+in-subroutine+no-args` | 1,116 | 9 | other-call-shape |
-| `call:subroutine+in-if+in-subroutine+multiline` | 4,674 | 8 | bare-name-call |
-| `call:subroutine+in-if+in-program` | 1,996 | 8 | bare-name-call |
 | `import:use+in-subroutine+only` | 2,320 | 7 | bare-name |
 | `call:function+in-subroutine+multiline` | 816 | 7 | bare-name-call |
 | `call:subroutine+in-program+multiline` | 774 | 7 | bare-name-call |
@@ -51,6 +46,11 @@
 | `call:member-reference+in-if+in-subroutine` | 2,963 | 4 | bare-name-call |
 | `call:member-reference+in-program` | 2,017 | 4 | bare-name-call |
 | `call:function` | 1,920 | 4 | bare-name-call |
+| `call:function+in-function+multiline` | 172 | 4 | bare-name-call |
+| `call:subroutine+in-function+multiline` | 160 | 4 | bare-name-call |
+| `call:member-reference+in-function` | 143 | 4 | bare-name-call |
+| `call:type-bound+in-if+in-subroutine` | 111 | 4 | bare-name-call |
+| `call:function+in-program+multiline` | 98 | 4 | other-call-shape |
 
 Catalog shapes not seen in the mined sources: 3.
 

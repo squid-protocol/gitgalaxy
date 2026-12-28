@@ -6,16 +6,16 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 81 | 915,319 | supported 52.3%, partly supported 41.5%, known gap 0.0%, untested 6.1% |
+| calls | 81 | 915,319 | supported 57.6%, partly supported 41.5%, untested 0.9% |
 | imports | 27 | 98,157 | supported 39.0%, untested 61.0% |
 
 ![zig](zig.svg)
 
 ## Next in the priority order
 
-- calls: #10711: CALL-ZIG-004, CALL-ZIG-031 (`call:selector+in-function+multiline`, `call:import-member+in-function`) (3.3% of its calls, score 0.010)
 - calls: #10710: CALL-ZIG-047 (`call:selector+in-function`) (3.0% of its calls, score 0.009)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-test`, `call:selector+in-test+multiline`, `call:import-member` and 2 more) (15.6% of its calls, score 0.004)
+- calls: #10711: CALL-ZIG-031 (`call:selector+in-function+multiline`) (2.9% of its calls, score 0.009)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:chained+in-test`, `call:other+in-function`, `call:self+in-function+multiline` and 2 more) (5.6% of its calls, score 0.001)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import+member+sdk`, `import:import+in-test+member+sdk`, `import:import+in-function+member+sdk` and 2 more) (20.7% of its imports, score 0.000)
 
 ## Known gaps by uses
@@ -24,32 +24,31 @@
 |---|---:|---:|---|---|
 | `call:selector+in-function` | 355,339 | 26 | Partly supported | CALL-ZIG-002, CALL-ZIG-006, CALL-ZIG-007, CALL-ZIG-022, CALL-ZIG-047, CALL-ZIG-048, CALL-ZIG-049, CALL-ZIG-051 |
 | `call:selector+in-function+multiline` | 24,506 | 25 | Partly supported | CALL-ZIG-029, CALL-ZIG-030, CALL-ZIG-031 |
-| `call:import-member+in-function` | 379 | 13 | Known gap | CALL-ZIG-004 |
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
 | `call:chained+in-test` | 1,469 | 18 | chained-call |
-| `call:builtin+in-test` | 20,238 | 16 | bare-name-call |
-| `call:selector+in-test+multiline` | 3,981 | 16 | receiver-qualified-call |
 | `call:chained+in-function+multiline` | 461 | 15 | chained-call |
 | `call:chained` | 319 | 15 | chained-call |
 | `import:import+member+sdk` | 57,728 | 14 | bare-name |
 | `import:import+member+module` | 200 | 14 | bare-name |
-| `call:import-member` | 12,786 | 13 | chained-call |
-| `call:name+in-test+multiline` | 3,376 | 13 | bare-name-call |
 | `call:other+in-function` | 956 | 13 | chained-call |
 | `import:import+in-function+member+sdk` | 242 | 12 | bare-name |
 | `import:import+in-function+member` | 217 | 12 | relative-path |
 | `call:selector+multiline` | 794 | 11 | receiver-qualified-call |
 | `call:chained+in-function+optional` | 443 | 11 | bare-name-call |
 | `call:chained+multiline` | 83 | 11 | chained-call |
-| `call:dot-literal+in-test` | 1,909 | 10 | bare-name-call |
 | `import:import+in-test+member+sdk` | 1,020 | 10 | bare-name |
 | `call:self+in-function+multiline` | 932 | 10 | self-receiver-call |
 | `call:dot-literal` | 511 | 10 | bare-name-call |
-| `call:import-member+in-test` | 707 | 9 | receiver-qualified-call |
+| `call:chained+in-test+multiline` | 99 | 9 | chained-call |
+| `call:import-member+in-function+multiline` | 27 | 9 | chained-call |
+| `call:chained+in-function+index` | 241 | 8 | bare-name-call |
+| `call:selector+in-function+multiline+optional` | 79 | 8 | bare-name-call |
+| `call:selector+in-test+index` | 115 | 7 | bare-name-call |
+| `import:import+in-test+member` | 92 | 7 | relative-path |
 
 Catalog shapes not seen in the mined sources: 1.
 

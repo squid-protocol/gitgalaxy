@@ -23,15 +23,15 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 114 shapes, 146,916 uses. Supported 56.7%, partly 12.4%, known gap 0.0%, untested 29.7%</text>
-<rect x="64.0" y="104.0" width="503.5" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 83,265 of 146,916 uses (56.7%), 10 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">56.7%</text>
-<rect x="569.5" y="104.0" width="108.3" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 18,160 of 146,916 uses (12.4%), 1 shapes</title></rect>
-<text class="seg" x="573.5" y="116.0">12.4%</text>
-<rect x="679.8" y="104.0" width="0.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 65 of 146,916 uses (0.0%), 3 shapes</title></rect>
-<rect x="680.2" y="104.0" width="9.3" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 1,858 of 146,916 uses (1.3%), 1 shapes</title></rect>
-<rect x="691.5" y="104.0" width="262.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 43,568 of 146,916 uses (29.7%), 99 shapes</title></rect>
-<text class="small" x="695.5" y="116.0">29.7%</text>
+<text class="head" x="20" y="96">Calls: 114 shapes, 146,916 uses. Supported 64.8%, partly 12.4%, known gap 0.0%, untested 21.6%</text>
+<rect x="64.0" y="104.0" width="575.8" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 95,167 of 146,916 uses (64.8%), 15 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">64.8%</text>
+<rect x="641.8" y="104.0" width="108.3" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 18,160 of 146,916 uses (12.4%), 1 shapes</title></rect>
+<text class="seg" x="645.8" y="116.0">12.4%</text>
+<rect x="752.1" y="104.0" width="0.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 65 of 146,916 uses (0.0%), 3 shapes</title></rect>
+<rect x="752.5" y="104.0" width="9.3" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 1,858 of 146,916 uses (1.3%), 1 shapes</title></rect>
+<rect x="763.7" y="104.0" width="190.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 31,666 of 146,916 uses (21.6%), 94 shapes</title></rect>
+<text class="small" x="767.7" y="116.0">21.6%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
@@ -45,26 +45,26 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
 <rect x="64.0" y="149.8" width="9.2" height="132.2" rx="2" fill="#4f9be8"><title>call:subroutine+in-if+in-subroutine: 25,559 uses in 11 repos (bare-name-call); Supported; CALL-FTN-005</title></rect>
-<rect x="75.2" y="151.4" width="9.2" height="130.6" rx="2" fill="#4f9be8"><title>call:function+in-if+in-subroutine: 22,557 uses in 12 repos (bare-name-call); Supported; CALL-FTN-013</title></rect>
+<rect x="75.2" y="151.4" width="9.2" height="130.6" rx="2" fill="#4f9be8"><title>call:function+in-if+in-subroutine: 22,557 uses in 12 repos (bare-name-call); Supported; CALL-FTN-013, CALL-FTN-030</title></rect>
 <rect x="86.3" y="152.2" width="9.2" height="129.8" rx="2" fill="#4f9be8"><title>call:function+in-subroutine: 21,259 uses in 13 repos (bare-name-call); Supported; CALL-FTN-011, CALL-FTN-014</title></rect>
 <rect x="97.5" y="154.2" width="9.2" height="127.8" rx="2" fill="#2f6aa8"><title>call:subroutine+in-subroutine: 18,160 uses in 12 repos (bare-name-call); Partly supported; CALL-FTN-002, CALL-FTN-007, CALL-FTN-009, CALL-FTN-010</title></rect>
 <rect x="108.6" y="170.9" width="9.2" height="111.1" rx="2" fill="#4f9be8"><title>call:subroutine+in-subroutine+multiline: 5,064 uses in 9 repos (bare-name-call); Supported; CALL-FTN-006, CALL-FTN-020</title></rect>
 <rect x="119.8" y="171.8" width="9.2" height="110.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:function+in-if: 4,721 uses in 3 repos (bare-name-call); Untested</title></rect>
-<rect x="130.9" y="171.9" width="9.2" height="110.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:subroutine+in-if+in-subroutine+multiline: 4,674 uses in 8 repos (bare-name-call); Untested</title></rect>
+<rect x="130.9" y="171.9" width="9.2" height="110.1" rx="2" fill="#4f9be8"><title>call:subroutine+in-if+in-subroutine+multiline: 4,674 uses in 8 repos (bare-name-call); Supported; CALL-FTN-029</title></rect>
 <rect x="142.1" y="174.1" width="9.2" height="107.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:member-reference+in-if+in-program: 3,948 uses in 4 repos (bare-name-call); Untested</title></rect>
 <rect x="153.2" y="177.8" width="9.2" height="104.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:member-reference+in-if+in-subroutine: 2,963 uses in 4 repos (bare-name-call); Untested</title></rect>
 <rect x="164.4" y="179.9" width="9.2" height="102.1" rx="2" fill="#4f9be8"><title>call:function+in-program: 2,538 uses in 11 repos (bare-name-call); Supported; CALL-FTN-012</title></rect>
 <rect x="175.5" y="179.9" width="9.2" height="102.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:subroutine+in-if: 2,532 uses in 3 repos (bare-name-call); Untested</title></rect>
-<rect x="186.7" y="180.0" width="9.2" height="102.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:function+in-if+in-program: 2,514 uses in 10 repos (bare-name-call); Untested</title></rect>
+<rect x="186.7" y="180.0" width="9.2" height="102.0" rx="2" fill="#4f9be8"><title>call:function+in-if+in-program: 2,514 uses in 10 repos (bare-name-call); Supported; CALL-FTN-027</title></rect>
 <rect x="197.8" y="180.2" width="9.2" height="101.8" rx="2" fill="#4f9be8"><title>call:subroutine+in-program: 2,481 uses in 9 repos (bare-name-call); Supported; CALL-FTN-001</title></rect>
 <rect x="209.0" y="181.4" width="9.2" height="100.6" rx="2" fill="#4f9be8"><title>call:function+in-function: 2,257 uses in 12 repos (bare-name-call); Supported; CALL-FTN-015</title></rect>
 <rect x="220.1" y="182.9" width="9.2" height="99.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:member-reference+in-program: 2,017 uses in 4 repos (bare-name-call); Untested</title></rect>
-<rect x="231.2" y="183.0" width="9.2" height="99.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:subroutine+in-if+in-program: 1,996 uses in 8 repos (bare-name-call); Untested</title></rect>
+<rect x="231.2" y="183.0" width="9.2" height="99.0" rx="2" fill="#4f9be8"><title>call:subroutine+in-if+in-program: 1,996 uses in 8 repos (bare-name-call); Supported; CALL-FTN-031</title></rect>
 <rect x="242.4" y="183.5" width="9.2" height="98.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:function: 1,920 uses in 4 repos (bare-name-call); Untested</title></rect>
 <rect x="253.6" y="183.9" width="9.2" height="98.1" rx="2" fill="#6b6f7b"><title>call:member-reference+in-subroutine: 1,858 uses in 5 repos (bare-name-call); Out of contract; CALL-FTN-019</title></rect>
-<rect x="264.7" y="185.9" width="9.2" height="96.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:function+in-function+in-if: 1,602 uses in 9 repos (bare-name-call); Untested</title></rect>
+<rect x="264.7" y="185.9" width="9.2" height="96.1" rx="2" fill="#4f9be8"><title>call:function+in-function+in-if: 1,602 uses in 9 repos (bare-name-call); Supported; CALL-FTN-028</title></rect>
 <rect x="275.9" y="187.1" width="9.2" height="94.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:member-reference+in-if: 1,451 uses in 2 repos (bare-name-call); Untested</title></rect>
-<rect x="287.0" y="190.6" width="9.2" height="91.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:subroutine+in-if+in-subroutine+no-args: 1,116 uses in 9 repos (other-call-shape); Untested</title></rect>
+<rect x="287.0" y="190.6" width="9.2" height="91.4" rx="2" fill="#4f9be8"><title>call:subroutine+in-if+in-subroutine+no-args: 1,116 uses in 9 repos (other-call-shape); Supported; CALL-FTN-032</title></rect>
 <rect x="298.1" y="191.4" width="9.2" height="90.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:subroutine: 1,049 uses in 3 repos (bare-name-call); Untested</title></rect>
 <rect x="309.3" y="191.5" width="9.2" height="90.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:subroutine+in-if+in-program+multiline: 1,037 uses in 5 repos (bare-name-call); Untested</title></rect>
 <rect x="320.4" y="191.7" width="9.2" height="90.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:subroutine+in-function+in-if+no-args: 1,026 uses in 1 repos (bare-name-call); Untested</title></rect>

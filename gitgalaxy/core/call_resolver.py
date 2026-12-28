@@ -3432,6 +3432,10 @@ def _resolve_one(
                 d = owned(owner_key)
                 if d is not None and caller.lang in _TYPED_SEEN_LANGS and not _class_in_view(d, owner_key, caller):
                     d = None
+            if d is not None and caller.lang == "swift" and d.shape == C_STATIC_SHAPE:
+                d = next((m for m in by_owner.get(owner_key, ()) if m.shape != C_STATIC_SHAPE), None)
+                if d is None:
+                    return "none", None  # #11127: an instance never calls a type method: the type is not this repo's
             if d is not None:
                 return "typed", d
         if caller.lang == "java":

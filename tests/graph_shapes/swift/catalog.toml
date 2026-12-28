@@ -659,3 +659,15 @@ observed = ["Sources/Main.swift:go -> Sources/Engine.swift:inst"]
 "Sources/Motor.swift" = "class Motor {}\n"
 "Sources/Motor+Run.swift" = "extension Motor {\n    func inst() {}\n}\n"
 "Sources/Engine.swift" = "class Engine {\n    func inst() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-053"
+kind = "call"
+status = "supported"
+title = "an instance call never binds a static method of a same-named repo type"
+decoy = "name"
+expect = []
+
+[case.files]
+"Sources/Json.swift" = "enum JSONEncoder {\n    static func encode(_ v: Int) -> String { \"\" }\n}\n"
+"Sources/Param.swift" = "class Param {\n    let encoder: JSONEncoder\n    func send() { let _ = encoder.encode(1) }\n}\n"

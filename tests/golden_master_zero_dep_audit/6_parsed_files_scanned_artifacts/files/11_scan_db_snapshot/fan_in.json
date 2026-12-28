@@ -54928,7 +54928,7 @@
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": {
         "describe@19": 0,
-        "encode@37": 2
+        "encode@37": 1
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": {
         "uniquing@15": 0,

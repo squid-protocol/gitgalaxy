@@ -13821,6 +13821,10 @@ class StructuralExtractor:
                 # file, or a file that #includes it) can call it. A class's `static` method is unaffected: the
                 # resolver reads the mark on free functions only.
                 sat["def_shape"] = C_STATIC_SHAPE
+            elif lang_id == "swift" and {"static", "class"} & set(match.group(0)[: match.group(0).rfind(name)].split()):
+                # #11127: a Swift type method: no instance receiver reaches it (`encoder.encode(x)` on Foundation's
+                # `JSONEncoder` is not the repo `enum JSONEncoder`'s `static func encode`)
+                sat["def_shape"] = C_STATIC_SHAPE
             elif lang_id == "kotlin" and match.group(0)[: match.group(0).rfind(name)].rstrip().endswith("."):
                 # #8161 (PR 5): a Kotlin extension function (`fun KClass<*>.asClassName()`): a call through a receiver
                 # (`x.asClassName()`, `a().b().c()`) reaches it, as it reaches a method

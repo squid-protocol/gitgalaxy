@@ -89,6 +89,15 @@ def _family_chart(name: str) -> Callable[[], str]:
     return render
 
 
+def _keyword_depth_matrix() -> str:
+    """The keyword-depth matrix picture (#12170): a pure function of the committed ledger files."""
+    import keyword_depth_matrix_svg  # tests/tools/keyword_depth_matrix_svg.py
+
+    from tests.tools import keyword_depth_ledger as kdl
+
+    return keyword_depth_matrix_svg.render(kdl.all_cells())
+
+
 def _language_sheet(name: str) -> Callable[[], str]:
     """One file of the language sheets (the index, the three matrices, one sheet per language), rendered from docs/language_sheets/notes and the committed ledgers."""
 
@@ -152,6 +161,7 @@ PAGES: dict[str, Callable[[], str]] = {
     # #8863: the keyword-family charts and the per-language sheets: pure functions of committed baselines and notes.
     "docs/self_scan/family_validity_chart.svg": _family_chart("summary"),
     "docs/self_scan/family_validity_matrix.svg": _family_chart("matrix"),
+    "docs/keyword_depth/matrix.svg": _keyword_depth_matrix,  # #12170: the vocabulary-depth ladder, family x language
     **{SHEETS + name: _language_sheet(name) for name in _sheet_names()},
     # alignment audit 2026-11-29: which tool writes, and which workflow reads, each data file at tests/ root.
     "docs/agents/baselines-register.md": _baselines_register,

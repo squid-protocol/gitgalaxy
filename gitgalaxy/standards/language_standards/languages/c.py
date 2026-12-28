@@ -24,6 +24,23 @@ from .._shared_patterns import (
 )
 
 # up to three GNU attributes between a `struct` / `union` / `enum` keyword and its tag (`struct __attribute__((packed)) hdr {`)
+# #12193: the console descriptors, and the writers that are io unless addressed to stdout / stderr.
+_C_CONSOLE_FD = r"[ \t]*\([ \t]*(?:[12]|STD(?:OUT|ERR)_FILENO)[ \t]*,"
+_C_TO_STD = r"[ \t]*\([^;\n]{0,160}?,[ \t]*std(?:out|err)[ \t]*\)"
+_C_NOT_CONSOLE = r"(?!(?:fwrite|fputs|fputc)" + _C_TO_STD + r"|write" + _C_CONSOLE_FD + r")"
+# #9334 / #12193: text for a developer on the console. The first group always writes to stdout / stderr / the debug
+# log; a stream- or descriptor-addressed writer counts only when it names the console. A call, not a bare name.
+_C_DEBUG_PRINTS = (
+    r"\b(?:printf|printf_s|vprintf|wprintf|vwprintf|puts|puts_unlocked|putchar|putchar_unlocked|putwchar"
+    r"|perror|psignal|herror|printk|OutputDebugString[AW]?)(?=[ \t]*\()"
+    r"|\b(?:fprintf|fprintf_s|vfprintf|fwprintf|vfwprintf)[ \t]*\([ \t]*std(?:out|err)\b"
+    r"|\b(?:fputs|fputs_unlocked|fputc|fputc_unlocked|putc|putc_unlocked|fputws|fputwc|fwrite|fwrite_unlocked)"
+    + _C_TO_STD
+    + r"|\bdprintf"
+    + _C_CONSOLE_FD
+    + r"|(?<!\w::)(?<![.>\w])write"
+    + _C_CONSOLE_FD
+)
 _C_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
 
 # #11125 state_mutation: the places a statement can start, `else x = 1`, `do x = 1`, `if (a) x = 1`,
@@ -439,10 +456,12 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(_C_RISK_CALLS),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
-            r"\b(?:fopen|fread|fwrite|fscanf|sscanf|socket|recv|send|open|read|write|stat|fseek|rename)\b\s*\("
+            r"\b"
+            + _C_NOT_CONSOLE
+            + r"(?:fopen|fread|fwrite|fscanf|sscanf|socket|recv|send|open|read|write|stat|fseek|rename)\b\s*\("
             # #8868 libc/POSIX transfer calls the contract names (close stays cleanup's, C2); member calls
             # (`x.fgets(`, `p->mmap(`) and longer names (`myfgets(`) stay out.
-            r"|(?<![.>\w])(?:fgets|fputs|fgetc|fputc|getline|getdelim|mmap|pread|pwrite"
+            r"|(?<![.>\w])" + _C_NOT_CONSOLE + r"(?:fgets|fputs|fgetc|fputc|getline|getdelim|mmap|pread|pwrite"
             r"|recvfrom|sendto|recvmsg|sendmsg)[ \t]{0,4}\("
             # #8016 kernel / BSD vocabulary: MMIO, port I/O, user copies, bus_space.
             r"|\b(?:(?:read|write)[bwlq](?:_relaxed)?|io(?:read|write)(?:8|16|32|64)(?:be)?"
@@ -718,11 +737,7 @@ DEFINITION: dict[str, Any] = {
         # #9334: the contract is text for a developer on the console. `printf`/`puts`/`putchar`/`perror` always write to
         # stdout/stderr; the stream-addressed writers (`fprintf(out, ...)`, `fputs(s, fp)`) count only when the stream is
         # `stdout` or `stderr`. Output to a file or writer is not a debug print.
-        "debug_prints": re.compile(
-            r"\b(?:printf|vprintf|puts|putchar|perror)\b"
-            r"|\b(?:fprintf|vfprintf)[ \t]*\([ \t]*std(?:out|err)\b"
-            r"|\b(?:fputs|fputc|putc)[ \t]*\([^;\n]{0,160}?,[ \t]*std(?:out|err)[ \t]*\)"
-        ),
+        "debug_prints": re.compile(_C_DEBUG_PRINTS),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             # #9433: a parameter list `f(void) __THROW` / `f (int) __attribute__((x))` is a declarator, not a cast: the `(`

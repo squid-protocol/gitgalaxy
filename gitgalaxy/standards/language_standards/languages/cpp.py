@@ -28,8 +28,10 @@ from .c import (
     _C_CONCURRENCY_CALLS,
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
+    _C_DEBUG_PRINTS,
     _C_FATAL_CALLS,
     _C_LISTENER_CALLS,
+    _C_NOT_CONSOLE,
     _C_POINTER_CAST,
     _C_RAW_SUPPRESSIONS,
     _C_REFLECTION_CALLS,
@@ -99,6 +101,14 @@ _ANNOT_MACRO = (
 # (`std::map<int, int>`, `join_view<decltype(a), decltype(b)>`). Excludes `{};` to stay bounded.
 _RET_TPL = r"(?:<(?:[^<>{};]|<(?:[^<>{};]|<[^<>{};]*>)*>)*>)?"
 _RET_TOKEN = r"[a-zA-Z_:" + ID_CONTINUE + r"*]+" + _RET_TPL
+
+# #12193: C's console calls plus the stream objects, `std::print` / `fmt::print` (not addressed to another stream) and Qt.
+_CPP_DEBUG_PRINTS = (
+    _C_DEBUG_PRINTS + r"|(?<!using )\bstd::w?(?:cout|cerr|clog)\b"
+    r"|(?<![\w.:>])w?(?:cout|cerr|clog)(?=[ \t]*<<)"
+    r"|\b(?:std|fmt)::print(?:ln)?[ \t]*\((?![ \t]*(?!std(?:out|err)\b)[\w.>-]{1,80}[ \t]*,)"
+    r"|\bqDebug[ \t]*\("
+)
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -627,9 +637,13 @@ DEFINITION: dict[str, Any] = {
         ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
-            r"\b(std::fstream|std::ifstream|std::ofstream|std::filesystem|fopen|fread|fwrite|socket|recv|send|asio::|curl_easy_perform|std::cin)\b"
+            r"\b"
+            + _C_NOT_CONSOLE
+            + r"(std::fstream|std::ifstream|std::ofstream|std::filesystem|fopen|fread|fwrite|socket|recv|send|asio::|curl_easy_perform|std::cin)\b"
             # #8868 libc/POSIX transfer calls, call form only; member calls and longer names stay out.
-            r"|(?<![.>\w])(?:fgets|fputs|fgetc|fputc|mmap|pread|pwrite|recvfrom|sendto|recvmsg|sendmsg)[ \t]{0,4}\("
+            r"|(?<![.>\w])"
+            + _C_NOT_CONSOLE
+            + r"(?:fgets|fputs|fgetc|fputc|mmap|pread|pwrite|recvfrom|sendto|recvmsg|sendmsg)[ \t]{0,4}\("
             # #9335 a capitalised class's static open (`FileAccess::open(`, `DirAccess::open(`): a file or directory handle.
             r"|\b[A-Z]\w{2,40}::open[ \t]{0,4}\("
         ),
@@ -895,9 +909,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bStartSpan[ \t]*\(|" + _C_TELEMETRY
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(
-            r"\b(std::cout|std::cerr|std::clog|printf|fprintf|vprintf|puts|putchar|std::print|std::println)\b"
-        ),
+        "debug_prints": re.compile(_CPP_DEBUG_PRINTS),
         # # 40. explicit_casts (Explicit Type Casting)
         # Forceful type coercion bypassing the safety engine. Captures modern explicitly named casts and strict C-style groupings.
         # BUG FIX (false-positive correctness): the bare `<\s*[A-Za-z_]

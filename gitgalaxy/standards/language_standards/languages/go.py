@@ -42,6 +42,16 @@ _CALL_TARGET = (
     + r")*"
 )
 
+# #12190: `golangci-lint` / `staticcheck` suppressions and the directives that turn a compiler check off are comments,
+# counted from the raw text; the other arms consume strings and comments.
+_GO_RAW_BYPASSES = (
+    r"(?P<hit>//[ \t]?(?:nolint\b|lint:(?:file-)?ignore\b)|//go:(?:nocheckptr|linkname|nosplit)\b)[^\n]*"
+    r"|/\*(?s:.*?)(?:\*/|\Z)|`[^`]*`|\"(?:\\.|[^\"\\\n])*+\"?|'(?:\\.|[^'\\\n])*+'?|//[^\n]*"
+)
+# #12190: a type assertion (`.(T)`, never the type switch's `.(type)`) and the operand before it.
+_GO_ASSERTION = r"\.\((?!type\))(?:[^()\n]|\([^()\n]{0,60}\)){1,80}\)"
+_GO_OPERAND = r"(?:[\w.*&]|\((?:[^()\n]|\([^()\n]{0,40}\)){0,80}\)|\[[^\[\]\n]{0,80}\]){1,80}?"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Go 1.22+ (Generics, Slog, Workspace paradigms)",
@@ -54,6 +64,7 @@ DEFINITION: dict[str, Any] = {
     # also counts it on the raw text. The scan skips block comments, strings, rune literals and raw strings (the
     # code stream already counts a column-0 `//go:` inside a raw string) and any `//` that is not at column 0.
     "raw_directive_rules": {
+        "safety_bypasses": re.compile(_GO_RAW_BYPASSES),
         "macros": re.compile(
             r"(?s:/\*.*?(?:\*/|\Z))|`[^`]*`|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'"
             r"|(?P<hit>^//go:[a-z]\w*)|//[^\n]*",
@@ -223,15 +234,30 @@ DEFINITION: dict[str, Any] = {
         # single-line form either way: grouped imports (`import (\n...\n)`)
         # have a `(` between `import` and the quoted path, which the
         # pattern never crossed before and still doesn't.
+        # #12190: also the single-value type assertion (one that goes on, or a one-name assignment or `return`; comma-ok
+        # is two names and is not matched), a discarded second result of a call, a deferred function that drops the
+        # `recover()` value and
+        # an empty error branch.
         "safety_bypasses": re.compile(
-            r"(?<!["
+            _GO_ASSERTION
+            + r"(?=[ \t]{0,20}(?:[.),\]}\[+\-*/<>]|[!=]=|&&|\|\|))"
+            + r"|(?<![^\n{;])[ \t]{0,40}(?:(?:if|switch|for)[ \t]{1,8})?(?:return[ \t]{1,8}|(?:var[ \t]{1,8}[\w]{1,80}(?:[ \t]{1,8}[\w.*\[\]]{1,60})?|[\w.]{1,80}(?:\[[^\[\]\n]{0,80}\])?)[ \t]{0,40}:?=(?!=)[ \t]{0,40})"
+            + _GO_OPERAND
+            + _GO_ASSERTION
+            + r"(?=[ \t\r]{0,20}(?:$|;|\{|//))"
+            + r"|,[ \t]{0,8}_[ \t]{0,8}:?=(?!=)[ \t]{0,8}[\w.]{1,80}\("
+            + r"|\bdefer[ \t]{1,8}func[ \t]{0,8}\(\)[ \t]{0,8}\{\s{0,80}(?:_[ \t]*=[ \t]*)?recover\(\)"
+            + r"|\.(?:UnsafePointer|UnsafeAddr)[ \t]*\(\)|\breflect\.NewAt[ \t]*\("
+            + r"|\bif[ \t]{1,8}(?:[^{};\n]{0,100};[ \t]{0,8})?[\w.]{0,60}(?:err|Err)\w{0,10}[ \t]{0,8}!=[ \t]{0,8}nil[ \t]{0,8}\{[ \t\r\n]{0,80}\}"
+            + r"|(?<!["
             + ID_CONTINUE
             + r"])_\s*,\s*err[ \t]*=|(?<!["
             + ID_CONTINUE
             + r"])_[ \t]*=\s*["
             + ID_CONTINUE
             + r']+|\bimport\s+\.[ \t]+"'
-            + r"|\bunsafe\.(?:Pointer|Slice|SliceData|String|StringData|Add)[ \t]*\("
+            + r"|\bunsafe\.(?:Pointer|Slice|SliceData|String|StringData|Add)[ \t]*\(",
+            re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process-killing commands and direct syscalls. EXCLUDES TODO (debt) and fmt.Print (print_hits).

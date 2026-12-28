@@ -53,6 +53,10 @@ on:
       - "tests/tools/job_class.py"
       - "tests/fixtures/job_class.json"
       - "tests/tools/family_validity_chart.py"  # #8863: the keyword-family charts and the language sheets
+      - "tests/tools/keyword_depth_matrix_svg.py"  # #12170: the vocabulary-depth matrix and its ledger sources
+      - "tests/tools/keyword_depth_ledger.py"
+      - "tests/tools/svg_hover_cards.py"
+      - "tests/extraction/keyword_depth/**"
       - "tests/tools/language_sheets.py"
       - "tests/family_validity_baseline.json"
       - "docs/language_sheets/notes/**"
@@ -101,6 +105,10 @@ on:
       - "tests/tools/job_class.py"
       - "tests/fixtures/job_class.json"
       - "tests/tools/family_validity_chart.py"  # #8863: the keyword-family charts and the language sheets
+      - "tests/tools/keyword_depth_matrix_svg.py"  # #12170: the vocabulary-depth matrix and its ledger sources
+      - "tests/tools/keyword_depth_ledger.py"
+      - "tests/tools/svg_hover_cards.py"
+      - "tests/extraction/keyword_depth/**"
       - "tests/tools/language_sheets.py"
       - "tests/family_validity_baseline.json"
       - "docs/language_sheets/notes/**"
@@ -270,6 +278,7 @@ jobs:
             docs/language_status/progress.svg \
             docs/self_scan/family_validity_chart.svg \
             docs/self_scan/family_validity_matrix.svg \
+            docs/keyword_depth/matrix.svg \
             docs/language_sheets/*.md docs/language_sheets/*.svg \
             docs/agents/baselines-register.md \
             docs/graph_shapes/*.md docs/graph_shapes/*.svg

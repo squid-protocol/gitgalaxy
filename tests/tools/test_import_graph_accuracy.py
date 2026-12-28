@@ -536,6 +536,19 @@ def test_tcl_requires_the_grammar_loses_are_still_read(tmp_path):
 
 
 @needs_ts
+def test_tcl_source_joined_onto_the_script_directory_is_read(tmp_path):
+    """tcllib `modules/dns/ip.tcl:549`: the bracketed base directory is one word of the join (#10716)."""
+    g = _group(tmp_path, {"dns/ip.tcl": "", "dns/ipMore.tcl": "", "dns/sub/x.tcl": "", "math/ipMore.tcl": ""})
+
+    def read(line: bytes) -> list[list[str]]:
+        return [sorted(files) for files in iga.tcl_imports(line, "dns/ip.tcl", g)]
+
+    assert read(b"source [file join [file dirname [info script]] ipMore.tcl]\n") == [["dns/ipMore.tcl"]]
+    assert read(b"source [file join [file dirname [file normalize [info script]]] sub x.tcl]\n") == [["dns/sub/x.tcl"]]
+    assert read(b"source [file join [file dirname [info script]] $name]\n") == []
+
+
+@needs_ts
 def test_tcl_source_literal_tail_and_package_provide(tmp_path):
     g = _group(
         tmp_path,

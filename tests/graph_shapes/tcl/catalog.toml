@@ -106,10 +106,8 @@ id = "IMP-TCL-010"
 kind = "import"
 title = "source of a file joined onto the script directory"
 shape = "import:source+file-join"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["app/main.tcl -> app/util.tcl"]
-observed = []
 [case.files]
 "app/main.tcl" = "source [file join [file dirname [info script]] util.tcl]\n"
 "app/util.tcl" = "proc helper {x} {\n    return $x\n}\n"
@@ -480,3 +478,28 @@ status = "supported"
 expect = []
 [case.files]
 "main.tcl" = "proc helper {x} {\n    return $x\n}\nproc run {} {\n    set helper 1\n}\n"
+
+
+[[case]]
+id = "IMP-TCL-017"
+kind = "import"
+title = "source joined up a level from the normalized script directory"
+shape = "import:source+file-join"
+status = "supported"
+expect = ["app/test/main.tcl -> app/lib/util.tcl"]
+[case.files]
+"app/test/main.tcl" = "source [file join [file dirname [file normalize [info script]]] .. lib util.tcl]\n"
+"app/test/util.tcl" = "proc other {x} {\n    return $x\n}\n"
+"app/lib/util.tcl" = "proc helper {x} {\n    return $x\n}\n"
+
+
+[[case]]
+id = "IMP-TCL-018"
+kind = "import"
+title = "source joined onto a variable directory"
+shape = "import:source+file-join"
+status = "supported"
+expect = []
+[case.files]
+"app/main.tcl" = "source [file join $root util.tcl]\n"
+"app/util.tcl" = "proc helper {x} {\n    return $x\n}\n"

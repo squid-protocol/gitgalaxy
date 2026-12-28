@@ -9,7 +9,7 @@
       "Reach through an 'ambiguous' call site (call_resolver.py vocabulary: unseen, nearest, tie, receiver, overload) is unknown, not absent. Yield-free regions containing ambiguous call sites are flagged as 'ambiguous' rather than clean."
     ],
     "Counts": {
-      "ambiguous_call_sites_total": 11971,
+      "ambiguous_call_sites_total": 11969,
       "critical_section_hazard_count": 10,
       "in_critical_section_functions": 286,
       "in_critical_section_scoped": 68,
@@ -32,10 +32,10 @@
       "surrender_site_functions": 4800,
       "total_functions": 61767,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 6955,
+      "yield_free_ambiguous_regions": 6954,
       "yield_free_clean_regions": 29595,
       "yield_free_functions": 48204,
-      "yield_free_region_count": 36550
+      "yield_free_region_count": 36549
     },
     "Critical-Section Hazards": [
       {

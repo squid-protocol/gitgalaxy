@@ -42615,6 +42615,846 @@
   "ruling": "owner 2026-12-27 (#12194)"
  },
  {
+  "id": "python-debug_prints-first-01",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "builtin print call",
+  "expected": 1,
+  "code": "if verbose:\n    print(\"Active connections:\", len(pool.connections))"
+ },
+ {
+  "id": "python-debug_prints-first-02",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "dump",
+  "form": "pprint pretty print call",
+  "expected": 1,
+  "code": "pprint.pprint(parsed_payload, depth=3)"
+ },
+ {
+  "id": "python-debug_prints-first-03",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "trace",
+  "form": "traceback print_exc call",
+  "expected": 1,
+  "code": "traceback.print_exc()"
+ },
+ {
+  "id": "python-debug_prints-first-04",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "trace",
+  "form": "faulthandler dump_traceback call",
+  "expected": 1,
+  "code": "faulthandler.dump_traceback()"
+ },
+ {
+  "id": "python-debug_prints-first-05",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "rich console print call",
+  "expected": 1,
+  "code": "rich.print(f\"[bold]Loaded[/bold] {len(items)} items\")"
+ },
+ {
+  "id": "python-debug_prints-first-06",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "log",
+  "form": "structured logger debug call",
+  "expected": 0,
+  "code": "logger.debug(\"Parsed %d rows from batch\", row_count)"
+ },
+ {
+  "id": "python-debug_prints-first-07",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "writer",
+  "form": "print redirected to file",
+  "expected": 0,
+  "code": "print(summary_line, file=report_file)"
+ },
+ {
+  "id": "python-debug_prints-first-08",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "format",
+  "form": "pprint pformat string return",
+  "expected": 0,
+  "code": "formatted = pprint.pformat(order_payload, width=100)"
+ },
+ {
+  "id": "python-debug_prints-first-09",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "function",
+  "form": "declared print helper function",
+  "expected": 0,
+  "code": "def print_summary(order):\n    return f\"{order.id}: {order.total}\""
+ },
+ {
+  "id": "javascript-debug_prints-first-01",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "console.log output call",
+  "expected": 1,
+  "code": "console.log(\"Loaded items:\", items.length);"
+ },
+ {
+  "id": "javascript-debug_prints-first-02",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "error",
+  "form": "console.error diagnostic call",
+  "expected": 1,
+  "code": "if (!token) {\n  console.error(\"Missing auth token for user\", userId);\n}"
+ },
+ {
+  "id": "javascript-debug_prints-first-03",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "warn",
+  "form": "console.warn diagnostic call",
+  "expected": 1,
+  "code": "console.warn(\"Deprecated endpoint accessed:\", req.path);"
+ },
+ {
+  "id": "javascript-debug_prints-first-04",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "dump",
+  "form": "console.table tabular dump",
+  "expected": 1,
+  "code": "console.table(activeSessions);"
+ },
+ {
+  "id": "javascript-debug_prints-first-05",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "dump",
+  "form": "console.dir object inspection",
+  "expected": 1,
+  "code": "console.dir(parsedConfig, { depth: 4 });"
+ },
+ {
+  "id": "javascript-debug_prints-first-06",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "trace",
+  "form": "console.trace stack trace",
+  "expected": 1,
+  "code": "console.trace(\"Unexpected retry loop\");"
+ },
+ {
+  "id": "javascript-debug_prints-first-07",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "assert",
+  "form": "console.assert diagnostic print",
+  "expected": 1,
+  "code": "console.assert(balance >= 0, \"Negative balance for account\", accountId);"
+ },
+ {
+  "id": "javascript-debug_prints-first-08",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "timer",
+  "form": "console.timeEnd elapsed print",
+  "expected": 1,
+  "code": "console.timeEnd(\"batch-transform\");"
+ },
+ {
+  "id": "javascript-debug_prints-first-09",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "log",
+  "form": "structured logger debug call",
+  "expected": 0,
+  "code": "logger.debug({ requestId }, \"Cache lookup skipped\");"
+ },
+ {
+  "id": "javascript-debug_prints-first-10",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "writer",
+  "form": "write stream output call",
+  "expected": 0,
+  "code": "outputStream.write(csvLine + \"\\n\");"
+ },
+ {
+  "id": "javascript-debug_prints-first-11",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "format",
+  "form": "util.format string return",
+  "expected": 0,
+  "code": "const summary = util.format(\"Order %s total: %d\", orderId, total);"
+ },
+ {
+  "id": "javascript-debug_prints-first-12",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "function",
+  "form": "declared print helper function",
+  "expected": 0,
+  "code": "function printReceipt(order) {\n  return order.id + \": \" + order.total;\n}"
+ },
+ {
+  "id": "cpp-debug_prints-first-01",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "stream",
+  "form": "std::cout stream output",
+  "expected": 1,
+  "code": "std::cout << status_summary;"
+ },
+ {
+  "id": "cpp-debug_prints-first-02",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "stream",
+  "form": "std::cerr diagnostic stream",
+  "expected": 1,
+  "code": "if (!ok) {\n    std::cerr << error_detail;\n}"
+ },
+ {
+  "id": "cpp-debug_prints-first-03",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "stream",
+  "form": "std::clog diagnostic stream",
+  "expected": 1,
+  "code": "std::clog << trace_note;"
+ },
+ {
+  "id": "cpp-debug_prints-first-04",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "std::println stdout line",
+  "expected": 1,
+  "code": "std::println(\"retrying node {} attempt {}\", node_id, attempt);"
+ },
+ {
+  "id": "cpp-debug_prints-first-05",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "std::printf formatted stdout",
+  "expected": 1,
+  "code": "std::printf(\"latency=%.2fms code=%d\\n\", elapsed_ms, status_code);"
+ },
+ {
+  "id": "cpp-debug_prints-first-06",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "std::puts stdout line",
+  "expected": 1,
+  "code": "std::puts(\"cache warmup complete\");"
+ },
+ {
+  "id": "cpp-debug_prints-first-07",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "error",
+  "form": "std::perror stderr diagnostic",
+  "expected": 1,
+  "code": "if (rc < 0) {\n    std::perror(\"connect\");\n}"
+ },
+ {
+  "id": "cpp-debug_prints-first-08",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "logging",
+  "form": "spdlog debug call",
+  "expected": 0,
+  "code": "spdlog::debug(\"evicted {} cache entries\", evicted_count);"
+ },
+ {
+  "id": "cpp-debug_prints-first-09",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "file",
+  "form": "ofstream file write",
+  "expected": 0,
+  "code": "report_file << summary_line;"
+ },
+ {
+  "id": "cpp-debug_prints-first-10",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "format",
+  "form": "std::format string build",
+  "expected": 0,
+  "code": "std::string msg = std::format(\"user={} status={}\", user_id, code);"
+ },
+ {
+  "id": "cpp-debug_prints-first-11",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "definition",
+  "form": "unused print lambda",
+  "expected": 0,
+  "code": "auto print_state = [](int code) { return code == 0; };"
+ },
+ {
+  "id": "c-debug_prints-first-01",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "printf formatted stdout",
+  "expected": 1,
+  "code": "printf(\"chunk=%zu offset=%ld\\n\", chunk_len, offset);"
+ },
+ {
+  "id": "c-debug_prints-first-02",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "puts stdout line",
+  "expected": 1,
+  "code": "if (verbose) {\n    puts(\"rebuilding index table\");\n}"
+ },
+ {
+  "id": "c-debug_prints-first-03",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "putchar single character",
+  "expected": 1,
+  "code": "putchar('\\n');"
+ },
+ {
+  "id": "c-debug_prints-first-04",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "print",
+  "form": "vprintf va_list stdout",
+  "expected": 1,
+  "code": "vprintf(diag_fmt, args);"
+ },
+ {
+  "id": "c-debug_prints-first-05",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "error",
+  "form": "perror stderr diagnostic",
+  "expected": 1,
+  "code": "if (rc < 0) {\n    perror(\"bind socket\");\n}"
+ },
+ {
+  "id": "c-debug_prints-first-06",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "logging",
+  "form": "syslog debug call",
+  "expected": 0,
+  "code": "syslog(LOG_DEBUG, \"cache entries=%zu\", entry_count);"
+ },
+ {
+  "id": "c-debug_prints-first-07",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "file",
+  "form": "fprintf to file handle",
+  "expected": 0,
+  "code": "fprintf(report_fp, \"total=%d\\n\", total_rows);"
+ },
+ {
+  "id": "c-debug_prints-first-08",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "format",
+  "form": "snprintf string formatting",
+  "expected": 0,
+  "code": "snprintf(summary_buf, sizeof(summary_buf), \"status=%d\", status_code);"
+ },
+ {
+  "id": "c-debug_prints-first-09",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "first",
+  "group": "input",
+  "form": "scanf stdin read",
+  "expected": 0,
+  "code": "int matched = scanf(\"%63s %d\", cmd_name, &arg_val);"
+ },
+ {
+  "id": "python-debug_prints-holdout-01",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "builtin print call",
+  "expected": 1,
+  "code": "print(f\"processed {batch_size} items\")"
+ },
+ {
+  "id": "python-debug_prints-holdout-02",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "stderr",
+  "form": "print to sys.stderr",
+  "expected": 1,
+  "code": "if err_msg:\n    print(f\"error: {err_msg}\", file=sys.stderr)"
+ },
+ {
+  "id": "python-debug_prints-holdout-03",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "dump",
+  "form": "pprint.pprint call",
+  "expected": 1,
+  "code": "pprint.pprint(parsed_headers)"
+ },
+ {
+  "id": "python-debug_prints-holdout-04",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "trace",
+  "form": "traceback.print_exc call",
+  "expected": 1,
+  "code": "try:\n    parse_token(raw_header)\nexcept ValueError:\n    traceback.print_exc()"
+ },
+ {
+  "id": "python-debug_prints-holdout-05",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "rich.print call",
+  "expected": 1,
+  "code": "rich.print(f\"[cyan]syncing {len(items)} rows[/cyan]\")"
+ },
+ {
+  "id": "python-debug_prints-holdout-06",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "logging",
+  "form": "logging.info call",
+  "expected": 0,
+  "code": "logging.info(\"worker started on port %d\", port)"
+ },
+ {
+  "id": "python-debug_prints-holdout-07",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "file",
+  "form": "print to file handle",
+  "expected": 0,
+  "code": "print(csv_row, file=export_file)"
+ },
+ {
+  "id": "python-debug_prints-holdout-08",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "format",
+  "form": "pprint.pformat string formatting",
+  "expected": 0,
+  "code": "formatted = pprint.pformat(config_map)"
+ },
+ {
+  "id": "python-debug_prints-holdout-09",
+  "lang": "python",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "debug function definition",
+  "expected": 0,
+  "code": "def debug_state(ctx):\n    return repr(ctx)"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-01",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "console.log call",
+  "expected": 1,
+  "code": "console.log(\"cache hit ratio:\", hitRatio);"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-02",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "stderr",
+  "form": "console.error call",
+  "expected": 1,
+  "code": "if (err) {\n  console.error(\"failed to load config:\", err.message);\n}"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-03",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "dump",
+  "form": "console.dir object dump",
+  "expected": 1,
+  "code": "console.dir(payload, { depth: 3 });"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-04",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "dump",
+  "form": "console.table tabular dump",
+  "expected": 1,
+  "code": "console.table(activeJobs);"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-05",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "trace",
+  "form": "console.trace stack print",
+  "expected": 1,
+  "code": "console.trace(\"unexpected state transition\");"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-06",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "assert",
+  "form": "console.assert diagnostic print",
+  "expected": 1,
+  "code": "console.assert(items.length > 0, \"empty batch received\");"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-07",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "logging",
+  "form": "pino structured log call",
+  "expected": 0,
+  "code": "logger.info({ requestId }, \"checkout completed\");"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-08",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "file",
+  "form": "write stream write call",
+  "expected": 0,
+  "code": "reportStream.write(\"summary row\\n\");"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-09",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "format",
+  "form": "util.format string formatting",
+  "expected": 0,
+  "code": "const banner = util.format(\"loaded %d plugins\", count);"
+ },
+ {
+  "id": "javascript-debug_prints-holdout-10",
+  "lang": "javascript",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "print function declaration",
+  "expected": 0,
+  "code": "function printMetrics(stats) {\n  return JSON.stringify(stats);\n}"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-01",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "stream",
+  "form": "std::cout stream insertion",
+  "expected": 1,
+  "code": "std::cout << \"Loaded \" << record_count << \" rows\\n\";"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-02",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "stream",
+  "form": "std::cerr diagnostic stream",
+  "expected": 1,
+  "code": "if (!token_valid) {\n    std::cerr << \"Invalid token at offset \" << offset << std::endl;\n}"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-03",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "stream",
+  "form": "std::wcout wide stream",
+  "expected": 1,
+  "code": "std::wcout << L\"Active profile: \" << display_name << L'\\n';"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-04",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "std::println formatted output",
+  "expected": 1,
+  "code": "std::println(\"Batch {} finished in {}ms\", batch_id, elapsed_ms);"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-05",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "std::printf formatted stdout",
+  "expected": 1,
+  "code": "std::printf(\"retry %d/%d failed\\n\", attempt, max_retries);"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-06",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "std::puts line output",
+  "expected": 1,
+  "code": "std::puts(\"handshake complete\");"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-07",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "std::putchar character output",
+  "expected": 1,
+  "code": "std::putchar('.');"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-08",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "diagnostic",
+  "form": "std::perror errno diagnostic",
+  "expected": 1,
+  "code": "if (bind_rc != 0) {\n    std::perror(\"socket bind failed\");\n}"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-09",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "fmt::print formatted stdout",
+  "expected": 1,
+  "code": "fmt::print(\"cache hit ratio: {:.2f}\\n\", hit_ratio);"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-10",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "format",
+  "form": "std::format string formatting",
+  "expected": 0,
+  "code": "std::string msg = std::format(\"order {} total: {:.2f}\", order_id, total);"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-11",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "memory",
+  "form": "std::ostringstream in-memory write",
+  "expected": 0,
+  "code": "std::ostringstream buf;\nbuf << \"item=\" << sku << \" qty=\" << qty;"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-12",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "input",
+  "form": "std::cin input read",
+  "expected": 0,
+  "code": "std::string token;\nstd::cin >> token;"
+ },
+ {
+  "id": "cpp-debug_prints-holdout-13",
+  "lang": "cpp",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "telemetry",
+  "form": "spdlog structured log",
+  "expected": 0,
+  "code": "spdlog::info(\"completed sync for tenant {}\", tenant_id);"
+ },
+ {
+  "id": "c-debug_prints-holdout-01",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "printf formatted stdout",
+  "expected": 1,
+  "code": "printf(\"processed %zu items in %dms\\n\", item_count, elapsed_ms);"
+ },
+ {
+  "id": "c-debug_prints-holdout-02",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "puts line output",
+  "expected": 1,
+  "code": "puts(\"server initialization complete\");"
+ },
+ {
+  "id": "c-debug_prints-holdout-03",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "putchar character output",
+  "expected": 1,
+  "code": "putchar(delimiter);"
+ },
+ {
+  "id": "c-debug_prints-holdout-04",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "diagnostic",
+  "form": "perror stderr diagnostic",
+  "expected": 1,
+  "code": "if (bind_status < 0) {\n    perror(\"failed to bind listening socket\");\n}"
+ },
+ {
+  "id": "c-debug_prints-holdout-05",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "vprintf variadic stdout",
+  "expected": 1,
+  "code": "vprintf(message_fmt, arg_list);"
+ },
+ {
+  "id": "c-debug_prints-holdout-06",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "wprintf wide formatted stdout",
+  "expected": 1,
+  "code": "wprintf(L\"active user: %ls\\n\", username);"
+ },
+ {
+  "id": "c-debug_prints-holdout-07",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "print",
+  "form": "putwchar wide char output",
+  "expected": 1,
+  "code": "putwchar(L'\\n');"
+ },
+ {
+  "id": "c-debug_prints-holdout-08",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "format",
+  "form": "snprintf buffer formatting",
+  "expected": 0,
+  "code": "snprintf(header_buf, sizeof(header_buf), \"id=%d&state=%s\", job_id, state);"
+ },
+ {
+  "id": "c-debug_prints-holdout-09",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "file",
+  "form": "fprintf output to file",
+  "expected": 0,
+  "code": "fprintf(report_fp, \"%s,%u\\n\", metric_name, total_hits);"
+ },
+ {
+  "id": "c-debug_prints-holdout-10",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "input",
+  "form": "scanf input read",
+  "expected": 0,
+  "code": "if (scanf(\"%63s\", username) != 1) {\n    return -1;\n}"
+ },
+ {
+  "id": "c-debug_prints-holdout-11",
+  "lang": "c",
+  "family": "debug_prints",
+  "set": "holdout",
+  "group": "telemetry",
+  "form": "syslog structured log",
+  "expected": 0,
+  "code": "syslog(LOG_WARNING, \"retrying upstream %s\", host_name);"
+ },
+ {
   "id": "go-safety_bypasses-holdout-01",
   "lang": "go",
   "family": "safety_bypasses",

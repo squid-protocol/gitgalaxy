@@ -13594,7 +13594,7 @@ Dependencies: Downstream modules like <code>aperture.py</code>, <code>prism.py</
 <h2 id="tradeoffs">Tradeoffs</h2>
 <ul>
 <li><strong>In-Memory Delta Scans</strong>: Chose to rehydrate state into memory for incremental scans to maximize speed, sacrificing memory footprint for rapid re-computation of graph metrics.</li>
-<li><strong>Timeout Guards vs Completeness</strong>: Enforces a 60-second per-file timeout (a <code>SIGALRM</code> fuse, POSIX only) in the worker processes. This sacrifices full completeness on massive or complex files to ensure pipeline liveness and avoid ReDoS.</li>
+<li><strong>Timeout Guards vs Completeness</strong>: Enforces a per-file timeout of 60 seconds, or 60 seconds per MB for a larger file up to 300 (a <code>SIGALRM</code> fuse, POSIX only), in the worker processes. This sacrifices full completeness on massive or complex files to ensure pipeline liveness and avoid ReDoS.</li>
 </ul>
 <h2 id="limitations">Limitations</h2>
 <ul>

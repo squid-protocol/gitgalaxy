@@ -3885,8 +3885,8 @@
         "Branch-Dense Kernels": 2,
         "Compute Cores": 8,
         "Defensive Guards": 45,
-        "Encapsulated Accessors": 49,
-        "Generic / Templated Code": 10,
+        "Encapsulated Accessors": 50,
+        "Generic / Templated Code": 9,
         "Many-Argument Workhorses": 12,
         "Parameter Forwarders": 17,
         "Type Conversions": 4
@@ -3894,11 +3894,11 @@
       "cpp/NVDA/braille.py": {
         "Annotated / Decorated Methods": 6,
         "Branch-Dense Kernels": 7,
-        "Compute Cores": 21,
+        "Compute Cores": 22,
         "Defensive Guards": 34,
-        "Encapsulated Accessors": 51,
-        "Generic / Templated Code": 8,
-        "Many-Argument Workhorses": 27,
+        "Encapsulated Accessors": 53,
+        "Generic / Templated Code": 6,
+        "Many-Argument Workhorses": 26,
         "Parameter Forwarders": 14,
         "Type Conversions": 3
       },
@@ -5765,9 +5765,10 @@
       },
       "fortran/wrf/configure_reader.py": {
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 5,
+        "Compute Cores": 4,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 1,
         "Type Conversions": 1
       },
       "fortran/wrf/gen_be_wrapper.ksh": {},
@@ -8689,10 +8690,9 @@
       },
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": {
         "Annotated / Decorated Methods": 5,
-        "Callbacks & Closures": 2,
         "Generic / Templated Code": 7,
         "Parameter Forwarders": 3,
-        "Test Methods": 15
+        "Test Methods": 17
       },
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": {
         "Callbacks & Closures": 1,
@@ -11760,10 +11760,9 @@
         "Test Methods": 1
       },
       "python/fastapi/tests/test_dependency_security_overrides.py": {
-        "Defensive Guards": 2,
         "Generic / Templated Code": 1,
         "Parameter Forwarders": 4,
-        "Test Methods": 1
+        "Test Methods": 3
       },
       "python/fastapi/tests/test_dependency_wrapped.py": {
         "Annotated / Decorated Methods": 45,
@@ -12626,23 +12625,23 @@
       "python/numpy/core.py": {
         "Annotated / Decorated Methods": 15,
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 27,
+        "Compute Cores": 28,
         "Defensive Guards": 30,
         "Encapsulated Accessors": 24,
-        "Many-Argument Workhorses": 96,
+        "Many-Argument Workhorses": 98,
         "Parameter Forwarders": 50,
         "State Mutators": 14,
-        "Type Conversions": 10
+        "Type Conversions": 7
       },
       "python/numpy/crackfortran.py": {
-        "Branch-Dense Kernels": 12,
-        "Compute Cores": 12,
+        "Branch-Dense Kernels": 13,
+        "Compute Cores": 13,
         "Defensive Guards": 6,
         "Encapsulated Accessors": 7,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 23,
+        "Many-Argument Workhorses": 24,
         "Parameter Forwarders": 4,
-        "Type Conversions": 6
+        "Type Conversions": 3
       },
       "python/numpy/cversions.txt": {},
       "python/numpy/func2subr.py": {
@@ -12776,8 +12775,8 @@
         "Compute Cores": 18,
         "Defensive Guards": 18,
         "Encapsulated Accessors": 23,
-        "Generic / Templated Code": 2,
-        "Many-Argument Workhorses": 23,
+        "Generic / Templated Code": 1,
+        "Many-Argument Workhorses": 24,
         "Parameter Forwarders": 46,
         "State Mutators": 2,
         "Type Conversions": 5
@@ -13156,8 +13155,8 @@
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": {},
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": {
-        "Defensive Guards": 4,
-        "Interface Declarations": 4,
+        "Defensive Guards": 3,
+        "Interface Declarations": 5,
         "Parameter Forwarders": 1
       },
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": {},
@@ -13899,12 +13898,12 @@
       },
       "shell/brew/download_strategy.rb": {
         "Branch-Dense Kernels": 4,
-        "Callbacks & Closures": 6,
-        "Compute Cores": 19,
-        "Defensive Guards": 37,
-        "Interface Declarations": 54,
+        "Callbacks & Closures": 7,
+        "Compute Cores": 20,
+        "Defensive Guards": 30,
+        "Interface Declarations": 57,
         "Many-Argument Workhorses": 4,
-        "Parameter Forwarders": 16,
+        "Parameter Forwarders": 18,
         "State Mutators": 1
       },
       "shell/brew/formula.rb": {

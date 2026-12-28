@@ -1201,8 +1201,8 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": -0.368,
-      "cpp/NVDA/braille.py": -0.855,
+      "cpp/NVDA/__init__.py": -0.32,
+      "cpp/NVDA/braille.py": -0.771,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
       "cpp/NVDA/core.py": -1.42,
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 0.0,
       "fortran/wrf/cleanCMake.sh": 0.638,
-      "fortran/wrf/configure_reader.py": 0.475,
+      "fortran/wrf/configure_reader.py": 0.079,
       "fortran/wrf/gen_be_wrapper.ksh": -0.102,
       "fortran/wrf/module_configure.F": 0.337,
       "fortran/wrf/module_domain.F": 0.161,
@@ -2700,7 +2700,7 @@
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 0.253,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": -0.675,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0.151,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 2.22,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 1.896,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": -0.998,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": -0.712
     },
@@ -3664,7 +3664,7 @@
       "python/fastapi/tests/test_dependency_paramless.py": 1.262,
       "python/fastapi/tests/test_dependency_partial.py": -0.711,
       "python/fastapi/tests/test_dependency_pep695.py": 1.573,
-      "python/fastapi/tests/test_dependency_security_overrides.py": 1.086,
+      "python/fastapi/tests/test_dependency_security_overrides.py": 1.659,
       "python/fastapi/tests/test_dependency_wrapped.py": -0.984,
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 1.855,
       "python/fastapi/tests/test_dependency_yield_scope.py": 0.184,
@@ -3854,8 +3854,8 @@
       "python/numpy/__init__.py": 0.0,
       "python/numpy/_linalg.py": 1.086,
       "python/numpy/cfuncs.py": 0.424,
-      "python/numpy/core.py": -1.233,
-      "python/numpy/crackfortran.py": -0.951,
+      "python/numpy/core.py": -1.178,
+      "python/numpy/crackfortran.py": -0.802,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 0.742,
       "python/numpy/genapi.py": -0.52,
@@ -3897,7 +3897,7 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": -0.792,
-      "python/twisted/http.py": -1.656,
+      "python/twisted/http.py": -1.644,
       "python/twisted/reflect.py": -1.571,
       "python/twisted/transport.py": -1.36
     },
@@ -4017,7 +4017,7 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": 0.0,
-      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 2.16,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 1.086,
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -0.114,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": -0.336,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1.152,
@@ -4228,7 +4228,7 @@
       "shell/brew/brew": 0.38,
       "shell/brew/brew.rb": 0.214,
       "shell/brew/cask.rb": 0.687,
-      "shell/brew/download_strategy.rb": 0.113,
+      "shell/brew/download_strategy.rb": 0.101,
       "shell/brew/formula.rb": 0.593,
       "shell/brew/formula_installer.rb": 0.0,
       "shell/brew/sandbox.rb": 0.0

@@ -19,7 +19,7 @@ from .._shared_patterns import (
     PY_CRYPTOGRAPHY,
     commented_keyword_statement,
 )
-from .python import _PY_CONCURRENCY, _PY_TEST_SKIPS
+from .python import _PY_CONCURRENCY, _PY_OPT_OUTS, _PY_RAW_SUPPRESSIONS, _PY_TEST_SKIPS
 
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
 # One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
@@ -39,6 +39,8 @@ DEFINITION: dict[str, Any] = {
         "status": "production",
     },
     # COMPREHENSIVE SURFACE AREA: Standard Python suffixes and pre-compiled MicroPython bytecode (.mpy).
+    # #12190: the lint and type-checker pragmas are comments, counted from the raw text (python twin, #9607).
+    "raw_directive_rules": {"safety_bypasses": re.compile(_PY_RAW_SUPPRESSIONS)},
     "extensions": [".py", ".mpy"],
     # ABSOLUTE IDENTITY & EXACT FILENAMES: The strict execution entry points for microcontroller boot sequences.
     "exact_matches": ["boot.py"],
@@ -172,7 +174,8 @@ DEFINITION: dict[str, Any] = {
         # Bare excepts and blocking the event loop (detrimental in embedded async).
         # #8010: `pass` counts only as `except ...: pass` (the python twin); a bare `pass` is structural.
         "safety_bypasses": re.compile(
-            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:\n]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|\btime\.sleep(?:_ms|_us)?\b",
+            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:\n]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|\btime\.sleep(?:_ms|_us)?\b"
+            + _PY_OPT_OUTS,
             re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)

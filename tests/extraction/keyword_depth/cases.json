@@ -30426,8 +30426,7 @@
   "group": "swallow",
   "form": "contextlib.suppress swallowed exception",
   "expected": 1,
-  "code": "with contextlib.suppress(Exception):\n    socket_conn.shutdown(socket.SHUT_RDWR)",
-  "xfail": true
+  "code": "with contextlib.suppress(Exception):\n    socket_conn.shutdown(socket.SHUT_RDWR)"
  },
  {
   "id": "python-safety_bypasses-first-05",
@@ -30457,8 +30456,7 @@
   "group": "suppression",
   "form": "typing.no_type_check decorator",
   "expected": 1,
-  "code": "@typing.no_type_check\ndef unpack_legacy(record):\n    return record[\"id\"]",
-  "xfail": true
+  "code": "@typing.no_type_check\ndef unpack_legacy(record):\n    return record[\"id\"]"
  },
  {
   "id": "python-safety_bypasses-first-08",
@@ -30468,8 +30466,7 @@
   "group": "reinterpretation",
   "form": "ctypes.cast raw pointer reinterpretation",
   "expected": 1,
-  "code": "word_ptr = ctypes.cast(raw_addr, ctypes.POINTER(ctypes.c_uint32))",
-  "xfail": true
+  "code": "word_ptr = ctypes.cast(raw_addr, ctypes.POINTER(ctypes.c_uint32))"
  },
  {
   "id": "python-safety_bypasses-first-09",
@@ -30479,8 +30476,7 @@
   "group": "reinterpretation",
   "form": "memoryview.cast raw memory reinterpretation",
   "expected": 1,
-  "code": "samples = memoryview(packet_bytes).cast(\"I\")",
-  "xfail": true
+  "code": "samples = memoryview(packet_bytes).cast(\"I\")"
  },
  {
   "id": "python-safety_bypasses-first-10",
@@ -31267,8 +31263,7 @@
   "group": "swallow",
   "form": "empty rescue block",
   "expected": 1,
-  "code": "begin\n  cache.invalidate(key)\nrescue StandardError\nend",
-  "xfail": true
+  "code": "begin\n  cache.invalidate(key)\nrescue StandardError\nend"
  },
  {
   "id": "ruby-safety_bypasses-first-02",
@@ -31278,8 +31273,7 @@
   "group": "swallow",
   "form": "inline rescue nil",
   "expected": 1,
-  "code": "file_bytes = File.size(cache_path) rescue nil",
-  "xfail": true
+  "code": "file_bytes = File.size(cache_path) rescue nil"
  },
  {
   "id": "ruby-safety_bypasses-first-03",
@@ -31289,8 +31283,7 @@
   "group": "unwrap",
   "form": "Sorbet T.must forced unwrap",
   "expected": 1,
-  "code": "account = T.must(current_session.account)",
-  "xfail": true
+  "code": "account = T.must(current_session.account)"
  },
  {
   "id": "ruby-safety_bypasses-first-04",
@@ -31360,8 +31353,7 @@
   "group": "swallow",
   "form": "empty catch block",
   "expected": 1,
-  "code": "try {\n    $cache->delete($key);\n} catch (\\Throwable $err) {\n}",
-  "xfail": true
+  "code": "try {\n    $cache->delete($key);\n} catch (\\Throwable $err) {\n}"
  },
  {
   "id": "php-safety_bypasses-first-03",
@@ -31381,8 +31373,7 @@
   "group": "swallow",
   "form": "no-op set_error_handler",
   "expected": 1,
-  "code": "set_error_handler(static fn (): bool => true);",
-  "xfail": true
+  "code": "set_error_handler(static fn (): bool => true);"
  },
  {
   "id": "php-safety_bypasses-first-05",
@@ -31452,8 +31443,7 @@
   "group": "swallow",
   "form": "empty catch block",
   "expected": 1,
-  "code": "try {\n    cacheFile.delete()\n} catch (e: IOException) {\n}",
-  "xfail": true
+  "code": "try {\n    cacheFile.delete()\n} catch (e: IOException) {\n}"
  },
  {
   "id": "kotlin-safety_bypasses-first-04",
@@ -40136,6 +40126,436 @@
   "form": "XCTAssertEqual test assertion",
   "expected": 0,
   "code": "XCTAssertEqual(decoded.statusCode, 200)"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-01",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "empty except pass",
+  "expected": 1,
+  "code": "try:\n    os.unlink(temp_path)\nexcept OSError:\n    pass"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-02",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "contextlib.suppress",
+  "expected": 1,
+  "code": "with contextlib.suppress(FileNotFoundError):\n    lock_file.unlink()"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-03",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "typing.cast unchecked cast",
+  "expected": 1,
+  "code": "record = typing.cast(UserRecord, raw_payload)"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-04",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "escape",
+  "form": "Any escape-hatch type",
+  "expected": 1,
+  "code": "payload: Any = response.json()"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-05",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "type: ignore directive",
+  "expected": 1,
+  "code": "account.balance = raw_balance  # type: ignore[assignment]"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-06",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "typing.no_type_check decorator",
+  "expected": 1,
+  "code": "@typing.no_type_check\ndef normalize_row(row):\n    return row.strip()"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-07",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "ctypes.cast pointer reinterpretation",
+  "expected": 1,
+  "code": "header_ptr = ctypes.cast(raw_buf, ctypes.POINTER(ctypes.c_uint32))"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-08",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "noqa lint suppression",
+  "expected": 1,
+  "code": "for idx in range(max_attempts):  # noqa: B007\n    sync_worker.poll()"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-09",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "assert",
+  "form": "assert non-null precondition",
+  "expected": 0,
+  "code": "assert current_user is not None"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-10",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "catch",
+  "form": "except block logging error",
+  "expected": 0,
+  "code": "try:\n    cache.delete(session_key)\nexcept OSError as exc:\n    logger.warning(\"cache delete failed: %s\", exc)"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-11",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "guard",
+  "form": "none guard with explicit raise",
+  "expected": 0,
+  "code": "if auth_token is None:\n    raise ValueError(\"auth token required\")"
+ },
+ {
+  "id": "python-safety_bypasses-holdout-12",
+  "lang": "python",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "guard",
+  "form": "isinstance checked type guard",
+  "expected": 0,
+  "code": "if isinstance(payload, dict):\n    user_id = payload.get(\"id\", \"anonymous\")"
+ },
+ {
+  "id": "ruby-safety_bypasses-holdout-01",
+  "lang": "ruby",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "empty rescue block",
+  "expected": 1,
+  "code": "begin\n  File.delete(cache_path)\nrescue Errno::ENOENT\nend"
+ },
+ {
+  "id": "ruby-safety_bypasses-holdout-02",
+  "lang": "ruby",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "inline rescue nil",
+  "expected": 1,
+  "code": "File.unlink(temp_path) rescue nil"
+ },
+ {
+  "id": "ruby-safety_bypasses-holdout-03",
+  "lang": "ruby",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "rubocop:disable directive",
+  "expected": 1,
+  "code": "endpoint = \"https://#{host}/api/v2/orgs/#{org_id}/deploys/#{deploy_id}\" # rubocop:disable Layout/LineLength"
+ },
+ {
+  "id": "ruby-safety_bypasses-holdout-04",
+  "lang": "ruby",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "escape",
+  "form": "Sorbet T.unsafe escape hatch",
+  "expected": 1,
+  "code": "raw_socket = T.unsafe(connection).io_handle"
+ },
+ {
+  "id": "ruby-safety_bypasses-holdout-05",
+  "lang": "ruby",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "safenav",
+  "form": "safe navigation operator",
+  "expected": 0,
+  "code": "email = current_user&.profile&.email"
+ },
+ {
+  "id": "ruby-safety_bypasses-holdout-06",
+  "lang": "ruby",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "catch",
+  "form": "rescue block logging error",
+  "expected": 0,
+  "code": "begin\n  cache.delete(session_key)\nrescue StandardError => err\n  logger.warn(\"cache delete failed: #{err.message}\")\nend"
+ },
+ {
+  "id": "ruby-safety_bypasses-holdout-07",
+  "lang": "ruby",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "catch",
+  "form": "rescue returning default value",
+  "expected": 0,
+  "code": "begin\n  limit = Integer(raw_limit)\nrescue ArgumentError\n  return DEFAULT_LIMIT\nend"
+ },
+ {
+  "id": "ruby-safety_bypasses-holdout-08",
+  "lang": "ruby",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "negation",
+  "form": "double logical negation",
+  "expected": 0,
+  "code": "is_authenticated = !!session[:user_id]"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-01",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "error control operator @",
+  "expected": 1,
+  "code": "$contents = @file_get_contents($cachePath);"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-02",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n    unlink($tempFile);\n} catch (\\RuntimeException $e) {\n}"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-03",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "error_reporting(0) suppression",
+  "expected": 1,
+  "code": "error_reporting(0);"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-04",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "no-op set_error_handler",
+  "expected": 1,
+  "code": "set_error_handler(static fn (): bool => true);"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-05",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "FFI::cast pointer reinterpretation",
+  "expected": 1,
+  "code": "$headerPtr = FFI::cast('uint32_t*', $rawBuffer);"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-06",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "phpstan-ignore-next-line directive",
+  "expected": 1,
+  "code": "// @phpstan-ignore-next-line\n$total = $invoice->computeTotal($rawAmount);"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-07",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "phpcs:ignore directive",
+  "expected": 1,
+  "code": "$query = \"SELECT id, email FROM users WHERE account_id = ?\"; // phpcs:ignore Generic.Files.LineLength"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-08",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "safenav",
+  "form": "nullsafe and null-coalescing",
+  "expected": 0,
+  "code": "$city = $user?->address?->city ?? 'unknown';"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-09",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "catch",
+  "form": "catch block logging error",
+  "expected": 0,
+  "code": "try {\n    $cache->delete($sessionKey);\n} catch (\\RuntimeException $e) {\n    $logger->warning($e->getMessage());\n}"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-10",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "conversion",
+  "form": "runtime scalar cast",
+  "expected": 0,
+  "code": "$pageSize = (int) $rawLimit;"
+ },
+ {
+  "id": "php-safety_bypasses-holdout-11",
+  "lang": "php",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "assert",
+  "form": "assert precondition with not-equals",
+  "expected": 0,
+  "code": "assert($account !== null);"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-01",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "not-null assertion !!",
+  "expected": 1,
+  "code": "val userId = session.currentUser!!.id"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-02",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Result.getOrThrow forced unwrap",
+  "expected": 1,
+  "code": "val accessToken = tokenResult.getOrThrow()"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-03",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unchecked generic cast",
+  "expected": 1,
+  "code": "val orders = rawPayload as List<Order>"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-04",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unsafeCast unchecked cast",
+  "expected": 1,
+  "code": "val config = rawOptions.unsafeCast<ClientConfig>()"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-05",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "escape",
+  "form": "dynamic escape-hatch type",
+  "expected": 1,
+  "code": "val hostBridge: dynamic = rawHost"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-06",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "cinterop reinterpret pointer cast",
+  "expected": 1,
+  "code": "val headerPtr = rawBuffer.reinterpret<UIntVar>()"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-07",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n    tempFile.delete()\n} catch (e: IOException) {\n}"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-08",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@Suppress annotation",
+  "expected": 1,
+  "code": "@Suppress(\"DEPRECATION\")\nval legacyDate = parser.parseLegacyTimestamp(rawInput)"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-09",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "safenav",
+  "form": "safe call and elvis default",
+  "expected": 0,
+  "code": "val displayName = currentUser?.profile?.name ?: \"Guest\""
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-10",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "safecast",
+  "form": "safe cast as?",
+  "expected": 0,
+  "code": "val order = rawPayload as? Order"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-11",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "catch",
+  "form": "catch block logging error",
+  "expected": 0,
+  "code": "try {\n    cache.delete(sessionKey)\n} catch (e: IOException) {\n    logger.warn(\"cache delete failed\", e)\n}"
+ },
+ {
+  "id": "kotlin-safety_bypasses-holdout-12",
+  "lang": "kotlin",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "guard",
+  "form": "null guard with negation",
+  "expected": 0,
+  "code": "if (rawInput != null && !rawInput.isBlank()) {\n    normalized = rawInput.trim()\n}"
  },
  {
   "id": "python-state_mutation-first-01",

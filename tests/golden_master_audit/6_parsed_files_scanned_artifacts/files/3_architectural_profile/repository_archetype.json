@@ -3664,7 +3664,7 @@
       "python/fastapi/tests/test_dependency_paramless.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_partial.py": "Generic/Annotation-Heavy Files",
       "python/fastapi/tests/test_dependency_pep695.py": "Guard/Test-Heavy Files",
-      "python/fastapi/tests/test_dependency_security_overrides.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_dependency_security_overrides.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_wrapped.py": "Generic/Annotation-Heavy Files",
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_yield_scope.py": "Annotation/Test-Heavy Files",

@@ -1,5 +1,5 @@
 {
- "commit": "c87e07445",
+ "commit": "befac106c",
  "components": {
   "capabilities": {
    "groups": [
@@ -904,21 +904,21 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8531,
+     "caught": 8515,
      "closed": 11,
      "closed_caught": 1137,
      "closed_survived": 538,
-     "equivalent": 5994,
+     "equivalent": 6036,
      "l5": 6,
      "measured": 42,
-     "mutants": 83968,
+     "mutants": 84156,
      "programs": 44,
-     "raw_pct": 55.0,
+     "raw_pct": 54.9,
      "ready": 5,
-     "sampled": 15943,
-     "sampled_pct": 19.0,
-     "survived": 6977,
-     "unreachable": 633
+     "sampled": 15942,
+     "sampled_pct": 18.9,
+     "survived": 6989,
+     "unreachable": 634
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1043,21 +1043,21 @@
     }
    },
    "total": {
-    "caught": 19580,
+    "caught": 19564,
     "closed": 19,
     "closed_caught": 2088,
     "closed_survived": 1691,
-    "equivalent": 13715,
+    "equivalent": 13757,
     "l5": 14,
     "measured": 92,
-    "mutants": 149615,
+    "mutants": 149803,
     "programs": 158,
     "raw_pct": 46.6,
     "ready": 5,
-    "sampled": 42935,
+    "sampled": 42934,
     "sampled_pct": 28.7,
-    "survived": 22426,
-    "unreachable": 1978
+    "survived": 22438,
+    "unreachable": 1979
    }
   },
   "mutation": {
@@ -1373,15 +1373,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T16:05:52Z",
+  "as_of": "2026-12-28T17:48:22Z",
   "core": {
    "closed": 307,
    "open": 58,
    "total": 365
   },
   "core_last_window": {
-   "closed": 16,
-   "net_closed": -32,
+   "closed": 15,
+   "net_closed": -33,
    "opened": 48
   },
   "core_milestone": {
@@ -1399,9 +1399,9 @@
   },
   "eta": "not converging",
   "frontier": {
-   "closed": 179,
-   "found_last_window": 9,
-   "open": 77,
+   "closed": 180,
+   "found_last_window": 8,
+   "open": 76,
    "total": 256
   },
   "frontier_milestone": {
@@ -1719,9 +1719,9 @@
     "total": 6
    },
    {
-    "closed": 6,
+    "closed": 7,
     "number": 49,
-    "open": 6,
+    "open": 5,
     "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
     "total": 12
    },

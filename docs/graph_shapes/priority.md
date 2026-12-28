@@ -9,20 +9,20 @@ Every open gap and untested shape, ranked by language popularity first and then 
 - **fix** slices are one engine-fix issue's known gap cases in one language. **probe** slices write catalog cases for a language's most-written untested shapes, scored at the rate tested shapes turned out to be gaps (an untested shape may already work).
 - Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0; one repository counts for at most 200 uses of a shape.
 
-Total on the table: 1.51 points of known gaps and 0.286 points of expected gaps behind untested shapes.
+Total on the table: 1.51 points of known gaps and 0.285 points of expected gaps behind untested shapes.
 
 ## The next 60 slices
 
 | # | score | % of language uses | cumulative | language | graph | work |
 |---:|---:|---:|---:|---|---|---|
-| 1 | 0.744 | 8.8% | 41% | c | calls | #11127: CALL-C-013, CALL-C-014, CALL-C-015 (`call:name`, `call:name+multiline`) |
+| 1 | 0.744 | 8.8% | 42% | c | calls | #11127: CALL-C-013, CALL-C-014, CALL-C-015 (`call:name`, `call:name+multiline`) |
 | 2 | 0.246 | 5.3% | 55% | cpp | calls | #10708: CALL-CPP-019 (`call:name`) |
 | 3 | 0.144 | 5.2% | 63% | kotlin | calls | #10708: CALL-KT-021, CALL-KT-022, CALL-KT-023 (`call:new`, `call:name`, `call:name+in-accessor`) |
 | 4 | 0.132 | 10.5% | 71% | c | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:chained`, `call:selector+dot+multiline` and 2 more) |
 | 5 | 0.131 | 4.8% | 78% | csharp | calls | #10708: CALL-CS-026, CALL-CS-027 (`call:new`, `call:selector+in-accessor`) |
 | 6 | 0.058 | 16.2% | 81% | cpp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:qualified`, `call:selector+dot+in-fn+template`, `call:name+multiline` and 2 more) |
 | 7 | 0.046 | 3.3% | 84% | dart | calls | #11127: CALL-DART-034, CALL-DART-035 (`call:selector`, `call:name+generic`) |
-| 8 | 0.042 | 8.7% | 86% | kotlin | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-lambda+multiline+trailing-lambda`, `call:other+in-lambda`, `call:selector+in-method+trailing-lambda` and 2 more) |
+| 8 | 0.040 | 8.7% | 86% | kotlin | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-lambda+multiline+trailing-lambda`, `call:other+in-lambda`, `call:selector+in-method+trailing-lambda` and 2 more) |
 | 9 | 0.040 | 1.4% | 88% | csharp | calls | #11127: CALL-CS-025 (`call:other+in-method`) |
 | 10 | 0.034 | 11.0% | 90% | csharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:new+in-method+type-args`, `call:selector` and 2 more) |
 | 11 | 0.031 | 1.2% | 92% | rust | calls | #11127: CALL-RS-083 (`call:chained+in-fn+turbofish`) |
@@ -82,7 +82,7 @@ Total on the table: 1.51 points of known gaps and 0.286 points of expected gaps 
 |---|---:|---:|---:|
 | c | 16.98% | 0.744 | 0.132 |
 | cpp | 9.22% | 0.246 | 0.058 |
-| kotlin | 5.52% | 0.173 | 0.042 |
+| kotlin | 5.52% | 0.173 | 0.040 |
 | csharp | 5.49% | 0.171 | 0.034 |
 | dart | 2.77% | 0.046 | 0.005 |
 | rust | 5.05% | 0.031 | 0.003 |

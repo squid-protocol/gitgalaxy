@@ -43,7 +43,7 @@
 <text class="axis" x="60" y="156.4" text-anchor="end">1,000,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">10,000,000</text>
-<rect x="64.0" y="151.3" width="9.2" height="130.7" rx="2" fill="#4f9be8"><title>call:selector+in-func: 1,260,798 uses in 24 repos (receiver-qualified-call); Supported; CALL-GO-003, CALL-GO-004</title></rect>
+<rect x="64.0" y="151.3" width="9.2" height="130.7" rx="2" fill="#4f9be8"><title>call:selector+in-func: 1,260,798 uses in 24 repos (receiver-qualified-call); Supported; CALL-GO-003, CALL-GO-004, CALL-GO-051, CALL-GO-052, CALL-GO-053, CALL-GO-054, CALL-GO-055, CALL-GO-056</title></rect>
 <rect x="75.2" y="157.5" width="9.2" height="124.5" rx="2" fill="#4f9be8"><title>call:name+in-func: 643,768 uses in 21 repos (bare-name-call); Supported; CALL-GO-001, CALL-GO-002</title></rect>
 <rect x="86.3" y="163.8" width="9.2" height="118.2" rx="2" fill="#4f9be8"><title>call:selector+in-literal: 329,616 uses in 15 repos (receiver-qualified-call); Supported; CALL-GO-019</title></rect>
 <rect x="97.5" y="166.7" width="9.2" height="115.3" rx="2" fill="#4f9be8"><title>call:builtin+in-func: 241,239 uses in 20 repos (bare-name-call); Supported; CALL-GO-020</title></rect>

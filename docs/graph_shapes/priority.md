@@ -27,7 +27,7 @@ Total on the table: 1.51 points of known gaps and 0.285 points of expected gaps 
 | 10 | 0.034 | 11.0% | 90% | csharp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:new+in-method+type-args`, `call:selector` and 2 more) |
 | 11 | 0.031 | 1.2% | 92% | rust | calls | #11127: CALL-RS-083 (`call:chained+in-fn+turbofish`) |
 | 12 | 0.029 | 1.0% | 94% | kotlin | calls | #11127: CALL-KT-024 (`call:selector+in-method`) |
-| 13 | 0.021 | 2.9% | 95% | swift | calls | #11127: CALL-SW-039, CALL-SW-040 (`call:selector+in-method`, `call:name+in-init`) |
+| 13 | 0.021 | 2.9% | 95% | swift | calls | #11127: CALL-SW-039, CALL-SW-047, CALL-SW-052 (`call:selector+in-method`, `call:name+in-init`) |
 | 14 | 0.011 | 47.4% | 95% | ada | calls | #10713: CALL-ADA-002, CALL-ADA-003, CALL-ADA-011, CALL-ADA-012 and 1 more (`call:qualified`, `call:qualified+statement`, `call:qualified+multiline` and 2 more) |
 | 15 | 0.009 | 3.0% | 96% | zig | calls | #10710: CALL-ZIG-047 (`call:selector+in-function`) |
 | 16 | 0.009 | 2.9% | 96% | zig | calls | #10711: CALL-ZIG-031 (`call:selector+in-function+multiline`) |

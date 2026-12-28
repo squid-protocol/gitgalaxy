@@ -13,7 +13,7 @@
 
 ## Next in the priority order
 
-- calls: #11127: CALL-SW-039, CALL-SW-040 (`call:selector+in-method`, `call:name+in-init`) (2.9% of its calls, score 0.021)
+- calls: #11127: CALL-SW-039, CALL-SW-047, CALL-SW-052 (`call:selector+in-method`, `call:name+in-init`) (2.9% of its calls, score 0.021)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:name+in-lambda+trailing-closure`, `call:name+multiline` and 2 more) (8.8% of its calls, score 0.003)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:import+attribute+kind`) (0.7% of its imports, score 0.000)
 
@@ -21,7 +21,7 @@
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:selector+in-method` | 55,559 | 21 | Partly supported | CALL-SW-004, CALL-SW-005, CALL-SW-040 |
+| `call:selector+in-method` | 55,559 | 21 | Partly supported | CALL-SW-004, CALL-SW-005, CALL-SW-040, CALL-SW-045, CALL-SW-046, CALL-SW-047, CALL-SW-048, CALL-SW-052 |
 | `call:name+in-init` | 7,282 | 15 | Partly supported | CALL-SW-011, CALL-SW-039 |
 
 ## Most-written untested shapes (most repositories first)

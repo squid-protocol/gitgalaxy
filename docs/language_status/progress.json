@@ -1,5 +1,5 @@
 {
- "commit": "298d473c2",
+ "commit": "27470c4e9",
  "components": {
   "capabilities": {
    "groups": [
@@ -1375,7 +1375,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T23:21:32Z",
+  "as_of": "2026-12-28T23:33:27Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1730,9 +1730,9 @@
    {
     "closed": 2,
     "number": 50,
-    "open": 47,
+    "open": 48,
     "title": "Vocabulary Depth \ud83d\udcda \u2014 Do Keyword Rules Find Every Form Their Contracts Name?",
-    "total": 49
+    "total": 50
    }
   ],
   "sweep": {

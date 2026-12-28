@@ -1174,6 +1174,8 @@ jobs:
         # the ledgers it renewed; past the job limit the whole job is cancelled and every renewed ledger is lost
         timeout-minutes: ${{ fromJSON(needs.lane.outputs.det_mutation_step_cap || '138') }}  # the job's cap - 12
         shell: bash  # -eo pipefail: the refresh's exit status, not tee's
+        env:
+          STEP_CAP: ${{ needs.lane.outputs.det_mutation_step_cap || '138' }}
         run: |
           cd gitgalaxy
           set +e
@@ -1186,9 +1188,18 @@ jobs:
           touch "$RUNNER_TEMP/detmut.fetched"  # a ledger newer than this is one this shard wrote
           python tests/tools/generated_branch.py fetch tests/equivalence/det_mutation_receipts.json \
             || echo "::warning title=det mutation::the published receipts could not be fetched; their cases are checked again"
-          python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 --skip-db2 \
+          # A case that runs past the step's limit is left for the next night like one past the budget, not a red night
+          # (2026-12-28: PAUDBUNL ran 3 h and timed the step out). Each case's ledger is written when it finishes, so the
+          # ones done before the limit are kept. L5 slides (owner 2026-12-28): a ledger left stale keeps its level.
+          limit=$(( STEP_CAP - 6 ))
+          timeout --signal=TERM --kill-after=120 "${limit}m" \
+            python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 --skip-db2 \
             --receipts --work "$RUNNER_TEMP/detmut" | tee "$RUNNER_TEMP/detmut.txt"
           rc=${PIPESTATUS[0]}
+          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+            echo "::warning title=det mutation::the refresh reached the step's ${limit}-min limit: the case it was running, and any after it, are run again on the next night"
+            rc=0
+          fi
           if [ "$rc" -eq 2 ]; then
             echo "::warning title=det mutation::a det port moved since its ledger was cut and the run budget ended first: it is run again on the next night (see the summary)"
             rc=0
@@ -1240,7 +1251,7 @@ jobs:
       - name: Fail when a det mutation claim or result is wrong
         if: steps.detmut.outcome == 'failure'
         run: |
-          echo "::error title=det mutation::a stated survivor was killed by the re-run, or a result errored -- see the summary"
+          echo "::error title=det mutation::a result errored or a survivor was not re-run -- see the summary (a killed claim or a lost sibling kill only warns)"
           exit 1
 
 

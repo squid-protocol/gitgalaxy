@@ -80,12 +80,13 @@ def test_buckets_split_live_killed_and_gone(tmp_path):
     assert row["stale_closed"] == 1  # killed: the gap closed, the line just needs deleting
 
 
-def test_at_l5_needs_both_l5_and_current(tmp_path):
+def test_at_l5_follows_the_latest_run_stale_or_not(tmp_path):
+    """Owner 2026-12-28: L5 slides like L0-L4, so a stale run keeps the level it measured."""
     s, e = _dirs(tmp_path)
     _ledger(s, "a", [_s("1", "harness-gap")])
     _entry(e, "a", killed=["1"])
     assert lgr.collect(s, e, measured=_measured(l5=True, current=True))[0]["at_l5"] is True
-    assert lgr.collect(s, e, measured=_measured(l5=True, current=False))[0]["at_l5"] is False
+    assert lgr.collect(s, e, measured=_measured(l5=True, current=False))[0]["at_l5"] is True
     assert lgr.collect(s, e, measured=_measured(l5=False, current=True))[0]["at_l5"] is False
 
 

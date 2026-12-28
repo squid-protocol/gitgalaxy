@@ -105,3 +105,16 @@ def test_the_audit_names_each_kind_of_problem(edit, expect):
     data = copy.deepcopy(kdl.all_cells())
     edit(data)
     assert any(expect in problem for problem in kdl.audit(data))
+
+
+def test_each_test_skip_inventory_answers_every_taxonomy_group():
+    # #12231 (V1, V2): a group with no form in a language needs its reason, and no inventory may name a group outside the taxonomy.
+    data = kdl.all_cells()
+    ledger = data["ledgers"]["test_skip"]
+    groups = set(ledger["taxonomy"]["groups"])
+    for lang in "python javascript java go rust csharp cpp ruby php kotlin swift c".split():
+        inventory = ledger["cells"][lang]["attest"]["inventory"]
+        forms, absent = inventory["forms"], inventory.get("not_applicable", {})
+        assert set(forms) | set(absent) == groups and not set(forms) & set(absent), lang
+        assert all(forms.values()) and all(absent.values()), lang
+        assert kdl.level_of(data, "test_skip", lang) == (4, 4), lang

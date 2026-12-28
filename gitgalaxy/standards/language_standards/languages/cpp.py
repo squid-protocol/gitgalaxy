@@ -36,6 +36,7 @@ from .c import (
     _C_RISK_CALLS,
     _C_SERIALIZATION,
     _C_STATE_MUTATION,
+    _C_FATAL_CALLS,
     _C_SYNC_CALLS,
     _C_TELEMETRY,
     _C_TEST_SKIPS,
@@ -984,6 +985,12 @@ DEFINITION: dict[str, Any] = {
         # string (`"leaked at exit (run with"`) is not a call; `throw` and `std::terminate` stay keywords.
         "panics_and_aborts": re.compile(
             r"\bthrow\b|\bstd::terminate\b|(?<![.>\w])(?:(?:abort|_Exit|quick_exit|longjmp)[ \t]*\(|exit\()"
+            # #12185: C's fatal calls, the standard library's rethrows, and the test frameworks' unconditional failures
+            # (GoogleTest `FAIL()` / `GTEST_FAIL()`, Catch2 `FAIL("..")`, `BOOST_FAIL(..)`). `std::unreachable()` is the
+            # C arm. Open: `rethrow_if_nested` (conditional), `assert(false)`, Win32 `ExitProcess`.
+            r"|(?<![.>\w])(?:rethrow_exception|throw_with_nested)[ \t]*\("
+            r"|(?<![.>\w])(?<!define )(?:(?:GTEST_)?FAIL[ \t]*\([ \t]*[)\"]|BOOST_FAIL[ \t]*\()"
+            r"|" + _C_FATAL_CALLS
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Admission of race conditions or lazy polling.

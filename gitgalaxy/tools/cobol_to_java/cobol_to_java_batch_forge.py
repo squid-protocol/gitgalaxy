@@ -60,8 +60,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
-from gitgalaxy.core.job_flow import is_control_dd
 from gitgalaxy.core.jcl_runners import systsin_programs
+from gitgalaxy.core.job_flow import is_control_dd
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
 from gitgalaxy.tools.cobol_to_java.det import (

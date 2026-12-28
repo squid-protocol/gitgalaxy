@@ -40,6 +40,7 @@ from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dead_code import attach_dead_code_metrics
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
+from gitgalaxy.core.dispatch_role import classify_repo_dispatch_role, extract_dispatch_role_sites
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
 from gitgalaxy.core.guidestar_lens import GuideStarLens
@@ -79,6 +80,7 @@ from gitgalaxy.core.temporal_verbs import (
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
+from gitgalaxy.core.yield_topology import annotate_function_lock_scopes, attach_yield_topology
 from gitgalaxy.metrics.chronometer import Chronometer
 from gitgalaxy.metrics.signal_processor import SignalProcessor
 from gitgalaxy.metrics.statistical_auditor import StatisticalAuditor
@@ -2260,6 +2262,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             compiler_options: list = []  # #3828: CBL / PROCESS card options (cobol)
             scarcity_bounds: list = []  # #11519: scarcity bounds (go, java, python, js/ts)
             temporal_verbs: list = []  # #11521: language-neutral temporal verbs (cics, jcl, go)
+            dispatch_role_sites: list = []  # #11520: guest/host/delegated evidence sites
 
             # 1. Extract raw file dependencies. An inert (static-asset) language
             # normally skips this whole phase, but one that explicitly DECLARES
@@ -2451,6 +2454,24 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             if len(temporal_verbs) > 1:
                 temporal_verbs.sort(key=lambda r: int(r.get("line", 0) or 0))
 
+            # #11522: intra-function lock-scope extraction (only runs on functions with sync_locks > 0).
+            if not is_inert and logic_data.get("functions"):
+                try:
+                    annotate_function_lock_scopes(
+                        lang_id,
+                        refraction["code_stream"],
+                        logic_data["functions"],
+                        rules=lang_defs.get(lang_id, {}).get("rules"),
+                    )
+                except Exception:
+                    logging.exception("Lock scope annotation failed for language '%s'.", lang_id)
+            # #11520: guest-or-host dispatch role evidence sites across code languages.
+            if not is_inert:
+                try:
+                    dispatch_role_sites = extract_dispatch_role_sites(lang_id, refraction["code_stream"])
+                except Exception:
+                    logging.exception("Dispatch role extraction failed for language '%s'.", lang_id)
+
             if is_file_profiling:
                 phase_times["6_Import_Regex"] = time.perf_counter() - t_imports
 
@@ -2565,6 +2586,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             "scarcity_bounds": scarcity_bounds,
             # #11521: language-neutral temporal verbs -> temporal_verb_data.
             "temporal_verbs": temporal_verbs,
+            # #11520: guest/host/delegated evidence sites -> dispatch_role_data.
+            "dispatch_role_sites": dispatch_role_sites,
             "popularity_hits": popularity_hits,
             "regex_telemetry": (logic_data.pop("regex_telemetry", {}) if is_profiling else {}),
         }
@@ -3211,6 +3234,10 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            if getattr(self, "yield_topology_summary", None) is not None:  # #11522: call-graph yield topology
+                summary["yield_topology"] = self.yield_topology_summary
+            # #11520: repo-level guest / host / mixed classification with evidence sites.
+            summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 
             # #371/#1159: the repo baseline is repo-wide (only knowable once summary
             # is computed), but record_keeper.py/llm_recorder.py read it per-file
@@ -4155,6 +4182,11 @@ class Orchestrator:
             dead_stats["unreferenced_functions_count"],
             dead_stats["population_functions_count"],
         )
+        # #11522: call-graph yield topology (surrender sites, interruptible reach,
+        # critical-section reach, yield-free regions).
+        t_yield = time.time()
+        self.yield_topology_summary = attach_yield_topology(self.parsed_files, self.fcall_sites)
+        logger.debug(f"⏱️ EXECUTION_TIME [Yield Topology]: {time.time() - t_yield:.2f}s")
 
     def _dockerfile_stage_names(self) -> set[str]:
         """Lowercased `FROM <image> AS <stage>` names across every Dockerfile in the scan (#4982).
@@ -5453,6 +5485,10 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            if getattr(self, "yield_topology_summary", None) is not None:  # #11522: call-graph yield topology
+                summary["yield_topology"] = self.yield_topology_summary
+            # #11520: repo-level guest / host / mixed classification with evidence sites.
+            summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 
             # #371/#1159: see the identical backfill in the main pipeline above.
             repo_macro = summary.get("repo_macro_species", {})

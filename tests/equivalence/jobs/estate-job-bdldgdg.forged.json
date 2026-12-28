@@ -15,8 +15,9 @@
    "lrecl": 40,
    "recfm": "FB",
    "gdg": true,
+   "catalog": "case",
    "seed": "tests/equivalence/jobs/bdld-master-g1.txt",
-   "source": "DCB=(RECFM=FB,LRECL=40) on GEN010.SORTOUT in estate/apps/BDLD/jcl/BDLDGDG.jcl; the generation is the job case's own MADE-UP records"
+   "source": "DCB=(RECFM=FB,LRECL=40) on GEN010.SORTOUT in estate/apps/BDLD/jcl/BDLDGDG.jcl; the group starts as the job case states it (catalog: case): its one MADE-UP generation and MADE-UP LIMIT 5"
   },
   "PROD.BDLD.DELTA": {
    "job": "BDLDGDG",
@@ -37,14 +38,6 @@
     "SORTIN1": "SORTIN",
     "SORTIN2": "SORTIN#2"
    }
-  }
- ],
- "final_outputs": [
-  {
-   "case": "est-bdld-sort-bdldgdg",
-   "dd": "SORTOUT",
-   "job": "BDLDGDG",
-   "dataset": "PROD.BDLD.MASTER"
   }
  ]
 }

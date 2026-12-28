@@ -232,6 +232,7 @@
 /seed	tests/tools/unicode_gauntlet.py
 /server.js	tests/security_auditing
 /service	tests/cobol_mainframe
+/service.py	tests/core_engine
 /shared	tests/cobol_mainframe
 /site	tests/core_engine
 /src	tests/cobol_mainframe,tests/core_engine,tests/security_auditing,tests/tools/cultural_gauntlet.py,tests/tools/test_outcome_pilot.py,tests/tools/test_rebless_batch.py

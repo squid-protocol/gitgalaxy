@@ -439,6 +439,13 @@ class StateRehydrator:
                         "is_documented": bool(r["is_documented"]) if "is_documented" in rk else False,
                         "has_header_comment": bool(r["has_header_comment"]) if "has_header_comment" in rk else False,
                         "is_unreferenced": bool(r["is_unreferenced"]) if "is_unreferenced" in rk else False,
+                        "is_interruptible": bool(r["is_interruptible"]) if "is_interruptible" in rk else False,
+                        "in_critical_section": bool(r["in_critical_section"]) if "in_critical_section" in rk else False,
+                        "lock_scope_info": (
+                            _json_dict(r["lock_scope_info"])
+                            if "lock_scope_info" in rk and r["lock_scope_info"] is not None
+                            else None
+                        ),
                         # calls_out_to is persisted as a JSON string but consumed as a
                         # list (network_risk_sensor's test-coverage mapping iterates it);
                         # decode it so risk_verification's coverage graph resolves.

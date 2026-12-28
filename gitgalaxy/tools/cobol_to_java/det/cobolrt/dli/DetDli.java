@@ -464,16 +464,19 @@ public final class DetDli {
 
     private static boolean loaded;
     private static boolean scheduled;
+    private static final List<String> PSB_NAMES = new ArrayList<>(); // #11193: each SCHD's PSB name, in hex
     private static int ioPcbs; // 1 in a BMP entered by USING its I/O PCB first (enterBmp): PCB(n) counts it
 
     /**
      * EXEC DLI SCHD PSB(name) under CICS (register I5): the stated databases are loaded at the first SCHD (they outlive
      * a TERM), the PSB's PCBs start with no position, and DIBSTAT is blank. A PSB already scheduled in the task is
      * DIBSTAT TC (IBM, IMS Application Programming, EXEC DLI SCHD) -- with NODHABEND, else the task would abend, which
-     * is not modelled. The PSB is the one stated (psb.cfg), whatever name the program gives.
+     * is not modelled. The PSB used is the one stated (psb.cfg), whatever name the program gives; the name of every
+     * SCHD is recorded for {@link #leave} (psb.sched), so the proof compares it (#11193).
      */
     // [rule RT-DLI-SCHD]
     public static String schedule(String psb, boolean nodhabend) {
+        PSB_NAMES.add(HEX.formatHex(psb.trim().getBytes(StandardCharsets.ISO_8859_1)));
         if (!faultsLoaded) {
             loadFaults();
         }
@@ -515,6 +518,7 @@ public final class DetDli {
     public static void reset() {
         loaded = false;
         scheduled = false;
+        PSB_NAMES.clear();
         faultsLoaded = false;
         ioPcbs = 0;
         ioPcb = null;
@@ -939,6 +943,9 @@ public final class DetDli {
                 }
             }
             flushAllTp();
+            if (!PSB_NAMES.isEmpty()) {
+                Files.write(Path.of(out).resolve("psb.sched"), PSB_NAMES, StandardCharsets.US_ASCII);
+            }
             if (tmPresent) {
                 List<String> lines = new ArrayList<>();
                 for (TmMsg m : TM_OUT) {

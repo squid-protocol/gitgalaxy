@@ -665,10 +665,8 @@ DEFINITION: dict[str, Any] = {
         # 34. macros
         "macros": None,  # #12095: dart never shipped macros (https://dart.dev/go/macros); `@freezed` / `@JsonSerializable` are annotations, which `decorators` counts. Stated absence.
         # 35. pointers: Memory Map. dart:ffi bridging to native memory space.
-        "pointers": re.compile(
-            r"\b(dart:ffi|Pointer<|NativeFunction<|Opaque|ffi\.cast|IntPtr|ffi\.Pointer)\b",
-            re.I,
-        ),
+        # #11125: case-sensitive type names: the word "opaque" in a doc string or `opaque: false` is not a pointer.
+        "pointers": re.compile(r"\b(?:Pointer|NativeFunction|Opaque|IntPtr|UintPtr|nullptr|addressOf)\b"),
         # 36. memory_alloc: Manual Memory Management. Allocators bypassing the GC.
         "memory_alloc": re.compile(
             r"\b(ffi\.Allocator|malloc\.allocate|calloc\.allocate|malloc\.free|Arena|using\s*\(\s*\(Arena)\b",

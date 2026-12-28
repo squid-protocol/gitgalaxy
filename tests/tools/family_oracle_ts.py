@@ -862,11 +862,77 @@ _SWIFT_POINTER_CALLS = frozenset(
     "withContiguousMutableStorageIfAvailable",
 }
 
+# dart:ffi's address types and the calls that take an address; `.ref` / `.value` need the receiver's type, so are not read
+_DART_POINTER_NAMES = frozenset({"Pointer", "NativeFunction", "Opaque", "IntPtr", "UintPtr", "nullptr", "addressOf"})
+_HASKELL_POINTER_TYPES = frozenset({"Ptr", "ForeignPtr", "FunPtr", "StablePtr", "IntPtr", "WordPtr", "Addr#"})
+_HASKELL_POINTER_VARS = frozenset(
+    "nullPtr nullFunPtr plusPtr minusPtr advancePtr alignPtr castPtr castFunPtr peekByteOff pokeByteOff peekElemOff "
+    "pokeElemOff peekArray pokeArray withForeignPtr unsafeForeignPtrToPtr".split()
+)
+_HASKELL_FOREIGN_IMPORT = re.compile(rb"(?m)^import\s+(?:qualified\s+)?Foreign\b")
+# Ctypes' pointer API; a type descriptor (`Ctypes.int`) is not a pointer
+_OCAML_POINTER_NAMES = frozenset(
+    "ptr ptr_opt addr allocate allocate_n from_voidp to_voidp null is_null ptr_of_raw_address raw_address_of_ptr "
+    "ptr_compare ptr_diff string_from_ptr".split()
+)
+# names only Ctypes gives a meaning; `ptr`, `addr` or `null` need the module or an `open Ctypes`
+_OCAML_OWN_NAMES = frozenset({"from_voidp", "to_voidp", "ptr_of_raw_address", "raw_address_of_ptr"})
+_OCAML_OPERATORS = frozenset({"!@", "<-@", "+@", "-@", "|->"})
+_OCAML_OPENS_CTYPES = re.compile(rb"\bopen!?\s+Ctypes\b")
+
+
+def _file_has(node, pattern: re.Pattern[bytes]) -> bool:
+    while node.parent is not None:
+        node = node.parent
+    return pattern.search(node.text) is not None
+
+
+def _haskell_pointer_sites(node) -> list[str]:
+    name, parent = _text(node), node.parent
+    if node.type in ("name", "constructor"):
+        return [name] if name in _HASKELL_POINTER_TYPES else []
+    if node.type != "variable":
+        return []
+    if parent.type in ("function", "bind", "signature") and parent.child_by_field_name("name") == node:
+        return []  # a definition of the name, not a use
+    if name in _HASKELL_POINTER_VARS:
+        return [name]
+    if name not in ("peek", "poke"):  # `W.peek` is a StackSet's, `Foreign.peek` reads memory
+        return []
+    if parent.type == "qualified":
+        return [name] if _text(parent.child_by_field_name("module")).startswith("Foreign") else []
+    return [name] if _file_has(node, _HASKELL_FOREIGN_IMPORT) else []
+
+
+def _ocaml_pointer_sites(node) -> list[str]:
+    if node.type.endswith("_operator"):
+        return [_text(node)] if _text(node) in _OCAML_OPERATORS else []
+    if node.type not in ("value_path", "type_constructor_path"):
+        return []
+    *path, name = _text(node).split(".")
+    if node.type == "type_constructor_path":
+        if name not in ("ptr", "ptr_opt"):
+            return []
+    elif name == "start" and path[-1:] == ["CArray"]:
+        return ["CArray.start"]
+    elif name not in _OCAML_POINTER_NAMES:
+        return []
+    if path[:1] == ["Ctypes"] or (not path and name in _OCAML_OWN_NAMES):
+        return [name]
+    return [name] if not path and _file_has(node, _OCAML_OPENS_CTYPES) else []
+
 
 def _pointer_sites(lang: str, node) -> list[str]:
     """The tokens of the raw-address sites `node` itself is."""
     t = node.type
     operator = node.children[0].type if node.children else ""
+    if lang == "haskell":
+        return _haskell_pointer_sites(node)
+    if lang == "ocaml":
+        return _ocaml_pointer_sites(node)
+    if lang == "dart":
+        leaf = t in ("identifier", "type_identifier") and _text(node) in _DART_POINTER_NAMES
+        return [_text(node)] if leaf else []
     if lang == "zig":
         if t == "pointer_type":  # `*T`, `[*]T`, `[*:0]T`, `[*c]T`
             return ["*"]

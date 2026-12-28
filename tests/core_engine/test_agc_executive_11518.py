@@ -196,8 +196,8 @@ def test_a_routine_that_sleeps_yields_and_a_jump_through_memory_is_not_clean():
 
 
 def test_long_lines_stay_linear():
-    from pathlib import Path
     import sys
+    from pathlib import Path
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from _timing import assert_cpu_below

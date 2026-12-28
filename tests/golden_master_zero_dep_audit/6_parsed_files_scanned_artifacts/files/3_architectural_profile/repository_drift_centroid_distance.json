@@ -1173,7 +1173,7 @@
       "cobol/gnucobol_internals/COPYING": 0.0,
       "cobol/gnucobol_internals/codegen.c": 8.438,
       "cobol/gnucobol_internals/fileio.c": 8.21,
-      "cobol/gnucobol_internals/numeric.c": 6.206,
+      "cobol/gnucobol_internals/numeric.c": 6.207,
       "cobol/gnucobol_internals/parser.y": 8.849,
       "cobol/gnucobol_internals/scanner.l": 8.936,
       "cobol/gnucobol_internals/syn_misc.at": 3.843
@@ -1363,7 +1363,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 5.749,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 6.412,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 6.52,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 5.892
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 5.864
     },
     "css": {
       "css/SOURCES.md": 0.0
@@ -1601,7 +1601,7 @@
       "embedded_python/SOURCES.md": 0.0
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 7.748,
+      "embedded_python/meow_turtle/actuators.py": 7.686,
       "embedded_python/meow_turtle/app.py": 6.868,
       "embedded_python/meow_turtle/bldc_driver.py": 7.032,
       "embedded_python/meow_turtle/boot.py": 7.251,
@@ -1758,7 +1758,7 @@
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 4.58,
       "go/kubernetes/generic.go": 6.138,
-      "go/kubernetes/kubelet.go": 4.894,
+      "go/kubernetes/kubelet.go": 4.875,
       "go/kubernetes/options.go": 5.004,
       "go/kubernetes/proxier.go": 7.232,
       "go/kubernetes/replica_set.go": 5.514,
@@ -2332,11 +2332,11 @@
       "html/revealjs_decks/math.html": 2.596
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 5.828,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 4.815,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 4.945,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 5.86,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 5.252
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 6.481,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 5.402,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 5.684,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 6.542,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 5.967
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
@@ -2380,7 +2380,7 @@
       "javascript/SOURCES.md": 0.0
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": 6.322,
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 6.632,
       "javascript/cesium_particle_emitters/LICENSE.md": 0.0
     },
     "javascript/javascript_algorithms_bits": {
@@ -2390,7 +2390,7 @@
       "javascript/jquery/LICENSE.txt": 0.0,
       "javascript/jquery/ajax.js": 5.546,
       "javascript/jquery/buildFragment.js": 3.445,
-      "javascript/jquery/core.js": 7.342,
+      "javascript/jquery/core.js": 7.345,
       "javascript/jquery/css.js": 6.688,
       "javascript/jquery/deferred.js": 6.42,
       "javascript/jquery/event.js": 6.495,
@@ -2417,13 +2417,13 @@
       "javascript/react_error_codes/extract-errors.js": 6.489
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 5.233,
-      "javascript/threejs/Editor.js": 7.115,
+      "javascript/threejs/BufferGeometry.js": 5.243,
+      "javascript/threejs/Editor.js": 7.293,
       "javascript/threejs/GLTFLoader.js": 5.741,
-      "javascript/threejs/Matrix4.js": 5.783,
+      "javascript/threejs/Matrix4.js": 5.903,
       "javascript/threejs/Nodes.js": 6.822,
-      "javascript/threejs/WebGLProgram.js": 6.841,
-      "javascript/threejs/WebGLRenderer.js": 7.359
+      "javascript/threejs/WebGLProgram.js": 6.843,
+      "javascript/threejs/WebGLRenderer.js": 7.36
     },
     "jcl": {
       "jcl/SOURCES.md": 0.0
@@ -3277,7 +3277,7 @@
       "php/guzzle/Client.php": 6.136,
       "php/guzzle/CurlFactory.php": 7.02,
       "php/guzzle/CurlMultiHandler.php": 5.47,
-      "php/guzzle/Middleware.php": 5.58,
+      "php/guzzle/Middleware.php": 5.521,
       "php/guzzle/Pool.php": 5.486,
       "php/guzzle/RequestException.php": 4.961,
       "php/guzzle/StreamHandler.php": 7.616
@@ -3303,12 +3303,12 @@
       "php/magento2/Http.php": 6.114,
       "php/magento2/Interceptor.php": 5.729,
       "php/magento2/LICENSE.txt": 0.0,
-      "php/magento2/Mysql.php": 6.46,
+      "php/magento2/Mysql.php": 6.461,
       "php/magento2/ObjectManager.php": 4.088
     },
     "php/symfony": {
       "php/symfony/Application.php": 6.028,
-      "php/symfony/ContainerBuilder.php": 6.184,
+      "php/symfony/ContainerBuilder.php": 6.183,
       "php/symfony/EventDispatcher.php": 9.961,
       "php/symfony/HttpKernel.php": 6.893,
       "php/symfony/Parser.php": 5.163,
@@ -3590,7 +3590,7 @@
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 5.425,
-      "python/django_db_tests/test_utils.py": 4.531
+      "python/django_db_tests/test_utils.py": 4.622
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": 0.0,
@@ -3605,7 +3605,7 @@
       "python/fastapi/fastapi/cli.py": 7.372,
       "python/fastapi/fastapi/concurrency.py": 6.07,
       "python/fastapi/fastapi/datastructures.py": 5.943,
-      "python/fastapi/fastapi/encoders.py": 9.596,
+      "python/fastapi/fastapi/encoders.py": 9.6,
       "python/fastapi/fastapi/exception_handlers.py": 5.811,
       "python/fastapi/fastapi/exceptions.py": 5.788,
       "python/fastapi/fastapi/logger.py": 3.153,
@@ -3697,10 +3697,10 @@
       "python/fastapi/tests/test_invalid_path_param.py": 6.757,
       "python/fastapi/tests/test_invalid_sequence_param.py": 6.582,
       "python/fastapi/tests/test_json_type.py": 6.792,
-      "python/fastapi/tests/test_jsonable_encoder.py": 6.419,
+      "python/fastapi/tests/test_jsonable_encoder.py": 6.564,
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 7.255,
       "python/fastapi/tests/test_local_docs.py": 5.011,
-      "python/fastapi/tests/test_multi_body_errors.py": 5.273,
+      "python/fastapi/tests/test_multi_body_errors.py": 5.32,
       "python/fastapi/tests/test_multi_query_errors.py": 5.52,
       "python/fastapi/tests/test_multipart_installation.py": 6.811,
       "python/fastapi/tests/test_no_schema_split.py": 5.832,
@@ -3852,9 +3852,9 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 6.04,
+      "python/numpy/_linalg.py": 6.058,
       "python/numpy/cfuncs.py": 7.832,
-      "python/numpy/core.py": 6.326,
+      "python/numpy/core.py": 6.773,
       "python/numpy/crackfortran.py": 6.527,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 10.686,
@@ -3866,7 +3866,7 @@
       "python/numpy/lapack_litemodule.c": 6.384,
       "python/numpy/numpy_api.py": 4.587,
       "python/numpy/symbolic.py": 5.983,
-      "python/numpy/testutils.py": 7.176,
+      "python/numpy/testutils.py": 7.482,
       "python/numpy/ufunc_docstrings.py": 5.181,
       "python/numpy/verify_c_api_version.py": 6.363
     },
@@ -3879,8 +3879,8 @@
     },
     "python/scikit-learn_examples": {
       "python/scikit-learn_examples/COPYING": 0.0,
-      "python/scikit-learn_examples/linear_model_plot_nnls.py": 3.854,
-      "python/scikit-learn_examples/svm_plot_custom_kernel.py": 3.815
+      "python/scikit-learn_examples/linear_model_plot_nnls.py": 4.641,
+      "python/scikit-learn_examples/svm_plot_custom_kernel.py": 4.929
     },
     "python/tensorflow_ml_ops": {
       "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": 5.39,
@@ -3892,12 +3892,12 @@
     },
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/LICENSE.md": 0.0,
-      "python/thealgorithms_machine_learning/logistic_regression.py": 5.103,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.232
+      "python/thealgorithms_machine_learning/logistic_regression.py": 6.299,
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.729
     },
     "python/twisted": {
       "python/twisted/defer.py": 5.948,
-      "python/twisted/http.py": 4.908,
+      "python/twisted/http.py": 4.907,
       "python/twisted/reflect.py": 5.423,
       "python/twisted/transport.py": 4.499
     },
@@ -4069,14 +4069,14 @@
       "rust/bevy/bevy_ecs_table.rs": 6.787,
       "rust/bevy/bevy_ecs_world.rs": 7.103,
       "rust/bevy/bevy_reflect_path.rs": 6.325,
-      "rust/bevy/bevy_render_phase.rs": 5.984,
+      "rust/bevy/bevy_render_phase.rs": 5.804,
       "rust/bevy/bevy_schedule_graph.rs": 6.519
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
       "rust/bevy_asset_examples/LICENSE-MIT": 0.0,
       "rust/bevy_asset_examples/image_node.rs": 3.749,
-      "rust/bevy_asset_examples/rotation.rs": 6.023
+      "rust/bevy_asset_examples/rotation.rs": 5.722
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 4.793,
@@ -4090,9 +4090,9 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
-      "rust/serde/serde_core_de_impls.rs": 5.241,
-      "rust/serde/serde_core_de_mod.rs": 5.229,
-      "rust/serde/serde_core_macros.rs": 2.802,
+      "rust/serde/serde_core_de_impls.rs": 5.239,
+      "rust/serde/serde_core_de_mod.rs": 5.213,
+      "rust/serde/serde_core_macros.rs": 2.629,
       "rust/serde/serde_derive_de.rs": 4.818,
       "rust/serde/serde_internals_ast.rs": 6.234,
       "rust/serde/serde_internals_attr.rs": 6.904,
@@ -4131,7 +4131,7 @@
       "rust/wasmtime/wasmtime_instance.rs": 6.574,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 7.22,
       "rust/wasmtime/wasmtime_isle_parser.rs": 8.428,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.65
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.602
     },
     "scala": {
       "scala/SOURCES.md": 0.0
@@ -4680,13 +4680,13 @@
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 6.275,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 4.697,
       "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 5.227,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5.417,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5.35,
       "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 3.022,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 7.442,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 2.873,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": 4.106,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": 5.454,
-      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": 7.617
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": 7.514
     },
     "swift/swift_argument_parser": {
       "swift/swift_argument_parser/LICENSE.txt": 0.0,
@@ -4714,7 +4714,7 @@
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 6.414,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 2.911,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 5.643,
-      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 6.087,
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 6.147,
       "swift/swift_nio_core/Sources_NIO_Exports.swift": 5.359,
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 5.471
     },
@@ -4865,7 +4865,7 @@
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 4.352
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 5.707
+      "typescript/pixijs_examples/events_dragging.ts": 5.335
     },
     "typescript/playwright": {
       "typescript/playwright/NOTICE": 0.0,

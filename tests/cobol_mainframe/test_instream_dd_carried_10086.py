@@ -167,16 +167,21 @@ def test_in_stream_data_that_reads_like_a_define_adds_nothing_to_the_catalog_mod
     assert forge.gdg_defines == [] and "A.BASE" not in forge.gdg_bases and "A.KSDS" not in forge.cluster_sizes
 
 
-# -- #10086: a DD coded with an operand besides DLM= is allocated, but its data is not carried -------------------------
+# -- #10086: a DD whose operands may change its cards is allocated, but its data is not carried ------------------------
 @pytest.mark.parametrize("operand", ["SYMBOLS=JCLONLY", "LRECL=100", "DCB=LRECL=100"])
 def test_a_programs_dd_whose_data_is_not_carried_is_listed_and_refused_by_name(tmp_path, operand):
-    jcl = f"//J JOB 1\n//S1 EXEC PGM=POSTIT\n//INFILE DD *,{operand}\nB\n/*\n//BARE DD *\n/*\n"
+    jcl = f"//J JOB 1\n//S1 EXEC PGM=POSTIT\n//INFILE DD *,{operand}\n&B\n/*\n//BARE DD *\n/*\n"
     got = _dds(tmp_path, jcl)
-    assert 'Dd.unbindable("INFILE", "an in-stream DD coded with an operand besides DLM=' in got
+    assert 'Dd.unbindable("INFILE", "an in-stream DD whose operands may change its data' in got
     assert 'Dd.instream("INFILE"' not in got and 'Dd.instream("BARE", "")' in got
     (tmp_path / "ir").mkdir()
     ir, _ = _forge(tmp_path / "ir", jcl)
     assert {d["dd"]: d.get("not_kept") for d in ir.job_sysin()} == {"INFILE": True, "BARE": None}
+
+
+def test_a_programs_dd_with_an_operand_that_cannot_change_a_card_is_bound(tmp_path):
+    got = _dds(tmp_path, "//J JOB 1\n//S1 EXEC PGM=POSTIT\n//INFILE DD *,DCB=(LRECL=80,BLKSIZE=800)\nB\n/*\n")
+    assert got == 'Dd.instream("INFILE", "B\\n")'
 
 
 def test_an_iebgener_copy_of_data_that_is_not_carried_is_still_refused(tmp_path):

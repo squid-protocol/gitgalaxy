@@ -7904,6 +7904,21 @@
    ]
   },
   {
+   "id": "9988ab7d4f",
+   "op": "CON",
+   "line": 395,
+   "before": "Cobol.store(Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 0, false, false, false), f19_CDEMO_PGM_CONTEXT, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_CARDDEMO_COMMAREA, 33, 1, 1, false, false, false), f19_CDEMO_PGM_CONTEXT, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-PGM-CONTEXT is zero on every path (unpack_f11 is never called and no statement gives it another value), so the changed scale still writes all zeros into its bytes",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "5a2eeecd5a",
    "op": "CON",
    "line": 396,
@@ -7925,6 +7940,21 @@
    "reason": "f21_CDEMO_CUST_ID only ever holds zero and nothing but the pack helpers writes s_CARDDEMO_COMMAREA: its bytes 34-42 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c44e9a1ad2",
+   "op": "CON",
+   "line": 396,
+   "before": "Cobol.store(Field.zoned(s_CARDDEMO_COMMAREA, 34, 9, 0, false, false, false), f21_CDEMO_CUST_ID, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_CARDDEMO_COMMAREA, 34, 9, 1, false, false, false), f21_CDEMO_CUST_ID, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-CUST-ID is zero on every path (unpack_f11 is never called and no statement gives it another value), so the changed scale still writes all zeros into its bytes",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
    ]
   },
   {
@@ -8156,6 +8186,21 @@
    ]
   },
   {
+   "id": "4b93e10ded",
+   "op": "CON",
+   "line": 400,
+   "before": "Cobol.store(Field.zoned(s_CARDDEMO_COMMAREA, 118, 11, 0, false, false, false), f26_CDEMO_ACCT_ID, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_CARDDEMO_COMMAREA, 118, 11, 1, false, false, false), f26_CDEMO_ACCT_ID, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-ACCT-ID is zero on every path (unpack_f11 is never called and no statement gives it another value), so the changed scale still writes all zeros into its bytes",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "8fc31f5093",
    "op": "CON",
    "line": 400,
@@ -8300,6 +8345,21 @@
    ]
   },
   {
+   "id": "ee6bd91d65",
+   "op": "CON",
+   "line": 402,
+   "before": "Cobol.store(Field.zoned(s_CARDDEMO_COMMAREA, 130, 16, 0, false, false, false), f29_CDEMO_CARD_NUM, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_CARDDEMO_COMMAREA, 130, 16, 1, false, false, false), f29_CDEMO_CARD_NUM, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CDEMO-CARD-NUM is zero on every path (unpack_f11 is never called and no statement gives it another value), so the changed scale still writes all zeros into its bytes",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "4028a9d256",
    "op": "CON",
    "line": 403,
@@ -8345,6 +8405,21 @@
    "reason": "f32_CDEMO_LAST_MAPSET only ever holds spaces and nothing but the pack helpers writes s_CARDDEMO_COMMAREA: its bytes 153-159 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "87e34c580a",
+   "op": "CON",
+   "line": 404,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 7, false), f32_CDEMO_LAST_MAPSET, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 8, false), f32_CDEMO_LAST_MAPSET, CS);",
+   "verdict": "equivalent",
+   "reason": "one more character of CDEMO-LAST-MAPSET is written at byte 160, past the 160 bytes that RETURN and XCTL take from CARDDEMO-COMMAREA",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
    ]
   },
   {
@@ -9320,6 +9395,21 @@
    ]
   },
   {
+   "id": "406129d8b5",
+   "op": "CON",
+   "line": 443,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f184_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 15, 2, 0, false, false, false), f184_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "this WS-CURTIME-MILSEC store is inside pack_f174: FUNCTION CURRENT-DATE then overwrites bytes 0-15, and byte 16 is stored again as WS-CURDATE-MM before CURDATEO reads it",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "512d2c387b",
    "op": "CON",
    "line": 443,
@@ -9329,6 +9419,21 @@
    "reason": "every pack_f174_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e30fdd55f3",
+   "op": "CON",
+   "line": 443,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f184_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 3, 0, false, false, false), f184_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "this WS-CURTIME-MILSEC store is inside pack_f174: FUNCTION CURRENT-DATE then overwrites bytes 0-15, and byte 16 is stored again as WS-CURDATE-MM before CURDATEO reads it",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
    ]
   },
   {
@@ -9428,6 +9533,66 @@
    ]
   },
   {
+   "id": "2e3727e14b",
+   "op": "CON",
+   "line": 455,
+   "before": "f184_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f184_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 1, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f184 WS-CURTIME-MILSEC (CON on its unpack) is read only by pack_f174, whose bytes FUNCTION CURRENT-DATE overwrites at once; no map field shows hundredths",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "7fb77bd5aa",
+   "op": "DEL",
+   "line": 455,
+   "before": "f184_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "/* f184_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "f184 WS-CURTIME-MILSEC (DEL on its unpack) is read only by pack_f174, whose bytes FUNCTION CURRENT-DATE overwrites at once; no map field shows hundredths",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "8ed91e2fc1",
+   "op": "CON",
+   "line": 455,
+   "before": "f184_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f184_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 15, 2, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f184 WS-CURTIME-MILSEC (CON on its unpack) is read only by pack_f174, whose bytes FUNCTION CURRENT-DATE overwrites at once; no map field shows hundredths",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "e954e6391d",
+   "op": "CON",
+   "line": 455,
+   "before": "f184_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f184_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 3, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f184 WS-CURTIME-MILSEC (CON on its unpack) is read only by pack_f174, whose bytes FUNCTION CURRENT-DATE overwrites at once; no map field shows hundredths",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "55b8521d28",
    "op": "CON",
    "line": 476,
@@ -9455,6 +9620,66 @@
    ]
   },
   {
+   "id": "d61f42f02c",
+   "op": "CON",
+   "line": 476,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f216_SEC_USR_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 1, 8, false), f216_SEC_USR_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-ID is never read by the program: f216 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (CON, port line 476) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "d86b613758",
+   "op": "DEL",
+   "line": 476,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f216_SEC_USR_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f216_SEC_USR_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-ID is never read by the program: f216 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (DEL, port line 476) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "22f920e316",
+   "op": "CON",
+   "line": 477,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), f217_SEC_USR_FNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 9, 20, false), f217_SEC_USR_FNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FNAME is never read by the program: f217 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (CON, port line 477) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "2b7f705552",
+   "op": "DEL",
+   "line": 477,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), f217_SEC_USR_FNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), f217_SEC_USR_FNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FNAME is never read by the program: f217 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (DEL, port line 477) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "e8926372f1",
    "op": "CON",
    "line": 477,
@@ -9464,6 +9689,36 @@
    "reason": "pack_f215_SEC_USER_DATA: bytes 28-28 of s_SEC_USER_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "1f53b3e360",
+   "op": "DEL",
+   "line": 478,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), f218_SEC_USR_LNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), f218_SEC_USR_LNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-LNAME is never read by the program: f218 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (DEL, port line 478) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "7a5b577e86",
+   "op": "CON",
+   "line": 478,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), f218_SEC_USR_LNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 29, 20, false), f218_SEC_USR_LNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-LNAME is never read by the program: f218 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (CON, port line 478) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
    ]
   },
   {
@@ -9503,6 +9758,51 @@
    ]
   },
   {
+   "id": "3c5632a60d",
+   "op": "CON",
+   "line": 479,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), f219_SEC_USR_PWD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 49, 8, false), f219_SEC_USR_PWD, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-PWD is read only after a READ with RESP NORMAL, which has replaced its byte(s) with the record's, so what this line (CON, port line 479) put there before is gone",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "3d4a1458b0",
+   "op": "DEL",
+   "line": 479,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), f219_SEC_USR_PWD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), f219_SEC_USR_PWD, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-PWD is read only after a READ with RESP NORMAL, which has replaced its byte(s) with the record's, so what this line (DEL, port line 479) put there before is gone",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "2a678f91d8",
+   "op": "CON",
+   "line": 480,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false), f220_SEC_USR_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 1, false), f220_SEC_USR_TYPE, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-TYPE is read only after a READ with RESP NORMAL, which has replaced its byte(s) with the record's, so what this line (CON, port line 480) put there before is gone",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "b12760a39a",
    "op": "CON",
    "line": 480,
@@ -9512,6 +9812,51 @@
    "reason": "pack_f215_SEC_USER_DATA: bytes 57-57 of s_SEC_USER_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "da7211f94b",
+   "op": "DEL",
+   "line": 480,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false), f220_SEC_USR_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false), f220_SEC_USR_TYPE, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-TYPE is read only after a READ with RESP NORMAL, which has replaced its byte(s) with the record's, so what this line (DEL, port line 480) put there before is gone",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "3aa3031609",
+   "op": "DEL",
+   "line": 481,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), f221_SEC_USR_FILLER, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), f221_SEC_USR_FILLER, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FILLER is never read by the program: f221 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (DEL, port line 481) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "857cd9e7be",
+   "op": "CON",
+   "line": 481,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), f221_SEC_USR_FILLER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 24, false), f221_SEC_USR_FILLER, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FILLER is never read by the program: f221 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (CON, port line 481) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
    ]
   },
   {
@@ -9596,6 +9941,21 @@
    ]
   },
   {
+   "id": "24f37e8b4c",
+   "op": "DEL",
+   "line": 487,
+   "before": "f216_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), CS);",
+   "after": "/* f216_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-ID is never read by the program: f216 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (DEL, port line 487) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "da5fec9c67",
    "op": "DEL",
    "line": 487,
@@ -9605,6 +9965,51 @@
    "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "e7821b3bf8",
+   "op": "CON",
+   "line": 487,
+   "before": "f216_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), CS);",
+   "after": "f216_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 1, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-ID is never read by the program: f216 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (CON, port line 487) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "391205611c",
+   "op": "CON",
+   "line": 488,
+   "before": "f217_SEC_USR_FNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), CS);",
+   "after": "f217_SEC_USR_FNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 9, 20, false), CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FNAME is never read by the program: f217 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (CON, port line 488) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "5d711bbc4c",
+   "op": "DEL",
+   "line": 488,
+   "before": "f217_SEC_USR_FNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), CS);",
+   "after": "/* f217_SEC_USR_FNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FNAME is never read by the program: f217 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (DEL, port line 488) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
    ]
   },
   {
@@ -9632,6 +10037,36 @@
    ]
   },
   {
+   "id": "8a47b1db71",
+   "op": "DEL",
+   "line": 489,
+   "before": "f218_SEC_USR_LNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), CS);",
+   "after": "/* f218_SEC_USR_LNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-LNAME is never read by the program: f218 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (DEL, port line 489) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "927839f566",
+   "op": "CON",
+   "line": 489,
+   "before": "f218_SEC_USR_LNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), CS);",
+   "after": "f218_SEC_USR_LNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 29, 20, false), CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-LNAME is never read by the program: f218 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (CON, port line 489) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "ea2f337331",
    "op": "LIT",
    "line": 491,
@@ -9653,6 +10088,21 @@
    "reason": "every read of f7_WS_RESP_CD follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "8f273d1c80",
+   "op": "DEL",
+   "line": 492,
+   "before": "f221_SEC_USR_FILLER = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), CS);",
+   "after": "/* f221_SEC_USR_FILLER = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FILLER is never read by the program: f221 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (DEL, port line 492) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
    ]
   },
   {
@@ -11198,6 +11648,51 @@
    ]
   },
   {
+   "id": "4b9a64332b",
+   "op": "LIT",
+   "line": 675,
+   "before": "f216_SEC_USR_ID = \"        \";",
+   "after": "f216_SEC_USR_ID = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-ID is never read by the program: f216 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (LIT, port line 675) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "2ed872879e",
+   "op": "LIT",
+   "line": 676,
+   "before": "f217_SEC_USR_FNAME = \"                    \";",
+   "after": "f217_SEC_USR_FNAME = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FNAME is never read by the program: f217 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (LIT, port line 676) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "b8ad33aa12",
+   "op": "LIT",
+   "line": 677,
+   "before": "f218_SEC_USR_LNAME = \"                    \";",
+   "after": "f218_SEC_USR_LNAME = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-LNAME is never read by the program: f218 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (LIT, port line 677) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "ac59126fdf",
    "op": "LIT",
    "line": 678,
@@ -11225,6 +11720,51 @@
     "typed-all-admin-ok",
     "typed-all-notfound",
     "typed-all-user-ok"
+   ]
+  },
+  {
+   "id": "d76183d49b",
+   "op": "LIT",
+   "line": 678,
+   "before": "f219_SEC_USR_PWD = \"        \";",
+   "after": "f219_SEC_USR_PWD = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-PWD is read only after a READ with RESP NORMAL, which has replaced its byte(s) with the record's, so what this line (LIT, port line 678) put there before is gone",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "b3add90c90",
+   "op": "LIT",
+   "line": 679,
+   "before": "f220_SEC_USR_TYPE = \" \";",
+   "after": "f220_SEC_USR_TYPE = \"X\";",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-TYPE is read only after a READ with RESP NORMAL, which has replaced its byte(s) with the record's, so what this line (LIT, port line 679) put there before is gone",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "ff8618bacb",
+   "op": "LIT",
+   "line": 680,
+   "before": "f221_SEC_USR_FILLER = \"                       \";",
+   "after": "f221_SEC_USR_FILLER = \"X                      \";",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FILLER is never read by the program: f221 only goes back into SEC-USER-DATA through pack_f215 ahead of a READ that replaces the record, so this line (LIT, port line 680) reaches no output",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
    ]
   },
   {
@@ -12735,6 +13275,21 @@
    ]
   },
   {
+   "id": "7826b17f03",
+   "op": "CON",
+   "line": 972,
+   "before": "f17_CDEMO_USER_ID = Cobol.fit(Funcs.upperCase(Cobol.text(f88_USERIDI, CS)), 8);",
+   "after": "f17_CDEMO_USER_ID = Cobol.fit(Funcs.upperCase(Cobol.text(f88_USERIDI, CS)), 9);",
+   "verdict": "equivalent",
+   "reason": "the ninth character is a pad space: the COMMAREA pack writes 8 characters of CDEMO-USER-ID, and a successful sign-on moves WS-USER-ID over it first",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
    "id": "b3c0743afc",
    "op": "LIT",
    "line": 975,
@@ -12804,6 +13359,141 @@
    "reason": "every pack_f174_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "66ac7b7a4a",
+   "op": "CON",
+   "line": 1063,
+   "before": "f187_WS_CURDATE_MM = Cobol.zoned(f177_WS_CURDATE_MONTH, 2, 0, false, false, CS);",
+   "after": "f187_WS_CURDATE_MM = Cobol.zoned(f177_WS_CURDATE_MONTH, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the value moved to WS-CURDATE-MM has at most two integer digits, so a three-digit intermediate holds the same number that the two-digit item then stores",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "092a2ffae1",
+   "op": "CON",
+   "line": 1065,
+   "before": "f189_WS_CURDATE_DD = Cobol.zoned(f178_WS_CURDATE_DAY, 2, 0, false, false, CS);",
+   "after": "f189_WS_CURDATE_DD = Cobol.zoned(f178_WS_CURDATE_DAY, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the value moved to WS-CURDATE-DD has at most two integer digits, so a three-digit intermediate holds the same number that the two-digit item then stores",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "370c9de1d2",
+   "op": "CON",
+   "line": 1067,
+   "before": "f191_WS_CURDATE_YY = Cobol.zoned(new BigDecimal(Cobol.displayNumber(f176_WS_CURDATE_YEAR, 4, 0, false, CS).substring(2, 4)), 2, 0, false, false, CS);",
+   "after": "f191_WS_CURDATE_YY = Cobol.zoned(new BigDecimal(Cobol.displayNumber(f176_WS_CURDATE_YEAR, 4, 0, false, CS).substring(2, 4)), 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the value moved to WS-CURDATE-YY has at most two integer digits, so a three-digit intermediate holds the same number that the two-digit item then stores",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "998758fdcb",
+   "op": "CON",
+   "line": 1072,
+   "before": "f193_WS_CURTIME_HH = Cobol.zoned(f181_WS_CURTIME_HOURS, 2, 0, false, false, CS);",
+   "after": "f193_WS_CURTIME_HH = Cobol.zoned(f181_WS_CURTIME_HOURS, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the value moved to WS-CURTIME-HH has at most two integer digits, so a three-digit intermediate holds the same number that the two-digit item then stores",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "7260eb4bc8",
+   "op": "CON",
+   "line": 1074,
+   "before": "f195_WS_CURTIME_MM = Cobol.zoned(f182_WS_CURTIME_MINUTE, 2, 0, false, false, CS);",
+   "after": "f195_WS_CURTIME_MM = Cobol.zoned(f182_WS_CURTIME_MINUTE, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the value moved to WS-CURTIME-MM has at most two integer digits, so a three-digit intermediate holds the same number that the two-digit item then stores",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "d9803e346c",
+   "op": "CON",
+   "line": 1076,
+   "before": "f197_WS_CURTIME_SS = Cobol.zoned(f183_WS_CURTIME_SECOND, 2, 0, false, false, CS);",
+   "after": "f197_WS_CURTIME_SS = Cobol.zoned(f183_WS_CURTIME_SECOND, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the value moved to WS-CURTIME-SS has at most two integer digits, so a three-digit intermediate holds the same number that the two-digit item then stores",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "0507aadf76",
+   "op": "DEL",
+   "line": 1095,
+   "before": "pack_f215_SEC_USER_DATA();",
+   "after": "/* pack_f215_SEC_USER_DATA(); */",
+   "verdict": "equivalent",
+   "reason": "without the pack SEC-USER-DATA keeps its image until the READ: a found record replaces all 80 bytes, and after a failed READ no SEC-USR item is read",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "2cf4957887",
+   "op": "DEL",
+   "line": 1115,
+   "before": "f17_CDEMO_USER_ID = f9_WS_USER_ID;",
+   "after": "/* f17_CDEMO_USER_ID = f9_WS_USER_ID; */",
+   "verdict": "equivalent",
+   "reason": "CDEMO-USER-ID already holds this value: the earlier MOVE FUNCTION UPPER-CASE(USERIDI) set it and WS-USER-ID from the same expression and neither changes in between",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
+   ]
+  },
+  {
+   "id": "15fe058349",
+   "op": "DEL",
+   "line": 1119,
+   "before": "f19_CDEMO_PGM_CONTEXT = BigDecimal.ZERO;",
+   "after": "/* f19_CDEMO_PGM_CONTEXT = BigDecimal.ZERO; */",
+   "verdict": "equivalent",
+   "reason": "the deleted MOVE ZEROS sets CDEMO-PGM-CONTEXT to the zero it already holds: the task starts it at zero and nothing else assigns it",
+   "tried": [
+    "admin-late-clock",
+    "bad-password-late",
+    "not-found-late",
+    "user-late-clock"
    ]
   }
  ]

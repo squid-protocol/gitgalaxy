@@ -30,7 +30,8 @@ trailer's segment counts checked.
 A CICS scenario may state its own `"ims_seed": {"<DBD>": {"insert": [{"after": N, "segment": S, "fields": {F: v}}]}}`
 (#6072): a segment of the DBD's unload seed inserted after its Nth record (the record numbers of the unload), a copy of
 the `like` record (default: the one it follows) with the fields stated encoded by their PIC / USAGE. The sequence key
-must stay unique and ascending among its neighbours; everything else is refused by name. The Java side then stages
+must stay unique and ascending among its neighbours; everything else is refused by name. `"times": N, "count_up": F`
+states N such segments in a row, the numeric field F one higher in each (#11193). The Java side then stages
 that scenario's database in its own directory (`dli-<scenario>`).
 A batch case's `faults` entry may state the same `ims_seed` (#6967): that run's COBOL side stages its own
 `dli` directory and the Java run reads those very files.
@@ -420,6 +421,22 @@ def _insert(
     entries.insert(at + 1, (-1 - len(entries), seg, bytes(data)))
 
 
+def _copies(entries: list[tuple[int, str, bytes]], ins: dict[str, Any]) -> Any:
+    """#11193: one stated insert, or `"times": N, "count_up": F`: N of them in a row, field F one higher in each
+    (N segments of one type without stating each). Read one at a time: a copy follows the one inserted before it."""
+    times, field = ins.get("times", 1), ins.get("count_up")
+    if times == 1 and field is None:
+        yield ins
+        return
+    start = ins.get("fields", {}).get(field)
+    if not isinstance(times, int) or times < 1 or not isinstance(start, int):
+        raise Unsupported("ims_seed: `times` wants a positive number and `count_up` a field stated as a number")
+    one = {**ins, "like": ins.get("like", ins["after"])}
+    for i in range(times):
+        yield {**one, "fields": {**ins["fields"], field: start + i}}
+        one["after"] = -1 - (len(entries) - 1)
+
+
 def check_seed_names(scenario: dict[str, Any] | None, dbds: dict[str, dict[str, Any]]) -> None:
     """#6967: an `ims_seed` naming a DBD the case does not have would be ignored: refused by name instead."""
     for name in (scenario or {}).get("ims_seed") or {}:
@@ -467,8 +484,9 @@ def seed(case: dict[str, Any], corpus: Path, name: str, db: dict[str, Any],
                     raise Unsupported(f"segment {seg}: no copybook to lay its EBCDIC bytes out by (ims.segments)")
                 layouts[seg] = lay
             entries.append((n, seg, from_ebcdic(data[: sizes[seg]].ljust(sizes[seg], b"\x40"), layouts[seg], enc)))
-        for ins in (over or {}).get("insert", []):
-            _insert(entries, ins, case, corpus, {**db, "name": name}, sizes, enc)
+        for stated in (over or {}).get("insert", []):
+            for ins in _copies(entries, stated):
+                _insert(entries, ins, case, corpus, {**db, "name": name}, sizes, enc)
         for _, seg, data in entries:
             out += seg.ljust(8).encode("ascii") + data
         return bytes(out)

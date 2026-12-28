@@ -101,9 +101,8 @@ _V = rf"(?<!{_LETTER})(?<!{_HYPHEN})"
 _PERFORM = re.compile(rf"{_V}PERFORM\s+({_NAME})(?:\s+(?:THRU|THROUGH)\s+({_NAME}))?")
 # #4243: `XML PARSE ... PROCESSING PROCEDURE [IS] A [THRU B]` runs A..B for each parser
 # event and returns, like a PERFORM (DBB EPSCSMRI's XML-HANDLER THRU GENERAL-LOGIC-EXIT).
-# #12139: SORT / MERGE `INPUT` / `OUTPUT PROCEDURE [IS] A [THRU B]` runs A..B the same way.
-_PHRASE_PROCEDURE = re.compile(
-    rf"{_V}(?:PROCESSING|INPUT|OUTPUT)\s+PROCEDURE\s+(?:IS\s+)?({_NAME})(?:\s+(?:THRU|THROUGH)\s+({_NAME}))?"
+_PROCESSING_PROCEDURE = re.compile(
+    rf"{_V}PROCESSING\s+PROCEDURE\s+(?:IS\s+)?({_NAME})(?:\s+(?:THRU|THROUGH)\s+({_NAME}))?"
 )
 # #4243: only the verb is matched; its targets are read one name at a time after it
 # (_GO_TO_TARGET), stopping at the first that is no unit. A run of names also spans the
@@ -518,7 +517,7 @@ def reachable_units(units: list[dict]) -> set[str]:
         while k < len(units):
             reached.add(k)
             text = units[k]["text"]
-            for rx in (_PERFORM, _PHRASE_PROCEDURE):
+            for rx in (_PERFORM, _PROCESSING_PROCEDURE):
                 queue.extend(span(m.group(1), m.group(2)) for m in rx.finditer(text) if m.group(1) in index)
             for m in _GO_TO.finditer(text):
                 pos = m.end()

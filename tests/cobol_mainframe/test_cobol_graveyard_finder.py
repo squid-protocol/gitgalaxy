@@ -319,27 +319,6 @@ def test_perform_thru_and_go_to(tmp_path):
     ) == {"ORPHAN"}
 
 
-@pytest.mark.parametrize("verb", ["SORT", "MERGE"])
-def test_sort_and_merge_procedures_are_performed(tmp_path, verb):
-    """#12139: a paragraph only an INPUT / OUTPUT PROCEDURE runs is live, and so is the whole THRU range."""
-    assert _dead(
-        tmp_path,
-        "       MAIN-PARA.",
-        f"           {verb} S-FILE ON ASCENDING KEY K",
-        "               INPUT PROCEDURE IS FEED THRU FEED-EXIT",
-        "               OUTPUT PROCEDURE DRAIN",
-        "           GOBACK.",
-        "       FEED.",
-        "           DISPLAY 'IN'.",
-        "       FEED-EXIT.",
-        "           EXIT.",
-        "       DRAIN.",
-        "           DISPLAY 'OUT'.",
-        "       ORPHAN.",
-        "           DISPLAY 'NEVER'.",
-    ) == {"ORPHAN"}
-
-
 def test_conditional_transfer_still_falls_through(tmp_path):
     """A GOBACK inside an unterminated IF is conditional: the next paragraph is live."""
     assert _dead(

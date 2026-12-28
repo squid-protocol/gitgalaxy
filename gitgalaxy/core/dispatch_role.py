@@ -158,7 +158,8 @@ _RE_CUSTOM_QUEUE_CALL = re.compile(
 _RE_NAMED_READY_QUEUE_POP = re.compile(
     r"\b(?:timer_?heap|ready_?queue|run_?queue|run_?list|ready_?list|ready_?set"
     r"|task_?queue|sched_?queue|priority_?queue|prio_?queue|wait_?queue|delay_?queue)"
-    r"\b[^;\n]{0,60}\.(?:pop|poll|dequeue|take|remove|shift|pop_min|pop_front|next)\s{0,8}\("
+    r"\b[^;\n]{0,60}"
+    r"\.(?:pop|poll|dequeue|take|remove|shift|pop_min|pop_front|next)\s{0,8}\("
 )
 
 # HOST: explicit tick / step / poll-once dispatch loop
@@ -171,7 +172,8 @@ _RE_TICK_STEP_IN_LOOP = re.compile(
 
 # HOST: repo-defined cooperative / executive yield points
 _RE_DEFINED_YIELD = re.compile(
-    r"\b(?:swapcontext|makecontext|taskYIELD|portYIELD|osThreadYield|k_yield|sched_yield)\s{0,8}\("
+    r"\b(?:swapcontext|makecontext|taskYIELD|portYIELD"
+    r"|osThreadYield|k_yield|sched_yield)\s{0,8}\("
 )
 _RE_YIELD_DEF = re.compile(
     r"\b(?:def|fn|func|void|int)\s{1,8}(?:yield_to_scheduler|scheduler_yield|task_yield|coro_yield|fiber_yield|coop_yield)\s{0,8}\("
@@ -244,6 +246,49 @@ _RE_GUEST_ASYNC = re.compile(
     r"|\b(?:asyncio\.gather|Promise\.(?:all|race|any|allSettled)|Task\.When(?:All|Any)|CompletableFuture)\b"
 )
 
+# Literal prefilter: every pattern that emits a site needs at least one of these substrings on its line, so a file
+# without any has no sites, and a line without any only has to keep the loop context up to date. Most files stop
+# here. `test_prefilter_covers_every_pattern` derives each pattern's alternatives and fails if one is missing.
+# fmt: off
+_SITE_LITERALS: tuple[str, ...] = (
+    # host
+    "poll", "select", "kevent", "kqueue", "io_uring_", "GetQueuedCompletionStatus",
+    "WaitForMultipleObjects", "uv__", "port_getn",
+    "heappop", "heap.Pop", "pick_next_task", "next_runnable", "dequeue_ready", "drain_ready",
+    "pop_ready", "schedule_next", "dispatch_", "run_next_task",
+    "heap", "queue", "run_list", "runlist", "ready",
+    "run_once", "process_events", "advance_tick", "step_simulation", "step_frame",
+    "tud_task", "tuh_task",
+    "swapcontext", "makecontext", "YIELD", "ThreadYield", "_yield", "yield_to_scheduler",
+    # delegated
+    "asyncio.run", "run_forever", "run_until_complete", "uvicorn.run",
+    "trio.run", "anyio.run", "curio.run", "reactor.run", "IOLoop.current",
+    "serve_forever", "app.run", "run_simple", ".listen", "http.createServer",
+    "Deno.serve", "Bun.serve", "ListenAndServe", "::main", "axum::serve", "HttpServer::new",
+    ".block_on", "SpringApplication.run", "EventLoopGroup", "ServerBootstrap", "Vertx.vertx",
+    "HttpServer.create", "WebApplication.CreateBuilder", "Host.CreateDefaultBuilder",
+    "cowboy:start_", "Plug.Cowboy", "start_link", "event_base_", "g_main_loop_run",
+    "io_context.run", "Application::exec", "Rack::Handler",
+    # guest
+    "addEventListener", "app.", "router.", "mux.", "http.Handle", "ServeHTTP",
+    "@bp.", "@blueprint.", "Mapping", "@EventListener", "[Http",
+    "on_event", "register_handler", "add_listener", "add_handler",
+    "signal.signal", "atexit.register",
+    "async", "await", ".then", "Promise.", "Task.When", "CompletableFuture",
+)
+# fmt: on
+_AGC_LITERALS: tuple[str, ...] = ("NEWJOB", "CHANG1", "WAITLIST", "FINDVAC", "NOVAC", "TASKOVER", "ENDOFJOB")
+_BRACE_LOOP_LITERALS: tuple[str, ...] = ("for", "while", "loop", "do")
+
+# A quoted run on one line, closed or not. Every part after the opening quote is optional, so it never backtracks.
+_RE_QUOTED = re.compile(r"""["](?:[^"\\]|\\.?)*+("?)|['](?:[^'\\]|\\.?)*+('?)""", re.DOTALL)
+
+
+def _blank_quoted(m: re.Match[str]) -> str:
+    text = m.group(0)
+    close = m.group(1) or m.group(2) or ""
+    return text[0] + " " * (len(text) - 1 - len(close)) + close
+
 
 def _mask_line_strings(line: str) -> str:
     """Single-pass O(N) masker for quoted string literals on a single line.
@@ -253,27 +298,7 @@ def _mask_line_strings(line: str) -> str:
     """
     if '"' not in line and "'" not in line:
         return line
-    out: list[str] = []
-    quote: str | None = None
-    escaped = False
-    for ch in line:
-        if quote is not None:
-            if escaped:
-                escaped = False
-                out.append(" ")
-            elif ch == "\\":
-                escaped = True
-                out.append(" ")
-            elif ch == quote:
-                quote = None
-                out.append(ch)
-            else:
-                out.append(" ")
-        else:
-            if ch in ('"', "'"):
-                quote = ch
-            out.append(ch)
-    return "".join(out)
+    return _RE_QUOTED.sub(_blank_quoted, line)
 
 
 def _short_construct(raw: str, max_len: int = 48) -> str:
@@ -292,6 +317,13 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
     lang = (lang_id or "").lower()
     if not code_stream or lang in _NON_CODE_LANGS:
         return []
+    present = tuple(k for k in (_AGC_LITERALS if lang in _AGC_LANGS else _SITE_LITERALS) if k in code_stream)
+    if not present:
+        return []
+    lines = code_stream.splitlines()
+    is_candidate = [any(k in ln for k in present) for ln in lines]
+    # Nothing after the last candidate line can emit, except a Go `select` that is still open.
+    last_candidate = max((i for i, hit in enumerate(is_candidate, start=1) if hit), default=0)
 
     sites: list[dict[str, Any]] = []
     counts: Counter[tuple[str, str]] = Counter()
@@ -328,7 +360,9 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
     # (select_line_no, select_body_depth, case_count)
     go_select_stack: list[list[int]] = []
 
-    for line_no, raw_line in enumerate(code_stream.splitlines(), start=1):
+    for line_no, raw_line in enumerate(lines, start=1):
+        if line_no > last_candidate and not go_select_stack:
+            break
         if not raw_line or not raw_line.strip():
             continue
         if len(raw_line) > _MAX_LINE_LEN:
@@ -365,7 +399,7 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
             else:
                 in_loop = bool(loop_depths)
 
-            if _RE_BRACE_LOOP.search(line):
+            if any(k in line for k in _BRACE_LOOP_LITERALS) and _RE_BRACE_LOOP.search(line):
                 in_loop = True
                 if opens > 0:
                     loop_depths.append(brace_depth + 1)
@@ -387,6 +421,9 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
                     sel_line, _sel_depth, case_count = go_select_stack.pop()
                     if case_count >= 2:
                         _emit("host", "event_demux_loop", f"for+select({case_count} cases)", sel_line)
+
+        if not is_candidate[line_no - 1]:
+            continue
 
         # --- HOST evidence ---
         if is_agc:

@@ -1,7 +1,10 @@
 """Unit tests for #11520: guest-or-host dispatch-role extractor and classifier."""
 
+import re
+
 from _timing import REDOS_LIMIT_S, assert_cpu_below
 
+from gitgalaxy.core import dispatch_role
 from gitgalaxy.core.dispatch_role import (
     DELEGATION_CAVEAT,
     classify_file_dispatch_role,
@@ -257,3 +260,70 @@ def test_redos_linear_time_on_hostile_lines():
         REDOS_LIMIT_S,
         what="dispatch_role hostile input",
     )
+
+
+def _alternatives(tree) -> list[str]:
+    """Sample strings for a parsed pattern: every branch, and an optional part both present and absent."""
+    out = [""]
+    for op, arg in tree:
+        name = str(op)
+        if name == "LITERAL":
+            parts = [chr(arg)]
+        elif name == "BRANCH":
+            parts = [s for branch in arg[1] for s in _alternatives(branch)]
+        elif name == "SUBPATTERN":
+            parts = _alternatives(arg[3])
+        elif name == "MAX_REPEAT":
+            low, high, body = arg
+            parts = [s * low for s in _alternatives(body)]
+            if low == 0 and high == 1:
+                parts += _alternatives(body)
+        elif name == "IN":
+            parts = [chr(arg[0][1]) if str(arg[0][0]) == "LITERAL" else "~"]
+        elif name in ("AT", "ASSERT_NOT"):
+            parts = [""]
+        else:
+            raise AssertionError(f"teach _alternatives about {name}")
+        out = [a + b for a in out for b in parts]
+    return out
+
+
+def test_prefilter_covers_every_pattern():
+    """A construct added to a site pattern but not to the literal prefilter would silently never be reported."""
+    site_patterns = [
+        dispatch_role._RE_STRONG_DEMUX,
+        dispatch_role._RE_POSIX_DEMUX,
+        dispatch_role._RE_SELECTOR_DEMUX,
+        dispatch_role._RE_RUST_SELECT,
+        dispatch_role._RE_GO_SELECT_OPEN,
+        dispatch_role._RE_CUSTOM_QUEUE_CALL,
+        dispatch_role._RE_NAMED_READY_QUEUE_POP,
+        dispatch_role._RE_TICK_STEP_IN_LOOP,
+        dispatch_role._RE_DEFINED_YIELD,
+        dispatch_role._RE_YIELD_DEF,
+        dispatch_role._RE_GUEST_HANDLER,
+        dispatch_role._RE_GUEST_ASYNC,
+        *(pattern for pattern, _label, _runtime in dispatch_role._DELEGATED_PATTERNS),
+    ]
+    checks = [(p, dispatch_role._SITE_LITERALS) for p in site_patterns]
+    checks.append((dispatch_role._RE_AGC_EXECUTIVE, dispatch_role._AGC_LITERALS))
+    checks.append((dispatch_role._RE_BRACE_LOOP, dispatch_role._BRACE_LOOP_LITERALS))
+    for pattern, literals in checks:
+        samples = _alternatives(re._parser.parse(pattern.pattern, pattern.flags))
+        assert samples
+        missed = [s for s in samples if not any(k in s for k in literals)]
+        assert not missed, f"{pattern.pattern[:60]}: {missed}"
+
+
+def test_go_select_closing_after_the_last_candidate_line_is_still_reported():
+    code = "for {\n  select {\n  case v := <-in:\n    use(v)\n  case <-done:\n    return\n  }\n}\nfunc x() {}\n"
+    sites = extract_dispatch_role_sites("go", code)
+    assert [(s["construct"], s["line"]) for s in sites] == [("for+select(2 cases)", 2)]
+
+
+def test_string_masking_handles_escapes_and_unclosed_quotes():
+    mask = dispatch_role._mask_line_strings
+    assert mask(r'a("x\"y", b)') == 'a("    ", b)'
+    assert mask("say 'it") == "say '  "
+    assert mask('f("await x") + g') == 'f("       ") + g'
+    assert mask('"tail\\') == '"     '

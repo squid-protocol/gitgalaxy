@@ -1760,8 +1760,8 @@
       "go/kubernetes/generic.go": 6.161,
       "go/kubernetes/kubelet.go": 4.894,
       "go/kubernetes/options.go": 5.004,
-      "go/kubernetes/proxier.go": 7.246,
-      "go/kubernetes/replica_set.go": 5.466,
+      "go/kubernetes/proxier.go": 7.236,
+      "go/kubernetes/replica_set.go": 5.459,
       "go/kubernetes/scheduler.go": 6.4
     },
     "go/kubernetes_kubectl_tls": {
@@ -3854,7 +3854,7 @@
       "python/numpy/__init__.py": 0.0,
       "python/numpy/_linalg.py": 6.04,
       "python/numpy/cfuncs.py": 7.846,
-      "python/numpy/core.py": 6.329,
+      "python/numpy/core.py": 6.326,
       "python/numpy/crackfortran.py": 6.53,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 10.686,

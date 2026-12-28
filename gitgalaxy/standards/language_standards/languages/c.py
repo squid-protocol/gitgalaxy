@@ -68,7 +68,10 @@ _C_FNPTR_TYPE = (
 # #11123: the standard library's conversion calls (string to number, multibyte to wide and back)
 # telemetry (#12194): the POSIX syslog calls and systemd's journal (`sd_journal_send`); GLib's `g_log_structured` is one library among
 # several, so a ruled non-site (2026-12-27).
-_C_TELEMETRY = r"\b(?:syslog|openlog|vsyslog|sd_journal_(?:send|print|sendv|printv))[ \t]*\(|\b(?:log_info|log_error|log_warn|log_debug)\b"
+# `openlog` sets the logger up and records nothing (ruling 2026-12-27).
+_C_TELEMETRY = (
+    r"\b(?:syslog|vsyslog|sd_journal_(?:send|print|sendv|printv))[ \t]*\(|\b(?:log_info|log_error|log_warn|log_debug)\b"
+)
 # serialization_parsing (#12209): cJSON, jansson, json-c, libxml2, libyaml and protobuf-c by call (library ruling 2026-12-27).
 _C_SERIALIZATION = (
     r"\b(?:cJSON_(?:Parse\w{0,20}|Print\w{0,20})|json_(?:loads?|loadf|load_file|dumps?|dumpf|dump_file|tokener_parse|object_to_json_string\w{0,10})"

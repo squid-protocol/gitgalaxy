@@ -649,7 +649,12 @@ DEFINITION: dict[str, Any] = {
         # 34. macros
         "macros": None,  # Python lacks a C-style preprocessor.
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
-        "pointers": re.compile(r"\b(ctypes\.POINTER|c_void_p|byref)\b"),
+        "pointers": re.compile(
+            r"(?<!def )\b(?:POINTER|byref|addressof|string_at|wstring_at|CFUNCTYPE|PYFUNCTYPE|WINFUNCTYPE)[ \t]*\("
+            r"|\bc_(?:void|char|wchar)_p\b|\bctypes\.(?:POINTER|pointer|memmove|memset)\b"
+            r"|\.from_address[ \t]*\(|\.ctypes\.data(?:_as)?\b"
+            r"|\b\w{0,30}ffi\.(?:from_buffer|memmove|string|unpack|buffer)\b"
+        ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170 (ruling 2026-12-27): a buffer or capacity-sized request is a site even under a garbage collector: bytearray(n), mmap,
         # shared memory, ctypes buffers and resize, a pre-sized list. Plain objects, `object.__new__` and `array.array` are not.

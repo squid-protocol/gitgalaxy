@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 1186 | 415 | 0 | 51 | 141 | 0 | 0 |
+| all waves | 1793 | 1186 | 379 | 36 | 51 | 141 | 0 | 0 |
 | wave 1: core languages | 407 | 215 | 0 | 0 | 51 | 141 | 0 | 0 |
-| wave 2: CICS-estate languages | 169 | 112 | 57 | 0 | 0 | 0 | 0 | 0 |
-| wave 3: the rest | 1217 | 859 | 358 | 0 | 0 | 0 | 0 | 0 |
+| wave 2: CICS-estate languages | 169 | 112 | 56 | 1 | 0 | 0 | 0 | 0 |
+| wave 3: the rest | 1217 | 859 | 323 | 35 | 0 | 0 | 0 | 0 |
 
 ## By family, in rank order
 
@@ -61,7 +61,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 42 | [`lit_diagrams`](families/lit_diagrams.md) | #12224 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 43 | [`lit_links`](families/lit_links.md) | #12225 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 44 | [`memory_scraping`](families/memory_scraping.md) | #12226 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| - | [`test_skip`](families/test_skip.md) | #12231 | 48 | 0 | 36 | 0 | 0 | 12 | 0 | 0 | 63/65 (was 27) |
+| - | [`test_skip`](families/test_skip.md) | #12231 | 48 | 0 | 0 | 36 | 0 | 12 | 0 | 0 | 63/65 (was 27) |
 
 ## Wave 1 grid: the 12 core languages
 

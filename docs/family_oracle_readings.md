@@ -42,6 +42,7 @@ contracts (rows below). Scores are from the self-scan DB at this commit (29,706 
 | `state_mutation` | stated | A statement that writes a new value into state that already exists | a write into state that already exists: rebinding a name its scope already bound, an augmented assignment, an attribute or item assignment, a write to a `global` / `nonlocal` name, an in-place container mutator call (not the first binding of a name, not an annotated declaration, not the `global` statement itself) | added | #11124: a write to an existing binding, not a first binding. Ruled 2026-12-23: the Python contract excludes a first binding too, replacing #2817, and the engine follows it (`state_mutation_rule_contract.md`, "First bindings"). |
 | `immutability_locks` | stated | AN ADDED MARKER OR LOCK CALL THAT PREVENTS A BINDING OR VALUE FROM BEING CHANGED AFTER INITIALISATION, WHERE THE LANGUAGE'S DEFAULT WOULD PERMIT IT -- a modifier or qualifier on an otherwise-mutable declaration, a restricted constant-declaration form distinct from the general-purpose binding, a runtime lock call, or an immutable reference pin; the language's ordinary binding keyword is a binding choice, not a lock, and a language whose bindings are immutable by default records the stated absence. | a marker or call that keeps a binding or value from changing: a `Final` annotation, a `frozenset(..)` or `MappingProxyType(..)` call, `@dataclass(frozen=True)` (not `@final`, which locks a class or a method) | added | #11124. An annotation that only names an immutable type (`x: frozenset[str]`) is no site: it locks no binding. Parser cells (`docs/immutability_locks_rule_contract.md`): c, cpp, csharp, dart, go, java, javascript, php, python, rust, typescript. |
 | `encapsulation` | stated | A declaration-position marker that excludes a name from the public surface, in the language's own morphology | Declaration-position markers that keep a name out of the public surface (#2766): a `_name` def or class and a `self._x` / `cls._x` binding; a dunder or a use of the name declares nothing | added | #11124: the first parser cell for this family. A plain local `_x = ...` declares no member (C4) |
+| `pointers` | declared | A site that takes, holds or dereferences a raw memory address -- an address-of, a pointer declaration or dereference, an unsafe pointer or raw-handle type -- in the language's pointer syntax | a site that takes, holds or dereferences a raw memory address through `ctypes` (by the file's import), cffi's `ffi` or numpy's `.ctypes.data` (not `cast`: safety's, not `ffi.new`: memory_alloc's) | added | #11125. A name is a site by what the file's import binds it to. A bare `pointer(` is read only when imported from `ctypes`. |
 
 ## Non-Python oracles (tree-sitter)
 
@@ -512,6 +513,25 @@ Read from the language pack's parser nodes, per function, on the pinned language
   neither side, as are `Ref{T}` in a `ccall` signature and an alias of `Ptr`.
 - **PowerShell open:** `New-Object IntPtr`, `Marshal` reached through a variable, and `GetDelegateForFunctionPointer`.
 - **R open:** a function that takes or returns an external pointer without naming the type (most `.Call` wrappers).
+
+## `pointers`: Python and Java (#11125)
+
+Read from the `ast` module (Python) and the language pack's parser nodes (Java), per function, on the pinned
+language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Python | names the file's import binds to `ctypes`' `POINTER`, `pointer`, `byref`, `addressof`, `c_void_p`, `c_char_p`, `c_wchar_p`, `string_at`, `wstring_at`, `memmove`, `memset` and the function-pointer types; `.from_address`; numpy's `.ctypes.data` / `.data_as`; `ffi.addressof`, `from_buffer`, `memmove`, `string`, `unpack`, `buffer` | 1.0 / 1.0 (4,341 functions, 1 site) |
+| Java | `MemorySegment`, `MemoryAddress`, `AddressLayout`, `SymbolLookup`; `ValueLayout.ADDRESS`, `ADDRESS_UNALIGNED`, `OfAddress`; `getAddress` / `putAddress` on an `Unsafe` receiver | `no-instances` (802 functions) |
+
+- **Python (fixed):** only `ctypes.POINTER`, `c_void_p` and `byref` counted. Bare `POINTER(...)`, `ctypes.pointer`,
+  `addressof`, `c_char_p` and the rest were missed.
+- **Java (fixed):** `MemoryLayout` and every `ValueLayout` counted, `ValueLayout.JAVA_INT` included. A layout describes
+  bytes and holds no address. `MemoryAddress` and `Unsafe.getAddress` / `putAddress` were missed.
+- **Python open (rule):** a bare `pointer(`, `memmove(` or `memset(` and an aliased module (`ct.pointer(`): one line
+  cannot see the import. Neither side counts `cast` (`safety_bypasses`') or `ffi.new` (`memory_alloc`'s).
+- **Java open:** a statically imported `ADDRESS`, `Unsafe.copyMemory` / `setMemory` / `getInt(address)`, and
+  `segment.address()` without a named address type.
 
 - Objective-C and the other languages have a `pointers` rule and no cell yet. Objective-C needs a ruling first: `NSString *s` is pointer
   syntax for an ARC-managed reference.

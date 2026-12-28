@@ -66,6 +66,9 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
   The selfscan venv lacks `networkx`, so it scans that corpus in zero-dependency mode and still passes: use
   `v6/.crucible_venvs/full_precision` with `PYTHONPATH` on your worktree, as its CI runs full precision (#10245, #10596,
   #10863).
+* That same venv can carry an old `tree-sitter-language-pack` (1.15.8 where CI had 1.29.0), and a DOOM-rosetta bless from
+  it adds false `callgraph_precision` / `unscored` summary diffs: bless that one from a scratch venv built from
+  `ci/requirements` (#12320).
 * `git commit` / `fetch` can take minutes and print `task gc failed` (a stale `HEAD.lock` under the primary's
   `.git/worktrees` breaks auto-gc); the command still succeeds. Never remove another session's lock (#10457).
 * `git diff` shows the golden JSON parts as binary: use `git diff --text` to attribute a bless (#11275).

@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 from tests.tools import keyword_depth_ledger as kdl  # noqa: E402
 
 FACT = {"first": 5, "holdout": 4, "plants": 7, "lookalikes": 2, "xfail": 0}
@@ -112,9 +113,15 @@ def test_each_test_skip_inventory_answers_every_taxonomy_group():
     data = kdl.all_cells()
     ledger = data["ledgers"]["test_skip"]
     groups = set(ledger["taxonomy"]["groups"])
-    for lang in "python javascript java go rust csharp cpp ruby php kotlin swift c".split():
-        inventory = ledger["cells"][lang]["attest"]["inventory"]
+    core = "python javascript java go rust csharp cpp ruby php kotlin swift c".split()
+    for lang, cell in ledger["cells"].items():
+        inventory = cell["attest"]["inventory"]
         forms, absent = inventory["forms"], inventory.get("not_applicable", {})
         assert set(forms) | set(absent) == groups and not set(forms) & set(absent), lang
         assert all(forms.values()) and all(absent.values()), lang
-        assert kdl.level_of(data, "test_skip", lang) == (4, 4), lang
+        # The core 12 have their rounds; the rest stop at the inventory (V2).
+        assert kdl.level_of(data, "test_skip", lang) == ((4, 4) if lang in core else (2, 2)), lang
+    assert set(core) < set(ledger["cells"])
+    # Every language whose registry has a test_skip rule answers: forms, or a stated "no test-skip form".
+    ruled = {lang for lang, spec in LANGUAGE_DEFINITIONS.items() if spec.get("rules", {}).get("test_skip")}
+    assert ruled <= set(ledger["cells"])

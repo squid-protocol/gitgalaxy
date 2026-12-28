@@ -53,7 +53,7 @@
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
 #     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, SDSF's ISFIN, #4268, #10493) is an INSTREAM row: step_name, dd_name, in_proc, line,
 #     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). An unqualified SYSUT1 of PGM=IEBGENER / ICEGENER with no operand but DLM= is an INSTREAM row too (#10492), `instream` one
-#     newline-ended line per card, so a trailing blank card is kept. An unqualified in-stream data DD (or unnamed concatenation member) of any PGM= step, a utility's included, is an INSTREAM row too (#10086), `instream` card images as above; so is a call override's qualified data DD (`//STEP.INFILE DD *` of an EXEC PROC step outside a procedure; the program is the procedure step's, so the forge binds it only for an estate program). A data DD coded with an operand other than DLM= (SYMBOLS=, LRECL=) is not kept,
+#     newline-ended line per card, so a trailing blank card is kept. An unqualified in-stream data DD (or unnamed concatenation member) of any PGM= step, a utility's included, is an INSTREAM row too (#10086), `instream` card images as above; so is a call override's qualified data DD (`//STEP.INFILE DD *` of an EXEC PROC step outside a procedure; the program is the procedure step's, so the forge binds it only for an estate program). An unqualified data DD coded with an operand other than DLM= (SYMBOLS=, LRECL=, DCB=) is a row with no `instream` (not the "" of an empty deck): the DD is allocated, its body is not carried (#10086). A qualified one is not kept,
 #     except that a qualified (call override) one leaves a DD_STAR row: step_name, dd_name, in_proc, line (#4891). SYSTSIN's commands
 #     are also read by the runs / systsin_member channel (RUN PROGRAM).
 #   - Its own statement reader, bounded per statement: a DD with a dotted
@@ -215,7 +215,7 @@ def _dd_continuation(lines: list[str], i: int, operands: str) -> tuple[str, int]
 
 def _instream_scan(
     code_stream: str, dds: frozenset[str] | None = _CONTROL_DDS, card_images: bool = False
-) -> dict[int, tuple[str, int]]:
+) -> dict[int, tuple[str | None, int]]:
     """DD statement line -> (the in-stream body of a `DD *` / `DD DATA` named in `_CONTROL_DDS`, the line of the
     DD statement's last physical line) (#4268).
 
@@ -224,9 +224,9 @@ def _instream_scan(
     `// DLM=ZZ`) is read with the continuation joined; the body starts after its last line.
 
     `card_images` (#10492) is for data, not control statements: every card is one newline-ended line (only trailing
-    blanks go, a tab stays), and a DD with an operand other than DLM= (SYMBOLS=, LRECL=) is left out."""
+    blanks go, a tab stays), and a DD with an operand other than DLM= (SYMBOLS=, LRECL=) has body None (#10086)."""
     lines = code_stream.split("\n")
-    out: dict[int, tuple[str, int]] = {}
+    out: dict[int, tuple[str | None, int]] = {}
     i = 0
     above = ""  # the name an unnamed DD (a concatenation member) takes: the DD statement above it
     while i < len(lines):
@@ -241,8 +241,6 @@ def _instream_scan(
         operands = m.group(3)  # the operand text from the comma after `*`
         if operands.endswith(","):
             operands, i = _dd_continuation(lines, i, operands)
-        if card_images and not _PLAIN_INSTREAM.fullmatch(operands):
-            continue
         dlm = _DLM.search(operands)
         end = (dlm.group(1) or dlm.group(2)) if dlm else "/*"
         last = i
@@ -255,7 +253,8 @@ def _instream_scan(
         if card_images:
             if i == len(lines) and body and not body[-1]:  # the member's final newline, not a card
                 body.pop()
-            out[dd_line] = ("".join(f"{card}\n" for card in body), last)
+            plain = _PLAIN_INSTREAM.fullmatch(operands)  # else the body is read past and not kept
+            out[dd_line] = ("".join(f"{card}\n" for card in body) if plain else None, last)
         else:
             out[dd_line] = ("\n".join(body).rstrip("\n"), last)
     return out
@@ -263,7 +262,7 @@ def _instream_scan(
 
 def _instream_bodies(code_stream: str, dds: frozenset[str] | None = _CONTROL_DDS) -> dict[int, str]:
     """DD statement line -> the in-stream body (see `_instream_scan`)."""
-    return {k: v[0] for k, v in _instream_scan(code_stream, dds).items()}
+    return {k: v[0] for k, v in _instream_scan(code_stream, dds).items() if v[0] is not None}
 
 
 def _disp(value: str | None) -> str | None:
@@ -700,7 +699,10 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                 and ((step_program and "." not in name) or (not step_program and "." in name and not in_proc))
             ):
                 deck = cards.get(line)  # #10086: any step's data DD (or a call override's), card images
-            if deck is not None:  # #4268: presence-keyed kind; no existing reader looks at it
+            # a call override whose body is not kept stays a DD_STAR row (below), not an INSTREAM one
+            if deck is not None and (
+                deck[0] is not None or "." not in name
+            ):  # #4268: presence-keyed kind; no existing reader looks at it
                 rows.append(
                     dict(
                         blank,

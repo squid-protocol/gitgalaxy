@@ -1,0 +1,7295 @@
+{
+  "groups": {
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": [
+        {
+          "Construct": "on_event",
+          "Kind": "handler_registration",
+          "Line": 253,
+          "Role": "guest"
+        }
+      ],
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": [
+        {
+          "Construct": "on_event",
+          "Kind": "handler_registration",
+          "Line": 94,
+          "Role": "guest"
+        }
+      ]
+    },
+    "agc_assembly/apollo-11": {
+      "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": [
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 440,
+          "Role": "host"
+        },
+        {
+          "Construct": "CHANG1",
+          "Kind": "defined_yield_point",
+          "Line": 441,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 511,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": [
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 211,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": [
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 78,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 92,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 116,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 131,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 146,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 238,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 246,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 263,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 269,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 273,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 277,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 280,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 284,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 340,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 350,
+          "Role": "host"
+        },
+        {
+          "Construct": "FINDVAC",
+          "Kind": "defined_yield_point",
+          "Line": 374,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 386,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 398,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 477,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 540,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 553,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 560,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 581,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 609,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 624,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11/EXECUTIVE.agc": [
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 37,
+          "Role": "host"
+        },
+        {
+          "Construct": "FINDVAC",
+          "Kind": "defined_yield_point",
+          "Line": 52,
+          "Role": "host"
+        },
+        {
+          "Construct": "CHANG1",
+          "Kind": "defined_yield_point",
+          "Line": 72,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 117,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 179,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 183,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 191,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 197,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 215,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 223,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 227,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 231,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 235,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 247,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 263,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 291,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 431,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 456,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 461,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11/INTERPRETER.agc": [
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 85,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": [
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 854,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 881,
+          "Role": "host"
+        },
+        {
+          "Construct": "FINDVAC",
+          "Kind": "defined_yield_point",
+          "Line": 935,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 939,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 1172,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": [
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 463,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 464,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 484,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 562,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 615,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 632,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 674,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 681,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 729,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 736,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 2358,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 2374,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 2379,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 2383,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 2388,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 2394,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 2395,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 2437,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 2449,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 2472,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 2746,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 2933,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 2939,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 2941,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 3162,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": [
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 146,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": [
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 210,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11/WAITLIST.agc": [
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 138,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 182,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 192,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 193,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 202,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 206,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 423,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 535,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 545,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 556,
+          "Role": "host"
+        }
+      ]
+    },
+    "agc_assembly/apollo-11_comanche055_cm": {
+      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": [
+        {
+          "Construct": "FINDVAC",
+          "Kind": "defined_yield_point",
+          "Line": 150,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 374,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 406,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 572,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 905,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1095,
+          "Role": "host"
+        },
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1212,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": [
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 92,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 139,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 262,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 330,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 335,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 346,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 352,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 362,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 365,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 440,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 604,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 611,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 622,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 743,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 748,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": [
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 99,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 104,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 177,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 185,
+          "Role": "host"
+        },
+        {
+          "Construct": "FINDVAC",
+          "Kind": "defined_yield_point",
+          "Line": 189,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 193,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 216,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": [
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 263,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 605,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": [
+        {
+          "Construct": "NEWJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1320,
+          "Role": "host"
+        },
+        {
+          "Construct": "CHANG1",
+          "Kind": "defined_yield_point",
+          "Line": 1321,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 1333,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": [
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 195,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 257,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": [
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 172,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 399,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 423,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 457,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 461,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 486,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 611,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 1212,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 1239,
+          "Role": "host"
+        }
+      ]
+    },
+    "agc_assembly/apollo-11_luminary099_lm": {
+      "agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc": [
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 101,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/ASCENT_GUIDANCE.agc": [
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 373,
+          "Role": "host"
+        },
+        {
+          "Construct": "FINDVAC",
+          "Kind": "defined_yield_point",
+          "Line": 505,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 515,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/ATTITUDE_MANEUVER_ROUTINE.agc": [
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 1018,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1022,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": [
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 79,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": [
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 90,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 166,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 178,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 186,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 526,
+          "Role": "host"
+        }
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": [
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 45,
+          "Role": "host"
+        },
+        {
+          "Construct": "FINDVAC",
+          "Kind": "defined_yield_point",
+          "Line": 67,
+          "Role": "host"
+        },
+        {
+          "Construct": "FINDVAC",
+          "Kind": "defined_yield_point",
+          "Line": 98,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 134,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 147,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 311,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 444,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 490,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 680,
+          "Role": "host"
+        },
+        {
+          "Construct": "FINDVAC",
+          "Kind": "defined_yield_point",
+          "Line": 708,
+          "Role": "host"
+        },
+        {
+          "Construct": "NOVAC",
+          "Kind": "defined_yield_point",
+          "Line": 1390,
+          "Role": "host"
+        },
+        {
+          "Construct": "WAITLIST",
+          "Kind": "defined_yield_point",
+          "Line": 1472,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1516,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1559,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1568,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1572,
+          "Role": "host"
+        },
+        {
+          "Construct": "TASKOVER",
+          "Kind": "defined_yield_point",
+          "Line": 1602,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1634,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1641,
+          "Role": "host"
+        },
+        {
+          "Construct": "ENDOFJOB",
+          "Kind": "defined_yield_point",
+          "Line": 1642,
+          "Role": "host"
+        }
+      ]
+    },
+    "cpp/godot": {
+      "cpp/godot/editor_node.cpp": [
+        {
+          "Construct": "process_events",
+          "Kind": "tick_step_loop",
+          "Line": 6563,
+          "Role": "host"
+        },
+        {
+          "Construct": "process_events",
+          "Kind": "tick_step_loop",
+          "Line": 7921,
+          "Role": "host"
+        }
+      ],
+      "cpp/godot/main.cpp": [
+        {
+          "Construct": "process_events",
+          "Kind": "tick_step_loop",
+          "Line": 4840,
+          "Role": "host"
+        }
+      ]
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal_config.cr": [
+        {
+          "Construct": "add_handler",
+          "Kind": "handler_registration",
+          "Line": 177,
+          "Role": "guest"
+        },
+        {
+          "Construct": "add_handler",
+          "Kind": "handler_registration",
+          "Line": 181,
+          "Role": "guest"
+        }
+      ],
+      "crystal/kemal_framework/kemal_dsl.cr": [
+        {
+          "Construct": "add_handler",
+          "Kind": "handler_registration",
+          "Line": 191,
+          "Role": "guest"
+        },
+        {
+          "Construct": "add_handler",
+          "Kind": "handler_registration",
+          "Line": 200,
+          "Role": "guest"
+        },
+        {
+          "Construct": "add_handler",
+          "Kind": "handler_registration",
+          "Line": 216,
+          "Role": "guest"
+        }
+      ]
+    },
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpSyntaxTree.cs": [
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 872,
+          "Role": "guest"
+        }
+      ],
+      "csharp/roslyn/Workspace.cs": [
+        {
+          "Construct": "await S",
+          "Kind": "runtime_async",
+          "Line": 257,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await _",
+          "Kind": "runtime_async",
+          "Line": 498,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await S",
+          "Kind": "runtime_async",
+          "Line": 593,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await T",
+          "Kind": "runtime_async",
+          "Line": 717,
+          "Role": "guest"
+        }
+      ]
+    },
+    "dart/dart_sdk_analyzer": {
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": [
+        {
+          "Construct": "await _",
+          "Kind": "runtime_async",
+          "Line": 133,
+          "Role": "guest"
+        }
+      ]
+    },
+    "dart/dart_sdk_language_tests": {
+      "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": [
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await F",
+          "Kind": "runtime_async",
+          "Line": 29,
+          "Role": "guest"
+        }
+      ]
+    },
+    "dart/flutter": {
+      "dart/flutter/editable_text.dart": [
+        {
+          "Construct": "await C",
+          "Kind": "runtime_async",
+          "Line": 2819,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await S",
+          "Kind": "runtime_async",
+          "Line": 2903,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await S",
+          "Kind": "runtime_async",
+          "Line": 2921,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await S",
+          "Kind": "runtime_async",
+          "Line": 2940,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await _",
+          "Kind": "runtime_async",
+          "Line": 3199,
+          "Role": "guest"
+        }
+      ],
+      "dart/flutter/navigator.dart": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 3288,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await F",
+          "Kind": "runtime_async",
+          "Line": 3295,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await S",
+          "Kind": "runtime_async",
+          "Line": 3296,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await S",
+          "Kind": "runtime_async",
+          "Line": 3300,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await l",
+          "Kind": "runtime_async",
+          "Line": 5555,
+          "Role": "guest"
+        }
+      ],
+      "dart/flutter/semantics.dart": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 4277,
+          "Role": "guest"
+        }
+      ]
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/remote_test.go": [
+        {
+          "Construct": "mux.Handle",
+          "Kind": "handler_registration",
+          "Line": 185,
+          "Role": "guest"
+        }
+      ]
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": [
+        {
+          "Construct": "mux.HandleFunc",
+          "Kind": "handler_registration",
+          "Line": 131,
+          "Role": "guest"
+        },
+        {
+          "Construct": "mux.HandleFunc",
+          "Kind": "handler_registration",
+          "Line": 148,
+          "Role": "guest"
+        }
+      ]
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/agent.ex": [
+        {
+          "Construct": "GenServer.start_link",
+          "Kind": "runtime_delegation",
+          "Line": 281,
+          "Role": "delegated",
+          "Runtime": "erlang/elixir-otp"
+        },
+        {
+          "Construct": "GenServer.start_link",
+          "Kind": "runtime_delegation",
+          "Line": 293,
+          "Role": "delegated",
+          "Runtime": "erlang/elixir-otp"
+        }
+      ]
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/channel.ex": [
+        {
+          "Construct": "GenServer.start_link",
+          "Kind": "runtime_delegation",
+          "Line": 510,
+          "Role": "delegated",
+          "Runtime": "erlang/elixir-otp"
+        }
+      ],
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": [
+        {
+          "Construct": "GenServer.start_link",
+          "Kind": "runtime_delegation",
+          "Line": 10,
+          "Role": "delegated",
+          "Runtime": "erlang/elixir-otp"
+        }
+      ],
+      "elixir/phoenix_framework/code_reloader_server.ex": [
+        {
+          "Construct": "GenServer.start_link",
+          "Kind": "runtime_delegation",
+          "Line": 10,
+          "Role": "delegated",
+          "Runtime": "erlang/elixir-otp"
+        }
+      ],
+      "elixir/phoenix_framework/config.ex": [
+        {
+          "Construct": "GenServer.start_link",
+          "Kind": "runtime_delegation",
+          "Line": 16,
+          "Role": "delegated",
+          "Runtime": "erlang/elixir-otp"
+        }
+      ],
+      "elixir/phoenix_framework/endpoint.ex": [
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 236,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        },
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 241,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        },
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 249,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        }
+      ],
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": [
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 10,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        },
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 14,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        },
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 19,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        },
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 34,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        },
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 42,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        },
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 72,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        },
+        {
+          "Construct": "Plug.Cowboy",
+          "Kind": "runtime_delegation",
+          "Line": 92,
+          "Role": "delegated",
+          "Runtime": "plug/cowboy"
+        }
+      ]
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy_clock.erl": [
+        {
+          "Construct": "GenServer.start_link",
+          "Kind": "runtime_delegation",
+          "Line": 45,
+          "Role": "delegated",
+          "Runtime": "erlang/elixir-otp"
+        }
+      ]
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch_server.erl": [
+        {
+          "Construct": "GenServer.start_link",
+          "Kind": "runtime_delegation",
+          "Line": 66,
+          "Role": "delegated",
+          "Runtime": "erlang/elixir-otp"
+        }
+      ]
+    },
+    "go/core": {
+      "go/core/server.go": [
+        {
+          "Construct": "func (h unencryptedHTTP2Request) ServeHTTP",
+          "Kind": "handler_registration",
+          "Line": 2154,
+          "Role": "guest"
+        },
+        {
+          "Construct": "func (f HandlerFunc) ServeHTTP",
+          "Kind": "handler_registration",
+          "Line": 2310,
+          "Role": "guest"
+        },
+        {
+          "Construct": "func (rh *redirectHandler) ServeHTTP",
+          "Kind": "handler_registration",
+          "Line": 2467,
+          "Role": "guest"
+        },
+        {
+          "Construct": "func (mux *ServeMux) ServeHTTP",
+          "Kind": "handler_registration",
+          "Line": 2839,
+          "Role": "guest"
+        },
+        {
+          "Construct": "for+select(2 cases)",
+          "Kind": "event_demux_loop",
+          "Line": 3216,
+          "Role": "host"
+        },
+        {
+          "Construct": "func (sh serverHandler) ServeHTTP",
+          "Kind": "handler_registration",
+          "Line": 3339,
+          "Role": "guest"
+        },
+        {
+          "Construct": "server.ListenAndServe",
+          "Kind": "runtime_delegation",
+          "Line": 3733,
+          "Role": "delegated",
+          "Runtime": "go-net-http"
+        },
+        {
+          "Construct": "server.ListenAndServe",
+          "Kind": "runtime_delegation",
+          "Line": 3743,
+          "Role": "delegated",
+          "Runtime": "go-net-http"
+        }
+      ]
+    },
+    "groovy/gradle_buildlogic_groovy": {
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": [
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 120,
+          "Role": "guest"
+        }
+      ]
+    },
+    "java/springboot": {
+      "java/springboot/SpringApplication.java": [
+        {
+          "Construct": "SpringApplication.run",
+          "Kind": "runtime_delegation",
+          "Line": 1381,
+          "Role": "delegated",
+          "Runtime": "spring"
+        }
+      ]
+    },
+    "javascript/jquery": {
+      "javascript/jquery/deferred.js": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 67,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 379,
+          "Role": "guest"
+        }
+      ],
+      "javascript/jquery/event.js": [
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 179,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 767,
+          "Role": "guest"
+        }
+      ]
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/test-fs-lchown.js": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 37,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 41,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await p",
+          "Kind": "runtime_async",
+          "Line": 62,
+          "Role": "guest"
+        }
+      ],
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": [
+        {
+          "Construct": "server.listen",
+          "Kind": "runtime_delegation",
+          "Line": 80,
+          "Role": "delegated",
+          "Runtime": "node-http/express"
+        }
+      ],
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": [
+        {
+          "Construct": "server.listen",
+          "Kind": "runtime_delegation",
+          "Line": 48,
+          "Role": "delegated",
+          "Runtime": "node-http/express"
+        }
+      ],
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": [
+        {
+          "Construct": "server.listen",
+          "Kind": "runtime_delegation",
+          "Line": 42,
+          "Role": "delegated",
+          "Runtime": "node-http/express"
+        }
+      ]
+    },
+    "javascript/react": {
+      "javascript/react/ReactFiberWorkLoop.js": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 2852,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 4989,
+          "Role": "guest"
+        }
+      ],
+      "javascript/react/ReactFlightServer.js": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 948,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 992,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 1015,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 1096,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 1116,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 1253,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 1389,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 3330,
+          "Role": "guest"
+        }
+      ],
+      "javascript/react/build.js": [
+        {
+          "Construct": "async function",
+          "Kind": "runtime_async",
+          "Line": 637,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 744,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 745,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async function",
+          "Kind": "runtime_async",
+          "Line": 830,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 832,
+          "Role": "guest"
+        }
+      ]
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": [
+        {
+          "Construct": "async function",
+          "Kind": "runtime_async",
+          "Line": 7,
+          "Role": "guest"
+        }
+      ]
+    },
+    "javascript/threejs": {
+      "javascript/threejs/Editor.js": [
+        {
+          "Construct": "async function",
+          "Kind": "runtime_async",
+          "Line": 674,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await l",
+          "Kind": "runtime_async",
+          "Line": 677,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await l",
+          "Kind": "runtime_async",
+          "Line": 700,
+          "Role": "guest"
+        }
+      ],
+      "javascript/threejs/GLTFLoader.js": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 782,
+          "Role": "guest"
+        },
+        {
+          "Construct": "Promise.all",
+          "Kind": "runtime_async",
+          "Line": 841,
+          "Role": "guest"
+        },
+        {
+          "Construct": "Promise.all",
+          "Kind": "runtime_async",
+          "Line": 951,
+          "Role": "guest"
+        },
+        {
+          "Construct": "Promise.all",
+          "Kind": "runtime_async",
+          "Line": 1069,
+          "Role": "guest"
+        },
+        {
+          "Construct": "Promise.all",
+          "Kind": "runtime_async",
+          "Line": 1136,
+          "Role": "guest"
+        }
+      ],
+      "javascript/threejs/WebGLRenderer.js": [
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 382,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 383,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 384,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 1581,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 1582,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async function",
+          "Kind": "runtime_async",
+          "Line": 3086,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await p",
+          "Kind": "runtime_async",
+          "Line": 3145,
+          "Role": "guest"
+        }
+      ]
+    },
+    "kotlin/okhttp": {
+      "kotlin/okhttp/Call.kt": [
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 102,
+          "Role": "guest"
+        }
+      ]
+    },
+    "kotlin/spring_boot_kotlin": {
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": [
+        {
+          "Construct": "SpringApplication.run",
+          "Kind": "runtime_delegation",
+          "Line": 34,
+          "Role": "delegated",
+          "Runtime": "spring"
+        }
+      ]
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/asyncfile.nim": [
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 306,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 310,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 336,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 526,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 528,
+          "Role": "guest"
+        }
+      ],
+      "nim/nim_stdlib/asynchttpserver.nim": [
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "server.listen",
+          "Kind": "runtime_delegation",
+          "Line": 29,
+          "Role": "delegated",
+          "Runtime": "node-http/express"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 38,
+          "Role": "guest"
+        },
+        {
+          "Construct": "server.listen",
+          "Kind": "runtime_delegation",
+          "Line": 86,
+          "Role": "delegated",
+          "Runtime": "node-http/express"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 298,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 305,
+          "Role": "guest"
+        },
+        {
+          "Construct": "poll",
+          "Kind": "event_demux_loop",
+          "Line": 595,
+          "Role": "host"
+        }
+      ],
+      "nim/nim_stdlib/asyncnet.nim": [
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 270,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 278,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 280,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 310,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 340,
+          "Role": "guest"
+        }
+      ]
+    },
+    "python/airflow": {
+      "python/airflow/s3.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 88,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await g",
+          "Kind": "runtime_async",
+          "Line": 94,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 102,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await m",
+          "Kind": "runtime_async",
+          "Line": 103,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 105,
+          "Role": "guest"
+        }
+      ],
+      "python/airflow/scheduler_job_runner.py": [
+        {
+          "Construct": "signal.signal",
+          "Kind": "handler_registration",
+          "Line": 328,
+          "Role": "guest"
+        },
+        {
+          "Construct": "signal.signal",
+          "Kind": "handler_registration",
+          "Line": 329,
+          "Role": "guest"
+        },
+        {
+          "Construct": "signal.signal",
+          "Kind": "handler_registration",
+          "Line": 330,
+          "Role": "guest"
+        },
+        {
+          "Construct": "signal.signal",
+          "Kind": "handler_registration",
+          "Line": 337,
+          "Role": "guest"
+        }
+      ]
+    },
+    "python/fastapi/fastapi": {
+      "python/fastapi/fastapi/applications.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 1108,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 1123,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 1141,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 1151,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 1160,
+          "Role": "guest"
+        },
+        {
+          "Construct": "router.get",
+          "Kind": "handler_registration",
+          "Line": 1914,
+          "Role": "guest"
+        },
+        {
+          "Construct": "router.put",
+          "Kind": "handler_registration",
+          "Line": 2292,
+          "Role": "guest"
+        },
+        {
+          "Construct": "router.post",
+          "Kind": "handler_registration",
+          "Line": 2670,
+          "Role": "guest"
+        },
+        {
+          "Construct": "router.delete",
+          "Kind": "handler_registration",
+          "Line": 3043,
+          "Role": "guest"
+        },
+        {
+          "Construct": "router.patch",
+          "Kind": "handler_registration",
+          "Line": 4167,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/fastapi/concurrency.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 39,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/fastapi/datastructures.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 66,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 84,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 86,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 102,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 104,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/fastapi/exception_handlers.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 11,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 20,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 32,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/fastapi/routing.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 110,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 113,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 120,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 121,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 134,
+          "Role": "guest"
+        },
+        {
+          "Construct": "on_event",
+          "Kind": "handler_registration",
+          "Line": 4932,
+          "Role": "guest"
+        }
+      ]
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/main.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 35,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 40,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 45,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_additional_properties.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 13,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_additional_properties_bool.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 19,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_additional_responses_bad.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 9,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_additional_responses_custom_model_in_callback.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_additional_responses_custom_validationerror.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_additional_responses_default_validationerror.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 9,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_additional_responses_response_class.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 33,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_additional_responses_router.py": [
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 20,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 31,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 39,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 43,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 51,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_additional_responses_union_duplicate_anyof.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 31,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 36,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 37,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 10,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_ambiguous_params.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 37,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 38,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 49,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 50,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 61,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_annotated.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 12,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 26,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 80,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 82,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_arbitrary_types.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 35,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_callable_endpoint.py": [
+        {
+          "Construct": "app.get",
+          "Kind": "handler_registration",
+          "Line": 15,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_compat.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 57,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_computed_fields.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_custom_middleware_exception.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 26,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 47,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 49,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 53,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.post",
+          "Kind": "handler_registration",
+          "Line": 56,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_custom_schema_fields.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_custom_swagger_ui_redirect.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 9,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 10,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_datastructures.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 36,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 55,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 58,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 60,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 61,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 63,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_datetime_custom_encoder.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_default_response_class.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 34,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_default_response_class_router.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_after_yield_raise.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_after_yield_streaming.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 50,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 56,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 64,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 72,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 77,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_after_yield_websockets.py": [
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 49,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 50,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 51,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 53,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 56,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 57,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 58,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_cache.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 9,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 31,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 38,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_class.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 21,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 26,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 40,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 51,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 52,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 58,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 65,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 72,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 79,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_contextmanager.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 39,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 51,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 73,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 81,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 89,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 94,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 99,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 105,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 111,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_contextvars.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.middleware",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await c",
+          "Kind": "runtime_async",
+          "Line": 26,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 31,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_duplicates.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 35,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 39,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 40,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_overrides.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 10,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 20,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 30,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_paramless.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 35,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 43,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_partial.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 39,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 44,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 52,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 69,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 78,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 90,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 97,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 106,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_pep695.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 8,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 20,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_security_overrides.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_wrapped.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 38,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 45,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 47,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 49,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 203,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 208,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 213,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 218,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 225,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_yield_except_httpexception.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.put",
+          "Kind": "handler_registration",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.put",
+          "Kind": "handler_registration",
+          "Line": 36,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_yield_scope.py": [
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 74,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 79,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 87,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 95,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 107,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dependency_yield_scope_websockets.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 75,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 76,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 77,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 78,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 81,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 82,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 87,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 99,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 107,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_deprecated_openapi_prefix.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_deprecated_responses.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 54,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_dump_json_fast_path.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_duplicate_models_openapi.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_empty_router.py": [
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_enforce_once_required_parameter.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 18,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_exception_handlers.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 39,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 43,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 48,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 53,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_extra_routes.py": [
+        {
+          "Construct": "@app.delete",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.patch",
+          "Kind": "handler_registration",
+          "Line": 42,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_file_and_form_order_issue_9116.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 40,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_filter_pydantic_sub_model_pv2.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 33,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 36,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 37,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_form_default.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 9,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 10,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_forms_from_non_typing_sequences.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 7,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 12,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 17,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_forms_single_model.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 29,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_forms_single_param.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 10,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_generate_unique_id_function.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 36,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.post",
+          "Kind": "handler_registration",
+          "Line": 40,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 246,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.post",
+          "Kind": "handler_registration",
+          "Line": 250,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 456,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_generic_parameterless_depends.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_get_model_definitions_formfeed_escape.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_get_request_body.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_http_connection_injection.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 10,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 20,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_include_route.py": [
+        {
+          "Construct": "@router.route",
+          "Kind": "handler_registration",
+          "Line": 9,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_include_router_defaults_overrides.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 38,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 42,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 46,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 50,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 144,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 160,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_inherited_custom_class.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 50,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_invalid_path_param.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 13,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 37,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 46,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 55,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_invalid_sequence_param.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 31,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 46,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 61,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_json_type.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 26,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 31,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await o",
+          "Kind": "runtime_async",
+          "Line": 32,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_multi_body_errors.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 17,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_multi_query_errors.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_multipart_installation.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 20,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 33,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 45,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 46,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 58,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 59,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 71,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 72,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_no_schema_split.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 36,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 37,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_no_swagger_ui_redirect.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 7,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 8,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_openapi_cache_root_path.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 51,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 66,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_openapi_examples.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 13,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 56,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 79,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 102,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_openapi_model_description_trim_on_formfeed.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_openapi_query_parameter_extension.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_openapi_route_extensions.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 33,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 37,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 41,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 52,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_openapi_servers.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 17,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_optional_file_list.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 7,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 8,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_orjson_response_class.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_param_class.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_param_in_path_and_dependency.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 8,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 12,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 13,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_param_include_in_schema.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 9,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 10,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 29,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_put_no_body.py": [
+        {
+          "Construct": "@app.put",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_pydantic_v1_error.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 40,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 53,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 66,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 81,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 26,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 20,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 25,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_read_with_orm_mode.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_regex_deprecated_body.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_regex_deprecated_params.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_repeated_cookie_headers.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_repeated_dependency_schema.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_repeated_parameter_alias.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 8,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_reponse_set_reponse_code_empty.py": [
+        {
+          "Construct": "@app.delete",
+          "Kind": "handler_registration",
+          "Line": 10,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_request_body_parameters_media_type.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_request_param_model_by_alias.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 13,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_required_noneable.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 7,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 12,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 17,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_by_alias.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 26,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 31,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 36,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 41,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 46,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_change_status_code.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 7,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 11,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_class_no_mediatype.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 33,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_code_no_body.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 33,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 34,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_dependency.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 42,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 58,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 85,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 111,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_model_as_return_annotation.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 35,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 40,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 45,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 50,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_model_data_filter.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 31,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 35,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 36,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 45,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 46,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 33,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 37,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 38,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 47,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 48,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_model_default_factory.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 13,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 25,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_model_include_exclude.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 37,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 52,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 64,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 79,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_model_invalid.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 41,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_response_model_sub_types.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 29,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_return_none_stringified_annotations.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 10,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_route_scope.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 9,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 10,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 19,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_router_events.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.on_event",
+          "Kind": "handler_registration",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.on_event",
+          "Kind": "handler_registration",
+          "Line": 38,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.on_event",
+          "Kind": "handler_registration",
+          "Line": 44,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.on_event",
+          "Kind": "handler_registration",
+          "Line": 48,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 91,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 116,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 122,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 128,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 176,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_router_prefix_with_template.py": [
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 9,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_router_redirect_slashes.py": [
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 9,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_schema_compat_pydantic_v2.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_schema_extra_examples.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 42,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 87,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_schema_ref_pydantic_v2.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 19,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_api_key_cookie.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_api_key_cookie_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_api_key_cookie_optional.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_api_key_header.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_api_key_header_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_api_key_header_optional.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_api_key_query.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_api_key_query_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_api_key_query_optional.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_base.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_base_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_base_optional.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_basic_optional.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 13,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_basic_realm.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 13,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_basic_realm_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 13,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_bearer.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_bearer_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_bearer_optional.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_digest.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_digest_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_http_digest_optional.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_oauth2.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 36,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 13,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 14,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_scopes_openapi.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 26,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 38,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 41,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.get",
+          "Kind": "handler_registration",
+          "Line": 48,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 49,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.post",
+          "Kind": "handler_registration",
+          "Line": 53,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_scopes_openapi_simple.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 25,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_oauth2_optional.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 37,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_oauth2_optional_description.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 33,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 38,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 12,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_openid_connect.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_openid_connect_description.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_openid_connect_optional.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_scopes.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_scopes_dont_propagate.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 10,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_security_scopes_sub_dependency.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 59,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_serialize_response.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_serialize_response_dataclass.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 35,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 49,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_serialize_response_model.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 33,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 42,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_skip_defaults.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 35,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 42,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 51,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 58,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_sse.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 35,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 40,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 41,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 46,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 51,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 52,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 58,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 66,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_starlette_exception.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 11,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 12,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 33,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_starlette_urlconvertors.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 7,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 12,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_stream_bare_type.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_stream_cancellation.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 32,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 33,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 41,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 48,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 50,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_stream_json_validation_error.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 19,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_strict_content_type_app_level.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 8,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_strict_content_type_nested.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 13,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 58,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 63,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_strict_content_type_router_level.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 12,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 22,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_stringified_annotation_dependency.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await c",
+          "Kind": "runtime_async",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 35,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 36,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_stringified_annotation_dependency_py314.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_stringified_annotations_simple.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_swagger_ui_init_oauth.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 9,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 10,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_top_level_security_scheme_in_openapi.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 14,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_tuples.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 18,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_typing_python39.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 18,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_union_body.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 17,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_union_body_discriminator.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_union_body_discriminator_annotated.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 36,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 37,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 40,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 41,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_union_forms.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_union_inherited_body.py": [
+        {
+          "Construct": "@app.post",
+          "Kind": "handler_registration",
+          "Line": 17,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_validate_response.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 16,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 21,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 26,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 39,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_validate_response_dataclass.py": [
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 17,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_validation_error_context.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 41,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 48,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 55,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.get",
+          "Kind": "handler_registration",
+          "Line": 60,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 70,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 71,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 72,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_vibe.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 16,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_wrapped_method_forward_reference.py": [
+        {
+          "Construct": "app.post",
+          "Kind": "handler_registration",
+          "Line": 26,
+          "Role": "guest"
+        },
+        {
+          "Construct": "app.post",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_ws_dependencies.py": [
+        {
+          "Construct": "@app.websocket",
+          "Kind": "handler_registration",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 29,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 31,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.websocket",
+          "Kind": "handler_registration",
+          "Line": 34,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 35,
+          "Role": "guest"
+        }
+      ],
+      "python/fastapi/tests/test_ws_router.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 23,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 25,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 26,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 30,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.websocket",
+          "Kind": "handler_registration",
+          "Line": 43,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.websocket",
+          "Kind": "handler_registration",
+          "Line": 50,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.websocket",
+          "Kind": "handler_registration",
+          "Line": 62,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.websocket",
+          "Kind": "handler_registration",
+          "Line": 82,
+          "Role": "guest"
+        },
+        {
+          "Construct": "@router.websocket",
+          "Kind": "handler_registration",
+          "Line": 91,
+          "Role": "guest"
+        }
+      ]
+    },
+    "python/homeassistant_anthropic": {
+      "python/homeassistant_anthropic/coordinator.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 50,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 54,
+          "Role": "guest"
+        }
+      ]
+    },
+    "python/homeassistant_ble_integrations": {
+      "python/homeassistant_ble_integrations/aranet___init__.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 33,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await h",
+          "Kind": "runtime_async",
+          "Line": 46,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 52,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await h",
+          "Kind": "runtime_async",
+          "Line": 54,
+          "Role": "guest"
+        }
+      ],
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 62,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await c",
+          "Kind": "runtime_async",
+          "Line": 64,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 71,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 80,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await c",
+          "Kind": "runtime_async",
+          "Line": 86,
+          "Role": "guest"
+        }
+      ]
+    },
+    "python/langchain_agents": {
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 106,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await h",
+          "Kind": "runtime_async",
+          "Line": 126,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await h",
+          "Kind": "runtime_async",
+          "Line": 133,
+          "Role": "guest"
+        }
+      ],
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 159,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await h",
+          "Kind": "runtime_async",
+          "Line": 183,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 202,
+          "Role": "guest"
+        }
+      ],
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": [
+        {
+          "Construct": "async def",
+          "Kind": "runtime_async",
+          "Line": 22,
+          "Role": "guest"
+        }
+      ]
+    },
+    "python/tensorflow_ml_ops": {
+      "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": [
+        {
+          "Construct": "app.run",
+          "Kind": "runtime_delegation",
+          "Line": 68,
+          "Role": "delegated",
+          "Runtime": "flask/wsgi"
+        }
+      ]
+    },
+    "rust/bevy": {
+      "rust/bevy/bevy_ecs_macros.rs": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 187,
+          "Role": "guest"
+        }
+      ]
+    },
+    "rust/tokio": {
+      "rust/tokio/block_on.rs": [
+        {
+          "Construct": "runtime.block_on",
+          "Kind": "runtime_delegation",
+          "Line": 12,
+          "Role": "delegated",
+          "Runtime": "rust-async"
+        },
+        {
+          "Construct": "runtime.block_on",
+          "Kind": "runtime_delegation",
+          "Line": 20,
+          "Role": "delegated",
+          "Runtime": "rust-async"
+        }
+      ],
+      "rust/tokio/blocking.rs": [
+        {
+          "Construct": "poll",
+          "Kind": "event_demux_loop",
+          "Line": 47,
+          "Role": "host"
+        }
+      ],
+      "rust/tokio/interval.rs": [
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 433,
+          "Role": "guest"
+        }
+      ],
+      "rust/tokio/lib.rs": [
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 583,
+          "Role": "guest"
+        }
+      ],
+      "rust/tokio/maybe_done.rs": [
+        {
+          "Construct": "poll",
+          "Kind": "event_demux_loop",
+          "Line": 63,
+          "Role": "host"
+        }
+      ],
+      "rust/tokio/tokio_mpsc_bounded.rs": [
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 243,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 319,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 816,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 862,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 988,
+          "Role": "guest"
+        }
+      ],
+      "rust/tokio/tokio_named_pipe.rs": [
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 192,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 305,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 355,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 662,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 882,
+          "Role": "guest"
+        }
+      ],
+      "rust/tokio/tokio_udp.rs": [
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 150,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 348,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 435,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 490,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 565,
+          "Role": "guest"
+        }
+      ]
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_instance.rs": [
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 749,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 1180,
+          "Role": "guest"
+        },
+        {
+          "Construct": "async fn",
+          "Kind": "runtime_async",
+          "Line": 1184,
+          "Role": "guest"
+        }
+      ]
+    },
+    "scala/kafka": {
+      "scala/kafka/KafkaApis.scala": [
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 79,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 277,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 283,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 354,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 1019,
+          "Role": "guest"
+        }
+      ],
+      "scala/kafka/KafkaRaftManager.scala": [
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 95,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 159,
+          "Role": "guest"
+        }
+      ],
+      "scala/kafka/Partition.scala": [
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 22,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 1687,
+          "Role": "guest"
+        }
+      ],
+      "scala/kafka/ReplicaManager.scala": [
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 80,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 1605,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 1607,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 1634,
+          "Role": "guest"
+        }
+      ],
+      "scala/kafka/SocketServer.scala": [
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 108,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 174,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 175,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 203,
+          "Role": "guest"
+        },
+        {
+          "Construct": "CompletableFuture",
+          "Kind": "runtime_async",
+          "Line": 208,
+          "Role": "guest"
+        }
+      ]
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": [
+        {
+          "Construct": "await T",
+          "Kind": "runtime_async",
+          "Line": 28,
+          "Role": "guest"
+        }
+      ]
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": [
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 78,
+          "Role": "guest"
+        }
+      ],
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": [
+        {
+          "Construct": "await b",
+          "Kind": "runtime_async",
+          "Line": 40,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await T",
+          "Kind": "runtime_async",
+          "Line": 47,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 48,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await T",
+          "Kind": "runtime_async",
+          "Line": 58,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 59,
+          "Role": "guest"
+        }
+      ]
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": [
+        {
+          "Construct": "await m",
+          "Kind": "runtime_async",
+          "Line": 170,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 175,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await D",
+          "Kind": "runtime_async",
+          "Line": 176,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 205,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 206,
+          "Role": "guest"
+        }
+      ],
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": [
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 21,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await o",
+          "Kind": "runtime_async",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 92,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 110,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await W",
+          "Kind": "runtime_async",
+          "Line": 133,
+          "Role": "guest"
+        }
+      ],
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": [
+        {
+          "Construct": "await w",
+          "Kind": "runtime_async",
+          "Line": 27,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await n",
+          "Kind": "runtime_async",
+          "Line": 72,
+          "Role": "guest"
+        }
+      ]
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/TaskEither.ts": [
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 253,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 1630,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 1633,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 1641,
+          "Role": "guest"
+        }
+      ]
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": [
+        {
+          "Construct": "async function",
+          "Kind": "runtime_async",
+          "Line": 24,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 46,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await g",
+          "Kind": "runtime_async",
+          "Line": 50,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await o",
+          "Kind": "runtime_async",
+          "Line": 60,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 69,
+          "Role": "guest"
+        }
+      ],
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": [
+        {
+          "Construct": "async function",
+          "Kind": "runtime_async",
+          "Line": 4,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await o",
+          "Kind": "runtime_async",
+          "Line": 6,
+          "Role": "guest"
+        }
+      ]
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": [
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 9,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await A",
+          "Kind": "runtime_async",
+          "Line": 15,
+          "Role": "guest"
+        }
+      ]
+    },
+    "typescript/playwright": {
+      "typescript/playwright/bidiConnection.ts": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 257,
+          "Role": "guest"
+        }
+      ],
+      "typescript/playwright/connection.ts": [
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 58,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 113,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await n",
+          "Kind": "runtime_async",
+          "Line": 148,
+          "Role": "guest"
+        }
+      ],
+      "typescript/playwright/crConnection.ts": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 92,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 101,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 166,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 181,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 182,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 211,
+          "Role": "guest"
+        }
+      ],
+      "typescript/playwright/dispatcher.ts": [
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 90,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await c",
+          "Kind": "runtime_async",
+          "Line": 107,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await P",
+          "Kind": "runtime_async",
+          "Line": 139,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await t",
+          "Kind": "runtime_async",
+          "Line": 192,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 352,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await s",
+          "Kind": "runtime_async",
+          "Line": 366,
+          "Role": "guest"
+        }
+      ],
+      "typescript/playwright/frames.ts": [
+        {
+          "Construct": "await a",
+          "Kind": "runtime_async",
+          "Line": 175,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await p",
+          "Kind": "runtime_async",
+          "Line": 176,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await b",
+          "Kind": "runtime_async",
+          "Line": 177,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await n",
+          "Kind": "runtime_async",
+          "Line": 179,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await P",
+          "Kind": "runtime_async",
+          "Line": 556,
+          "Role": "guest"
+        },
+        {
+          "Construct": "addEventListener",
+          "Kind": "handler_registration",
+          "Line": 1070,
+          "Role": "guest"
+        }
+      ]
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 47,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 72,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 75,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 101,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 115,
+          "Role": "guest"
+        }
+      ],
+      "typescript/vscode/codeEditorWidget.ts": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 1147,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 1239,
+          "Role": "guest"
+        }
+      ],
+      "typescript/vscode/extHost.api.impl.ts": [
+        {
+          "Construct": "await e",
+          "Kind": "runtime_async",
+          "Line": 341,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 369,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await e",
+          "Kind": "runtime_async",
+          "Line": 387,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await e",
+          "Kind": "runtime_async",
+          "Line": 451,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await e",
+          "Kind": "runtime_async",
+          "Line": 461,
+          "Role": "guest"
+        }
+      ],
+      "typescript/vscode/gulpfile.vscode.ts": [
+        {
+          "Construct": "await P",
+          "Kind": "runtime_async",
+          "Line": 654,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 659,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await f",
+          "Kind": "runtime_async",
+          "Line": 660,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 666,
+          "Role": "guest"
+        },
+        {
+          "Construct": "await P",
+          "Kind": "runtime_async",
+          "Line": 681,
+          "Role": "guest"
+        }
+      ],
+      "typescript/vscode/ipc.ts": [
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 426,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 620,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 671,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 882,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 893,
+          "Role": "guest"
+        }
+      ],
+      "typescript/vscode/lifecycle.ts": [
+        {
+          "Construct": "await r",
+          "Kind": "runtime_async",
+          "Line": 727,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 943,
+          "Role": "guest"
+        },
+        {
+          "Construct": ".then",
+          "Kind": "runtime_async",
+          "Line": 960,
+          "Role": "guest"
+        }
+      ]
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": [
+        {
+          "Construct": "poller.poll",
+          "Kind": "event_demux_loop",
+          "Line": 6697,
+          "Role": "host"
+        },
+        {
+          "Construct": "poller.poll",
+          "Kind": "event_demux_loop",
+          "Line": 6699,
+          "Role": "host"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "Dispatch Role Evidence"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+ "corpus": "estate-crucible",
+ "program": "DFSORTST",
+ "program_source": "@case/DFSORTST.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDUTIL",
+ "step": "SRT040",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SORTIN": {
+   "input": "@case/sortin.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "SORTOUT": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true
+  }
+ },
+ "notes": "estate-crucible Batch Badlands: job BDLDUTIL step SRT040, DFSORT SORT with SUM FIELDS=(21,5,ZD) and OUTREC=(1,25,15X), lowered by det/dfsort.py. Two records repeat a key so the SUM is exercised. The estate ships no data: PROD.BDLD.XREFIN is MADE-UP 40-byte records (#12139). The oracle is GnuCOBOL, not z/OS."
+}

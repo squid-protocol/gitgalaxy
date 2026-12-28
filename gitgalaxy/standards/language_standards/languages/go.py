@@ -280,7 +280,14 @@ DEFINITION: dict[str, Any] = {
             r"|ioutil\.|filepath\.Walk(?:Dir)?"
             r"|io\.(?:Copy|ReadAll|ReadFull|WriteString)\b|bufio\.New\w{0,20}|grpc\.|sqlx\.|pgx\."
             # #8868: network calls the contract names (a connection or request leaves the runtime)
-            r"|http\.(?:Get|Post|PostForm|Head|ListenAndServe(?:TLS)?)|net\.(?:Listen|Dial)(?:Timeout|TCP|UDP)?)\b"
+            r"|http\.(?:Get|Post|PostForm|Head|ListenAndServe(?:TLS)?)|net\.(?:Listen|Dial)(?:Timeout|TCP|UDP|IP|Unix)?"
+            r"|net\.(?:ListenPacket|ListenUnixgram|ListenMulticastUDP|Lookup[A-Z]\w{0,12})"
+            r"|os\.(?:CreateTemp|MkdirTemp|Symlink|Link|Readlink|Chmod|Chown|Lchown|Truncate|Chtimes))\b"
+            # #12184: database/sql's own method names, a dialer's, a server value's and the default HTTP client's. Bare `.Do(` /
+            # `.Write(` / `.Query(` stay out: `sync.Once`, a buffer and a URL carry them too.
+            r"|\.(?:QueryContext|QueryRowContext|QueryRow|ExecContext|PrepareContext|PingContext|BeginTx|DialContext"
+            r"|ListenAndServe(?:TLS)?)[ \t]*\("
+            r"|\bhttp\.DefaultClient\.(?:Do|Get|Post|PostForm|Head)[ \t]*\("
         ),
         # 10. api (Public / Exported Surface)
         # Implicit Public Reality: Capitalized top-level identifiers in Go are public.

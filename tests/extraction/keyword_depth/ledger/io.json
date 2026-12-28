@@ -26,6 +26,30 @@
    "set_sha256": "20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88",
    "note": "Rules as on main, no rule change. 7 of 48 lookalikes counted. The answer files also hold two neighbouring families; only this family's items were scored and committed. Found and total are as the writer labelled them; one plant (ruby Open3.capture3, command execution) is committed with expected 0 under the io contract's C2. Set hash is over the two whole answer files, joined.",
    "pr": 12316
+  },
+  {
+   "id": "io-hidden-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 31,
+   "total": 50,
+   "rules_sha": "65e739ebc9",
+   "set_sha256": "1a90681957e548400f509777690f05569773990323341ec641e1e955067afe67",
+   "note": "Python, javascript, java, go and rust only; a fresh set written after the rule freeze (the set written with the first one was not used). One look: 27 of 50 on main, 31 with the frozen rules; 3 of 20 lookalikes counted on both. No rule changed after it.",
+   "pr": 12415
+  },
+  {
+   "id": "io-hidden-csharp-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 7,
+   "total": 10,
+   "rules_sha": "9a08e7f942",
+   "set_sha256": "cf82f351bdad8ceab991c8ea008590862635e799fcfd856bac104071fc4008f1",
+   "note": "C# only, its own set written after its rule freeze. One look: 3 of 10 on main, 7 with the frozen rules; 0 of 4 lookalikes counted on both. No rule changed after it.",
+   "pr": 12415
   }
  ],
  "cells": {

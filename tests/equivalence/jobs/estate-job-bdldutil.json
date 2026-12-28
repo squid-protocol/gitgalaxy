@@ -1,0 +1,50 @@
+{
+ "kind": "job",
+ "job": "BDLDUTIL",
+ "corpus": "estate-crucible",
+ "notes": "BDLD job BDLDUTIL (#12139): IDC010 (IDCAMS: the model is its oracle, the deck is the JCL's SYSIN), GEN020, ICE030 and SRT040 as their lowered step cases, every step reading PROD.BDLD.XREFIN. The estate ships no data: PROD.BDLD.XREFIN is MADE-UP 40-byte records (#12139). The oracle is GnuCOBOL, not z/OS.",
+ "steps": [
+  {
+   "case": "est-bdld-idcams-bdldutil",
+   "idcams": {
+    "deck": "bdld-util-idc010.idc",
+    "dds": {
+     "INDD": {
+      "reclen": 40
+     },
+     "XREF": {
+      "cluster": "PROD.BDLD.XREF",
+      "reclen": 40,
+      "keys": [
+       {
+        "offset": 0,
+        "length": 10
+       }
+      ]
+     }
+    }
+   },
+   "inputs": {
+    "INDD": "bdld-xrefin.dat"
+   }
+  },
+  {
+   "case": "est-bdld-gener-bdldutil",
+   "inputs": {
+    "SYSUT1": "bdld-xrefin.txt"
+   }
+  },
+  {
+   "case": "est-bdld-icetool-bdldutil",
+   "inputs": {
+    "INDD": "bdld-xrefin.txt"
+   }
+  },
+  {
+   "case": "est-bdld-sort-bdldutil",
+   "inputs": {
+    "SORTIN": "bdld-xrefin.txt"
+   }
+  }
+ ]
+}

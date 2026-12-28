@@ -709,8 +709,7 @@ def run_cobol(
             f = saved / f"DB2_{t}"
             outs[f"DB2 {t}"] = f.read_bytes() if f.is_file() else b""
     for name in (ims or {}).get("compare", []):  # #4893: each database as the step left it (ggdli.c GGDLIEND)
-        f = work / "dliout" / f"{name}.out"
-        outs[f"IMS {name}"] = f.read_bytes() if f.is_file() else b""
+        outs[f"IMS {name}"] = equivalence_ims.read_output(work / "dliout" / f"{name}.out")
     if mq:  # #11412 (W11): the queues the step left (ggmq.c's exit dump), as BatchMq writes them
         f = work / "mq" / "mq.out"
         outs["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""

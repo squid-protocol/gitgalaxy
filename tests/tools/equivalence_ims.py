@@ -44,6 +44,7 @@ documents the format); each side writes <DBD>.out, the database as the step left
 from __future__ import annotations
 
 import io
+import mmap
 import re
 import sys
 from collections.abc import Iterator
@@ -321,6 +322,37 @@ def _layout(case: dict[str, Any], corpus: Path, seg: str) -> list[dict[str, Any]
     dirs = [common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])]
     return common.layout_fields(corpus, spec["copybook"], spec.get("record"), copy_dirs=[*dirs, corpus],
                                 occurrences=True)  # fmt: skip
+
+
+MAPPED_FROM = 256 * 1024 * 1024  # #11193: a database output this long is mapped, not read into memory
+_CHUNK = 16 * 1024 * 1024
+
+
+class _Mapped(mmap.mmap):
+    """A database output too large to hold: its file mapped, and equal to what has the same bytes, as `bytes` is."""
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, (bytes, mmap.mmap)):
+            return NotImplemented
+        return len(self) == len(other) and all(
+            self[i : i + _CHUNK] == other[i : i + _CHUNK] for i in range(0, len(self), _CHUNK)
+        )
+
+    def __ne__(self, other: object) -> bool:
+        equal = self.__eq__(other)
+        return equal if equal is NotImplemented else not equal
+
+    __hash__ = None  # type: ignore[assignment]
+
+
+def read_output(path: Path) -> Any:
+    """A database as a run left it: b"" when it wrote none; `bytes`, or for a very large one a mapping of its file."""
+    if not path.is_file():
+        return b""
+    if path.stat().st_size < MAPPED_FROM:
+        return path.read_bytes()
+    with path.open("rb") as f:
+        return _Mapped(f.fileno(), 0, access=mmap.ACCESS_READ)
 
 
 def _declared_comp5(case: dict[str, Any], layout: list[dict[str, Any]] | None) -> bool:

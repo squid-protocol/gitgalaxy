@@ -359,3 +359,17 @@ def test_an_untraced_run_leaves_no_trace_to_count(tmp_path):
     assert stale.is_file()
     assert eq._cobol_trace_env(tmp_path, {"name": "f", "cobol_trace": False}) == ""
     assert not stale.exists()
+
+
+def test_a_large_output_is_mapped_and_compares_by_its_bytes(tmp_path, monkeypatch):
+    monkeypatch.setattr(ei, "MAPPED_FROM", 8)
+    a, b, c = tmp_path / "a", tmp_path / "b", tmp_path / "c"
+    a.write_bytes(b"0123456789abcdef")
+    b.write_bytes(b"0123456789abcdef")
+    c.write_bytes(b"0123456789abcdeX")
+    left, right, other = ei.read_output(a), ei.read_output(b), ei.read_output(c)
+    assert not isinstance(left, bytes) and len(left) == 16 and left[0:4] == b"0123"
+    assert left == right and not left != right
+    assert left == a.read_bytes() and a.read_bytes() == left
+    assert left != other and c.read_bytes() != left and left != b""
+    assert ei.read_output(tmp_path / "none") == b""

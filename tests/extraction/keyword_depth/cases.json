@@ -33403,8 +33403,7 @@
   "group": "socket",
   "form": "socket recv call",
   "expected": 1,
-  "code": "packet = client_sock.recv(4096)",
-  "xfail": true
+  "code": "packet = client_sock.recv(4096)"
  },
  {
   "id": "python-io-first-08",
@@ -33609,8 +33608,7 @@
   "group": "import",
   "form": "CommonJS fs module require",
   "expected": 0,
-  "code": "const fs = require(\"node:fs\");",
-  "xfail": true
+  "code": "const fs = require(\"node:fs\");"
  },
  {
   "id": "java-io-first-01",
@@ -33672,8 +33670,7 @@
   "group": "http",
   "form": "HttpClient.send HTTP request",
   "expected": 1,
-  "code": "HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());",
-  "xfail": true
+  "code": "HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());"
  },
  {
   "id": "java-io-first-07",
@@ -33704,8 +33701,7 @@
   "group": "http",
   "form": "OkHttp Call execute",
   "expected": 1,
-  "code": "Response response = okHttpClient.newCall(request).execute();",
-  "xfail": true
+  "code": "Response response = okHttpClient.newCall(request).execute();"
  },
  {
   "id": "java-io-first-10",
@@ -33837,8 +33833,7 @@
   "group": "database",
   "form": "database/sql QueryContext",
   "expected": 1,
-  "code": "rows, err := db.QueryContext(ctx, \"SELECT id FROM users WHERE active = $1\", true)",
-  "xfail": true
+  "code": "rows, err := db.QueryContext(ctx, \"SELECT id FROM users WHERE active = $1\", true)"
  },
  {
   "id": "go-io-first-10",
@@ -33951,8 +33946,7 @@
   "group": "socket",
   "form": "UdpSocket send_to call",
   "expected": 1,
-  "code": "udp_socket.send_to(&datagram, peer_addr)?;",
-  "xfail": true
+  "code": "udp_socket.send_to(&datagram, peer_addr)?;"
  },
  {
   "id": "rust-io-first-08",
@@ -33982,8 +33976,7 @@
   "group": "buffer",
   "form": "Cursor in-memory write",
   "expected": 0,
-  "code": "let mut cursor = std::io::Cursor::new(Vec::new());\ncursor.write_all(b\"header\")?;",
-  "xfail": true
+  "code": "let mut cursor = std::io::Cursor::new(Vec::new());\ncursor.write_all(b\"header\")?;"
  },
  {
   "id": "rust-io-first-11",
@@ -34013,8 +34006,7 @@
   "group": "import",
   "form": "std::fs::File use import",
   "expected": 0,
-  "code": "use std::fs::File;",
-  "xfail": true
+  "code": "use std::fs::File;"
  },
  {
   "id": "csharp-io-first-01",

@@ -215,7 +215,27 @@ DEFINITION: dict[str, Any] = {
         # file declares as that type (detector `typed_receiver` filter, `_receiver_declared_as`): per rule, the regex group that captures the receiver name ->
         # the types (and, one level, their subclasses in the file). `socket.send(b)` and `task.start()` stay out.
         "_typed_receivers": {
-            "io": {"r_http": ("HttpClient",)},
+            "io": {
+                # #12184: `send` on a datagram or channel endpoint too; `receive` / `read` / `write` only on a type that is always a file or a socket
+                # (`InputStream` / `Writer` may be a byte array or a string, so they are not named).
+                "r_http": ("HttpClient", "DatagramSocket", "MulticastSocket", "DatagramChannel"),
+                "r_call": ("Call",),
+                "r_stream": (
+                    "FileInputStream",
+                    "FileOutputStream",
+                    "FileReader",
+                    "FileWriter",
+                    "RandomAccessFile",
+                    "FileChannel",
+                    "AsynchronousFileChannel",
+                    "SocketChannel",
+                    "ServerSocketChannel",
+                    "AsynchronousSocketChannel",
+                    "DatagramChannel",
+                    "DatagramSocket",
+                    "MulticastSocket",
+                ),
+            },
             "concurrency": {"r_thread": ("Thread",)},
             "events": {
                 "r_producer": (
@@ -481,7 +501,11 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:openConnection|openStream|getInputStream|getOutputStream|sendAsync|readLine|readAllBytes|readAllLines)[ \t]{0,4}\("
             # #9941: `java.net.http.HttpClient.send(request, handler)` -- the blocking send; `send` alone is a socket's, a queue's, a producer's, so the
             # receiver must be declared an `HttpClient` (the typed-receiver filter), or be the client factory's own result.
-            r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_http>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*send[ \t]*\("
+            r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_http>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*send[ \t]*\((?![^;\n]{0,200}?\bBodyHandlers\.)"
+            # #12184: only `HttpClient.send` takes a `BodyHandlers` argument, declared receiver or not.
+            r"|\.[ \t]*send(?:Async)?[ \t]*\((?=[^;\n]{0,200}?\bBodyHandlers\.)"
+            # OkHttp: the call built from a request, run or queued.
+            r"|\.newCall[ \t]*\((?:[^()\n]|\([^()\n]{0,100}\)){0,200}\)[ \t\n]*\.[ \t]*(?:execute|enqueue)[ \t]*\("
             r"|\bHttpClient[ \t]*\.[ \t]*new\w+[ \t]*\([^()]{0,200}\)(?:[ \t\n]*\.[ \t]*\w+[ \t]*\([^()]{0,200}\))*[ \t\n]*\.[ \t]*send[ \t]*\("
             r"|\.(?:executeQuery|executeUpdate|executeBatch|executeLargeUpdate|createNativeQuery|getResultList)[ \t]{0,4}\("
             r"|\b(?:DriverManager|dataSource)\.getConnection[ \t]{0,4}\("
@@ -499,6 +523,10 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew[ \t]{1,4}(?:FileInputStream|FileOutputStream|FileReader|FileWriter|RandomAccessFile)[ \t]{0,4}\("
             r"|\bnew[ \t]{1,4}(?:PrintWriter|PrintStream)[ \t]{0,4}\([ \t]{0,4}\""
             r"|\b(?:FileChannel|AsynchronousFileChannel)\.open\("
+            # #12184: last, so every arm above wins at the same position; kept only on a declared receiver (`_typed_receivers`).
+            r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?!task\b)(?P<r_call>[a-z_$][\w$]*)[ \t\n]*\.[ \t]*(?:execute|enqueue)[ \t]*\("
+            r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?!task\b)(?P<r_stream>[a-z_$][\w$]*)[ \t\n]*\."
+            r"[ \t]*(?:read|write|readFully|readNBytes|writeBytes|receive|accept|transferTo|transferFrom)[ \t]*\("
         ),
         # 10. api (Public / Exported Surface)
         # BUG FIX #2730 (api contract): a bare `\bpublic|protected\b` counted the

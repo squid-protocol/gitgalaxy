@@ -1483,15 +1483,15 @@ def member_field_types(code: str) -> dict[str, str]:
     depth = parens = last = 0
     for m in _MEMBER_TOKEN.finditer(code):
         kept.append(code[last : m.start()] if depth == 1 and not parens else " ")
-        last, token = m.end(), m.group()
-        if token == "{":
+        last, mark = m.end(), m.group()
+        if mark == "{":
             depth += 1
-        elif token == "}":
+        elif mark == "}":
             depth -= 1
         elif depth == 1:
-            parens = parens + 1 if token == "(" else max(parens - 1, 0)
+            parens = parens + 1 if mark == "(" else max(parens - 1, 0)
         if depth <= 2:
-            kept.append(token)
+            kept.append(mark)
     found: _Found = {}
     for d in _MEMBER_DECL.finditer("".join(kept)):
         _note(found, d.group("n"), d.group("t"))

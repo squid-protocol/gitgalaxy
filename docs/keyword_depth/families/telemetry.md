@@ -11,6 +11,7 @@ Owner rulings:
 - 2026-12-27 (#12170): telemetry takes up to two libraries per job (log, metric, trace), besides the standard and platform APIs. Standard/platform: Python logging and syslog; Java java.util.logging and System.Logger; Go log/slog, expvar and runtime/trace; C# ILogger and System.Diagnostics Activity, Metrics and EventSource; C syslog and sd_journal_*; Ruby Logger and Syslog; Swift os.Logger and os_signpost. Log: pino and winston (JavaScript), SLF4J and Log4j2 (Java, Kotlin), zap and logrus (Go), log and tracing (Rust), Serilog (C#), glog and spdlog (C++), PSR-3 LoggerInterface and Monolog (PHP), swift-log. Metric: prometheus_client (Python), prom-client (JavaScript), Micrometer (Java, Kotlin), the Prometheus client (Go), metrics (Rust), prometheus-client (Ruby), swift-metrics. Trace: OpenTelemetry in every language that has it.
 - 2026-12-27 (#12170): sd_journal_send is a site, as syslog is (an operating-system logging API). GLib g_log_structured and Ruby StatsD.increment are not: neither library is dominant in its language.
 - 2026-12-27 (#12170): ActiveSupport::Notifications.instrument is not a telemetry site: it is in-process publish/subscribe, an events site.
+- 2026-12-27 (#12194): only a call that records is a site. Logger setup and logger annotations (getLogger, openlog, @Slf4j, [LoggerMessage]) are not; creating a metric instrument is not, recording to it is; an 'is debug on?' check (isDebugEnabled, log_enabled!) is not; a standard-library log writer (go log.Printf) is.
 
 Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rulings still open).
 
@@ -30,10 +31,10 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V4 | 7 | 7 | 6 | 8 | 2 |
+| c | 1 | V4 | 8 | 7 | 6 | 9 | 2 |
 | clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V4 | 7 | 7 | 6 | 8 | 0 |
+| cpp | 1 | V4 | 8 | 7 | 6 | 9 | 0 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | csharp | 1 | V4 | 11 | 10 | 13 | 8 | 0 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -44,17 +45,17 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4 | 12 | 11 | 15 | 8 | 0 |
+| go | 1 | V4 | 20 | 11 | 20 | 11 | 0 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V4 | 9 | 10 | 11 | 8 | 0 |
+| java | 1 | V4 | 19 | 10 | 15 | 14 | 0 |
 | javascript | 1 | V4 | 6 | 6 | 4 | 8 | 0 |
 | jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V4 | 8 | 8 | 8 | 8 | 0 |
+| kotlin | 1 | V4 | 12 | 8 | 10 | 10 | 0 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -72,7 +73,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V4 | 8 | 8 | 6 | 10 | 2 |
-| rust | 1 | V4 | 6 | 6 | 4 | 8 | 0 |
+| rust | 1 | V4 | 15 | 6 | 8 | 13 | 0 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -92,15 +93,17 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | declaration | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 |
 | file | 2 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | . | 1 | 1 | 2 |
 | import | . | . | . | . | . | 1 | . | . | 2 | 2 | 2 | . |
+| level-check | . | . | . | 1 | 2 | . | . | . | . | . | 2 | . |
 | log | 3 | 2 | 3 | 5 | 4 | 1 | 3 | 2 | 5 | 2 | 1 | 3 |
 | logging | 2 | 2 | 3 | 6 | 4 | 1 | 3 | 1 | 5 | 1 | 1 | 3 |
 | math | 1 | . | . | . | . | . | . | . | . | . | . | . |
-| metric | . | . | 2 | 2 | 1 | 1 | 1 | . | 1 | 1 | 1 | 1 |
+| metric | . | . | 2 | 9 | 7 | 1 | 4 | . | 1 | 1 | 7 | 1 |
 | metrics | . | . | 2 | . | 1 | . | 1 | . | 1 | 1 | . | 1 |
 | print | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| setup | 1 | 1 | . | . | 2 | . | 1 | . | . | . | . | . |
 | string | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 |
 | syslog | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | . |
-| trace | . | 1 | 2 | 1 | . | . | . | 1 | 1 | 1 | . | 2 |
+| trace | . | 1 | 2 | 1 | . | . | . | 1 | 1 | 1 | 1 | 2 |
 | tracing | . | . | 1 | 1 | 1 | 1 | . | 1 | 1 | 1 | 1 | 1 |
 | writer | . | . | 1 | 1 | 1 | . | . | . | . | . | . | . |
 
@@ -126,6 +129,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-telemetry-holdout-05` | holdout | math | math natural logarithm | left alone |
 | `c-telemetry-holdout-06` | holdout | string | string mentioning log level | left alone |
 | `c-telemetry-holdout-07` | holdout | file | fprintf direct file write | left alone |
+| `c-telemetry-first-08` | first | setup | openlog | left alone (ruled: owner 2026-12-27 (#12194)) |
 
 ### cpp
 
@@ -145,6 +149,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-telemetry-holdout-05` | holdout | declaration | logger variable declaration | left alone |
 | `cpp-telemetry-holdout-06` | holdout | string | string containing log level | left alone |
 | `cpp-telemetry-holdout-07` | holdout | file | direct file stream write | left alone |
+| `cpp-telemetry-first-08` | first | setup | openlog | left alone (ruled: owner 2026-12-27 (#12194)) |
 
 ### csharp
 
@@ -199,6 +204,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-telemetry-holdout-09` | holdout | declaration | slog.Default assignment | left alone |
 | `go-telemetry-holdout-10` | holdout | string | log level string literal | left alone |
 | `go-telemetry-holdout-11` | holdout | file | fmt.Fprintln to file | left alone |
+| `go-telemetry-first-13` | first | metric | expvar creation | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `go-telemetry-first-14` | first | metric | prometheus child lookup | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `go-telemetry-first-15` | first | level-check | slog Enabled | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `go-telemetry-first-16` | first | metric | expvar create and add | counted (ruled: owner 2026-12-27 (#12194)) |
+| `go-telemetry-first-17` | first | metric | gauge set by labels | counted (ruled: owner 2026-12-27 (#12194)) |
+| `go-telemetry-first-18` | first | metric | set to current time | counted (ruled: owner 2026-12-27 (#12194)) |
+| `go-telemetry-first-19` | first | metric | labels over several lines | counted (ruled: owner 2026-12-27 (#12194)) |
+| `go-telemetry-first-20` | first | metric | call after a trailing dot | counted (ruled: owner 2026-12-27 (#12194)) |
 
 ### java
 
@@ -223,6 +236,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-telemetry-holdout-08` | holdout | declaration | Logger retrieval assignment | left alone |
 | `java-telemetry-holdout-09` | holdout | string | log level string literal | left alone |
 | `java-telemetry-holdout-10` | holdout | file | FileWriter write call | left alone |
+| `java-telemetry-first-10` | first | setup | factory lookup | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `java-telemetry-first-11` | first | setup | logger annotation | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `java-telemetry-first-12` | first | metric | counter creation | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `java-telemetry-first-13` | first | metric | builder registration | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `java-telemetry-first-14` | first | level-check | is debug enabled | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `java-telemetry-first-15` | first | level-check | jul isLoggable | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `java-telemetry-first-16` | first | metric | create and record chain | counted (ruled: owner 2026-12-27 (#12194)) |
+| `java-telemetry-first-17` | first | metric | builder chain recorded | counted (ruled: owner 2026-12-27 (#12194)) |
+| `java-telemetry-first-18` | first | metric | held counter recorded | counted (ruled: owner 2026-12-27 (#12194)) |
+| `java-telemetry-first-19` | first | metric | held timer recorded | counted (ruled: owner 2026-12-27 (#12194)) |
 
 ### javascript
 
@@ -261,6 +284,10 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-telemetry-holdout-06` | holdout | declaration | logger variable assignment | left alone |
 | `kotlin-telemetry-holdout-07` | holdout | string | string mentioning log level | left alone |
 | `kotlin-telemetry-holdout-08` | holdout | file | writer direct file write | left alone |
+| `kotlin-telemetry-first-09` | first | setup | factory lookup | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `kotlin-telemetry-first-10` | first | metric | counter creation | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `kotlin-telemetry-first-11` | first | metric | held counter recorded | counted (ruled: owner 2026-12-27 (#12194)) |
+| `kotlin-telemetry-first-12` | first | metric | trailing lambda record | counted (ruled: owner 2026-12-27 (#12194)) |
 
 ### php
 
@@ -345,6 +372,15 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-telemetry-holdout-04` | holdout | import | use log macro import | left alone |
 | `rust-telemetry-holdout-05` | holdout | string | log level string literal | left alone |
 | `rust-telemetry-holdout-06` | holdout | file | writeln! to file writer | left alone |
+| `rust-telemetry-first-07` | first | metric | macro creates handle | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `rust-telemetry-first-08` | first | metric | describe macro | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `rust-telemetry-first-09` | first | metric | meter lookup | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `rust-telemetry-first-10` | first | level-check | log_enabled | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `rust-telemetry-first-11` | first | level-check | tracing enabled | left alone (ruled: owner 2026-12-27 (#12194)) |
+| `rust-telemetry-first-12` | first | metric | chained set | counted (ruled: owner 2026-12-27 (#12194)) |
+| `rust-telemetry-first-13` | first | metric | old value form | counted (ruled: owner 2026-12-27 (#12194)) |
+| `rust-telemetry-first-14` | first | metric | held counter recorded | counted (ruled: owner 2026-12-27 (#12194)) |
+| `rust-telemetry-first-15` | first | trace | tracer starts span | counted (ruled: owner 2026-12-27 (#12194)) |
 
 ### swift
 

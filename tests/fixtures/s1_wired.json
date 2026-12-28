@@ -344,11 +344,11 @@
         "jobs": 17,
         "not_measured": 0,
         "tested": 17,
-        "no_hole": 10,
+        "no_hole": 11,
         "holes_by_kind": {
           "application": 1,
           "build": 3,
-          "utility": 3
+          "utility": 2
         },
         "flow_matches": 15,
         "flow": {
@@ -356,7 +356,7 @@
           "modelled_no_tests": 13,
           "refused": 2
         },
-        "wired_both": 10
+        "wired_both": 11
       },
       "census_jobs": [
         "BDLDADD",
@@ -387,7 +387,8 @@
         "BDLDOVR",
         "BDLDPRCJ",
         "BDLDSET",
-        "BDLDSYS"
+        "BDLDSYS",
+        "BDLDUTIL"
       ],
       "wired_keys": [
         "estate/apps/BDLD/jcl/BDLDADD.jcl#0",
@@ -399,7 +400,8 @@
         "estate/apps/BDLD/jcl/BDLDOVR.jcl#0",
         "estate/apps/BDLD/jcl/BDLDPRCJ.jcl#0",
         "estate/apps/BDLD/jcl/BDLDSET.jcl#0",
-        "estate/apps/BDLD/jcl/BDLDSYS.jcl#0"
+        "estate/apps/BDLD/jcl/BDLDSYS.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDUTIL.jcl#0"
       ]
     },
     "example-health-apis": {

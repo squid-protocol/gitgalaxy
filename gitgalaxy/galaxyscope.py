@@ -1574,12 +1574,18 @@ _ZIG_IMPORT_CONST = re.compile(
     r'@import\([ \t]{0,40}"([^"\n]{1,300}\.zig)"[ \t]{0,40}\)[ \t]{0,40};',
     re.M,
 )
+_ZIG_INLINE_IMPORT_MEMBER = re.compile(r'@import\([ \t]{0,40}"([^"\n]{1,300}\.zig)"[ \t]{0,40}\)[ \t\r\n]{0,80}\.')
 
 
 def _zig_namespace_imports(code: str) -> dict[str, str]:
     """#10711: `{const name: imported path}` for a Zig file's top-level `.zig` imports. A named package
     (`@import("std")`) is not a path and binds nothing."""
-    return {m.group(1): m.group(2) for m in _ZIG_IMPORT_CONST.finditer(code)}
+    from gitgalaxy.core.detector import zig_inline_import_alias
+
+    found = {m.group(1): m.group(2) for m in _ZIG_IMPORT_CONST.finditer(code)}
+    for m in _ZIG_INLINE_IMPORT_MEMBER.finditer(code):
+        found[zig_inline_import_alias(m.group(1))] = m.group(1)
+    return found
 
 
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:

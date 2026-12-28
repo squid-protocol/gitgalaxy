@@ -147,6 +147,15 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 - One input that breaks the java-facade leg, or makes the unmutated port stop, shows every mutant as `port-differs`: keep a
   risky input in its own batch (#9098, #12089).
 - `survived` with `0/0 events equal` in `attacks/*/baseline.log` is no attack: both sides stopped at once (#11984).
+- `det_mutation.py rejudge` skips a case whose ledger entry is stale, a changed `case.json` included: attack the new input
+  with `try` under a scenario name the case does not have yet (#12339).
+- "`ID` is not a mutant of this port" means the translator changed since the published run: find the matching mutant in
+  the freshly translated port (`--work`'s `det/<case>/port`) by its Java line (#12345).
+- An IMS checkpoint drops the database position (CBPAUP0C): an input that checkpoints inside the loop needs a fault on
+  GN to end the run (#12345).
+- Build a `commarea_hex` in the case's data page, with `equivalence_cics.commarea_record(fields, values, enc)` and
+  `enc` from `equivalence_common.data_encoding(case)` (Latin-1 by default): bytes built in cp037 for such a case
+  make the COBOL run refuse the whole batch (#12351).
 - Spelling: ids are one comma-separated argument; a receive field takes its `I` suffix (`ACCSTATI`); raw bytes are
   `"commarea_hex"`, not `{"hex": ...}` (#11899, #11919, #11984).
 - Faults: RECEIVE-MAP INVREQ takes no resp2 (X71); SEND MAP INVREQ always carries RESP2 200, so use TSIOERR to separate the

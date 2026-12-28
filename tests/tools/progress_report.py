@@ -413,7 +413,8 @@ def mutation_component(doc: dict[str, Any]) -> dict[str, Any]:
 def det_mutation_component(
     reports: dict[str, dict[str, Any]], ledger: dict[str, dict[str, Any]], claims: dict[str, list[dict[str, Any]]]
 ) -> dict[str, Any]:
-    """Per estate, what L5 rests on. `ready` passes on its last measurement but is not current, so it is not L5. The
+    """Per estate, what L5 rests on. `ready` passes on its last measurement but is not current: L5, shown stale until
+    re-measured (owner 2026-12-28). The
     raw score and the sample stay next to each other: L5 has no score bar, it needs every survivor accounted for."""
     by_program: dict[str, str] = {}
     for case, entry in sorted(ledger.items()):

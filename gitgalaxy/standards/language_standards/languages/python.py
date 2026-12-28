@@ -54,10 +54,19 @@ _PR_FILE_KW = r"(?:" + _PR_ARG + r",)*\s*file\s*=(?!=)(?!\s*(?:sys\.(?:__)?std(?
 # #9586: `pprint(x)` / `pprint.pprint(x)` / `pprint.pp(x)` dump an object and `traceback.print_*()` trace; `stream=` / `file=`
 # addressed forms (same lookahead, keyword swapped) write to a writer and are skipped.
 _PP_STREAM_KW = _PR_FILE_KW.replace(r"file\s*=", r"stream\s*=")
+# #12193: the process's own console streams and descriptors. A write to one is a debug print, not io.
+_PY_STD_STREAM = r"sys\.(?:__)?std(?:out|err)(?:__)?"
+_PY_CONSOLE_FD = r"[ \t]*\([ \t]*(?:[12][ \t]*,|" + _PY_STD_STREAM + r"\.fileno[ \t]*\()"
 _DEBUG_PRINTS = (
-    r"\bprint\s*\((?!" + _PR_FILE_KW + r")|\binput\s*\("
-    r"|\bpprint(?:\.pp)?\s*\((?!" + _PP_STREAM_KW + r")"
+    r"(?<!def )\bprint\s*\((?!" + _PR_FILE_KW + r")"
+    r"|\b" + _PY_STD_STREAM + r"(?:\.buffer)?\.write(?:lines)?[ \t]*\("
+    r"|\bos\.write" + _PY_CONSOLE_FD + ""
+    r"|(?<!def )\bpprint(?:\.pp)?\s*\((?!" + _PP_STREAM_KW + r")"
     r"|\btraceback\.print_(?:exc|exception|stack|tb|last)\s*\((?!" + _PR_FILE_KW + r")"
+    r"|\bfaulthandler\.dump_traceback[ \t]*\((?!" + _PR_FILE_KW + r")"
+    # `pstats.Stats(..).print_stats()` and `timeit.Timer.print_exc()` report to the console
+    r"|\.print_stats[ \t]*\(|[tT]imer\w{0,20}\.print_exc[ \t]*\((?!" + _PR_FILE_KW + r")"
+    r"|\b(?:click\.s?echo|tqdm\.write)[ \t]*\((?!" + _PR_FILE_KW + r")"
 )
 
 # #9607: the raw-text scan of the lint and type-checker pragmas (see `raw_directive_rules`). The skip arms consume
@@ -409,8 +418,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.\w'\"])(?<!import )(?<!from )(?:open|requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)"
             r"(?![\w.('\"\[]|[ \t]*[=:,](?!=))"
             r"|(?<![.\w])(?:requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)\.\w+[ \t]*\("
-            r"|\bos\.(?:walk|listdir|scandir|remove|unlink|rename|replace|makedirs|mkdir|rmdir|removedirs|open|read|write)\b"
-            r"|\bsys\.(?:stdin|stdout|stderr)\b"
+            # #12193: a write to the console (`os.write(2, ..)`, `sys.stdout.write(..)`, `file=sys.stderr`) is debug_prints'
+            r"|\bos\.(?!write"
+            + _PY_CONSOLE_FD
+            + r")(?:walk|listdir|scandir|remove|unlink|rename|replace|makedirs|mkdir|rmdir|removedirs|open|read|write)\b"
+            r"|\bsys\.stdin\b"
+            r"|(?<!\bos\.write\()(?<!\bfile=)(?<!\bfile = )\bsys\.(?:stdout|stderr)\b(?!(?:\.buffer)?\.write(?:lines)?[ \t]*\()"
             # #9593: stdlib / common network clients are a socket fetch: `urllib.request.urlopen(url)`,
             # urllib3 pools, http.client / ftplib / smtplib / poplib / imaplib / telnetlib connections,
             # xmlrpc proxies, websockets.connect, and the bare `urlopen(` / `urlretrieve(` after a from-import
@@ -423,7 +436,9 @@ DEFINITION: dict[str, Any] = {
             # #9621: stdin is I/O (owner ruling 2026-11-29): the builtin `input(`, py2 `raw_input(`, `getpass.getpass(`;
             # not `x.input(`, `my_input(`, `def input(` or `inputs(`.
             r"|(?<![.\w])(?<!def )(?:raw_input|input|getpass\.getpass)[ \t]*\("
-            r"|\.(?:read_text|write_text|read_bytes|write_bytes|glob|rglob|iterdir|read|readline|readlines|write|writelines|mkdir|copyfile)[ \t]*\("
+            r"|\.(?:read_text|write_text|read_bytes|write_bytes|glob|rglob|iterdir|read|readline|readlines|mkdir|copyfile)[ \t]*\("
+            r"|(?<!sys\.stdout)(?<!sys\.stderr)(?<!sys\.__stdout__)(?<!sys\.__stderr__)(?<!sys\.stdout\.buffer)"
+            r"(?<!sys\.stderr\.buffer)(?<!\btqdm)(?<!\bos)\.(?:write|writelines)[ \t]*\("
         ),
         # 10. api (Public / Exported Surface)
         # Implicit public defaults (undercased root definitions) + explicit __all__.

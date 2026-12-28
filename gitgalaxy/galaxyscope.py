@@ -78,6 +78,7 @@ from gitgalaxy.core.temporal_verbs import (
     map_cics_tasks_to_temporal_verbs,
     map_job_flow_to_temporal_verbs,
 )
+from gitgalaxy.core.time_blindness import attach_time_blindness
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
@@ -3282,6 +3283,8 @@ class Orchestrator:
                 summary["yield_topology"] = self.yield_topology_summary
             if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
                 summary["deadline_propagation"] = self.deadline_propagation_summary
+            if getattr(self, "time_blindness_summary", None) is not None:  # #11524: time-blindness grade
+                summary["time_blindness"] = self.time_blindness_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 
@@ -4237,6 +4240,10 @@ class Orchestrator:
         t_deadline = time.time()
         self.deadline_propagation_summary = attach_deadline_propagation(self.parsed_files, self.fcall_sites)
         logger.debug(f"⏱️ EXECUTION_TIME [Deadline Propagation]: {time.time() - t_deadline:.2f}s")
+        # #11524: per-file and per-repo time-blindness grade (exposure without temporal control).
+        t_blind = time.time()
+        self.time_blindness_summary = attach_time_blindness(self.parsed_files, self.deadline_propagation_summary)
+        logger.debug(f"⏱️ EXECUTION_TIME [Time-Blindness Grade]: {time.time() - t_blind:.2f}s")
 
     def _dockerfile_stage_names(self) -> set[str]:
         """Lowercased `FROM <image> AS <stage>` names across every Dockerfile in the scan (#4982).
@@ -5539,6 +5546,8 @@ class Orchestrator:
                 summary["yield_topology"] = self.yield_topology_summary
             if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
                 summary["deadline_propagation"] = self.deadline_propagation_summary
+            if getattr(self, "time_blindness_summary", None) is not None:  # #11524: time-blindness grade
+                summary["time_blindness"] = self.time_blindness_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 

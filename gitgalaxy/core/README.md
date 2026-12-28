@@ -119,6 +119,9 @@ Properties worth knowing before extending either:
 ### 5f. `yield_topology.py` (Call-Graph Yield Topology, #11522)
 **Role:** Joins time-adjacent surrender signals (`thread_sleeps`, `concurrency`, `sync_locks`, `lazy_evaluation`, `io`) with the resolved function call graph (`call_resolver.py`, `invocation_resolver.py`, `graph_engine.py`) to compute surrender sites, interruptible reach (`is_interruptible`), critical-section reach (`in_critical_section`) with approximate lock-scope confidence (`scoped`, `paired_linear`, `unresolved`, `non_acquiring`), sleep/network-IO critical-section hazards, and yield-free regions (flagging `ambiguous` dispatch rather than treating unknown reach as absent). For AGC assembly a critical section is code run with interrupts masked, read by `agc_executive.py`. Global reach flags and SCC condensation depth are O(V + E); per-anchor walks are guarded by a deterministic `WorkBudget`.
 
+### 5g. `deadline_propagation.py` (Call-Graph Deadline Propagation, #11523)
+**Role:** Measures whether a deadline-bearing parameter (`context.Context`, `timeout`, `deadline`, `CancellationToken`, `AbortSignal`, `Duration`, `Instant`, CICS `USING`/`INTERVAL`, or AGC Waitlist delay) travels down the resolved function call graph from each production entry point and computes the propagation frontier depth (`carried`, `dropped`, `absent`, `re-created`, with `unknown_beyond_external` / `unknown_ambiguous` boundary reporting). Covers Go, Python, Java, C#, JavaScript, TypeScript, Rust, Kotlin, COBOL, PL/I, HLASM, and AGC Assembly, and feeds the time-blindness grade (#11524). Contract: `docs/deadline_propagation_contract.md`.
+
 ### 6. `spatial_mapper.py` (The Positioning Engine)
 **Role:** 3D Geometric Resolution.
 Transforms the import graph into a deterministic 3D Cartesian coordinate map for the WebGPU visualizer. It groups files into directory clusters relative to high-impact central nodes.

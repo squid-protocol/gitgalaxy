@@ -518,7 +518,12 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(File|Directory|Stream|HttpClient|SqlConnection|SqlCommand|DbContext|DbSet|HttpRequest|HttpResponse)\b\.|\[Table\("
             r"|\bnew\s+(?:FileStream|StreamReader|StreamWriter|BinaryReader|BinaryWriter|FileInfo|DirectoryInfo|TcpClient|TcpListener|UdpClient|Socket)\b"
-            r"|\.(?:Get|Post|Put|Delete|Send|GetStream|GetString|GetByteArray|Read|Write|CopyTo)Async\("
+            r"|\.(?:Get|Post|Put|Delete|Send|GetStream|GetString|GetByteArray|Read|Write|CopyTo|Patch|GetFromJson|PostAsJson|PutAsJson|Receive|ReceiveFrom|ReceiveMessageFrom|SendTo|Connect|AcceptTcpClient|AcceptSocket|ExecuteReader|ExecuteScalar|ExecuteNonQuery|SaveChanges)Async(?:<[^<>()\n]{0,60}>)?\("
+            # #12184: ADO.NET's and EF's synchronous names, and Dapper's queries. `ExecuteAsync(` only over literal SQL: a
+            # resilience policy carries the name too.
+            r"|\.(?:ExecuteReader|ExecuteScalar|ExecuteNonQuery|SaveChanges)[ \t]{0,8}\("
+            r"|\.Query(?:First|FirstOrDefault|Single|SingleOrDefault|Multiple)?Async[ \t]{0,8}(?:<[^<>()\n]{0,60}>[ \t]{0,8})?\("
+            r"|\.ExecuteAsync[ \t]{0,8}\([ \t\n]{0,40}[$@]{0,2}\""
         ),
         # 10. api (Public / Exported Surface)
         # Public exposure surface. Explicit visibility + Controller mapping.

@@ -27,9 +27,15 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-27 | `serialization_parsing` | hidden | gemini-4-neon-high | 19/20 (95%) | 6/20 (30%) | 1303ac7a06 | 0777b9b33424880e63b596387bc9d6b96c6993580b354c3b5eae6c480a1410d9 | - |
 | 2026-12-27 | `telemetry` | first | gemini-4-neon-high | 18/53 (33%) | - | 0eadd00127 | 20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88 | 12283 |
 | 2026-12-27 | `telemetry` | hidden | gemini-4-neon-high | 46/53 (86%) | 20/53 (37%) | 1da065070b | 4099b04b7a845a88992ec2393aa4d8a2daa7a05e2f81a379482f3b6c00060e48 | 12293 |
+| 2026-12-28 | `bitwise_ops` | first | gemini-4-neon-high | 110/117 (94%) | - | 1a1d1e5486 | 27d10c99724afae4bf338f3317459bcdd7ffd893e8990688c510ba79f5940d3c | - |
+| 2026-12-28 | `calls_out` | first | gemini-4-neon-high | 97/99 (97%) | - | 1a1d1e5486 | eae3f30516fdecaca3e500462bd337cb7674f2fa0a1333bb81630817fa0dead5 | - |
 | 2026-12-28 | `debug_prints` | first | gemini-4-neon-high | 22/25 (88%) | - | 8430f97dd624 | 20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88 | 12391 |
 | 2026-12-28 | `debug_prints` | hidden | gemini-4-neon-high | 27/27 (100%) | 21/27 (77%) | 6b69dfcf3d | 4099b04b7a845a88992ec2393aa4d8a2daa7a05e2f81a379482f3b6c00060e48 | 12391 |
+| 2026-12-28 | `explicit_casts` | first | gemini-4-neon-high | 63/82 (76%) | - | 1a1d1e5486 | 9f5d8dc0c566c84f27ab4d9d87180437a64e0dc55e5932e5adf767d30802dd19 | - |
 | 2026-12-28 | `safety_bypasses` | hidden | gemini-4-neon-high | 24/27 (88%) | 11/27 (40%) | e7849aaeeb | ee25bba5304028ea8e56043f893b3f3bf5f50a7c27e4ad1629c27b4c6fcbe7ae | 12347 |
 | 2026-12-28 | `safety_bypasses` | hidden | gemini-4-neon-high | 24/27 (88%) | 15/27 (55%) | 040dae199c | c5808c0ac2ee7a88345d680d6bf42eb68950ae8c205b2ac99da37dac9308afe6 | 12387 |
+| 2026-12-28 | `scientific` | first | gemini-4-neon-high | 38/98 (38%) | - | 1a1d1e5486 | bfa29e4dd059060308c7f95390bf640e6a52e2b483653b21fb57952c72f615dd | - |
 | 2026-12-28 | `state_mutation` | first | gemini-4-neon-high | 102/120 (85%) | - | c8366c3d48 | 75f1c2f0b74396eed17b3ba03ca96f28823cbe1308e9452a184bc8ee6e09f070 | 12348 |
 | 2026-12-28 | `telemetry` | hidden | gemini-4-neon-high | 21/41 (51%) | 20/41 (48%) | 34ad2d95ed | 9865790736ab25c3b71c91e1cb8597419e3caf05a7b4b7f6b6e2fab43434c2af | 12396 |
+| 2026-12-28 | `test` | first | gemini-4-neon-high | 44/70 (62%) | - | 1a1d1e5486 | 161a4d3fd615b69503dca8b508c1e13254a730b1a10d94cdc7196ca8444666c2 | - |
+| 2026-12-28 | `time_date_logic` | first | gemini-4-neon-high | 88/118 (74%) | - | 1a1d1e5486 | ee2a4571489a9c9eaf759fea7bb0f92a6fccb553e0bf689d0074775b11f89d1c | - |

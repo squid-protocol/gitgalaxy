@@ -137,6 +137,14 @@ def test_args_counter_is_the_sum_of_function_arities():
     assert fpr._args_from_functions({}) == 0
 
 
+def test_calls_out_counter_reads_the_call_graph_surface():
+    # calls_out is never an `equations` entry: the count is the distinct callees each function names (#12187)
+    res = {"functions": [{"calls_out_to": ["compute", "send"]}, {"calls_out_to": []}, {}], "equations": {"calls_out": 99}}
+    assert fpr._calls_out_from_functions(res) == 2
+    assert fpr._calls_out_from_functions({}) == 0
+    assert fpr.run_snippet("python", "calls_out", "def f():\n    x = compute(y)\n    client.send(x)\n") == 2
+
+
 def test_args_mutant_counter_makes_the_live_run_go_red(monkeypatch):
     """A counter that counts parameter LISTS (one per function) must fail the 3-parameter plant."""
     cases = [("p1", "P1_minimal", 3, "def g(a, b, c):\n    return a\n")]
@@ -147,7 +155,7 @@ def test_args_mutant_counter_makes_the_live_run_go_red(monkeypatch):
 
 
 def test_other_families_still_read_equations(monkeypatch):
-    assert set(fpr.FAMILY_COUNTERS) == {"args"}
+    assert set(fpr.FAMILY_COUNTERS) == {"args", "calls_out"}
     code = CASES[0][3]
     monkeypatch.setitem(fpr.FAMILY_COUNTERS, "args", lambda res: 12345)  # must not leak into another family
     assert fpr.run_snippet("python", "branch", code) == 1

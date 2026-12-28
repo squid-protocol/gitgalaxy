@@ -13,7 +13,20 @@
    "time_zone": "a call or member that looks up or builds a time zone or offset, or converts a value between zones"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "time_date_logic-first-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 88,
+   "total": 118,
+   "pr": 0,
+   "rules_sha": "1a1d1e5486",
+   "set_sha256": "ee2a4571489a9c9eaf759fea7bb0f92a6fccb553e0bf689d0074775b11f89d1c",
+   "note": "Rules as on main, no rule change. Plants only; 48 of 48 lookalikes left alone. Sets t1-a-first and t1-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened. The brief predates the 2026-12-27 date-string parse ruling."
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

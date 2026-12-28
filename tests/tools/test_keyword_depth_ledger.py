@@ -60,7 +60,10 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     sliced = {"safety_bypasses"}  # looked at in language slices
     partial = {"debug_prints"}  # #12193: sliced by language, only the looked-at languages have cases yet
     # V3: the blind first set is scored, no hidden set has been opened
-    unlooked = {"io", "panics_and_aborts", "safety", "state_mutation"}
+    unlooked = {
+        "io", "panics_and_aborts", "safety", "state_mutation",
+        "calls_out", "scientific", "test", "bitwise_ops", "explicit_casts", "time_date_logic",
+    }  # fmt: skip
     assert sum(1 for family, _ in measured if family not in first_sets | sliced | partial | unlooked) == 84
     assert kdl.tally(data)[4] >= 84
     core = set("python javascript java go rust csharp cpp ruby php kotlin swift c".split())

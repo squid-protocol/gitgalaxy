@@ -12,7 +12,20 @@
    "framework": "the testing framework or library named as such, in an import, include, require or bare mention"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "test-first-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 44,
+   "total": 70,
+   "pr": 0,
+   "rules_sha": "1a1d1e5486",
+   "set_sha256": "161a4d3fd615b69503dca8b508c1e13254a730b1a10d94cdc7196ca8444666c2",
+   "note": "Rules as on main, no rule change. Plants only; 44 of 48 lookalikes left alone. Sets t7-a-first and t7-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened. Two lookalikes the test contract already settles (JS test.skip chain, Rust assert!) were committed as plants with a `ruling`; the brief predates neither, it just did not say so."
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

@@ -11,7 +11,20 @@
    "compound": "a compound assignment whose operator is a bitwise or shift operator"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "bitwise_ops-first-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 110,
+   "total": 117,
+   "pr": 0,
+   "rules_sha": "1a1d1e5486",
+   "set_sha256": "27d10c99724afae4bf338f3317459bcdd7ffd893e8990688c510ba79f5940d3c",
+   "note": "Rules as on main, no rule change. Plants only; 48 of 48 lookalikes left alone. Sets t4-a-first and t4-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened."
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

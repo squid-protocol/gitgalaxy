@@ -15,7 +15,20 @@
    "import": "an import, include or require of a numeric, scientific or rendering library"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "scientific-first-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 38,
+   "total": 98,
+   "pr": 0,
+   "rules_sha": "1a1d1e5486",
+   "set_sha256": "bfa29e4dd059060308c7f95390bf640e6a52e2b483653b21fb57952c72f615dd",
+   "note": "Rules as on main, no rule change. Plants only; 44 of 48 lookalikes left alone. Sets t8-a-first and t8-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened."
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

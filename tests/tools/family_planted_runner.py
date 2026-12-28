@@ -55,10 +55,19 @@ def _args_from_functions(res: dict[str, Any]) -> int:
     return named + sum(int(a.get("args") or 0) for a in res.get("anonymous_literals") or [])
 
 
+def _calls_out_from_functions(res: dict[str, Any]) -> int:
+    """Distinct callees named by the snippet's functions (`functions[].calls_out_to`, the call graph's surface): calls_out
+    is never an `equations` entry, so without this every keyword-depth case of the family scored 0 (#12187)."""
+    return sum(len(f.get("calls_out_to") or []) for f in res.get("functions") or [])
+
+
 # Families whose count is not `equations[family]`. `args` is the engine's per-parameter-LIST hit count in
 # `equations`, but the contract (and the parser oracle) count declared PARAMETERS: the function-level arity.
 # Owner ruling 2026-12-01: score it from that surface, as a runner change; the engine's `args` rule is not touched.
-FAMILY_COUNTERS: dict[str, Callable[[dict[str, Any]], int]] = {"args": _args_from_functions}
+FAMILY_COUNTERS: dict[str, Callable[[dict[str, Any]], int]] = {
+    "args": _args_from_functions,
+    "calls_out": _calls_out_from_functions,
+}
 
 
 def run_snippet(lang: str, family: str, code: str) -> int:

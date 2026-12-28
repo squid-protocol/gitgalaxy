@@ -320,6 +320,8 @@ paths:
   body to follow:** the catalog grid and extraction tests miss the slip, `doom_rosetta_check.py` catches it (#12163).
 * **Editing the first line of a `re.compile` rule with `$` under `re.M` re-raises CodeQL `py/regex/unmatchable-dollar`**
   (false positive): write `(?m:$)` (#12160).
+* **CodeQL flags `^` (under `re.M`) inside a joined regex rule as an unmatchable caret:** write `(?<![^\n])`, which matches
+  the same without the warning (#12347).
 * **When a language's other parser cells are stale on main, don't `--update-baseline` the whole language:** add only your
   keys (#12160).
 * **The `tests/extraction/` import ban above includes `test_sweep_plan`'s input check:** no `tests/tools` import there

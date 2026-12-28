@@ -768,7 +768,11 @@ DEFINITION: dict[str, Any] = {
         "macros": None,  # Java lacks preprocessor macros.
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Project Panama (Java 22+) bridging to native memory.
-        "pointers": re.compile(r"\b(MemorySegment|MemoryLayout|ValueLayout|AddressLayout|SymbolLookup)\b"),
+        "pointers": re.compile(
+            r"\b(?:MemorySegment|MemoryAddress|AddressLayout|SymbolLookup)\b"
+            r"|\bValueLayout\.(?:ADDRESS(?:_UNALIGNED)?|OfAddress)\b"
+            r"|\b\w{0,30}(?:[Uu]nsafe|UNSAFE)(?:\(\))?\.(?:getAddress|putAddress)[ \t]*\("
+        ),
         # 36. memory_alloc
         "memory_alloc": re.compile(_JVM_MEMORY_ALLOC),
         # 37. inline_asm

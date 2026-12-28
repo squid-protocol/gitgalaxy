@@ -1,9 +1,10 @@
 """The keyword-depth matrix as one picture (#12170): every family against every language, coloured by the level the cell has reached.
 
-    python tests/tools/keyword_depth.py ledger render    # writes docs/keyword_depth/matrix.svg beside matrix.md
+    python tests/tools/generated_docs.py render    # writes docs/keyword_depth/matrix.svg (git-ignored)
 
-It is a pure function of the ledger data (`keyword_depth_ledger.all_cells()`): no clock, no network, so two renders match and
-`ledger audit` can tell when the committed copy is stale. The README's "Keyword validation" section embeds it.
+It is a pure function of the ledger data (`keyword_depth_ledger.all_cells()`): no clock, no network, so two renders match.
+It is a generated page (tests/tools/generated_docs.py): never committed, because every ledger PR would conflict on it;
+generated-docs.yml publishes it to the `generated` branch after a merge, and the README's "Keyword validation" section embeds it from there.
 
 Colour follows the house charts (dark surface; the blues of the parser score bins; the green of the planted-construct tests):
 

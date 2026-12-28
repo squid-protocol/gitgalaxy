@@ -1340,3 +1340,192 @@ end module base_mod
 submodule (other_mod) absent_impl
 end submodule absent_impl
 '''
+
+[[case]]
+id = "CALL-FTN-027"
+kind = "call"
+title = "function reference inside an if block of the main program"
+shape = "call:function+in-if+in-program"
+status = "supported"
+expect = ["app.f90:main -> lib.f90:twice"]
+[case.files]
+"app.f90" = '''
+program main
+  use lib
+  integer :: v
+  v = 1
+  if (v > 0) then
+    v = twice(v)
+  end if
+end program main
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-028"
+kind = "call"
+title = "function reference inside an if block of a function"
+shape = "call:function+in-function+in-if"
+status = "supported"
+expect = ["app.f90:outer -> lib.f90:twice"]
+[case.files]
+"app.f90" = '''
+integer function outer(n)
+  use lib
+  integer :: n
+  outer = 0
+  if (n > 0) then
+    outer = twice(n)
+  end if
+end function outer
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-029"
+kind = "call"
+title = "continued CALL inside an if block"
+shape = "call:subroutine+in-if+in-subroutine+multiline"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:log_it"]
+[case.files]
+"app.f90" = '''
+subroutine run(n)
+  use lib
+  integer :: n
+  if (n > 0) then
+    call log_it(n, &
+                n + 1)
+  end if
+end subroutine run
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-030"
+kind = "call"
+title = "function reference in the condition of a one-line if"
+shape = "call:function+in-if+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:twice"]
+[case.files]
+"app.f90" = '''
+subroutine run(n)
+  use lib
+  integer :: n
+  if (twice(n) > 0) print *, n
+end subroutine run
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-031"
+kind = "call"
+title = "CALL after the condition of a one-line if"
+shape = "call:subroutine+in-if+in-program"
+status = "supported"
+expect = ["app.f90:main -> lib.f90:log_it"]
+[case.files]
+"app.f90" = '''
+program main
+  use lib
+  integer :: v
+  v = 1
+  if (v > 0) call log_it(v, v)
+end program main
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-032"
+kind = "call"
+title = "CALL with no argument list inside an if block"
+shape = "call:subroutine+in-if+in-subroutine+no-args"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:flush_log"]
+[case.files]
+"app.f90" = '''
+subroutine run(n)
+  use lib
+  integer :: n
+  if (n > 0) then
+    call flush_log
+  end if
+end subroutine run
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_log
+    print *, 'flush'
+  end subroutine flush_log
+end module lib
+'''

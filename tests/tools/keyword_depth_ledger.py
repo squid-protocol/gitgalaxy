@@ -304,13 +304,7 @@ def cells_text(
 
 def rendered(data: dict[str, Any]) -> dict[Path, str]:
     """Every page the ledger renders, by path."""
-    from tests.tools import keyword_depth_matrix_svg  # imports this module: loaded here to avoid a cycle
-
-    pages = {
-        DOCS / "matrix.md": render_matrix(data),
-        DOCS / "matrix.svg": keyword_depth_matrix_svg.render(data),
-        DOCS / "log.md": render_log(data),
-    }
+    pages = {DOCS / "matrix.md": render_matrix(data), DOCS / "log.md": render_log(data)}
     for family in data["order"]:
         if family in data["ledgers"]:
             pages[DOCS / "families" / f"{family}.md"] = render_family(data, family)

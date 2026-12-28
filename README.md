@@ -505,7 +505,7 @@ reading the matrix above uses. The column on the right is how much of the family
 found on their first look, before any fix, and the score before that round's rule changes. That score is per family,
 because a round is scored per family. A cell is a count of work done, not a claim that the rule is correct.
 
-<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/keyword_depth/matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/keyword_depth/matrix.svg" width="100%" alt="Matrix of every keyword family against every language, colored by how far the vocabulary depth ladder has been taken, with each family's hidden-set first-look score"></a></p>
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/keyword_depth/matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/keyword_depth/matrix.svg" width="100%" alt="Matrix of every keyword family against every language, colored by how far the vocabulary depth ladder has been taken, with each family's hidden-set first-look score"></a></p>
 
 [The table behind it](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/keyword_depth/matrix.md). To list the cells at a level:
 `python tests/tools/keyword_depth.py ledger cells --level V4 --wave 1`.

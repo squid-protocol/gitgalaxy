@@ -180,7 +180,7 @@ class Step:
     temp_refs: dict[str, tuple[Step, str]] = field(
         default_factory=dict
     )  # #10086: `*.step.dd` -> the temporary's step, DD
-    instream: list[tuple[int, str, str]] = field(
+    instream: list[tuple[int, str, str | None]] = field(
         default_factory=list
     )  # #10086: (line, DD, body) of each in-stream deck the program step is handed
     symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM, DSN or DISP still holds a `&symbol`
@@ -473,17 +473,19 @@ class BatchForge:
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
         self.sysin_symbolic_dds: set[tuple] = set()
-        self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str]]] = {}  # #10086
+        self.sysin_lines: dict[tuple[tuple, int, str | None], list[tuple[int, str, str | None]]] = {}  # #10086
         self.card_datasets: set[str] = set()  # #10492: data sets an IEBGENER step fills with in-stream cards
         for d in (sections.get("job_sysin") or {}).get("facts", []):
             if d.get("symbolic"):
                 self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
                 self.sysin_symbolic_dds.add((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""))
-            self.sysin.setdefault((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
-                d.get("body") or ""
-            )
+            # #10086: a DD whose body is not carried is no deck: no utility reads it, and a program is handed None
+            if not d.get("not_kept"):
+                self.sysin.setdefault((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
+                    d.get("body") or ""
+                )
             self.sysin_lines.setdefault((_unit(d), d["ordinal"], d.get("proc_step")), []).append(
-                (d.get("line") or 0, d.get("dd") or "", d.get("body") or "")
+                (d.get("line") or 0, d.get("dd") or "", None if d.get("not_kept") else d.get("body") or "")
             )
         self.gdg_bases = {
             d["dsn"] for d in (sections.get("job_dds") or {}).get("facts", []) if d.get("dsn") and d.get("generation")
@@ -867,8 +869,9 @@ class BatchForge:
         if self.cluster_sizes.get(dsn):
             return "copies in-stream data into a VSAM cluster, which is not modelled"
         line = next((n for n, dd, _ in self.sysin_lines.get((unit, ordinal, st.proc_step), []) if dd == "SYSUT1"), 0)
-        st.instream = [(line, "SYSUT1", "\n".join(c.ljust(80) for c in cards))]
-        if len(st.instream[0][2].encode()) > 20000:
+        deck = "\n".join(c.ljust(80) for c in cards)
+        st.instream = [(line, "SYSUT1", deck)]
+        if len(deck.encode()) > 20000:
             return "its in-stream SYSUT1 is too long for a Java string constant"
         self.card_datasets.add(dsn)
         return None
@@ -1736,8 +1739,12 @@ class BatchForge:
         return base[0].lower() + base[1:]
 
     @staticmethod
-    def _instream_dd(name: str, body: str) -> str:
-        """#10086: a deck as a `Dd.instream` literal; one past a Java string constant's limit is refused by name."""
+    def _instream_dd(name: str, body: str | None) -> str:
+        """#10086: a deck as a `Dd.instream` literal; one not carried (None), or past a Java string constant's limit,
+        is refused by name."""
+        if body is None:
+            why = "an in-stream DD coded with an operand besides DLM=, whose data is not carried"
+            return f"Dd.unbindable({_jstr(name)}, {_jstr(why)})"
         if len(body.encode("utf-8")) > 20000:
             return f"Dd.unbindable({_jstr(name)}, {_jstr('an in-stream deck too long for a Java string constant')})"
         return f"Dd.instream({_jstr(name)}, {_jstr(body, True)})"

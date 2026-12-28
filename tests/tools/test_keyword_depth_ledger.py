@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 from tests.tools import keyword_depth_ledger as kdl  # noqa: E402
 
 FACT = {"first": 5, "holdout": 4, "plants": 7, "lookalikes": 2, "xfail": 0}
@@ -121,6 +122,9 @@ def test_each_test_skip_inventory_answers_every_taxonomy_group():
         # The core 12 have their rounds; the rest stop at the inventory (V2).
         assert kdl.level_of(data, "test_skip", lang) == ((4, 4) if lang in core else (2, 2)), lang
     assert set(core) < set(ledger["cells"])
+    # Every language whose registry has a test_skip rule answers: forms, or a stated "no test-skip form".
+    ruled = {lang for lang, spec in LANGUAGE_DEFINITIONS.items() if spec.get("rules", {}).get("test_skip")}
+    assert ruled <= set(ledger["cells"])
 
 
 def test_the_svg_matrix_matches_the_ledger_and_is_deterministic():
@@ -129,7 +133,6 @@ def test_the_svg_matrix_matches_the_ledger_and_is_deterministic():
     data = kdl.all_cells()
     page = svg.render(data)
     assert page == svg.render(data)
-    assert page == (kdl.DOCS / "matrix.svg").read_text(encoding="utf-8")  # the committed copy, as `ledger audit` checks
     # every level's count on the legend is the ledger's tally, and every cell with a rule is drawn once
     total = kdl.tally(data)
     for level in kdl.LEVELS:

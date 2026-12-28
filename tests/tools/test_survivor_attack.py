@@ -2349,10 +2349,15 @@ _CACHED_TXT = f"""class P {{
 """
 
 
-def _at(text, nth, before, after):
+def _at_mutant(text, nth, before, after):
     """The mutant on the `nth` (1-based) line whose text is `before`."""
     lines = [i for i, ln in enumerate(text.splitlines(), 1) if ln.strip() == before.strip()]
-    return sa.port_fact(text, {"line": lines[nth - 1], "before": before, "after": after})
+    return {"line": lines[nth - 1], "before": before, "after": after}
+
+
+def _at(text, nth, before, after):
+    """What the port's text settles about the mutant on the `nth` (1-based) line whose text is `before`."""
+    return sa.port_fact(text, _at_mutant(text, nth, before, after))
 
 
 def test_cached_item_stores_no_input_sees():
@@ -2392,9 +2397,13 @@ def test_cached_item_pack_that_reaches_only_unread_bytes():
     ret = "        return Field.alphanumeric(s_WS, 12, 80, false);"
     assert _at(_CACHED_TXT, 1, ret, ret.replace("12, 80", "12, 81"))
     covered = _CACHED_TXT.replace("Field.alphanumeric(s_WS, 100, 4, false)", "Field.alphanumeric(s_WS, 92, 4, false)")
-    assert _at(covered, 1, put, put.replace("12, 80", "12, 81")) is None  # byte 92 is an item's
+    m = _at_mutant(covered, 1, put, put.replace("12, 80", "12, 81"))
+    assert sa.pack_spill_unread(covered, sa.methods(covered), m) is None  # byte 92 is an item's
+    # ... yet putText pads nothing and WS-MESSAGE always holds exactly 80 characters: the write copies the same bytes
+    assert sa.put_text_longer(covered, sa.methods(covered), m)
     passed = _CACHED_TXT.replace("        return 2;\n", "        DetCics.put(f1_X, s_WS.bytes);\n        return 2;\n")
-    assert _at(passed, 1, put, put.replace("12, 80", "12, 81")) is None  # the storage handed on whole
+    m = _at_mutant(passed, 1, put, put.replace("12, 80", "12, 81"))
+    assert sa.pack_spill_unread(passed, sa.methods(passed), m) is None  # the storage handed on whole
     not_cleared = _CACHED_TXT.replace(
         f'        f4_WS_MESSAGE = "{_SP80}";\n        Cobol.move(f2_GREEN', "        Cobol.move(f2_GREEN"
     )
@@ -2952,3 +2961,251 @@ def test_glue_of_an_unread_item_is_settled_only_when_its_helper_cannot_run():
     # a pack line also needs its group unread: a used group runs the helper, and the write lands in bytes it shows
     assert sa.glue_unread_fact(GLUE, pack, {("G", "G-B")}) is None
     assert sa.glue_unread_fact(GLUE, pack, {("G", "G-B"), ("G", "G")})["result"] == "solver-unread"
+
+
+# #12394: a program that builds a fresh COMMAREA (C) and fills a date group (D) by a whole-group MOVE. C-TO and C-N
+# only ever hold their starting value; C-USER is set from the screen; C is written by the pack helper alone and only
+# handed out at the XCTL. The image: 4 spaces, "0", 4 spaces, 4 spaces (EBCDIC); D is 4 bytes of spaces.
+PACKED = '''public class PackService {
+    private static final byte[] IMAGE_s_C = Base64.getDecoder().decode(String.join("",
+        "QEBAQPBAQEBAQEBAQA=="));
+    private static final byte[] IMAGE_s_D = Base64.getDecoder().decode(String.join("",
+        "QEBAQA=="));
+    private final Storage s_C = new Storage(IMAGE_s_C.length);
+    private final Storage s_D = new Storage(IMAGE_s_D.length);
+    private final Field f1_C = Field.group(s_C, 0, 13);
+    private final Field f5_D = Field.group(s_D, 0, 4);
+    private String f2_C_TO;  // C-TO PIC X(04)
+    private BigDecimal f3_C_N;  // C-N PIC 9(01)
+    private String f4_C_USER;  // C-USER PIC X(08)
+    private String f6_D_YY;  // D-YY PIC X(04)
+
+    private void initialState() {
+        System.arraycopy(IMAGE_s_C, 0, s_C.bytes, 0, IMAGE_s_C.length);
+        System.arraycopy(IMAGE_s_D, 0, s_D.bytes, 0, IMAGE_s_D.length);
+        f2_C_TO = "    ";
+        f3_C_N = new BigDecimal("0");
+        f4_C_USER = "        ";
+        f6_D_YY = "    ";
+    }
+
+    private Field pack_f1_C() {
+        Cobol.putText(Field.alphanumeric(s_C, 0, 4, false), f2_C_TO, CS);
+        Cobol.store(Field.zoned(s_C, 4, 1, 0, false, false, false), f3_C_N, false, CS);
+        Cobol.putText(Field.alphanumeric(s_C, 5, 8, false), f4_C_USER, CS);
+        return f1_C;
+    }
+
+    private Field pack_f5_D() {
+        Cobol.putText(Field.alphanumeric(s_D, 0, 4, false), f6_D_YY, CS);
+        return f5_D;
+    }
+
+    private void unpack_f5_D() {
+        f6_D_YY = Cobol.text(Field.alphanumeric(s_D, 0, 4, false), CS);
+    }
+
+    public void run(CicsTask task) {
+        f3_C_N = BigDecimal.ZERO;
+        f4_C_USER = task.input("USERIDI");
+        pack_f5_D();
+        Cobol.move(DetCics.currentDate(task.now()), f5_D, CS);
+        unpack_f5_D();
+        pack_f1_C();
+        String xr1 = task.xctl("N", out_C(f1_C.storage(), f1_C.offset()), null, Cobol.commarea(f1_C, 13).bytes);
+    }
+}
+'''
+
+
+def _packed(before: str, after: str, text: str = PACKED) -> dict:
+    line = next(i for i, ln in enumerate(text.splitlines(), 1) if ln.strip() == before.strip())
+    return {"line": line, "before": before, "after": after}
+
+
+_TO = "Cobol.putText(Field.alphanumeric(s_C, 0, 4, false), f2_C_TO, CS);"
+_N = "Cobol.store(Field.zoned(s_C, 4, 1, 0, false, false, false), f3_C_N, false, CS);"
+_USER = "Cobol.putText(Field.alphanumeric(s_C, 5, 8, false), f4_C_USER, CS);"
+_YY = "Cobol.putText(Field.alphanumeric(s_D, 0, 4, false), f6_D_YY, CS);"
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "settled"),
+    [
+        (_TO, f"/* {_TO} */", True),  # deleted: the bytes already hold its spaces
+        (_TO, _TO.replace("s_C, 0, 4", "s_C, 1, 4"), True),  # moved right: byte 4 is rewritten by C-N's write
+        (_TO, _TO.replace("s_C, 0, 4", "s_C, 0, 2"), True),  # shorter: the rest still holds spaces
+        (_N, f"/* {_N} */", True),  # a zoned zero, assigned only zero (BigDecimal.ZERO counts)
+        (_N, _N.replace("s_C, 4, 1", "s_C, 4, 2"), True),  # its spill (byte 5) is rewritten by C-USER's write
+        (_USER, f"/* {_USER} */", False),  # C-USER is set from input: not a constant
+        (_TO, _TO.replace("s_C, 0, 4", "s_C, 10, 4"), False),  # past the storage's end
+    ],
+)
+def test_a_pack_write_of_a_field_that_never_changes_into_pack_only_storage_is_unobservable(before, after, settled):
+    fact = sa.pack_constant_field(PACKED, sa.methods(PACKED), _packed(before, after))
+    assert bool(fact) is settled
+    if settled:
+        assert fact["result"] == "solver-unobservable"
+
+
+def test_a_constant_field_is_not_one_when_the_storage_takes_other_writes():
+    """A MOVE into the COMMAREA group (the incoming COMMAREA copied in) writes bytes the pack helper does not: the
+    constant's bytes may hold anything then."""
+    moved_in = "        Cobol.move(task.commarea(), f1_C, CS);\n        pack_f1_C();\n"
+    text = PACKED.replace("        pack_f1_C();\n", moved_in)
+    assert sa.pack_constant_field(text, sa.methods(text), _packed(_TO, f"/* {_TO} */", text)) is None
+
+
+def test_a_constant_field_is_not_one_when_any_statement_gives_it_another_value():
+    text = PACKED.replace("        f3_C_N = BigDecimal.ZERO;\n", '        f2_C_TO = "CC00";\n')
+    assert sa.pack_constant_field(text, sa.methods(text), _packed(_TO, f"/* {_TO} */", text)) is None
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "settled"),
+    [
+        (_YY, f"/* {_YY} */", True),  # deleted: the MOVE writes all four bytes next
+        (_YY, _YY.replace("s_D, 0, 4", "s_D, 1, 3"), True),  # moved inside the group
+        (_YY, _YY.replace("s_D, 0, 4", "s_D, 1, 4"), False),  # moved out of the group's four bytes
+        ("pack_f5_D();", "/* pack_f5_D(); */", True),  # the call itself deleted at a site the MOVE follows
+    ],
+)
+def test_a_pack_whose_every_call_a_whole_group_move_follows_is_unobservable(before, after, settled):
+    fact = sa.pack_overwritten(PACKED, sa.methods(PACKED), _packed(before, after))
+    assert bool(fact) is settled
+    if settled:
+        assert fact["result"] == "solver-unobservable"
+
+
+def test_a_pack_is_not_overwritten_when_the_move_reads_its_own_bytes():
+    text = PACKED.replace(
+        "Cobol.move(DetCics.currentDate(task.now()), f5_D, CS);", "Cobol.move(Cobol.text(f5_D, CS).trim(), f5_D, CS);"
+    )
+    assert sa.pack_overwritten(text, sa.methods(text), _packed(_YY, f"/* {_YY} */", text)) is None
+
+
+def test_a_pack_is_not_overwritten_when_another_call_is_not_followed_by_the_move():
+    again = '        pack_f1_C();\n        pack_f5_D();\n        f6_D_YY = task.input("X");\n'
+    text = PACKED.replace("        pack_f1_C();\n", again)
+    assert sa.pack_overwritten(text, sa.methods(text), _packed(_YY, f"/* {_YY} */", text)) is None
+
+
+# A program that carries its COMMAREA through (C2): MOVE DFHCOMMAREA TO the group, wrapped by pack / unpack; C2-FROM
+# is only ever set from its bytes; C2-USER is set by the program; C2-ID (bytes 12-14) is an untyped zoned item.
+CARRIED = '''public class CarryService {
+    private static final byte[] IMAGE_s_C2 = Base64.getDecoder().decode(String.join("",
+        "QEBAQEBAQEBAQEBA8PDw"));
+    private final Storage s_C2 = new Storage(IMAGE_s_C2.length);
+    private final Field f1_C2 = Field.group(s_C2, 0, 15);
+    private final Field f4_C2_ID = Field.zoned(s_C2, 12, 3, 0, false, false, false);
+    private String f2_C2_FROM;  // C2-FROM PIC X(04)
+    private String f3_C2_USER;  // C2-USER PIC X(08)
+
+    private void initialState() {
+        System.arraycopy(IMAGE_s_C2, 0, s_C2.bytes, 0, IMAGE_s_C2.length);
+        f2_C2_FROM = "    ";
+        f3_C2_USER = "        ";
+    }
+
+    private Field pack_f1_C2() {
+        Cobol.putText(Field.alphanumeric(s_C2, 0, 4, false), f2_C2_FROM, CS);
+        Cobol.putText(Field.alphanumeric(s_C2, 4, 8, false), f3_C2_USER, CS);
+        return f1_C2;
+    }
+
+    private void unpack_f1_C2() {
+        f2_C2_FROM = Cobol.text(Field.alphanumeric(s_C2, 0, 4, false), CS);
+        f3_C2_USER = Cobol.text(Field.alphanumeric(s_C2, 4, 8, false), CS);
+    }
+
+    public void run(CicsTask task) {
+        pack_f1_C2();
+        Cobol.move(f9_DFHCOMMAREA.ref(1, 15), f1_C2, CS);
+        unpack_f1_C2();
+        f3_C2_USER = Cobol.fit(Funcs.upperCase(task.input("U")), 8);
+        pack_f1_C2();
+        task.returnTransid("T", out_C2(f1_C2.storage(), f1_C2.offset()), null, Cobol.commarea(f1_C2, 15).bytes);
+    }
+}
+'''
+
+_FROM = "Cobol.putText(Field.alphanumeric(s_C2, 0, 4, false), f2_C2_FROM, CS);"
+_USER2 = "Cobol.putText(Field.alphanumeric(s_C2, 4, 8, false), f3_C2_USER, CS);"
+
+
+def test_a_deleted_pack_write_of_a_carried_field_copies_what_is_there():
+    fact = sa.pack_synced_delete(CARRIED, sa.methods(CARRIED), _packed(_FROM, f"/* {_FROM} */", CARRIED))
+    assert fact and fact["result"] == "solver-unobservable"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        # the program sets the field: its bytes lag it until the pack
+        ('        pack_f1_C2();\n        task.', '        f2_C2_FROM = "CA00";\n        pack_f1_C2();\n        task.'),
+        # a MOVE into the group that unpack does not follow at once
+        ("        unpack_f1_C2();\n        f3", "        f3"),
+        # an untyped item over the field's bytes (a REDEFINES)
+        ("    private final Field f4_C2_ID", "    private final Field f5_C2_X = Field.alphanumeric(s_C2, 2, 2, false);\n"
+         "    private final Field f4_C2_ID"),
+    ],
+)
+def test_a_carried_field_is_not_in_sync_when_anything_else_reaches_its_bytes(change):
+    text = CARRIED.replace(*change)
+    assert text != CARRIED
+    assert sa.pack_synced_delete(text, sa.methods(text), _packed(_FROM, f"/* {_FROM} */", text)) is None
+
+
+def test_a_deleted_pack_write_of_a_field_the_program_sets_is_not_settled():
+    assert sa.pack_synced_delete(CARRIED, sa.methods(CARRIED), _packed(_USER2, f"/* {_USER2} */", CARRIED)) is None
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "settled"),
+    [
+        # always exactly 4 characters (a literal, its own bytes): the 5-byte write copies the same 4
+        (_FROM, _FROM.replace("s_C2, 0, 4", "s_C2, 0, 5"), True),
+        # set by Cobol.fit(..., 8): exactly 8
+        (_USER2, _USER2.replace("s_C2, 4, 8", "s_C2, 4, 9"), True),
+        # moved, not longer
+        (_FROM, _FROM.replace("s_C2, 0, 4", "s_C2, 1, 4"), False),
+        # past the storage's end
+        (_USER2, _USER2.replace("s_C2, 4, 8", "s_C2, 4, 12"), False),
+    ],
+)
+def test_a_longer_put_text_of_a_field_of_fixed_width_writes_the_same_bytes(before, after, settled):
+    fact = sa.put_text_longer(CARRIED, sa.methods(CARRIED), _packed(before, after, CARRIED))
+    assert bool(fact) is settled
+
+
+def test_a_longer_put_text_is_not_settled_when_the_field_can_hold_more():
+    text = CARRIED.replace("Cobol.fit(Funcs.upperCase(task.input(\"U\")), 8)", "Funcs.upperCase(task.input(\"U\"))")
+    m = _packed(_USER2, _USER2.replace("s_C2, 4, 8", "s_C2, 4, 9"), text)
+    assert sa.put_text_longer(text, sa.methods(text), m) is None
+
+
+_UNFROM = "f2_C2_FROM = Cobol.text(Field.alphanumeric(s_C2, 0, 4, false), CS);"
+
+
+def test_a_longer_unpack_read_of_a_field_only_packed_again_reaches_nothing():
+    m = _packed(_UNFROM, _UNFROM.replace("s_C2, 0, 4", "s_C2, 0, 5"), CARRIED)
+    fact = sa.unpack_longer_unread(CARRIED, sa.methods(CARRIED), m)
+    assert fact and fact["result"] == "solver-unobservable"
+
+
+@pytest.mark.parametrize(
+    ("change", "after"),
+    [
+        # the field is compared: its extra character is seen
+        (("        pack_f1_C2();\n        task.", '        if (f2_C2_FROM.equals("CA00")) f3_C2_USER = "X       ";\n'
+          "        pack_f1_C2();\n        task."), "s_C2, 0, 5"),
+        # moved, not longer
+        (("", ""), "s_C2, 1, 4"),
+        # past the storage's end
+        (("", ""), "s_C2, 0, 16"),
+    ],
+)
+def test_a_longer_unpack_read_is_left_to_a_run_when_anything_else_can_see_it(change, after):
+    text = CARRIED.replace(*change) if change[0] else CARRIED
+    m = _packed(_UNFROM, _UNFROM.replace("s_C2, 0, 4", after), text)
+    assert sa.unpack_longer_unread(text, sa.methods(text), m) is None

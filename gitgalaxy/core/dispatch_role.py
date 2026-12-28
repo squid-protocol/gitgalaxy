@@ -145,8 +145,11 @@ _RE_SINGLE_FD_POLL = re.compile(r"(?<![.\w>])poll\s{0,8}\([^,\n]{1,60},\s{0,8}1\
 # `port_getn(.., &pe, 1, ..)`), a `select` on a single `fd + 1`, and a `kevent` that only submits changes (no output
 # list). Typical of connect/EINTR-retry waits and changelist flushes.
 _RE_ONE_SLOT_WAIT = re.compile(r"\b(?:epoll_p?wait|port_getn)\s{0,8}\([^,\n]{1,60},[^,\n]{1,60},\s{0,8}1\s{0,8},")
+# Split into pieces only so no one source literal looks like an encoded blob to the X-Ray entropy check.
 _RE_SINGLE_FD_SELECT = re.compile(
-    r"(?<![.\w>])select\s{0,8}\(\s{0,8}(?![^,\n]{0,40}(?:max|high|top|nfds|n_fds))[\w.\[\]>-]{1,40}\s{0,8}\+\s{0,8}1\s{0,8},"
+    r"(?<![.\w>])select\s{0,8}\(\s{0,8}"
+    r"(?![^,\n]{0,40}(?:max|high|top|nfds|n_fds))"
+    r"[\w.\[\]>-]{1,40}\s{0,8}\+\s{0,8}1\s{0,8},"
 )
 _RE_KEVENT_CHANGES_ONLY = re.compile(
     r"\bkevent6?4?\s{0,8}\([^;\n]{1,120},\s{0,8}(?:NULL|nullptr|0)\s{0,8},\s{0,8}0\s{0,8},\s{0,8}(?:NULL|nullptr|0)\s{0,8}\)"

@@ -268,6 +268,7 @@ DEFINITION: dict[str, Any] = {
             r"!!|\bas(?!\?)\b|\blateinit\s+var\b|@Suppress\b"
             # #12190: an empty `catch`, an unchecked reinterpretation, and a forced unwrap of a `Result`
             r"|\bcatch[ \t\n]{0,40}\([^()]{0,200}\)[ \t\n]{0,40}\{[ \t\n]{0,200}\}"
+            r"|\.reinterpret[ \t]*<|:[ \t]*dynamic\b"
             r"|\bunsafeCast(?=[ \t]*[<(])|\.getOrThrow[ \t]*\([ \t]*\)"
             r"|" + _JVM_UNSAFE_CALLS
         ),

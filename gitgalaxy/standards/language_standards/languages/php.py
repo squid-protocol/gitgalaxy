@@ -192,6 +192,7 @@ DEFINITION: dict[str, Any] = {
         "safety_bypasses": re.compile(
             r"@(?:[a-zA-Z_\x80-\U0010ffff]|\$)|\b(unserialize|extract|parse_str|phpinfo)\b|error_reporting\s*\(\s*0\s*\)|(?<![=!])==(?!=)|!=(?!=)"
             # #12190: an empty `catch`, and an error or exception handler that does nothing
+            r"|\bFFI::cast[ \t]*\("
             r"|\bcatch[ \t\n]{0,40}\([^()]{0,200}\)[ \t\n]{0,40}\{[ \t\n]{0,200}\}"
             r"|\bset_(?:error|exception)_handler[ \t\n]{0,40}\([ \t\n]{0,40}(?:static[ \t]+)?"
             r"(?:fn[ \t]*\([^()]{0,120}\)(?:[ \t]*:[ \t]*\??\w{1,40})?[ \t]*=>[ \t]*(?:true|null)\b"

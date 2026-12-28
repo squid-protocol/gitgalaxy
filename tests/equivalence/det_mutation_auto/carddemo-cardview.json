@@ -1,0 +1,159 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-cardview",
+ "survivors": [
+  {
+   "id": "e1d07bfb86",
+   "op": "CON",
+   "line": 272,
+   "before": "private final Field f170_DFHNULL = Field.alphanumeric(s_DFHAID, 0, 1, false);",
+   "after": "private final Field f170_DFHNULL = Field.alphanumeric(s_DFHAID, 1, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHNULL at (1, 1) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "bc2c7fe353",
+   "op": "CON",
+   "line": 285,
+   "before": "private final Field f183_DFHPF2 = Field.alphanumeric(s_DFHAID, 13, 1, false);",
+   "after": "private final Field f183_DFHPF2 = Field.alphanumeric(s_DFHAID, 13, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF2 at (13, 2) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c8b0495288",
+   "op": "CON",
+   "line": 326,
+   "before": "private final Field f247_CURTIMEI = Field.alphanumeric(s_CCRDSLAI, 154, 8, false);",
+   "after": "private final Field f247_CURTIMEI = Field.alphanumeric(s_CCRDSLAI, 154, 9, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: CURTIMEI is only ever moved whole into alphanumeric items of at most 8 bytes, so its 8 or 9 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e3b3901e8c",
+   "op": "DEL",
+   "line": 772,
+   "before": "f29_WS_CARD_RID_CARDNUM = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 108, 16, false), CS);",
+   "after": "/* f29_WS_CARD_RID_CARDNUM = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 108, 16, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f29_WS_CARD_RID_CARDNUM() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bc73b8949a",
+   "op": "LIT",
+   "line": 865,
+   "before": "@SuppressWarnings(\"unchecked\")",
+   "after": "@SuppressWarnings(\"Xnchecked\")",
+   "verdict": "equivalent",
+   "reason": "a @SuppressWarnings value only silences javac lint warnings: it has no runtime effect (annotation-text)",
+   "tried": [
+    "annotation-text"
+   ]
+  },
+  {
+   "id": "132b8e29b6",
+   "op": "DEL",
+   "line": 1026,
+   "before": "System.arraycopy(IMAGE_s_WS_LITERALS, 0, s_WS_LITERALS.bytes, 0, IMAGE_s_WS_LITERALS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_LITERALS, 0, s_WS_LITERALS.bytes, 0, IMAGE_s_WS_LITERALS.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_LITERALS's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "a8324fde43",
+   "op": "DEL",
+   "line": 1036,
+   "before": "System.arraycopy(IMAGE_s_CCDA_COMMON_MESSAGES, 0, s_CCDA_COMMON_MESSAGES.bytes, 0, IMAGE_s_CCDA_COMMON_MESSAGES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_CCDA_COMMON_MESSAGES, 0, s_CCDA_COMMON_MESSAGES.bytes, 0, IMAGE_s_CCDA_COMMON_MESSAGES.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_CCDA_COMMON_MESSAGES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "d5d3cf56d4",
+   "op": "AOR",
+   "line": 1189,
+   "before": "Cobol.store(f480_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f480_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f480_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "1760753ac7",
+   "op": "AOR",
+   "line": 1190,
+   "before": "Cobol.store(f479_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f479_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f479_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "53bf59ac53",
+   "op": "ROR",
+   "line": 2308,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 35 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "28a1e8fc6e",
+   "op": "CON",
+   "line": 2314,
+   "before": "return 32;",
+   "after": "return 33;",
+   "verdict": "equivalent",
+   "reason": "line 2314 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
+   "id": "4943be6a67",
+   "op": "DEL",
+   "line": 2434,
+   "before": "Cobol.store(f507_EIBRESP, BigDecimal.valueOf(planned21[0]), false, CS);",
+   "after": "/* Cobol.store(f507_EIBRESP, BigDecimal.valueOf(planned21[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f507_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  }
+ ]
+}

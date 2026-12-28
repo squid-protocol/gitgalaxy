@@ -46,6 +46,72 @@
    "tried": [
     "eib-resp-unread"
    ]
+  },
+  {
+   "id": "086234db93",
+   "op": "CON",
+   "line": 1042,
+   "before": "resp24 = resp3 == 22 ? 11 : 0;",
+   "after": "resp24 = resp3 == 23 ? 11 : 0;",
+   "verdict": "equivalent",
+   "reason": "Dead store to ZF_LENGTH or EIBRESP2 in 3000-READ-ZF; neither field is read after the READ command.",
+   "carried_from": "2873879bfa",
+   "carried_note": true
+  },
+  {
+   "id": "0e8fd5a1a2",
+   "op": "CON",
+   "line": 1042,
+   "before": "resp24 = resp3 == 22 ? 11 : 0;",
+   "after": "resp24 = resp3 == 22 ? 12 : 0;",
+   "verdict": "equivalent",
+   "reason": "Dead store to ZF_LENGTH or EIBRESP2 in 3000-READ-ZF; neither field is read after the READ command.",
+   "carried_from": "0e980334c4",
+   "carried_note": true
+  },
+  {
+   "id": "1064823afe",
+   "op": "ROR",
+   "line": 1042,
+   "before": "resp24 = resp3 == 22 ? 11 : 0;",
+   "after": "resp24 = resp3 != 22 ? 11 : 0;",
+   "verdict": "equivalent",
+   "reason": "Dead store to ZF_LENGTH or EIBRESP2 in 3000-READ-ZF; neither field is read after the READ command.",
+   "carried_from": "cdc4924a0b",
+   "carried_note": true
+  },
+  {
+   "id": "1f2d6a19a6",
+   "op": "CON",
+   "line": 1042,
+   "before": "resp24 = resp3 == 22 ? 11 : 0;",
+   "after": "resp24 = resp3 == 22 ? 11 : 1;",
+   "verdict": "equivalent",
+   "reason": "Dead store to ZF_LENGTH or EIBRESP2 in 3000-READ-ZF; neither field is read after the READ command.",
+   "carried_from": "e652f9ef03",
+   "carried_note": true
+  },
+  {
+   "id": "5e7737ad8f",
+   "op": "DEL",
+   "line": 1042,
+   "before": "resp24 = resp3 == 22 ? 11 : 0;",
+   "after": "/* resp24 = resp3 == 22 ? 11 : 0; */",
+   "verdict": "equivalent",
+   "reason": "Dead store to ZF_LENGTH or EIBRESP2 in 3000-READ-ZF; neither field is read after the READ command.",
+   "carried_from": "702ac6d7e7",
+   "carried_note": true
+  },
+  {
+   "id": "ea88ca3dc8",
+   "op": "DEL",
+   "line": 1046,
+   "before": "Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(resp24), false, CS);",
+   "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(resp24), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "Dead store write to f156_EIBRESP2; EIBRESP2 is never read anywhere in ZECS003.",
+   "carried_from": "d5b2b1f8da",
+   "carried_note": true
   }
  ]
 }

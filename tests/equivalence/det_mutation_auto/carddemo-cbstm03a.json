@@ -1,0 +1,339 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-cbstm03a",
+ "survivors": [
+  {
+   "id": "079c2f7e4b",
+   "op": "DEL",
+   "line": 1003,
+   "before": "f84_ST_NAME = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 80, 75, false), CS);",
+   "after": "/* f84_ST_NAME = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 80, 75, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f83_ST_LINE1() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bee99b37e1",
+   "op": "CON",
+   "line": 1003,
+   "before": "f84_ST_NAME = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 80, 75, false), CS);",
+   "after": "f84_ST_NAME = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 80, 76, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f83_ST_LINE1() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e33501c6b8",
+   "op": "CON",
+   "line": 1003,
+   "before": "f84_ST_NAME = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 80, 75, false), CS);",
+   "after": "f84_ST_NAME = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 81, 75, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f83_ST_LINE1() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "147e78f383",
+   "op": "CON",
+   "line": 1014,
+   "before": "f87_ST_ADD1 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 160, 50, false), CS);",
+   "after": "f87_ST_ADD1 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 160, 51, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f86_ST_LINE2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "c0e5da36d2",
+   "op": "DEL",
+   "line": 1014,
+   "before": "f87_ST_ADD1 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 160, 50, false), CS);",
+   "after": "/* f87_ST_ADD1 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 160, 50, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f86_ST_LINE2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e6d1090921",
+   "op": "CON",
+   "line": 1014,
+   "before": "f87_ST_ADD1 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 160, 50, false), CS);",
+   "after": "f87_ST_ADD1 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 161, 50, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f86_ST_LINE2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "7371711d16",
+   "op": "CON",
+   "line": 1025,
+   "before": "f90_ST_ADD2 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 240, 50, false), CS);",
+   "after": "f90_ST_ADD2 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 241, 50, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f89_ST_LINE3() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "b9870d0635",
+   "op": "DEL",
+   "line": 1025,
+   "before": "f90_ST_ADD2 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 240, 50, false), CS);",
+   "after": "/* f90_ST_ADD2 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 240, 50, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f89_ST_LINE3() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bf889c237e",
+   "op": "CON",
+   "line": 1025,
+   "before": "f90_ST_ADD2 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 240, 50, false), CS);",
+   "after": "f90_ST_ADD2 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 240, 51, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f89_ST_LINE3() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "34cec2cf93",
+   "op": "CON",
+   "line": 1036,
+   "before": "f93_ST_ADD3 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 320, 80, false), CS);",
+   "after": "f93_ST_ADD3 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 321, 80, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f92_ST_LINE4() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "36804d80e7",
+   "op": "DEL",
+   "line": 1036,
+   "before": "f93_ST_ADD3 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 320, 80, false), CS);",
+   "after": "/* f93_ST_ADD3 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 320, 80, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f92_ST_LINE4() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "a1489baefd",
+   "op": "CON",
+   "line": 1036,
+   "before": "f93_ST_ADD3 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 320, 80, false), CS);",
+   "after": "f93_ST_ADD3 = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 320, 81, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f92_ST_LINE4() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1af9d0114d",
+   "op": "DEL",
+   "line": 1047,
+   "before": "f102_ST_ACCT_ID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 580, 20, false), CS);",
+   "after": "/* f102_ST_ACCT_ID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 580, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f100_ST_LINE7() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "5ee2fba608",
+   "op": "CON",
+   "line": 1047,
+   "before": "f102_ST_ACCT_ID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 580, 20, false), CS);",
+   "after": "f102_ST_ACCT_ID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 581, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f100_ST_LINE7() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "986ba8c28e",
+   "op": "CON",
+   "line": 1047,
+   "before": "f102_ST_ACCT_ID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 580, 20, false), CS);",
+   "after": "f102_ST_ACCT_ID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 580, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f100_ST_LINE7() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "4416eb1603",
+   "op": "CON",
+   "line": 1058,
+   "before": "f111_ST_FICO_SCORE = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 740, 20, false), CS);",
+   "after": "f111_ST_FICO_SCORE = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 740, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f109_ST_LINE9() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "46fd118acf",
+   "op": "CON",
+   "line": 1058,
+   "before": "f111_ST_FICO_SCORE = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 740, 20, false), CS);",
+   "after": "f111_ST_FICO_SCORE = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 741, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f109_ST_LINE9() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "b0138343e2",
+   "op": "DEL",
+   "line": 1058,
+   "before": "f111_ST_FICO_SCORE = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 740, 20, false), CS);",
+   "after": "/* f111_ST_FICO_SCORE = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 740, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f109_ST_LINE9() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "0313554c3a",
+   "op": "CON",
+   "line": 1069,
+   "before": "f144_L11_ACCT = Cobol.text(Field.alphanumeric(s_HTML_LINES, 134, 20, false), CS);",
+   "after": "f144_L11_ACCT = Cobol.text(Field.alphanumeric(s_HTML_LINES, 135, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f142_HTML_L11() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "6c7762bcbb",
+   "op": "CON",
+   "line": 1069,
+   "before": "f144_L11_ACCT = Cobol.text(Field.alphanumeric(s_HTML_LINES, 134, 20, false), CS);",
+   "after": "f144_L11_ACCT = Cobol.text(Field.alphanumeric(s_HTML_LINES, 134, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f142_HTML_L11() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "8183075133",
+   "op": "DEL",
+   "line": 1069,
+   "before": "f144_L11_ACCT = Cobol.text(Field.alphanumeric(s_HTML_LINES, 134, 20, false), CS);",
+   "after": "/* f144_L11_ACCT = Cobol.text(Field.alphanumeric(s_HTML_LINES, 134, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f142_HTML_L11() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "4351ae06cc",
+   "op": "CON",
+   "line": 1103,
+   "before": "f126_ST_TRANID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1120, 16, false), CS);",
+   "after": "f126_ST_TRANID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1121, 16, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f125_ST_LINE14() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "d4ad96419c",
+   "op": "DEL",
+   "line": 1103,
+   "before": "f126_ST_TRANID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1120, 16, false), CS);",
+   "after": "/* f126_ST_TRANID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1120, 16, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f125_ST_LINE14() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "fa7e8290c1",
+   "op": "CON",
+   "line": 1103,
+   "before": "f126_ST_TRANID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1120, 16, false), CS);",
+   "after": "f126_ST_TRANID = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1120, 17, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f125_ST_LINE14() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "68f5653fb9",
+   "op": "DEL",
+   "line": 1104,
+   "before": "f128_ST_TRANDT = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1137, 49, false), CS);",
+   "after": "/* f128_ST_TRANDT = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1137, 49, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f125_ST_LINE14() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "7883566cb3",
+   "op": "CON",
+   "line": 1104,
+   "before": "f128_ST_TRANDT = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1137, 49, false), CS);",
+   "after": "f128_ST_TRANDT = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1138, 49, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f125_ST_LINE14() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e033ceda83",
+   "op": "CON",
+   "line": 1104,
+   "before": "f128_ST_TRANDT = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1137, 49, false), CS);",
+   "after": "f128_ST_TRANDT = Cobol.text(Field.alphanumeric(s_STATEMENT_LINES, 1137, 50, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f125_ST_LINE14() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  }
+ ]
+}

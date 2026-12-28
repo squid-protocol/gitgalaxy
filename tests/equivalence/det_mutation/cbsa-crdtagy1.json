@@ -6505,6 +6505,7 @@
    "survivors_rerun": 0,
    "fresh": 16,
    "stale": []
-  }
+  },
+  "port_moved": true
  }
 }

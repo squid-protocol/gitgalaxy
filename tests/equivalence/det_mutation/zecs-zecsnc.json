@@ -2478,6 +2478,7 @@
    "survivors_rerun": 0,
    "fresh": 8,
    "stale": []
-  }
+  },
+  "port_moved": true
  }
 }

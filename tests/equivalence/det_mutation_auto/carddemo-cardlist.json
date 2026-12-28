@@ -1,0 +1,123 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-cardlist",
+ "survivors": [
+  {
+   "id": "c04c63fbc6",
+   "op": "CON",
+   "line": 365,
+   "before": "private final Field f327_ACCTNO2L = Field.binary(s_CCRDLIAI, 286, 4, 0, true, false);",
+   "after": "private final Field f327_ACCTNO2L = Field.binary(s_CCRDLIAI, 286, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f327_ACCTNO2L is only stored as a text length and read as == -1, which no scale makes true (map-length-scale)",
+   "tried": [
+    "map-length-scale"
+   ]
+  },
+  {
+   "id": "0b0b956980",
+   "op": "CON",
+   "line": 602,
+   "before": "private final Field f842_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f842_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f842_EIBTASKN is only stored into: bytes 12..15 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "985e321c15",
+   "op": "DEL",
+   "line": 965,
+   "before": "f41_ERROR_OPNAME = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 716, 8, false), CS);",
+   "after": "/* f41_ERROR_OPNAME = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 716, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f39_WS_FILE_ERROR_MESSAGE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "189e343082",
+   "op": "DEL",
+   "line": 966,
+   "before": "f43_ERROR_FILE = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 728, 9, false), CS);",
+   "after": "/* f43_ERROR_FILE = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 728, 9, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f39_WS_FILE_ERROR_MESSAGE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "db6f788c9e",
+   "op": "LIT",
+   "line": 1043,
+   "before": "@SuppressWarnings(\"unchecked\")",
+   "after": "@SuppressWarnings(\"Xnchecked\")",
+   "verdict": "equivalent",
+   "reason": "a @SuppressWarnings value only silences javac lint warnings: it has no runtime effect (annotation-text)",
+   "tried": [
+    "annotation-text"
+   ]
+  },
+  {
+   "id": "8418dd8c51",
+   "op": "AOR",
+   "line": 1370,
+   "before": "Cobol.store(f840_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f840_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f840_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a9ee0224a1",
+   "op": "AOR",
+   "line": 1371,
+   "before": "Cobol.store(f839_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f839_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f839_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a900fca943",
+   "op": "ROR",
+   "line": 1772,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "97fcb64c4a",
+   "op": "NEG",
+   "line": 1972,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  }
+ ]
+}

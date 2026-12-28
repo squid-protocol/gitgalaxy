@@ -23394,8 +23394,7 @@
   "group": "stream_decode",
   "form": "csv reader deserialize records",
   "expected": 1,
-  "code": "for row in csv_reader.deserialize::<TradeRecord>() {\n    trades.push(row?);\n}",
-  "xfail": true
+  "code": "for row in csv_reader.deserialize::<TradeRecord>() {\n    trades.push(row?);\n}"
  },
  {
   "id": "rust-serialization_parsing-first-13",
@@ -23405,8 +23404,7 @@
   "group": "stream_encode",
   "form": "csv writer serialize record",
   "expected": 1,
-  "code": "csv_writer.serialize(&invoice_row)?;",
-  "xfail": true
+  "code": "csv_writer.serialize(&invoice_row)?;"
  },
  {
   "id": "rust-serialization_parsing-first-14",
@@ -23426,8 +23424,7 @@
   "group": "schema_binary",
   "form": "prost protobuf decode bytes",
   "expected": 1,
-  "code": "let event: AuditEvent = prost::Message::decode(frame.as_slice())?;",
-  "xfail": true
+  "code": "let event: AuditEvent = prost::Message::decode(frame.as_slice())?;"
  },
  {
   "id": "rust-serialization_parsing-first-16",
@@ -23437,8 +23434,7 @@
   "group": "schema_binary",
   "form": "prost protobuf encode bytes",
   "expected": 1,
-  "code": "prost::Message::encode(&reply, &mut wire_buf)?;",
-  "xfail": true
+  "code": "prost::Message::encode(&reply, &mut wire_buf)?;"
  },
  {
   "id": "rust-serialization_parsing-first-17",

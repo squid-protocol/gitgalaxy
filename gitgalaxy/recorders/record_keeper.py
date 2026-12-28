@@ -729,6 +729,8 @@ class RecordKeeper:
         _ensure_columns(cursor, "repo_data", ["copy_member_collisions TEXT", "copy_member_gaps TEXT"])
         # #11522: repo-level call-graph yield topology summary JSON.
         _ensure_columns(cursor, "repo_data", ["yield_topology_summary TEXT"])
+        # #11520: repo-level guest/host/mixed classification and JSON summary.
+        _ensure_columns(cursor, "repo_data", ["dispatch_role TEXT", "dispatch_role_summary TEXT"])
 
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS folder_data (
@@ -2811,6 +2813,19 @@ class RecordKeeper:
             cursor.execute(
                 "UPDATE repo_data SET yield_topology_summary = ? WHERE repo_name = ? AND commit_hash = ?",
                 (json.dumps(yield_topology_info, sort_keys=True), repo_name, commit_hash),
+            )
+        # #11520: repo-level guest/host/mixed classification + evidence summary.
+        dispatch_role_info = summary.get("dispatch_role")
+        if isinstance(dispatch_role_info, dict):
+            cursor.execute(
+                "UPDATE repo_data SET dispatch_role = ?, dispatch_role_summary = ? "
+                "WHERE repo_name = ? AND commit_hash = ?",
+                (
+                    dispatch_role_info.get("classification"),
+                    json.dumps(dispatch_role_info, sort_keys=True),
+                    repo_name,
+                    commit_hash,
+                ),
             )
         # #3313 step 4: repo-level wrapper-aware totals, summed from this snapshot's
         # file_data rows so the two can never disagree.

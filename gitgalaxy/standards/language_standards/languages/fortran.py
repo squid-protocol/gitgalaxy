@@ -489,8 +489,16 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
-        # Explicit memory mapping. Includes native Fortran `POINTER` logic, assignments `=>`, and C-FFI pointer bridges (`C_PTR`).
-        "pointers": re.compile(r"(?i)\bpointer\b|[ \t]*=>[ \t]*"),
+        # Explicit memory mapping: the `POINTER` attribute, the pointer assignment `p => t`, and the C-FFI address
+        # types and calls (`type(c_ptr)`, `c_loc`, `c_f_pointer`).
+        # #11125: a bare `=>` is also a `use` rename, `associate`, `select type` and a type-bound binding, so the
+        # assignment counts only where it starts a statement (not on a line a trailing `&` continues).
+        "pointers": re.compile(
+            r"\bpointer\b|\btype[ \t]*\([ \t]*c_(?:fun)?ptr[ \t]*\)|\bc_(?:fun)?loc[ \t]*\(|\bc_f_(?:proc)?pointer[ \t]*\("
+            r"|(?<!&\n)(?<!&\r\n)(?:^|;)[ \t]*(?:\d+[ \t]+)?(?:if[ \t]*\((?:[^()\n]|\([^()\n]*\))*\)[ \t]*)?"
+            r"[a-z_]\w*(?:[ \t]*%[ \t]*[a-z_]\w*|\((?:[^()\n]|\([^()\n]*\))*\))*[ \t]*=>",
+            re.M | re.I,
+        ),
         # 36. memory_alloc (Manual Memory Management)
         # Dynamic memory allocation managed explicitly by the developer on the heap.
         # #10892: DEALLOCATE / FREE are releases, counted by `cleanup`.

@@ -431,6 +431,29 @@ What differs:
   translator's parser refuses. HLASM has no `encapsulation` rule.
 - **HLASM open:** `DS A` / `DS V` reserves an address field and is read by neither the rule nor the reader.
 
+## `pointers`: Fortran, Nim and Zig (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Fortran | the `pointer` attribute or statement, a pointer assignment `p => t`, `type(c_ptr)` / `type(c_funptr)`, `c_loc`, `c_funloc`, `c_f_pointer`, `c_f_procpointer` | 1.0 / 1.0 (25 functions) |
+| Nim | `ptr`, `addr`, `unsafeAddr`, `pointer`, `cstring`, and the dereference `p[]`; not `ref` (a traced, safe reference) | 1.0 / 1.0 (54 functions) |
+| Zig | a pointer type (`*T`, `[*]T`, `[*:0]T`, `[*c]T`), a pointer capture `\|*x\|`, `.*` and `&x` | 1.0 / 1.0 (2428 functions) |
+
+The rules before this reading already passed the cell bar, so the disagreements were read one by one (#11125):
+
+- **Fortran (fixed):** every bare `=>` counted, so a `use` rename, `associate`, `select type` and a type-bound binding were pointers. The C address
+  types and calls were missed.
+- **Nim (fixed):** `ref` counted, and `p[]` did not.
+- **Zig (fixed):** `*@This()`, `**T`, `?*?T`, `[*:0]T`, `[*]?T`, the second `*` of a double pointer and a lone `|*x|` capture were missed.
+- **Fortran open:** a declaration's initial target (`=> null()` after the attribute) adds no hit of its own; a pointer assignment split by `&` before
+  `=>` is missed; `associated`, `nullify` and `c_associated` are counted by neither side.
+- **Nim open:** the implicit dereference of `p.field` through a `ref` or `ptr` has no token; `cast[...]` belongs to `safety_bypasses`.
+- **Zig open:** the implicit dereference of `p.field`; `@ptrFromInt` / `@intFromPtr` are counted by neither side; a `*name` inside a multiline
+  string literal can still reach the rule (one function in the crucible).
+- Objective-C, Ada, Swift and the other languages have a `pointers` rule and no cell yet.
+
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 
 The language pack has no grammar for these, so each is read by the repo's own statement reader (`tests/tools/family_oracle_mainframe_decl.py`): the

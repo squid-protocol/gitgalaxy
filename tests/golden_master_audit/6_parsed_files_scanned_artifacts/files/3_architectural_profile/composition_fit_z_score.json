@@ -3097,7 +3097,7 @@
       "nim/nim_stdlib/asyncfutures.nim": -1.378,
       "nim/nim_stdlib/asynchttpserver.nim": -0.523,
       "nim/nim_stdlib/asyncmacro.nim": -1.677,
-      "nim/nim_stdlib/asyncnet.nim": -2.243,
+      "nim/nim_stdlib/asyncnet.nim": -2.193,
       "nim/nim_stdlib/asyncstreams.nim": -0.11,
       "nim/nim_stdlib/base64.nim": -1.593,
       "nim/nim_stdlib/bitops.nim": 0.652,

@@ -253,6 +253,64 @@
    "why": "#11193: a checkpoint after every summary (frequency 0000 and a blank) rereads the first one, so the 1000th CHKP reaches the display frequency 00001"
   },
   {
+   "name": "freq-zero-and-blanks",
+   "sysin": "13 0     0000  N",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 10,
+     "status": "AM"
+    }
+   ],
+   "why": "#11193: a checkpoint frequency of 0 and four blanks is the literal 0 as characters, so it takes the default of 5"
+  },
+  {
+   "name": "display-freq-low-values",
+   "sysin": "13     1 \u0000\u0000\u0000\u0000\u0000 N",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 3,
+     "status": "AM"
+    }
+   ],
+   "why": "#11193: a display frequency of low-values takes the default of 10"
+  },
+  {
+   "name": "approved-reason-shifted",
+   "sysin": "13 00002 00005 Y",
+   "plan": [],
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 223,
+       "segment": "PAUTDTL1",
+       "like": 1,
+       "fields": {
+        "PA-AUTH-RESP-CODE": "00",
+        "PA-AUTH-RESP-REASON": "4100",
+        "PA-AUTH-DATE-9C": 76998
+       }
+      },
+      {
+       "after": 223,
+       "segment": "PAUTSUM0",
+       "like": 0,
+       "fields": {
+        "PA-ACCT-ID": 99999999999,
+        "PA-APPROVED-AUTH-CNT": 1,
+        "PA-DECLINED-AUTH-CNT": 0
+       }
+      }
+     ]
+    }
+   },
+   "why": "#11193: a new summary (the last key) with one approval and an expired approved detail whose reason starts 4: the approval is taken off it, the count reaches 0 and the summary DLET answers DJ (RC 16). A response code read one byte out reads the reason and counts the detail as declined. Listed child first: each insert after record 223 lands ahead of the one before it"
+  },
+  {
    "name": "thousand-and-more-summaries-freq-one",
    "sysin": "13 00001 0000  N",
    "plan": [

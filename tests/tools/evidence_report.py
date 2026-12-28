@@ -29,9 +29,10 @@ caveats of docs/language_status/oracle_assumptions.md. Each program gets the hig
                                reviewed infeasible outcomes (tests/equivalence/infeasible_outcomes.json, #4602), listed
                                per program as stated assumptions; raw and net numbers both printed
   L5 + mutants accounted for   every surviving mutant of the det port's seeded mutation sample accounted for: the
-                               case's fresh tests/equivalence/det_mutation/<case>.json entry (det_mutation.py, #4628;
-                               fresh = the case, corpus and survivors list unchanged and the det port's bytes not
-                               found moved; generator / harness / oracle drift is recorded, not staling, #5862),
+                               case's latest tests/equivalence/det_mutation/<case>.json entry (det_mutation.py, #4628;
+                               it slides like L0-L4: an entry gone stale -- the case, corpus, survivors list or det
+                               port moved -- keeps the level, shown stale, until it is re-measured (owner 2026-12-28);
+                               generator / harness / oracle drift is recorded, not staling, #5862),
                                each live survivor stated, in det_mutation_survivors/<case>.json and owner-reviewed,
                                one of the three ACCOUNTED verdicts: equivalent, unreachable or undefined-by-ibm.
                                The ledger's other two verdicts, harness-gap and case-gap, say in their own text
@@ -655,7 +656,7 @@ def level_of(p: dict[str, Any], bars: dict[str, float]) -> tuple[str, list[str]]
         why = f"now {cov['branch_pct']} raw, {cov['branch_net_pct']} net of the reviewed infeasible outcomes"
         return "L3", [f"branch coverage >= {bars['branches']} net ({why})"]
     mut = p.get("mutation") or {}
-    if mut.get("current") and mut.get("l5"):
+    if mut.get("l5"):  # L5 slides like L0-L4: a run that went stale keeps its level, marked stale (owner 2026-12-28)
         return "L5", []
     why = mut.get("det_port") or "not measured"
     return "L4", [f"every surviving mutant of the det port accounted for (#4628, det_mutation.py: {why})"]
@@ -946,6 +947,11 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
             stale_in, stale_at = list(cov["stale_inputs"]), cov["stale_since"]
         elif chosen and chosen["det"].get("source") == LEDGER_VERDICT and isinstance(led, dict):
             stale_in, stale_at = list(led["stale_inputs"]), led.get("stale_since")
+    # L5 rests on the latest det mutation run too: a stale one keeps L5, shown stale until the nightly re-measures it
+    # (owner 2026-12-28; as L2-L4 rest on a stale coverage measurement, #4730). Only a run that finds an unaccounted
+    # survivor takes the program below L5.
+    if lvl == "L5" and mut and not mut.get("current"):
+        stale_in = [*stale_in, *(f"det_mutation:{i}" for i in (mut.get("stale_inputs") or ["unknown"]) if i)]
     # #4863: L1 and above rest on the translation survey, so when the translator moved since it ran they are stale too
     # (L0, the inventory, does not read the translator). Counted apart from the coverage staleness: `survey_stale`.
     survey_stale = lvl != "L0" and not ctx["survey"]["current"]
@@ -1197,9 +1203,10 @@ def level_table(bars: dict[str, float]) -> list[dict[str, str]]:
             "(each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap "
             "or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap "
             "entry left that no run still measures -- one whose mutant the current sample neither carries nor "
-            "killed is deleted or re-triaged first (owner, 2026-12-21, #11662); a fresh det_mutation/ entry, "
-            "#4628: the case, corpus and survivors list unchanged and the det port's bytes not found moved; "
-            "generator, harness and oracle drift is recorded, not staling, #5862)",
+            "killed is deleted or re-triaged first (owner, 2026-12-21, #11662); read from the latest det_mutation/ "
+            "entry (#4628), which slides like L0-L4: an entry gone stale (the case, corpus, survivors list or det "
+            "port moved since it ran) keeps the level, shown stale, until the nightly re-measures it (owner, "
+            "2026-12-28); generator, harness and oracle drift is recorded, not staling, #5862)",
         },
     ]
 

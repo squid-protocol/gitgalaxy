@@ -1273,11 +1273,16 @@ def test_a_moved_port_rejudges_the_kills_of_an_unmoved_sibling(monkeypatch, tmp_
     assert dm.sibling_moved(written[CASE]) == []
 
 
-def test_a_kill_lost_to_a_moved_port_fails_and_stays_stale(monkeypatch, tmp_path, capsys):
+def test_a_kill_lost_to_a_moved_port_warns_withholds_l5_and_stays_stale(monkeypatch, tmp_path, capsys):
+    """Owner 2026-12-28: what a run finds is a report warning, not a failed night; the lost kill still withholds L5,
+    so a stale entry (which keeps the level it measured) cannot keep L5 on a kill it no longer has."""
     written, _ = sibling_refresh(monkeypatch, tmp_path, True, "survived")
-    assert dm.refresh([CASE], tmp_path) == 1
-    assert "sibling kill sib:k1 no longer dies" in capsys.readouterr().out
+    assert dm.refresh([CASE], tmp_path) == 0
+    assert "warning: sibling kill sib:k1 no longer dies" in capsys.readouterr().out
     assert dm.sibling_moved(written[CASE]) == ["sibling:sib"]  # though the sibling's case.json did not move
+    assert written[CASE]["lost_kills"] == ["sib:k1"]
+    s = dm.summary(CASE, written[CASE])
+    assert s["lost_kills"] == ["sib:k1"] and not s["l5"] and "sibling kills no longer die" in dm.describe(s)
 
 
 def test_an_unmoved_port_leaves_an_unmoved_sibling_alone(monkeypatch, tmp_path):
@@ -1500,3 +1505,11 @@ def test_a_hand_edited_note_is_held_to_the_same_rule():
     assert not any(
         "our model" in p for p in dm.regressions(CASE, entry(), [new], [new])
     )  # carried words are not re-read
+
+
+def test_a_rerun_is_planned_by_the_cases_own_last_run_when_that_was_slower():
+    """2026-12-28: the flat rate planned PAUDBUNL to fit and it ran past the step's limit; a case's own measured cost
+    (mutant_seconds, over the workers) wins when it is the larger."""
+    assert dm.run_seconds({"chosen": 10}, 4) == 10 * dm.SECONDS_PER_MUTANT
+    assert dm.run_seconds({"chosen": 10, "mutant_seconds": 40_000}, 4) == 10_000
+    assert dm.run_seconds({"chosen": 10, "mutant_seconds": 8}, 4) == 10 * dm.SECONDS_PER_MUTANT

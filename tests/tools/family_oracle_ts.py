@@ -835,10 +835,49 @@ _CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
 _RUST_POINTER_IN_MACRO = re.compile(r"\*(?:const|mut)\b|\bNonNull\b")
 
 
+_FORTRAN_ADDRESS_TYPES = frozenset({"c_ptr", "c_funptr"})
+_FORTRAN_ADDRESS_CALLS = frozenset({"c_loc", "c_funloc", "c_f_pointer", "c_f_procpointer"})  # not casts: see the ruling
+_NIM_ADDRESS_NAMES = frozenset({"addr", "unsafeAddr", "pointer", "cstring"})  # `ref` is a traced, safe reference
+# a name under one of these is being declared (`addr: int`, `proc addr`), not used
+_NIM_DECLARING = frozenset({"paramColonEquals", "declColonEquals", "routine"})
+
+
 def _pointer_sites(lang: str, node) -> list[str]:
     """The tokens of the raw-address sites `node` itself is."""
     t = node.type
     operator = node.children[0].type if node.children else ""
+    if lang == "zig":
+        if t == "pointer_type":  # `*T`, `[*]T`, `[*:0]T`, `[*c]T`
+            return ["*"]
+        if t == "dereference_expression":
+            return [".*"]
+        if t == "payload":  # `|*x|`, `|a, *b|`: the capture takes the element's address
+            return ["*"] * sum(1 for child in node.children if child.type == "*")
+        return ["&"] if t == "unary_expression" and operator == "&" else []
+    if lang == "fortran":
+        if t in ("type_qualifier", "procedure_attribute") and _text(node).lower() == "pointer":
+            return ["pointer"]
+        if t == "cray_pointer_declaration":
+            return ["pointer"]
+        # the `=>` of `select type (y => x)` parses as this node too, and is no pointer
+        if t == "pointer_association_statement" and node.parent.type != "selector":
+            return ["=>"]
+        if t == "derived_type":
+            name = next((_text(c).lower() for c in node.named_children if c.type == "type_name"), "")
+            return [name] if name in _FORTRAN_ADDRESS_TYPES else []
+        if t in ("call_expression", "subroutine_call"):
+            name = next((_text(c).lower() for c in node.named_children if c.type == "identifier"), "")
+            return [name] if name in _FORTRAN_ADDRESS_CALLS else []
+        return []
+    if lang == "nim":
+        if t == "keyw" and _text(node) == "ptr":
+            return ["ptr"]
+        if t == "indexSuffix" and len(node.children) == 2:  # the dereference `p[]`
+            return ["[]"]
+        if t == "ident" and _text(node) in _NIM_ADDRESS_NAMES:
+            declared = node.parent.type == "symbol" and node.parent.parent.type in _NIM_DECLARING
+            return [] if declared else [_text(node)]
+        return []
     if lang in ("c", "cpp"):
         if t in ("pointer_declarator", "abstract_pointer_declarator"):
             return ["*"]

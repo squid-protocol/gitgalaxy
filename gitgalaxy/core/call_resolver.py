@@ -2253,9 +2253,10 @@ def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> lis
     if not owner:
         return []
     out = [_key(_leaf(owner)[0], lang)]
-    if lang in ("ruby", "crystal"):
+    if lang in ("ruby", "crystal", "swift"):
         # #3641, #10123 (Crystal looks up the same way): Ruby's order, depth first as recorded (mixins in lookup order, then the superclass): a mixin's own
         # mixins come before the superclass
+        # #10707: Swift writes the superclass first, and its whole chain answers before a protocol's extension
         stack = list(reversed(parents.get((group, out[0]), {})))
         while stack and len(out) < 16:
             c = stack.pop()
@@ -2335,6 +2336,7 @@ class _File:
         "rust",
         "shadowed",
         "singleton",
+        "super_lineage",
         "super_stems",
         "this_object",
     )
@@ -2350,6 +2352,8 @@ class _File:
     ) -> None:
         self.path = path
         self.super_stems: dict[str, set[str]] = {}
+        # #10707 (Swift): what `super.` reaches, the superclass's lineage without the protocols; None: every parent
+        self.super_lineage: list[str] | None = None
         # #3641 (CALL-PY-048): receiver heads the unit being resolved binds as variables (`def f(h): h.g()`)
         self.shadowed: frozenset[str] = frozenset()
         # #10124: the object the unit being resolved is a non-arrow member of: what its `this` is
@@ -3369,7 +3373,7 @@ def _resolve_one(
             return "none", None
         return _ladder(bucket.methods, caller, True, cache)
     if qualifier in _SUPER_RECEIVERS:
-        for owner_key in lineage[1:]:
+        for owner_key in lineage[1:] if caller.super_lineage is None else caller.super_lineage:
             d = owned(owner_key)
             if d is not None:
                 return "class", d
@@ -4443,6 +4447,10 @@ def resolve_calls(
                 for mod in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split()
                 for name in (*parents.get((group, "+" + _key(mod, lang)), ()), mod)
             ]
+            caller.super_lineage = None
+            if lang == "swift" and lineage:
+                first = next(iter(parents.get((group, lineage[0]), {})), None)
+                caller.super_lineage = _lineage(first, group, lang, parents)
             # and the modules a concern's `included do` adds to whatever class runs the concern's own methods
             for mixed in [*(parents.get((group, "+" + lineage[0]), {}) if lineage else ()), *wrapped]:
                 lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]

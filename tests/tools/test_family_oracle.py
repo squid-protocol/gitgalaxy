@@ -1207,7 +1207,12 @@ _PTR_LOOKALIKES = {
 
 
 def _pointer_count(lang, statement):
-    pytest.importorskip("tree_sitter_language_pack")
+    pack = pytest.importorskip("tree_sitter_language_pack")
+    if lang == "zig":
+        # Older packs ship another Zig grammar (`Decl`, `VarDecl`), which this reading does not model. CI pins the new one.
+        root = pack.get_parser("zig").parse(b"fn f() void {}\n").root_node
+        if root.children[0].type == "Decl":
+            pytest.skip("this tree-sitter-language-pack ships the older Zig grammar")
     source = _PTR_WRAP[lang].format(statement)
     oracle = fo.get_oracle(lang)
     fn = next(node for (name, _), node in oracle.index(source).items() if name == "f")

@@ -55,4 +55,15 @@ The old and the new extractor were run on the same refracted streams of all 61 r
 
 No repository changed label in the corpus (all 61: 56 guest, 2 mixed, 3 host, before and after). The one change in evidence is `prometheus__client_golang`, whose host sites fall from 5 to 3 (the ticker loop and the backoff loop). `libuv__libuv` and `hathach__tinyusb` are still `host`; the AGC executive path is unchanged. This corpus has only 3 Go repositories and none whose only evidence is a worker loop, so it cannot show the label shift the issue predicts for typical Go services; the unit tests in `tests/core_engine/test_dispatch_role_11520.py` cover each row of the issue's table.
 
+### Sweep of the other languages (#12328)
+
+The new extractor was also run on every non-Go, non-Rust file of the 61 corpus repositories and of `language-crucible` (263 host sites; 168 are AGC assembly and unaffected), and the source around each non-libuv, non-tinyusb site was read. Eleven were waits that cannot choose between sources and are no longer host evidence:
+
+- a one-slot event buffer: `epoll_wait(.., &ev, 1, ..)` (`hiredis/test.c:1101`, `:1229`) and `port_getn(.., &pe, 1, ..)` (`libuv/src/unix/sunos.c:456`);
+- `select(fd + 1, ..)` on a single fd (`libuv/test/runner-unix.c:317`, `libuv/src/unix/aix.c:812`); a `max_fd + 1` select stays host;
+- `kevent` with no output list, which only submits changes (`libuv/src/unix/kqueue.c:223`, `:233`, `:252`);
+- Nim `poll()` under a conditional loop (`while not fut.finished`, a counter, `for i in 0..<10`), which pumps another loop until a condition holds (`nim-chronos` `asyncfutures.nim:636`, `testsoon.nim:104`, `testsync.nim:35`); `while true: poll()` stays host (`asyncengine.nim:1596`).
+
+No repo label changed and no site was added; the real libuv, tinyusb and chronos loops are unchanged. Left as known limits, because they need enclosing-function context: Godot's modal `process_events()` pumps (`editor_node.cpp:6563`, `:7921`, `main.cpp:4840`), `sched_yield()` as spinlock backoff (`Texture/ASLocking.h:140`), and Nim `asynchttpserver.nim:595` `poll()` as a guest of the runtime.
+
 Open decision (left as is): one host site in one file still sets the repo label (`classify_repo_dispatch_role`). With worker loops removed this is less sensitive, but the owner may still want a minimum.

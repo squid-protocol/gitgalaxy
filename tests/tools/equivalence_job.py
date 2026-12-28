@@ -125,7 +125,7 @@ import json
 import re
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import equivalence_gdg as gdg
 import equivalence_intrdr as intrdr
@@ -977,11 +977,47 @@ def read_if_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
     return {**job, "jcl_ifs": jcl_ifs(src.read_text(encoding="latin-1"))}
 
 
+def jcl_only_steps(text: str) -> list[tuple[str, list[str]]]:
+    """(step, the steps before it) of each EXEC coded `COND=ONLY` / `COND=(..,ONLY)` (#12139): IBM runs it only after an
+    earlier step abended. Refused by name: a `PROC` / `INCLUDE` or an EXEC with no `PGM=` (its steps are not in the
+    deck), and a deck with no such step."""
+    before: list[str] = []
+    found = []
+    for _, name, op, operands in job_flow._statements(text.replace("\r\n", "\n")):
+        keys = dict(job_flow._split(operands)) if op == "EXEC" else {}
+        if op in ("PROC", "INCLUDE") or (op == "EXEC" and "PGM" not in keys):
+            raise Unsupported(f"COND=ONLY: the deck's steps are not all in it ({op} {name})")
+        if op == "EXEC":
+            if re.search(r"\bONLY\b", keys.get("COND", "").upper()):
+                found.append((name, list(before)))
+            before.append(name)
+    if not found:
+        raise Unsupported("the JCL deck has no COND=ONLY step")
+    return found
+
+
+def read_only_wiring(job: dict[str, Any], corpus: Path | None) -> dict[str, Any]:
+    """#12139: `"jcl_only": {"deck": "@corpus/.."}` reads the deck's COND=ONLY steps, judged from the JCL and the reference
+    runs (no abend before them), not from the generated job."""
+    ref = job.get("jcl_only")
+    if ref is None:
+        return job
+    if not (isinstance(ref, dict) and set(ref) == {"deck"} and str(ref["deck"]).startswith(CORPUS_PREFIX)) or (
+        corpus is None
+    ):
+        raise Unsupported(f"jcl_only is {{'deck': '@corpus/..'}} with the job's corpus clone, not {ref!r}")
+    src = corpus / ref["deck"][len(CORPUS_PREFIX) :]
+    if not src.is_file():
+        raise Unsupported(f"jcl_only: no corpus JCL {ref['deck']}")
+    return {**job, "jcl_only": jcl_only_steps(src.read_text(encoding="latin-1"))}
+
+
 def if_bypass_rows(
     job: dict[str, Any], i: int, report: dict[str, Any], codes: dict[str, str]
 ) -> dict[str, dict[str, Any]]:
-    """{JCL step: row} for the steps the deck's IFs bypass, judged by the reference return code of the step each IF
-    names. That step is one of the launch's: its own (`forged_job.step`) or one `writes` maps to a case step."""
+    """{JCL step: row} for the steps the deck's IFs and COND=ONLY bypass, judged by the reference runs. An IF is judged
+    by the return code of the step it names; a COND=ONLY step is bypassed when no step before it abended. Each step so
+    read is one of the launch's: its own (`forged_job.step`) or one `writes` maps to a case step."""
     forged = steps_forged(job, i)
     named = {s: w["step"] for s, w in forged["whole_job"]["writes"].items()}
     named[forged["step"]] = job["steps"][i]["case"]
@@ -997,6 +1033,14 @@ def if_bypass_rows(
             rcs = {"ibm": "BYPASSED", "java": codes.get(bypassed)}
             ok = rcs["java"] == "BYPASSED" and bypassed not in named
             got[bypassed] = {"bypassed": True, "because": f"IF ({step}.RC = {value})", "return_code": rcs, "ok": ok}
+    for step, earlier in job.get("jcl_only", []):
+        done = [ran.get(named.get(s)) for s in earlier if s not in got]  # a step already bypassed did not run
+        if not done or any(d is None or (d.get("abend") or {}).get("cobol") for d in done):
+            got[step] = {"ok": False, "stopped": f"COND=ONLY {step}: an earlier step abended or did not run", "return_code": {}}  # fmt: skip
+            continue
+        rcs = {"ibm": "BYPASSED", "java": codes.get(step)}
+        ok = rcs["java"] == "BYPASSED" and step not in named
+        got[step] = {"bypassed": True, "because": "COND=ONLY, no abend", "return_code": rcs, "ok": ok}
     return got
 
 
@@ -1516,6 +1560,7 @@ def run_case(
         job = read_gdg_wiring(job, utility_corpus)  # #11323: the generation wiring and LIMITs the JCL states
         job = read_cond_wiring(job, utility_corpus)  # #11323: the COND the JCL states for the steps after a stop
         job = read_if_wiring(job, utility_corpus)  # #12139: the JCL's IF blocks
+        job = read_only_wiring(job, utility_corpus)  # #12139: the JCL's COND=ONLY steps
         cases = load_steps(job, api.load_case)
         check_job(job, cases)
     except Unsupported as e:
@@ -1664,7 +1709,13 @@ def run_case(
             case["forged_job"] = dict(step["forged_job"])
             if "whole_job" in step["forged_job"] and not cobol_only:
                 case["forged_job"]["stage"] = stage_whole_job(
-                    job, i, cases, chain.outputs if chain else outputs, work, reads
+                    job,
+                    i,
+                    cases,
+                    chain.outputs if chain else outputs,
+                    work,
+                    reads,
+                    lambda s, dd: _case_input(api, cases[s], utility_corpus or corpus, dd),
                 )
                 if port:  # (the other steps the job runs need their ports in the same project)
                     case["also_ports"] = launched_ports(
@@ -1895,6 +1946,12 @@ def run_case(
     return 0 if report["proven"] or cobol_only else 1
 
 
+def _case_input(api: Any, case: dict[str, Any], corpus: Path, dd: str) -> bytes:
+    """The fixed records of a case's own input file, as the COBOL run would be given them."""
+    spec = case["datasets"][dd]
+    return api._fixed(api._input_path(case, corpus, spec["input"]), spec["reclen"], api.data_encoding(case))
+
+
 def records_of(data: bytes, reclen: int) -> list[bytes]:
     """The fixed records of a file. A length that is not whole records is refused, never rounded."""
     if len(data) % reclen:
@@ -1925,6 +1982,9 @@ def check_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]
     others = {**before, **{s["case"]: s for s in steps[i + 1 :]}}
     for what, ref in [*whole["starts"].items(), *whole["writes"].items(), *defines.items()]:
         src = (others if what in whole["writes"] else before).get(ref.get("step", ""))
+        later = src is None and what in whole["starts"] and ref.get("step", "") in others
+        if later:  # #12139: a data set only a later step of the chain reads: its own static input file
+            src = others[ref["step"]]
         dds = {} if src is None else src["idcams"]["dds"] if "idcams" in src else cases[ref["step"]]["datasets"]
         if ref.get("dd") not in dds:
             raise Unsupported(
@@ -1932,7 +1992,11 @@ def check_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]
                 f"{ref.get('step')} with DD {ref.get('dd')}"
             )
         if what in whole["starts"] and "idcams" not in src and not dds[ref["dd"]].get("compare"):
-            _check_input_start(f"step {name}: whole_job {what}", before[ref["step"]], ref["dd"], dds[ref["dd"]])
+            _check_input_start(f"step {name}: whole_job {what}", src, ref["dd"], dds[ref["dd"]])
+        if later and what in whole["starts"]:
+            _check_later_start(f"step {name}: whole_job {what}", src, ref["dd"], dds.get(ref["dd"], {}))
+            if any(w["dsn"] == what for w in whole["writes"].values()):
+                raise Unsupported(f"step {name}: whole_job {what}: a step writes it, so it is not a given input")
         if what in whole["writes"] and not dds[ref["dd"]].get("compare"):
             raise Unsupported(f"step {name}: whole_job {what}: {ref['step']}.{ref['dd']} is not a compared output")
         if what in defines and dds[ref["dd"]].get("cluster") != ref.get("dsn"):
@@ -1953,19 +2017,29 @@ def _check_input_start(where: str, src: dict[str, Any], dd: str, spec: dict[str,
         raise Unsupported(f"{where}: {src['case']}.{dd} is not a sequential fixed-length input")
 
 
+def _check_later_start(where: str, src: dict[str, Any], dd: str, spec: dict[str, Any]) -> None:
+    """A start that names a LATER step's DD (#12139): that step has not run, so only the case's own input file."""
+    if "idcams" in src or spec.get("compare") or "input" not in spec or dd in src.get("inputs", {}):
+        raise Unsupported(f"{where}: {src['case']}.{dd} is a later step's: only the case's own input file can be named")
+
+
 def steps_forged(job: dict[str, Any], i: int) -> dict[str, Any]:
     return dict(job["steps"][i].get("forged_job") or {})
 
 
 def stage_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]], outputs: dict[str, dict[str, bytes]],
-                    work: Path, reads: dict[str, dict[str, bytes]] | None = None) -> dict[str, str]:  # fmt: skip
+                    work: Path, reads: dict[str, dict[str, bytes]] | None = None,
+                    given: Callable[[str, str], bytes] | None = None) -> dict[str, str]:  # fmt: skip
     """{DSN: file} of the data sets the generated job finds: the reference side's bytes, whole fixed records. What an
-    earlier step left (`outputs`), else, for a DD that is only its input, the records it read (`reads`)."""
+    earlier step left (`outputs`), else, for a DD that is only its input, the records it read (`reads`), else, for a
+    later step's input, its case's file (`given`)."""
     out = {}
     for dsn, ref in steps_forged(job, i)["whole_job"]["starts"].items():
         data = outputs.get(ref["step"], {}).get(ref["dd"])
         if data is None and reads and not cases[ref["step"]]["datasets"][ref["dd"]].get("compare"):
             data = reads.get(ref["step"], {}).get(ref["dd"])
+        if data is None and given and ref["step"] in [s["case"] for s in job["steps"][i + 1 :]]:
+            data = given(ref["step"], ref["dd"])
         if data is None:
             raise Unsupported(f"whole_job {dsn}: {ref['step']} left no {ref['dd']}")
         path = work / "feeds" / f"{i + 1}-start-{dsn}.dat"

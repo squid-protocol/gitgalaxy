@@ -20,5 +20,6 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-27 | `safety_bypasses` | first | gemini-4-neon-high | 42/75 (56%) | - | 017381bfe2 | 9f5d8dc0c566c84f27ab4d9d87180437a64e0dc55e5932e5adf767d30802dd19 | 12307 |
 | 2026-12-27 | `serialization_parsing` | first | gemini-4-neon-high | 47/124 (37%) | - | abd64091cf | 312f9250169019063662638ca0cd214bb4b3d21bfaeaa506d20b99a7aca1ab72 | #12276 |
 | 2026-12-27 | `serialization_parsing` | hidden | gemini-4-neon-high | 80/88 (90%) | 39/88 (44%) | 1da065070b | 2627e8cc1dd0f4279be5d90ee892572fded7731c803466cfdcfe90649b77af64 | 12293 |
+| 2026-12-27 | `serialization_parsing` | hidden | gemini-4-neon-high | 19/20 (95%) | 6/20 (30%) | 1303ac7a06 | 0777b9b33424880e63b596387bc9d6b96c6993580b354c3b5eae6c480a1410d9 | - |
 | 2026-12-27 | `telemetry` | first | gemini-4-neon-high | 18/53 (33%) | - | 0eadd00127 | 20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88 | 12283 |
 | 2026-12-27 | `telemetry` | hidden | gemini-4-neon-high | 46/53 (86%) | 20/53 (37%) | 1da065070b | 4099b04b7a845a88992ec2393aa4d8a2daa7a05e2f81a379482f3b6c00060e48 | 12293 |

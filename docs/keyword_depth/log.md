@@ -39,5 +39,5 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-28 | `state_mutation` | first | gemini-4-neon-high | 102/120 (85%) | - | c8366c3d48 | 75f1c2f0b74396eed17b3ba03ca96f28823cbe1308e9452a184bc8ee6e09f070 | 12348 |
 | 2026-12-28 | `telemetry` | hidden | gemini-4-neon-high | 21/41 (51%) | 20/41 (48%) | 34ad2d95ed | 9865790736ab25c3b71c91e1cb8597419e3caf05a7b4b7f6b6e2fab43434c2af | 12396 |
 | 2026-12-28 | `test` | first | gemini-4-neon-high | 44/70 (62%) | - | 1a1d1e5486 | 161a4d3fd615b69503dca8b508c1e13254a730b1a10d94cdc7196ca8444666c2 | 12413 |
-| 2026-12-28 | `test` | hidden | gemini-4-neon-high | 60/70 (85%) | 50/70 (71%) | 42bca445b2 | 2f5ecbc24a12ac98c7afde7421d23acfcc446e3aa75a032d343bb8af48f76a88 | - |
+| 2026-12-28 | `test` | hidden | gemini-4-neon-high | 60/70 (85%) | 50/70 (71%) | 42bca445b2 | 2f5ecbc24a12ac98c7afde7421d23acfcc446e3aa75a032d343bb8af48f76a88 | 12425 |
 | 2026-12-28 | `time_date_logic` | first | gemini-4-neon-high | 88/118 (74%) | - | 1a1d1e5486 | ee2a4571489a9c9eaf759fea7bb0f92a6fccb553e0bf689d0074775b11f89d1c | 12413 |

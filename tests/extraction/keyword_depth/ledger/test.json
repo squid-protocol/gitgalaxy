@@ -34,7 +34,7 @@
    "total": 70,
    "old_found": 50,
    "old_total": 70,
-   "pr": 0,
+   "pr": 12425,
    "rules_sha": "42bca445b2",
    "set_sha256": "2f5ecbc24a12ac98c7afde7421d23acfcc446e3aa75a032d343bb8af48f76a88",
    "note": "one look after the freeze; 48 of 48 lookalikes left alone (origin/main 46 of 48). Sets t7-a-hidden and t7-b-hidden of the 2026-12-27 agy batch, written before the 2026-12-28 rulings; only this family's items scored and committed; hash over the two whole answer files joined (a then b). 2 of the 10 misses are runner controls, non-sites under the 2026-12-28 rulings (t.Helper, t.Parallel), committed expected 0 with a ruling: 60/68 under the rulings. 4 are Go t.Run/t.Errorf/t.Fatalf/t.Cleanup on an undeclared t (the engine reads t's declared type; snippet-only), 3 unruled (testing.Short, cfg!(test), InitGoogleTest), 1 real (kotlin.test expect block)."

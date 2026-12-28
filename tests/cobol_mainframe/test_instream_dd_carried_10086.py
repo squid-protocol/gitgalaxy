@@ -165,3 +165,23 @@ def test_in_stream_data_that_reads_like_a_define_adds_nothing_to_the_catalog_mod
     deck = " DEFINE GDG(NAME(A.BASE) LIMIT(5))\n DEFINE CLUSTER(NAME(A.KSDS) RECORDSIZE(80 80))\n"
     _, forge = _forge(tmp_path, f"//J JOB 1\n//S1 EXEC PGM=SORT\n//SORTIN DD *\n{deck}/*\n")
     assert forge.gdg_defines == [] and "A.BASE" not in forge.gdg_bases and "A.KSDS" not in forge.cluster_sizes
+
+
+# -- #10086: a DD coded with an operand besides DLM= is allocated, but its data is not carried -------------------------
+@pytest.mark.parametrize("operand", ["SYMBOLS=JCLONLY", "LRECL=100", "DCB=LRECL=100"])
+def test_a_programs_dd_whose_data_is_not_carried_is_listed_and_refused_by_name(tmp_path, operand):
+    jcl = f"//J JOB 1\n//S1 EXEC PGM=POSTIT\n//INFILE DD *,{operand}\nB\n/*\n//BARE DD *\n/*\n"
+    got = _dds(tmp_path, jcl)
+    assert 'Dd.unbindable("INFILE", "an in-stream DD coded with an operand besides DLM=' in got
+    assert 'Dd.instream("INFILE"' not in got and 'Dd.instream("BARE", "")' in got
+    (tmp_path / "ir").mkdir()
+    ir, _ = _forge(tmp_path / "ir", jcl)
+    assert {d["dd"]: d.get("not_kept") for d in ir.job_sysin()} == {"INFILE": True, "BARE": None}
+
+
+def test_an_iebgener_copy_of_data_that_is_not_carried_is_still_refused(tmp_path):
+    jcl = "//J JOB 1\n//S1 EXEC PGM=IEBGENER\n//SYSUT1 DD *,LRECL=100\nB\n/*\n//SYSUT2 DD DSN=A.OUT,DISP=(NEW,CATLG)\n"
+    ir, forge = _forge(tmp_path, jcl + "//SYSIN DD DUMMY\n")
+    assert [d["not_kept"] for d in ir.job_sysin() if d["dd"] == "SYSUT1"] == [True]
+    (job,) = forge.jobs
+    assert "its SYSUT1 is not a dataset" in job.steps[0].refused and not forge.card_datasets

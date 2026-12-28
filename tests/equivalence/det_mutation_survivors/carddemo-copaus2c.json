@@ -633,11 +633,14 @@
    "line": 504,
    "before": "Cobol.move(d.getPaTransactionAmt() == null ? BigDecimal.ZERO : new BigDecimal(d.getPaTransactionAmt().toString()), Field.packed(s, base + 94, 12, 2, true), CS);",
    "after": "Cobol.move(d.getPaTransactionAmt() == null ? BigDecimal.ZERO : new BigDecimal(d.getPaTransactionAmt().toString()), Field.packed(s, base + 94, 13, 2, true), CS);",
-   "verdict": "harness-gap",
-   "reason": "a typed caller passing PA-APPROVED-AMT with 11 integer digits keeps the high digit in the pad nibble under the mutant and gets it back in the DTO; a numeric DTO value wider than its PIC cannot be given to the proof",
+   "verdict": "undefined-by-ibm",
+   "reason": "The mutant narrows the packed MOVE of PA-TRANSACTION-AMT from S9(10)V99 by one integer digit, which on 7 packed bytes lets the 13th nibble through. Only a DTO amount wider than the PICTURE (11234567890.12) reaches it: the COBOL record holds 1234567890.12, the unmutated port matches it and the mutant does not (survivor_attack try, dto_raw, killed). Over-long input, evidence policy 7.",
+   "undefined": {
+    "item": "PA-TRANSACTION-AMT",
+    "input": "dto_raw PA-TRANSACTION-AMT \"11234567890.12\" (PIC S9(10)V99 COMP-3) on a copy of the dto_entry scenario dto-new-fraud-full-width"
+   },
    "tried": [
-    "dto-long-tails",
-    "dto-no-fraud-report-date"
+    "dto-amount-over-wide"
    ]
   },
   {

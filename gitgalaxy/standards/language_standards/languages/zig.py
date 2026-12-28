@@ -256,8 +256,10 @@ DEFINITION: dict[str, Any] = {
         "macros": None,
         # 35. pointers: Memory Map. Explicit pointer tracking.
         # #12132: address-of (`&x`, `&.{}`; zig fmt spaces the binary `a & b`) and a pointer behind `?`, `!` or `[]`.
+        # #11125: a `*` glued to its type (`*@This()`, `**T`, `?*?T`, a `|*x|` capture) and `[*]` / `[*:0]` / `[*c]`.
         "pointers": re.compile(
-            r"(?<=[=\s,(?!\]])\*(?:const\s+|volatile\s+|allowzero[ \t]+)?[a-zA-Z_]\w*|\[\*c?\][a-zA-Z_]\w*|\.\*"
+            r"(?<=[=\s,(?!\]*|])\*(?:const\s+|volatile\s+|allowzero[ \t]+)?(?=\*{0,3}[a-zA-Z_@?\[(])(?:[a-zA-Z_]\w*)?"
+            r"|\[\*(?:c|:[\w.]{1,64})?\]|\.\*"
             r"|(?<![\w)\]}&?])&(?=[\w@.\[(])"
         ),
         # 36. memory_alloc: Manual Memory Management. Allocators bypassing the GC.

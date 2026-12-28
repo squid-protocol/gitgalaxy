@@ -219,7 +219,8 @@ DEFINITION: dict[str, Any] = {
         ),
         "dependency_injection": None,  # #12132: a `concept` constrains a type (class_start reads it). Stated absence.
         "macros": re.compile(r"^[ \t]*(?:template|macro)\b|\bstatic:|\bquote[ \t]+do\b", re.M),
-        "pointers": re.compile(r"\b(?:ptr|addr|unsafeAddr|pointer|cstring|ref)\b"),
+        # #11125: `ref` is a traced, safe reference, not a raw address; `p[]` dereferences one or the other.
+        "pointers": re.compile(r"\b(?:ptr|addr|unsafeAddr|pointer|cstring)\b|(?<=[\w)\]])\[\]"),
         "memory_alloc": re.compile(
             r"\b(?:alloc|alloc0|allocShared|allocShared0|createShared|realloc|reallocShared|newSeq|newSeqOfCap|newString"
             r"|newStringOfCap|newSeqUninitialized|GC_fullCollect|GC_disable|GC_enable|GC_ref|GC_unref)\b"

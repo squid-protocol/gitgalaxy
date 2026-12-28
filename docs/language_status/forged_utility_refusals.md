@@ -13,7 +13,7 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 | estate | utility steps | run | refused |
 |---|---:|---:|---:|
 | CardDemo | 87 | 78 | 9 |
-| CBSA | 93 | 2 | 91 |
+| CBSA | 93 | 11 | 82 |
 | GenApp | 42 | 11 | 31 |
 | zECS | 32 | 25 | 7 |
 | DBB MortgageApplication | 0 | 0 | 0 |
@@ -30,8 +30,10 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 | CardDemo | IEBGENER | 3 | copies in-stream data, and its SYSUT2 is not one plain named data set |
 | CardDemo | SORT | 5 | runs (lowered or modelled) |
 | CBSA | IDCAMS | 2 | runs (lowered or modelled) |
-| CBSA | IEBGENER | 90 | uses INCLUDE MEMBER=DEFAULT, whose statements are not applied to the forged job |
-| CBSA | IEBGENER | 1 | copies in-stream data, and its SYSUT2 is not one plain named data set |
+| CBSA | IEBGENER | 44 | COND or IF names None.COBOL, which is not a unique stepname: the JCL Reference (EXEC name field) says results might be unpredictable |
+| CBSA | IEBGENER | 30 | copies in-stream data, and its SYSUT2 is not one plain named data set |
+| CBSA | IEBGENER | 9 | runs (lowered or modelled) |
+| CBSA | IEBGENER | 8 | the JOB statement codes TYPRUN=SCAN, and the generated job always runs its steps (SCAN checks the JCL and runs nothing; HOLD and JCLHOLD delay the job) |
 | GenApp | IDCAMS | 10 | runs (lowered or modelled) |
 | GenApp | IEBGENER | 31 | leaves the symbol &X unsubstituted in STEP |
 | GenApp | IEBGENER | 1 | runs (lowered or modelled) |
@@ -44,8 +46,9 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 
 | steps | reason |
 |---:|---|
-| 90 | uses INCLUDE MEMBER=DEFAULT, whose statements are not applied to the forged job |
+| 44 | COND or IF names None.COBOL, which is not a unique stepname: the JCL Reference (EXEC name field) says results might be unpredictable |
+| 37 | copies in-stream data, and its SYSUT2 is not one plain named data set |
 | 36 | leaves the symbol &X unsubstituted in STEP |
-| 8 | copies in-stream data, and its SYSUT2 is not one plain named data set |
+| 8 | the JOB statement codes TYPRUN=SCAN, and the generated job always runs its steps (SCAN checks the JCL and runs nothing; HOLD and JCLHOLD delay the job) |
 | 3 | its SYSIN is a dataset of control statements (not read) |
 | 1 | uses the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of), which the IDCAMS model refuses (the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of)) |

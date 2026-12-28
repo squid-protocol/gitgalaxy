@@ -999,6 +999,14 @@ _KT_BODY_OPEN = re.compile(
 _KT_CLASS_OPEN = re.compile(
     r"\b(?:class|interface|object)[ \t]++(?:" + _IDENT + r"+[ \t]*+)?(?:<[^()]{0,200}>)?[^{;\n]{0,300}\{"
 )
+_KT_CLASS_NAME = re.compile(r"\b(?:class|interface|object)[ \t]++(?P<n>" + _IDENT + r")")
+# after a class name: type parameters and `private constructor` before the primary constructor's `(`
+_KT_CTOR_OPEN = re.compile(
+    r"(?:[ \t]*+<[^(){};\n]{0,200}>)?(?:[ \t]++(?:private|internal|protected|public))?(?:[ \t]++constructor)?[ \t]*+\("
+)
+# the body's `{`, after an optional supertype list on the same or following lines
+_KT_BODY_BRACE = re.compile(r"[ \t]*+(?::[^{};=]{0,300})?\{")
+_KT_CLASS_HEAD = re.compile(r"\bclass[ \t]++" + _IDENT + r"[ \t]*+\([^()]{0,600}\)")
 _KT_COLLECTIONS = (
     r"(?:List|MutableList|Set|MutableSet|Collection|MutableCollection|Iterable|MutableIterable|Sequence|Array)"
 )
@@ -1211,6 +1219,47 @@ def kotlin_enclosing_field_text(file_or_index: str | KotlinFileIndex, unit_start
     res = "".join(segment)
     idx._scope_cache[b_open] = res
     return res
+
+
+def kotlin_class_field_types(index: KotlinFileIndex) -> dict[str, dict[str, str]]:
+    """#11127: class name -> property -> written type, from the primary constructor's `val` / `var` parameters and
+    the body's own properties (`val db: Db`, `val db = Db()`); a name declared twice in the file is left out."""
+    text = index.blanked
+    closes = _brace_closes(text)
+    out: dict[str, dict[str, str]] = {}
+    repeated: set[str] = set()
+    for m in _KT_CLASS_NAME.finditer(text):
+        name, pos = m.group("n"), m.end()
+        head = _KT_CTOR_OPEN.match(text, pos)
+        ctor = ""
+        if head is not None:
+            end = _close_paren(text, head.end() - 1)
+            if end > 0:
+                ctor, pos = text[head.end() : end - 1], end
+        body = ""
+        opened = _KT_BODY_BRACE.match(text, pos)
+        if opened is not None and (end := closes.get(opened.end() - 1, -1)) > 0:
+            chars = list(text[opened.end() : end - 1])
+            depth = 0
+            for k, ch in enumerate(chars):
+                depth -= ch == "}"
+                if depth > 0 and ch != "\n":
+                    chars[k] = " "
+                depth += ch == "{"
+            body = _KT_CLASS_HEAD.sub(" ", "".join(chars))
+        fields: dict[str, str | None] = {}
+        for part in (ctor, body):
+            for p in _KT_PROPERTY.finditer(part):
+                _note(fields, p.group("n"), p.group("t"))
+        for v in _KT_VAL.finditer(body):
+            init = _initializer(body, v.end()).strip()
+            made = _KT_CTOR.match(init)
+            if made is not None and _closes_at_end(init, made.end() - 1):
+                _note(fields, v.group("n"), made.group("t"))
+        if name in out:
+            repeated.add(name)
+        out[name] = {n: t for n, t in fields.items() if t}
+    return {n: f for n, f in out.items() if f and n not in repeated}
 
 
 def _qual_outer_inner(raw_t: str) -> str:

@@ -1492,7 +1492,7 @@ class OracleA(TreeSitterOracle):
             if lang in ("csharp", "kotlin", "scala"):
                 for token in fots._freeze_sites(lang, node):
                     add("freeze", token)
-            if lang in ("csharp", "swift"):
+            if lang in ("csharp", "kotlin", "swift"):
                 for token in fots._pointer_sites(lang, node):
                     add("pointer", token)
             if lang == "csharp":

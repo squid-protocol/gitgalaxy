@@ -2245,6 +2245,16 @@
     "recall": 0.993,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 246,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
+   },
    "regex_execution": {
     "corpus": "okhttp",
     "functions": 7035,
@@ -2417,6 +2427,16 @@
     "precision": 0.968,
     "recall": 1.0,
     "status": "ok"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 741,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    },
    "regex_execution": {
     "corpus": "language-crucible v1.9.0",
@@ -2811,6 +2831,16 @@
     "precision": 0.993,
     "recall": 1.0,
     "status": "ok"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1722,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    },
    "regex_execution": {
     "corpus": "language-crucible v1.9.0",
@@ -3489,6 +3519,16 @@
     "precision": 1.0,
     "recall": 0.955,
     "status": "ok"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 444,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    },
    "regex_execution": {
     "corpus": "language-crucible v1.9.0",
@@ -12854,7 +12894,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "@Slf4j",
+    "keyword": "log.info",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

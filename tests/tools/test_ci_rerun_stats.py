@@ -34,6 +34,10 @@ CASES = [
     ([_job("p", "failure", steps=[("Download the history", "failure")])], "artifact_missing"),
     ([_job("p", "failure", steps=[("Full-corpus differential and answer-key tests", "failure")])], "test_failure"),
     ([_job("p", "failure", steps=[("Run pytest", "failure")])], "test_failure"),
+    ([_job("tested-tree", "failure", steps=[("Checkout the gate script", "failure")])], "network"),  # #12364
+    ([_job("shard 1/2", "failure", steps=[("Fetch the pinned mainframe corpora", "failure")])], "network"),  # #12360
+    ([_job("p", "failure", steps=[("Fetch and scan the baseline's ports", "failure")])], "other"),
+    ([_job("p", "failure", steps=[("Check outputs", "failure")])], "other"),
     ([_job("det", "success")], "none"),
     ([], "none"),
 ]

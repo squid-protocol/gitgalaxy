@@ -522,3 +522,83 @@ class App {
     }
 }
 '''
+
+[[case]]
+id = "CALL-KT-025"
+kind = "call"
+title = "a method on a field of the own field (this.db.users.save)"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:add -> Repo.kt:save"]
+[case.files]
+"S.kt" = "class S(private val db: Db) {\n    fun add(u: String) {\n        this.db.users.save(u)\n    }\n}\n"
+"Db.kt" = "class Db {\n    val users: Repo = Repo()\n}\n"
+"Repo.kt" = "class Repo {\n    fun save(u: String) {}\n}\n"
+"Other.kt" = "class Other {\n    fun save(u: String) {}\n}\n"
+
+[[case]]
+id = "CALL-KT-026"
+kind = "call"
+title = "the same chain from a parameter or a bare property"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:add -> Repo.kt:save", "S.kt:put -> Repo.kt:save"]
+[case.files]
+"S.kt" = "class S(private val db: Db) {\n    fun add(d: Db, u: String) {\n        d.users.save(u)\n    }\n    fun put(u: String) {\n        db.users.save(u)\n    }\n}\n"
+"Db.kt" = "class Db {\n    val users: Repo = Repo()\n}\n"
+"Repo.kt" = "class Repo {\n    fun save(u: String) {}\n}\n"
+"Other.kt" = "class Other {\n    fun save(u: String) {}\n}\n"
+
+[[case]]
+id = "CALL-KT-027"
+kind = "call"
+title = "a chain through primary-constructor properties of a multi-line, body-less class"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:add -> Repo.kt:save"]
+[case.files]
+"S.kt" = "class S(private val db: Db) {\n    fun add(u: String) {\n        this.db.users.save(u)\n    }\n}\n"
+"Db.kt" = "data class Db(\n    val id: Int,\n    val users: Repo,\n)\n"
+"Repo.kt" = "class Repo {\n    fun save(u: String) {}\n}\n"
+"Other.kt" = "class Other {\n    fun save(u: String) {}\n}\n"
+
+[[case]]
+id = "CALL-KT-028"
+kind = "call"
+title = "a chain through an inherited, nullable field"
+shape = "call:selector+in-method+nullsafe"
+status = "supported"
+expect = ["S.kt:add -> Repo.kt:save"]
+[case.files]
+"S.kt" = "class S(private val db: Db?) {\n    fun add(u: String) {\n        this.db?.users?.save(u)\n    }\n}\n"
+"Db.kt" = "class Db : Base()\n"
+"Repo.kt" = "class Repo {\n    fun save(u: String) {}\n}\n"
+"Other.kt" = "class Other {\n    fun save(u: String) {}\n}\n"
+"Base.kt" = "open class Base {\n    var users: Repo? = null\n}\n"
+
+[[case]]
+id = "CALL-KT-029"
+kind = "call"
+title = "a chain three properties deep"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["S.kt:add -> Repo.kt:save"]
+[case.files]
+"S.kt" = "class S(private val db: Db) {\n    fun add(u: String) {\n        this.db.store.users.save(u)\n    }\n}\n"
+"Db.kt" = "class Db {\n    val store = Store()\n}\n"
+"Repo.kt" = "class Repo {\n    fun save(u: String) {}\n}\n"
+"Other.kt" = "class Other {\n    fun save(u: String) {}\n}\n"
+"Store.kt" = "class Store {\n    val users = Repo()\n}\n"
+
+[[case]]
+id = "CALL-KT-030"
+kind = "call"
+title = "a property typed as a library class draws no edge"
+shape = "call:selector+in-method"
+status = "supported"
+expect = []
+[case.files]
+"S.kt" = "class S(private val db: Db) {\n    fun add(u: String) {\n        this.db.users.save(u)\n    }\n}\n"
+"Db.kt" = "import org.lib.Store\n\nclass Db {\n    val users: Store = Store()\n}\n"
+"Repo.kt" = "class Repo {\n    fun save(u: String) {}\n}\n"
+"Other.kt" = "class Other {\n    fun save(u: String) {}\n}\n"

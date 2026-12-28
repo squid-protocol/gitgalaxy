@@ -641,6 +641,39 @@ def test_a_failed_docker_run_is_retried_once_on_a_fresh_container(monkeypatch): 
     assert starts == [False, True]
 
 
+@pytest.mark.parametrize(("failures", "comes_up"), [(2, True), (99, False)])
+def test_a_db2_port_held_by_another_process_is_waited_for(monkeypatch, failures, comes_up):  # #12360
+    import equivalence_db2 as d
+
+    calls, left = [], [failures]
+
+    def docker(*args, **kw):
+        calls.append(args[0])
+        if args[0] == "run" and left[0]:
+            left[0] -= 1
+            raise RuntimeError("docker run -d: failed to bind host port 127.0.0.1:50000/tcp: address already in use")
+        return ""
+
+    monkeypatch.setattr(d, "_docker", docker)
+    monkeypatch.setattr(d.time, "sleep", lambda s: None)
+    if comes_up:
+        d._run_container()
+        assert [c for c in calls if c in ("run", "rm")] == ["run", "rm", "run", "rm", "run"]
+    else:
+        with pytest.raises(RuntimeError, match="already in use"):
+            d._run_container()
+        assert calls.count("run") == d.PORT_WAITS + 1
+
+
+def test_a_docker_run_that_fails_for_another_reason_is_not_waited_for(monkeypatch):  # #12360
+    import equivalence_db2 as d
+
+    monkeypatch.setattr(d, "_docker", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no such image")))
+    monkeypatch.setattr(d.time, "sleep", lambda s: pytest.fail("waited"))
+    with pytest.raises(RuntimeError, match="no such image"):
+        d._run_container()
+
+
 def test_an_image_pull_failure_is_not_retried_here(monkeypatch):  # #5604: pull_image has its own 4 attempts
     import equivalence_db2 as d
 

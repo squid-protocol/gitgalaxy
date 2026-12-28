@@ -609,9 +609,8 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(
-            r"\b(log|logger|LOGGER|LoggerFactory)\.(?:info|error|warn|warning|debug|trace)\b|@Slf4j|@Log4j2|@Log"
-        ),
+        # #12194 (ruling 2026-12-27): logger annotations (`@Slf4j`, `@Log4j2`, `@Log`) record nothing.
+        "telemetry": re.compile(r"\b(log|logger|LOGGER|LoggerFactory)\.(?:info|error|warn|warning|debug|trace)\b"),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         # BUG FIX: `\.printStackTrace\(\)` ends on `)` (non-word), so
         # the shared trailing \b could never fire. Never matched.

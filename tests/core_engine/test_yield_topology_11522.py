@@ -87,6 +87,151 @@ def test_csharp_cpp_rust_scoped_guards() -> None:
     assert res_rust["locked_calls"] == ["critical"]
 
 
+# ---------------------------------------------------------------------------
+# 1b. Guarded-block spellings (#12324): every spelling is scoped or fails safe, never non_acquiring
+# ---------------------------------------------------------------------------
+
+_SLEEP = ["Sleep", "Get", "get"]
+
+
+@pytest.mark.parametrize(
+    ("lang", "code", "mechanism"),
+    [
+        ("csharp", "void F()\n{\n  lock (_gate)\n  {\n    Thread.Sleep(5);\n  }\n}", "lock_block"),
+        ("csharp", "void F()\n{\n  lock (_gate) Thread.Sleep(5);\n}", "lock_block"),
+        ("csharp", "void F()\n{\n  lock (_gate)\n    Thread.Sleep(5);\n}", "lock_block"),
+        ("csharp", "void F()\n{\n  lock (Get(1)) {\n    Thread.Sleep(5);\n  }\n}", "lock_block"),
+        ("java", "void f() {\n  synchronized (g)\n  {\n    Thread.sleep(5);\n  }\n}", "synchronized_block"),
+        ("kotlin", "fun f() {\n  synchronized(g)\n  {\n    Thread.sleep(5)\n  }\n}", "synchronized_block"),
+        ("java", "void f() {\n  synchronized (get()) {\n    Thread.sleep(5);\n  }\n}", "synchronized_block"),
+        ("scala", "def f(): Unit = {\n  g.synchronized {\n    Thread.sleep(5)\n  }\n}", "synchronized_block"),
+        ("kotlin", "fun f() {\n  g.withLock {\n    Thread.sleep(5)\n  }\n}", "lock_lambda"),
+        ("kotlin", "fun f() {\n  rw.read {\n    Thread.sleep(5)\n  }\n}", "lock_lambda"),
+        ("csharp", "void F() { lock (g) if (x) { a(); } else { Thread.Sleep(5); } }", "lock_block"),
+        ("csharp", "void F() { lock (g) try { a(); } finally { Thread.Sleep(5); } }", "lock_block"),
+        ("java", "synchronized void f() { Thread.sleep(5); synchronized (b) { a(); } }", "synchronized_method"),
+        ("python", "def f():\n    with self._lock: time.sleep(5)", "with_guard"),
+        (
+            "python",
+            "def f():\n    with (\n        self.get_lock(k),\n        b,\n    ):\n        time.sleep(5)",
+            "with_guard",
+        ),
+    ],
+    ids=[
+        "cs_next_line_brace",
+        "cs_braceless",
+        "cs_braceless_next_line",
+        "cs_nested_parens",
+        "java_next_line_brace",
+        "kotlin_next_line_brace",
+        "java_nested_parens",
+        "scala_dot_synchronized",
+        "kotlin_withlock",
+        "kotlin_rw_read",
+        "cs_braceless_else",
+        "cs_braceless_finally",
+        "java_sync_method_inner_block",
+        "py_one_line",
+        "py_multiline_nested",
+    ],
+)
+def test_guarded_block_spellings_are_scoped_with_hazard(lang: str, code: str, mechanism: str) -> None:
+    res = analyze_lock_scope(lang, code, ["Sleep"])
+    assert res["confidence"] == "scoped"
+    assert res["mechanism"] == mechanism
+    assert res["direct_hazards"] == ["sleep"]
+
+
+def test_guarded_region_excludes_code_outside_the_lock() -> None:
+    code = "void F()\n{\n  before();\n  lock (_gate)\n  {\n    inside();\n  }\n  after();\n}"
+    res = analyze_lock_scope("csharp", code, ["before", "inside", "after"])
+    assert res["locked_calls"] == ["inside"]
+    braceless = "void F()\n{\n  before();\n  lock (_gate) inside();\n  after();\n}"
+    assert analyze_lock_scope("csharp", braceless, ["before", "inside", "after"])["locked_calls"] == ["inside"]
+
+
+@pytest.mark.parametrize(
+    ("lang", "code"),
+    [
+        ("csharp", "void F() { lock (a(b) { work(); } }"),  # unbalanced guard expression
+        ("csharp", "void F() { lock (g) work()"),  # embedded statement never terminated
+        ("java", "void f() { synchronized (g { work(); } }"),
+        ("scala", "def f() = { g.synchronized(work()); other() }"),  # by-name argument, no block
+        ("java", "void f() { synchronized (b) { a(); } l.lock(); work(); l.unlock(); }"),  # second, explicit lock
+        ("python", "def f():\n    with (self._lock\n        work()"),  # header never closed
+    ],
+    ids=["cs_unbalanced", "cs_unterminated", "java_unbalanced", "scala_by_name", "java_second_lock", "py_unclosed"],
+)
+def test_unscopable_lock_keyword_fails_safe_to_unresolved(lang: str, code: str) -> None:
+    res = analyze_lock_scope(lang, code, ["work"])
+    assert res["confidence"] == "unresolved"
+    assert res["locked_calls"] is None
+
+
+def test_one_unscopable_lock_makes_the_whole_function_unresolved() -> None:
+    code = "void F() { lock (a) { x(); } lock (b( { y(); } }"
+    assert analyze_lock_scope("csharp", code, ["x", "y"])["confidence"] == "unresolved"
+
+
+def test_synchronized_modifier_alone_is_not_unresolved() -> None:
+    code = "public synchronized void flush()\n{\n    writeAll();\n}\n"
+    res = analyze_lock_scope("java", code, ["writeAll"])
+    assert res["confidence"] == "scoped"
+    assert res["mechanism"] == "synchronized_method"
+
+
+@pytest.mark.parametrize(
+    ("lang", "code", "confidence"),
+    [
+        ("python", "def f():\n    with a, \\\n         self._lock:\n        time.sleep(1)", "scoped"),
+        (
+            "python",
+            "def f():\n    with (\n        self._lock,\n        other,\n    ):\n        time.sleep(1)",
+            "scoped",
+        ),
+        ("python", "def f():\n    async with self.sem:\n        await asyncio.sleep(1)", "scoped"),
+        ("python", "def f():\n    with self._cond:\n        time.sleep(1)", "scoped"),
+        ("cpp", "void f(){ absl::MutexLock l(&mu); sleep(1); }", "scoped"),
+        (
+            "csharp",
+            "async Task F(){ await _sem.WaitAsync(); try { Thread.Sleep(1);} finally { _sem.Release(); } }",
+            "unresolved",
+        ),
+        ("c", "void f(){ spin_lock(&l); msleep(1); spin_unlock(&l); }", "paired_linear"),
+        ("c", "void f(){ mutex_lock(&m); msleep(1); mutex_unlock(&m); }", "paired_linear"),
+        ("c", "void f(){ g_mutex_lock(&m); sleep(1); g_mutex_unlock(&m); }", "paired_linear"),
+        ("swift", "func f(){ objc_sync_enter(o); sleep(1); objc_sync_exit(o) }", "paired_linear"),
+        ("php", "function f(){ $m->lock(); sleep(1); $m->unlock(); }", "paired_linear"),
+        ("lua", "function f() mutex:lock() sleep(1) mutex:unlock() end", "paired_linear"),
+        ("objective-c", "- (void)f { @synchronized(self)\n{ sleep(1); } }", "unresolved"),
+        ("ruby", "def f\n  @m.synchronize do\n    sleep 1\n  end\nend", "unresolved"),
+        ("swift", "func f(){ lock.withLock { sleep(1) } }", "unresolved"),
+        ("swift", "func f(){ q.sync { sleep(1) } }", "unresolved"),
+        ("dart", "Future f() async { await lock.synchronized(() async { sleep(1); }); }", "unresolved"),
+        ("perl", "sub f { lock($x); sleep 1; }", "unresolved"),
+    ],
+    ids=lambda v: v if isinstance(v, str) and len(v) < 14 else None,
+)
+def test_lock_spellings_across_languages_never_non_acquiring(lang: str, code: str, confidence: str) -> None:
+    """Sweep for #12324: a construct that takes a lock is scoped, paired or unresolved, not a declaration."""
+    res = analyze_lock_scope(lang, code, ["sleep"])
+    assert res["confidence"] == confidence, res
+    if "sleep(" in code.lower():
+        assert "sleep" in res["direct_hazards"]
+
+
+def test_lock_declaration_alone_stays_non_acquiring() -> None:
+    assert analyze_lock_scope("zig", "pub inline fn lock(_: @This()) void {}", [])["confidence"] == "non_acquiring"
+    timer = "def f():\n    with seconds_timer():\n        time.sleep(1)"
+    assert analyze_lock_scope("python", timer, [])["confidence"] == "non_acquiring"
+    assert analyze_lock_scope("python", "def __init__(self):\n    self._lock = threading.Lock()", [])["confidence"] == (
+        "non_acquiring"
+    )
+    assert analyze_lock_scope("csharp", "void F() { private readonly object _gate = new(); }", [])["confidence"] == (
+        "non_acquiring"
+    )
+
+
 def test_paired_linear_vs_unresolved_branching_lock() -> None:
     linear_code = "void f() {\n    pre();\n    mu.lock();\n    critical();\n    mu.unlock();\n    post();\n}\n"
     res_lin = analyze_lock_scope("cpp", linear_code, ["pre", "critical", "post"])
@@ -405,8 +550,10 @@ def test_end_to_end_scan_persists_yield_topology_db_and_audit(tmp_path: Path, mo
         ("java", "synchronized\x00" * 15000),
         ("python", "with\t" + "\t" * 55000),
         ("rust", "_lock(let\tl=" * 15000 + "_lock("),
+        ("python", "a\nwith(\n" * 16000),
+        ("python", "with\t\\\n" * 20000),
     ],
-    ids=["cs_lock", "go_lock", "java_sync_block", "java_sync_method", "py_with", "rust_guard"],
+    ids=["cs_lock", "go_lock", "java_sync_block", "java_sync_method", "py_with", "rust_guard", "py_paren", "py_slash"],
 )
 def test_lock_scope_patterns_are_linear_on_recheck_attack_strings(lang: str, hostile: str) -> None:
     """The attack strings recheck found for the first, quadratic versions of these patterns."""

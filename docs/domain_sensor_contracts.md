@@ -314,7 +314,8 @@ family addition that widens the archetype vector, unlike #3004's dormant-slot ac
   2. Creating a metric instrument does not count; only recording to it does.
   3. An "is debug on?" check does not count: `isDebugEnabled`, `log_enabled!`, `tracing::enabled!`.
   4. A standard-library log writer counts: go `log.Printf` is not a bare print.
-- **Applied so far**: java, kotlin, c, cpp, go and rust. The other languages have not been checked against these four.
+- **Applied so far**: java, kotlin, c, cpp, go, rust, csharp, scala, groovy, yacc, php and swift. The other languages
+  have not been checked against these four.
 - **Reading used**: a tracing attribute that opens a span (rust `#[instrument]`) records a trace and still counts;
   ruling 1 is about logger setup.
 - **Known limit**: an instrument held in a variable is known by its name (`requestCounter.increment()`), so one named

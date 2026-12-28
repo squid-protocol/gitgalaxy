@@ -533,8 +533,42 @@ language-crucible v1.9.0.
 - **Java open:** a statically imported `ADDRESS`, `Unsafe.copyMemory` / `setMemory` / `getInt(address)`, and
   `segment.address()` without a named address type.
 
+## `pointers`: Kotlin and Ruby (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Kotlin | the cinterop address types (`CPointer`, `COpaquePointer`, `CPointed`, `CFunction`, `CValuesRef`, the `...PointerVar` types, `CArrayPointer`, `NativePtr`), `toCPointer`, `staticCFunction`, `.ptr`, `.pointed`, `.addressOf(...)`, and Java's FFM / `Unsafe` address names | `no-instances` |
+| Ruby | `FFI::Pointer`, `AutoPointer`, `Function`; `Fiddle::Pointer`, `Function`, `TYPE_VOIDP`; `:pointer` in a signature or layout; `read_` / `write_` / `get_` / `put_pointer` and the `_array_of_` forms | `no-instances` |
+
+- **Kotlin (fixed):** `CValue`, a struct passed by value, counted. `.ptr`, `.pointed`, `addressOf`, `staticCFunction` and the
+  FFM names were missed.
+- **Ruby (fixed):** only the three type names counted. `:pointer` signatures, pointer reads and writes, `FFI::Function` and
+  `TYPE_VOIDP` were missed.
+- **Kotlin open:** an `import ... as` alias, and `objc` interop pointer types (`ObjCObjectVar`).
+- **Ruby open:** a signature symbol that opens a paren-less call (`callback :cb, ...` with the pointer on a later,
+  comma-less line), and a pointer read without a receiver. The rule cannot see the call, so a `:pointer` after a comma in
+  `attr_accessor` counts there and not in the reader.
 - Objective-C and the other languages have a `pointers` rule and no cell yet. Objective-C needs a ruling first: `NSString *s` is pointer
   syntax for an ARC-managed reference.
+
+## `pointers`: Lua and PHP (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Lua | LuaJIT's `ffi.cast`, `new`, `string`, `copy`, `fill`, `addressof` | `no-instances` |
+| PHP | `FFI::cast`, `addr`, `string`, `memcpy`, `memset`, `memcmp`; `cast` / `addr` on `$ffi` or `$this->ffi` | `no-instances` |
+
+- **Lua (fixed):** `ffi.cdef`, `typeof`, `sizeof`, `alignof` and `offsetof` counted, which take or follow no address.
+  `ffi.addressof` was missed.
+- **PHP (fixed):** `FFI::new` (`memory_alloc`'s, counted there) and `FFI::scope` (loads bindings) counted. `FFI::string`,
+  the `mem*` calls and the instance `cast` / `addr` were missed.
+- **Lua open:** `ffi.new` of a plain value type counts, because Lua's `memory_alloc` does not count `ffi.new`; an aliased
+  module (`local C = require("ffi")`), calls through a localised `local cast = ffi.cast` (one site, at the binding) and `ffi.gc`.
+- **PHP open:** an FFI object under another name, `FFI\CData` type hints, `FFI::isNull`, and class names in another case.
 
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 

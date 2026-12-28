@@ -25,7 +25,7 @@
     "tests/equivalence/carddemo-cbpaup0c/**"
    ],
    "files": 1,
-   "sha256": "620b714db257655a123b4e9d7a71f63a8f83f34998d8a20300ef8d3c5f167ab8"
+   "sha256": "1770e60fbe22876f598a32c308ca1702c852289ae6a8a7d5851c315a25c4ee35"
   },
   "harness": {
    "paths": [
@@ -58,7 +58,7 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "968ea00ac35928d2235f6fc8dee64e38f5b102d2d536505dd3e6c5bd3e30ca95",
+   "sha256": "603d6e4092fcd32b5dc2f886dd0ab3e1dfad8cc9f531e61dc16a41a6d78cd465",
    "components": {
     "harness:core": "b0dda7f70be20b1159c8f1c96833111bc1e1c2e3aedef8e44755342f32458c6d",
     "harness:ims": "420b91439ce72d0c63561b916e3b39d684a3fc9058dc1899aa66973bf9935be1"
@@ -78,7 +78,7 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 62,
-   "sha256": "286f8acbe16b271b8e0b131d1d4beb35ab823844c34cb1a96a12dcbda27c0827",
+   "sha256": "75ec968fc9614c6fe81660ca4eccede2b424e3d5710e44299cba1e5b18d54e85",
    "components": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:file-io": "0ecd446034a89fc019cfe1c19c84014766059179c1628f2b3a5f6a98c85a332e",
@@ -91,7 +91,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 202,
-   "sha256": "6589469830212d4581719369a1c0b8a19479fb988dc31f41c7f4cd9dd6b6595c",
+   "sha256": "578aef767dd6a4308dedcc455d83a794b439ac2c36d919052c1dc3937add9630",
    "components": {
     "generator:cobolrt/Accept.java": "4bc260fc6386c11e4654cc76eb67a87ca1fad76647373d1e75484ed61b6a0cf3",
     "generator:cobolrt/Cobol.java": "a3c022002f9f2958fcf015b258bbb31e2c1a82fca77788e9535692d9fc4bad24",
@@ -113,7 +113,7 @@
     "generator:cobolrt/dli/DetDli.java": "797deccca8b0eb1f6af6a5f62ad6ef09af6ae09968944647c52b8dd0dec4ac8f",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "a1de328e61ea586cde3a0c1e56342dccd7700d8f76343bc6d1c98ace4df30a76",
+    "generator:core": "e2dd41073cdf7091f436a39bb5c72d34c6b5ae676eae28cab2f332542ab6cd0b",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
@@ -212,13 +212,13 @@
     "RT-NUM-TRUNC-BINARY": "57936d569af009ba80280fbca7744e92ceb6589c56952fcbe5b04511e8adaf22"
    }
   },
-  "digest": "d536eef99d9ffe32866a1d96b7d159536ac84fb9e9a786bb0ea69cefb1d6abca"
+  "digest": "c8b929d958af7d1c1635bb20049037c99e078583c1180a0e3feee31ce14283fc"
  },
  "proof": {
-  "at": "2026-12-28T06:38:05Z",
+  "at": "2026-12-28T13:30:20Z",
   "verdict": "proven",
-  "runs": 21,
-  "fault_runs": 20,
+  "runs": 24,
+  "fault_runs": 23,
   "environments": null,
   "outputs": {
    "IMS DBPAUTP0": {
@@ -230,8 +230,8 @@
   "sysout_compared": true,
   "attributes_compared": null,
   "java_failed": false,
-  "harness_commit": "0b111ccf050ddaffc53abe47b181cd4328264546+uncommitted",
-  "inputs_digest": "d536eef99d9ffe32866a1d96b7d159536ac84fb9e9a786bb0ea69cefb1d6abca"
+  "harness_commit": "d04b25cd04f8ffb5c2dc7c6940c16fc9cbd27b64+uncommitted",
+  "inputs_digest": "c8b929d958af7d1c1635bb20049037c99e078583c1180a0e3feee31ce14283fc"
  },
  "coverage": {
   "paragraphs": {
@@ -255,7 +255,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "d536eef99d9ffe32866a1d96b7d159536ac84fb9e9a786bb0ea69cefb1d6abca"
+  "inputs_digest": "c8b929d958af7d1c1635bb20049037c99e078583c1180a0e3feee31ce14283fc"
  },
  "reach": {
   "entry_points": [
@@ -414,7 +414,7 @@
    },
    {
     "path": "tests/equivalence/db2/ggsql.c",
-    "sha256": "82bfa8dcf8076e187b8144f261d2f01476c571710f94ae1429ef1a2dee9819a5"
+    "sha256": "216bbdf3a259f531f653e2d405ef61b1c4b12e3bf9a44fd0131a807e6f863e63"
    },
    {
     "path": "tests/equivalence/db2/ggsqlrun.c",
@@ -573,10 +573,10 @@
   "summary": "uses 5 rules; 2 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 5 uncalibrated",
   "total_rules": 5,
   "counts": {
-   "RT-CBL-COMPARE-FIGURATIVE": 40,
-   "RT-CBL-MOVE-SAME-ZONED-SHAPE": 42,
-   "RT-NUM-BINARY-BYTE-ORDER": 48443,
-   "RT-NUM-PACKED-SIGN": 9135,
+   "RT-CBL-COMPARE-FIGURATIVE": 46,
+   "RT-CBL-MOVE-SAME-ZONED-SHAPE": 48,
+   "RT-NUM-BINARY-BYTE-ORDER": 50737,
+   "RT-NUM-PACKED-SIGN": 9754,
    "RT-NUM-TRUNC-BINARY": 1
   },
   "by_status": {
@@ -594,7 +594,7 @@
   "rules": [
    {
     "id": "RT-CBL-COMPARE-FIGURATIVE",
-    "hits": 40,
+    "hits": 46,
     "family": "CBL",
     "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)",
     "status": "MATCHED",
@@ -602,7 +602,7 @@
    },
    {
     "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-    "hits": 42,
+    "hits": 48,
     "family": "CBL",
     "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite",
     "status": "DIFFERS",
@@ -610,7 +610,7 @@
    },
    {
     "id": "RT-NUM-BINARY-BYTE-ORDER",
-    "hits": 48443,
+    "hits": 50737,
     "family": "NUM",
     "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)",
     "status": "DIFFERS",
@@ -618,7 +618,7 @@
    },
    {
     "id": "RT-NUM-PACKED-SIGN",
-    "hits": 9135,
+    "hits": 9754,
     "family": "NUM",
     "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned",
     "status": "MATCHED",

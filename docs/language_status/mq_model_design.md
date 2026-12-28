@@ -53,6 +53,9 @@ This is the batch counterpart of W5. Modelled:
   (the case stops on both sides), not assumed.
 - `MQCC_WARNING` `MQRC_BACKED_OUT` (2003) and `MQRC_OUTCOME_PENDING` (2124) on MQCMIT: the model returns neither
   (no failing resource manager exists in it); a case that needs them is refused, listed in section 3.
+- **`CALL 'SRRCMIT'` / `CALL 'SRRBACK'`** (RRS, the pair a batch program linked with `CSQBRSTB` uses; #11508, register W11)
+  end the same local unit of work as MQCMIT / MQBACK, with no Hconn and no MQ event. Their one fullword return code, set to
+  0, is **assumed**. Under CICS they are a translation hole (`RRS_CALLS`, `gitgalaxy/standards/mq.py`).
 
 ### 2.3 MQ structures (the "MQ structures" of the level)
 Today's stand-ins are the version-1 layouts of MQOD, MQMD, MQGMO, MQPMO and the modelled constants (W1). To cover the
@@ -92,6 +95,7 @@ REFUSED by name (a translation hole or a stop on both sides; no model is built o
 | MQSUB / MQSUBRQ (other shapes) | Modelled (register W18): a z/OS batch, non-durable subscription to a managed queue and its retained publication. Durable, resumed, altered and unmanaged subscriptions, wildcards, selectors and CICS stop by name; the reason codes are tabled in W18. |
 | MQINQ / MQSET (other shapes) | Object attributes; the model answers only what the MQSA programs read: MQINQ of the modelled attributes (W13) and MQSET of selector 6 as a failed call (W6). Every other selector stops the run by name. |
 | Message handles and properties (MQCRTMH that succeeds, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Only a failing MQCRTMH is modelled: a StrucId other than `CMHO` is 2461 and Hmsg is left alone (batch; W6, W19). No burned program reaches a successful handle; the rest is refused by name. |
+| SRRCMIT / SRRBACK return codes other than 0; RRS units of work with another resource manager | Only the local MQ unit of work is modelled (register W11). Under CICS the calls are a translation hole. |
 | MQRC_BACKED_OUT / MQRC_OUTCOME_PENDING / mixed outcome from MQCMIT | Need a failing second resource manager; none modelled. |
 | Remote, alias, permanent dynamic and cluster queues (a model queue makes temporary dynamic queues, W3); ObjectQMgrName; client connections; shared handles; MQCNO handle-share and reconnect options; connection to a queue sharing group | W3 / W6 refusals extended to MQCONNX. |
 | Message grouping and segmentation beyond puts by MsgFlags (W16), MQGMO_CONVERT beyond the no-op (W7), report options, expiry, MAXDEPTH / MAXMSGL | Unchanged from W3 / W7. |
@@ -156,7 +160,7 @@ succeeding, is stated infeasible on the same inference.
 
 **Put-family cases (#11412).** MQSABKO (MQPUT under syncpoint, then MQBACK) and MQSADYN (the five MQI verb names held in data items, so
 every call is a dynamic `CALL`) run on the batch model and the MQSA overlays with no model change: each case proves on 4 runs at L4 (MQSABKO 1/1 paragraphs, 6/6
-branches; MQSADYN 2/2, 6/6). Left on this path: MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS; modelled since #11598, L4), MQSADLQ runs over the `MQSDLH` overlay. MQSACNX has an MQSCNO overlay and proves its failing
+branches; MQSADYN 2/2, 6/6). MQSARRS calls `SRRCMIT` / `SRRBACK` (RRS, section 2.2): its case proves on 4 runs at L4 (1/1 paragraphs, 6/6 branches). MQSADLQ runs over the `MQSDLH` overlay. MQSACNX has an MQSCNO overlay and proves its failing
 connect (below).
 
 **MQSAINQ (#11412).** It inquires `MQIA_CURRENT_Q_DEPTH` (3) and `MQIA_MAX_Q_DEPTH` (15). The model answered the first and refused the

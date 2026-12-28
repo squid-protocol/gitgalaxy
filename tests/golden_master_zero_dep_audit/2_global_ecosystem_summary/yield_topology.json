@@ -10,34 +10,34 @@
       "AGC assembly: a critical section is code run with interrupts masked (INHINT to RELINT), read in source order. Its reach stops at the first routine that lifts the mask or yields. A task the Waitlist starts also runs with interrupts masked; that is not counted here."
     ],
     "Counts": {
-      "ambiguous_call_sites_total": 13556,
-      "critical_section_hazard_count": 10,
-      "in_critical_section_functions": 358,
-      "in_critical_section_scoped": 77,
-      "in_critical_section_unresolved_only": 281,
-      "interruptible_functions": 13684,
-      "lock_holder_functions": 242,
+      "ambiguous_call_sites_total": 13454,
+      "critical_section_hazard_count": 14,
+      "in_critical_section_functions": 635,
+      "in_critical_section_scoped": 180,
+      "in_critical_section_unresolved_only": 455,
+      "interruptible_functions": 13943,
+      "lock_holder_functions": 327,
       "lock_holders_by_confidence": {
-        "non_acquiring_excluded": 458,
+        "non_acquiring_excluded": 373,
         "paired_linear": 79,
-        "scoped": 56,
-        "unresolved": 107
+        "scoped": 96,
+        "unresolved": 152
       },
       "surrender_by_kind": {
         "concurrency": 1964,
         "io": 2674,
         "lazy_evaluation": 192,
-        "sync_locks": 242,
+        "sync_locks": 327,
         "thread_sleeps": 161,
         "yield_call": 135
       },
-      "surrender_site_functions": 4883,
+      "surrender_site_functions": 4943,
       "total_functions": 61767,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 7073,
-      "yield_free_clean_regions": 29424,
-      "yield_free_functions": 48083,
-      "yield_free_region_count": 36497
+      "yield_free_ambiguous_regions": 7028,
+      "yield_free_clean_regions": 29516,
+      "yield_free_functions": 47824,
+      "yield_free_region_count": 36544
     },
     "Critical-Section Hazards": [
       {
@@ -113,6 +113,60 @@
         }
       },
       {
+        "confidence": "scoped",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 1,
+        "lock_holder": {
+          "name": "getOrCreateLog",
+          "path": "scala/kafka/LogManager.scala",
+          "start_line": 1028
+        },
+        "mechanism": "synchronized_block",
+        "target": {
+          "name": "createLogDirectory",
+          "path": "scala/kafka/LogManager.scala",
+          "start_line": 1116
+        }
+      },
+      {
+        "confidence": "scoped",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 6,
+        "lock_holder": {
+          "name": "alterReplicaLogDirs",
+          "path": "scala/kafka/ReplicaManager.scala",
+          "start_line": 1126
+        },
+        "mechanism": "synchronized_block",
+        "target": {
+          "name": "createLogDirectory",
+          "path": "scala/kafka/LogManager.scala",
+          "start_line": 1116
+        }
+      },
+      {
+        "confidence": "scoped",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 7,
+        "lock_holder": {
+          "name": "applyDelta",
+          "path": "scala/kafka/ReplicaManager.scala",
+          "start_line": 2360
+        },
+        "mechanism": "synchronized_block",
+        "target": {
+          "name": "createLogDirectory",
+          "path": "scala/kafka/LogManager.scala",
+          "start_line": 1116
+        }
+      },
+      {
         "confidence": "unresolved",
         "hazard_kinds": [
           "sleep"
@@ -146,6 +200,24 @@
           "name": "DetectAiCapabilitiesAsync",
           "path": "cpp/powertoys/main.cpp",
           "start_line": 86
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 0,
+        "lock_holder": {
+          "name": "session",
+          "path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+          "start_line": 532
+        },
+        "mechanism": "unresolved_lock_block",
+        "target": {
+          "name": "session",
+          "path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+          "start_line": 532
         }
       },
       {
@@ -784,6 +856,102 @@
     ],
     "Widest Critical-Section Reaches": [
       {
+        "ambiguous_call_sites": 33,
+        "anchor_site": {
+          "name": "forcegchelper",
+          "path": "go/core/proc.go",
+          "start_line": 370
+        },
+        "confidence": "unresolved",
+        "max_depth": 12,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 138
+      },
+      {
+        "ambiguous_call_sites": 26,
+        "anchor_site": {
+          "name": "gcMarkTermination",
+          "path": "go/core/mgc.go",
+          "start_line": 1326
+        },
+        "confidence": "unresolved",
+        "max_depth": 8,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 117
+      },
+      {
+        "ambiguous_call_sites": 22,
+        "anchor_site": {
+          "name": "updateMaxProcsGoroutine",
+          "path": "go/core/proc.go",
+          "start_line": 7116
+        },
+        "confidence": "unresolved",
+        "max_depth": 13,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 106
+      },
+      {
+        "ambiguous_call_sites": 24,
+        "anchor_site": {
+          "name": "schedule",
+          "path": "go/core/proc.go",
+          "start_line": 4141
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 73
+      },
+      {
+        "ambiguous_call_sites": 15,
+        "anchor_site": {
+          "name": "procresize",
+          "path": "go/core/proc.go",
+          "start_line": 6060
+        },
+        "confidence": "unresolved",
+        "max_depth": 9,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 58
+      },
+      {
+        "ambiguous_call_sites": 14,
+        "anchor_site": {
+          "name": "sysmon",
+          "path": "go/core/proc.go",
+          "start_line": 6516
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 56
+      },
+      {
+        "ambiguous_call_sites": 31,
+        "anchor_site": {
+          "name": "applyDelta",
+          "path": "scala/kafka/ReplicaManager.scala",
+          "start_line": 2360
+        },
+        "confidence": "scoped",
+        "max_depth": 8,
+        "mechanism": "synchronized_block",
+        "reach_count": 50
+      },
+      {
+        "ambiguous_call_sites": 9,
+        "anchor_site": {
+          "name": "retake",
+          "path": "go/core/proc.go",
+          "start_line": 6660
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 42
+      },
+      {
         "ambiguous_call_sites": 23,
         "anchor_site": {
           "name": "updateCObject",
@@ -796,7 +964,7 @@
         "reach_count": 42
       },
       {
-        "ambiguous_call_sites": 19,
+        "ambiguous_call_sites": 9,
         "anchor_site": {
           "name": "Read",
           "path": "go/core/server.go",
@@ -808,16 +976,52 @@
         "reach_count": 41
       },
       {
-        "ambiguous_call_sites": 21,
+        "ambiguous_call_sites": 8,
+        "anchor_site": {
+          "name": "forEachPInternal",
+          "path": "go/core/proc.go",
+          "start_line": 2149
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 40
+      },
+      {
+        "ambiguous_call_sites": 7,
         "anchor_site": {
           "name": "writeHeader",
           "path": "go/core/server.go",
           "start_line": 1283
         },
         "confidence": "unresolved",
-        "max_depth": 8,
+        "max_depth": 6,
         "mechanism": "unresolved_acquire",
-        "reach_count": 41
+        "reach_count": 37
+      },
+      {
+        "ambiguous_call_sites": 6,
+        "anchor_site": {
+          "name": "sysmonUpdateGOMAXPROCS",
+          "path": "go/core/proc.go",
+          "start_line": 7152
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 34
+      },
+      {
+        "ambiguous_call_sites": 14,
+        "anchor_site": {
+          "name": "alterReplicaLogDirs",
+          "path": "scala/kafka/ReplicaManager.scala",
+          "start_line": 1126
+        },
+        "confidence": "scoped",
+        "max_depth": 7,
+        "mechanism": "synchronized_block",
+        "reach_count": 34
       },
       {
         "ambiguous_call_sites": 22,
@@ -829,6 +1033,18 @@
         "confidence": "unresolved",
         "max_depth": 10,
         "mechanism": "unresolved_acquire",
+        "reach_count": 33
+      },
+      {
+        "ambiguous_call_sites": 9,
+        "anchor_site": {
+          "name": "mexit",
+          "path": "go/core/proc.go",
+          "start_line": 1990
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_lock_block",
         "reach_count": 33
       },
       {
@@ -844,6 +1060,18 @@
         "reach_count": 28
       },
       {
+        "ambiguous_call_sites": 7,
+        "anchor_site": {
+          "name": "handoffp",
+          "path": "go/core/proc.go",
+          "start_line": 3137
+        },
+        "confidence": "unresolved",
+        "max_depth": 6,
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 28
+      },
+      {
         "ambiguous_call_sites": 19,
         "anchor_site": {
           "name": "update",
@@ -856,172 +1084,16 @@
         "reach_count": 22
       },
       {
-        "ambiguous_call_sites": 12,
+        "ambiguous_call_sites": 9,
         "anchor_site": {
-          "name": "serve",
-          "path": "zig/zig/main.zig",
-          "start_line": 4068
+          "name": "acceptNewConnections",
+          "path": "scala/kafka/SocketServer.scala",
+          "start_line": 623
         },
         "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 20
-      },
-      {
-        "ambiguous_call_sites": 14,
-        "anchor_site": {
-          "name": "Relist",
-          "path": "go/kubernetes/generic.go",
-          "start_line": 234
-        },
-        "confidence": "scoped",
-        "max_depth": 3,
-        "mechanism": "defer_unlock",
-        "reach_count": 18
-      },
-      {
-        "ambiguous_call_sites": 10,
-        "anchor_site": {
-          "name": "zirErrorFromInt",
-          "path": "zig/zig/Sema.zig",
-          "start_line": 8254
-        },
-        "confidence": "unresolved",
-        "max_depth": 6,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 16
-      },
-      {
-        "ambiguous_call_sites": 8,
-        "anchor_site": {
-          "name": "performAllTheWork",
-          "path": "zig/zig/Compilation.zig",
-          "start_line": 4557
-        },
-        "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 14
-      },
-      {
-        "ambiguous_call_sites": 5,
-        "anchor_site": {
-          "name": "ServeHTTP",
-          "path": "go/core/server.go",
-          "start_line": 3942
-        },
-        "confidence": "scoped",
         "max_depth": 5,
-        "mechanism": "defer_unlock",
-        "reach_count": 13
-      },
-      {
-        "ambiguous_call_sites": 40,
-        "anchor_site": {
-          "name": "DUMMYAD",
-          "path": "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc",
-          "start_line": 917
-        },
-        "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "interrupts_masked",
-        "reach_count": 13
-      },
-      {
-        "ambiguous_call_sites": 19,
-        "anchor_site": {
-          "name": "getOrPutTrailingString",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 11825
-        },
-        "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 13
-      },
-      {
-        "ambiguous_call_sites": 25,
-        "anchor_site": {
-          "name": "PRESTAND",
-          "path": "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc",
-          "start_line": 957
-        },
-        "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "interrupts_masked",
-        "reach_count": 12
-      },
-      {
-        "ambiguous_call_sites": 8,
-        "anchor_site": {
-          "name": "updateWin32Resource",
-          "path": "zig/zig/Compilation.zig",
-          "start_line": 6426
-        },
-        "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 11
-      },
-      {
-        "ambiguous_call_sites": 23,
-        "anchor_site": {
-          "name": "ENEMA",
-          "path": "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc",
-          "start_line": 393
-        },
-        "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "interrupts_masked",
-        "reach_count": 10
-      },
-      {
-        "ambiguous_call_sites": 19,
-        "anchor_site": {
-          "name": "syncProxyRules",
-          "path": "go/kubernetes/proxier.go",
-          "start_line": 674
-        },
-        "confidence": "scoped",
-        "max_depth": 2,
-        "mechanism": "defer_unlock",
-        "reach_count": 10
-      },
-      {
-        "ambiguous_call_sites": 14,
-        "anchor_site": {
-          "name": "POSTAND",
-          "path": "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc",
-          "start_line": 1033
-        },
-        "confidence": "unresolved",
-        "max_depth": 4,
-        "mechanism": "interrupts_masked",
-        "reach_count": 9
-      },
-      {
-        "ambiguous_call_sites": 8,
-        "anchor_site": {
-          "name": "Hijack",
-          "path": "go/core/server.go",
-          "start_line": 2226
-        },
-        "confidence": "scoped",
-        "max_depth": 3,
-        "mechanism": "defer_unlock",
-        "reach_count": 9
-      },
-      {
-        "ambiguous_call_sites": 17,
-        "anchor_site": {
-          "name": "trackZir",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 214
-        },
-        "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 9
+        "mechanism": "unresolved_lock_block",
+        "reach_count": 21
       }
     ]
   }

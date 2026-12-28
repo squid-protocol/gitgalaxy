@@ -21,7 +21,7 @@
    "writer": "gemini-4-neon-high",
    "found": 63,
    "total": 82,
-   "pr": 0,
+   "pr": 12413,
    "rules_sha": "1a1d1e5486",
    "set_sha256": "9f5d8dc0c566c84f27ab4d9d87180437a64e0dc55e5932e5adf767d30802dd19",
    "note": "Rules as on main, no rule change. Plants only; 40 of 48 lookalikes left alone. Sets t3-a-first and t3-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened. Four lookalikes that the 2026-12-27 text-to-number ruling makes sites (parseInt, Integer.parseInt, str::parse, int.Parse) were committed as plants with a `ruling`; the writer brief predates the ruling."

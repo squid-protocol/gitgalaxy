@@ -21,7 +21,7 @@
    "writer": "gemini-4-neon-high",
    "found": 97,
    "total": 99,
-   "pr": 0,
+   "pr": 12413,
    "rules_sha": "1a1d1e5486",
    "set_sha256": "eae3f30516fdecaca3e500462bd337cb7674f2fa0a1333bb81630817fa0dead5",
    "note": "Rules as on main, no rule change. Plants only; 46 of 48 lookalikes left alone. Sets t6-a-first and t6-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened. Scored through functions[].calls_out_to: calls_out is no `equations` entry, so the depth runner gained a calls_out counter in this PR (before it, every case scored 0)."

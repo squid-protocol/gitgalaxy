@@ -12,7 +12,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
-| 2026-12-28 | first | gemini-4-neon-high | 38/98 (38%) | - | - |
+| 2026-12-28 | first | gemini-4-neon-high | 38/98 (38%) | - | 12413 |
 
 ## Cells
 

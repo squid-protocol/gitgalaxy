@@ -153,7 +153,8 @@ DEFINITION: dict[str, Any] = {
     # `_dependency_capture` runs. Lazy with a fixed terminator: linear per block.
     "import_capture_blank": r'"""[\s\S]*?"""',
     # #10715: an `import` after a `;` inside a string is text. TOP LEVEL, never inside `rules` (#2806).
-    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'",
+    # The closing quote is optional so an unclosed one is read once, not once per later quote.
+    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"?|'(?:[^'\\\n]|\\.)*+'?",
     # #3544: `import a.b.C` is .../a/b/C.java, so a candidate must end in a/b/C even when it
     # is the only C.java (network_risk_sensor.py).
     "import_path_mirrors_module_path": True,

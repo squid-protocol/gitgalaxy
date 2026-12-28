@@ -5,18 +5,18 @@
  "case": "carddemo-copaus2c",
  "entry": {
   "program": "COPAUS2C",
-  "commit": "db96ac3311ef69baf6b4830fcf21e6de16cc82e7+uncommitted",
+  "commit": "39ed2f7b0fedf47c59decd2340859146203bd4ec+uncommitted",
   "date": "2026-12-28",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 1089,
   "out_of_scope": 11,
   "chosen": 150,
-  "coverage": "proven on 14 scenarios, covering 2/2 paragraphs and 6/6 branches",
+  "coverage": "proven on 15 scenarios, covering 2/2 paragraphs and 6/6 branches",
   "counts": {
-   "killed": 97,
+   "killed": 99,
    "timeout": 0,
-   "survived": 52,
+   "survived": 50,
    "stillborn": 1,
    "error": 0,
    "pending": 0
@@ -50,6 +50,7 @@
    "5793cfd98e",
    "5e0b1beddc",
    "5e445f33cb",
+   "5efddda657",
    "649e99f5e1",
    "6561d742c5",
    "660f6eb985",
@@ -91,6 +92,7 @@
    "b851db005a",
    "b9bf442310",
    "badef3a617",
+   "bb60c1eab9",
    "bdc2777cef",
    "c0927408bf",
    "c217af01c6",
@@ -415,26 +417,6 @@
     "twins": 1
    },
    {
-    "id": "bb60c1eab9",
-    "op": "DEL",
-    "file": "service/Copaus2cService.java",
-    "line": 619,
-    "before": "d.setWsCustId(Cobol.num(Field.zoned(s, base + 11, 9, 0, false, false, false), CS).intValue());",
-    "after": "/* d.setWsCustId(Cobol.num(Field.zoned(s, base + 11, 9, 0, false, false, false), CS).intValue()); */",
-    "method": "fill_Copaus2cDfhcommarea",
-    "twins": 1
-   },
-   {
-    "id": "5efddda657",
-    "op": "DEL",
-    "file": "service/Copaus2cService.java",
-    "line": 620,
-    "before": "d.setPaAuthDate9C(Cobol.num(Field.packed(s, base + 20, 5, 0, true), CS).intValue());",
-    "after": "/* d.setPaAuthDate9C(Cobol.num(Field.packed(s, base + 20, 5, 0, true), CS).intValue()); */",
-    "method": "fill_Copaus2cDfhcommarea",
-    "twins": 1
-   },
-   {
     "id": "d63d4db052",
     "op": "DEL",
     "file": "service/Copaus2cService.java",
@@ -648,8 +630,8 @@
   "inputs": {
    "port": "f48bdd7570a453f102db5d9505dae194b511c32f871f9c4e2b1d2dd50606e77a",
    "runtime": "7e0f3e7f6d86107e44fc9cb499c29454f420893b9798d8460e090edd29243113",
-   "generator": "6589469830212d4581719369a1c0b8a19479fb988dc31f41c7f4cd9dd6b6595c",
-   "case": "7134e80e449a8e473f2dfadd264f8bcb03a0427ed219a3e8a03a9440c7a3d8d5",
+   "generator": "209a6ff47ade4b5e4023d974046dadd14dc1548ca0dfe006e637a7929561ce3b",
+   "case": "176ee3fcc00a1642639f339ae2d71c58d88765dc98beec69252e8f06b0a32687",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "603d6e4092fcd32b5dc2f886dd0ab3e1dfad8cc9f531e61dc16a41a6d78cd465",
    "oracle": "75ec968fc9614c6fe81660ca4eccede2b424e3d5710e44299cba1e5b18d54e85",

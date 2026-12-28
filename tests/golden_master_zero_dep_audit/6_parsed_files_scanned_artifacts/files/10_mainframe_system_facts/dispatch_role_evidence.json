@@ -1497,10 +1497,10 @@
           "Role": "guest"
         },
         {
-          "Construct": "for+select(2 cases)",
-          "Kind": "event_demux_loop",
+          "Construct": "for+select(timer)",
+          "Kind": "ticker_loop",
           "Line": 3216,
-          "Role": "host"
+          "Role": "guest"
         },
         {
           "Construct": "func (sh serverHandler) ServeHTTP",

@@ -1,5 +1,5 @@
 {
- "commit": "88bb28305",
+ "commit": "f62e8c3ab",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "70 multi-step job cases (12 forged from JCL)",
+     "have": "72 multi-step job cases (12 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -606,8 +606,10 @@
         "BDLDGDG",
         "BDLDINC",
         "BDLDNITE",
+        "BDLDOUT",
         "BDLDOVR",
-        "BDLDSET"
+        "BDLDSET",
+        "BDLDSYS"
        ],
        "classes": {
         "build": 0,
@@ -620,15 +622,17 @@
         "BDLDGDG",
         "BDLDINC",
         "BDLDNITE",
+        "BDLDOUT",
         "BDLDOVR",
-        "BDLDSET"
+        "BDLDSET",
+        "BDLDSYS"
        ],
        "jobs": 17,
        "levels": {
         "S0": 5,
-        "S1": 4,
+        "S1": 2,
         "S2": 1,
-        "S3": 5,
+        "S3": 7,
         "S4": 0,
         "S5": 0
        },
@@ -1368,7 +1372,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T01:34:58Z",
+  "as_of": "2026-12-28T01:48:29Z",
   "core": {
    "closed": 306,
    "open": 59,
@@ -1395,9 +1399,9 @@
   "eta": "not converging",
   "frontier": {
    "closed": 176,
-   "found_last_window": 7,
-   "open": 78,
-   "total": 254
+   "found_last_window": 8,
+   "open": 79,
+   "total": 255
   },
   "frontier_milestone": {
    "closed": 18,
@@ -1716,9 +1720,9 @@
    {
     "closed": 2,
     "number": 49,
-    "open": 7,
+    "open": 8,
     "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
-    "total": 9
+    "total": 10
    },
    {
     "closed": 1,
@@ -2608,8 +2612,10 @@
       "BDLDGDG",
       "BDLDINC",
       "BDLDNITE",
+      "BDLDOUT",
       "BDLDOVR",
-      "BDLDSET"
+      "BDLDSET",
+      "BDLDSYS"
      ],
      "classes": {
       "build": 0,
@@ -2622,15 +2628,17 @@
       "BDLDGDG",
       "BDLDINC",
       "BDLDNITE",
+      "BDLDOUT",
       "BDLDOVR",
-      "BDLDSET"
+      "BDLDSET",
+      "BDLDSYS"
      ],
      "jobs": 17,
      "levels": {
       "S0": 5,
-      "S1": 4,
+      "S1": 2,
       "S2": 1,
-      "S3": 5,
+      "S3": 7,
       "S4": 0,
       "S5": 0
      },

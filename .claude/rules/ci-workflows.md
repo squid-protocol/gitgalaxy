@@ -35,6 +35,8 @@ workflows (`shepherd-*.yml`), which still need the owner's OK per PR. Workflow t
 
 **A new network command in a workflow step (`git fetch` included) goes through `tests/tools/ci_retry.sh`,** or
 `test_ci_network_inventory.py` fails (#9984).
+**After adding or removing a network step in a workflow (an artifact upload or download included)** run
+`python tests/tools/ci_network_inventory.py --write`: `pr_gates --fast` passes while that test fails (#12356).
 
 **A `muninn.yml` suppression matches on ANY of its selectors:** `id` + `rule-id` hides every finding under the path and that rule in every file (it hid our workflows and all private-key hits for six months). Use one selector form per entry; an exception for one rule in one file goes in `zizmor.yml`, `.poutine.yml` or `.checkov.yaml`, or a `fingerprint`. `test_muninn_scope.py` checks it.
 

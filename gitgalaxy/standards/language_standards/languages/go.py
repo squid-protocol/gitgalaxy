@@ -696,9 +696,16 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:Inc|Dec)[ \t]*\([ \t]*\)|\.Observe[ \t]*\("
             r"|\b(?=\w*?[Tt]racer)\w*+\.Start[ \t]*\("
             r"|\b[sS]pan\w*\.(?:End|SetAttributes|SetStatus|RecordError|AddEvent|SetName)[ \t]*\("
-            # #12194: runtime/trace user annotations, expvar, Prometheus label children and OpenTelemetry instruments
-            r"|\btrace\.(?:Log|Logf|NewTask|WithRegion|StartRegion)\b|\bexpvar\.(?:Get|Publish|New(?:Int|Float|Map|String))\b"
-            r"|\.WithLabelValues[ \t]*\(|\.(?:Add|Record)[ \t]*\([ \t]*ctx\b"
+            # #12194: runtime/trace user annotations and OpenTelemetry instruments. Ruling 2026-12-27: an expvar variable or a
+            # Prometheus label child counts where it is recorded to, not where it is made or looked up (`.Inc` / `.Observe`
+            # above already read theirs).
+            r"|\btrace\.(?:Log|Logf|NewTask|WithRegion|StartRegion)\b"
+            r"|\bexpvar\.(?:Get|New(?:Int|Float|Map|String))[ \t]*\([^()\n]{0,80}\)(?:\.\(\*expvar\.\w{1,12}\))?"
+            r"\.(?:Add|AddFloat|Set)[ \t]*\("
+            r"|\.WithLabelValues[ \t]*\((?:[^()]|\([^()]{0,60}\)){0,200}\)\."
+            r"(?:Inc|Dec|Add|Sub|Set|SetToCurrentTime|Observe|AddWithExemplar|ObserveWithExemplar)[ \t]*\("
+            r"|\.SetToCurrentTime[ \t]*\([ \t]*\)"
+            r"|\.(?:Add|Record)[ \t]*\([ \t]*ctx\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9811: `func println(...)` declares a function named like the builtin; it prints nothing

@@ -37,7 +37,7 @@
    "total": 84,
    "old_found": 35,
    "old_total": 84,
-   "pr": 0,
+   "pr": 12418,
    "rules_sha": "ab3dd45be0",
    "set_sha256": "d2256105d3d3e3a1501a0f246d1b4cd5e2031b1a976a0d1f77847a915d10f016",
    "note": "one look after the freeze; 48 of 48 lookalikes left alone (origin/main 46 of 48). Sets t8-a-hidden and t8-b-hidden of the 2026-12-27 agy batch, written from the brief before the 2026-12-28 rulings; only this family's items scored and committed; hash over the two whole answer files joined (a then b). 5 of the 11 misses are non-sites under the 2026-12-28 rulings (Plotly, fabs x2, floor, C complex) and are committed expected 0 with a ruling: 73/79 under the rulings. The 6 real misses are library coverage (Java AWT/LWJGL, Go gl, C# ScottPlot, unqualified MathPHP, Kotlin Multik import)."

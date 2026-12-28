@@ -35,7 +35,7 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-28 | `safety_bypasses` | hidden | gemini-4-neon-high | 24/27 (88%) | 11/27 (40%) | e7849aaeeb | ee25bba5304028ea8e56043f893b3f3bf5f50a7c27e4ad1629c27b4c6fcbe7ae | 12347 |
 | 2026-12-28 | `safety_bypasses` | hidden | gemini-4-neon-high | 24/27 (88%) | 15/27 (55%) | 040dae199c | c5808c0ac2ee7a88345d680d6bf42eb68950ae8c205b2ac99da37dac9308afe6 | 12387 |
 | 2026-12-28 | `scientific` | first | gemini-4-neon-high | 38/98 (38%) | - | 1a1d1e5486 | bfa29e4dd059060308c7f95390bf640e6a52e2b483653b21fb57952c72f615dd | 12413 |
-| 2026-12-28 | `scientific` | hidden | gemini-4-neon-high | 73/84 (86%) | 35/84 (41%) | ab3dd45be0 | d2256105d3d3e3a1501a0f246d1b4cd5e2031b1a976a0d1f77847a915d10f016 | - |
+| 2026-12-28 | `scientific` | hidden | gemini-4-neon-high | 73/84 (86%) | 35/84 (41%) | ab3dd45be0 | d2256105d3d3e3a1501a0f246d1b4cd5e2031b1a976a0d1f77847a915d10f016 | 12418 |
 | 2026-12-28 | `state_mutation` | first | gemini-4-neon-high | 102/120 (85%) | - | c8366c3d48 | 75f1c2f0b74396eed17b3ba03ca96f28823cbe1308e9452a184bc8ee6e09f070 | 12348 |
 | 2026-12-28 | `telemetry` | hidden | gemini-4-neon-high | 21/41 (51%) | 20/41 (48%) | 34ad2d95ed | 9865790736ab25c3b71c91e1cb8597419e3caf05a7b4b7f6b6e2fab43434c2af | 12396 |
 | 2026-12-28 | `test` | first | gemini-4-neon-high | 44/70 (62%) | - | 1a1d1e5486 | 161a4d3fd615b69503dca8b508c1e13254a730b1a10d94cdc7196ca8444666c2 | 12413 |

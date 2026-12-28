@@ -317,10 +317,13 @@ DEFINITION: dict[str, Any] = {
     "local_import_prefixes": ("crate::", "self::", "super::"),
     # #10717: a `use` / `mod` / `extern crate` inside a string literal is text. Raw strings (`r#"..."#`, bounded so an
     # unclosed one rescans at most that far) and char literals (`'"'` opens no string) are read; escapes are read.
+    # #10715: `open` consumes an unclosed quote, so it is read once, not once from every later quote. It hides
+    # nothing (galaxyscope._literal_text_test).
     "import_skip_literal_spans": (
         r"(?<![\w])b?r(#*+)\"[\s\S]{0,200000}?\"\1"
         r"|\"(?:[^\"\\]|\\[\s\S])*+\""
         r"|'(?:\\(?:u\{[0-9a-fA-F_]{1,6}\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])'"
+        r"|(?P<open>\"(?:[^\"\\]|\\[\s\S])*+)"
     ),
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).

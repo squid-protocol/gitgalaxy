@@ -18,6 +18,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 42/75 (56%) | - | 12307 |
+| 2026-12-27 | hidden | gemini-4-neon-high | 33/41 (80%) | 17/41 (41%) | 12314 |
 
 ## Cells
 
@@ -28,12 +29,12 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V3 | 8 | 0 | 4 | 4 | 3 |
+| c | 1 | V4 | 8 | 11 | 11 | 8 | 5 |
 | clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V3 | 11 | 0 | 7 | 4 | 6 |
+| cpp | 1 | V4 | 11 | 13 | 16 | 8 | 1 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
+| csharp | 1 | V4 | 13 | 14 | 19 | 8 | 2 |
 | css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -50,7 +51,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V3 | 9 | 0 | 5 | 4 | 1 |
-| javascript | 1 | V3 | 8 | 0 | 4 | 4 | 0 |
+| javascript | 1 | V4 | 8 | 9 | 9 | 8 | 2 |
 | jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V3 | 7 | 0 | 3 | 4 | 1 |
@@ -77,7 +78,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V3 | 14 | 0 | 10 | 4 | 5 |
+| swift | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
 | tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | yacc | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -90,25 +91,30 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | assert | . | . | 1 | . | 1 | . | . | . | 1 | . | 1 | . |
-| assertion | 1 | 1 | . | . | . | . | . | 1 | . | . | . | 1 |
-| cast | 1 | 1 | . | . | . | . | 1 | . | 1 | . | . | 3 |
+| assertion | 2 | 1 | . | . | . | . | . | 1 | . | . | . | 2 |
+| cast | 4 | 7 | 3 | . | . | . | 1 | . | 1 | . | . | 6 |
 | catch | . | 1 | . | . | . | . | 1 | 2 | . | . | . | 1 |
 | check | . | . | . | . | . | . | . | . | . | 1 | . | . |
 | checked | . | . | 1 | 2 | 1 | 1 | . | . | 1 | . | . | . |
+| concurrency | . | . | . | . | . | . | . | . | . | . | . | 1 |
 | constness | 1 | 2 | . | . | . | . | . | . | . | . | . | . |
 | declaration | 1 | 1 | . | 1 | . | 1 | 1 | . | 1 | . | . | . |
-| error | 1 | . | . | . | . | . | . | . | . | . | . | . |
-| escape | . | 1 | 1 | . | . | . | . | . | 1 | 1 | . | 2 |
+| error | 2 | 3 | 2 | . | . | 5 | . | . | . | . | . | 2 |
+| escape | . | 1 | 2 | . | . | . | . | . | 1 | 1 | . | 2 |
 | handling | . | . | 1 | 1 | 1 | 2 | . | . | 1 | . | 2 | . |
-| navigation | . | . | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
-| reinterpretation | 2 | 2 | 2 | 3 | 1 | . | . | . | 2 | . | 1 | 2 |
+| memory | . | . | 2 | . | . | . | . | . | . | . | . | 2 |
+| navigation | . | . | 1 | . | . | 1 | 1 | 1 | . | 1 | . | 1 |
+| negation | 1 | . | 1 | . | . | 1 | . | . | . | . | . | 1 |
+| overflow | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| pointer | 1 | 1 | . | . | . | . | . | . | . | . | . | . |
+| reinterpretation | 5 | 4 | 3 | 3 | 1 | 1 | . | . | 2 | . | 1 | 4 |
 | rescue | . | . | . | . | . | . | . | . | . | 2 | . | . |
 | safe | . | . | 1 | . | 1 | . | . | . | . | . | 1 | . |
-| suppression | 1 | 1 | 1 | 1 | 1 | 2 | 1 | 2 | 3 | . | 1 | . |
+| suppression | 2 | 2 | 2 | 1 | 1 | 3 | 1 | 2 | 3 | . | 1 | . |
 | swallow | . | 1 | 1 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 1 | 1 |
 | unchecked | . | . | 1 | . | . | . | . | . | . | . | . | . |
 | unsafe | . | . | 1 | 1 | 1 | . | . | . | . | . | 3 | . |
-| unwrap | . | . | 2 | 1 | 1 | . | 1 | . | . | 1 | 3 | 3 |
+| unwrap | . | . | 3 | 1 | 1 | . | 1 | . | . | 1 | 3 | 5 |
 
 ## Forms
 
@@ -118,48 +124,86 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `c-safety_bypasses-first-01` | first | reinterpretation | raw buffer pointer cast | missed |
+| `c-safety_bypasses-first-01` | first | reinterpretation | raw buffer pointer cast | counted |
 | `c-safety_bypasses-first-02` | first | constness | cast stripping const qualifier | counted |
 | `c-safety_bypasses-first-03` | first | reinterpretation | union type punning | missed |
-| `c-safety_bypasses-first-04` | first | suppression | GCC diagnostic ignore pragma | missed |
+| `c-safety_bypasses-first-04` | first | suppression | GCC diagnostic ignore pragma | counted |
 | `c-safety_bypasses-first-05` | first | assertion | ordinary assert call | left alone |
 | `c-safety_bypasses-first-06` | first | error | error check logging with perror | left alone |
 | `c-safety_bypasses-first-07` | first | cast | safe numeric cast | left alone |
 | `c-safety_bypasses-first-08` | first | declaration | plain constant declaration | left alone |
+| `c-safety_bypasses-holdout-01` | holdout | cast | pointer reinterpreting cast | counted |
+| `c-safety_bypasses-holdout-02` | holdout | reinterpretation | integer-to-pointer address cast | counted |
+| `c-safety_bypasses-holdout-03` | holdout | reinterpretation | pointer-to-integer cast | missed |
+| `c-safety_bypasses-holdout-04` | holdout | cast | function pointer cast | missed |
+| `c-safety_bypasses-holdout-05` | holdout | reinterpretation | union type punning | missed |
+| `c-safety_bypasses-holdout-06` | holdout | error | void cast discarding return value | missed |
+| `c-safety_bypasses-holdout-07` | holdout | suppression | GCC diagnostic pragma suppression | counted |
+| `c-safety_bypasses-holdout-08` | holdout | pointer | plain address-of and dereference | left alone |
+| `c-safety_bypasses-holdout-09` | holdout | cast | plain numeric widening cast | left alone |
+| `c-safety_bypasses-holdout-10` | holdout | assertion | assert precondition check | left alone |
+| `c-safety_bypasses-holdout-11` | holdout | negation | logical negation and not-equals guard | left alone |
 
 ### cpp
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `cpp-safety_bypasses-first-01` | first | reinterpretation | reinterpret_cast expression | missed |
-| `cpp-safety_bypasses-first-02` | first | constness | const_cast expression | missed |
-| `cpp-safety_bypasses-first-03` | first | reinterpretation | std::reinterpret_pointer_cast call | missed |
-| `cpp-safety_bypasses-first-04` | first | constness | std::const_pointer_cast call | missed |
+| `cpp-safety_bypasses-first-01` | first | reinterpretation | reinterpret_cast expression | counted |
+| `cpp-safety_bypasses-first-02` | first | constness | const_cast expression | counted |
+| `cpp-safety_bypasses-first-03` | first | reinterpretation | std::reinterpret_pointer_cast call | counted |
+| `cpp-safety_bypasses-first-04` | first | constness | std::const_pointer_cast call | counted |
 | `cpp-safety_bypasses-first-05` | first | swallow | empty catch-all block | counted |
-| `cpp-safety_bypasses-first-06` | first | suppression | GCC diagnostic ignore pragma | missed |
-| `cpp-safety_bypasses-first-07` | first | escape | std::launder call | missed |
+| `cpp-safety_bypasses-first-06` | first | suppression | GCC diagnostic ignore pragma | counted |
+| `cpp-safety_bypasses-first-07` | first | escape | std::launder call | counted |
 | `cpp-safety_bypasses-first-08` | first | cast | checked dynamic_cast | left alone |
 | `cpp-safety_bypasses-first-09` | first | catch | catch block logging error | left alone |
 | `cpp-safety_bypasses-first-10` | first | assertion | ordinary assert call | left alone |
 | `cpp-safety_bypasses-first-11` | first | declaration | plain optional declaration | left alone |
+| `cpp-safety_bypasses-holdout-01` | holdout | cast | reinterpret_cast type reinterpretation | counted |
+| `cpp-safety_bypasses-holdout-02` | holdout | cast | const_cast qualifier removal | counted |
+| `cpp-safety_bypasses-holdout-03` | holdout | cast | C-style pointer reinterpreting cast | counted |
+| `cpp-safety_bypasses-holdout-04` | holdout | cast | unchecked static_cast from void pointer | counted |
+| `cpp-safety_bypasses-holdout-05` | holdout | reinterpretation | std::bit_cast bit reinterpretation | counted |
+| `cpp-safety_bypasses-holdout-06` | holdout | reinterpretation | std::reinterpret_pointer_cast smart pointer cast | counted |
+| `cpp-safety_bypasses-holdout-07` | holdout | error | empty catch-all block | counted |
+| `cpp-safety_bypasses-holdout-08` | holdout | error | static_cast to void discarding result | missed |
+| `cpp-safety_bypasses-holdout-09` | holdout | suppression | compiler diagnostic pragma suppression | counted |
+| `cpp-safety_bypasses-holdout-10` | holdout | cast | runtime-checked dynamic_cast | left alone |
+| `cpp-safety_bypasses-holdout-11` | holdout | cast | numeric widening static_cast | left alone |
+| `cpp-safety_bypasses-holdout-12` | holdout | error | catch block logging error | left alone |
+| `cpp-safety_bypasses-holdout-13` | holdout | pointer | plain pointer declaration and member access | left alone |
 
 ### csharp
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `csharp-safety_bypasses-first-01` | first | unwrap | null-forgiving postfix operator | missed |
+| `csharp-safety_bypasses-first-01` | first | unwrap | null-forgiving postfix operator | counted |
 | `csharp-safety_bypasses-first-02` | first | unwrap | Nullable.Value forced unwrap | missed |
 | `csharp-safety_bypasses-first-03` | first | escape | dynamic escape-hatch type | counted |
 | `csharp-safety_bypasses-first-04` | first | unsafe | unsafe block | counted |
-| `csharp-safety_bypasses-first-05` | first | unchecked | unchecked overflow bypass | missed |
+| `csharp-safety_bypasses-first-05` | first | unchecked | unchecked overflow bypass | counted |
 | `csharp-safety_bypasses-first-06` | first | reinterpretation | Unsafe.As raw memory reinterpretation | counted |
 | `csharp-safety_bypasses-first-07` | first | reinterpretation | MemoryMarshal.Cast span reinterpretation | counted |
-| `csharp-safety_bypasses-first-08` | first | swallow | empty catch swallowed exception | missed |
+| `csharp-safety_bypasses-first-08` | first | swallow | empty catch swallowed exception | counted |
 | `csharp-safety_bypasses-first-09` | first | suppression | pragma warning disable suppression | counted |
 | `csharp-safety_bypasses-first-10` | first | handling | catch logging error | left alone |
 | `csharp-safety_bypasses-first-11` | first | checked | is pattern checked cast | left alone |
 | `csharp-safety_bypasses-first-12` | first | safe | null-coalescing safe fallback | left alone |
 | `csharp-safety_bypasses-first-13` | first | assert | comment-free ordinary assertion | left alone |
+| `csharp-safety_bypasses-holdout-01` | holdout | unwrap | null-forgiving operator | counted |
+| `csharp-safety_bypasses-holdout-02` | holdout | memory | unsafe code block | counted |
+| `csharp-safety_bypasses-holdout-03` | holdout | overflow | unchecked arithmetic expression | counted |
+| `csharp-safety_bypasses-holdout-04` | holdout | escape | dynamic type escape hatch | counted |
+| `csharp-safety_bypasses-holdout-05` | holdout | error | empty catch block | counted |
+| `csharp-safety_bypasses-holdout-06` | holdout | suppression | pragma warning disable | counted |
+| `csharp-safety_bypasses-holdout-07` | holdout | cast | Unsafe.As unchecked reference cast | counted |
+| `csharp-safety_bypasses-holdout-08` | holdout | reinterpretation | MemoryMarshal.Cast span reinterpretation | counted |
+| `csharp-safety_bypasses-holdout-09` | holdout | memory | Unsafe.SkipInit uninitialized variable | missed |
+| `csharp-safety_bypasses-holdout-10` | holdout | cast | Unsafe.AsRef readonly bypass | counted |
+| `csharp-safety_bypasses-holdout-11` | holdout | navigation | null-conditional and coalescing | left alone |
+| `csharp-safety_bypasses-holdout-12` | holdout | negation | logical negation and not-equals | left alone |
+| `csharp-safety_bypasses-holdout-13` | holdout | error | catch block logging error | left alone |
+| `csharp-safety_bypasses-holdout-14` | holdout | cast | safe cast with null check | left alone |
 
 ### go
 
@@ -203,6 +247,15 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-safety_bypasses-first-06` | first | handling | promise catch logging and rethrowing | left alone |
 | `javascript-safety_bypasses-first-07` | first | checked | typeof runtime type check | left alone |
 | `javascript-safety_bypasses-first-08` | first | declaration | plain variable declaration | left alone |
+| `javascript-safety_bypasses-holdout-01` | holdout | error | empty catch block | counted |
+| `javascript-safety_bypasses-holdout-02` | holdout | error | empty promise catch handler | counted |
+| `javascript-safety_bypasses-holdout-03` | holdout | error | empty then rejection handler | missed |
+| `javascript-safety_bypasses-holdout-04` | holdout | reinterpretation | TypedArray buffer reinterpretation | missed |
+| `javascript-safety_bypasses-holdout-05` | holdout | suppression | eslint-disable-next-line suppression | counted |
+| `javascript-safety_bypasses-holdout-06` | holdout | error | catch block returning fallback | left alone |
+| `javascript-safety_bypasses-holdout-07` | holdout | error | promise catch returning fallback | left alone |
+| `javascript-safety_bypasses-holdout-08` | holdout | navigation | optional chaining and nullish coalescing | left alone |
+| `javascript-safety_bypasses-holdout-09` | holdout | negation | double negation and strict not-equals | left alone |
 
 ### kotlin
 
@@ -282,18 +335,32 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `swift-safety_bypasses-first-01` | first | unwrap | forced optional unwrap ! | missed |
-| `swift-safety_bypasses-first-02` | first | cast | forced downcast as! | missed |
-| `swift-safety_bypasses-first-03` | first | unwrap | forced try! expression | missed |
+| `swift-safety_bypasses-first-01` | first | unwrap | forced optional unwrap ! | counted |
+| `swift-safety_bypasses-first-02` | first | cast | forced downcast as! | counted |
+| `swift-safety_bypasses-first-03` | first | unwrap | forced try! expression | counted |
 | `swift-safety_bypasses-first-04` | first | unwrap | unsafelyUnwrapped property | counted |
 | `swift-safety_bypasses-first-05` | first | cast | unsafeDowncast call | counted |
 | `swift-safety_bypasses-first-06` | first | reinterpretation | unsafeBitCast call | counted |
 | `swift-safety_bypasses-first-07` | first | reinterpretation | assumingMemoryBound call | counted |
-| `swift-safety_bypasses-first-08` | first | escape | Unmanaged passUnretained escape | missed |
-| `swift-safety_bypasses-first-09` | first | swallow | empty catch block | missed |
+| `swift-safety_bypasses-first-08` | first | escape | Unmanaged passUnretained escape | counted |
+| `swift-safety_bypasses-first-09` | first | swallow | empty catch block | counted |
 | `swift-safety_bypasses-first-10` | first | escape | nonisolated(unsafe) declaration | counted |
 | `swift-safety_bypasses-first-11` | first | cast | safe conditional cast as? | left alone |
 | `swift-safety_bypasses-first-12` | first | catch | catch block logging error | left alone |
 | `swift-safety_bypasses-first-13` | first | navigation | optional chaining with fallback | left alone |
 | `swift-safety_bypasses-first-14` | first | assertion | ordinary assert call | left alone |
+| `swift-safety_bypasses-holdout-01` | holdout | unwrap | forced optional unwrap | counted |
+| `swift-safety_bypasses-holdout-02` | holdout | unwrap | forced try expression | counted |
+| `swift-safety_bypasses-holdout-03` | holdout | cast | forced downcast as! | counted |
+| `swift-safety_bypasses-holdout-04` | holdout | cast | unsafeDowncast unchecked cast | counted |
+| `swift-safety_bypasses-holdout-05` | holdout | reinterpretation | unsafeBitCast reinterpretation | counted |
+| `swift-safety_bypasses-holdout-06` | holdout | reinterpretation | raw pointer assumingMemoryBound | counted |
+| `swift-safety_bypasses-holdout-07` | holdout | memory | withUnsafeBytes raw memory view | counted |
+| `swift-safety_bypasses-holdout-08` | holdout | memory | unowned(unsafe) reference | counted |
+| `swift-safety_bypasses-holdout-09` | holdout | concurrency | nonisolated(unsafe) declaration | counted |
+| `swift-safety_bypasses-holdout-10` | holdout | error | empty catch block | counted |
+| `swift-safety_bypasses-holdout-11` | holdout | negation | logical negation and not-equals | left alone |
+| `swift-safety_bypasses-holdout-12` | holdout | cast | safe downcast with guard | left alone |
+| `swift-safety_bypasses-holdout-13` | holdout | error | catch block logging error | left alone |
+| `swift-safety_bypasses-holdout-14` | holdout | assertion | precondition runtime check | left alone |
 

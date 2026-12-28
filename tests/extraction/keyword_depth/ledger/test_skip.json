@@ -1062,6 +1062,335 @@
      ]
     }
    }
+  },
+  "embedded_python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.pytest.org/en/stable/how-to/skipping.html",
+      "https://docs.python.org/3/library/unittest.html",
+      "https://raw.githubusercontent.com/micropython/micropython-lib/master/python-stdlib/unittest/unittest/__init__.py"
+     ],
+     "forms": {
+      "decorator": [
+       "@pytest.mark.skip",
+       "@unittest.skip",
+       "pytestmark = pytest.mark.skip"
+      ],
+      "call_form": [
+       "pytest.skip(",
+       "self.skipTest(",
+       "raise unittest.SkipTest",
+       "pytest.skip(..., allow_module_level=True)"
+      ],
+      "conditional": [
+       "@pytest.mark.skipif",
+       "@unittest.skipIf",
+       "@unittest.skipUnless",
+       "pytest.importorskip("
+      ]
+     },
+     "borders": [
+      "expected failure (the test runs): @pytest.mark.xfail, pytest.xfail(, @unittest.expectedFailure"
+     ]
+    }
+   }
+  },
+  "abap": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://raw.githubusercontent.com/SAP-samples/abap-cheat-sheets/main/14_ABAP_Unit_Tests.md",
+      "https://raw.githubusercontent.com/open-abap/open-abap-core/main/src/unit/cl_abap_unit_assert.clas.abap"
+     ],
+     "forms": {
+      "call_form": [
+       "cl_abap_unit_assert=>skip( 'why' ).",
+       "cl_abap_unit_assert=>abort( 'why' )."
+      ],
+      "conditional": [
+       "IF sy-batch = abap_true. cl_abap_unit_assert=>skip( 'why' ). ENDIF."
+      ]
+     },
+     "not_applicable": {
+      "decorator": "a FOR TESTING method takes no skip addition"
+     },
+     "borders": [
+      "the word IGNORE alone (the current rule): not a test construct"
+     ]
+    }
+   }
+  },
+  "ada": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://raw.githubusercontent.com/tkoskine/ahven/master/src/ahven.ads",
+      "https://raw.githubusercontent.com/AdaCore/aunit/master/include/aunit/framework/aunit-test_cases.ads"
+     ],
+     "forms": {
+      "call_form": [
+       "Ahven.Skip (\"why\");",
+       "Skip (\"why\");"
+      ],
+      "conditional": [
+       "if not Ready then Ahven.Skip (\"why\"); end if;"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "Ada has no test attribute, and neither AUnit nor Ahven marks a routine as skipped"
+     },
+     "borders": [
+      "comment markers (-- SKIP, -- DISABLED), which the current rule counts: a comment silences nothing"
+     ]
+    }
+   }
+  },
+  "livecode": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://raw.githubusercontent.com/livecode/livecode/develop/tests/_testlib.livecodescript",
+      "https://raw.githubusercontent.com/livecode/livecode/develop/libscript/src/unittest.lcb"
+     ],
+     "forms": {
+      "call_form": [
+       "TestSkip \"name\", \"why\"",
+       "skip test \"name\" because \"why\""
+      ],
+      "conditional": [
+       "TestSkipIf \"platform\", \"Win32\"",
+       "TestSkipIfNot \"jvm\""
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test handler"
+     },
+     "borders": [
+      "expected failure (the check runs): TestAssertBroken, broken test"
+     ]
+    }
+   }
+  },
+  "matlab": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.mathworks.com/help/matlab/ref/matlab.unittest.qualifications.assumable-class.html",
+      "https://docs.octave.org/latest/Test-Functions.html",
+      "https://raw.githubusercontent.com/MOxUnit/MOxUnit/master/MOxUnit/util/moxunit_throw_test_skipped_exception.m"
+     ],
+     "forms": {
+      "call_form": [
+       "testCase.assumeFail()",
+       "assumeFail(testCase)",
+       "moxunit_throw_test_skipped_exception('why')"
+      ],
+      "conditional": [
+       "testCase.assumeTrue(cond)",
+       "testCase.assumeFalse(cond)",
+       "testCase.assumeEqual(a, b)",
+       "%!testif HAVE_FFTW"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "TestTags label a test for selection; no attribute skips it"
+     },
+     "borders": [
+      "expected failure (the test runs): %!xtest"
+     ]
+    }
+   }
+  },
+  "apex": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_classes_annotation_isTest.htm"
+     ],
+     "forms": {},
+     "not_applicable": {
+      "decorator": "Apex has no skip or ignore form: IsTest modifiers (SeeAllData, OnInstall, IsParallel, critical, testFor) do not disable a test, and System.Test has no skip call",
+      "call_form": "Apex has no skip or ignore form: IsTest modifiers (SeeAllData, OnInstall, IsParallel, critical, testFor) do not disable a test, and System.Test has no skip call",
+      "conditional": "Apex has no skip or ignore form: IsTest modifiers (SeeAllData, OnInstall, IsParallel, critical, testFor) do not disable a test, and System.Test has no skip call"
+     },
+     "borders": [
+      "@SuppressWarnings (the current rule): a warning suppression, not a test skip"
+     ]
+    }
+   }
+  },
+  "cobol": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://raw.githubusercontent.com/openmainframeproject/cobol-check/Developer/src/main/java/org/openmainframeproject/cobolcheck/services/Constants.java"
+     ],
+     "forms": {},
+     "not_applicable": {
+      "decorator": "COBOL Check's keyword list has no skip or ignore keyword, and COBOL has no test syntax",
+      "call_form": "COBOL Check's keyword list has no skip or ignore keyword, and COBOL has no test syntax",
+      "conditional": "COBOL Check's keyword list has no skip or ignore keyword, and COBOL has no test syntax"
+     },
+     "borders": [
+      "EXEC CICS IGNORE CONDITION (the current rule): error handling, not a test skip"
+     ]
+    }
+   }
+  },
+  "sqlite": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://sqlite.org/cli.html",
+      "https://raw.githubusercontent.com/risinglightdb/sqllogictest-rs/main/sqllogictest/src/parser.rs"
+     ],
+     "forms": {},
+     "not_applicable": {
+      "decorator": "neither SQLite's SQL nor its shell has a test skip: .testcase takes a test name",
+      "call_form": "neither SQLite's SQL nor its shell has a test skip: .testcase takes a test name",
+      "conditional": "neither SQLite's SQL nor its shell has a test skip: .testcase takes a test name"
+     },
+     "borders": [
+      "sqllogictest skipif / onlyif records are test skips, but live in .test / .slt files, which this language does not claim",
+      "PRAGMA ignore_check_constraints (the current rule): disables constraints, not a test"
+     ]
+    }
+   }
+  },
+  "hcl": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.hashicorp.com/terraform/language/tests",
+      "https://opentofu.org/docs/cli/commands/test/"
+     ],
+     "forms": {},
+     "not_applicable": {
+      "decorator": "Terraform and OpenTofu test files have no skip argument for a run block",
+      "call_form": "Terraform and OpenTofu test files have no skip argument for a run block",
+      "conditional": "Terraform and OpenTofu test files have no skip argument for a run block"
+     },
+     "borders": [
+      "skip_cleanup, skip = true, command = plan (the current rule): none disables a test"
+     ]
+    }
+   }
+  },
+  "html": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://html.spec.whatwg.org/multipage/dom.html"
+     ],
+     "forms": {},
+     "not_applicable": {
+      "decorator": "HTML has no test construct; data-* attributes mean what a page's own scripts make of them",
+      "call_form": "HTML has no test construct; data-* attributes mean what a page's own scripts make of them",
+      "conditional": "HTML has no test construct; data-* attributes mean what a page's own scripts make of them"
+     },
+     "borders": [
+      "data-skip, data-ignore, test-skip (the current rule): author-defined attributes"
+     ]
+    }
+   }
+  },
+  "css": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.w3.org/TR/selectors-4/"
+     ],
+     "forms": {},
+     "not_applicable": {
+      "decorator": "CSS has no test construct",
+      "call_form": "CSS has no test construct",
+      "conditional": "CSS has no test construct"
+     },
+     "borders": [
+      "data-skip, data-ignore (the current rule): attribute selectors on author-defined names"
+     ]
+    }
+   }
+  },
+  "dockerfile": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.docker.com/reference/dockerfile/",
+      "https://maven.apache.org/surefire/maven-surefire-plugin/examples/skipping-tests.html"
+     ],
+     "forms": {},
+     "not_applicable": {
+      "decorator": "a Dockerfile declares no tests, so nothing in it marks one",
+      "call_form": "a Dockerfile declares no tests, so nothing in it marks one",
+      "conditional": "a Dockerfile declares no tests, so nothing in it marks one"
+     },
+     "borders": [
+      "a run filter or command-line flag, not a marker on a test (the current rule counts them): -DskipTests, -Dmaven.test.skip=true, --passWithNoTests",
+      "|| true, --no-audit (the current rule): ignore a command's failure or an audit"
+     ]
+    }
+   }
+  },
+  "makefile": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.gnu.org/software/make/manual/make.html",
+      "https://www.gnu.org/software/automake/manual/html_node/Scripts_002dbased-Testsuites.html"
+     ],
+     "forms": {},
+     "not_applicable": {
+      "decorator": "a makefile declares no tests; an Automake test script skips itself by exit status 77",
+      "call_form": "a makefile declares no tests; an Automake test script skips itself by exit status 77",
+      "conditional": "a makefile declares no tests; an Automake test script skips itself by exit status 77"
+     },
+     "borders": [
+      "a run filter or command-line flag, not a marker on a test (the current rule counts them): SKIP_TESTS=1, --skip, pytest -k 'not slow'",
+      "expected failure (the test runs): XFAIL_TESTS, XFAIL=1"
+     ]
+    }
+   }
+  },
+  "yaml": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://raw.githubusercontent.com/taverntesting/tavern/master/docs/source/core_concepts/marks.md"
+     ],
+     "forms": {
+      "decorator": [
+       "marks:\n  - skip"
+      ],
+      "call_form": [
+       "    skip: True"
+      ],
+      "conditional": [
+       "marks:\n  - skipif: \"sys.platform == 'win32'\"",
+       "    skip: \"{v_int} > 50\""
+      ]
+     },
+     "borders": [
+      "a run filter or command-line flag, not a marker on a test (the current rule counts them): skipTests, --passWithNoTests, --no-audit in a CI step",
+      "|| true (the current rule): ignores a command's failure"
+     ]
+    }
+   }
   }
  }
 }

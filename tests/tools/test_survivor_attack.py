@@ -2750,3 +2750,43 @@ def test_commarea_names_takes_a_table_field_and_each_occurrence_11193(monkeypatc
     monkeypatch.setattr(st, "eq_cics", lambda: types.SimpleNamespace(commarea_fields=fields))
     names = st.commarea_names({"kind": "cics", "commarea": {"segments": []}}, tmp_path)
     assert names == {"ID", "KEY", "KEY(1)", "KEY(2)"}
+
+
+_STANDALONE = (
+    "class Epsx {\n"
+    "    public int runProgram() {\n"
+    "        initialState();\n"
+    "        perform(0, 4);\n"
+    "        return 0;\n"
+    "    }\n"
+    "    public int handleCall(Dto epspdata) {\n"
+    "        initialState();\n"
+    "        perform(0, 4);\n"
+    "        return 0;\n"
+    "    }\n"
+    "}\n"
+)
+
+
+def _standalone(text=_STANDALONE, line=4, before="        perform(0, 4);", after="        perform(1, 4);", kind="call"):
+    return (sa.port_fact(text, {"line": line, "before": before, "after": after}, kind) or {}).get("result")
+
+
+def test_standalone_entry_of_a_called_program_with_using_has_no_run_11664():
+    assert _standalone() == "standalone-entry"  # changed range start
+    assert _standalone(after="        /* deleted */") == "standalone-entry"
+    assert _standalone(line=3, before="        initialState();", after="        /* deleted */") == "standalone-entry"
+    assert "standalone-entry" in sa.dm.ATTACK_SETTLED
+    assert "standalone-entry" in sa._UNREACHABLE_RESULTS
+
+
+def test_standalone_entry_is_not_settled_on_any_doubt_11664():
+    assert _standalone(line=9) != "standalone-entry"  # the same statement in handleCall
+    assert _standalone(_STANDALONE.replace("handleCall(Dto epspdata)", "handleCall()")) != "standalone-entry"
+    assert _standalone(_STANDALONE.replace("handleCall(", "other(")) != "standalone-entry"
+    called = _STANDALONE.replace(
+        "    public int handleCall", "    void go() {\n        runProgram();\n    }\n    public int handleCall"
+    )
+    assert _standalone(called) != "standalone-entry"
+    for kind in ("batch", "cics", None):
+        assert _standalone(kind=kind) != "standalone-entry"

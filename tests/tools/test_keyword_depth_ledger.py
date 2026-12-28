@@ -61,10 +61,10 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     partial = {"debug_prints"}  # #12193: sliced by language, only the looked-at languages have cases yet
     # V3: the blind first set is scored, no hidden set has been opened
     unlooked = {
-        "io", "panics_and_aborts", "safety", "state_mutation",
+        "panics_and_aborts", "safety", "state_mutation",
         "calls_out", "bitwise_ops", "explicit_casts", "time_date_logic",
     }  # fmt: skip
-    assert sum(1 for family, _ in measured if family not in first_sets | sliced | partial | unlooked) == 84
+    assert sum(1 for family, _ in measured if family not in first_sets | sliced | partial | unlooked | {"io"}) == 84
     assert kdl.tally(data)[4] >= 84
     core = set("python javascript java go rust csharp cpp ruby php kotlin swift c".split())
     for first_set in first_sets:
@@ -81,6 +81,11 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
         first = {lang for f, lang in measured if f == family}
         assert first and first <= core
         assert {kdl.level_of(data, family, lang)[0] for lang in first} == {4}
+    # #12184 V4 slice 1: io's hidden look covers six languages; the other six stay at V3
+    looked = set("python javascript java go rust csharp".split())
+    assert {kdl.level_of(data, "io", lang)[0] for lang in looked} == {4}
+    assert {kdl.level_of(data, "io", lang) for lang in core - looked} == {(3, 3)}
+    assert {lang for family, lang in measured if family == "io"} == core
     for family_at_v3 in unlooked:
         first = {lang for f, lang in measured if f == family_at_v3}
         assert first == core

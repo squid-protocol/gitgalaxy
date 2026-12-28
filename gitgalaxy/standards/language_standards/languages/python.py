@@ -421,7 +421,8 @@ DEFINITION: dict[str, Any] = {
             # #12193: a write to the console (`os.write(2, ..)`, `sys.stdout.write(..)`, `file=sys.stderr`) is debug_prints'
             r"|\bos\.(?!write"
             + _PY_CONSOLE_FD
-            + r")(?:walk|listdir|scandir|remove|unlink|rename|replace|makedirs|mkdir|rmdir|removedirs|open|read|write)\b"
+            + r")(?:walk|listdir|scandir|remove|unlink|rename|replace|makedirs|mkdir|rmdir|removedirs|open|read|write|pread|pwrite|readv|preadv|pwritev|sendfile"
+            r"|stat|lstat|symlink|link|readlink|chmod|chown|truncate|utime)\b"
             r"|\bsys\.stdin\b"
             r"|(?<!\bos\.write\()(?<!\bfile=)(?<!\bfile = )\bsys\.(?:stdout|stderr)\b(?!(?:\.buffer)?\.write(?:lines)?[ \t]*\()"
             # #9593: stdlib / common network clients are a socket fetch: `urllib.request.urlopen(url)`,
@@ -439,6 +440,10 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:read_text|write_text|read_bytes|write_bytes|glob|rglob|iterdir|read|readline|readlines|mkdir|copyfile)[ \t]*\("
             r"|(?<!sys\.stdout)(?<!sys\.stderr)(?<!sys\.__stdout__)(?<!sys\.__stderr__)(?<!sys\.stdout\.buffer)"
             r"(?<!sys\.stderr\.buffer)(?<!\btqdm)(?<!\bos)\.(?:write|writelines)[ \t]*\("
+            # #12184: names only a socket (`recv*`, `sendto`, `sendall`) or an asyncio stream (`readexactly`) carries, on any
+            # receiver; bare `.send(` / `.connect(` / `.accept(` are a generator's, a signal's and a visitor's too. shutil's copies.
+            r"|\.(?:recv|recv_into|recvfrom|recvfrom_into|recvmsg|recvmsg_into|sendall|sendto|sendmsg|sendfile|readexactly|readuntil)[ \t]*\("
+            r"|(?<![.\w])shutil\.(?:copy|copy2|copyfileobj|copytree|move)[ \t]*\("
         ),
         # 10. api (Public / Exported Surface)
         # Implicit public defaults (undercased root definitions) + explicit __all__.

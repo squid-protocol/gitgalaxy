@@ -18,6 +18,8 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 74/115 (64%) | - | 12316 |
+| 2026-12-28 | hidden | gemini-4-neon-high | 31/50 (62%) | - | 12415 |
+| 2026-12-28 | hidden | gemini-4-neon-high | 7/10 (70%) | - | 12415 |
 
 ## Cells
 
@@ -34,7 +36,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cpp | 1 | V3 | 14 | 0 | 10 | 4 | 5 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V3 | 13 | 0 | 9 | 4 | 3 |
+| csharp | 1 | V4 | 13 | 14 | 19 | 8 | 3 |
 | css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -45,14 +47,14 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 13 | 0 | 9 | 4 | 3 |
+| go | 1 | V4 | 13 | 14 | 19 | 8 | 6 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V3 | 13 | 0 | 9 | 4 | 5 |
-| javascript | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
+| java | 1 | V4 | 13 | 14 | 19 | 8 | 7 |
+| javascript | 1 | V4 | 13 | 14 | 19 | 8 | 8 |
 | jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V3 | 14 | 0 | 10 | 4 | 6 |
@@ -69,11 +71,11 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V3 | 14 | 0 | 10 | 4 | 3 |
+| python | 1 | V4 | 14 | 14 | 20 | 8 | 6 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V3 | 14 | 0 | 9 | 5 | 4 |
-| rust | 1 | V3 | 13 | 0 | 9 | 4 | 6 |
+| rust | 1 | V4 | 13 | 14 | 19 | 8 | 8 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -90,19 +92,28 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| buffer | 1 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 | 2 | 1 |
-| cleanup | 2 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 2 | . | 2 |
-| database | . | . | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | . |
-| declaration | 1 | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
+| buffer | 1 | 1 | 3 | 3 | 3 | 3 | 1 | 1 | 2 | 1 | 3 | 1 |
+| builder | . | . | . | 1 | 1 | . | . | . | . | . | 1 | . |
+| cache | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| channel | . | . | . | . | 1 | . | . | . | . | . | . | . |
+| cleanup | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 |
+| database | . | . | 3 | 2 | 2 | 2 | 1 | 1 | 2 | 1 | 2 | . |
+| declaration | 1 | . | 2 | 2 | 2 | 2 | . | . | 3 | . | 2 | . |
 | descriptor | 2 | . | . | . | . | . | . | . | . | . | . | . |
-| file | 5 | 7 | 3 | 3 | 3 | 3 | 3 | 6 | 3 | 5 | 3 | 6 |
+| fd | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| file | 5 | 7 | 4 | 5 | 5 | 5 | 3 | 6 | 5 | 5 | 5 | 6 |
 | filesystem | . | 1 | . | . | . | . | 1 | . | . | . | . | 1 |
-| http | 1 | . | 1 | 2 | 2 | 3 | 2 | 1 | 3 | 1 | 1 | 2 |
+| http | 1 | . | 2 | 3 | 4 | 6 | 2 | 1 | 5 | 1 | 2 | 2 |
 | import | . | . | . | . | . | 1 | . | . | 1 | . | 1 | . |
+| orm | . | . | 1 | . | . | . | . | . | . | . | . | . |
 | path | . | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
 | process | . | . | . | . | . | . | . | . | . | 1 | . | . |
-| socket | 2 | 2 | 2 | 1 | 1 | 2 | 1 | 2 | 1 | 2 | 2 | 1 |
-| stream | . | . | 1 | 2 | 2 | . | 2 | . | 2 | . | 2 | . |
+| socket | 2 | 2 | 3 | 4 | 2 | 4 | 1 | 2 | 3 | 2 | 4 | 1 |
+| stdin | . | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
+| stream | . | . | 2 | 4 | 4 | 1 | 2 | . | 3 | . | 5 | . |
+| string | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| udp | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| websocket | . | . | 1 | . | . | . | . | . | . | . | . | . |
 
 ## Forms
 
@@ -156,13 +167,27 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-io-first-04` | first | stream | FileStream ReadAsync call | counted |
 | `csharp-io-first-05` | first | http | HttpClient.GetStringAsync request | counted |
 | `csharp-io-first-06` | first | socket | Socket.SendAsync network send | counted |
-| `csharp-io-first-07` | first | socket | UdpClient.ReceiveAsync receive | missed |
-| `csharp-io-first-08` | first | database | DbCommand ExecuteReaderAsync | missed |
-| `csharp-io-first-09` | first | database | Dapper QueryAsync SQL query | missed |
+| `csharp-io-first-07` | first | socket | UdpClient.ReceiveAsync receive | counted |
+| `csharp-io-first-08` | first | database | DbCommand ExecuteReaderAsync | counted |
+| `csharp-io-first-09` | first | database | Dapper QueryAsync SQL query | counted |
 | `csharp-io-first-10` | first | cleanup | FileStream Close call | left alone |
 | `csharp-io-first-11` | first | buffer | MemoryStream in-memory write | left alone |
 | `csharp-io-first-12` | first | buffer | StringBuilder in-memory append | left alone |
 | `csharp-io-first-13` | first | declaration | Path.Combine without IO | left alone |
+| `csharp-io-holdout-01` | holdout | stdin | Console.ReadLine | missed |
+| `csharp-io-holdout-02` | holdout | file | File.ReadAllTextAsync | counted |
+| `csharp-io-holdout-03` | holdout | stream | FileStream.WriteAsync | counted |
+| `csharp-io-holdout-04` | holdout | http | HttpClient.GetStringAsync | counted |
+| `csharp-io-holdout-05` | holdout | socket | Socket.Receive | missed |
+| `csharp-io-holdout-06` | holdout | udp | UdpClient.ReceiveAsync | counted |
+| `csharp-io-holdout-07` | holdout | websocket | WebSocket.ReceiveAsync | counted |
+| `csharp-io-holdout-08` | holdout | database | DbCommand.ExecuteScalarAsync | counted |
+| `csharp-io-holdout-09` | holdout | orm | Dapper QueryAsync | counted |
+| `csharp-io-holdout-10` | holdout | cache | StackExchange.Redis StringGetAsync | missed |
+| `csharp-io-holdout-11` | holdout | cleanup | FileStream.Close | left alone |
+| `csharp-io-holdout-12` | holdout | buffer | MemoryStream.Write | left alone |
+| `csharp-io-holdout-13` | holdout | string | StringReader.ReadLine | left alone |
+| `csharp-io-holdout-14` | holdout | declaration | HttpRequestMessage declaration | left alone |
 
 ### go
 
@@ -176,11 +201,25 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-io-first-06` | first | http | http.Get HTTP request | counted |
 | `go-io-first-07` | first | http | http.Client.Do request | missed |
 | `go-io-first-08` | first | socket | net.Conn Write call | missed |
-| `go-io-first-09` | first | database | database/sql QueryContext | missed |
+| `go-io-first-09` | first | database | database/sql QueryContext | counted |
 | `go-io-first-10` | first | cleanup | deferred file close | left alone |
 | `go-io-first-11` | first | buffer | bytes.Buffer in-memory write | left alone |
 | `go-io-first-12` | first | buffer | strings.Builder in-memory write | left alone |
 | `go-io-first-13` | first | declaration | filepath.Join without IO | left alone |
+| `go-io-holdout-01` | holdout | file | os.ReadFile file read | counted |
+| `go-io-holdout-02` | holdout | file | os.WriteFile file write | counted |
+| `go-io-holdout-03` | holdout | stream | io.ReadAll stream read | counted |
+| `go-io-holdout-04` | holdout | stream | io.Copy stream copy | counted |
+| `go-io-holdout-05` | holdout | stdin | bufio.Reader ReadString stdin | counted |
+| `go-io-holdout-06` | holdout | socket | net.Conn.Read | missed |
+| `go-io-holdout-07` | holdout | socket | UDPConn.WriteToUDP | missed |
+| `go-io-holdout-08` | holdout | http | http.Get request | counted |
+| `go-io-holdout-09` | holdout | database | sql.DB.Exec query | missed |
+| `go-io-holdout-10` | holdout | socket | gorilla websocket WriteMessage | missed |
+| `go-io-holdout-11` | holdout | cleanup | defer file.Close | left alone |
+| `go-io-holdout-12` | holdout | buffer | bytes.Buffer.Write | left alone |
+| `go-io-holdout-13` | holdout | builder | strings.Builder.WriteString | left alone |
+| `go-io-holdout-14` | holdout | declaration | http.NewRequest declaration | left alone |
 
 ### java
 
@@ -191,14 +230,28 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-io-first-03` | first | file | Files.newBufferedReader file open | counted |
 | `java-io-first-04` | first | stream | InputStream read call | missed |
 | `java-io-first-05` | first | stream | OutputStream write call | missed |
-| `java-io-first-06` | first | http | HttpClient.send HTTP request | missed |
+| `java-io-first-06` | first | http | HttpClient.send HTTP request | counted |
 | `java-io-first-07` | first | socket | DatagramSocket receive call | missed |
 | `java-io-first-08` | first | database | JDBC PreparedStatement executeQuery | counted |
-| `java-io-first-09` | first | http | OkHttp Call execute | missed |
+| `java-io-first-09` | first | http | OkHttp Call execute | counted |
 | `java-io-first-10` | first | cleanup | JDBC connection close | left alone |
 | `java-io-first-11` | first | buffer | StringBuilder in-memory append | left alone |
 | `java-io-first-12` | first | buffer | ByteArrayOutputStream in-memory write | left alone |
 | `java-io-first-13` | first | declaration | Path construction without IO | left alone |
+| `java-io-holdout-01` | holdout | file | Files.readString file read | counted |
+| `java-io-holdout-02` | holdout | file | Files.write file write | counted |
+| `java-io-holdout-03` | holdout | stream | BufferedReader.readLine | counted |
+| `java-io-holdout-04` | holdout | stream | OutputStream.write | missed |
+| `java-io-holdout-05` | holdout | stdin | System.in.read | counted |
+| `java-io-holdout-06` | holdout | channel | SocketChannel.read | missed |
+| `java-io-holdout-07` | holdout | socket | DatagramSocket.send | missed |
+| `java-io-holdout-08` | holdout | http | HttpClient.send request | missed |
+| `java-io-holdout-09` | holdout | database | PreparedStatement.executeQuery | counted |
+| `java-io-holdout-10` | holdout | http | OkHttp Call.execute | counted |
+| `java-io-holdout-11` | holdout | cleanup | Socket.close | left alone |
+| `java-io-holdout-12` | holdout | buffer | ByteArrayOutputStream.write | left alone |
+| `java-io-holdout-13` | holdout | builder | StringBuilder.append | left alone |
+| `java-io-holdout-14` | holdout | declaration | File pathname declaration | left alone |
 
 ### javascript
 
@@ -216,7 +269,21 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-io-first-10` | first | cleanup | file handle close | left alone |
 | `javascript-io-first-11` | first | buffer | Buffer in-memory write | left alone |
 | `javascript-io-first-12` | first | declaration | URL construction without IO | left alone |
-| `javascript-io-first-13` | first | import | CommonJS fs module require | false hit |
+| `javascript-io-first-13` | first | import | CommonJS fs module require | left alone |
+| `javascript-io-holdout-01` | holdout | file | fs.readFileSync file read | counted |
+| `javascript-io-holdout-02` | holdout | file | fs.writeFile async write | counted |
+| `javascript-io-holdout-03` | holdout | stream | WriteStream.write chunk | missed |
+| `javascript-io-holdout-04` | holdout | stdin | process.stdin.read | missed |
+| `javascript-io-holdout-05` | holdout | http | fetch HTTP request | counted |
+| `javascript-io-holdout-06` | holdout | http | XMLHttpRequest.send | counted |
+| `javascript-io-holdout-07` | holdout | socket | WebSocket.send message | missed |
+| `javascript-io-holdout-08` | holdout | socket | dgram socket UDP send | missed |
+| `javascript-io-holdout-09` | holdout | http | axios.get HTTP request | counted |
+| `javascript-io-holdout-10` | holdout | database | pg pool.query | missed |
+| `javascript-io-holdout-11` | holdout | cleanup | WebSocket.close | left alone |
+| `javascript-io-holdout-12` | holdout | buffer | Buffer.write in-memory | left alone |
+| `javascript-io-holdout-13` | holdout | declaration | Request object declaration | left alone |
+| `javascript-io-holdout-14` | holdout | buffer | TextEncoder.encode in-memory | left alone |
 
 ### kotlin
 
@@ -266,7 +333,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-io-first-04` | first | stream | file object read call | counted |
 | `python-io-first-05` | first | stream | file object write call | counted |
 | `python-io-first-06` | first | http | urllib urlopen request | counted |
-| `python-io-first-07` | first | socket | socket recv call | missed |
+| `python-io-first-07` | first | socket | socket recv call | counted |
 | `python-io-first-08` | first | database | DB-API cursor execute | missed |
 | `python-io-first-09` | first | http | requests POST call | counted |
 | `python-io-first-10` | first | http | httpx GET call | counted |
@@ -274,6 +341,20 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-io-first-12` | first | buffer | StringIO in-memory write | false hit |
 | `python-io-first-13` | first | declaration | Path construction without IO | left alone |
 | `python-io-first-14` | first | import | socket module import | left alone |
+| `python-io-holdout-01` | holdout | file | Path.read_text file read | counted |
+| `python-io-holdout-02` | holdout | file | file handle write | counted |
+| `python-io-holdout-03` | holdout | fd | os.read descriptor read | counted |
+| `python-io-holdout-04` | holdout | stdin | sys.stdin.readline read | counted |
+| `python-io-holdout-05` | holdout | socket | socket.recv TCP read | counted |
+| `python-io-holdout-06` | holdout | socket | socket.sendto UDP send | counted |
+| `python-io-holdout-07` | holdout | http | urllib.request.urlopen request | counted |
+| `python-io-holdout-08` | holdout | stream | json.dump stream write | missed |
+| `python-io-holdout-09` | holdout | database | sqlite3 cursor.execute | missed |
+| `python-io-holdout-10` | holdout | http | requests.post HTTP request | counted |
+| `python-io-holdout-11` | holdout | cleanup | file handle close | left alone |
+| `python-io-holdout-12` | holdout | buffer | io.BytesIO in-memory write | false hit |
+| `python-io-holdout-13` | holdout | declaration | Path object construction | left alone |
+| `python-io-holdout-14` | holdout | declaration | urllib Request declaration | false hit |
 
 ### ruby
 
@@ -304,13 +385,27 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-io-first-04` | first | stream | BufRead read_line call | missed |
 | `rust-io-first-05` | first | stream | Write::write_all to file | missed |
 | `rust-io-first-06` | first | socket | TcpStream read call | missed |
-| `rust-io-first-07` | first | socket | UdpSocket send_to call | missed |
+| `rust-io-first-07` | first | socket | UdpSocket send_to call | counted |
 | `rust-io-first-08` | first | http | reqwest HTTP get call | counted |
 | `rust-io-first-09` | first | database | sqlx query fetch_one | counted |
-| `rust-io-first-10` | first | buffer | Cursor in-memory write | false hit |
+| `rust-io-first-10` | first | buffer | Cursor in-memory write | left alone |
 | `rust-io-first-11` | first | buffer | std::fmt::write to String | left alone |
 | `rust-io-first-12` | first | declaration | PathBuf construction without IO | left alone |
-| `rust-io-first-13` | first | import | std::fs::File use import | false hit |
+| `rust-io-first-13` | first | import | std::fs::File use import | left alone |
+| `rust-io-holdout-01` | holdout | file | std::fs::read_to_string | counted |
+| `rust-io-holdout-02` | holdout | file | std::fs::write | counted |
+| `rust-io-holdout-03` | holdout | stream | BufRead::read_line | missed |
+| `rust-io-holdout-04` | holdout | stream | Write::write_all | missed |
+| `rust-io-holdout-05` | holdout | stdin | std::io::stdin read_line | counted |
+| `rust-io-holdout-06` | holdout | stream | std::io::copy | counted |
+| `rust-io-holdout-07` | holdout | socket | TcpStream::read | missed |
+| `rust-io-holdout-08` | holdout | socket | UdpSocket::send_to | counted |
+| `rust-io-holdout-09` | holdout | http | reqwest::blocking::get | counted |
+| `rust-io-holdout-10` | holdout | database | rusqlite Connection::execute | missed |
+| `rust-io-holdout-11` | holdout | buffer | io::Cursor in-memory write | false hit |
+| `rust-io-holdout-12` | holdout | builder | fmt::Write String builder | left alone |
+| `rust-io-holdout-13` | holdout | declaration | Path::join declaration | left alone |
+| `rust-io-holdout-14` | holdout | cleanup | drop socket handle | left alone |
 
 ### swift
 

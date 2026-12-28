@@ -313,8 +313,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # macros: F# has no macros; the preprocessor and script directives are its compile-time surface.
         "macros": re.compile(r"^[ \t]*#(?:if|else|elif|endif|nowarn|warnon|light|r|load|I|time)\b", re.M),
+        # pointers: native addresses: the pointer and native-int types, `fixed`, the address-of `&&x` (where an
+        # expression starts; elsewhere `&&` is boolean), and the `Marshal` calls that take or give an address.
+        # `byref` / `inref` / `outref` are managed references; `stackalloc` is memory_alloc's (#11125).
         "pointers": re.compile(
-            r"\b(?:nativeptr|NativePtr|nativeint|byref|inref|outref|voidptr|IntPtr|UIntPtr|Marshal|fixed|stackalloc)\b"
+            r"\b(?:nativeptr|NativePtr|nativeint|unativeint|voidptr|IntPtr|UIntPtr|fixed)\b"
+            r"|\bMarshal\.(?:Read\w*|Write\w*|PtrToString\w*|PtrToStructure|StructureToPtr|Copy"
+            r"|GetFunctionPointerForDelegate|GetDelegateForFunctionPointer|UnsafeAddrOfPinnedArrayElement)\b"
+            r"|(?:(?<=[(=,;\[])|(?<=<-))[ \t]{0,8}&&(?=[A-Za-z_])"
         ),
         "memory_alloc": re.compile(
             r"\b(?:stackalloc|Marshal\.(?:AllocHGlobal|FreeHGlobal|AllocCoTaskMem|FreeCoTaskMem)|NativeMemory\.[A-Z]\w*"

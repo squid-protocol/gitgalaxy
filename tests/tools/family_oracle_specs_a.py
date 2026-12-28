@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import NamedTuple
 
+import family_oracle_specs_c as focs
 import family_oracle_ts as fots
 from family_oracle_ts import Spec, TreeSitterOracle, _fs, _text
 
@@ -1492,7 +1493,7 @@ class OracleA(TreeSitterOracle):
             if lang in ("csharp", "kotlin", "scala"):
                 for token in fots._freeze_sites(lang, node):
                     add("freeze", token)
-            if lang in ("csharp", "kotlin", "swift"):
+            if lang in ("csharp", "kotlin", "scala", "swift"):
                 for token in fots._pointer_sites(lang, node):
                     add("pointer", token)
             if lang == "csharp":
@@ -1667,8 +1668,41 @@ def _walk_types(node, typ):
         st.extend(x.children)
 
 
+def _fsharp_name(node):
+    """`let f x = ...` or `member this.M(...) = ...`; `let v = 1` is a value."""
+    if node.type == "function_or_value_defn":
+        return focs._child(focs._child(node, "function_declaration_left"), "identifier")
+    held = focs._child(node, "property_or_ident")
+    return held.named_children[-1] if held is not None and held.named_children else None
+
+
+# `pointers` only (#11125): no freeze or mutation reading
+_POINTER_ONLY = {
+    "fsharp": focs._FreezeReading(
+        "fsharp", (".fs", ".fsx"), ("function_or_value_defn", "method_or_prop_defn"), _fsharp_name, pointers=True
+    ),
+    "crystal": focs._FreezeReading(
+        "crystal", (".cr",), ("method_def",), lambda node: focs._child(node, "identifier"), pointers=True
+    ),
+}
+
+
 def register() -> None:
-    """Add the four languages to family_oracle_ts (idempotent)."""
+    """Add the four languages, and the pointers-only F# and Crystal, to family_oracle_ts (idempotent)."""
     for lang, spec in SPECS.items():
         fots.SPECS[lang] = spec
         fots._ORACLES[lang] = OracleA(spec)
+    for lang, reading in _POINTER_ONLY.items():
+        spec = Spec(
+            reading.ts_name,
+            reading.exts,
+            _fs(*reading.functions),
+            _fs(),
+            _fs(),
+            _fs(),
+            _fs(),
+            {},
+            skip_families=_fs(*(f[0] for f in fots._COMMON_FAMILIES)),
+        )
+        fots.SPECS[lang] = spec
+        fots._ORACLES[lang] = focs.FreezeOracle(spec, reading)

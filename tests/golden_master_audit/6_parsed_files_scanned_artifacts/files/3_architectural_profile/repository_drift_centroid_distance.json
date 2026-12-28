@@ -1491,7 +1491,7 @@
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 5.801,
       "dockerfile/moby/builder/dockerfile/copy.go": 6.355,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 5.364,
-      "dockerfile/moby/builder/dockerfile/copy_unix.go": 5.906,
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": 5.996,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 2.927,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 6.289,
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 8.403,
@@ -1512,25 +1512,25 @@
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 3.92,
       "dockerfile/moby/builder/dockerfile/metrics.go": 5.406,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 4.4,
-      "dockerfile/moby/builder/dockerfile/utils_test.go": 5.544
+      "dockerfile/moby/builder/dockerfile/utils_test.go": 5.745
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": 5.06,
       "dockerfile/moby/builder/remotecontext/detect.go": 6.627,
       "dockerfile/moby/builder/remotecontext/detect_test.go": 6.481,
-      "dockerfile/moby/builder/remotecontext/filehash.go": 4.814,
+      "dockerfile/moby/builder/remotecontext/filehash.go": 4.945,
       "dockerfile/moby/builder/remotecontext/git.go": 4.541,
       "dockerfile/moby/builder/remotecontext/lazycontext.go": 6.029,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 6.036,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 4.314,
       "dockerfile/moby/builder/remotecontext/remote.go": 6.607,
       "dockerfile/moby/builder/remotecontext/remote_test.go": 6.47,
-      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 8.589,
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 8.619,
       "dockerfile/moby/builder/remotecontext/utils_test.go": 5.305
     },
     "dockerfile/moby/builder/remotecontext/git": {
-      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 6.252,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 6.342
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 6.28,
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 6.37
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 3.571,
@@ -1539,7 +1539,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 6.415,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 7.413,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.656,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.663,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 5.973,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 5.356,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 4.123
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 5.997,
       "go/core/mutex.go": 4.351,
       "go/core/proc.go": 7.93,
-      "go/core/server.go": 7.017,
+      "go/core/server.go": 7.018,
       "go/core/syscall_linux.go": 7.121,
       "go/core/value.go": 8.519
     },
@@ -2399,11 +2399,11 @@
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.203,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 3.167,
-      "javascript/node_tls_security_tests/test-fs-lchown.js": 5.731,
+      "javascript/node_tls_security_tests/test-fs-lchown.js": 5.687,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 4.525,
-      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 3.528,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4.269,
-      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 4.123
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 3.758,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4.337,
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 4.271
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 7.078,
@@ -2411,10 +2411,10 @@
       "javascript/react/ReactFiberWorkLoop.js": 5.597,
       "javascript/react/ReactFlightServer.js": 6.686,
       "javascript/react/ReactSymbols.js": 7.58,
-      "javascript/react/build.js": 7.027
+      "javascript/react/build.js": 7.022
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 6.489
+      "javascript/react_error_codes/extract-errors.js": 6.42
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 5.243,
@@ -3566,7 +3566,7 @@
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
       "python/airflow/dag.py": 6.106,
-      "python/airflow/s3.py": 6.464,
+      "python/airflow/s3.py": 6.467,
       "python/airflow/scheduler_job_runner.py": 5.593
     },
     "python/airflow_ai_providers": {
@@ -4080,9 +4080,9 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 4.793,
-      "rust/holylang/compile.rs": 6.836,
+      "rust/holylang/compile.rs": 6.734,
       "rust/holylang/error.rs": 3.701,
-      "rust/holylang/main.rs": 6.865,
+      "rust/holylang/main.rs": 6.631,
       "rust/holylang/parser.rs": 7.713,
       "rust/holylang/semantic.rs": 10.467,
       "rust/holylang/transpiler.rs": 7.392
@@ -4112,7 +4112,7 @@
       "rust/tokio/addr_of.rs": 5.376,
       "rust/tokio/block_on.rs": 4.867,
       "rust/tokio/blocking.rs": 4.649,
-      "rust/tokio/builder.rs": 5.28,
+      "rust/tokio/builder.rs": 5.279,
       "rust/tokio/config.rs": 6.294,
       "rust/tokio/fuzz.rs": 3.614,
       "rust/tokio/interval.rs": 6.348,
@@ -4120,8 +4120,8 @@
       "rust/tokio/maybe_done.rs": 4.969,
       "rust/tokio/tests.rs": 6.924,
       "rust/tokio/tokio_mpsc_bounded.rs": 5.428,
-      "rust/tokio/tokio_named_pipe.rs": 5.992,
-      "rust/tokio/tokio_udp.rs": 5.897
+      "rust/tokio/tokio_named_pipe.rs": 5.98,
+      "rust/tokio/tokio_udp.rs": 5.98
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 6.595

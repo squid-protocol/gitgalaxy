@@ -175,6 +175,11 @@ def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dic
         cached_wide_truncated,
         pack_spill_unread,
         pack_neighbor_overwrite,
+        pack_overwritten,
+        pack_constant_field,
+        pack_synced_delete,
+        put_text_longer,
+        unpack_longer_unread,
         output_only_arg,
         put_binary_layout,
         subscript_one_stride,
@@ -2182,6 +2187,404 @@ def pack_neighbor_overwrite(
     return {"result": "solver-unobservable",
             "fact": f"{owner}: bytes {o + n}-{o + n2 - 1} of {storage} the longer write reaches are written again by "
                     "the same helper's later statements before it returns"}  # fmt: skip
+
+
+_GLUE_ANY = re.compile(
+    r"^\s*Cobol\.(putText|store)\(Field\.(\w+)\((s_\w+), (\d+), (\d+)([^;]*?)\), (f\d+_\w+)((?:, (?:true|false))?), "
+    r"CS\);\s*$"
+)
+_DELETED = re.compile(r"^\s*/\*\s*(.*?)\s*\*/\s*$")
+
+
+def _not_part_of(name: str, src: str) -> bool:
+    """`name` appears in `src` neither alone nor at the end of a longer word (`pack_<name>()` counts as a mention)."""
+    return re.search(rf"(?<![A-Za-z0-9]){re.escape(name)}\b", src) is None
+
+
+def _storage_fields(text: str, storage: str) -> list[str]:
+    return re.findall(rf"private final Field (f\d+_\w+) = Field\.\w+\({re.escape(storage)},", text)
+
+
+def pack_overwritten(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A group-typing pack helper (#10822) whose every call is followed at once by a MOVE that writes the whole group
+    (a group receiver is an alphanumeric MOVE: `padCopy` fills every byte) from a sender that reads none of the
+    group's storage: what the helper wrote is overwritten before anything reads it. So a write of the helper deleted or
+    moved inside the group, or the call itself deleted at such a site, changes nothing (`MOVE FUNCTION CURRENT-DATE TO
+    WS-CURDATE-DATA` right after `pack_..._WS_CURDATE_DATA()`, #12394)."""
+    line = int(mutant["line"])
+    before, after = (mutant.get("before") or "").strip(), (mutant.get("after") or "").strip()
+    lines = text.splitlines()
+    owner = enclosing(spans, line) or ""
+    call = re.fullmatch(r"pack_(f\d+_\w+)\(\);", before)
+    if owner.startswith("pack_"):
+        group = owner[len("pack_") :]
+        mb = _GLUE_ANY.match(before)
+        dele = _DELETED.match(after)
+        ma = _GLUE_ANY.match(dele.group(1) if dele else after)
+        if not mb or not ma or mb.group(3) != ma.group(3):
+            return None
+        o2, n2 = int(ma.group(4)), _field_bytes(ma.group(2), int(ma.group(5)))
+        uses = [i for i, ln in enumerate(lines) if re.search(rf"\bpack_{re.escape(group)}\(\)", ln)]
+        sites = [i for i in uses if re.fullmatch(rf"\s*pack_{re.escape(group)}\(\);\s*", lines[i])]
+        if not sites or any(i not in sites and not lines[i].lstrip().startswith("private") for i in uses):
+            return None
+    elif call and dm_deleted(after, before):
+        group, sites, o2, n2 = call.group(1), [line - 1], None, None
+    else:
+        return None
+    g = re.search(rf"private final Field {re.escape(group)} = Field\.group\((s_\w+), (\d+), (\d+)\);", text)
+    if not g:
+        return None
+    storage, go, gn = g.group(1), int(g.group(2)), int(g.group(3))
+    if o2 is not None and (n2 is None or o2 < go or o2 + n2 > go + gn):
+        return None  # a write moved out of the group: the MOVE does not cover it
+    names = _storage_fields(text, storage)
+    for i in sites:
+        nxt = next((ln for ln in lines[i + 1 :] if ln.strip()), "")
+        m = re.fullmatch(rf"\s*Cobol\.move\((.+), {re.escape(group)}, CS\);\s*", nxt)
+        if not m or m.group(1).lstrip().startswith(("new BigDecimal", "BigDecimal.")):
+            return None
+        src = m.group(1)
+        if not _not_part_of(storage, src) or not all(_not_part_of(n, src) for n in names):
+            return None  # the sender reads the bytes the helper wrote
+    return {"result": "solver-unobservable",
+            "fact": f"every pack_{group}() is followed at once by a MOVE that writes all {gn} bytes of the group "
+                    "from a sender that does not read them"}  # fmt: skip
+
+
+def dm_deleted(after: str, before: str) -> bool:
+    d = _DELETED.match(after)
+    return bool(d) and d.group(1).strip() == before
+
+
+_SPACES = re.compile(r'"( *)"')
+_ZERO = re.compile(r'(?:BigDecimal\.ZERO|new BigDecimal\("0"\))')
+
+
+def _storage_pack_only(text: str, spans: dict[str, list[tuple[int, int]]], storage: str) -> bool:
+    """No statement writes `storage` but the pack helpers and initialState's copy of its image: every other line that
+    names it or one of its Fields is a pack / unpack call alone, or hands its bytes out (a RETURN / XCTL COMMAREA)."""
+    names = _storage_fields(text, storage)
+    helpers = {
+        (a, b) for n, ss in spans.items() if n.startswith(("pack_", "unpack_")) or n == "initialState" for a, b in ss
+    }
+    for k, ln in enumerate(text.splitlines(), 1):
+        s = ln.strip()
+        if s.startswith(("private final", "private static final", "//", "*", "/*")) or any(
+            a <= k <= b for a, b in helpers
+        ):
+            continue
+        if _not_part_of(storage, s) and all(_not_part_of(n, s) for n in names):
+            continue
+        if re.fullmatch(r"(?:un)?pack_f\d+_\w+\(\);", s):
+            continue
+        rest = s
+        for n in names:
+            rest = re.sub(rf"\bout_\w+\({n}\.storage\(\), {n}\.offset\(\)\)", "", rest)
+            rest = re.sub(rf"\bCobol\.commarea\({n}, \d+\)\.bytes", "", rest)
+        if not rest.startswith(("task.returnTransid(", "task.xctl(", "String xr")) or not (
+            _not_part_of(storage, rest) and all(_not_part_of(n, rest) for n in names)
+        ):
+            return False
+    return True
+
+
+def _constant_value(text: str, spans: dict[str, list[tuple[int, int]]], field: str) -> str | None:
+    """'spaces' or 'zero' when every assignment of a typed field outside its unpack helpers (initialState's included)
+    gives it that one value, else None."""
+    unpack = {(a, b) for n, ss in spans.items() if n.startswith("unpack_") for a, b in ss}
+    kinds = set()
+    for k, ln in enumerate(text.splitlines(), 1):
+        m = re.fullmatch(rf"\s*{re.escape(field)} = (.+);\s*", ln)
+        if m and any(a <= k <= b for a, b in unpack):
+            continue
+        if not m:
+            if re.search(rf"(?<![\w.]){re.escape(field)} *(?:\+\+|--|[-+*/]?=(?!=))", ln):
+                return None
+            continue
+        v = m.group(1).strip()
+        kinds.add("spaces" if _SPACES.fullmatch(v) else "zero" if _ZERO.fullmatch(v) else "other")
+    return kinds.pop() if len(kinds) == 1 and kinds != {"other"} else None
+
+
+def pack_constant_field(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A pack helper's write of a typed field that never holds anything but its starting value -- spaces, or a zoned
+    zero with no sign -- into storage nothing writes but the pack helpers (#12394: CDEMO-TO-TRANID in a program that
+    builds a fresh COMMAREA). Those bytes always hold that value's one repeated byte, so a write of it deleted,
+    shortened or moved writes nothing new there; the bytes it reaches past the field are written again by the same
+    helper's later statements, or belong to another such field and already hold the same byte."""
+    line = int(mutant["line"])
+    owner = enclosing(spans, line) or ""
+    if not owner.startswith("pack_"):
+        return None
+    before, after = (mutant.get("before") or "").strip(), (mutant.get("after") or "").strip()
+    mb = _GLUE_ANY.match(before)
+    if not mb:
+        return None
+    op, kind, storage, o, n, rest, field, flag = mb.groups()
+    o, n = int(o), int(n)
+    if kind not in ("alphanumeric", "zoned") or (kind == "zoned" and "true" in rest + flag):
+        return None
+    img = _image(text, storage)
+    if img is None or o + n > len(img) or len(set(img[o : o + n])) != 1:
+        return None
+    byte = img[o]
+    want = "spaces" if kind == "alphanumeric" else "zero"
+    if byte not in ((0x40, 0x20) if want == "spaces" else (0xF0, 0x30)):
+        return None
+    if _constant_value(text, spans, field) != want or not _storage_pack_only(text, spans, storage):
+        return None
+    if dm_deleted(after, before):
+        reach: set[int] = set()
+    else:
+        ma = _GLUE_ANY.match(after)
+        if not ma or (ma.group(1), ma.group(2), ma.group(3), ma.group(6), ma.group(7), ma.group(8)) != (
+            op, kind, storage, rest, field, flag
+        ):  # fmt: skip
+            return None
+        o2, n2 = int(ma.group(4)), int(ma.group(5))
+        if o2 + n2 > len(img):
+            return None  # past the storage's end the write fails: that is seen
+        reach = set(range(o2, o2 + n2)) - set(range(o, o + n))
+    if reach:
+        span = _span(spans, line)
+        if span is None:
+            return None
+        for ln in text.splitlines()[line : span[1]]:  # the helper's later writes restore what they cover
+            w = _GLUE_WRITE.match(ln)
+            if w and w.group(2) == storage and (size := _field_bytes(w.group(1), int(w.group(4)))):
+                reach -= set(range(int(w.group(3)), int(w.group(3)) + size))
+        for other in text.splitlines()[span[0] - 1 : span[1]]:  # or already hold the same byte, for good
+            w = _GLUE_ANY.match(other)
+            if not reach or not w or w.group(3) != storage or w.group(7) == field:
+                continue
+            a, size = int(w.group(4)), _field_bytes(w.group(2), int(w.group(5)))
+            if size and w.group(2) == kind and set(img[a : a + size]) == {byte} and _constant_value(
+                text, spans, w.group(7)
+            ) == want:  # fmt: skip
+                reach -= set(range(a, a + size))
+        if reach:
+            return None
+    return {"result": "solver-unobservable",
+            "fact": f"{field} only ever holds {want} and nothing but the pack helpers writes {storage}: its bytes "
+                    f"{o}-{o + n - 1} always hold that, so the changed write leaves every byte as it was"}  # fmt: skip
+
+
+def _pic_width(text: str, field: str) -> int | None:
+    """The width of a typed alphanumeric item from its declaration comment (`// NAME PIC X(08)`)."""
+    m = re.search(rf"private String {re.escape(field)};\s*//\s*\S+ PIC ([XA](?:\((\d+)\))?[XA]*)\s*$", text, re.M)
+    if not m:
+        return None
+    pic = m.group(1)
+    return int(m.group(2)) + len(pic) - len(f"X({m.group(2)})") if m.group(2) else len(pic)
+
+
+def _fixed_width(
+    text: str, spans: dict[str, list[tuple[int, int]]], field: str, seen: set[str] | None = None
+) -> int | None:
+    """Its PIC width when every assignment of a typed alphanumeric field (initialState's and the unpack helpers'
+    included) gives a String of exactly that width (`Cobol.text` of an item of the width, `Cobol.fit` / `moveText` to
+    it, `moveTextInto` the field itself, a literal of the width, or another such field of the width), else None."""
+    width = _pic_width(text, field)
+    if width is None:
+        return None
+    seen = (seen or set()) | {field}
+    for ln in text.splitlines():
+        m = re.fullmatch(rf"\s*{re.escape(field)} = (.+);\s*", ln)
+        if not m:
+            if re.search(rf"(?<![\w.]){re.escape(field)} *(?:\+=|=(?!=))", ln):
+                return None
+            continue
+        v = m.group(1).strip()
+        t = re.fullmatch(r"Cobol\.text\(Field\.alphanumeric\(s_\w+, \d+, (\d+), false\), CS\)", v)
+        c = re.fullmatch(r"Cobol\.text\((f\d+_\w+), CS\)", v)
+        if t and int(t.group(1)) == width:
+            continue
+        if c and (d := re.search(rf"private final Field {c.group(1)} = Field\.alphanumeric\(s_\w+, \d+, (\d+),", text)):
+            if int(d.group(1)) == width:
+                continue
+            return None
+        if re.fullmatch(rf"Cobol\.fit\(.+, {width}\)", v) or re.fullmatch(rf"Cobol\.moveText\(.+, {width}, CS\)", v):
+            continue
+        if v.startswith(f"Cobol.moveTextInto({field}, "):
+            continue
+        lit = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', v)
+        if lit and len(lit.group(1)) == width and "\\" not in lit.group(1):
+            continue
+        if re.fullmatch(r"f\d+_\w+", v) and (v in seen or _fixed_width(text, spans, v, seen) == width):
+            continue
+        return None
+    return width
+
+
+def put_text_longer(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`Cobol.putText(item, s, CS)` copies `s`'s bytes and pads nothing (`min(s.length, item.len)`): a typed field's
+    write made longer at the same offset writes the very same bytes when the field always holds exactly its width
+    (#12394: CDEMO-CUST-LNAME into the untyped CDEMO-ACCT-ID after it, survived a full-COMMAREA scenario)."""
+    mb, ma = _GLUE_PUT_TEXT.match(mutant.get("before") or ""), _GLUE_PUT_TEXT.match(mutant.get("after") or "")
+    if not mb or not ma or (mb.group(1), mb.group(2), mb.group(4)) != (ma.group(1), ma.group(2), ma.group(4)):
+        return None
+    storage, o, n, n2, field = mb.group(1), int(mb.group(2)), int(mb.group(3)), int(ma.group(3)), mb.group(4)
+    img = _image(text, storage)
+    if n2 <= n or img is None or o + n2 > len(img) or _fixed_width(text, spans, field) != n:
+        return None
+    return {"result": "solver-unobservable",
+            "fact": f"{field} always holds exactly {n} characters and putText pads nothing: the {n2}-byte write "
+                    f"copies the same {n} bytes"}  # fmt: skip
+
+
+def _field_ranges(text: str, storage: str) -> dict[str, tuple[int, int]]:
+    out = {}
+    for m in re.finditer(rf"private final Field (f\d+_\w+) = Field\.(\w+)\({re.escape(storage)}, (\d+), (\d+)", text):
+        size = _field_bytes(m.group(2), int(m.group(4)))
+        if size is not None:
+            out[m.group(1)] = (int(m.group(3)), int(m.group(3)) + size)
+    return out
+
+
+def _in_sync(text: str, spans: dict[str, list[tuple[int, int]]], group: str, storage: str, lo: int, hi: int) -> bool:
+    """Bytes lo-hi of `storage` change only by the pack helpers, and by statements (a MOVE into `group`) that `pack_` /
+    `unpack_<group>()` wrap at once; every other line names only items clear of those bytes, or hands the group's
+    bytes out (a RETURN / XCTL COMMAREA)."""
+    ranges = _field_ranges(text, storage)
+    near = {n for n, (a, b) in ranges.items() if a < hi and b > lo}
+    if any(n != group for n in near):
+        return False  # another item over the same bytes (a REDEFINES, a subgroup): left to a run
+    helpers = {
+        (a, b) for n, ss in spans.items() if n.startswith(("pack_", "unpack_")) or n == "initialState" for a, b in ss
+    }
+    lines = text.splitlines()
+    for k, ln in enumerate(lines, 1):
+        s = ln.strip()
+        if s.startswith(("private final", "private static final", "//", "*", "/*")) or any(
+            a <= k <= b for a, b in helpers
+        ):
+            continue
+        if not _not_part_of(storage, s):
+            return False
+        if _not_part_of(group, s):
+            continue
+        if re.fullmatch(r"(?:un)?pack_f\d+_\w+\(\);", s):
+            continue
+        rest = re.sub(rf"\bout_\w+\({group}\.storage\(\), {group}\.offset\(\)\)", "", s)
+        rest = re.sub(rf"\bCobol\.commarea\({group}, \d+\)\.bytes", "", rest)
+        if rest.startswith(("task.returnTransid(", "task.xctl(", "String xr")) and _not_part_of(group, rest):
+            continue
+        prev = next((x.strip() for x in reversed(lines[: k - 1]) if x.strip()), "")
+        nxt = next((x.strip() for x in lines[k:] if x.strip()), "")
+        if (
+            re.fullmatch(rf"Cobol\.move\(.+, {group}, CS\);", s)
+            and prev == f"pack_{group}();"
+            and nxt == f"unpack_{group}();"
+            and _not_part_of(group, s[len("Cobol.move(") : -len(f", {group}, CS);")])
+        ):
+            continue
+        return False
+    return True
+
+
+def _initial_matches_image(text: str, field: str, kind: str, img: bytes, o: int, n: int) -> bool:
+    m = re.search(rf"^\s*{re.escape(field)} = (.+);\s*$", text[text.find("void initialState()") :], re.M)
+    if not m or o + n > len(img):
+        return False
+    v, region = m.group(1).strip(), img[o : o + n]
+    if kind == "alphanumeric":
+        lit = re.fullmatch(r'"([^"\\]*)"', v)
+        if not lit or len(lit.group(1)) != n:
+            return False
+        enc = "cp037" if 0x40 in region and 0x20 not in region else "latin-1"
+        try:
+            return lit.group(1).encode(enc) == region
+        except UnicodeEncodeError:
+            return False
+    return bool(_ZERO.fullmatch(v)) and len(set(region)) == 1 and region[0] in (0xF0, 0x30)
+
+
+def pack_synced_delete(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A pack helper's write of a typed field deleted, when the field is never set but from its own bytes (its unpack
+    helpers) and starts as the image holds it, and its bytes change only by the pack helpers and by MOVEs into the
+    group that pack / unpack wrap at once (#12394: a COMMAREA field the program carries through, MOVE DFHCOMMAREA TO
+    CARDDEMO-COMMAREA). The field and its bytes then agree at every pack: the write copies what is there already."""
+    line = int(mutant["line"])
+    owner = enclosing(spans, line) or ""
+    before, after = (mutant.get("before") or "").strip(), (mutant.get("after") or "").strip()
+    mb = _GLUE_ANY.match(before)
+    if not owner.startswith("pack_") or not mb or not dm_deleted(after, before):
+        return None
+    _op, kind, storage, o, n, rest, field, flag = mb.groups()
+    o, n = int(o), _field_bytes(kind, int(n))
+    if n is None or kind not in ("alphanumeric", "zoned") or (kind == "zoned" and "true" in rest + flag):
+        return None
+    group = owner[len("pack_") :]
+    unpack = {(a, b) for nm, ss in spans.items() if nm.startswith("unpack_") for a, b in ss}
+    for k, ln in enumerate(text.splitlines(), 1):
+        m = re.fullmatch(rf"\s*{re.escape(field)} = (.+);\s*", ln)
+        inside = any(a <= k <= b for a, b in unpack)
+        if m and inside:
+            own = re.fullmatch(
+                rf"Cobol\.(?:text|num)\(Field\.{kind}\({re.escape(storage)}, {o}, {int(mb.group(5))}{re.escape(rest)}\), CS\)",
+                m.group(1).strip(),
+            )
+            if not own:
+                return None
+            continue
+        if m and enclosing(spans, k) != "initialState":
+            return None
+        if not m and re.search(rf"(?<![\w.]){re.escape(field)} *(?:\+\+|--|[-+*/]?=(?!=))", ln):
+            return None
+    img = _image(text, storage)
+    if img is None or not _initial_matches_image(text, field, kind, img, o, n):
+        return None
+    if not _in_sync(text, spans, group, storage, o, o + n):
+        return None
+    return {"result": "solver-unobservable",
+            "fact": f"{field} is set only from its own bytes ({storage} {o}-{o + n - 1}), which change only by the "
+                    "pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what "
+                    "was there"}  # fmt: skip
+
+
+def unpack_longer_unread(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """An unpack helper's read of a typed text field made longer at the same offset: the field then holds the same
+    first characters and more. When nothing reads the field but the pack helpers' `putText` into an item of its own
+    width -- which copies `min(length, width)` bytes, so the same ones -- the extra characters go nowhere (#12394: the
+    COMMAREA fields a program only carries through). Any other mention of the field (a compare, a MOVE from it, a
+    `moveTextInto` of it) leaves it to a run."""
+    line = int(mutant["line"])
+    owner = enclosing(spans, line) or ""
+    before, after = (mutant.get("before") or "").strip(), (mutant.get("after") or "").strip()
+    shape = r"(f\d+_\w+) = Cobol\.text\(Field\.alphanumeric\((s_\w+), (\d+), (\d+), false\), CS\);"
+    mb, ma = re.fullmatch(shape, before), re.fullmatch(shape, after)
+    if not owner.startswith("unpack_") or not mb or not ma:
+        return None
+    field, storage, o, n = mb.group(1), mb.group(2), int(mb.group(3)), int(mb.group(4))
+    if (ma.group(1), ma.group(2), int(ma.group(3))) != (field, storage, o) or int(ma.group(4)) <= n:
+        return None
+    img = _image(text, storage)
+    if img is None or o + int(ma.group(4)) > len(img):
+        return None  # past the storage's end the read fails: that is seen
+    put = re.compile(rf"\s*Cobol\.putText\(Field\.alphanumeric\(s_\w+, \d+, {n}, false\), {re.escape(field)}, CS\);\s*")
+    for ln in text.splitlines():
+        if not re.search(rf"(?<![\w.]){re.escape(field)}\b", ln) or re.match(rf"\s*private String {field};", ln):
+            continue
+        assign = re.fullmatch(rf"\s*{re.escape(field)} = (.+);\s*", ln)
+        if assign and not re.search(rf"(?<![\w.]){re.escape(field)}\b", assign.group(1)):
+            continue  # a new value: what the longer read left is gone
+        if put.fullmatch(ln):
+            continue
+        return None
+    return {"result": "solver-unobservable",
+            "fact": f"{field} is read only by putText into {n}-byte items, which copy its first {n} characters: the "
+                    f"longer read's extra characters reach nothing"}  # fmt: skip
 
 
 def pack_spill_unread(

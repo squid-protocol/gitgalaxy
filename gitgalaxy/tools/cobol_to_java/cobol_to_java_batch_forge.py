@@ -1743,7 +1743,7 @@ class BatchForge:
         """#10086: a deck as a `Dd.instream` literal; one not carried (None), or past a Java string constant's limit,
         is refused by name."""
         if body is None:
-            why = "an in-stream DD coded with an operand besides DLM=, whose data is not carried"
+            why = "an in-stream DD whose operands may change its data, which is not carried"
             return f"Dd.unbindable({_jstr(name)}, {_jstr(why)})"
         if len(body.encode("utf-8")) > 20000:
             return f"Dd.unbindable({_jstr(name)}, {_jstr('an in-stream deck too long for a Java string constant')})"

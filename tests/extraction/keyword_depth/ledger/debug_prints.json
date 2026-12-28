@@ -20,7 +20,7 @@
    "total": 25,
    "date": "2026-12-28",
    "writer": "gemini-4-neon-high",
-   "pr": null,
+   "pr": 12391,
    "rules_sha": "8430f97dd624",
    "set_sha256": "20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88",
    "note": "Rules as on main; 0 of 16 lookalikes counted. With this slice's rules (6b69dfcf3d) 25 of 25. Only the python, javascript, cpp and c debug_prints items of the answer files were scored and committed. Set hash is over the two whole answer files, joined."
@@ -34,7 +34,7 @@
    "old_total": 27,
    "date": "2026-12-28",
    "writer": "gemini-4-neon-high",
-   "pr": null,
+   "pr": 12391,
    "rules_sha": "6b69dfcf3d",
    "set_sha256": "4099b04b7a845a88992ec2393aa4d8a2daa7a05e2f81a379482f3b6c00060e48",
    "note": "First and only look, rules frozen. 0 of 16 lookalikes counted. Same four languages; set hash is over the two whole answer files, joined."

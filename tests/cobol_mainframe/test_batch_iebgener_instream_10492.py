@@ -98,9 +98,10 @@ def test_a_shape_the_model_does_not_cover_is_refused_by_name(estate, case):
     assert REFUSED[case][1] in (estate[case].refused or "")
 
 
-def test_another_programs_sysut1_data_is_not_carried(tmp_path):
+def test_another_programs_sysut1_data_is_not_bound_as_cards(tmp_path):
     forge = _forge(tmp_path, {"GEN": _job("IEBCOPY")})
-    assert not [k for k in forge.sysin if k[3] == "SYSUT1"] and not forge.card_datasets
+    st = forge.applications[0].steps[0]
+    assert not st.instream and not forge.card_datasets  # #10086: a fact, never IEBGENER's card deck
 
 
 def test_cards_are_not_read_as_control_statements(tmp_path):

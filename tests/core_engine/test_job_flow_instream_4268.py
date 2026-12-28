@@ -98,7 +98,7 @@ MORE DATA
 """
 
 
-def test_bpxbatch_ikjeft01_adrdssu_and_dsnutilb_decks_and_an_iebgener_input_are_rows():
+def test_bpxbatch_ikjeft01_adrdssu_and_dsnutilb_decks_and_in_stream_data_are_rows():
     got = [(r["step_name"], r["dd_name"], r["instream"]) for r in _rows(UTILITY_JCL)]
     assert got == [
         ("SH", "STDPARM", "SH /u/app/run.sh -v"),
@@ -108,6 +108,7 @@ def test_bpxbatch_ikjeft01_adrdssu_and_dsnutilb_decks_and_an_iebgener_input_are_
         ("DUMP", "SYSIN", " DUMP DATASET(INCLUDE(PROD.**)) -\n   OUTDDNAME(TAPE)"),
         ("UTIL", "SYSIN", "-- runstats\n RUNSTATS TABLESPACE DB1.TS1"),
         ("COPY", "SYSUT1", "DATA LINE\n"),  # #10492: IEBGENER's in-stream input, one line per card
+        ("COPY", "SORTIN", "MORE DATA\n"),  # #10086: a utility's data DD
     ]
 
 
@@ -116,8 +117,26 @@ def test_a_systsin_deck_keeps_its_runs_channel():
     assert [r["instream"] for r in rows if r["kind"] == "INSTREAM"] == ["  RUN PROGRAM(P)"]
 
 
-def test_a_utilitys_other_in_stream_dds_and_a_bare_deck_are_not_kept():
-    assert _rows("//J JOB\n//S EXEC PGM=SORT\n//SYSUT1 DD *\n  DATA\n/*\n//SORTIN DD *\n  D\n/*\n") == []
+@pytest.mark.parametrize("program", ["SORT", "ICETOOL", "IDCAMS", "IEBCOPY", "IEFBR14", "IKJEFT01", "DSNUTILB"])
+def test_a_utility_steps_in_stream_data_dds_are_card_image_rows(program):
+    """#10086: JCL Reference, DD *: the step reads the data as a data set, whatever program it runs."""
+    jcl = f"//J JOB\n//S EXEC PGM={program}\n//SYSUT1 DD *\n  DATA\n/*\n//SORTIN DD DATA,DLM=ZZ\n//D\nZZ\n//EMPTY DD *\n/*\n"
+    got = [(r["dd_name"], r["instream"]) for r in _rows(jcl)]
+    assert got == [("SYSUT1", "  DATA\n"), ("SORTIN", "//D\n"), ("EMPTY", "")]
+
+
+def test_a_utility_data_dd_inside_a_procedure_is_a_row_of_that_procedure():
+    jcl = "//J JOB\n//P PROC\n//R EXEC PGM=SORT\n//SORTIN DD *\nB\n/*\n//  PEND\n//S EXEC P\n"
+    (row,) = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
+    assert (row["dd_name"], row["in_proc"], row["instream"]) == ("SORTIN", "P", "B\n")
+
+
+@pytest.mark.parametrize("operand", ["SYMBOLS=JCLONLY", "LRECL=100", "DCB=LRECL=100"])
+def test_a_data_dd_with_an_operand_besides_dlm_is_not_kept(operand):
+    assert _rows(f"//J JOB\n//S EXEC PGM=SORT\n//SORTIN DD *,{operand}\nB\n/*\n") == []
+
+
+def test_a_bare_deck_is_kept_empty():
     ((row),) = _rows("//J JOB\n//S EXEC PGM=X\n//SYSIN DD *\n")
     assert row["instream"] == ""
 
@@ -199,9 +218,11 @@ def test_icetool_toolin_and_using_cntl_decks_are_instream_rows():
     assert any(dd == "TOOLIN" and st == "S2" for st, dd in got)  # PROCSTEP override form
 
 
-@pytest.mark.parametrize("dd", ["SORTIN", "SYSUT1", "CNTLLIB", "SYSTSIN"])
-def test_data_and_non_using_in_stream_dds_are_still_not_kept(dd):
-    assert dd not in {d for _, d in _instream_dds(ICETOOL_JCL)}
+@pytest.mark.parametrize("dd", ["SORTIN", "SYSUT1", "CNTLLIB"])
+def test_data_and_non_using_in_stream_dds_are_data_rows(dd):
+    from gitgalaxy.core.job_flow import is_control_dd
+
+    assert dd in {d for _, d in _instream_dds(ICETOOL_JCL)} and not is_control_dd(dd)
 
 
 def test_is_control_dd_covers_the_class():
@@ -249,14 +270,16 @@ def test_a_dd_whose_operands_continue_keeps_its_deck_and_delimiter():
         ("S1", "SYSIN", 4, "  SORT FIELDS=COPY\n//NOT-A-STATEMENT"),
         ("S2", "SYSTSIN", 12, "  DSN SYSTEM(DB2A)\n/*"),
         ("S3", "TOOLIN", 18, "  COPY FROM(IN) TO(OUT)"),
+        ("S3", "SORTIN", 21, "data\n"),  # #10086: a data DD, card images
     ]
     lines = CONTINUED_JCL.split("\n")
     for step, dd, line, body in got:
         assert lines[line].rstrip() == body.split("\n")[0]  # the body starts on the line after the row's `line`
 
 
-def test_a_continued_data_dd_is_still_not_kept():
-    assert "SORTIN" not in {d for _, d in _instream_dds(CONTINUED_JCL)}
+def test_a_continued_data_dd_is_a_row():
+    (row,) = [r for r in _rows(CONTINUED_JCL) if r["dd_name"] == "SORTIN"]
+    assert row["instream"] == "data\n"
 
 
 def test_a_single_line_dd_keeps_its_own_line():
@@ -264,10 +287,11 @@ def test_a_single_line_dd_keeps_its_own_line():
 
 
 def test_an_unnamed_in_stream_member_takes_the_name_of_the_dd_above_it():
-    """#10086: `//SYSIN DD *` then `//  DD *` is a concatenation: both decks are SYSIN's; a data DD's stays unkept."""
+    """#10086: `//SYSIN DD *` then `//  DD *` is a concatenation: both decks are SYSIN's; so for a data DD."""
     jcl = "//J JOB 1\n//S1 EXEC PGM=SORT\n//SYSIN DD *\nA\n//  DD *\nB\n//SORTIN DD *\nC\n//  DD *\nD\n/*\n"
     rows = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
-    assert [(r["dd_name"], r["instream"]) for r in rows] == [("SYSIN", "A"), ("SYSIN", "B")]
+    want = [("SYSIN", "A"), ("SYSIN", "B"), ("SORTIN", "C\n"), ("SORTIN", "D\n")]
+    assert [(r["dd_name"], r["instream"]) for r in rows] == want
 
 
 def test_a_concatenation_of_in_stream_members_alone_is_marked_uncarried():
@@ -299,8 +323,3 @@ def test_a_runner_steps_data_dd_is_a_row_of_card_images(runner):
     """#10086: the program a runner runs reads the step's DDs, so they are kept although the runner is a utility."""
     rows = jcl_job_flow(f"//J JOB 1\n//S1 EXEC PGM={runner}\n//INFILE DD *\nA\n/*\n")
     assert [(r["dd_name"], r["instream"]) for r in rows if r["kind"] == "INSTREAM"] == [("INFILE", "A\n")]
-
-
-@pytest.mark.parametrize("utility", ["SORT", "IDCAMS", "DSNUTILB"])
-def test_another_utilitys_data_dd_is_still_not_kept(utility):
-    assert _instream_dds(f"//J JOB 1\n//S1 EXEC PGM={utility}\n//INFILE DD *\nA\n/*\n") == []

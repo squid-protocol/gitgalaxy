@@ -13,7 +13,19 @@
    "test_fatal": "a test framework's unconditional call that stops the running test (ruling of 2026-12-11, #8863)"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "panics_and_aborts-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 58,
+   "total": 85,
+   "rules_sha": "7dd80b9dcd",
+   "set_sha256": "9f5d8dc0c566c84f27ab4d9d87180437a64e0dc55e5932e5adf767d30802dd19",
+   "note": "Rules as on main, no rule change. 0 of 48 lookalikes counted. The answer files also hold two neighbouring families; only this family's items were scored and committed. Set hash is over the two whole answer files, joined."
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

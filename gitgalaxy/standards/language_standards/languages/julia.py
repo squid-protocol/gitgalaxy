@@ -183,7 +183,9 @@ DEFINITION: dict[str, Any] = {
     + "|"
     + r"'(?:[^'\\\n]|\\.)'"
     + r"|#[^\n]*"
-    + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"',
+    + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"'
+    # #10715: `open` is an escaped quote outside a literal: it never opens one, so an unclosed quote is read once.
+    + r'|(?P<open>\\")',
     # #10703: an `include("f.jl")` path is a single-line literal: only a literal spanning lines is blanked.
     "import_capture_multiline_only": True,
     "import_capture_blank_comment_prefix": "#",

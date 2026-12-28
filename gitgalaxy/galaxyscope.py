@@ -35,6 +35,7 @@ from typing import Any, cast
 
 from gitgalaxy.core.aperture import DENIED_EXTENSION, ApertureFilter, InaccessibleArtifactError
 from gitgalaxy.core.call_resolver import class_alias_tables_full, confident_file_pairs, resolve_calls
+from gitgalaxy.core.clock_card import compute_clock_card
 from gitgalaxy.core.copy_libraries import load_copy_libraries
 from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dead_code import attach_dead_code_metrics
@@ -3284,6 +3285,13 @@ class Orchestrator:
                 summary["deadline_propagation"] = self.deadline_propagation_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
+            # #11525: the clock card — per-repo temporal profile (rung, stance, shape mixture, budget, preference ordering).
+            summary["clock_card"] = compute_clock_card(
+                repository_graph or [],
+                dispatch_role=summary["dispatch_role"],
+                yield_topology=summary.get("yield_topology"),
+                deadline_propagation=summary.get("deadline_propagation"),
+            )
 
             # #371/#1159: the repo baseline is repo-wide (only knowable once summary
             # is computed), but record_keeper.py/llm_recorder.py read it per-file
@@ -5541,6 +5549,13 @@ class Orchestrator:
                 summary["deadline_propagation"] = self.deadline_propagation_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
+            # #11525: the clock card — per-repo temporal profile (rung, stance, shape mixture, budget, preference ordering).
+            summary["clock_card"] = compute_clock_card(
+                repository_graph or [],
+                dispatch_role=summary["dispatch_role"],
+                yield_topology=summary.get("yield_topology"),
+                deadline_propagation=summary.get("deadline_propagation"),
+            )
 
             # #371/#1159: see the identical backfill in the main pipeline above.
             repo_macro = summary.get("repo_macro_species", {})

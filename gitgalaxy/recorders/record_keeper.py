@@ -733,6 +733,17 @@ class RecordKeeper:
         _ensure_columns(cursor, "repo_data", ["deadline_propagation_summary TEXT"])
         # #11520: repo-level guest/host/mixed classification and JSON summary.
         _ensure_columns(cursor, "repo_data", ["dispatch_role TEXT", "dispatch_role_summary TEXT"])
+        # #11525: per-repo clock card (rung, stance, dominant shape, and full JSON summary).
+        _ensure_columns(
+            cursor,
+            "repo_data",
+            [
+                "clock_card_rung TEXT",
+                "clock_card_stance TEXT",
+                "clock_card_dominant_shape TEXT",
+                "clock_card_summary TEXT",
+            ],
+        )
 
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS folder_data (
@@ -2842,6 +2853,27 @@ class RecordKeeper:
                 (
                     dispatch_role_info.get("classification"),
                     json.dumps(dispatch_role_info, sort_keys=True),
+                    repo_name,
+                    commit_hash,
+                ),
+            )
+        # #11525: per-repo clock card (rung, stance, dominant shape, and full JSON summary).
+        clock_card_info = summary.get("clock_card")
+        if isinstance(clock_card_info, dict):
+            stance_label = (
+                clock_card_info.get("stance", {}).get("label")
+                if isinstance(clock_card_info.get("stance"), dict)
+                else None
+            )
+            cursor.execute(
+                "UPDATE repo_data SET clock_card_rung = ?, clock_card_stance = ?, "
+                "clock_card_dominant_shape = ?, clock_card_summary = ? "
+                "WHERE repo_name = ? AND commit_hash = ?",
+                (
+                    clock_card_info.get("rung"),
+                    stance_label,
+                    clock_card_info.get("dominant_shape"),
+                    json.dumps(clock_card_info, sort_keys=True),
                     repo_name,
                     commit_hash,
                 ),

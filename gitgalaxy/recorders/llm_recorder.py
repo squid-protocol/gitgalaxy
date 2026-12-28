@@ -1087,6 +1087,13 @@ class LLMRecorder:
                 lines.append(f"| {arch} | {data['count']} | {data['pct']}% |")
             lines.append("")
 
+        # --- 4.7 TIME ARCHITECTURE (THE CLOCK CARD, #11525) ---
+        clock_card = summary.get("clock_card")
+        if isinstance(clock_card, dict):
+            from gitgalaxy.core.clock_card import render_clock_card_markdown
+
+            lines.extend(render_clock_card_markdown(clock_card))
+
         # --- 5. EXCLUDED ARTIFACTS ---
         lines.append("## 5. EXCLUDED ARTIFACTS (Unparsable or Shielded Files)")
         lines.append(f"*Total Excluded Artifacts: {total_excluded}*\n")

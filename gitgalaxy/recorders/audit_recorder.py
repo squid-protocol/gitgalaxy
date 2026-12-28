@@ -719,6 +719,9 @@ class AuditRecorder:
                 fa: f"{round(100 * ct / _fcd_total, 1)}% ({ct})" for fa, ct in _fcd.items()
             }
 
+        # Copy summary before popping internal channel dicts so downstream recorders
+        # (e.g. LLMRecorder reading summary["clock_card"]) still see them.
+        summary = dict(summary)
         # #11522: Call-graph yield topology (surrender sites, interruptible reach,
         # critical-section reach & hazards, yield-free regions, and caveats).
         _yt = summary.pop("yield_topology", None)
@@ -764,6 +767,26 @@ class AuditRecorder:
                 "Evidence Sites": _dr.get("evidence_sites", []),
                 "Delegation Caveat": _dr.get("caveat", ""),
             }
+
+        # #11525: The clock card (rung, stance, shape mixture, budget, preference ordering).
+        _cc = summary.pop("clock_card", None)
+        if isinstance(_cc, dict):
+            summary["Clock Card"] = {
+                "Rung": _cc.get("rung", "time-blind"),
+                "Rung Number": _cc.get("rung_number", 0),
+                "Rung Evidence": _cc.get("rung_evidence", []),
+                "Stance": _cc.get("stance", {}),
+                "Dominant Shape": _cc.get("dominant_shape", "none"),
+                "Shape Mixture": _cc.get("shape_mixture", {}),
+                "Shape File Shares": _cc.get("shape_file_shares", {}),
+                "Budget": _cc.get("budget", {}),
+                "Preference Ordering": _cc.get("preference_ordering", {}),
+                "Temporal Verb File Share": _cc.get("temporal_verb_file_share", 0.0),
+                "Used Test Fallback": bool(_cc.get("used_test_fallback", False)),
+                "Caveats": _cc.get("caveats", []),
+            }
+            if _cc.get("time_blindness_grade"):
+                summary["Clock Card"]["Time-Blindness Grade"] = _cc["time_blindness_grade"]
 
         mission_audit = {
             "Audit Protocol": "GitGalaxy-Audit",

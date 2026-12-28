@@ -549,11 +549,9 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
             if m_demux:
                 _emit("host", "event_demux_loop", m_demux.group(0).rstrip("(").strip(), line_no)
             elif is_c_like and (m_posix := _RE_POSIX_DEMUX.search(line)):
-                if _RE_SINGLE_FD_POLL.search(line) or _RE_SINGLE_FD_SELECT.search(line):
-                    pass
-                elif lang == "nim" and not (loop_headers and _RE_UNCONDITIONAL_LOOP.match(loop_headers[-1])):
-                    pass
-                else:
+                single_fd = _RE_SINGLE_FD_POLL.search(line) or _RE_SINGLE_FD_SELECT.search(line)
+                nim_one_shot = lang == "nim" and not (loop_headers and _RE_UNCONDITIONAL_LOOP.match(loop_headers[-1]))
+                if not (single_fd or nim_one_shot):
                     _emit("host", "event_demux_loop", m_posix.group(0).rstrip("(").strip(), line_no)
             elif m_sel := _RE_SELECTOR_DEMUX.search(line):
                 _emit("host", "event_demux_loop", m_sel.group(0).rstrip("(").strip(), line_no)

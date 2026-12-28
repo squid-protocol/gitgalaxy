@@ -82,6 +82,7 @@ from gitgalaxy.core.python_outside_receivers import (
 )
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
+    ScalaIndex,
     cpp_const_receivers,
     file_field_types,
     go_struct_field_types,
@@ -102,10 +103,11 @@ from gitgalaxy.core.receiver_types import (
     member_field_types,
     objc_receiver_types,
     rust_receiver,
+    scala_class_field_types,
+    scala_receiver_types,
     ts_fields_and_namespaces,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
-from gitgalaxy.core.receiver_types import ScalaIndex, scala_class_field_types, scala_receiver_types
 from gitgalaxy.core.return_types import (
     extract_call_assigns,
     extract_expr_chain,

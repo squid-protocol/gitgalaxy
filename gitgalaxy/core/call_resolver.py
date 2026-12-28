@@ -1723,10 +1723,9 @@ def _class_fields(parsed_files: list[dict[str, Any]], lang: str) -> _ClassFields
         for cls in f.get("classes", []) or []:
             if name := str(cls.get("name") or ""):
                 key = _key(_leaf(name)[0], lang)
-                if key in found:
-                    # Scala's `class Db` and its companion `object Db` are two rows of one file with one field map
-                    if lang != "scala" or found[key][0] != str(f.get("path", "")):
-                        shared.add(key)
+                # Scala's `class Db` and its companion `object Db` are two rows of one file with one field map
+                if key in found and (lang != "scala" or found[key][0] != str(f.get("path", ""))):
+                    shared.add(key)
                 raw = tuple(str(i) for i in f.get("raw_imports") or ())
                 found[key] = (str(f.get("path", "")), cls.get("field_types") or {}, raw)
     return {k: v for k, v in found.items() if k not in shared and v[1]}

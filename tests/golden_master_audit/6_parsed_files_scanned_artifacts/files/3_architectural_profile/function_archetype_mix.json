@@ -262,10 +262,10 @@
       },
       "ada/alire/alire-releases.adb": {
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 23,
+        "Compute Cores": 22,
         "Defensive Guards": 2,
         "Interface Declarations": 3,
-        "Many-Argument Workhorses": 9,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 16,
         "State Mutators": 1
       },
@@ -379,11 +379,11 @@
         "Parameter Forwarders": 1
       },
       "ada/alire/alr-commands.adb": {
-        "Branch-Dense Kernels": 2,
-        "Compute Cores": 4,
+        "Branch-Dense Kernels": 1,
+        "Compute Cores": 5,
         "Defensive Guards": 1,
-        "Interface Declarations": 6,
-        "Many-Argument Workhorses": 4,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 7,
         "Type Conversions": 1
       }

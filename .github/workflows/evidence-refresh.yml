@@ -1501,8 +1501,10 @@ jobs:
 
       # #8509: a det-mutation runner killed by the platform (shutdown signal, exit 143) skips every always() step, so its
       # shard has no marker and no ledgers; its stale cases wait for the next night, as a case past the budget does.
-      # Only a failed job with at least one marker present, and every present marker "success", counts as lost: a failed
-      # claim still uploads its marker ("failure") and keeps failing the run.
+      # A shard cut off by the job's own time limit does run them, and marks "cancelled" (2026-12-27: a checkout hung for
+      # 2 h and the refresh then hit the 150 min limit): it is lost too, and the ledgers it finished are kept. With at least
+      # one marker present, only "success" and "cancelled" count as no failure: a failed claim still uploads its marker
+      # ("failure") and keeps failing the run.
       - name: Tell a det mutation shard lost to the runner from a failed claim (#8509)
         id: shardloss
         if: always()
@@ -1513,13 +1515,17 @@ jobs:
           DETMUT_RESULT: ${{ needs.det-mutation.result }}
         run: |
           # #8590: det-mutation is continue-on-error, so its result no longer says a claim failed: only the markers do.
-          # failed = a marker that is not "success", no marker at all, or a job that did not run (as before #8590)
-          present=0; missing=""; bad=0
+          # failed = a marker that is neither "success" nor "cancelled", no marker at all, or a job that did not run
+          present=0; missing=""; cut=""; bad=0
           for n in $SHARDS; do
             f="$MARKER_DIR/shard-$n.done"
             if [ -f "$f" ]; then
               present=$((present + 1))
-              [ "$(cat "$f")" = "success" ] || bad=1
+              case "$(cat "$f")" in
+                success) ;;
+                cancelled) cut="$cut $n" ;;
+                *) bad=1 ;;
+              esac
             else
               missing="$missing $n"
             fi
@@ -1527,9 +1533,15 @@ jobs:
           lost=false; failed=false
           if [ "$DETMUT_RESULT" = "skipped" ] || [ "$present" -eq 0 ] || [ "$bad" -ne 0 ]; then
             failed=true
-          elif [ -n "$missing" ]; then
-            lost=true
-            echo "::warning title=det mutation::shard(s)$missing lost to the runner (no ledgers kept); their stale cases are run again on the next night"
+          else
+            if [ -n "$missing" ]; then
+              lost=true
+              echo "::warning title=det mutation::shard(s)$missing lost to the runner (no ledgers kept); their stale cases are run again on the next night"
+            fi
+            if [ -n "$cut" ]; then
+              lost=true
+              echo "::warning title=det mutation::shard(s)$cut cancelled, by the job's time limit or by hand (finished ledgers kept); their remaining stale cases are run again on the next night"
+            fi
           fi
           echo "lost=$lost" >> "$GITHUB_OUTPUT"
           echo "failed=$failed" >> "$GITHUB_OUTPUT"

@@ -8,6 +8,7 @@ mode). See tests/core_engine/test_language_standards_strict.py's git history
 for the original single-file layout and section banners (Issue references, etc).
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -18,8 +19,10 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
 if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
+from _timing import assert_scales_linearly  # noqa: E402 # type: ignore
 
 # NOTE: this test was originally grouped under a shared "cross-language sweep"
 # section in tests/core_engine/test_language_standards_strict.py (before that file
@@ -647,3 +650,10 @@ def test_java_test_own_helper_does_not_hide_a_qualified_framework_call_11121():
 def test_java_test_a_return_or_throw_is_not_a_declaration_11121():
     code = "class A {\n  Object t() { return verify(1); }\n}\n"
     assert _java_test_hits(code) == ["verify("]
+
+
+@pytest.mark.parametrize("unit", ['\\"', "\\'", '"\\', "'\\"])
+def test_java_import_literal_spans_are_linear_on_unclosed_quotes(unit):
+    """#10715: an unclosed quote is read once, not once again from every later quote."""
+    spans = re.compile(LANGUAGE_DEFINITIONS["java"]["import_skip_literal_spans"])
+    assert_scales_linearly(lambda n: list(spans.finditer(unit * n)), 20_000, 80_000)

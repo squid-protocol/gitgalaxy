@@ -105,7 +105,8 @@ DEFINITION: dict[str, Any] = {
     "imports_follow_solidity_paths": True,
     # #10715: an `import` after a `;` inside a string is text. Comments are stripped before the capture.
     # TOP LEVEL, never inside `rules` (#2806).
-    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'",
+    # The closing quote is optional so an unclosed one is read once, not once per later quote.
+    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"?|'(?:[^'\\\n]|\\.)*+'?",
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

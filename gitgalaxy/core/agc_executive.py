@@ -162,7 +162,6 @@ def surrender_points(code: str) -> list[str]:
 class MaskedRegions(NamedTuple):
     """What a routine does between `INHINT` and `RELINT`."""
 
-    count: int
     straight_line: bool  # every region reaches its own RELINT with no branch on the way
     calls: list[str]
 
@@ -207,4 +206,4 @@ def masked_regions(code: str) -> MaskedRegions | None:
         made, transfers = scan_control_flow(text)
         scheduled = {r.target for r in executive_requests(text) if r.target}
         calls.update(name for name in (*made, *transfers) if name not in scheduled)
-    return MaskedRegions(len(regions), straight, sorted(calls))
+    return MaskedRegions(straight, sorted(calls))

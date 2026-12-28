@@ -38,6 +38,7 @@ from gitgalaxy.core.call_resolver import class_alias_tables_full, confident_file
 from gitgalaxy.core.copy_libraries import load_copy_libraries
 from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dead_code import attach_dead_code_metrics
+from gitgalaxy.core.deadline_propagation import annotate_function_deadlines, attach_deadline_propagation
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
@@ -2429,6 +2430,18 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 except Exception:
                     logging.exception("Scarcity bounds extraction failed for language '%s'.", lang_id)
 
+            # #11523: per-function deadline parameter & forwarding extraction (Go, Python).
+            if not is_inert and logic_data.get("functions"):
+                try:
+                    annotate_function_deadlines(
+                        lang_id,
+                        refraction["code_stream"],
+                        logic_data["functions"],
+                        rules=lang_defs.get(lang_id, {}).get("rules"),
+                    )
+                except Exception:
+                    logging.exception("Deadline propagation annotation failed for language '%s'.", lang_id)
+
             if is_file_profiling:
                 phase_times["6_Import_Regex"] = time.perf_counter() - t_imports
 
@@ -3187,6 +3200,8 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
+                summary["deadline_propagation"] = self.deadline_propagation_summary
 
             # #371/#1159: the repo baseline is repo-wide (only knowable once summary
             # is computed), but record_keeper.py/llm_recorder.py read it per-file
@@ -4131,6 +4146,10 @@ class Orchestrator:
             dead_stats["unreferenced_functions_count"],
             dead_stats["population_functions_count"],
         )
+        # #11523: call-graph deadline propagation (carried / dropped / absent / re-created + frontier depth).
+        t_deadline = time.time()
+        self.deadline_propagation_summary = attach_deadline_propagation(self.parsed_files, self.fcall_sites)
+        logger.debug(f"⏱️ EXECUTION_TIME [Deadline Propagation]: {time.time() - t_deadline:.2f}s")
 
     def _dockerfile_stage_names(self) -> set[str]:
         """Lowercased `FROM <image> AS <stage>` names across every Dockerfile in the scan (#4982).
@@ -5429,6 +5448,8 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
+                summary["deadline_propagation"] = self.deadline_propagation_summary
 
             # #371/#1159: see the identical backfill in the main pipeline above.
             repo_macro = summary.get("repo_macro_species", {})

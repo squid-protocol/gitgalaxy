@@ -116,6 +116,9 @@ Properties worth knowing before extending either:
 ### 5e. `c_macros.py` (C/C++ Macro Tracking & Conditional Guards, #11876)
 **Role:** Extracts repo-wide C/C++ `#define` definitions (function-like and object-like), scans literal- and directive-shielded source for per-file/per-function macro uses, and captures per-function preprocessor conditional guards (`#if`, `#ifdef`, `#ifndef`, `#elif`, `#elifdef`, `#elifndef`, `#else`) before any dead branches are blanked. Used by `detector.py`, `call_resolver.py`, and `galaxyscope.py`.
 
+### 5f. `deadline_propagation.py` (Call-Graph Deadline Propagation, #11523)
+**Role:** Measures whether a deadline-bearing parameter (`context.Context`, `timeout`, `deadline`, etc.) travels down the resolved function call graph from each entry point and computes the propagation frontier depth (`carried`, `dropped`, `absent`, `re-created`, with `unknown_beyond_external` / `unknown_ambiguous` boundary reporting). Uses existing `args` extraction plus a linear-time per-language parameter recogniser for Go and Python, and feeds the time-blindness grade (#11524). Contract: `docs/deadline_propagation_contract.md`.
+
 ### 6. `spatial_mapper.py` (The Positioning Engine)
 **Role:** 3D Geometric Resolution.
 Transforms the import graph into a deterministic 3D Cartesian coordinate map for the WebGPU visualizer. It groups files into directory clusters relative to high-impact central nodes.

@@ -1,0 +1,770 @@
+{
+  "path": [
+    "2. Global Ecosystem Summary",
+    "Deadline Propagation"
+  ],
+  "value": {
+    "By Language": {
+      "go": {
+        "absent": 430,
+        "absent_io_exposed": 25,
+        "carried": 9,
+        "dropped": 4,
+        "dropped_at_depth_1": 1,
+        "entry_points_total": 444,
+        "re-created": 1
+      },
+      "python": {
+        "absent": 1306,
+        "absent_io_exposed": 86,
+        "carried": 8,
+        "dropped": 0,
+        "dropped_at_depth_1": 0,
+        "entry_points_total": 1314,
+        "re-created": 0
+      }
+    },
+    "Caveats": [
+      "A deadline passed into an external/framework call that cannot be traced inside this repository is reported as 'carried' to the boundary and 'unknown_beyond_external' beyond it. Runtime/framework default timeouts are unread.",
+      "Calls with 'ambiguous' resolution (call_resolver.py vocabulary) are not guessed; paths encountering them carry boundary_status 'unknown_ambiguous'.",
+      "A status of 'dropped' at frontier_depth 1 (accepted at the boundary, not forwarded to callees) is an architectural observation, not an error. In Go, storing ctx on a struct instead of passing it down the parameter chain also appears as a parameter-chain drop."
+    ],
+    "Counts": {
+      "absent": 1736,
+      "absent_io_exposed": 111,
+      "carried": 17,
+      "carried_to_external_boundary": 8,
+      "dropped": 4,
+      "dropped_at_depth_1": 1,
+      "entry_points_total": 1758,
+      "re-created": 1,
+      "work_budget_exhausted": false
+    },
+    "Entry Points": [
+      {
+        "boundary_status": "re-created",
+        "deadline_params": [
+          "pluginClientTimeout"
+        ],
+        "dies_at": {
+          "callee": "NodeGetInfo",
+          "name": "RegisterPlugin",
+          "path": "go/kubernetes/csi_plugin.go",
+          "start_line": 118
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_deadline_param",
+        "name": "RegisterPlugin",
+        "path": "go/kubernetes/csi_plugin.go",
+        "start_line": 118,
+        "status": "re-created"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": {
+          "callee": "Done",
+          "name": "Shutdown",
+          "path": "go/core/server.go",
+          "start_line": 3187
+        },
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "Shutdown",
+        "path": "go/core/server.go",
+        "start_line": 3187,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": {
+          "callee": "slowStartBatch",
+          "name": "manageReplicas",
+          "path": "go/kubernetes/replica_set.go",
+          "start_line": 649
+        },
+        "frontier_depth": 2,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "syncReplicaSet",
+        "path": "go/kubernetes/replica_set.go",
+        "start_line": 755,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": {
+          "callee": "Cleanup",
+          "name": "dispatchAdd",
+          "path": "dockerfile/moby/builder/dockerfile/dispatchers.go",
+          "start_line": 95
+        },
+        "frontier_depth": 3,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "BuildFromConfig",
+        "path": "dockerfile/moby/builder/dockerfile/builder.go",
+        "start_line": 322,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "dropped",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": {
+          "callee": "Cleanup",
+          "name": "dispatchAdd",
+          "path": "dockerfile/moby/builder/dockerfile/dispatchers.go",
+          "start_line": 95
+        },
+        "frontier_depth": 5,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "Build",
+        "path": "dockerfile/moby/builder/dockerfile/builder.go",
+        "start_line": 65,
+        "status": "dropped"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "G"
+        ],
+        "frontier_depth": 4,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "parseChownFlag",
+        "path": "dockerfile/moby/builder/dockerfile/internals_windows.go",
+        "start_line": 32,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "ctx",
+          "tcpTimeout",
+          "tcpFinTimeout",
+          "udpTimeout"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "ConfigureTimeouts",
+          "FromContext",
+          "LoggerWithValues"
+        ],
+        "frontier_depth": 2,
+        "io_exposed": false,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "NewDualStackProxier",
+        "path": "go/kubernetes/proxier.go",
+        "start_line": 109,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "syncHandler"
+        ],
+        "frontier_depth": 2,
+        "io_exposed": false,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "worker",
+        "path": "go/kubernetes/replica_set.go",
+        "start_line": 622,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "EventsToRegister",
+          "FromContext",
+          "ListenForSignal",
+          "New",
+          "NewDRAManager",
+          "NewMap",
+          "StartTracker"
+        ],
+        "frontier_depth": 2,
+        "io_exposed": false,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "New",
+        "path": "go/kubernetes/scheduler.go",
+        "start_line": 276,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "FromContext",
+          "NewBroadcaster",
+          "WithContext"
+        ],
+        "frontier_depth": 1,
+        "io_exposed": false,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "NewReplicaSetController",
+        "path": "go/kubernetes/replica_set.go",
+        "start_line": 155,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "FromContext",
+          "Go",
+          "UntilWithContext",
+          "WaitForNamedCacheSyncWithContext"
+        ],
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "Run",
+        "path": "go/kubernetes/replica_set.go",
+        "start_line": 275,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "FromContext",
+          "UntilWithContext"
+        ],
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "Run",
+        "path": "go/kubernetes/scheduler.go",
+        "start_line": 536,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_beyond_external",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": null,
+        "external_boundary_calls": [
+          "OpenAIBatchTimeout"
+        ],
+        "frontier_depth": 1,
+        "io_exposed": true,
+        "language": "python",
+        "match_rule": "py_timeout_param",
+        "name": "wait_for_batch",
+        "path": "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py",
+        "start_line": 449,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "complete",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": false,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "Reset",
+        "path": "dockerfile/moby/builder/dockerfile/imageprobe.go",
+        "start_line": 74,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "complete",
+        "deadline_params": [
+          "ctx"
+        ],
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": false,
+        "language": "go",
+        "match_rule": "go_context_type",
+        "name": "parseChownFlag",
+        "path": "dockerfile/moby/builder/dockerfile/internals_linux.go",
+        "start_line": 14,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "complete",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": false,
+        "language": "python",
+        "match_rule": "py_timeout_param",
+        "name": "create_index",
+        "path": "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py",
+        "start_line": 230,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "complete",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": false,
+        "language": "python",
+        "match_rule": "py_timeout_param",
+        "name": "__init__",
+        "path": "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py",
+        "start_line": 119,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "complete",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": false,
+        "language": "python",
+        "match_rule": "py_timeout_param",
+        "name": "__init__",
+        "path": "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py",
+        "start_line": 190,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "complete",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": false,
+        "language": "python",
+        "match_rule": "py_timeout_param",
+        "name": "_cancelledToTimedOutError",
+        "path": "python/twisted/defer.py",
+        "start_line": 279,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "unknown_ambiguous",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": false,
+        "language": "python",
+        "match_rule": "py_timeout_param",
+        "name": "addTimeout",
+        "path": "python/twisted/defer.py",
+        "start_line": 768,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "complete",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": false,
+        "language": "python",
+        "match_rule": "py_timeout_param",
+        "name": "deferUntilLocked",
+        "path": "python/twisted/defer.py",
+        "start_line": 2475,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "complete",
+        "deadline_params": [
+          "timeout"
+        ],
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": false,
+        "language": "python",
+        "match_rule": "py_timeout_param",
+        "name": "__init__",
+        "path": "python/twisted/http.py",
+        "start_line": 3350,
+        "status": "carried"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "python",
+        "name": "restartUnsafely",
+        "path": "cpp/NVDA/core.py",
+        "start_line": 241,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "python",
+        "name": "restart",
+        "path": "cpp/NVDA/core.py",
+        "start_line": 281,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "python",
+        "name": "main",
+        "path": "cpp/NVDA/core.py",
+        "start_line": 672,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "python",
+        "name": "glob_lit_tests",
+        "path": "cpp/mlir/glob_lit_test.bzl",
+        "start_line": 83,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Remove",
+        "path": "dockerfile/moby/builder/remotecontext/archive.go",
+        "start_line": 90,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Detect",
+        "path": "dockerfile/moby/builder/remotecontext/detect.go",
+        "start_line": 31,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Clone",
+        "path": "dockerfile/moby/builder/remotecontext/git/gitutils.go",
+        "start_line": 36,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Read",
+        "path": "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go",
+        "start_line": 191,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Hash",
+        "path": "dockerfile/moby/builder/remotecontext/lazycontext.go",
+        "start_line": 36,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "python",
+        "name": "update",
+        "path": "embedded_python/meow_turtle/actuators.py",
+        "start_line": 421,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "python",
+        "name": "checkout",
+        "path": "fortran/wrf/sourcetree.py",
+        "start_line": 165,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Main",
+        "path": "go/core/main.go",
+        "start_line": 64,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "goroutineLeakGC",
+        "path": "go/core/mgc.go",
+        "start_line": 597,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "gcTestIsReachable",
+        "path": "go/core/mgc.go",
+        "start_line": 2235,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "main",
+        "path": "go/core/proc.go",
+        "start_line": 152,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "init",
+        "path": "go/core/proc.go",
+        "start_line": 366,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Hijack",
+        "path": "go/core/server.go",
+        "start_line": 2226,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Serve",
+        "path": "go/core/server.go",
+        "start_line": 2965,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "ServeTLS",
+        "path": "go/core/server.go",
+        "start_line": 2982,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Close",
+        "path": "go/core/server.go",
+        "start_line": 3137,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "ListenAndServe",
+        "path": "go/core/server.go",
+        "start_line": 3731,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "ListenAndServeTLS",
+        "path": "go/core/server.go",
+        "start_line": 3741,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "ServeHTTP",
+        "path": "go/core/server.go",
+        "start_line": 3942,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "ServeHTTP",
+        "path": "go/core/server.go",
+        "start_line": 4071,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "VerifyExhaustedResource",
+        "path": "go/kubernetes/csi_plugin.go",
+        "start_line": 192,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Init",
+        "path": "go/kubernetes/csi_plugin.go",
+        "start_line": 281,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "NewBlockVolumeMapper",
+        "path": "go/kubernetes/csi_plugin.go",
+        "start_line": 729,
+        "status": "absent"
+      },
+      {
+        "boundary_status": "absent",
+        "dies_at": null,
+        "frontier_depth": 0,
+        "io_exposed": true,
+        "language": "go",
+        "name": "Start",
+        "path": "go/kubernetes/generic.go",
+        "start_line": 155,
+        "status": "absent"
+      }
+    ],
+    "Frontier Depth Histogram": {
+      "0": 9,
+      "1": 6,
+      "2": 4,
+      "3": 1,
+      "4": 1,
+      "5": 1
+    },
+    "Matching Rules": {
+      "go": {
+        "go_context_type": "Parameter typed `context.Context` (or `*context.Context`).",
+        "go_deadline_param": "Parameter named `ctx`, `context`, `timeout`, `deadline`, `*_timeout`, or `*_deadline` with a `time.Duration`, `time.Time`, or `Context` type.",
+        "recreation": "`context.WithTimeout`/`WithDeadline` (including `*Cause`) rooted at `context.Background()` or `context.TODO()`, discarding the caller's context."
+      },
+      "python": {
+        "py_timeout_param": "Parameter named `timeout`, `timeouts`, `deadline`, `ctx`, `cancel_token`, `cancellation_token`, `cancel_scope`, `*_timeout`, or `*_deadline` (including keyword-only parameters; `**kwargs` is never guessed).",
+        "py_timeout_type": "Parameter type annotation referencing `Timeout`, `TimeoutTypes`, `CancelScope`, or `CancellationToken`.",
+        "recreation": "Fresh literal/constant `timeout=<value>` or `asyncio.timeout(<value>)` / `asyncio.wait_for(..., timeout=<value>)` not referencing the caller's deadline parameter."
+      }
+    }
+  }
+}

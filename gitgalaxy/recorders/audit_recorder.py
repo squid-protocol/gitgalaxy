@@ -406,6 +406,8 @@ class AuditRecorder:
                         "Is Documented": int(func.get("is_documented", False)),
                         "Has Header Comment": int(func.get("has_header_comment", False)),
                         "Is Unreferenced": int(bool(func.get("is_unreferenced", False))),
+                        "Deadline Status": func.get("deadline_status"),
+                        "Deadline Frontier Depth": func.get("deadline_frontier_depth"),
                         # gitgalaxy#8009: named by the signal's display name, not "Reflection".
                         f"{config.signal_display_name('reflection_metaprogramming')} Hits": func.get(
                             "hit_vector", {}
@@ -713,6 +715,18 @@ class AuditRecorder:
         if _fcd_total:
             summary["File Composition Distribution"] = {
                 fa: f"{round(100 * ct / _fcd_total, 1)}% ({ct})" for fa, ct in _fcd.items()
+            }
+
+        # #11523: Call-graph deadline propagation (carried/dropped/absent/re-created + frontier depth).
+        _dp = summary.pop("deadline_propagation", None)
+        if isinstance(_dp, dict):
+            summary["Deadline Propagation"] = {
+                "Counts": _dp.get("counts", {}),
+                "By Language": _dp.get("by_language", {}),
+                "Frontier Depth Histogram": _dp.get("frontier_depth_histogram", {}),
+                "Entry Points": _dp.get("entry_points", []),
+                "Matching Rules": _dp.get("matching_rules", {}),
+                "Caveats": _dp.get("caveats", []),
             }
 
         mission_audit = {

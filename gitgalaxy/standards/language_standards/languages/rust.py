@@ -742,11 +742,19 @@ DEFINITION: dict[str, Any] = {
         # end in `!` but shared a trailing `\b` with `instrument` -- Rust
         # macro-invocation syntax is always followed by `(`, never a word
         # char, so none of the tracing/log macros ever matched.
-        # #12194: `metrics` macros and tracing's span macros, plus OpenTelemetry's `in_span` / `global::tracer`.
+        # #12194: `metrics` macros and tracing's span macros, plus OpenTelemetry's spans. Ruling 2026-12-27: `describe_*!`,
+        # `global::meter` and a bare `counter!("x")` only make an instrument; the site is the call that records to it (a
+        # chained method, the old macros' value argument, or a method on a held instrument). `#[instrument]` records a span.
         "telemetry": re.compile(
             r"\b(?:log::|tracing::)?(?:info|warn|error|debug|trace|span)!|\binstrument\b"
-            r"|\b(?:metrics::)?(?:counter|gauge|histogram|describe_counter|describe_gauge|describe_histogram|increment_counter)!"
-            r"|\b(?:info|warn|error|debug|trace)_span!|\.[ \t]*in_span[ \t]*\(|\bglobal::(?:tracer|meter)[ \t]*\("
+            r"|\b(?:metrics::)?(?:counter|gauge|histogram)![ \t]*(?:"
+            r"\((?:[^()]|\((?:[^()]|\([^()\n]{0,60}\)){0,100}\)){0,200}\)"
+            r"\s{0,40}\.[ \t]*(?:increment|decrement|set|record|absolute)[ \t]*\("
+            r"|\(\s{0,40}[^,()\n]{1,80},\s{0,40}(?![&\"\s])(?:[^,()=\n\"]|\([^()\n]{0,60}\)|=(?!>)){1,80}[,)])"
+            r"|\b(?:metrics::)?(?:increment_counter|absolute_counter|increment_gauge|decrement_gauge)!"
+            r"|\b\w{0,30}(?:counter|gauge|histogram)\.(?:increment|decrement|record|add|set)[ \t]*\("
+            r"|\b(?:info|warn|error|debug|trace)_span!|\.[ \t]*in_span[ \t]*\("
+            r"|\bglobal::tracer[ \t]*\([^()\n]{0,80}\)\s{0,40}\.[ \t]*start[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # BUG FIX: all five alternatives end in `!` but shared a trailing

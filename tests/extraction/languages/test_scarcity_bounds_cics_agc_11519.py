@@ -137,7 +137,7 @@ DELAY200\tDEC\t16364\t\t# 200MS
     assert ("interval", "DELAY200", "16364", False) in summary
     assert ("iteration", "SSP ITERCTR", "20D", False) in summary
     assert ("interval", "TIME5", "DELTATT", True) in summary
-    assert ("timeout", "WAITLIST", "DELTAT", True) in summary
+    assert ("delay", "WAITLIST", "DELTAT", True) in summary
 
 
 @pytest.mark.parametrize(

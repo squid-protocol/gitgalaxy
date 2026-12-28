@@ -591,7 +591,7 @@ def test_every_spec_lists_families_the_tool_can_score():
             "tcl",
         ):  # freeze and state mutation (#11125)
             extra = {"def_encapsulation"} if lang in ("apex", "objective-c", "solidity") else set()
-            extra |= {"state_pointers"} if lang in ("ada", "fortran", "nim") else set()
+            extra |= {"state_pointers"} if lang in ("ada", "fortran", "julia", "nim", "powershell", "r") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
         if lang in ("haskell", "ocaml", "zig"):  # pointers only (#11125)
@@ -1120,7 +1120,7 @@ def test_cobol_pointer_rule_is_linear():
 
 
 # `pointers` for Fortran, Nim, Zig, Ada and Swift, and the rules the reading corrected (#11125)
-_PTR_LANGS = ("fortran", "nim", "zig", "ada", "swift", "dart", "haskell", "ocaml")
+_PTR_LANGS = ("fortran", "nim", "zig", "ada", "swift", "dart", "haskell", "ocaml", "julia", "powershell", "r")
 _PTR_RULES = {lang: LANGUAGE_DEFINITIONS[lang]["rules"]["pointers"] for lang in _PTR_LANGS}
 _PTR_WRAP = {
     "fortran": "subroutine f(p, t)\n {}\nend subroutine f\n",
@@ -1131,6 +1131,9 @@ _PTR_WRAP = {
     "dart": "void f() {{\n  {}\n}}\n",
     "haskell": "import Foreign\nf p = do\n  {}\n",
     "ocaml": "open Ctypes\nlet f p =\n  {}\n",
+    "julia": "function f(p)\n  {}\nend\n",
+    "powershell": "function f($p) {{\n  {}\n}}\n",
+    "r": "f <- function(p) {{\n  {}\n}}\n",
 }
 
 _PTR_SITES = {
@@ -1242,6 +1245,33 @@ _PTR_SITES = {
         "Ctypes.CArray.start p",
         "(p : int Ctypes.ptr)",
     ],
+    "julia": [
+        "q = Ptr{Cvoid}(0)",
+        "s = convert(Cstring, x)",
+        "w = Cwstring",
+        "q = pointer(a)",
+        "q = Base.pointer(a, 2)",
+        "q = pointer.(as)",
+        "q = pointer_from_objref(x)",
+        "x = unsafe_pointer_to_objref(p)",
+        "v = unsafe_load(p, 2)",
+        "unsafe_store!(p, v)",
+        "a = unsafe_wrap(Array, p, n)",
+        "s = unsafe_string(p)",
+    ],
+    "powershell": [
+        "$h = [IntPtr]::Zero",
+        "$h = [System.IntPtr]::Zero",
+        "$h = [uintptr]$x",
+        "[IntPtr[]]$handles = @()",
+        "[System.Runtime.InteropServices.Marshal]::ReadInt32($p)",
+        "[Marshal]::WriteByte($p, 0, 1)",
+        "$s = [Runtime.InteropServices.Marshal]::PtrToStringUni($p)",
+        "[Marshal]::PtrToStructure($p, [type]'S')",
+        "[Marshal]::StructureToPtr($s, $p, $false)",
+        "[Marshal]::Copy($p, $bytes, 0, 4)",
+    ],
+    "r": ["if (is(x, externalptr)) 1", "y <- new(externalptr)"],
 }
 
 _PTR_LOOKALIKES = {
@@ -1309,6 +1339,34 @@ _PTR_LOOKALIKES = {
         "Ctypes.int",
         "let f = int @-> returning int in f",
     ],
+    "julia": [
+        "r = Ref(1)",
+        "c = Ref{Cint}(0)",
+        "x = Ref{Any}[]",
+        "n = unsafe_trunc(Int, y)",
+        "n = pointer_count(t)",
+        "n = sizeof(Int)",
+        "pointer = 1",
+        "i = unsafe_getindex(a, 1)",
+    ],
+    "powershell": [
+        "[int]::TryParse($s, [ref]$n)",
+        "$m = [ref]$value",
+        "$b = [Marshal]::SizeOf($s)",
+        "$p = [Marshal]::AllocHGlobal(4)",
+        "[Marshal]::FreeHGlobal($p)",
+        "[Marshal]::ReleaseComObject($o)",
+        "$pointer = 1",
+    ],
+    "r": [
+        "z <- .Call(C_sum, x)",
+        "z <- .External(C_fn, x)",
+        "z <- .C('f', x)",
+        "z <- .Fortran('f', x)",
+        "my.externalptr <- 1",
+        "n <- externalptr_count",
+        "switch(typeof(x), externalptr = 1)",
+    ],
 }
 
 
@@ -1357,6 +1415,11 @@ def test_pointer_oracle_and_rule_refuse_every_lookalike(lang, statement):
         ("ada", "System."),
         ("swift", "withUnsafeMutable"),
         ("swift", ".with"),
+        ("julia", "pointer"),
+        ("julia", "unsafe_load."),
+        ("powershell", "[System."),
+        ("powershell", "Marshal]::Read"),
+        ("r", "externalptr."),
     ],
 )
 def test_the_pointer_rule_is_linear(lang, unit):

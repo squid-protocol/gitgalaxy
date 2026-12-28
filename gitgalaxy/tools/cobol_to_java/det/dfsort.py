@@ -38,11 +38,15 @@ OMIT control statements", "OPTION control statement", "Using symbols for fields 
   long as its items. Order of the statements' effect: INCLUDE / OMIT, INREC, SORT, SUM, OUTREC (SC23-6878, "Processing
   order"). A MERGE takes no INREC here (refused).
 
-* SUM FIELDS=NONE or FIELDS=(p,m,PD,...) [,FORMAT=PD] (a SORT with EQUALS): the records of one key (CH or BI keys; equal
-  bytes) become one -- the first of them, with each packed-decimal summary field replaced by the sum of that field over
-  the group (a lone record is written as it is). FIELDS=NONE keeps the first record of each key. Applied after the sort
-  and before OUTREC. A sum that does not fit its field stops the run by name: the text of what DFSORT writes then is
-  not cited here (SC23-6878 "SUM control statement" on overflow), so the model does not guess it.
+* SUM FIELDS=NONE or FIELDS=(p,m,f,...) [,FORMAT=f] with f PD or ZD (a SORT): the records of one key (CH or BI keys;
+  equal bytes) become one, with each summary field replaced by the sum of that field over the group (a lone record is
+  written as it is). With EQUALS the first record of the group is kept. Without it IBM calls the record kept
+  unpredictable (SC23-6878, "SUM control statement"), so the run stops by name when two records of a group differ in a
+  byte that reaches the output outside the summary fields. A positive ZD sum has zone F, printable digits (SC23-6878,
+  "SUM statement notes", ZDPRINT; that ZDPRINT is the installation default is ASSUMED, register X90); a negative one
+  zone D; a record nothing was added to keeps its own sign. FIELDS=NONE keeps one record of each key. Applied after
+  the sort and before OUTREC. A sum that does not fit its field stops the run by name (what DFSORT does then is its
+  OVFLO option's choice, which the model does not read).
 
 Everything else is refused by name (Refused): OUTFIL / RECORD / ALTSEQ and the other
 statements, the other formats (FI, AQ, AC, ...), OPTION operands other than EQUALS / NOEQUALS, a ZD key over 18 digits,
@@ -399,7 +403,7 @@ def _edit(stmt: str, f: Field, explicit: str, token: str) -> Edit:
 
 
 def _sum(ops: dict[str, str], syms: dict[str, Field | Const]) -> tuple[Field, ...]:
-    """SUM FIELDS=NONE or FIELDS=(p,m[,PD],...) with an optional FORMAT=PD: the summary fields, packed decimal only."""
+    """SUM FIELDS=NONE or FIELDS=(p,m[,f],...) with an optional FORMAT=f: the summary fields, PD or ZD."""
     unknown = set(ops) - {"FIELDS", "FORMAT"}
     fields = ops.get("FIELDS", "")
     if unknown or not fields:
@@ -418,13 +422,53 @@ def _sum(ops: dict[str, str], syms: dict[str, Field | Const]) -> tuple[Field, ..
         f, i = _field(tokens, i, syms, default, False)
         if i < len(tokens) and tokens[i].upper() in (*FORMATS, "FI", "FS", "BI"):
             f, i = Field(f.pos, f.length, tokens[i].upper()), i + 1
-        if f.fmt != "PD":
-            raise Refused(f"SUM FIELDS a {f.fmt or '(no format)'} field (only PD: the sign and overflow text of "
-                          "the others is not modelled)")  # fmt: skip
-        if f.length * 2 - 1 > 18:
-            raise Refused(f"SUM FIELDS a PD field of {f.length} bytes (at most 18 digits)")
+        if f.fmt not in ("PD", "ZD"):
+            raise Refused(f"SUM FIELDS a {f.fmt or '(no format)'} field (only PD and ZD: the sign and overflow text "
+                          "of the others is not modelled)")  # fmt: skip
+        if (f.length * 2 - 1 if f.fmt == "PD" else f.length) > 18:
+            raise Refused(f"SUM FIELDS a {f.fmt} field of {f.length} bytes (at most 18 digits)")
         out.append(f)
     return tuple(out)
+
+
+def parse_icetool(toolin: str, decks: dict[str, str]) -> tuple[Control, str, str]:
+    """ICETOOL's `COPY FROM(indd) TO(outdd) [USING(xxxx)]` (SC23-6878, "COPY operator"): the DFSORT copy it runs, as
+    (control, indd, outdd). USING's statements are those of the DD `xxxxCNTL` (`decks`: that DD's in-stream text by name);
+    only INCLUDE / OMIT are taken. One operator statement, one output: everything else is refused by name."""
+    statements: list[str] = []
+    more = False
+    for line in toolin.splitlines():
+        text = line[:72].strip()
+        if not text or (text.startswith("*") and not more):
+            continue
+        part = text[:-1].strip() if text.endswith("-") else text
+        if more:
+            statements[-1] += " " + part
+        else:
+            statements.append(part)
+        more = text.endswith("-")
+    if len(statements) != 1 or more:
+        raise Refused(f"{len(statements)} ICETOOL operators (only one COPY)")
+    verb, _, operands = statements[0].partition(" ")
+    operand = re.compile(r"([A-Z]{1,8})\(([A-Z0-9@#$]{1,8})\)")  # bounded: keywords and DD names
+    pairs = operand.findall(operands.upper())
+    ops = dict(pairs)
+    distinct = len(ops) == len(pairs)
+    indd, outdd, using = (ops.pop(key, "") for key in ("FROM", "TO", "USING"))
+    left = operand.sub("", operands.upper()).strip()
+    if verb.upper() != "COPY":
+        raise Refused(f"the ICETOOL operator {verb.upper()} (only COPY)")
+    if left or ops or not (distinct and indd and outdd):
+        raise Refused(f"ICETOOL COPY {operands.strip()} (only FROM(dd) TO(dd) USING(xxxx), one output)")
+    cards = ""
+    if using:
+        cards = decks.get(f"{using}CNTL", "")
+        if not cards.strip():
+            raise Refused(f"ICETOOL USING({using}) without in-stream {using}CNTL statements")
+    ctl = parse(" SORT FIELDS=COPY\n" + cards)
+    if ctl.inrec or ctl.outrec or ctl.sum_fields is not None:
+        raise Refused("ICETOOL USING statements other than INCLUDE / OMIT")
+    return ctl, indd, outdd
 
 
 def _out_len(item: Field | Const | Fill | Edit) -> int:
@@ -574,13 +618,10 @@ def _formats(ctl: Control) -> set[str]:
 
 
 def _check_sum(ctl: Control, reclen: int) -> None:
-    """What the SUM lowering needs and the model states: a SORT with EQUALS (the first record of a group is then the
-    first in input order), CH / BI keys (equal bytes are equal keys), summary fields inside the record and apart
-    from the keys and from each other."""
+    """What the SUM lowering needs and the model states: a SORT, CH / BI keys (equal bytes are equal keys), summary
+    fields inside the record and apart from the keys and from each other. Without EQUALS see `_kept_spans`."""
     if ctl.verb != "SORT":
         raise Refused(f"SUM with {'FIELDS=COPY' if ctl.verb == 'COPY' else ctl.verb} (a SORT only)")
-    if not ctl.equals:
-        raise Refused("SUM without EQUALS (DFSORT leaves open which record of a group supplies its other fields)")
     if any(k.field.fmt not in ("CH", "BI") for k in ctl.keys):
         raise Refused("SUM on a ZD or PD key (whether keys of different sign bytes are equal is not modelled)")
     spans = [(k.field.pos, k.field.pos + k.field.length - 1, "a key") for k in ctl.keys]
@@ -591,6 +632,23 @@ def _check_sum(ctl: Control, reclen: int) -> None:
             if f.pos <= hi and lo <= f.pos + f.length - 1:
                 raise Refused(f"SUM FIELDS at {f.pos} of {f.length} bytes overlap {what}")
         spans.append((f.pos, f.pos + f.length - 1, "a summary field"))
+
+
+def _kept_spans(ctl: Control, reclen: int) -> list[tuple[int, int]]:
+    """The (position, length) runs of a record's bytes that reach the output and are neither a key nor a summary field:
+    where the records of one group must agree for the output not to depend on which of them DFSORT keeps."""
+    shown = set(range(1, reclen + 1))
+    if ctl.outrec:
+        shown = {p for x in ctl.outrec if isinstance(x, (Field, Edit)) for p in range(x.pos, x.pos + x.length)}
+    for f in (*(k.field for k in ctl.keys), *(ctl.sum_fields or ())):
+        shown -= set(range(f.pos, f.pos + f.length))
+    out: list[tuple[int, int]] = []
+    for p in sorted(shown):
+        if out and sum(out[-1]) == p:
+            out[-1] = (out[-1][0], out[-1][1] + 1)
+        else:
+            out.append((p, 1))
+    return out
 
 
 def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "SORTOUT",
@@ -672,13 +730,18 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
         for n, f in enumerate(ctl.sum_fields or (), 1):
             data.extend(_overlay(f"ACC{n}", f, slen, "W-ACC"))
         data.append("01  W-HAVE PIC X.")
+        data.append("01  W-MANY PIC X.")
+        for n, f in enumerate(ctl.sum_fields or (), 1):
+            if f.fmt == "ZD":
+                data.extend([f"01  U{n}-N PIC 9({f.length}).", f"01  U{n}-X REDEFINES U{n}-N PIC X({f.length})."])
     if ctl.outrec:  # after the comparison overlays, which REDEFINES W-REC and must follow it
         data.append(f"01  W-OUT PIC X({outlen}).")
     build = ["PERFORM BUILD-OUT"] if ctl.outrec else []
     shown = "W-OUT" if ctl.outrec else sr
     build_in = ["PERFORM BUILD-IN"] if ctl.inrec else []
     proc = ["MAIN-PARA."]
-    dup = " WITH DUPLICATES IN ORDER" if ctl.equals else ""
+    # a SUM without EQUALS sorts in order too: WRITE-ALL stops where the order would show (`_kept_spans`)
+    dup = " WITH DUPLICATES IN ORDER" if ctl.equals or summing else ""
     using = f"        USING {' '.join(f'{i}-FILE' for i in ins)}"
     if ctl.verb == "COPY":
         proc += ["    OPEN OUTPUT O-FILE", "    PERFORM READ-ALL", "    CLOSE O-FILE", "    GOBACK."]
@@ -699,17 +762,31 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
             f"            ADD SUM{n} TO ACC{n} ON SIZE ERROR PERFORM SUM-OVERFLOW END-ADD"
             for n in range(1, len(ctl.sum_fields or ()) + 1)
         ]
+        differ = [] if ctl.equals else [
+            f"        IF {sr}({p}:{n}) NOT = W-ACC({p}:{n}) PERFORM SUM-UNDEFINED END-IF"
+            for p, n in _kept_spans(ctl, slen)
+        ]  # fmt: skip
+        printable = []  # ZDPRINT: a positive ZD sum is written as unsigned digits (zone F); a lone record is untouched
+        for n, f in enumerate(ctl.sum_fields or (), 1):
+            if f.fmt == "ZD":
+                printable += [f"    IF W-MANY = 'Y' AND ACC{n} NOT < 0", f"        MOVE ACC{n} TO U{n}-N",
+                              f"        MOVE U{n}-X TO W-ACC({f.pos}:{f.length})", "    END-IF"]  # fmt: skip
+        undefined = [] if not differ else [
+            "SUM-UNDEFINED.",
+            "    DISPLAY 'DFSORT SUM: record kept unpredictable (no EQUALS)' UPON SYSERR",
+            "    MOVE 16 TO RETURN-CODE", "    STOP RUN."
+        ]  # fmt: skip
         proc += ["WRITE-ALL.", "    OPEN OUTPUT O-FILE", "    MOVE 'N' TO W-EOF", "    MOVE 'N' TO W-HAVE",
                  "    PERFORM UNTIL W-EOF = 'Y'", f"        RETURN S-FILE INTO {sr}", "            AT END MOVE 'Y' TO W-EOF",
                  "            NOT AT END PERFORM SUM-REC", "        END-RETURN", "    END-PERFORM",
                  "    IF W-HAVE = 'Y' PERFORM SUM-EMIT END-IF", "    CLOSE O-FILE.",
-                 "SUM-REC.", f"    IF W-HAVE = 'Y' AND {same}", *adds, "    ELSE",
+                 "SUM-REC.", f"    IF W-HAVE = 'Y' AND {same}", *differ, "        MOVE 'Y' TO W-MANY", *adds, "    ELSE",
                  "        IF W-HAVE = 'Y' PERFORM SUM-EMIT END-IF", f"        MOVE {sr} TO W-ACC",
-                 "        MOVE 'Y' TO W-HAVE", "    END-IF.",
-                 "SUM-EMIT.", *(["    PERFORM BUILD-OUT"] if ctl.outrec else []),
+                 "        MOVE 'Y' TO W-HAVE", "        MOVE 'N' TO W-MANY", "    END-IF.",
+                 "SUM-EMIT.", *printable, *(["    PERFORM BUILD-OUT"] if ctl.outrec else []),
                  f"    WRITE O-REC FROM {'W-OUT' if ctl.outrec else 'W-ACC'}.",
                  "SUM-OVERFLOW.", "    DISPLAY 'DFSORT SUM: a sum does not fit its field' UPON SYSERR",
-                 "    MOVE 16 TO RETURN-CODE", "    STOP RUN."]  # fmt: skip
+                 "    MOVE 16 TO RETURN-CODE", "    STOP RUN.", *undefined]  # fmt: skip
     elif carried or ctl.outrec or (ctl.verb == "MERGE" and keep is not None):
         into = "" if carried else f" INTO {sr}"
         pre = [f"MOVE S-DATA TO {sr}"] if carried and ctl.outrec else []

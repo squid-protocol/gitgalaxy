@@ -147,6 +147,7 @@ def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dic
         store_dominates_read,
         subfield_unset,
         zero_image_read,
+        zero_offset,
         dead_after_throw,
         flow_plumbing,
         perform_plumbing,
@@ -486,6 +487,19 @@ def zero_image_read(
         if int(m.group(3)) + (_field_bytes("binary", int(m.group(4))) or len(img)) > len(img):
             return None  # a window past the storage is not a zero read
     return {"result": "zero-image-read", "fact": f"{name} is only read, from {storage}, which nothing writes after its all-zero image: any window inside it reads 0"}  # fmt: skip
+
+
+_ZERO_OFFSET = re.compile(r"(?<=\.offset\(\)) \+ 0(?=[,)])")
+
+
+def zero_offset(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
+    """A mutant whose only change is `.offset() + 0` to `.offset() - 0`: the same int either way, so no input can tell
+    the two programs apart (#11193)."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    for m in _ZERO_OFFSET.finditer(before):
+        if before[: m.start()] + " - 0" + before[m.end() :] == after:
+            return {"result": "zero-offset", "fact": "`.offset() + 0` became `.offset() - 0`: the same offset"}
+    return None
 
 
 # ---- dispatch plumbing the port's control flow settles (#7955) ---------------------------------------------------

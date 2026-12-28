@@ -9,8 +9,8 @@ Four semantics-preserving passes that make generated Java read and classify like
 4. ``parameterize_leaf_methods`` & ``build_record_dtos``: pass read-only lifted fields as explicit
    parameters to leaf helper methods, and emit Java 17 ``record`` DTOs for ``01`` storage groups.
 5. ``plain_literal_equality`` (#10912): an alphanumeric item compared for (in)equality with a literal is
-   the item's text ``equals`` the literal padded to the item's width; with a ``Cobol.hex`` constant of that width
-   (#11689), ``java.util.Arrays.equals`` of the bytes.
+   the item's text ``equals`` the literal padded to the item's width; with a ``Cobol.hex`` constant
+   (#11689), ``java.util.Arrays.equals`` of the bytes, the shorter side space-padded.
 6. ``plain_figurative_equality`` (#10912): the same for SPACES, ZEROS and LOW-VALUES, the character repeated to the
    item's width.
 7. ``plain_byte_copy`` (#10912, #11689): a MOVE the runtime does as a byte copy (from a byte or edited item or an
@@ -35,12 +35,13 @@ Four semantics-preserving passes that make generated Java read and classify like
     The other way, ``plain_text_take`` (#11689): a MOVE of an item's bytes into a lifted ``PIC X`` ``String`` is
     ``Cobol.text`` of the sender, cut or padded by ``Cobol.fit`` where the widths differ.
 11. ``plain_ordering`` (#11689): an ordering of an item against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X
-    item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
+    item of its width, or a ``Cobol.hex`` constant of any width, is ``java.util.Arrays.compareUnsigned`` of the bytes;
+    a collating sequence keeps the runtime.
 12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
     ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering. (In)equality of two ``UPPER-CASE`` /
     ``LOWER-CASE`` / ``TRIM`` results is ``equals`` too, where both have one width or both are trimmed; one width against
-    a trimmed text is ``equals`` of ``String.format`` padding the trimmed one to that width. A side of a fixed width
-    equals a ``Cobol.hex`` constant of that width by ``equals``.
+    a trimmed text is ``equals`` of ``String.format`` padding the trimmed one to that width. A side of a fixed width is
+    compared with a ``Cobol.hex`` constant as text, the shorter one space-padded (an ordering: a lifted item only).
 13. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
@@ -669,6 +670,25 @@ def _hex_width(expr: str) -> int | None:
     return None if m is None else len(re.findall(_HEX_BYTE, m[1]))
 
 
+def _space_padded_text(expr: str, short: int) -> str:
+    """The ``String`` ``expr`` with ``short`` more spaces; ``expr`` itself where it is not short."""
+    if short <= 0:
+        return expr
+    spaces = '" "' if short == 1 else f'" ".repeat({short})'
+    return f"({expr} + {spaces})"
+
+
+def _hex_sides(operand: str, width: int | None, constant: str) -> tuple[str, str] | None:
+    """The two byte arrays the runtime compares for an operand of ``width`` bytes and a ``Cobol.hex`` constant: the
+    shorter side padded with the record charset's spaces (#11689). None where ``constant`` is not one or the width is
+    unknown. A longer constant pads the operand by the ``spacePadded`` helper, which the caller adds."""
+    size = _hex_width(constant)
+    if size is None or width is None or width < 1:
+        return None
+    left = f"spacePadded({operand}.raw(), {size})" if size > width else f"{operand}.raw()"
+    return left, f"{_space_padded_text(constant, width - size)}.getBytes(CS)"
+
+
 def plain_literal_equality(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.compare(operand, "lit", CS) == 0`` (or ``!= 0``) to ``Cobol.text(operand, CS).equals("lit   ")``.
 
@@ -679,21 +699,25 @@ def plain_literal_equality(java: str) -> tuple[str, int]:
     early mismatch in the runtime and throws here. Exact from the code alone, so it needs no rule telemetry. Anything
     else (an unknown width, a longer non-space tail, a numeric literal, a collating sequence) is kept.
 
-    A ``Cobol.hex`` constant (an LE condition token, say) of exactly the operand's width is
-    ``java.util.Arrays.equals`` of the bytes (#11689): not ``Cobol.text``, which under UTF-8 reads different invalid
-    bytes as one U+FFFD. A shorter or longer one is kept."""
+    A ``Cobol.hex`` constant (an LE condition token, say) is ``java.util.Arrays.equals`` of the bytes (#11689): not
+    ``Cobol.text``, which under UTF-8 reads different invalid bytes as one U+FFFD. The shorter side is space-padded, so
+    a longer constant's tail is compared, never dropped."""
     widths = _byte_widths(java)
+    padded = False
 
     def plain(args: list[str]) -> str | None:
+        nonlocal padded
         literal = _PLAIN_LITERAL.fullmatch(args[1])
         width = _operand_width(args[0], widths)
-        if width is not None and width == _hex_width(args[1]):
-            return f"java.util.Arrays.equals({args[0]}.raw(), {args[1]}.getBytes(CS))"
+        if sides := _hex_sides(args[0], width, args[1]):
+            padded = padded or sides[0].startswith("spacePadded(")
+            return f"java.util.Arrays.equals({sides[0]}, {sides[1]})"
         if literal is None or width is None or width < 1 or (text := _fitted_literal(literal[1], width)) is None:
             return None
         return f'Cobol.text({args[0]}, CS).equals("{text}")'
 
-    return _rewrite_zero_tests(java, "Cobol.compare(", plain)
+    java, count = _rewrite_zero_tests(java, "Cobol.compare(", plain)
+    return (_add_space_padded(java) if padded else java), count
 
 
 # The figurative constants whose character the record charset decodes the same way in every code page the runtime
@@ -732,7 +756,8 @@ def plain_figurative_equality(java: str) -> tuple[str, int]:
 def plain_ordering(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.compare(operand, "lit", CS) > 0`` (any of ``< > <= >=``) to
     ``java.util.Arrays.compareUnsigned(operand.raw(), "lit".getBytes(CS)) > 0``, likewise against SPACES, LOW_VALUES,
-    ZEROS on a PIC X item, or another PIC X item.
+    ZEROS on a PIC X item, another PIC X item, or a ``Cobol.hex`` constant (the shorter side space-padded, as in
+    ``plain_literal_equality``).
 
     A nonnumeric comparison is of unsigned bytes in the record charset's order, the shorter side space-padded, so with
     both sides at one width it is ``compareUnsigned`` in every code page (``String.compareTo`` would order EBCDIC data
@@ -741,11 +766,16 @@ def plain_ordering(java: str) -> tuple[str, int]:
     collating sequence) is kept. A subscript outside the storage behaves as in ``plain_literal_equality``."""
     widths = _byte_widths(java)
     texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
+    padded = False
 
     def compared(operand: str, other: str) -> str:
         return f"java.util.Arrays.compareUnsigned({operand}.raw(), {other})"
 
     def literal_or_item(args: list[str]) -> str | None:
+        nonlocal padded
+        if sides := _hex_sides(args[0], _operand_width(args[0], widths), args[1]):
+            padded = padded or sides[0].startswith("spacePadded(")
+            return f"java.util.Arrays.compareUnsigned({sides[0]}, {sides[1]})"
         if literal := _PLAIN_LITERAL.fullmatch(args[1]):
             width = _operand_width(args[0], widths)
             if width is None or width < 1 or (text := _fitted_literal(literal[1], width)) is None:
@@ -769,7 +799,7 @@ def plain_ordering(java: str) -> tuple[str, int]:
 
     java, items = _rewrite_zero_tests(java, "Cobol.compare(", literal_or_item, _ORDERS_ZERO)
     java, figures = _rewrite_zero_tests(java, "Cobol.compareFigurative(", figurative, _ORDERS_ZERO)
-    return java, items + figures
+    return (_add_space_padded(java) if padded else java), items + figures
 
 
 _LIFTED_TEXT_DECL = re.compile(r"^    private String (\w+);  // [\w-]+ PIC ((?:X(?:\(\d+\))?)+)$", re.MULTILINE)
@@ -810,7 +840,10 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
     length (of a lifted item, or ``Cobol.text`` of a ``PIC X`` item, a group or its ``pack_x()``), and two ``TRIM`` results (a case change around them or
     not) end in no space, so padding the shorter one never makes them equal. Against a fixed width, the trimmed result is
     padded to it by ``String.format``, which keeps a longer one whole: it ends in no space, so it is unequal both
-    ways."""
+    ways.
+
+    A ``Cobol.hex`` constant of another width pads the shorter ``String`` with spaces (not ``spacePadded``, which would
+    cut a longer operand), in (in)equality and in an ordering of a lifted item."""
     texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
 
     sized = {name: width for name, (width, _) in _byte_info(java).items()}
@@ -842,8 +875,10 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
         a, b = args[0], args[1]
         if (width := length(a)) is None:
             return None
-        if width == _hex_width(b):
-            return f"{a}.equals({b})"
+        if (size := _hex_width(b)) is not None:
+            if isinstance(width, str):
+                return None
+            return f"{_space_padded_text(a, size - width)}.equals({_space_padded_text(b, width - size)})"
         if literal := _PLAIN_LITERAL.fullmatch(b):
             if isinstance(width, str):
                 return None if literal[1].endswith(" ") else f"{a}.equals({b})"
@@ -857,6 +892,10 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
         return f"{a}.equals({b})" if other == width else None
 
     def item_ordering(args: list[str]) -> str | None:
+        a, b = args[0], args[1]
+        if (width := lifted.get(a)) is not None and (size := _hex_width(b)) is not None:
+            left, right = _space_padded_text(a, size - width), _space_padded_text(b, width - size)
+            return f"java.util.Arrays.compareUnsigned({left}.getBytes(CS), {right}.getBytes(CS))"
         other = item(args[0], args[1])
         if other is None:
             return None
@@ -1002,7 +1041,7 @@ def _runtime_receiver(receiver: str, sender: str, info: dict[str, tuple[int, boo
 
 
 _SPACE_PADDED_HELPER = """
-    /** A shorter MOVE sender's bytes, space-padded to the receiver's width. */
+    /** A shorter MOVE sender or comparand's bytes, space-padded to the other side's width. */
     private static byte[] spacePadded(byte[] sender, int width) {
         byte[] out = " ".repeat(width).getBytes(CS);
         System.arraycopy(sender, 0, out, 0, Math.min(sender.length, width));

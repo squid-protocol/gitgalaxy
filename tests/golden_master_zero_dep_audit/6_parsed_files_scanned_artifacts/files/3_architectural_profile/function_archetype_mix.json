@@ -10329,9 +10329,9 @@
       "ocaml/janestreet_base/applicative.mli": {},
       "ocaml/janestreet_base/applicative_intf.ml": {},
       "ocaml/janestreet_base/array.ml": {
-        "Annotated / Decorated Methods": 32,
+        "Annotated / Decorated Methods": 30,
         "Branch-Dense Kernels": 22,
-        "Callbacks & Closures": 13,
+        "Callbacks & Closures": 15,
         "Compute Cores": 18,
         "Defensive Guards": 6,
         "Interface Declarations": 14,

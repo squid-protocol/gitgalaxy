@@ -575,7 +575,7 @@ def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
         if lang == "dart":  # only these dart readings have been reviewed (#11125)
-            assert columns == {"def_test", "def_freeze_hits", "state_flux", "def_encapsulation"}
+            assert columns == {"def_test", "def_freeze_hits", "state_flux", "def_encapsulation", "state_pointers"}
             continue
         if lang in (
             "ada",
@@ -594,7 +594,7 @@ def test_every_spec_lists_families_the_tool_can_score():
             extra |= {"state_pointers"} if lang in ("ada", "fortran", "nim") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
-        if lang == "zig":  # pointers only (#11125)
+        if lang in ("haskell", "ocaml", "zig"):  # pointers only (#11125)
             assert columns == {"state_pointers"}, lang
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
@@ -1120,7 +1120,7 @@ def test_cobol_pointer_rule_is_linear():
 
 
 # `pointers` for Fortran, Nim, Zig, Ada and Swift, and the rules the reading corrected (#11125)
-_PTR_LANGS = ("fortran", "nim", "zig", "ada", "swift")
+_PTR_LANGS = ("fortran", "nim", "zig", "ada", "swift", "dart", "haskell", "ocaml")
 _PTR_RULES = {lang: LANGUAGE_DEFINITIONS[lang]["rules"]["pointers"] for lang in _PTR_LANGS}
 _PTR_WRAP = {
     "fortran": "subroutine f(p, t)\n {}\nend subroutine f\n",
@@ -1128,6 +1128,9 @@ _PTR_WRAP = {
     "zig": "fn f(a: u8) void {{\n  {}\n}}\n",
     "ada": "package body P is\n procedure f is\n {}\n end f;\nend P;\n",
     "swift": "func f() {{\n  {}\n}}\n",
+    "dart": "void f() {{\n  {}\n}}\n",
+    "haskell": "import Foreign\nf p = do\n  {}\n",
+    "ocaml": "open Ctypes\nlet f p =\n  {}\n",
 }
 
 _PTR_SITES = {
@@ -1210,6 +1213,35 @@ _PTR_SITES = {
         "s.withUTF8 { $0 }",
         "a.withContiguousStorageIfAvailable { $0 }",
     ],
+    "dart": [
+        "Pointer<Int32> p;",
+        "ffi.Pointer<ffi.Int8> p;",
+        "Pointer<NativeFunction<Void Function()>> cb;",
+        "final p = Pointer.fromAddress(0);",
+        "IntPtr h;",
+        "final q = nullptr;",
+        "final a = Native.addressOf(x);",
+    ],
+    "haskell": [
+        "x <- peek p",
+        "poke p 1",
+        "Foreign.peek p",
+        "let q = p `plusPtr` 4",
+        "withForeignPtr fp $ \\q -> pure ()",
+        "v <- peekByteOff p 2",
+        "let z = nullPtr",
+        "let r = (undefined :: Ptr Word8)",
+    ],
+    "ocaml": [
+        "Ctypes.allocate Ctypes.int 1",
+        "Ctypes.addr p",
+        "let v = !@ p in v",
+        "p <-@ 2",
+        "let q = p +@ 1 in q",
+        "from_voidp int p",
+        "Ctypes.CArray.start p",
+        "(p : int Ctypes.ptr)",
+    ],
 }
 
 _PTR_LOOKALIKES = {
@@ -1263,6 +1295,19 @@ _PTR_LOOKALIKES = {
         "func withUnsafeBytes() {}",
         "let pointee = 1",
         "var managedPointerCount = 0",
+    ],
+    "dart": [
+        "// an opaque background\n  g();",
+        "paint(opaque: false);",
+        "final opaque = 1;",
+        "final e = PointerEvent();",
+    ],
+    "haskell": ["W.peek ws", "let pointer = 1", "peeks p"],
+    "ocaml": [
+        "let n = ref 0 in n",
+        "Obj.magic p",
+        "Ctypes.int",
+        "let f = int @-> returning int in f",
     ],
 }
 

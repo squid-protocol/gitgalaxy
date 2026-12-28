@@ -153,7 +153,8 @@ DEFINITION: dict[str, Any] = {
     # `_dependency_capture` runs. Lazy with a fixed terminator: linear per block.
     "import_capture_blank": r'"""[\s\S]*?"""',
     # #10715: an `import` after a `;` inside a string is text. TOP LEVEL, never inside `rules` (#2806).
-    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'",
+    # The closing quote is optional so an unclosed one is read once, not once per later quote.
+    "import_skip_literal_spans": r"\"(?:[^\"\\\n]|\\.)*+\"?|'(?:[^'\\\n]|\\.)*+'?",
     # #3544: `import a.b.C` is .../a/b/C.java, so a candidate must end in a/b/C even when it
     # is the only C.java (network_risk_sensor.py).
     "import_path_mirrors_module_path": True,
@@ -165,6 +166,7 @@ DEFINITION: dict[str, Any] = {
     # #3200 boundary_extraction pattern; a file without the import costs one scan.
     "boundary_extraction": "java",
     "scarcity_bounds_dialect": "java",
+    "temporal_verbs_dialect": "java",
     # #3835: record each callee's argument counts at its call sites, so the call
     # resolver can choose among same-named overloads (call_resolver.OVERLOAD_LANGS).
     "calls_out_arities": True,

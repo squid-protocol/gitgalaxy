@@ -484,7 +484,12 @@ def test_fact_lines_table_drives_the_section(recorder):
 
     assert len({c.key for c in FACT_LINES}) == len(FACT_LINES)
     assert len({c.key for c in FACT_SUMMARIES}) == len(FACT_SUMMARIES)
-    assert {c.key for c in FACT_LINES if not c.volume} == {"special_names", "compiler_options", "scarcity_bounds"}
+    assert {c.key for c in FACT_LINES if not c.volume} == {
+        "special_names",
+        "compiler_options",
+        "scarcity_bounds",
+        "temporal_verbs",
+    }
 
     only_special = {"path": "a.cbl", "lang_id": "cobol", "special_names": [{"clause": "X", "value": "Y"}]}
     assert recorder._mainframe_facts_lines([only_special]) == []

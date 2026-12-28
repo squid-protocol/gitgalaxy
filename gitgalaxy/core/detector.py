@@ -2481,6 +2481,44 @@ def _solidity_class_parents(stream: str, name_end: int, body_end: int) -> list[s
     return list(dict.fromkeys(p for p in parents if p and p[0] not in "0123456789"))
 
 
+# #10707: an enum's raw value type is written where a parent would be, and is none
+_SWIFT_RAW_VALUE_TYPE = re.compile(r"(?:Swift\.)?(?:String|Character|U?Int(?:8|16|32|64)?|Double|Float)\Z")
+
+
+def _swift_class_parents(stream: str, name_end: int, body_end: int, is_enum: bool) -> list[str]:
+    """#10707: the types a Swift header inherits from, as written: `class C<T>: Base, Proto where T: P {`.
+
+    Order is kept: a superclass is written first, and `super.m()` looks only there.
+    """
+    limit = min(len(stream), body_end, name_end + 3000)
+    depth = 0
+    start = -1
+    parts: list[str] = []
+    for i in range(name_end, limit):
+        ch = stream[i]
+        if ch in "<(":
+            depth += 1
+        elif ch == ")" or (ch == ">" and stream[i - 1] != "-"):
+            depth -= 1
+        elif depth > 0:
+            continue
+        elif ch == ":" and start < 0:
+            start = i + 1
+        elif start < 0:
+            if not ch.isspace():
+                return []  # no inheritance clause
+        elif ch == ",":
+            parts.append(stream[start:i])
+            start = i + 1
+        elif ch == "{" or (
+            stream.startswith("where", i) and stream[i - 1].isspace() and stream[i + 5 : i + 6].isspace()
+        ):
+            parts.append(stream[start:i])
+            break
+    names = [p.strip() for p in parts]
+    return [n for n in names if n and not (is_enum and _SWIFT_RAW_VALUE_TYPE.match(n))]
+
+
 def _kotlin_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
     """Extract Kotlin supertype names from a class/interface/object header after the name,
     stepping over `<...>` type parameters and `(...)` primary constructors (`class ClassName(...) : TypeName(...), Comparable<ClassName> {`)."""
@@ -8323,6 +8361,10 @@ class StructuralExtractor:
                 elif self.primary_lang_id == "dart":
                     classes[-1]["inheritance"] = _dart_class_parents(
                         class_safe_stream, match.end(1), end_idx, "mixin " in match.group(0)
+                    )
+                elif self.primary_lang_id == "swift" and name != "Anonymous_Class":
+                    classes[-1]["inheritance"] = _swift_class_parents(
+                        class_safe_stream, match.end(1), end_idx, "enum" in match.group(0).split()
                     )
                 elif self.primary_lang_id == "solidity" and not inheritance:
                     classes[-1]["inheritance"] = _solidity_class_parents(class_safe_stream, match.end(), end_idx)

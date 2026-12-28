@@ -111,10 +111,8 @@ id = "CALL-SW-003"
 kind = "call"
 title = "call through super"
 shape = "call:super+in-method"
-status = "gap"
-issue = 10707
+status = "supported"
 expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
-observed = []
 [case.files]
 "Sources/Main.swift" = "class Base {\n    func helper() {}\n}\nclass Main: Base {\n    func go() { super.helper() }\n}\n"
 
@@ -384,3 +382,137 @@ expect = []
 [case.files]
 "Sources/Main.swift" = "class Main {\n    var size: Int {\n        Helper.make()\n    }\n}\n"
 "Sources/Helper.swift" = "public struct Helper {\n    public static func make() -> Int { return 1 }\n}\n"
+
+[[case]]
+id = "CALL-SW-029"
+kind = "call"
+title = "a bare call of a method the superclass holds in another file"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Base.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main: Base {\n    func go() { helper() }\n}\n"
+"Sources/Base.swift" = "class Base {\n    func helper() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-030"
+kind = "call"
+title = "an override calls its superclass's same-named method"
+shape = "call:super+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:helper -> Sources/Base.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main: Base {\n    override func helper() { super.helper() }\n}\n"
+"Sources/Base.swift" = "class Base {\n    func helper() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-031"
+kind = "call"
+title = "super never reaches a protocol extension of an outside superclass's subclass"
+shape = "call:super+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Log.swift:other"]
+[case.files]
+"Sources/Main.swift" = "class Main: UIViewController, Loggable {\n    override func viewDidLoad() { super.viewDidLoad() }\n    func go() { other() }\n}\n"
+"Sources/Log.swift" = "protocol Loggable {}\nextension Loggable {\n    func viewDidLoad() {}\n    func other() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-032"
+kind = "call"
+title = "the superclass chain answers before a protocol's extension"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Base.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main: Mid, Runner {\n    func go() { helper() }\n}\n"
+"Sources/Mid.swift" = "class Mid: Base {}\n"
+"Sources/Base.swift" = "class Base {\n    func helper() {}\n}\n"
+"Sources/Runner.swift" = "protocol Runner {}\nextension Runner {\n    func helper() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-033"
+kind = "call"
+title = "a top-level call in a script file"
+shape = "call:name"
+status = "supported"
+expect = ["Sources/main.swift:<module> -> Sources/main.swift:helper"]
+[case.files]
+"Sources/main.swift" = "func helper() {}\nhelper()\n"
+
+[[case]]
+id = "CALL-SW-034"
+kind = "call"
+title = "a method called on a new instance inside a closure"
+shape = "call:chained+in-lambda"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:init", "Sources/Main.swift:go -> Sources/Helper.swift:inst"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go() {\n        let f = { Helper().inst() }\n        f()\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public func each(_ f: () -> Void) {}\n    public func when(_ a: Int, _ f: () -> Void) {}\n}\n"
+
+[[case]]
+id = "CALL-SW-035"
+kind = "call"
+title = "a multiline call with a trailing closure through a parameter"
+shape = "call:selector+in-method+multiline+trailing-closure"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:when"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(_ h: Helper) {\n        h.when(\n            1\n        ) {\n        }\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n    public func each(_ f: () -> Void) {}\n    public func when(_ a: Int, _ f: () -> Void) {}\n}\n"
+
+[[case]]
+id = "CALL-SW-036"
+kind = "call"
+title = "a multiline bare call with a trailing closure"
+shape = "call:name+in-method+multiline+trailing-closure"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper(_ a: Int, _ f: () -> Void) {}\n    func go() {\n        helper(\n            1\n        ) {\n        }\n    }\n}\n"
+
+[[case]]
+id = "CALL-SW-037"
+kind = "call"
+title = "an optional self call inside a closure"
+shape = "call:self+in-lambda+nullsafe"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    func go() {\n        let f = { [weak self] in self?.helper() }\n        f()\n    }\n}\n"
+
+[[case]]
+id = "CALL-SW-038"
+kind = "call"
+title = "a self call in an initializer"
+shape = "call:self+in-init"
+status = "supported"
+expect = ["Sources/Main.swift:init -> Sources/Main.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    init() { self.helper() }\n}\n"
+
+[[case]]
+id = "CALL-SW-039"
+kind = "call"
+title = "a call in a deinit body"
+shape = "call:name+in-init"
+status = "gap"
+issue = 11127
+expect = ["Sources/Main.swift:deinit -> Sources/Main.swift:helper"]
+observed = []
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    deinit { helper() }\n}\n"
+
+[[case]]
+id = "CALL-SW-040"
+kind = "call"
+title = "a method called on a field of a declared type, with a namesake elsewhere"
+shape = "call:selector+in-method"
+status = "gap"
+issue = 11127
+expect = ["Sources/Main.swift:go -> Sources/Motor.swift:inst"]
+observed = []
+[case.files]
+"Sources/Main.swift" = "class Main {\n    let h: Motor\n    init(h: Motor) { self.h = h }\n    func go() { h.inst() }\n}\n"
+"Sources/Engine.swift" = "class Engine {\n    func inst() {}\n}\n"
+"Sources/Motor.swift" = "class Motor {\n    func inst() {}\n}\n"

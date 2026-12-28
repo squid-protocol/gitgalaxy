@@ -41,6 +41,8 @@ import bisect
 import re
 from typing import Any
 
+from gitgalaxy.core import agc_executive
+
 TEMPORAL_VERBS: tuple[str, ...] = (
     "defer",
     "await_event",
@@ -1703,53 +1705,55 @@ def extract_rust_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
 # Apollo AGC Assembly temporal-verb extractor (Executive + Waitlist)
 # ==============================================================================
 
-# Line-based AGC instruction matcher (column-0 optional label, opcode, optional operand).
-# Bounded token classes; comments starting with `#` are stripped per line first.
-_AGC_TC_OP = re.compile(
-    r"^[ \t]*(?:[A-Z0-9._-]{1,24}[ \t]+)?(?:TC|TCR|TCF)[ \t]+"
-    r"(WAITLIST|TWIDDLE|LONGCALL|JOBSLEEP|FINDVAC|NOVAC|SPVAC|ENDOFJOB|TASKOVER|KILLTASK|WAITKIL)\b"
-)
-_AGC_INT_OP = re.compile(r"^[ \t]*(?:[A-Z0-9._-]{1,24}[ \t]+)?(INHINT|RELINT)\b")
-_AGC_NEWJOB = re.compile(r"^[ \t]*(?:[A-Z0-9._-]{1,24}[ \t]+)?CCS[ \t]+NEWJOB\b")
-
-_AGC_TC_MAP: dict[str, tuple[str, str | None]] = {
-    "WAITLIST": ("defer", None),
-    "TWIDDLE": ("defer", None),
-    "LONGCALL": ("defer", None),
-    "JOBSLEEP": ("await_event", None),
-    "FINDVAC": ("spawn_detached", None),
-    "NOVAC": ("spawn_detached", None),
-    "SPVAC": ("spawn_detached", None),
-    "ENDOFJOB": ("collect", None),
-    "TASKOVER": ("collect", None),
-    "KILLTASK": ("cancel", None),
-    "WAITKIL": ("cancel", None),
+# Verb for each Executive / Waitlist routine; `agc_executive` reads the calls and their arguments.
+_AGC_VERBS: dict[str, str] = {
+    **dict.fromkeys(agc_executive.TIMED_TASKS | agc_executive.CALLER_DELAYS, "defer"),
+    **dict.fromkeys(agc_executive.JOB_STARTS, "spawn_detached"),
+    **dict.fromkeys(agc_executive.TASK_CANCELS, "cancel"),
+    **dict.fromkeys(agc_executive.UNIT_ENDS, "collect"),
+    **dict.fromkeys(agc_executive.SLEEP_WAKE, "await_event"),
+    **dict.fromkeys(agc_executive.RESTART_POINTS, "step_guard"),
+    "PRIOCHNG": "step_guard",
 }
+_AGC_NEWJOB = re.compile(r"^(?:[^\s#]{1,24})?[ \t]{1,40}CCS[ \t]{1,40}NEWJOB\b", re.M)
+
+
+def _agc_row(request: agc_executive.ExecutiveRequest) -> dict[str, Any]:
+    routine, loaded = request.routine, request.loaded
+    target, token, timing, detail = request.target, None, None, None
+    if routine == "FIXDELAY":
+        timing = request.words[0] if request.words else None
+    elif routine in agc_executive.TIMED_TASKS or routine in agc_executive.CALLER_DELAYS:
+        timing = loaded
+    elif routine in agc_executive.SLEEP_WAKE:
+        token = loaded  # the address slept on is the address woken
+        detail = "wake" if routine == "JOBWAKE" else None
+    elif routine in agc_executive.RESTART_POINTS:
+        target = " ".join(request.words) or None
+        detail = "restart_point"
+    elif routine == "PRIOCHNG":
+        detail = f"priority {loaded}" if loaded else "priority"
+    elif loaded:
+        detail = f"priority {loaded}"
+    return _make_row(
+        _AGC_VERBS[routine], routine, request.line, target=target, token=token, timing=timing, detail=detail
+    )
 
 
 def extract_agc_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
     """Extract the seven language-neutral temporal verbs from Apollo AGC assembly."""
     if not code_stream:
         return []
-    rows: list[dict[str, Any]] = []
-    for lineno, raw in enumerate(code_stream.split("\n"), 1):
-        line = raw.split("#", 1)[0]
-        if not line.strip():
-            continue
-        m = _AGC_TC_OP.match(line)
-        if m:
-            op = m.group(1)
-            verb, detail = _AGC_TC_MAP[op]
-            rows.append(_make_row(verb, op, lineno, target=op, detail=detail))
-            continue
-        m = _AGC_INT_OP.match(line)
-        if m:
-            op = m.group(1)
-            detail = "acquire" if op == "INHINT" else "release"
-            rows.append(_make_row("serialise", op, lineno, detail=detail))
-            continue
-        if _AGC_NEWJOB.match(line):
-            rows.append(_make_row("step_guard", "CCS NEWJOB", lineno, target="NEWJOB"))
+    rows = [_agc_row(request) for request in agc_executive.executive_requests(code_stream)]
+    rows.extend(
+        _make_row("serialise", op, line, detail="acquire" if op == "INHINT" else "release")
+        for line, op in agc_executive.interrupt_switches(code_stream)
+    )
+    rows.extend(
+        _make_row("step_guard", "CCS NEWJOB", code_stream.count("\n", 0, m.start()) + 1, target="NEWJOB")
+        for m in _AGC_NEWJOB.finditer(code_stream)
+    )
+    rows.sort(key=lambda row: row["line"])
     return rows
 
 

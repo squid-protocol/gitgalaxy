@@ -6,36 +6,38 @@
   "value": {
     "Caveats": [
       "Lock scope from regex is approximate: block-scoped guards (with, defer Unlock, synchronized, C# lock, RAII guards) are tracked as 'scoped', straight-line lock/unlock pairs as 'paired_linear', and branching or unpaired acquisitions as 'unresolved'. Unresolved scopes are conservatively included in critical-section reach rather than silently treated as not under a lock.",
-      "Reach through an 'ambiguous' call site (call_resolver.py vocabulary: unseen, nearest, tie, receiver, overload) is unknown, not absent. Yield-free regions containing ambiguous call sites are flagged as 'ambiguous' rather than clean."
+      "Reach through an 'ambiguous' call site (call_resolver.py vocabulary: unseen, nearest, tie, receiver, overload) is unknown, not absent. Yield-free regions containing ambiguous call sites are flagged as 'ambiguous' rather than clean.",
+      "AGC assembly: a critical section is code run with interrupts masked (INHINT to RELINT), read in source order. Its reach stops at the first routine that lifts the mask or yields. A task the Waitlist starts also runs with interrupts masked; that is not counted here."
     ],
     "Counts": {
-      "ambiguous_call_sites_total": 11969,
+      "ambiguous_call_sites_total": 13556,
       "critical_section_hazard_count": 10,
-      "in_critical_section_functions": 286,
-      "in_critical_section_scoped": 68,
-      "in_critical_section_unresolved_only": 218,
-      "interruptible_functions": 13563,
-      "lock_holder_functions": 167,
+      "in_critical_section_functions": 358,
+      "in_critical_section_scoped": 77,
+      "in_critical_section_unresolved_only": 281,
+      "interruptible_functions": 13684,
+      "lock_holder_functions": 242,
       "lock_holders_by_confidence": {
-        "non_acquiring_excluded": 533,
-        "paired_linear": 63,
+        "non_acquiring_excluded": 458,
+        "paired_linear": 79,
         "scoped": 56,
-        "unresolved": 48
+        "unresolved": 107
       },
       "surrender_by_kind": {
         "concurrency": 1964,
         "io": 2674,
         "lazy_evaluation": 192,
-        "sync_locks": 167,
-        "thread_sleeps": 161
+        "sync_locks": 242,
+        "thread_sleeps": 161,
+        "yield_call": 135
       },
-      "surrender_site_functions": 4800,
+      "surrender_site_functions": 4883,
       "total_functions": 61767,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 6954,
-      "yield_free_clean_regions": 29595,
-      "yield_free_functions": 48204,
-      "yield_free_region_count": 36549
+      "yield_free_ambiguous_regions": 7073,
+      "yield_free_clean_regions": 29424,
+      "yield_free_functions": 48083,
+      "yield_free_region_count": 36497
     },
     "Critical-Section Hazards": [
       {
@@ -221,28 +223,30 @@
     ],
     "Deepest Interruptible Subtrees": [
       {
-        "ambiguous_outgoing_calls": 0,
+        "ambiguous_outgoing_calls": 2,
         "anchor_site": {
           "name": "PRIOENT",
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
         "depth": 23,
-        "is_direct_surrender": false,
+        "is_direct_surrender": true,
         "name": "ABCLOAD",
         "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
         "start_line": 1731
       },
       {
-        "ambiguous_outgoing_calls": 0,
+        "ambiguous_outgoing_calls": 1,
         "anchor_site": {
           "name": "PRIOENT",
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -253,12 +257,13 @@
         "start_line": 1788
       },
       {
-        "ambiguous_outgoing_calls": 0,
+        "ambiguous_outgoing_calls": 1,
         "anchor_site": {
           "name": "PRIOENT",
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -269,12 +274,13 @@
         "start_line": 1823
       },
       {
-        "ambiguous_outgoing_calls": 0,
+        "ambiguous_outgoing_calls": 1,
         "anchor_site": {
           "name": "PRIOENT",
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -285,12 +291,13 @@
         "start_line": 1837
       },
       {
-        "ambiguous_outgoing_calls": 0,
+        "ambiguous_outgoing_calls": 1,
         "anchor_site": {
           "name": "PRIOENT",
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -307,22 +314,7 @@
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
-            "io"
-          ]
-        },
-        "depth": 23,
-        "is_direct_surrender": false,
-        "name": "MONITOR",
-        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
-        "start_line": 2327
-      },
-      {
-        "ambiguous_outgoing_calls": 0,
-        "anchor_site": {
-          "name": "PRIOENT",
-          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
-          "start_line": 61,
-          "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -339,22 +331,7 @@
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
-            "io"
-          ]
-        },
-        "depth": 22,
-        "is_direct_surrender": true,
-        "name": "MONIT2",
-        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
-        "start_line": 2340
-      },
-      {
-        "ambiguous_outgoing_calls": 0,
-        "anchor_site": {
-          "name": "PRIOENT",
-          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
-          "start_line": 61,
-          "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -371,6 +348,7 @@
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -381,12 +359,13 @@
         "start_line": 418
       },
       {
-        "ambiguous_outgoing_calls": 0,
+        "ambiguous_outgoing_calls": 1,
         "anchor_site": {
           "name": "PRIOENT",
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -395,22 +374,6 @@
         "name": "PUTNORM",
         "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
         "start_line": 1969
-      },
-      {
-        "ambiguous_outgoing_calls": 0,
-        "anchor_site": {
-          "name": "PRIOENT",
-          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
-          "start_line": 61,
-          "surrender_kinds": [
-            "io"
-          ]
-        },
-        "depth": 21,
-        "is_direct_surrender": true,
-        "name": "MONREQ",
-        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
-        "start_line": 2367
       },
       {
         "ambiguous_outgoing_calls": 0,
@@ -445,12 +408,13 @@
         "start_line": 383
       },
       {
-        "ambiguous_outgoing_calls": 0,
+        "ambiguous_outgoing_calls": 1,
         "anchor_site": {
           "name": "PRIOENT",
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -467,6 +431,7 @@
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -483,6 +448,7 @@
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -493,12 +459,13 @@
         "start_line": 2112
       },
       {
-        "ambiguous_outgoing_calls": 0,
+        "ambiguous_outgoing_calls": 1,
         "anchor_site": {
           "name": "PRIOENT",
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -515,6 +482,7 @@
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -531,6 +499,7 @@
           "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
           "start_line": 61,
           "surrender_kinds": [
+            "sync_locks",
             "io"
           ]
         },
@@ -539,6 +508,56 @@
         "name": "DPINSF2",
         "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
         "start_line": 2150
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "sync_locks",
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "DPINSF4",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2156
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "sync_locks",
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "ARTIN1SF",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2108
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "hasContextSensitiveYieldExpression",
+          "path": "typescript/typescript_compiler/checker.ts",
+          "start_line": 21234,
+          "surrender_kinds": [
+            "lazy_evaluation"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "symbolTableToDeclarationStatements",
+        "path": "typescript/typescript_compiler/checker.ts",
+        "start_line": 6493
       }
     ],
     "Largest Yield-Free Regions": [
@@ -897,6 +916,18 @@
         "reach_count": 13
       },
       {
+        "ambiguous_call_sites": 40,
+        "anchor_site": {
+          "name": "DUMMYAD",
+          "path": "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc",
+          "start_line": 917
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "interrupts_masked",
+        "reach_count": 13
+      },
+      {
         "ambiguous_call_sites": 19,
         "anchor_site": {
           "name": "getOrPutTrailingString",
@@ -907,6 +938,18 @@
         "max_depth": 3,
         "mechanism": "unresolved_acquire",
         "reach_count": 13
+      },
+      {
+        "ambiguous_call_sites": 25,
+        "anchor_site": {
+          "name": "PRESTAND",
+          "path": "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc",
+          "start_line": 957
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "interrupts_masked",
+        "reach_count": 12
       },
       {
         "ambiguous_call_sites": 8,
@@ -921,6 +964,18 @@
         "reach_count": 11
       },
       {
+        "ambiguous_call_sites": 23,
+        "anchor_site": {
+          "name": "ENEMA",
+          "path": "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc",
+          "start_line": 393
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "interrupts_masked",
+        "reach_count": 10
+      },
+      {
         "ambiguous_call_sites": 19,
         "anchor_site": {
           "name": "syncProxyRules",
@@ -931,6 +986,18 @@
         "max_depth": 2,
         "mechanism": "defer_unlock",
         "reach_count": 10
+      },
+      {
+        "ambiguous_call_sites": 14,
+        "anchor_site": {
+          "name": "POSTAND",
+          "path": "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc",
+          "start_line": 1033
+        },
+        "confidence": "unresolved",
+        "max_depth": 4,
+        "mechanism": "interrupts_masked",
+        "reach_count": 9
       },
       {
         "ambiguous_call_sites": 8,
@@ -955,54 +1022,6 @@
         "max_depth": 3,
         "mechanism": "unresolved_acquire",
         "reach_count": 9
-      },
-      {
-        "ambiguous_call_sites": 9,
-        "anchor_site": {
-          "name": "List",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 1139
-        },
-        "confidence": "unresolved",
-        "max_depth": 4,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 7
-      },
-      {
-        "ambiguous_call_sites": 0,
-        "anchor_site": {
-          "name": "waitForConnectionSlot",
-          "path": "scala/kafka/SocketServer.scala",
-          "start_line": 1442
-        },
-        "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 7
-      },
-      {
-        "ambiguous_call_sites": 13,
-        "anchor_site": {
-          "name": "getErrorValue",
-          "path": "zig/zig/InternPool.zig",
-          "start_line": 12807
-        },
-        "confidence": "unresolved",
-        "max_depth": 3,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 6
-      },
-      {
-        "ambiguous_call_sites": 6,
-        "anchor_site": {
-          "name": "Read",
-          "path": "go/core/server.go",
-          "start_line": 804
-        },
-        "confidence": "unresolved",
-        "max_depth": 2,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 6
       }
     ]
   }

@@ -56,13 +56,13 @@ def test_the_committed_ledger_audits_clean():
 def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     data = kdl.all_cells()
     measured = [(family, lang) for family, lang in data["facts"] if lang in data["cells"][family]]
-    first_sets = {"serialization_parsing", "telemetry", "memory_alloc", "branch", "scientific"}
+    first_sets = {"serialization_parsing", "telemetry", "memory_alloc", "branch", "scientific", "test"}
     sliced = {"safety_bypasses"}  # looked at in language slices
     partial = {"debug_prints"}  # #12193: sliced by language, only the looked-at languages have cases yet
     # V3: the blind first set is scored, no hidden set has been opened
     unlooked = {
         "io", "panics_and_aborts", "safety", "state_mutation",
-        "calls_out", "test", "bitwise_ops", "explicit_casts", "time_date_logic",
+        "calls_out", "bitwise_ops", "explicit_casts", "time_date_logic",
     }  # fmt: skip
     assert sum(1 for family, _ in measured if family not in first_sets | sliced | partial | unlooked) == 84
     assert kdl.tally(data)[4] >= 84

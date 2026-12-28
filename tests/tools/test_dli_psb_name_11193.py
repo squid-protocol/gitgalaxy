@@ -48,9 +48,9 @@ def _event(psbs):
 )
 def test_a_different_psb_list_is_a_difference(cobol, java):
     bad = equivalence_cics_compare.compare_events(_event(cobol), _event(java))
-    assert [b["field"] for b in bad] == ["psbs"]
+    assert [f["field"] for d in bad["diffs"] for f in d["fields"]] == ["psbs"]
 
 
 @pytest.mark.parametrize(("cobol", "java"), [([PSB], [PSB]), (None, []), ([], None)])
 def test_the_same_psb_list_is_no_difference(cobol, java):
-    assert equivalence_cics_compare.compare_events(_event(cobol), _event(java)) == []
+    assert equivalence_cics_compare.compare_events(_event(cobol), _event(java))["diffs"] == []

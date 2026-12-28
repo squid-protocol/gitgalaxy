@@ -476,7 +476,7 @@ public final class DetDli {
      */
     // [rule RT-DLI-SCHD]
     public static String schedule(String psb, boolean nodhabend) {
-        PSB_NAMES.add(HEX.formatHex(psb.trim().getBytes(StandardCharsets.ISO_8859_1)).toUpperCase(Locale.ROOT));
+        PSB_NAMES.add(HEX.formatHex(psb.trim().getBytes(StandardCharsets.ISO_8859_1)));
         if (!faultsLoaded) {
             loadFaults();
         }

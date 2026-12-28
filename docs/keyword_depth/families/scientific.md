@@ -22,6 +22,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-28 | first | gemini-4-neon-high | 38/98 (38%) | - | 12413 |
+| 2026-12-28 | hidden | gemini-4-neon-high | 73/84 (86%) | 35/84 (41%) | - |
 
 ## Cells
 
@@ -33,11 +34,11 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 | agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V3 | 14 | 0 | 8 | 6 | 0 |
+| c | 1 | V4 | 14 | 13 | 14 | 13 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V3 | 14 | 0 | 9 | 5 | 0 |
+| cpp | 1 | V4 | 14 | 12 | 16 | 10 | 0 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V3 | 12 | 0 | 7 | 5 | 0 |
+| csharp | 1 | V4 | 12 | 12 | 15 | 9 | 1 |
 | css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -47,15 +48,15 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 9 | 0 | 5 | 4 | 0 |
+| go | 1 | V4 | 9 | 8 | 9 | 8 | 1 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V3 | 9 | 0 | 4 | 5 | 0 |
-| javascript | 1 | V3 | 11 | 0 | 5 | 6 | 0 |
+| java | 1 | V4 | 9 | 9 | 9 | 9 | 2 |
+| javascript | 1 | V4 | 11 | 10 | 10 | 11 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V3 | 14 | 0 | 9 | 5 | 0 |
+| kotlin | 1 | V4 | 14 | 13 | 18 | 9 | 1 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -65,21 +66,21 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 | objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V3 | 14 | 0 | 9 | 5 | 0 |
+| php | 1 | V4 | 14 | 12 | 17 | 9 | 1 |
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V3 | 11 | 0 | 7 | 4 | 0 |
+| python | 1 | V4 | 11 | 11 | 14 | 8 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V3 | 14 | 0 | 10 | 4 | 0 |
-| rust | 1 | V3 | 10 | 0 | 6 | 4 | 0 |
+| ruby | 1 | V4 | 14 | 12 | 18 | 8 | 0 |
+| rust | 1 | V4 | 10 | 8 | 10 | 8 | 0 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V3 | 14 | 0 | 9 | 5 | 0 |
+| swift | 1 | V4 | 14 | 12 | 17 | 9 | 0 |
 | tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -90,33 +91,50 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12195, headed se
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | abs | 1 | . | . | . | . | . | . | . | . | . | . | . |
-| arithmetic | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| array | . | 1 | 1 | . | 1 | 1 | 1 | . | 1 | 1 | 1 | . |
+| arithmetic | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| array | . | 2 | 1 | . | 1 | 2 | 2 | . | 2 | 2 | 2 | . |
 | bcmath | . | . | . | . | . | . | . | 1 | . | . | . | . |
-| call | . | . | 3 | 2 | 2 | 1 | . | . | 2 | . | 1 | . |
-| complex | 1 | 1 | . | . | . | . | . | . | . | 1 | . | . |
-| condition | . | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
+| block | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| call | 1 | 1 | 3 | 2 | 2 | 1 | 1 | 1 | 3 | 1 | 1 | 1 |
+| complex | 1 | 1 | 1 | 1 | . | . | . | . | 1 | 2 | . | . |
+| condition | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| conversion | . | . | . | . | . | . | . | 1 | . | . | . | . |
 | declaration | . | . | 1 | 1 | 1 | 1 | 1 | . | 1 | . | 1 | 1 |
-| exp | 1 | . | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
+| definition | . | . | . | . | . | . | 1 | . | . | . | . | 1 |
+| exp | 2 | . | . | . | . | . | 2 | 2 | . | 1 | . | 2 |
+| extension | . | . | . | . | . | . | 1 | . | . | . | . | . |
+| format | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | formatting | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | . | 1 | . | 1 |
-| gpu | . | . | . | . | . | 2 | . | . | . | . | . | 1 |
+| fromimport | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| gpu | . | . | . | 1 | 1 | 3 | . | . | . | . | . | 1 |
 | hyperbolic | . | . | . | . | . | . | 1 | . | . | . | . | . |
 | hypot | . | . | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
-| import | . | . | . | . | . | . | . | . | 3 | 2 | 3 | . |
+| import | 3 | 2 | . | . | . | . | 3 | 2 | 4 | 5 | 3 | 1 |
 | lambda | . | 1 | . | . | . | . | . | . | . | . | . | . |
+| linear | . | . | 1 | . | . | . | . | . | . | . | . | . |
 | log | 1 | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
-| matrix | . | 1 | 2 | 1 | 1 | 1 | 1 | 1 | . | 1 | . | 1 |
-| method | 1 | . | . | . | . | . | . | 1 | . | . | 1 | . |
-| plotting | . | . | . | 1 | . | 1 | . | . | 1 | . | . | . |
+| math | . | . | 1 | 1 | 1 | 1 | . | . | . | . | . | . |
+| mathf | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| matrix | . | 2 | 3 | 2 | 2 | 2 | 1 | 2 | . | 2 | 1 | 2 |
+| method | 1 | . | . | . | . | . | . | 1 | . | . | 2 | 1 |
+| plotting | . | . | 1 | 1 | . | 2 | . | . | 2 | . | . | . |
 | power | 1 | 1 | . | . | . | . | 1 | 1 | . | . | . | 1 |
-| rendering | 1 | 1 | . | . | . | . | . | . | . | . | . | . |
+| qualified | . | . | . | . | . | . | 1 | . | . | . | 1 | . |
+| quaternion | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| render | 1 | 1 | . | . | . | . | . | . | . | . | . | . |
+| rendering | 1 | 1 | . | . | 1 | 1 | . | . | . | . | . | . |
+| return | 1 | 1 | . | . | . | . | . | 1 | . | . | . | 1 |
 | root | 1 | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
 | rounding | 1 | 1 | . | . | . | . | 1 | 1 | . | . | . | 1 |
 | special | 1 | 1 | . | . | . | . | . | . | . | 1 | . | 1 |
-| string | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| stats | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| strictmath | . | . | . | . | 1 | . | . | . | . | . | . | . |
+| string | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 2 |
 | tensor | . | . | . | . | . | . | . | 1 | . | . | . | . |
-| trig | 1 | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
-| type | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| trig | 2 | 1 | . | . | . | . | 2 | 2 | . | 1 | . | 2 |
+| type | 1 | 1 | 1 | . | . | . | . | . | . | . | . | . |
+| userdef | . | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
+| vector | . | . | 1 | . | . | . | . | . | . | . | . | . |
 
 ## Forms
 
@@ -140,6 +158,19 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-scientific-first-12` | first | string | math words in string literal | left alone |
 | `c-scientific-first-13` | first | formatting | number formatting with snprintf | left alone |
 | `c-scientific-first-14` | first | method | logger callback named log | left alone |
+| `c-scientific-holdout-01` | holdout | import | math.h header include | counted |
+| `c-scientific-holdout-02` | holdout | call | sqrt function call | counted |
+| `c-scientific-holdout-03` | holdout | condition | fabs call in condition | left alone (ruled: owner ruling 2026-12-28 (#12170): abs/round/min/max/floor/ceil/trunc are scientific sites in no language) |
+| `c-scientific-holdout-04` | holdout | trig | two-argument atan2 call | counted |
+| `c-scientific-holdout-05` | holdout | exp | exponential call with expression | counted |
+| `c-scientific-holdout-06` | holdout | type | C99 complex numeric type | left alone (ruled: owner ruling 2026-12-28 (#12170): a machine primitive type name (C complex) is not a site) |
+| `c-scientific-holdout-07` | holdout | return | floor call in return | left alone (ruled: owner ruling 2026-12-28 (#12170): abs/round/min/max/floor/ceil/trunc are scientific sites in no language) |
+| `c-scientific-holdout-08` | holdout | import | GSL linear algebra header | counted |
+| `c-scientific-holdout-09` | holdout | render | OpenGL indexed draw call | counted |
+| `c-scientific-holdout-10` | holdout | arithmetic | ordinary integer arithmetic | left alone |
+| `c-scientific-holdout-11` | holdout | import | unrelated string header include | left alone |
+| `c-scientific-holdout-12` | holdout | string | math word in string literal | left alone |
+| `c-scientific-holdout-13` | holdout | format | floating-point snprintf formatting | left alone |
 
 ### cpp
 
@@ -159,6 +190,18 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-scientific-first-12` | first | lambda | user-defined lambda named log | left alone |
 | `cpp-scientific-first-13` | first | string | math words in string literal | left alone |
 | `cpp-scientific-first-14` | first | formatting | number string formatting | left alone |
+| `cpp-scientific-holdout-01` | holdout | import | cmath header include | counted |
+| `cpp-scientific-holdout-02` | holdout | call | qualified std math call | counted |
+| `cpp-scientific-holdout-03` | holdout | condition | std math call in condition | left alone (ruled: owner ruling 2026-12-28 (#12170): abs/round/min/max/floor/ceil/trunc are scientific sites in no language) |
+| `cpp-scientific-holdout-04` | holdout | return | two-argument std trig return | counted |
+| `cpp-scientific-holdout-05` | holdout | type | std complex number type | counted |
+| `cpp-scientific-holdout-06` | holdout | array | std valarray numeric container | counted |
+| `cpp-scientific-holdout-07` | holdout | matrix | Eigen matrix declaration | counted |
+| `cpp-scientific-holdout-08` | holdout | render | OpenGL draw call | counted |
+| `cpp-scientific-holdout-09` | holdout | arithmetic | ordinary integer arithmetic | left alone |
+| `cpp-scientific-holdout-10` | holdout | import | unrelated header include | left alone |
+| `cpp-scientific-holdout-11` | holdout | string | math word inside string | left alone |
+| `cpp-scientific-holdout-12` | holdout | format | number string formatting | left alone |
 
 ### csharp
 
@@ -176,6 +219,18 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-scientific-first-10` | first | declaration | user-defined math-named local function | left alone |
 | `csharp-scientific-first-11` | first | string | math names inside string literal | left alone |
 | `csharp-scientific-first-12` | first | formatting | number string formatting | left alone |
+| `csharp-scientific-holdout-01` | holdout | math | System.Math Atan2 call | counted |
+| `csharp-scientific-holdout-02` | holdout | mathf | System.MathF Sin single-precision call | counted |
+| `csharp-scientific-holdout-03` | holdout | complex | System.Numerics.Complex polar call | counted |
+| `csharp-scientific-holdout-04` | holdout | matrix | System.Numerics.Matrix4x4 rotation call | counted |
+| `csharp-scientific-holdout-05` | holdout | vector | System.Numerics.Vector3 Normalize call | counted |
+| `csharp-scientific-holdout-06` | holdout | quaternion | System.Numerics.Quaternion creation call | counted |
+| `csharp-scientific-holdout-07` | holdout | linear | Math.NET DenseMatrix identity creation | counted |
+| `csharp-scientific-holdout-08` | holdout | plotting | ScottPlot Plot instance creation | missed |
+| `csharp-scientific-holdout-09` | holdout | arithmetic | plain integer arithmetic | left alone |
+| `csharp-scientific-holdout-10` | holdout | userdef | user-defined local function named Sqrt | left alone |
+| `csharp-scientific-holdout-11` | holdout | string | math phrase inside string literal | left alone |
+| `csharp-scientific-holdout-12` | holdout | format | ToString fixed-point numeric format | left alone |
 
 ### go
 
@@ -190,6 +245,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-scientific-first-07` | first | declaration | user-defined math-named function | left alone |
 | `go-scientific-first-08` | first | string | math names inside string literal | left alone |
 | `go-scientific-first-09` | first | formatting | number string formatting | left alone |
+| `go-scientific-holdout-01` | holdout | math | stdlib math Hypot call | counted |
+| `go-scientific-holdout-02` | holdout | complex | stdlib math/cmplx Abs call | counted |
+| `go-scientific-holdout-03` | holdout | matrix | Gonum dense matrix creation | counted |
+| `go-scientific-holdout-04` | holdout | gpu | OpenGL ClearColor rendering call | missed |
+| `go-scientific-holdout-05` | holdout | arithmetic | plain integer arithmetic | left alone |
+| `go-scientific-holdout-06` | holdout | userdef | user-defined closure named sqrt | left alone |
+| `go-scientific-holdout-07` | holdout | string | math phrase inside string literal | left alone |
+| `go-scientific-holdout-08` | holdout | format | fmt.Sprintf numeric formatting | left alone |
 
 ### java
 
@@ -204,6 +267,15 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-scientific-first-07` | first | declaration | user-defined math-named method | left alone |
 | `java-scientific-first-08` | first | string | math names inside string literal | left alone |
 | `java-scientific-first-09` | first | formatting | number string formatting | left alone |
+| `java-scientific-holdout-01` | holdout | math | java.lang.Math hypot call | counted |
+| `java-scientific-holdout-02` | holdout | strictmath | StrictMath log1p call | counted |
+| `java-scientific-holdout-03` | holdout | rendering | AffineTransform rotation matrix call | missed |
+| `java-scientific-holdout-04` | holdout | matrix | Commons Math identity matrix creation | counted |
+| `java-scientific-holdout-05` | holdout | gpu | LWJGL OpenGL glDrawArrays call | missed |
+| `java-scientific-holdout-06` | holdout | arithmetic | plain integer arithmetic | left alone |
+| `java-scientific-holdout-07` | holdout | userdef | user-defined local method named sqrt | left alone |
+| `java-scientific-holdout-08` | holdout | string | math phrase inside string literal | left alone |
+| `java-scientific-holdout-09` | holdout | format | String.format numeric formatting | left alone |
 
 ### javascript
 
@@ -220,6 +292,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-scientific-first-09` | first | declaration | user-defined math-named function | left alone |
 | `javascript-scientific-first-10` | first | string | math names inside string literal | left alone |
 | `javascript-scientific-first-11` | first | formatting | number string formatting | left alone |
+| `javascript-scientific-holdout-01` | holdout | math | standard Math hypot call | counted |
+| `javascript-scientific-holdout-02` | holdout | array | Float64Array typed array construction | counted |
+| `javascript-scientific-holdout-03` | holdout | rendering | WebGL2 rendering context call | counted |
+| `javascript-scientific-holdout-04` | holdout | gpu | WebGPU adapter request call | counted |
+| `javascript-scientific-holdout-05` | holdout | matrix | Three.js Matrix4 construction | counted |
+| `javascript-scientific-holdout-06` | holdout | plotting | Plotly newPlot rendering call | left alone (ruled: owner ruling 2026-12-28 (#12170): JavaScript's two counted plotting libraries are d3 and Chart.js; Plotly is not one) |
+| `javascript-scientific-holdout-07` | holdout | arithmetic | plain integer arithmetic | left alone |
+| `javascript-scientific-holdout-08` | holdout | userdef | user-defined function named cos | left alone |
+| `javascript-scientific-holdout-09` | holdout | string | math phrase inside string literal | left alone |
+| `javascript-scientific-holdout-10` | holdout | format | number toFixed string formatting | left alone |
 
 ### kotlin
 
@@ -239,6 +321,19 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-scientific-first-12` | first | declaration | local function named log | left alone |
 | `kotlin-scientific-first-13` | first | string | math words in string literal | left alone |
 | `kotlin-scientific-first-14` | first | formatting | number string formatting | left alone |
+| `kotlin-scientific-holdout-01` | holdout | import | kotlin.math function import | counted |
+| `kotlin-scientific-holdout-02` | holdout | call | stdlib sqrt call | counted |
+| `kotlin-scientific-holdout-03` | holdout | condition | stdlib ln call in condition | counted |
+| `kotlin-scientific-holdout-04` | holdout | trig | two-argument atan2 call | counted |
+| `kotlin-scientific-holdout-05` | holdout | exp | exponential call with expression | counted |
+| `kotlin-scientific-holdout-06` | holdout | extension | Double pow extension call | counted |
+| `kotlin-scientific-holdout-07` | holdout | qualified | qualified JVM Math hypot call | counted |
+| `kotlin-scientific-holdout-08` | holdout | import | Multik ndarray import | missed |
+| `kotlin-scientific-holdout-09` | holdout | array | Multik ndarray construction | counted |
+| `kotlin-scientific-holdout-10` | holdout | arithmetic | ordinary integer arithmetic | left alone |
+| `kotlin-scientific-holdout-11` | holdout | definition | user-defined function named cos | left alone |
+| `kotlin-scientific-holdout-12` | holdout | import | unrelated File import | left alone |
+| `kotlin-scientific-holdout-13` | holdout | format | String.format number formatting | left alone |
 
 ### php
 
@@ -258,6 +353,18 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-scientific-first-12` | first | string | math words in string literal | left alone |
 | `php-scientific-first-13` | first | formatting | number_format string formatting | left alone |
 | `php-scientific-first-14` | first | method | logger method named log | left alone |
+| `php-scientific-holdout-01` | holdout | call | builtin sqrt call | counted |
+| `php-scientific-holdout-02` | holdout | condition | builtin log call in condition | counted |
+| `php-scientific-holdout-03` | holdout | trig | two-argument atan2 call | counted |
+| `php-scientific-holdout-04` | holdout | exp | exponential call with expression | counted |
+| `php-scientific-holdout-05` | holdout | return | pow call in return statement | counted |
+| `php-scientific-holdout-06` | holdout | conversion | deg2rad angle conversion call | counted |
+| `php-scientific-holdout-07` | holdout | import | MathPHP matrix factory import | counted |
+| `php-scientific-holdout-08` | holdout | matrix | MathPHP matrix construction | missed |
+| `php-scientific-holdout-09` | holdout | arithmetic | ordinary arithmetic | left alone |
+| `php-scientific-holdout-10` | holdout | import | unrelated DateTimeImmutable import | left alone |
+| `php-scientific-holdout-11` | holdout | string | math word in string | left alone |
+| `php-scientific-holdout-12` | holdout | format | number_format string formatting | left alone |
 
 ### python
 
@@ -274,6 +381,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-scientific-first-09` | first | declaration | user-defined math-named function | left alone |
 | `python-scientific-first-10` | first | string | math names inside string literal | left alone |
 | `python-scientific-first-11` | first | import | unrelated stdlib module import | left alone |
+| `python-scientific-holdout-01` | holdout | import | math module import | counted |
+| `python-scientific-holdout-02` | holdout | fromimport | from cmath function import | counted |
+| `python-scientific-holdout-03` | holdout | call | qualified math hypot call | counted |
+| `python-scientific-holdout-04` | holdout | complex | complex polar conversion call | counted |
+| `python-scientific-holdout-05` | holdout | stats | statistics standard deviation call | counted |
+| `python-scientific-holdout-06` | holdout | array | NumPy linspace array creation | counted |
+| `python-scientific-holdout-07` | holdout | plotting | Matplotlib line plot call | counted |
+| `python-scientific-holdout-08` | holdout | arithmetic | plain integer arithmetic | left alone |
+| `python-scientific-holdout-09` | holdout | userdef | user-defined function named sqrt | left alone |
+| `python-scientific-holdout-10` | holdout | string | math phrase inside string literal | left alone |
+| `python-scientific-holdout-11` | holdout | format | f-string numeric formatting | left alone |
 
 ### ruby
 
@@ -293,6 +411,18 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-scientific-first-12` | first | import | import of unrelated json library | left alone |
 | `ruby-scientific-first-13` | first | string | math words in string literal | left alone |
 | `ruby-scientific-first-14` | first | formatting | number string formatting | left alone |
+| `ruby-scientific-holdout-01` | holdout | import | stdlib matrix require | counted |
+| `ruby-scientific-holdout-02` | holdout | call | Math module sqrt call | counted |
+| `ruby-scientific-holdout-03` | holdout | condition | Math call in conditional | counted |
+| `ruby-scientific-holdout-04` | holdout | block | Math call inside map block | counted |
+| `ruby-scientific-holdout-05` | holdout | matrix | stdlib Matrix literal constructor | counted |
+| `ruby-scientific-holdout-06` | holdout | complex | Complex number constructor | counted |
+| `ruby-scientific-holdout-07` | holdout | import | Numo NArray require | counted |
+| `ruby-scientific-holdout-08` | holdout | array | Numo DFloat array creation | counted |
+| `ruby-scientific-holdout-09` | holdout | arithmetic | ordinary arithmetic | left alone |
+| `ruby-scientific-holdout-10` | holdout | import | unrelated json require | left alone |
+| `ruby-scientific-holdout-11` | holdout | string | math word in string | left alone |
+| `ruby-scientific-holdout-12` | holdout | format | number string formatting | left alone |
 
 ### rust
 
@@ -308,6 +438,14 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-scientific-first-08` | first | declaration | user-defined math-named function | left alone |
 | `rust-scientific-first-09` | first | string | math names inside string literal | left alone |
 | `rust-scientific-first-10` | first | import | unrelated stdlib collection import | left alone |
+| `rust-scientific-holdout-01` | holdout | qualified | qualified f64 sqrt associated call | counted |
+| `rust-scientific-holdout-02` | holdout | method | typed f64 sin method call | counted |
+| `rust-scientific-holdout-03` | holdout | matrix | nalgebra Matrix4 identity construction | counted |
+| `rust-scientific-holdout-04` | holdout | array | ndarray Array2 zeros allocation | counted |
+| `rust-scientific-holdout-05` | holdout | arithmetic | plain integer arithmetic | left alone |
+| `rust-scientific-holdout-06` | holdout | userdef | user-defined local fn named sqrt | left alone |
+| `rust-scientific-holdout-07` | holdout | string | math phrase inside string literal | left alone |
+| `rust-scientific-holdout-08` | holdout | format | format macro numeric formatting | left alone |
 
 ### swift
 
@@ -327,4 +465,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-scientific-first-12` | first | declaration | nested function named log | left alone |
 | `swift-scientific-first-13` | first | string | math words in string literal | left alone |
 | `swift-scientific-first-14` | first | formatting | number string formatting | left alone |
+| `swift-scientific-holdout-01` | holdout | method | FloatingPoint squareRoot method | counted |
+| `swift-scientific-holdout-02` | holdout | call | sqrt math function call | counted |
+| `swift-scientific-holdout-03` | holdout | condition | log call inside condition | counted |
+| `swift-scientific-holdout-04` | holdout | trig | two-argument atan2 call | counted |
+| `swift-scientific-holdout-05` | holdout | exp | exponential call with expression | counted |
+| `swift-scientific-holdout-06` | holdout | return | pow call in return statement | counted |
+| `swift-scientific-holdout-07` | holdout | import | Accelerate framework import | counted |
+| `swift-scientific-holdout-08` | holdout | matrix | simd 4x4 matrix construction | counted |
+| `swift-scientific-holdout-09` | holdout | arithmetic | ordinary integer arithmetic | left alone |
+| `swift-scientific-holdout-10` | holdout | definition | user-defined function named sin | left alone |
+| `swift-scientific-holdout-11` | holdout | string | math word in string literal | left alone |
+| `swift-scientific-holdout-12` | holdout | format | String number formatting | left alone |
 

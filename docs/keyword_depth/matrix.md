@@ -8,8 +8,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 800 | 689 | 36 | 120 | 148 | 0 | 0 |
-| wave 1: core languages | 407 | 131 | 8 | 0 | 120 | 148 | 0 | 0 |
+| all waves | 1793 | 800 | 689 | 36 | 108 | 160 | 0 | 0 |
+| wave 1: core languages | 407 | 131 | 8 | 0 | 108 | 160 | 0 | 0 |
 | wave 2: CICS-estate languages | 169 | 74 | 94 | 1 | 0 | 0 | 0 | 0 |
 | wave 3: the rest | 1217 | 595 | 587 | 35 | 0 | 0 | 0 | 0 |
 
@@ -29,7 +29,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 10 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
 | 11 | [`debug_prints`](families/debug_prints.md) | #12193 | 59 | 0 | 55 | 0 | 0 | 4 | 0 | 0 | 27/27 (was 21) |
 | 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 0 | 47 | 0 | 0 | 12 | 0 | 0 | 21/41 (was 20) |
-| 13 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 45 | 0 | 12 | 0 | 0 | 0 | - |
+| 13 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 45 | 0 | 0 | 12 | 0 | 0 | 73/84 (was 35) |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 16 | [`test`](families/test.md) | #12198 | 55 | 0 | 43 | 0 | 12 | 0 | 0 | 0 | - |
@@ -79,7 +79,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `debug_prints` | V4 | V4 | V1 | V1 | V1 | V1 | V4 | V1 | V1 | V1 | V1 | V4 |
 | `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
-| `scientific` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `scientific` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `events` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `thread_sleeps` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `test` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |

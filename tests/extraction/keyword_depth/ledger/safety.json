@@ -23,7 +23,7 @@
    "writer": "gemini-4-neon-high",
    "found": 62,
    "total": 118,
-   "pr": null,
+   "pr": 12329,
    "rules_sha": "7f6d2c3016",
    "set_sha256": "cae1a99df160fddf2c57698b9ad13784aa48a4dea5ada0086c71629713409349",
    "note": "Scored once on main's rules; 45 of 48 lookalikes left alone. No rule edited, no hidden set opened."

@@ -52,6 +52,7 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 
 - Fix the leftovers worth fixing. `keyword_depth.py add FILE... --set first`, then `--set holdout`. `add` restarts case
   numbering on each call, so pass all answer files of one set in one call, or it stops on "already committed" (#12276).
+- `add` imports every family in an answer file: cut a shared round's `cases.json` down to your family first (#12348).
 - For each case marked `xfail`: leave it as a known gap, or replace the mark with `expected: 0` and a `ruling` naming the owner.
 - Update the contract doc with each ruling, and the results table in the method page.
 - Run the language, extraction, planted and family-validity tests in parallel groups. A failing old test is overturned by a named

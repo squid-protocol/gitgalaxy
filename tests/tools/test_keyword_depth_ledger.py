@@ -55,16 +55,16 @@ def test_the_committed_ledger_audits_clean():
 def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     data = kdl.all_cells()
     measured = [(family, lang) for family, lang in data["facts"] if lang in data["cells"][family]]
-    first_sets = {"serialization_parsing", "telemetry", "memory_alloc"}
+    first_sets = {"serialization_parsing", "telemetry", "memory_alloc", "branch"}
     # V3: the blind first set is scored, no hidden set has been opened
-    unlooked = {"branch", "io", "panics_and_aborts", "safety_bypasses"}
+    unlooked = {"io", "panics_and_aborts", "safety_bypasses"}
     assert sum(1 for family, _ in measured if family not in first_sets | unlooked) == 84
     assert kdl.tally(data)[4] >= 84
     core = set("python javascript java go rust csharp cpp ruby php kotlin swift c".split())
     for first_set in first_sets:
         first = {lang for family, lang in measured if family == first_set}
         assert first == core
-        # V4: the hidden set's first look is recorded for all three (#12293); the rest of the family stays at its measured level
+        # V4: the hidden set's first look is recorded for each (#12293, branch #12183); the rest of the family stays at its measured level
         assert {kdl.level_of(data, first_set, lang)[0] for lang in first} == {4}
     for family_at_v3 in unlooked:
         first = {lang for family, lang in measured if family == family_at_v3}

@@ -10,12 +10,12 @@
       "AGC assembly: a critical section is code run with interrupts masked (INHINT to RELINT), read in source order. Its reach stops at the first routine that lifts the mask or yields. A task the Waitlist starts also runs with interrupts masked; that is not counted here."
     ],
     "Counts": {
-      "ambiguous_call_sites_total": 13538,
+      "ambiguous_call_sites_total": 13436,
       "critical_section_hazard_count": 14,
-      "in_critical_section_functions": 637,
-      "in_critical_section_scoped": 182,
+      "in_critical_section_functions": 635,
+      "in_critical_section_scoped": 180,
       "in_critical_section_unresolved_only": 455,
-      "interruptible_functions": 13945,
+      "interruptible_functions": 13943,
       "lock_holder_functions": 327,
       "lock_holders_by_confidence": {
         "non_acquiring_excluded": 373,
@@ -34,10 +34,10 @@
       "surrender_site_functions": 4943,
       "total_functions": 61767,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 7049,
-      "yield_free_clean_regions": 29487,
-      "yield_free_functions": 47822,
-      "yield_free_region_count": 36536
+      "yield_free_ambiguous_regions": 7027,
+      "yield_free_clean_regions": 29515,
+      "yield_free_functions": 47824,
+      "yield_free_region_count": 36542
     },
     "Critical-Section Hazards": [
       {
@@ -856,7 +856,7 @@
     ],
     "Widest Critical-Section Reaches": [
       {
-        "ambiguous_call_sites": 42,
+        "ambiguous_call_sites": 33,
         "anchor_site": {
           "name": "forcegchelper",
           "path": "go/core/proc.go",
@@ -865,10 +865,10 @@
         "confidence": "unresolved",
         "max_depth": 12,
         "mechanism": "unresolved_lock_block",
-        "reach_count": 140
+        "reach_count": 138
       },
       {
-        "ambiguous_call_sites": 35,
+        "ambiguous_call_sites": 26,
         "anchor_site": {
           "name": "gcMarkTermination",
           "path": "go/core/mgc.go",
@@ -877,10 +877,10 @@
         "confidence": "unresolved",
         "max_depth": 8,
         "mechanism": "unresolved_lock_block",
-        "reach_count": 119
+        "reach_count": 117
       },
       {
-        "ambiguous_call_sites": 31,
+        "ambiguous_call_sites": 22,
         "anchor_site": {
           "name": "updateMaxProcsGoroutine",
           "path": "go/core/proc.go",
@@ -889,7 +889,7 @@
         "confidence": "unresolved",
         "max_depth": 13,
         "mechanism": "unresolved_lock_block",
-        "reach_count": 108
+        "reach_count": 106
       },
       {
         "ambiguous_call_sites": 24,
@@ -904,7 +904,7 @@
         "reach_count": 73
       },
       {
-        "ambiguous_call_sites": 24,
+        "ambiguous_call_sites": 15,
         "anchor_site": {
           "name": "procresize",
           "path": "go/core/proc.go",
@@ -913,7 +913,7 @@
         "confidence": "unresolved",
         "max_depth": 9,
         "mechanism": "unresolved_lock_block",
-        "reach_count": 60
+        "reach_count": 58
       },
       {
         "ambiguous_call_sites": 14,
@@ -964,7 +964,7 @@
         "reach_count": 42
       },
       {
-        "ambiguous_call_sites": 19,
+        "ambiguous_call_sites": 9,
         "anchor_site": {
           "name": "Read",
           "path": "go/core/server.go",
@@ -972,18 +972,6 @@
         },
         "confidence": "unresolved",
         "max_depth": 10,
-        "mechanism": "unresolved_acquire",
-        "reach_count": 41
-      },
-      {
-        "ambiguous_call_sites": 21,
-        "anchor_site": {
-          "name": "writeHeader",
-          "path": "go/core/server.go",
-          "start_line": 1283
-        },
-        "confidence": "unresolved",
-        "max_depth": 8,
         "mechanism": "unresolved_acquire",
         "reach_count": 41
       },
@@ -998,6 +986,18 @@
         "max_depth": 7,
         "mechanism": "unresolved_lock_block",
         "reach_count": 40
+      },
+      {
+        "ambiguous_call_sites": 7,
+        "anchor_site": {
+          "name": "writeHeader",
+          "path": "go/core/server.go",
+          "start_line": 1283
+        },
+        "confidence": "unresolved",
+        "max_depth": 6,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 37
       },
       {
         "ambiguous_call_sites": 6,

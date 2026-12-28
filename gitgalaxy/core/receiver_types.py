@@ -1016,6 +1016,32 @@ def _go_fields(code: str) -> _Found:
     return found
 
 
+def go_struct_field_types(code: str) -> dict[str, dict[str, str]]:
+    """#11127: struct name -> field -> written type (`T`, `pkg.T`), for the structs `code` declares; a nested
+    anonymous struct's lines are not the outer struct's fields, and a name declared twice is left out."""
+    out: dict[str, dict[str, str]] = {}
+    repeated: set[str] = set()
+    closes = _brace_closes(code)
+    for m in _GO_STRUCT_OPEN.finditer(code):
+        start = m.end() - 1
+        end = closes.get(start, -1)
+        if end < 0:
+            continue
+        name = m.group(0).split()[1].partition("[")[0]
+        if name in out:
+            repeated.add(name)
+        fields = out[name] = {}
+        depth = 0
+        for line in code[start + 1 : end - 1].split("\n"):
+            inside, depth = depth, depth + line.count("{") - line.count("}")
+            f = _GO_FIELD.match(line) if not inside else None
+            if f is not None and (typ := _go_type_name(f.group("t"))):
+                fields.update({n.strip(): typ for n in f.group("n").split(",")})
+            elif not inside and (typ := _go_type_name(line.strip())) and "." not in typ:
+                fields["*" + typ] = typ  # embedded: its fields are promoted to this struct
+    return {n: f for n, f in out.items() if f and n not in repeated}
+
+
 # ------------------------------------------------------------------------------ TypeScript / JavaScript
 _TS_IDENT = r"[A-Za-z_$][\w$]{0,127}"
 # a written type: `ns.T<..>`, optionally `| undefined | null`; group `t` is the leaf

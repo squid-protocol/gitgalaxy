@@ -1707,7 +1707,9 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
-_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp")
+_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go")
+# `T`, `E2`: a type parameter by convention, whose bound the walk does not read
+_TYPE_PARAMETER = re.compile(r"[A-Z][0-9]?\Z")
 _ClassFields = dict[str, tuple[str, dict[str, str], tuple[str, ...]]]
 
 
@@ -1732,7 +1734,7 @@ def _field_type_visible(home: str, ft: str, owner_path: str, raw: tuple[str, ...
     """Whether the file declaring a field of type `ft` can mean the repo class in `home`."""
     if lang == "csharp" or home == owner_path or home in seen:
         return True  # C# namespaces are no paths: the one class of that name, as for a single typed receiver
-    if lang != "java" or any(i.endswith("." + ft) for i in raw):
+    if lang not in ("java", "kotlin") or any(i.endswith("." + ft) for i in raw):
         return False  # Java: `import org.lib.Repo;` names another class than a neighbour's `Repo`
     return _package_dir(_dirname(home), lang) == _package_dir(_dirname(owner_path), lang)
 
@@ -1775,6 +1777,8 @@ def _field_walk(
     parents: _Parents,
     imports: dict[str, set[str]],
     lang: str,
+    go_aliases: dict[str, dict[str, str]],
+    go_packages: dict[str, set[str]],
 ) -> tuple[list[str], str] | str | None:
     """#11127: (lineage, file) of the class `<start>.<hop>.<hop>` holds, one declared field type at a time.
 
@@ -1782,22 +1786,63 @@ def _field_walk(
     """
     classes, home = start or [], ""
     for hop in hops:
+        if lang == "go":
+            classes = _go_embedding(class_fields, classes, hop)
         owner = next((c for c in classes if hop in class_fields.get(c, ("", {}, ()))[1]), None)
         if owner is None:
             return None
         owner_path, fields, raw = class_fields[owner]
         ft = fields[hop]
+        qualifier, _, leaf = ft.rpartition(".")
+        if lang == "go" and qualifier:
+            # `pkg.T` is read through the import names of the file that declares the field
+            target = go_aliases.get(owner_path, {}).get(qualifier)
+            if target is None:
+                return None
+            if not target or not _is_class(index, group, leaf, lang):
+                return ft
+            same = index.get((group, _key(leaf, lang)))
+            files = go_packages.get(_dirname(target), {target})
+            homes = [d.path for d in same.defs if d.kind == "class" and d.path in files] if same else []
+            if not homes:
+                return None
+            classes, home = _lineage(leaf, group, lang, parents), homes[0]
+            continue
+        if _TYPE_PARAMETER.match(ft) and not _is_class(index, group, ft, lang):
+            return None
+        if qualifier and lang == "kotlin" and _is_class(index, group, leaf, lang):
+            return None  # a fully qualified repo class: which one the walk does not read
         if not _is_class(index, group, ft, lang):
             return ft
         # a type name several classes share, or one the declaring file cannot see, types nothing
         same = index.get((group, _key(ft, lang)))
         homes = [d.path for d in same.defs if d.kind == "class"] if same else []
-        if len(homes) != 1 or not _field_type_visible(
+        if lang == "go":
+            homes = [h for h in homes if _dirname(h) == _dirname(owner_path)]
+            if not homes:
+                return None
+        elif len(homes) != 1 or not _field_type_visible(
             homes[0], ft, owner_path, raw, imports.get(owner_path, set()), lang
         ):
             return None
         classes, home = _lineage(ft, group, lang, parents), homes[0]
     return (classes, home) if home else None
+
+
+def _go_embedding(class_fields: _ClassFields, classes: list[str], hop: str) -> list[str]:
+    """#11127: `classes` and then the structs they embed, level by level, until one declares `hop`; an embedded
+    struct is read from the embedding struct's own package."""
+    seen = list(classes)
+    for key in seen:  # grows while walked
+        path, fields, _ = class_fields.get(key, ("", {}, ()))
+        if hop in fields:
+            break
+        for name, typ in fields.items():
+            inner = _key(typ, "go")
+            embedded = name.startswith("*") and inner not in seen and inner in class_fields
+            if embedded and _dirname(class_fields[inner][0]) == _dirname(path):
+                seen.append(inner)
+    return seen
 
 
 def _is_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
@@ -4589,23 +4634,40 @@ def resolve_calls(
             if lang == "kotlin" and "this" in typed:
                 lineage = list(dict.fromkeys((*lineage, *typed["this"])))
             typed_scope: dict[str, set[str]] = {}
+            library_fields: dict[str, str] = {}  # #11127: chain -> the no-class type of its last field
+            own_head = "self" if lang == "go" else "this"
             if chain_fields.get(lang):
                 for dq in {q for qs in qualifier_map.values() for q in qs if q and "." in q}:
                     # `db.users` starts at the type of `db`; `this.db.users` at the caller's own class
                     base_q, *hops = dq.split(".")
                     # a qualifier is at most four names, so a four-name one not rooted at `this` may be cut off
-                    if dq in typed or (len(hops) > 2 and base_q != "this"):
+                    if dq in typed or (len(hops) > 2 and base_q != own_head):
                         continue
-                    start = lineage if base_q == "this" else typed.get(base_q)
-                    hit = _field_walk(chain_fields[lang], start, hops, index, group, parents, imports, lang)
+                    start = lineage if base_q == own_head else typed.get(base_q)
+                    hit = _field_walk(
+                        chain_fields[lang],
+                        start,
+                        hops,
+                        index,
+                        group,
+                        parents,
+                        imports,
+                        lang,
+                        namespace_aliases or {},
+                        go_packages,
+                    )
                     if isinstance(hit, str):
                         if lang in ("java", "csharp"):  # no repo method that shares the name answers it
                             receiver_types = {**receiver_types, dq: hit}
+                        elif lang in ("go", "kotlin"):
+                            library_fields[dq] = hit
                     elif hit is not None:
                         # the caller sees the class through the fields, not through its own imports
                         typed[dq], home = hit
                         if lang in ("javascript", "typescript"):
                             typed_scope[dq] = {home, *imports.get(home, ())}
+                        elif lang == "go":
+                            typed_scope[dq] = go_packages.get(_dirname(home), {home})
             for q, c in receiver_types.items():
                 if lang == "rust" and c == "Self" and lineage:
                     typed[q] = lineage  # #8161 (X3): `let x = Self::new()` is the caller's own type
@@ -5029,6 +5091,15 @@ def resolve_calls(
                             and "." in recv_t
                             and recv_t.partition(".")[0] not in caller.aliases
                         )
+                    if used in library_fields:
+                        # Go's `type Users []User` is no class row, yet the repo's methods on it answer the call
+                        impls = (
+                            bucket.by_owner.get(_key(library_fields[used], lang)) if lang == "go" and bucket else None
+                        )
+                        if impls:
+                            step, dst = "typed", _nearest_of(impls, caller.parts) or min(impls, key=lambda d: d.path)
+                        else:
+                            external_recv = True
                     if external_recv:
                         step, dst = "none", None
                 if kind == "reference" and (step not in _REFERENCE_STEPS or dst is None or dst.kind != "function"):

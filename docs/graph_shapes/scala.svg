@@ -41,7 +41,7 @@
 <text class="axis" x="60" y="165.0" text-anchor="end">10,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
-<rect x="64.0" y="150.0" width="9.2" height="132.0" rx="2" fill="#4f9be8"><title>call:selector+in-method: 25,059 uses in 6 repos (receiver-qualified-call); Supported; CALL-SCA-004</title></rect>
+<rect x="64.0" y="150.0" width="9.2" height="132.0" rx="2" fill="#4f9be8"><title>call:selector+in-method: 25,059 uses in 6 repos (receiver-qualified-call); Supported; CALL-SCA-004, CALL-SCA-018, CALL-SCA-019, CALL-SCA-020, CALL-SCA-021, CALL-SCA-022, CALL-SCA-023, CALL-SCA-024</title></rect>
 <rect x="75.2" y="150.3" width="9.2" height="131.7" rx="2" fill="#4f9be8"><title>call:name+in-method: 24,622 uses in 7 repos (bare-name-call); Supported; CALL-SCA-001</title></rect>
 <rect x="86.3" y="161.1" width="9.2" height="120.9" rx="2" fill="#4f9be8"><title>call:new+in-method: 10,728 uses in 7 repos (constructor-call); Supported; CALL-SCA-005</title></rect>
 <rect x="97.5" y="163.3" width="9.2" height="118.7" rx="2" fill="#4f9be8"><title>call:chained+in-method: 9,040 uses in 4 repos (callee-not-written); Supported; CALL-SCA-010</title></rect>

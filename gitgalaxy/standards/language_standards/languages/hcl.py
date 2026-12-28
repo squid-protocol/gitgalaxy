@@ -51,8 +51,6 @@ DEFINITION: dict[str, Any] = {
         r"#[^\n]*|//[^\n]*|/\*[\s\S]{0,20000}?\*/"
         r"|<<-?[ \t]*([A-Za-z_]\w{0,40})[ \t]*\r?\n[\s\S]{0,50000}?\r?\n[ \t]*\1(?![\w])"
         r'|"(?:[^"\\\n]|\\.){0,2000}"'
-        # #10715: `open` is an escaped quote outside a literal: it never opens one, so an unclosed quote is read once.
-        r'|(?P<open>\\")'
     ),
     "import_capture_multiline_only": True,
     "rules": {

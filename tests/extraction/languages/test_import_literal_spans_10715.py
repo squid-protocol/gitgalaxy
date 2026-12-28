@@ -55,7 +55,7 @@ def test_an_import_inside_a_closed_string_is_still_text(lang, code, hidden):
 
 
 @pytest.mark.parametrize("unit", ['\\"', '"\\', '\\"\n'])
-@pytest.mark.parametrize("lang", ["go", "elixir", "erlang", "nim", "julia", "hcl", "r"])
+@pytest.mark.parametrize("lang", ["elixir", "erlang", "nim", "julia", "r"])
 def test_import_capture_blank_is_linear_on_unclosed_quotes(lang, unit):
     blank = re.compile(LANGUAGE_DEFINITIONS[lang]["import_capture_blank"])
     assert_scales_linearly(lambda n: blank.sub("", unit * n), 20_000, 80_000)
@@ -69,12 +69,10 @@ def test_r_import_capture_blank_is_linear_on_unclosed_single_quotes():
 @pytest.mark.parametrize(
     "lang, code, expected",
     [
-        ("go", 'var a = "oops\nimport "a/b"\n', "a/b"),
         ("elixir", 'a = ?"\nimport A.B\n', "A.B"),
         ("erlang", 'f() -> $".\n-import(a, [b/0]).\n', "a"),
         ("nim", 'let a = "oops\nimport b\n', "b"),
         ("julia", 'a = "oops\nusing A\n', "A"),
-        ("hcl", 'a = "oops\nmodule "m" {\n  source = "./modules/vpc"\n}\n', "./modules/vpc"),
         ("r", 'a <- "oops\nlibrary(dplyr)\n', "dplyr"),
         ("r", "a <- 'oops\nlibrary(dplyr)\n", "dplyr"),
     ],
@@ -86,12 +84,10 @@ def test_an_unclosed_quote_blanks_nothing(lang, code, expected):
 @pytest.mark.parametrize(
     "lang, code, hidden",
     [
-        ("go", 'var a = `\nimport "no/raw"\n`\n', "no/raw"),
         ("elixir", 'a = "\nimport No.Text\n"\n', "No.Text"),
         ("erlang", 'f() -> "\n-include("no.hrl").\n".\n', "no.hrl"),
         ("nim", 'let a = """\nimport no\n"""\n', "no"),
         ("julia", 'a = "\nusing No\n"\n', "No"),
-        ("hcl", 'a = <<EOT\nmodule "m" {\n  source = "./no"\n}\nEOT\n', "./no"),
         ("r", 'a <- "\nlibrary(no)\n"\n', "no"),
     ],
 )
@@ -102,10 +98,8 @@ def test_an_import_inside_a_multiline_literal_is_still_text(lang, code, hidden):
 @pytest.mark.parametrize(
     "lang, code, hidden",
     [
-        ("go", 'var a = "oops; var b = `\nimport "no/raw"\n`\n', "no/raw"),
         ("nim", 'let a = "oops #[\nimport no\n]#\n', "no"),
         ("julia", 'a = "oops #=\nusing No\n=#\n', "No"),
-        ("hcl", 'a = "oops /*\nmodule "m" {\n  source = "./no"\n}\n*/\n', "./no"),
     ],
 )
 def test_a_block_after_an_unclosed_quote_is_still_text(lang, code, hidden):

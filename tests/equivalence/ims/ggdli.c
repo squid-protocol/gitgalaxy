@@ -1706,8 +1706,8 @@ int CEETDLI(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P
  * The harness lowers each EXEC DLI command to one of these (the Java twin is DetDli.schedule / terminate / get / execIsrt /
  * execChange). The databases are read from $GGDLI_DIR, else $GGCICS_DIR, and written at exit to $GGDLI_OUT, else
  * $GGCICS_OUT. DIBSTAT (2 bytes) is the first argument of each.
- *   CALL 'GGDLISCHD' USING dibstat BY VALUE nodhabend BY REFERENCE psb BY VALUE length
- *                                                          EXEC DLI SCHD PSB(..) [NODHABEND]
+ *   CALL 'GGDLIPSB' USING psb BY VALUE length               the PSB name of the SCHD that follows (#11193)
+ *   CALL 'GGDLISCHD' USING dibstat BY VALUE nodhabend      EXEC DLI SCHD PSB(..) [NODHABEND]
  *   CALL 'GGDLITERM' USING dibstat                         EXEC DLI TERM
  *   CALL 'GGDLIX'    USING dibstat verb BY VALUE pcb-number io BY VALUE seglength spec-1 value-1 BY VALUE length-1 [spec-2 ...]
  *                          verb: GU GN GNP ISRT REPL DLET (4 bytes); spec: segment(8) field(8) operator(2), the field
@@ -1718,10 +1718,12 @@ static void set_dibstat(P dibstat, const char *st) { memcpy(dibstat, st, 2); }
 
 /* #11193: the PSB name of every SCHD the program issues, faulted and TC ones too, trimmed and in hex, a line each in
  * psb.sched beside the databases (DetDli.leave writes the same file): a wrong name leaves no other trace here. */
-static void note_psb(const char *name, int len) {
+int GGDLIPSB(P psb, P psblen) {
+    const char *name = psb;
+    int len = by_value(psblen);
     const char *dir = getenv("GGDLI_OUT");
     if (!dir) dir = getenv("GGCICS_OUT");
-    if (!dir) return;
+    if (!dir) return 0;
     while (len > 0 && (unsigned char)name[len - 1] <= ' ') len--;
     while (len > 0 && (unsigned char)*name <= ' ') name++, len--;
     char path[4096];
@@ -1731,11 +1733,11 @@ static void note_psb(const char *name, int len) {
     for (int i = 0; i < len; i++) fprintf(f, "%02X", (unsigned char)name[i]);
     fputc('\n', f);
     fclose(f);
+    return 0;
 }
 
-int GGDLISCHD(P dibstat, P nodhabend, P psb, P psblen) {
+int GGDLISCHD(P dibstat, P nodhabend) {
     if (bmp) refuse("an EXEC DLI SCHD in a BMP");
-    note_psb(psb, by_value(psblen));
     const char *fault = planned_dli("SCHD"); /* #5233: not performed, DIBSTAT answers the status */
     if (fault && !(!strcmp(fault, "TC") && !scheduled)) {
         set_dibstat(dibstat, fault);

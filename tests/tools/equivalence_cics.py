@@ -759,9 +759,9 @@ def translate_dli(body: str) -> list[str]:
             area = m.group("area")  # #11193: the PSB name goes to the stub too, upper-cased as det/dli.py does
             name = None if area else (m.group("lit") or m.group("name")).upper()
             return [
-                f"CALL 'GGDLISCHD' USING BY REFERENCE DIBSTAT BY VALUE {1 if m.group('nodh') else 0}",
-                f"    BY REFERENCE {area}" if area else f"    BY CONTENT '{name}'",
+                f"CALL 'GGDLIPSB' USING BY REFERENCE {area}" if area else f"CALL 'GGDLIPSB' USING BY CONTENT '{name}'",
                 f"    BY VALUE LENGTH OF {area}" if area else f"    BY VALUE {len(name)}",
+                f"CALL 'GGDLISCHD' USING BY REFERENCE DIBSTAT BY VALUE {1 if m.group('nodh') else 0}",
             ]
         if verb == "TERM":
             if text.split()[1:]:

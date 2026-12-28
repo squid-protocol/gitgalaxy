@@ -26,8 +26,11 @@ PSB = b"PSBPAUTB".hex().upper()
 )
 def test_every_schd_form_passes_the_psb_name(body, nodh, operand, length):
     lines = equivalence_cics.translate_dli(body)
-    assert lines[0] == f"CALL 'GGDLISCHD' USING BY REFERENCE DIBSTAT BY VALUE {nodh}"
-    assert [s.strip() for s in lines[1:]] == [operand, length]
+    assert [s.strip() for s in lines] == [
+        f"CALL 'GGDLIPSB' USING {operand}",
+        length,
+        f"CALL 'GGDLISCHD' USING BY REFERENCE DIBSTAT BY VALUE {nodh}",
+    ]
 
 
 def _event(psbs):

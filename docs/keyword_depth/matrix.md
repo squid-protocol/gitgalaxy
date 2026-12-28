@@ -43,7 +43,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 24 | [`ui_framework`](families/ui_framework.md) | #12206 | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 25 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 47 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 35 | 0 | 0 | 0 | 12 | 0 | 0 | 87/114 (was 35) |
-| 27 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 45 | 0 | 33 | 0 | 0 | 12 | 0 | 0 | 80/88 (was 39) |
+| 27 | [`serialization_parsing`](families/serialization_parsing.md) | #12209 | 45 | 0 | 33 | 0 | 0 | 12 | 0 | 0 | 19/20 (was 6) |
 | 28 | [`short_circuit`](families/short_circuit.md) | #12210 | 42 | 42 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 29 | [`regex_execution`](families/regex_execution.md) | #12211 | 40 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 30 | [`ssr_boundaries`](families/ssr_boundaries.md) | #12212 | 37 | 37 | 0 | 0 | 0 | 0 | 0 | 0 | - |

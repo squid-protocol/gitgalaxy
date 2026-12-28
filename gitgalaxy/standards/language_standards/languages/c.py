@@ -193,6 +193,7 @@ DEFINITION: dict[str, Any] = {
     # (/* */) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "standard_block",
     "scarcity_bounds_dialect": "c_cpp",
+    "temporal_verbs_dialect": "c_cpp",
     # #3553: `#include "x.h"` is searched in the including file's own directory first, so
     # the network resolver tries dirname(importer)/x.h before a name search (network_risk_sensor.py).
     # The token does not keep the quote/angle distinction; an angle include only resolves this way

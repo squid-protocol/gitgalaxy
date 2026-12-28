@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "bc41c8639",
+  "commit": "1ce249d78",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -51,8 +51,10 @@
     "estate-job-bdldgdg.forged",
     "estate-job-bdldinc.forged",
     "estate-job-bdldnite",
+    "estate-job-bdldout",
     "estate-job-bdldovr",
     "estate-job-bdldset.forged",
+    "estate-job-bdldsys",
     "genapp-job-genadb2",
     "genapp-job-genavsam (derived)",
     "genapp-job-s4-db2",
@@ -140,8 +142,10 @@
         "BDLDCKJ",
         "BDLDINC",
         "BDLDNITE",
+        "BDLDOUT",
         "BDLDOVR",
-        "BDLDSET"
+        "BDLDSET",
+        "BDLDSYS"
       ],
       "not_proven": {
         "BDLDGDG": "not run equal through the generated job: GEN010"

@@ -30646,8 +30646,7 @@
   "group": "reinterpretation",
   "form": "MemorySegment.reinterpret raw memory",
   "expected": 1,
-  "code": "MemorySegment rawView = address.reinterpret(headerSize);",
-  "xfail": true
+  "code": "MemorySegment rawView = address.reinterpret(headerSize);"
  },
  {
   "id": "java-safety_bypasses-first-06",
@@ -30697,8 +30696,7 @@
   "group": "unwrap",
   "form": "unchecked single-value type assertion",
   "expected": 1,
-  "code": "record := item.(*OrderRecord)",
-  "xfail": true
+  "code": "record := item.(*OrderRecord)"
  },
  {
   "id": "go-safety_bypasses-first-02",
@@ -30758,8 +30756,7 @@
   "group": "suppression",
   "form": "nolint directive suppression",
   "expected": 1,
-  "code": "retryCap := 5 //nolint:mnd",
-  "xfail": true
+  "code": "retryCap := 5 //nolint:mnd"
  },
  {
   "id": "go-safety_bypasses-first-08",
@@ -30879,8 +30876,7 @@
   "group": "suppression",
   "form": "allow attribute lint suppression",
   "expected": 1,
-  "code": "#[allow(unused_variables)]\nlet legacy_token = req.header(\"x-legacy\");",
-  "xfail": true
+  "code": "#[allow(unused_variables)]\nlet legacy_token = req.header(\"x-legacy\");"
  },
  {
   "id": "rust-safety_bypasses-first-09",
@@ -30890,8 +30886,7 @@
   "group": "swallow",
   "form": "let underscore swallowed Result",
   "expected": 1,
-  "code": "let _ = writer.flush();",
-  "xfail": true
+  "code": "let _ = writer.flush();"
  },
  {
   "id": "rust-safety_bypasses-first-10",
@@ -42962,5 +42957,397 @@
   "form": "NotificationCenter.post",
   "expected": 0,
   "code": "NotificationCenter.default.post(name: .didFinishSync, object: nil)"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-01",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unchecked type assertion",
+  "expected": 1,
+  "code": "userID := ctx.Value(userKey).(string)"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-02",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "discarded error return",
+  "expected": 1,
+  "code": "payload, _ := json.Marshal(event)"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-03",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "ignored recover call",
+  "expected": 1,
+  "code": "defer func() {\n\trecover()\n}()"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-04",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "unsafe.Pointer reinterpretation",
+  "expected": 1,
+  "code": "hdr := (*uint64)(unsafe.Pointer(slotPtr))"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-05",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "unsafe.Add pointer arithmetic",
+  "expected": 1,
+  "code": "next := unsafe.Add(basePtr, stride)"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-06",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "unsafe.Slice unchecked slice",
+  "expected": 1,
+  "code": "frame := unsafe.Slice(dataPtr, frameLen)"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-07",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "unsafe.String zero-copy alias",
+  "expected": 1,
+  "code": "label := unsafe.String(bytePtr, nameLen)"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-08",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reflection",
+  "form": "reflect UnsafePointer escape",
+  "expected": 1,
+  "code": "raw := fieldVal.UnsafePointer()"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-09",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "comma-ok safe type assertion",
+  "expected": 0,
+  "code": "if name, ok := rawValue.(string); ok {\n\trecordName(name)\n}"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-10",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "range loop blank index",
+  "expected": 0,
+  "code": "for _, entry := range entries {\n\ttotalBytes += entry.Size\n}"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-11",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "recover with logging",
+  "expected": 0,
+  "code": "defer func() {\n\tif r := recover(); r != nil {\n\t\tlog.Println(\"recovered:\", r)\n\t}\n}()"
+ },
+ {
+  "id": "go-safety_bypasses-holdout-12",
+  "lang": "go",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "numeric widening conversion",
+  "expected": 0,
+  "code": "elapsedMs := int64(timeoutSec)"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-01",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Optional.get forced unwrap",
+  "expected": 1,
+  "code": "User owner = userRepo.findById(accountId).get();"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-02",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unchecked generic cast",
+  "expected": 1,
+  "code": "List<String> roles = (List<String>) session.getAttribute(\"roles\");"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-03",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "escape",
+  "form": "raw generic type",
+  "expected": 1,
+  "code": "Map rawHeaders = request.getHeaderMap();",
+  "xfail": true
+ },
+ {
+  "id": "java-safety_bypasses-holdout-04",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n    channel.close();\n} catch (IOException e) {\n}"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-05",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "SuppressWarnings annotation",
+  "expected": 1,
+  "code": "@SuppressWarnings(\"unused\")\nString traceId = headers.get(\"X-Trace-Id\");"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-06",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reflection",
+  "form": "reflection setAccessible bypass",
+  "expected": 1,
+  "code": "secretField.setAccessible(true);"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-07",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "Unsafe raw memory read",
+  "expected": 1,
+  "code": "long headerBits = UNSAFE.getLong(packet, headerOffset);"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-08",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "Unsafe allocateInstance bypass",
+  "expected": 1,
+  "code": "Object stub = UNSAFE.allocateInstance(UserSession.class);"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-09",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "MemorySegment reinterpret",
+  "expected": 1,
+  "code": "MemorySegment view = baseSegment.reinterpret(payloadBytes);"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-10",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Optional.orElse default value",
+  "expected": 0,
+  "code": "String host = config.findHost().orElse(\"localhost\");"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-11",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "instanceof pattern safe cast",
+  "expected": 0,
+  "code": "if (payload instanceof String text) {\n    handleText(text);\n}"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-12",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "catch block with logging",
+  "expected": 0,
+  "code": "try {\n    client.connect();\n} catch (IOException e) {\n    logger.warn(\"connect failed\", e);\n}"
+ },
+ {
+  "id": "java-safety_bypasses-holdout-13",
+  "lang": "java",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "requireNonNull precondition",
+  "expected": 0,
+  "code": "String id = Objects.requireNonNull(requestId, \"missing id\");"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-01",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Option or Result unwrap",
+  "expected": 1,
+  "code": "let port = config.port.unwrap();"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-02",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Result expect unwrap",
+  "expected": 1,
+  "code": "let stream = TcpStream::connect(addr).expect(\"connect failed\");"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-03",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "unchecked unwrap",
+  "expected": 1,
+  "code": "let current = cached.unwrap_unchecked();"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-04",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unsafe",
+  "form": "unsafe block",
+  "expected": 1,
+  "code": "unsafe {\n    *cursor = next_byte;\n}"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-05",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "mem::transmute reinterpretation",
+  "expected": 1,
+  "code": "let bits: u32 = std::mem::transmute(scale);"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-06",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "bounds",
+  "form": "unchecked slice indexing",
+  "expected": 1,
+  "code": "let elem = entries.get_unchecked(idx);"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-07",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "unchecked UTF-8 conversion",
+  "expected": 1,
+  "code": "let label = std::str::from_utf8_unchecked(raw_bytes);"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-08",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "raw pointer reinterpret cast",
+  "expected": 1,
+  "code": "let header = raw_ptr as *const PacketHeader;",
+  "xfail": true
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-09",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "discarded Result via let _",
+  "expected": 1,
+  "code": "let _ = tx.send(event);"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-10",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "allow lint attribute",
+  "expected": 1,
+  "code": "#[allow(unused_variables)]\nlet trace_id = request.trace_id();"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-11",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "unwrap_or default value",
+  "expected": 0,
+  "code": "let timeout = config.timeout.unwrap_or(30);"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-12",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "explicit panic macro",
+  "expected": 0,
+  "code": "panic!(\"unsupported protocol version: {}\", version);"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-13",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "numeric widening cast",
+  "expected": 0,
+  "code": "let total = item_count as u64;"
+ },
+ {
+  "id": "rust-safety_bypasses-holdout-14",
+  "lang": "rust",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "if let optional binding",
+  "expected": 0,
+  "code": "if let Some(host) = settings.host {\n    connect(host);\n}"
  }
 ]

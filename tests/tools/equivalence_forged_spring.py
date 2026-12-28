@@ -334,6 +334,28 @@ def chain_fed(outputs: Path | None, d: dict) -> Path | None:
     return p if p is not None and p.is_file() else None
 
 
+def from_chain(chain: Path | None, dsn: str, d: dict) -> list[Path]:
+    """The chain's generations a GDG base is seeded with: none for one the spec starts as the case states it (`catalog`)."""
+    return chain_generations(chain, dsn) if d.get("gdg") and d.get("catalog") != "case" else []
+
+
+def catalog_decks(datasets: dict[str, dict] | None, case: dict) -> dict[str, str]:
+    """{member: IDCAMS deck} for each GDG base the spec starts as the job case states it (`"catalog": "case"`, #12139): a
+    job that reads (0) and writes (+1) must not be seeded with the generation the chain wrote, and an estate with no
+    DEFINE GENERATIONDATAGROUP gives the forge no LIMIT, so the case's `gdgs` entry (the one the chain ran with) is stated
+    as the forge reads it. The case's one starting generation must be the spec's seed."""
+    out = {}
+    for dsn, d in (datasets or {}).items():
+        if d.get("catalog") != "case":
+            continue
+        entry = (case.get("gdgs") or {}).get(dsn) or {}
+        start = [Path(g).name for g in entry.get("generations", ())]
+        if not isinstance(entry.get("limit"), int) or start != [Path(d.get("seed", "")).name]:
+            raise ValueError(f"{dsn}: the case states no LIMIT, or its starting generations are not the spec's seed")
+        out[f"CATALOG({dsn})"] = f"  DEFINE GENERATIONDATAGROUP (NAME({dsn}) LIMIT({entry['limit']}))\n"
+    return out
+
+
 def seed_datasets(
     datasets: dict[str, dict], root: Path, chain: Path | None = None, outputs: Path | None = None
 ) -> None:
@@ -343,7 +365,7 @@ def seed_datasets(
     #8886 slice 18: a GDG base the chain catalogued (`chain`) is seeded with the chain's own generations, byte for byte
     and under their own numbers, so (0) is the generation the COBOL step read; the fixture seed is the fallback."""
     for dsn, d in datasets.items():
-        gens = chain_generations(chain, dsn) if d.get("gdg") else []
+        gens = from_chain(chain, dsn, d)
         fed = chain_fed(outputs, d)
         if fed is not None and not d.get("gdg"):  # #8886 slice 21: the bytes the chain's earlier step left this dataset
             if fed.stat().st_size % d["lrecl"]:
@@ -707,7 +729,7 @@ def seeded_names(datasets: dict[str, dict] | None, chain: Path | None = None) ->
     as `_listing` names them."""
     names: set[str] = set()
     for dsn, d in (datasets or {}).items():
-        gens = chain_generations(chain, dsn) if d.get("gdg") else []
+        gens = from_chain(chain, dsn, d)
         if gens:
             names |= {f"{dsn}({g.name})" for g in gens}
         elif d.get("bytes") or d.get("empty") or d.get("cards"):
@@ -789,7 +811,8 @@ def scan_and_run(
             datasets=spec.get("datasets"),
             utility_jobs=spec.get("forge_utility_jobs", ()),
             # #8886 slice 9: the estate's own control-statement library (a SYSIN `LIB(MEMBER)`), read from the corpus
-            control_members={m: (corpus / p).read_text("utf-8") for m, p in spec.get("control_members", {}).items()},
+            control_members={m: (corpus / p).read_text("utf-8") for m, p in spec.get("control_members", {}).items()}
+            | catalog_decks(spec.get("datasets"), case),
             # #8886 slice 10: a job's catalog starts with what another job's IDCAMS step DEFINEd (TRANIDX's KSDS)
             catalog_seeds={
                 job: jcl_instream_deck((corpus / spec["jcl_dir"] / c["jcl"]).read_text("utf-8"), c["step"])

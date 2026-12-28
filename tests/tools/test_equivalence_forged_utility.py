@@ -155,6 +155,30 @@ def test_a_text_seed_is_encoded_and_a_short_line_is_refused(tmp_path):
         spring.seed_datasets({"A": seed}, tmp_path)
 
 
+def test_a_group_the_spec_starts_as_the_case_states_it_is_not_seeded_from_the_chain(tmp_path):
+    """#12139: a job that reads (0) and writes (+1) finds the group as it starts, not with the chain's own (+1)."""
+    base = "GDGBASE"
+    made = tmp_path / "chain" / base
+    made.mkdir(parents=True)
+    (made / "G0001V00").write_bytes(b"OLD ")
+    (made / "G0002V00").write_bytes(b"NEW ")
+    (tmp_path / "g1.txt").write_text("OLD \n")
+    entry = {"gdg": True, "lrecl": 4, "seed": str(tmp_path / "g1.txt")}
+    case = {"gdgs": {"GDGBASE": {"limit": 5, "generations": ["g1.txt"]}}}
+    for spec, seeded in ((entry, ["G0001V00", "G0002V00"]), (entry | {"catalog": "case"}, ["G0001V00"])):
+        root = tmp_path / str(len(seeded))
+        root.mkdir()
+        spring.seed_datasets({"GDGBASE": spec}, root, tmp_path / "chain")
+        assert sorted(p.name for p in (root / base).iterdir()) == seeded
+        assert spring.seeded_names({"GDGBASE": spec}, tmp_path / "chain") == {f"GDGBASE({g})" for g in seeded}
+    assert spring.catalog_decks({"GDGBASE": entry}, case) == {}
+    deck = spring.catalog_decks({"GDGBASE": entry | {"catalog": "case"}}, case)["CATALOG(GDGBASE)"]
+    assert "DEFINE GENERATIONDATAGROUP (NAME(GDGBASE) LIMIT(5))" in deck
+    for bad in ({}, {"gdgs": {"GDGBASE": {"limit": 5, "generations": ["other.txt"]}}}):
+        with pytest.raises(ValueError, match="LIMIT"):
+            spring.catalog_decks({"GDGBASE": entry | {"catalog": "case"}}, bad)
+
+
 def _members(tmp_path, **jcl):
     (tmp_path / "jcl").mkdir()
     for name, text in jcl.items():

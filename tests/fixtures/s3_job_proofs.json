@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "1ce249d78",
+  "commit": "dcf20492e",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -140,6 +140,7 @@
     "estate-crucible": {
       "proven_jobs": [
         "BDLDCKJ",
+        "BDLDGDG",
         "BDLDINC",
         "BDLDNITE",
         "BDLDOUT",
@@ -147,9 +148,7 @@
         "BDLDSET",
         "BDLDSYS"
       ],
-      "not_proven": {
-        "BDLDGDG": "not run equal through the generated job: GEN010"
-      }
+      "not_proven": {}
     },
     "example-health-apis": {
       "proven_jobs": [],

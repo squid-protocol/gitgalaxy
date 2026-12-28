@@ -58,11 +58,6 @@ def test_the_workflows_own_commands_give_every_state_in_both_formats(tmp_path, m
             "out-of-scope": {"det_port": "not in scope: ends at L4"},
         }.items()
     ]
-    reports = tmp_path / "docs" / "language_status" / "evidence_report"
-    (reports / "alpha").mkdir(parents=True)
-    (reports / "alpha" / "report.json").write_text(
-        json.dumps({"estate": "alpha", "programs": programs}), encoding="utf-8"
-    )
     out = tmp_path / "out"
     out.mkdir()
     monkeypatch.chdir(tmp_path)
@@ -70,8 +65,12 @@ def test_the_workflows_own_commands_give_every_state_in_both_formats(tmp_path, m
 
     script = _build()["run"].replace("\\\n", " ").replace('"$out/', f'"{out}/')
     commands = [line for line in script.splitlines() if "mutant_file_report.py" in line]
+    assert len(commands) == 2
     for line in commands:
         words = shlex.split(line)
+        estate = tmp_path / words[words.index("--reports") + 1] / "alpha"  # where the workflow says they are
+        estate.mkdir(parents=True, exist_ok=True)
+        (estate / "report.json").write_text(json.dumps({"estate": "alpha", "programs": programs}), encoding="utf-8")
         assert mfr.main(words[words.index("tests/tools/mutant_file_report.py") + 1 :]) == 0
 
     assert sorted(p.name for p in out.iterdir()) == sorted(Path(f).name for f in FILES)

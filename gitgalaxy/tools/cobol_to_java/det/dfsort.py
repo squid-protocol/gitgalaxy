@@ -453,20 +453,22 @@ def parse_icetool(toolin: str, decks: dict[str, str]) -> tuple[Control, str, str
     operand = re.compile(r"([A-Z]{1,8})\(([A-Z0-9@#$]{1,8})\)")  # bounded: keywords and DD names
     pairs = operand.findall(operands.upper())
     ops = dict(pairs)
+    distinct = len(ops) == len(pairs)
+    indd, outdd, using = (ops.pop(key, "") for key in ("FROM", "TO", "USING"))
     left = operand.sub("", operands.upper()).strip()
     if verb.upper() != "COPY":
         raise Refused(f"the ICETOOL operator {verb.upper()} (only COPY)")
-    if left or len(pairs) != len(ops) or set(ops) - {"FROM", "TO", "USING"} or not {"FROM", "TO"} <= set(ops):
+    if left or ops or not (distinct and indd and outdd):
         raise Refused(f"ICETOOL COPY {operands.strip()} (only FROM(dd) TO(dd) USING(xxxx), one output)")
     cards = ""
-    if "USING" in ops:
-        cards = decks.get(f"{ops['USING']}CNTL", "")
+    if using:
+        cards = decks.get(f"{using}CNTL", "")
         if not cards.strip():
-            raise Refused(f"ICETOOL USING({ops['USING']}) without in-stream {ops['USING']}CNTL statements")
+            raise Refused(f"ICETOOL USING({using}) without in-stream {using}CNTL statements")
     ctl = parse(" SORT FIELDS=COPY\n" + cards)
     if ctl.inrec or ctl.outrec or ctl.sum_fields is not None:
         raise Refused("ICETOOL USING statements other than INCLUDE / OMIT")
-    return ctl, ops["FROM"], ops["TO"]
+    return ctl, indd, outdd
 
 
 def _out_len(item: Field | Const | Fill | Edit) -> int:

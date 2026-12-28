@@ -131,9 +131,42 @@ def test_a_utility_data_dd_inside_a_procedure_is_a_row_of_that_procedure():
     assert (row["dd_name"], row["in_proc"], row["instream"]) == ("SORTIN", "P", "B\n")
 
 
-@pytest.mark.parametrize("operand", ["SYMBOLS=JCLONLY", "LRECL=100", "DCB=LRECL=100"])
-def test_a_data_dd_with_an_operand_besides_dlm_is_not_kept(operand):
-    assert _rows(f"//J JOB\n//S EXEC PGM=SORT\n//SORTIN DD *,{operand}\nB\n/*\n") == []
+@pytest.mark.parametrize(
+    ("program", "dd", "statement"),
+    [
+        ("SORT", "SORTIN", "//SORTIN DD *,SYMBOLS=JCLONLY\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,LRECL=100\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,DCB=LRECL=100\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD DATA,LRECL=100\n//B\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,DLM=ZZ,\n//             SYMBOLS=JCLONLY\n//B\nZZ\n"),
+        ("IEBGENER", "SYSUT1", "//SYSUT1 DD *,LRECL=100\nB\n/*\n"),
+        ("MYPGM", "INFILE", "//INFILE DD *,SYMBOLS=EXECSYS\nB\n/*\n"),
+        ("MYPGM", "INFILE", "//INFILE DD DSN=A.B,DISP=SHR\n// DD *,LRECL=100\nB\n/*\n"),
+    ],
+)
+def test_a_data_dd_with_an_operand_besides_dlm_is_a_row_with_no_body(program, dd, statement):
+    (row,) = [r for r in jcl_job_flow(f"//J JOB\n//S EXEC PGM={program}\n{statement}") if r["kind"] == "INSTREAM"]
+    assert (row["dd_name"], row.get("instream")) == (dd, None)
+
+
+def test_a_data_dd_with_such_an_operand_inside_a_procedure_is_a_row_too():
+    jcl = "//J JOB\n//P PROC\n//R EXEC PGM=SORT\n//SORTIN DD *,LRECL=100\nB\n/*\n//  PEND\n//S EXEC P\n"
+    (row,) = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
+    assert (row["dd_name"], row["in_proc"], row.get("instream")) == ("SORTIN", "P", None)
+
+
+def test_the_data_flow_lists_a_dd_whose_data_is_not_carried():
+    from gitgalaxy.core.jcl_dataflow import resolve_dataflow
+    from gitgalaxy.core.jcl_flow import FlowResult, StepResult
+
+    jcl = "//J JOB 1\n//S1 EXEC PGM=SORT\n//SORTIN DD *,LRECL=100\nB\n/*\n"
+    answers, _ = resolve_dataflow(jcl_job_flow(jcl), "J", FlowResult(steps={"S1": StepResult("S1", "run")}))
+    assert answers == {"S1.SORTIN": {"instream": True}}
+
+
+def test_a_call_override_with_such_an_operand_stays_a_dd_star_row():
+    jcl = "//J JOB\n//S EXEC P\n//R.INFILE DD *,LRECL=100\nB\n/*\n"
+    assert [r["kind"] for r in jcl_job_flow(jcl) if r["dd_name"] == "INFILE"] == ["DD_STAR"]
 
 
 def test_a_bare_deck_is_kept_empty():

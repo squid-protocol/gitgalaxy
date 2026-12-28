@@ -3262,7 +3262,7 @@
       "python/numpy/__init__.py": "8e158f908684",
       "python/numpy/_linalg.py": "4c651b5c3080",
       "python/numpy/cfuncs.py": "16a342661066",
-      "python/numpy/core.py": "112989bb2bfa",
+      "python/numpy/core.py": "6958b4e1c9a2",
       "python/numpy/crackfortran.py": "8962bf82cfd1",
       "python/numpy/cversions.txt": "48f051c8548d",
       "python/numpy/func2subr.py": "a8d2ea91829f",

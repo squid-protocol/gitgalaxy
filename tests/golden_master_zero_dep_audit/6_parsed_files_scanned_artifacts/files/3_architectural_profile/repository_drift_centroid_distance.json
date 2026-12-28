@@ -3854,7 +3854,7 @@
       "python/numpy/__init__.py": 0.0,
       "python/numpy/_linalg.py": 6.04,
       "python/numpy/cfuncs.py": 7.846,
-      "python/numpy/core.py": 6.329,
+      "python/numpy/core.py": 6.326,
       "python/numpy/crackfortran.py": 6.53,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 10.686,

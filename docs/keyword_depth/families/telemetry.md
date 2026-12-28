@@ -21,7 +21,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 18/53 (33%) | - | 12283 |
 | 2026-12-27 | hidden | gemini-4-neon-high | 46/53 (86%) | 20/53 (37%) | 12293 |
-| 2026-12-28 | hidden | gemini-4-neon-high | 21/41 (51%) | 20/41 (48%) | - |
+| 2026-12-28 | hidden | gemini-4-neon-high | 21/41 (51%) | 20/41 (48%) | 12396 |
 
 ## Cells
 

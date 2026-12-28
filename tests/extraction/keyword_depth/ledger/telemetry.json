@@ -51,7 +51,7 @@
    "old_total": 41,
    "rules_sha": "34ad2d95ed",
    "set_sha256": "9865790736ab25c3b71c91e1cb8597419e3caf05a7b4b7f6b6e2fab43434c2af",
-   "pr": null,
+   "pr": 12396,
    "note": "csharp, scala, groovy, yacc, php, swift, on the rules of #12381 (the setup rulings only). Lookalikes left alone 24/24 (old 21/24). Old rules = e6144ee70e. Plants found: csharp 6/10, scala 1/6, groovy 1/7, yacc 1/6, php 4/4, swift 8/8. No rule changed after the look; misses are committed as strict xfail. The scala, groovy and yacc cases are in tests/extraction/test_keyword_depth_telemetry_setup.py."
   }
  ],

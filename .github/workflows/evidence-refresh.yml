@@ -1174,6 +1174,8 @@ jobs:
         # the ledgers it renewed; past the job limit the whole job is cancelled and every renewed ledger is lost
         timeout-minutes: ${{ fromJSON(needs.lane.outputs.det_mutation_step_cap || '138') }}  # the job's cap - 12
         shell: bash  # -eo pipefail: the refresh's exit status, not tee's
+        env:
+          STEP_CAP: ${{ needs.lane.outputs.det_mutation_step_cap || '138' }}
         run: |
           cd gitgalaxy
           set +e
@@ -1189,7 +1191,7 @@ jobs:
           # A case that runs past the step's limit is left for the next night like one past the budget, not a red night
           # (2026-12-28: PAUDBUNL ran 3 h and timed the step out). Each case's ledger is written when it finishes, so the
           # ones done before the limit are kept. L5 slides (owner 2026-12-28): a ledger left stale keeps its level.
-          limit=$(( ${{ needs.lane.outputs.det_mutation_step_cap || '138' }} - 6 ))
+          limit=$(( STEP_CAP - 6 ))
           timeout --signal=TERM --kill-after=120 "${limit}m" \
             python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 --skip-db2 \
             --receipts --work "$RUNNER_TEMP/detmut" | tee "$RUNNER_TEMP/detmut.txt"

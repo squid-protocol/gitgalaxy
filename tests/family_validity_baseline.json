@@ -12315,7 +12315,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "json.Unmarshal",
+    "keyword": "json.Unmarshal()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -23217,7 +23217,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "serde_json::from_str",
+    "keyword": "serde_json::from_str()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

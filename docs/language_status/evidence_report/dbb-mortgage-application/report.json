@@ -1920,6 +1920,12 @@
     2,
     2
    ],
+   "est-bdld-gener-bdldinc": [
+    2,
+    2,
+    0,
+    0
+   ],
    "est-bdld-sort-bdldgdg": [
     1,
     1,
@@ -3238,10 +3244,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
    "translator": {
     "files": 243,
-    "sha256": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
+    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
    }
   },
   "sweeps": {}
@@ -4781,10 +4787,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 11,
+    "accounted": 18,
     "chosen": 271,
     "current": true,
-    "det_port": "raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 67 of 78 survivors unaccounted",
+    "det_port": "raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted",
     "killed": 188,
     "l5": false,
     "mutants": 271,
@@ -4792,10 +4798,10 @@
     "score": 0.7068,
     "stale_inputs": [],
     "survived": 78,
-    "unaccounted": 67
+    "unaccounted": 60
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 67 of 78 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 60 of 78 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -5028,13 +5034,10 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 18,
+    "accounted": 24,
     "chosen": 303,
     "current": true,
-    "det_port": "raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 66 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them) (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
-    "drifted": [
-     "survivors"
-    ],
+    "det_port": "raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them)",
     "killed": 216,
     "l5": false,
     "mutants": 306,
@@ -5059,10 +5062,10 @@
     "score": 0.72,
     "stale_inputs": [],
     "survived": 84,
-    "unaccounted": 66
+    "unaccounted": 60
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 66 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them) (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 72% (216/300 caught; 303 of 306 mutants, seed 0); 60 of 84 survivors unaccounted, 16 gap entries no run still measures (#11662: delete or re-triage them))"
    ],
    "options": {
     "assumed": 6,
@@ -5694,8 +5697,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "python tests/tools/cics_census.py survey --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -5716,13 +5719,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
    "translator": {
     "files": 243,
-    "sha256": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
+    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
    }
   },
-  "translator_commit": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+  "translator_commit": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -5765,6 +5768,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
+  "fingerprint": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
  }
 }

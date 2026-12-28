@@ -1932,6 +1932,12 @@
     2,
     2
    ],
+   "est-bdld-gener-bdldinc": [
+    2,
+    2,
+    0,
+    0
+   ],
    "est-bdld-sort-bdldgdg": [
     1,
     1,
@@ -3621,10 +3627,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
    "translator": {
     "files": 243,
-    "sha256": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
+    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
    }
   },
   "sweeps": {}
@@ -17003,8 +17009,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "python tests/tools/cics_census.py survey --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1bu01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (27) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -17025,13 +17031,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
    "translator": {
     "files": 243,
-    "sha256": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
+    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
    }
   },
-  "translator_commit": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+  "translator_commit": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -17074,6 +17080,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
+  "fingerprint": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
  }
 }

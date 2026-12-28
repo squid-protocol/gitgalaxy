@@ -2016,6 +2016,12 @@
     2,
     2
    ],
+   "est-bdld-gener-bdldinc": [
+    2,
+    2,
+    0,
+    0
+   ],
    "est-bdld-sort-bdldgdg": [
     1,
     1,
@@ -3259,10 +3265,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
    "translator": {
     "files": 243,
-    "sha256": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
+    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
    }
   },
   "sweeps": {}
@@ -3590,21 +3596,21 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 242,
-    "chosen": 686,
+    "accounted": 235,
+    "chosen": 771,
     "current": true,
-    "det_port": "raw 58% (390/669 caught; 686 of 686 mutants, seed 0); 37 of 279 survivors unaccounted",
-    "killed": 390,
+    "det_port": "raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted",
+    "killed": 415,
     "l5": false,
-    "mutants": 686,
+    "mutants": 771,
     "orphaned_gaps": [],
-    "score": 0.583,
+    "score": 0.5504,
     "stale_inputs": [],
-    "survived": 279,
-    "unaccounted": 37
+    "survived": 339,
+    "unaccounted": 104
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 58% (390/669 caught; 686 of 686 mutants, seed 0); 37 of 279 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (415/754 caught; 771 of 771 mutants, seed 0); 104 of 339 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -8435,24 +8441,24 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 430,
-    "chosen": 935,
+    "accounted": 408,
+    "chosen": 1110,
     "current": true,
-    "det_port": "raw 49% (439/903 caught; 935 of 935 mutants, seed 0); 34 of 464 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "det_port": "raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
      "survivors"
     ],
-    "killed": 439,
+    "killed": 471,
     "l5": false,
-    "mutants": 935,
+    "mutants": 1110,
     "orphaned_gaps": [],
-    "score": 0.4862,
+    "score": 0.4369,
     "stale_inputs": [],
-    "survived": 464,
-    "unaccounted": 34
+    "survived": 607,
+    "unaccounted": 199
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 49% (439/903 caught; 935 of 935 mutants, seed 0); 34 of 464 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (471/1078 caught; 1110 of 1110 mutants, seed 0); 199 of 607 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -8990,8 +8996,8 @@
    "mutation": {
     "accounted": 215,
     "chosen": 445,
-    "current": true,
-    "det_port": "raw 50% (213/430 caught; 445 of 445 mutants, seed 0); 2 of 217 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "current": false,
+    "det_port": "stale (port moved), last measured: raw 50% (213/430 caught; 445 of 445 mutants, seed 0); 2 of 217 survivors unaccounted",
     "drifted": [
      "generator",
      "harness"
@@ -9001,12 +9007,14 @@
     "mutants": 445,
     "orphaned_gaps": [],
     "score": 0.4953,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "port"
+    ],
     "survived": 217,
     "unaccounted": 2
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (213/430 caught; 445 of 445 mutants, seed 0); 2 of 217 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (port moved), last measured: raw 50% (213/430 caught; 445 of 445 mutants, seed 0); 2 of 217 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -9285,21 +9293,21 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 147,
-    "chosen": 287,
+    "accounted": 142,
+    "chosen": 324,
     "current": true,
-    "det_port": "raw 45% (122/273 caught; 287 of 287 mutants, seed 0); 4 of 151 survivors unaccounted",
-    "killed": 122,
+    "det_port": "raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted",
+    "killed": 131,
     "l5": false,
-    "mutants": 287,
+    "mutants": 324,
     "orphaned_gaps": [],
-    "score": 0.4469,
+    "score": 0.4226,
     "stale_inputs": [],
-    "survived": 151,
-    "unaccounted": 4
+    "survived": 179,
+    "unaccounted": 37
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (122/273 caught; 287 of 287 mutants, seed 0); 4 of 151 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (131/310 caught; 324 of 324 mutants, seed 0); 37 of 179 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -9610,8 +9618,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
-   "python tests/tools/evidence_report.py zecs --baseline --sha f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "python tests/tools/cics_census.py survey --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+   "python tests/tools/evidence_report.py zecs --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-ecs001-linked,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs002-generated,zecs-zecs003,zecs-zecsnc,zecs-zecsnc-generated,zecs-zecsplt",
    "python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs002-generated zecs-zecs003 zecs-zecsnc zecs-zecsnc-generated zecs-zecsplt",
@@ -9633,13 +9641,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
    "translator": {
     "files": 243,
-    "sha256": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
+    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
    }
   },
-  "translator_commit": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+  "translator_commit": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -9682,6 +9690,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
+  "fingerprint": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
  }
 }

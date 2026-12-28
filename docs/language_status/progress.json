@@ -1,5 +1,5 @@
 {
- "commit": "3b2875f55",
+ "commit": "46c0ec4f6",
  "components": {
   "capabilities": {
    "groups": [
@@ -903,20 +903,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8168,
+     "caught": 8149,
      "closed": 40,
      "closed_caught": 7937,
      "closed_survived": 5596,
      "equivalent": 5958,
-     "l5": 38,
+     "l5": 39,
      "measured": 42,
-     "mutants": 75390,
+     "mutants": 75578,
      "programs": 44,
-     "raw_pct": 58.9,
-     "ready": 2,
+     "raw_pct": 58.8,
+     "ready": 1,
      "sampled": 14331,
      "sampled_pct": 19.0,
-     "survived": 5689,
+     "survived": 5705,
      "unreachable": 602
     },
     "cics-async-api-credit-card-application-example": {
@@ -1042,20 +1042,20 @@
     }
    },
    "total": {
-    "caught": 18882,
+    "caught": 18863,
     "closed": 53,
     "closed_caught": 9518,
     "closed_survived": 7188,
     "equivalent": 13673,
-    "l5": 51,
+    "l5": 52,
     "measured": 92,
-    "mutants": 138346,
+    "mutants": 138534,
     "programs": 158,
-    "raw_pct": 48.7,
-    "ready": 2,
+    "raw_pct": 48.6,
+    "ready": 1,
     "sampled": 39769,
     "sampled_pct": 28.7,
-    "survived": 19921,
+    "survived": 19937,
     "unreachable": 1947
    }
   },
@@ -1372,7 +1372,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T12:55:06Z",
+  "as_of": "2026-12-28T13:21:11Z",
   "core": {
    "closed": 306,
    "open": 59,
@@ -1718,9 +1718,9 @@
     "total": 6
    },
    {
-    "closed": 4,
+    "closed": 5,
     "number": 49,
-    "open": 8,
+    "open": 7,
     "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
     "total": 12
    },
@@ -1798,14 +1798,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 38,
+    "l5": 39,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 4,
-     "L5": 38
+     "L4": 3,
+     "L5": 39
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2715,14 +2715,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 51,
+   "l5": 52,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 102,
-    "L5": 51
+    "L4": 101,
+    "L5": 52
    },
    "netted": {
     "infeasible_netted": 503,

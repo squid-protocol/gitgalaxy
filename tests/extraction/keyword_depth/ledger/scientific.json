@@ -1,7 +1,954 @@
 {
  "family": "scientific",
  "child_issue": 12195,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "Claude (claude-sonnet) for #12195, headed session",
+  "groups": {
+   "elementary": "a math-library function or constant on scalar numbers: powers, roots, exponential, logarithm, trigonometric, hyperbolic, rounding, absolute value and special functions",
+   "random": "a library call or generator type that produces random numbers or samples a distribution",
+   "statistics": "a library function that computes a statistic of a data set, such as a mean, median, variance or regression",
+   "number_type": "a library numeric type beyond the machine primitives (complex, big integer, decimal, rational), named or called",
+   "linear_algebra": "a matrix or vector type, or a linear-algebra routine, from a library",
+   "array": "a numeric array or tensor type, or a library routine that builds, reduces or computes element-wise over one",
+   "graphics": "a plotting, rendering or GPU library facility",
+   "import": "an import, include or require of a numeric, scientific or rendering library"
+  }
+ },
  "rounds": [],
- "cells": {}
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.python.org/3/library/math.html",
+      "https://docs.python.org/3/library/cmath.html",
+      "https://docs.python.org/3/library/random.html",
+      "https://docs.python.org/3/library/statistics.html",
+      "https://docs.python.org/3/library/decimal.html",
+      "https://docs.python.org/3/library/fractions.html",
+      "https://numpy.org/doc/stable/reference/",
+      "https://docs.scipy.org/doc/scipy/reference/"
+     ],
+     "forms": {
+      "elementary": [
+       "math.sqrt",
+       "math.pow",
+       "math.exp",
+       "math.log",
+       "math.log10",
+       "math.sin",
+       "math.cos",
+       "math.atan2",
+       "math.floor",
+       "math.ceil",
+       "math.fabs",
+       "math.gamma",
+       "math.isclose",
+       "math.hypot",
+       "math.pi",
+       "cmath.sqrt",
+       "cmath.phase",
+       "np.sqrt",
+       "np.exp",
+       "np.log",
+       "np.sin",
+       "scipy.special.erf"
+      ],
+      "random": [
+       "random.random",
+       "random.randint",
+       "random.uniform",
+       "random.choice",
+       "random.shuffle",
+       "random.sample",
+       "random.gauss",
+       "random.seed",
+       "np.random.default_rng",
+       "np.random.rand",
+       "scipy.stats.norm"
+      ],
+      "statistics": [
+       "statistics.mean",
+       "statistics.median",
+       "statistics.stdev",
+       "statistics.variance",
+       "statistics.linear_regression",
+       "math.fsum",
+       "np.mean",
+       "np.median",
+       "np.std",
+       "scipy.stats.ttest_ind",
+       "scipy.stats.linregress"
+      ],
+      "number_type": [
+       "decimal.Decimal",
+       "fractions.Fraction",
+       "complex"
+      ],
+      "linear_algebra": [
+       "np.linalg.solve",
+       "np.linalg.inv",
+       "np.linalg.norm",
+       "np.dot",
+       "np.matmul",
+       "scipy.linalg.solve",
+       "scipy.sparse.csr_matrix"
+      ],
+      "array": [
+       "np.array",
+       "np.zeros",
+       "np.ones",
+       "np.arange",
+       "np.linspace",
+       "np.sum",
+       "np.concatenate",
+       "np.ndarray",
+       "array.array"
+      ],
+      "import": [
+       "import math",
+       "import cmath",
+       "import random",
+       "import statistics",
+       "from decimal import Decimal",
+       "from fractions import Fraction",
+       "import numpy",
+       "import scipy",
+       "from scipy import"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt",
+      "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API",
+      "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+      "https://d3js.org/d3-array",
+      "https://threejs.org/docs/"
+     ],
+     "forms": {
+      "elementary": [
+       "Math.sqrt",
+       "Math.pow",
+       "Math.exp",
+       "Math.log",
+       "Math.sin",
+       "Math.cos",
+       "Math.atan2",
+       "Math.floor",
+       "Math.ceil",
+       "Math.round",
+       "Math.trunc",
+       "Math.abs",
+       "Math.max",
+       "Math.min",
+       "Math.hypot",
+       "Math.sign",
+       "Math.PI",
+       "Math.E"
+      ],
+      "random": [
+       "Math.random",
+       "crypto.getRandomValues",
+       "crypto.randomInt",
+       "d3.randomNormal"
+      ],
+      "statistics": [
+       "d3.mean",
+       "d3.median",
+       "d3.deviation",
+       "d3.variance",
+       "d3.quantile"
+      ],
+      "number_type": [
+       "BigInt"
+      ],
+      "linear_algebra": [
+       "THREE.Vector3",
+       "THREE.Matrix4",
+       "THREE.Quaternion",
+       "DOMMatrix"
+      ],
+      "array": [
+       "Float32Array",
+       "Float64Array",
+       "d3.range",
+       "d3.extent",
+       "d3.sum"
+      ],
+      "graphics": [
+       "getContext(\"webgl\")",
+       "getContext(\"webgl2\")",
+       "navigator.gpu.requestAdapter",
+       "THREE.WebGLRenderer",
+       "THREE.Scene",
+       "THREE.PerspectiveCamera",
+       "THREE.Mesh",
+       "d3.scaleLinear",
+       "d3.axisBottom"
+      ],
+      "import": [
+       "import from 'three'",
+       "import from 'd3'",
+       "require('three')",
+       "require('d3')"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StrictMath.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Random.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/jdk.incubator.vector/jdk/incubator/vector/package-summary.html",
+      "https://commons.apache.org/proper/commons-math/"
+     ],
+     "forms": {
+      "elementary": [
+       "Math.sqrt",
+       "Math.pow",
+       "Math.exp",
+       "Math.log",
+       "Math.log10",
+       "Math.sin",
+       "Math.cos",
+       "Math.atan2",
+       "Math.floor",
+       "Math.ceil",
+       "Math.round",
+       "Math.abs",
+       "Math.max",
+       "Math.min",
+       "Math.hypot",
+       "Math.PI",
+       "StrictMath.sqrt"
+      ],
+      "random": [
+       "new Random",
+       "ThreadLocalRandom.current",
+       "new SecureRandom",
+       "Math.random",
+       "SplittableRandom",
+       "RandomGenerator.of"
+      ],
+      "statistics": [
+       "DescriptiveStatistics",
+       "SummaryStatistics",
+       "SimpleRegression",
+       "DoubleSummaryStatistics",
+       "IntSummaryStatistics"
+      ],
+      "number_type": [
+       "new BigDecimal",
+       "BigDecimal.valueOf",
+       "new BigInteger",
+       "BigInteger.valueOf",
+       "Complex"
+      ],
+      "linear_algebra": [
+       "RealMatrix",
+       "Array2DRowRealMatrix",
+       "MatrixUtils.createRealMatrix",
+       "LUDecomposition",
+       "ArrayRealVector"
+      ],
+      "array": [
+       "FloatVector",
+       "IntVector",
+       "DoubleVector",
+       "VectorSpecies"
+      ],
+      "import": [
+       "import java.math.*",
+       "import java.util.Random",
+       "import jdk.incubator.vector.*",
+       "import org.apache.commons.math3.*"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://pkg.go.dev/math",
+      "https://pkg.go.dev/math/cmplx",
+      "https://pkg.go.dev/math/big",
+      "https://pkg.go.dev/math/bits",
+      "https://pkg.go.dev/math/rand/v2",
+      "https://pkg.go.dev/gonum.org/v1/gonum",
+      "https://pkg.go.dev/gonum.org/v1/plot"
+     ],
+     "forms": {
+      "elementary": [
+       "math.Sqrt",
+       "math.Pow",
+       "math.Exp",
+       "math.Log",
+       "math.Sin",
+       "math.Cos",
+       "math.Atan2",
+       "math.Floor",
+       "math.Ceil",
+       "math.Abs",
+       "math.Max",
+       "math.Min",
+       "math.Hypot",
+       "math.Inf",
+       "math.IsNaN",
+       "math.Pi",
+       "cmplx.Sqrt",
+       "cmplx.Abs",
+       "bits.OnesCount",
+       "bits.LeadingZeros"
+      ],
+      "random": [
+       "rand.Intn",
+       "rand.IntN",
+       "rand.Float64",
+       "rand.Shuffle",
+       "rand.Perm",
+       "rand.New",
+       "rand.NewSource",
+       "rand.NewPCG"
+      ],
+      "statistics": [
+       "stat.Mean",
+       "stat.StdDev",
+       "stat.Variance",
+       "stat.LinearRegression"
+      ],
+      "number_type": [
+       "big.NewInt",
+       "big.NewFloat",
+       "big.NewRat",
+       "big.Int",
+       "complex"
+      ],
+      "linear_algebra": [
+       "mat.NewDense",
+       "mat.NewVecDense",
+       "mat.Dense",
+       "blas64.Gemm"
+      ],
+      "array": [
+       "floats.Sum",
+       "floats.Add",
+       "floats.Max",
+       "floats.Norm"
+      ],
+      "graphics": [
+       "plot.New",
+       "plotter.NewLine",
+       "plotter.NewScatter"
+      ],
+      "import": [
+       "\"math\"",
+       "\"math/cmplx\"",
+       "\"math/big\"",
+       "\"math/bits\"",
+       "\"math/rand\"",
+       "\"math/rand/v2\"",
+       "\"gonum.org/v1/gonum/...\"",
+       "\"gonum.org/v1/plot\""
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://doc.rust-lang.org/std/primitive.f64.html",
+      "https://doc.rust-lang.org/std/f64/consts/index.html",
+      "https://doc.rust-lang.org/std/simd/index.html",
+      "https://docs.rs/rand/latest/rand/",
+      "https://docs.rs/ndarray/latest/ndarray/",
+      "https://docs.rs/nalgebra/latest/nalgebra/"
+     ],
+     "forms": {
+      "elementary": [
+       ".sqrt()",
+       ".powi()",
+       ".powf()",
+       ".exp()",
+       ".ln()",
+       ".log10()",
+       ".sin()",
+       ".cos()",
+       ".atan2()",
+       ".floor()",
+       ".ceil()",
+       ".round()",
+       ".abs()",
+       ".hypot()",
+       "f64::sqrt",
+       "std::f64::consts::PI"
+      ],
+      "random": [
+       "rand::thread_rng",
+       "rand::rng",
+       "rand::random",
+       "StdRng::seed_from_u64",
+       ".gen_range()",
+       ".random_range()"
+      ],
+      "linear_algebra": [
+       "DMatrix",
+       "Matrix3",
+       "Matrix4",
+       "Vector3",
+       "DVector",
+       "nalgebra::Matrix"
+      ],
+      "array": [
+       "Array1",
+       "Array2",
+       "ArrayD",
+       "array!",
+       "Array::zeros",
+       "ndarray::arr2",
+       "f32x4",
+       "Simd::from_array"
+      ],
+      "import": [
+       "use std::f64::consts",
+       "use std::simd",
+       "use rand::",
+       "use ndarray::",
+       "use nalgebra::"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/api/system.math",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.mathf",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.random",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.numerics",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.numerics.tensors.tensorprimitives",
+      "https://numerics.mathdotnet.com/"
+     ],
+     "forms": {
+      "elementary": [
+       "Math.Sqrt",
+       "Math.Pow",
+       "Math.Exp",
+       "Math.Log",
+       "Math.Sin",
+       "Math.Cos",
+       "Math.Atan2",
+       "Math.Floor",
+       "Math.Ceiling",
+       "Math.Round",
+       "Math.Abs",
+       "Math.Max",
+       "Math.Min",
+       "Math.Clamp",
+       "Math.PI",
+       "MathF.Sqrt",
+       "MathF.Sin"
+      ],
+      "random": [
+       "new Random",
+       "Random.Shared",
+       "RandomNumberGenerator.GetInt32"
+      ],
+      "statistics": [
+       "Statistics.Mean",
+       "Statistics.Median",
+       "Statistics.StandardDeviation",
+       ".Variance()"
+      ],
+      "number_type": [
+       "Complex",
+       "new BigInteger",
+       "BigInteger.Parse"
+      ],
+      "linear_algebra": [
+       "Vector2",
+       "Vector3",
+       "Vector4",
+       "Matrix4x4",
+       "Quaternion",
+       "Matrix<double>.Build",
+       "Vector<double>.Build"
+      ],
+      "array": [
+       "Vector<T>",
+       "TensorPrimitives.Sum",
+       "TensorPrimitives.Add",
+       "Tensor.Create"
+      ],
+      "import": [
+       "using System.Numerics;",
+       "using System.Numerics.Tensors;",
+       "using MathNet.Numerics;"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/header/cmath",
+      "https://en.cppreference.com/w/cpp/numeric",
+      "https://en.cppreference.com/w/cpp/numeric/random",
+      "https://en.cppreference.com/w/cpp/numeric/linalg",
+      "https://libeigen.gitlab.io/eigen/docs-nightly/",
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+     ],
+     "forms": {
+      "elementary": [
+       "std::sqrt",
+       "std::pow",
+       "std::exp",
+       "std::log",
+       "std::sin",
+       "std::cos",
+       "std::atan2",
+       "std::floor",
+       "std::ceil",
+       "std::round",
+       "std::abs",
+       "std::hypot",
+       "std::lerp",
+       "std::gcd",
+       "std::numbers::pi",
+       "sqrt",
+       "pow"
+      ],
+      "random": [
+       "std::mt19937",
+       "std::random_device",
+       "std::uniform_int_distribution",
+       "std::uniform_real_distribution",
+       "std::normal_distribution",
+       "std::default_random_engine",
+       "std::rand"
+      ],
+      "number_type": [
+       "std::complex"
+      ],
+      "linear_algebra": [
+       "Eigen::MatrixXd",
+       "Eigen::Matrix3f",
+       "Eigen::VectorXd",
+       "std::linalg::matrix_product"
+      ],
+      "array": [
+       "std::valarray",
+       "std::mdspan",
+       "std::simd",
+       "std::accumulate",
+       "std::inner_product",
+       "std::iota",
+       "std::reduce",
+       "Eigen::ArrayXd",
+       "__m128",
+       "__m256",
+       "__m512"
+      ],
+      "graphics": [
+       "cudaMalloc",
+       "cudaMemcpy",
+       "cudaDeviceSynchronize"
+      ],
+      "import": [
+       "#include <cmath>",
+       "#include <complex>",
+       "#include <numeric>",
+       "#include <random>",
+       "#include <valarray>",
+       "#include <linalg>",
+       "#include <Eigen/Dense>",
+       "#include <cuda_runtime.h>"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/c/numeric/math",
+      "https://en.cppreference.com/w/c/numeric/complex",
+      "https://en.cppreference.com/w/c/numeric/random",
+      "https://www.netlib.org/blas/",
+      "https://www.netlib.org/lapack/lapacke.html",
+      "https://registry.khronos.org/OpenGL-Refpages/gl4/"
+     ],
+     "forms": {
+      "elementary": [
+       "sqrt",
+       "sqrtf",
+       "pow",
+       "exp",
+       "log",
+       "log10",
+       "sin",
+       "cos",
+       "tan",
+       "atan2",
+       "floor",
+       "ceil",
+       "round",
+       "fabs",
+       "fmod",
+       "hypot",
+       "abs",
+       "M_PI",
+       "isnan"
+      ],
+      "random": [
+       "rand",
+       "srand"
+      ],
+      "number_type": [
+       "double complex",
+       "float complex",
+       "_Complex_I",
+       "cabs",
+       "creal",
+       "cimag",
+       "cexp"
+      ],
+      "linear_algebra": [
+       "cblas_dgemm",
+       "cblas_ddot",
+       "cblas_daxpy",
+       "dgemm_",
+       "LAPACKE_dgesv"
+      ],
+      "array": [
+       "__m128",
+       "__m256",
+       "__m512",
+       "_mm_add_ps",
+       "_mm256_mul_pd"
+      ],
+      "graphics": [
+       "glClear",
+       "glDrawArrays",
+       "glDrawElements",
+       "glBindBuffer",
+       "glUseProgram"
+      ],
+      "import": [
+       "#include <math.h>",
+       "#include <tgmath.h>",
+       "#include <complex.h>",
+       "#include <cblas.h>",
+       "#include <lapacke.h>",
+       "#include <immintrin.h>",
+       "#include <GL/gl.h>"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/Math.html",
+      "https://docs.ruby-lang.org/en/master/Random.html",
+      "https://docs.ruby-lang.org/en/master/Complex.html",
+      "https://docs.ruby-lang.org/en/master/Rational.html",
+      "https://github.com/ruby/bigdecimal",
+      "https://github.com/ruby/matrix",
+      "https://ruby-numo.github.io/narray/"
+     ],
+     "forms": {
+      "elementary": [
+       "Math.sqrt",
+       "Math.cbrt",
+       "Math.exp",
+       "Math.log",
+       "Math.log10",
+       "Math.sin",
+       "Math.cos",
+       "Math.atan2",
+       "Math.hypot",
+       "Math.erf",
+       "Math.gamma",
+       "Math::PI",
+       "Math::E"
+      ],
+      "random": [
+       "rand",
+       "srand",
+       "Random.new",
+       "Random.rand",
+       "SecureRandom.random_number"
+      ],
+      "number_type": [
+       "BigDecimal",
+       "Complex",
+       "Rational"
+      ],
+      "linear_algebra": [
+       "Matrix[]",
+       "Vector[]",
+       "Matrix.identity",
+       "Numo::Linalg"
+      ],
+      "array": [
+       "Numo::NArray",
+       "Numo::DFloat",
+       "Numo::Int32"
+      ],
+      "import": [
+       "require 'matrix'",
+       "require 'bigdecimal'",
+       "require 'securerandom'",
+       "require 'numo/narray'"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.php.net/manual/en/ref.math.php",
+      "https://www.php.net/manual/en/book.random.php",
+      "https://www.php.net/manual/en/book.bc.php",
+      "https://www.php.net/manual/en/book.gmp.php",
+      "https://www.php.net/manual/en/book.image.php"
+     ],
+     "forms": {
+      "elementary": [
+       "sqrt",
+       "pow",
+       "exp",
+       "log",
+       "log10",
+       "sin",
+       "cos",
+       "tan",
+       "atan2",
+       "floor",
+       "ceil",
+       "round",
+       "abs",
+       "max",
+       "min",
+       "fmod",
+       "intdiv",
+       "hypot",
+       "pi",
+       "M_PI"
+      ],
+      "random": [
+       "rand",
+       "mt_rand",
+       "random_int",
+       "mt_srand",
+       "lcg_value",
+       "Random\\Randomizer"
+      ],
+      "number_type": [
+       "bcadd",
+       "bcsub",
+       "bcmul",
+       "bcdiv",
+       "bcpow",
+       "bccomp",
+       "gmp_add",
+       "gmp_mul",
+       "gmp_init",
+       "BcMath\\Number"
+      ],
+      "graphics": [
+       "imagecreatetruecolor",
+       "imagecolorallocate",
+       "imageline",
+       "imagefilledrectangle",
+       "imagepng"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.random/",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html",
+      "https://kotlin.github.io/multik/"
+     ],
+     "forms": {
+      "elementary": [
+       "sqrt",
+       "pow",
+       "exp",
+       "ln",
+       "log10",
+       "sin",
+       "cos",
+       "tan",
+       "atan2",
+       "floor",
+       "ceil",
+       "round",
+       "roundToInt",
+       "abs",
+       "max",
+       "min",
+       "hypot",
+       "PI",
+       "kotlin.math.sqrt",
+       "Math.sqrt"
+      ],
+      "random": [
+       "Random.nextInt",
+       "Random.nextDouble",
+       "Random.Default",
+       "SecureRandom",
+       ".random()",
+       ".shuffled()"
+      ],
+      "statistics": [
+       "mk.stat.mean",
+       "mk.stat.median"
+      ],
+      "number_type": [
+       "BigDecimal",
+       "BigInteger"
+      ],
+      "linear_algebra": [
+       "mk.linalg.dot",
+       "mk.linalg.solve",
+       "mk.linalg.inv"
+      ],
+      "array": [
+       "mk.ndarray",
+       "mk.zeros",
+       "mk.math.sum",
+       "D2Array"
+      ],
+      "import": [
+       "import kotlin.math.*",
+       "import kotlin.random.Random",
+       "import java.math.BigDecimal",
+       "import org.jetbrains.kotlinx.multik.*"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.apple.com/documentation/foundation",
+      "https://developer.apple.com/documentation/swift/floatingpoint",
+      "https://developer.apple.com/documentation/swift/double",
+      "https://developer.apple.com/documentation/foundation/decimal",
+      "https://developer.apple.com/documentation/accelerate",
+      "https://developer.apple.com/documentation/accelerate/simd",
+      "https://developer.apple.com/documentation/metal"
+     ],
+     "forms": {
+      "elementary": [
+       "sqrt",
+       "pow",
+       "exp",
+       "log",
+       "log10",
+       "sin",
+       "cos",
+       "tan",
+       "atan2",
+       "floor",
+       "ceil",
+       "round",
+       "fabs",
+       "hypot",
+       "abs",
+       ".squareRoot()",
+       ".rounded()",
+       "Double.pi"
+      ],
+      "random": [
+       "Int.random",
+       "Double.random",
+       "Bool.random",
+       ".randomElement()",
+       ".shuffled()",
+       "SystemRandomNumberGenerator",
+       "arc4random_uniform",
+       "drand48"
+      ],
+      "number_type": [
+       "Decimal",
+       "NSDecimalNumber"
+      ],
+      "linear_algebra": [
+       "simd_float4x4",
+       "matrix_float4x4",
+       "simd_float3",
+       "simd_mul",
+       "simd_dot",
+       "cblas_dgemm"
+      ],
+      "array": [
+       "vDSP.add",
+       "vDSP.sum",
+       "vDSP.mean",
+       "vForce.sqrt",
+       "SIMD4"
+      ],
+      "graphics": [
+       "MTLCreateSystemDefaultDevice",
+       "MTLDevice",
+       "makeCommandQueue",
+       "MTLRenderPipelineDescriptor"
+      ],
+      "import": [
+       "import simd",
+       "import Accelerate",
+       "import Metal"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

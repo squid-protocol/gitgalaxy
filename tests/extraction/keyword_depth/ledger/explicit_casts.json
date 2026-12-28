@@ -1,7 +1,528 @@
 {
  "family": "explicit_casts",
  "child_issue": 12202,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "Claude (claude-sonnet) for #12202, headed session",
+  "groups": {
+   "cast": "a cast expression, operator or keyword that converts a value to a written target type",
+   "checked_cast": "a cast that checks the run-time type and fails or yields an empty value, or a forced cast written with its own operator",
+   "constructor": "a type's name or constructor called on a value to convert it to that type",
+   "parse": "a call that reads text as a number or another scalar value (boolean, date, enum), per the 2026-12-27 ruling for numbers",
+   "conversion_call": "a method or library function whose purpose is to return the value as another type, value-to-text included",
+   "encoding": "a call that converts between text, bytes and character codes"
+  }
+ },
  "rounds": [],
- "cells": {}
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.python.org/3/library/functions.html",
+      "https://docs.python.org/3/library/stdtypes.html",
+      "https://docs.python.org/3/library/typing.html",
+      "https://docs.python.org/3/library/datetime.html"
+     ],
+     "forms": {
+      "cast": [
+       "typing.cast()"
+      ],
+      "constructor": [
+       "int(x)",
+       "float(x)",
+       "complex(x)",
+       "str(x)",
+       "bool(x)",
+       "bytes(x)",
+       "bytearray(x)",
+       "list(x)",
+       "tuple(x)",
+       "set(x)",
+       "frozenset(x)",
+       "dict(x)",
+       "Decimal(x)",
+       "Fraction(x)"
+      ],
+      "parse": [
+       "int(text) / float(text)",
+       "date/datetime.fromisoformat",
+       "datetime.strptime"
+      ],
+      "conversion_call": [
+       "repr",
+       "format",
+       "bin / oct / hex",
+       "float.fromhex",
+       "int.from_bytes / int.to_bytes",
+       "memoryview.tolist / tobytes"
+      ],
+      "encoding": [
+       "str.encode",
+       "bytes.decode",
+       "bytes.fromhex / bytes.hex",
+       "chr",
+       "ord"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt",
+      "https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder"
+     ],
+     "forms": {
+      "constructor": [
+       "Number(x)",
+       "String(x)",
+       "Boolean(x)",
+       "BigInt(x)",
+       "Symbol(x)",
+       "Object(x)",
+       "Array.from(x)",
+       "new Set(iterable) / new Map(iterable)"
+      ],
+      "parse": [
+       "parseInt / parseFloat",
+       "Number.parseInt / Number.parseFloat",
+       "Date.parse"
+      ],
+      "conversion_call": [
+       "x.toString()",
+       "toFixed / toPrecision / toExponential",
+       "Object.fromEntries",
+       "BigInt.asIntN / asUintN"
+      ],
+      "encoding": [
+       "TextEncoder.encode",
+       "TextDecoder.decode",
+       "btoa / atob",
+       "String.fromCharCode / fromCodePoint",
+       "charCodeAt / codePointAt"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.16",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/package-summary.html"
+     ],
+     "forms": {
+      "cast": [
+       "(T) x, primitive, reference, generic, array and intersection types",
+       "Class.cast()"
+      ],
+      "constructor": [
+       "new BigDecimal(x) / new BigInteger(text)",
+       "new String(bytes or chars)"
+      ],
+      "parse": [
+       "Integer.parseInt and the other wrappers' parseX",
+       "wrapper decode()",
+       "LocalDate.parse and other java.time parse",
+       "Enum.valueOf"
+      ],
+      "conversion_call": [
+       "String.valueOf",
+       "wrapper valueOf",
+       "BigDecimal.valueOf",
+       "Integer.toString / toHexString / toBinaryString",
+       "intValue / longValue / doubleValue",
+       "toString()",
+       "toList / toArray",
+       "java.time of* / from"
+      ],
+      "encoding": [
+       "String.getBytes",
+       "toCharArray",
+       "Charset.encode / decode",
+       "Character.digit / forDigit / getNumericValue / toChars"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://go.dev/ref/spec#Conversions",
+      "https://go.dev/ref/spec#Type_assertions",
+      "https://pkg.go.dev/strconv",
+      "https://pkg.go.dev/time#Parse"
+     ],
+     "forms": {
+      "checked_cast": [
+       "type assertion x.(T), one- and two-result forms"
+      ],
+      "constructor": [
+       "T(x) conversion: numeric, string, []byte, []rune, named and parenthesised types"
+      ],
+      "parse": [
+       "strconv.Atoi",
+       "strconv.ParseInt / ParseUint / ParseFloat / ParseBool / ParseComplex",
+       "time.Parse / time.ParseDuration",
+       "fmt.Sscan / Sscanf"
+      ],
+      "conversion_call": [
+       "strconv.Itoa",
+       "strconv.Format* / Append*",
+       "strconv.Quote"
+      ],
+      "encoding": [
+       "utf8.EncodeRune / DecodeRune",
+       "utf16.Encode / Decode",
+       "hex.EncodeToString / DecodeString",
+       "base64 EncodeToString / DecodeString"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://doc.rust-lang.org/reference/expressions/operator-expr.html#type-cast-expressions",
+      "https://doc.rust-lang.org/std/convert/index.html",
+      "https://doc.rust-lang.org/std/str/trait.FromStr.html",
+      "https://doc.rust-lang.org/std/any/trait.Any.html"
+     ],
+     "forms": {
+      "cast": [
+       "x as T"
+      ],
+      "checked_cast": [
+       "downcast / downcast_ref / downcast_mut"
+      ],
+      "parse": [
+       "str::parse::<T>()",
+       "T::from_str",
+       "T::from_str_radix",
+       "char::to_digit"
+      ],
+      "conversion_call": [
+       "T::from / T::try_from",
+       ".into() / .try_into()",
+       "to_string",
+       "to_owned on a borrowed str",
+       "to_vec / into_boxed_slice",
+       "to_bits / from_bits",
+       "to_be_bytes / from_le_bytes family",
+       "char::from_u32 / from_digit"
+      ],
+      "encoding": [
+       "String::from_utf8 / from_utf8_lossy / from_utf16",
+       "str::from_utf8",
+       "as_bytes / into_bytes",
+       "encode_utf8 / encode_utf16"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/type-testing-and-cast",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.convert",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.int32.parse",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.text.encoding"
+     ],
+     "forms": {
+      "cast": [
+       "(T)x",
+       "Enumerable.Cast<T>()"
+      ],
+      "checked_cast": [
+       "x as T"
+      ],
+      "constructor": [
+       "new decimal(x) / new string(chars)"
+      ],
+      "parse": [
+       "int.Parse / TryParse and the other primitives",
+       "DateTime.Parse / ParseExact / TryParse",
+       "Enum.Parse / TryParse",
+       "Guid.Parse"
+      ],
+      "conversion_call": [
+       "Convert.ToInt32 and the Convert.To* family",
+       "Convert.ChangeType",
+       "ToString()",
+       "ToList / ToArray / ToDictionary",
+       "decimal.ToInt32 and the like"
+      ],
+      "encoding": [
+       "Encoding.X.GetBytes / GetString",
+       "Convert.ToBase64String / FromBase64String",
+       "Convert.ToHexString / FromHexString",
+       "ToCharArray"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/explicit_cast",
+      "https://en.cppreference.com/w/cpp/language/static_cast",
+      "https://en.cppreference.com/w/cpp/language/dynamic_cast",
+      "https://en.cppreference.com/w/cpp/string/basic_string",
+      "https://en.cppreference.com/w/cpp/utility/from_chars"
+     ],
+     "forms": {
+      "cast": [
+       "static_cast<T>",
+       "reinterpret_cast<T>",
+       "const_cast<T>",
+       "C-style (T)x",
+       "functional T(x) / T{x}",
+       "std::static_pointer_cast / const_pointer_cast / reinterpret_pointer_cast",
+       "std::chrono::duration_cast / time_point_cast",
+       "std::any_cast"
+      ],
+      "checked_cast": [
+       "dynamic_cast<T>",
+       "std::dynamic_pointer_cast"
+      ],
+      "parse": [
+       "std::stoi / stol / stoll / stoul / stof / stod",
+       "std::from_chars",
+       "std::atoi / strtol / strtod"
+      ],
+      "conversion_call": [
+       "std::to_string",
+       "std::to_chars",
+       "std::to_integer"
+      ],
+      "encoding": [
+       "std::wstring_convert to_bytes / from_bytes",
+       "std::mbstowcs / wcstombs"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/cast",
+      "https://en.cppreference.com/w/c/string/byte",
+      "https://pubs.opengroup.org/onlinepubs/9699919799/functions/strtol.html"
+     ],
+     "forms": {
+      "cast": [
+       "(T)x, scalar, pointer, struct-pointer and function-pointer types"
+      ],
+      "parse": [
+       "atoi / atol / atoll / atof",
+       "strtol / strtoul / strtoll / strtod / strtof",
+       "sscanf with numeric conversions",
+       "strptime"
+      ],
+      "encoding": [
+       "mbstowcs / wcstombs",
+       "mbrtowc / wcrtomb",
+       "inet_pton / inet_ntop"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/Kernel.html",
+      "https://docs.ruby-lang.org/en/master/String.html",
+      "https://docs.ruby-lang.org/en/master/Array.html#method-i-pack"
+     ],
+     "forms": {
+      "constructor": [
+       "Integer(x)",
+       "Float(x)",
+       "String(x)",
+       "Array(x)",
+       "Hash(x)",
+       "Rational(x)",
+       "Complex(x)",
+       "BigDecimal(x)"
+      ],
+      "parse": [
+       "String#to_i / to_f / to_r / to_c",
+       "to_d",
+       "Date.parse / Time.parse / strptime"
+      ],
+      "conversion_call": [
+       "to_s",
+       "to_sym",
+       "to_a",
+       "to_h",
+       "to_set",
+       "to_str / to_ary / to_hash",
+       "to_proc"
+      ],
+      "encoding": [
+       "encode / force_encoding",
+       "pack / unpack / unpack1",
+       "chr / ord",
+       "bytes / chars / codepoints"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.php.net/manual/en/language.types.type-juggling.php",
+      "https://www.php.net/manual/en/function.intval.php",
+      "https://www.php.net/manual/en/function.settype.php",
+      "https://www.php.net/manual/en/book.mbstring.php"
+     ],
+     "forms": {
+      "cast": [
+       "(int) / (integer) / (bool) / (float) / (double) / (string) / (array) / (object) / (binary)",
+       "settype()"
+      ],
+      "parse": [
+       "intval / floatval / doubleval",
+       "boolval",
+       "strtotime / DateTime::createFromFormat",
+       "Enum::from / tryFrom"
+      ],
+      "conversion_call": [
+       "strval",
+       "number_format",
+       "iterator_to_array",
+       "hexdec / octdec / bindec / dechex / decbin / base_convert"
+      ],
+      "encoding": [
+       "mb_convert_encoding / iconv",
+       "ord / chr",
+       "bin2hex / hex2bin",
+       "base64_encode / base64_decode",
+       "pack / unpack"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://kotlinlang.org/docs/typecasts.html",
+      "https://kotlinlang.org/docs/numbers.html#explicit-number-conversions",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/"
+     ],
+     "forms": {
+      "cast": [
+       "x as T"
+      ],
+      "checked_cast": [
+       "x as? T",
+       "filterIsInstance<T>()"
+      ],
+      "parse": [
+       "String.toInt / toLong / toDouble / toBoolean and OrNull forms",
+       "toBigDecimal / toBigInteger",
+       "enumValueOf / valueOf",
+       "LocalDate.parse"
+      ],
+      "conversion_call": [
+       "number toInt / toLong / toShort / toByte / toFloat / toDouble / toChar",
+       "toUInt and the unsigned family",
+       "toString()",
+       "toList / toMutableList / toSet / toMap / toTypedArray"
+      ],
+      "encoding": [
+       "encodeToByteArray / decodeToString",
+       "toByteArray",
+       "toCharArray",
+       "Char.code / digitToInt"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/typecasting/",
+      "https://developer.apple.com/documentation/swift/int",
+      "https://developer.apple.com/documentation/swift/string"
+     ],
+     "forms": {
+      "cast": [
+       "x as T"
+      ],
+      "checked_cast": [
+       "x as? T",
+       "x as! T"
+      ],
+      "constructor": [
+       "Int(x) and the sized integers",
+       "Double(x) / Float(x) / CGFloat(x)",
+       "String(x)",
+       "Bool(x)",
+       "Character(x)",
+       "Array(x) / Set(x)",
+       "Int(exactly:) / truncatingIfNeeded: / clamping:"
+      ],
+      "parse": [
+       "Int(text) / Double(text)",
+       "Int(text, radix:)",
+       "ISO8601DateFormatter / DateFormatter date(from:)"
+      ],
+      "conversion_call": [
+       "String(describing:) / String(reflecting:)",
+       "description"
+      ],
+      "encoding": [
+       "String(data:encoding:)",
+       "data(using:)",
+       "String(decoding:as:)",
+       "asciiValue / UnicodeScalar(x)"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

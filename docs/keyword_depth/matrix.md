@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 1127 | 434 | 36 | 48 | 148 | 0 | 0 |
-| wave 1: core languages | 407 | 203 | 8 | 0 | 48 | 148 | 0 | 0 |
-| wave 2: CICS-estate languages | 169 | 106 | 62 | 1 | 0 | 0 | 0 | 0 |
-| wave 3: the rest | 1217 | 818 | 364 | 35 | 0 | 0 | 0 | 0 |
+| all waves | 1793 | 800 | 689 | 108 | 48 | 148 | 0 | 0 |
+| wave 1: core languages | 407 | 131 | 8 | 72 | 48 | 148 | 0 | 0 |
+| wave 2: CICS-estate languages | 169 | 74 | 94 | 1 | 0 | 0 | 0 | 0 |
+| wave 3: the rest | 1217 | 595 | 587 | 35 | 0 | 0 | 0 | 0 |
 
 ## By family, in rank order
 
@@ -21,7 +21,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
 | 3 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
 | 4 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
-| 5 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 5 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 49 | 12 | 0 | 0 | 0 | 0 | - |
 | 6 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 49 | 0 | 0 | 0 | 12 | 0 | 0 | 124/143 (was 54) |
 | 7 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 49 | 0 | 0 | 0 | 12 | 0 | 0 | 97/115 (was 54) |
 | 8 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 24/27 (was 15) |
@@ -29,17 +29,17 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 10 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
 | 11 | [`debug_prints`](families/debug_prints.md) | #12193 | 59 | 0 | 55 | 0 | 0 | 4 | 0 | 0 | 27/27 (was 21) |
 | 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 0 | 47 | 0 | 0 | 12 | 0 | 0 | 21/41 (was 20) |
-| 13 | [`scientific`](families/scientific.md) | #12195 | 57 | 57 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 13 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 45 | 12 | 0 | 0 | 0 | 0 | - |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| 16 | [`test`](families/test.md) | #12198 | 55 | 55 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 16 | [`test`](families/test.md) | #12198 | 55 | 0 | 43 | 12 | 0 | 0 | 0 | 0 | - |
 | 17 | [`concurrency`](families/concurrency.md) | #12199 | 54 | 42 | 0 | 0 | 0 | 12 | 0 | 0 | 104/116 (was 66) |
-| 18 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 53 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 18 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 41 | 12 | 0 | 0 | 0 | 0 | - |
 | 19 | [`listeners`](families/listeners.md) | #12201 | 53 | 41 | 0 | 0 | 0 | 12 | 0 | 0 | 95/99 (was 40) |
-| 20 | [`explicit_casts`](families/explicit_casts.md) | #12202 | 51 | 51 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 20 | [`explicit_casts`](families/explicit_casts.md) | #12202 | 51 | 0 | 39 | 12 | 0 | 0 | 0 | 0 | - |
 | 21 | [`ipc_rpc_bridges`](families/ipc_rpc_bridges.md) | #12203 | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 22 | [`sync_locks`](families/sync_locks.md) | #12204 | 50 | 38 | 0 | 0 | 0 | 12 | 0 | 0 | 122/134 (was 48) |
-| 23 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 23 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 0 | 38 | 12 | 0 | 0 | 0 | 0 | - |
 | 24 | [`ui_framework`](families/ui_framework.md) | #12206 | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 25 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 47 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 35 | 0 | 0 | 0 | 12 | 0 | 0 | 87/114 (was 35) |
@@ -71,7 +71,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `io` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `panics_and_aborts` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `safety` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
-| `calls_out` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `calls_out` | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 |
 | `cleanup` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `high_risk_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `safety_bypasses` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
@@ -79,17 +79,17 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `debug_prints` | V4 | V4 | V1 | V1 | V1 | V1 | V4 | V1 | V1 | V1 | V1 | V4 |
 | `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
-| `scientific` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `scientific` | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 |
 | `events` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `thread_sleeps` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
-| `test` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `test` | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 |
 | `concurrency` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `bitwise_ops` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `bitwise_ops` | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 |
 | `listeners` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `explicit_casts` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `explicit_casts` | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 |
 | `ipc_rpc_bridges` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `sync_locks` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `time_date_logic` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `time_date_logic` | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 | V2 |
 | `ui_framework` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `comprehensions` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | - |
 | `memory_alloc` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |

@@ -1,7 +1,810 @@
 {
  "family": "time_date_logic",
  "child_issue": 12205,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "Claude (claude-sonnet) for #12205, headed session",
+  "groups": {
+   "clock_read": "a call or member that reads the current date or time, or a monotonic, CPU or tick counter, stopwatch and elapsed-time measurement included",
+   "construction": "a constructor or factory that builds a date, time, timestamp or duration value from components or an epoch number",
+   "parsing": "a call that turns a date, time or duration string into a value (ruling of 2026-12-27)",
+   "formatting": "a call that renders a date or time value as text, or builds a date formatter",
+   "arithmetic": "a call that adds to, subtracts, differences, compares, rounds or converts the units of a date, time or duration value",
+   "time_zone": "a call or member that looks up or builds a time zone or offset, or converts a value between zones"
+  }
+ },
  "rounds": [],
- "cells": {}
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.python.org/3/library/datetime.html",
+      "https://docs.python.org/3/library/time.html",
+      "https://docs.python.org/3/library/zoneinfo.html",
+      "https://docs.python.org/3/library/calendar.html",
+      "https://dateutil.readthedocs.io/en/stable/parser.html",
+      "https://dateutil.readthedocs.io/en/stable/relativedelta.html"
+     ],
+     "forms": {
+      "clock_read": [
+       "datetime.now",
+       "datetime.utcnow",
+       "datetime.today",
+       "date.today",
+       "time.time",
+       "time.time_ns",
+       "time.monotonic",
+       "time.monotonic_ns",
+       "time.perf_counter",
+       "time.perf_counter_ns",
+       "time.process_time",
+       "time.thread_time",
+       "time.localtime",
+       "time.gmtime"
+      ],
+      "construction": [
+       "datetime(...)",
+       "date(...)",
+       "time(...) (datetime.time)",
+       "timedelta",
+       "datetime.combine",
+       "datetime.fromtimestamp",
+       "datetime.utcfromtimestamp",
+       "date.fromtimestamp",
+       "date.fromordinal",
+       "time.mktime",
+       "calendar.timegm",
+       "calendar.monthrange"
+      ],
+      "parsing": [
+       "datetime.strptime",
+       "time.strptime",
+       "datetime.fromisoformat",
+       "date.fromisoformat",
+       "time.fromisoformat",
+       "dateutil parser.parse",
+       "dateutil parser.isoparse"
+      ],
+      "formatting": [
+       "strftime",
+       "isoformat",
+       "ctime",
+       "time.asctime",
+       "time.strftime"
+      ],
+      "arithmetic": [
+       "timedelta(...) added or subtracted",
+       "end - start",
+       "relativedelta",
+       "total_seconds",
+       "replace (on a datetime)"
+      ],
+      "time_zone": [
+       "ZoneInfo",
+       "timezone",
+       "timezone.utc",
+       "astimezone"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Performance/now",
+      "https://nodejs.org/api/process.html",
+      "https://date-fns.org/docs/Getting-Started",
+      "https://momentjs.com/docs/"
+     ],
+     "forms": {
+      "clock_read": [
+       "Date.now",
+       "new Date",
+       "performance.now",
+       "process.hrtime",
+       "moment",
+       "process.uptime"
+      ],
+      "construction": [
+       "new Date(...)",
+       "Date.UTC"
+      ],
+      "parsing": [
+       "Date.parse",
+       "new Date(string)",
+       "parseISO (date-fns)",
+       "parse (date-fns)",
+       "moment(string)"
+      ],
+      "formatting": [
+       "toISOString",
+       "toLocaleDateString",
+       "toLocaleTimeString",
+       "toLocaleString (on a Date)",
+       "toDateString",
+       "toTimeString",
+       "toUTCString",
+       "toJSON (on a Date)",
+       "Intl.DateTimeFormat",
+       "format (date-fns)",
+       "moment().format",
+       "formatDistance (date-fns)"
+      ],
+      "arithmetic": [
+       "setDate / setTime and the other Date setters",
+       "end - start",
+       "addDays",
+       "subDays",
+       "differenceInDays",
+       "isBefore",
+       "isAfter",
+       "moment().add",
+       "moment().subtract",
+       "moment().diff",
+       "startOf"
+      ],
+      "time_zone": [
+       "getTimezoneOffset",
+       "moment.utc",
+       "utcOffset",
+       "tz (moment-timezone)"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/package-summary.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/DateTimeFormatter.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/SimpleDateFormat.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html"
+     ],
+     "forms": {
+      "clock_read": [
+       "Instant.now",
+       "LocalDate.now",
+       "LocalDateTime.now",
+       "LocalTime.now",
+       "ZonedDateTime.now",
+       "OffsetDateTime.now",
+       "Clock.systemUTC",
+       "Clock.systemDefaultZone",
+       "clock.instant",
+       "System.currentTimeMillis",
+       "System.nanoTime",
+       "new Date",
+       "Calendar.getInstance"
+      ],
+      "construction": [
+       "LocalDate.of",
+       "LocalDateTime.of",
+       "LocalTime.of",
+       "ZonedDateTime.of",
+       "Instant.ofEpochMilli",
+       "Instant.ofEpochSecond",
+       "Duration.ofSeconds",
+       "Duration.ofMillis",
+       "Period.ofDays",
+       "new GregorianCalendar",
+       "Date.from"
+      ],
+      "parsing": [
+       "LocalDate.parse",
+       "LocalDateTime.parse",
+       "Instant.parse",
+       "ZonedDateTime.parse",
+       "Duration.parse",
+       "SimpleDateFormat.parse"
+      ],
+      "formatting": [
+       "DateTimeFormatter.ofPattern",
+       "new SimpleDateFormat",
+       "date.format(formatter)",
+       "DateTimeFormatter.ISO_INSTANT"
+      ],
+      "arithmetic": [
+       "plus",
+       "minus",
+       "plusDays",
+       "minusHours",
+       "Duration.between",
+       "Period.between",
+       "ChronoUnit.DAYS.between",
+       "until",
+       "truncatedTo",
+       "multipliedBy",
+       "isBefore",
+       "isAfter",
+       "toMillis",
+       "Calendar.add",
+       "TimeUnit.SECONDS.toMillis"
+      ],
+      "time_zone": [
+       "ZoneId.of",
+       "ZoneId.systemDefault",
+       "ZoneOffset.UTC",
+       "atZone",
+       "withZoneSameInstant",
+       "atOffset",
+       "TimeZone.getTimeZone"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://pkg.go.dev/time"
+     ],
+     "forms": {
+      "clock_read": [
+       "time.Now",
+       "time.Since",
+       "time.Until"
+      ],
+      "construction": [
+       "time.Date",
+       "time.Unix",
+       "time.UnixMilli",
+       "time.UnixMicro",
+       "time.Duration(n)"
+      ],
+      "parsing": [
+       "time.Parse",
+       "time.ParseInLocation",
+       "time.ParseDuration"
+      ],
+      "formatting": [
+       "t.Format",
+       "t.AppendFormat"
+      ],
+      "arithmetic": [
+       "t.Add",
+       "t.Sub",
+       "t.AddDate",
+       "t.Before",
+       "t.After",
+       "t.Equal",
+       "t.Compare",
+       "t.Truncate",
+       "t.Round",
+       "n * time.Second"
+      ],
+      "time_zone": [
+       "time.LoadLocation",
+       "time.FixedZone",
+       "t.In",
+       "t.UTC",
+       "t.Local"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://doc.rust-lang.org/std/time/index.html",
+      "https://docs.rs/chrono/latest/chrono/"
+     ],
+     "forms": {
+      "clock_read": [
+       "Instant::now",
+       "SystemTime::now",
+       "Utc::now",
+       "Local::now",
+       ".elapsed()"
+      ],
+      "construction": [
+       "Duration::from_secs",
+       "Duration::from_millis",
+       "Duration::new",
+       "NaiveDate::from_ymd_opt",
+       "NaiveTime::from_hms_opt",
+       "Utc.with_ymd_and_hms",
+       "DateTime::from_timestamp",
+       "TimeDelta::days"
+      ],
+      "parsing": [
+       "NaiveDate::parse_from_str",
+       "NaiveDateTime::parse_from_str",
+       "DateTime::parse_from_rfc3339",
+       "DateTime::parse_from_str",
+       "str.parse::<DateTime<Utc>>"
+      ],
+      "formatting": [
+       "dt.format",
+       "to_rfc3339",
+       "to_rfc2822"
+      ],
+      "arithmetic": [
+       "duration_since",
+       "checked_add",
+       "checked_sub",
+       "checked_duration_since",
+       "saturating_duration_since",
+       "signed_duration_since",
+       "checked_add_signed",
+       "checked_add_days"
+      ],
+      "time_zone": [
+       "FixedOffset::east_opt",
+       "with_timezone"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/api/system.datetime",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.timespan",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.timezoneinfo",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.stopwatch",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.environment.tickcount64"
+     ],
+     "forms": {
+      "clock_read": [
+       "DateTime.Now",
+       "DateTime.UtcNow",
+       "DateTime.Today",
+       "DateTimeOffset.Now",
+       "DateTimeOffset.UtcNow",
+       "Stopwatch.StartNew",
+       "Stopwatch.GetTimestamp",
+       "Environment.TickCount",
+       "Environment.TickCount64",
+       "TimeProvider.System.GetUtcNow"
+      ],
+      "construction": [
+       "new DateTime",
+       "new DateTimeOffset",
+       "new TimeSpan",
+       "new DateOnly",
+       "new TimeOnly",
+       "TimeSpan.FromSeconds",
+       "TimeSpan.FromMinutes",
+       "DateTimeOffset.FromUnixTimeSeconds",
+       "DateOnly.FromDateTime"
+      ],
+      "parsing": [
+       "DateTime.Parse",
+       "DateTime.TryParse",
+       "DateTime.ParseExact",
+       "DateTimeOffset.Parse",
+       "TimeSpan.Parse",
+       "DateOnly.Parse"
+      ],
+      "formatting": [
+       "ToShortDateString",
+       "ToLongDateString",
+       "ToShortTimeString",
+       "ToString(\"yyyy-MM-dd\") (on a date value)"
+      ],
+      "arithmetic": [
+       "AddDays",
+       "AddHours",
+       "AddMonths",
+       "AddSeconds",
+       "date.Subtract",
+       "end - start",
+       "DateTime.Compare",
+       "Stopwatch.GetElapsedTime"
+      ],
+      "time_zone": [
+       "TimeZoneInfo.FindSystemTimeZoneById",
+       "TimeZoneInfo.ConvertTime",
+       "TimeZoneInfo.ConvertTimeFromUtc",
+       "TimeZoneInfo.Local",
+       "TimeZoneInfo.Utc",
+       "ToUniversalTime",
+       "ToLocalTime",
+       "ToOffset"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/chrono.html",
+      "https://en.cppreference.com/w/cpp/header/ctime.html"
+     ],
+     "forms": {
+      "clock_read": [
+       "std::chrono::system_clock::now",
+       "std::chrono::steady_clock::now",
+       "std::chrono::high_resolution_clock::now",
+       "std::time",
+       "std::clock"
+      ],
+      "construction": [
+       "std::chrono::seconds",
+       "std::chrono::milliseconds",
+       "std::chrono::duration",
+       "std::chrono::year_month_day",
+       "std::chrono::sys_days",
+       "std::mktime",
+       "system_clock::from_time_t"
+      ],
+      "parsing": [
+       "std::chrono::parse",
+       "std::chrono::from_stream",
+       "std::get_time",
+       "strptime"
+      ],
+      "formatting": [
+       "std::strftime",
+       "std::put_time",
+       "std::format (of a chrono value)",
+       "std::ctime",
+       "std::asctime"
+      ],
+      "arithmetic": [
+       "std::chrono::duration_cast",
+       "end - start",
+       "std::chrono::floor",
+       "std::chrono::round",
+       "std::difftime"
+      ],
+      "time_zone": [
+       "std::chrono::locate_zone",
+       "std::chrono::current_zone",
+       "std::chrono::zoned_time",
+       "std::localtime",
+       "std::gmtime"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/c/chrono.html",
+      "https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/time.h.html"
+     ],
+     "forms": {
+      "clock_read": [
+       "time",
+       "clock",
+       "clock_gettime",
+       "timespec_get",
+       "gettimeofday"
+      ],
+      "construction": [
+       "mktime",
+       "timegm"
+      ],
+      "parsing": [
+       "strptime"
+      ],
+      "formatting": [
+       "strftime",
+       "ctime",
+       "ctime_r",
+       "asctime",
+       "asctime_r"
+      ],
+      "arithmetic": [
+       "difftime"
+      ],
+      "time_zone": [
+       "localtime",
+       "localtime_r",
+       "gmtime",
+       "gmtime_r",
+       "tzset"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.ruby-lang.org/en/3.3/Time.html",
+      "https://docs.ruby-lang.org/en/3.3/Date.html",
+      "https://docs.ruby-lang.org/en/3.3/DateTime.html",
+      "https://docs.ruby-lang.org/en/3.3/Process.html",
+      "https://guides.rubyonrails.org/active_support_core_extensions.html"
+     ],
+     "forms": {
+      "clock_read": [
+       "Time.now",
+       "Date.today",
+       "DateTime.now",
+       "Time.current",
+       "Date.current",
+       "Time.zone.now",
+       "Process.clock_gettime",
+       "Benchmark.measure",
+       "Benchmark.realtime"
+      ],
+      "construction": [
+       "Time.new",
+       "Time.at",
+       "Time.mktime",
+       "Time.utc",
+       "Time.local",
+       "Date.new",
+       "DateTime.new"
+      ],
+      "parsing": [
+       "Time.parse",
+       "Date.parse",
+       "DateTime.parse",
+       "Time.strptime",
+       "Date.strptime",
+       "Time.iso8601",
+       "Time.zone.parse"
+      ],
+      "formatting": [
+       "strftime",
+       "iso8601",
+       "httpdate",
+       "rfc2822",
+       "xmlschema",
+       "to_fs"
+      ],
+      "arithmetic": [
+       "end - start",
+       "next_day",
+       "prev_day",
+       "next_month",
+       "2.days.ago",
+       "1.hour.from_now",
+       "beginning_of_day",
+       "end_of_month"
+      ],
+      "time_zone": [
+       "utc",
+       "getutc",
+       "localtime",
+       "getlocal",
+       "in_time_zone",
+       "Time.find_zone"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.php.net/manual/en/ref.datetime.php",
+      "https://www.php.net/manual/en/class.datetime.php",
+      "https://www.php.net/manual/en/class.datetimeimmutable.php",
+      "https://www.php.net/manual/en/function.hrtime.php",
+      "https://carbon.nesbot.com/guide/getting-started/introduction.html"
+     ],
+     "forms": {
+      "clock_read": [
+       "time",
+       "microtime",
+       "hrtime",
+       "getdate",
+       "new DateTime",
+       "new DateTimeImmutable",
+       "date_create",
+       "Carbon::now",
+       "now"
+      ],
+      "construction": [
+       "mktime",
+       "gmmktime",
+       "new DateInterval",
+       "new DatePeriod",
+       "Carbon::create",
+       "Carbon::createFromTimestamp",
+       "setDate",
+       "checkdate"
+      ],
+      "parsing": [
+       "strtotime",
+       "DateTime::createFromFormat",
+       "DateTimeImmutable::createFromFormat",
+       "date_create_from_format",
+       "date_parse",
+       "date_parse_from_format",
+       "Carbon::parse"
+      ],
+      "formatting": [
+       "date",
+       "gmdate",
+       "idate",
+       "strftime",
+       "->format",
+       "date_format",
+       "diffForHumans"
+      ],
+      "arithmetic": [
+       "->diff",
+       "->add",
+       "->sub",
+       "->modify",
+       "date_diff",
+       "date_add",
+       "date_sub",
+       "addDays",
+       "subDays",
+       "diffInDays"
+      ],
+      "time_zone": [
+       "new DateTimeZone",
+       "setTimezone",
+       "date_default_timezone_set",
+       "date_default_timezone_get",
+       "timezone_open"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/",
+      "https://kotlinlang.org/api/kotlinx-datetime/",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/package-summary.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html"
+     ],
+     "forms": {
+      "clock_read": [
+       "Clock.System.now",
+       "Instant.now",
+       "LocalDate.now",
+       "LocalDateTime.now",
+       "System.currentTimeMillis",
+       "System.nanoTime",
+       "TimeSource.Monotonic.markNow",
+       "elapsedNow",
+       "measureTime",
+       "measureTimedValue",
+       "measureTimeMillis",
+       "measureNanoTime"
+      ],
+      "construction": [
+       "LocalDate.of",
+       "LocalDateTime.of",
+       "LocalDate(...)",
+       "LocalDateTime(...)",
+       "Instant.fromEpochMilliseconds",
+       "Duration.ofSeconds",
+       "5.seconds",
+       "100.milliseconds",
+       "toDuration"
+      ],
+      "parsing": [
+       "LocalDate.parse",
+       "LocalDateTime.parse",
+       "Instant.parse",
+       "Duration.parse",
+       "SimpleDateFormat.parse"
+      ],
+      "formatting": [
+       "DateTimeFormatter.ofPattern",
+       "SimpleDateFormat",
+       "LocalDate.Format",
+       "date.format(formatter)"
+      ],
+      "arithmetic": [
+       "plus",
+       "minus",
+       "plusDays",
+       "daysUntil",
+       "periodUntil",
+       "Duration.between",
+       "ChronoUnit.DAYS.between",
+       "inWholeMilliseconds",
+       "toLong(DurationUnit.SECONDS)"
+      ],
+      "time_zone": [
+       "TimeZone.of",
+       "TimeZone.currentSystemDefault",
+       "toLocalDateTime",
+       "toInstant",
+       "ZoneId.of",
+       "atZone"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.apple.com/documentation/foundation/date",
+      "https://developer.apple.com/documentation/foundation/calendar",
+      "https://developer.apple.com/documentation/foundation/dateformatter",
+      "https://developer.apple.com/documentation/foundation/timezone",
+      "https://developer.apple.com/documentation/swift/continuousclock",
+      "https://developer.apple.com/documentation/dispatch/dispatchtime"
+     ],
+     "forms": {
+      "clock_read": [
+       "Date()",
+       "Date.now",
+       "ContinuousClock().now",
+       "SuspendingClock().now",
+       "clock.measure",
+       "DispatchTime.now",
+       "DispatchWallTime.now",
+       "CFAbsoluteTimeGetCurrent",
+       "mach_absolute_time"
+      ],
+      "construction": [
+       "Date(timeIntervalSince1970:)",
+       "DateComponents",
+       "DateInterval",
+       "calendar.date(from:)",
+       "Duration.seconds"
+      ],
+      "parsing": [
+       "formatter.date(from:)",
+       "try Date(string, strategy:)",
+       "ISO8601DateFormatter().date(from:)"
+      ],
+      "formatting": [
+       "DateFormatter",
+       "ISO8601DateFormatter",
+       "formatter.string(from:)",
+       ".formatted (on a Date)"
+      ],
+      "arithmetic": [
+       "addingTimeInterval",
+       "timeIntervalSince",
+       "timeIntervalSinceNow",
+       "calendar.date(byAdding:)",
+       "calendar.dateComponents(from:to:)",
+       "calendar.isDate",
+       "calendar.startOfDay",
+       "advanced(by:)",
+       "duration(to:)"
+      ],
+      "time_zone": [
+       "TimeZone(identifier:)",
+       "TimeZone(secondsFromGMT:)",
+       "TimeZone.current"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

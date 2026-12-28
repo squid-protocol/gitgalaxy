@@ -268,6 +268,47 @@ COUNTS = [
     ("apex", "Integer v = a ?? b;", 1),
 ]
 
+# #12183: a `?` that only says "may be absent" opens no paths. C# and PHP safe navigation, and PHP nullable types
+# (docs/branch_rule_contract.md, "C# and PHP").
+ABSENCE_COUNTS = [
+    ("csharp", "var city = customer?.Address?.City;", 0),
+    ("csharp", "handler?.Invoke(this, e);", 0),
+    ("csharp", "var total = orders\n    ?.Where(o => o.Open)\n    ?.Sum(o => o.Total);", 0),
+    ("csharp", "var head = rows?[0];", 0),
+    ("csharp", "int? count = null; string? name = Find();", 0),
+    ("csharp", "var city = customer?.City ?? fallback;", 1),
+    ("csharp", "cache ??= new Cache();", 1),
+    ("csharp", "var rate = high ? .5 : 1;", 1),
+    ("csharp", "var v = ok\n    ? left?.Name\n    : right;", 1),
+    ("php", "$country = $session?->account?->country;", 0),
+    ("php", "$user?->save();", 0),
+    ("php", "function f(?string $name, ?int &$n, ?Foo ...$rest) {}", 0),
+    ("php", "function g(?\\App\\Logger $log = null) {}", 0),
+    ("php", "private readonly ?LoggerInterface $logger;", 0),
+    ("php", "public static ?self $instance = null;", 0),
+    ("php", "const ?string NAME = null;", 0),
+    ("php", "function h(): ?string {}", 0),
+    ("php", "public function make() :?static;", 0),
+    ("php", "$f = fn(?array $rows): ?int => null;", 0),
+    ("php", "<?php echo 1; ?>\n<?= $x ?>", 0),
+    ("php", "$v = $ok ? $a : $b;", 1),
+    ("php", "$v = $ok?$a:$b;", 1),
+    ("php", "$v = $ok ?FOO : BAR;", 1),
+    ("php", "$v = $ok ? new Foo($x) : null;", 1),
+    ("php", "$v = $name ?: 'anon';", 1),
+    ("php", "$v = $name ?? 'anon';", 1),
+    ("php", "$this->cache ??= [];", 1),
+    ("php", "$v = $session?->name ?? 'anon';", 1),
+    ("php", "function i(?int $n = null): ?int { return $n > 0 ? $n : null; }", 1),
+]
+
+
+@pytest.mark.parametrize("lang,text,expected", ABSENCE_COUNTS)
+def test_branch_safe_navigation_and_nullable_types_are_not_decisions(lang, text, expected):
+    hits = [m.group(0) for m in _rule(lang).finditer(text)]
+    assert len(hits) == expected, f"{lang}: expected {expected} hits, got {hits!r}"
+
+
 # The typescript mirror: type keywords are not runtime guards (safety side).
 TS_SAFETY_POSITIVES = ["try {", "catch (e) {", "finally {", "x ?? y", "satisfies Config"]
 TS_SAFETY_NEGATIVES = ["function f(x: unknown) {}", "let v: never", "function g(): void {}"]
@@ -285,6 +326,9 @@ PAYLOADS = [
     "? " * 40000 + ">",
     "?" + "\t" * 100000 + "extends",
     "\t" * 50000 + "when",
+    "?A" * 40000,
+    "?" + "A" * 100000,
+    "?A" + " " * 100000 + "$",
 ]
 
 

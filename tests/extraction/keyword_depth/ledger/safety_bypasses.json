@@ -64,7 +64,7 @@
    "total": 27,
    "old_found": 15,
    "old_total": 27,
-   "pr": 0,
+   "pr": 12387,
    "rules_sha": "040dae199c",
    "set_sha256": "c5808c0ac2ee7a88345d680d6bf42eb68950ae8c205b2ac99da37dac9308afe6",
    "note": "V4 slice 3: go, java, rust rules. 0 of 12 lookalikes counted. One look, after the freeze commit; old is the same set on main. After the look the Go reflect UnsafePointer form was fixed and the `recover()` arm narrowed to a deferred function that drops the value (keyword-rosetta control); Java raw types (no ruling) and Rust `as *const T` stay open."

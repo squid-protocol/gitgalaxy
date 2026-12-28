@@ -1,0 +1,1009 @@
+{
+  "path": [
+    "2. Global Ecosystem Summary",
+    "Yield Topology"
+  ],
+  "value": {
+    "Caveats": [
+      "Lock scope from regex is approximate: block-scoped guards (with, defer Unlock, synchronized, C# lock, RAII guards) are tracked as 'scoped', straight-line lock/unlock pairs as 'paired_linear', and branching or unpaired acquisitions as 'unresolved'. Unresolved scopes are conservatively included in critical-section reach rather than silently treated as not under a lock.",
+      "Reach through an 'ambiguous' call site (call_resolver.py vocabulary: unseen, nearest, tie, receiver, overload) is unknown, not absent. Yield-free regions containing ambiguous call sites are flagged as 'ambiguous' rather than clean."
+    ],
+    "Counts": {
+      "ambiguous_call_sites_total": 11969,
+      "critical_section_hazard_count": 10,
+      "in_critical_section_functions": 286,
+      "in_critical_section_scoped": 68,
+      "in_critical_section_unresolved_only": 218,
+      "interruptible_functions": 13563,
+      "lock_holder_functions": 167,
+      "lock_holders_by_confidence": {
+        "non_acquiring_excluded": 533,
+        "paired_linear": 63,
+        "scoped": 56,
+        "unresolved": 48
+      },
+      "surrender_by_kind": {
+        "concurrency": 1964,
+        "io": 2674,
+        "lazy_evaluation": 192,
+        "sync_locks": 167,
+        "thread_sleeps": 161
+      },
+      "surrender_site_functions": 4800,
+      "total_functions": 61767,
+      "work_budget_exhausted": false,
+      "yield_free_ambiguous_regions": 6954,
+      "yield_free_clean_regions": 29595,
+      "yield_free_functions": 48204,
+      "yield_free_region_count": 36549
+    },
+    "Critical-Section Hazards": [
+      {
+        "confidence": "scoped",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 0,
+        "lock_holder": {
+          "name": "triggerNVDAExit",
+          "path": "cpp/NVDA/core.py",
+          "start_line": 470
+        },
+        "mechanism": "with_guard",
+        "target": {
+          "name": "triggerNVDAExit",
+          "path": "cpp/NVDA/core.py",
+          "start_line": 470
+        }
+      },
+      {
+        "confidence": "scoped",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 0,
+        "lock_holder": {
+          "name": "ServeHTTP",
+          "path": "go/core/server.go",
+          "start_line": 3942
+        },
+        "mechanism": "defer_unlock",
+        "target": {
+          "name": "ServeHTTP",
+          "path": "go/core/server.go",
+          "start_line": 3942
+        }
+      },
+      {
+        "confidence": "scoped",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 1,
+        "lock_holder": {
+          "name": "read_all",
+          "path": "embedded_python/meow_turtle/sensors.py",
+          "start_line": 450
+        },
+        "mechanism": "with_guard",
+        "target": {
+          "name": "setup",
+          "path": "embedded_python/meow_turtle/sensors.py",
+          "start_line": 236
+        }
+      },
+      {
+        "confidence": "scoped",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 1,
+        "lock_holder": {
+          "name": "Hijack",
+          "path": "go/core/server.go",
+          "start_line": 2226
+        },
+        "mechanism": "defer_unlock",
+        "target": {
+          "name": "hijackLocked",
+          "path": "go/core/server.go",
+          "start_line": 318
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "sleep"
+        ],
+        "hop_depth": 0,
+        "lock_holder": {
+          "name": "Shutdown",
+          "path": "go/core/server.go",
+          "start_line": 3187
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
+          "name": "Shutdown",
+          "path": "go/core/server.go",
+          "start_line": 3187
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 0,
+        "lock_holder": {
+          "name": "DetectAiCapabilitiesAsync",
+          "path": "cpp/powertoys/main.cpp",
+          "start_line": 86
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
+          "name": "DetectAiCapabilitiesAsync",
+          "path": "cpp/powertoys/main.cpp",
+          "start_line": 86
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 0,
+        "lock_holder": {
+          "name": "updateCObject",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 6114
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
+          "name": "updateCObject",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 6114
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 0,
+        "lock_holder": {
+          "name": "serve",
+          "path": "zig/zig/main.zig",
+          "start_line": 4068
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
+          "name": "serve",
+          "path": "zig/zig/main.zig",
+          "start_line": 4068
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 1,
+        "lock_holder": {
+          "name": "updateWin32Resource",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 6426
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
+          "name": "spawnZigRc",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 6667
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 1,
+        "lock_holder": {
+          "name": "serve",
+          "path": "zig/zig/main.zig",
+          "start_line": 4068
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
+          "name": "runOrTestHotSwap",
+          "path": "zig/zig/main.zig",
+          "start_line": 4431
+        }
+      }
+    ],
+    "Deepest Interruptible Subtrees": [
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 23,
+        "is_direct_surrender": false,
+        "name": "ABCLOAD",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 1731
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 23,
+        "is_direct_surrender": false,
+        "name": "ABLOAD",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 1788
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 23,
+        "is_direct_surrender": false,
+        "name": "BLOAD",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 1823
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 23,
+        "is_direct_surrender": false,
+        "name": "CLOAD",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 1837
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 23,
+        "is_direct_surrender": false,
+        "name": "ALOAD",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 1812
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 23,
+        "is_direct_surrender": false,
+        "name": "MONITOR",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2327
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 22,
+        "is_direct_surrender": false,
+        "name": "PUTCOM",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 1930
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 22,
+        "is_direct_surrender": true,
+        "name": "MONIT2",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2340
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 22,
+        "is_direct_surrender": false,
+        "name": "CHARIN",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 407
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 21,
+        "is_direct_surrender": false,
+        "name": "CHARIN2",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 418
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 21,
+        "is_direct_surrender": false,
+        "name": "PUTNORM",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 1969
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 21,
+        "is_direct_surrender": true,
+        "name": "MONREQ",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2367
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "hasContextSensitiveYieldExpression",
+          "path": "typescript/typescript_compiler/checker.ts",
+          "start_line": 21234,
+          "surrender_kinds": [
+            "lazy_evaluation"
+          ]
+        },
+        "depth": 21,
+        "is_direct_surrender": false,
+        "name": "symbolToDeclarations",
+        "path": "typescript/typescript_compiler/checker.ts",
+        "start_line": 6555
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "WRT-LN",
+          "path": "cobol/che-che4z_nist_ccvs85/NC2434.2.cbl",
+          "start_line": 334,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 21,
+        "is_direct_surrender": false,
+        "name": "BUILD-LEVEL-3",
+        "path": "cobol/che-che4z_nist_ccvs85/NC2434.2.cbl",
+        "start_line": 383
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "HMSIN",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2191
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": true,
+        "name": "MONDO",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2391
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "OPTDEGIN",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2112
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "PUTDECSF",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2007
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "ARTHINSF",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2096
+      },
+      {
+        "ambiguous_outgoing_calls": 0,
+        "anchor_site": {
+          "name": "PRIOENT",
+          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
+          "start_line": 61,
+          "surrender_kinds": [
+            "io"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": false,
+        "name": "DPINSF2",
+        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+        "start_line": 2150
+      }
+    ],
+    "Largest Yield-Free Regions": [
+      {
+        "ambiguous_call_sites": 14,
+        "dispatch_status": "ambiguous",
+        "max_depth": 8,
+        "root_site": {
+          "name": "pipelineEmitWithHint",
+          "path": "typescript/typescript_compiler/emitter.ts",
+          "start_line": 1540
+        },
+        "subtree_size": 302
+      },
+      {
+        "ambiguous_call_sites": 15,
+        "dispatch_status": "ambiguous",
+        "max_depth": 16,
+        "root_site": {
+          "name": "doJSDocScan",
+          "path": "typescript/typescript_compiler/parser.ts",
+          "start_line": 8915
+        },
+        "subtree_size": 266
+      },
+      {
+        "ambiguous_call_sites": 6,
+        "dispatch_status": "ambiguous",
+        "max_depth": 10,
+        "root_site": {
+          "name": "type_new",
+          "path": "c/cpython/typeobject.c",
+          "start_line": 5043
+        },
+        "subtree_size": 266
+      },
+      {
+        "ambiguous_call_sites": 10,
+        "dispatch_status": "ambiguous",
+        "max_depth": 18,
+        "root_site": {
+          "name": "parsePostfixTypeOrHigher",
+          "path": "typescript/typescript_compiler/parser.ts",
+          "start_line": 4716
+        },
+        "subtree_size": 225
+      },
+      {
+        "ambiguous_call_sites": 12,
+        "dispatch_status": "ambiguous",
+        "max_depth": 16,
+        "root_site": {
+          "name": "parseClassElement",
+          "path": "typescript/typescript_compiler/parser.ts",
+          "start_line": 8068
+        },
+        "subtree_size": 219
+      },
+      {
+        "ambiguous_call_sites": 0,
+        "dispatch_status": "clean",
+        "max_depth": 7,
+        "root_site": {
+          "name": "scheme_init_fun",
+          "path": "scheme/racket/fun.c",
+          "start_line": 200
+        },
+        "subtree_size": 213
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 19,
+        "root_site": {
+          "name": "dictviews_xor",
+          "path": "c/cpython/dictobject.c",
+          "start_line": 6700
+        },
+        "subtree_size": 210
+      },
+      {
+        "ambiguous_call_sites": 11,
+        "dispatch_status": "ambiguous",
+        "max_depth": 14,
+        "root_site": {
+          "name": "parseTypeMember",
+          "path": "typescript/typescript_compiler/parser.ts",
+          "start_line": 4330
+        },
+        "subtree_size": 210
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 15,
+        "root_site": {
+          "name": "PyType_FromModuleAndSpec",
+          "path": "c/cpython/typeobject.c",
+          "start_line": 5705
+        },
+        "subtree_size": 208
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 15,
+        "root_site": {
+          "name": "PyType_FromSpecWithBases",
+          "path": "c/cpython/typeobject.c",
+          "start_line": 5711
+        },
+        "subtree_size": 208
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 15,
+        "root_site": {
+          "name": "PyType_FromSpec",
+          "path": "c/cpython/typeobject.c",
+          "start_line": 5717
+        },
+        "subtree_size": 208
+      },
+      {
+        "ambiguous_call_sites": 11,
+        "dispatch_status": "ambiguous",
+        "max_depth": 12,
+        "root_site": {
+          "name": "parseObjectLiteralElement",
+          "path": "typescript/typescript_compiler/parser.ts",
+          "start_line": 6699
+        },
+        "subtree_size": 207
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 11,
+        "root_site": {
+          "name": "object___dir___impl",
+          "path": "c/cpython/typeobject.c",
+          "start_line": 8320
+        },
+        "subtree_size": 207
+      },
+      {
+        "ambiguous_call_sites": 92,
+        "dispatch_status": "ambiguous",
+        "max_depth": 8,
+        "root_site": {
+          "name": "parseFile",
+          "path": "typescript/assemblyscript/parser.ts",
+          "start_line": 132
+        },
+        "subtree_size": 205
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 20,
+        "root_site": {
+          "name": "PyObject_Dir",
+          "path": "c/cpython/object.c",
+          "start_line": 2264
+        },
+        "subtree_size": 203
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 14,
+        "root_site": {
+          "name": "frozendict_or",
+          "path": "c/cpython/dictobject.c",
+          "start_line": 5043
+        },
+        "subtree_size": 203
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 13,
+        "root_site": {
+          "name": "type_set_bases",
+          "path": "c/cpython/typeobject.c",
+          "start_line": 2022
+        },
+        "subtree_size": 203
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 18,
+        "root_site": {
+          "name": "dict_copy_impl",
+          "path": "c/cpython/dictobject.c",
+          "start_line": 4293
+        },
+        "subtree_size": 202
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "dispatch_status": "ambiguous",
+        "max_depth": 18,
+        "root_site": {
+          "name": "frozendict_copy_impl",
+          "path": "c/cpython/dictobject.c",
+          "start_line": 8286
+        },
+        "subtree_size": 202
+      },
+      {
+        "ambiguous_call_sites": 10,
+        "dispatch_status": "ambiguous",
+        "max_depth": 14,
+        "root_site": {
+          "name": "parseJsxAttribute",
+          "path": "typescript/typescript_compiler/parser.ts",
+          "start_line": 6294
+        },
+        "subtree_size": 201
+      }
+    ],
+    "Widest Critical-Section Reaches": [
+      {
+        "ambiguous_call_sites": 23,
+        "anchor_site": {
+          "name": "updateCObject",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 6114
+        },
+        "confidence": "unresolved",
+        "max_depth": 6,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 42
+      },
+      {
+        "ambiguous_call_sites": 19,
+        "anchor_site": {
+          "name": "Read",
+          "path": "go/core/server.go",
+          "start_line": 964
+        },
+        "confidence": "unresolved",
+        "max_depth": 10,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 41
+      },
+      {
+        "ambiguous_call_sites": 21,
+        "anchor_site": {
+          "name": "writeHeader",
+          "path": "go/core/server.go",
+          "start_line": 1283
+        },
+        "confidence": "unresolved",
+        "max_depth": 8,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 41
+      },
+      {
+        "ambiguous_call_sites": 22,
+        "anchor_site": {
+          "name": "getproperty",
+          "path": "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+          "start_line": 298
+        },
+        "confidence": "unresolved",
+        "max_depth": 10,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 33
+      },
+      {
+        "ambiguous_call_sites": 2,
+        "anchor_site": {
+          "name": "run",
+          "path": "python/twisted/defer.py",
+          "start_line": 2167
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 28
+      },
+      {
+        "ambiguous_call_sites": 19,
+        "anchor_site": {
+          "name": "update",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 2860
+        },
+        "confidence": "unresolved",
+        "max_depth": 4,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 22
+      },
+      {
+        "ambiguous_call_sites": 12,
+        "anchor_site": {
+          "name": "serve",
+          "path": "zig/zig/main.zig",
+          "start_line": 4068
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 20
+      },
+      {
+        "ambiguous_call_sites": 14,
+        "anchor_site": {
+          "name": "Relist",
+          "path": "go/kubernetes/generic.go",
+          "start_line": 234
+        },
+        "confidence": "scoped",
+        "max_depth": 3,
+        "mechanism": "defer_unlock",
+        "reach_count": 18
+      },
+      {
+        "ambiguous_call_sites": 10,
+        "anchor_site": {
+          "name": "zirErrorFromInt",
+          "path": "zig/zig/Sema.zig",
+          "start_line": 8254
+        },
+        "confidence": "unresolved",
+        "max_depth": 6,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 16
+      },
+      {
+        "ambiguous_call_sites": 8,
+        "anchor_site": {
+          "name": "performAllTheWork",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 4557
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 14
+      },
+      {
+        "ambiguous_call_sites": 5,
+        "anchor_site": {
+          "name": "ServeHTTP",
+          "path": "go/core/server.go",
+          "start_line": 3942
+        },
+        "confidence": "scoped",
+        "max_depth": 5,
+        "mechanism": "defer_unlock",
+        "reach_count": 13
+      },
+      {
+        "ambiguous_call_sites": 19,
+        "anchor_site": {
+          "name": "getOrPutTrailingString",
+          "path": "zig/zig/InternPool.zig",
+          "start_line": 11825
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 13
+      },
+      {
+        "ambiguous_call_sites": 8,
+        "anchor_site": {
+          "name": "updateWin32Resource",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 6426
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 11
+      },
+      {
+        "ambiguous_call_sites": 19,
+        "anchor_site": {
+          "name": "syncProxyRules",
+          "path": "go/kubernetes/proxier.go",
+          "start_line": 674
+        },
+        "confidence": "scoped",
+        "max_depth": 2,
+        "mechanism": "defer_unlock",
+        "reach_count": 10
+      },
+      {
+        "ambiguous_call_sites": 8,
+        "anchor_site": {
+          "name": "Hijack",
+          "path": "go/core/server.go",
+          "start_line": 2226
+        },
+        "confidence": "scoped",
+        "max_depth": 3,
+        "mechanism": "defer_unlock",
+        "reach_count": 9
+      },
+      {
+        "ambiguous_call_sites": 17,
+        "anchor_site": {
+          "name": "trackZir",
+          "path": "zig/zig/InternPool.zig",
+          "start_line": 214
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 9
+      },
+      {
+        "ambiguous_call_sites": 9,
+        "anchor_site": {
+          "name": "List",
+          "path": "zig/zig/InternPool.zig",
+          "start_line": 1139
+        },
+        "confidence": "unresolved",
+        "max_depth": 4,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 7
+      },
+      {
+        "ambiguous_call_sites": 0,
+        "anchor_site": {
+          "name": "waitForConnectionSlot",
+          "path": "scala/kafka/SocketServer.scala",
+          "start_line": 1442
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 7
+      },
+      {
+        "ambiguous_call_sites": 13,
+        "anchor_site": {
+          "name": "getErrorValue",
+          "path": "zig/zig/InternPool.zig",
+          "start_line": 12807
+        },
+        "confidence": "unresolved",
+        "max_depth": 3,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 6
+      },
+      {
+        "ambiguous_call_sites": 6,
+        "anchor_site": {
+          "name": "Read",
+          "path": "go/core/server.go",
+          "start_line": 804
+        },
+        "confidence": "unresolved",
+        "max_depth": 2,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 6
+      }
+    ]
+  }
+}

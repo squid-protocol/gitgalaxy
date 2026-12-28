@@ -60,13 +60,47 @@ def test_a_runtime_class_call_does_not_keep_a_method_alive():
 
 
 def test_the_port_settles_only_what_its_text_shows():
-    assert sa.port_fact(PORT, {"line": 22, "before": "int z = 3;"})["result"] == "no-entry-path"
+    assert sa.port_fact(PORT, {"line": 23, "before": "int z = 3;"})["result"] == "no-entry-path"
     assert sa.port_fact(PORT, {"line": 17, "before": "int y = 2;"}) is None
     unused = "    private static final byte[] IMAGE_UNUSED = new byte[2];"
     assert sa.port_fact(PORT, {"line": 3, "before": unused})["result"] == "constant-unused"
     used = "    private static final byte[] IMAGE_USED = new byte[1];"
     assert sa.port_fact(PORT, {"line": 2, "before": used}) is None
-    assert set(sa.port_fact(PORT, {"line": 22, "before": ""})) == {"result", "fact"}
+
+
+@pytest.mark.parametrize("line, before", [
+    (22, "int z = 3;"),  # the port moved the line down
+    (24, "int z = 3;"),  # and up
+    (23, "int z = 4;"),  # edited in place
+    (0, "}"),
+    (99, "int z = 3;"),
+    (23, ""),
+])  # fmt: skip
+def test_a_moved_port_line_settles_nothing_11660(line, before):
+    assert sa.port_fact(PORT, {"line": line, "before": before}) is None
+
+
+def test_indentation_alone_does_not_move_a_line_11660():
+    assert sa.port_fact(PORT, {"line": 23, "before": "\t  int z = 3;  "})["result"] == "no-entry-path"
+
+
+def test_settle_skips_a_survivor_whose_own_line_moved_onto_an_identical_one_11660(tmp_path, monkeypatch):
+    text = "public class X {\n    void a() {\n        x = 1;\n        x = 1;\n    }\n}\n"
+    port = tmp_path / "det" / "c1" / "port"
+    port.mkdir(parents=True)
+    (port / "A.java").write_text(text, encoding="utf-8")
+    (tmp_path / "c1").mkdir()
+    (tmp_path / "c1" / "case.json").write_text('{"kind": "cics"}', encoding="utf-8")
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path)
+    monkeypatch.setattr(sa, "det_port", lambda c, w: port)
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {})
+    monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: {"result": "inert-image", "fact": "f"})
+    own = {line: mid for mid, line in sa.moved_lines("A.java", text).items() if line in (3, 4)}
+    survivors = [
+        {"id": own[3], "file": "A.java", "line": 3, "before": "x = 1;"},
+        {"id": own[4], "file": "A.java", "line": 3, "before": "x = 1;"},  # its line is 4 now: 3 is its twin
+    ]
+    assert list(sa.settle("c1", tmp_path, survivors)[0]) == [own[3]]
 
 
 @pytest.mark.parametrize("reason", [
@@ -637,6 +671,40 @@ def test_a_binary_declaration_is_not_settled_when_written_aliased_nonzero_or_out
     assert _zero_fact(alias, after) is None
     assert _zero_fact(_ZERO.replace("IMGB64", base64.b64encode(b"\x00\x00\x00\x01").decode()), after) is None
     assert _zero_fact(_ZERO, _DECL.replace("s_RC, 0, 4", "s_RC, 3, 4")) is None  # a window past the 4 bytes
+
+
+_AT = "Cobol.moveFigurative(Figurative.ZEROS, Field.{kind}(s.storage(), s.offset() + {at}, 4, 0, true), CS);"
+
+
+def _offset_fact(before, after):
+    return sa.port_fact(
+        f"class S {{\n    void p() {{\n        {before}\n    }}\n}}\n", {"line": 3, "before": before, "after": after}
+    )
+
+
+@pytest.mark.parametrize("kind", ["packed", "binary", "zoned"])
+def test_a_zero_offset_turned_into_minus_zero_is_settled(kind):
+    before = _AT.format(kind=kind, at=0)
+    assert _offset_fact(before, before.replace("+ 0,", "- 0,"))["result"] == "zero-offset"
+    two = "Cobol.move(a.offset() + 0, b.offset() + 0);"
+    assert _offset_fact(two, "Cobol.move(a.offset() + 0, b.offset() - 0);")["result"] == "zero-offset"
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("f(s.offset() + 1, 4);", "f(s.offset() - 1, 4);"),
+        ("f(s.offset() + 10, 4);", "f(s.offset() - 10, 4);"),
+        ("f(s.offset() + 0x1F, 4);", "f(s.offset() - 0x1F, 4);"),
+        ("f(s.offset() + 0, 4);", "f(s.offset() + 1, 4);"),
+        ("f(s.offset() + 0, 4);", "f(s.offset() - 0, 5);"),
+        ("f(a.offset() + 0, b.offset() + 0);", "f(a.offset() - 0, b.offset() - 0);"),
+        ("f(total + 0, 4);", "f(total - 0, 4);"),
+        ('f("A" + 0, 4);', 'f("A" - 0, 4);'),
+    ],
+)
+def test_any_other_change_of_an_addition_is_not_a_zero_offset(before, after):
+    assert _offset_fact(before, after) is None
 
 
 _FLOW = """\
@@ -2750,3 +2818,43 @@ def test_commarea_names_takes_a_table_field_and_each_occurrence_11193(monkeypatc
     monkeypatch.setattr(st, "eq_cics", lambda: types.SimpleNamespace(commarea_fields=fields))
     names = st.commarea_names({"kind": "cics", "commarea": {"segments": []}}, tmp_path)
     assert names == {"ID", "KEY", "KEY(1)", "KEY(2)"}
+
+
+_STANDALONE = (
+    "class Epsx {\n"
+    "    public int runProgram() {\n"
+    "        initialState();\n"
+    "        perform(0, 4);\n"
+    "        return 0;\n"
+    "    }\n"
+    "    public int handleCall(Dto epspdata) {\n"
+    "        initialState();\n"
+    "        perform(0, 4);\n"
+    "        return 0;\n"
+    "    }\n"
+    "}\n"
+)
+
+
+def _standalone(text=_STANDALONE, line=4, before="        perform(0, 4);", after="        perform(1, 4);", kind="call"):
+    return (sa.port_fact(text, {"line": line, "before": before, "after": after}, kind) or {}).get("result")
+
+
+def test_standalone_entry_of_a_called_program_with_using_has_no_run_11664():
+    assert _standalone() == "standalone-entry"  # changed range start
+    assert _standalone(after="        /* deleted */") == "standalone-entry"
+    assert _standalone(line=3, before="        initialState();", after="        /* deleted */") == "standalone-entry"
+    assert "standalone-entry" in sa.dm.ATTACK_SETTLED
+    assert "standalone-entry" in sa._UNREACHABLE_RESULTS
+
+
+def test_standalone_entry_is_not_settled_on_any_doubt_11664():
+    assert _standalone(line=9) != "standalone-entry"  # the same statement in handleCall
+    assert _standalone(_STANDALONE.replace("handleCall(Dto epspdata)", "handleCall()")) != "standalone-entry"
+    assert _standalone(_STANDALONE.replace("handleCall(", "other(")) != "standalone-entry"
+    called = _STANDALONE.replace(
+        "    public int handleCall", "    void go() {\n        runProgram();\n    }\n    public int handleCall"
+    )
+    assert _standalone(called) != "standalone-entry"
+    for kind in ("batch", "cics", None):
+        assert _standalone(kind=kind) != "standalone-entry"

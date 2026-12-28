@@ -84,6 +84,17 @@ _PRAGMAS = (
 _RAW_PRAGMA = r"|#(?:[^\n]*?[ \t]#)??[ \t]*(?P<hit>" + "|".join(_PRAGMAS) + r")[^\n]*"
 _RAW_COMMENT = r"|#[^\n]*"
 
+# #12190: opt-outs written as calls or decorators, shared with embedded_python: a swallowing context manager, checking
+# switched off, a warning silenced, and a reinterpretation of memory (`from_address` / `from_buffer`, `.cast`).
+_PY_OPT_OUTS = (
+    r"|\bcontextlib\.suppress[ \t]*\(|(?<![.\w])(?<!def )suppress[ \t]*\("
+    r"|@(?:typing(?:_extensions)?\.)?no_type_check\b"
+    r"|\bctypes\.cast[ \t]*\(|\bmemoryview[ \t]*\([^()\n]{0,80}\)[ \t]*\.cast[ \t]*\("
+    r"|\.from_(?:address|buffer)[ \t]*\("
+    r"|\bwarnings\.(?:filterwarnings|simplefilter)[ \t]*\([ \t\n]{0,40}(?:action[ \t]*=[ \t]*)?[\"']ignore[\"']"
+)
+_PY_RAW_SUPPRESSIONS = _RAW_STRINGS + _RAW_PRAGMA + _RAW_COMMENT
+
 _PY_CONCURRENCY = (
     # #12170: the site that starts, schedules or awaits work, not the module's name (`import asyncio`, `x: asyncio.Task`)
     r"\b(?:async|await)\b"
@@ -111,7 +122,7 @@ DEFINITION: dict[str, Any] = {
     },
     # #9607: a lint or type-checker suppression is a comment in Python, blanked before the code-stream rules run, so
     # `safety_bypasses` also counts these pragmas on the raw text.
-    "raw_directive_rules": {"safety_bypasses": re.compile(_RAW_STRINGS + _RAW_PRAGMA + _RAW_COMMENT)},
+    "raw_directive_rules": {"safety_bypasses": re.compile(_PY_RAW_SUPPRESSIONS)},
     # COMPREHENSIVE SURFACE AREA: Standard modern suffixes, legacy formats, typed stubs, Cython, and build-tooling dialects.
     "extensions": [
         ".py",
@@ -364,7 +375,11 @@ DEFINITION: dict[str, Any] = {
         # #8010: `pass` counts only as a swallowed exception (`except ...: pass`, one site); a bare
         # `pass` (empty body) is a structural keyword, not a bypass.
         "safety_bypasses": re.compile(
-            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|(?<![.\w])(?:typing\s*\.\s*)?Any\b(?![ \t]*(?:=(?!=)|[-+*/%]))|:[ \t]*(?:typing\s*\.\s*)?Any\b|(?<![.\w])(?:typing\s*\.\s*)?cast[ \t]*\(|=\s*\[\s*\]|=[ \t]*\{\s*\}",
+            # A blanket handler: bare `except:`, `except Exception`, or a tuple holding it. A typed tuple is `safety`'s.
+            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\*?\s*:|except\s+(?:Base)?Exception"
+            r"|except\*?\s*\((?:\s*[\w.]{1,80}\s*,){0,12}\s*(?:Base)?Exception\s*[,)]"
+            r"|from\s+[\w.]+\s+import\s+\*|(?<![.\w])(?:typing\s*\.\s*)?Any\b(?![ \t]*(?:=(?!=)|[-+*/%]))"
+            r"|:[ \t]*(?:typing\s*\.\s*)?Any\b|(?<![.\w])(?:typing\s*\.\s*)?cast[ \t]*\(" + _PY_OPT_OUTS,
             re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)
@@ -668,7 +683,9 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"\b(?:raise|sys\.exit|os\._exit)\b|(?<!def )\b(?:quit|exit|abort)(?=\s*\()"
             # #10894 (2026-12-11 ruling): `pytest.fail(...)` stops the running test unconditionally
-            r"|\bpytest\.fail\b"
+            # #12185: `pytest.exit` ends the session, unittest's `self.fail(..)` the test, and `assert_never(..)` marks
+            # an unreachable path. Open: `signal.raise_signal`, an imported bare `fail`.
+            r"|\bpytest\.(?:fail|exit)\b|\bself\.fail(?=[ \t]*\()|(?<!def )\bassert_never(?=[ \t]*\()"
         ),  # #9594: `def exit(` declares
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9592: timed waits (`ev.wait(timeout=2)`, `ev.wait(2.0)`, `t.join(timeout=1)`, `wait_for(.., timeout=)`),

@@ -5095,6 +5095,30 @@ class GalaxyIR:
         return None
 
     @staticmethod
+    def _unqualified_dds(call: EngineJobFlow, rows: list, inner: list) -> list:
+        """#10086: `rows` with each DUMMY / SYSOUT DD coded on `call` without a procstepname re-pointed at the step it
+        belongs to. JCL Reference, "Adding an OUTPUT JCL or DD statement": the step named by the previous DD / OUTPUT
+        statement that named one, else the procedure's first step. A qualifier spelled like the calling step reads as
+        unqualified unless the procedure has a step of that name (job_flow rows do not keep the difference)."""
+        if not inner:
+            return rows
+        names = {(s.step_name or "").upper() for s in inner}
+        scope, caller = (call.in_proc or "").upper(), (call.step_name or "").upper()
+        step, mine, out = inner[0].step_name, False, []
+        for r in rows:
+            if (r.in_proc or "").upper() == scope:
+                if r.kind == "STEP":
+                    mine = r is call
+                elif mine:
+                    qualifier = (r.step_name or "").upper()
+                    if qualifier in names or (r.dd_name and qualifier != caller):
+                        step = r.step_name
+                    elif r.dd_name and r.kind in ("DUMMY", "SYSOUT"):
+                        r = dataclasses.replace(r, step_name=step)
+            out.append(r)
+        return out
+
+    @staticmethod
     def _override_refusal(call: EngineJobFlow, rows: list, proc_rows: list, inner: list) -> str | None:
         """#4891: why `job_dds` cannot carry a DD statement coded after the EXEC of a procedure: one naming no
         dataset (in-stream, DISP only; not DUMMY, NULLFILE or SYSOUT, which `job_dds` carries as the DD's replacement, #10086) over a
@@ -5106,6 +5130,7 @@ class GalaxyIR:
             return None
         if proc_rows is rows and not call.in_proc and inner[0].line > call.line:
             return f"calls procedure {call.proc} before the in-stream PROC statement that defines it"
+        rows = GalaxyIR._unqualified_dds(call, rows, inner)
         names = [(s.step_name or "").upper() for s in inner]
         scope = (call.in_proc or "").upper()  # the job's statements, or the calling procedure's
         bound: dict[str, set] = {}
@@ -5181,6 +5206,7 @@ class GalaxyIR:
                 return f"nests procedures and {exec_row.proc} holds a SET statement: not answered"
             if why := self._override_refusal(exec_row, scope_rows, proc_rows, inner):
                 return why
+            scope_rows = self._unqualified_dds(exec_row, scope_rows, inner)
             over: list = []  # the DD statements coded after this EXEC, in-stream data included
             aimed: list = []  # its qualified DD * / DATA statements: only their target step is checked
             mine = False
@@ -5358,8 +5384,8 @@ class GalaxyIR:
 
     def job_sysin(self) -> list:
         """The in-stream control decks of each job step (#4268): per JOB card (#10008, `job_index`), one row per
-        `DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL or DFSPARM (a DFSORT / utility step's control
-        statements, core/job_flow.py), with `file`, `job`, `step` (the job step the DD follows), `ordinal`,
+        in-stream DD core/job_flow.py keeps as an INSTREAM row (control decks such as SYSIN, and a step's data DDs,
+        #10086; `jcl_dataflow` / the forge tell them apart by DD name), with `file`, `job`, `step` (the job step the DD follows), `ordinal`,
         `program` (EXEC PGM=, None for a PROC call), `proc_step` (the procedure step of a `//PROCSTEP.SYSIN`
         override, else None), `dd`, `line`, `body` (as written) and `lines`. A deck inside a PROC definition (#4890)
         is listed under the job step that calls the procedure, with `proc_step` the procedure step it follows and
@@ -5580,7 +5606,9 @@ class GalaxyIR:
                         if pf is None:
                             continue
                         theirs = by_step(rows if pf is f else pf.job_flow, inner[0].in_proc if inner else st.proc)
-                        over = mine.get(id(st), [])  # #8886: `//PROCSTEP.DD` after the EXEC overrides the proc's DD
+                        over = by_step(self._unqualified_dds(st, rows, inner), None).get(
+                            id(st), []
+                        )  # #8886: `//PROCSTEP.DD` after the EXEC overrides the proc's DD
                         values = self._call_symbols(st, rows, rows if pf is f else pf.job_flow, inner)
                         for ps in inner:
                             mine_ps = [r for r in over if (r.step_name or "").upper() == (ps.step_name or "").upper()]

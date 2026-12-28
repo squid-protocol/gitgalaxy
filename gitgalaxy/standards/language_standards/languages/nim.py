@@ -48,7 +48,9 @@ DEFINITION: dict[str, Any] = {
     + "|"
     + r"#[^\n]*"
     + "|"
-    + r'(?!"\.\.?"/)"(?:[^"\\\n]|\\.){0,20000}"',
+    + r'(?!"\.\.?"/)"(?:[^"\\\n]|\\.){0,20000}"'
+    # #10715: `open` is an escaped quote outside a literal: it never opens one, so an unclosed quote is read once.
+    + r'|(?P<open>\\")',
     "import_name_quote": '"',
     # #10704: `import "util"` names its module in a one-line string, so only a multi-line literal and a `#` comment are
     # blanked (the one-line strings stay for quote parity); an import keyword inside one never starts a line.

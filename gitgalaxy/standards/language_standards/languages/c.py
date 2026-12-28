@@ -84,6 +84,29 @@ _C_CONVERSIONS = (
 _C_CONVERSION_GUARD = (
     r"(?:(?<![\w.])(?<!->)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
 )
+# #12190 safety_bypasses, shared with cpp. A pointer cast: qualifiers, one type name, stars, then an operand (so a
+# prototype `f(char *);` is not one, and `sizeof(T *)` is left out).
+_C_POINTER_CAST = (
+    r"(?<!sizeof)(?<!sizeof )\((?:(?:const|volatile|struct|union|enum|unsigned|signed|long|short)[ \t]++){0,4}"
+    + _C_ID
+    + r"(?:[ \t]++(?:const|volatile))?+[ \t]*+\*{1,3}+(?:[ \t]*+(?:const|volatile|restrict))?+[ \t]*+\)"
+    + r"(?=\s{0,80}+["
+    + ID_CONTINUE
+    + r"&*(\"])"
+)
+# A warning switched off, or a sanitizer switched off.
+_C_CHECK_OFF = (
+    r"(?m:^)[ \t]*+#[ \t]*+pragma[ \t]++(?:(?:GCC|clang)[ \t]++diagnostic[ \t]++ignored\b"
+    r"|warning[ \t]*+(?:\([ \t]*+)?(?:disable|suppress)\b)"
+    r"|__attribute__[ \t]*+\(\([ \t]*+(?:__)?no_sanitize\w*|\[\[(?:clang|gnu)::no_sanitize\w*"
+)
+# The suppressions that live in a comment or a `_Pragma` string, read from the raw text; strings are stepped over.
+_C_RAW_SUPPRESSIONS = (
+    r"(?P<hit>(?://|/\*)[ \t]*+(?:NOLINT(?:NEXTLINE|BEGIN)?\b|cppcheck-suppress\b)"
+    r"|\b_Pragma[ \t]*+\([ \t]*+\"(?:GCC|clang)[ \t]++diagnostic[ \t]++ignored)[^\n]*"
+    r"|\"(?:\\(?s:.)|[^\"\\\n])*+\"?|'(?:\\(?s:.)|[^'\\\n])*+'?|/\*(?s:.*?)(?:\*/|\Z)|//[^\n]*"
+)
+
 _C_ATTR = r"(?:[ \t\n]+__attribute__[ \t]*\((?:[^)(]|\([^)(]*\))*\)){0,3}"
 
 
@@ -104,6 +127,22 @@ _C_RELEASE_CALLS = (
 
 # #12170: lock / unlock / wait / signal / atomic calls, in call form. Creating or destroying a lock (`pthread_mutex_init`) and a lock
 # type are not sites (owner ruling 2026-12-26). Shared with C++ and Swift.
+# #12185: C's other ending calls, shared with C++ (which adds its own). Call form only; a member call is not the libc one.
+# `err(3)` needs an exit-status first argument, so a logging helper `err(dev, "...")` and a declaration `err(int code, ..)`
+# are not sites. `panic` needs a literal format (Lua's `static int panic(lua_State *L)` declares). `raise` counts only for
+# a signal whose default action ends the process. Open: `assert(0)`, `error(status, ..)`, `kill(getpid(), ..)`,
+# `err(rc, ..)`, `panic(msg)`.
+_C_FATAL_CALLS = (
+    r"(?<![.>\w])(?<!define )(?<!void )(?:"
+    r"err[ \t]*\([ \t]*(?:\d{1,4}|EXIT_(?:FAILURE|SUCCESS)|EX_[A-Z]{1,16}|eval|exit_?(?:code|status))[ \t]*,"
+    r"|(?:errx|verr|verrx)[ \t]*\((?![ \t]*(?:int|const)\b)"
+    r"|raise[ \t]*\([ \t]*SIG(?:ABRT|KILL|TERM|SEGV|ILL|FPE|BUS|QUIT)\b"
+    r"|(?:unreachable|g_assert_not_reached|__builtin_(?:trap|abort|unreachable)|BUG)[ \t]*\([ \t]*\)"
+    r"|g_error[ \t]*\((?![ \t]*(?:const|void|gchar)\b)"
+    r"|panic[ \t]*\([ \t]*\""
+    r")"
+)
+
 _C_SYNC_CALLS = (
     r"(?:(?<![\w*][ \t])(?<![\w*][ \t]{2})|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t]))(?:(?<=std::)|(?<!\w::))\b(?:pthread_(?:mutex|rwlock|spin)_\w{0,8}lock|pthread_cond_(?:wait|timedwait|signal|broadcast)|pthread_barrier_wait|pthread_once|call_once"
     r"|mtx_(?:un|try|timed)?lock|cnd_(?:wait|timedwait|signal|broadcast)|sem_(?:wait|trywait|timedwait|post)|flock|lockf"
@@ -163,6 +202,7 @@ DEFINITION: dict[str, Any] = {
     },
     # COMPREHENSIVE SURFACE AREA: Standard sources, headers, OpenCL kernels, Yacc grammars, and C-like scripting/ATS language files.
     # THE FIX: Added .dts and .dtsi (Device Tree Source) to parse hardware maps.
+    "raw_directive_rules": {"safety_bypasses": re.compile(_C_RAW_SUPPRESSIONS)},
     "extensions": [
         ".c",
         ".h",
@@ -386,15 +426,7 @@ DEFINITION: dict[str, Any] = {
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Dangerous legacy functions and raw void manipulation.
         "safety_bypasses": re.compile(
-            r"\b(strcpy|strcat|sprintf|gets|alloca)\b|\(["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*\s*\*\)\s*["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*"
+            r"\b(strcpy|strcat|sprintf|gets|alloca)\b|" + _C_POINTER_CAST + r"|" + _C_CHECK_OFF
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and context switches. EXCLUDES prints (Phase 5).
@@ -728,7 +760,7 @@ DEFINITION: dict[str, Any] = {
         # #9334: call form only (the contract's "in statement or call form"): a parameter or field named `exit`, or the word
         # `abort` inside a string ("abort-current-continuation"), is not an abort; a member call (`x.abort()`) is not
         # the libc one.
-        "panics_and_aborts": re.compile(r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\("),
+        "panics_and_aborts": re.compile(r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\(|" + _C_FATAL_CALLS),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(sleep|usleep|nanosleep|thrd_sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)

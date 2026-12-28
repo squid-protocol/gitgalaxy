@@ -133,3 +133,35 @@ def test_an_unnamed_data_member_of_an_estate_programs_concatenation_is_carried(t
     jcl = "//J JOB 1\n//S1 EXEC PGM=POSTIT\n//INFILE DD DSN=A.FIRST,DISP=SHR\n//  DD *\nMID\n/*\n"
     got = _dds(tmp_path, jcl)
     assert 'Dd.instream("INFILE", "MID\\n")' in got and "unbindable" not in got
+
+
+# -- #10086: a utility step's in-stream data DD is a row; the forge never reads it as control statements --------------
+def _forge(tmp_path, jcl: str):
+    repo = tmp_path / "jobs"
+    repo.mkdir()
+    (repo / "J.jcl").write_text(jcl, encoding="utf-8")
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    sections = {
+        "job_steps": {"facts": ir.job_steps()},
+        "job_dds": {"facts": ir.job_dds()},
+        "job_sysin": {"facts": ir.job_sysin()},
+    }
+    return ir, BatchForge({}, {"sections": sections, "control_members": {}}, "com.gitgalaxy", load_target(None))
+
+
+@pytest.mark.parametrize(("program", "dd"), [("SORT", "SORTIN"), ("IDCAMS", "INFILE")])
+def test_a_utility_steps_in_stream_input_is_answered_and_still_refused_by_name(tmp_path, program, dd):
+    control = " SORT FIELDS=COPY" if program == "SORT" else f" REPRO INFILE({dd}) OUTFILE(OUT)"
+    out = "SORTOUT" if program == "SORT" else "OUT"
+    jcl = f"//J JOB 1\n//S1 EXEC PGM={program}\n//{dd} DD *\nB\nA\n/*\n//{out} DD DSN=A.OUT,DISP=(NEW,CATLG)\n"
+    jcl += f"//SYSIN DD *\n{control}\n/*\n"
+    ir, forge = _forge(tmp_path, jcl)
+    assert [(d["dd"], d["body"]) for d in ir.job_sysin() if d["dd"] == dd] == [(dd, "B\nA\n")]
+    (job,) = forge.jobs
+    assert dd in job.steps[0].refused
+
+
+def test_in_stream_data_that_reads_like_a_define_adds_nothing_to_the_catalog_model(tmp_path):
+    deck = " DEFINE GDG(NAME(A.BASE) LIMIT(5))\n DEFINE CLUSTER(NAME(A.KSDS) RECORDSIZE(80 80))\n"
+    _, forge = _forge(tmp_path, f"//J JOB 1\n//S1 EXEC PGM=SORT\n//SORTIN DD *\n{deck}/*\n")
+    assert forge.gdg_defines == [] and "A.BASE" not in forge.gdg_bases and "A.KSDS" not in forge.cluster_sizes

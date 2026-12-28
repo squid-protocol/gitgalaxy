@@ -192,9 +192,12 @@ RULED_UNDEFINED = {
 # return-tail-deleted: the `task.returnTransid(null, null)` of a GOBACK deleted from the runTask tail (guard never true) or from the paragraph (the tail repeats it) (#11612)
 # caback-commarea-unwritten: `caBack.run()` deleted where the program never writes its LINKAGE area (read only as a Cobol.move source), so the hand-back returns the caller's own bytes (#9630)
 # zero-image-read: a Field.binary declaration of an item only read from a storage whose image is all zero (#7955)
+# zero-offset: `.offset() + 0` changed to `.offset() - 0` and nothing else: the same int (#11193)
 # return-code-unread: the generated RETURN-CODE shadow (GG_RETURN_CODE) declaration or image copy changed in a CICS case, where only runProgram / runBatch read it and a CICS task never enters either (#11612)
+# standalone-entry: a mutant in runProgram() of a `call` case whose handleCall takes a USING item: a run with no caller has no COBOL run (#11664)
 ATTACK_SETTLED = (
     "no-entry-path",
+    "standalone-entry",
     "constant-unused",
     "solver-unreachable",
     "solver-unread",
@@ -204,6 +207,7 @@ ATTACK_SETTLED = (
     "store-dominates-read",
     "subfield-unset",
     "zero-image-read",
+    "zero-offset",
     "dead-after-throw",
     "flow-plumbing",
     "annotation-text",

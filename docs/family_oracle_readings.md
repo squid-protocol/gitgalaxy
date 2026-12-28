@@ -452,7 +452,69 @@ The rules before this reading already passed the cell bar, so the disagreements 
 - **Nim open:** the implicit dereference of `p.field` through a `ref` or `ptr` has no token; `cast[...]` belongs to `safety_bypasses`.
 - **Zig open:** the implicit dereference of `p.field`; `@ptrFromInt` / `@intFromPtr` are counted by neither side; a `*name` inside a multiline
   string literal can still reach the rule (one function in the crucible).
-- Objective-C, Ada, Swift and the other languages have a `pointers` rule and no cell yet.
+
+## `pointers`: Ada and Swift (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Ada | every `access` (access types, anonymous `access T`, access-to-subprogram), `.all`, `'Access` / `'Unchecked_Access` / `'Unrestricted_Access`, `'Address`, `System.Address` | 1.0 / 0.988 (81 functions) |
+| Swift | the unsafe pointer types, `OpaquePointer`, `CVaListPointer`, `Unmanaged`; `.pointee`, `.baseAddress`, `.bindMemory`, `.assumingMemoryBound`, `.withMemoryRebound`; the standard library's `with...` calls that lend a pointer | `no-instances` (352 functions) |
+
+- **Ada (fixed):** only `is access`, `access all`, `access constant` and two attributes counted, so anonymous access types, `.all`,
+  `'Unrestricted_Access`, `'Address` and `System.Address` were missed.
+- **Swift (fixed):** a bare `&x` counted. It is an inout argument, a safe reference, and the pinned corpus had no other hit, so the
+  cell is now `no-instances`. The raw buffer pointers, the other members and the `with...` calls were missed.
+- **Ada open:** a bare `Address` after `use System;` is counted by neither side; `access` inside a string literal can reach the rule.
+- **Swift open:** `toOpaque()`, `ManagedBufferPointer`, a bare `pointee` / `baseAddress` inside a pointer's own extension, `&x` passed to a C
+  function, and project-defined `with...Unsafe...` wrappers are counted by neither side.
+
+## `pointers`: Dart, OCaml and Haskell (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Dart | the dart:ffi address names `Pointer`, `NativeFunction`, `Opaque`, `IntPtr`, `UintPtr`, `nullptr`, `addressOf` | `no-instances` (1640 functions) |
+| OCaml | Ctypes' pointer API (`ptr`, `addr`, `allocate`, `from_voidp`, `CArray.start`, ...) and `!@`, `<-@`, `+@`, `-@`, `\|->` | `no-instances` (272 functions) |
+| Haskell | the pointer types, `Addr#`, the address and `...Off` / `...Array` calls, `withForeignPtr`; `peek` / `poke` from a `Foreign` module | 1.0 / 1.0 (602 functions, 2 sites) |
+
+- **Dart (fixed):** the rule ignored case, so the word "opaque" and `opaque: false` were pointers (18 raw hits in the corpus, none of them a
+  pointer). The `dart:ffi` import and `ffi.cast` no longer count; `nullptr`, `addressOf`, `UintPtr` and a bare `Pointer` now do.
+- **OCaml (fixed):** `ref x` (a safe cell) and `Obj.magic` (counted by `safety_bypasses`) counted, and so did any `Ctypes.x`, type
+  descriptors included.
+- **Haskell (fixed):** `W.peek` (a StackSet function) counted, and so did the `Storable` class. The `...Off`, `...Array` and
+  `withForeignPtr` calls were missed.
+- **Dart open:** `.ref`, `.value`, `.address`, `.elementAt` and `.asTypedList` need the receiver's type, and `Handle` is counted by neither side.
+- **OCaml open:** the rule misses a bare `ptr` / `allocate` after `open Ctypes` and a `Ctypes.( ... )` local open.
+- **Haskell open:** the rule cannot see imports, so an unqualified `peek` of another module (xmonad's tests import StackSet unqualified) still
+  counts, and `S.peek` through an alias does not. `castPtr` counts as a pointer site, though a reinterpreting cast is `safety_bypasses'`
+  (ruling 2026-12-27) and Haskell's rule for that signal has no `castPtr`.
+
+## `pointers`: Julia, PowerShell and R (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Julia | `Ptr`, `Cstring`, `Cwstring`; calls of `pointer`, `pointer_from_objref`, `unsafe_pointer_to_objref`, `unsafe_load`, `unsafe_store!`, `unsafe_wrap`, `unsafe_string`, broadcast and `Base.` forms included | `no-instances` (949 functions) |
+| PowerShell | the `IntPtr` / `UIntPtr` types (`System.` and array forms); `Marshal::` `Read*`, `Write*`, `PtrToString*`, `PtrToStructure`, `StructureToPtr`, `Copy` | 1.0 / 1.0 (473 functions, 1 function with sites) |
+| R | the name `externalptr` | `no-instances` (442 functions) |
+
+- **Julia (fixed):** `Ref`, a safe reference, was every one of the 82 raw hits in the corpus. `pointer_from_objref`,
+  `unsafe_pointer_to_objref` and `unsafe_string` were missed.
+- **PowerShell (fixed):** `[ref]$x`, a by-reference argument, counted. `[System.IntPtr]`, `[IntPtr[]]` and the `Marshal`
+  calls through an address were missed.
+- **R (fixed):** `.Call`, `.External`, `.C` and `.Fortran` counted (80 raw hits). They call foreign code and hold no
+  address. `externalptr = ...`, a `switch` label, counted too.
+- **Julia open:** `unsafe_copyto!` (its array form takes no address) and `unsafe_convert` without a `Ptr` are counted by
+  neither side, as are `Ref{T}` in a `ccall` signature and an alias of `Ptr`.
+- **PowerShell open:** `New-Object IntPtr`, `Marshal` reached through a variable, and `GetDelegateForFunctionPointer`.
+- **R open:** a function that takes or returns an external pointer without naming the type (most `.Call` wrappers).
+
+- Objective-C and the other languages have a `pointers` rule and no cell yet. Objective-C needs a ruling first: `NSString *s` is pointer
+  syntax for an ARC-managed reference.
 
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 

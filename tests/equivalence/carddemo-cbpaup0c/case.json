@@ -251,6 +251,35 @@
     }
    ],
    "why": "#11193: a checkpoint after every summary (frequency 0000 and a blank) rereads the first one, so the 1000th CHKP reaches the display frequency 00001"
+  },
+  {
+   "name": "thousand-and-more-summaries-freq-one",
+   "sysin": "13 00001 0000  N",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 1005,
+     "status": "GB"
+    }
+   ],
+   "why": "frequency 00001 compares the first five digits of the 8-digit count: the first checkpoint in the loop is at the 1000th summary (#11193)",
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 222,
+       "segment": "PAUTSUM0",
+       "like": 0,
+       "fields": {
+        "PA-ACCT-ID": 100
+       },
+       "times": 1000,
+       "count_up": "PA-ACCT-ID"
+      }
+     ]
+    }
+   }
   }
  ]
 }

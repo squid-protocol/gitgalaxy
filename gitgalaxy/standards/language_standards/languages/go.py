@@ -101,7 +101,9 @@ DEFINITION: dict[str, Any] = {
     # code: its `import ( "fmt" )` lines are not imports. The pattern walks the "..." / '.' / one-line
     # literals too, so a backtick inside one never shifts the pairing; only a literal spanning lines is
     # blanked, which keeps a one-line ``import `fmt` ``.
-    "import_capture_blank": (r"`[^`]{0,50000}`" + r'|"(?:[^"\\\n]|\\.){0,1000}"' + r"|'(?:[^'\\\n]|\\.){0,8}'"),
+    "import_capture_blank": (
+        r"`[^`]{0,50000}`" + r'|"(?:[^"\\\n]|\\.){0,1000}"' + r"|'(?:[^'\\\n]|\\.){0,8}'" + r'|(?P<open>\\")'
+    ),
     "import_capture_multiline_only": True,
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
@@ -723,7 +725,9 @@ DEFINITION: dict[str, Any] = {
         # #10894: testify's calls that stop the test unconditionally (a check, `require.NoError`, stops only when it
         # fails). `t.Fatal` / `t.FailNow` and a logger's Fatal need the receiver's type: core/go_bound_calls.py
         "panics_and_aborts": re.compile(
-            r"\b(panic|os\.Exit|log\.(?:Fatal|Panic)(?:f|ln)?|require\.Fail(?:Now)?f?|assert\.FailNowf?)\b"
+            r"\b(panic|os\.Exit|log\.(?:Fatal|Panic)(?:f|ln)?|require\.Fail(?:Now)?f?|assert\.FailNowf?"
+            # #12185: syscall.Exit, and the package-level ending calls of logrus, klog and glog
+            r"|syscall\.Exit|logrus\.(?:Exit|(?:Fatal|Panic)(?:f|ln)?)|(?:klog|glog)\.(?:Fatal|Exit)(?:f|ln|Depth)?)\b"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9814: runtime.Gosched() yields the processor, it neither blocks nor delays

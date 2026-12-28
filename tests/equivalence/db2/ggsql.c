@@ -379,8 +379,11 @@ static void ind_set(unsigned char **a, int idx, int row, short v) {  /* row: a F
 /* ---- binding ---------------------------------------------------------------------------------------- */
 static char inbuf[MAXHV][512];
 static SQLLEN inlen[MAXHV];
+static const stmt *last_bound; /* #11193: whose values inbuf holds, until outcome() logs them */
+static int last_count;
 
 static void bind_inputs(stmt *s, unsigned char **a, int row, int count) {
+    last_bound = s, last_count = count;
     for (int i = 0; i < count; i++) {
         hv *v = &s->in[i];
         unsigned char *p = a[v->arg] + (size_t)row * v->len;  /* (#4269: a table's element; len is its size) */
@@ -755,7 +758,9 @@ static void run(stmt *s, sqlca_t *c, unsigned char **a) {
 /* #4507: each statement's outcome appended to $GGSQL_OUTCOMES, when set, as
  *   <kind> <cursor|-> <verb> <sqlcode> <sqlstate> <sqlerrd3> <injected 0|1>
  * (verb: the SQL's first word; FETCH / CLOSE: the cursor's). equivalence_db2.cobol_outcomes reads it, to compare
- * with what the Java side's JDBC got (EquivalenceDb2Config). */
+ * with what the Java side's JDBC got (EquivalenceDb2Config).
+ * #11193: with $GGSQL_PARAMS set (a case's compare_sql_params), a statement that ran is followed by `PARAMS` and one
+ * `PARAM <position> <hex>` (- when empty) per character host variable bound to it and not NULL. */
 static void outcome(const stmt *s, const sqlca_t *c, int fault) {
     const char *path = getenv("GGSQL_OUTCOMES");
     if (!path || !*path) return;
@@ -776,6 +781,17 @@ static void outcome(const stmt *s, const sqlca_t *c, int fault) {
     if (!f) return;
     fprintf(f, "%s %s %s %d %.5s %d %d\n", s->kind, s->cursor[0] ? s->cursor : "-", verb, c->sqlcode, c->sqlstate,
             c->sqlerrd[2], fault);
+    const char *params = getenv("GGSQL_PARAMS");
+    if (params && *params && !fault && last_bound == s) {
+        fprintf(f, "PARAMS\n");
+        for (int i = 0; i < last_count; i++) {
+            if ((s->in[i].type != 'X' && s->in[i].type != 'V') || inlen[i] == SQL_NULL_DATA) continue;
+            fprintf(f, "PARAM %d %s", i + 1, inlen[i] ? "" : "-");
+            for (SQLLEN j = 0; j < inlen[i]; j++) fprintf(f, "%02x", (unsigned char)inbuf[i][j]);
+            fprintf(f, "\n");
+        }
+    }
+    last_bound = NULL;
     fclose(f);
 }
 

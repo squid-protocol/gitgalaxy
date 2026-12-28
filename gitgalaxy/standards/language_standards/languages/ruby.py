@@ -75,7 +75,15 @@ _RB_MIXIN_CAPTURE = (
     r"(?![.\[:" + ID_CONTINUE + r"])"
 )
 
+# #12190: `rubocop` and Sorbet suppressions are comments, counted from the raw text; the other arms consume strings
+# (one line each) and comments.
+_RUBY_RAW_SUPPRESSIONS = (
+    r"(?P<hit>#[ \t]*+(?:rubocop:(?:disable|todo)\b|typed:[ \t]*+(?:ignore|false)\b))[^\n]*"
+    r"|\"(?:\\.|[^\"\\\n])*+\"?|'(?:\\.|[^'\\\n])*+'?|#[^\n]*"
+)
+
 DEFINITION: dict[str, Any] = {
+    "raw_directive_rules": {"safety_bypasses": re.compile(_RUBY_RAW_SUPPRESSIONS)},
     "_meta": {
         "target_version": "Ruby 4.0 Paradigms (Ruby 3.4+ / Ractors / Sorbet / Pattern Matching)",
         "last_updated": "2026-02-18",
@@ -238,12 +246,15 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         "safety": re.compile(
-            r"\&\.|\b(rescue|ensure|fetch|frozen_string_literal|freeze|catch|throw|safe_load|T\.must|T\.let|T\.cast|T\.bind)\b"
+            r"\&\.|\b(rescue|ensure|fetch|frozen_string_literal|freeze|catch|throw|safe_load|T\.let|T\.cast|T\.bind)\b"
         ),
         # 7. safety_bypasses (Unsafe Constructs: eval/send dynamic dispatch and Sorbet escape hatches)
         # Dynamic logic bypasses and Sorbet escape hatches.
         "safety_bypasses": re.compile(
-            r"\b(eval|class_eval|instance_eval|module_eval|send|__send__|public_send|binding|instance_variable_set|unsafe_load|T\.unsafe|T\.untyped)\b"
+            r"\b(eval|class_eval|instance_eval|module_eval|send|__send__|public_send|binding|instance_variable_set|unsafe_load|T\.unsafe|T\.untyped|T\.must|T\.must_because|OpenSSL::SSL::VERIFY_NONE)\b"
+            # #12190: a swallowed error (`x rescue nil`, or a `rescue` whose body is empty or only `nil`)
+            r"|\brescue[ \t]+nil\b"
+            r"|(?<![^\n])[ \t]*+rescue\b[^\n]{0,120}\n(?:[ \t]*\n){0,4}(?:[ \t]*nil[ \t]*\n)?[ \t]*end\b"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and shell execution. EXCLUDES puts (Phase 5).

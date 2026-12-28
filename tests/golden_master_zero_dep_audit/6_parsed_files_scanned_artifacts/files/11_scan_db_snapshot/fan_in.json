@@ -21688,7 +21688,7 @@
         "GetNullableContextState@718": 0,
         "GetNullableContextStateMap@714": 2,
         "GetPragmaDirectiveWarningState@703": 0,
-        "GetRoot@86": 11,
+        "GetRoot@86": 10,
         "GetRootAsync@100": 1,
         "GetRootAsyncCore@870": 0,
         "GetRootCore@865": 0,

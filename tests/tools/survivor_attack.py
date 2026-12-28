@@ -128,10 +128,17 @@ def live_methods(text: str) -> set[str]:
 
 def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dict[str, str] | None:
     """What the port's text alone settles about a mutant, or None. `result` is one of `dm.ATTACK_SETTLED`. `kind` is the
-    case's kind (case.json): a few facts hold only for one kind of entry point (#11612)."""
+    case's kind (case.json): a few facts hold only for one kind of entry point (#11612). A port that no longer has
+    the mutant's `before` on its line settles nothing: a fact read there would be about other code (#11660)."""
+    lines, at = text.splitlines(), int(mutant["line"]) - 1
+    before = str(mutant.get("before") or "").strip()
+    if not before or not 0 <= at < len(lines) or lines[at].strip() != before:
+        return None
     spans = methods(text)
     if kind == "cics" and (rc := return_code_unread(text, spans, mutant)):
         return rc
+    if kind == "call" and (alone := standalone_entry(text, spans, mutant)):
+        return alone
     owner = enclosing(spans, int(mutant["line"]))
     if owner and owner not in live_methods(text):
         return {"result": "no-entry-path", "fact": f"{owner}() is reached from no entry point of the program"}
@@ -145,6 +152,7 @@ def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dic
         store_dominates_read,
         subfield_unset,
         zero_image_read,
+        zero_offset,
         dead_after_throw,
         flow_plumbing,
         perform_plumbing,
@@ -176,6 +184,26 @@ def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dic
         if fact:
             return fact
     return None
+
+
+_HANDLE_CALL = re.compile(r"\bpublic int handleCall\(\s*([^)]*?)\s*\)")
+
+
+def standalone_entry(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A mutant in runProgram() of a CALLed program that takes a USING item (#11664): a run as a main program has no
+    caller to give the LINKAGE item storage, so no COBOL run stands behind it. Only for a `call` case, and only when
+    handleCall takes an argument and nothing in the port names runProgram but its own declaration."""
+    if enclosing(spans, int(mutant["line"])) != "runProgram":
+        return None
+    entry = _HANDLE_CALL.search(text)
+    if not entry or not entry.group(1) or len(re.findall(r"\brunProgram\b", text)) != 1:
+        return None
+    return {
+        "result": "standalone-entry",
+        "fact": f"runProgram() has no caller: the program takes {entry.group(1)} by USING and is entered through handleCall",
+    }
 
 
 # ---- generated infrastructure the port's text settles (#7955): four shapes, each conservative (any doubt -> None) ----
@@ -464,6 +492,19 @@ def zero_image_read(
         if int(m.group(3)) + (_field_bytes("binary", int(m.group(4))) or len(img)) > len(img):
             return None  # a window past the storage is not a zero read
     return {"result": "zero-image-read", "fact": f"{name} is only read, from {storage}, which nothing writes after its all-zero image: any window inside it reads 0"}  # fmt: skip
+
+
+_ZERO_OFFSET = re.compile(r"(?<=\.offset\(\)) \+ 0(?=[,)])")
+
+
+def zero_offset(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
+    """A mutant whose only change is `.offset() + 0` to `.offset() - 0`: the same int either way, so no input can tell
+    the two programs apart (#11193)."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    for m in _ZERO_OFFSET.finditer(before):
+        if before[: m.start()] + " - 0" + before[m.end() :] == after:
+            return {"result": "zero-offset", "fact": "`.offset() + 0` became `.offset() - 0`: the same offset"}
+    return None
 
 
 # ---- dispatch plumbing the port's control flow settles (#7955) ---------------------------------------------------
@@ -2415,7 +2456,8 @@ BATCH_FORMAT = (
     '- a fault run: "fault": {"plan": [{"dd": DD, "op": "OPEN" | "READ" | "WRITE" | ..., "nth": 1, "status": '
     '"NN"}]}, the same shape as the case\'s `faults`: run as its own run beside the main one. The fault run may also '
     'state its own "sysin" (text) and "ims_seed" ({DBD: {"insert": [{"after": N, "segment": S, "like": M, '
-    '"fields": {FIELD: value}}]}}); "plan" may be [] when it states either.'
+    '"fields": {FIELD: value}}]}}; an insert may add "times": N, "count_up": FIELD for N segments in a row); '
+    '"plan" may be [] when it states either.'
 )
 _NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 _BATCH_KINDS = ("dataset", "generate", "sysin", "parm", "fault")
@@ -3037,6 +3079,14 @@ def unread_fact(mutant: dict[str, Any], unread: set[tuple[str, str]]) -> dict[st
     return None
 
 
+def moved_lines(file: str, text: str) -> dict[str, int]:
+    """{mutant id: the line the port has it on now}. An id names its line among the identical ones, so it tells a
+    survivor's line from its twin when their text cannot (#11660)."""
+    import mutation as mu
+
+    return {m.id: m.line for m in mu.mutants_of(file, text, set(mu.OPERATORS))}
+
+
 def settle(
     case: str, work: Path, survived: list[dict[str, Any]] | None = None
 ) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]], int, bool]:
@@ -3048,10 +3098,15 @@ def settle(
     kind = json.loads((dm.CASES / case / "case.json").read_text(encoding="utf-8")).get("kind")
     settled: dict[str, dict[str, Any]] = {}
     texts: dict[str, str] = {}
+    now: dict[str, dict[str, int]] = {}
     for s in entry.get("survived", []):
         text = texts.setdefault(s["file"], (port / s["file"]).read_text(encoding="utf-8"))
         fact = port_fact(text, s, kind)
         if fact:
+            if s["file"] not in now:
+                now[s["file"]] = moved_lines(s["file"], text)
+            if now[s["file"]].get(s["id"], s.get("line")) != s.get("line"):
+                continue  # the fact is about an identical line, not this mutant's
             settled[s["id"]] = {**fact, "date": time.strftime("%Y-%m-%d")}
     fields = [s for s in entry.get("survived", []) if field_of(s.get("before") or "")]
     unread = solver_unread(case, work) if fields else None
@@ -3258,7 +3313,7 @@ def cmd_fault_candidates(cases: list[str], limit: int) -> int:
     return 0
 
 
-_UNREACHABLE_RESULTS = {"no-entry-path", "solver-dead"}
+_UNREACHABLE_RESULTS = {"no-entry-path", "solver-dead", "standalone-entry"}
 
 
 def facts_triage(

@@ -44,8 +44,7 @@ force-pushing and any destructive git operation (`reset --hard`, `--no-verify`, 
 explicit confirmation each time. Commit only files relevant to the change (never `git add -A`).
 **Before the first push of any PR, follow the `ship-pr` skill**: which checks to run for what changed, then `pr_ship.py`.
 
-- **PR file cap: headless agents only** (churn workers, unattended sessions: at most the file cap your launch prompt
-  states); a headed session has none. How to tell which you are: `.claude/rules/pr-file-cap.md`.
+- **PR file cap:** headless agents only (`.claude/rules/pr-file-cap.md`).
 - `.gitignore` ignores `*.json` repo-wide: a new committed JSON (data, a baseline, generated package
   data) needs a `!path` whitelist line like the existing ones, or `git add -f`. Confirm with
   `git ls-files <path>` before pushing.
@@ -53,7 +52,6 @@ explicit confirmation each time. Commit only files relevant to the change (never
 - Text with backticks (PR bodies, commit messages, rulings) goes through a quoted heredoc
   (`<<'EOF'`) or a file, never an unquoted heredoc or a double-quoted `-c` string.
 - Third-party code, papers or tools: `docs/research/third-party-material-policy.md` (ideas only, never their code).
-- Agent knowledge (lessons, traps, owner policy) lives in the repo: `.claude/rules/agent-memory.md`.
 
 ## Scratch files & working directory
 
@@ -96,8 +94,7 @@ brain, or changing `SIGNAL_SCHEMA`, means a golden re-bless with the drift attri
 
 ## Baseline-gated audits (ruff / mypy / dead-key / doc-refs)
 
-These are regression gates, not zero-tolerance floors: each has a committed baseline file
-(`tests/ruff_audit_baseline.json` etc.) and `--ci` mode fails only on *new* findings beyond it.
+Each has a committed baseline (`tests/ruff_audit_baseline.json` etc.); `--ci` fails only on *new* findings.
 If you fix backlog findings, regenerate the baseline with `--write-baseline`
 (`python tests/ruff_audit.py --write-baseline`, same for `mypy_audit.py`). `ruff format
 --check` is the one zero-tolerance exception (no backlog to carry).
@@ -108,8 +105,8 @@ renamed path, a dropped flag, a new module with no README row) is fixed in the s
 (not line numbers); a new finding or new duplicate of a baselined line still fails. Details:
 `docs/agents/baseline-audits.md`.
 
-No module-level optional-import fallbacks (`try: import yaml` / `except ImportError: yaml = None`): CI's mypy env
-(`tests/requirements-mypy.txt`) has no stubs and fails. Import lazily inside the function.
+No module-level optional-import fallbacks (`try: import yaml` / `except ImportError: yaml = None`): CI's mypy env fails.
+Import lazily inside the function.
 
 ## Mainframe / COBOL
 
@@ -155,8 +152,8 @@ verified against `tests/golden_master_audit/` / `tests/golden_master_zero_dep_au
 explain *why* output changed in the PR description. Call `update_golden_master.py` directly only from inside one
 mode's venv: from your default shell it silently updates just one fixture (#2547).
 
-- **Never `git stash` or `git clean` here** (owner rule; denied in `.claude/settings.json`): a stash in a shared
-  checkout strands another session's work, and `git clean -fdx` deletes `.crucible_venvs/`. Commit to a branch instead.
+- **Never `git stash` or `git clean` here** (owner rule, denied in settings): a stash strands another session's work,
+  `git clean -fdx` deletes `.crucible_venvs/`. Commit to a branch instead.
 - **Never reuse a shared/personal venv across worktrees** (its editable install points at one checkout: false "zero
   diff" locally, real drift in CI, #579/#723). Use `crucible_check.py`.
 - `crucible_check.py` output is capped (~28 of N differences shown): scoping a bless needs your own regenerate and

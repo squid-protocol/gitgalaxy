@@ -45,7 +45,11 @@ DEFINITION: dict[str, Any] = {
     # walks the one-line strings too, so a quote inside one never shifts the pairing, and only a string spanning
     # lines is blanked: a one-line `library("dplyr")` keeps its quoted package name. A `#` comment is consumed
     # first so a stray quote in it cannot pair with a later one. Capped, so linear.
-    "import_capture_blank": r"#[^\n]*" + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"' + r"|'(?:[^'\\]|\\[\s\S]){0,20000}'",
+    # #10715: `open` is an escaped quote outside a literal: it never opens one, so an unclosed quote is read once.
+    "import_capture_blank": r"#[^\n]*"
+    + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"'
+    + r"|'(?:[^'\\]|\\[\s\S]){0,20000}'"
+    + r"""|(?P<open>\\["'])""",
     "import_capture_multiline_only": True,
     "rules": {
         # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
@@ -178,7 +182,8 @@ DEFINITION: dict[str, Any] = {
             r"|with_dir|local_dir|stub|mock)\("
         ),
         "macros": None,  # #12095: `{{ }}`, `enquo` and `bquote` quote expressions at run time; R has no compile-time expansion. Stated absence.
-        "pointers": re.compile(r"(?<![\w.$@])\.(?:Call|External|C|Fortran)\(|\bexternalptr\b"),
+        # #11125: `.Call` / `.C` are foreign calls, not addresses; an R value holds one only as an `externalptr`
+        "pointers": re.compile(r"(?<![\w.])externalptr(?![\w.])(?![ \t]*=(?!=))"),
         "memory_alloc": re.compile(
             r"(?<![\w.$@])(?:vector|numeric|integer|character|logical|double)\([ \t]*(?:\d|length\(|[\"']"
             r"|mode)|(?<![\w.$@])(?:object\.size|tracemem|mem_used)\("

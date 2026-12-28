@@ -1,6 +1,7 @@
 """#11689: under ``--idiomatic`` an ordering against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X item is
 ``compareUnsigned`` of the bytes, and a literal longer than its item only by spaces is still an ``equals``. So is a comparison with a lifted ``PIC X`` item of one width. (In)equality
-with a ``Cobol.hex`` constant of the operand's width is ``Arrays.equals`` of the bytes."""
+with a ``Cobol.hex`` constant of the operand's width is ``Arrays.equals`` of the bytes.
+A shorter or longer constant, and an ordering against one, pad the shorter side with spaces."""
 
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ DECLS = """    private final Field f1_A = Field.alphanumeric(s_A, 0, 4, false);
 
 def _rewrite(expr: str) -> tuple[str, int]:
     out, count = IDIOM.plain_ordering(f"{DECLS}        if ({expr}) {{\n")
+    out = out.split("\n    /**")[0].rstrip("\n") + "\n"  # without the padding helper
     return out.removeprefix(f"{DECLS}        if (").removesuffix(") {\n"), count
 
 
@@ -111,6 +113,7 @@ def test_a_literal_longer_only_by_spaces_is_equals() -> None:
 
 def _equality(expr: str) -> tuple[str, int]:
     out, count = IDIOM.plain_literal_equality(f"{DECLS}        if ({expr}) {{\n")
+    out = out.split("\n    /**")[0].rstrip("\n") + "\n"  # without the padding helper
     return out.removeprefix(f"{DECLS}        if (").removesuffix(") {\n"), count
 
 
@@ -148,16 +151,89 @@ def test_hex_escapes_count_one_byte_each(data: bytes) -> None:
 @pytest.mark.parametrize(
     "expr",
     [
-        f"Cobol.compare(f1_A, {_hex(b'abc')}, CS) == 0",  # shorter: space-padded by the runtime
-        f"Cobol.compare(f1_A, {_hex(b'abcde')}, CS) == 0",  # longer
         f"Cobol.compare(f9_X, {_hex(b'abcd')}, CS) == 0",  # no declaration seen
         f"Cobol.compare(f1_A, {_hex(b'abcd')}, CS, COLLATING) == 0",
-        f"Cobol.compare(f1_A, {_hex(b'abcd')}, CS) > 0",  # an ordering
+        f"Cobol.compare(f1_A, {_hex(b'abcd')}, CS, COLLATING) > 0",
+        f"Cobol.compare(f9_X, {_hex(b'abc')}, CS) > 0",
         f"Cobol.compare(f1_A, {G.Gen.hex_text(b'ab', pad=2)}, CS) == 0",  # not the constant alone
     ],
 )
 def test_other_hex_comparisons_keep_the_runtime(expr: str) -> None:
     assert _equality(expr) == (expr, 0)
+    assert _rewrite(expr) == (expr, 0)
+
+
+# the constant's bytes, then the two sides of an operand of four bytes: the shorter one padded
+HEX_SIDES = [
+    (b"abc", "{op}.raw()", '({c} + " ").getBytes(CS)'),
+    (b"a", "{op}.raw()", '({c} + " ".repeat(3)).getBytes(CS)'),
+    (b"abcd", "{op}.raw()", "{c}.getBytes(CS)"),
+    (b"abcde", "spacePadded({op}.raw(), 5)", "{c}.getBytes(CS)"),
+    (b"abcd  ", "spacePadded({op}.raw(), 6)", "{c}.getBytes(CS)"),
+]
+OPERANDS = ["f1_A", "f2_N", "pack_f3_G()", "f1_A.at(i, 4)", "f7_L.ref(7, null)"]
+
+
+@pytest.mark.parametrize("operand", OPERANDS)
+@pytest.mark.parametrize(("data", "left", "right"), HEX_SIDES)
+def test_a_hex_constant_of_any_width_compares_padded_bytes(operand: str, data: bytes, left: str, right: str) -> None:
+    constant = _hex(data)
+    sides = f"{left.format(op=operand)}, {right.format(c=constant)}"
+    for op, negation in (("==", ""), ("!=", "!")):
+        assert _equality(f"Cobol.compare({operand}, {constant}, CS) {op} 0") == (
+            f"{negation}java.util.Arrays.equals({sides})",
+            1,
+        )
+    for op in ("<", ">", "<=", ">="):
+        assert _rewrite(f"Cobol.compare({operand}, {constant}, CS) {op} 0") == (
+            f"java.util.Arrays.compareUnsigned({sides}) {op} 0",
+            1,
+        )
+
+
+@pytest.mark.parametrize(("rewrite", "op"), [(IDIOM.plain_literal_equality, "=="), (IDIOM.plain_ordering, "<")])
+def test_the_padding_helper_is_added_once_and_only_when_used(rewrite, op: str) -> None:
+    def port(*constants: bytes) -> str:
+        tests = "".join(f"        if (Cobol.compare(f1_A, {_hex(c)}, CS) {op} 0) {{\n" for c in constants)
+        return f"public class S {{\n{DECLS}{tests}}}\n"
+
+    assert "static byte[] spacePadded(" not in rewrite(port(b"ab", b"abcd"))[0]
+    out, count = rewrite(port(b"abcde", b"abcdef"))
+    assert (count, out.count("static byte[] spacePadded(")) == (2, 1)
+
+
+@pytest.mark.parametrize(
+    ("data", "item", "constant"),
+    [
+        (b"abc", "s4_A", '({c} + " ")'),
+        (b"abcd", "s4_A", "{c}"),
+        (b"abcde", '(s4_A + " ")', "{c}"),
+        (b"abcdef", '(s4_A + " ".repeat(2))', "{c}"),
+    ],
+)
+def test_a_lifted_item_and_a_hex_constant_pad_the_shorter_string(data: bytes, item: str, constant: str) -> None:
+    c = _hex(data)
+    right = constant.format(c=c)
+    for op, negation in (("==", ""), ("!=", "!")):
+        assert _lifted(f"Cobol.compareText(s4_A, {c}, CS) {op} 0") == (f"{negation}{item}.equals({right})", 1)
+    for op in ("<", ">", "<=", ">="):
+        assert _lifted(f"Cobol.compareText(s4_A, {c}, CS) {op} 0") == (
+            f"java.util.Arrays.compareUnsigned({item}.getBytes(CS), {right}.getBytes(CS)) {op} 0",
+            1,
+        )
+
+
+def test_a_case_result_pads_against_a_hex_constant_and_a_trimmed_one_keeps_the_runtime() -> None:
+    constant = _hex(b"ab")
+    assert _lifted(f"Cobol.compareText(Funcs.upperCase(s4_A), {constant}) == 0") == (
+        f'Funcs.upperCase(s4_A).equals(({constant} + " ".repeat(2)))',
+        1,
+    )
+    for expr in (
+        f"Cobol.compareText(Funcs.trim(s4_A), {constant}) == 0",
+        f"Cobol.compareText(Funcs.upperCase(s4_A), {constant}) > 0",
+    ):
+        assert _lifted(expr) == (expr, 0)
 
 
 def test_a_commented_hex_equality_is_kept() -> None:
@@ -183,8 +259,12 @@ def _lifted(expr: str) -> tuple[str, int]:
 def test_a_lifted_item_equals_a_hex_constant_of_its_width() -> None:
     constant = _hex(b"\x00\x03\xc9Y")
     assert _lifted(f"Cobol.compareText(s4_A, {constant}, CS) != 0") == (f"!s4_A.equals({constant})", 1)
-    short = f"Cobol.compareText(s2_C, {constant}, CS) == 0"
-    assert _lifted(short) == (short, 0)
+    assert _lifted(f"Cobol.compareText(s2_C, {constant}, CS) == 0") == (
+        f'(s2_C + " ".repeat(2)).equals({constant})',
+        1,
+    )
+    unknown = f"Cobol.compareText(s9_X, {constant}, CS) == 0"
+    assert _lifted(unknown) == (unknown, 0)
 
 
 def test_only_a_pic_x_string_has_a_width() -> None:
@@ -369,6 +449,8 @@ import java.util.Arrays;
 import java.util.List;
 
 public class Diff {
+    static Charset CS;
+__SPACE_PADDED__
     static void same(int old, int now, String what) {
         if (Integer.signum(old) != Integer.signum(now)) {
             throw new AssertionError(what + ": " + old + " / " + now);
@@ -423,6 +505,41 @@ public class Diff {
                                 throw new AssertionError(name + " hex byte " + b + " at " + at);
                             }
                         }
+                    }
+                }
+            }
+            // a shorter and a longer constant, with a space tail and another one: equality and order
+            CS = cs;
+            for (String latin1 : new String[] {"", "0", "12", "1  ", "12\\000", "000 ", "000  ", "000A", "\\000\\003Y\\000"}) {
+                String hex = Cobol.hex(latin1, cs);
+                int size = hex.getBytes(cs).length;
+                String shortBy = " ".repeat(Math.max(3 - size, 0));
+                for (Field v : views) {
+                    for (int at = 0; at < s.bytes.length; at++) {
+                        for (int b = 0; b < 256; b++) {
+                            Arrays.fill(s.bytes, " ".getBytes(cs)[0]);
+                            byte[] start = (hex + shortBy).getBytes(cs);
+                            System.arraycopy(start, 0, s.bytes, v.offset(), 3);
+                            s.bytes[at] = (byte) b;
+                            byte[] left = size > 3 ? spacePadded(v.raw(), size) : v.raw();
+                            byte[] right = (hex + shortBy).getBytes(cs);
+                            String what = name + " hex '" + latin1 + "' byte " + b + " at " + at;
+                            same(Cobol.compare(v, hex, cs), Arrays.compareUnsigned(left, right), what);
+                            if ((Cobol.compare(v, hex, cs) == 0) != Arrays.equals(left, right)) {
+                                throw new AssertionError("equals " + what);
+                            }
+                        }
+                    }
+                }
+                // the same for a lifted item of three ASCII characters
+                for (String item : new String[] {"   ", "0  ", "000", "001", "12 ", "1  ", "zzz"}) {
+                    String padded = item + " ".repeat(Math.max(size - 3, 0));
+                    String constant = hex + shortBy;
+                    String what = name + " lifted '" + item + "' hex '" + latin1 + "'";
+                    same(Cobol.compareText(item, hex, cs),
+                            Arrays.compareUnsigned(padded.getBytes(cs), constant.getBytes(cs)), what);
+                    if ((Cobol.compareText(item, hex, cs) == 0) != padded.equals(constant)) {
+                        throw new AssertionError("equals " + what);
                     }
                 }
             }
@@ -503,7 +620,8 @@ def test_the_runtime_orders_the_same_way_for_every_byte(tmp_path: Path) -> None:
     for jf in [*P.RUNTIME.glob("*.java"), *(P.RUNTIME / "standalone").glob("*.java")]:
         text = jf.read_text(encoding="utf-8").replace("__PACKAGE__", "com.example")
         (rt / jf.relative_to(P.RUNTIME)).write_text(text, encoding="utf-8")
-    (tmp_path / "Diff.java").write_text(HARNESS, encoding="utf-8")
+    harness = HARNESS.replace("__SPACE_PADDED__", IDIOM._SPACE_PADDED_HELPER)
+    (tmp_path / "Diff.java").write_text(harness, encoding="utf-8")
     built = subprocess.run(
         ["javac", "-encoding", "UTF-8", "-d", str(tmp_path / "out"), "-sourcepath", str(tmp_path),
          str(tmp_path / "Diff.java")],

@@ -97,6 +97,7 @@ from gitgalaxy.core.receiver_types import (
     js_returned_names,
     js_shadowed_heads,
     js_type_namespaces,
+    member_field_types,
     objc_receiver_types,
     rust_receiver,
     ts_fields_and_namespaces,
@@ -8574,6 +8575,10 @@ class StructuralExtractor:
                         self.primary_lang_id, "class " + class_safe_stream[span[0] : span[1]]
                     )  # span: name on
                     if ts_fields and (known := {k: v for k, v in ts_fields.items() if v}):
+                        cls["field_types"] = known
+                if self.primary_lang_id in ("java", "csharp") and id(cls) in class_body_spans:
+                    span = class_body_spans[id(cls)]  # #11127: the same, for Java fields and C# properties
+                    if known := member_field_types(class_safe_stream[span[0] : span[1]]):
                         cls["field_types"] = known
                 if self.primary_lang_id == "cpp" and id(cls) in class_body_spans:
                     # #8161 (P5): member declarations with defaults / variadics, for out-of-line definitions
@@ -18302,7 +18307,7 @@ class StructuralExtractor:
                         base_seg = ch.split(".", 1)[0]
                         if base_seg and not base_seg.endswith("()"):
                             receivers.add(base_seg)
-            if self.primary_lang_id in ("javascript", "typescript"):
+            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp"):
                 # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] != "this."}
             if receivers and self.primary_lang_id == "java":

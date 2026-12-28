@@ -144,9 +144,11 @@ def test_a_mapping_note_left_open_after_dto_calls_keeps_its_cause():
 
 
 def test_the_timestamp_blank_note_has_its_cause():
-    # #11415: the committed CardDemo note, by id, so a rewording cannot drop it back to `unclassified`.
+    # #11415: this wording must not drop back to `unclassified`. #11193: the note itself is gone (the bound text is
+    # compared now), so the cause is checked on its words and no committed CardDemo note may still name it.
+    reason = "separated only by how Db2 reads a blank inside the timestamp string ('SS ddd00' for 'SSddd000')"
+    assert [c.key for c in hgr.CAUSES if c.matches(reason)][0] == "db2-timestamp-blank"
     causes = {(r["case"], r["id"]): r["cause"] for r in hgr.collect()}
-    assert causes[("carddemo-copaus2c", "97b2e6ea08")] == "db2-timestamp-blank"
     # the FW note is gone: the injector plants FW now (#11193), so no committed note names it
     assert not any(c == "ims-fault-status-fw" for c in causes.values())
 

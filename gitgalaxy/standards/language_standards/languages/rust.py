@@ -317,10 +317,13 @@ DEFINITION: dict[str, Any] = {
     "local_import_prefixes": ("crate::", "self::", "super::"),
     # #10717: a `use` / `mod` / `extern crate` inside a string literal is text. Raw strings (`r#"..."#`, bounded so an
     # unclosed one rescans at most that far) and char literals (`'"'` opens no string) are read; escapes are read.
+    # #10715: `open` consumes an unclosed quote, so it is read once, not once from every later quote. It hides
+    # nothing (galaxyscope._literal_text_test).
     "import_skip_literal_spans": (
         r"(?<![\w])b?r(#*+)\"[\s\S]{0,200000}?\"\1"
         r"|\"(?:[^\"\\]|\\[\s\S])*+\""
         r"|'(?:\\(?:u\{[0-9a-fA-F_]{1,6}\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])'"
+        r"|(?P<open>\"(?:[^\"\\]|\\[\s\S])*+)"
     ),
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
@@ -772,6 +775,9 @@ DEFINITION: dict[str, Any] = {
         # #8868: `use std::process::exit;` makes a bare exit(1) a process-exit call (not a method, not a definition).
         "panics_and_aborts": re.compile(
             r"(?:panic|unreachable|unimplemented)!|\b(?:abort|process::exit|fatalError)\b|(?<![.\w])(?<!fn )exit[ \t]*\("
+            # #12185: `todo!` panics; the std calls that raise a payload or mark a path unreachable. Call form, so a `use`
+            # or a definition is not a site. Open: `assert!(false)`.
+            r"|\btodo!|(?<![.\w])(?<!fn )(?:panic_any|resume_unwind|unreachable_unchecked)(?=[ \t]*(?:::<|\())"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #8868: time::sleep (tokio/async_std) and a bare sleep( after `use std::thread::sleep;`.

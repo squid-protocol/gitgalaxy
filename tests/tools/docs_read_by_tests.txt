@@ -232,6 +232,7 @@
 /seed	tests/tools/unicode_gauntlet.py
 /server.js	tests/security_auditing
 /service	tests/cobol_mainframe
+/service.py	tests/core_engine
 /shared	tests/cobol_mainframe
 /site	tests/core_engine
 /src	tests/cobol_mainframe,tests/core_engine,tests/security_auditing,tests/tools/cultural_gauntlet.py,tests/tools/test_outcome_pilot.py,tests/tools/test_rebless_batch.py
@@ -502,6 +503,7 @@ docs/language_status/fresh_estate_trials.svg	tests/tools/trial.py
 docs/language_status/gap_prevalence.md	tests/tools/gap_prevalence.py
 docs/language_status/harness	tests/tools/test_generated_branch.py,tests/tools/test_harness_report.py
 docs/language_status/harness/	tests/tools/test_generated_branch.py
+docs/language_status/mutant_files/mutant_files.	tests/tools/test_evidence_refresh_mutant_files_11660.py
 docs/language_status/mutation_equivalent_spot_check.md	tests/cobol_mainframe
 docs/language_status/mutation_scores.json	tests/cobol_mainframe,tests/tools/evidence.py,tests/tools/mutation_crucible.py,tests/tools/mutation_scores.py,tests/tools/progress_report.py,tests/tools/strengthen.py
 docs/language_status/mutation_testing.md	tests/tools/mutation.py,tests/tools/mutation_scores.py
@@ -696,6 +698,7 @@ mainframe_ingestion_checklist.md	tests/cobol_mainframe
 manual_verification.json	tests/tools/tri_comparison_chart.py
 matrix.md	tests/tools/keyword_depth_ledger.py
 migration_worklist.md	gitgalaxy,tests/cobol_mainframe,tests/tools/publish_examples.py
+mutant_files.md	tests/tools/test_evidence_refresh_mutant_files_11660.py
 mutation.md	tests/tools/mutation.py,tests/tools/mutation_crucible.py
 mutation_equivalent_spot_check.md	tests/cobol_mainframe
 mutation_scores.json	tests/cobol_mainframe,tests/tools/evidence.py,tests/tools/mutation_crucible.py,tests/tools/mutation_scores.py,tests/tools/progress_report.py,tests/tools/strengthen.py

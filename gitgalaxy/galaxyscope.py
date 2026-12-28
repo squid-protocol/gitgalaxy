@@ -80,6 +80,7 @@ from gitgalaxy.core.temporal_verbs import (
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
+from gitgalaxy.core.yield_topology import annotate_function_lock_scopes, attach_yield_topology
 from gitgalaxy.metrics.chronometer import Chronometer
 from gitgalaxy.metrics.signal_processor import SignalProcessor
 from gitgalaxy.metrics.statistical_auditor import StatisticalAuditor
@@ -514,8 +515,9 @@ def _blank_with_heredocs(blank: str, heredoc_opener: str, content: str, heredoc_
 
 
 def _literal_text_test(literals: "re.Pattern[str] | str", content: str) -> "Callable[[re.Match[str]], bool]":
-    """A test for an import match: True when it starts inside a literal span `literals` finds in `content` (#10717)."""
-    spans = [m.span() for m in re.finditer(literals, content)]
+    """A test for an import match: True when it starts inside a literal span `literals` finds in `content` (#10717).
+    A match of its `open` group (an unclosed quote, consumed to stay linear, #10715) is no literal."""
+    spans = [m.span() for m in re.finditer(literals, content) if m.lastgroup != "open"]
     starts = [start for start, _ in spans]
 
     def is_text(match: "re.Match[str]") -> bool:
@@ -811,7 +813,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                 blank,
                 lambda m: (
                     m.group()
-                    if only_multiline and "\n" not in m.group() and not m.group().startswith(comment_prefix)
+                    # #10715: the `open` group is an escaped quote outside a literal, kept as written.
+                    if m.lastgroup == "open"
+                    or (only_multiline and "\n" not in m.group() and not m.group().startswith(comment_prefix))
                     else re.sub(r"[^\n]", " ", m.group())
                 ),
                 content,
@@ -2459,6 +2463,17 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             if len(temporal_verbs) > 1:
                 temporal_verbs.sort(key=lambda r: int(r.get("line", 0) or 0))
 
+            # #11522: intra-function lock-scope extraction (only runs on functions with sync_locks > 0).
+            if not is_inert and logic_data.get("functions"):
+                try:
+                    annotate_function_lock_scopes(
+                        lang_id,
+                        refraction["code_stream"],
+                        logic_data["functions"],
+                        rules=lang_defs.get(lang_id, {}).get("rules"),
+                    )
+                except Exception:
+                    logging.exception("Lock scope annotation failed for language '%s'.", lang_id)
             # #11520: guest-or-host dispatch role evidence sites across code languages.
             if not is_inert:
                 try:
@@ -3228,6 +3243,8 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            if getattr(self, "yield_topology_summary", None) is not None:  # #11522: call-graph yield topology
+                summary["yield_topology"] = self.yield_topology_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 
@@ -4174,6 +4191,11 @@ class Orchestrator:
             dead_stats["unreferenced_functions_count"],
             dead_stats["population_functions_count"],
         )
+        # #11522: call-graph yield topology (surrender sites, interruptible reach,
+        # critical-section reach, yield-free regions).
+        t_yield = time.time()
+        self.yield_topology_summary = attach_yield_topology(self.parsed_files, self.fcall_sites)
+        logger.debug(f"⏱️ EXECUTION_TIME [Yield Topology]: {time.time() - t_yield:.2f}s")
 
     def _dockerfile_stage_names(self) -> set[str]:
         """Lowercased `FROM <image> AS <stage>` names across every Dockerfile in the scan (#4982).
@@ -5472,6 +5494,8 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            if getattr(self, "yield_topology_summary", None) is not None:  # #11522: call-graph yield topology
+                summary["yield_topology"] = self.yield_topology_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 

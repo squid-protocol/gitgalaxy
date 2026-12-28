@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 1345 | 280 | 0 | 36 | 132 | 0 | 0 |
-| wave 1: core languages | 407 | 239 | 0 | 0 | 36 | 132 | 0 | 0 |
-| wave 2: CICS-estate languages | 169 | 128 | 41 | 0 | 0 | 0 | 0 | 0 |
-| wave 3: the rest | 1217 | 978 | 239 | 0 | 0 | 0 | 0 | 0 |
+| all waves | 1793 | 1186 | 393 | 22 | 51 | 141 | 0 | 0 |
+| wave 1: core languages | 407 | 215 | 0 | 0 | 51 | 141 | 0 | 0 |
+| wave 2: CICS-estate languages | 169 | 112 | 57 | 0 | 0 | 0 | 0 | 0 |
+| wave 3: the rest | 1217 | 859 | 336 | 22 | 0 | 0 | 0 | 0 |
 
 ## By family, in rank order
 
@@ -20,12 +20,12 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 51 | 0 | 0 | 12 | 0 | 0 | 95/95 (was 95) |
 | 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
 | 3 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
-| 4 | [`safety`](families/safety.md) | #12186 | 62 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 4 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
 | 5 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 6 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 49 | 0 | 0 | 0 | 12 | 0 | 0 | 124/143 (was 54) |
 | 7 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 49 | 0 | 0 | 0 | 12 | 0 | 0 | 97/115 (was 54) |
-| 8 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
-| 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 8 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 49 | 0 | 3 | 9 | 0 | 0 | 24/27 (was 11) |
+| 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
 | 10 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
 | 11 | [`debug_prints`](families/debug_prints.md) | #12193 | 59 | 59 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 0 | 47 | 0 | 0 | 12 | 0 | 0 | 46/53 (was 20) |
@@ -61,7 +61,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 42 | [`lit_diagrams`](families/lit_diagrams.md) | #12224 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 43 | [`lit_links`](families/lit_links.md) | #12225 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 44 | [`memory_scraping`](families/memory_scraping.md) | #12226 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| - | [`test_skip`](families/test_skip.md) | #12231 | 48 | 36 | 0 | 0 | 0 | 12 | 0 | 0 | 63/65 (was 27) |
+| - | [`test_skip`](families/test_skip.md) | #12231 | 48 | 0 | 14 | 22 | 0 | 12 | 0 | 0 | 63/65 (was 27) |
 
 ## Wave 1 grid: the 12 core languages
 
@@ -70,12 +70,12 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `branch` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `io` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `panics_and_aborts` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
-| `safety` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `safety` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `calls_out` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `cleanup` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `high_risk_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `safety_bypasses` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
-| `state_mutation` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `safety_bypasses` | V4 | V4 | V3 | V3 | V3 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
+| `state_mutation` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `debug_prints` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
@@ -106,4 +106,4 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `vectorized_math` | V0 | V0 | - | - | - | - | - | - | - | - | - | - |
 | `rce_funnel` | - | V0 | - | - | - | - | - | - | - | - | - | - |
 | `memory_scraping` | V0 | - | - | - | - | - | - | - | - | - | - | - |
-| `test_skip` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
+| `test_skip` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |

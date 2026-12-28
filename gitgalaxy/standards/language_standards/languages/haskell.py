@@ -668,11 +668,14 @@ DEFINITION: dict[str, Any] = {
     # #10717: an `import` inside a string literal (a string gap `\<newline>\` included) is text. Block comments, line
     # comments and char literals (`'"'` opens no string; a primed name `f'` is no char literal) are walked so a quote
     # inside one never opens a string.
+    # #10715: `open` consumes an unclosed quote, so it is read once, not once from every later quote. It hides
+    # nothing (galaxyscope._literal_text_test).
     "import_skip_literal_spans": (
         r"\{-[\s\S]*?(?:-\}|\Z)"
         r"|(?<![!#$%&*+./<=>?@\\^|~:\-])--+(?![!#$%&*+./<=>?@\\^|~:])[^\n]*"
         r"|\"(?:[^\"\\]|\\[\s\S])*+\""
         r"|(?<![\w'])'(?:\\(?:[^\n'][^\n']{0,8})?|[^'\\\n])'"
+        r"|(?P<open>\"(?:[^\"\\]|\\[\s\S])*+)"
     ),
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
@@ -1174,7 +1177,12 @@ DEFINITION: dict[str, Any] = {
             r"(?m)\{-#\s*LANGUAGE\s++[^#]*+#-\}|\$[(a-z_A-Z0-9\']|^[ \t]*#(?:define|undef|if|ifdef|ifndef|elif|else|endif|include)\b",
             re.M,
         ),
-        "pointers": re.compile(r"\b(Ptr|ForeignPtr|FunPtr|StablePtr|peek|poke|castPtr|plusPtr|nullPtr|Storable)\b"),
+        # #11125: `W.peek` is a StackSet's, so `peek` / `poke` count bare or Foreign-qualified only.
+        "pointers": re.compile(
+            r"\b(?:Ptr|ForeignPtr|FunPtr|StablePtr|IntPtr|WordPtr|nullPtr|nullFunPtr|plusPtr|minusPtr|advancePtr|alignPtr"
+            r"|castPtr|castFunPtr|peekByteOff|pokeByteOff|peekElemOff|pokeElemOff|peekArray|pokeArray|withForeignPtr"
+            r"|unsafeForeignPtrToPtr)\b|\bAddr#|(?<![\w.'])(?:peek|poke)\b|\bForeign\.(?:\w+\.){0,2}(?:peek|poke)\b"
+        ),
         # #10892: `free` is a release, counted by `cleanup`.
         "memory_alloc": re.compile(r"\b(malloc|mallocBytes|alloca|allocaBytes|Foreign\.Marshal)\b"),
         "inline_asm": None,  # #12095: `foreign import` binds a foreign function; it embeds no machine code. Stated absence.

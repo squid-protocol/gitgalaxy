@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from gitgalaxy.core.call_resolver import _js_class_fields
+from gitgalaxy.core.call_resolver import _class_fields
 from gitgalaxy.core.detector import StructuralExtractor, _call_qualifier, _qualifier_separators
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
@@ -36,8 +36,8 @@ def test_field_types_need_one_declaring_file() -> None:
     def parsed(path: str, name: str) -> dict:
         return {"path": path, "lang_id": "typescript", "classes": [{"name": name, "field_types": {"users": "Repo"}}]}
 
-    assert _js_class_fields([parsed("db.ts", "Db")], "typescript") == {"Db": ("db.ts", {"users": "Repo"})}
-    assert _js_class_fields([parsed("db.ts", "Db"), parsed("other.ts", "Db")], "typescript") == {}
+    assert _class_fields([parsed("db.ts", "Db")], "typescript") == {"Db": ("db.ts", {"users": "Repo"}, ())}
+    assert _class_fields([parsed("db.ts", "Db"), parsed("other.ts", "Db")], "typescript") == {}
 
 
 @pytest.mark.parametrize(

@@ -575,7 +575,7 @@ def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
         if lang == "dart":  # only these dart readings have been reviewed (#11125)
-            assert columns == {"def_test", "def_freeze_hits", "state_flux", "def_encapsulation"}
+            assert columns == {"def_test", "def_freeze_hits", "state_flux", "def_encapsulation", "state_pointers"}
             continue
         if lang in (
             "ada",
@@ -591,10 +591,10 @@ def test_every_spec_lists_families_the_tool_can_score():
             "tcl",
         ):  # freeze and state mutation (#11125)
             extra = {"def_encapsulation"} if lang in ("apex", "objective-c", "solidity") else set()
-            extra |= {"state_pointers"} if lang in ("fortran", "nim") else set()
+            extra |= {"state_pointers"} if lang in ("ada", "fortran", "julia", "nim", "powershell", "r") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
-        if lang == "zig":  # pointers only (#11125)
+        if lang in ("haskell", "ocaml", "zig"):  # pointers only (#11125)
             assert columns == {"state_pointers"}, lang
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
@@ -1119,13 +1119,21 @@ def test_cobol_pointer_rule_is_linear():
     assert_scales_linearly(lambda n: _POINTERS.findall("SET A B C " * n), 20000, 80000)
 
 
-# `pointers` for Fortran, Nim and Zig, and the rules the reading corrected (#11125)
-_PTR_LANGS = ("fortran", "nim", "zig")
+# `pointers` for Fortran, Nim, Zig, Ada and Swift, and the rules the reading corrected (#11125)
+_PTR_LANGS = ("fortran", "nim", "zig", "ada", "swift", "dart", "haskell", "ocaml", "julia", "powershell", "r")
 _PTR_RULES = {lang: LANGUAGE_DEFINITIONS[lang]["rules"]["pointers"] for lang in _PTR_LANGS}
 _PTR_WRAP = {
     "fortran": "subroutine f(p, t)\n {}\nend subroutine f\n",
     "nim": "proc f(a: int) =\n  {}\n",
     "zig": "fn f(a: u8) void {{\n  {}\n}}\n",
+    "ada": "package body P is\n procedure f is\n {}\n end f;\nend P;\n",
+    "swift": "func f() {{\n  {}\n}}\n",
+    "dart": "void f() {{\n  {}\n}}\n",
+    "haskell": "import Foreign\nf p = do\n  {}\n",
+    "ocaml": "open Ctypes\nlet f p =\n  {}\n",
+    "julia": "function f(p)\n  {}\nend\n",
+    "powershell": "function f($p) {{\n  {}\n}}\n",
+    "r": "f <- function(p) {{\n  {}\n}}\n",
 }
 
 _PTR_SITES = {
@@ -1168,6 +1176,102 @@ _PTR_SITES = {
         "for (xs, ys) |x, *y| {}",
         "if (opt) |*v| {}",
     ],
+    # a declaration, then a statement, each in the declarative part or a `begin` block
+    "ada": [
+        "type P is access Integer; begin null;",
+        "type P is access all Integer; begin null;",
+        "type P is access constant Integer; begin null;",
+        "type P is not null access procedure (X : Integer); begin null;",
+        "Q : access Integer; begin null;",
+        "procedure g (X : not null access Integer); begin null;",
+        "function g return access Integer; begin null;",
+        "begin Q := X'Access;",
+        "begin Q := X'Unchecked_Access;",
+        "begin Q := X'Unrestricted_Access;",
+        "begin A := X'Address;",
+        "A : System.Address; begin null;",
+        "begin W.all := 1;",
+        "begin V.all (3) := 0;",
+    ],
+    "swift": [
+        "var p: UnsafePointer<Int>",
+        "var p: UnsafeMutablePointer<Int>",
+        "var p: UnsafeRawPointer",
+        "var p: UnsafeMutableRawBufferPointer",
+        "var p: Swift.UnsafeRawBufferPointer",
+        "var p: AutoreleasingUnsafeMutablePointer<Int>",
+        "var p: OpaquePointer",
+        "var p: CVaListPointer",
+        "var p: Unmanaged<A>",
+        "let p = UnsafeMutablePointer<Int>(q)",
+        "let v = p.pointee",
+        "let v = b.baseAddress",
+        "p.withMemoryRebound(to: Int.self) { $0 }",
+        "let q = r.bindMemory(to: Int.self, capacity: 1)",
+        "let q = r.assumingMemoryBound(to: Int.self)",
+        "withUnsafePointer(to: &x) { $0 }",
+        "Swift.withUnsafeMutablePointer(to: &x) { $0 }",
+        "a.withUnsafeMutableBytes { $0 }",
+        "s.withCString { $0 }",
+        "s.withUTF8 { $0 }",
+        "a.withContiguousStorageIfAvailable { $0 }",
+    ],
+    "dart": [
+        "Pointer<Int32> p;",
+        "ffi.Pointer<ffi.Int8> p;",
+        "Pointer<NativeFunction<Void Function()>> cb;",
+        "final p = Pointer.fromAddress(0);",
+        "IntPtr h;",
+        "final q = nullptr;",
+        "final a = Native.addressOf(x);",
+    ],
+    "haskell": [
+        "x <- peek p",
+        "poke p 1",
+        "Foreign.peek p",
+        "let q = p `plusPtr` 4",
+        "withForeignPtr fp $ \\q -> pure ()",
+        "v <- peekByteOff p 2",
+        "let z = nullPtr",
+        "let r = (undefined :: Ptr Word8)",
+    ],
+    "ocaml": [
+        "Ctypes.allocate Ctypes.int 1",
+        "Ctypes.addr p",
+        "let v = !@ p in v",
+        "p <-@ 2",
+        "let q = p +@ 1 in q",
+        "from_voidp int p",
+        "Ctypes.CArray.start p",
+        "(p : int Ctypes.ptr)",
+    ],
+    "julia": [
+        "q = Ptr{Cvoid}(0)",
+        "s = convert(Cstring, x)",
+        "w = Cwstring",
+        "q = pointer(a)",
+        "q = Base.pointer(a, 2)",
+        "q = pointer.(as)",
+        "q = pointer_from_objref(x)",
+        "x = unsafe_pointer_to_objref(p)",
+        "v = unsafe_load(p, 2)",
+        "unsafe_store!(p, v)",
+        "a = unsafe_wrap(Array, p, n)",
+        "s = unsafe_string(p)",
+    ],
+    "powershell": [
+        "$h = [IntPtr]::Zero",
+        "$h = [System.IntPtr]::Zero",
+        "$h = [uintptr]$x",
+        "[IntPtr[]]$handles = @()",
+        "[System.Runtime.InteropServices.Marshal]::ReadInt32($p)",
+        "[Marshal]::WriteByte($p, 0, 1)",
+        "$s = [Runtime.InteropServices.Marshal]::PtrToStringUni($p)",
+        "[Marshal]::PtrToStructure($p, [type]'S')",
+        "[Marshal]::StructureToPtr($s, $p, $false)",
+        "[Marshal]::Copy($p, $bytes, 0, 4)",
+    ],
+    "r": ["if (is(x, externalptr)) 1", "y <- new(externalptr)"],
 }
 
 _PTR_LOOKALIKES = {
@@ -1202,6 +1306,66 @@ _PTR_LOOKALIKES = {
         "c &= b;",
         "if (x and y) {}",
         "for (items) |it| {}",
+    ],
+    "ada": [
+        "use all type Ada.Strings.Unbounded.String_Access; begin null;",
+        "B : Boolean := (for all I in A'Range => A (I) = 0); begin null;",
+        "B : Integer := All_Items; begin null;",
+        "Access_Count : Integer; begin null;",
+        "begin Address := 1;",
+        "begin N := X'Length;",
+    ],
+    "swift": [
+        "g(&x)",
+        "swap(&a, &b)",
+        "let v = a & b",
+        "await withUnsafeContinuation { $0 }",
+        "await withUnsafeThrowingContinuation { $0 }",
+        "withUnsafeCurrentTask { $0 }",
+        "func withUnsafeBytes() {}",
+        "let pointee = 1",
+        "var managedPointerCount = 0",
+    ],
+    "dart": [
+        "// an opaque background\n  g();",
+        "paint(opaque: false);",
+        "final opaque = 1;",
+        "final e = PointerEvent();",
+    ],
+    "haskell": ["W.peek ws", "let pointer = 1", "peeks p"],
+    "ocaml": [
+        "let n = ref 0 in n",
+        "Obj.magic p",
+        "Ctypes.int",
+        "let f = int @-> returning int in f",
+    ],
+    "julia": [
+        "r = Ref(1)",
+        "c = Ref{Cint}(0)",
+        "x = Ref{Any}[]",
+        "n = unsafe_trunc(Int, y)",
+        "n = pointer_count(t)",
+        "n = sizeof(Int)",
+        "pointer = 1",
+        "i = unsafe_getindex(a, 1)",
+    ],
+    "powershell": [
+        "[int]::TryParse($s, [ref]$n)",
+        "$m = [ref]$value",
+        "$b = [Marshal]::SizeOf($s)",
+        "$p = [Marshal]::AllocHGlobal(4)",
+        "[Marshal]::FreeHGlobal($p)",
+        "[Marshal]::ReleaseComObject($o)",
+        "$pointer = 1",
+    ],
+    "r": [
+        "z <- .Call(C_sum, x)",
+        "z <- .External(C_fn, x)",
+        "z <- .C('f', x)",
+        "z <- .Fortran('f', x)",
+        "my.externalptr <- 1",
+        "n <- externalptr_count",
+        "switch(typeof(x), externalptr = 1)",
     ],
 }
 
@@ -1247,6 +1411,15 @@ def test_pointer_oracle_and_rule_refuse_every_lookalike(lang, statement):
         ("nim", "a["),
         ("zig", " *"),
         ("zig", "[*:a"),
+        ("ada", "'Unchecked_"),
+        ("ada", "System."),
+        ("swift", "withUnsafeMutable"),
+        ("swift", ".with"),
+        ("julia", "pointer"),
+        ("julia", "unsafe_load."),
+        ("powershell", "[System."),
+        ("powershell", "Marshal]::Read"),
+        ("r", "externalptr."),
     ],
 )
 def test_the_pointer_rule_is_linear(lang, unit):

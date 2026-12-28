@@ -169,7 +169,16 @@ The L5 definition is unchanged: every surviving mutant accounted `equivalent`, `
 What changed is that nothing records it. Like L0-L4 and S0-S4 it is read at report time from the latest run.
 * The runs (`det_mutation/`) and the verdicts the nightly settles from the port's text (`det_mutation_auto/`) are not
   on main: Evidence Refresh publishes them to the `generated` branch (`det_mutation.py fetch` reads them back). A
-  missing, stale or unreadable run reads as L4.
+  missing or unreadable run reads as L4.
+* **L5 slides like L0-L4 (owner, 2026-12-28).** A stale run (the case, corpus, survivors list or det port moved since
+  it ran) keeps the level it measured, shown stale (`L5*`), exactly as a stale coverage measurement keeps L2-L4
+  (#4730), until the nightly re-measures it. Only a run that finds an unaccounted survivor (or a sibling kill that no
+  longer dies, `lost_kills`) takes a program below L5. Why: 2026-12-28 the `--groups` default (#12291) moved 371
+  ports; the nightly could not re-run them all in one night and every one it had not reached dropped to L4 at once,
+  though nothing had been found wrong with it.
+* **What a run finds is never a red night.** A stated claim the run kills, or a lost sibling kill, is a report
+  warning and a work item; a step that runs out of time leaves its cases for the next night. The nightly fails only on
+  an error (a result that errored, a survivor not re-run, the runs not fetchable).
 * **No PR earns or keeps L5.** Never restate survivors or re-run a ledger because a PR moved a port or a case, and add
   no test or CI job that asserts a case is at L5 (or a count of L5 cases). Tests of the tool use fixtures.
 * The notes (`det_mutation_survivors/`) stay on main and are optional: write one to raise a case. CI checks only that

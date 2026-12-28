@@ -15,7 +15,20 @@
    "hardening": "an instruction or directive that asks for extra run-time protection or a bounded form of a risky operation"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "safety-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 62,
+   "total": 118,
+   "pr": null,
+   "rules_sha": "7f6d2c3016",
+   "set_sha256": "cae1a99df160fddf2c57698b9ad13784aa48a4dea5ada0086c71629713409349",
+   "note": "Scored once on main's rules; 45 of 48 lookalikes left alone. No rule edited, no hidden set opened."
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

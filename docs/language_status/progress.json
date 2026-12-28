@@ -1,5 +1,5 @@
 {
- "commit": "89cff9387",
+ "commit": "d9a974563",
  "components": {
   "capabilities": {
    "groups": [
@@ -252,7 +252,7 @@
      "group": "Batch",
      "have": "SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats",
      "name": "DFSORT",
-     "note": "9 sort equivalence cases",
+     "note": "10 sort equivalence cases",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "72 multi-step job cases (12 forged from JCL)",
+     "have": "73 multi-step job cases (12 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -609,7 +609,8 @@
         "BDLDOUT",
         "BDLDOVR",
         "BDLDSET",
-        "BDLDSYS"
+        "BDLDSYS",
+        "BDLDUTIL"
        ],
        "classes": {
         "build": 0,
@@ -625,13 +626,14 @@
         "BDLDOUT",
         "BDLDOVR",
         "BDLDSET",
-        "BDLDSYS"
+        "BDLDSYS",
+        "BDLDUTIL"
        ],
        "jobs": 17,
        "levels": {
         "S0": 4,
-        "S1": 3,
-        "S2": 0,
+        "S1": 2,
+        "S2": 1,
         "S3": 8,
         "S4": 0,
         "S5": 0
@@ -905,11 +907,11 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 8505,
-     "closed": 11,
-     "closed_caught": 1137,
-     "closed_survived": 538,
-     "equivalent": 6034,
-     "l5": 11,
+     "closed": 12,
+     "closed_caught": 1439,
+     "closed_survived": 659,
+     "equivalent": 6074,
+     "l5": 12,
      "measured": 42,
      "mutants": 84156,
      "programs": 44,
@@ -1044,11 +1046,11 @@
    },
    "total": {
     "caught": 19554,
-    "closed": 19,
-    "closed_caught": 2088,
-    "closed_survived": 1691,
-    "equivalent": 13755,
-    "l5": 19,
+    "closed": 20,
+    "closed_caught": 2390,
+    "closed_survived": 1812,
+    "equivalent": 13795,
+    "l5": 20,
     "measured": 92,
     "mutants": 149803,
     "programs": 158,
@@ -1373,7 +1375,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T22:24:39Z",
+  "as_of": "2026-12-28T22:36:46Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1726,9 +1728,9 @@
     "total": 12
    },
    {
-    "closed": 1,
+    "closed": 2,
     "number": 50,
-    "open": 48,
+    "open": 47,
     "title": "Vocabulary Depth \ud83d\udcda \u2014 Do Keyword Rules Find Every Form Their Contracts Name?",
     "total": 49
    }
@@ -1799,14 +1801,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 11,
+    "l5": 12,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 31,
-     "L5": 11
+     "L4": 30,
+     "L5": 12
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2616,7 +2618,8 @@
       "BDLDOUT",
       "BDLDOVR",
       "BDLDSET",
-      "BDLDSYS"
+      "BDLDSYS",
+      "BDLDUTIL"
      ],
      "classes": {
       "build": 0,
@@ -2632,13 +2635,14 @@
       "BDLDOUT",
       "BDLDOVR",
       "BDLDSET",
-      "BDLDSYS"
+      "BDLDSYS",
+      "BDLDUTIL"
      ],
      "jobs": 17,
      "levels": {
       "S0": 4,
-      "S1": 3,
-      "S2": 0,
+      "S1": 2,
+      "S2": 1,
       "S3": 8,
       "S4": 0,
       "S5": 0
@@ -2717,14 +2721,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 19,
+   "l5": 20,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 134,
-    "L5": 19
+    "L4": 133,
+    "L5": 20
    },
    "netted": {
     "infeasible_netted": 503,

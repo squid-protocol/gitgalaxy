@@ -533,7 +533,7 @@
       "c/cpython/compile.c": "Const/Pointer-Heavy Modules",
       "c/cpython/dictobject.c": "Const/Pointer-Heavy Modules",
       "c/cpython/frameobject.c": "Const/Pointer-Heavy Modules",
-      "c/cpython/gc.c": "Spiky Guard/Const-Heavy Files",
+      "c/cpython/gc.c": "Unreferenced-Heavy Files",
       "c/cpython/object.c": "Unreferenced-Heavy Files",
       "c/cpython/typeobject.c": "Const/Pointer-Heavy Modules"
     },
@@ -1222,7 +1222,7 @@
       "cpp/godot/gdscript_vm.cpp": "Pointer/Const-Heavy Files",
       "cpp/godot/main.cpp": "Pointer/Const-Heavy Modules",
       "cpp/godot/main.h": "Const/Pointer-Heavy Files",
-      "cpp/godot/node.cpp": "Const/Pointer-Heavy Modules",
+      "cpp/godot/node.cpp": "Unreferenced-Heavy Files",
       "cpp/godot/node.h": "Const/Pointer-Heavy Files",
       "cpp/godot/object.cpp": "Const/Pointer-Heavy Modules",
       "cpp/godot/object.h": "Const/Pointer-Heavy Files",

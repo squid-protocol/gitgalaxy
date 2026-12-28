@@ -242,6 +242,24 @@ def test_levels_are_cumulative_and_never_reach_l5_unmeasured(kw, level):
         assert not any("oracle" in n for n in nxt)
 
 
+@pytest.mark.parametrize(
+    ("mutation", "level"),
+    [
+        ({"current": True, "l5": True}, "L5"),
+        ({"current": False, "l5": True, "stale_inputs": ["port"]}, "L5"),  # slides like L0-L4: kept, shown stale
+        ({"current": True, "l5": False, "unaccounted": 3}, "L4"),  # a fresh run's open survivor takes it down
+        ({"current": False, "l5": False, "unaccounted": 3}, "L4"),
+        ({"det_port": er.MUTATION}, "L4"),  # never measured
+    ],
+)
+def test_l5_reads_the_latest_run_and_a_stale_one_keeps_the_level(mutation, level):
+    """Owner 2026-12-28: L5 slides like L0-L4. A stale det mutation run keeps the level it measured (the report marks
+    it stale, as a stale coverage measurement keeps L2-L4, #4730); only a run with an unaccounted survivor drops it."""
+    p = program()
+    p["mutation"] = mutation
+    assert er.level_of(p, BARS)[0] == level
+
+
 # ---- #11407: the estate-crucible Open World level apps end at L4 ---------------------------------------------------
 EC = "estate-crucible"
 BDLDRPT = "estate/apps/BDLD/cobol/BDLDRPT.cbl"  # est-bdld-bdldrpt's program_source

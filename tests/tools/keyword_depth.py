@@ -10,6 +10,7 @@ The method, the results so far and the reading rules are in docs/agents/keyword-
     python tests/tools/keyword_depth.py real listeners --base origin/main     # lines gained and lost in real code
     python tests/tools/keyword_depth.py add first.json --set first            # append to the committed cases
     python tests/tools/keyword_depth.py ledger status                         # which cells are at which level (also init, render, audit)
+    python tests/tools/keyword_depth.py ledger cells --level V4 --wave 1   # list the cells at a level (also --family, --lang, --at-least)
 
 A case file is the JSON array the blind author returned (text around the array is ignored). `score` counts a plant as
 found when the pipeline reports one or more hits, and a fake-out as a false hit when it reports any. `real` applies the
@@ -252,6 +253,10 @@ def cmd_ledger(args: argparse.Namespace) -> int:
         problems = ledger.audit()
         print("\n".join(problems) if problems else "ledger ok")
         return int(bool(problems))
+    if args.action == "cells":
+        level = None if args.level is None else int(args.level.lstrip("Vv"))
+        print(ledger.cells_text(ledger.all_cells(), level, args.family, args.lang, args.wave, args.at_least))
+        return 0
     print(ledger.status_text(ledger.all_cells()))
     return 0
 
@@ -280,7 +285,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--set", choices=("first", "holdout"), required=True)
     p.set_defaults(run=cmd_add)
     p = sub.add_parser("ledger", help="the cell ledger: per family x language level, rounds and rendered pages")
-    p.add_argument("action", choices=("init", "status", "render", "audit"))
+    p.add_argument("action", choices=("init", "status", "cells", "render", "audit"))
+    p.add_argument("--level", help="cells: only this reached level, e.g. V4")
+    p.add_argument("--at-least", action="store_true", help="cells: with --level, that level or higher")
+    p.add_argument("--family", help="cells: only this family")
+    p.add_argument("--lang", help="cells: only this language")
+    p.add_argument("--wave", type=int, choices=(1, 2, 3), help="cells: only this wave")
     p.set_defaults(run=cmd_ledger)
     args = parser.parse_args(argv)
     return args.run(args)

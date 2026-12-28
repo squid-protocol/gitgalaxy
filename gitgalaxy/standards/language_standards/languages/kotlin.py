@@ -38,7 +38,16 @@ from .java import (
 # one-level-nesting idiom, bounded so an unclosed `<` stays linear.
 _RECEIVER = r"(?:`[^`\n]{1,200}`|[\w.]+(?:<(?:[^<>]|<[^<>]{0,200}>){0,300}>)?\??)\."
 
+# #12190: inspection and ktlint suppressions are comments, counted from the raw text; the other arms consume strings
+# and comments.
+_KOTLIN_RAW_SUPPRESSIONS = (
+    r"(?P<hit>(?://|/\*)[ \t]*+(?:noinspection\b|ktlint-disable\b))[^\n]*"
+    r"|\"\"\"(?s:.*?)(?:\"\"\"|\Z)"
+    r"|\"(?:\\.|[^\"\\\n])*+\"?|'(?:\\.|[^'\\\n])*+'?|/\*(?s:.*?)(?:\*/|\Z)|//[^\n]*"
+)
+
 DEFINITION: dict[str, Any] = {
+    "raw_directive_rules": {"safety_bypasses": re.compile(_KOTLIN_RAW_SUPPRESSIONS)},
     "_meta": {
         "target_version": "Kotlin 2.3.10 (K2 Compiler / Wasm / Java 25 Support)",
         "last_updated": "2026-03-12",
@@ -255,7 +264,13 @@ DEFINITION: dict[str, Any] = {
         ),
         # 7. safety_bypasses (Unsafe Constructs: !! force unwrap, unsafe casts, lateinit, @Suppress)
         # Force unwrapping, unsafe casts, and suppression.
-        "safety_bypasses": re.compile(r"!!|as(?!\?)\b|\blateinit\s+var\b|@Suppress\b" + r"|" + _JVM_UNSAFE_CALLS),
+        "safety_bypasses": re.compile(
+            r"!!|\bas(?!\?)\b|\blateinit\s+var\b|@Suppress\b"
+            # #12190: an empty `catch`, an unchecked reinterpretation, and a forced unwrap of a `Result`
+            r"|\bcatch[ \t\n]{0,40}\([^()]{0,200}\)[ \t\n]{0,40}\{[ \t\n]{0,200}\}"
+            r"|\bunsafeCast(?=[ \t]*[<(])|\.getOrThrow[ \t]*\([ \t]*\)"
+            r"|" + _JVM_UNSAFE_CALLS
+        ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and raw system triggers. EXCLUDES println (Phase 5).
         # #2878 contract C2: bare `Runtime.getRuntime` is every `.availableProcessors()`; the

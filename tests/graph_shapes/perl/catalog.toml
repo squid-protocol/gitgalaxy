@@ -895,3 +895,109 @@ expect = []
 require "lib/helper.pl" . $suffix;
 '''
 "lib/helper.pl" = "1;\n"
+
+[[case]]
+id = "CALL-PL-033"
+kind = "call"
+title = "a method call on a variable holding a constructed object"
+shape = "call:method+in-sub"
+status = "supported"
+expect = ["main.pl:run -> lib/Helper.pm:new", "main.pl:run -> lib/Helper.pm:help"]
+[case.files]
+"main.pl" = "use Helper;\nuse Other;\nsub run {\n    my $h = Helper->new();\n    return $h->help();\n}\n"
+"lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\nsub with { return 2; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub new { return bless {}, shift; }\nsub help { return 3; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-034"
+kind = "call"
+title = "a method call with no parentheses on a constructed object"
+shape = "call:method+in-sub+no-parens"
+status = "supported"
+expect = ["main.pl:run -> lib/Helper.pm:new", "main.pl:run -> lib/Helper.pm:help"]
+[case.files]
+"main.pl" = "use Helper;\nuse Other;\nsub run {\n    my $h = Helper->new;\n    return $h->help;\n}\n"
+"lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\nsub with { return 2; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub new { return bless {}, shift; }\nsub help { return 3; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-035"
+kind = "call"
+title = "a method call on a constructed object at file level"
+shape = "call:method"
+status = "supported"
+expect = ["main.pl:<module> -> lib/Helper.pm:new", "main.pl:<module> -> lib/Helper.pm:help"]
+[case.files]
+"main.pl" = "use Helper;\nuse Other;\nmy $h = Helper->new();\n$h->help();\n"
+"lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\nsub with { return 2; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub new { return bless {}, shift; }\nsub help { return 3; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-036"
+kind = "call"
+title = "a method call with no parentheses at file level"
+shape = "call:method+no-parens"
+status = "supported"
+expect = ["main.pl:<module> -> lib/Helper.pm:new", "main.pl:<module> -> lib/Helper.pm:help"]
+[case.files]
+"main.pl" = "use Helper;\nuse Other;\nmy $h = Helper->new;\n$h->help;\n"
+"lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\nsub with { return 2; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub new { return bless {}, shift; }\nsub help { return 3; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-037"
+kind = "call"
+title = "a method call inside an anonymous sub"
+shape = "call:method+in-closure+in-sub"
+status = "supported"
+expect = ["main.pl:run -> lib/Helper.pm:new", "main.pl:run -> lib/Helper.pm:help"]
+[case.files]
+"main.pl" = "use Helper;\nuse Other;\nsub run {\n    my $h = Helper->new();\n    return sub { return $h->help(); };\n}\n"
+"lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\nsub with { return 2; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub new { return bless {}, shift; }\nsub help { return 3; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-038"
+kind = "call"
+title = "a method call with no parentheses inside an anonymous sub at file level"
+shape = "call:method+in-closure+no-parens"
+status = "supported"
+expect = ["main.pl:<module> -> lib/Helper.pm:new", "main.pl:<module> -> lib/Helper.pm:help"]
+[case.files]
+"main.pl" = "use Helper;\nuse Other;\nmy $h = Helper->new;\nmy $cb = sub { return $h->help; };\n"
+"lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\nsub with { return 2; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub new { return bless {}, shift; }\nsub help { return 3; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-039"
+kind = "call"
+title = "a bare call with no parentheses inside an anonymous sub at file level"
+shape = "call:name+in-closure+no-parens"
+status = "supported"
+expect = ["main.pl:<module> -> main.pl:check"]
+[case.files]
+"main.pl" = "sub check { return 1; }\nmy $cb = sub { check 1; };\n"
+
+[[case]]
+id = "CALL-PL-040"
+kind = "call"
+title = "a chained method call on a constructor's result"
+shape = "call:method+chained+in-sub"
+status = "supported"
+expect = ["main.pl:run -> lib/Helper.pm:new", "main.pl:run -> lib/Helper.pm:help"]
+[case.files]
+"main.pl" = "use Helper;\nuse Other;\nsub run {\n    return Helper->new->help;\n}\n"
+"lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\nsub with { return 2; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub new { return bless {}, shift; }\nsub help { return 3; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-041"
+kind = "call"
+title = "a method call on an object of unknown class picks no file"
+shape = "call:method+in-sub"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = "use Helper;\nuse Other;\nsub run {\n    my ($h) = @_;\n    return $h->help();\n}\n"
+"lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\nsub with { return 2; }\n1;\n"
+"lib/Other.pm" = "package Other;\nsub new { return bless {}, shift; }\nsub help { return 3; }\n1;\n"

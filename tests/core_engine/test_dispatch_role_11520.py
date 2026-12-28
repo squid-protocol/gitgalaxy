@@ -1,6 +1,6 @@
 """Unit tests for #11520: guest-or-host dispatch-role extractor and classifier."""
 
-import time
+from _timing import REDOS_LIMIT_S, assert_cpu_below
 
 from gitgalaxy.core.dispatch_role import (
     DELEGATION_CAVEAT,
@@ -252,7 +252,8 @@ def test_repo_classification_host_mixed_and_guest():
 
 def test_redos_linear_time_on_hostile_lines():
     hostile = "while (" + "a" * 20000 + ") { timer_heap " + " " * 20000 + " .pop(); }\n"
-    t0 = time.perf_counter()
-    extract_dispatch_role_sites("c", hostile)
-    elapsed = time.perf_counter() - t0
-    assert elapsed < 0.25
+    assert_cpu_below(
+        lambda: extract_dispatch_role_sites("c", hostile),
+        REDOS_LIMIT_S,
+        what="dispatch_role hostile input",
+    )

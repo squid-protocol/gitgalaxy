@@ -20,6 +20,7 @@ from gitgalaxy.core.deadline_propagation import (  # noqa: E402
     DROPPED_AT_DEPTH_1_CAVEAT,
     EXTERNAL_BOUNDARY_CAVEAT,
     LANGUAGE_MATCHING_RULES,
+    _is_agc_const_delay,
     analyze_function_deadline,
     annotate_function_deadlines,
     attach_deadline_propagation,
@@ -529,6 +530,40 @@ def test_deadline_regexes_scale_linearly_on_hostile_input() -> None:
         REDOS_LIMIT_S,
         what="python deadline analysis on hostile input",
     )
+
+    hostile_cs_fresh = (
+        "public void F(CancellationToken ct) {\n"
+        + ("new\tCancellationTokenSource((" * 2000)
+        + "\nnew\tCancellationTokenSource(i)\n}\n"
+    )
+    hostile_cs_linked = (
+        "public void F(CancellationToken ct) {\n"
+        + ("e=CancellationTokenSource.CreateLinkedTokenSource(=" * 2000)
+        + "\n}\n"
+    )
+    cs_rules = LANGUAGE_DEFINITIONS["csharp"]["rules"]
+    assert_cpu_below(
+        lambda: analyze_function_deadline("csharp", hostile_cs_fresh, [], rules=cs_rules),
+        REDOS_LIMIT_S,
+        what="csharp fresh CTS analysis on hostile input",
+    )
+    assert_cpu_below(
+        lambda: analyze_function_deadline("csharp", hostile_cs_linked, [], rules=cs_rules),
+        REDOS_LIMIT_S,
+        what="csharp linked CTS analysis on hostile input",
+    )
+
+    assert_cpu_below(
+        lambda: _is_agc_const_delay("0" * 50000 + "O"),
+        REDOS_LIMIT_S,
+        what="AGC constant delay check on hostile input",
+    )
+    assert _is_agc_const_delay("5SEC") is True
+    assert _is_agc_const_delay(".5sec") is True
+    assert _is_agc_const_delay("10CS") is True
+    assert _is_agc_const_delay("HALFSEC") is True
+    assert _is_agc_const_delay("DELTAT") is False
+    assert _is_agc_const_delay(".") is False
 
 
 # ---------------------------------------------------------------------------

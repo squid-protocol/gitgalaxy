@@ -372,9 +372,9 @@ _KOTLIN_WITH_TIMEOUT_RE = re.compile(r"\bwithTimeout(?:OrNull)?[ \t]*\([ \t]*([^
 # C# patterns
 _CS_CANCEL_TOKEN_TYPE_RE = re.compile(r"\bCancellationToken\b")
 _CS_TIME_TYPE_RE = re.compile(r"\b(?:TimeSpan|DateTimeOffset)\b")
-_CS_FRESH_CTS_RE = re.compile(r"\bnew[ \t]+CancellationTokenSource[ \t]*\([ \t]*([^ \t)\n][^)\n]*)\)")
-_CS_LINKED_CTS_RE = re.compile(
-    r"\b([A-Za-z_]\w*)[ \t]*=[ \t]*CancellationTokenSource\.CreateLinkedTokenSource[ \t]*\([ \t]*([^ \t)\n][^)\n]*)\)"
+_CS_FRESH_CTS_HEAD_RE = re.compile(r"\bnew[ \t]+CancellationTokenSource[ \t]*\(")
+_CS_LINKED_CTS_HEAD_RE = re.compile(
+    r"\b([A-Za-z_]\w*)[ \t]*=[ \t]*CancellationTokenSource\.CreateLinkedTokenSource[ \t]*\("
 )
 _CS_NONE_TOKEN_RE = re.compile(r"\bCancellationToken\.None\b")
 
@@ -422,12 +422,45 @@ _MAINFRAME_DEADLINE_KEYWORDS: tuple[str, ...] = (
     "DINTVL",
 )
 
-# AGC Assembly constant delay pattern (e.g. `5SEC`, `.5SEC`, `10CS`)
-_AGC_CONST_WORDS = ("HALFSEC", "ONESEC", "TWOSEC", "FIVESEC")
-_AGC_CONST_DELAY_RE = re.compile(
-    r"^-?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:SEC|CS|MS|MIN|S)?$|^(?:" + "|".join(_AGC_CONST_WORDS) + r")$",
-    re.IGNORECASE,
-)
+# AGC Assembly constant delay helpers (e.g. `5SEC`, `.5SEC`, `10CS`)
+_AGC_CONST_WORDS: frozenset[str] = frozenset({"HALFSEC", "ONESEC", "TWOSEC", "FIVESEC"})
+_AGC_CONST_UNITS: tuple[str, ...] = ("SEC", "MIN", "CS", "MS", "S")
+
+
+def _is_agc_const_delay(token: str) -> bool:
+    """Return True if *token* is a hardcoded AGC delay constant (linear-time, no regex)."""
+    up = token.upper()
+    if up in _AGC_CONST_WORDS:
+        return True
+    if up.startswith("-"):
+        up = up[1:]
+    for unit in _AGC_CONST_UNITS:
+        if up.endswith(unit):
+            up = up[: -len(unit)]
+            break
+    if not up:
+        return False
+    if "." in up:
+        parts = up.split(".")
+        if len(parts) != 2:
+            return False
+        left, right = parts
+        if not left and not right:
+            return False
+        return (not left or (left.isascii() and left.isdigit())) and (
+            not right or (right.isascii() and right.isdigit())
+        )
+    return up.isascii() and up.isdigit()
+
+
+def _extract_cs_cts_arg(text: str, open_paren_idx: int) -> str | None:
+    """Extract a single-line non-empty argument slice inside `(...)` for C# CTS."""
+    bal = _extract_balanced_parens(text, open_paren_idx)
+    if bal is None or "\n" in bal[0]:
+        return None
+    inner = bal[0].strip()
+    return inner if inner else None
+
 
 # Shared numeric/constant literal check (for fresh timeout arguments across languages)
 _NUM_OR_CONST_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)?(?:[LlFfDd]|ms|s)?$|^[A-Z][A-Z0-9_]{2,}$")
@@ -944,7 +977,7 @@ def _analyze_agc_deadline(func_code: str, calls_out: list[str]) -> dict[str, Any
                     recreated.add(req.target)
                 continue
             loaded = (req.loaded or "").lstrip("-")
-            if loaded and not _AGC_CONST_DELAY_RE.match(loaded):
+            if loaded and not _is_agc_const_delay(loaded):
                 accepts = True
                 if match_rule is None:
                     match_rule = "agc_waitlist_delay"
@@ -1101,13 +1134,14 @@ def analyze_function_deadline(
                 mints_fresh = True
 
     elif norm_lang == "csharp" and body:
-        for lm in _CS_LINKED_CTS_RE.finditer(body):
+        for lm in _CS_LINKED_CTS_HEAD_RE.finditer(body):
             lhs = lm.group(1)
-            if derived_vars and (set(_IDENT_RE.findall(lm.group(2))) & derived_vars):
+            arg_expr = _extract_cs_cts_arg(body, lm.end() - 1)
+            if arg_expr and derived_vars and (set(_IDENT_RE.findall(arg_expr)) & derived_vars):
                 derived_vars.add(lhs)
-        for fm in _CS_FRESH_CTS_RE.finditer(body):
-            arg_expr = fm.group(1).strip()
-            if not (set(_IDENT_RE.findall(arg_expr)) & derived_vars):
+        for fm in _CS_FRESH_CTS_HEAD_RE.finditer(body):
+            arg_expr = _extract_cs_cts_arg(body, fm.end() - 1)
+            if arg_expr and not (set(_IDENT_RE.findall(arg_expr)) & derived_vars):
                 mints_fresh = True
 
     elif norm_lang in ("javascript", "typescript") and body:
@@ -1219,7 +1253,10 @@ def analyze_function_deadline(
 
             elif norm_lang == "csharp":
                 tokens = set(_IDENT_RE.findall(arg_slice))
-                if _CS_FRESH_CTS_RE.search(arg_slice):
+                if any(
+                    _extract_cs_cts_arg(arg_slice, fm.end() - 1) is not None
+                    for fm in _CS_FRESH_CTS_HEAD_RE.finditer(arg_slice)
+                ):
                     recreated_callees.add(callee)
                     mints_fresh = True
                 elif derived_vars and (tokens & derived_vars):

@@ -12,12 +12,9 @@ Unit-level timing tests (`tests/_timing.py`, the ReDoS sweeps) time one rule on 
 the whole engine on a whole corpus, BASE against HEAD on the same runner in the same job, so the runner's speed
 cancels out:
 
-1. **Dropped files.** A file the base engine parsed that the head engine times out on, crashes on or no longer
-   returns fails the gate. The scan's own 60 s per-file fuse is wall time, so at that limit a drop is a coin flip:
-   language-crucible's checker.ts takes about 60 s on a slow runner and failed 15 PRs that did not touch it
-   (#12359). Both engines therefore run with a fuse of `FUSE_S`, `FILE_RATIO` times the product's: a file that
-   still trips it costs 3x any file the product can parse, and one below it is judged by its cost (2). A file that
-   crosses the product's own 60 s is a warning.
+1. **Dropped files (exact).** A file the base engine parsed that the head engine times out on, crashes on or
+   no longer returns fails the gate. The scan's per-file limit grows with the file (`galaxyscope.file_fuse_seconds`,
+   #12020), several times what any corpus file costs on a slow runner, so a drop is an outcome, not noise.
 2. **Per-file cost.** Each parse worker reports its own thread CPU per file (`GITGALAXY_FILE_COST_OUT`), which
    other workers on the machine do not stretch. A file that costs >= `FILE_MIN_S` and more than
    `FILE_RATIO` x its base cost (+ `FILE_SLACK_S`) fails: that is the react-shaped regression, invisible in
@@ -64,8 +61,6 @@ TOTAL_FAIL = 1.15
 FILE_MIN_S = 0.5  # a file under this much CPU is never flagged: clock and GC noise dominate it
 FILE_RATIO = 3.0
 FILE_SLACK_S = 0.1
-PRODUCT_FUSE_S = 60  # gitgalaxy.galaxyscope.FILE_FUSE_S (a test pins them equal)
-FUSE_S = int(FILE_RATIO * PRODUCT_FUSE_S)
 MAX_ROUNDS = 3
 SCAN_TIMEOUT_S = 1800
 
@@ -106,7 +101,6 @@ def measure(engine: Path, target: Path, history: bool, python: str = sys.executa
             "PYTHONPATH": str(engine),
             "GITGALAXY_LICENSE_KEY": "COMMUNITY_FREE_TIER",
             "GITGALAXY_FILE_COST_OUT": str(cost_path),
-            "GITGALAXY_FILE_FUSE_S": str(FUSE_S),
         }
         if history:
             env.pop("GITGALAXY_DISABLE_GIT_HISTORY", None)
@@ -203,15 +197,6 @@ def judge(base: dict[str, Any], head: dict[str, Any]) -> dict[str, Any]:
             fails.append(
                 f"{len(slow)} file(s) over {FILE_RATIO:g}x their base CPU: "
                 + ", ".join(f"{p} {b:.2f}s->{h:.2f}s" for _r, p, b, h in slow[:10])
-            )
-        crossed = [
-            f"{path} {base['files'][path][1]:.0f}s->{v[1]:.0f}s"
-            for path, v in sorted(head["files"].items())
-            if path in base["files"] and base["files"][path][1] < PRODUCT_FUSE_S <= v[1]
-        ]
-        if crossed:
-            warns.append(
-                f"over the scan's {PRODUCT_FUSE_S} s per-file limit on this runner: " + ", ".join(crossed[:10])
             )
     ratio = cpu_ratio(base, head)
     if ratio > TOTAL_FAIL:

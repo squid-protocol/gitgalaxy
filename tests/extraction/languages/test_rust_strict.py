@@ -57,7 +57,8 @@ _RUST_SIMPLE_CASES = [
     ("decorators", "#[derive(Debug)]", "let x = 1;"),
     ("generics", "fn foo<T>(x: T) {}", "let x = 1;"),
     ("comprehensions", ".map(|x| x + 1)", "let x = 1;"),
-    ("scientific", "let x: f64 = 1.0;", "let x = 1;"),
+    # #12195 (owner ruling 2026-12-28): the primitive `f64` is not a site; a float math method is.
+    ("scientific", "let r = x.sqrt();", "let x: f64 = 1.0;"),
     ("reflection_metaprogramming", "macro_rules! foo {}", "let x = 1;"),
     ("import", "use std::collections::HashMap;", "let x = 1;"),
     ("ownership", "// Author: Jane Doe", "// just a note"),

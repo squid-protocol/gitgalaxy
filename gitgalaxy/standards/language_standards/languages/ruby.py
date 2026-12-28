@@ -437,7 +437,12 @@ DEFINITION: dict[str, Any] = {
             r"(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?(?:[ \t]*\{|\s*do)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(Math|Complex|Rational|Matrix|Vector|Numo::NArray|BigDecimal)\b"),
+        # #12195 (owner ruling 2026-12-28): Numo's array types (`Numo::DFloat`), `Random`, and the require of the matrix,
+        # bigdecimal or Numo libraries count too.
+        "scientific": re.compile(
+            r"\b(Math|Complex|Rational|Matrix|Vector|BigDecimal)\b|\bNumo::|\bRandom\.(?:new|rand|srand|new_seed|bytes)\b"
+            r"|\brequire[ \t(]{1,4}[\"'](?:matrix|bigdecimal(?:/\w{1,20})?|numo/\w{1,20})[\"']"
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Metaprogramming and runtime object extensions.
         # BUG FIX: `respond_to_missing\?` ends on `?` (non-word), so the

@@ -45674,8 +45674,7 @@
   "group": "import",
   "form": "stdlib math module import",
   "expected": 1,
-  "code": "import math",
-  "xfail": true
+  "code": "import math"
  },
  {
   "id": "python-scientific-first-02",
@@ -45685,8 +45684,7 @@
   "group": "import",
   "form": "from-import of stdlib math function",
   "expected": 1,
-  "code": "from math import sqrt",
-  "xfail": true
+  "code": "from math import sqrt"
  },
  {
   "id": "python-scientific-first-03",
@@ -45696,8 +45694,7 @@
   "group": "call",
   "form": "qualified stdlib math call",
   "expected": 1,
-  "code": "distance = math.hypot(dx, dy)",
-  "xfail": true
+  "code": "distance = math.hypot(dx, dy)"
  },
  {
   "id": "python-scientific-first-04",
@@ -45707,8 +45704,7 @@
   "group": "condition",
   "form": "math predicate in conditional",
   "expected": 1,
-  "code": "if math.isnan(reading):\n    reading = 0.0",
-  "xfail": true
+  "code": "if math.isnan(reading):\n    reading = 0.0"
  },
  {
   "id": "python-scientific-first-05",
@@ -45718,8 +45714,7 @@
   "group": "call",
   "form": "complex math stdlib call",
   "expected": 1,
-  "code": "phase = cmath.phase(impedance)",
-  "xfail": true
+  "code": "phase = cmath.phase(impedance)"
  },
  {
   "id": "python-scientific-first-06",
@@ -45729,8 +45724,7 @@
   "group": "array",
   "form": "NumPy array generation call",
   "expected": 1,
-  "code": "grid = np.linspace(0.0, 1.0, steps)",
-  "xfail": true
+  "code": "grid = np.linspace(0.0, 1.0, steps)"
  },
  {
   "id": "python-scientific-first-07",
@@ -45740,8 +45734,7 @@
   "group": "plotting",
   "form": "Matplotlib plot call",
   "expected": 1,
-  "code": "plt.plot(timestamps, values)",
-  "xfail": true
+  "code": "plt.plot(timestamps, values)"
  },
  {
   "id": "python-scientific-first-08",
@@ -45791,8 +45784,7 @@
   "group": "call",
   "form": "Math static function call",
   "expected": 1,
-  "code": "const length = Math.hypot(dx, dy);",
-  "xfail": true
+  "code": "const length = Math.hypot(dx, dy);"
  },
  {
   "id": "javascript-scientific-first-02",
@@ -45813,8 +45805,7 @@
   "group": "array",
   "form": "Float64Array typed array allocation",
   "expected": 1,
-  "code": "const samples = new Float64Array(sampleCount);",
-  "xfail": true
+  "code": "const samples = new Float64Array(sampleCount);"
  },
  {
   "id": "javascript-scientific-first-04",
@@ -45824,8 +45815,7 @@
   "group": "gpu",
   "form": "WebGL rendering context acquisition",
   "expected": 1,
-  "code": "const gl = canvas.getContext(\"webgl2\");",
-  "xfail": true
+  "code": "const gl = canvas.getContext(\"webgl2\");"
  },
  {
   "id": "javascript-scientific-first-05",
@@ -45835,8 +45825,7 @@
   "group": "gpu",
   "form": "WebGPU adapter request call",
   "expected": 1,
-  "code": "const adapter = navigator.gpu.requestAdapter();",
-  "xfail": true
+  "code": "const adapter = navigator.gpu.requestAdapter();"
  },
  {
   "id": "javascript-scientific-first-06",
@@ -45846,8 +45835,7 @@
   "group": "matrix",
   "form": "Three.js Matrix4 constructor",
   "expected": 1,
-  "code": "const transform = new THREE.Matrix4();",
-  "xfail": true
+  "code": "const transform = new THREE.Matrix4();"
  },
  {
   "id": "javascript-scientific-first-07",
@@ -45929,8 +45917,7 @@
   "form": "Math call inside branch",
   "expected": 0,
   "code": "if (Math.abs(residual) < tolerance) {\n    converged = true;\n}",
-  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language"
  },
  {
   "id": "java-scientific-first-04",
@@ -45940,8 +45927,7 @@
   "group": "matrix",
   "form": "Commons Math real matrix creation",
   "expected": 1,
-  "code": "var matrix = MatrixUtils.createRealMatrix(rows, cols);",
-  "xfail": true
+  "code": "var matrix = MatrixUtils.createRealMatrix(rows, cols);"
  },
  {
   "id": "java-scientific-first-05",
@@ -45951,8 +45937,7 @@
   "group": "array",
   "form": "ND4J linspace array creation",
   "expected": 1,
-  "code": "var grid = Nd4j.linspace(0, 1, count);",
-  "xfail": true
+  "code": "var grid = Nd4j.linspace(0, 1, count);"
  },
  {
   "id": "java-scientific-first-06",
@@ -46032,8 +46017,7 @@
   "group": "matrix",
   "form": "Gonum dense matrix allocation",
   "expected": 1,
-  "code": "m := mat.NewDense(rows, cols, values)",
-  "xfail": true
+  "code": "m := mat.NewDense(rows, cols, values)"
  },
  {
   "id": "go-scientific-first-05",
@@ -46043,8 +46027,7 @@
   "group": "plotting",
   "form": "Gonum line plotter creation",
   "expected": 1,
-  "code": "line, err := plotter.NewLine(points)",
-  "xfail": true
+  "code": "line, err := plotter.NewLine(points)"
  },
  {
   "id": "go-scientific-first-06",
@@ -46104,8 +46087,7 @@
   "group": "method",
   "form": "float method math call",
   "expected": 1,
-  "code": "let dist = dx.hypot(dy);",
-  "xfail": true
+  "code": "let dist = dx.hypot(dy);"
  },
  {
   "id": "rust-scientific-first-03",
@@ -46125,8 +46107,7 @@
   "group": "condition",
   "form": "float math method in conditional",
   "expected": 1,
-  "code": "if delta.sin() > threshold {\n    flagged = true;\n}",
-  "xfail": true
+  "code": "if delta.sin() > threshold {\n    flagged = true;\n}"
  },
  {
   "id": "rust-scientific-first-05",
@@ -46166,8 +46147,7 @@
   "group": "declaration",
   "form": "user-defined math-named function",
   "expected": 0,
-  "code": "fn sqrt(value: f64) -> f64 {\n    value * 0.5\n}",
-  "xfail": true
+  "code": "fn sqrt(value: f64) -> f64 {\n    value * 0.5\n}"
  },
  {
   "id": "rust-scientific-first-09",
@@ -46218,8 +46198,7 @@
   "form": "Math call inside conditional",
   "expected": 0,
   "code": "if (Math.Abs(delta) < epsilon)\n{\n    converged = true;\n}",
-  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility abs is not a scientific site in any language"
  },
  {
   "id": "csharp-scientific-first-04",
@@ -46249,8 +46228,7 @@
   "group": "type",
   "form": "System.Numerics Quaternion typed variable",
   "expected": 1,
-  "code": "Quaternion orientation = default;",
-  "xfail": true
+  "code": "Quaternion orientation = default;"
  },
  {
   "id": "csharp-scientific-first-07",
@@ -46260,8 +46238,7 @@
   "group": "matrix",
   "form": "MathNet.Numerics dense matrix creation",
   "expected": 1,
-  "code": "var matrix = DenseMatrix.CreateIdentity(size);",
-  "xfail": true
+  "code": "var matrix = DenseMatrix.CreateIdentity(size);"
  },
  {
   "id": "csharp-scientific-first-08",
@@ -46271,8 +46248,7 @@
   "group": "array",
   "form": "TorchSharp tensor linspace call",
   "expected": 1,
-  "code": "var grid = torch.linspace(0.0, 1.0, steps);",
-  "xfail": true
+  "code": "var grid = torch.linspace(0.0, 1.0, steps);"
  },
  {
   "id": "csharp-scientific-first-09",
@@ -46322,8 +46298,7 @@
   "group": "root",
   "form": "std::sqrt call",
   "expected": 1,
-  "code": "double dist = std::sqrt(dx * dx + dy * dy);",
-  "xfail": true
+  "code": "double dist = std::sqrt(dx * dx + dy * dy);"
  },
  {
   "id": "cpp-scientific-first-02",
@@ -46333,8 +46308,7 @@
   "group": "trig",
   "form": "std::atan2 call",
   "expected": 1,
-  "code": "double heading = std::atan2(delta_y, delta_x);",
-  "xfail": true
+  "code": "double heading = std::atan2(delta_y, delta_x);"
  },
  {
   "id": "cpp-scientific-first-03",
@@ -46344,8 +46318,7 @@
   "group": "log",
   "form": "std::log10 call in condition",
   "expected": 1,
-  "code": "if (std::log10(signal) > threshold) {\n    clipped = true;\n}",
-  "xfail": true
+  "code": "if (std::log10(signal) > threshold) {\n    clipped = true;\n}"
  },
  {
   "id": "cpp-scientific-first-04",
@@ -46366,8 +46339,7 @@
   "group": "power",
   "form": "std::pow call",
   "expected": 1,
-  "code": "double decay = std::pow(base_rate, elapsed_sec);",
-  "xfail": true
+  "code": "double decay = std::pow(base_rate, elapsed_sec);"
  },
  {
   "id": "cpp-scientific-first-06",
@@ -46377,8 +46349,7 @@
   "group": "special",
   "form": "std::erfc special function call",
   "expected": 1,
-  "code": "double tail = 0.5 * std::erfc(z_score * 0.70710678);",
-  "xfail": true
+  "code": "double tail = 0.5 * std::erfc(z_score * 0.70710678);"
  },
  {
   "id": "cpp-scientific-first-07",
@@ -46398,8 +46369,7 @@
   "group": "array",
   "form": "std::valarray numeric array",
   "expected": 1,
-  "code": "std::valarray<double> samples(sample_count);",
-  "xfail": true
+  "code": "std::valarray<double> samples(sample_count);"
  },
  {
   "id": "cpp-scientific-first-09",
@@ -46419,8 +46389,7 @@
   "group": "rendering",
   "form": "GLM perspective projection call",
   "expected": 1,
-  "code": "auto proj = glm::perspective(fov_rad, aspect, near_z, far_z);",
-  "xfail": true
+  "code": "auto proj = glm::perspective(fov_rad, aspect, near_z, far_z);"
  },
  {
   "id": "cpp-scientific-first-11",
@@ -46480,8 +46449,7 @@
   "group": "trig",
   "form": "atan2 call",
   "expected": 1,
-  "code": "double heading = atan2(north, east);",
-  "xfail": true
+  "code": "double heading = atan2(north, east);"
  },
  {
   "id": "c-scientific-first-03",
@@ -46491,8 +46459,7 @@
   "group": "log",
   "form": "log10 call in condition",
   "expected": 1,
-  "code": "if (log10(power_mw) < floor_db) {\n    muted = 1;\n}",
-  "xfail": true
+  "code": "if (log10(power_mw) < floor_db) {\n    muted = 1;\n}"
  },
  {
   "id": "c-scientific-first-04",
@@ -46512,8 +46479,7 @@
   "group": "power",
   "form": "pow call",
   "expected": 1,
-  "code": "double gain = pow(10.0, db_value / 20.0);",
-  "xfail": true
+  "code": "double gain = pow(10.0, db_value / 20.0);"
  },
  {
   "id": "c-scientific-first-06",
@@ -46545,8 +46511,7 @@
   "group": "complex",
   "form": "C99 cabs complex magnitude call",
   "expected": 1,
-  "code": "double mag = cabs(impedance);",
-  "xfail": true
+  "code": "double mag = cabs(impedance);"
  },
  {
   "id": "c-scientific-first-09",
@@ -46556,8 +46521,7 @@
   "group": "rendering",
   "form": "OpenGL glDrawArrays call",
   "expected": 1,
-  "code": "glDrawArrays(GL_TRIANGLES, 0, vertex_count);",
-  "xfail": true
+  "code": "glDrawArrays(GL_TRIANGLES, 0, vertex_count);"
  },
  {
   "id": "c-scientific-first-10",
@@ -46567,8 +46531,7 @@
   "group": "special",
   "form": "GSL Bessel special function call",
   "expected": 1,
-  "code": "double val = gsl_sf_bessel_J0(radius);",
-  "xfail": true
+  "code": "double val = gsl_sf_bessel_J0(radius);"
  },
  {
   "id": "c-scientific-first-11",
@@ -46608,8 +46571,7 @@
   "group": "method",
   "form": "logger callback named log",
   "expected": 0,
-  "code": "logger->log(LEVEL_INFO, \"connected\");",
-  "xfail": true
+  "code": "logger->log(LEVEL_INFO, \"connected\");"
  },
  {
   "id": "ruby-scientific-first-01",
@@ -46689,8 +46651,7 @@
   "group": "import",
   "form": "require matrix library",
   "expected": 1,
-  "code": "require \"matrix\"",
-  "xfail": true
+  "code": "require \"matrix\""
  },
  {
   "id": "ruby-scientific-first-09",
@@ -46710,8 +46671,7 @@
   "group": "array",
   "form": "Numo::NArray zeros allocation",
   "expected": 1,
-  "code": "grid = Numo::DFloat.zeros(rows, cols)",
-  "xfail": true
+  "code": "grid = Numo::DFloat.zeros(rows, cols)"
  },
  {
   "id": "ruby-scientific-first-11",
@@ -46771,8 +46731,7 @@
   "group": "trig",
   "form": "atan2 call",
   "expected": 1,
-  "code": "$angle = atan2($deltaY, $deltaX);",
-  "xfail": true
+  "code": "$angle = atan2($deltaY, $deltaX);"
  },
  {
   "id": "php-scientific-first-03",
@@ -46782,8 +46741,7 @@
   "group": "log",
   "form": "log10 call in condition",
   "expected": 1,
-  "code": "if (log10($amplitude) > $cutoff) {\n    $clipped = true;\n}",
-  "xfail": true
+  "code": "if (log10($amplitude) > $cutoff) {\n    $clipped = true;\n}"
  },
  {
   "id": "php-scientific-first-04",
@@ -46824,8 +46782,7 @@
   "group": "hypot",
   "form": "hypot call",
   "expected": 1,
-  "code": "$radius = hypot($offsetX, $offsetY);",
-  "xfail": true
+  "code": "$radius = hypot($offsetX, $offsetY);"
  },
  {
   "id": "php-scientific-first-08",
@@ -46835,8 +46792,7 @@
   "group": "bcmath",
   "form": "BCMath bcsqrt call",
   "expected": 1,
-  "code": "$root = bcsqrt($balance, 6);",
-  "xfail": true
+  "code": "$root = bcsqrt($balance, 6);"
  },
  {
   "id": "php-scientific-first-09",
@@ -46846,8 +46802,7 @@
   "group": "matrix",
   "form": "MathPHP MatrixFactory call",
   "expected": 1,
-  "code": "$mat = \\MathPHP\\LinearAlgebra\\MatrixFactory::create($rows);",
-  "xfail": true
+  "code": "$mat = \\MathPHP\\LinearAlgebra\\MatrixFactory::create($rows);"
  },
  {
   "id": "php-scientific-first-10",
@@ -46857,8 +46812,7 @@
   "group": "tensor",
   "form": "Rubix Tensor Matrix creation",
   "expected": 1,
-  "code": "$tensor = \\Rubix\\Tensor\\Matrix::quick($rows);",
-  "xfail": true
+  "code": "$tensor = \\Rubix\\Tensor\\Matrix::quick($rows);"
  },
  {
   "id": "php-scientific-first-11",
@@ -46898,8 +46852,7 @@
   "group": "method",
   "form": "logger method named log",
   "expected": 0,
-  "code": "$logger->log(\"info\", \"cache warmed\");",
-  "xfail": true
+  "code": "$logger->log(\"info\", \"cache warmed\");"
  },
  {
   "id": "kotlin-scientific-first-01",
@@ -46950,8 +46903,7 @@
   "form": "kotlin.math.ceil call",
   "expected": 0,
   "code": "val pages = kotlin.math.ceil(total.toDouble() / pageSize)",
-  "ruling": "owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): utility ceil is not a scientific site in any language"
  },
  {
   "id": "kotlin-scientific-first-06",
@@ -46981,8 +46933,7 @@
   "group": "power",
   "form": "JVM Math.pow call",
   "expected": 1,
-  "code": "val scale = Math.pow(2.0, exponent)",
-  "xfail": true
+  "code": "val scale = Math.pow(2.0, exponent)"
  },
  {
   "id": "kotlin-scientific-first-09",
@@ -46992,8 +46943,7 @@
   "group": "array",
   "form": "Multik ndarray zeros call",
   "expected": 1,
-  "code": "val grid = org.jetbrains.kotlinx.multik.api.mk.zeros<Double>(rows, cols)",
-  "xfail": true
+  "code": "val grid = org.jetbrains.kotlinx.multik.api.mk.zeros<Double>(rows, cols)"
  },
  {
   "id": "kotlin-scientific-first-10",
@@ -47003,8 +46953,7 @@
   "group": "matrix",
   "form": "Commons Math real matrix creation",
   "expected": 1,
-  "code": "val matrix = org.apache.commons.math3.linear.MatrixUtils.createRealMatrix(data)",
-  "xfail": true
+  "code": "val matrix = org.apache.commons.math3.linear.MatrixUtils.createRealMatrix(data)"
  },
  {
   "id": "kotlin-scientific-first-11",
@@ -47024,8 +46973,7 @@
   "group": "declaration",
   "form": "local function named log",
   "expected": 0,
-  "code": "fun log(entry: String) {\n    entries.add(entry)\n}",
-  "xfail": true
+  "code": "fun log(entry: String) {\n    entries.add(entry)\n}"
  },
  {
   "id": "kotlin-scientific-first-13",
@@ -47055,8 +47003,7 @@
   "group": "root",
   "form": "FloatingPoint.squareRoot method call",
   "expected": 1,
-  "code": "let dist = (dx * dx + dy * dy).squareRoot()",
-  "xfail": true
+  "code": "let dist = (dx * dx + dy * dy).squareRoot()"
  },
  {
   "id": "swift-scientific-first-02",
@@ -47066,8 +47013,7 @@
   "group": "trig",
   "form": "atan2 call",
   "expected": 1,
-  "code": "let angle = atan2(deltaY, deltaX)",
-  "xfail": true
+  "code": "let angle = atan2(deltaY, deltaX)"
  },
  {
   "id": "swift-scientific-first-03",
@@ -47077,8 +47023,7 @@
   "group": "log",
   "form": "log10 call in condition",
   "expected": 1,
-  "code": "if log10(signal) < noiseFloor {\n    isSilent = true\n}",
-  "xfail": true
+  "code": "if log10(signal) < noiseFloor {\n    isSilent = true\n}"
  },
  {
   "id": "swift-scientific-first-04",
@@ -47088,8 +47033,7 @@
   "group": "exp",
   "form": "exp call",
   "expected": 1,
-  "code": "let weight = exp(-decay * elapsed)",
-  "xfail": true
+  "code": "let weight = exp(-decay * elapsed)"
  },
  {
   "id": "swift-scientific-first-05",
@@ -47120,8 +47064,7 @@
   "group": "hypot",
   "form": "hypot call",
   "expected": 1,
-  "code": "let radius = hypot(offsetX, offsetY)",
-  "xfail": true
+  "code": "let radius = hypot(offsetX, offsetY)"
  },
  {
   "id": "swift-scientific-first-08",
@@ -47131,8 +47074,7 @@
   "group": "special",
   "form": "erfc special function call",
   "expected": 1,
-  "code": "let tail = erfc(zScore)",
-  "xfail": true
+  "code": "let tail = erfc(zScore)"
  },
  {
   "id": "swift-scientific-first-09",
@@ -47142,8 +47084,7 @@
   "group": "matrix",
   "form": "simd 4x4 matrix initializer",
   "expected": 1,
-  "code": "let transform = simd_float4x4(1.0)",
-  "xfail": true
+  "code": "let transform = simd_float4x4(1.0)"
  },
  {
   "id": "swift-scientific-first-10",
@@ -47153,8 +47094,7 @@
   "group": "gpu",
   "form": "Metal default GPU device call",
   "expected": 1,
-  "code": "let device = MTLCreateSystemDefaultDevice()",
-  "xfail": true
+  "code": "let device = MTLCreateSystemDefaultDevice()"
  },
  {
   "id": "swift-scientific-first-11",
@@ -53084,5 +53024,1336 @@
   "form": "clockless elapsed counter",
   "expected": 0,
   "code": "elapsedFrames += 1"
+ },
+ {
+  "id": "python-scientific-holdout-01",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "math module import",
+  "expected": 1,
+  "code": "import math"
+ },
+ {
+  "id": "python-scientific-holdout-02",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "fromimport",
+  "form": "from cmath function import",
+  "expected": 1,
+  "code": "from cmath import phase"
+ },
+ {
+  "id": "python-scientific-holdout-03",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "call",
+  "form": "qualified math hypot call",
+  "expected": 1,
+  "code": "distance = math.hypot(dx, dy)"
+ },
+ {
+  "id": "python-scientific-holdout-04",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "complex",
+  "form": "complex polar conversion call",
+  "expected": 1,
+  "code": "magnitude, angle = cmath.polar(impedance)"
+ },
+ {
+  "id": "python-scientific-holdout-05",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "stats",
+  "form": "statistics standard deviation call",
+  "expected": 1,
+  "code": "spread = statistics.stdev(readings)"
+ },
+ {
+  "id": "python-scientific-holdout-06",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "array",
+  "form": "NumPy linspace array creation",
+  "expected": 1,
+  "code": "grid = np.linspace(0.0, 1.0, num=100)"
+ },
+ {
+  "id": "python-scientific-holdout-07",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "plotting",
+  "form": "Matplotlib line plot call",
+  "expected": 1,
+  "code": "plt.plot(epochs, train_losses, label=\"loss\")"
+ },
+ {
+  "id": "python-scientific-holdout-08",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "plain integer arithmetic",
+  "expected": 0,
+  "code": "total = (count * unit_price) + shipping - discount"
+ },
+ {
+  "id": "python-scientific-holdout-09",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "userdef",
+  "form": "user-defined function named sqrt",
+  "expected": 0,
+  "code": "def sqrt(n):\n    return n // 2"
+ },
+ {
+  "id": "python-scientific-holdout-10",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math phrase inside string literal",
+  "expected": 0,
+  "code": "label = \"compute cosine similarity matrix\""
+ },
+ {
+  "id": "python-scientific-holdout-11",
+  "lang": "python",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "f-string numeric formatting",
+  "expected": 0,
+  "code": "display = f\"{balance:.2f}\""
+ },
+ {
+  "id": "javascript-scientific-holdout-01",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "math",
+  "form": "standard Math hypot call",
+  "expected": 1,
+  "code": "const dist = Math.hypot(dx, dy);"
+ },
+ {
+  "id": "javascript-scientific-holdout-02",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "array",
+  "form": "Float64Array typed array construction",
+  "expected": 1,
+  "code": "const samples = new Float64Array(frameCount);"
+ },
+ {
+  "id": "javascript-scientific-holdout-03",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "rendering",
+  "form": "WebGL2 rendering context call",
+  "expected": 1,
+  "code": "const gl = canvas.getContext(\"webgl2\");"
+ },
+ {
+  "id": "javascript-scientific-holdout-04",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "gpu",
+  "form": "WebGPU adapter request call",
+  "expected": 1,
+  "code": "const adapter = navigator.gpu.requestAdapter();"
+ },
+ {
+  "id": "javascript-scientific-holdout-05",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "matrix",
+  "form": "Three.js Matrix4 construction",
+  "expected": 1,
+  "code": "const transform = new THREE.Matrix4();"
+ },
+ {
+  "id": "javascript-scientific-holdout-06",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "plotting",
+  "form": "Plotly newPlot rendering call",
+  "expected": 0,
+  "code": "Plotly.newPlot(\"loss-chart\", traces, layout);",
+  "ruling": "owner ruling 2026-12-28 (#12170): JavaScript's two counted plotting libraries are d3 and Chart.js; Plotly is not one"
+ },
+ {
+  "id": "javascript-scientific-holdout-07",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "plain integer arithmetic",
+  "expected": 0,
+  "code": "const total = (count * unitPrice) + shipping - discount;"
+ },
+ {
+  "id": "javascript-scientific-holdout-08",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "userdef",
+  "form": "user-defined function named cos",
+  "expected": 0,
+  "code": "function cos(step) {\n  return step % 4;\n}"
+ },
+ {
+  "id": "javascript-scientific-holdout-09",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math phrase inside string literal",
+  "expected": 0,
+  "code": "const label = \"compute cosine similarity matrix\";"
+ },
+ {
+  "id": "javascript-scientific-holdout-10",
+  "lang": "javascript",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "number toFixed string formatting",
+  "expected": 0,
+  "code": "const display = balance.toFixed(2);"
+ },
+ {
+  "id": "java-scientific-holdout-01",
+  "lang": "java",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "math",
+  "form": "java.lang.Math hypot call",
+  "expected": 1,
+  "code": "double dist = Math.hypot(dx, dy);"
+ },
+ {
+  "id": "java-scientific-holdout-02",
+  "lang": "java",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "strictmath",
+  "form": "StrictMath log1p call",
+  "expected": 1,
+  "code": "double growth = StrictMath.log1p(rate);"
+ },
+ {
+  "id": "java-scientific-holdout-03",
+  "lang": "java",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "rendering",
+  "form": "AffineTransform rotation matrix call",
+  "expected": 1,
+  "code": "var tx = java.awt.geom.AffineTransform.getRotateInstance(theta);",
+  "xfail": true
+ },
+ {
+  "id": "java-scientific-holdout-04",
+  "lang": "java",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "matrix",
+  "form": "Commons Math identity matrix creation",
+  "expected": 1,
+  "code": "var mat = org.apache.commons.math3.linear.MatrixUtils.createRealIdentityMatrix(dim);"
+ },
+ {
+  "id": "java-scientific-holdout-05",
+  "lang": "java",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "gpu",
+  "form": "LWJGL OpenGL glDrawArrays call",
+  "expected": 1,
+  "code": "org.lwjgl.opengl.GL11.glDrawArrays(mode, 0, vertexCount);",
+  "xfail": true
+ },
+ {
+  "id": "java-scientific-holdout-06",
+  "lang": "java",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "plain integer arithmetic",
+  "expected": 0,
+  "code": "int total = (count * unitPrice) + shipping - discount;"
+ },
+ {
+  "id": "java-scientific-holdout-07",
+  "lang": "java",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "userdef",
+  "form": "user-defined local method named sqrt",
+  "expected": 0,
+  "code": "class Calc {\n    int sqrt(int n) { return n / 2; }\n}"
+ },
+ {
+  "id": "java-scientific-holdout-08",
+  "lang": "java",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math phrase inside string literal",
+  "expected": 0,
+  "code": "String label = \"compute cosine similarity matrix\";"
+ },
+ {
+  "id": "java-scientific-holdout-09",
+  "lang": "java",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "String.format numeric formatting",
+  "expected": 0,
+  "code": "String display = String.format(\"%.2f\", balance);"
+ },
+ {
+  "id": "go-scientific-holdout-01",
+  "lang": "go",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "math",
+  "form": "stdlib math Hypot call",
+  "expected": 1,
+  "code": "dist := math.Hypot(dx, dy)"
+ },
+ {
+  "id": "go-scientific-holdout-02",
+  "lang": "go",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "complex",
+  "form": "stdlib math/cmplx Abs call",
+  "expected": 1,
+  "code": "mag := cmplx.Abs(impedance)"
+ },
+ {
+  "id": "go-scientific-holdout-03",
+  "lang": "go",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "matrix",
+  "form": "Gonum dense matrix creation",
+  "expected": 1,
+  "code": "m := mat.NewDense(rows, cols, values)"
+ },
+ {
+  "id": "go-scientific-holdout-04",
+  "lang": "go",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "gpu",
+  "form": "OpenGL ClearColor rendering call",
+  "expected": 1,
+  "code": "gl.ClearColor(0.0, 0.0, 0.0, 1.0)",
+  "xfail": true
+ },
+ {
+  "id": "go-scientific-holdout-05",
+  "lang": "go",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "plain integer arithmetic",
+  "expected": 0,
+  "code": "total := (count * unitPrice) + shipping - discount"
+ },
+ {
+  "id": "go-scientific-holdout-06",
+  "lang": "go",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "userdef",
+  "form": "user-defined closure named sqrt",
+  "expected": 0,
+  "code": "sqrt := func(n int) int {\n\treturn n / 2\n}"
+ },
+ {
+  "id": "go-scientific-holdout-07",
+  "lang": "go",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math phrase inside string literal",
+  "expected": 0,
+  "code": "label := \"compute cosine similarity matrix\""
+ },
+ {
+  "id": "go-scientific-holdout-08",
+  "lang": "go",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "fmt.Sprintf numeric formatting",
+  "expected": 0,
+  "code": "display := fmt.Sprintf(\"%.2f\", balance)"
+ },
+ {
+  "id": "rust-scientific-holdout-01",
+  "lang": "rust",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "qualified",
+  "form": "qualified f64 sqrt associated call",
+  "expected": 1,
+  "code": "let root = f64::sqrt(variance);"
+ },
+ {
+  "id": "rust-scientific-holdout-02",
+  "lang": "rust",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "method",
+  "form": "typed f64 sin method call",
+  "expected": 1,
+  "code": "let angle: f64 = heading;\nlet vertical = angle.sin();"
+ },
+ {
+  "id": "rust-scientific-holdout-03",
+  "lang": "rust",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "matrix",
+  "form": "nalgebra Matrix4 identity construction",
+  "expected": 1,
+  "code": "let mat = nalgebra::Matrix4::<f32>::identity();"
+ },
+ {
+  "id": "rust-scientific-holdout-04",
+  "lang": "rust",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "array",
+  "form": "ndarray Array2 zeros allocation",
+  "expected": 1,
+  "code": "let grid = ndarray::Array2::<f64>::zeros((rows, cols));"
+ },
+ {
+  "id": "rust-scientific-holdout-05",
+  "lang": "rust",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "plain integer arithmetic",
+  "expected": 0,
+  "code": "let total = (count * unit_price) + shipping - discount;"
+ },
+ {
+  "id": "rust-scientific-holdout-06",
+  "lang": "rust",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "userdef",
+  "form": "user-defined local fn named sqrt",
+  "expected": 0,
+  "code": "fn sqrt(n: i32) -> i32 {\n    n / 2\n}"
+ },
+ {
+  "id": "rust-scientific-holdout-07",
+  "lang": "rust",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math phrase inside string literal",
+  "expected": 0,
+  "code": "let label = \"compute cosine similarity matrix\";"
+ },
+ {
+  "id": "rust-scientific-holdout-08",
+  "lang": "rust",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "format macro numeric formatting",
+  "expected": 0,
+  "code": "let display = format!(\"{:.2}\", balance);"
+ },
+ {
+  "id": "csharp-scientific-holdout-01",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "math",
+  "form": "System.Math Atan2 call",
+  "expected": 1,
+  "code": "double angle = Math.Atan2(dy, dx);"
+ },
+ {
+  "id": "csharp-scientific-holdout-02",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "mathf",
+  "form": "System.MathF Sin single-precision call",
+  "expected": 1,
+  "code": "float wave = MathF.Sin(phase);"
+ },
+ {
+  "id": "csharp-scientific-holdout-03",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "complex",
+  "form": "System.Numerics.Complex polar call",
+  "expected": 1,
+  "code": "var z = System.Numerics.Complex.FromPolarCoordinates(mag, phase);"
+ },
+ {
+  "id": "csharp-scientific-holdout-04",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "matrix",
+  "form": "System.Numerics.Matrix4x4 rotation call",
+  "expected": 1,
+  "code": "var rot = System.Numerics.Matrix4x4.CreateRotationZ(angle);"
+ },
+ {
+  "id": "csharp-scientific-holdout-05",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "vector",
+  "form": "System.Numerics.Vector3 Normalize call",
+  "expected": 1,
+  "code": "var unit = System.Numerics.Vector3.Normalize(direction);"
+ },
+ {
+  "id": "csharp-scientific-holdout-06",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "quaternion",
+  "form": "System.Numerics.Quaternion creation call",
+  "expected": 1,
+  "code": "var quat = System.Numerics.Quaternion.CreateFromAxisAngle(axis, angle);"
+ },
+ {
+  "id": "csharp-scientific-holdout-07",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "linear",
+  "form": "Math.NET DenseMatrix identity creation",
+  "expected": 1,
+  "code": "var mat = MathNet.Numerics.LinearAlgebra.Double.DenseMatrix.CreateIdentity(dim);"
+ },
+ {
+  "id": "csharp-scientific-holdout-08",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "plotting",
+  "form": "ScottPlot Plot instance creation",
+  "expected": 1,
+  "code": "var plt = new ScottPlot.Plot();",
+  "xfail": true
+ },
+ {
+  "id": "csharp-scientific-holdout-09",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "plain integer arithmetic",
+  "expected": 0,
+  "code": "int total = (count * unitPrice) + shipping - discount;"
+ },
+ {
+  "id": "csharp-scientific-holdout-10",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "userdef",
+  "form": "user-defined local function named Sqrt",
+  "expected": 0,
+  "code": "int Sqrt(int n)\n{\n    return n / 2;\n}"
+ },
+ {
+  "id": "csharp-scientific-holdout-11",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math phrase inside string literal",
+  "expected": 0,
+  "code": "string label = \"compute cosine similarity matrix\";"
+ },
+ {
+  "id": "csharp-scientific-holdout-12",
+  "lang": "csharp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "ToString fixed-point numeric format",
+  "expected": 0,
+  "code": "string display = balance.ToString(\"F2\");"
+ },
+ {
+  "id": "cpp-scientific-holdout-01",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "cmath header include",
+  "expected": 1,
+  "code": "#include <cmath>"
+ },
+ {
+  "id": "cpp-scientific-holdout-02",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "call",
+  "form": "qualified std math call",
+  "expected": 1,
+  "code": "double root = std::sqrt(variance);"
+ },
+ {
+  "id": "cpp-scientific-holdout-03",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "condition",
+  "form": "std math call in condition",
+  "expected": 0,
+  "code": "if (std::fabs(delta) < epsilon) {\n    break;\n}",
+  "ruling": "owner ruling 2026-12-28 (#12170): abs/round/min/max/floor/ceil/trunc are scientific sites in no language"
+ },
+ {
+  "id": "cpp-scientific-holdout-04",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "return",
+  "form": "two-argument std trig return",
+  "expected": 1,
+  "code": "return std::atan2(dy, dx);"
+ },
+ {
+  "id": "cpp-scientific-holdout-05",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "type",
+  "form": "std complex number type",
+  "expected": 1,
+  "code": "std::complex<double> phasor(amplitude, phase);"
+ },
+ {
+  "id": "cpp-scientific-holdout-06",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "array",
+  "form": "std valarray numeric container",
+  "expected": 1,
+  "code": "std::valarray<double> waveform(sample_count);"
+ },
+ {
+  "id": "cpp-scientific-holdout-07",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "matrix",
+  "form": "Eigen matrix declaration",
+  "expected": 1,
+  "code": "Eigen::MatrixXd covariance(rows, cols);"
+ },
+ {
+  "id": "cpp-scientific-holdout-08",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "render",
+  "form": "OpenGL draw call",
+  "expected": 1,
+  "code": "glDrawArrays(GL_TRIANGLES, 0, vertex_count);"
+ },
+ {
+  "id": "cpp-scientific-holdout-09",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "ordinary integer arithmetic",
+  "expected": 0,
+  "code": "int area = width * height + margin;"
+ },
+ {
+  "id": "cpp-scientific-holdout-10",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "unrelated header include",
+  "expected": 0,
+  "code": "#include <unordered_map>"
+ },
+ {
+  "id": "cpp-scientific-holdout-11",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math word inside string",
+  "expected": 0,
+  "code": "std::string metric = \"cosine_similarity_matrix\";"
+ },
+ {
+  "id": "cpp-scientific-holdout-12",
+  "lang": "cpp",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "number string formatting",
+  "expected": 0,
+  "code": "std::snprintf(buf, sizeof(buf), \"%.3f\", total_cost);"
+ },
+ {
+  "id": "c-scientific-holdout-01",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "math.h header include",
+  "expected": 1,
+  "code": "#include <math.h>"
+ },
+ {
+  "id": "c-scientific-holdout-02",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "call",
+  "form": "sqrt function call",
+  "expected": 1,
+  "code": "double dist = sqrt(dx * dx + dy * dy);"
+ },
+ {
+  "id": "c-scientific-holdout-03",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "condition",
+  "form": "fabs call in condition",
+  "expected": 0,
+  "code": "if (fabs(residual) < threshold) {\n    break;\n}",
+  "ruling": "owner ruling 2026-12-28 (#12170): abs/round/min/max/floor/ceil/trunc are scientific sites in no language"
+ },
+ {
+  "id": "c-scientific-holdout-04",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "trig",
+  "form": "two-argument atan2 call",
+  "expected": 1,
+  "code": "double angle = atan2(vel_y, vel_x);"
+ },
+ {
+  "id": "c-scientific-holdout-05",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "exp",
+  "form": "exponential call with expression",
+  "expected": 1,
+  "code": "double decayed = exp(-rate * elapsed);"
+ },
+ {
+  "id": "c-scientific-holdout-06",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "type",
+  "form": "C99 complex numeric type",
+  "expected": 0,
+  "code": "double complex impedance = 0.0;",
+  "ruling": "owner ruling 2026-12-28 (#12170): a machine primitive type name (C complex) is not a site"
+ },
+ {
+  "id": "c-scientific-holdout-07",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "return",
+  "form": "floor call in return",
+  "expected": 0,
+  "code": "return floor(offset / page_size);",
+  "ruling": "owner ruling 2026-12-28 (#12170): abs/round/min/max/floor/ceil/trunc are scientific sites in no language"
+ },
+ {
+  "id": "c-scientific-holdout-08",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "GSL linear algebra header",
+  "expected": 1,
+  "code": "#include <gsl/gsl_linalg.h>"
+ },
+ {
+  "id": "c-scientific-holdout-09",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "render",
+  "form": "OpenGL indexed draw call",
+  "expected": 1,
+  "code": "glDrawElements(GL_TRIANGLES, index_count, GL_UNSIGNED_INT, NULL);"
+ },
+ {
+  "id": "c-scientific-holdout-10",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "ordinary integer arithmetic",
+  "expected": 0,
+  "code": "int offset = row * stride + col;"
+ },
+ {
+  "id": "c-scientific-holdout-11",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "unrelated string header include",
+  "expected": 0,
+  "code": "#include <string.h>"
+ },
+ {
+  "id": "c-scientific-holdout-12",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math word in string literal",
+  "expected": 0,
+  "code": "const char *label = \"matrix_determinant\";"
+ },
+ {
+  "id": "c-scientific-holdout-13",
+  "lang": "c",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "floating-point snprintf formatting",
+  "expected": 0,
+  "code": "snprintf(buf, sizeof(buf), \"%.2f\", balance);"
+ },
+ {
+  "id": "ruby-scientific-holdout-01",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "stdlib matrix require",
+  "expected": 1,
+  "code": "require \"matrix\""
+ },
+ {
+  "id": "ruby-scientific-holdout-02",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "call",
+  "form": "Math module sqrt call",
+  "expected": 1,
+  "code": "dist = Math.sqrt(variance)"
+ },
+ {
+  "id": "ruby-scientific-holdout-03",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "condition",
+  "form": "Math call in conditional",
+  "expected": 1,
+  "code": "if Math.log(ratio) > threshold\n  flagged = true\nend"
+ },
+ {
+  "id": "ruby-scientific-holdout-04",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "block",
+  "form": "Math call inside map block",
+  "expected": 1,
+  "code": "logs = readings.map { |v| Math.log10(v) }"
+ },
+ {
+  "id": "ruby-scientific-holdout-05",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "matrix",
+  "form": "stdlib Matrix literal constructor",
+  "expected": 1,
+  "code": "transform = Matrix[[1.0, 0.0], [0.0, 1.0]]"
+ },
+ {
+  "id": "ruby-scientific-holdout-06",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "complex",
+  "form": "Complex number constructor",
+  "expected": 1,
+  "code": "z = Complex(real_part, imag_part)"
+ },
+ {
+  "id": "ruby-scientific-holdout-07",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "Numo NArray require",
+  "expected": 1,
+  "code": "require \"numo/narray\""
+ },
+ {
+  "id": "ruby-scientific-holdout-08",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "array",
+  "form": "Numo DFloat array creation",
+  "expected": 1,
+  "code": "grid = Numo::DFloat.zeros(rows, cols)"
+ },
+ {
+  "id": "ruby-scientific-holdout-09",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "ordinary arithmetic",
+  "expected": 0,
+  "code": "total = price * quantity + tax"
+ },
+ {
+  "id": "ruby-scientific-holdout-10",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "unrelated json require",
+  "expected": 0,
+  "code": "require \"json\""
+ },
+ {
+  "id": "ruby-scientific-holdout-11",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math word in string",
+  "expected": 0,
+  "code": "label = \"cosine similarity matrix\""
+ },
+ {
+  "id": "ruby-scientific-holdout-12",
+  "lang": "ruby",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "number string formatting",
+  "expected": 0,
+  "code": "formatted = format(\"%.2f\", amount)"
+ },
+ {
+  "id": "php-scientific-holdout-01",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "call",
+  "form": "builtin sqrt call",
+  "expected": 1,
+  "code": "$root = sqrt($variance);"
+ },
+ {
+  "id": "php-scientific-holdout-02",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "condition",
+  "form": "builtin log call in condition",
+  "expected": 1,
+  "code": "if (log($ratio) > $threshold) {\n    $flagged = true;\n}"
+ },
+ {
+  "id": "php-scientific-holdout-03",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "trig",
+  "form": "two-argument atan2 call",
+  "expected": 1,
+  "code": "$angle = atan2($dy, $dx);"
+ },
+ {
+  "id": "php-scientific-holdout-04",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "exp",
+  "form": "exponential call with expression",
+  "expected": 1,
+  "code": "$decay = exp(-$rate * $elapsed);"
+ },
+ {
+  "id": "php-scientific-holdout-05",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "return",
+  "form": "pow call in return statement",
+  "expected": 1,
+  "code": "return pow($base, $exponent);"
+ },
+ {
+  "id": "php-scientific-holdout-06",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "conversion",
+  "form": "deg2rad angle conversion call",
+  "expected": 1,
+  "code": "$rad = deg2rad($latitude);"
+ },
+ {
+  "id": "php-scientific-holdout-07",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "MathPHP matrix factory import",
+  "expected": 1,
+  "code": "use MathPHP\\LinearAlgebra\\MatrixFactory;"
+ },
+ {
+  "id": "php-scientific-holdout-08",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "matrix",
+  "form": "MathPHP matrix construction",
+  "expected": 1,
+  "code": "$matrix = MatrixFactory::create([[1, 2], [3, 4]]);",
+  "xfail": true
+ },
+ {
+  "id": "php-scientific-holdout-09",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "ordinary arithmetic",
+  "expected": 0,
+  "code": "$total = $price * $qty + $shipping;"
+ },
+ {
+  "id": "php-scientific-holdout-10",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "unrelated DateTimeImmutable import",
+  "expected": 0,
+  "code": "use DateTimeImmutable;"
+ },
+ {
+  "id": "php-scientific-holdout-11",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math word in string",
+  "expected": 0,
+  "code": "$label = 'cosine similarity score';"
+ },
+ {
+  "id": "php-scientific-holdout-12",
+  "lang": "php",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "number_format string formatting",
+  "expected": 0,
+  "code": "$formatted = number_format($amount, 2);"
+ },
+ {
+  "id": "kotlin-scientific-holdout-01",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "kotlin.math function import",
+  "expected": 1,
+  "code": "import kotlin.math.sqrt"
+ },
+ {
+  "id": "kotlin-scientific-holdout-02",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "call",
+  "form": "stdlib sqrt call",
+  "expected": 1,
+  "code": "val dist = sqrt(variance)"
+ },
+ {
+  "id": "kotlin-scientific-holdout-03",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "condition",
+  "form": "stdlib ln call in condition",
+  "expected": 1,
+  "code": "if (ln(ratio) > threshold) {\n    flagged = true\n}"
+ },
+ {
+  "id": "kotlin-scientific-holdout-04",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "trig",
+  "form": "two-argument atan2 call",
+  "expected": 1,
+  "code": "val angle = atan2(dy, dx)"
+ },
+ {
+  "id": "kotlin-scientific-holdout-05",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "exp",
+  "form": "exponential call with expression",
+  "expected": 1,
+  "code": "val decayed = exp(-rate * elapsed)"
+ },
+ {
+  "id": "kotlin-scientific-holdout-06",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "extension",
+  "form": "Double pow extension call",
+  "expected": 1,
+  "code": "val scaled = base.pow(exponent)"
+ },
+ {
+  "id": "kotlin-scientific-holdout-07",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "qualified",
+  "form": "qualified JVM Math hypot call",
+  "expected": 1,
+  "code": "val norm = java.lang.Math.hypot(dx, dy)"
+ },
+ {
+  "id": "kotlin-scientific-holdout-08",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "Multik ndarray import",
+  "expected": 1,
+  "code": "import org.jetbrains.kotlinx.multik.api.ndarray",
+  "xfail": true
+ },
+ {
+  "id": "kotlin-scientific-holdout-09",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "array",
+  "form": "Multik ndarray construction",
+  "expected": 1,
+  "code": "val grid = mk.ndarray(values)"
+ },
+ {
+  "id": "kotlin-scientific-holdout-10",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "ordinary integer arithmetic",
+  "expected": 0,
+  "code": "val area = width * height + padding"
+ },
+ {
+  "id": "kotlin-scientific-holdout-11",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "definition",
+  "form": "user-defined function named cos",
+  "expected": 0,
+  "code": "fun cos(value: Double): Double = value"
+ },
+ {
+  "id": "kotlin-scientific-holdout-12",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "unrelated File import",
+  "expected": 0,
+  "code": "import java.io.File"
+ },
+ {
+  "id": "kotlin-scientific-holdout-13",
+  "lang": "kotlin",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "String.format number formatting",
+  "expected": 0,
+  "code": "val formatted = String.format(\"%.2f\", totalCost)"
+ },
+ {
+  "id": "swift-scientific-holdout-01",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "method",
+  "form": "FloatingPoint squareRoot method",
+  "expected": 1,
+  "code": "let root = variance.squareRoot()"
+ },
+ {
+  "id": "swift-scientific-holdout-02",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "call",
+  "form": "sqrt math function call",
+  "expected": 1,
+  "code": "let dist = sqrt(dx * dx + dy * dy)"
+ },
+ {
+  "id": "swift-scientific-holdout-03",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "condition",
+  "form": "log call inside condition",
+  "expected": 1,
+  "code": "if log(ratio) > threshold {\n    flagged = true\n}"
+ },
+ {
+  "id": "swift-scientific-holdout-04",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "trig",
+  "form": "two-argument atan2 call",
+  "expected": 1,
+  "code": "let angle = atan2(dy, dx)"
+ },
+ {
+  "id": "swift-scientific-holdout-05",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "exp",
+  "form": "exponential call with expression",
+  "expected": 1,
+  "code": "let decayed = exp(-rate * elapsed)"
+ },
+ {
+  "id": "swift-scientific-holdout-06",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "return",
+  "form": "pow call in return statement",
+  "expected": 1,
+  "code": "return pow(base, exponent)"
+ },
+ {
+  "id": "swift-scientific-holdout-07",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "import",
+  "form": "Accelerate framework import",
+  "expected": 1,
+  "code": "import Accelerate"
+ },
+ {
+  "id": "swift-scientific-holdout-08",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "matrix",
+  "form": "simd 4x4 matrix construction",
+  "expected": 1,
+  "code": "let matrix = simd_float4x4(1.0)"
+ },
+ {
+  "id": "swift-scientific-holdout-09",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "arithmetic",
+  "form": "ordinary integer arithmetic",
+  "expected": 0,
+  "code": "let total = width * height + margin"
+ },
+ {
+  "id": "swift-scientific-holdout-10",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "definition",
+  "form": "user-defined function named sin",
+  "expected": 0,
+  "code": "func sin(_ value: Double) -> Double {\n    return value\n}"
+ },
+ {
+  "id": "swift-scientific-holdout-11",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "string",
+  "form": "math word in string literal",
+  "expected": 0,
+  "code": "let label = \"matrix determinant\""
+ },
+ {
+  "id": "swift-scientific-holdout-12",
+  "lang": "swift",
+  "family": "scientific",
+  "set": "holdout",
+  "group": "format",
+  "form": "String number formatting",
+  "expected": 0,
+  "code": "let text = String(format: \"%.2f\", totalCost)"
  }
 ]

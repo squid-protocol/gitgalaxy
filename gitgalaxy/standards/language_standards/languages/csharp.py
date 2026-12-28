@@ -695,7 +695,15 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(Math\.|MathF\.|Vector[234]|Matrix4x4|Random|Complex|Tensor|TensorPrimitives)\b"),
+        # #12195 (owner rulings 2026-12-28): `Math` / `MathF` members but the utilities (Abs, Round, Min, Max, Floor,
+        # Ceiling, Truncate: sites in no language); the System.Numerics vector, matrix, quaternion, complex and big-integer
+        # types, tensors and `Random`; and two dominant libraries: Math.NET Numerics (linear algebra) and TorchSharp (tensors).
+        "scientific": re.compile(
+            r"\b(?:Math|MathF)\.(?!(?:Abs|Round|Min|Max|Floor|Ceiling|Truncate)\b)[A-Za-z_]"
+            r"|\b(?:Vector[234]|Matrix3x2|Matrix4x4|Quaternion|Random|Complex|BigInteger|Tensor|TensorPrimitives|DenseMatrix"
+            r"|SparseMatrix|DenseVector|SparseVector)\b|\b(?:System|MathNet)\.Numerics\b"
+            r"|\b(?:Matrix|Vector)<(?:double|float|Complex|Complex32)>\.Build\b|(?<![\w.])torch\.[a-z]"
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic Emit. A `using` import and a bare `Emit` name are not a call (#8862).
         # #12170: calls, not a type name; `Marshal.` moved to `safety_bypasses` (owner ruling 2026-12-26).

@@ -24,6 +24,7 @@ from .._shared_patterns import (
     JS_LLM_API,
     JS_LLM_ORCHESTRATOR,
     JS_LLM_VECTOR_STORE,
+    JS_MATH_CALL,
     SIZED_ARG,
     commented_keyword_statement,
 )
@@ -655,8 +656,15 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
         # #9453: the library name needs a left boundary (`my_numpy`, `./my-numpy` are not the library) and the
         # match stays inside one statement (`const from = 1; const c = cv2;` is not an import).
+        # #12195 (owner rulings 2026-12-28): the `Math` object (not its utilities abs, round, min, max, floor, ceil, trunc),
+        # the floating typed arrays, WebGL / WebGPU, and two dominant libraries: three.js (3D, linear algebra) and d3 plus
+        # Chart.js (plotting), called or imported. Plotly is neither.
         "scientific": re.compile(
             r"\b(?:import|require|from)\b[^;\n]*?(?<![\w-])" + r"(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"
+            r"|" + JS_MATH_CALL + r"|(?<![\w.$])Float(?:16|32|64)Array\b"
+            r"|\bgetContext[ \t]*\([ \t]*[\"'`](?:webgl2?|experimental-webgl|webgpu)[\"'`]|\bnavigator\.gpu\b"
+            r"|(?<![\w.$])(?:THREE\.[A-Z]|d3\.[a-z])|\bnew[ \t]+Chart[ \t]*\("
+            r"|\b(?:from|import|require)[ \t]*(?:\([ \t]*)?['\"`](?:three|d3(?:-[\w-]{1,30})?|chart\.js)(?=['\"`/])"
         ),
         # hardware_bridge / cryptography (#4238): anchored on the package specifier, see
         # _shared_patterns.py. #2898 removed webgl (a renderer, not a peripheral).

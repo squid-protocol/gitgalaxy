@@ -269,6 +269,12 @@ _CALL_TARGET = (
     + r")*"
 )
 
+# scientific (#12195): the float methods that are power, root, exponential, logarithm, trigonometric or hyperbolic functions.
+_RUST_FLOAT_MATH = (
+    r"sqrt|cbrt|powi|powf|exp|exp2|exp_m1|ln|ln_1p|log2|log10|sin|cos|tan|asin|acos|atan|atan2|sin_cos|sinh|cosh|tanh"
+    r"|asinh|acosh|atanh|hypot|gamma|ln_gamma"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Rust 1.93.1 / Edition 2024 / Modern Async & Macro Stacks",
@@ -617,7 +623,16 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|fold|collect|flat_map|any|all|reduce|for_each|find|zip)\s*\("),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(ndarray::|nalgebra::|num::|f32|f64|std::simd)\b"),
+        # #12195 (owner rulings 2026-12-28): the primitive type names `f32` / `f64` are not sites; the float methods are
+        # (power, root, exponential, logarithm, trigonometric, hyperbolic: `x.sqrt()`, `dy.hypot(dx)`, `f64::atan2(y, x)`;
+        # not the utilities abs, floor, ceil, round, trunc, min, max), as are `f64::consts`, `std::simd` and the ndarray /
+        # nalgebra / num / rand crates (`crate::util::rand::` and `core::num::` are not them). `.log(` is the `log` crate's
+        # `Log::log` too, so only `ln`, `log2` and `log10` count.
+        "scientific": re.compile(
+            r"(?<![\w:])(?:ndarray|nalgebra|num|rand)::|\bstd::simd\b|\bSimd::"
+            r"|\bf(?:32|64)::(?:consts\b|(?:" + _RUST_FLOAT_MATH + r")\b)"
+            r"|\.(?:" + _RUST_FLOAT_MATH + r"|pow|gen_range|random_range|gen_bool|random_bool)[ \t]*\("
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Metaprogramming and memory transmutation. `PhantomData` is a type marker, not a site (#8862).
         # BUG FIX: `macro_rules!` shared a trailing `\b` with word-ending

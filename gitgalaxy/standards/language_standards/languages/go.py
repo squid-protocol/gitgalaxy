@@ -568,7 +568,23 @@ DEFINITION: dict[str, Any] = {
         # Functional iteration helpers from the slices/maps packages.
         "comprehensions": re.compile(r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"(?<![\w/.])(math\.|cmplx\.|rand\.|gonum\.)\b"),
+        # #12195 (owner rulings 2026-12-28): a `math` member but the utilities (Abs, Floor, Ceil, Round, RoundToEven, Trunc,
+        # Max, Min: sites in no language; `math.MaxInt64` stays), `cmplx`, `rand`, the `math/big` types and gonum (mat,
+        # stat, floats, blas / lapack, plot); and the import of `math`, `math/cmplx`, `math/big`, `math/rand` or gonum
+        # (not `math/bits`: bit manipulation is not scientific). `stat` and `big` are common variable names, so only
+        # their own functions count.
+        "scientific": re.compile(
+            r"(?<![\w/.])(?:(?:math\.(?!(?:Abs|Floor|Ceil|Round|RoundToEven|Trunc|Max|Min)\b)|cmplx\.|rand\.|gonum\.|floats\."
+            r"|blas(?:32|64)?\.|lapack(?:64)?\.|plotter\.)[A-Za-z_]|plot\.(?:New|Align)\b"
+            r"|big\.(?:NewInt|NewFloat|NewRat|ParseFloat|Int|Float|Rat|Jacobi)\b"
+            r"|mat\.(?:New[A-Z]|(?:[A-Z]\w{0,12})?Dense\b|Matrix\b|Vector\b|LU\b|QR\b|SVD\b|Cholesky\b|Eigen(?:Sym)?\b"
+            r"|Formatted\b|Det\b|Inverse\b|Dot\b|Norm\b|Trace\b|Sum\b)"
+            r"|stat\.(?:Mean|StdDev|StdErr|Variance|MeanVariance|MeanStdDev|LinearRegression|Correlation|Covariance|Quantile"
+            r"|Mode|Entropy|Histogram|CDF|ChiSquare|GeometricMean|HarmonicMean|Moment|Skew|ExKurtosis|RSquared)\b)"
+            r"|^[ \t]*(?:import[ \t]+)?(?:[\w.]{1,30}[ \t]+)?\"(?:math(?:/(?:cmplx|big|rand(?:/v2)?))?"
+            r"|gonum\.org/v1/(?:gonum|plot)(?:/[\w.-]{1,40}){0,4})\"",
+            re.M,
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection, CGO, and Unsafe triggers.
         # #9820: a reflect.* CALL (`reflect.TypeOf(x)`, `reflect.MakeSlice(..)`, `reflect.TypeFor[T]()`) is the site; the type

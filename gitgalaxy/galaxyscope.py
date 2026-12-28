@@ -887,7 +887,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
         under = next((match.group(g) for g in script_dir_groups if match.group(g)), None)
         if under:
             if lang_def.get("import_script_dir_words"):  # Tcl `file join`: each word is one path part
-                under = "/".join(under.split())
+                under = "/".join(w.strip('"') for w in under.split())
             tokens.add("__DIR__/" + under.replace("\\", "/").lstrip("/"))
             continue
         if local_group and match.group(local_group):

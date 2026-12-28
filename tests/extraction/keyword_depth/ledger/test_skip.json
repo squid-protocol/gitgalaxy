@@ -451,6 +451,617 @@
      }
     }
    }
+  },
+  "typescript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://mochajs.org/features/inclusive-and-exclusive-tests/",
+      "https://jestjs.io/docs/api",
+      "https://vitest.dev/api/test",
+      "https://nodejs.org/api/test.html",
+      "https://playwright.dev/docs/api/class-test"
+     ],
+     "forms": {
+      "call_form": [
+       "it.skip(",
+       "test.skip(",
+       "describe.skip(",
+       "test.describe.skip(",
+       "test.fixme(",
+       "test.describe.fixme(",
+       "xit(",
+       "xtest(",
+       "xdescribe(",
+       "this.skip()",
+       "t.skip(",
+       "context.skip(",
+       "{ skip: true }",
+       "{ skip: 'why' }",
+       "test.skip.each(",
+       "test.concurrent.skip("
+      ],
+      "conditional": [
+       "test.skipIf(",
+       "describe.skipIf(",
+       "test.runIf(",
+       "test.skip(browserName === 'webkit', 'why')"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "the runners mark a test by call or option, not by decorator"
+     },
+     "borders": [
+      "no body yet: it.todo, test.todo, t.todo",
+      "expected failure (the test runs): test.failing, it.fails, test.fail("
+     ]
+    }
+   }
+  },
+  "groovy": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://spockframework.org/spock/docs/2.3/extensions.html",
+      "https://docs.junit.org/current/writing-tests/disabling-tests.html"
+     ],
+     "forms": {
+      "decorator": [
+       "@Ignore",
+       "@Ignore(\"why\")",
+       "@Disabled"
+      ],
+      "conditional": [
+       "@IgnoreIf({ os.windows })",
+       "@Requires({ os.linux })"
+      ]
+     },
+     "not_applicable": {
+      "call_form": "Spock skips by annotation, not by a call in the test"
+     },
+     "borders": [
+      "@IgnoreRest silences the other methods, not the one it marks",
+      "expected failure (the test runs): @PendingFeature, @PendingFeatureIf; the current rule counts @PendingFeature"
+     ]
+    }
+   }
+  },
+  "scala": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.scalatest.org/user_guide/tagging_your_tests",
+      "https://www.scalatest.org/user_guide/using_assertions",
+      "https://scalameta.org/munit/docs/filtering.html",
+      "https://raw.githubusercontent.com/etorreborre/specs2/main/common/shared/src/main/scala/org/specs2/execute/StandardResults.scala"
+     ],
+     "forms": {
+      "decorator": [
+       "@Ignore",
+       "@munit.IgnoreSuite"
+      ],
+      "call_form": [
+       "ignore should \"x\" in {",
+       "ignore(\"x\")",
+       "test(\"x\".ignore)",
+       "cancel()",
+       "cancel(\"why\")",
+       "pending",
+       "skipped(\"why\")"
+      ],
+      "conditional": [
+       "assume(database.isAvailable)",
+       "assume(Properties.isLinux, \"why\")"
+      ]
+     },
+     "borders": [
+      "pendingUntilFixed runs the body and expects a failure"
+     ]
+    }
+   }
+  },
+  "dart": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://raw.githubusercontent.com/dart-lang/test/master/pkgs/test/README.md",
+      "https://raw.githubusercontent.com/dart-lang/test/master/pkgs/test_api/lib/src/scaffolding/utils.dart"
+     ],
+     "forms": {
+      "decorator": [
+       "@Skip('why')",
+       "@Skip()",
+       "@OnPlatform({'safari': Skip('why')})"
+      ],
+      "call_form": [
+       "test('x', () {}, skip: 'why')",
+       "group('x', () {}, skip: true)",
+       "markTestSkipped('why')"
+      ],
+      "conditional": [
+       "onPlatform: {'windows': Skip('why')}",
+       "if (!ready) markTestSkipped('why')"
+      ]
+     }
+    }
+   }
+  },
+  "fsharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://raw.githubusercontent.com/haf/expecto/main/README.md",
+      "https://xunit.net/docs/getting-started/v3/whats-new",
+      "https://docs.nunit.org/articles/nunit/writing-tests/attributes/ignore.html"
+     ],
+     "forms": {
+      "decorator": [
+       "[<Ignore(\"why\")>]",
+       "[<Fact(Skip = \"why\")>]",
+       "[<Ignore>]"
+      ],
+      "call_form": [
+       "ptestCase \"x\"",
+       "ptestList \"x\"",
+       "ptest \"x\" {",
+       "ptestAsync \"x\" {",
+       "ptestTask \"x\" {",
+       "ptestCaseAsync \"x\"",
+       "ptestTheory \"x\"",
+       "skiptest \"why\"",
+       "Tests.skiptestf \"why %d\"",
+       "Assert.Skip(\"why\")"
+      ],
+      "conditional": [
+       "Assert.SkipWhen(",
+       "Assert.SkipUnless("
+      ]
+     }
+    }
+   }
+  },
+  "shell": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://bats-core.readthedocs.io/en/stable/writing-tests.html",
+      "https://raw.githubusercontent.com/kward/shunit2/master/README.md"
+     ],
+     "forms": {
+      "call_form": [
+       "skip",
+       "skip \"why\"",
+       "startSkipping"
+      ],
+      "conditional": [
+       "if [ ! -x foo ]; then skip \"why\"; fi",
+       "[ -z \"${BASH_VERSION:-}\" ] && startSkipping"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     }
+    }
+   }
+  },
+  "powershell": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://pester.dev/docs/usage/skip",
+      "https://pester.dev/docs/commands/Set-ItResult"
+     ],
+     "forms": {
+      "call_form": [
+       "It \"x\" -Skip {",
+       "Describe \"x\" -Skip {",
+       "Context \"x\" -Skip {",
+       "Set-ItResult -Skipped"
+      ],
+      "conditional": [
+       "It \"x\" -Skip:$SkipFirst {",
+       "It \"x\" -Skip:($skipSecond -eq 1) {"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     },
+     "borders": [
+      "Set-ItResult -Inconclusive records no result"
+     ]
+    }
+   }
+  },
+  "r": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://testthat.r-lib.org/reference/skip.html"
+     ],
+     "forms": {
+      "call_form": [
+       "skip(\"why\")"
+      ],
+      "conditional": [
+       "skip_if(",
+       "skip_if_not(",
+       "skip_on_cran()",
+       "skip_on_os(\"windows\")",
+       "skip_on_ci()",
+       "skip_on_covr()",
+       "skip_on_bioc()",
+       "skip_if_offline()",
+       "skip_if_not_installed(\"x\")",
+       "skip_if_translated()",
+       "skip_unless_r(\">= 4.1\")"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     }
+    }
+   }
+  },
+  "perl": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://perldoc.perl.org/Test::More"
+     ],
+     "forms": {
+      "call_form": [
+       "SKIP: {",
+       "skip $why, $how_many;",
+       "plan skip_all => 'why';",
+       "use Test::More skip_all => $reason;",
+       "todo_skip $why, $how_many;"
+      ],
+      "conditional": [
+       "skip $why, $how_many unless $have_it;",
+       "todo_skip $why, $how_many if $condition;"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     },
+     "borders": [
+      "SKIP: is the label of the block that skip() leaves",
+      "TODO: blocks run and expect failure"
+     ]
+    }
+   }
+  },
+  "lua": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://lunarmodules.github.io/busted/"
+     ],
+     "forms": {
+      "call_form": [
+       "pending(\"x\")",
+       "pending(\"x\", function()"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test",
+      "conditional": "busted documents no conditional skip form"
+     },
+     "borders": [
+      "--exclude-tags is a command-line filter, not a marker"
+     ]
+    }
+   }
+  },
+  "elixir": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://hexdocs.pm/ex_unit/ExUnit.Case.html",
+      "https://hexdocs.pm/ex_unit/ExUnit.html"
+     ],
+     "forms": {
+      "decorator": [
+       "@tag :skip",
+       "@moduletag :skip",
+       "@describetag :skip",
+       "@tag skip: \"why\""
+      ]
+     },
+     "not_applicable": {
+      "call_form": "ExUnit documents no skip call",
+      "conditional": "ExUnit skips by tag; no conditional skip form is documented"
+     },
+     "borders": [
+      "ExUnit.configure(exclude: ...) filters at run level"
+     ]
+    }
+   }
+  },
+  "erlang": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.erlang.org/doc/apps/common_test/write_test_chapter.html",
+      "https://www.erlang.org/doc/apps/common_test/run_test_chapter.html",
+      "https://www.erlang.org/doc/apps/eunit/chapter.html"
+     ],
+     "forms": {
+      "call_form": [
+       "{skip, Reason}",
+       "{skip,\"why\"}"
+      ],
+      "conditional": [
+       "false -> {skip, \"why\"}"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     },
+     "borders": [
+      "test specification terms {skip_suites,..}, {skip_groups,..}, {skip_cases,..} are run configuration",
+      "EUnit has no per-test skip; -DNOTEST turns all tests off",
+      "ct:comment/1 annotates a test, it does not skip it"
+     ]
+    }
+   }
+  },
+  "ocaml": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://raw.githubusercontent.com/mirage/alcotest/main/src/alcotest-engine/test.mli",
+      "https://raw.githubusercontent.com/gildor478/ounit/master/src/lib/ounit2/advanced/oUnitAssert.ml"
+     ],
+     "forms": {
+      "call_form": [
+       "Alcotest.skip ()",
+       "todo \"why\""
+      ],
+      "conditional": [
+       "skip_if (Sys.os_type = \"Win32\") \"why\";",
+       "if Sys.win32 then Alcotest.skip ()"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     }
+    }
+   }
+  },
+  "haskell": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://hackage.haskell.org/package/hspec-2.11.12/docs/Test-Hspec.html",
+      "https://raw.githubusercontent.com/nomeata/tasty-expected-failure/master/Test/Tasty/ExpectedFailure.hs"
+     ],
+     "forms": {
+      "call_form": [
+       "xit \"x\" $",
+       "xdescribe \"x\" $",
+       "xcontext \"x\" $",
+       "xspecify \"x\" $",
+       "pending",
+       "pendingWith \"why\"",
+       "ignoreTest (testCase \"x\" a)",
+       "ignoreTestBecause \"why\""
+      ],
+      "conditional": [
+       "unless ok $ pendingWith \"why\""
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     },
+     "borders": [
+      "expected failure (the test runs): expectFail, expectFailBecause"
+     ]
+    }
+   }
+  },
+  "julia": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.julialang.org/en/v1/stdlib/Test/"
+     ],
+     "forms": {
+      "call_form": [
+       "@test_skip 1 == 2",
+       "@test 2 + 2 == 5 skip=true"
+      ],
+      "conditional": [
+       "@test x == 1 skip=(VERSION < v\"1.9\")"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     },
+     "borders": [
+      "@test_broken runs the test and expects failure"
+     ]
+    }
+   }
+  },
+  "objective-c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.apple.com/documentation/xctest/methods-for-skipping-tests"
+     ],
+     "forms": {
+      "call_form": [
+       "XCTSkip(@\"why\");"
+      ],
+      "conditional": [
+       "XCTSkipIf(cond, @\"why\");",
+       "XCTSkipUnless(cond, @\"why\");"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     }
+    }
+   }
+  },
+  "zig": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://ziglang.org/documentation/master/"
+     ],
+     "forms": {
+      "call_form": [
+       "return error.SkipZigTest;"
+      ],
+      "conditional": [
+       "if (native_arch != .wasm32) return error.SkipZigTest;"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     }
+    }
+   }
+  },
+  "nim": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://nim-lang.org/docs/unittest.html"
+     ],
+     "forms": {
+      "call_form": [
+       "skip()"
+      ],
+      "conditional": [
+       "if not ready: skip()"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "std/unittest documents no skip pragma"
+     }
+    }
+   }
+  },
+  "crystal": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://crystal-lang.org/reference/latest/guides/testing.html",
+      "https://crystal-lang.org/api/latest/Spec/Methods.html"
+     ],
+     "forms": {
+      "call_form": [
+       "pending \"x\" do",
+       "pending(\"x\")",
+       "pending!",
+       "pending!(\"why\")"
+      ],
+      "conditional": [
+       "pending!(\"why\") unless ENV[\"K\"]?"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     },
+     "borders": [
+      "focus: true silences the other tests, not the one it marks"
+     ]
+    }
+   }
+  },
+  "tcl": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.tcl-lang.org/man/tcl8.6/TclCmd/tcltest.htm"
+     ],
+     "forms": {
+      "conditional": [
+       "test a-1 {d} -constraints unix -body {",
+       "test a-1 {d} -constraints {unix knownBug} -body {"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test",
+      "call_form": "tcltest has no skip call; -skip and skipFiles filter a run"
+     },
+     "borders": [
+      "run filters: configure -skip {fs-1.*}, tcltest::skipFiles {x.test}"
+     ]
+    }
+   }
+  },
+  "scheme": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://srfi.schemers.org/srfi-64/srfi-64.html"
+     ],
+     "forms": {
+      "call_form": [
+       "(test-skip \"test-b\")",
+       "(test-skip 2)"
+      ],
+      "conditional": [
+       "(test-skip (cond-expand (srfi-62 0) (else 2)))"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     },
+     "borders": [
+      "expected failure (the test runs): (test-expect-fail ...)"
+     ]
+    }
+   }
+  },
+  "m4": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.gnu.org/software/autoconf/manual/autoconf-2.72/html_node/Writing-Testsuites.html"
+     ],
+     "forms": {
+      "call_form": [
+       "AT_CHECK([exit 77])"
+      ],
+      "conditional": [
+       "AT_SKIP_IF([test -z \"$x\"])"
+      ]
+     },
+     "not_applicable": {
+      "decorator": "no attribute or annotation marks a test"
+     },
+     "borders": [
+      "expected failure (the test runs): AT_XFAIL_IF"
+     ]
+    }
+   }
   }
  }
 }

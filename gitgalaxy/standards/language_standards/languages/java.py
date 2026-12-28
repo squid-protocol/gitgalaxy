@@ -64,13 +64,24 @@ _JVM_SERIALIZATION = (
 )
 # telemetry (#12194): log calls on any logger-named receiver (`auditLogger.log(Level.SEVERE, ..)`, kotlin-logging's `logger.warn { }`),
 # java.util.logging and System.Logger by chain, Micrometer meters, and OpenTelemetry spans (library ruling 2026-12-27: SLF4J and Log4j2
-# for logs, Micrometer for metrics, OpenTelemetry for traces).
+# for logs, Micrometer for metrics, OpenTelemetry for traces). Ruling 2026-12-27: only a call that records counts, so no `@Slf4j`,
+# no logger or meter creation and no level check; a metric counts where a value is recorded to it.
+_JVM_LOG_METHODS = r"(?:info|error|warn|warning|debug|trace|fatal|severe|fine|finer|finest|config|log|logp|logrb|entering|exiting|throwing)"
+# a call's arguments, one level of nesting deep
+_JVM_ARGS = r"\((?:[^()]|\([^()]{0,60}\)){0,200}\)"
 _JVM_TELEMETRY = (
-    r"\b(?:log|logger|LOGGER|LoggerFactory|LogManager|MDC|Tracer|Span)\.(?:info|error|warn|warning|debug|trace|log)\b|@Slf4j|@Log4j2"
-    r"|\b\w{0,30}[Ll]ogger\.(?:info|error|warn|warning|debug|trace|fatal|severe|fine|finer|finest|config|log|logp|entering|exiting|throwing)[ \t]*[({]"
-    r"|\bgetLogger\([^()\n]{0,80}\)\.\w{1,12}[ \t]*\("
-    r"|\b\w{0,30}(?:[Rr]egistry|[Mm]eter)\.(?:counter|gauge|timer|summary|more)[ \t]*\("
-    r"|\b(?:Counter|Timer|Gauge|DistributionSummary)\.builder[ \t]*\("
+    r"\b(?:log|logger|LOGGER|LoggerFactory|LogManager|MDC|Tracer|Span)\.(?:info|error|warn|warning|debug|trace|log)\b"
+    r"|\b\w{0,30}[Ll]ogger\." + _JVM_LOG_METHODS + r"[ \t]*[({]"
+    r"|\bgetLogger\([^()\n]{0,80}\)\." + _JVM_LOG_METHODS + r"[ \t]*[({]"
+    # created (or looked up) and recorded to in one chain
+    r"|\b\w{0,30}(?:[Rr]egistry|[Mm]eter)\.(?:counter|timer|summary)[ \t]*"
+    + _JVM_ARGS
+    + r"\s{0,40}\.[ \t]*(?:increment[ \t]*\(|(?:record|recordCallable)[ \t]*[({])"
+    r"|\b(?:Counter|Timer|DistributionSummary)\.builder[ \t]*\([^;]{0,300}?\.register[ \t]*\([^()\n]{0,60}\)"
+    r"\s{0,40}\.[ \t]*(?:increment[ \t]*\(|(?:record|recordCallable)[ \t]*[({])"
+    # a held instrument, known by its name
+    r"|\b\w{0,30}(?:[Cc]ounter|COUNTER)\.(?:increment|add)[ \t]*\("
+    r"|\b\w{0,30}(?:[Tt]imer|TIMER|[Hh]istogram|HISTOGRAM|[Ss]ummary|SUMMARY)\.(?:record|recordCallable)[ \t]*[({]"
     r"|\.[ \t]*(?:spanBuilder|startSpan|startActiveSpan|recordException)[ \t]*\("
 )
 # memory_alloc (#12170, ruling 2026-12-27): an array with a dimension, a sized collection or builder, NIO buffers, Arrays.copyOf, a manual

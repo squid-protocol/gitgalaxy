@@ -73,13 +73,78 @@ signature parser is introduced.
     `timeout=httpx.Timeout(10)`) or calling `asyncio.timeout(30)` / `anyio.fail_after(30)`
     without referencing the caller's parameter classifies as **`re-created`**.
 
-### Planned Languages (Not Yet Implemented)
+### Java (`java`) — Implemented
 
-Recorded here per `#11523` for future expansion:
+- **`java_deadline_type`**: Parameter typed `Duration`, `Instant`, `Deadline`, `Context`
+  (gRPC/Netty), `CancellationToken`, or `Timeout`.
+- **`java_deadline_param`**: Parameter named `timeout`, `deadline`, `ctx`, `cancelToken`,
+  `cancellationToken`, `*Timeout`, or `*Deadline`.
+- **Re-creation & Drops**: Fresh `Duration.of*`, `Deadline.after`, or `withDeadlineAfter`
+  not referencing the caller's parameter classifies as **`re-created`**; passing
+  `Context.ROOT` classifies as **`dropped`**.
 
-- **Java**: `Duration` / `Instant` deadline parameters and gRPC/Netty `Context` / `Deadline` types.
-- **C# / .NET**: `CancellationToken` parameters and `TimeSpan` timeout parameters.
-- **JavaScript / TypeScript**: `AbortSignal` parameters and `timeout` / `signal` options.
+### C# / .NET (`csharp`, `cs`) — Implemented
+
+- **`csharp_cancellation_token`**: Parameter typed `CancellationToken`.
+- **`csharp_deadline_param`**: Parameter typed `TimeSpan` / `DateTimeOffset` with a
+  deadline/timeout name, or named `timeout`, `deadline`, `cancellationToken`, `*Timeout`,
+  `*Deadline`.
+- **Narrowing vs Re-creation & Drops**: `CancellationTokenSource.CreateLinkedTokenSource(ct, ...)`
+  preserves propagation (`carried`); unlinked `new CancellationTokenSource(<literal_or_TimeSpan>)`
+  classifies as **`re-created`**; passing `CancellationToken.None` classifies as **`dropped`**.
+
+### JavaScript / TypeScript (`javascript`, `typescript`) — Implemented
+
+- **`js_abort_signal` / `ts_abort_signal`**: Parameter typed `AbortSignal` (TS) or named
+  `signal` / `abortSignal` / `abort_signal` (including destructured option objects such as
+  `{ signal, timeout }`).
+- **`js_deadline_param` / `ts_deadline_param`**: Parameter (or destructured option) named
+  `timeout`, `timeoutMs`, `deadline`, `ctx`, `cancelToken`, `cancellationToken`, `*Timeout`,
+  `*Deadline`.
+- **Re-creation**: Fresh `AbortSignal.timeout(<literal>)`, unlinked `new AbortController()`,
+  or `{ timeout: <literal> }` not referencing the caller's parameter classifies as
+  **`re-created`**.
+
+### Rust (`rust`) — Implemented
+
+- **`rust_deadline_type`**: Parameter typed `Duration`, `Instant`, or `CancellationToken`.
+- **`rust_deadline_param`**: Parameter named `timeout`, `deadline`, `ctx`, `cancel_token`,
+  `cancellation_token`, `*_timeout`, or `*_deadline`.
+- **Re-creation**: Fresh `Duration::from_*` not referencing the caller's parameter classifies
+  as **`re-created`**.
+
+### Kotlin (`kotlin`) — Implemented
+
+- **`kotlin_deadline_type`**: Parameter typed `Duration`, `Instant`, `Deadline`, `Context`,
+  or `CancellationToken`.
+- **`kotlin_deadline_param`**: Parameter named `timeout`, `timeoutMillis`, `deadline`, `ctx`,
+  `*Timeout`, or `*Deadline`.
+- **Re-creation**: Fresh `withTimeout(<literal>)`, `withTimeoutOrNull(<literal>)`, or
+  `Duration.of*` not referencing the caller's parameter classifies as **`re-created`**.
+
+### CICS Languages (`cobol`, `pli`, `hlasm`) — Implemented
+
+- **COBOL (`cobol_using_deadline`)**: `PROCEDURE DIVISION USING` / `ENTRY USING` parameter
+  named `*TIMEOUT*`, `*DEADLINE*`, `*INTERVAL*`, `*WAIT*`, or `*DTIMOUT*`. Forwarding is
+  tracked across `CALL ... USING` and `EXEC CICS LINK`/`XCTL`/`START`/`RUN`. Hardcoded
+  literal `EXEC CICS DELAY`/`START`/`POST` `INTERVAL`/`SECONDS`/`TIME` classifies as
+  **`re-created`**.
+- **PL/I (`pli_deadline_param`)**: `PROCEDURE`/`PROC` parameter named `*TIMEOUT*`,
+  `*DEADLINE*`, `*INTERVAL*`, `*WAIT_TIME*`, or `CTX`. Hardcoded literal `EXEC CICS` timing
+  or `DELAY(<literal>)` classifies as **`re-created`**.
+- **HLASM (`hlasm_deadline_param`)**: Macro/CSECT parameter referencing a timeout, deadline,
+  or interval (`TIMEOUT`, `DEADLINE`, `INTERVAL`, `BINTVL`, `DINTVL`). Hardcoded literal
+  `STIMER`/`STIMERM`/`DFHIC` `BINTVL=`/`DINTVL=`/`INTERVAL=` classifies as **`re-created`**.
+
+### Apollo Guidance Computer Assembly (`agc_assembly`) — Implemented
+
+Reuses `gitgalaxy/core/agc_executive.py` (`executive_requests`) directly:
+- **`agc_waitlist_delay`**: Routine loading a symbolic delay into accumulator `A` for
+  `WAITLIST`, `TWIDDLE`, `LONGCALL`, `DELAYJOB`, or `VARDELAY`, forwarding it to the
+  scheduled task target.
+- **`agc_task_cancel`**: Explicit cancellation via `KILLTASK` or `WAITKIL`.
+- **Re-creation**: `FIXDELAY` or `WAITLIST`/`TWIDDLE`/`LONGCALL`/`DELAYJOB` loading a
+  hardcoded delay constant (e.g. `5SEC`, `.5SEC`, `10CS`) classifies as **`re-created`**.
 
 ## Honest Limits
 

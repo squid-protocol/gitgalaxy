@@ -143,7 +143,161 @@ def test_python_asyncio_timeout_recreation() -> None:
 
 
 def test_unsupported_language_returns_none() -> None:
-    assert analyze_function_deadline("cobol", "PROCEDURE DIVISION.", []) is None
+    assert analyze_function_deadline("brainfuck", "+++.", []) is None
+
+
+def test_cics_cobol_pli_hlasm_and_agc_assembly_deadlines() -> None:
+    # COBOL: USING LS-TIMEOUT forwarded to SUBPGM, plus hardcoded EXEC CICS DELAY re-creation.
+    cobol_carry = "PROCEDURE DIVISION USING DFHEIBLK LS-TIMEOUT.\n    CALL 'SUBPGM' USING LS-TIMEOUT.\n    GOBACK.\n"
+    c_info = analyze_function_deadline("cobol", cobol_carry, ["SUBPGM"])
+    assert c_info is not None
+    assert c_info["language"] == "cobol"
+    assert c_info["accepts_deadline"] is True
+    assert c_info["match_rule"] == "cobol_using_deadline"
+    assert c_info["deadline_params"] == ["LS-TIMEOUT"]
+    assert "SUBPGM" in c_info["forwarded_callees"]
+
+    cobol_recreate = "PROCEDURE DIVISION USING LS-TIMEOUT.\n    EXEC CICS DELAY INTERVAL(000030) END-EXEC.\n"
+    c_rec = analyze_function_deadline("cobol", cobol_recreate, [])
+    assert c_rec is not None
+    assert c_rec["mints_fresh_deadline"] is True
+
+    # PL/I: PROC(REQ, TIMEOUT) forwarded to CHILD, or DELAY(5000) re-creation.
+    pli_code = "HANDLE: PROC(REQ, TIMEOUT);\n    CALL CHILD(REQ, TIMEOUT);\nEND HANDLE;\n"
+    p_info = analyze_function_deadline("pli", pli_code, ["CHILD"])
+    assert p_info is not None
+    assert p_info["language"] == "pli"
+    assert p_info["accepts_deadline"] is True
+    assert p_info["match_rule"] == "pli_deadline_param"
+    assert "CHILD" in p_info["forwarded_callees"]
+
+    # HLASM: macro with &TIMEOUT and STIMER DINTVL= literal.
+    hlasm_code = "MYMAC &REQ,&TIMEOUT\n    STIMER WAIT,DINTVL==C'00003000'\n    MEND\n"
+    h_info = analyze_function_deadline("hlasm", hlasm_code, [])
+    assert h_info is not None
+    assert h_info["language"] == "hlasm"
+    assert h_info["accepts_deadline"] is True
+    assert h_info["match_rule"] == "hlasm_deadline_param"
+    assert h_info["mints_fresh_deadline"] is True
+
+    # AGC Assembly: symbolic delay loaded into A for WAITLIST vs hardcoded 5SEC constant.
+    agc_carry = "        CAF     DELTAT\n        TC      WAITLIST\n        ADRES   NEXTTASK\n"
+    a_info = analyze_function_deadline("agc_assembly", agc_carry, ["WAITLIST", "NEXTTASK"])
+    assert a_info is not None
+    assert a_info["language"] == "agc_assembly"
+    assert a_info["accepts_deadline"] is True
+    assert a_info["match_rule"] == "agc_waitlist_delay"
+    assert a_info["deadline_params"] == ["DELTAT"]
+    assert "NEXTTASK" in a_info["forwarded_callees"]
+    assert a_info["mints_fresh_deadline"] is False
+
+    agc_const = "        CAF     5SEC\n        TC      TWIDDLE\n        ADRES   TIG-30\n"
+    a_const = analyze_function_deadline("agc_assembly", agc_const, ["TWIDDLE", "TIG-30"])
+    assert a_const is not None
+    assert a_const["mints_fresh_deadline"] is True
+    assert "TIG-30" in a_const["recreated_callees"]
+
+
+# ---------------------------------------------------------------------------
+# 2b. Multi-language parameter recognition & forwarding (Java, C#, JS/TS, Rust, Kotlin)
+# ---------------------------------------------------------------------------
+
+
+def test_java_duration_and_context_forwarding_and_recreation() -> None:
+    java_rules = LANGUAGE_DEFINITIONS["java"]["rules"]
+    carried_code = "public Response fetch(String url, Duration timeout) {\n    return sendRequest(url, timeout);\n}\n"
+    info = analyze_function_deadline("java", carried_code, ["sendRequest"], rules=java_rules)
+    assert info is not None
+    assert info["language"] == "java"
+    assert info["accepts_deadline"] is True
+    assert info["deadline_params"] == ["timeout"]
+    assert info["match_rule"] == "java_deadline_type"
+    assert info["forwarded_callees"] == ["sendRequest"]
+
+    recreated_code = (
+        "public Response proxy(String url, Duration timeout) {\n"
+        "    return sendRequest(url, Duration.ofSeconds(30));\n"
+        "}\n"
+    )
+    rec_info = analyze_function_deadline("java", recreated_code, ["sendRequest"], rules=java_rules)
+    assert rec_info is not None
+    assert rec_info["mints_fresh_deadline"] is True
+    assert rec_info["recreated_callees"] == ["sendRequest"]
+
+
+def test_csharp_cancellation_token_forwarding_linked_and_none_drop() -> None:
+    cs_rules = LANGUAGE_DEFINITIONS["csharp"]["rules"]
+    linked_code = (
+        "public Task<string> HandleAsync(string url, CancellationToken ct = default) {\n"
+        "    using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);\n"
+        "    return FetchAsync(url, linked.Token);\n"
+        "}\n"
+    )
+    info = analyze_function_deadline("csharp", linked_code, ["FetchAsync"], rules=cs_rules)
+    assert info is not None
+    assert info["language"] == "csharp"
+    assert info["accepts_deadline"] is True
+    assert info["match_rule"] == "csharp_cancellation_token"
+    assert info["deadline_params"] == ["ct"]
+    assert "FetchAsync" in info["forwarded_callees"]
+
+    none_code = (
+        "public Task<string> DropAsync(string url, CancellationToken ct) {\n"
+        "    return FetchAsync(url, CancellationToken.None);\n"
+        "}\n"
+    )
+    drop_info = analyze_function_deadline("csharp", none_code, ["FetchAsync"], rules=cs_rules)
+    assert drop_info is not None
+    assert "FetchAsync" in drop_info["background_callees"]
+    assert "FetchAsync" not in drop_info["forwarded_callees"]
+
+
+def test_js_ts_abort_signal_and_destructured_options() -> None:
+    ts_rules = LANGUAGE_DEFINITIONS["typescript"]["rules"]
+    ts_code = (
+        "export async function loadUser(id: string, { signal }: { signal?: AbortSignal } = {}) {\n"
+        "    return fetch(`/users/${id}`, { signal });\n"
+        "}\n"
+    )
+    info = analyze_function_deadline("typescript", ts_code, ["fetch"], rules=ts_rules)
+    assert info is not None
+    assert info["language"] == "typescript"
+    assert info["accepts_deadline"] is True
+    assert info["match_rule"] == "ts_abort_signal"
+    assert info["deadline_params"] == ["signal"]
+    assert info["forwarded_callees"] == ["fetch"]
+
+    js_recreate = "function proxy(url, signal) {\n    return fetch(url, { signal: AbortSignal.timeout(30000) });\n}\n"
+    rec_info = analyze_function_deadline("javascript", js_recreate, ["fetch"])
+    assert rec_info is not None
+    assert rec_info["accepts_deadline"] is True
+    assert rec_info["mints_fresh_deadline"] is True
+    assert rec_info["recreated_callees"] == ["fetch"]
+
+
+def test_rust_and_kotlin_deadline_params_and_recreation() -> None:
+    rust_code = (
+        "pub async fn query(url: &str, timeout: Duration) -> Result<()> {\n    send_req(url, timeout).await\n}\n"
+    )
+    r_info = analyze_function_deadline("rust", rust_code, ["send_req"], rules=LANGUAGE_DEFINITIONS["rust"]["rules"])
+    assert r_info is not None
+    assert r_info["language"] == "rust"
+    assert r_info["accepts_deadline"] is True
+    assert r_info["match_rule"] == "rust_deadline_type"
+    assert r_info["forwarded_callees"] == ["send_req"]
+
+    kt_code = (
+        "suspend fun fetch(url: String, timeoutMillis: Long): String {\n"
+        "    return withTimeout(30000) { callRemote(url) }\n"
+        "}\n"
+    )
+    k_info = analyze_function_deadline(
+        "kotlin", kt_code, ["withTimeout", "callRemote"], rules=LANGUAGE_DEFINITIONS["kotlin"]["rules"]
+    )
+    assert k_info is not None
+    assert k_info["language"] == "kotlin"
+    assert k_info["accepts_deadline"] is True
+    assert k_info["mints_fresh_deadline"] is True
 
 
 # ---------------------------------------------------------------------------

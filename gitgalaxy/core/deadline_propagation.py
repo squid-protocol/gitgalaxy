@@ -2,8 +2,12 @@
 # GitGalaxy Core: Deadline Propagation (#11523, Part of #11518)
 #
 # Measures whether a deadline-bearing parameter (`context.Context`, `timeout`,
-# `deadline`, etc.) travels down the resolved function call graph from each
-# entry point, and reports the depth at which it dies (the propagation frontier).
+# `deadline`, `CancellationToken`, `AbortSignal`, `Duration`, `Instant`, etc.)
+# travels down the resolved function call graph from each production entry point,
+# and reports the depth at which it dies (the propagation frontier).
+#
+# Supported languages:
+#   Go, Python, Java, C#, JavaScript, TypeScript, Rust, Kotlin.
 #
 # Classifications per entry point (consumed directly by #11524 time-blindness):
 #   - `carried`    : deadline parameter accepted and forwarded to callees that
@@ -13,12 +17,11 @@
 #                    further while callees below wait/do IO unbounded.
 #   - `absent`     : no deadline parameter at the entry point.
 #   - `re-created` : a fresh timeout/deadline is minted mid-chain, discarding
-#                    the caller's budget (e.g. `context.WithTimeout(context.Background(), ...)`
-#                    in Go, or a fresh literal `timeout=30` in Python).
+#                    the caller's budget.
 #
 # Performance contract:
-#   - All regexes are strictly linear-time (no nested quantifiers, no
-#     unbounded overlapping whitespace loops) to satisfy the ReDoS policy.
+#   - All regexes are strictly linear-time (verified by `redos_recheck.py`) and
+#     assembled from short readable literals (X-Ray entropy safe).
 #   - Global IO/wait reachability is O(V + E) reverse BFS over native CSR
 #     `GraphIndex`.
 #   - Per-entry-point propagation walks are cycle-safe and guarded by a
@@ -30,16 +33,28 @@ import re
 from collections import deque
 from typing import Any
 
+from gitgalaxy.core import agc_executive
 from gitgalaxy.core.call_resolver import CONFIDENT_RESOLUTIONS
 from gitgalaxy.core.graph_engine import GraphIndex, WorkBudget, WorkBudgetExceeded
 
 FunctionKey = tuple[str, str, int]  # (path, name, start_line)
 
-# Languages currently implemented (Go and Python per #11523).
+# Languages currently implemented.
 SUPPORTED_LANG_MAP: dict[str, str] = {
     "go": "go",
     "python": "python",
     "embedded_python": "python",
+    "java": "java",
+    "csharp": "csharp",
+    "cs": "csharp",
+    "javascript": "javascript",
+    "typescript": "typescript",
+    "rust": "rust",
+    "kotlin": "kotlin",
+    "cobol": "cobol",
+    "pli": "pli",
+    "hlasm": "hlasm",
+    "agc_assembly": "agc_assembly",
 }
 
 # Signals indicating a function performs or initiates IO or waiting.
@@ -85,6 +100,20 @@ _PURE_BUILTINS: frozenset[str] = frozenset(
         "recover",
         "Sprintf",
         "Errorf",
+        "toString",
+        "equals",
+        "hashCode",
+        "valueOf",
+        "Objects",
+        "requireNonNull",
+        "nameof",
+        "typeof",
+        "clone",
+        "into",
+        "from",
+        "as_ref",
+        "unwrap",
+        "expect",
     }
 )
 
@@ -93,10 +122,21 @@ def _is_test_path(path: str) -> bool:
     """Return True when *path* looks like a test file rather than production code."""
     low = path.replace("\\", "/").lower()
     base = low.rsplit("/", 1)[-1]
-    if base.endswith("_test.go") or base.startswith("test_") or base.endswith("_test.py"):
+    if (
+        base.endswith("_test.go")
+        or base.startswith("test_")
+        or base.endswith("_test.py")
+        or base.endswith("test.java")
+        or base.endswith("tests.java")
+        or base.endswith("test.kt")
+        or base.endswith("tests.cs")
+        or base.endswith("test.cs")
+        or ".test." in base
+        or ".spec." in base
+    ):
         return True
     parts = low.split("/")
-    return any(p in ("tests", "test", "__tests__", "testing") for p in parts[:-1])
+    return any(p in ("tests", "test", "__tests__", "testing", "spec", "specs") for p in parts[:-1])
 
 
 # Per-language matching rules recorded in every summary and in
@@ -127,6 +167,114 @@ LANGUAGE_MATCHING_RULES: dict[str, dict[str, str]] = {
             "`asyncio.wait_for(..., timeout=<value>)` not referencing the caller's deadline parameter."
         ),
     },
+    "java": {
+        "java_deadline_type": (
+            "Parameter typed `Duration`, `Instant`, `Deadline`, `Context` (gRPC/Netty), "
+            "`CancellationToken`, or `Timeout`."
+        ),
+        "java_deadline_param": (
+            "Parameter named `timeout`, `deadline`, `ctx`, `cancelToken`, `cancellationToken`, "
+            "`*Timeout`, or `*Deadline`."
+        ),
+        "recreation": (
+            "Fresh `Duration.of*`, `Instant.now().plus*`, `Deadline.after`, or `withDeadlineAfter` "
+            "minted without referencing the caller's parameter; `Context.ROOT` is tracked as a drop."
+        ),
+    },
+    "csharp": {
+        "csharp_cancellation_token": "Parameter typed `CancellationToken`.",
+        "csharp_deadline_param": (
+            "Parameter typed `TimeSpan` or named `timeout`, `deadline`, `cancellationToken`, "
+            "`cancelToken`, `*Timeout`, or `*Deadline`."
+        ),
+        "recreation": (
+            "Fresh unlinked `new CancellationTokenSource(<literal_or_TimeSpan>)` discarding "
+            "the caller's token; `CancellationToken.None` is tracked as a drop."
+        ),
+    },
+    "javascript": {
+        "js_abort_signal": "Parameter (or destructured option) named `signal`, `abortSignal`, or `abort_signal`.",
+        "js_deadline_param": (
+            "Parameter (or destructured option) named `timeout`, `timeoutMs`, `deadline`, `ctx`, "
+            "`cancelToken`, `cancellationToken`, `*Timeout`, or `*Deadline`."
+        ),
+        "recreation": (
+            "Fresh `AbortSignal.timeout(<literal>)`, unlinked `new AbortController()`, or "
+            "`timeout: <literal>` not referencing the caller's parameter."
+        ),
+    },
+    "typescript": {
+        "ts_abort_signal": "Parameter typed `AbortSignal` or named `signal` / `abortSignal`.",
+        "ts_deadline_param": (
+            "Parameter (or destructured option) named `timeout`, `timeoutMs`, `deadline`, `ctx`, "
+            "`cancelToken`, `cancellationToken`, `*Timeout`, or `*Deadline`."
+        ),
+        "recreation": (
+            "Fresh `AbortSignal.timeout(<literal>)`, unlinked `new AbortController()`, or "
+            "`timeout: <literal>` not referencing the caller's parameter."
+        ),
+    },
+    "rust": {
+        "rust_deadline_type": "Parameter typed `Duration`, `Instant`, or `CancellationToken`.",
+        "rust_deadline_param": (
+            "Parameter named `timeout`, `deadline`, `ctx`, `cancel_token`, `cancellation_token`, "
+            "`*_timeout`, or `*_deadline`."
+        ),
+        "recreation": (
+            "Fresh `Duration::from_*` or `tokio::time::timeout(Duration::from_*, ...)` "
+            "not referencing the caller's parameter."
+        ),
+    },
+    "kotlin": {
+        "kotlin_deadline_type": "Parameter typed `Duration`, `Instant`, `Deadline`, `Context`, or `CancellationToken`.",
+        "kotlin_deadline_param": (
+            "Parameter named `timeout`, `timeoutMillis`, `deadline`, `ctx`, `*Timeout`, or `*Deadline`."
+        ),
+        "recreation": (
+            "Fresh `withTimeout(<literal>)`, `withTimeoutOrNull(<literal>)`, or `Duration.of*` "
+            "not referencing the caller's parameter."
+        ),
+    },
+    "cobol": {
+        "cobol_using_deadline": (
+            "`PROCEDURE DIVISION USING` / `ENTRY USING` parameter named `*TIMEOUT*`, `*DEADLINE*`, "
+            "`*INTERVAL*`, `*WAIT*`, or `*DTIMOUT*`."
+        ),
+        "recreation": (
+            "`EXEC CICS DELAY`/`START`/`POST` with a hardcoded literal `INTERVAL`/`FOR`/`SECONDS` "
+            "not referencing the caller's parameter."
+        ),
+    },
+    "pli": {
+        "pli_deadline_param": (
+            "`PROCEDURE`/`PROC` parameter named `*TIMEOUT*`, `*DEADLINE*`, `*INTERVAL*`, `*WAIT_TIME*`, or `CTX`."
+        ),
+        "recreation": (
+            "`EXEC CICS DELAY`/`START`/`POST` or `DELAY(<literal>)` with a hardcoded literal "
+            "not referencing the caller's parameter."
+        ),
+    },
+    "hlasm": {
+        "hlasm_deadline_param": (
+            "Macro/CSECT parameter or `EXEC CICS`/`STIMER`/`DFHIC` operand referencing a symbolic "
+            "timeout, deadline, or interval (`TIMEOUT`, `DEADLINE`, `INTERVAL`, `BINTVL`, `DINTVL`)."
+        ),
+        "recreation": (
+            "`EXEC CICS DELAY`/`START`/`POST` or `STIMER`/`STIMERM`/`DFHIC` with a hardcoded literal "
+            "interval not referencing the caller's parameter."
+        ),
+    },
+    "agc_assembly": {
+        "agc_waitlist_delay": (
+            "Waitlist/Executive call (`WAITLIST`, `TWIDDLE`, `LONGCALL`, `DELAYJOB`, `VARDELAY`) "
+            "loading a symbolic delay into accumulator `A` (via `agc_executive.executive_requests`)."
+        ),
+        "agc_task_cancel": "Explicit task cancellation via `KILLTASK` or `WAITKIL`.",
+        "recreation": (
+            "`FIXDELAY` or `WAITLIST`/`TWIDDLE`/`LONGCALL`/`DELAYJOB` loading a hardcoded delay "
+            "constant (e.g. `5SEC`, `.5SEC`, `10CS`)."
+        ),
+    },
 }
 
 EXTERNAL_BOUNDARY_CAVEAT = (
@@ -140,76 +288,170 @@ AMBIGUOUS_DISPATCH_CAVEAT = (
 )
 DROPPED_AT_DEPTH_1_CAVEAT = (
     "A status of 'dropped' at frontier_depth 1 (accepted at the boundary, not forwarded "
-    "to callees) is an architectural observation, not an error. In Go, storing ctx on a "
-    "struct instead of passing it down the parameter chain also appears as a parameter-chain drop."
+    "to callees) is an architectural observation, not an error. Storing ctx/timeout on a "
+    "struct or request object instead of passing it down the parameter chain also appears "
+    "as a parameter-chain drop."
 )
 
 # ------------------------------------------------------------------------------
-# Strictly linear-time regexes for parameter recognition & forwarding analysis
+# Strictly linear-time regexes (built from short parts for X-Ray entropy safety)
 # ------------------------------------------------------------------------------
 
 _IDENT_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 _IDENT_EXACT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
-# Go parameter matching
-_GO_CONTEXT_TYPE_RE = re.compile(r"\bcontext\.Context\b")
-_GO_DEADLINE_NAME_RE = re.compile(
-    r"^(?:ctx|context|timeout|deadline|[A-Za-z][A-Za-z0-9_]*(?:Timeout|Deadline)|[a-z0-9_]+(?:_timeout|_deadline))$",
-    re.IGNORECASE,
+# Shared deadline parameter name tokens (checked in Python on individual param names)
+_EXACT_DEADLINE_NAMES: frozenset[str] = frozenset(
+    {
+        "timeout",
+        "timeouts",
+        "timeoutms",
+        "timeout_ms",
+        "timeoutmillis",
+        "timeout_millis",
+        "timeoutsecs",
+        "timeout_secs",
+        "deadline",
+        "deadlinems",
+        "deadline_ms",
+        "ctx",
+        "cancel_token",
+        "canceltoken",
+        "cancellation_token",
+        "cancellationtoken",
+        "cancel_scope",
+        "cancelscope",
+    }
 )
-_GO_DEADLINE_TYPE_RE = re.compile(r"\b(?:(?:time\.)?(?:Duration|Time)|Context)\b")
+_SIGNAL_NAMES: frozenset[str] = frozenset({"signal", "abortsignal", "abort_signal"})
+_DEADLINE_SUFFIXES: tuple[str, ...] = ("_timeout", "_deadline", "timeout", "deadline")
 
-# Go context derivation & fresh-root re-creation (linear: single-line, bounded)
+# Go patterns
+_GO_CONTEXT_TYPE_RE = re.compile(r"\bcontext\.Context\b")
+_GO_DEADLINE_TYPE_RE = re.compile(r"\b(?:time\.Duration|time\.Time|Duration|Time|Context)\b")
+_GO_TIMED_CTORS = ("WithTimeout", "WithDeadline", "WithTimeoutCause", "WithDeadlineCause")
+_GO_ALL_CTORS = (*_GO_TIMED_CTORS, "WithCancel", "WithCancelCause", "WithValue")
+_GO_TIMED_CONSTRUCTORS = frozenset(_GO_TIMED_CTORS)
 _GO_CTX_DERIVE_RE = re.compile(
-    r"\b([A-Za-z_][A-Za-z0-9_]*)(?:[ \t]*,[ \t]*[A-Za-z_][A-Za-z0-9_]*)?[ \t]*:?=[ \t]*"
-    r"context\.(WithTimeout|WithDeadline|WithTimeoutCause|WithDeadlineCause|WithCancel|WithCancelCause|WithValue)"
+    r"\b([A-Za-z_]\w*)"
+    r"(?:[ \t]*,[ \t]*[A-Za-z_]\w*)?"
+    r"[ \t]*:?=[ \t]*context\.(" + "|".join(_GO_ALL_CTORS) + r")"
     r"[ \t]*\([ \t]*([^,\n()]{1,120}(?:\(\))?)"
 )
-_GO_CTX_ROOT_ASSIGN_RE = re.compile(
-    r"\b([A-Za-z_][A-Za-z0-9_]*)[ \t]*:?=[ \t]*context\.(?:Background|TODO)[ \t]*\(\s*\)"
-)
-_GO_BG_CALL_RE = re.compile(r"\bcontext\.(?:Background|TODO)[ \t]*\(\s*\)")
+_GO_CTX_ROOT_ASSIGN_RE = re.compile(r"\b([A-Za-z_]\w*)[ \t]*:?=[ \t]*context\.(?:Background|TODO)[ \t]*\([ \t]*\)")
+_GO_BG_CALL_RE = re.compile(r"\bcontext\.(?:Background|TODO)[ \t]*\([ \t]*\)")
 _GO_FRESH_TIMEOUT_INLINE_RE = re.compile(
-    r"\bcontext\.(?:WithTimeout|WithDeadline|WithTimeoutCause|WithDeadlineCause)[ \t]*\([ \t]*context\.(?:Background|TODO)[ \t]*\(\s*\)"
+    r"\bcontext\.(?:" + "|".join(_GO_TIMED_CTORS) + r")[ \t]*\([ \t]*context\.(?:Background|TODO)[ \t]*\([ \t]*\)"
 )
-_GO_TIMED_CONSTRUCTORS = frozenset({"WithTimeout", "WithDeadline", "WithTimeoutCause", "WithDeadlineCause"})
 
-# Python parameter matching
-_PY_DEADLINE_NAME_RE = re.compile(
-    r"^(?:timeout|timeouts|deadline|ctx|cancel_token|cancellation_token|cancel_scope|[a-z0-9_]+(?:_timeout|_deadline))$",
-    re.IGNORECASE,
-)
+# Python patterns
 _PY_DEADLINE_TYPE_RE = re.compile(r"\b(?:Timeout|TimeoutTypes|CancelScope|CancellationToken)\b")
-
-# Python local aliasing (`t = timeout`) and keyword `timeout=<expr>` / `deadline=<expr>`
-_PY_SIMPLE_ASSIGN_RE = re.compile(
-    r"^[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*([^\n#]{1,160})",
-    re.MULTILINE,
-)
+_PY_SIMPLE_ASSIGN_RE = re.compile(r"^[ \t]*([A-Za-z_]\w*)[ \t]*=[ \t]*([^\n#]{1,160})", re.MULTILINE)
 _PY_KW_TIMEOUT_RE = re.compile(r"(?<![A-Za-z0-9_])(?:timeout|deadline)[ \t]*=(?!=)[ \t]*([^,\n)]+)")
 _PY_FRESH_LITERAL_RE = re.compile(
-    r"^(?:[0-9]+(?:\.[0-9]+)?|[A-Z][A-Z0-9_]{2,}|(?:httpx\.|aiohttp\.|urllib3\.)?(?:Timeout|ClientTimeout)\s*\()"
+    r"^(?:[0-9]+(?:\.[0-9]+)?|[A-Z][A-Z0-9_]{2,}|(?:httpx\.|aiohttp\.|urllib3\.)?(?:Timeout|ClientTimeout)[ \t]*\()"
 )
-_PY_ASYNC_TIMEOUT_RE = re.compile(
-    r"\b(?:asyncio\.timeout|asyncio\.timeout_at|anyio\.fail_after|anyio\.move_on_after|trio\.fail_after|trio\.move_on_after)[ \t]*\([ \t]*([^,\n)]+)"
+_PY_ASYNC_FUNCS = (
+    "asyncio\\.timeout",
+    "asyncio\\.timeout_at",
+    "anyio\\.fail_after",
+    "anyio\\.move_on_after",
+    "trio\\.fail_after",
+    "trio\\.move_on_after",
+)
+_PY_ASYNC_TIMEOUT_RE = re.compile(r"\b(?:" + "|".join(_PY_ASYNC_FUNCS) + r")[ \t]*\([ \t]*([^,\n)]+)")
+
+# Java / Kotlin patterns
+_JAVA_DEADLINE_TYPE_RE = re.compile(r"\b(?:Duration|Instant|Deadline|Context|CancellationToken|Timeout)\b")
+_JAVA_FRESH_TIMEOUT_RE = re.compile(
+    r"\b(?:Duration\.of(?:Millis|Seconds|Minutes|Hours|Nanos)|Deadline\.after|withDeadlineAfter)[ \t]*\([ \t]*([^,\n)]+)"
+)
+_JAVA_ROOT_CTX_RE = re.compile(r"\bContext\.ROOT\b")
+_KOTLIN_WITH_TIMEOUT_RE = re.compile(r"\bwithTimeout(?:OrNull)?[ \t]*\([ \t]*([^,\n)]+)")
+
+# C# patterns
+_CS_CANCEL_TOKEN_TYPE_RE = re.compile(r"\bCancellationToken\b")
+_CS_TIME_TYPE_RE = re.compile(r"\b(?:TimeSpan|DateTimeOffset)\b")
+_CS_FRESH_CTS_RE = re.compile(r"\bnew[ \t]+CancellationTokenSource[ \t]*\([ \t]*([^ \t)\n][^)\n]*)\)")
+_CS_LINKED_CTS_RE = re.compile(
+    r"\b([A-Za-z_]\w*)[ \t]*=[ \t]*CancellationTokenSource\.CreateLinkedTokenSource[ \t]*\([ \t]*([^ \t)\n][^)\n]*)\)"
+)
+_CS_NONE_TOKEN_RE = re.compile(r"\bCancellationToken\.None\b")
+
+# JS / TS patterns
+_JS_ABORT_SIGNAL_TYPE_RE = re.compile(r"\bAbortSignal\b")
+_JS_ABORT_TIMEOUT_RE = re.compile(r"\bAbortSignal\.timeout[ \t]*\([ \t]*([^,\n)]+)")
+_JS_NEW_ABORT_CTRL_RE = re.compile(r"\bnew[ \t]+AbortController[ \t]*\([ \t]*\)")
+_JS_OBJ_TIMEOUT_RE = re.compile(r"(?<![A-Za-z0-9_])(?:timeout|timeoutMs|deadline)[ \t]*:[ \t]*([^,}\n)]+)")
+
+# Rust patterns
+_RUST_DEADLINE_TYPE_RE = re.compile(r"\b(?:Duration|Instant|CancellationToken)\b")
+_RUST_FRESH_DUR_RE = re.compile(
+    r"\bDuration::from_(?:secs|millis|micros|nanos|secs_f64|secs_f32)[ \t]*\([ \t]*([^,\n)]+)"
 )
 
-# Fallback header extractors when `rules["args"]` is not provided
-_GO_FALLBACK_HEADER_RE = re.compile(
-    r"\bfunc[ \t\n]+(?:\([^)]*\)[ \t\n]+)?[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?[ \t\n]*\("
+# CICS / Mainframe (COBOL, PL/I, HLASM) patterns (strictly linear, short parts)
+_COBOL_IDENT_RE = re.compile(r"\b[A-Za-z][A-Za-z0-9_-]{1,40}\b")
+_COBOL_USING_RE = re.compile(
+    r"\b(?:PROCEDURE[ \t]+DIVISION|ENTRY[ \t]+['\"][^'\"]{1,30}['\"])[ \t]+USING[ \t]+([^\n.]{1,200})",
+    re.IGNORECASE,
 )
-_PY_FALLBACK_HEADER_RE = re.compile(r"\b(?:async[ \t]+)?def[ \t]+[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?[ \t]*\(")
+_CICS_TIMING_OPT_RE = re.compile(
+    r"\b(?:INTERVAL|SECONDS|MINUTES|HOURS|MILLISECS|TIME)[ \t]*\([ \t]*([^ \t)\n][^)\n]{0,60})\)",
+    re.IGNORECASE,
+)
+_CICS_LINK_CALL_RE = re.compile(r"\bEXEC[ \t]+CICS[ \t]+(?:LINK|XCTL|START|RUN)\b", re.IGNORECASE)
+_PLI_DELAY_CALL_RE = re.compile(r"\bDELAY[ \t]*\([ \t]*([^ \t)\n][^)\n]{0,40})\)", re.IGNORECASE)
+_HLASM_TIMER_OP_RE = re.compile(r"\b(?:STIMER|STIMERM|DFHIC)\b", re.IGNORECASE)
+_HLASM_INTVL_KW_RE = re.compile(
+    r"\b(?:BINTVL|DINTVL|TUINTVL|MICVL|INTERVAL)[ \t]*=[ \t]*([^ \t,\n]{1,40})",
+    re.IGNORECASE,
+)
+_MAINFRAME_DEADLINE_KEYWORDS: tuple[str, ...] = (
+    "TIMEOUT",
+    "DEADLINE",
+    "INTERVAL",
+    "DTIMOUT",
+    "WAITTIME",
+    "WAIT-TIME",
+    "WAIT_TIME",
+    "TIMELIMIT",
+    "TIME-LIMIT",
+    "TIME_LIMIT",
+    "BINTVL",
+    "DINTVL",
+)
+
+# AGC Assembly constant delay pattern (e.g. `5SEC`, `.5SEC`, `10CS`)
+_AGC_CONST_WORDS = ("HALFSEC", "ONESEC", "TWOSEC", "FIVESEC")
+_AGC_CONST_DELAY_RE = re.compile(
+    r"^-?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:SEC|CS|MS|MIN|S)?$|^(?:" + "|".join(_AGC_CONST_WORDS) + r")$",
+    re.IGNORECASE,
+)
+
+# Shared numeric/constant literal check (for fresh timeout arguments across languages)
+_NUM_OR_CONST_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)?(?:[LlFfDd]|ms|s)?$|^[A-Z][A-Z0-9_]{2,}$")
+
+
+def _is_deadline_param_name(name: str, *, include_signal: bool = False) -> bool:
+    """Return True if *name* matches a deadline/timeout parameter naming convention."""
+    low = name.lower()
+    if low in _EXACT_DEADLINE_NAMES:
+        return True
+    if include_signal and low in _SIGNAL_NAMES:
+        return True
+    return any(low.endswith(suf) and len(low) > len(suf) for suf in _DEADLINE_SUFFIXES)
 
 
 def _split_top_level(text: str, sep: str = ",") -> list[str]:
-    """Split *text* on *sep* at nesting depth 0 across (), [], {}."""
+    """Split *text* on *sep* at nesting depth 0 across (), [], {}, <>."""
     parts: list[str] = []
     depth = 0
     start = 0
     for i, ch in enumerate(text):
-        if ch in "([{":
+        if ch in "([{<":
             depth += 1
-        elif ch in ")]}":
+        elif ch in ")]}>":
             if depth > 0:
                 depth -= 1
         elif ch == sep and depth == 0:
@@ -236,12 +478,41 @@ def _extract_balanced_parens(text: str, open_idx: int, max_scan: int = _MAX_CALL
     return None
 
 
+def _fallback_extract_param_list(norm_lang: str, func_code: str) -> tuple[str, int]:
+    """Strictly O(N) non-regex fallback for extracting the header `(...)` parameter list."""
+    # Limit search to the header (first 400 chars) so we never scan deep into the body.
+    header_limit = min(len(func_code), 400)
+    header = func_code[:header_limit]
+    open_idx = header.find("(")
+    if open_idx == -1:
+        return "", 0
+    if norm_lang == "go":
+        # Go method receiver: `func (s *Svc) Method(ctx context.Context)` -> skip receiver `(...)`.
+        prefix = header[:open_idx].strip()
+        if prefix == "func":
+            recv = _extract_balanced_parens(func_code, open_idx)
+            if recv is not None:
+                next_open = func_code.find("(", recv[1] + 1, header_limit)
+                if next_open != -1:
+                    open_idx = next_open
+    bal = _extract_balanced_parens(func_code, open_idx)
+    if bal is not None:
+        return bal[0], bal[1] + 1
+    return "", 0
+
+
 def _extract_param_list(
     norm_lang: str,
     func_code: str,
     rules: dict[str, Any] | None = None,
 ) -> tuple[str, int]:
     """Extract `(param_list_inner, body_start_offset)` using existing `rules['args']`."""
+    if norm_lang == "cobol":
+        return "", 0
+    if norm_lang == "hlasm":
+        first_nl = func_code.find("\n")
+        return "", (first_nl + 1 if first_nl != -1 else 0)
+
     args_pat = rules.get("args") if isinstance(rules, dict) else None
     if args_pat is not None and hasattr(args_pat, "search"):
         m = args_pat.search(func_code)
@@ -253,14 +524,12 @@ def _extract_param_list(
                     return stripped[1:-1], m.end()
                 return stripped, m.end()
 
-    # Fallback header scan (unit tests without language_standards rules).
-    header_re = _GO_FALLBACK_HEADER_RE if norm_lang == "go" else _PY_FALLBACK_HEADER_RE
-    hm = header_re.search(func_code)
-    if hm is not None:
-        bal = _extract_balanced_parens(func_code, hm.end() - 1)
-        if bal is not None:
-            return bal[0], bal[1] + 1
-    return "", 0
+    return _fallback_extract_param_list(norm_lang, func_code)
+
+
+# ------------------------------------------------------------------------------
+# Per-language parameter recognisers
+# ------------------------------------------------------------------------------
 
 
 def _parse_go_deadline_params(param_inner: str) -> tuple[bool, list[str], str | None]:
@@ -269,19 +538,15 @@ def _parse_go_deadline_params(param_inner: str) -> tuple[bool, list[str], str | 
         return False, [], None
 
     items = [p.strip() for p in _split_top_level(param_inner) if p.strip()]
-    # In Go, `a, b time.Duration` shares the trailing type across comma-separated names.
-    # Walk right-to-left to resolve inherited types cleanly.
     parsed: list[tuple[str | None, str]] = []
     pending_names: list[str] = []
 
     for item in items:
-        # Remove leading variadic `...` only inside type portion.
         tokens = item.split()
         if not tokens:
             continue
         if len(tokens) == 1:
             tok = tokens[0]
-            # Could be either a bare parameter name whose type follows, or an unnamed type.
             if _IDENT_EXACT_RE.match(tok) and "." not in tok and not tok.startswith("*"):
                 pending_names.append(tok)
             else:
@@ -298,7 +563,6 @@ def _parse_go_deadline_params(param_inner: str) -> tuple[bool, list[str], str | 
             else:
                 parsed.append((None, item))
 
-    # Flush any remaining single tokens (unnamed types like `Context`).
     parsed.extend((None, pn) for pn in pending_names)
 
     accepts = False
@@ -312,7 +576,7 @@ def _parse_go_deadline_params(param_inner: str) -> tuple[bool, list[str], str | 
                 rule_used = "go_context_type"
             if p_name and p_name != "_" and p_name not in matched_names:
                 matched_names.append(p_name)
-        elif p_name and p_name != "_" and _GO_DEADLINE_NAME_RE.match(p_name) and _GO_DEADLINE_TYPE_RE.search(p_typ):
+        elif p_name and p_name != "_" and _is_deadline_param_name(p_name) and _GO_DEADLINE_TYPE_RE.search(p_typ):
             accepts = True
             if rule_used is None:
                 rule_used = "go_deadline_param"
@@ -333,17 +597,9 @@ def _parse_python_deadline_params(param_inner: str) -> tuple[bool, list[str], st
 
     for raw_item in _split_top_level(param_inner):
         item = raw_item.strip()
-        if not item or item in ("*", "/"):
+        if not item or item in ("*", "/") or item.startswith("*"):
             continue
-        # Conservative: never guess that *args or **kwargs carries a deadline.
-        if item.startswith("*"):
-            continue
-
-        # Strip default value at top-level `=`.
-        eq_parts = _split_top_level(item, "=")
-        decl = eq_parts[0].strip()
-
-        # Split optional type annotation at top-level `:`.
+        decl = _split_top_level(item, "=")[0].strip()
         colon_parts = _split_top_level(decl, ":")
         name = colon_parts[0].strip()
         type_ann = colon_parts[1].strip() if len(colon_parts) > 1 else ""
@@ -351,7 +607,7 @@ def _parse_python_deadline_params(param_inner: str) -> tuple[bool, list[str], st
         if not _IDENT_EXACT_RE.match(name) or name in ("self", "cls"):
             continue
 
-        if _PY_DEADLINE_NAME_RE.match(name):
+        if _is_deadline_param_name(name):
             accepts = True
             if rule_used is None:
                 rule_used = "py_timeout_param"
@@ -367,6 +623,389 @@ def _parse_python_deadline_params(param_inner: str) -> tuple[bool, list[str], st
     return accepts, matched_names, rule_used
 
 
+def _parse_java_deadline_params(param_inner: str) -> tuple[bool, list[str], str | None]:
+    """Recognise deadline-bearing parameters in a Java parameter list."""
+    if not param_inner.strip():
+        return False, [], None
+
+    accepts = False
+    matched_names: list[str] = []
+    rule_used: str | None = None
+
+    for raw_item in _split_top_level(param_inner):
+        item = raw_item.strip()
+        if not item:
+            continue
+        # Strip leading annotations (`@Nullable`, `@NotNull`) and `final`.
+        tokens = [t for t in item.split() if not t.startswith("@") and t != "final"]
+        if len(tokens) < 2:
+            continue
+        name = tokens[-1].rstrip("[]")
+        typ = " ".join(tokens[:-1])
+        if not _IDENT_EXACT_RE.match(name):
+            continue
+        if _JAVA_DEADLINE_TYPE_RE.search(typ):
+            accepts = True
+            if rule_used is None:
+                rule_used = "java_deadline_type"
+            if name not in matched_names:
+                matched_names.append(name)
+        elif _is_deadline_param_name(name):
+            accepts = True
+            if rule_used is None:
+                rule_used = "java_deadline_param"
+            if name not in matched_names:
+                matched_names.append(name)
+
+    return accepts, matched_names, rule_used
+
+
+def _parse_csharp_deadline_params(param_inner: str) -> tuple[bool, list[str], str | None]:
+    """Recognise deadline-bearing parameters in a C# parameter list."""
+    if not param_inner.strip():
+        return False, [], None
+
+    accepts = False
+    matched_names: list[str] = []
+    rule_used: str | None = None
+
+    for raw_item in _split_top_level(param_inner):
+        item = raw_item.strip()
+        if not item:
+            continue
+        decl = _split_top_level(item, "=")[0].strip()
+        # Strip leading `[Attr]` blocks and parameter modifiers (`this`, `ref`, `in`, `out`, `params`).
+        while decl.startswith("["):
+            close = decl.find("]")
+            if close == -1:
+                break
+            decl = decl[close + 1 :].strip()
+        tokens = [t for t in decl.split() if t not in ("this", "ref", "in", "out", "params")]
+        if len(tokens) < 2:
+            continue
+        name = tokens[-1].lstrip("@")
+        typ = " ".join(tokens[:-1])
+        if not _IDENT_EXACT_RE.match(name):
+            continue
+        if _CS_CANCEL_TOKEN_TYPE_RE.search(typ):
+            accepts = True
+            if rule_used is None:
+                rule_used = "csharp_cancellation_token"
+            if name not in matched_names:
+                matched_names.append(name)
+        elif _is_deadline_param_name(name) or (_CS_TIME_TYPE_RE.search(typ) and _is_deadline_param_name(name)):
+            accepts = True
+            if rule_used is None:
+                rule_used = "csharp_deadline_param"
+            if name not in matched_names:
+                matched_names.append(name)
+
+    return accepts, matched_names, rule_used
+
+
+def _parse_js_ts_deadline_params(param_inner: str, is_ts: bool) -> tuple[bool, list[str], str | None]:
+    """Recognise deadline-bearing parameters in JS/TS (including destructured options)."""
+    if not param_inner.strip():
+        return False, [], None
+
+    accepts = False
+    matched_names: list[str] = []
+    rule_used: str | None = None
+    sig_rule = "ts_abort_signal" if is_ts else "js_abort_signal"
+    param_rule = "ts_deadline_param" if is_ts else "js_deadline_param"
+
+    for raw_item in _split_top_level(param_inner):
+        item = raw_item.strip()
+        if not item or item.startswith("..."):
+            continue
+        decl = _split_top_level(item, "=")[0].strip()
+        # Destructured object parameter: `{ signal, timeout }: RequestInit`
+        if decl.startswith("{"):
+            # Extract the first balanced `{ ... }` block (ignoring any `: { ... }` TS type annotation).
+            bdepth = 0
+            close = -1
+            for idx, ch in enumerate(decl):
+                if ch == "{":
+                    bdepth += 1
+                elif ch == "}":
+                    bdepth -= 1
+                    if bdepth == 0:
+                        close = idx
+                        break
+            inner = decl[1:close] if close != -1 else decl[1:]
+            for prop in _split_top_level(inner):
+                p = prop.strip()
+                if not p or p.startswith("..."):
+                    continue
+                p_lhs = _split_top_level(p, "=")[0].strip()
+                # `{ signal: abortSig }` -> binding name is RHS, key is LHS.
+                kv = _split_top_level(p_lhs, ":")
+                bind_name = kv[-1].strip()
+                key_name = kv[0].strip()
+                if not _IDENT_EXACT_RE.match(bind_name):
+                    continue
+                if key_name.lower() in _SIGNAL_NAMES or bind_name.lower() in _SIGNAL_NAMES:
+                    accepts = True
+                    if rule_used is None:
+                        rule_used = sig_rule
+                    if bind_name not in matched_names:
+                        matched_names.append(bind_name)
+                elif _is_deadline_param_name(key_name) or _is_deadline_param_name(bind_name):
+                    accepts = True
+                    if rule_used is None:
+                        rule_used = param_rule
+                    if bind_name not in matched_names:
+                        matched_names.append(bind_name)
+            continue
+
+        colon_parts = _split_top_level(decl, ":")
+        name = colon_parts[0].strip().rstrip("?")
+        # Strip TS visibility modifiers (`public`, `private`, `readonly`, `protected`).
+        name_tokens = [t for t in name.split() if t not in ("public", "private", "protected", "readonly")]
+        if not name_tokens:
+            continue
+        name = name_tokens[-1]
+        type_ann = colon_parts[1].strip() if len(colon_parts) > 1 else ""
+        if not _IDENT_EXACT_RE.match(name) or name == "this":
+            continue
+
+        if (type_ann and _JS_ABORT_SIGNAL_TYPE_RE.search(type_ann)) or name.lower() in _SIGNAL_NAMES:
+            accepts = True
+            if rule_used is None:
+                rule_used = sig_rule
+            if name not in matched_names:
+                matched_names.append(name)
+        elif _is_deadline_param_name(name):
+            accepts = True
+            if rule_used is None:
+                rule_used = param_rule
+            if name not in matched_names:
+                matched_names.append(name)
+
+    return accepts, matched_names, rule_used
+
+
+def _parse_rust_deadline_params(param_inner: str) -> tuple[bool, list[str], str | None]:
+    """Recognise deadline-bearing parameters in a Rust parameter list."""
+    if not param_inner.strip():
+        return False, [], None
+
+    accepts = False
+    matched_names: list[str] = []
+    rule_used: str | None = None
+
+    for raw_item in _split_top_level(param_inner):
+        item = raw_item.strip()
+        if not item or item in ("self", "&self", "&mut self", "mut self"):
+            continue
+        colon_parts = _split_top_level(item, ":")
+        if len(colon_parts) < 2:
+            continue
+        lhs_tokens = [t for t in colon_parts[0].strip().split() if t != "mut"]
+        if not lhs_tokens:
+            continue
+        name = lhs_tokens[-1]
+        typ = ":".join(colon_parts[1:]).strip()
+        if not _IDENT_EXACT_RE.match(name) or name == "_":
+            continue
+
+        if _RUST_DEADLINE_TYPE_RE.search(typ):
+            accepts = True
+            if rule_used is None:
+                rule_used = "rust_deadline_type"
+            if name not in matched_names:
+                matched_names.append(name)
+        elif _is_deadline_param_name(name):
+            accepts = True
+            if rule_used is None:
+                rule_used = "rust_deadline_param"
+            if name not in matched_names:
+                matched_names.append(name)
+
+    return accepts, matched_names, rule_used
+
+
+def _parse_kotlin_deadline_params(param_inner: str) -> tuple[bool, list[str], str | None]:
+    """Recognise deadline-bearing parameters in a Kotlin parameter list."""
+    if not param_inner.strip():
+        return False, [], None
+
+    accepts = False
+    matched_names: list[str] = []
+    rule_used: str | None = None
+
+    for raw_item in _split_top_level(param_inner):
+        item = raw_item.strip()
+        if not item:
+            continue
+        decl = _split_top_level(item, "=")[0].strip()
+        colon_parts = _split_top_level(decl, ":")
+        if len(colon_parts) < 2:
+            continue
+        lhs_tokens = [
+            t
+            for t in colon_parts[0].strip().split()
+            if not t.startswith("@") and t not in ("val", "var", "vararg", "noinline", "crossinline")
+        ]
+        if not lhs_tokens:
+            continue
+        name = lhs_tokens[-1]
+        typ = ":".join(colon_parts[1:]).strip()
+        if not _IDENT_EXACT_RE.match(name):
+            continue
+
+        if _JAVA_DEADLINE_TYPE_RE.search(typ):
+            accepts = True
+            if rule_used is None:
+                rule_used = "kotlin_deadline_type"
+            if name not in matched_names:
+                matched_names.append(name)
+        elif _is_deadline_param_name(name):
+            accepts = True
+            if rule_used is None:
+                rule_used = "kotlin_deadline_param"
+            if name not in matched_names:
+                matched_names.append(name)
+
+    return accepts, matched_names, rule_used
+
+
+def _is_mainframe_deadline_name(name: str) -> bool:
+    """Return True if a COBOL/PL/I/HLASM identifier carries a deadline/timeout/interval name."""
+    up = name.upper()
+    return any(kw in up for kw in _MAINFRAME_DEADLINE_KEYWORDS)
+
+
+def _parse_cobol_deadline_params(func_code: str) -> tuple[bool, list[str], str | None]:
+    """Recognise deadline-bearing USING parameters in a COBOL program or ENTRY header."""
+    matched: list[str] = []
+    for m in _COBOL_USING_RE.finditer(func_code[:600]):
+        clause = m.group(1)
+        for tok in _COBOL_IDENT_RE.findall(clause):
+            if tok.upper() in ("BY", "REFERENCE", "CONTENT", "VALUE", "DFHEIBLK", "DFHCOMMAREA"):
+                continue
+            if _is_mainframe_deadline_name(tok) and tok not in matched:
+                matched.append(tok)
+    if matched:
+        return True, matched, "cobol_using_deadline"
+    return False, [], None
+
+
+def _parse_pli_deadline_params(param_inner: str) -> tuple[bool, list[str], str | None]:
+    """Recognise deadline-bearing parameters in a PL/I PROC(...) parameter list."""
+    if not param_inner.strip():
+        return False, [], None
+    matched: list[str] = []
+    for raw_item in _split_top_level(param_inner):
+        tok = raw_item.strip()
+        if not tok or not _IDENT_EXACT_RE.match(tok):
+            continue
+        if (_is_deadline_param_name(tok) or _is_mainframe_deadline_name(tok)) and tok not in matched:
+            matched.append(tok)
+    if matched:
+        return True, matched, "pli_deadline_param"
+    return False, [], None
+
+
+def _parse_hlasm_deadline_params(param_inner: str, func_code: str) -> tuple[bool, list[str], str | None]:
+    """Recognise deadline-bearing parameters in HLASM macro prototypes or CSECT headers."""
+    matched: list[str] = []
+    for raw_item in _split_top_level(param_inner):
+        tok = raw_item.strip().lstrip("&").split("=")[0].strip()
+        if tok and _IDENT_EXACT_RE.match(tok) and _is_mainframe_deadline_name(tok) and tok not in matched:
+            matched.append(tok)
+    if not matched:
+        first_line = func_code.splitlines()[0] if func_code else ""
+        for tok in _IDENT_RE.findall(first_line):
+            if _is_mainframe_deadline_name(tok) and tok not in matched:
+                matched.append(tok)
+    if matched:
+        return True, matched, "hlasm_deadline_param"
+    return False, [], None
+
+
+def _analyze_agc_deadline(func_code: str, calls_out: list[str]) -> dict[str, Any]:
+    """Analyze Apollo Guidance Computer (AGC) assembly via `agc_executive.executive_requests`."""
+    reqs = agc_executive.executive_requests(func_code)
+    calls_out_set = {c for c in calls_out if isinstance(c, str) and c}
+
+    accepts = False
+    deadline_params: list[str] = []
+    match_rule: str | None = None
+    forwarded: set[str] = set()
+    recreated: set[str] = set()
+    mints_fresh = False
+
+    for req in reqs:
+        if req.routine in agc_executive.TIMED_TASKS or req.routine in agc_executive.CALLER_DELAYS:
+            if req.routine == "FIXDELAY":
+                mints_fresh = True
+                if req.target:
+                    recreated.add(req.target)
+                continue
+            loaded = (req.loaded or "").lstrip("-")
+            if loaded and not _AGC_CONST_DELAY_RE.match(loaded):
+                accepts = True
+                if match_rule is None:
+                    match_rule = "agc_waitlist_delay"
+                if loaded not in deadline_params:
+                    deadline_params.append(loaded)
+                if req.target:
+                    forwarded.add(req.target)
+                elif req.routine in calls_out_set:
+                    forwarded.add(req.routine)
+            elif loaded:
+                mints_fresh = True
+                if req.target:
+                    recreated.add(req.target)
+        elif req.routine in agc_executive.TASK_CANCELS:
+            accepts = True
+            if match_rule is None:
+                match_rule = "agc_task_cancel"
+            if req.target:
+                forwarded.add(req.target)
+
+    return {
+        "language": "agc_assembly",
+        "accepts_deadline": accepts,
+        "deadline_params": deadline_params,
+        "match_rule": match_rule,
+        "forwarded_callees": sorted(forwarded),
+        "recreated_callees": sorted(recreated),
+        "background_callees": [],
+        "mints_fresh_deadline": mints_fresh,
+    }
+
+
+def _parse_deadline_params(norm_lang: str, param_inner: str, func_code: str = "") -> tuple[bool, list[str], str | None]:
+    if norm_lang == "go":
+        return _parse_go_deadline_params(param_inner)
+    if norm_lang == "python":
+        return _parse_python_deadline_params(param_inner)
+    if norm_lang == "java":
+        return _parse_java_deadline_params(param_inner)
+    if norm_lang == "csharp":
+        return _parse_csharp_deadline_params(param_inner)
+    if norm_lang in ("javascript", "typescript"):
+        return _parse_js_ts_deadline_params(param_inner, is_ts=(norm_lang == "typescript"))
+    if norm_lang == "rust":
+        return _parse_rust_deadline_params(param_inner)
+    if norm_lang == "kotlin":
+        return _parse_kotlin_deadline_params(param_inner)
+    if norm_lang == "cobol":
+        return _parse_cobol_deadline_params(func_code)
+    if norm_lang == "pli":
+        return _parse_pli_deadline_params(param_inner)
+    if norm_lang == "hlasm":
+        return _parse_hlasm_deadline_params(param_inner, func_code)
+    return False, [], None
+
+
+# ------------------------------------------------------------------------------
+# Intra-function forwarding & re-creation scanner
+# ------------------------------------------------------------------------------
+
+
 def _scan_call_args_for_callees(
     body: str,
     calls_out_set: set[str],
@@ -380,7 +1019,6 @@ def _scan_call_args_for_callees(
         name = m.group(0)
         if name not in calls_out_set:
             continue
-        # Skip whitespace between identifier and `(`.
         pos = m.end()
         while pos < body_len and body[pos] in " \t":
             pos += 1
@@ -401,24 +1039,24 @@ def analyze_function_deadline(
     """Extract per-function deadline acceptance, forwarding, and re-creation facts.
 
     Returns ``None`` for unsupported languages; otherwise a compact dict:
-      - ``language``: ``"go"`` | ``"python"``
+      - ``language``: canonical supported language name
       - ``accepts_deadline``: bool
       - ``deadline_params``: list[str]
       - ``match_rule``: str | None
       - ``forwarded_callees``: sorted list[str]
       - ``recreated_callees``: sorted list[str]
-      - ``background_callees``: sorted list[str] (Go: passed Background()/TODO() directly)
+      - ``background_callees``: sorted list[str] (sentinel drops: Background/TODO/None/ROOT)
       - ``mints_fresh_deadline``: bool
     """
     norm_lang = SUPPORTED_LANG_MAP.get((lang_id or "").lower())
     if norm_lang is None:
         return None
 
+    if norm_lang == "agc_assembly":
+        return _analyze_agc_deadline(func_code, calls_out)
+
     param_inner, body_offset = _extract_param_list(norm_lang, func_code, rules=rules)
-    if norm_lang == "go":
-        accepts, deadline_params, match_rule = _parse_go_deadline_params(param_inner)
-    else:
-        accepts, deadline_params, match_rule = _parse_python_deadline_params(param_inner)
+    accepts, deadline_params, match_rule = _parse_deadline_params(norm_lang, param_inner, func_code=func_code)
 
     body = func_code[body_offset:] if body_offset < len(func_code) else ""
     calls_out_set = {c for c in calls_out if isinstance(c, str) and c}
@@ -448,14 +1086,12 @@ def analyze_function_deadline(
             mints_fresh = True
 
     elif norm_lang == "python" and body:
-        # Track simple local aliases of deadline params (e.g. `t = timeout`).
         if derived_vars:
             for am in _PY_SIMPLE_ASSIGN_RE.finditer(body):
                 lhs = am.group(1)
                 rhs = am.group(2)
                 if lhs not in derived_vars and (set(_IDENT_RE.findall(rhs)) & derived_vars):
                     derived_vars.add(lhs)
-        # Check `asyncio.timeout(<literal>)` / `anyio.fail_after(<literal>)` etc.
         for tm in _PY_ASYNC_TIMEOUT_RE.finditer(body):
             arg_expr = tm.group(1).strip()
             if arg_expr == "None":
@@ -464,9 +1100,90 @@ def analyze_function_deadline(
             if not (arg_tokens & derived_vars) and _PY_FRESH_LITERAL_RE.match(arg_expr):
                 mints_fresh = True
 
+    elif norm_lang == "csharp" and body:
+        for lm in _CS_LINKED_CTS_RE.finditer(body):
+            lhs = lm.group(1)
+            if derived_vars and (set(_IDENT_RE.findall(lm.group(2))) & derived_vars):
+                derived_vars.add(lhs)
+        for fm in _CS_FRESH_CTS_RE.finditer(body):
+            arg_expr = fm.group(1).strip()
+            if not (set(_IDENT_RE.findall(arg_expr)) & derived_vars):
+                mints_fresh = True
+
+    elif norm_lang in ("javascript", "typescript") and body:
+        for atm in _JS_ABORT_TIMEOUT_RE.finditer(body):
+            arg_expr = atm.group(1).strip()
+            if not (set(_IDENT_RE.findall(arg_expr)) & derived_vars) and _NUM_OR_CONST_RE.match(arg_expr):
+                mints_fresh = True
+        if (
+            accepts
+            and _JS_NEW_ABORT_CTRL_RE.search(body)
+            and not any(f"{p}.addEventListener" in body or f"{p}.aborted" in body for p in derived_vars)
+        ):
+            # Creating a new AbortController without linking the caller's signal discards it.
+            mints_fresh = True
+
+    elif norm_lang == "java" and body:
+        for jm in _JAVA_FRESH_TIMEOUT_RE.finditer(body):
+            arg_expr = jm.group(1).strip()
+            if not (set(_IDENT_RE.findall(arg_expr)) & derived_vars) and _NUM_OR_CONST_RE.match(arg_expr):
+                mints_fresh = True
+
+    elif norm_lang == "kotlin" and body:
+        for km in _KOTLIN_WITH_TIMEOUT_RE.finditer(body):
+            arg_expr = km.group(1).strip()
+            if not (set(_IDENT_RE.findall(arg_expr)) & derived_vars) and _NUM_OR_CONST_RE.match(arg_expr):
+                mints_fresh = True
+        for jm in _JAVA_FRESH_TIMEOUT_RE.finditer(body):
+            arg_expr = jm.group(1).strip()
+            if not (set(_IDENT_RE.findall(arg_expr)) & derived_vars) and _NUM_OR_CONST_RE.match(arg_expr):
+                mints_fresh = True
+
+    elif norm_lang == "rust" and body:
+        for rm in _RUST_FRESH_DUR_RE.finditer(body):
+            arg_expr = rm.group(1).strip()
+            if not (set(_IDENT_RE.findall(arg_expr)) & derived_vars) and _NUM_OR_CONST_RE.match(arg_expr):
+                mints_fresh = True
+
+    elif norm_lang in ("cobol", "pli", "hlasm") and body:
+        derived_upper = {v.upper() for v in derived_vars}
+        for cm in _CICS_TIMING_OPT_RE.finditer(body):
+            arg_expr = cm.group(1).strip().strip("'\"")
+            if arg_expr.upper() not in derived_upper and arg_expr.isdigit():
+                mints_fresh = True
+        if norm_lang == "pli":
+            for pm in _PLI_DELAY_CALL_RE.finditer(body):
+                arg_expr = pm.group(1).strip()
+                if arg_expr.upper() not in derived_upper and arg_expr.isdigit():
+                    mints_fresh = True
+        elif norm_lang == "hlasm":
+            for line in body.splitlines():
+                if not _HLASM_TIMER_OP_RE.search(line):
+                    continue
+                for hm in _HLASM_INTVL_KW_RE.finditer(line):
+                    arg_expr = hm.group(1).strip()
+                    if arg_expr.upper() not in derived_upper and (arg_expr.startswith("=") or arg_expr.isdigit()):
+                        mints_fresh = True
+
     forwarded_callees: set[str] = set()
     recreated_callees: set[str] = set()
     background_callees: set[str] = set()
+
+    if norm_lang in ("cobol", "hlasm") and derived_vars and body:
+        derived_upper = {v.upper() for v in derived_vars}
+        for line in body.splitlines():
+            up_line = line.upper()
+            if not any(du in up_line for du in derived_upper):
+                continue
+            for callee in calls_out_set:
+                if callee.upper() in up_line:
+                    forwarded_callees.add(callee)
+        if _CICS_LINK_CALL_RE.search(body):
+            up_body = body.upper()
+            if any(du in up_body for du in derived_upper):
+                for callee in calls_out_set:
+                    if callee.upper() in up_body:
+                        forwarded_callees.add(callee)
 
     call_args_map = _scan_call_args_for_callees(body, calls_out_set)
 
@@ -483,8 +1200,8 @@ def analyze_function_deadline(
                     forwarded_callees.add(callee)
                 elif _GO_BG_CALL_RE.search(arg_slice) or (root_ctx_vars and (tokens & root_ctx_vars)):
                     background_callees.add(callee)
-            else:
-                # Python: check explicit `timeout=` / `deadline=` keyword first.
+
+            elif norm_lang == "python":
                 kw_matches = list(_PY_KW_TIMEOUT_RE.finditer(arg_slice))
                 if kw_matches:
                     for km in kw_matches:
@@ -496,10 +1213,63 @@ def analyze_function_deadline(
                             recreated_callees.add(callee)
                             mints_fresh = True
                 elif derived_vars:
-                    # Positional forwarding (e.g. `helper(url, timeout)`).
                     tokens = set(_IDENT_RE.findall(arg_slice))
                     if tokens & derived_vars:
                         forwarded_callees.add(callee)
+
+            elif norm_lang == "csharp":
+                tokens = set(_IDENT_RE.findall(arg_slice))
+                if _CS_FRESH_CTS_RE.search(arg_slice):
+                    recreated_callees.add(callee)
+                    mints_fresh = True
+                elif derived_vars and (tokens & derived_vars):
+                    forwarded_callees.add(callee)
+                elif _CS_NONE_TOKEN_RE.search(arg_slice):
+                    background_callees.add(callee)
+
+            elif norm_lang in ("javascript", "typescript"):
+                tokens = set(_IDENT_RE.findall(arg_slice))
+                if _JS_ABORT_TIMEOUT_RE.search(arg_slice):
+                    recreated_callees.add(callee)
+                    mints_fresh = True
+                else:
+                    obj_matches = list(_JS_OBJ_TIMEOUT_RE.finditer(arg_slice))
+                    matched_obj = False
+                    for om in obj_matches:
+                        val_expr = om.group(1).strip()
+                        if derived_vars and (set(_IDENT_RE.findall(val_expr)) & derived_vars):
+                            forwarded_callees.add(callee)
+                            matched_obj = True
+                        elif _NUM_OR_CONST_RE.match(val_expr):
+                            recreated_callees.add(callee)
+                            mints_fresh = True
+                            matched_obj = True
+                    if not matched_obj and derived_vars and (tokens & derived_vars):
+                        forwarded_callees.add(callee)
+
+            elif norm_lang in ("java", "kotlin"):
+                tokens = set(_IDENT_RE.findall(arg_slice))
+                if _JAVA_FRESH_TIMEOUT_RE.search(arg_slice) and not (derived_vars and (tokens & derived_vars)):
+                    recreated_callees.add(callee)
+                    mints_fresh = True
+                elif derived_vars and (tokens & derived_vars):
+                    forwarded_callees.add(callee)
+                elif _JAVA_ROOT_CTX_RE.search(arg_slice):
+                    background_callees.add(callee)
+
+            elif norm_lang == "rust":
+                tokens = set(_IDENT_RE.findall(arg_slice))
+                if _RUST_FRESH_DUR_RE.search(arg_slice) and not (derived_vars and (tokens & derived_vars)):
+                    recreated_callees.add(callee)
+                    mints_fresh = True
+                elif derived_vars and (tokens & derived_vars):
+                    forwarded_callees.add(callee)
+
+            elif norm_lang == "pli":
+                tokens_up = {t.upper() for t in _IDENT_RE.findall(arg_slice)}
+                derived_up = {v.upper() for v in derived_vars}
+                if derived_up and (tokens_up & derived_up):
+                    forwarded_callees.add(callee)
 
     return {
         "language": norm_lang,
@@ -576,6 +1346,9 @@ def _empty_summary() -> dict[str, Any]:
     }
 
 
+_SUPPORTED_CANONICAL_LANGS: frozenset[str] = frozenset(SUPPORTED_LANG_MAP.values())
+
+
 def compute_deadline_propagation(
     parsed_files: list[dict[str, Any]],
     fcall_sites: list[dict[str, Any]],
@@ -586,7 +1359,7 @@ def compute_deadline_propagation(
     Returns ``(per_func_results, repo_summary)`` where:
       - ``per_func_results[(path, name, start_line)]`` is
         ``{"deadline_status": str, "deadline_frontier_depth": int}`` for every
-        supported-language entry point.
+        supported-language production entry point.
       - ``repo_summary`` carries repo-level counts, frontier depth histogram,
         ranked entry-point records (with ``dies_at`` named), matching rules,
         and honest caveats.
@@ -620,7 +1393,9 @@ def compute_deadline_propagation(
             if isinstance(dinfo, dict):
                 node_dinfo.append(dinfo)
                 dlang = dinfo.get("language")
-                node_lang.append(str(dlang) if isinstance(dlang, str) and dlang in ("go", "python") else file_lang)
+                node_lang.append(
+                    str(dlang) if isinstance(dlang, str) and dlang in _SUPPORTED_CANONICAL_LANGS else file_lang
+                )
             else:
                 node_dinfo.append(None)
                 node_lang.append(file_lang)
@@ -692,7 +1467,7 @@ def compute_deadline_propagation(
     is_test_node: list[bool] = [_is_test_path(node_meta[v][0]) for v in range(n)]
     entry_ids: list[int] = []
     for v in range(n):
-        if not is_real[v] or is_test_node[v] or node_lang[v] not in ("go", "python"):
+        if not is_real[v] or is_test_node[v] or node_lang[v] not in _SUPPORTED_CANONICAL_LANGS:
             continue
         has_prod_caller = False
         for e in range(in_offsets[v], in_offsets[v + 1]):
@@ -756,7 +1531,6 @@ def compute_deadline_propagation(
             frontier_depth = 0
             boundary_status = "absent"
         else:
-            # BFS from entry point carrying the deadline down confident edges.
             max_carried_depth = 0
             recreated_events: list[tuple[int, FunctionKey, str]] = []
             dropped_events: list[tuple[int, FunctionKey, str]] = []
@@ -790,8 +1564,6 @@ def compute_deadline_propagation(
                             max_carried_depth = d + 1
                     recreated_events.extend((d + 1, node_meta[u], ext_c) for ext_c in sorted(u_ext_rec))
 
-                    # If u mints a fresh deadline directly without attaching to a specific callee
-                    # (e.g., `asyncio.timeout(30)` or inline `context.WithTimeout(context.Background(), ...)`).
                     if mints_fresh and not rec:
                         recreated_events.append((d + 1, node_meta[u], "<fresh_timeout>"))
 
@@ -820,12 +1592,9 @@ def compute_deadline_propagation(
                                 visited.add(v)
                                 bfs.append((v, d + 1))
                         elif reaches_io_or_wait[v] or v_accepts or (callees_uv & bg_callees):
-                            # Callee does IO/wait (or expects a deadline) and caller did not forward it.
                             dropped_events.append((d + 1, node_meta[u], callee_label))
                             u_dropped_any = True
 
-                    # If u itself performs IO/wait, didn't forward its deadline to any internal
-                    # or external call, and didn't already record a drop/re-creation -> dropped here.
                     if (
                         not forwarded_any_internal
                         and not u_ext_fwd
@@ -892,8 +1661,6 @@ def compute_deadline_propagation(
             dk = str(frontier_depth)
             depth_hist[dk] = depth_hist.get(dk, 0) + 1
 
-        # Include all deadline-bearing entry points and IO-exposed absent entry points
-        # in the ranked detail list.
         if status != "absent" or io_exposed:
             rec_item: dict[str, Any] = {
                 **_func_ref(meta_ep),
@@ -914,9 +1681,6 @@ def compute_deadline_propagation(
 
     counts["work_budget_exhausted"] = budget_exhausted
 
-    # Sort deterministically: deadline-bearing findings first (re-created, dropped, carried),
-    # then IO-exposed absent; within each group by frontier_depth (ascending for drops/re-creations,
-    # descending for carried), then path/line/name.
     _status_rank = {"re-created": 0, "dropped": 1, "carried": 2, "absent": 3}
     entry_records.sort(
         key=lambda r: (

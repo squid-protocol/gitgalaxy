@@ -310,9 +310,8 @@ _RUST_TEST_FAMILY = (
     "def_test",
     "test",
     (
-        "a site that engages a testing framework: a test, bench, fixture or mock attribute, a std assertion macro (not"
-        " debug_assert, the runtime guard), a framework macro or call the file imports or names by its crate"
-        " (matchers add none)"
+        "a site that engages a testing framework: a test, bench, fixture or mock attribute, a framework macro or call"
+        " the file imports or names by its crate (matchers add none; std's assert macros are safety's, 2026-12-28)"
     ),
     "test",
 )
@@ -331,7 +330,11 @@ _RUST_TEST_ATTRIBUTES = frozenset(
         "automock",
     ]
 )
-_RUST_STD_ASSERTS = frozenset({"assert", "assert_eq", "assert_ne"})
+# owner ruling 2026-12-28 (#12170, overturning #11123): std's runtime assertion macros, `debug_assert*!` with them, are
+# `safety`'s sites (C1), not `test`'s
+_RUST_STD_ASSERTS = frozenset(
+    {"assert", "assert_eq", "assert_ne", "debug_assert", "debug_assert_eq", "debug_assert_ne"}
+)
 _RUST_TEST_CRATES = frozenset(
     [
         "tokio_test",
@@ -506,7 +509,8 @@ def _generic_site(node) -> str | None:
 # #11123: the `safety` contract (docs/safety_rule_contract.md): a site that handles or forestalls a runtime failure at the
 # value level. Read from the contract and its recorded rulings, not from the language rules. A plain test (`x == null`,
 # `typeof`) is no site; Go's error check is. Java leaves out `finally` and try-with-resources (cleanup's, #9783), and raising
-# is not handling (C2). Rust `assert!` and Kotlin `assert(` are the `test` signal's (C3, one owner). The C++ guard types and the C# `required` / `nameof` stay: #2870 closed leaving them in place.
+# is not handling (C2). Rust `assert!` (and `assert_eq!`, `assert_ne!`, `debug_assert*!`) and Kotlin `assert(` are sites:
+# owner ruling 2026-12-28 (#12170) gives the built-in runtime assertion to safety in every language, overturning #11123. The C++ guard types and the C# `required` / `nameof` stay: #2870 closed leaving them in place.
 _SAFETY_FAMILY = (
     "def_safety",
     "safety",
@@ -546,7 +550,7 @@ _TS_SAFETY_CALL = re.compile(
     r"|(?:\.|\?\.)catch$"
 )
 _KOTLIN_SAFETY_CALL = frozenset(
-    {"require", "requireNotNull", "check", "checkNotNull", "runCatching", "onSuccess", "onFailure"}
+    {"require", "requireNotNull", "check", "checkNotNull", "assert", "runCatching", "onSuccess", "onFailure"}
 )
 _RUST_FALLBACKS = ("unwrap_or", "unwrap_or_else", "unwrap_or_default", "ok_or", "ok_or_else", "map_or", "map_or_else")
 _RUST_FALLBACK_IN_MACRO = re.compile(r"\.\s*(" + "|".join(_RUST_FALLBACKS) + r")\b")
@@ -1282,8 +1286,12 @@ def _safety_sites(lang: str, node) -> list[str]:
             name = _callee(node).split("::<")[0].replace("::", ".").rsplit(".", 1)[-1]
             return [name] if name in _RUST_FALLBACKS or name in ("catch_unwind", "set_hook") else []
         if t == "macro_invocation":
+            path = _text(node.child_by_field_name("macro")).split("::")
             body = next((c for c in node.children if c.type == "token_tree"), None)
-            return _RUST_FALLBACK_IN_MACRO.findall(_text(body)) if body is not None else []
+            inner = _RUST_FALLBACK_IN_MACRO.findall(_text(body)) if body is not None else []
+            if path[-1] in _RUST_STD_ASSERTS and (len(path) == 1 or path[0] in ("std", "core")):
+                return [f"{path[-1]}!", *inner]
+            return inner
     elif lang == "go":
         if t == "binary_expression" and _text(node.child_by_field_name("operator")) in ("==", "!="):
             sides = [node.child_by_field_name("left"), node.child_by_field_name("right")]
@@ -2435,9 +2443,8 @@ def _rust_test_name(path: list[str], file: _RustTestFile) -> str | None:
 
 
 def _rust_test_macro(path: list[str], file: _RustTestFile) -> str | None:
-    name = path[-1]
-    if name in _RUST_STD_ASSERTS and (len(path) == 1 or path[0] in ("std", "core")):
-        return f"{name}!"
+    if path[-1] in _RUST_STD_ASSERTS and (len(path) == 1 or path[0] in ("std", "core")):
+        return None  # safety's (owner ruling 2026-12-28)
     hit = _rust_test_name(path, file)
     return f"{hit}!" if hit else None
 

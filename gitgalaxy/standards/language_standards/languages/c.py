@@ -284,6 +284,8 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
+        # #12198: `test` also drops a `#define`d assertion macro's uses (the file's own helper); detector.py adds that filter
+        # to the default `outside_literals`, so a test macro in a `#define` body keeps counting
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,

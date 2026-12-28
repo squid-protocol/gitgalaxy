@@ -104,6 +104,22 @@ _JS_CONVERSION_CALL = (
     r"(?:(?<![\w$.])|(?<=\.\.\.))(?<!\bfunction )(?!(?<=\bnew )Symbol\b)(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))"
     r"[ \t]*\((?![ \t]*[\w$]+\??[ \t]*:)(?![^()\n]{0,80}\)[ \t]*\{)"
 )
+# #12198 (owner ruling 2026-12-28): a runner control on the jest / vitest object (`jest.setTimeout`, `jest.useFakeTimers` and
+# the rest of the timer and config calls) is not a test site; the object's other members (`jest.fn`, `vi.mock`) are.
+# Shared with TypeScript.
+_JS_RUNNER_CONTROL = (
+    r"(?:setTimeout|useFakeTimers|useRealTimers|isFakeTimers|advanceTimers\w{0,30}|runAllTimers\w{0,10}|runOnlyPendingTimers\w{0,10}"
+    r"|runAllTicks|runAllImmediates|runToLastTimer|clearAllTimers|getTimerCount|setSystemTime|getRealSystemTime|getMockedSystemTime"
+    r"|now|retryTimes|setConfig|resetConfig|getConfig)\b"
+)
+_JS_CHAIN_REST = r"(?:\.[\w$]{1,40}[ \t]*\([^;{}\n]{0,300})?"
+# #12198: programming or resetting a test double (`.mockReturnValue(`, node:test's `mock.fn(`), and node:test named in its
+# require or import (`node:assert` is also a production guard's module, so it is not framework evidence by itself)
+_JS_TEST_DOUBLES = (
+    r"\.mock(?:ReturnValue|ResolvedValue|RejectedValue|Implementation)(?:Once)?[ \t]*\("
+    r"|\.mock(?:Clear|Reset|Restore)[ \t]*\([ \t]*\)|\bmock\.(?:fn|method|getter|setter|module)[ \t]*\("
+    r"|\b(?:require[ \t]*\([ \t]*|from[ \t]*|import[ \t]*(?:\([ \t]*)?)[\"']node:test[\"']"
+)
 # A name behind a member modifier is a declaration whatever its parameters look like.
 _JS_NOT_MEMBER = "".join(rf"(?<!\b{m} )" for m in ("static", "async"))
 # #9838: a regex literal's closing `/` plus up to three flags: a `.replace(` / `.split(` / `.match(` after it is not a
@@ -614,7 +630,20 @@ DEFINITION: dict[str, Any] = {
             # #11125: QUnit is a framework name too, and `QUnit.assert.x(` is that one site, not a second `assert.`. A method
             # header spelled like a call (`static test(a) {}`, `async it(cb) {`) declares, and `this.expect(` is a parser's
             # own method. The hooks stay bare: `beforeEach() {` in a module's hooks object is a fixture declaration.
-            r"\b(?:jest|mocha|vitest|QUnit|beforeEach|afterEach|beforeAll|afterAll)\b|\bcy\."
+            # #12198: `jest` / `vi` named, but not for a runner control (`jest.setTimeout(`, owner ruling 2026-12-28); a member
+            # call takes the rest of its statement, so `jest.fn().mockReturnValue(1)` is one site (C2)
+            r"\b(?:jest\b(?!\."
+            + _JS_RUNNER_CONTROL
+            + r")"
+            + _JS_CHAIN_REST
+            + r"|(?:mocha|vitest|QUnit|beforeEach|afterEach|beforeAll|afterAll)\b)|\bcy\."
+            r"|(?<![.\w$])vi(?=\.[\w$])(?!\."
+            + _JS_RUNNER_CONTROL
+            + r")"
+            + _JS_CHAIN_REST
+            + r"|"
+            + _JS_TEST_DOUBLES
+            + r""
             r"|(?<![.\w$])"
             + _JS_NOT_MEMBER
             + r"(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"

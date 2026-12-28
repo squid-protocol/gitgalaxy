@@ -45,15 +45,15 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12198, headed se
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 14 | 0 | 7 | 7 | 6 |
+| go | 1 | V3 | 14 | 0 | 7 | 7 | 4 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V3 | 6 | 0 | 2 | 4 | 0 |
-| javascript | 1 | V3 | 12 | 0 | 9 | 3 | 1 |
+| javascript | 1 | V3 | 12 | 0 | 9 | 3 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V3 | 13 | 0 | 9 | 4 | 6 |
+| kotlin | 1 | V3 | 13 | 0 | 9 | 4 | 0 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -67,16 +67,16 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12198, headed se
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V3 | 14 | 0 | 10 | 4 | 4 |
+| python | 1 | V3 | 14 | 0 | 10 | 4 | 1 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
-| rust | 1 | V3 | 9 | 0 | 5 | 4 | 3 |
+| ruby | 1 | V3 | 13 | 0 | 9 | 4 | 0 |
+| rust | 1 | V3 | 9 | 0 | 5 | 4 | 2 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V3 | 13 | 0 | 9 | 4 | 1 |
+| swift | 1 | V3 | 13 | 0 | 9 | 4 | 0 |
 | tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | yaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -168,7 +168,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 
 | case | set | group | form | status |
 |---|---|---|---|---|
-| `go-test-first-01` | first | declaration | function literal taking *testing.T | missed |
+| `go-test-first-01` | first | declaration | function literal taking *testing.T | counted |
 | `go-test-first-02` | first | subtest | testing.T Run subtest call | missed |
 | `go-test-first-03` | first | assertion | testing.T Errorf failure call | missed |
 | `go-test-first-04` | first | helper | testing.TB Helper marker call | left alone (ruled: owner ruling 2026-12-28 (#12170): runner controls (Helper) are not test sites) |
@@ -177,7 +177,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-test-first-07` | first | benchmark | testing.B ResetTimer call | left alone (ruled: owner ruling 2026-12-28 (#12170): a runner control (b.ResetTimer) does not declare, fail or clean up, so it is not a test site) |
 | `go-test-first-08` | first | server | httptest.NewServer test server | missed |
 | `go-test-first-09` | first | assertion | testify assert.Equal call | counted |
-| `go-test-first-10` | first | suite | testify suite.Run invocation | missed |
+| `go-test-first-10` | first | suite | testify suite.Run invocation | counted |
 | `go-test-first-11` | first | struct | plain struct named Test | left alone |
 | `go-test-first-12` | first | skip | testing.T Skip call | left alone |
 | `go-test-first-13` | first | assert | runtime panic check in non-test code | left alone |
@@ -203,7 +203,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-test-first-03` | first | fixture | node:test beforeEach lifecycle hook | counted |
 | `javascript-test-first-04` | first | assertion | node:assert strictEqual call | counted |
 | `javascript-test-first-05` | first | exception | node:assert throws call | counted |
-| `javascript-test-first-06` | first | import | CommonJS require of node:test | missed |
+| `javascript-test-first-06` | first | import | CommonJS require of node:test | counted |
 | `javascript-test-first-07` | first | assertion | Jest expect matcher chain | counted |
 | `javascript-test-first-08` | first | mock | Jest spyOn mock creation | counted |
 | `javascript-test-first-09` | first | class | plain class named Test | left alone |
@@ -216,15 +216,15 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | case | set | group | form | status |
 |---|---|---|---|---|
 | `kotlin-test-first-01` | first | assertion | kotlin.test assertEquals call | counted |
-| `kotlin-test-first-02` | first | exception | kotlin.test assertFailsWith block | missed |
+| `kotlin-test-first-02` | first | exception | kotlin.test assertFailsWith block | counted |
 | `kotlin-test-first-03` | first | membership | kotlin.test assertContains call | counted |
-| `kotlin-test-first-04` | first | typecheck | kotlin.test assertIs type check | missed |
+| `kotlin-test-first-04` | first | typecheck | kotlin.test assertIs type check | counted |
 | `kotlin-test-first-05` | first | sequence | kotlin.test assertContentEquals call | counted |
 | `kotlin-test-first-06` | first | nullity | kotlin.test assertNotNull unwrap | counted |
-| `kotlin-test-first-07` | first | failure | kotlin.test fail call | missed |
-| `kotlin-test-first-08` | first | mock | MockK mock object creation | missed |
-| `kotlin-test-first-09` | first | verification | MockK verify invocation block | missed |
-| `kotlin-test-first-10` | first | assertion | plain Kotlin assert in app code | false hit |
+| `kotlin-test-first-07` | first | failure | kotlin.test fail call | counted |
+| `kotlin-test-first-08` | first | mock | MockK mock object creation | counted |
+| `kotlin-test-first-09` | first | verification | MockK verify invocation block | counted |
+| `kotlin-test-first-10` | first | assertion | plain Kotlin assert in app code | left alone |
 | `kotlin-test-first-11` | first | identifier | variable with test in name | left alone |
 | `kotlin-test-first-12` | first | class | local class named Test without framework | left alone |
 | `kotlin-test-first-13` | first | string | string literal containing word test | left alone |
@@ -247,11 +247,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-test-first-01` | first | declaration | unittest TestCase subclass | counted |
 | `python-test-first-02` | first | assertion | unittest assertEqual call | counted |
 | `python-test-first-03` | first | exception | unittest assertRaises context | counted |
-| `python-test-first-04` | first | subtest | unittest subTest context | missed |
-| `python-test-first-05` | first | fixture | unittest addCleanup registration | missed |
+| `python-test-first-04` | first | subtest | unittest subTest context | counted |
+| `python-test-first-05` | first | fixture | unittest addCleanup registration | counted |
 | `python-test-first-06` | first | mock | unittest.mock patch context | counted |
 | `python-test-first-07` | first | runner | unittest main invocation | counted |
-| `python-test-first-08` | first | doctest | doctest testmod runner | missed |
+| `python-test-first-08` | first | doctest | doctest testmod runner | counted |
 | `python-test-first-09` | first | fixture | pytest fixture decorator | counted |
 | `python-test-first-10` | first | parametrize | pytest mark parametrize decorator | counted |
 | `python-test-first-11` | first | class | plain class named Test | left alone |
@@ -267,11 +267,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-test-first-02` | first | exception | Minitest assert_raises block | counted |
 | `ruby-test-first-03` | first | output | Minitest assert_output capture | counted |
 | `ruby-test-first-04` | first | refutation | Minitest refute_empty call | counted |
-| `ruby-test-first-05` | first | failure | Minitest flunk failure call | missed |
-| `ruby-test-first-06` | first | mock | Minitest::Mock instantiation | missed |
-| `ruby-test-first-07` | first | lifecycle | Minitest.after_run hook | missed |
+| `ruby-test-first-05` | first | failure | Minitest flunk failure call | counted |
+| `ruby-test-first-06` | first | mock | Minitest::Mock instantiation | counted |
+| `ruby-test-first-07` | first | lifecycle | Minitest.after_run hook | counted |
 | `ruby-test-first-08` | first | expectation | RSpec expect matcher | counted |
-| `ruby-test-first-09` | first | stub | RSpec allow receive stub | missed |
+| `ruby-test-first-09` | first | stub | RSpec allow receive stub | counted |
 | `ruby-test-first-10` | first | identifier | hash key with test in name | left alone |
 | `ruby-test-first-11` | first | import | require of unrelated module | left alone |
 | `ruby-test-first-12` | first | string | string literal containing word test | left alone |
@@ -287,7 +287,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-test-first-04` | first | config | Rust #[cfg_attr(test, ...)] attribute | missed |
 | `rust-test-first-05` | first | declaration | tokio::test async test attribute | counted |
 | `rust-test-first-06` | first | struct | plain struct named Test | left alone |
-| `rust-test-first-07` | first | assert | plain assert! macro in non-test code | false hit (ruled: owner ruling 2026-12-28 (#12170): the built-in runtime assertion (assert!) is safety's under C1, not test; overturns #11123) |
+| `rust-test-first-07` | first | assert | plain assert! macro in non-test code | left alone (ruled: owner ruling 2026-12-28 (#12170): the built-in runtime assertion (assert!) is safety's under C1, not test; overturns #11123) |
 | `rust-test-first-08` | first | skip | Rust #[ignore] test skip attribute | left alone |
 | `rust-test-first-09` | first | import | use import of unrelated module | left alone |
 
@@ -303,7 +303,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-test-first-06` | first | expectation | Swift Testing #expect macro | counted |
 | `swift-test-first-07` | first | require | Swift Testing #require macro | counted |
 | `swift-test-first-08` | first | issue | Swift Testing Issue.record call | counted |
-| `swift-test-first-09` | first | matcher | Nimble expect matcher | missed |
+| `swift-test-first-09` | first | matcher | Nimble expect matcher | counted |
 | `swift-test-first-10` | first | assertion | plain Swift assert in app code | left alone |
 | `swift-test-first-11` | first | identifier | variable with test in name | left alone |
 | `swift-test-first-12` | first | class | local class named Test without framework | left alone |

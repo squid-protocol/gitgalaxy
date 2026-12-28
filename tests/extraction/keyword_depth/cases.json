@@ -38996,8 +38996,7 @@
   "group": "assertion",
   "form": "assert! runtime invariant",
   "expected": 1,
-  "code": "assert!(batch_size > 0, \"batch_size must be positive\");",
-  "xfail": true
+  "code": "assert!(batch_size > 0, \"batch_size must be positive\");"
  },
  {
   "id": "rust-safety-first-05",
@@ -47174,8 +47173,7 @@
   "group": "subtest",
   "form": "unittest subTest context",
   "expected": 1,
-  "code": "with self.subTest(region=region):\n    verify_rate(region)",
-  "xfail": true
+  "code": "with self.subTest(region=region):\n    verify_rate(region)"
  },
  {
   "id": "python-test-first-05",
@@ -47185,8 +47183,7 @@
   "group": "fixture",
   "form": "unittest addCleanup registration",
   "expected": 1,
-  "code": "self.addCleanup(temp_dir.cleanup)",
-  "xfail": true
+  "code": "self.addCleanup(temp_dir.cleanup)"
  },
  {
   "id": "python-test-first-06",
@@ -47216,8 +47213,7 @@
   "group": "doctest",
   "form": "doctest testmod runner",
   "expected": 1,
-  "code": "doctest.testmod(pricing)",
-  "xfail": true
+  "code": "doctest.testmod(pricing)"
  },
  {
   "id": "python-test-first-09",
@@ -47338,8 +47334,7 @@
   "group": "import",
   "form": "CommonJS require of node:test",
   "expected": 1,
-  "code": "const runner = require(\"node:test\");",
-  "xfail": true
+  "code": "const runner = require(\"node:test\");"
  },
  {
   "id": "javascript-test-first-07",
@@ -47470,8 +47465,7 @@
   "group": "declaration",
   "form": "function literal taking *testing.T",
   "expected": 1,
-  "code": "check := func(t *testing.T) {\n\tcomputeTotal(items)\n}",
-  "xfail": true
+  "code": "check := func(t *testing.T) {\n\tcomputeTotal(items)\n}"
  },
  {
   "id": "go-test-first-02",
@@ -47568,8 +47562,7 @@
   "group": "suite",
   "form": "testify suite.Run invocation",
   "expected": 1,
-  "code": "suite.Run(t, new(OrderSuite))",
-  "xfail": true
+  "code": "suite.Run(t, new(OrderSuite))"
  },
  {
   "id": "go-test-first-11",
@@ -47682,8 +47675,7 @@
   "form": "plain assert! macro in non-test code",
   "expected": 0,
   "code": "assert!(capacity > 0, \"capacity must be positive\");",
-  "ruling": "owner ruling 2026-12-28 (#12170): the built-in runtime assertion (assert!) is safety's under C1, not test; overturns #11123",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): the built-in runtime assertion (assert!) is safety's under C1, not test; overturns #11123"
  },
  {
   "id": "rust-test-first-08",
@@ -47934,8 +47926,7 @@
   "group": "failure",
   "form": "Minitest flunk failure call",
   "expected": 1,
-  "code": "flunk \"expected webhook delivery after settlement\"",
-  "xfail": true
+  "code": "flunk \"expected webhook delivery after settlement\""
  },
  {
   "id": "ruby-test-first-06",
@@ -47945,8 +47936,7 @@
   "group": "mock",
   "form": "Minitest::Mock instantiation",
   "expected": 1,
-  "code": "gateway = Minitest::Mock.new",
-  "xfail": true
+  "code": "gateway = Minitest::Mock.new"
  },
  {
   "id": "ruby-test-first-07",
@@ -47956,8 +47946,7 @@
   "group": "lifecycle",
   "form": "Minitest.after_run hook",
   "expected": 1,
-  "code": "Minitest.after_run { FileUtils.rm_rf(scratch_dir) }",
-  "xfail": true
+  "code": "Minitest.after_run { FileUtils.rm_rf(scratch_dir) }"
  },
  {
   "id": "ruby-test-first-08",
@@ -47977,8 +47966,7 @@
   "group": "stub",
   "form": "RSpec allow receive stub",
   "expected": 1,
-  "code": "allow(mailer).to receive(:deliver_now).and_return(true)",
-  "xfail": true
+  "code": "allow(mailer).to receive(:deliver_now).and_return(true)"
  },
  {
   "id": "ruby-test-first-10",
@@ -48098,8 +48086,7 @@
   "group": "exception",
   "form": "kotlin.test assertFailsWith block",
   "expected": 1,
-  "code": "assertFailsWith<IllegalStateException> { ledger.closeTwice() }",
-  "xfail": true
+  "code": "assertFailsWith<IllegalStateException> { ledger.closeTwice() }"
  },
  {
   "id": "kotlin-test-first-03",
@@ -48119,8 +48106,7 @@
   "group": "typecheck",
   "form": "kotlin.test assertIs type check",
   "expected": 1,
-  "code": "assertIs<PaymentResult.Approved>(outcome)",
-  "xfail": true
+  "code": "assertIs<PaymentResult.Approved>(outcome)"
  },
  {
   "id": "kotlin-test-first-05",
@@ -48150,8 +48136,7 @@
   "group": "failure",
   "form": "kotlin.test fail call",
   "expected": 1,
-  "code": "fail(\"expected retry backoff to trip circuit breaker\")",
-  "xfail": true
+  "code": "fail(\"expected retry backoff to trip circuit breaker\")"
  },
  {
   "id": "kotlin-test-first-08",
@@ -48161,8 +48146,7 @@
   "group": "mock",
   "form": "MockK mock object creation",
   "expected": 1,
-  "code": "val gateway = mockk<PaymentGateway>(relaxed = true)",
-  "xfail": true
+  "code": "val gateway = mockk<PaymentGateway>(relaxed = true)"
  },
  {
   "id": "kotlin-test-first-09",
@@ -48172,8 +48156,7 @@
   "group": "verification",
   "form": "MockK verify invocation block",
   "expected": 1,
-  "code": "verify(exactly = 1) { gateway.capture(invoiceId) }",
-  "xfail": true
+  "code": "verify(exactly = 1) { gateway.capture(invoiceId) }"
  },
  {
   "id": "kotlin-test-first-10",
@@ -48183,8 +48166,7 @@
   "group": "assertion",
   "form": "plain Kotlin assert in app code",
   "expected": 0,
-  "code": "assert(remainingCredits >= 0) { \"Negative credit balance\" }",
-  "xfail": true
+  "code": "assert(remainingCredits >= 0) { \"Negative credit balance\" }"
  },
  {
   "id": "kotlin-test-first-11",
@@ -48304,8 +48286,7 @@
   "group": "matcher",
   "form": "Nimble expect matcher",
   "expected": 1,
-  "code": "expect(order.totalCents).to(equal(4950))",
-  "xfail": true
+  "code": "expect(order.totalCents).to(equal(4950))"
  },
  {
   "id": "swift-test-first-10",

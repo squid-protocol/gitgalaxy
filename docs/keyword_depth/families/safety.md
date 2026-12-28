@@ -71,7 +71,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V3 | 14 | 0 | 10 | 4 | 6 |
-| rust | 1 | V3 | 14 | 0 | 10 | 4 | 6 |
+| rust | 1 | V3 | 14 | 0 | 10 | 4 | 5 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -315,7 +315,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-safety-first-01` | first | fallback | unwrap_or fallback | counted |
 | `rust-safety-first-02` | first | absence | if let Some presence guard | counted |
 | `rust-safety-first-03` | first | handler | match Ok and Err handler | missed |
-| `rust-safety-first-04` | first | assertion | assert! runtime invariant | missed |
+| `rust-safety-first-04` | first | assertion | assert! runtime invariant | counted |
 | `rust-safety-first-05` | first | guard | panic::catch_unwind boundary | counted |
 | `rust-safety-first-06` | first | handler | panic::set_hook failure handler | counted |
 | `rust-safety-first-07` | first | hardening | checked_add overflow guard | missed |

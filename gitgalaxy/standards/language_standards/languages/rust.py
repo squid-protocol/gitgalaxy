@@ -471,10 +471,13 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
-        # #11123: let-else is `let PAT = expr else {`, never the words `let else`. `assert!` is `test`'s.
+        # #11123: let-else is `let PAT = expr else {`, never the words `let else`.
+        # Owner ruling 2026-12-28 (#12170, C1 in every language, overturning #11123): the built-in runtime assertion
+        # macros `assert!` / `assert_eq!` / `assert_ne!` are this family's, and their `debug_assert*!` twins with them.
         # C1: type names/constructors invisible; fallback family + handled None arm are the forms. C3: bare match is branch's; Mutex/Arc concurrency-adjacent. (if let keeps its pre-existing branch dual — doc-noted.)
         "safety": re.compile(
             r"\b(if\s+let|while\s+let)\b|\blet\b(?=[^;=]{1,120}=(?!=)[^;{}]{1,200}?\belse[ \t\n]{0,40}\{)|\b(?:catch_unwind|set_hook)\b|\b(?:unwrap_or|unwrap_or_else|unwrap_or_default|ok_or|ok_or_else|map_or|map_or_else)\b|None\s*=>"
+            r"|\b(?:debug_)?assert(?:_eq|_ne)?!"
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Actively bypasses type safety (unwraps and forced expectations).
@@ -554,17 +557,16 @@ DEFINITION: dict[str, Any] = {
         "doc": re.compile(r"///|//!|#!?\[doc\b[^\]]*\]"),
         # 14. test (Testing & Assertions)
         # Triggers indicating internal verification. Anchors standard testing macros and prevents prose collisions for BDD frameworks (rstest/spec).
-        # BUG FIX: `assert!`/`assert_eq!`/`assert_ne!` shared a trailing
-        # `\b` with the word-ending `describe`/`it`/`test` group -- all
-        # three end in `!`, always followed by `(` in real usage (never a
-        # word char), so none of these extremely common assertion macros
-        # ever matched.
+        # Owner ruling 2026-12-28 (#12170): `assert!` / `assert_eq!` / `assert_ne!` (and `debug_assert*!`) are std's runtime
+        # assertion, safety's (C1); a test crate's own assertion (`assert_matches!`, proptest's `prop_assert*!`) stays here.
         "test": re.compile(
-            r"#\[(?:tokio::)?test\]|#\[cfg\(test\)\]|assert!|assert_eq!|assert_ne!|\b(?:describe|it|test)\s*\("
+            r"#\[(?:tokio::)?test\]|#\[cfg\(test\)\]|\b(?:describe|it|test)\s*\("
             # #11121: the whole attribute vocabulary (`#[tokio::test(flavor = ...)]`, `#[should_panic]`, `#[bench]`, rstest, test_case, wasm),
             # the test-support crates named (`tokio_test`, `serde_test`), `proptest!` and `assert_matches!`
-            r"|#\[(?:\w{1,40}::){1,2}test[\](]|#\[(?:test|should_panic|bench|rstest|test_case|wasm_bindgen_test)(?:\]|[ \t]{0,20}\()"
-            r"|\b(?:tokio_test|serde_test)\b|\bproptest!|\bassert_matches!"
+            # #12198: rstest's `#[fixture]` and a `#[case(..)]` row (not the bare `#[case]` on each parameter), proptest and
+            # rstest named (a path `rstest::rstest` is one site, C2) and `prop_assert*!`
+            r"|#\[(?:\w{1,40}::){1,2}test[\](]|#\[(?:test|should_panic|bench|rstest|test_case|wasm_bindgen_test|fixture)(?:\]|[ \t]{0,20}\()|#\[case(?:::\w{1,60})?[ \t]{0,20}\("
+            r"|\b(?:tokio_test|serde_test|proptest|rstest)\b(?:::\w{1,60}){0,6}|\bassert_matches!|\bprop_assert(?:_eq|_ne)?!"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

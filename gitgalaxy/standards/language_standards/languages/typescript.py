@@ -28,6 +28,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .javascript import (
+    _JS_CHAIN_REST,
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
     _JS_LISTENERS,
@@ -37,9 +38,11 @@ from .javascript import (
     _JS_REFLECTION,
     _JS_RELEASE_CALLS,
     _JS_RISK,
+    _JS_RUNNER_CONTROL,
     _JS_SERIALIZATION,
     _JS_SYNC_CALLS,
     _JS_TELEMETRY,
+    _JS_TEST_DOUBLES,
     _JS_TEST_SKIPS,
     _LVALUE,
     _NAME,
@@ -954,8 +957,14 @@ DEFINITION: dict[str, Any] = {
         # (`async expect(p: P): Promise<R> {`) are none of them. `vi.` is vitest's object.
         "test": re.compile(
             r"\b(?=[abcdeijptvx])(?:"  # every form opens a word with one of these: skip other positions cheaply
-            r"(?:jest|vitest)\b|(?<![.\w$])(?:cy|vi)\."
-            r"|(?<![.\w$])"
+            # #12198: a runner control (`jest.setTimeout(`, `vi.useFakeTimers(`) is not a site; a member call of `jest` / `vi` is one
+            # site with the rest of its statement (javascript's forms)
+            r"jest\b(?!\." + _JS_RUNNER_CONTROL + r")" + _JS_CHAIN_REST + r"|vitest\b|(?<![.\w$])cy\."
+            r"|(?<![.\w$])vi(?=\.[\w$])(?!\."
+            + _JS_RUNNER_CONTROL
+            + r")"
+            + _JS_CHAIN_REST
+            + r"|(?<![.\w$])"
             + _TS_NOT_MEMBER
             + r"(?:beforeEach|afterEach|beforeAll|afterAll|expect|playwright)[ \t]*\("
             + _TS_NOT_DECL
@@ -963,7 +972,7 @@ DEFINITION: dict[str, Any] = {
             + _TS_NOT_MEMBER
             + r"(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
             r"|(?:runIf|skipIf|todoIf)\([^()\n]*\)))*[ \t]*(?:`|\(" + _TS_NOT_DECL + r")"
-            r"|(?<![.\w$])expect\.|(?<![.\w$])assert[ \t]*\.)"
+            r"|(?<![.\w$])expect\.|(?<![.\w$])assert[ \t]*\.)|" + _JS_TEST_DOUBLES
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)

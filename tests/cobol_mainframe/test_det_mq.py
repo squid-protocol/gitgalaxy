@@ -2639,6 +2639,55 @@ def test_every_mq_name_is_handled_and_a_dynamic_call_may_name_one():
     assert all(mq.handles(n) for n in (*SPEC.CALLS, *SPEC.UNMODELLED))
     assert not mq.handles("MQSTUFF")
     assert "MQ_CALLS" in Path(dyncall.__file__).read_text(encoding="utf-8")  # targets() accepts a modelled MQI name
+    assert all(mq.handles(n) for n in SPEC.RRS_CALLS)
+
+
+@pytest.mark.parametrize("prog", sorted(SPEC.RRS_CALLS))
+def test_a_batch_rrs_call_is_a_batch_mq_call_with_its_return_code(prog):
+    """#11508 (W11): SRRCMIT / SRRBACK take the one return code and no Hconn, and set RETURN-CODE 0 like an MQI call."""
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    g, _ = _gen(False)
+    assert _batch_call(mq, g, prog, _args("RC"), "  ") == [f"  __PACKAGE__.cobolrt.mq.BatchMq.{prog.lower()}(f_RC);"]
+
+
+@pytest.mark.parametrize("prog", sorted(SPEC.RRS_CALLS))
+@pytest.mark.parametrize("args", [("RC",), (), ("C5", "CC")])
+def test_an_rrs_call_under_cics_is_a_named_hole_whatever_its_arguments(prog, args):
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    g, G = _gen(True)
+    with pytest.raises(G.Untranslatable, match="z/OS batch only"):
+        mq.call(g, prog, _args(*args), "")
+
+
+@pytest.mark.parametrize("prog", sorted(SPEC.RRS_CALLS))
+@pytest.mark.parametrize("args, mode, why", [
+    ((), "REFERENCE", "1 items BY REFERENCE"),
+    (("RC", "CC"), "REFERENCE", "1 items BY REFERENCE"),
+    (("RC",), "CONTENT", "1 items BY REFERENCE"),
+    (("C5",), "REFERENCE", "not a fullword BINARY item"),
+    (("HALF",), "REFERENCE", "not a fullword BINARY item"),
+    (("OD",), "REFERENCE", "not a fullword BINARY item"),
+])  # fmt: skip
+def test_a_batch_rrs_call_of_another_shape_is_a_named_hole(prog, args, mode, why):
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    g, G = _gen(False)
+    with pytest.raises(G.Untranslatable, match=why):
+        mq.call(g, prog, _args(*args, mode=mode), "")
+
+
+@pytest.mark.parametrize("prog", sorted(SPEC.RRS_CALLS))
+def test_each_rrs_call_is_in_both_models_and_has_no_cics_facade(prog):
+    params = SPEC.RRS_CALLS[prog]
+    sig = re.search(rf"^int {prog}\(([^)]*)\)", MQ_C.read_text(encoding="utf-8"), re.M | re.S)
+    assert sig and sig.group(1).count("unsigned char *") == len(params)
+    for file, arg in (("BatchMq.java", "Field "), ("QueueManager.java", "Ref ")):
+        java = (RT / "mq" / file).read_text(encoding="utf-8")
+        m = re.search(rf"public (?:static )?void {prog.lower()}\(([^)]*)\)", java, re.S)
+        assert m and m.group(1).count(arg) == len(params), file
+    assert f"void {prog.lower()}(" not in (RT / "cics" / "DetMq.java").read_text(encoding="utf-8")
 
 
 # ---- the harness (tests/tools/equivalence_mq.py, equivalence_cics._numbered) -------------------------------------------

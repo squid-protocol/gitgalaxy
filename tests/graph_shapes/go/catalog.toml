@@ -726,7 +726,7 @@ expect = ["main.go:main -> main.go:helper"]
 id = "CALL-GO-051"
 kind = "call"
 title = "a method on a field of the receiver's field (s.db.users.Save)"
-shape = "call:selector+in-method"
+shape = "call:selector+in-func"
 status = "supported"
 expect = ["s.go:Add -> repo.go:Save"]
 [case.files]
@@ -752,7 +752,7 @@ expect = ["s.go:Put -> repo.go:Save"]
 id = "CALL-GO-053"
 kind = "call"
 title = "a chain through an embedded struct's field"
-shape = "call:selector+in-method"
+shape = "call:selector+in-func"
 status = "supported"
 expect = ["s.go:Add -> repo.go:Save"]
 [case.files]
@@ -765,7 +765,7 @@ expect = ["s.go:Add -> repo.go:Save"]
 id = "CALL-GO-054"
 kind = "call"
 title = "a chain three fields deep from the receiver"
-shape = "call:selector+in-method"
+shape = "call:selector+in-func"
 status = "supported"
 expect = ["s.go:Add -> repo.go:Save"]
 [case.files]
@@ -778,7 +778,7 @@ expect = ["s.go:Add -> repo.go:Save"]
 id = "CALL-GO-055"
 kind = "call"
 title = "a field typed as another package's struct"
-shape = "call:selector+in-method"
+shape = "call:selector+in-func"
 status = "supported"
 expect = ["s.go:Add -> store/repo.go:Save"]
 [case.files]
@@ -792,7 +792,7 @@ expect = ["s.go:Add -> store/repo.go:Save"]
 id = "CALL-GO-056"
 kind = "call"
 title = "a field typed as a library struct draws no edge"
-shape = "call:selector+in-method"
+shape = "call:selector+in-func"
 status = "supported"
 expect = []
 [case.files]

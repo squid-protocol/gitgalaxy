@@ -566,7 +566,7 @@ expect = ["S.kt:add -> Repo.kt:save"]
 id = "CALL-KT-028"
 kind = "call"
 title = "a chain through an inherited, nullable field"
-shape = "call:selector+in-method"
+shape = "call:selector+in-method+nullsafe"
 status = "supported"
 expect = ["S.kt:add -> Repo.kt:save"]
 [case.files]

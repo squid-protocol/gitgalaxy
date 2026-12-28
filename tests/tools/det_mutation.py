@@ -193,8 +193,10 @@ RULED_UNDEFINED = {
 # caback-commarea-unwritten: `caBack.run()` deleted where the program never writes its LINKAGE area (read only as a Cobol.move source), so the hand-back returns the caller's own bytes (#9630)
 # zero-image-read: a Field.binary declaration of an item only read from a storage whose image is all zero (#7955)
 # return-code-unread: the generated RETURN-CODE shadow (GG_RETURN_CODE) declaration or image copy changed in a CICS case, where only runProgram / runBatch read it and a CICS task never enters either (#11612)
+# standalone-entry: a mutant in runProgram() of a `call` case whose handleCall takes a USING item: a run with no caller has no COBOL run (#11664)
 ATTACK_SETTLED = (
     "no-entry-path",
+    "standalone-entry",
     "constant-unused",
     "solver-unreachable",
     "solver-unread",

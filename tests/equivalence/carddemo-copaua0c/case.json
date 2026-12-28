@@ -3866,6 +3866,43 @@
      }
     ]
    }
+  },
+  {
+   "name": "new-summary-after-large-declined-count",
+   "why": "Account 2's stored summary (a copy of account 7's) holds 300 declined authorizations; account 3 then has none: INITIALIZE must clear both bytes of the binary count left in storage.",
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 6,
+       "like": 9,
+       "segment": "PAUTSUM0",
+       "fields": {
+        "PA-ACCT-ID": 2,
+        "PA-DECLINED-AUTH-CNT": 300
+       }
+      }
+     ]
+    }
+   },
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "260101,120000,0923877193247330,POS,1226,PURCH,POS,000000,0000006000.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000001",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0001"
+     },
+     {
+      "data": "260101,120000,3999169246375885,POS,1226,PURCH,POS,000000,0000000010.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000002",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0002"
+     }
+    ]
+   }
   }
  ]
 }

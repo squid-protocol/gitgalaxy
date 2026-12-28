@@ -132,6 +132,8 @@ def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dic
     spans = methods(text)
     if kind == "cics" and (rc := return_code_unread(text, spans, mutant)):
         return rc
+    if kind == "call" and (alone := standalone_entry(text, spans, mutant)):
+        return alone
     owner = enclosing(spans, int(mutant["line"]))
     if owner and owner not in live_methods(text):
         return {"result": "no-entry-path", "fact": f"{owner}() is reached from no entry point of the program"}
@@ -176,6 +178,26 @@ def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dic
         if fact:
             return fact
     return None
+
+
+_HANDLE_CALL = re.compile(r"\bpublic int handleCall\(\s*([^)]*?)\s*\)")
+
+
+def standalone_entry(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A mutant in runProgram() of a CALLed program that takes a USING item (#11664): a run as a main program has no
+    caller to give the LINKAGE item storage, so no COBOL run stands behind it. Only for a `call` case, and only when
+    handleCall takes an argument and nothing in the port names runProgram but its own declaration."""
+    if enclosing(spans, int(mutant["line"])) != "runProgram":
+        return None
+    entry = _HANDLE_CALL.search(text)
+    if not entry or not entry.group(1) or len(re.findall(r"\brunProgram\b", text)) != 1:
+        return None
+    return {
+        "result": "standalone-entry",
+        "fact": f"runProgram() has no caller: the program takes {entry.group(1)} by USING and is entered through handleCall",
+    }
 
 
 # ---- generated infrastructure the port's text settles (#7955): four shapes, each conservative (any doubt -> None) ----
@@ -3258,7 +3280,7 @@ def cmd_fault_candidates(cases: list[str], limit: int) -> int:
     return 0
 
 
-_UNREACHABLE_RESULTS = {"no-entry-path", "solver-dead"}
+_UNREACHABLE_RESULTS = {"no-entry-path", "solver-dead", "standalone-entry"}
 
 
 def facts_triage(

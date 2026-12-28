@@ -72,6 +72,12 @@ DEFINITION: dict[str, Any] = {
         "status": "production",
     },
     # COMPREHENSIVE SURFACE AREA: Standard sources and module interface declarations.
+    "raw_directive_rules": {
+        "safety_bypasses": re.compile(
+            r"(?P<hit>(?://|/\*)[ \t]*+swiftlint:disable)[^\n]*"
+            r"|\"\"\"(?s:.*?)(?:\"\"\"|\Z)|\"(?:\\(?s:.)|[^\"\\\n])*+\"?|/\*(?s:.*?)(?:\*/|\Z)|//[^\n]*"
+        )
+    },
     "extensions": [".swift", ".swiftinterface"],
     # ABSOLUTE IDENTITY & EXACT FILENAMES: Tooling configurations that are secretly pure Swift code.
     "exact_matches": ["Package.swift"],
@@ -230,11 +236,19 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:guard\s+let|if\s+let|guard\s+var|if\s+var|catch|is|Sendable|Result|assert|precondition|Mutex)\b"
             r"|try\?|as\?|@MainActor|\?\?"
         ),
-        # 7. safety_bypasses (Unsafe Constructs: unowned, unsafe casts, linter disables)
-        # Unsafe pointers and linter bypasses. EXCLUDES forced unwraps (moved to friction).
+        # 7. safety_bypasses (Unsafe Constructs: forced unwraps, unsafe casts, swallowed errors, linter disables)
+        # #12190: a `!` on a value (`x!`, `as!`, `try!`, `f()!`) is this family's alone (owner ruling 2026-12-27);
+        # a capitalised head (`UILabel!`) and `init!` are declarations. `swiftlint:disable` is in raw_directive_rules.
         "safety_bypasses": re.compile(
-            r"\bunowned(?:\(unsafe\))?\b|\bnonisolated\(unsafe\)|\bunsafeDowncast\b|//\s*swiftlint:disable"
-            r"|\bwithUnsafe\w{1,40}|\bunsafeBitCast\b|\bUnsafe(?:Mutable)?(?:Raw)?(?:Buffer)?Pointer(?:<[^<>\n]{1,60}>)?(?:\.allocate)?[ \t]*\(|\.(?:assumingMemoryBound|bindMemory|withMemoryRebound)[ \t]*\(|\.unsafelyUnwrapped\b"
+            r"\bunowned(?:\(unsafe\))?\b|\bnonisolated\(unsafe\)|\bunsafeDowncast\b|@unchecked[ \t]+Sendable\b"
+            # What follows the `!` keeps an exclamation inside a string ("goodbye!") out.
+            r"|\b(?:as|try)!"
+            r"|(?:\b(?!init!)[a-z_$]\w*+|(?<=[)\]]))!"
+            r"(?=[.)\]},:;\[(]|[ \t]*+(?:(?![^\n])|[-+*/<>&|?{)\]},;:]|==|!=|\.\.|(?:as|is)\b))"
+            r"|\bUnmanaged(?:<[^<>\n]{1,60}>)?\.(?:passRetained|passUnretained|fromOpaque)\b"
+            r"|\bcatch\b[^{}\n]{0,120}+\{\s{0,200}+\}"
+            r"|\bwithUnsafe\w{1,40}|\bunsafeBitCast\b|\bUnsafe(?:Mutable)?(?:Raw)?(?:Buffer)?Pointer(?:<[^<>\n]{1,60}>)?(?:\.allocate)?[ \t]*\(|\.(?:assumingMemoryBound|bindMemory|withMemoryRebound)[ \t]*\(|\.unsafelyUnwrapped\b",
+            re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Fatal traps and process killers. EXCLUDES TODO (debt) and print (print_hits).

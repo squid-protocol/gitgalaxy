@@ -863,7 +863,7 @@
         "Flat_Dependencies@66": "Compute Cores",
         "Forbidding@425": "Parameter Forwarders",
         "From_Manifest@1054": "Defensive Guards",
-        "From_TOML@1087": "Compute Cores",
+        "From_TOML@1087": "Many-Argument Workhorses",
         "From_TOML@1121": "Many-Argument Workhorses",
         "GPR_Externals@732": "Compute Cores",
         "Has_Property@850": "Compute Cores",
@@ -1394,7 +1394,7 @@
       },
       "ada/alire/alr-commands.adb": {
         "Auto_Update_Index@105": "Parameter Forwarders",
-        "Check_Starting_Dir@598": "Interface Declarations",
+        "Check_Starting_Dir@598": "Many-Argument Workhorses",
         "Crate_Version_Sets@789": "Interface Declarations",
         "Create_Alire_Folders@280": "Interface Declarations",
         "Effective_Dir_Late@606": "Compute Cores",
@@ -1417,7 +1417,7 @@
         "Set_Color_Config@151": "Compute Cores",
         "Set_Global_Switches@178": "Many-Argument Workhorses",
         "Set_Structured_Output@552": "Many-Argument Workhorses",
-        "To_Boolean@853": "Branch-Dense Kernels"
+        "To_Boolean@853": "Compute Cores"
       }
     },
     "ada/functional": {

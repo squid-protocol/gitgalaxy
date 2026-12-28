@@ -2437,7 +2437,8 @@ BATCH_FORMAT = (
     '- a fault run: "fault": {"plan": [{"dd": DD, "op": "OPEN" | "READ" | "WRITE" | ..., "nth": 1, "status": '
     '"NN"}]}, the same shape as the case\'s `faults`: run as its own run beside the main one. The fault run may also '
     'state its own "sysin" (text) and "ims_seed" ({DBD: {"insert": [{"after": N, "segment": S, "like": M, '
-    '"fields": {FIELD: value}}]}}); "plan" may be [] when it states either.'
+    '"fields": {FIELD: value}}]}}; an insert may add "times": N, "count_up": FIELD for N segments in a row); '
+    '"plan" may be [] when it states either.'
 )
 _NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 _BATCH_KINDS = ("dataset", "generate", "sysin", "parm", "fault")

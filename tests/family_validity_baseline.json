@@ -57,6 +57,16 @@
     "recall": 0.953,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 949,
+    "n_family": 80,
+    "n_oracle": 81,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.988,
+    "status": "ok"
+   },
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 949,
@@ -4246,6 +4256,16 @@
     "precision": 0.955,
     "recall": 1.0,
     "status": "ok"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 352,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    },
    "regex_execution": {
     "corpus": "vapor",

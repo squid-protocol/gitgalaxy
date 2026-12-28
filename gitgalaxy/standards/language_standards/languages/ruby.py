@@ -254,8 +254,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(eval|class_eval|instance_eval|module_eval|send|__send__|public_send|binding|instance_variable_set|unsafe_load|T\.unsafe|T\.untyped|T\.must|T\.must_because|OpenSSL::SSL::VERIFY_NONE)\b"
             # #12190: a swallowed error (`x rescue nil`, or a `rescue` whose body is empty or only `nil`)
             r"|\brescue[ \t]+nil\b"
-            r"|^[ \t]*+rescue\b[^\n]{0,120}\n(?:[ \t]*\n){0,4}(?:[ \t]*nil[ \t]*\n)?[ \t]*end\b",
-            re.M,
+            r"|(?<![^\n])[ \t]*+rescue\b[^\n]{0,120}\n(?:[ \t]*\n){0,4}(?:[ \t]*nil[ \t]*\n)?[ \t]*end\b"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and shell execution. EXCLUDES puts (Phase 5).

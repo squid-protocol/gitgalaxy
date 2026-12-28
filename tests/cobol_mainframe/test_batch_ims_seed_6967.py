@@ -92,3 +92,18 @@ def test_a_fault_with_an_ims_seed_in_a_case_without_ims_is_not_runnable(tmp_path
     (tmp_path / "p.cbl").write_text("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P.\n", encoding="ascii")
     with pytest.raises(RuntimeError, match="not runnable faithfully: fault f states an ims_seed"):
         eq.run_cobol(case, tmp_path, tmp_path / "w", {"name": "f", "ims_seed": INSERT})
+
+
+@needs_corpus
+def test_times_and_count_up_insert_that_many_segments_in_a_row(tmp_path):
+    """#11193: N segments of one type, the counted field one higher in each, without stating each of them."""
+    one = {"after": 222, "like": 0, "segment": "PAUTSUM0", "fields": {"PA-ACCT-ID": 100}}
+    stated = {"DBPAUTP0": {"insert": [{**one, "fields": {"PA-ACCT-ID": 100 + i}, "after": 222 if not i else -224 - i}
+                                      for i in range(3)]}}  # fmt: skip
+    counted = {"DBPAUTP0": {"insert": [{**one, "times": 3, "count_up": "PA-ACCT-ID"}]}}
+    seeded = _stage(tmp_path, {"name": "n", "ims_seed": counted}, "counted").read_bytes()
+    assert seeded == _stage(tmp_path, {"name": "s", "ims_seed": stated}, "stated").read_bytes()
+    assert len(seeded) == len(_stage(tmp_path, None, "plain").read_bytes()) + 3 * 108
+    for bad in ({"times": 0, "count_up": "PA-ACCT-ID"}, {"times": 3}):
+        with pytest.raises(ims.Unsupported, match="count_up"):
+            _stage(tmp_path, {"name": "b", "ims_seed": {"DBPAUTP0": {"insert": [{**one, **bad}]}}}, "bad")

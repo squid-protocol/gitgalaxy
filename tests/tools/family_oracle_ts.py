@@ -840,6 +840,27 @@ _FORTRAN_ADDRESS_CALLS = frozenset({"c_loc", "c_funloc", "c_f_pointer", "c_f_pro
 _NIM_ADDRESS_NAMES = frozenset({"addr", "unsafeAddr", "pointer", "cstring"})  # `ref` is a traced, safe reference
 # a name under one of these is being declared (`addr: int`, `proc addr`), not used
 _NIM_DECLARING = frozenset({"paramColonEquals", "declColonEquals", "routine"})
+_ADA_ADDRESS_ATTRIBUTES = frozenset({"unchecked_access", "unrestricted_access", "address"})  # `'Access`: the token
+_SWIFT_POINTER_TYPES = frozenset(
+    f"Unsafe{mutable}{raw}{buffer}Pointer"
+    for mutable in ("", "Mutable")
+    for raw in ("", "Raw")
+    for buffer in ("", "Buffer")
+) | {"AutoreleasingUnsafeMutablePointer", "OpaquePointer", "CVaListPointer", "Unmanaged"}
+_SWIFT_POINTER_MEMBERS = frozenset({"pointee", "baseAddress", "withMemoryRebound", "bindMemory", "assumingMemoryBound"})
+# the calls that lend their closure a pointer (not `withUnsafeContinuation` / `withUnsafeCurrentTask`)
+_SWIFT_POINTER_CALLS = frozenset(
+    f"withUnsafe{mutable}{what}"
+    for mutable in ("", "Mutable")
+    for what in ("Pointer", "Pointers", "PointerToElements", "PointerToHeader", "Bytes", "BufferPointer")
+) | {
+    "withUnsafeTemporaryAllocation",
+    "withUnsafeFileSystemRepresentation",
+    "withCString",
+    "withUTF8",
+    "withContiguousStorageIfAvailable",
+    "withContiguousMutableStorageIfAvailable",
+}
 
 
 def _pointer_sites(lang: str, node) -> list[str]:
@@ -854,6 +875,27 @@ def _pointer_sites(lang: str, node) -> list[str]:
         if t == "payload":  # `|*x|`, `|a, *b|`: the capture takes the element's address
             return ["*"] * sum(1 for child in node.children if child.type == "*")
         return ["&"] if t == "unary_expression" and operator == "&" else []
+    if lang == "ada":
+        if t == "access":  # every access definition, and the `'Access` attribute
+            return ["access"]
+        if t == "attribute_designator":
+            name = next((_text(c).lower() for c in node.children if c.type == "identifier"), "")
+            return [f"'{name}"] if name in _ADA_ADDRESS_ATTRIBUTES else []
+        if t == "identifier" and node.parent.type == "selected_component" and _text(node).lower() == "all":
+            return [".all"]
+        if t == "selected_component" and "".join(_text(node).split()).lower() == "system.address":
+            return ["System.Address"]
+        return []
+    if lang == "swift":
+        if t not in ("simple_identifier", "type_identifier"):
+            return []
+        name, parent = _text(node), node.parent.type
+        if name in _SWIFT_POINTER_TYPES:
+            return [name]
+        if name in _SWIFT_POINTER_MEMBERS:
+            return [name] if parent == "navigation_suffix" else []
+        declared = parent in ("function_declaration", "protocol_function_declaration")
+        return [name] if name in _SWIFT_POINTER_CALLS and not declared else []
     if lang == "fortran":
         if t in ("type_qualifier", "procedure_attribute") and _text(node).lower() == "pointer":
             return ["pointer"]

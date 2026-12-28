@@ -38,6 +38,7 @@
  */
 extern int cob_get_num_params(void);      /* libcob: the argument count of the current CALL */
 extern void *cob_get_param_data(int num); /* libcob: its argument `num`, from 1 */
+extern int cob_get_param_size(int num);   /* libcob: that argument's length in bytes */
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>

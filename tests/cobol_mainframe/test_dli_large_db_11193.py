@@ -171,7 +171,9 @@ def runtime(request, tmp_path_factory) -> list[str]:
             pytest.skip("needs gcc on Linux")
         (work / "probe.c").write_text(C_PROBE, encoding="ascii")
         stub = ROOT / "tests" / "equivalence" / "ims" / "ggdli.c"
-        subprocess.run(["gcc", "-O2", "-o", str(work / "probe"), str(work / "probe.c"), str(stub)], check=True)  # noqa: S603, S607
+        # GCC 14 (CI) makes an undeclared libcob function an error; an older gcc only warns
+        gcc = ["gcc", "-O2", "-Werror=implicit-function-declaration", "-o", str(work / "probe")]
+        subprocess.run([*gcc, str(work / "probe.c"), str(stub)], check=True)  # noqa: S603
         return [str(work / "probe")]
     jdk = _jdk()
     if jdk is None:

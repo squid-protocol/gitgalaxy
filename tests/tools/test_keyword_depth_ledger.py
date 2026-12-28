@@ -56,7 +56,7 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     data = kdl.all_cells()
     measured = [(family, lang) for family, lang in data["facts"] if lang in data["cells"][family]]
     first_sets = {"serialization_parsing", "telemetry", "memory_alloc"}
-    unlooked = {"branch", "safety_bypasses"}  # V3: the blind first set is scored, no hidden set has been opened
+    unlooked = {"branch", "io", "safety_bypasses"}  # V3: the blind first set is scored, no hidden set has been opened
     assert sum(1 for family, _ in measured if family not in first_sets | unlooked) == 84
     assert kdl.tally(data)[4] >= 84
     core = set("python javascript java go rust csharp cpp ruby php kotlin swift c".split())

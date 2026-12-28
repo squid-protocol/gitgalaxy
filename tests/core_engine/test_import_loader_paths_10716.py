@@ -1,6 +1,13 @@
 """#10716: Tcl `source [file join [file dirname [info script]] x.tcl]` and Lua `loadfile("x.lua")` name one file."""
 
+import sys
+from pathlib import Path
+
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+import import_graph_accuracy as iga  # noqa: E402
 
 from gitgalaxy.core.network_risk_sensor import NetworkRiskSensor
 from gitgalaxy.galaxyscope import extract_raw_imports
@@ -21,6 +28,7 @@ def _tokens(lang: str, source: str) -> set[str]:
         (f"source -encoding utf-8 [file join {_HERE} .. lib util.tcl]", "__DIR__/../lib/util.tcl"),
         (f"if {{1}} {{ source [file join {_HERE} lib/util.tcl] }}", "__DIR__/lib/util.tcl"),
         ("source [file join [file dirname [file normalize [info script]]] util.tcl]", "__DIR__/util.tcl"),
+        (f'source [file join {_HERE} "util.tcl"]', "__DIR__/util.tcl"),
     ],
 )
 def test_tcl_join_onto_script_dir_is_one_token(statement: str, token: str) -> None:
@@ -85,3 +93,12 @@ def test_lua_loadfile_counts_as_an_import() -> None:
     rule = LANGUAGE_DEFINITIONS["lua"]["rules"]["import"]
     assert rule.search('loadfile("util/helper.lua")')
     assert not rule.search("loadfile(path)")
+
+
+def test_accuracy_truth_reads_the_script_directory(tmp_path):
+    for name in ("m.tcl", "misc.tcl"):
+        (tmp_path / name).write_text("")
+    group = iga.Group({"m.tcl", "misc.tcl"}, tmp_path)
+    for directory in ("[info script]", "[file normalize [info script]]"):
+        src = f"source [file join [file dirname {directory}] misc.tcl]\n".encode()
+        assert iga.tcl_imports(src, "m.tcl", group) == [{"misc.tcl"}]

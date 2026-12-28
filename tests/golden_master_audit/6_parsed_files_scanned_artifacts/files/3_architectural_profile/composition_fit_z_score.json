@@ -535,7 +535,7 @@
       "c/cpython/frameobject.c": -0.147,
       "c/cpython/gc.c": -1.007,
       "c/cpython/object.c": -1.253,
-      "c/cpython/typeobject.c": -0.169
+      "c/cpython/typeobject.c": -0.168
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": -0.677,
+      "c/sqlite/lemon.c": -0.756,
       "c/sqlite/parse.y": 1.699
     },
     "cobol": {
@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 2.019,
+      "cobol/gnucobol_internals/codegen.c": 1.995,
       "cobol/gnucobol_internals/fileio.c": 1.429,
       "cobol/gnucobol_internals/numeric.c": 0.186,
       "cobol/gnucobol_internals/parser.y": 1.135,
@@ -1228,7 +1228,7 @@
       "cpp/godot/object.h": -0.839,
       "cpp/godot/rendering_server_default.cpp": -0.675,
       "cpp/godot/rendering_server_default.h": 0.414,
-      "cpp/godot/variant.cpp": 0.471,
+      "cpp/godot/variant.cpp": 0.417,
       "cpp/godot/variant.h": 0.686
     },
     "cpp/mlir": {
@@ -1336,30 +1336,30 @@
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": -0.58,
       "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": 0.483,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": 1.101,
-      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": -1.12,
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": -1.152,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": 0.652,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 1.481,
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 1.756
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0.239,
-      "csharp/roslyn/CSharpSyntaxTree.cs": -0.7,
+      "csharp/roslyn/CSharpCompilation.cs": 0.224,
+      "csharp/roslyn/CSharpSyntaxTree.cs": -0.703,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 1.902,
       "csharp/roslyn/LanguageParser.cs": -0.652,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": -1.448,
-      "csharp/roslyn/Workspace.cs": 0.644
+      "csharp/roslyn/MethodCompiler.cs": -1.457,
+      "csharp/roslyn/Workspace.cs": 0.618
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": -1.213,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 0.349,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 0.331,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": -0.837,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 0.478,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": -0.657,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 1.402,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": -0.114,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.429,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.425,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": -0.236,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 1.143,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 1.092,
@@ -3277,20 +3277,20 @@
       "php/guzzle/Client.php": -0.514,
       "php/guzzle/CurlFactory.php": -0.366,
       "php/guzzle/CurlMultiHandler.php": 0.147,
-      "php/guzzle/Middleware.php": 0.91,
+      "php/guzzle/Middleware.php": 1.156,
       "php/guzzle/Pool.php": 0.315,
-      "php/guzzle/RequestException.php": -0.995,
-      "php/guzzle/StreamHandler.php": -0.297
+      "php/guzzle/RequestException.php": 0.925,
+      "php/guzzle/StreamHandler.php": -0.306
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 0.469,
-      "php/laravel_core/BladeCompiler.php": -1.037,
-      "php/laravel_core/Collection.php": -0.137,
-      "php/laravel_core/Container.php": -0.739,
+      "php/laravel_core/BladeCompiler.php": -1.04,
+      "php/laravel_core/Collection.php": 0.08,
+      "php/laravel_core/Container.php": -0.719,
       "php/laravel_core/Facade.php": -1.602,
       "php/laravel_core/LICENSE.md": 0.0,
-      "php/laravel_core/Model.php": -0.767,
-      "php/laravel_core/Router.php": -0.701
+      "php/laravel_core/Model.php": -0.62,
+      "php/laravel_core/Router.php": -0.637
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": -0.524,
@@ -3307,13 +3307,13 @@
       "php/magento2/ObjectManager.php": -0.254
     },
     "php/symfony": {
-      "php/symfony/Application.php": -1.056,
-      "php/symfony/ContainerBuilder.php": 0.014,
+      "php/symfony/Application.php": -0.763,
+      "php/symfony/ContainerBuilder.php": 0.267,
       "php/symfony/EventDispatcher.php": -0.276,
-      "php/symfony/HttpKernel.php": 0.018,
+      "php/symfony/HttpKernel.php": -0.02,
       "php/symfony/Parser.php": -0.916,
-      "php/symfony/Request.php": -0.92,
-      "php/symfony/Router.php": -2.139
+      "php/symfony/Request.php": -0.755,
+      "php/symfony/Router.php": -2.158
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 0.395

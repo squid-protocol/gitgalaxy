@@ -126,6 +126,14 @@ label (`func f(for item:)`, `f(for: x)`). `case` is a switch arm only when a
 depth-0 `:` ends its pattern (an enum `case a, b(x: Int)` is a declaration), and
 `default` only before a `:`.
 
+## C# and PHP: safe navigation and nullable types are not decisions (#12183)
+
+As in JavaScript (below), a `?` that only says "may be absent" opens no paths: C# `a?.b` and `a?[i]`, PHP `$a?->b`,
+and a PHP nullable type on a parameter or property (`?Type $x`, `&$x`, `...$x`), a return (`): ?Type`) or a typed
+constant (`const ?Type X`). The ternary, `?:`, `??` and `??=` still count. Limits: a PHP type written apart from its
+`?` (`? string $x`) or two or more blanks after the return `:` still counts. Pins: `ABSENCE_COUNTS` in
+`tests/extraction/languages/test_branch_contract_2822.py`.
+
 ## Deliberate duals and deferred residue
 
 - **Value-selection operators stay dual.** `?:`/`??`/`orelse`/kotlin `?:` are

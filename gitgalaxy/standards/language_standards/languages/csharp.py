@@ -222,7 +222,7 @@ DEFINITION: dict[str, Any] = {
         # Decisions and logical jumps. EXCLUDES throw (Error Exits).
         # Includes pattern matching (and, or, not) and null-coalescing.
         "branch": re.compile(
-            r"\b(if|else|switch|case|default|for|foreach|while|do|continue|break|yield\s+return|yield\s+break)\b|\?\?|\?\.|(?<=\s)\?(?=\s)"
+            r"\b(if|else|switch|case|default|for|foreach|while|do|continue|break|yield\s+return|yield\s+break)\b|\?\?|(?<=\s)\?(?=\s)"
         ),
         "short_circuit": re.compile(r"&&|\|\||\b(?:and|or)\b"),
         # 2. args (Calls & Signatures With Arguments)

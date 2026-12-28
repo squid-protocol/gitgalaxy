@@ -32335,8 +32335,7 @@
   "group": "value_selection",
   "form": "null-conditional navigation",
   "expected": 0,
-  "code": "var city = customer?.Address?.City;",
-  "xfail": true
+  "code": "var city = customer?.Address?.City;"
  },
  {
   "id": "csharp-branch-first-12",
@@ -32728,8 +32727,7 @@
   "group": "value_selection",
   "form": "nullsafe property access",
   "expected": 0,
-  "code": "$country = $session?->account?->country;",
-  "xfail": true
+  "code": "$country = $session?->account?->country;"
  },
  {
   "id": "php-branch-first-12",
@@ -32739,8 +32737,7 @@
   "group": "value_selection",
   "form": "nullable type hint",
   "expected": 0,
-  "code": "$identity = fn(?string $name): ?string => $name;",
-  "xfail": true
+  "code": "$identity = fn(?string $name): ?string => $name;"
  },
  {
   "id": "php-branch-first-13",
@@ -37005,5 +37002,1435 @@
   "form": "returning Result failure",
   "expected": 0,
   "code": "if token.isEmpty {\n    return .failure(AuthError.missingToken)\n}"
+ },
+ {
+  "id": "python-branch-holdout-01",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if account.balance < minimum_balance:\n    flag_overdraft(account.id)"
+ },
+ {
+  "id": "python-branch-holdout-02",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "conditional expression",
+  "expected": 1,
+  "code": "discount = 0.15 if member.tier == \"gold\" else 0.0"
+ },
+ {
+  "id": "python-branch-holdout-03",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for record in batch_records:\n    persist_record(record)"
+ },
+ {
+  "id": "python-branch-holdout-04",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while retries < max_retries:\n    retries += attempt_upload(payload)"
+ },
+ {
+  "id": "python-branch-holdout-05",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "match",
+  "form": "match-case statement",
+  "expected": 1,
+  "code": "match command.action:\n    case \"restart\":\n        restart_worker(command.target)"
+ },
+ {
+  "id": "python-branch-holdout-06",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "comprehension",
+  "form": "list comprehension",
+  "expected": 1,
+  "code": "emails = [user.email for user in active_users]"
+ },
+ {
+  "id": "python-branch-holdout-07",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "comprehension",
+  "form": "generator expression",
+  "expected": 1,
+  "code": "prices = (item.unit_price for item in invoice.items)"
+ },
+ {
+  "id": "python-branch-holdout-08",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "boolean operators",
+  "expected": 0,
+  "code": "can_publish = user.is_editor and not post.is_locked or user.is_admin"
+ },
+ {
+  "id": "python-branch-holdout-09",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-except handler",
+  "expected": 0,
+  "code": "try:\n    settings = load_settings(config_path)\nexcept FileNotFoundError:\n    settings = default_settings()"
+ },
+ {
+  "id": "python-branch-holdout-10",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "stdlib filter call",
+  "expected": 0,
+  "code": "valid_orders = list(filter(is_valid_order, pending_orders))"
+ },
+ {
+  "id": "python-branch-holdout-11",
+  "lang": "python",
+  "family": "branch",
+  "set": "holdout",
+  "group": "literal",
+  "form": "keywords in string literal",
+  "expected": 0,
+  "code": "notice = \"Configure if or while rules before starting the job\""
+ },
+ {
+  "id": "javascript-branch-holdout-01",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (cart.total > freeShippingLimit) {\n  applyFreeShipping(cart);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-02",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "const badge = profile.verified ? \"verified\" : \"standard\";"
+ },
+ {
+  "id": "javascript-branch-holdout-03",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (event.type) {\n  case \"click\":\n    trackClick(event.target);\n    break;\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-04",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "C-style for loop",
+  "expected": 1,
+  "code": "for (let i = 0; i < items.length; i++) {\n  renderRow(items[i]);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-05",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-of loop",
+  "expected": 1,
+  "code": "for (const message of inbox) {\n  archiveMessage(message);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-06",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for (const key in headers) {\n  normalized[key.toLowerCase()] = headers[key];\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-07",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (cursor < buffer.length) {\n  cursor = readFrame(buffer, cursor);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-08",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n  attempt = retryRequest(endpoint);\n} while (attempt.retryable);"
+ },
+ {
+  "id": "javascript-branch-holdout-09",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "optional chaining operator",
+  "expected": 0,
+  "code": "const city = customer?.address?.city;"
+ },
+ {
+  "id": "javascript-branch-holdout-10",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical boolean operators",
+  "expected": 0,
+  "code": "const allowed = session.active && user.role === \"admin\" || isLocalDev;"
+ },
+ {
+  "id": "javascript-branch-holdout-11",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch handler",
+  "expected": 0,
+  "code": "try {\n  parsed = JSON.parse(rawBody);\n} catch (err) {\n  reportParseError(err);\n}"
+ },
+ {
+  "id": "javascript-branch-holdout-12",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "array filter and map",
+  "expected": 0,
+  "code": "const activeNames = users.filter((u) => u.active).map((u) => u.name);"
+ },
+ {
+  "id": "java-branch-holdout-01",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (order.getTotal() > approvalLimit) {\n    requestManagerApproval(order);\n}"
+ },
+ {
+  "id": "java-branch-holdout-02",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "String tier = points >= 1000 ? \"gold\" : \"standard\";"
+ },
+ {
+  "id": "java-branch-holdout-03",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (statusCode) {\n    case 200:\n        handleSuccess(response);\n        break;\n}"
+ },
+ {
+  "id": "java-branch-holdout-04",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch expression",
+  "expected": 1,
+  "code": "int timeout = switch (env) {\n    case \"prod\" -> 30;\n    default -> 5;\n};"
+ },
+ {
+  "id": "java-branch-holdout-05",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "classic for loop",
+  "expected": 1,
+  "code": "for (int i = 0; i < records.size(); i++) {\n    indexRecord(records.get(i));\n}"
+ },
+ {
+  "id": "java-branch-holdout-06",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "enhanced for-each loop",
+  "expected": 1,
+  "code": "for (Invoice invoice : pendingInvoices) {\n    schedulePayment(invoice);\n}"
+ },
+ {
+  "id": "java-branch-holdout-07",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (scanner.hasNextLine()) {\n    processLine(scanner.nextLine());\n}"
+ },
+ {
+  "id": "java-branch-holdout-08",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    bytesRead = stream.read(buffer);\n} while (bytesRead > 0);"
+ },
+ {
+  "id": "java-branch-holdout-09",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "type",
+  "form": "wildcard generic type",
+  "expected": 0,
+  "code": "List<? extends Number> measurements = loadSeries(sensorId);"
+ },
+ {
+  "id": "java-branch-holdout-10",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch handler",
+  "expected": 0,
+  "code": "try {\n    connection.commit();\n} catch (SQLException ex) {\n    rollbackQuietly(connection);\n}"
+ },
+ {
+  "id": "java-branch-holdout-11",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical boolean operators",
+  "expected": 0,
+  "code": "boolean eligible = account.isVerified() && account.getAge() >= 18;"
+ },
+ {
+  "id": "java-branch-holdout-12",
+  "lang": "java",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "collection forEach call",
+  "expected": 0,
+  "code": "pendingTasks.forEach(worker::submit);"
+ },
+ {
+  "id": "go-branch-holdout-01",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if err != nil {\n\tlogFailure(err)\n}"
+ },
+ {
+  "id": "go-branch-holdout-02",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "three-clause for loop",
+  "expected": 1,
+  "code": "for i := 0; i < len(chunks); i++ {\n\twriteChunk(dst, chunks[i])\n}"
+ },
+ {
+  "id": "go-branch-holdout-03",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "condition-only for loop",
+  "expected": 1,
+  "code": "for cursor < len(payload) {\n\tcursor += decodeEntry(payload[cursor:])\n}"
+ },
+ {
+  "id": "go-branch-holdout-04",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-range loop",
+  "expected": 1,
+  "code": "for idx, item := range orders {\n\tdispatchOrder(idx, item)\n}"
+ },
+ {
+  "id": "go-branch-holdout-05",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "expression switch statement",
+  "expected": 1,
+  "code": "switch resp.StatusCode {\ncase 200:\n\tacceptBody(resp.Body)\n}"
+ },
+ {
+  "id": "go-branch-holdout-06",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "type switch statement",
+  "expected": 1,
+  "code": "switch val := event.(type) {\ncase string:\n\tlogText(val)\n}"
+ },
+ {
+  "id": "go-branch-holdout-07",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "select",
+  "form": "channel select statement",
+  "expected": 1,
+  "code": "select {\ncase inbox <- event:\ndefault:\n\tdropEvent(event)\n}"
+ },
+ {
+  "id": "go-branch-holdout-08",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical boolean operators",
+  "expected": 0,
+  "code": "canRetry := attempts < maxAttempts && !ctxCanceled || forceRetry"
+ },
+ {
+  "id": "go-branch-holdout-09",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "transfer",
+  "form": "unconditional goto statement",
+  "expected": 0,
+  "code": "goto cleanup\ncleanup:\n\tcloseSocket(conn)"
+ },
+ {
+  "id": "go-branch-holdout-10",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "literal",
+  "form": "keywords in string literal",
+  "expected": 0,
+  "code": "msg := \"use switch or select if multiple channels are ready\""
+ },
+ {
+  "id": "go-branch-holdout-11",
+  "lang": "go",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "stdlib bytes.Map call",
+  "expected": 0,
+  "code": "normalized := bytes.Map(unicode.ToLower, rawHeader)"
+ },
+ {
+  "id": "rust-branch-holdout-01",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if retry_count > max_retries {\n    abort_transfer(session);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-02",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if-let pattern conditional",
+  "expected": 1,
+  "code": "if let Some(token) = headers.get(\"authorization\") {\n    validate_token(token);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-03",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "let-else diverging binding",
+  "expected": 1,
+  "code": "let Some(config) = load_config(path) else {\n    return Err(ConfigError::Missing);\n};"
+ },
+ {
+  "id": "rust-branch-holdout-04",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "match",
+  "form": "match expression",
+  "expected": 1,
+  "code": "let code = match status {\n    Status::Ready => 200,\n    Status::Busy => 503,\n};"
+ },
+ {
+  "id": "rust-branch-holdout-05",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for entry in directory_entries {\n    index_file(entry);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-06",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while remaining > 0 {\n    remaining -= drain_batch(&mut queue);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-07",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while-let pattern loop",
+  "expected": 1,
+  "code": "while let Some(frame) = decoder.next_frame() {\n    dispatch_frame(frame);\n}"
+ },
+ {
+  "id": "rust-branch-holdout-08",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical boolean operators",
+  "expected": 0,
+  "code": "let allowed = user.is_active && user.level >= 2 || is_override;"
+ },
+ {
+  "id": "rust-branch-holdout-09",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "iterator filter method",
+  "expected": 0,
+  "code": "let active: Vec<_> = workers.iter().filter(|w| w.is_ready()).collect();"
+ },
+ {
+  "id": "rust-branch-holdout-10",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "Option unwrap_or call",
+  "expected": 0,
+  "code": "let port = parsed_port.unwrap_or(8080);"
+ },
+ {
+  "id": "rust-branch-holdout-11",
+  "lang": "rust",
+  "family": "branch",
+  "set": "holdout",
+  "group": "literal",
+  "form": "keywords in string literal",
+  "expected": 0,
+  "code": "let help = \"Use match or while to control execution flow\";"
+ },
+ {
+  "id": "csharp-branch-holdout-01",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (invoice.Amount > creditLimit)\n{\n    HoldShipment(invoice.Id);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-02",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "string status = retries == 0 ? \"fresh\" : \"retried\";"
+ },
+ {
+  "id": "csharp-branch-holdout-03",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (command) {\n    case \"sync\":\n        RunSync();\n        break;\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-04",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch expression",
+  "expected": 1,
+  "code": "decimal fee = tier switch {\n    \"enterprise\" => 0m,\n    _ => 15m\n};"
+ },
+ {
+  "id": "csharp-branch-holdout-05",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "classic for loop",
+  "expected": 1,
+  "code": "for (int i = 0; i < batch.Count; i++)\n{\n    UploadRecord(batch[i]);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-06",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "foreach loop",
+  "expected": 1,
+  "code": "foreach (var item in pendingOrders)\n{\n    DispatchOrder(item);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-07",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (reader.Read())\n{\n    CollectRow(reader);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-08",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    bytesRead = stream.Read(buffer, 0, buffer.Length);\n} while (bytesRead > 0);"
+ },
+ {
+  "id": "csharp-branch-holdout-09",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "type",
+  "form": "nullable value type",
+  "expected": 0,
+  "code": "int? retryDelaySeconds = settings.DefaultDelay;"
+ },
+ {
+  "id": "csharp-branch-holdout-10",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "null-conditional operator",
+  "expected": 0,
+  "code": "string city = customer?.BillingAddress?.City;"
+ },
+ {
+  "id": "csharp-branch-holdout-11",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch handler",
+  "expected": 0,
+  "code": "try {\n    SaveSnapshot(state);\n} catch (IOException ex) {\n    LogWriteError(ex);\n}"
+ },
+ {
+  "id": "csharp-branch-holdout-12",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "list ForEach call",
+  "expected": 0,
+  "code": "pendingOrders.ForEach(DispatchOrder);"
+ },
+ {
+  "id": "cpp-branch-holdout-01",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (retries >= max_retries) {\n    abort_transfer(session);\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-02",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement with initializer",
+  "expected": 1,
+  "code": "if (auto it = cache.find(key); it != cache.end()) {\n    touch_entry(it->second);\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-03",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (queue.size() > batch_limit) {\n    flush_batch(queue);\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-04",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    n = read_frame(stream, buffer);\n} while (n > 0);"
+ },
+ {
+  "id": "cpp-branch-holdout-05",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for (std::size_t i = 0; i < records.size(); ++i) {\n    total += records[i].weight;\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-06",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "range-based for loop",
+  "expected": 1,
+  "code": "for (const auto &header : request.headers()) {\n    encoder.write_header(header);\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-07",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "int timeout_ms = is_priority ? fast_timeout : default_timeout;"
+ },
+ {
+  "id": "cpp-branch-holdout-08",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (state) {\n    case State::Connected:\n        send_heartbeat(peer);\n        break;\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-09",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch exception block",
+  "expected": 0,
+  "code": "try {\n    parser.parse(input);\n} catch (const std::runtime_error &err) {\n    log_error(err.what());\n}"
+ },
+ {
+  "id": "cpp-branch-holdout-10",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "optional value_or call",
+  "expected": 0,
+  "code": "int port = config.port().value_or(8080);"
+ },
+ {
+  "id": "cpp-branch-holdout-11",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "std::for_each library loop",
+  "expected": 0,
+  "code": "std::for_each(jobs.begin(), jobs.end(), submit_job);"
+ },
+ {
+  "id": "cpp-branch-holdout-12",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "alternative logical operator keywords",
+  "expected": 0,
+  "code": "bool can_retry = not is_closed and (attempts < 3 or force_retry);"
+ },
+ {
+  "id": "ruby-branch-holdout-01",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if retry_count > max_retries\n  mark_failed(job)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-02",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "modifier if statement",
+  "expected": 1,
+  "code": "cache.delete(session_id) if expired"
+ },
+ {
+  "id": "ruby-branch-holdout-03",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "unless statement",
+  "expected": 1,
+  "code": "unless authorized\n  reject_request(req)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-04",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "modifier unless statement",
+  "expected": 1,
+  "code": "logger.info(message) unless silent_mode"
+ },
+ {
+  "id": "ruby-branch-holdout-05",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "timeout = high_priority ? 5 : 30"
+ },
+ {
+  "id": "ruby-branch-holdout-06",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while remaining > 0\n  remaining -= send_chunk(socket, buffer)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-07",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "until loop",
+  "expected": 1,
+  "code": "until buffer.length >= target_size\n  buffer << stream.read(1024)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-08",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for header in request.headers\n  emit_header(header)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-09",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "case-when statement",
+  "expected": 1,
+  "code": "case status_code\nwhen 200\n  handle_success(body)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-10",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "match",
+  "form": "case-in pattern matching",
+  "expected": 1,
+  "code": "case event\nin { kind: \"charge\", amount: total }\n  record_payment(total)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-11",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "safe navigation operator",
+  "expected": 0,
+  "code": "city = order&.shipping_address&.city"
+ },
+ {
+  "id": "ruby-branch-holdout-12",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "begin-rescue exception block",
+  "expected": 0,
+  "code": "begin\n  client.fetch(url)\nrescue TimeoutError => err\n  logger.error(err.message)\nend"
+ },
+ {
+  "id": "ruby-branch-holdout-13",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "Enumerable select call",
+  "expected": 0,
+  "code": "active_users = users.select { |u| u.verified }"
+ },
+ {
+  "id": "ruby-branch-holdout-14",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical operators and predicate method",
+  "expected": 0,
+  "code": "allowed = (user.admin? || owner_id == current_id) && !suspended"
+ },
+ {
+  "id": "php-branch-holdout-01",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if ($attempts >= $maxAttempts) {\n    $queue->reject($job);\n}"
+ },
+ {
+  "id": "php-branch-holdout-02",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while ($offset < $totalBytes) {\n    $offset += $stream->writeChunk($data, $offset);\n}"
+ },
+ {
+  "id": "php-branch-holdout-03",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    $batch = $cursor->nextBatch(100);\n} while (count($batch) > 0);"
+ },
+ {
+  "id": "php-branch-holdout-04",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for ($i = 0; $i < $limit; $i++) {\n    $sum += $amounts[$i];\n}"
+ },
+ {
+  "id": "php-branch-holdout-05",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "foreach loop",
+  "expected": 1,
+  "code": "foreach ($headers as $name => $value) {\n    $response->setHeader($name, $value);\n}"
+ },
+ {
+  "id": "php-branch-holdout-06",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch ($method) {\n    case 'POST':\n        $this->handleCreate($request);\n        break;\n}"
+ },
+ {
+  "id": "php-branch-holdout-07",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "match",
+  "form": "match expression",
+  "expected": 1,
+  "code": "$label = match ($statusCode) {\n    200 => 'ok',\n};"
+ },
+ {
+  "id": "php-branch-holdout-08",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "$ttl = $isCached ? 300 : 60;"
+ },
+ {
+  "id": "php-branch-holdout-09",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "coalesce",
+  "form": "null-coalescing operator",
+  "expected": 1,
+  "code": "$port = $envPort ?? 8080;"
+ },
+ {
+  "id": "php-branch-holdout-10",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "coalesce",
+  "form": "null-coalescing assignment operator",
+  "expected": 1,
+  "code": "$cache[$key] ??= loadDefault($key);"
+ },
+ {
+  "id": "php-branch-holdout-11",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "nullsafe operator",
+  "expected": 0,
+  "code": "$country = $session->getUser()?->getAddress()?->country;"
+ },
+ {
+  "id": "php-branch-holdout-12",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch exception block",
+  "expected": 0,
+  "code": "try {\n    $pdo->commit();\n} catch (PDOException $e) {\n    $logger->error($e->getMessage());\n}"
+ },
+ {
+  "id": "php-branch-holdout-13",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "array_filter library call",
+  "expected": 0,
+  "code": "$valid = array_filter($records, fn($row) => $row['active']);"
+ },
+ {
+  "id": "php-branch-holdout-14",
+  "lang": "php",
+  "family": "branch",
+  "set": "holdout",
+  "group": "type",
+  "form": "nullable parameter type",
+  "expected": 0,
+  "code": "$storeLabel = static function (?string $label) use ($cache): void {\n    $cache->set('label', $label);\n};"
+ },
+ {
+  "id": "kotlin-branch-holdout-01",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (retryCount >= maxRetries) {\n    cancelJob(jobId)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-02",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "when statement with subject",
+  "expected": 1,
+  "code": "when (statusCode) {\n    200 -> recordSuccess(response)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-03",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "subjectless when statement",
+  "expected": 1,
+  "code": "when {\n    latencyMs > thresholdMs -> emitAlert(service)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-04",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (buffer.hasRemaining()) {\n    channel.write(buffer)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-05",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    bytesRead = input.read(chunk)\n} while (bytesRead > 0)"
+ },
+ {
+  "id": "kotlin-branch-holdout-06",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for (record in pendingRecords) {\n    publisher.publish(record)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-07",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "coalesce",
+  "form": "Elvis operator",
+  "expected": 1,
+  "code": "val timeoutMs = config.timeoutMs ?: 5000L"
+ },
+ {
+  "id": "kotlin-branch-holdout-08",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "safe call operator and nullable type",
+  "expected": 0,
+  "code": "val region: String? = account?.profile?.region"
+ },
+ {
+  "id": "kotlin-branch-holdout-09",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "try-catch exception block",
+  "expected": 0,
+  "code": "try {\n    decoder.decode(payload)\n} catch (ex: IllegalArgumentException) {\n    logger.warn(ex.message)\n}"
+ },
+ {
+  "id": "kotlin-branch-holdout-10",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "stdlib filter and forEach calls",
+  "expected": 0,
+  "code": "orders.filter { it.total > 0 }.forEach { queue.enqueue(it) }"
+ },
+ {
+  "id": "kotlin-branch-holdout-11",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical operators in return",
+  "expected": 0,
+  "code": "return isAuthenticated && (hasWriteScope || isOwner)"
+ },
+ {
+  "id": "swift-branch-holdout-01",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if retryCount >= maxRetries {\n    cancelRequest(taskID)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-02",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if-let optional binding",
+  "expected": 1,
+  "code": "if let token = cachedToken {\n    attachAuth(token)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-03",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "guard",
+  "form": "guard statement",
+  "expected": 1,
+  "code": "guard let session = activeSession else {\n    return\n}"
+ },
+ {
+  "id": "swift-branch-holdout-04",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch connectionState {\ncase .connected:\n    sendPing(socket)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-05",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while pendingCount > 0 {\n    pendingCount -= drainBatch(queue)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-06",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "repeat-while loop",
+  "expected": 1,
+  "code": "repeat {\n    bytesRead = stream.read(into: &buffer)\n} while bytesRead > 0"
+ },
+ {
+  "id": "swift-branch-holdout-07",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for header in request.headers {\n    serializer.append(header)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-08",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "let timeout = isUrgent ? 5.0 : 30.0"
+ },
+ {
+  "id": "swift-branch-holdout-09",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "coalesce",
+  "form": "nil-coalescing operator",
+  "expected": 1,
+  "code": "let host = configuredHost ?? \"localhost\""
+ },
+ {
+  "id": "swift-branch-holdout-10",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "optional",
+  "form": "optional chaining and optional type",
+  "expected": 0,
+  "code": "let firstTag: String? = profile?.tags?[0]"
+ },
+ {
+  "id": "swift-branch-holdout-11",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "exception",
+  "form": "do-try-catch error handling",
+  "expected": 0,
+  "code": "do {\n    try decoder.decode(Payload.self, from: data)\n} catch {\n    logger.error(error.localizedDescription)\n}"
+ },
+ {
+  "id": "swift-branch-holdout-12",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "Sequence filter and map calls",
+  "expected": 0,
+  "code": "let names = accounts.filter { $0.isActive }.map { $0.username }"
+ },
+ {
+  "id": "swift-branch-holdout-13",
+  "lang": "swift",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical operators in return",
+  "expected": 0,
+  "code": "return hasToken && (isVerified || bypassCheck)"
+ },
+ {
+  "id": "c-branch-holdout-01",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (bytes_read < 0) {\n    log_io_error(fd);\n}"
+ },
+ {
+  "id": "c-branch-holdout-02",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (remaining > 0) {\n    remaining -= send_chunk(sock, buf, remaining);\n}"
+ },
+ {
+  "id": "c-branch-holdout-03",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    ready = poll_socket(fd, timeout_ms);\n} while (ready == 0);"
+ },
+ {
+  "id": "c-branch-holdout-04",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for (size_t i = 0; i < count; i++) {\n    checksum ^= payload[i];\n}"
+ },
+ {
+  "id": "c-branch-holdout-05",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "size_t limit = requested > max_cap ? requested : max_cap;"
+ },
+ {
+  "id": "c-branch-holdout-06",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "switch",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (frame_type) {\n    case FRAME_DATA:\n        dispatch_frame(conn, buf);\n        break;\n}"
+ },
+ {
+  "id": "c-branch-holdout-07",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "boolean",
+  "form": "logical AND and OR operators",
+  "expected": 0,
+  "code": "int valid = has_header && payload_len <= max_len || allow_empty;"
+ },
+ {
+  "id": "c-branch-holdout-08",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "transfer",
+  "form": "goto jump statement",
+  "expected": 0,
+  "code": "close_connection(ctx);\ngoto cleanup;"
+ },
+ {
+  "id": "c-branch-holdout-09",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "stdlib",
+  "form": "bsearch library call",
+  "expected": 0,
+  "code": "const Entry *found = bsearch(&key, table, count, sizeof(Entry), cmp_entry);"
+ },
+ {
+  "id": "c-branch-holdout-10",
+  "lang": "c",
+  "family": "branch",
+  "set": "holdout",
+  "group": "literal",
+  "form": "branch keywords in string and identifier",
+  "expected": 0,
+  "code": "const char *switch_msg = \"if retry while pending\";\nlog_status(switch_msg);"
  }
 ]

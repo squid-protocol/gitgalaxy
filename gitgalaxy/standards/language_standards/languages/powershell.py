@@ -200,6 +200,15 @@ _PS_CALLS_OUT = re.compile(
     re.I | re.M,
 )
 
+# #10715: the parameters Import-Module may carry before the module: switches, value parameters, and `-Name`.
+_PS_IMPORT_PARAMETERS = (
+    r"(?:[ \t]+-(?:(?:Force|Global|PassThru|DisableNameChecking|NoClobber|Verbose|AsCustomObject|SkipEditionCheck"
+    r"|UseWindowsPowerShell)\b"
+    r"|(?:ErrorAction|EA|WarningAction|Scope|Prefix|MinimumVersion|MaximumVersion|RequiredVersion|Version)"
+    r"(?:[ \t]+|:)(?:'[^'\n]*'|\"[^\"\n]*\"|[\w.$]+)"
+    r"|Name\b:?)){0,8}"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "PowerShell 7.5.4 (Core / Cross-Platform / PSClasses)",
@@ -238,6 +247,8 @@ DEFINITION: dict[str, Any] = {
     "dots_are_part_of_the_name": True,
     # #10716: the capture groups holding a literal path under `$PSScriptRoot`.
     "import_script_dir_groups": ("dir_sq", "dir_dq", "dir_bare"),
+    # #10715: `#Requires -Modules a, @{ModuleName='b'}` names modules in a comment the code stream drops.
+    "imports_follow_requires_directives": True,
     # #10715: a match that starts inside a string (`"run; . ./a.ps1"`) is text, not a load. The closing quote is
     # optional so an unclosed one is read once, not once per later quote.
     "import_skip_literal_spans": r'"(?:[^"`\n]|`.)*+"?|\'[^\'\n]*+\'?',
@@ -593,13 +604,16 @@ DEFINITION: dict[str, Any] = {
             # #10715: a load also follows `;` or an opening `{` on the same line (`if ($x) { . ./a.ps1 }`).
             # #10716: `. (Join-Path $PSScriptRoot 'x.ps1')` / `Import-Module (Join-Path $PSScriptRoot 'x.psm1')`: a
             # literal child of the script's own directory. Any other base is unknown and is left alone.
-            r"(?:^|(?<=[;{]))[ \t]*(?:\.|(?:Import-Module|ipmo)(?:[ \t]+-(?:Name|Force|Global|DisableNameChecking)\b){0,4})"
+            r"(?:^|(?<=[;{]))[ \t]*(?:\.|(?:Import-Module|ipmo)" + _PS_IMPORT_PARAMETERS + r")"
             r"[ \t]*\([ \t]*Join-Path[ \t]+(?:-Path[ \t]+)?\$\{?PSScriptRoot\}?[ \t]+(?:-ChildPath[ \t]+)?"
             r"(?:'(?P<dir_sq>[^'\n$*?]+)'|\"(?P<dir_dq>[^\"\n$`*?]+)\""
             r"|(?P<dir_bare>[^\s'\"()$`*?;-][^\s'\"()$`*?;]*))[ \t]*\)"
-            r"|(?:^|(?<=[;{]))[ \t]*(?:Import-Module|using[ \t\n]+(?:module|assembly"
-            r"(?![ \t\n]+(?:'[\w-]+'|\"[\w-]+\"|[\w-]+(?=[\s;#]|$)))))[ \t\n]+"
-            r"(?:'([^'\n]+)'|\"([^\"\n]+)\"|([^'\"\s;]+))"
+            # #10715: `ipmo` and parameters before the module (`-Name`); a bare operand is never a parameter,
+            # a parenthesised expression or a splat, and may be a `a, b` list.
+            r"|(?:^|(?<=[;{]))[ \t]*(?:(?:Import-Module|ipmo)" + _PS_IMPORT_PARAMETERS + r"(?:[ \t]+|(?<=:))"
+            r"|using[ \t\n]+(?:module|assembly"
+            r"(?![ \t\n]+(?:'[\w-]+'|\"[\w-]+\"|[\w-]+(?=[\s;#]|$))))[ \t\n]+)"
+            r"(?:'([^'\n]+)'|\"([^\"\n]+)\"|([^'\"\s;(@-][^'\"\s;,]*(?:,[ \t]*[^'\"\s;,(@-][^'\"\s;,]*)*))"
             r"|(?:^|(?<=[;{]))[ \t]*\.[ \t\n]+"
             r"(?:'([^'\n]+\.ps1)'|\"([^\"\n]+\.ps1)\"|([^'\"\s;]+\.ps1))",
             re.I | re.M,

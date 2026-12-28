@@ -496164,8 +496164,8 @@
         {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "40.0%",
-          "Deadline Frontier Depth": 0,
-          "Deadline Status": "absent",
+          "Deadline Frontier Depth": null,
+          "Deadline Status": null,
           "End Line": 3349,
           "Function Name": "ServeHTTP",
           "Has Header Comment": 1,
@@ -497874,8 +497874,8 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
+          "Deadline Frontier Depth": 1,
+          "Deadline Status": "carried",
           "End Line": 502,
           "Function Name": "SetReadDeadline",
           "Has Header Comment": 0,
@@ -497893,8 +497893,8 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
+          "Deadline Frontier Depth": 1,
+          "Deadline Status": "carried",
           "End Line": 506,
           "Function Name": "SetWriteDeadline",
           "Has Header Comment": 0,
@@ -505849,8 +505849,8 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "Deadline Frontier Depth": null,
-          "Deadline Status": null,
+          "Deadline Frontier Depth": 0,
+          "Deadline Status": "absent",
           "End Line": 176,
           "Function Name": "Update",
           "Has Header Comment": 0,

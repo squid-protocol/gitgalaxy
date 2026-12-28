@@ -35,10 +35,10 @@
       "go": {
         "absent": 430,
         "absent_io_exposed": 25,
-        "carried": 9,
+        "carried": 11,
         "dropped": 4,
         "dropped_at_depth_1": 1,
-        "entry_points_total": 444,
+        "entry_points_total": 446,
         "re-created": 1
       },
       "hlasm": {
@@ -122,11 +122,11 @@
     "Counts": {
       "absent": 13303,
       "absent_io_exposed": 2978,
-      "carried": 579,
-      "carried_to_external_boundary": 44,
+      "carried": 581,
+      "carried_to_external_boundary": 46,
       "dropped": 18,
       "dropped_at_depth_1": 13,
-      "entry_points_total": 13902,
+      "entry_points_total": 13904,
       "re-created": 2,
       "work_budget_exhausted": false
     },
@@ -746,6 +746,9 @@
         ],
         "dies_at": null,
         "external_boundary_calls": [
+          "ContainerCreateIgnoreImagesArgsEscaped",
+          "ContainerStart",
+          "ContainerWait",
           "G"
         ],
         "frontier_depth": 4,
@@ -1075,7 +1078,7 @@
     ],
     "Frontier Depth Histogram": {
       "0": 59,
-      "1": 89,
+      "1": 91,
       "10": 4,
       "2": 397,
       "3": 44,

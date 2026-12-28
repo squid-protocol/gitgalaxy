@@ -53,7 +53,7 @@
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
 #     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, SDSF's ISFIN, #4268, #10493) is an INSTREAM row: step_name, dd_name, in_proc, line,
 #     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). An unqualified SYSUT1 of PGM=IEBGENER / ICEGENER with no operand but DLM= is an INSTREAM row too (#10492), `instream` one
-#     newline-ended line per card, so a trailing blank card is kept. An unqualified in-stream data DD (or unnamed concatenation member) of a step whose program is no known utility (`_UTILITIES`), or is a runner that runs a user program in its step (`_RUNNERS`), is an INSTREAM row too (#10086), `instream` card images as above; so is a call override's qualified data DD (`//STEP.INFILE DD *` of an EXEC PROC step outside a procedure; the program is the procedure step's, so the forge binds it only for an estate program). Other in-stream DDs (a utility's SORTIN, other SYSUT1 data) are not kept,
+#     newline-ended line per card, so a trailing blank card is kept. An unqualified in-stream data DD (or unnamed concatenation member) of any PGM= step, a utility's included, is an INSTREAM row too (#10086), `instream` card images as above; so is a call override's qualified data DD (`//STEP.INFILE DD *` of an EXEC PROC step outside a procedure; the program is the procedure step's, so the forge binds it only for an estate program). A data DD coded with an operand other than DLM= (SYMBOLS=, LRECL=) is not kept,
 #     except that a qualified (call override) one leaves a DD_STAR row: step_name, dd_name, in_proc, line (#4891). SYSTSIN's commands
 #     are also read by the runs / systsin_member channel (RUN PROGRAM).
 #   - Its own statement reader, bounded per statement: a DD with a dotted
@@ -177,13 +177,9 @@ _DLM = re.compile(r"DLM=(?:'(..)'|(..))", re.I)
 # The control-statement DDs a utility reads in-stream (DFSORT: SYSIN / SYMNAMES, SORTCNTL, DFSPARM; ICETOOL: TOOLIN;
 # IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890; SDSF: ISFIN, #10493).
 _CARD_COPY = frozenset({"IEBGENER", "ICEGENER"})  # #10492: their in-stream SYSUT1 is the data they copy
-# #10086 / #11992: IBM and vendor utilities (sourced from gitgalaxy.standards.vendor_catalog), whose non-control
-# in-stream DDs (SORTIN, a SYSUT1 not copied) stay unkept; the data DD of any other program (an estate program the
-# forge binds) is kept as card images.
+# #11992: the IBM and vendor utility names of gitgalaxy.standards.vendor_catalog. Which data DDs are rows does not
+# depend on them (#10086: a utility's in-stream data DD is a row like any other step's).
 _UTILITIES = JCL_UTILITIES
-# #10086: the runners that run a user program inside their own step (TSO terminal monitor, IMS region controller).
-# The step's DDs are that program's, so its data DDs are kept although the runner is itself a utility.
-_RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 _PLAIN_INSTREAM = re.compile(r"(?:,DLM=(?:'..'|..))?", re.I)
 _CONTROL_DDS = frozenset(
     {"SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "SYSTSIN", "STDPARM", "STDIN", "STDENV", "ISFIN"}
@@ -700,17 +696,10 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
             elif (
                 deck is None
                 and dd_name  # an unnamed member of a concatenation takes the name above it
-                and (
-                    (
-                        step_program
-                        and "." not in name
-                        and (step_program in _RUNNERS or step_program not in _UTILITIES | _CARD_COPY)
-                    )
-                    # a call override's target program is the procedure step's, known only to the IR: keep the deck
-                    or (not step_program and "." in name and not in_proc)
-                )
+                # a call override's target program is the procedure step's, known only to the IR: keep the deck
+                and ((step_program and "." not in name) or (not step_program and "." in name and not in_proc))
             ):
-                deck = cards.get(line)  # #10086: a data DD a user program reads (or a call override's), card images
+                deck = cards.get(line)  # #10086: any step's data DD (or a call override's), card images
             if deck is not None:  # #4268: presence-keyed kind; no existing reader looks at it
                 rows.append(
                     dict(

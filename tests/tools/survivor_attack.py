@@ -128,7 +128,12 @@ def live_methods(text: str) -> set[str]:
 
 def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dict[str, str] | None:
     """What the port's text alone settles about a mutant, or None. `result` is one of `dm.ATTACK_SETTLED`. `kind` is the
-    case's kind (case.json): a few facts hold only for one kind of entry point (#11612)."""
+    case's kind (case.json): a few facts hold only for one kind of entry point (#11612). A port that no longer has
+    the mutant's `before` on its line settles nothing: a fact read there would be about other code (#11660)."""
+    lines, at = text.splitlines(), int(mutant["line"]) - 1
+    before = str(mutant.get("before") or "").strip()
+    if not before or not 0 <= at < len(lines) or lines[at].strip() != before:
+        return None
     spans = methods(text)
     if kind == "cics" and (rc := return_code_unread(text, spans, mutant)):
         return rc
@@ -3074,6 +3079,14 @@ def unread_fact(mutant: dict[str, Any], unread: set[tuple[str, str]]) -> dict[st
     return None
 
 
+def moved_lines(file: str, text: str) -> dict[str, int]:
+    """{mutant id: the line the port has it on now}. An id names its line among the identical ones, so it tells a
+    survivor's line from its twin when their text cannot (#11660)."""
+    import mutation as mu
+
+    return {m.id: m.line for m in mu.mutants_of(file, text, set(mu.OPERATORS))}
+
+
 def settle(
     case: str, work: Path, survived: list[dict[str, Any]] | None = None
 ) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]], int, bool]:
@@ -3085,10 +3098,15 @@ def settle(
     kind = json.loads((dm.CASES / case / "case.json").read_text(encoding="utf-8")).get("kind")
     settled: dict[str, dict[str, Any]] = {}
     texts: dict[str, str] = {}
+    now: dict[str, dict[str, int]] = {}
     for s in entry.get("survived", []):
         text = texts.setdefault(s["file"], (port / s["file"]).read_text(encoding="utf-8"))
         fact = port_fact(text, s, kind)
         if fact:
+            if s["file"] not in now:
+                now[s["file"]] = moved_lines(s["file"], text)
+            if now[s["file"]].get(s["id"], s.get("line")) != s.get("line"):
+                continue  # the fact is about an identical line, not this mutant's
             settled[s["id"]] = {**fact, "date": time.strftime("%Y-%m-%d")}
     fields = [s for s in entry.get("survived", []) if field_of(s.get("before") or "")]
     unread = solver_unread(case, work) if fields else None

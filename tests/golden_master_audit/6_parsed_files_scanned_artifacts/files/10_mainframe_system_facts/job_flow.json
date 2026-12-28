@@ -5699,6 +5699,12 @@
           "Step Ordinal": 1
         },
         {
+          "DD": "STDOUT",
+          "Kind": "INSTREAM",
+          "Line": 10,
+          "Step": "BPXIT"
+        },
+        {
           "DD": "STDENV",
           "Kind": "INSTREAM",
           "Line": 11,
@@ -6608,6 +6614,13 @@
           "In Proc": "DB2PROC",
           "Kind": "TEMP",
           "Line": 43,
+          "Step": "COBL"
+        },
+        {
+          "DD": "SYSOPTF",
+          "In Proc": "DB2PROC",
+          "Kind": "INSTREAM",
+          "Line": 44,
           "Step": "COBL"
         },
         {
@@ -13786,6 +13799,12 @@
           "Step": "LINKSAM2"
         },
         {
+          "DD": "SYSLIN",
+          "Kind": "INSTREAM",
+          "Line": 109,
+          "Step": "LINKSAM2"
+        },
+        {
           "Kind": "STEP",
           "Line": 120,
           "Program": "IEWL",
@@ -13835,6 +13854,12 @@
           "DSN": "&HLQ..SAMPLE.OBJ",
           "Kind": "DD",
           "Line": 126,
+          "Step": "LINKSAM1"
+        },
+        {
+          "DD": "SYSLIN",
+          "Kind": "INSTREAM",
+          "Line": 127,
           "Step": "LINKSAM1"
         },
         {
@@ -14158,6 +14183,12 @@
           "Step": "LKED"
         },
         {
+          "DD": "SYSLIN",
+          "Kind": "INSTREAM",
+          "Line": 57,
+          "Step": "LKED"
+        },
+        {
           "Kind": "STEP",
           "Line": 64,
           "Program": "ASAM1",
@@ -14450,6 +14481,12 @@
           "DSN": "&HLQ..SAMPLE.PLIOBJ",
           "Kind": "DD",
           "Line": 65,
+          "Step": "LNKPSAM1"
+        },
+        {
+          "DD": "SYSLIN",
+          "Kind": "INSTREAM",
+          "Line": 66,
           "Step": "LNKPSAM1"
         },
         {

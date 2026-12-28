@@ -1287,36 +1287,6 @@
    ]
   },
   {
-   "id": "bb60c1eab9",
-   "op": "DEL",
-   "line": 619,
-   "before": "d.setWsCustId(Cobol.num(Field.zoned(s, base + 11, 9, 0, false, false, false), CS).intValue());",
-   "after": "/* d.setWsCustId(Cobol.num(Field.zoned(s, base + 11, 9, 0, false, false, false), CS).intValue()); */",
-   "verdict": "harness-gap",
-   "reason": "Without the write-back, a typed caller that left wsCustId unset gets null where the port should give 0, or keeps an over-wide number. The comparison reads the COMMAREA by its pictures and sees neither.",
-   "tried": [
-    "x-dto-over-wide-numbers",
-    "x-dup-merge-code",
-    "x-insert-warning-code",
-    "x-small-values"
-   ]
-  },
-  {
-   "id": "5efddda657",
-   "op": "DEL",
-   "line": 620,
-   "before": "d.setPaAuthDate9C(Cobol.num(Field.packed(s, base + 20, 5, 0, true), CS).intValue());",
-   "after": "/* d.setPaAuthDate9C(Cobol.num(Field.packed(s, base + 20, 5, 0, true), CS).intValue()); */",
-   "verdict": "harness-gap",
-   "reason": "Without the write-back, a typed caller keeps an unset or over-wide paAuthDate9C instead of the S9(05) value in storage. Inputs with each form compared equal, so no case can show it yet.",
-   "tried": [
-    "x-dto-over-wide-numbers",
-    "x-dup-merge-code",
-    "x-insert-warning-code",
-    "x-small-values"
-   ]
-  },
-  {
    "id": "b9c458d9b9",
    "op": "AOR",
    "line": 647,

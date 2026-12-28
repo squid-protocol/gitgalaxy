@@ -97,6 +97,7 @@ from gitgalaxy.core.receiver_types import (
     js_returned_names,
     js_shadowed_heads,
     js_type_namespaces,
+    go_struct_field_types,
     member_field_types,
     objc_receiver_types,
     rust_receiver,
@@ -8502,7 +8503,14 @@ class StructuralExtractor:
                 _ruby_qualified_names(classes, class_body_spans, class_safe_stream)
                 _ruby_singleton_scopes(classes, class_methods_by_id)
 
+            struct_fields: dict[str, dict[str, str]] = {}  # #11127: Go / Kotlin, by class name
+            if self.primary_lang_id == "go":
+                struct_fields = go_struct_field_types(class_safe_stream)
+            elif self.primary_lang_id == "kotlin" and self._kt_file_index is not None:
+                struct_fields = overload_types.kotlin_class_field_types(self._kt_file_index)
             for cls in classes:
+                if known := struct_fields.get(cls["name"]):
+                    cls["field_types"] = known
                 class_methods = class_methods_by_id[id(cls)]
                 cls["method_count"] = len(class_methods)
                 if self.primary_lang_id in ("javascript", "typescript") and id(cls) in class_body_spans:
@@ -18235,9 +18243,9 @@ class StructuralExtractor:
                         base_seg = ch.split(".", 1)[0]
                         if base_seg and not base_seg.endswith("()"):
                             receivers.add(base_seg)
-            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp"):
+            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp", "go", "kotlin"):
                 # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
-                receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] != "this."}
+                receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] not in ("this.", "self.")}
             if receivers and self.primary_lang_id == "java":
                 receiver_types = _java_receiver_types(receiver_text, receivers, self._file_declared_types)
             elif receivers and self.primary_lang_id in TYPED_LANGS:

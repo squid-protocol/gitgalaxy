@@ -28,7 +28,21 @@ from gitgalaxy.core.unicode_paths import nfc
 # unchanged file's facts from the baseline instead of its text, so a file saved at an older version is scanned again.
 # Bump a language's number when extraction of a persisted per-file fact changes (import aliases and names, call or
 # receiver facts); add a language the first time that happens to it. Nothing detects a missed bump.
-FACT_VERSIONS: dict[str, int] = {"embedded_python": 1, "go": 1, "javascript": 3, "python": 1, "typescript": 3}
+FACT_VERSIONS: dict[str, int] = {
+    "agc_assembly": 1,
+    "cobol": 1,
+    "csharp": 1,
+    "embedded_python": 2,
+    "go": 2,
+    "hlasm": 1,
+    "java": 1,
+    "javascript": 4,
+    "kotlin": 1,
+    "pli": 1,
+    "python": 2,
+    "rust": 1,
+    "typescript": 4,
+}
 
 
 def _stale_paths(cursor, repo_name: str, baseline_hash: str, ram_state: dict[str, dict]) -> list[str]:
@@ -444,6 +458,17 @@ class StateRehydrator:
                         "lock_scope_info": (
                             _json_dict(r["lock_scope_info"])
                             if "lock_scope_info" in rk and r["lock_scope_info"] is not None
+                            else None
+                        ),
+                        "deadline_status": r["deadline_status"] if "deadline_status" in rk else None,
+                        "deadline_frontier_depth": (
+                            int(r["deadline_frontier_depth"])
+                            if "deadline_frontier_depth" in rk and r["deadline_frontier_depth"] is not None
+                            else None
+                        ),
+                        "deadline_info": (
+                            _json_dict(r["deadline_info"])
+                            if "deadline_info" in rk and r["deadline_info"] is not None
                             else None
                         ),
                         # calls_out_to is persisted as a JSON string but consumed as a

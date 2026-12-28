@@ -308,6 +308,8 @@ DEFINITION: dict[str, Any] = {
     "import_target_langs": ("scala", "java"),
     # #4128: the quote of a backquoted name in an import path, dropped from the token.
     "import_name_quote": "`",
+    # #11127: `d.save()` / `this.db.users.save()` link by the receiver's declared class (core/receiver_types.py)
+    "calls_out_receiver_types": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

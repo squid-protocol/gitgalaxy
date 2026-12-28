@@ -4168,8 +4168,8 @@
       "scala/kafka/KafkaRaftManager.scala": 0,
       "scala/kafka/LogManager.scala": 2,
       "scala/kafka/Partition.scala": 5,
-      "scala/kafka/ReplicaManager.scala": 3,
-      "scala/kafka/SocketServer.scala": 5
+      "scala/kafka/ReplicaManager.scala": 2,
+      "scala/kafka/SocketServer.scala": 4
     },
     "scheme": {
       "scheme/SOURCES.md": 0

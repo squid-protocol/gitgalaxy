@@ -27,6 +27,9 @@ import bisect
 import itertools
 import re
 from collections.abc import Callable, Iterable, Iterator
+from typing import NamedTuple
+
+from gitgalaxy.standards.language_standards.identifiers import NAME
 
 TYPED_LANGS = frozenset({"cpp", "go", "rust", "typescript", "javascript", "zig"})
 
@@ -2351,3 +2354,253 @@ _TS_QUALIFIED = re.compile(
 def js_type_namespaces(code: str, typed: dict[str, str]) -> dict[str, str]:
     """Receiver -> the namespace its class in `typed` was written under (`new net.Socket()` -> `net`)."""
     return {m.group("n"): m.group("q") for m in _TS_QUALIFIED.finditer(code) if typed.get(m.group("n")) == m.group("t")}
+
+
+# ------------------------------------------------------------------------------
+# #11127: Scala. A unit's own parameters and bindings, then the members of the class around it
+# ------------------------------------------------------------------------------
+_SCALA_HEAD = re.compile(r"(?<![\w.$`])(?P<k>class|trait|object|enum)[ \t]{1,40}(?P<n>" + NAME + r")")
+_SCALA_ANNOTATION = r"(?:@[\w.]{1,100}(?:\([^()\n]{0,200}\))?[ \t\n]{1,40}){0,4}"
+_SCALA_MODIFIERS = (
+    r"(?:(?:private|protected|final|override|implicit|using|lazy|inline)(?:\[[\w.]{1,100}\])?[ \t\n]{1,40}){0,5}"
+)
+_SCALA_HEAD_WORD = re.compile(r"@[\w.]{1,100}|(?:private|protected)(?:\[[\w.]{1,100}\])?")
+_SCALA_CLAUSE = re.compile(r"(?:extends|with|derives)\b|,")
+_SCALA_PARAM = re.compile(
+    r"(?<=[(,])\s{0,200}"
+    + _SCALA_ANNOTATION
+    + _SCALA_MODIFIERS
+    + r"(?:va[lr][ \t\n]{1,40})?(?P<n>"
+    + NAME
+    + r")\s{0,40}:"
+)
+_SCALA_MEMBER = re.compile(
+    r"(?<![^ \t\n{])" + _SCALA_ANNOTATION + _SCALA_MODIFIERS + r"va[lr][ \t]{1,40}(?P<n>" + NAME + r")[ \t]{0,40}"
+)
+# `T`, `E2`: a type variable by convention (call_resolver._TYPE_PARAMETER)
+_SCALA_TYPE_VARIABLE = re.compile(r"[A-Z][0-9]?\Z")
+_SCALA_TYPE = re.compile(r"\s{0,200}(?:=>[ \t\n]{0,40})?(?P<t>" + NAME + r"(?:\." + NAME + r"){0,8})")
+_SCALA_NEW = re.compile(r"\s{0,200}=\s{0,200}new[ \t]{1,40}")
+_SCALA_ANNOTATED = re.compile(r"(?<![\w.$`])(?P<case>case[ \t]{1,40})?(?P<n>" + NAME + r")[ \t]{0,40}:(?![:=])")
+_SCALA_VAL = re.compile(r"(?<![\w.$`])va[lr][ \t]{1,40}(?P<n>" + NAME + r")(?![\w$])(?![ \t]{0,40}:)")
+# names a lambda, a generator or a pattern binds without a written type
+_SCALA_ARROW = re.compile(r"(?<![\w.$`])(?P<n>" + NAME + r")[ \t]{0,40}(?:=>|<-)")
+_SCALA_TUPLE_ARROW = re.compile(r"\((?P<in>[^()\n]{0,200})\)[ \t]{0,40}(?:=>|<-)")
+_SCALA_CASE = re.compile(r"(?<![\w.$`])case[ \t](?P<in>[^\n=]{0,200})=>")
+_SCALA_WORD = re.compile(r"(?<![\w.$`:])(?P<n>" + NAME + r")(?![\w$])(?![ \t]{0,40}[:(.])")
+_SCALA_ALIAS = re.compile(r"(?<![\w.$`])type[ \t]{1,40}(?P<n>" + NAME + r")")
+_SCALA_IMPLICIT = re.compile(r"(?<![\w.$`])implicit[ \t]{1,40}(?:final[ \t]{1,40})?\Z")
+_SCALA_EXTENSION = re.compile(r"^[ \t]{0,200}extension(?=[ \t]{0,40}[\[(])", re.M)
+
+
+class ScalaClass(NamedTuple):
+    start: int
+    end: int
+    name: str
+    kind: str
+    fields: dict[str, str]  # member -> written class, "" where the scan cannot name one
+    type_names: frozenset[str]
+
+
+class ScalaIndex(NamedTuple):
+    classes: list[ScalaClass]
+    enrichments: list[tuple[int, int]]  # `implicit class` bodies and `extension` blocks
+    aliases: frozenset[str]
+
+
+def _scala_type(text: str, pos: int, hidden: frozenset[str], pattern: bool = False) -> str:
+    """The class a type written at `pos` names, or "" (function, vararg, qualified or a type variable).
+
+    A by-name `=> T` parameter is a `T` where it is used."""
+    m = _SCALA_TYPE.match(text, pos)
+    if m is None:
+        return ""
+    name, end = m.group("t"), m.end()
+    if text[end : end + 1] == "[" and (end := _close(text, end)) < 0:
+        return ""
+    after = text[end : end + 40].lstrip(" \t")
+    if after.startswith(("*", "#", "?=>")) or (after.startswith("=>") and not pattern):
+        return ""
+    if "." in name or name in hidden or _SCALA_TYPE_VARIABLE.match(name):
+        return ""
+    return name
+
+
+def _scala_constructed(text: str, pos: int, hidden: frozenset[str]) -> str:
+    """`T` for `= new T[..](..)` at `pos` with nothing called on the new object, else ""."""
+    made = _SCALA_NEW.match(text, pos)
+    m = _SCALA_TYPE.match(text, made.end()) if made else None
+    if m is None or "." in m.group("t") or m.group("t") in hidden:
+        return ""
+    end = m.end()
+    while text[end : end + 1] in ("[", "("):
+        if (end := _close(text, end)) < 0:
+            return ""
+    return "" if text[end : end + 40].lstrip().startswith(".") else m.group("t")
+
+
+def _scala_block_end(text: str, start: int) -> int:
+    """Where the indented block under the line holding `start` ends."""
+    bol = text.rfind("\n", 0, start) + 1
+    base = len(text[bol : start + 1]) - len(text[bol : start + 1].lstrip(" \t"))
+    pos = text.find("\n", start)
+    for _ in range(4000):
+        if pos < 0:
+            break
+        end = text.find("\n", pos + 1)
+        line = text[pos + 1 : end if end >= 0 else len(text)]
+        if line.strip() and len(line) - len(line.lstrip(" \t")) <= base:
+            return pos + 1
+        pos = end
+    return len(text)
+
+
+def _scala_body(text: str, pos: int, closes: dict[int, int]) -> tuple[int, int]:
+    """(start, end) of the body after a class header's parameters at `pos`, `extends` clause read; (-1, -1) for none."""
+    k, limit = pos, min(len(text), pos + 2000)
+    while k < limit:
+        ch = text[k]
+        if ch in "([":
+            if (k := _close(text, k)) < 0:
+                break
+            continue
+        if ch == "{":
+            return (k + 1, closes[k] - 1) if k in closes else (-1, -1)
+        if ch == ":" and not text[k + 1 : k + 40].split("\n", 1)[0].strip():
+            return k + 1, _scala_block_end(text, k)
+        if ch in ";}=":
+            break
+        if ch == "\n":
+            rest = text[k : k + 200].lstrip()
+            if not (
+                rest.startswith("{")
+                or _SCALA_CLAUSE.match(rest)
+                or text[:k].rstrip().endswith((",", "extends", "with"))
+            ):
+                break
+        k += 1
+    return -1, -1
+
+
+def _scala_members(text: str, lo: int, hi: int, hidden: frozenset[str]) -> _Found:
+    """The `val` / `var` members written directly in the body `text[lo:hi]`, not in a method or a nested class."""
+    found: _Found = {}
+    depth, indent, pos = 0, -1, lo
+    for line in text[lo:hi].split("\n"):
+        code = line.lstrip(" \t")
+        width = len(line) - len(code)
+        opening = pos == lo  # `class A { val x: T }`: on the brace's own line
+        if code and not opening and indent < 0 and depth == 0:
+            indent = width
+        if depth == 0 and (opening or width == indent) and (m := _SCALA_MEMBER.match(text, pos + width, hi)):
+            if text[m.end() : m.end() + 1] == ":":
+                _note(found, m.group("n"), _scala_type(text, m.end() + 1, hidden))
+            else:
+                _note(found, m.group("n"), _scala_constructed(text, m.end(), hidden))
+        depth += line.count("{") - line.count("}")
+        pos += len(line) + 1
+    return found
+
+
+def index_scala_file(text: str) -> ScalaIndex:
+    """#11127: one masked file's classes with their parameters and members, and where its enrichments are."""
+    closes = _brace_closes(text)
+    aliases = frozenset(m.group("n") for m in _SCALA_ALIAS.finditer(text))
+    classes: list[ScalaClass] = []
+    enrichments: list[tuple[int, int]] = []
+    for m in _SCALA_HEAD.finditer(text):
+        pos, params, type_names = m.end(), [], set(aliases)
+        while True:
+            at = pos
+            while at < len(text) and text[at] in " \t\r\n":
+                at += 1
+            opener = text[at : at + 1]
+            if opener in ("[", "("):
+                if (end := _close(text, at)) < 0:
+                    break
+                if opener == "(":
+                    params.append((at + 1, end - 1))
+                else:
+                    type_names.update(re.findall(r"(?:\[|,)\s{0,40}[+-]?(" + NAME + r")", text[at:end]))
+                pos = end
+            elif word := _SCALA_HEAD_WORD.match(text, at):
+                pos = word.end()
+            else:
+                break
+        lo, hi = _scala_body(text, pos, closes)
+        hidden = frozenset(type_names)
+        found: _Found = {}
+        for start, stop in params:
+            depth, part = 0, start
+            for k in range(start, stop + 1):
+                ch = text[k] if k < stop else ","
+                depth += ch in "([{"
+                depth -= ch in ")]}"
+                if ch == "," and depth <= 0:
+                    if param := _SCALA_PARAM.match(text, part, k):
+                        _note(found, param.group("n"), _scala_type(text[:k], param.end(), hidden))
+                    part = k + 1
+        if lo >= 0:
+            for name, cls in _scala_members(text, lo, hi, hidden).items():
+                _note(found, name, cls)
+        end = max(hi, pos)
+        fields = {n: c or "" for n, c in found.items()}
+        classes.append(ScalaClass(m.start(), end, m.group("n"), m.group("k"), fields, hidden))
+        if _SCALA_IMPLICIT.search(text, max(0, m.start() - 40), m.start()):
+            enrichments.append((m.start(), end))
+    for m in _SCALA_EXTENSION.finditer(text):
+        brace = text.find("{", m.end(), text.find("\n", m.end()) + 1 or len(text))
+        enrichments.append((m.start(), closes.get(brace) or _scala_block_end(text, m.end())))
+    return ScalaIndex(classes, enrichments, aliases)
+
+
+def scala_class_field_types(index: ScalaIndex) -> dict[str, dict[str, str]]:
+    """Class / trait name -> member -> class, for names one class of the file has (a companion `object` is another)."""
+    out: dict[str, dict[str, str]] = {}
+    repeated: set[str] = set()
+    for c in index.classes:
+        if c.kind == "object":
+            continue
+        if c.name in out:
+            repeated.add(c.name)
+        out[c.name] = {n: t for n, t in c.fields.items() if t}
+    return {n: f for n, f in out.items() if f and n not in repeated}
+
+
+def scala_receiver_types(text: str, receivers: set[str], index: ScalaIndex, start: int) -> dict[str, str]:
+    """#11127: receiver -> class for the unit `text` (masked) beginning at `start` of the indexed file.
+
+    The unit's own parameters and bindings win, a name it binds with no readable type maps to "", and any other
+    name (or `this.x`) is a member of a class around the unit."""
+    around = sorted((c for c in index.classes if c.start <= start < c.end), key=lambda c: -c.start)
+    hidden = index.aliases.union(*(c.type_names for c in around))
+    if m := re.match(r"[^(=\n]{0,300}\[", text):
+        head = text[m.end() - 1 : _close(text, m.end() - 1)]
+        hidden |= frozenset(re.findall(r"(?:\[|,)\s{0,40}[+-]?(" + NAME + r")", head))
+    local: _Found = {}
+    for m in _SCALA_ANNOTATED.finditer(text):
+        if m.group("n") in receivers:
+            _note(local, m.group("n"), _scala_type(text, m.end(), hidden, pattern=bool(m.group("case"))))
+    for m in _SCALA_VAL.finditer(text):
+        if m.group("n") in receivers:
+            _note(local, m.group("n"), _scala_constructed(text, m.end(), hidden))
+    bare = {m.group("n") for m in _SCALA_ARROW.finditer(text)}
+    for pattern in (_SCALA_TUPLE_ARROW, _SCALA_CASE):
+        for m in pattern.finditer(text):
+            bare.update(w.group("n") for w in _SCALA_WORD.finditer(m.group("in")))
+    for name in bare & receivers:
+        if name[:1].islower():
+            local.setdefault(name, "")
+    out: dict[str, str] = {}
+    for r in receivers:
+        if r.startswith("this."):
+            if around and r[5:] in around[0].fields:
+                out[r] = around[0].fields[r[5:]]
+        elif r in local:
+            out[r] = local[r] or ""
+        else:
+            for c in around:
+                if r in c.fields:
+                    out[r] = c.fields[r]
+                    break
+    return out

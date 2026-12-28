@@ -62,10 +62,8 @@ id = "IMP-LUA-006"
 kind = "import"
 title = "loadfile of a path"
 shape = "import:loadfile"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["app.lua -> util/helper.lua"]
-observed = []
 [case.files]
 "app.lua" = "local f = loadfile(\"util/helper.lua\")\nreturn f\n"
 "util/helper.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
@@ -272,3 +270,27 @@ expect = ["app.lua -> pkg.lua"]
 "app.lua" = "local p = require(\"pkg\")\nreturn p\n"
 "pkg.lua" = "return {}\n"
 "pkg/init.lua" = "return {}\n"
+
+
+[[case]]
+id = "IMP-LUA-012"
+kind = "import"
+title = "loadfile of a path concatenated at run time"
+shape = "import:loadfile"
+status = "supported"
+expect = []
+[case.files]
+"app.lua" = "local f = loadfile(\"util/\" .. name)\nreturn f\n"
+"util/init.lua" = "return {}\n"
+
+
+[[case]]
+id = "IMP-LUA-013"
+kind = "import"
+title = "dofile of a path concatenated at run time"
+shape = "import:dofile"
+status = "supported"
+expect = []
+[case.files]
+"app.lua" = "local f = dofile(\"util/\" .. name)\nreturn f\n"
+"util/init.lua" = "return {}\n"

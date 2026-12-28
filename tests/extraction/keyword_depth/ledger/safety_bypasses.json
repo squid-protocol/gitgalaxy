@@ -68,6 +68,32 @@
    "rules_sha": "040dae199c",
    "set_sha256": "c5808c0ac2ee7a88345d680d6bf42eb68950ae8c205b2ac99da37dac9308afe6",
    "note": "V4 slice 3: go, java, rust rules. 0 of 12 lookalikes counted. One look, after the freeze commit; old is the same set on main. After the look the Go reflect UnsafePointer form was fixed and the `recover()` arm narrowed to a deferred function that drops the value (keyword-rosetta control); Java raw types (no ruling) and Rust `as *const T` stay open."
+  },
+  {
+   "id": "safety_bypasses-first-2026-12-28-slice4",
+   "date": "2026-12-28",
+   "writer": "gemini-4-neon-high",
+   "kind": "first",
+   "found": 6,
+   "total": 16,
+   "pr": 0,
+   "rules_sha": "c80753590b",
+   "set_sha256": "ff514e10bb68a26cddaf00f1b36c54719afef2b277d0910fb14e77460f8715d5",
+   "note": "V3 for groovy and scala, rules as on main; 3 of 8 lookalikes counted."
+  },
+  {
+   "id": "safety_bypasses-hidden-2026-12-28-slice4",
+   "date": "2026-12-28",
+   "writer": "gemini-4-neon-high",
+   "kind": "hidden",
+   "found": 14,
+   "total": 16,
+   "old_found": 6,
+   "old_total": 16,
+   "pr": 0,
+   "rules_sha": "ebe615b2d7",
+   "set_sha256": "f5411c3354f88fe38e26065b967a0272a2a571102a9bd2d8395a141249461e22",
+   "note": "V4 slice 4: groovy, scala. 0 of 8 lookalikes counted (main: 1). One look, after the freeze commit; old is the same set on main. After the look the two misses (IOUtils.closeQuietly, Scala's Exception.ignoring) were added."
   }
  ],
  "cells": {

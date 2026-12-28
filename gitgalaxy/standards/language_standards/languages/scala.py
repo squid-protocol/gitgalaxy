@@ -445,7 +445,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<=[\w)\]])\.nn\b(?![ \t]*[(=]|\.[_{*])"
             r"|\bval[ \t]+(?:Some|Right|Left|Success|Failure)[ \t]*\("
             r"|@unchecked\b|@(?:annotation\.)?nowarn\b|@(?:java\.lang\.)?SuppressWarnings\b"
-            r"|\.setAccessible\s*\(\s*true\b"
+            r"|\.setAccessible\s*\(\s*true\b|\bIOUtils\.closeQuietly[ \t]*\(|\bignoring[ \t]*\([ \t]*classOf\b"
             r"|" + _JVM_UNSAFE_CALLS
         ),
         # 8. danger: High-Risk Execution. Process killers and catastrophic exit commands.

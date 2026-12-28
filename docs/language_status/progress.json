@@ -1,5 +1,5 @@
 {
- "commit": "d7daff042",
+ "commit": "1a1d1e548",
  "components": {
   "capabilities": {
    "groups": [
@@ -909,7 +909,7 @@
      "closed_caught": 1137,
      "closed_survived": 538,
      "equivalent": 6036,
-     "l5": 6,
+     "l5": 11,
      "measured": 42,
      "mutants": 84156,
      "programs": 44,
@@ -1048,7 +1048,7 @@
     "closed_caught": 2088,
     "closed_survived": 1691,
     "equivalent": 13757,
-    "l5": 14,
+    "l5": 19,
     "measured": 92,
     "mutants": 149803,
     "programs": 158,
@@ -1373,7 +1373,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T19:42:37Z",
+  "as_of": "2026-12-28T19:48:45Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1799,14 +1799,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 6,
+    "l5": 11,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 36,
-     "L5": 6
+     "L4": 31,
+     "L5": 11
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2717,14 +2717,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 14,
+   "l5": 19,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 139,
-    "L5": 14
+    "L4": 134,
+    "L5": 19
    },
    "netted": {
     "infeasible_netted": 503,

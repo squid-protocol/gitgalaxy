@@ -21615,7 +21615,7 @@
         "ReplaceReference@1367": 0,
         "ReplaceSyntaxTree@1065": 1,
         "ReportUnusedImports@2737": 2,
-        "ReportUnusedImports@2747": 4,
+        "ReportUnusedImports@2747": 3,
         "ReturnsAwaitableToVoidOrInt@2267": 1,
         "SerializePdbEmbeddedCompilationOptions@4976": 2,
         "ShouldCheckTypeForMembers@5069": 0,

@@ -113,6 +113,25 @@ mutant (#12058). Scenario keys of a CICS case, and a call's `via`:
   items: OCCURS items can turn the whole batch `port-differs`, so attack a table in its own batch (#11880, #11932).
 - `plain_entry` compares the written-back object, except on a `bounds_refused` path (#11987).
 
+## Group-typing glue (`pack_` / `unpack_`, #12394)
+
+Since #12291 every program copies its typed fields into byte storage and back (`pack_<group>()` / `unpack_<group>()`),
+and most new survivors sit in that glue. `facts` settles these classes from the port's text alone; let it run first:
+
+| Glue mutant | Settled when |
+|---|---|
+| a write in `pack_G`, or a `pack_G();` call deleted | every call of `pack_G` is followed at once by a MOVE that writes all of G (`MOVE FUNCTION CURRENT-DATE TO WS-CURDATE-DATA`) |
+| a write of a field that never changes | the field only ever holds spaces / zero and nothing but the pack helpers writes the storage (a program that builds a fresh COMMAREA) |
+| a deleted write of a carried field | the field is set only from its own bytes, and the storage changes only by pack helpers and by `pack_G(); MOVE ... TO G; unpack_G();` |
+| a `putText` made longer | the field always holds exactly its width: `putText` pads nothing, so the same bytes are written |
+| an `unpack` read made longer | nothing reads the field but `putText` into items of its own width |
+
+What is left is usually a real blind spot: scenarios that leave the fields a program carries through blank. Try
+`tests/tools/commarea_fill.py run CASE --work DIR` first: a copy of each COMMAREA-passing scenario with every unset field
+filled full width, values unlike their neighbours, attacked against the open survivors; `--apply` keeps the scenarios
+that killed. A fill the port gets wrong is a port gap found: read it, never keep it. A file record (`SEC-USER-DATA`
+packed before a READ) is not a COMMAREA value: attack it with a record or a `faults` entry.
+
 ## After a kill
 
 Do not add a scenario for a kill that needs the initial content of an item with no VALUE clause: it rests on register L3

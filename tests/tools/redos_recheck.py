@@ -8,6 +8,7 @@ in ci/recheck/, nothing vendored) for the worst-case complexity of each *changed
     python tests/tools/redos_recheck.py --base origin/main     # the patterns this branch changed
     python tests/tools/redos_recheck.py --all                  # every current pattern, report only (calibration)
     python tests/tools/redos_recheck.py --sweep                # every current pattern, fail on one the baseline lacks
+    python tests/tools/redos_recheck.py --prune-gone           # drop baseline entries no current pattern holds
 
 Patterns are collected at the merge-base and in the working tree: every compiled (or lazy) pattern held by the
 language_standards package and by changed modules, string values directly under a `rules` dict, and literal patterns of
@@ -29,6 +30,10 @@ that no longer fails (safe, advisory or gone) also fails, so the baseline only s
 it). It fails too when more than 2% of the patterns went over the time budget (a partial sweep is not a pass); it runs
 up to 4 node processes in parallel. It runs weekly from .github/workflows/redos-recheck-sweep.yml; a failure opens a
 `ci-red-main` issue through main-watch.
+
+A change run also fails when it edits or removes the last pattern holding a baseline entry (#12390): otherwise the PR
+passes and only the weekly sweep sees the stale entry. `--prune-gone` removes such entries without the analyser; it only
+ever removes. An entry that is already orphaned at the merge-base is left to the sweep, not blamed on the change.
 
 OUT OF CONTRACT, with the reason:
 - A pattern built from a parameter, a config subscript, an attribute of `self`, a function call, a name bound more than
@@ -774,13 +779,14 @@ def _git(repo: Path, *args: str) -> str:
     return proc.stdout
 
 
-def changed_patterns(repo: Path, base: str) -> tuple[list[dict], list[str]]:
+def changed_patterns(repo: Path, base: str) -> tuple[list[dict], list[str], set[str]]:
+    """(new patterns, notes, baseline keys held at the merge-base that the collected head no longer holds)."""
     merge_base = _git(repo, "merge-base", base, "HEAD").strip()
     names = _git(repo, "diff", "--name-only", "--no-renames", merge_base, "--", PACKAGE).splitlines()
     names += _git(repo, "ls-files", "--others", "--exclude-standard", "--", PACKAGE).splitlines()
     files = sorted({n for n in names if n.endswith(".py")})
     if not files:
-        return [], []
+        return [], [], set()
     with tempfile.TemporaryDirectory() as tmp:
         archive, tree = Path(tmp) / "base.tar", Path(tmp) / "tree"
         _git(repo, "archive", "--output", str(archive), merge_base, "--", PACKAGE)
@@ -789,7 +795,44 @@ def changed_patterns(repo: Path, base: str) -> tuple[list[dict], list[str]]:
         old = collect_in_subprocess(tree, files)
     new = collect_in_subprocess(repo, files)
     notes = run_time_notes(old["run_time"], new["run_time"])
-    return changed(old["patterns"], new["patterns"]), new["problems"] + notes
+    gone = _keys(old["patterns"]) - _keys(new["patterns"])
+    return changed(old["patterns"], new["patterns"]), new["problems"] + notes, gone
+
+
+def _keys(patterns: dict) -> set[str]:
+    return {baseline_key(entry) for entry in changed({}, patterns)}
+
+
+def _listed(baseline: Path) -> set[str]:
+    return set(json.loads(baseline.read_text(encoding="utf-8"))["failing"]) if baseline.exists() else set()
+
+
+def _write_listed(baseline: Path, keys: list[str]) -> None:
+    baseline.write_text(json.dumps({"failing": keys}, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+
+
+def orphaned(repo: Path, baseline: Path, gone: set[str]) -> list[str]:
+    """The listed keys among `gone` that no file holds any more: a moved or duplicated pattern keeps its entry."""
+    candidates = _listed(baseline) & gone
+    if not candidates:
+        return []
+    return sorted(candidates - {baseline_key(e) for e in every_pattern(repo)[0]})
+
+
+def prune_gone(repo: Path, baseline: Path) -> int:
+    """Remove the entries no current pattern holds. Needs no analyser and never adds one."""
+    files = sorted(_git(repo, "ls-files", "--", f"{PACKAGE}/*.py").splitlines())
+    found = collect_in_subprocess(repo, files)
+    if found["problems"]:  # an unread module's patterns would look gone
+        print("recheck: not pruned, not every pattern was read:\n" + "\n".join(found["problems"]))
+        return 1
+    listed, held = _listed(baseline), _keys(found["patterns"])
+    for key in sorted(listed - held):
+        print(f"PRUNED: {key[:200]!r}")
+    if listed - held:
+        _write_listed(baseline, sorted(listed & held))
+    print(f"recheck: {len(listed - held)} entry(ies) pruned, {len(listed & held)} kept")
+    return 0
 
 
 def every_pattern(repo: Path) -> tuple[list[dict], list[str]]:
@@ -826,10 +869,11 @@ def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict
         "--sweep", action="store_true", help="analyse every current pattern; fail on one the baseline lacks"
     )
     ap.add_argument("--write-baseline", action="store_true", help="with --sweep: rewrite the baseline from this run")
+    ap.add_argument("--prune-gone", action="store_true", help="drop baseline entries no current pattern holds; exit")
     ap.add_argument(
         "--jobs", type=int, default=0, help="node processes (default: 1, or the CPU count up to 4 with --sweep)"
     )
-    ap.add_argument("--baseline", type=Path, default=BASELINE)
+    ap.add_argument("--baseline", type=Path, help="default: the --repo copy of tests/redos_recheck_baseline.json")
     ap.add_argument("--repo", type=Path, default=REPO_ROOT)
     ap.add_argument("--dump", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--out", type=Path, help=argparse.SUPPRESS)
@@ -839,17 +883,29 @@ def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict
         args.out.write_text(json.dumps(collect(args.dump, args.files)), encoding="utf-8")
         return 0
     repo = args.repo.resolve()
+    args.baseline = args.baseline or repo / BASELINE.relative_to(REPO_ROOT)
+    if args.prune_gone:
+        return prune_gone(repo, args.baseline)
     global BUDGET_S, JOBS
     JOBS = args.jobs or (min(4, os.cpu_count() or 1) if args.sweep else 1)
     if args.sweep:
         BUDGET_S = max(BUDGET_S, SWEEP_BUDGET_S)
-    entries, problems = every_pattern(repo) if args.all or args.sweep else changed_patterns(repo, args.base)
+    gone: set[str] = set()
+    if args.all or args.sweep:
+        entries, problems = every_pattern(repo)
+    else:
+        entries, problems, gone = changed_patterns(repo, args.base)
     try:
         results = judge(entries, runner)
     except AnalyserError as exc:
         print(f"recheck: ERROR: {exc}")
         return 2
+    stale = orphaned(repo, args.baseline, gone)
     text = report(results, problems)
+    for key in stale:
+        text += f"\nBASELINE STALE (this change removed the last pattern holding it): {key[:200]!r}"
+    if stale:
+        text += "\n    lower the baseline: python tests/tools/redos_recheck.py --prune-gone, then commit it"
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
@@ -857,7 +913,7 @@ def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict
             handle.write(f"## Static ReDoS analysis of changed patterns\n\n````\n{text[:60000]}\n````\n")
     if args.sweep:
         return _sweep_verdict(results, args)
-    return 1 if not args.all and any(outcome == "fail" for outcome, _, _ in results) else 0
+    return 1 if not args.all and (stale or any(outcome == "fail" for outcome, _, _ in results)) else 0
 
 
 def _sweep_verdict(results: list[tuple[str, dict, str]], args: argparse.Namespace) -> int:
@@ -871,10 +927,10 @@ def _sweep_verdict(results: list[tuple[str, dict, str]], args: argparse.Namespac
     if args.write_baseline:
         if incomplete:
             return 1  # a baseline written from a partial sweep would list only what happened to be read
-        args.baseline.write_text(json.dumps({"failing": failing}, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+        _write_listed(args.baseline, failing)
         print(f"recheck: baseline written, {len(failing)} pattern(s)")
         return 0
-    listed = set(json.loads(args.baseline.read_text(encoding="utf-8"))["failing"]) if args.baseline.exists() else set()
+    listed = _listed(args.baseline)
     new = [f"{e['keys'][0]}: {e['source'][:200]!r}" for _, e in exact if baseline_key(e) not in listed]
     # A timeout under load answers "unknown": that is no evidence the pattern got safe, so it is not stale.
     inconclusive = {baseline_key(e) for o, e, _ in results if o in ("unknown", "over-budget")}

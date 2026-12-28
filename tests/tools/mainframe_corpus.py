@@ -42,9 +42,11 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -128,16 +130,47 @@ def fetch_targets(names: list[str]) -> list[dict[str, Any]]:
     return select(names) if names else [*select([]), *select(list(CRUCIBLE_CORPORA))]
 
 
-def _git(*args: str, cwd: Path, check: bool = True) -> str:
+def _git(*args: str, cwd: Path, check: bool = True, env: dict[str, str] | None = None) -> str:
     result = subprocess.run(  # noqa: S603 -- fixed "git" binary, argv only, no shell
         ["git", *args],  # noqa: S607
         cwd=cwd,
         capture_output=True,
         text=True,
+        env=env,
     )
     if check and result.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} failed in {cwd}:\n{result.stderr.strip()}")
     return result.stdout.strip()
+
+
+# #12360, #12361: what git says when the network or GitHub failed, not the pin. A removed repository or an unknown ref is
+# not here: those fail at once (and _fetch_pin goes to the archive).
+FETCH_TRANSIENT = re.compile(
+    r"Could not resolve host|timed out|Failed to connect|Could not connect|Connection (?:reset|refused)|"
+    r"returned error: (?:403|429|5\d\d)|RPC failed|early EOF|unexpected disconnect|expected 'packfile'|"
+    r"bad pack header|Operation too slow|SSL_|gnutls",
+    re.IGNORECASE,
+)
+FETCH_BACKOFF_S = (10, 30, 60)  # the waits between tries: four tries in all
+# git gives up on a transfer under 1000 bytes/s for 60 s; without this a stalled one waits until the job's timeout
+STALL_ENV = {"GIT_HTTP_LOW_SPEED_LIMIT": "1000", "GIT_HTTP_LOW_SPEED_TIME": "60"}
+
+
+def _git_fetch(*args: str, cwd: Path) -> None:
+    """A shallow `git fetch`, retried on a network failure. The last one carries ci_retry.sh's INFRASTRUCTURE marker, so
+    the CI shepherd reruns the job instead of calling it a code defect."""
+    for wait in (*FETCH_BACKOFF_S, None):
+        try:
+            _git("fetch", "-q", "--depth", "1", *args, cwd=cwd, env={**STALL_ENV, **os.environ})
+            return
+        except RuntimeError as exc:
+            if not FETCH_TRANSIENT.search(str(exc)):
+                raise
+            if wait is None:
+                tries = len(FETCH_BACKOFF_S) + 1
+                raise RuntimeError(f"INFRASTRUCTURE (not a code defect): {tries} tries: {exc}") from exc
+            print(f"{exc}\nretrying in {wait} s", file=sys.stderr, flush=True)
+            time.sleep(wait)
 
 
 def _crucible_checkout(corpus: dict[str, Any]) -> Path:
@@ -164,7 +197,7 @@ def _fetch_crucible(corpus: dict[str, Any]) -> Path:
     is_sha = len(ref) == 40 and set(ref) <= set("0123456789abcdef")
     # The tag is kept under its own name: _require_crucible resolves `ref^{commit}`.
     spec = ref if is_sha else f"+refs/tags/{ref}:refs/tags/{ref}"
-    _git("fetch", "-q", "--depth", "1", corpus["url"], spec, cwd=dest)
+    _git_fetch(corpus["url"], spec, cwd=dest)
     _git("checkout", "-q", "--detach", "FETCH_HEAD", cwd=dest)
     return dest
 
@@ -197,13 +230,13 @@ def _fetch_pin(corpus: dict[str, Any], dest: Path) -> None:
     """Check out the pin in `dest`: from origin, else from the archive of a removed upstream."""
     try:
         # GitHub serves any reachable commit by SHA, so no branch walk is needed.
-        _git("fetch", "-q", "--depth", "1", "origin", corpus["ref"], cwd=dest)
+        _git_fetch("origin", corpus["ref"], cwd=dest)
     except RuntimeError as gone:
         archive = ARCHIVES.get(corpus["ref"])
         if not archive:
             raise
         try:
-            _git("fetch", "-q", "--depth", "1", archive["url"], archive["commit"], cwd=dest)
+            _git_fetch(archive["url"], archive["commit"], cwd=dest)
         except RuntimeError as denied:
             raise RuntimeError(
                 f"{gone}\nand its archive {archive['url']} is private: `gh auth setup-git` with access to it\n{denied}"

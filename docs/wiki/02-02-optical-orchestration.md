@@ -47,7 +47,7 @@ flowchart LR
 
 ## Tradeoffs
 - **In-Memory Delta Scans**: Chose to rehydrate state into memory for incremental scans to maximize speed, sacrificing memory footprint for rapid re-computation of graph metrics.
-- **Timeout Guards vs Completeness**: Enforces a 60-second per-file timeout (a `SIGALRM` fuse, POSIX only) in the worker processes. This sacrifices full completeness on massive or complex files to ensure pipeline liveness and avoid ReDoS.
+- **Timeout Guards vs Completeness**: Enforces a per-file timeout of 60 seconds, or 60 seconds per MB for a larger file up to 300 (a `SIGALRM` fuse, POSIX only), in the worker processes. This sacrifices full completeness on massive or complex files to ensure pipeline liveness and avoid ReDoS.
 
 ## Limitations
 - Scaling limits based on available memory for graph aggregation phases.

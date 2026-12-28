@@ -37,6 +37,9 @@ GH_TRANSIENT = re.compile(
     r"HTTP (?:5\d\d|429)|secondary rate limit|timeout|timed out|connection (?:reset|refused)|\bEOF\b|error connecting to",
     re.IGNORECASE,
 )
+# #12363, #12364: a step that only fetches (actions/checkout, a pinned clone), not one that goes on to scan. Its failure is GitHub or the network,
+# never the code: on 2026-12-18 one github.com outage of a few minutes made four healthy jobs look flaky.
+FETCH_STEP = re.compile(r"(?:check ?out|fetch)\b(?!.*\band scan\b)", re.IGNORECASE)
 GH_BACKOFF_S = (5, 20)  # the waits between tries: three tries in all
 TIMEOUT_SLACK_S = 30  # a job cancelled this close to its cap (or over) hit timeout-minutes, not a person
 
@@ -82,7 +85,7 @@ def db2_start_cause(log: str) -> str:
 def classify(
     jobs: list[dict], timeout_minutes: dict[str, int] | None = None, logs: dict[str, str] | None = None
 ) -> str:
-    """One cause for a failed attempt: timeout | superseded | registry_pull | db2_start (or a db2_start_* sub-cause) | ratchet | artifact_missing | maven_throttled | maven_fetch | test_failure | other | none.
+    """One cause for a failed attempt: timeout | superseded | registry_pull | db2_start (or a db2_start_* sub-cause) | ratchet | artifact_missing | maven_throttled | maven_fetch | network | test_failure | other | none.
 
     `logs` maps a job name to its log text; a failed Db2 step consults it (registry_pull vs db2_start, see
     db2_start_cause), and so does a failed test step (maven_throttled vs test_failure, #9696)."""
@@ -116,6 +119,8 @@ def classify(
                 return "ratchet"
             if name.startswith("download"):
                 return "artifact_missing"  # the producing job skipped or failed (#5177 publish-history)
+            if FETCH_STEP.match(name):
+                return "network"
             if is_test:
                 if MAVEN_THROTTLED_MARKER in logs.get(job.get("name", ""), ""):
                     return "maven_throttled"  # #9696: Central's 429, an external cause a later rerun cures

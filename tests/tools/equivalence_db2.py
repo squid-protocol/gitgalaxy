@@ -409,6 +409,24 @@ def run_args(volume: str | None = None) -> list[str]:
 READY_POLLS = 120  # x 10 s; det-sweep.yml's wait for the first database must allow at least this long (#5602)
 
 
+PORT_WAITS = 12  # x 10 s for another process to give PORT back
+PORT_TAKEN = re.compile(r"address already in use|port is already allocated", re.IGNORECASE)
+
+
+def _run_container() -> None:
+    """`docker run` of the pinned image. PORT is in Linux's ephemeral range, so another test's outgoing connection or
+    random-port server can hold it for a while (#12360): wait for it, then try again."""
+    for left in range(PORT_WAITS, -1, -1):
+        try:
+            _docker("run", "-d", *run_args(), run_ref())
+            return
+        except RuntimeError as exc:
+            if not left or not PORT_TAKEN.search(str(exc)):
+                raise
+            _docker("rm", "-f", CONTAINER, check=False)  # a run that could not bind leaves its created container
+            time.sleep(10)
+
+
 def _start_container(*, replace: bool = False) -> None:
     """Start the Db2 container under the start lock; `replace` removes a stuck one first (#5602)."""
     import fcntl
@@ -429,7 +447,7 @@ def _start_container(*, replace: bool = False) -> None:
             _docker("start", CONTAINER)
         elif state != "true":
             pull_image()
-            _docker("run", "-d", *run_args(), run_ref())
+            _run_container()
 
 
 def _await_ready() -> bool:

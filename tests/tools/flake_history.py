@@ -53,6 +53,9 @@ MIN_RATE = 0.8
 # repeatable test failure earned a rerun on every push for four days (PR #8169, seven reruns, each failed again).
 MIN_REAL = 2
 REAL_RATE = 0.5
+# Causes with nothing to clean up in the job: a rerun still helps (it stays learned flaky), but file_issues opens an issue
+# only for a job with MIN_RESCUES rescues from other causes (#12363, #12364: one GitHub outage opened both).
+EXTERNAL_CAUSES = ("network",)
 ISSUE_TITLE = "Flaky CI job: {name}"
 
 
@@ -175,6 +178,7 @@ def tally(cache: dict[str, Any]) -> list[dict[str, Any]]:
         real = sorted(why for why, (ok, again) in by_cause.items() if again >= MIN_REAL and ok / (ok + again) < REAL_RATE)
         rows.append({"job": name, "passed_on_rerun": passed, "failed_again": failed, "rerun_pass_rate": round(rate, 2),
                      "learned_flaky": passed >= MIN_RESCUES and rate >= MIN_RATE,
+                     "external_rescues": sum(by_cause.get(why, (0, 0))[0] for why in EXTERNAL_CAUSES),
                      "causes": dict(sorted(causes.items(), key=lambda kv: -kv[1])),
                      "real_causes": real})  # fmt: skip
     return sorted(rows, key=lambda r: (-r["passed_on_rerun"], -r["failed_again"], r["job"]))
@@ -195,10 +199,11 @@ def learned(cache: dict[str, Any]) -> Learned:
 
 
 def file_issues(rows: list[dict[str, Any]], run: Any = subprocess.run) -> list[str]:
-    """One open issue per learned-flaky job; a job that already has an open issue (same title) gets none."""
+    """One open issue per learned-flaky job; a job that already has an open issue (same title) gets none, and so does one
+    whose reruns only rode out the network (EXTERNAL_CAUSES)."""
     out = []
     for r in rows:
-        if not r["learned_flaky"]:
+        if not r["learned_flaky"] or r["passed_on_rerun"] - r.get("external_rescues", 0) < MIN_RESCUES:
             continue
         title = ISSUE_TITLE.format(name=r["job"])
         found = run(["gh", "issue", "list", "-R", REPO_SLUG, "--state", "open", "--search", f'"{title}" in:title',

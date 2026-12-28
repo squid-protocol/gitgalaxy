@@ -100,6 +100,27 @@ def test_file_issues_skips_a_job_that_already_has_an_open_issue():
     assert [c[c.index("--title") + 1] for c in created] == ["Flaky CI job: det"]
 
 
+def test_reruns_that_only_rode_out_the_network_open_no_issue():  # #12363, #12364
+    created = []
+
+    def run(argv, **kw):
+        if argv[:3] == ["gh", "issue", "create"]:
+            created.append(argv[argv.index("--title") + 1])
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    days = {
+        "2026-12-18": {
+            "tested-tree": [2, 0, {"network": 2}, {"network": [2, 0]}],  # one outage
+            "compile": [2, 0, {"network": 1, "other": 1}, {"network": [1, 0], "other": [1, 0]}],
+            "e2e": [3, 0, {"network": 1, "other": 2}, {"network": [1, 0], "other": [2, 0]}],
+        }
+    }
+    rows = fh.tally({"days": days})
+    assert all(r["learned_flaky"] for r in rows), "the shepherd still reruns each of them"
+    fh.file_issues(rows, run)
+    assert created == ["Flaky CI job: e2e"]
+
+
 def test_default_cache_follows_ci_shepherd_state_and_needs_no_squid_bot(monkeypatch, tmp_path):
     monkeypatch.setenv("CI_SHEPHERD_STATE", str(tmp_path / "ci_shepherd.json"))
     assert fh.default_cache() == tmp_path / "flake_history.json"

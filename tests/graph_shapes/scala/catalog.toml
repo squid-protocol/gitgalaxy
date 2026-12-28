@@ -364,3 +364,95 @@ expect = []
 [case.files]
 "app/Main.scala" = "package app\nimport util.limit\nclass Main\n"
 "src/Stuff.scala" = "package util\n\nprivate val limit = 3\n"
+
+[[case]]
+id = "CALL-SCA-018"
+kind = "call"
+title = "a parameter's declared class picks the method"
+shape = "call:selector+in-method"
+decoy = "name"
+status = "supported"
+expect = ["S.scala:add -> Repo.scala:save"]
+[case.files]
+"Repo.scala" = "class Repo {\n  def save(): Unit = {}\n}\n"
+"Other.scala" = "class Other {\n  def save(): Unit = {}\n}\n"
+"S.scala" = "class S {\n  def add(d: Repo): Unit = d.save()\n}\n"
+
+[[case]]
+id = "CALL-SCA-019"
+kind = "call"
+title = "a constructor parameter's field chain through a companion and case class"
+shape = "call:selector+in-method"
+decoy = "name"
+status = "supported"
+expect = ["S.scala:add -> Repo.scala:save"]
+[case.files]
+"Repo.scala" = "class Repo {\n  def save(): Unit = {}\n}\n"
+"Other.scala" = "class Other {\n  def save(): Unit = {}\n}\n"
+"S.scala" = "class S(db: Db) {\n  def add(): Unit = this.db.users.save()\n}\n"
+"Db.scala" = "object Db {\n  val max: Int = 1\n}\ncase class Db(users: Repo)\n"
+
+[[case]]
+id = "CALL-SCA-020"
+kind = "call"
+title = "a local made with new types the receiver"
+shape = "call:selector+in-method"
+decoy = "name"
+status = "supported"
+expect = ["S.scala:add -> Repo.scala:Repo", "S.scala:add -> Repo.scala:save"]
+[case.files]
+"Repo.scala" = "class Repo {\n  def save(): Unit = {}\n}\n"
+"Other.scala" = "class Other {\n  def save(): Unit = {}\n}\n"
+"S.scala" = "class S {\n  def add(): Unit = {\n    val r = new Repo()\n    r.save()\n  }\n}\n"
+
+[[case]]
+id = "CALL-SCA-021"
+kind = "call"
+title = "a by-name parameter is its result class"
+shape = "call:selector+in-method"
+decoy = "name"
+status = "supported"
+expect = ["S.scala:add -> Repo.scala:save"]
+[case.files]
+"Repo.scala" = "class Repo {\n  def save(): Unit = {}\n}\n"
+"Other.scala" = "class Other {\n  def save(): Unit = {}\n}\n"
+"S.scala" = "class S {\n  def add(r: => Repo): Unit = r.save()\n}\n"
+
+[[case]]
+id = "CALL-SCA-022"
+kind = "call"
+title = "a receiver of a library class draws no edge"
+shape = "call:selector+in-method"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Repo.scala" = "class Repo {\n  def save(): Unit = {}\n}\n"
+"Other.scala" = "class Other {\n  def save(): Unit = {}\n}\n"
+"S.scala" = "class S {\n  def add(sb: StringBuilder): Unit = sb.save()\n}\n"
+
+[[case]]
+id = "CALL-SCA-023"
+kind = "call"
+title = "a field of a library class draws no edge"
+shape = "call:selector+in-method"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Repo.scala" = "class Repo {\n  def save(): Unit = {}\n}\n"
+"Other.scala" = "class Other {\n  def save(): Unit = {}\n}\n"
+"S.scala" = "class S(out: StringBuilder) {\n  def add(): Unit = this.out.save()\n}\n"
+
+[[case]]
+id = "CALL-SCA-024"
+kind = "call"
+title = "an implicit class method on a library receiver"
+shape = "call:selector+in-method"
+decoy = "name"
+status = "supported"
+expect = ["S.scala:add -> Text.scala:shout"]
+[case.files]
+"Text.scala" = "object Text {\n  implicit class Loud(val s: String) {\n    def shout(): Unit = {}\n  }\n}\n"
+"Other.scala" = "class Other {\n  def shout(): Unit = {}\n}\n"
+"S.scala" = "import Text._\nclass S {\n  def add(s: String): Unit = s.shout()\n}\n"

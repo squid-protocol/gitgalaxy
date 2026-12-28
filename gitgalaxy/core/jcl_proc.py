@@ -248,6 +248,10 @@ def _step_dds(stmts: list[tuple[int, str, str, str]]):
                 if "." in ddname:
                     raise JclProcRefused(f"{name}: a backward reference procstep.procstep.ddname is invalid (rule 5)")
                 target["dd_over"].append((pstep.upper(), ddname.upper(), keyed))
+            elif ddname and target["proc"]:
+                # #10086: no procstepname on a call: the step the previous override named, else (None) the first
+                last = target["dd_over"][-1][0] if target["dd_over"] else None
+                target["dd_over"].append((last, ddname.upper(), keyed))
             else:
                 target["dd"].append((ddname.upper(), keyed))
     return steps
@@ -296,7 +300,9 @@ def _expand_call(
                 raise JclProcRefused(f"SET {k} inside a procedure with a symbol in its value is not answered")
     proc_steps = _step_dds(body)
     by_name = {ps["name"].upper(): ps for ps in proc_steps}
-    for pstep, ddn, _dk in call["dd_over"]:
+    first = proc_steps[0]["name"].upper() if proc_steps else ""
+    dd_over = [(pstep or first, ddn, dk) for pstep, ddn, dk in call["dd_over"]]
+    for pstep, ddn, _dk in dd_over:
         if pstep not in by_name or by_name[pstep]["proc"]:
             raise JclProcRefused(
                 f"{pstep}.{ddn} modifies a step that is absent from the procedure or itself calls one (rule 3)"
@@ -332,7 +338,7 @@ def _expand_call(
         dds: dict[str, str | None] = {}
         for ddn, dk in ps["dd"]:
             dds[ddn] = _dd_dsn(dk, values)
-        for pstep, ddn, dk in call["dd_over"]:
+        for pstep, ddn, dk in dd_over:
             if pstep != ps["name"].upper():
                 continue
             if "DUMMY" in dk:  # DUMMY / DSN=NULLFILE on an override nullifies everything but DCB, the DSN included
@@ -469,6 +475,8 @@ def _merge_override(
     if r["kind"] == "SYSOUT":
         if target is not None and target.get("generation") is not None:
             out[at] = dict(target, sysout_over=True)  # type: ignore[index]
+        elif target is not None:
+            del out[at]  # type: ignore[arg-type]  # #10086: SYSOUT replaces the data set (exclusive with DSN)
         return True
     if r["kind"] == "DUMMY":
         if target is not None:
@@ -517,6 +525,10 @@ def expand_flow_rows(
     out: list[dict[str, Any]] = []
     call_steps: dict[str, dict[str, Any]] = {}  # the latest call's procedure steps by name: its DD overrides follow it
     calls_of: dict[str, int] = {}
+    # #10086: the calling step's name, and the procedure step an override without a procstepname goes to (JCL
+    # Reference, "Adding an OUTPUT JCL or DD statement": the one the previous statement named, else the first)
+    caller: str | None = None
+    over_step = ""
     for r in rows:
         if r["kind"] == "STEP" and not r["in_proc"] and r["proc"]:
             calls_of[r["proc"]] = calls_of.get(r["proc"], 0) + 1
@@ -526,6 +538,13 @@ def expand_flow_rows(
         if r["kind"] != "STEP" or r["in_proc"]:
             if r["kind"] == "STEP":
                 continue
+            if not r["in_proc"] and call_steps:
+                if r["step_name"] in call_steps:
+                    over_step = r["step_name"]
+                elif (
+                    r["step_name"] == caller and r.get("dd_name") and r["kind"] in ("DD", "DD_DISP", "DUMMY", "SYSOUT")
+                ):
+                    r = dict(r, step_name=over_step)
             if not r["in_proc"] and r["step_name"] in call_steps and _merge_override(r, call_steps, out, calls_of):
                 continue
             if r["kind"] != "DD_DISP":
@@ -535,12 +554,13 @@ def expand_flow_rows(
             call_steps = {}
             out.append(r)
             continue
-        call = r["step_name"]
+        call = caller = r["step_name"]
         if not call:  # an unnamed EXEC: each such call needs its own qualifier, one no JCL name can spell (digit first)
             unnamed += 1
             call = f"{unnamed}UNNAMED"
         steps = _flat_steps(r["proc"], procs, out, job, text, libraries, 1)
         call_steps = {ps["step_name"]: ps for ps in steps}
+        over_step = steps[0]["step_name"] if steps else ""
         over = {o["step"]: o["cond"] for o in r.get("cond_overrides", [])}
         if (over or r.get("cond")) and any(ps["proc"] for ps in procs[r["proc"]]):
             raise JclProcRefused(

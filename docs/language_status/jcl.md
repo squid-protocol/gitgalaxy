@@ -296,6 +296,8 @@ do. The cross-language page is [cics_mainframe_facts.md](cics_mainframe_facts.md
 | CSD definitions run through DFHCSDUP in-stream | the csd reader (#3356) | cross_verified: every deck, in full (#3575) |
 | in-stream utility control decks (`DD *` / `DD DATA`): SYSIN (DFSORT, IDCAMS, DSNUTILB, ADRDSSU, IEBIMAGE), SYMNAMES, SORTCNTL, DFSPARM, TOOLIN and `xxxxCNTL` (ICETOOL), SYSTSIN (IKJEFT01 DSN / BIND; the scorer joins its `+` and `-` continuations), STDPARM / STDIN / STDENV (BPXBATCH) as INSTREAM job-flow rows | `core/job_flow.py` (#4268, #7065) | scored by the estate-crucible `jcl_utility_cards` channel; a DD statement whose operands continue on `//` lines (`DD *,` then `// DLM=ZZ`) is read with the continuation joined, and its row's `line` is the statement's last line; data decks (SYSUT1, SORTIN) are not kept |
 
+A DD after a procedure call that names no procedure step belongs to the step the previous DD statement named, else to the procedure's first step ([z/OS JCL Reference, "Adding an OUTPUT JCL or DD statement"](https://www.ibm.com/docs/en/SSLTBW_2.5.0/com.ibm.zos.v2r5.ieab600/iea3b6_Adding_an_OUTPUT_JCL_or_DD_statement.htm), #10086); a `DUMMY` or `SYSOUT=` override written that way replaces the procedure's data set.
+
 What JCL cannot tell you:
 - **Cross-job order** lives in the scheduler (CA-7, Control-M, TWS), not in JCL. The completeness
   report asks for a scheduler export whenever a repository has more than one job.

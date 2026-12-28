@@ -59,6 +59,7 @@ ACCEPTED = {
     "BLANKEND": (_job(sysut1="*\nONE\n\n/*"), ["ONE", ""]),
     "COL80": (_job(sysut1=f"*\n{LONG}\n/*"), [LONG]),
     "MOD": (_job(sysut2="DSN=T.CARDS.PS,DISP=MOD"), ["ONE", "  TWO"]),
+    "BLOCKED": (_job(sysut1="*,DCB=BLKSIZE=80\nA\n/*"), ["A"]),
 }
 REFUSED = {
     "COL81": (_job(sysut1=f"*\n{LONG}Y\n/*"), "column 80"),
@@ -71,7 +72,7 @@ REFUSED = {
     "MEMBER": (_job(sysut2="DSN=T.LIB(MEM),DISP=SHR"), "not one plain named data set"),
     "TEMP": (_job(sysut2="DSN=&&T,DISP=(NEW,PASS)"), "not one plain named data set"),
     "CONCAT": (_job(sysut1="*\nA\n/*\n//  DD DSN=T.MORE,DISP=SHR"), "concatenates"),
-    "SYMBOLS": (_job(sysut1="*,SYMBOLS=JCLONLY\nA\n/*"), "SYSUT1 is not a dataset"),
+    "SYMBOLS": (_job(sysut1="*,SYMBOLS=JCLONLY\n&A\n/*"), "SYSUT1 is not a dataset"),
     "NOUT1": (_job(sysut1="UNIT=SYSDA", sysut2="SYSOUT=*"), "SYSUT1 is not a dataset"),
 }
 

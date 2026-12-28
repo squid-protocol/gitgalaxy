@@ -9,12 +9,12 @@
       "Reach through an 'ambiguous' call site (call_resolver.py vocabulary: unseen, nearest, tie, receiver, overload) is unknown, not absent. Yield-free regions containing ambiguous call sites are flagged as 'ambiguous' rather than clean."
     ],
     "Counts": {
-      "ambiguous_call_sites_total": 11969,
+      "ambiguous_call_sites_total": 11867,
       "critical_section_hazard_count": 10,
-      "in_critical_section_functions": 286,
-      "in_critical_section_scoped": 68,
+      "in_critical_section_functions": 284,
+      "in_critical_section_scoped": 66,
       "in_critical_section_unresolved_only": 218,
-      "interruptible_functions": 13563,
+      "interruptible_functions": 13561,
       "lock_holder_functions": 167,
       "lock_holders_by_confidence": {
         "non_acquiring_excluded": 533,
@@ -32,10 +32,10 @@
       "surrender_site_functions": 4800,
       "total_functions": 61767,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 6954,
-      "yield_free_clean_regions": 29595,
-      "yield_free_functions": 48204,
-      "yield_free_region_count": 36549
+      "yield_free_ambiguous_regions": 6932,
+      "yield_free_clean_regions": 29623,
+      "yield_free_functions": 48206,
+      "yield_free_region_count": 36555
     },
     "Critical-Section Hazards": [
       {
@@ -777,7 +777,7 @@
         "reach_count": 42
       },
       {
-        "ambiguous_call_sites": 19,
+        "ambiguous_call_sites": 9,
         "anchor_site": {
           "name": "Read",
           "path": "go/core/server.go",
@@ -789,16 +789,16 @@
         "reach_count": 41
       },
       {
-        "ambiguous_call_sites": 21,
+        "ambiguous_call_sites": 7,
         "anchor_site": {
           "name": "writeHeader",
           "path": "go/core/server.go",
           "start_line": 1283
         },
         "confidence": "unresolved",
-        "max_depth": 8,
+        "max_depth": 6,
         "mechanism": "unresolved_acquire",
-        "reach_count": 41
+        "reach_count": 37
       },
       {
         "ambiguous_call_sites": 22,
@@ -849,7 +849,7 @@
         "reach_count": 20
       },
       {
-        "ambiguous_call_sites": 14,
+        "ambiguous_call_sites": 4,
         "anchor_site": {
           "name": "Relist",
           "path": "go/kubernetes/generic.go",
@@ -921,30 +921,6 @@
         "reach_count": 11
       },
       {
-        "ambiguous_call_sites": 19,
-        "anchor_site": {
-          "name": "syncProxyRules",
-          "path": "go/kubernetes/proxier.go",
-          "start_line": 674
-        },
-        "confidence": "scoped",
-        "max_depth": 2,
-        "mechanism": "defer_unlock",
-        "reach_count": 10
-      },
-      {
-        "ambiguous_call_sites": 8,
-        "anchor_site": {
-          "name": "Hijack",
-          "path": "go/core/server.go",
-          "start_line": 2226
-        },
-        "confidence": "scoped",
-        "max_depth": 3,
-        "mechanism": "defer_unlock",
-        "reach_count": 9
-      },
-      {
         "ambiguous_call_sites": 17,
         "anchor_site": {
           "name": "trackZir",
@@ -955,6 +931,30 @@
         "max_depth": 3,
         "mechanism": "unresolved_acquire",
         "reach_count": 9
+      },
+      {
+        "ambiguous_call_sites": 12,
+        "anchor_site": {
+          "name": "syncProxyRules",
+          "path": "go/kubernetes/proxier.go",
+          "start_line": 674
+        },
+        "confidence": "scoped",
+        "max_depth": 2,
+        "mechanism": "defer_unlock",
+        "reach_count": 9
+      },
+      {
+        "ambiguous_call_sites": 4,
+        "anchor_site": {
+          "name": "Hijack",
+          "path": "go/core/server.go",
+          "start_line": 2226
+        },
+        "confidence": "scoped",
+        "max_depth": 3,
+        "mechanism": "defer_unlock",
+        "reach_count": 8
       },
       {
         "ambiguous_call_sites": 9,
@@ -993,7 +993,7 @@
         "reach_count": 6
       },
       {
-        "ambiguous_call_sites": 6,
+        "ambiguous_call_sites": 0,
         "anchor_site": {
           "name": "Read",
           "path": "go/core/server.go",

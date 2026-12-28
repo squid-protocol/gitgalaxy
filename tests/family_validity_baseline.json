@@ -19174,7 +19174,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ref x",
+    "keyword": "CArray.start",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

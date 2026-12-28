@@ -269,13 +269,21 @@ class RegexFuseTimeout(BaseException):
     """
 
 
+# #12020: the per-file limit stops a runaway regex, whose time has no bound; honest work grows with the file. Measured on
+# the language-crucible (4,257 files): large files cost 5-15 s per MB on a fast core, about 2.5x that on a slow CI runner,
+# so a flat 60 s dropped TypeScript's 3.15 MB checker.ts at random. A file up to 1 MB keeps the 60 s.
 FILE_FUSE_S = 60
+FILE_FUSE_S_PER_MB = 60
+FILE_FUSE_MAX_S = 300  # what one runaway file can cost, however large it is
 
 
-def file_fuse_seconds() -> int:
-    """Seconds one file may take before the failsafe drops it: 60, or a positive whole GITGALAXY_FILE_FUSE_S (#12359)."""
+def file_fuse_seconds(size_bytes: int = 0) -> int:
+    """Seconds one file of `size_bytes` may take before the failsafe drops it. A positive whole GITGALAXY_FILE_FUSE_S
+    replaces the size-based limit (#12359)."""
     raw = os.environ.get("GITGALAXY_FILE_FUSE_S", "")
-    return int(raw) if raw.isascii() and raw.isdigit() and int(raw) > 0 else FILE_FUSE_S
+    if raw.isascii() and raw.isdigit() and int(raw) > 0:
+        return int(raw)
+    return min(FILE_FUSE_MAX_S, max(FILE_FUSE_S, round(size_bytes / 1_000_000 * FILE_FUSE_S_PER_MB)))
 
 
 def execution_timeout_failsafe(_signum, _frame):
@@ -1913,10 +1921,11 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
 
         # Check if the operating system is not Windows
         is_posix = sys.platform != "win32"
+        fuse_s = file_fuse_seconds(filter_res.get("size_bytes", 0))
 
         if is_posix:
             signal.signal(signal.SIGALRM, execution_timeout_failsafe)
-            signal.alarm(file_fuse_seconds())  # the fuse for POSIX systems
+            signal.alarm(fuse_s)  # the fuse for POSIX systems
 
         try:
             # Phase 3: Linguistic Detector
@@ -2503,9 +2512,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 logic_data["regex_telemetry"][f"{lang_id}::Worker_Popularity_Tokens"] = t_end - t_token
 
         except (TimeoutError, RegexFuseTimeout):
-            logger.warning(
-                f"TIMEOUT FAILSAFE: '{rel_path}' exceeded {file_fuse_seconds()}s. Relegating to Unparsable Artifacts."
-            )
+            logger.warning(f"TIMEOUT FAILSAFE: '{rel_path}' exceeded {fuse_s}s. Relegating to Unparsable Artifacts.")
             observation["status"] = "parser_bypass"
             observation["reason"] = "Unparsable (Structural Saturation / Global Regex Timeout)"
             observation["size_bytes"] = filter_res.get("size_bytes", 0)

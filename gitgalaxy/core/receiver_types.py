@@ -1506,20 +1506,23 @@ def _member_text(code: str) -> str:
 # #11127: Swift. A type is one bare capitalised name, optionally `?` / `!`; `[T]`, `A.B`, `(..) -> T` type nothing.
 _SW_TYPE = r"(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?[?!]{0,2}(?![\w.])"
 # `let` / `var` name, then `: T` or `= T(..)` / `= T.init(..)` as the whole initializer
-_SW_BOUND = re.compile(r"\b(?:let|var)[ \t]++(?P<n>[a-z_]\w{0,127})[ \t]*+(?P<rest>[:=])?")
-_SW_ANNOTATED = re.compile(r"[ \t\r\n]*+" + _SW_TYPE + r"(?![ \t]*+(?:&|->))")
-_SW_BUILT = re.compile(r"[ \t\r\n]*+(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?(?:\.init)?\(")
+_SW_BOUND = re.compile(r"\b(?:let|var)[ \t]{1,40}+(?P<n>[a-z_]\w{0,127})[ \t]{0,40}+(?P<rest>[:=])?")
+_SW_ANNOTATED = re.compile(r"[ \t\r\n]{0,80}+" + _SW_TYPE + r"(?![ \t]{0,40}+(?:&|->))")
+_SW_BUILT = re.compile(r"[ \t\r\n]{0,80}+(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?(?:\.init)?\(")
 # `if let h`, `guard let h = self.h`: the unwrapped name keeps the type it had
-_SW_UNWRAP = re.compile(r"[ \t]*+(?:self\.)?(?P<src>\w{1,128})[ \t]*+(?=,|\{|else\b|$)", re.M)
+_SW_UNWRAP = re.compile(r"[ \t]{0,40}+(?:self\.)?(?P<src>\w{1,128})[ \t]{0,40}+(?=,|\{|else\b|$)", re.M)
 # a parameter: `name: T`, `label name: inout T`, `_ name: @escaping T`
 _SW_PARAM = re.compile(
-    r"[(,][ \t\r\n]*+(?:\w{1,128}[ \t\r\n]++)?(?P<n>[a-z_]\w{0,127})[ \t]*+:[ \t\r\n]*+"
-    r"(?:(?:inout|borrowing|consuming|sending|any|some|@\w{1,40})[ \t]++){0,3}"
+    r"[(,][ \t\r\n]{0,80}+(?:\w{1,128}[ \t\r\n]{1,80}+)?(?P<n>[a-z_]\w{0,127})[ \t]{0,40}+:[ \t\r\n]{0,80}+"
+    r"(?:(?:inout|borrowing|consuming|sending|any|some|@\w{1,40})[ \t]{1,40}+){0,3}"
 )
 # names bound with no type to read: closure parameters, `for x in`, a pattern's `let x`
-_SW_UNTYPED = re.compile(
-    r"\{[ \t]*+(?:\[[^\]\n]{0,120}\][ \t]*+)?\(?(?P<c>[a-z_]\w{0,63}(?:[ \t]*+,[ \t]*+[a-z_]\w{0,63}){0,6})\)?[ \t]++in\b"
-    r"|\bfor[ \t]++(?P<f>[a-z_]\w{0,127})[ \t]++in\b"
+_SW_UNTYPED = (
+    re.compile(
+        r"\{[ \t]{0,40}+(?:\[[^\]\n]{0,120}+\][ \t]{0,40}+)?+\(?+"
+        r"(?P<n>(?:[a-z_]\w{0,63}+[ \t]{0,4}+,[ \t]{0,4}+){0,6}+[a-z_]\w{0,63}+)\)?+[ \t]{1,4}+in\b"
+    ),
+    re.compile(r"\bfor[ \t]{1,4}+(?P<n>[a-z_]\w{0,127}+)[ \t]{1,4}+in\b"),
 )
 
 
@@ -1556,9 +1559,10 @@ def swift_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
         value = _swift_value(text, m)
         if value is not None:
             _note(found, m.group("n"), value)
-    for m in _SW_UNTYPED.finditer(text):
-        for n in (m.group("c") or m.group("f")).split(","):
-            _note(found, n.strip(), "")
+    for pattern in _SW_UNTYPED:
+        for m in pattern.finditer(text):
+            for n in m.group("n").split(","):
+                _note(found, n.strip(), "")
     return {r: found[r] or "" for r in receivers if r in found}
 
 

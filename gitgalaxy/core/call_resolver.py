@@ -4534,8 +4534,8 @@ def resolve_calls(
                         if not receiver_types.get(fname):
                             receiver_types[fname] = ftype
             if lang == "swift" and lineage:
-                quals = (q for qs in qualifier_map.values() for q in qs if q)
-                receiver_types = _swift_self_fields(swift_fields, receiver_types, quals, lineage)
+                written = (q for qs in qualifier_map.values() for q in qs if q)
+                receiver_types = _swift_self_fields(swift_fields, receiver_types, written, lineage)
             if lang == "cpp" and class_alias_targets:
                 receiver_types = {q: class_alias_targets.get(str(c), c) if c else c for q, c in receiver_types.items()}
             if lang in ("python", "embedded_python"):

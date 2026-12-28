@@ -45,6 +45,78 @@
    ]
   },
   {
+   "id": "2cd965cc2e",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"IA==\"));",
+   "after": "\"XA==\"));",
+   "verdict": "equivalent",
+   "reason": "The one-byte image of a PCB mask changes from a space to a backslash. Both PCB masks are LINKAGE items that IMS supplies, the PROCEDURE DIVISION never references a byte of either, and DL/I status is read from DIBSTAT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "e40780e2c3",
+   "op": "CON",
+   "line": 92,
+   "before": "private final Field f41_PENDING_AUTH_SUMMARY = Field.group(s_PENDING_AUTH_SUMMARY, 0, 100);",
+   "after": "private final Field f41_PENDING_AUTH_SUMMARY = Field.group(s_PENDING_AUTH_SUMMARY, 0, 101);",
+   "verdict": "equivalent",
+   "reason": "PENDING-AUTH-SUMMARY is declared 101 bytes, not 100. GN moves only the 100-byte PAUTSUM0 segment into it, so the added byte is never written from the database; DLET on PAUTSUM0 takes only the 6-byte key PA-ACCT-ID at offset 0 from the I/O area, and the program issues no REPL or ISRT, so nothing reads it.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "8b4d5ba89b",
+   "op": "CON",
+   "line": 94,
+   "before": "private final Field f52_PA_APPROVED_AUTH_AMT = Field.packed(s_PENDING_AUTH_SUMMARY, 54, 11, 2, true);",
+   "after": "private final Field f52_PA_APPROVED_AUTH_AMT = Field.packed(s_PENDING_AUTH_SUMMARY, 54, 12, 2, true);",
+   "verdict": "equivalent",
+   "reason": "PA-APPROVED-AUTH-AMT is widened from 6 to 7 packed bytes, which reaches the first byte of PA-DECLINED-AUTH-AMT. Both amounts are only reduced in 4000-CHECK-IF-EXPIRED and never tested or displayed; DLET on PAUTSUM0 takes only the 6-byte key PA-ACCT-ID at offset 0 from the I/O area, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "b8b36bec97",
+   "op": "CON",
+   "line": 99,
+   "before": "private final Field f70_PA_TRANSACTION_AMT = Field.packed(s_PENDING_AUTH_DETAILS, 74, 12, 2, true);",
+   "after": "private final Field f70_PA_TRANSACTION_AMT = Field.packed(s_PENDING_AUTH_DETAILS, 75, 12, 2, true);",
+   "verdict": "equivalent",
+   "reason": "PA-TRANSACTION-AMT is read one byte late. Its only reader is the SUBTRACT into PA-DECLINED-AUTH-AMT, a summary total the program never tests, displays or writes back: DLET on PAUTSUM0 takes only the 6-byte key PA-ACCT-ID at offset 0 from the I/O area, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
    "id": "7e4ab2653b",
    "op": "CON",
    "line": 104,
@@ -236,6 +308,42 @@
    ]
   },
   {
+   "id": "8b05be9dda",
+   "op": "CON",
+   "line": 176,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), f44_PA_AUTH_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 2, false), f44_PA_AUTH_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-STATUS is written two bytes wide, blanking the first byte of PA-ACCOUNT-STATUS(1). The program never references PA-ACCOUNT-STATUS; DLET on PAUTSUM0 takes only the 6-byte key PA-ACCT-ID at offset 0 from the I/O area, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "d25511ac37",
+   "op": "DEL",
+   "line": 178,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f51_PA_DECLINED_AUTH_CNT);",
+   "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f51_PA_DECLINED_AUTH_CNT); */",
+   "verdict": "equivalent",
+   "reason": "PA-DECLINED-AUTH-CNT is no longer flushed into the summary bytes. The program never tests or displays that count (6000-DELETE-AUTH-SUMMARY is guarded by PA-APPROVED-AUTH-CNT twice), and DLET on PAUTSUM0 takes only the 6-byte key PA-ACCT-ID at offset 0 from the I/O area, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
    "id": "2c7b71d7a0",
    "op": "LIT",
    "line": 180,
@@ -253,6 +361,42 @@
     "freq-one-one",
     "freq-seven-two",
     "freq-three-three"
+   ]
+  },
+  {
+   "id": "720ac2723c",
+   "op": "CON",
+   "line": 184,
+   "before": "f44_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 1, false), CS);",
+   "after": "f44_PA_AUTH_STATUS = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_SUMMARY, 15, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-STATUS is read two bytes wide. The program never tests or displays it, and its only use is being written back into its one byte at offset 15, which keeps the first character.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "4ffa18a4c7",
+   "op": "CON",
+   "line": 186,
+   "before": "f51_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), CS).longValue();",
+   "after": "f51_PA_DECLINED_AUTH_CNT = Cobol.num(Field.binary(s_PENDING_AUTH_SUMMARY, 53, 4, 0, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "PA-DECLINED-AUTH-CNT is read from offset 53, so it holds a wrong number. The only statement that uses it is SUBTRACT 1 FROM it; the summary IF tests PA-APPROVED-AUTH-CNT twice and no DISPLAY names it.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
    ]
   },
   {
@@ -276,6 +420,294 @@
    ]
   },
   {
+   "id": "27f08aec42",
+   "op": "DEL",
+   "line": 193,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), f61_PA_CARD_NUM, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), f61_PA_CARD_NUM, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-CARD-NUM is not flushed; the bytes at offset 20 already hold the value it was read from, or are replaced by the next GNP. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "d94afc52ce",
+   "op": "DEL",
+   "line": 194,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), f62_PA_AUTH_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), f62_PA_AUTH_TYPE, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-TYPE is not flushed into offset 36; the program only ever moves it from those bytes and back. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "83eee924d7",
+   "op": "CON",
+   "line": 195,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f63_PA_CARD_EXPIRY_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 41, 4, false), f63_PA_CARD_EXPIRY_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-CARD-EXPIRY-DATE is written at offset 41, spilling one byte into PA-MESSAGE-TYPE, which no statement of the program names; expiry is judged from PA-AUTH-DATE-9C, not from this card date. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "97f51cd2cd",
+   "op": "DEL",
+   "line": 200,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 4, false), f68_PA_AUTH_RESP_REASON, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 4, false), f68_PA_AUTH_RESP_REASON, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-RESP-REASON is not flushed into offset 64; the reason code is never tested, unlike PA-AUTH-RESP-CODE at 62 which this leaves alone. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "bf656c11de",
+   "op": "CON",
+   "line": 201,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), f72_PA_MERCHANT_CATAGORY_CODE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 5, false), f72_PA_MERCHANT_CATAGORY_CODE, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-CATAGORY-CODE is written five bytes wide, spaces reaching PA-ACQR-COUNTRY-CODE at 92; neither field is named in the PROCEDURE DIVISION. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "8245b0c55a",
+   "op": "DEL",
+   "line": 203,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), f75_PA_MERCHANT_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), f75_PA_MERCHANT_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-ID is not flushed into offset 97; the merchant is never looked at by the purge. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "898c7cc2cf",
+   "op": "DEL",
+   "line": 204,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), f76_PA_MERCHANT_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), f76_PA_MERCHANT_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-NAME is not flushed into offset 112; no DISPLAY or condition names it. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "6af19c09bd",
+   "op": "DEL",
+   "line": 205,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 13, false), f77_PA_MERCHANT_CITY, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 13, false), f77_PA_MERCHANT_CITY, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-CITY is not flushed into offset 134; the program neither prints nor compares a city. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "21f02ce421",
+   "op": "CON",
+   "line": 206,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), f78_PA_MERCHANT_STATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 148, 2, false), f78_PA_MERCHANT_STATE, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-STATE is written at offset 148, spilling into the first byte of PA-MERCHANT-ZIP, which nothing in the program reads. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "9681abfe79",
+   "op": "CON",
+   "line": 206,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), f78_PA_MERCHANT_STATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 3, false), f78_PA_MERCHANT_STATE, CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-STATE is written three bytes wide, blanking the first byte of PA-MERCHANT-ZIP, which nothing in the program reads. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "e537f60bc5",
+   "op": "DEL",
+   "line": 211,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), f83_PA_FRAUD_RPT_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), f83_PA_FRAUD_RPT_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "PA-FRAUD-RPT-DATE is not flushed into offset 175; the purge ignores fraud reporting. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "bdb55d3206",
+   "op": "DEL",
+   "line": 217,
+   "before": "f59_PA_AUTH_ORIG_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), CS);",
+   "after": "/* f59_PA_AUTH_ORIG_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "f59 (PA-AUTH-ORIG-DATE) keeps its initial spaces instead of the segment's bytes, and they are flushed back over offset 8. The program never tests or displays this field. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "88b3ea4a17",
+   "op": "CON",
+   "line": 219,
+   "before": "f61_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), CS);",
+   "after": "f61_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 21, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-CARD-NUM is read from offset 21, so the flush shifts the card number left one byte at offset 20. The program never tests or displays this field. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "9809f17183",
+   "op": "DEL",
+   "line": 229,
+   "before": "f75_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), CS);",
+   "after": "/* f75_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "f75 (PA-MERCHANT-ID) stays blank after a GNP, so the flush puts spaces at offset 97. The program never tests or displays this field. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "9270d7b2ff",
+   "op": "CON",
+   "line": 232,
+   "before": "f78_PA_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), CS);",
+   "after": "f78_PA_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 148, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-STATE is read from offset 148 and flushed to 147, altering two bytes of the merchant address. The program never tests or displays this field. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "2a6c8e45a6",
+   "op": "DEL",
+   "line": 234,
+   "before": "f80_PA_TRANSACTION_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), CS);",
+   "after": "/* f80_PA_TRANSACTION_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "f80 (PA-TRANSACTION-ID) stays blank after a GNP, so the flush puts spaces at offset 158. The program never tests or displays this field. DLET on PAUTDTL1 takes only the 8-byte key PAUT9CTS at offset 0 from the I/O area, the next GNP overwrites the whole 200-byte segment, and the program issues no REPL or ISRT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
    "id": "7d02b8ce47",
    "op": "COR",
    "line": 271,
@@ -296,6 +728,24 @@
    ]
   },
   {
+   "id": "a363465192",
+   "op": "DEL",
+   "line": 273,
+   "before": "f6_WS_EXPIRY_DAYS = 0L;",
+   "after": "/* f6_WS_EXPIRY_DAYS = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-EXPIRY-DAYS is moved in both arms of IF P-EXPIRY-DAYS IS NUMERIC in 1000-INITIALIZE, before 4000-CHECK-IF-EXPIRED first compares it, so its starting value is never read.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
    "id": "35b22e9b2f",
    "op": "ROR",
    "line": 276,
@@ -306,6 +756,42 @@
    "tried": [
     "declined-debug-attack",
     "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "1a85648853",
+   "op": "DEL",
+   "line": 283,
+   "before": "f16_WS_NO_DTL_DELETED = 0L;",
+   "after": "/* f16_WS_NO_DTL_DELETED = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-NO-DTL-DELETED starts at zero without this assignment: CBPAUP0C is a main program that nothing CALLs, CBPAUP0J runs it in one step, and each execution is a new object whose long field is 0 before the first ADD.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "747d6f942c",
+   "op": "LIT",
+   "line": 289,
+   "before": "f22_WS_CUSTID_STATUS = \"  \";",
+   "after": "f22_WS_CUSTID_STATUS = \"X \";",
+   "verdict": "equivalent",
+   "reason": "WS-CUSTID-STATUS is declared in working storage and no statement of CBPAUP0C reads or moves it, so its starting characters go nowhere.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
    ]
   },
   {
@@ -322,6 +808,78 @@
    ]
   },
   {
+   "id": "e12fb633fa",
+   "op": "LIT",
+   "line": 295,
+   "before": "f35_P_CHKP_FREQ = \"     \";",
+   "after": "f35_P_CHKP_FREQ = \"X    \";",
+   "verdict": "equivalent",
+   "reason": "ACCEPT PRM-INFO FROM SYSIN in 1000-INITIALIZE moves the input record over all of PRM-INFO, space padded, so P-CHKP-FREQ is replaced before its IF; with no record at all the step ends at the ACCEPT.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "592734229b",
+   "op": "LIT",
+   "line": 296,
+   "before": "f37_P_CHKP_DIS_FREQ = \"     \";",
+   "after": "f37_P_CHKP_DIS_FREQ = \"X    \";",
+   "verdict": "equivalent",
+   "reason": "P-CHKP-DIS-FREQ is part of PRM-INFO, which the ACCEPT from SYSIN overwrites whole (short records are space padded) before 1000-INITIALIZE tests it for SPACES, 0 or LOW-VALUES.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "d633d4a76d",
+   "op": "LIT",
+   "line": 301,
+   "before": "f59_PA_AUTH_ORIG_DATE = \"      \";",
+   "after": "f59_PA_AUTH_ORIG_DATE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "The starting value of PA-AUTH-ORIG-DATE gains an X. It lands at offset 8 only until the first GNP that returns a detail replaces the segment area; if none returns one, the program goes on without ever testing or displaying PA-AUTH-ORIG-DATE.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "4358b9778a",
+   "op": "LIT",
+   "line": 303,
+   "before": "f61_PA_CARD_NUM = \"                \";",
+   "after": "f61_PA_CARD_NUM = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "The starting value of PA-CARD-NUM gains an X. It lands at offset 20 only until the first GNP that returns a detail replaces the segment area; if none returns one, the program goes on without ever testing or displaying PA-CARD-NUM.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
    "id": "7b89fcbbce",
    "op": "CON",
    "line": 305,
@@ -331,6 +889,24 @@
    "reason": "line 305 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "fb7fcc5b8c",
+   "op": "LIT",
+   "line": 310,
+   "before": "f68_PA_AUTH_RESP_REASON = \"    \";",
+   "after": "f68_PA_AUTH_RESP_REASON = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "The starting value of PA-AUTH-RESP-REASON gains an X. It lands at offset 64 only until the first GNP that returns a detail replaces the segment area; if none returns one, the program goes on without ever testing or displaying PA-AUTH-RESP-REASON.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
    ]
   },
   {
@@ -345,6 +921,78 @@
     "blank-card",
     "no-detail-summary-delete",
     "thousandth-checkpoint"
+   ]
+  },
+  {
+   "id": "672428fb39",
+   "op": "LIT",
+   "line": 314,
+   "before": "f76_PA_MERCHANT_NAME = \"                      \";",
+   "after": "f76_PA_MERCHANT_NAME = \"X                     \";",
+   "verdict": "equivalent",
+   "reason": "The starting value of PA-MERCHANT-NAME gains an X. It lands at offset 112 only until the first GNP that returns a detail replaces the segment area; if none returns one, the program goes on without ever testing or displaying PA-MERCHANT-NAME.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "33d08c58a4",
+   "op": "LIT",
+   "line": 316,
+   "before": "f78_PA_MERCHANT_STATE = \"  \";",
+   "after": "f78_PA_MERCHANT_STATE = \"X \";",
+   "verdict": "equivalent",
+   "reason": "The starting value of PA-MERCHANT-STATE gains an X. It lands at offset 147 only until the first GNP that returns a detail replaces the segment area; if none returns one, the program goes on without ever testing or displaying PA-MERCHANT-STATE.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "6cb6aab7bf",
+   "op": "LIT",
+   "line": 318,
+   "before": "f80_PA_TRANSACTION_ID = \"               \";",
+   "after": "f80_PA_TRANSACTION_ID = \"X              \";",
+   "verdict": "equivalent",
+   "reason": "The starting value of PA-TRANSACTION-ID gains an X. It lands at offset 158 only until the first GNP that returns a detail replaces the segment area; if none returns one, the program goes on without ever testing or displaying PA-TRANSACTION-ID.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "a189da5320",
+   "op": "CON",
+   "line": 330,
+   "before": "perform(0, 16);",
+   "after": "perform(1, 16);",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the entry for a program run with no JCL step; CBPAUP0C is a DL/I BMP started by CBPAUP0J through runBatch, and no program CALLs it, so no input reaches this perform(0,16).",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
    ]
   },
   {
@@ -383,6 +1031,24 @@
    ]
   },
   {
+   "id": "545bebf732",
+   "op": "COR",
+   "line": 412,
+   "before": "if ((f50_PA_APPROVED_AUTH_CNT <= 0L && f50_PA_APPROVED_AUTH_CNT <= 0L)) {",
+   "after": "if ((f50_PA_APPROVED_AUTH_CNT <= 0L || f50_PA_APPROVED_AUTH_CNT <= 0L)) {",
+   "verdict": "equivalent",
+   "reason": "The condition joins PA-APPROVED-AUTH-CNT <= 0 with itself, so AND and OR give the same truth value for every count (x AND x equals x OR x).",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
    "id": "474f947b77",
    "op": "LIT",
    "line": 415,
@@ -393,6 +1059,24 @@
    "tried": [
     "declined-debug-attack",
     "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "f778ba4002",
+   "op": "ROR",
+   "line": 417,
+   "before": "if (Cobol.compareText(Cobol.displayNumber(f11_WS_AUTH_SMRY_PROC_CNT, 8, 0, false, CS), f35_P_CHKP_FREQ, CS) > 0) {",
+   "after": "if (Cobol.compareText(Cobol.displayNumber(f11_WS_AUTH_SMRY_PROC_CNT, 8, 0, false, CS), f35_P_CHKP_FREQ, CS) >= 0) {",
+   "verdict": "equivalent",
+   "reason": "WS-AUTH-SMRY-PROC-CNT is compared as 8 digits against P-CHKP-FREQ PIC X(05) padded with 3 spaces. A digit never equals a space, so the two sides are never equal and > agrees with >=.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
    ]
   },
   {
@@ -529,6 +1213,42 @@
    ]
   },
   {
+   "id": "003fe77eeb",
+   "op": "DEL",
+   "line": 553,
+   "before": "pack_f55_PENDING_AUTH_DETAILS();",
+   "after": "/* pack_f55_PENDING_AUTH_DETAILS(); */",
+   "verdict": "equivalent",
+   "reason": "The program never MOVEs into a detail field, so before a GNP the typed values already equal the segment bytes. A successful GNP replaces them; after GE they are not read, and 5000-DELETE-AUTH-DTL flushes separately before its DLET.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "ded0de88a4",
+   "op": "LIT",
+   "line": 559,
+   "before": "f19_WS_MORE_AUTHS_FLAG = \"Y\";",
+   "after": "f19_WS_MORE_AUTHS_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-MORE-AUTHS-FLAG is set to X instead of Y. Its only test is the 88-level NO-MORE-AUTHS (value N), so any other character continues the detail loop the same way.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
    "id": "ea444bf7f8",
    "op": "CON",
    "line": 568,
@@ -546,6 +1266,60 @@
     "freq-one-one",
     "freq-seven-two",
     "freq-three-three"
+   ]
+  },
+  {
+   "id": "d85412bbc8",
+   "op": "BDM",
+   "line": 608,
+   "before": "f51_PA_DECLINED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f51_PA_DECLINED_AUTH_CNT).subtract(t13), 4, true, false, CS);",
+   "after": "f51_PA_DECLINED_AUTH_CNT = Cobol.binary(BigDecimal.valueOf(f51_PA_DECLINED_AUTH_CNT).add(t13), 4, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "SUBTRACT 1 FROM PA-DECLINED-AUTH-CNT becomes an ADD. The count is never tested or displayed (the delete-summary IF names PA-APPROVED-AUTH-CNT in both halves) and is never stored in the database, as the program has no REPL.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "eada9c9717",
+   "op": "CON",
+   "line": 647,
+   "before": "perform(15, 15);",
+   "after": "perform(15, 16);",
+   "verdict": "equivalent",
+   "reason": "PERFORM 9999-ABEND is extended through 9999-EXIT, but 9999-ABEND sets RETURN-CODE 16 and ends in GOBACK, so control never returns to reach the second paragraph.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
+   ]
+  },
+  {
+   "id": "35f4afa32a",
+   "op": "ROR",
+   "line": 701,
+   "before": "if (Cobol.compareText(Cobol.displayNumber(f10_WS_NO_CHKP, 8, 0, false, CS), f37_P_CHKP_DIS_FREQ, CS) >= 0) {",
+   "after": "if (Cobol.compareText(Cobol.displayNumber(f10_WS_NO_CHKP, 8, 0, false, CS), f37_P_CHKP_DIS_FREQ, CS) > 0) {",
+   "verdict": "equivalent",
+   "reason": "WS-NO-CHKP is displayed as 8 digits and P-CHKP-DIS-FREQ is 5 characters padded with spaces to 8; positions 6 to 8 are digit against space, so equality cannot occur and >= agrees with >.",
+   "tried": [
+    "chkp-fail-first",
+    "distinct-fields-debug",
+    "distinct-fields-expiry13",
+    "dlet-fail-second",
+    "freq-blank-boundary",
+    "freq-large-boundary",
+    "gnp-fail-after-details"
    ]
   }
  ]

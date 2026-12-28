@@ -686,8 +686,9 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics (Structured logs).
+        # #12194 (ruling 2026-12-27): logger setup and annotations (`@Slf4j`) record nothing.
         "telemetry": re.compile(
-            r"\b(?:logger|log|ZIO\.log|LoggerFactory|log4cats|slf4j)\.(?:info|error|warn|debug|trace)\b|@Slf4j"
+            r"\b(?:logger|log|ZIO\.log|LoggerFactory|log4cats|slf4j)\.(?:info|error|warn|debug|trace)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output.
         # #9332: a console call only (`println(x)`, `Console.err.print(x)`, `System.out.printf(..)`); `writer.print(x)` goes to a

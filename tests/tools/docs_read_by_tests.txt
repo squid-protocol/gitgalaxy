@@ -435,6 +435,9 @@ docs/keyword_depth/	tests/tools/keyword_depth.py
 docs/keyword_depth/families/*.md	tests/tools/keyword_depth_ledger.py
 docs/keyword_depth/log.md	tests/tools/keyword_depth_ledger.py
 docs/keyword_depth/matrix.md	tests/tools/keyword_depth_ledger.py
+docs/keyword_depth/matrix.svg	tests/tools/generated_docs.py,tests/tools/test_generated_branch.py
+docs/keyword_depth/plan.md	tests/tools/keyword_depth_matrix_svg.py
+docs/keyword_depth/plan.md.	tests/tools/keyword_depth_matrix_svg.py
 docs/language_sheets/	tests/tools/generated_docs.py,tests/tools/language_sheets.py,tests/tools/test_generated_branch.py
 docs/language_sheets/notes/	tests/tools/language_sheets.py
 docs/language_sheets/rosetta_snapshot.json	tests/tools/language_sheets.py

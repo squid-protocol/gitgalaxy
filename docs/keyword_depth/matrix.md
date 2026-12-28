@@ -28,7 +28,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
 | 10 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
 | 11 | [`debug_prints`](families/debug_prints.md) | #12193 | 59 | 59 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 0 | 47 | 0 | 0 | 12 | 0 | 0 | 46/53 (was 20) |
+| 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 0 | 47 | 0 | 0 | 12 | 0 | 0 | 21/41 (was 20) |
 | 13 | [`scientific`](families/scientific.md) | #12195 | 57 | 57 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |

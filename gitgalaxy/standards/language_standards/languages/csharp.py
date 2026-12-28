@@ -22,6 +22,9 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #12194: a call's arguments, one level of nesting deep
+_CSHARP_LOG_ARGS = r"\((?:[^()]|\([^()]{0,60}\)){0,200}\)"
+
 # Standalone C# attribute lines (`[Obsolete("...", true)]`, `[Experimental(...)]`,
 # `[return: NotNullIfNotNull("x")]`) are metadata declarations (C1), not calls.
 _CSHARP_ATTRIBUTE_LINE = re.compile(
@@ -806,11 +809,19 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
-            r"\b(?:ILogger|_logger|Log|TelemetryClient|ActivitySource)\.(?:LogInformation|LogError|LogWarning|LogDebug|StartActivity|TrackEvent)\b|\[LoggerMessage"
+            r"\b(?:ILogger|_logger|Log|TelemetryClient|ActivitySource)\.(?:LogInformation|LogError|LogWarning|LogDebug|StartActivity|TrackEvent)\b"
             # #12194: ILogger on any logger-named receiver, Serilog's static `Log`, System.Diagnostics Activity / Metrics /
             # EventSource, and Application Insights (library ruling 2026-12-27: Serilog).
             r"|\b\w{0,30}[Ll]ogger\.(?:Log\w{0,12}|Information|Error|Warning|Debug|Fatal|Verbose|Write)[ \t]*[(<]"
-            r"|\bLog\.(?:Information|Debug|Error|Warning|Fatal|Verbose|Write|ForContext)\b"
+            r"|\bLog\.(?:Information|Debug|Error|Warning|Fatal|Verbose|Write)\b"
+            # #12194 (ruling 2026-12-27): `[LoggerMessage]` and `ForContext` set a logger up and record nothing. The level call
+            # ending a `ForContext` chain counts once, as does one on a held Serilog logger named `log`.
+            r"|(?:\bLog|\b\w{0,30}[Ll]ogger)\.ForContext(?:<[^<>\n]{0,80}>)?[ \t]*"
+            + _CSHARP_LOG_ARGS
+            + r"(?:\s{0,40}\.[ \t]*ForContext(?:<[^<>\n]{0,80}>)?[ \t]*"
+            + _CSHARP_LOG_ARGS
+            + r"){0,6}\s{0,40}\.[ \t]*(?:Information|Debug|Error|Warning|Fatal|Verbose|Write)[ \t]*[(<]"
+            r"|\b_?log\.(?:Information|Debug|Error|Warning|Fatal|Verbose)[ \t]*[(<]"
             r"|\b\w{0,30}[Cc]ounter\.(?:Add|Increment)[ \t]*\(|\b\w{0,30}[Hh]istogram\.Record[ \t]*\("
             r"|\.[ \t]*(?:StartActivity|AddEvent|TrackException|TrackMetric|TrackTrace)[ \t]*\(|\bEventLog\.WriteEntry\b"
             r"|\b\w{0,30}[Ee]ventSource\.Write\w{0,8}[ \t]*\("

@@ -1669,6 +1669,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 802,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
+   },
    "regex_execution": {
     "corpus": "language-crucible v1.9.0",
     "functions": 802,
@@ -3175,6 +3185,16 @@
     "n_oracle": 286,
     "pinned": true,
     "precision": 0.993,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 4341,
+    "n_family": 1,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },

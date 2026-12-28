@@ -406,6 +406,8 @@ class AuditRecorder:
                         "Is Documented": int(func.get("is_documented", False)),
                         "Has Header Comment": int(func.get("has_header_comment", False)),
                         "Is Unreferenced": int(bool(func.get("is_unreferenced", False))),
+                        "Is Interruptible": int(bool(func.get("is_interruptible", False))),
+                        "In Critical Section": int(bool(func.get("in_critical_section", False))),
                         # gitgalaxy#8009: named by the signal's display name, not "Reflection".
                         f"{config.signal_display_name('reflection_metaprogramming')} Hits": func.get(
                             "hit_vector", {}
@@ -713,6 +715,19 @@ class AuditRecorder:
         if _fcd_total:
             summary["File Composition Distribution"] = {
                 fa: f"{round(100 * ct / _fcd_total, 1)}% ({ct})" for fa, ct in _fcd.items()
+            }
+
+        # #11522: Call-graph yield topology (surrender sites, interruptible reach,
+        # critical-section reach & hazards, yield-free regions, and caveats).
+        _yt = summary.pop("yield_topology", None)
+        if isinstance(_yt, dict):
+            summary["Yield Topology"] = {
+                "Counts": _yt.get("counts", {}),
+                "Deepest Interruptible Subtrees": _yt.get("deepest_interruptible_subtrees", []),
+                "Widest Critical-Section Reaches": _yt.get("widest_critical_section_reaches", []),
+                "Critical-Section Hazards": _yt.get("critical_section_hazards", []),
+                "Largest Yield-Free Regions": _yt.get("largest_yield_free_regions", []),
+                "Caveats": _yt.get("caveats", []),
             }
 
         # #11520: Guest / Host / Mixed dispatch-role classification with auditable evidence sites.

@@ -546,7 +546,16 @@ DEFINITION: dict[str, Any] = {
             r"\bos_log\b|\bos_signpost\b|\bLogger\([^)\n]{0,120}\)\.(?:info|error|warning|debug|trace|notice|critical|fault)\b"
             r"|\b\w{0,30}logger\.(?:info|error|warning|debug|trace|notice|critical|fault|log)[ \t]*\("
             r"|\.[ \t]*(?:beginInterval|endInterval|emitEvent)[ \t]*\("
-            r"|\b(?:Counter|Meter|Recorder|FloatingPointCounter)[ \t]*\([ \t]*label:",
+            # #12194 (ruling 2026-12-27): creating a swift-metrics instrument records nothing. A create-and-record chain counts
+            # once; an instrument held in a variable is known by its name (case-sensitive, so `parameter.set` is no meter).
+            r"|\b(?:Counter|FloatingPointCounter|Meter|Recorder|Gauge|Timer)[ \t]*\([ \t\r\n]{0,40}label:"
+            r"(?:[^()]|\((?:[^()]|\([^()]{0,60}\)){0,80}\)){0,200}\)\s{0,40}\.[ \t]*"
+            r"(?:increment|decrement|set|record(?:Nanoseconds|Microseconds|Milliseconds|Seconds)?)[ \t]*\("
+            r"|\b(?-i:counter|\w{1,30}Counter|\w{0,30}_counter)\??\.(?:increment|decrement)[ \t]*\("
+            r"|\b(?-i:meter|gauge|\w{1,30}(?:Meter|Gauge)|\w{0,30}_(?:meter|gauge))\??\.(?:set|increment|decrement)[ \t]*\("
+            # `record()` with no value, or `forDuration:`, is an audio recorder
+            r"|\b(?-i:timer|recorder|histogram|gauge|\w{1,30}(?:Timer|Recorder|Histogram|Gauge)|\w{0,30}_(?:timer|recorder|histogram|gauge))"
+            r"\??\.record(?:Nanoseconds|Microseconds|Milliseconds|Seconds)?[ \t]*\((?![ \t]*(?:\)|forDuration:|atTime:))",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)

@@ -181,7 +181,8 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(r"\b(malloc|calloc|realloc|free|YYMALLOC|YYFREE)\b"),
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
-        "telemetry": re.compile(r"\b(?:syslog|openlog|log_info|YYDPRINTF)\b"),
+        # #12194 (ruling 2026-12-27): `openlog` is logger setup and records nothing.
+        "telemetry": re.compile(r"\b(?:syslog|log_info|YYDPRINTF)\b"),
         "debug_prints": re.compile(r"\b(printf|fprintf|vprintf|puts|yyerror)\b"),
         "explicit_casts": re.compile(
             r"\([ \t]{0,20}(?:int|char|short|long|float|double|void|unsigned|signed|[A-Z]\w*)"

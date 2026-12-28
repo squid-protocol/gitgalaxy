@@ -408,6 +408,8 @@ class AuditRecorder:
                         "Is Unreferenced": int(bool(func.get("is_unreferenced", False))),
                         "Is Interruptible": int(bool(func.get("is_interruptible", False))),
                         "In Critical Section": int(bool(func.get("in_critical_section", False))),
+                        "Deadline Status": func.get("deadline_status"),
+                        "Deadline Frontier Depth": func.get("deadline_frontier_depth"),
                         # gitgalaxy#8009: named by the signal's display name, not "Reflection".
                         f"{config.signal_display_name('reflection_metaprogramming')} Hits": func.get(
                             "hit_vector", {}
@@ -728,6 +730,18 @@ class AuditRecorder:
                 "Critical-Section Hazards": _yt.get("critical_section_hazards", []),
                 "Largest Yield-Free Regions": _yt.get("largest_yield_free_regions", []),
                 "Caveats": _yt.get("caveats", []),
+            }
+
+        # #11523: Call-graph deadline propagation (carried/dropped/absent/re-created + frontier depth).
+        _dp = summary.pop("deadline_propagation", None)
+        if isinstance(_dp, dict):
+            summary["Deadline Propagation"] = {
+                "Counts": _dp.get("counts", {}),
+                "By Language": _dp.get("by_language", {}),
+                "Frontier Depth Histogram": _dp.get("frontier_depth_histogram", {}),
+                "Entry Points": _dp.get("entry_points", []),
+                "Matching Rules": _dp.get("matching_rules", {}),
+                "Caveats": _dp.get("caveats", []),
             }
 
         # #11520: Guest / Host / Mixed dispatch-role classification with auditable evidence sites.

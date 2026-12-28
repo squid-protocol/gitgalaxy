@@ -13,13 +13,16 @@ the whole engine on a whole corpus, BASE against HEAD on the same runner in the 
 cancels out:
 
 1. **Dropped files (exact).** A file the base engine parsed that the head engine times out on, crashes on or
-   no longer returns fails the gate. No noise: these are outcomes, not timings.
+   no longer returns fails the gate. The scan's per-file limit grows with the file (`galaxyscope.file_fuse_seconds`,
+   #12020), several times what any corpus file costs on a slow runner, so a drop is an outcome, not noise.
 2. **Per-file cost.** Each parse worker reports its own thread CPU per file (`GITGALAXY_FILE_COST_OUT`), which
    other workers on the machine do not stretch. A file that costs >= `FILE_MIN_S` and more than
    `FILE_RATIO` x its base cost (+ `FILE_SLACK_S`) fails: that is the react-shaped regression, invisible in
    a corpus total.
 3. **Whole-scan CPU.** user+sys of the scan and its workers, base vs head. Over `TOTAL_FAIL` fails, over
-   `TOTAL_WARN` warns. This is the Chronometer-shaped regression (cost outside any one file).
+   `TOTAL_WARN` warns. This is the Chronometer-shaped regression (cost outside any one file). The ratio is the
+   lower of min/min and the median of the per-round ratios: a runner that slows down for good after the first scan
+   leaves one fast base and no fast head, and min/min then reads a no-op change as 1.24x (#12359).
 
 Timings are the minimum over rounds (noise only adds time, as in `tests/_timing.py`), and a round is only
 repeated while something is over a limit, up to `MAX_ROUNDS`. Rounds interleave base and head.
@@ -39,6 +42,7 @@ import argparse
 import json
 import os
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -140,6 +144,7 @@ def merge_min(runs: list[dict[str, Any]]) -> dict[str, Any]:
     """Minimum over rounds: whole-scan CPU, and each file's CPU. Outcomes come from the first round (they are
     deterministic; a later round that disagrees is itself reported by the caller's drop check)."""
     out = {"cpu_s": min(r["cpu_s"] for r in runs), "wall_s": min(r["wall_s"] for r in runs), "rounds": len(runs)}
+    out["cpu_rounds"] = [r["cpu_s"] for r in runs]
     out["dropped"] = sorted(set().union(*(set(r["dropped"]) for r in runs)))
     if all(r["files"] is not None for r in runs):
         files: dict[str, list[Any]] = {}
@@ -156,6 +161,13 @@ def merge_min(runs: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- judging
+
+
+def cpu_ratio(base: dict[str, Any], head: dict[str, Any]) -> float:
+    """Head / base whole-scan CPU: the lower of min/min and the median over the rounds' own ratios."""
+    ratio = head["cpu_s"] / base["cpu_s"] if base["cpu_s"] > 0 else 1.0
+    pairs = [h / b for b, h in zip(base.get("cpu_rounds") or [], head.get("cpu_rounds") or []) if b > 0]
+    return min(ratio, statistics.median(pairs)) if pairs else ratio
 
 
 def judge(base: dict[str, Any], head: dict[str, Any]) -> dict[str, Any]:
@@ -186,7 +198,7 @@ def judge(base: dict[str, Any], head: dict[str, Any]) -> dict[str, Any]:
                 f"{len(slow)} file(s) over {FILE_RATIO:g}x their base CPU: "
                 + ", ".join(f"{p} {b:.2f}s->{h:.2f}s" for _r, p, b, h in slow[:10])
             )
-    ratio = head["cpu_s"] / base["cpu_s"] if base["cpu_s"] > 0 else 1.0
+    ratio = cpu_ratio(base, head)
     if ratio > TOTAL_FAIL:
         fails.append(f"whole-scan CPU {ratio:.2f}x base ({base['cpu_s']:.1f}s -> {head['cpu_s']:.1f}s)")
     elif ratio > TOTAL_WARN:

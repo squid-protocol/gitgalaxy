@@ -23,8 +23,10 @@ mode and seeded sample -- and each mutant the proof does not kill either killed 
         # an `equivalent` / `unreachable` verdict needs an attack on record: tests/tools/survivor_attack.py
 
 L5 floats (owner 2026-12-22): it is read at report time from the latest published run and the notes on main. No
-commit holds it, no PR is needed to earn or keep it, and no test or CI job asserts it: a missing, stale or unreadable
-run reads as L4 ("not measured").
+commit holds it, no PR is needed to earn or keep it, and no test or CI job asserts it. It slides like L0-L4 (owner
+2026-12-28): a stale run keeps the level it measured, shown stale, until it is re-measured; a missing or unreadable run
+reads as L4 ("not measured"), and only a run with an unaccounted survivor takes a program below L5. What a run finds
+(a stated claim killed, a sibling kill lost) is a report warning, never a failed night.
 
 One <CASE>.json per case in each of:
 
@@ -737,6 +739,8 @@ def entry_from_run(case: str, run: dict[str, Any], port: Path, out_of_scope: int
         "out_of_scope": out_of_scope,
         "chosen": run["chosen"],
         "coverage": run.get("coverage"),
+        # the run's own cost (the sum over its mutants): the nightly budget plans a re-run by it, not by a flat rate
+        "mutant_seconds": sum(int(r.get("seconds") or 0) for r in results),
         "counts": {v: len(rs) for v, rs in by.items()},
         "killed": sorted(r["id"] for r in by["killed"] + by["timeout"]),
         "stillborn": sorted(r["id"] for r in by["stillborn"]),
@@ -798,13 +802,15 @@ def summary(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
     und = [f"{i} ({st[i]['undefined']['item']}: {st[i]['undefined']['input']})" for i in ok
            if st[i]["verdict"] == UNDEFINED and isinstance(st[i].get("undefined"), dict)]  # fmt: skip
     orph = orphaned(case, entry, survivors)
+    lost = list(entry.get("lost_kills") or [])  # sibling kills a refresh found no longer die (`run` clears them)
     return {"case": case, "program": entry.get("program"), "score": round(caught / judged, 4) if judged else None,
             "killed": caught, "survived": survived, "stillborn": c.get("stillborn", 0), "error": c.get("error", 0),
             "pending": c.get("pending", 0), "accounted": len(ok), "unaccounted": len(open_),
             "chosen": entry.get("chosen"), "mutants": entry.get("mutants"), "seed": entry.get("seed"),
             "refuted": refuted(case, entry, survivors), "orphaned_gaps": orph,
-            **({"undefined_by_ibm": und} if und else {}),
-            "l5": bool(judged) and not open_ and not c.get("pending") and not c.get("error") and not orph}  # fmt: skip
+            **({"undefined_by_ibm": und} if und else {}), **({"lost_kills": lost} if lost else {}),
+            "l5": bool(judged) and not open_ and not c.get("pending") and not c.get("error") and not orph
+            and not lost}  # fmt: skip
 
 
 def measured(case: str, program: str | None = None) -> dict[str, Any] | None:
@@ -846,7 +852,9 @@ def describe(s: dict[str, Any] | None) -> str:
            else f"{s['unaccounted']} of {s['survived']} survivors unaccounted"
            + (f", {len(s['refuted'])} stated claims refuted" if s["refuted"] else "")
            + (f", {len(s['orphaned_gaps'])} gap entries no run still measures (#11662: delete or re-triage them)"
-              if s.get("orphaned_gaps") else ""))  # fmt: skip
+              if s.get("orphaned_gaps") else "")
+           + (f", {len(s['lost_kills'])} sibling kills no longer die (re-run the case)"
+              if s.get("lost_kills") else ""))  # fmt: skip
     if s.get("undefined_by_ibm"):
         acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22; not killed, "
                 f"not equivalent): {'; '.join(s['undefined_by_ibm'])}")  # fmt: skip
@@ -1071,8 +1079,9 @@ def sibling(case: str, sib: str, work: Path, jobs: int) -> int:
 def renew_siblings(entry: dict[str, Any], verdicts: dict[str, list[dict[str, Any]]]) -> list[str]:
     """Take the re-judged sibling kills (#6166): `verdicts` is {sibling: mutation.py results for its recorded `killed`
     ids}. A sibling whose every kill still kills gets its fingerprint renewed in `entry` (in place); the ids that no
-    longer die on it are returned as `sibling:id` (the entry's kill claim is wrong: the sibling is left stale and the
-    refresh fails). A lost kill on a sibling whose case.json did not move (the port did, #11153) loses its fingerprint,
+    longer die on it are returned as `sibling:id` (the entry's kill claim is wrong: the sibling is left stale, the
+    entry records them as `lost_kills`, which withholds L5, and the refresh warns). A lost kill on a sibling whose
+    case.json did not move (the port did, #11153) loses its fingerprint,
     or the next refresh would find nothing stale."""
     lost: list[str] = []
     for name, results in sorted(verdicts.items()):
@@ -1228,6 +1237,14 @@ def add_fresh(entry: dict[str, Any], rerun: list[dict[str, Any]], fresh: list[st
 SECONDS_PER_MUTANT = 10  # measured on the nightly lane: 150 mutants in 18-26 min, 490 of ASYNCPNT's 1992 in 78 min
 
 
+def run_seconds(entry: dict[str, Any], jobs: int) -> float:
+    """What a full `run` of the entry's case is expected to take: the flat rate, or the case's own last run when that
+    was slower (`mutant_seconds` over `jobs` workers). 2026-12-28: PAUDBLOD took 124 min and PAUDBUNL ran past the
+    step's limit and turned the night red, both planned at ~1 min a mutant-batch by the flat rate alone."""
+    flat = (entry.get("chosen") or 0) * SECONDS_PER_MUTANT
+    return max(flat, (entry.get("mutant_seconds") or 0) / max(1, jobs))
+
+
 def rerun_moved(cases: list[str], work: Path, budget_min: float | None = None,
                 clock: Callable[[], float] = time.monotonic, jobs: int | None = None) -> tuple[list[str], int]:  # fmt: skip
     """`run` each case whose det port moved, with the sample, seed and mode its ledger entry was cut with (so the new
@@ -1245,7 +1262,7 @@ def rerun_moved(cases: list[str], work: Path, budget_min: float | None = None,
             print(f"det mutation: budget of {budget_min:g} min spent: {', '.join(order[i:])} left for the next run")
             break
         e = ledger[case]
-        if budget_min is not None and used + (e.get("chosen") or 0) * SECONDS_PER_MUTANT >= budget_min * 60:
+        if budget_min is not None and used + run_seconds(e, n_jobs) >= budget_min * 60:
             passed.append(case)
             continue
         t0 = clock()
@@ -1382,7 +1399,8 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
     after keeps its stated verdict. Mutants killed before are not re-proven (a case weakened since would not show).
     The translated program moved: carry the verdicts of the mutants it still has and run the new ones, within
     `budget_min` (a new survivor withholds L5 until it is accounted for). A move too large to carry marks the entry stale (`port_moved`: `run` records it
-    afresh). Exit 1: a wrong claim, an error, a survivor not re-run. Exit 2: only that a port moved (a person runs `run`); the
+    afresh). Exit 1: an error, a survivor not re-run (a wrong claim or a lost sibling kill only warns). Exit 2: only
+    that a port moved (a person runs `run`); the
     scheduled lane (evidence-refresh.yml) warns on 2 and fails on 1. With `run_moved` the moved ports are run again
     here (`rerun_moved`, within `budget_min`), so exit 2 is left only for the cases the budget did not reach.
 
@@ -1478,12 +1496,16 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
         except SystemExit as e:  # the det port is not proven on the sibling case: its kills cannot be judged
             print(f"{case}: {e}")
             return 1, False, None
-        for i in lost:
+        for i in lost:  # a finding for the report, not a failed night (L5 floats, owner 2026-12-28)
             print(
-                f"{case}: sibling kill {i} no longer dies: re-run `run {case}`, then "
+                f"{case}: warning: sibling kill {i} no longer dies: re-run `run {case}`, then "
                 f"`sibling {case} <sibling>` (`sibling` alone only judges survivors)"
             )
-        case_rc = 1 if lost else 0
+        case_rc = 0
+        if lost:  # a kill the entry no longer has: L5 is withheld until `run` measures the case again
+            entry["lost_kills"] = lost
+        else:
+            entry.pop("lost_kills", None)
         entry.pop("port_moved", None)  # (the entry speaks for this port again)
         resync_lines(entry, port)
         entry["every"], entry["inputs"]["port"] = " ".join(sorted(every)), port_sha(port)
@@ -1679,6 +1701,71 @@ def fetch(root: Path = REPO, remote: str = "origin") -> list[str]:
             continue
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_bytes(data)
+        done.append(rel)
+    return done
+
+
+# ---- handing runs between CI jobs (#11193) ---------------------------------------------------------------------------
+# A night's shard starts from the runs published when it fetched them and finishes hours later. Its ledger may only
+# replace the published one it was derived from: a run published meanwhile is newer work, and copying the shard's files
+# over it lost a whole re-run (#12380, overwritten on 2026-12-28).
+def _run_files(root: Path) -> dict[str, Path]:
+    """Every run ledger under `root`, by repo-relative path: regular .json files only, no symlinks."""
+    out = {}
+    for d in (LEDGER, AUTO):
+        for f in sorted((root / d.relative_to(REPO)).glob("*.json")):
+            if f.is_file() and not f.is_symlink():
+                out[f.relative_to(root).as_posix()] = f
+    return out
+
+
+def _digest(f: Path) -> str:
+    return hashlib.sha256(f.read_bytes()).hexdigest()
+
+
+def snapshot(dest: Path, root: Path = REPO) -> None:
+    """Record which run ledgers are in the tree now: what `stage` compares against."""
+    dest.write_text(json.dumps({rel: _digest(f) for rel, f in _run_files(root).items()}) + "\n", encoding="utf-8")
+
+
+def stage(base: Path, out: Path, name: str, root: Path = REPO) -> list[str]:
+    """Copy the ledgers written since `snapshot` to out/records/, and what each replaced to out/base-<name>.json."""
+    held = json.loads(base.read_text(encoding="utf-8"))
+    written = {}
+    for rel, f in _run_files(root).items():
+        if held.get(rel) == _digest(f):
+            continue
+        written[rel] = held.get(rel)
+        (out / "records" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (out / "records" / rel).write_bytes(f.read_bytes())
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"base-{name}.json").write_text(json.dumps(written) + "\n", encoding="utf-8")
+    return list(written)
+
+
+def adopt(src: Path, root: Path = REPO) -> list[str]:
+    """Put staged ledgers (src/records/) into the tree, each only where the tree still holds the one it was derived from
+    (src/base-*.json) or none. A ledger with no record of its base is not adopted over an existing one: the published run
+    stays, and a case it leaves stale reads L4 until the next night. Returns the paths written."""
+    bases: dict[str, set[str | None]] = {}
+    for f in sorted(src.glob("base-*.json")):
+        for rel, digest in json.loads(f.read_text(encoding="utf-8")).items():
+            bases.setdefault(rel, set()).add(digest)
+    done = []
+    for rel, f in _run_files(src / "records").items():
+        dest = root / rel
+        if dest.is_symlink():
+            continue
+        if dest.exists():
+            now = _digest(dest)
+            if now == _digest(f):
+                continue
+            if now not in bases.get(rel, set()):
+                print(f"::warning title=det mutation::{rel} was published again after this run started: the published "
+                      "one is kept", file=sys.stderr)  # fmt: skip
+                continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(f.read_bytes())
         done.append(rel)
     return done
 
@@ -2016,6 +2103,14 @@ def main(argv: list[str] | None = None) -> int:
     rs.add_argument("--jobs", type=job_cores.jobs, default=_default_jobs())
     sub.add_parser("check")
     sub.add_parser("fetch", help="put the published runs in the working tree (they are not on main)")
+    sn = sub.add_parser("snapshot", help="record the run ledgers in the tree, before a run writes more")
+    sn.add_argument("dest", type=Path)
+    sg = sub.add_parser("stage", help="copy the ledgers written since `snapshot`, with what each replaced")
+    sg.add_argument("base", type=Path)
+    sg.add_argument("out", type=Path)
+    sg.add_argument("name")
+    ad = sub.add_parser("adopt", help="put staged ledgers in the tree unless a newer run is there; prints those put")
+    ad.add_argument("src", type=Path)
     sc = sub.add_parser("stale-check")
     sc.add_argument("--vs", metavar="REF", help="only the cases this branch changes against REF (merge base)")
     t = sub.add_parser("table")
@@ -2045,6 +2140,16 @@ def main(argv: list[str] | None = None) -> int:
         return rescope(args.cases, args.work, args.jobs)
     if args.cmd == "fetch":
         print(f"det mutation: {len(fetch())} published file(s) fetched")
+        return 0
+    if args.cmd == "snapshot":
+        snapshot(args.dest)
+        return 0
+    if args.cmd == "stage":
+        print(f"det mutation: {len(stage(args.base, args.out, args.name))} ledger(s) staged", file=sys.stderr)
+        return 0
+    if args.cmd == "adopt":
+        for rel in adopt(args.src):
+            print(rel)
         return 0
     if args.cmd == "stale-check":
         return stale_check(args.vs)

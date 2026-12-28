@@ -497,6 +497,19 @@ also includes first-pass decoy tests, which the table above counts as not tested
 
 On a computer, open the image on its own and hover over a cell to see every measurement behind it.
 
+**How deep each rule has been taken.** The vocabulary-depth program ([#12170](https://github.com/squid-protocol/gitgalaxy/issues/12170))
+works through each family and language on a ladder, V0 to V6: rule only, taxonomy fixed, vocabulary inventoried, blind
+first set, hidden set scored, reviewed on real code, locked. This matrix shows the highest rung each cell has reached
+(blue for V1 to V4, green for V5 and V6). Slashed cells are N/A: the language has no rule for that family, the same
+reading the matrix above uses. The column on the right is how much of the family's hidden vocabulary the rules
+found on their first look, before any fix, and the score before that round's rule changes. That score is per family,
+because a round is scored per family. A cell is a count of work done, not a claim that the rule is correct.
+
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/keyword_depth/matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/keyword_depth/matrix.svg" width="100%" alt="Matrix of every keyword family against every language, colored by how far the vocabulary depth ladder has been taken, with each family's hidden-set first-look score"></a></p>
+
+[The table behind it](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/keyword_depth/matrix.md). To list the cells at a level:
+`python tests/tools/keyword_depth.py ledger cells --level V4 --wave 1`.
+
 </details>
 
 <a id="rosetta"></a>

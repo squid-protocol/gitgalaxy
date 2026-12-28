@@ -1174,6 +1174,8 @@ jobs:
         # the ledgers it renewed; past the job limit the whole job is cancelled and every renewed ledger is lost
         timeout-minutes: ${{ fromJSON(needs.lane.outputs.det_mutation_step_cap || '138') }}  # the job's cap - 12
         shell: bash  # -eo pipefail: the refresh's exit status, not tee's
+        env:
+          STEP_CAP: ${{ needs.lane.outputs.det_mutation_step_cap || '138' }}
         run: |
           cd gitgalaxy
           set +e
@@ -1183,12 +1185,22 @@ jobs:
           # #8033: start from the published receipts, so a case re-checked on an earlier night is not stale again
           # L5 floats (owner 2026-12-22): the runs are not on main, they are the ones published to `generated`
           python tests/tools/det_mutation.py fetch || { echo "::error title=det mutation::the published runs could not be fetched"; exit 1; }
-          touch "$RUNNER_TEMP/detmut.fetched"  # a ledger newer than this is one this shard wrote
+          # #11193: what each ledger was when this shard started, so it cannot replace a run published after that
+          python tests/tools/det_mutation.py snapshot "$RUNNER_TEMP/detmut.base.json"
           python tests/tools/generated_branch.py fetch tests/equivalence/det_mutation_receipts.json \
             || echo "::warning title=det mutation::the published receipts could not be fetched; their cases are checked again"
-          python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 --skip-db2 \
+          # A case that runs past the step's limit is left for the next night like one past the budget, not a red night
+          # (2026-12-28: PAUDBUNL ran 3 h and timed the step out). Each case's ledger is written when it finishes, so the
+          # ones done before the limit are kept. L5 slides (owner 2026-12-28): a ledger left stale keeps its level.
+          limit=$(( STEP_CAP - 6 ))
+          timeout --signal=TERM --kill-after=120 "${limit}m" \
+            python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 --skip-db2 \
             --receipts --work "$RUNNER_TEMP/detmut" | tee "$RUNNER_TEMP/detmut.txt"
           rc=${PIPESTATUS[0]}
+          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+            echo "::warning title=det mutation::the refresh reached the step's ${limit}-min limit: the case it was running, and any after it, are run again on the next night"
+            rc=0
+          fi
           if [ "$rc" -eq 2 ]; then
             echo "::warning title=det mutation::a det port moved since its ledger was cut and the run budget ended first: it is run again on the next night (see the summary)"
             rc=0
@@ -1205,12 +1217,8 @@ jobs:
           # none (no always() step runs), which the refresh job reads as "lost to infra", not "a claim failed"
           echo "${{ steps.detmut.outcome }}" > "$out/shard-${{ matrix.shard }}.done"
           cd gitgalaxy
-          if [ -f "$RUNNER_TEMP/detmut.fetched" ]; then
-            for d in tests/equivalence/det_mutation tests/equivalence/det_mutation_auto; do  # (auto: carried verdicts)
-              [ -d "$d" ] || continue
-              find "$d" -name '*.json' -newer "$RUNNER_TEMP/detmut.fetched" -print0 \
-                | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
-            done
+          if [ -f "$RUNNER_TEMP/detmut.base.json" ]; then  # the ledgers (and carried verdicts) this shard wrote
+            python tests/tools/det_mutation.py stage "$RUNNER_TEMP/detmut.base.json" "$out" "${{ matrix.shard }}"
           fi
           # #8033: the receipts file, merged apart from the ledgers
           receipts=tests/equivalence/det_mutation_receipts.json
@@ -1240,7 +1248,7 @@ jobs:
       - name: Fail when a det mutation claim or result is wrong
         if: steps.detmut.outcome == 'failure'
         run: |
-          echo "::error title=det mutation::a stated survivor was killed by the re-run, or a result errored -- see the summary"
+          echo "::error title=det mutation::a result errored or a survivor was not re-run -- see the summary (a killed claim or a lost sibling kill only warns)"
           exit 1
 
 
@@ -1555,24 +1563,21 @@ jobs:
         run: |
           cd gitgalaxy
           python tests/tools/det_mutation.py fetch
+          python tests/tools/det_mutation.py snapshot "$RUNNER_TEMP/detmut.published.json"
 
       - name: Put the renewed det mutation ledgers in place (#5862)
         if: steps.detmut_in.outcome == 'success'
         shell: bash
         run: |
-          in="$RUNNER_TEMP/detmut-in/records/tests/equivalence/det_mutation"
           # only ledger and receipts JSON and the shard-N.done markers (#8509), as regular files: nothing else from an
           # artifact reaches the tree. The markers sit beside records/ and receipts/ in the same artifact dir.
           if [ -d "$RUNNER_TEMP/detmut-in" ]; then
             bad=$(find "$RUNNER_TEMP/detmut-in" -type f ! -name '*.json' ! -name 'shard-*.done' -o -type l)
             if [ -n "$bad" ]; then echo "::error title=det mutation::unexpected files in the artifact: $bad"; exit 1; fi
           fi
-          for d in det_mutation det_mutation_auto; do
-            if [ -d "${in%/det_mutation}/$d" ]; then
-              mkdir -p "gitgalaxy/tests/equivalence/$d"
-              cp -r "${in%/det_mutation}/$d"/. "gitgalaxy/tests/equivalence/$d/"
-            fi
-          done
+          # #11193: a shard's ledger goes over the published one it started from, never over a newer one
+          cd gitgalaxy
+          python tests/tools/det_mutation.py adopt "$RUNNER_TEMP/detmut-in"
 
       # #11193: a re-run after a translator change gives the same surviving mutants new ids (the Java around them moved),
       # so their stated verdicts stop matching. State what the port's text settles (survivor_attack.py's port facts,
@@ -1721,11 +1726,8 @@ jobs:
         if: always() && steps.detfetch.outcome == 'success'
         shell: bash
         run: |
-          out="$RUNNER_TEMP/detmut-publish"
-          mkdir -p "$out"
-          for d in det_mutation det_mutation_auto; do
-            if [ -d "gitgalaxy/tests/equivalence/$d" ]; then cp -r "gitgalaxy/tests/equivalence/$d" "$out/"; fi
-          done
+          cd gitgalaxy
+          python tests/tools/det_mutation.py stage "$RUNNER_TEMP/detmut.published.json" "$RUNNER_TEMP/detmut-publish" refresh
 
       - name: Keep the det mutation runs for the publish job
         if: always() && steps.detstage.outcome == 'success'
@@ -2021,7 +2023,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: detmut-runs
-          path: main/tests/equivalence
+          path: ${{ runner.temp }}/detmut-runs
 
       - name: Publish the det mutation runs to the generated branch
         if: steps.detmut_runs.outcome == 'success'
@@ -2029,12 +2031,13 @@ jobs:
           SHA: ${{ needs.refresh.outputs.sha }}
         run: |
           cd main
-          dirs=()
-          for d in tests/equivalence/det_mutation tests/equivalence/det_mutation_auto; do
-            if [ -d "$d" ]; then dirs+=("$d"); fi
-          done
+          # #11193: only the ledgers this run wrote, and only where nothing newer was published since the refresh job read
+          python tests/tools/det_mutation.py fetch
+          python tests/tools/det_mutation.py adopt "$RUNNER_TEMP/detmut-runs" > "$RUNNER_TEMP/detmut-adopted.txt"
+          mapfile -t runs < "$RUNNER_TEMP/detmut-adopted.txt"
+          if [ "${#runs[@]}" -eq 0 ]; then echo "no det mutation run to publish"; exit 0; fi
           python tests/tools/generated_branch.py publish --stamp detmut-runs \
-            --message "det mutation runs as of main $SHA" "${dirs[@]}"
+            --message "det mutation runs as of main $SHA" "${runs[@]}"
 
       # #8033: the evidence record receipts, when the refresh job wrote some.
       - name: Download the evidence record receipts

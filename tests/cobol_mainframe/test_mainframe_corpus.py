@@ -278,3 +278,50 @@ def test_fetch_leaves_an_existing_crucible_to_sync_pins(tmp_path, monkeypatch):
 def test_unknown_corpus_still_lists_the_manifest():
     with pytest.raises(SystemExit, match="zecs"):
         mc.select(["cics-crucible", "nope"])
+
+
+def _failing_git(monkeypatch, errors):
+    calls, waits = [], []
+
+    def git(*args, cwd, check=True, env=None):
+        calls.append(env)
+        if errors:
+            raise RuntimeError(f"git fetch failed:\n{errors.pop(0)}")
+        return ""
+
+    monkeypatch.setattr(mc, "_git", git)
+    monkeypatch.setattr(mc.time, "sleep", waits.append)
+    return calls, waits
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "fatal: unable to access 'https://github.com/x.git/': Could not resolve host: github.com",
+        "fatal: unable to access 'https://github.com/x.git/': Connection timed out after 300000 milliseconds",
+        "fatal: unable to access 'https://github.com/x.git/': The requested URL returned error: 403",
+        "error: RPC failed; curl 28 Operation too slow. Less than 1000 bytes/sec transferred the last 60 seconds",
+    ],
+)
+def test_a_fetch_that_failed_on_the_network_is_tried_again(tmp_path, monkeypatch, said):  # #12360, #12361
+    calls, waits = _failing_git(monkeypatch, [said])
+    mc._git_fetch("origin", "abc", cwd=tmp_path)
+    assert len(calls) == 2 and waits == [mc.FETCH_BACKOFF_S[0]]
+    assert calls[0]["GIT_HTTP_LOW_SPEED_TIME"] == "60"
+
+
+def test_a_network_that_stays_down_is_reported_as_infrastructure(tmp_path, monkeypatch):
+    import ci_digest
+
+    calls, waits = _failing_git(monkeypatch, ["Failed to connect to github.com port 443"] * 9)
+    with pytest.raises(RuntimeError) as failed:
+        mc._git_fetch("origin", "abc", cwd=tmp_path)
+    assert len(calls) == 4 and waits == list(mc.FETCH_BACKOFF_S)
+    assert ci_digest.INFRA_LOG.search(str(failed.value))
+
+
+def test_a_repository_that_is_gone_fails_at_once(tmp_path, monkeypatch):
+    calls, waits = _failing_git(monkeypatch, ["remote: Repository not found."])
+    with pytest.raises(RuntimeError, match="not found"):
+        mc._git_fetch("origin", "abc", cwd=tmp_path)
+    assert len(calls) == 1 and not waits

@@ -1661,7 +1661,6 @@ _SFC_LOOKALIKES = {
     "scala": [
         "val s: CStruct2[Int, Int] = q",
         "val p = stackalloc()",
-        "import scala.scalanative.unsafe._",
         "val x = PtrLike(1)",
         "val x = myptr.isEmpty",
         "val x = aptr + 1",

@@ -581,7 +581,9 @@ Read from the language pack's parser nodes, per function, on the pinned language
 | F# (`fsharp`) | `nativeptr`, `NativePtr`, `nativeint`, `unativeint`, `voidptr`, `IntPtr`, `UIntPtr`, `fixed`, `&&x`, the `Marshal` address calls | `no-instances` (268 functions) |
 | Crystal (`crystal`) | `Pointer` (not its `malloc`), `pointerof`, `to_unsafe`, a `T*` / `T**` type suffix | 1.0 / 1.0 (361 functions, 2 sites) |
 
-- **Scala (fixed):** the `scala.scalanative.unsafe` import line and `CStructN` (a layout type) counted.
+- **Scala (fixed):** `CStructN` (a layout type) counted.
+- **Scala open (owner question):** the rule counts the `scala.scalanative.unsafe` import line (pinned by #7863) though it
+  takes no address. The reader skips imports.
 - **F# (fixed):** `byref` / `inref` / `outref` (managed references), `stackalloc` (`memory_alloc`'s) and any `Marshal.` name
   counted. `unativeint` and `&&x` were missed.
 - **Crystal (fixed):** `Pointer.malloc` (`memory_alloc`'s) counted, and a `T*` type suffix was missed.

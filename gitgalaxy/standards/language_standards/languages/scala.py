@@ -659,10 +659,10 @@ DEFINITION: dict[str, Any] = {
             r"\b(inline\s+def|transparent\s+inline|macro|scala\.quoted|Expr|Type|Quotes)\b|\$\{.*?\}|\'\{"
         ),
         # 35. pointers: Scala Native's C interop: `Ptr[T]`, the C address types (`CString`, `CVoidPtr`, `CFuncPtrN`),
-        # the conversions to and from them, and `ptr.` / `!ptr` by name. `CStructN` is a layout and an import line
-        # holds no address; `alloc` / `stackalloc` are memory_alloc's (#11125).
+        # the conversions to and from them, and `ptr.` / `!ptr` by name. `CStructN` is a layout; `alloc` /
+        # `stackalloc` are memory_alloc's (#11125). The `scalanative.unsafe` import counts, as #7863 pins it.
         "pointers": re.compile(
-            r"\bPtr\[|\b(?:CString|CVoidPtr|CFuncPtr\d{0,2}|toPtr|(?:from|to)C(?:Wide)?String)\b"
+            r"\bPtr\[|\b(?:scala\.scalanative\.unsafe|CString|CVoidPtr|CFuncPtr\d{0,2}|toPtr|(?:from|to)C(?:Wide)?String)\b"
             r"|(?:\bptr\.|(?<![\w-])!ptr)\b"
         ),
         # 36. memory_alloc: Manual Memory Management. Heap and Native allocations.

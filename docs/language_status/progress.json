@@ -904,7 +904,7 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8149,
+     "caught": 8152,
      "closed": 40,
      "closed_caught": 7937,
      "closed_survived": 5596,
@@ -917,7 +917,7 @@
      "ready": 1,
      "sampled": 14331,
      "sampled_pct": 19.0,
-     "survived": 5705,
+     "survived": 5702,
      "unreachable": 602
     },
     "cics-async-api-credit-card-application-example": {
@@ -1043,7 +1043,7 @@
     }
    },
    "total": {
-    "caught": 18863,
+    "caught": 18866,
     "closed": 53,
     "closed_caught": 9518,
     "closed_survived": 7188,
@@ -1056,7 +1056,7 @@
     "ready": 1,
     "sampled": 39769,
     "sampled_pct": 28.7,
-    "survived": 19937,
+    "survived": 19934,
     "unreachable": 1947
    }
   },
@@ -1373,7 +1373,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T13:56:27Z",
+  "as_of": "2026-12-28T14:22:33Z",
   "core": {
    "closed": 306,
    "open": 59,

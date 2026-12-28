@@ -2332,31 +2332,6 @@
     "atk-wide-fields",
     "atk-xref-missing-put-fails"
    ]
-  },
-  {
-   "id": "6ac864ce2f",
-   "op": "CON",
-   "line": 2531,
-   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 52, 4, 0, true, false), CS);",
-   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 53, 4, 0, true, false), CS);",
-   "verdict": "case-gap",
-   "reason": "The unzeroed high byte of PA-DECLINED-AUTH-CNT shows only when the storage held a count of 256 or more: a stored summary with that count, read before an authorization for an account with no summary in the same task, would tell the two apart.",
-   "tried": [
-    "atk-approve-new-summary",
-    "atk-cut-after-amount",
-    "atk-cut-after-card",
-    "atk-decline-found-summary",
-    "atk-decline-new-summary",
-    "atk-empty-fields",
-    "atk-isrt-fails",
-    "atk-open-fails",
-    "atk-put1-fails",
-    "atk-second-get-fails",
-    "atk-summary-isrt-fails",
-    "atk-two-declines-one-card",
-    "atk-wide-fields",
-    "atk-xref-missing-put-fails"
-   ]
   }
  ]
 }

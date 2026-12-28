@@ -630,8 +630,13 @@ DEFINITION: dict[str, Any] = {
         ),
         "macros": None,  # PowerShell lacks a preprocessor
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
-        # PHP natively lacks pointers, but FFI (Foreign Function Interface) memory bounds are safely captured.
-        "pointers": re.compile(r"\[(?:IntPtr|UIntPtr)\]|\[ref\]\s*\$[" + ID_START + r"][" + ID_CONTINUE + r"]*", re.I),
+        # .NET's raw-handle types and the `Marshal` calls that go through an address. `[ref]` passes an argument by
+        # reference and is no pointer (#11125).
+        "pointers": re.compile(
+            r"\[(?:System\.)?U?IntPtr(?:\[\])?\]"
+            r"|\bMarshal\]::(?:Read\w*|Write\w*|PtrToString\w*|PtrToStructure|StructureToPtr|Copy)\b",
+            re.I,
+        ),
         "memory_alloc": re.compile(
             r"\[System\.Runtime\.InteropServices\.Marshal\]::(?:AllocHGlobal|AllocCoTaskMem)",
             re.I,

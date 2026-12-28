@@ -302,7 +302,11 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(r"\bObservables?\b|\bnotify\(|\b(?:put|take)!\("),
         "dependency_injection": re.compile(r"@load_preference\b|\bScopedValues?\b|\bwith_logger\("),
         "macros": re.compile(r"^[ \t]*macro[ \t]+\w", re.M),
-        "pointers": re.compile(r"\b(?:Ptr|Ref|Cstring|Cwstring)\b|\bunsafe_(?:load|store!|wrap|pointer)\(|\bpointer\("),
+        # #11125: `Ref` is a safe reference, not a raw address
+        "pointers": re.compile(
+            r"\b(?:Ptr|Cstring|Cwstring)\b|(?<![\w!])(?:pointer|pointer_from_objref|unsafe_pointer_to_objref|unsafe_load"
+            r"|unsafe_store!|unsafe_wrap|unsafe_string)\.?\("
+        ),
         "memory_alloc": re.compile(
             r"\bLibc\.(?:malloc|calloc|realloc|free)\(|\b(?:sizehint!|resize!|similar|zeros|ones|fill)\("
             r"|\b(?:Vector|Array)\{[^}\n]*\}\(undef"

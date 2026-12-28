@@ -881,6 +881,40 @@ _OCAML_OPERATORS = frozenset({"!@", "<-@", "+@", "-@", "|->"})
 _OCAML_OPENS_CTYPES = re.compile(rb"\bopen!?\s+Ctypes\b")
 
 
+# Julia's address types and the calls that take or dereference an address. `Ref` is a safe reference, and
+# `unsafe_copyto!` also has an array form that takes no address, so neither is read.
+_JULIA_POINTER_TYPES = frozenset({"Ptr", "Cstring", "Cwstring"})
+_JULIA_POINTER_CALLS = frozenset(
+    "pointer pointer_from_objref unsafe_pointer_to_objref unsafe_load unsafe_store! unsafe_wrap unsafe_string".split()
+)
+# .NET's raw-handle types, and the `Marshal` methods that read, write or copy through an address. `[ref]` is no pointer
+_POWERSHELL_POINTER_TYPES = frozenset({"intptr", "uintptr"})
+_POWERSHELL_MARSHAL = re.compile(r"(?:read|write|ptrtostring)\w*|ptrtostructure|structuretoptr|copy")
+
+
+def _julia_pointer_sites(node) -> list[str]:
+    if node.type == "identifier":
+        return [_text(node)] if _text(node) in _JULIA_POINTER_TYPES else []
+    if node.type not in ("call_expression", "broadcast_call_expression"):
+        return []
+    called = node.named_children[0]
+    if called.type == "field_expression":  # `Base.pointer(x)`
+        called = called.named_children[-1]
+    return [_text(called)] if _text(called) in _JULIA_POINTER_CALLS else []
+
+
+def _powershell_pointer_sites(node) -> list[str]:
+    if node.type == "type_name":
+        name = _text(node).lower().removeprefix("system.")
+        return [name] if name in _POWERSHELL_POINTER_TYPES else []
+    if node.type != "invokation_expression":
+        return []
+    called = {c.type: _text(c).lower() for c in node.named_children}
+    owner = called.get("type_literal", "").strip("[]").rsplit(".", 1)[-1]
+    method = called.get("member_name", "")
+    return [method] if owner == "marshal" and _POWERSHELL_MARSHAL.fullmatch(method) else []
+
+
 def _file_has(node, pattern: re.Pattern[bytes]) -> bool:
     while node.parent is not None:
         node = node.parent
@@ -926,6 +960,16 @@ def _pointer_sites(lang: str, node) -> list[str]:
     """The tokens of the raw-address sites `node` itself is."""
     t = node.type
     operator = node.children[0].type if node.children else ""
+    if lang == "julia":
+        return _julia_pointer_sites(node)
+    if lang == "powershell":
+        return _powershell_pointer_sites(node)
+    if lang == "r":  # an R value holds an address only as an `externalptr`; `.Call` is a foreign call, not an address
+        if t != "identifier" or _text(node) != "externalptr":
+            return []
+        # `externalptr = ...` names an argument (a `switch` arm over `typeof`), it holds nothing
+        label = node.parent.type == "argument" and node.parent.child_by_field_name("name") == node
+        return [] if label else ["externalptr"]
     if lang == "haskell":
         return _haskell_pointer_sites(node)
     if lang == "ocaml":

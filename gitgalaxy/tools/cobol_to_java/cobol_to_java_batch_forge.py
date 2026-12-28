@@ -463,6 +463,8 @@ class BatchForge:
         self.file_dds: dict[tuple, list[dict]] = {}  # #4268: every DD of a job, to find a dataset's stated DCB
         for d in (sections.get("job_dds") or {}).get("facts", []):
             self.file_dds.setdefault(_unit(d), []).append(d)
+        # #12139: (job, dataset, generation) -> the record length an earlier lowered step read it unchanged with
+        self.unchanged: dict[tuple, tuple[int, str]] = {}
         # #4890: the DD rows of the whole estate by dataset name, for a dataset another job of the estate wrote
         self.estate_dds: dict[str, list[dict]] = {}
         for d in (sections.get("job_dds") or {}).get("facts", []):
@@ -1149,6 +1151,8 @@ class BatchForge:
         is named as it names it. A covered step needs its records' length, read from the DCB the job states
         (`_sort_reclen`), and is lowered by `dfsort.cobol_program` onto the SORTIN / SORTINnn and SORTOUT DDs. The
         lowered program is run through its det translation (`_port_sort`) once the job's class is named."""
+        if st.program == "ICETOOL":
+            return self._icetool_refusal(unit, ordinal, st)
         if st.program not in DFSORT:
             return f"is {st.program}, not DFSORT control statements the model reads"
         for dd in ("SORTCNTL", "DFSPARM"):
@@ -1199,7 +1203,51 @@ class BatchForge:
             return f"is a DFSORT {ctl.verb} the model reads, but lowering refuses {e}"
         st.lowered_note = f"{reclen[0]}-byte fixed records, LRECL from {reclen[1]}"
         st.ice043a = self._short_outrec(st, ctl)
+        self._note_unchanged(unit, st, names, ctl, reclen)
         return None
+
+    def _icetool_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
+        """#12139: why an ICETOOL step is not lowered. One `COPY FROM TO [USING]` in an in-stream TOOLIN is the DFSORT
+        copy it names (`dfsort.parse_icetool`), lowered onto those two DDs; every other operator stays refused."""
+        toolin = self._deck(unit, ordinal, st, "TOOLIN")
+        if any(d.get("dd") == "TOOLIN" and d.get("dsn") for d in st.dds):
+            return "has its ICETOOL statements in a dataset (not read)"
+        if not toolin:
+            return "is ICETOOL, not DFSORT control statements"
+        cntl = {k[3]: "\n".join(self._deck(unit, ordinal, st, k[3])) for k in self.sysin
+                if k[:2] == (unit, ordinal) and str(k[3]).endswith("CNTL")}  # fmt: skip
+        try:
+            ctl, source, target = dfsort.parse_icetool("\n".join(toolin), cntl)
+        except dfsort.Refused as e:
+            return f"uses {e}, which the DFSORT model refuses"
+        for name in (source, target):
+            rows = [d for d in st.dds if d.get("dd") == name]
+            if len(rows) != 1 or not rows[0].get("dsn"):
+                return f"is an ICETOOL COPY the model lowers, but {name} is not one dataset"
+        reclen = self._sort_reclen(unit, st, [source], ctl.rebuilt, target)
+        if isinstance(reclen, str):
+            return f"is an ICETOOL COPY the model lowers, but {reclen}"
+        try:
+            st.lowered = dfsort.cobol_program(ctl, reclen[0], [source], target)
+        except dfsort.Refused as e:
+            return f"is an ICETOOL COPY the model reads, but lowering refuses {e}"
+        st.lowered_note = f"{reclen[0]}-byte fixed records, LRECL from {reclen[1]}"
+        self._note_unchanged(unit, st, [source], ctl, reclen)
+        return None
+
+    def _note_unchanged(
+        self, unit: tuple, st: Step, inputs: list[str], ctl: dfsort.Control, reclen: tuple[int, str]
+    ) -> None:
+        """#12139 (register X91, ASSUMED): a lowered step that copies or sorts its input without rebuilding it states
+        that input's record length for a later step of the same job that no DCB or FD states one for."""
+        if not ctl.rebuilt:
+            for d in st.dds:
+                if d.get("dd") in inputs and d.get("dsn") and not _symbol_in(d["dsn"]):
+                    key = (unit, d["dsn"], d.get("generation"))
+                    self.unchanged[key] = (
+                        reclen[0],
+                        f"the records an earlier step of the job reads unchanged ({d['dsn']})",
+                    )
 
     @staticmethod
     def _short_outrec(st: Step, ctl: dfsort.Control) -> str:
@@ -1256,7 +1304,9 @@ class BatchForge:
             return
         st.sort_service, st.sort_java = r.service, r.java
 
-    def _sort_reclen(self, unit: tuple, st: Step, inputs: list[str], rebuilt: bool) -> tuple[int, str] | str:
+    def _sort_reclen(
+        self, unit: tuple, st: Step, inputs: list[str], rebuilt: bool, output: str = "SORTOUT"
+    ) -> tuple[int, str] | str:
         """#4268: the fixed record length of a SORT / MERGE step from the DCB its job states, as (length, where) or
         the reason there is none. Looked for on the input DDs, then on the other DDs of the same dataset in the job
         (the step that wrote it), then on SORTOUT (only without OUTREC: it changes the length). Every length a tier
@@ -1264,7 +1314,7 @@ class BatchForge:
         are not a fixed-length COBOL record. A tier with an LRECL and no RECFM is not taken (no guess), and a later
         tier may not overrule the length it stated."""
         own = [d for d in st.dds if d.get("dd") in inputs]
-        out = [d for d in st.dds if d.get("dd") == "SORTOUT"]
+        out = [d for d in st.dds if d.get("dd") == output]
 
         def same_dataset(mine: list[dict]) -> list[dict]:
             # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
@@ -1312,7 +1362,7 @@ class BatchForge:
         fd = fd or cl
         tiers = [("the input DD", own), ("the same dataset elsewhere in the job", elsewhere)]
         if not rebuilt:
-            tiers.append(("SORTOUT", out))
+            tiers.append((output, out))
         # #4890: last, the DCB other jobs of the estate state for the input datasets (a generation read here was
         # written by one of them: a GDG's writer is another job); every input dataset must be stated by one
         tiers.append(("the same dataset in other jobs of the estate", self._other_jobs_dds(unit, own)))
@@ -1342,6 +1392,10 @@ class BatchForge:
                 stated = "/".join(str(n) for n in sorted(passed_over))
                 return f"{fd[1]} says {fd[0]} bytes, but the DCB states LRECL={stated} (not taken)"
             return fd
+        seen = {self.unchanged.get((unit, d.get("dsn"), d.get("generation"))) for d in own}
+        carried = [x for x in seen if x is not None]
+        if not reasons and len(seen) == 1 and carried:
+            return carried[0]  # #12139: the last resort, ASSUMED
         return "; ".join(reasons) or "the job facts carry no record length (LRECL) to lower it"
 
     def _other_jobs_dds(self, unit: tuple, own: list[dict]) -> list[dict]:

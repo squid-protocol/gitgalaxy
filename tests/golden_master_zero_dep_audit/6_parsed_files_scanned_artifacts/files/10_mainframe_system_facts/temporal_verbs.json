@@ -87,32 +87,34 @@
         {
           "Line": 78,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 92,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 116,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 131,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 146,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 159,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
         },
         {
           "Detail": "acquire",
@@ -129,152 +131,245 @@
         {
           "Line": 229,
           "Source Verb": "LONGCALL",
-          "Target": "LONGCALL",
+          "Target": "TIG-35",
+          "Timing": "SAVET-30",
           "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 233,
+          "Source Verb": "PHASCHNG",
+          "Target": "20254",
+          "Verb": "step_guard"
         },
         {
           "Line": 238,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 246,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 251,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "TIG-30",
+          "Timing": "5SEC",
           "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 254,
+          "Source Verb": "PHASCHNG",
+          "Target": "40154",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 263,
+          "Source Verb": "TASKOVER",
+          "Verb": "collect"
         },
         {
           "Line": 265,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "TIG-30.1",
+          "Timing": "4.9SEC",
           "Verb": "defer"
         },
         {
+          "Detail": "priority PRIO17",
           "Line": 269,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "P41BLANK",
           "Verb": "spawn_detached"
         },
         {
           "Line": 273,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 277,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
+          "Detail": "priority PRIO17",
           "Line": 280,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "TIG-30A",
           "Verb": "spawn_detached"
         },
         {
           "Line": 284,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 293,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "TIG-5",
+          "Timing": "S24.9SEC",
           "Verb": "defer"
         },
         {
           "Line": 304,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "ULLGTASK",
           "Verb": "defer"
         },
         {
           "Line": 340,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 348,
+          "Source Verb": "PHASCHNG",
+          "Target": "1",
+          "Verb": "step_guard"
         },
         {
           "Line": 350,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 359,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "TIG-0",
+          "Timing": "5SEC",
           "Verb": "defer"
         },
         {
+          "Detail": "priority PRIO20",
           "Line": 374,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "S40.13",
           "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 378,
+          "Source Verb": "PHASCHNG",
+          "Target": "00053",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 384,
+          "Source Verb": "PHASCHNG",
+          "Target": "40074",
+          "Verb": "step_guard"
         },
         {
           "Line": 386,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 398,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "P63ZOOM",
+          "Timing": "ZOOMTIME",
           "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 402,
+          "Source Verb": "2PHSCHNG",
+          "Target": "40033 05014",
+          "Verb": "step_guard"
         },
         {
           "Line": 477,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "P40ZOOM",
+          "Timing": "ZOOMTIME",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 481,
+          "Source Verb": "2PHSCHNG",
+          "Target": "40033 05014",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 527,
+          "Source Verb": "PHASCHNG",
+          "Target": "40054",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 530,
+          "Source Verb": "FIXDELAY",
+          "Timing": "50",
           "Verb": "defer"
         },
         {
           "Line": 540,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
+          "Detail": "priority PRIO16",
           "Line": 553,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "TIGNOW",
           "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 557,
+          "Source Verb": "PHASCHNG",
+          "Target": "6",
+          "Verb": "step_guard"
         },
         {
           "Line": 560,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 579,
+          "Source Verb": "PHASCHNG",
+          "Target": "3",
+          "Verb": "step_guard"
         },
         {
           "Line": 581,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 607,
+          "Source Verb": "PHASCHNG",
+          "Target": "00004",
+          "Verb": "step_guard"
         },
         {
           "Line": 609,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 624,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 626,
+          "Source Verb": "PHASCHNG",
+          "Target": "00003",
+          "Verb": "step_guard"
         },
         {
           "Detail": "acquire",
@@ -285,7 +380,7 @@
         {
           "Line": 630,
           "Source Verb": "KILLTASK",
-          "Target": "KILLTASK",
+          "Target": "ZOOM",
           "Verb": "cancel"
         },
         {
@@ -297,13 +392,13 @@
         {
           "Line": 643,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "TIG-5",
+          "Timing": "BIT1",
           "Verb": "defer"
         },
         {
           "Line": 645,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -315,19 +410,32 @@
         {
           "Line": 695,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "CLOKTASK",
           "Verb": "defer"
         },
         {
+          "Detail": "restart_point",
+          "Line": 697,
+          "Source Verb": "2PHSCHNG",
+          "Target": "40036 05024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO27",
           "Line": 712,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "CLOKJOB",
           "Verb": "spawn_detached"
+        },
+        {
+          "Line": 716,
+          "Source Verb": "FIXDELAY",
+          "Timing": "100",
+          "Verb": "defer"
         },
         {
           "Line": 723,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
@@ -339,13 +447,11 @@
         {
           "Line": 734,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 735,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -357,7 +463,6 @@
         {
           "Line": 788,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -369,25 +474,46 @@
         {
           "Line": 797,
           "Source Verb": "KILLTASK",
-          "Target": "KILLTASK",
+          "Target": "ULLGTASK",
           "Verb": "cancel"
         },
         {
+          "Detail": "restart_point",
+          "Line": 799,
+          "Source Verb": "PHASCHNG",
+          "Target": "1",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 805,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO13",
           "Line": 810,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "ASTNRET",
           "Verb": "spawn_detached"
         },
         {
           "Line": 814,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
+          "Detail": "acquire",
+          "Line": 821,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "priority PRIO12",
           "Line": 826,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "POSTBURN",
           "Verb": "spawn_detached"
         },
         {
@@ -397,15 +523,22 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "restart_point",
+          "Line": 835,
+          "Source Verb": "PHASCHNG",
+          "Target": "00134",
+          "Verb": "step_guard"
+        },
+        {
           "Line": 838,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
+          "Detail": "priority PRIO17",
           "Line": 841,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "CUTOFF",
           "Verb": "spawn_detached"
         },
         {
@@ -415,9 +548,15 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "restart_point",
+          "Line": 852,
+          "Source Verb": "PHASCHNG",
+          "Target": "07024",
+          "Verb": "step_guard"
+        },
+        {
           "Line": 858,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -429,13 +568,13 @@
         {
           "Line": 866,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "IGNITION",
+          "Timing": "BIT1",
           "Verb": "defer"
         },
         {
           "Line": 877,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -549,9 +688,35 @@
           "Line": 3006,
           "Source Verb": "INHINT",
           "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3034,
+          "Source Verb": "RELINT",
+          "Verb": "serialise"
         }
       ],
       "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": [
+        {
+          "Detail": "restart_point",
+          "Line": 117,
+          "Source Verb": "PHASCHNG",
+          "Target": "00035",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 119,
+          "Source Verb": "PHASCHNG",
+          "Target": "05023",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 246,
+          "Source Verb": "NEWPHASE",
+          "Verb": "step_guard"
+        },
         {
           "Detail": "acquire",
           "Line": 344,
@@ -559,33 +724,53 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "restart_point",
+          "Line": 847,
+          "Source Verb": "PHASCHNG",
+          "Target": "00035",
+          "Verb": "step_guard"
+        },
+        {
           "Line": 854,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 881,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
+          "Detail": "restart_point",
+          "Line": 922,
+          "Source Verb": "PHASCHNG",
+          "Target": "00003",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO22",
           "Line": 935,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "RODCOMP",
           "Verb": "spawn_detached"
         },
         {
           "Line": 939,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 941,
+          "Source Verb": "PHASCHNG",
+          "Target": "00003",
+          "Verb": "step_guard"
         },
         {
           "Line": 945,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "RODTASK",
+          "Timing": "1SEC",
           "Verb": "defer"
         },
         {
@@ -597,13 +782,19 @@
         {
           "Line": 1146,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "REDESMON",
+          "Timing": "FIVE",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1154,
+          "Source Verb": "VARDELAY",
+          "Timing": "SEVEN",
           "Verb": "defer"
         },
         {
           "Line": 1172,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         }
       ],
@@ -611,61 +802,51 @@
         {
           "Line": 463,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 464,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 484,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 562,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 615,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 632,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 674,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 681,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 729,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 736,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -701,7 +882,8 @@
         {
           "Line": 2358,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "MONREQ",
+          "Timing": "ONE",
           "Verb": "defer"
         },
         {
@@ -713,55 +895,50 @@
         {
           "Line": 2374,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "MONREQ",
+          "Timing": "MONDEL",
           "Verb": "defer"
         },
         {
+          "Detail": "priority CHRPRIO",
           "Line": 2379,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "MONDO",
           "Verb": "spawn_detached"
         },
         {
           "Line": 2383,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 2388,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 2394,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 2395,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 2437,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 2449,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 2472,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -779,7 +956,6 @@
         {
           "Line": 2746,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -791,19 +967,16 @@
         {
           "Line": 2933,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 2939,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 2941,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -821,13 +994,11 @@
         {
           "Line": 3160,
           "Source Verb": "JOBSLEEP",
-          "Target": "JOBSLEEP",
           "Verb": "await_event"
         },
         {
           "Line": 3162,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -837,9 +1008,10 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "priority CHRPRIO",
           "Line": 3288,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "DSPMMJB",
           "Verb": "spawn_detached"
         },
         {
@@ -851,13 +1023,11 @@
         {
           "Line": 3312,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 3323,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -867,9 +1037,14 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "wake",
+          "Line": 3327,
+          "Source Verb": "JOBWAKE",
+          "Verb": "await_event"
+        },
+        {
           "Line": 3330,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -881,37 +1056,31 @@
         {
           "Line": 3345,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 3417,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
           "Verb": "spawn_detached"
         },
         {
           "Line": 3418,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
           "Verb": "defer"
         },
         {
           "Line": 3419,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 3420,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
           "Verb": "spawn_detached"
         },
         {
           "Line": 3561,
           "Source Verb": "JOBSLEEP",
-          "Target": "JOBSLEEP",
           "Verb": "await_event"
         },
         {
@@ -919,6 +1088,12 @@
           "Line": 3593,
           "Source Verb": "INHINT",
           "Verb": "serialise"
+        },
+        {
+          "Detail": "wake",
+          "Line": 3601,
+          "Source Verb": "JOBWAKE",
+          "Verb": "await_event"
         },
         {
           "Detail": "release",
@@ -935,25 +1110,25 @@
         {
           "Line": 3666,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "TSTLTS2",
+          "Timing": "SHOLTS",
           "Verb": "defer"
         },
         {
           "Line": 3670,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
+          "Detail": "priority CHRPRIO",
           "Line": 3687,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "TSTLTS3",
           "Verb": "spawn_detached"
         },
         {
           "Line": 3691,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
@@ -989,23 +1164,36 @@
         {
           "Line": 3798,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         }
       ],
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": [
         {
+          "Detail": "priority PRIO27",
           "Line": 146,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "1/ACCJOB",
           "Verb": "spawn_detached"
         }
       ],
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": [
         {
+          "Detail": "restart_point",
+          "Line": 40,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 204,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
           "Line": 210,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -1019,6 +1207,20 @@
           "Line": 231,
           "Source Verb": "RELINT",
           "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 236,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 286,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
         },
         {
           "Detail": "acquire",
@@ -1043,32 +1245,35 @@
         {
           "Line": 182,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 192,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 193,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
+          "Detail": "priority PRIO35",
           "Line": 202,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "NBDONLY",
           "Verb": "spawn_detached"
         },
         {
           "Line": 206,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        },
+        {
+          "Line": 211,
+          "Source Verb": "FIXDELAY",
+          "Timing": "500",
+          "Verb": "defer"
         },
         {
           "Detail": "release",
@@ -1079,13 +1284,14 @@
         {
           "Line": 535,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "GETCADR",
           "Verb": "defer"
         },
         {
           "Line": 545,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "LONGCYCL",
+          "Timing": "BIT14",
           "Verb": "defer"
         }
       ]
@@ -1099,9 +1305,9 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "priority BIT14",
           "Line": 150,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
           "Verb": "spawn_detached"
         },
         {
@@ -1113,7 +1319,8 @@
         {
           "Line": 374,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "CA+ECE",
+          "Timing": "SIX",
           "Verb": "defer"
         },
         {
@@ -1125,7 +1332,8 @@
         {
           "Line": 406,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "TVCEXEC",
+          "Timing": ".5SEC",
           "Verb": "defer"
         },
         {
@@ -1133,6 +1341,13 @@
           "Line": 429,
           "Source Verb": "INHINT",
           "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 713,
+          "Source Verb": "PHASCHNG",
+          "Target": "14",
+          "Verb": "step_guard"
         },
         {
           "Detail": "acquire",
@@ -1147,6 +1362,12 @@
           "Verb": "serialise"
         },
         {
+          "Line": 856,
+          "Source Verb": "DELAYJOB",
+          "Timing": "FIVE",
+          "Verb": "defer"
+        },
+        {
           "Detail": "acquire",
           "Line": 900,
           "Source Verb": "INHINT",
@@ -1155,8 +1376,14 @@
         {
           "Line": 905,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 910,
+          "Source Verb": "PHASCHNG",
+          "Target": "14",
+          "Verb": "step_guard"
         },
         {
           "Detail": "acquire",
@@ -1179,13 +1406,11 @@
         {
           "Line": 1086,
           "Source Verb": "SPVAC",
-          "Target": "SPVAC",
           "Verb": "spawn_detached"
         },
         {
           "Line": 1095,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -1211,7 +1436,8 @@
         {
           "Line": 92,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "IMUZERO2",
+          "Timing": "BIT6",
           "Verb": "defer"
         },
         {
@@ -1219,6 +1445,12 @@
           "Line": 104,
           "Source Verb": "RELINT",
           "Verb": "serialise"
+        },
+        {
+          "Line": 115,
+          "Source Verb": "VARDELAY",
+          "Timing": "BIT11",
+          "Verb": "defer"
         },
         {
           "Detail": "acquire",
@@ -1229,13 +1461,25 @@
         {
           "Line": 139,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "COARS",
+          "Timing": "SIX",
+          "Verb": "defer"
+        },
+        {
+          "Line": 172,
+          "Source Verb": "VARDELAY",
+          "Timing": "TWO",
+          "Verb": "defer"
+        },
+        {
+          "Line": 205,
+          "Source Verb": "FIXDELAY",
+          "Timing": "150",
           "Verb": "defer"
         },
         {
           "Line": 262,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
@@ -1247,37 +1491,35 @@
         {
           "Line": 330,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "IFAILOK",
+          "Timing": "BIT10",
           "Verb": "defer"
         },
         {
           "Line": 335,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "IMUFINED",
+          "Timing": "2SECS",
           "Verb": "defer"
         },
         {
           "Line": 346,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 352,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 362,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 365,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
@@ -1301,43 +1543,53 @@
         {
           "Line": 440,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "STRTGYRO",
           "Verb": "defer"
         },
         {
           "Line": 479,
           "Source Verb": "JOBSLEEP",
-          "Target": "JOBSLEEP",
+          "Token": "LGWAKE",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "wake",
+          "Line": 519,
+          "Source Verb": "JOBWAKE",
+          "Token": "LGWAKE",
           "Verb": "await_event"
         },
         {
           "Line": 604,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "STRTGYRO",
           "Verb": "defer"
         },
         {
           "Line": 611,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 622,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "8192AUG",
           "Verb": "defer"
+        },
+        {
+          "Detail": "wake",
+          "Line": 737,
+          "Source Verb": "JOBWAKE",
+          "Verb": "await_event"
         },
         {
           "Line": 743,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 748,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
@@ -1349,7 +1601,6 @@
         {
           "Line": 828,
           "Source Verb": "JOBSLEEP",
-          "Target": "JOBSLEEP",
           "Verb": "await_event"
         },
         {
@@ -1363,6 +1614,13 @@
           "Line": 965,
           "Source Verb": "INHINT",
           "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 978,
+          "Source Verb": "PHASCHNG",
+          "Target": "07024",
+          "Verb": "step_guard"
         },
         {
           "Detail": "release",
@@ -1401,7 +1659,7 @@
         {
           "Line": 99,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "MANUSTOP",
           "Verb": "defer"
         },
         {
@@ -1413,7 +1671,6 @@
         {
           "Line": 104,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -1431,7 +1688,7 @@
         {
           "Line": 177,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "UPDTCALL",
           "Verb": "defer"
         },
         {
@@ -1443,45 +1700,53 @@
         {
           "Line": 185,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
+          "Detail": "priority PRIO26",
           "Line": 189,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "NEWDELHI",
           "Verb": "spawn_detached"
         },
         {
           "Line": 193,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 214,
           "Source Verb": "SPVAC",
-          "Target": "SPVAC",
           "Verb": "spawn_detached"
         },
         {
           "Line": 216,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        }
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": [
+        {
+          "Detail": "restart_point",
+          "Line": 734,
+          "Source Verb": "PHASCHNG",
+          "Target": "04022",
+          "Verb": "step_guard"
         }
       ],
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": [
         {
+          "Detail": "priority PRIO34",
           "Line": 263,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "AMBGUPDT",
           "Verb": "spawn_detached"
         },
         {
+          "Detail": "priority PRIO34",
           "Line": 605,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "AMBGUPDT",
           "Verb": "spawn_detached"
         }
       ],
@@ -1499,6 +1764,26 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "restart_point",
+          "Line": 161,
+          "Source Verb": "PHASCHNG",
+          "Target": "10035",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 763,
+          "Source Verb": "PHASCHNG",
+          "Target": "00474",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO16",
+          "Line": 769,
+          "Source Verb": "PRIOCHNG",
+          "Verb": "step_guard"
+        },
+        {
           "Detail": "acquire",
           "Line": 1319,
           "Source Verb": "INHINT",
@@ -1511,10 +1796,18 @@
           "Verb": "step_guard"
         },
         {
+          "Detail": "priority PRIO16",
           "Line": 1333,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "P67.1",
           "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 1340,
+          "Source Verb": "2PHSCHNG",
+          "Target": "00414 10035",
+          "Verb": "step_guard"
         }
       ],
       "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": [
@@ -1563,13 +1856,17 @@
         {
           "Line": 187,
           "Source Verb": "JOBSLEEP",
-          "Target": "JOBSLEEP",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "wake",
+          "Line": 193,
+          "Source Verb": "JOBWAKE",
           "Verb": "await_event"
         },
         {
           "Line": 195,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
@@ -1581,7 +1878,6 @@
         {
           "Line": 257,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -1605,57 +1901,78 @@
       ],
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": [
         {
+          "Detail": "priority CHRPRIO",
           "Line": 172,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "PROCKEY",
           "Verb": "spawn_detached"
         },
         {
           "Line": 399,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "ENDTNON",
+          "Timing": "90SECS",
+          "Verb": "defer"
+        },
+        {
+          "Line": 406,
+          "Source Verb": "VARDELAY",
+          "Timing": "90SECS",
           "Verb": "defer"
         },
         {
           "Line": 423,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        },
+        {
+          "Line": 440,
+          "Source Verb": "VARDELAY",
+          "Timing": "BIT11",
+          "Verb": "defer"
         },
         {
           "Line": 457,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "PFAILOK",
+          "Timing": "4SECS",
           "Verb": "defer"
         },
         {
           "Line": 461,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 486,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "UNZ2",
+          "Timing": "BIT6",
           "Verb": "defer"
         },
         {
           "Line": 611,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "CA+ECE",
+          "Timing": "SIX",
           "Verb": "defer"
         },
         {
           "Line": 1212,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "ENDZOPT",
+          "Timing": "200MS",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1227,
+          "Source Verb": "VARDELAY",
+          "Timing": "200MS",
           "Verb": "defer"
         },
         {
           "Line": 1239,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         }
       ]
@@ -1665,13 +1982,18 @@
         {
           "Line": 101,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Detail": "acquire",
           "Line": 124,
           "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 168,
+          "Source Verb": "RELINT",
           "Verb": "serialise"
         },
         {
@@ -1723,6 +2045,12 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "acquire",
+          "Line": 934,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
           "Detail": "release",
           "Line": 938,
           "Source Verb": "RELINT",
@@ -1731,9 +2059,15 @@
       ],
       "agc_assembly/apollo-11_luminary099_lm/ASCENT_GUIDANCE.agc": [
         {
+          "Detail": "restart_point",
+          "Line": 38,
+          "Source Verb": "PHASCHNG",
+          "Target": "00035",
+          "Verb": "step_guard"
+        },
+        {
           "Line": 373,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -1751,19 +2085,33 @@
         {
           "Line": 488,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "ENGOFF1",
           "Verb": "defer"
         },
         {
+          "Detail": "restart_point",
+          "Line": 490,
+          "Source Verb": "PHASCHNG",
+          "Target": "47014",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO17",
           "Line": 505,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "CUTOFF",
           "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 509,
+          "Source Verb": "PHASCHNG",
+          "Target": "07024",
+          "Verb": "step_guard"
         },
         {
           "Line": 515,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
@@ -1771,6 +2119,20 @@
           "Line": 530,
           "Source Verb": "INHINT",
           "Verb": "serialise"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 545,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 555,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
         },
         {
           "Detail": "acquire",
@@ -1789,21 +2151,22 @@
         {
           "Line": 1018,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "GOODMANU",
+          "Timing": "TWO",
           "Verb": "defer"
         },
         {
           "Line": 1022,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         }
       ],
       "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": [
         {
+          "Detail": "priority PRIO27",
           "Line": 79,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "1/ACCSET",
           "Verb": "spawn_detached"
         }
       ],
@@ -1811,31 +2174,39 @@
         {
           "Line": 90,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
+          "Verb": "collect"
+        },
+        {
+          "Line": 166,
+          "Source Verb": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 176,
           "Source Verb": "TWIDDLE",
-          "Target": "TWIDDLE",
+          "Target": "INTLZE",
+          "Timing": "BIT4",
           "Verb": "defer"
         },
         {
           "Line": 178,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
           "Line": 186,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        },
+        {
+          "Line": 255,
+          "Source Verb": "VARDELAY",
+          "Timing": "BIT3",
+          "Verb": "defer"
         },
         {
           "Line": 526,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         }
       ],
@@ -1891,6 +2262,41 @@
       ],
       "agc_assembly/apollo-11_luminary099_lm/P12.agc": [
         {
+          "Detail": "restart_point",
+          "Line": 35,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 69,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 108,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 121,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 165,
+          "Source Verb": "PHASCHNG",
+          "Target": "04024",
+          "Verb": "step_guard"
+        },
+        {
           "Detail": "acquire",
           "Line": 171,
           "Source Verb": "INHINT",
@@ -1905,39 +2311,63 @@
       ],
       "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": [
         {
+          "Detail": "priority PRIO21",
           "Line": 45,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "LASTBIAS",
           "Verb": "spawn_detached"
         },
         {
+          "Detail": "priority PRIO22",
           "Line": 67,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "NORMLIZE",
           "Verb": "spawn_detached"
         },
         {
+          "Line": 74,
+          "Source Verb": "VARDELAY",
+          "Timing": "2SECS",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "priority PRIO20",
           "Line": 98,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "SERVICER",
           "Verb": "spawn_detached"
         },
         {
           "Line": 134,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "R10,R11",
+          "Timing": "OCT24",
           "Verb": "defer"
         },
         {
           "Line": 147,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
         },
         {
+          "Detail": "restart_point",
+          "Line": 175,
+          "Source Verb": "PHASCHNG",
+          "Target": "16035",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 307,
+          "Source Verb": "PHASCHNG",
+          "Target": "00374",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "priority PRIO25",
           "Line": 311,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "COMFAIL",
           "Verb": "spawn_detached"
         },
         {
@@ -1953,15 +2383,40 @@
           "Verb": "serialise"
         },
         {
-          "Line": 490,
+          "Detail": "restart_point",
+          "Line": 363,
+          "Source Verb": "2PHSCHNG",
+          "Target": "5 05022",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "restart_point",
+          "Line": 441,
+          "Source Verb": "PHASCHNG",
+          "Target": "00035",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 444,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
+          "Line": 490,
+          "Source Verb": "ENDOFJOB",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 493,
+          "Source Verb": "INHINT",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "priority PRIO32",
           "Line": 680,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "LRHJOB",
           "Verb": "spawn_detached"
         },
         {
@@ -1971,9 +2426,10 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "priority PRIO32",
           "Line": 708,
           "Source Verb": "FINDVAC",
-          "Target": "FINDVAC",
+          "Target": "HIGATJOB",
           "Verb": "spawn_detached"
         },
         {
@@ -1995,15 +2451,17 @@
           "Verb": "serialise"
         },
         {
+          "Detail": "priority PRIO32",
           "Line": 1390,
           "Source Verb": "NOVAC",
-          "Target": "NOVAC",
+          "Target": "LRVJOB",
           "Verb": "spawn_detached"
         },
         {
           "Line": 1472,
           "Source Verb": "WAITLIST",
-          "Target": "WAITLIST",
+          "Target": "RDGIMS",
+          "Timing": "170MS",
           "Verb": "defer"
         },
         {
@@ -2015,7 +2473,6 @@
         {
           "Line": 1516,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
@@ -2027,43 +2484,42 @@
         {
           "Line": 1559,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 1568,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 1572,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 1602,
           "Source Verb": "TASKOVER",
-          "Target": "TASKOVER",
           "Verb": "collect"
+        },
+        {
+          "Detail": "priority PRIO23",
+          "Line": 1628,
+          "Source Verb": "PRIOCHNG",
+          "Verb": "step_guard"
         },
         {
           "Line": 1634,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 1641,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         },
         {
           "Line": 1642,
           "Source Verb": "ENDOFJOB",
-          "Target": "ENDOFJOB",
           "Verb": "collect"
         }
       ]

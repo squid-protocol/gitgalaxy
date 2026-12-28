@@ -10,6 +10,8 @@
 #   - retry     retry/attempt caps, backoff ceilings, max_retries=3
 #   - iteration loop/pass caps, maxIterations, batch sizes with a cutoff
 #   - interval  ticker/cron/poll periods, setInterval(fn, 1000), NewTicker(...)
+#   - delay     how long work is put off before it runs (AGC WAITLIST, DELAYJOB). Other languages'
+#               sleeps and one-shot timers are still `timeout`, as #11519 defined it.
 #
 # Part of #11518 (the time-management axis). Scope of #11519: Go, Java, Python,
 # JavaScript/TypeScript. Other languages get per-language follow-ons.
@@ -27,6 +29,8 @@ from __future__ import annotations
 import bisect
 import re
 from typing import Any
+
+from gitgalaxy.core import agc_executive
 
 SUPPORTED_DIALECTS: frozenset[str] = frozenset(
     {
@@ -46,7 +50,7 @@ SUPPORTED_DIALECTS: frozenset[str] = frozenset(
     }
 )
 
-BOUND_KINDS: tuple[str, ...] = ("pool", "queue", "timeout", "retry", "iteration", "interval")
+BOUND_KINDS: tuple[str, ...] = ("pool", "queue", "timeout", "retry", "iteration", "interval", "delay")
 
 # Upper bound on how many characters forward we scan to close a call's `(...)`.
 _MAX_ARG_SCAN = 1200
@@ -1689,7 +1693,7 @@ def _extract_hlasm(raw: str, _shielded: str, starts: list[int]) -> list[tuple[in
 #   - Core set / VAC pool sizes: NO.CORES DEC 6, COREINC DEC 12, LTHVACA DEC 44
 #   - Iteration caps: SSP -> ITERCTR -> 20D (conic 20-pass cap, Lambert's 5)
 #   - Hardware timer loads: CA/CAF <val> -> TS/XCH/ADS TIME3..TIME6
-#   - Waitlist / Twiddle delays: CA/CAF <val> -> TC WAITLIST / TC TWIDDLE
+#   - Task and job delays (`delay`): CA/CAF <val> -> TC WAITLIST / TWIDDLE / DELAYJOB, TC FIXDELAY -> DEC <val>
 _AGC_LABELED_CONST = re.compile(
     r"^(?:"
     r"(?P<pool>NO\.CORES|COREINC|LTHVACA|NUMGRPS|MAXJOBS|MAXTASKS)"
@@ -1700,7 +1704,6 @@ _AGC_LABELED_CONST = re.compile(
 )
 _AGC_LOAD_LINE = re.compile(r"^[ \t]*(?:[A-Z0-9._-]+[ \t]+)?(?:CA|CAF|CS)[ \t]+([A-Z0-9._+-]{1,24})\b")
 _AGC_TIMER_STORE = re.compile(r"^[ \t]*(?:[A-Z0-9._-]+[ \t]+)?(?:TS|XCH|ADS)[ \t]+(TIME[3-6])\b")
-_AGC_WAITLIST_CALL = re.compile(r"^[ \t]*(?:[A-Z0-9._-]+[ \t]+)?TC[ \t]+(WAITLIST|TWIDDLE)\b")
 _AGC_SSP_LINE = re.compile(r"\bSSP\b")
 # a label token; "contains ITER" is checked on the token (a `[A-Z0-9._]*ITER[A-Z0-9._]*` pattern backtracks quadratically)
 _AGC_LABEL_TOKEN = re.compile(r"^[ \t]*([A-Z0-9._]+)")
@@ -1758,17 +1761,19 @@ def _extract_agc(raw: str, _shielded: str, starts: list[int]) -> list[tuple[int,
             vm = _AGC_ARG_TOKEN.match(l2)
             if "ITER" in label and vm:
                 _emit(starts[idx], idx + 1, "iteration", f"SSP {label}", vm.group(1))
-        # 2) CA/CAF <val> followed by TS TIME3..TIME6 or TC WAITLIST/TWIDDLE
+        # 2) CA/CAF <val> followed by TS TIME3..TIME6
         lm = _AGC_LOAD_LINE.match(code_line)
         if lm and idx + 1 < num_lines:
             nxt = lines[idx + 1].split("#", 1)[0]
             tm = _AGC_TIMER_STORE.match(nxt)
             if tm:
                 _emit(starts[idx + 1], idx + 2, "interval", tm.group(1), lm.group(1))
-                continue
-            wm = _AGC_WAITLIST_CALL.match(nxt)
-            if wm:
-                _emit(starts[idx + 1], idx + 2, "timeout", wm.group(1), lm.group(1))
+
+    # 3) How long a task or job is put off. Not a timeout: nothing is given up when it runs out.
+    for request in agc_executive.executive_requests(raw):
+        length = request.words[0] if request.routine == "FIXDELAY" and request.words else request.loaded
+        if length and (request.routine in agc_executive.TIMED_TASKS or request.routine in agc_executive.CALLER_DELAYS):
+            _emit(starts[request.line - 1], request.line, "delay", request.routine, length)
 
     return hits
 

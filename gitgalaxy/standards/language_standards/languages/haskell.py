@@ -668,11 +668,14 @@ DEFINITION: dict[str, Any] = {
     # #10717: an `import` inside a string literal (a string gap `\<newline>\` included) is text. Block comments, line
     # comments and char literals (`'"'` opens no string; a primed name `f'` is no char literal) are walked so a quote
     # inside one never opens a string.
+    # #10715: `open` consumes an unclosed quote, so it is read once, not once from every later quote. It hides
+    # nothing (galaxyscope._literal_text_test).
     "import_skip_literal_spans": (
         r"\{-[\s\S]*?(?:-\}|\Z)"
         r"|(?<![!#$%&*+./<=>?@\\^|~:\-])--+(?![!#$%&*+./<=>?@\\^|~:])[^\n]*"
         r"|\"(?:[^\"\\]|\\[\s\S])*+\""
         r"|(?<![\w'])'(?:\\(?:[^\n'][^\n']{0,8})?|[^'\\\n])'"
+        r"|(?P<open>\"(?:[^\"\\]|\\[\s\S])*+)"
     ),
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm

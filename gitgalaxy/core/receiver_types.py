@@ -1479,6 +1479,14 @@ def member_field_types(code: str) -> dict[str, str]:
 
     Only the class's own members: method and accessor bodies, nested classes and parameter lists are dropped.
     """
+    found: _Found = {}
+    for d in _MEMBER_DECL.finditer(_member_text(code)):
+        _note(found, d.group("n"), d.group("t"))
+    return {k: v for k, v in found.items() if v}
+
+
+def _member_text(code: str) -> str:
+    """A class's own member declarations: bodies, nested classes and parenthesised text blanked."""
     kept: list[str] = []
     depth = parens = last = 0
     for m in _MEMBER_TOKEN.finditer(code):
@@ -1492,9 +1500,75 @@ def member_field_types(code: str) -> dict[str, str]:
             parens = parens + 1 if mark == "(" else max(parens - 1, 0)
         if depth <= 2:
             kept.append(mark)
+    return "".join(kept)
+
+
+# #11127: Swift. A type is one bare capitalised name, optionally `?` / `!`; `[T]`, `A.B`, `(..) -> T` type nothing.
+_SW_TYPE = r"(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?[?!]{0,2}(?![\w.])"
+# `let` / `var` name, then `: T` or `= T(..)` / `= T.init(..)` as the whole initializer
+_SW_BOUND = re.compile(r"\b(?:let|var)[ \t]++(?P<n>[a-z_]\w{0,127})[ \t]*+(?P<rest>[:=])?")
+_SW_ANNOTATED = re.compile(r"[ \t\r\n]*+" + _SW_TYPE + r"(?![ \t]*+(?:&|->))")
+_SW_BUILT = re.compile(r"[ \t\r\n]*+(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?(?:\.init)?\(")
+# `if let h`, `guard let h = self.h`: the unwrapped name keeps the type it had
+_SW_UNWRAP = re.compile(r"[ \t]*+(?:self\.)?(?P<src>\w{1,128})[ \t]*+(?=,|\{|else\b|$)", re.M)
+# a parameter: `name: T`, `label name: inout T`, `_ name: @escaping T`
+_SW_PARAM = re.compile(
+    r"[(,][ \t\r\n]*+(?:\w{1,128}[ \t\r\n]++)?(?P<n>[a-z_]\w{0,127})[ \t]*+:[ \t\r\n]*+"
+    r"(?:(?:inout|borrowing|consuming|sending|any|some|@\w{1,40})[ \t]++){0,3}"
+)
+# names bound with no type to read: closure parameters, `for x in`, a pattern's `let x`
+_SW_UNTYPED = re.compile(
+    r"\{[ \t]*+(?:\[[^\]\n]{0,120}\][ \t]*+)?\(?(?P<c>[a-z_]\w{0,63}(?:[ \t]*+,[ \t]*+[a-z_]\w{0,63}){0,6})\)?[ \t]++in\b"
+    r"|\bfor[ \t]++(?P<f>[a-z_]\w{0,127})[ \t]++in\b"
+)
+
+
+def _swift_value(text: str, m: re.Match[str]) -> str | None:
+    """The class one `let` / `var` match binds: "" unknown, None when the binding keeps the old type."""
+    name, rest, i = m.group("n"), m.group("rest"), m.end()
+    if rest == ":":
+        typed = _SW_ANNOTATED.match(text, i)
+        return typed.group("t") if typed else ""
+    if rest == "=":
+        built = _SW_BUILT.match(text, i)
+        if built:
+            end = _close(text, built.end() - 1, 1000)
+            tail = text[end : end + 200] if end > 0 else "."
+            # `T(..).make()` / `T() ?? x` is something else; the next line may chain too
+            return built.group("t") if not tail.lstrip().startswith((".", "?", "!", "[", "(")) else ""
+        same = _SW_UNWRAP.match(text, i)
+        return None if same and same.group("src") == name else ""
+    return None
+
+
+def swift_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
+    """#11127: receiver -> class for the parameters and locals one Swift unit declares (literal-shielded `text`).
+
+    A name the unit binds with no readable type maps to "", so no field of that name answers for it. A name it
+    never declares is left out: the resolver reads it as a field of the caller's class (`self` is implicit).
+    """
+    head = text[: text.find("{") + 1] or text
     found: _Found = {}
-    for d in _MEMBER_DECL.finditer("".join(kept)):
-        _note(found, d.group("n"), d.group("t"))
+    for m in _SW_PARAM.finditer(head):
+        typed = _SW_ANNOTATED.match(head, m.end())
+        _note(found, m.group("n"), typed.group("t") if typed else "")
+    for m in _SW_BOUND.finditer(text):
+        value = _swift_value(text, m)
+        if value is not None:
+            _note(found, m.group("n"), value)
+    for m in _SW_UNTYPED.finditer(text):
+        for n in (m.group("c") or m.group("f")).split(","):
+            _note(found, n.strip(), "")
+    return {r: found[r] or "" for r in receivers if r in found}
+
+
+def swift_member_field_types(code: str) -> dict[str, str]:
+    """#11127: stored / computed property -> class for one Swift type body (`code`: literal-shielded, name on)."""
+    text = _member_text(code)
+    found: _Found = {}
+    for m in _SW_BOUND.finditer(text):
+        if m.group("rest"):
+            _note(found, m.group("n"), _swift_value(text, m) or "")
     return {k: v for k, v in found.items() if v}
 
 

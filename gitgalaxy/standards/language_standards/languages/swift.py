@@ -92,6 +92,8 @@ DEFINITION: dict[str, Any] = {
     # #3798: `import struct Mod.Name` names a declaration in SwiftPM target Mod, not a file
     # (network_risk_sensor.py `_resolve_swift_scoped`).
     "imports_may_name_declaration": True,
+    # #11127: parameters, locals and properties name `x`'s class in `x.m()` (core/receiver_types.py)
+    "calls_out_receiver_types": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

@@ -100,6 +100,8 @@ from gitgalaxy.core.receiver_types import (
     member_field_types,
     objc_receiver_types,
     rust_receiver,
+    swift_member_field_types,
+    swift_receiver_types,
     ts_fields_and_namespaces,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
@@ -8557,6 +8559,10 @@ class StructuralExtractor:
                 if self.primary_lang_id in ("java", "csharp") and id(cls) in class_body_spans:
                     span = class_body_spans[id(cls)]  # #11127: the same, for Java fields and C# properties
                     if known := member_field_types(class_safe_stream[span[0] : span[1]]):
+                        cls["field_types"] = known
+                if self.primary_lang_id == "swift" and id(cls) in class_body_spans:
+                    span = class_body_spans[id(cls)]  # #11127: `h.inst()` reads `h`'s declared type
+                    if known := swift_member_field_types(class_safe_stream[span[0] : span[1]]):
                         cls["field_types"] = known
                 if self.primary_lang_id == "cpp" and id(cls) in class_body_spans:
                     # #8161 (P5): member declarations with defaults / variadics, for out-of-line definitions
@@ -18298,6 +18304,8 @@ class StructuralExtractor:
                     self.primary_lang_id,
                     kt_field_text=kt_scope_text,
                 )
+            elif receivers and self.primary_lang_id == "swift":
+                receiver_types = swift_receiver_types(self._apply_literal_shield(block, "swift"), receivers)
             elif receivers and self.primary_lang_id in _RUBYISH:
                 receiver_types = _ruby_receiver_types(receiver_text, receivers)
             elif receivers and self.primary_lang_id == "objective-c":

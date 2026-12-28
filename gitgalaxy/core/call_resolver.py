@@ -56,7 +56,7 @@
 import posixpath
 import re
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any, NamedTuple
 
 from gitgalaxy.core import overload_types
@@ -1735,6 +1735,35 @@ def _field_type_visible(home: str, ft: str, owner_path: str, raw: tuple[str, ...
     if lang != "java" or any(i.endswith("." + ft) for i in raw):
         return False  # Java: `import org.lib.Repo;` names another class than a neighbour's `Repo`
     return _package_dir(_dirname(home), lang) == _package_dir(_dirname(owner_path), lang)
+
+
+def _swift_class_fields(parsed_files: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+    """#11127: class key -> property -> declared type, over the type's body and its extensions ("" where two differ)."""
+    found: dict[str, dict[str, str]] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "swift":
+            continue
+        for cls in f.get("classes", []) or []:
+            if (name := str(cls.get("name") or "")) and (fields := cls.get("field_types")):
+                held = found.setdefault(_key(_leaf(name)[0], "swift"), {})
+                for field, ftype in fields.items():
+                    held[field] = ftype if held.get(field, ftype) == ftype else ""
+    return found
+
+
+def _swift_self_fields(
+    fields: dict[str, dict[str, str]],
+    receiver_types: dict[str, str],
+    qualifiers: Iterable[str],
+    lineage: list[str],
+) -> dict[str, str]:
+    """#11127: `h` / `self.h` no local declares is the nearest property `h` of the caller's class or its ancestors."""
+    out = dict(receiver_types)
+    for q in qualifiers:
+        name = q.removeprefix("self.")
+        if q and q not in out:
+            out[q] = next((held[name] for k in lineage if name in (held := fields.get(k, {}))), "")
+    return out
 
 
 def _field_walk(
@@ -4228,6 +4257,7 @@ def resolve_calls(
                         resolved_ft = (class_alias_targets or {}).get(str(ftype), str(ftype))
                         bucket_f[fname] = resolved_ft
     chain_fields = {lang: _class_fields(parsed_files, lang) for lang in _FIELD_CHAIN_LANGS}
+    swift_fields = _swift_class_fields(parsed_files)
     parents = _ancestry(parsed_files)
     # proximity depends only on the caller's directory, so the nearest pick for
     # a candidate set is shared by every caller in that directory
@@ -4499,6 +4529,9 @@ def resolve_calls(
                         # in another) types the name "": the caller's own class knows which field it means
                         if not receiver_types.get(fname):
                             receiver_types[fname] = ftype
+            if lang == "swift" and lineage:
+                quals = (q for qs in qualifier_map.values() for q in qs if q)
+                receiver_types = _swift_self_fields(swift_fields, receiver_types, quals, lineage)
             if lang == "cpp" and class_alias_targets:
                 receiver_types = {q: class_alias_targets.get(str(c), c) if c else c for q, c in receiver_types.items()}
             if lang in ("python", "embedded_python"):

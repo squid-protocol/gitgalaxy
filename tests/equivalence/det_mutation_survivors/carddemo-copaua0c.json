@@ -2309,6 +2309,18 @@
    ]
   },
   {
+   "id": "65bf7606e6",
+   "op": "AOR",
+   "line": 2520,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 0, 11, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() - 0, 11, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "`.offset() + 0` became `.offset() - 0` in the ZEROS move over PENDING-AUTH-SUMMARY's first item: the same int offset, so the same bytes are written on every input.",
+   "tried": [
+    "zero-offset"
+   ]
+  },
+  {
    "id": "31a3a76f5c",
    "op": "CON",
    "line": 2531,

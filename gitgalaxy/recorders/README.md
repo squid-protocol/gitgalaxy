@@ -169,6 +169,10 @@ One row per option in source order: `option` (full name, abbreviations spelled o
 
 One row per temporal or concurrent resource bound in source order (Go, Java, Python, JavaScript/TypeScript, C/C++, C#, Rust, COBOL, CSD, JCL, PL/I, HLASM, AGC assembly): `bound_kind` (`pool` / `queue` / `timeout` / `retry` / `iteration` / `interval`), `construct` (the syntactic site), `literal` (the bound expression as written), `unit` (syntactically present unit, e.g. `time.Second`, `TimeUnit.SECONDS`, `Millis`, `SECONDS`, or NULL), `symbolic` (0 for a numeric literal, 1 for a symbolic constant/variable/config/env lookup) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.
 
+### `temporal_verb_data` — language-neutral temporal verbs (#11521)
+
+One row per temporal or concurrency control act in source order (mapped losslessly from CICS `cics_task_data` and JCL `job_flow_data` rows, and extracted directly from Go, Python, Java, JavaScript/TypeScript, C/C++, C#, Rust, and AGC assembly; vocabulary and exclusions in `gitgalaxy/core/temporal_verbs.md`): `verb` (`defer` / `await_event` / `serialise` / `spawn_detached` / `collect` / `cancel` / `step_guard`), `source_verb` (the estate/language construct, e.g. `RUN`, `EXEC COND`, `go`, `WaitGroup.Wait`, `WAITLIST`), `target` (named entity acted upon), `token` (pairing handle linking spawn/collect or defer/cancel), `timing` (timing expression as written), `detail` (qualifier such as `acquire`/`release`, JCL condition text, or CICS attributes) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.
+
 ### `data_move_data` — field-level data movement (#3452)
 
 One row per source -> target pair of a MOVE/COMPUTE/ADD/SUBTRACT/MULTIPLY/DIVIDE/STRING/UNSTRING/INITIALIZE: `verb`, `source` and `target` as written (qualifiers kept, subscripts dropped), `source_kind` (`item`/`literal`/`figurative`/`function`/`length`/`address`, NULL on INITIALIZE), `corresponding`, `source_refmod`/`target_refmod` and, since #3655, their texts `source_refmod_text`/`target_refmod_text`, and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.

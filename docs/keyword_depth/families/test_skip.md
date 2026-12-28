@@ -23,35 +23,35 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12231.
 
 | language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|
-| abap | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| abap | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
+| ada | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4 | 7 | 8 | 9 | 6 | 2 |
-| cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| cobol | 2 | V2 | 0 | 0 | 0 | 0 | 0 |
 | cpp | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
 | crystal | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | csharp | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
-| css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| css | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | dart | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| dockerfile | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | elixir | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| embedded_python | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | erlang | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | go | 1 | V4 | 8 | 8 | 10 | 6 | 0 |
 | groovy | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| hcl | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
+| html | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
 | javascript | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
 | julia | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
-| livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| livecode | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | m4 | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| makefile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| matlab | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| makefile | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
+| matlab | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | nim | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | objective-c | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
@@ -65,11 +65,11 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12231.
 | scala | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| sqlite | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4 | 9 | 9 | 12 | 6 | 0 |
 | tcl | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
-| yaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| yaml | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 | zig | 3 | V2 | 0 | 0 | 0 | 0 | 0 |
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)

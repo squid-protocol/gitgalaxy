@@ -65,8 +65,8 @@ func (s *Scheduler) Run() {
         select {
         case job := <-s.jobs:
             s.exec(job)
-        case <-s.stop:
-            return
+        case urgent := <-s.urgent:
+            s.exec(urgent)
         }
     }
 }
@@ -316,7 +316,7 @@ def test_prefilter_covers_every_pattern():
 
 
 def test_go_select_closing_after_the_last_candidate_line_is_still_reported():
-    code = "for {\n  select {\n  case v := <-in:\n    use(v)\n  case <-done:\n    return\n  }\n}\nfunc x() {}\n"
+    code = "for {\n  select {\n  case v := <-in:\n    use(v)\n  case w := <-work:\n    use(w)\n  }\n}\nfunc x() {}\n"
     sites = extract_dispatch_role_sites("go", code)
     assert [(s["construct"], s["line"]) for s in sites] == [("for+select(2 cases)", 2)]
 
@@ -327,3 +327,106 @@ def test_string_masking_handles_escapes_and_unclosed_quotes():
     assert mask("say 'it") == "say '  "
     assert mask('f("await x") + g') == 'f("       ") + g'
     assert mask('"tail\\') == '"     '
+
+
+# --- #12328: loops that choose nothing are not arbitration -------------------------------------------------------
+
+
+def _host_sites(lang, code):
+    return [s for s in extract_dispatch_role_sites(lang, code) if s["role"] == "host"]
+
+
+def _go_select(*cases):
+    body = "".join(f"  case {c}:\n   x()\n" for c in cases)
+    return f"func run() {{\n for {{\n  select {{\n{body}  }}\n }}\n}}\n"
+
+
+def test_go_one_input_plus_ctx_done_is_a_worker_loop_not_host():
+    sites = extract_dispatch_role_sites("go", _go_select("v := <-in", "<-ctx.Done()"))
+    assert not [s for s in sites if s["role"] == "host"]
+    assert [s["kind"] for s in sites if s["role"] == "guest"] == ["worker_loop"]
+
+
+def test_go_ticker_plus_ctx_done_is_a_ticker_loop_not_host():
+    sites = extract_dispatch_role_sites("go", _go_select("<-ticker.C", "<-ctx.Done()"))
+    assert not [s for s in sites if s["role"] == "host"]
+    assert [s["kind"] for s in sites if s["role"] == "guest"] == ["ticker_loop"]
+
+
+def test_go_one_input_plus_time_after_is_not_host():
+    assert not _host_sites("go", _go_select("v := <-in", "<-time.After(time.Second)"))
+
+
+def test_go_one_input_plus_default_is_not_host():
+    code = "func f() {\n for {\n  select {\n  case v := <-in:\n   use(v)\n  default:\n  }\n }\n}\n"
+    assert not _host_sites("go", code)
+
+
+def test_go_two_work_inputs_is_still_host():
+    sites = _host_sites("go", _go_select("a := <-jobs", "b := <-urgent", "<-ctx.Done()"))
+    assert [(s["kind"], s["construct"]) for s in sites] == [("event_demux_loop", "for+select(2 cases)")]
+
+
+def test_go_stop_channel_names_and_sends():
+    for stop in ("<-s.quit", "<-w.stopCh", "<-done", "<-s.closing", "<-ctx.Done()"):
+        assert not _host_sites("go", _go_select("v := <-in", stop)), stop
+    assert _host_sites("go", _go_select("v := <-in", "out <- v"))  # a send is work
+
+
+def test_go_cases_of_a_switch_inside_an_arm_are_not_arms():
+    code = (
+        "func f() {\n for {\n  select {\n  case v := <-in:\n   switch v {\n   case 1:\n    a()\n   case 2:\n    b()\n"
+        "   }\n  case <-ctx.Done():\n   return\n  }\n }\n}\n"
+    )
+    assert not _host_sites("go", code)
+
+
+def _rust_select(*arms):
+    body = "".join(f"        {a} => {{ x(); }}\n" for a in arms)
+    return f"async fn run() {{\n    loop {{\n        tokio::select! {{\n{body}        }}\n    }}\n}}\n"
+
+
+def test_rust_select_recv_plus_cancelled_is_not_host():
+    sites = extract_dispatch_role_sites("rust", _rust_select("Some(v) = rx.recv()", "_ = token.cancelled()"))
+    assert not [s for s in sites if s["role"] == "host"]
+    assert [s["kind"] for s in sites if s["kind"].endswith("_loop")] == ["worker_loop"]
+
+
+def test_rust_select_two_work_arms_is_host_and_else_arm_is_ignored():
+    host = _host_sites("rust", _rust_select("a = rx1.recv()", "b = rx2.recv()", "_ = shutdown.recv()"))
+    assert [s["construct"] for s in host] == ["for+select(2 arms)"]
+    assert not _host_sites("rust", _rust_select("a = rx1.recv()", "else"))
+
+
+def test_rust_select_interval_tick_is_a_ticker_loop():
+    sites = extract_dispatch_role_sites("rust", _rust_select("_ = interval.tick()", "_ = cancel.cancelled()"))
+    assert [(s["role"], s["kind"]) for s in sites if s["kind"].endswith("_loop")] == [("guest", "ticker_loop")]
+    assert not [s for s in sites if s["role"] == "host"]
+
+
+def test_python_heappop_top_k_is_not_host():
+    code = "def top_k(h, k):\n    out = []\n    while h and len(out) < k:\n        item = heapq.heappop(h)\n        out.append(item)\n    return out\n"
+    assert not _host_sites("python", code)
+
+
+def test_python_heappop_dijkstra_is_not_host():
+    code = (
+        "def shortest(g, s):\n    pq = [(0, s)]\n    while pq:\n        d, u = heapq.heappop(pq)\n"
+        "        for v, w in g[u]:\n            relax(v, d + w)\n"
+    )
+    assert not _host_sites("python", code)
+
+
+def test_python_heappop_whose_item_is_run_is_host():
+    for body in ("task.run()", "task()", "execute(task)", "task.callback()"):
+        code = f"def loop(h):\n    while h:\n        when, task = heapq.heappop(h)\n        {body}\n"
+        assert _host_sites("python", code), body
+    inline = "def loop(h):\n    while h:\n        heapq.heappop(h)[1]()\n"
+    assert _host_sites("python", inline)
+
+
+def test_go_heap_pop_dijkstra_is_not_host_but_popped_task_run_is():
+    dijkstra = "func f() {\n for pq.Len() > 0 {\n  it := heap.Pop(pq).(*Item)\n  for _, e := range g[it.node] {\n   relax(e)\n  }\n }\n}\n"
+    assert not _host_sites("go", dijkstra)
+    sched = "func f() {\n for q.Len() > 0 {\n  t := heap.Pop(q).(*Task)\n  t.Run()\n }\n}\n"
+    assert _host_sites("go", sched)

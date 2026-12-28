@@ -146,6 +146,38 @@ _RE_RUST_SELECT = re.compile(r"\b(?:tokio::select!|futures::select!|select!)\s{0
 _RE_GO_SELECT_OPEN = re.compile(r"\bselect\s{0,8}\{")
 _RE_GO_CASE = re.compile(r"^\s{0,80}case\b")
 
+# What a `select` arm brings in (#12328). Only arms that bring in *work* make a loop an arbiter: a cancellation signal,
+# a timeout or a ticker chooses nothing. Go arms are read from the channel expression after `<-`.
+_RE_GO_RECV = re.compile(r"<-\s{0,8}([^:\n]{1,80}?)\s{0,8}:(?!=)")
+_RE_GO_CALL_ARGS = re.compile(r"\([^()\n]{0,60}\)")
+_RE_IDENT = re.compile(r"[A-Za-z_]\w{0,60}")
+_RE_GO_DONE_CALL = re.compile(r"\.Done\s{0,8}\(\s{0,8}\)\s{0,8}$")
+_RE_GO_TIMER_CALL = re.compile(r"\b(?:After|AfterFunc|Tick|NewTimer|NewTicker)\b|\.C\s{0,8}$")
+_RE_STOP_NAME = re.compile(
+    r"(?:done|quit|stop|stopped|shutdown|exit|exiting|closing|closed|close|cancel|cancelled|canceled|abort|term"
+    r"|die|dying|kill|finish|finished|halt|interrupt|sig|sigs|signal|signals|sigint|sigterm)(?:c|ch|chan|channel)?"
+)
+_RE_TIMER_NAME = re.compile(r"\w{0,30}(?:tick|timer|ticker|clock|after|timeout|deadline|heartbeat)\w{0,10}")
+_RE_RUST_ARM = re.compile(r"=>")
+_RE_RUST_STOP = re.compile(
+    r"\bcancell?ed\b|\bcancel|\bshutdown|\bstop|\bquit|\bdone\b|\bctrl_c|\bsignal|\bterm\b|\bkill|\babort"
+)
+_RE_RUST_TIMER = re.compile(
+    r"\.tick\s{0,8}\(|\bsleep(?:_until)?\s{0,8}\(|\btimeout\w{0,8}\s{0,8}\(|\binterval\b|\bdeadline\b|\bticker\b|\btimer\b"
+)
+
+# A popped heap item only counts as dispatched if it is then run. Top-k and graph searches (Dijkstra) pop and read.
+_RE_HEAP_POP = re.compile(r"\b(?:heapq\.heappop|heap\.Pop)\s{0,8}\(")
+_RE_HEAP_POP_CALLED = re.compile(
+    r"\b(?:heapq\.heappop|heap\.Pop)\s{0,8}\([^()\n]{0,60}\)\s{0,8}(?:\[\s{0,4}\d{1,2}\s{0,4}\]|\.\(\*?\w{1,40}\))?\s{0,8}(?:\(|\.\w{1,30}\s{0,8}\()"
+)
+_RE_ASSIGN_LHS = re.compile(
+    r"^\s{0,80}(?:(?:var|let|const|auto)\s{1,8})?"
+    r"([A-Za-z_]\w{0,40}(?:\s{0,4},\s{0,4}[A-Za-z_]\w{0,40}){0,4})\s{0,4}(?::=|=)(?!=)"
+)
+_RUN_VERBS = r"(?:run|execute|exec|dispatch|submit|resume|fire|invoke|call|step|fn|func|callback|cb|start)"
+_HEAP_POP_WINDOW = 8
+
 # HOST: custom-ordered run-queue / ready-set / timer-heap drain (inside a loop)
 _RE_CUSTOM_QUEUE_CALL = re.compile(
     r"\b(?:"
@@ -308,6 +340,46 @@ def _short_construct(raw: str, max_len: int = 48) -> str:
     return cleaned
 
 
+def _count_arm(entry: list[int], kind: str) -> None:
+    """Add one `select` arm to its tracker entry [line, depth, work, stops, timers]."""
+    if kind != "none":
+        entry[{"work": 2, "stop": 3, "timer": 4}[kind]] += 1
+
+
+def _go_arm_kind(line: str) -> str:
+    """Classify one Go `case` line of a `select` as work, stop (cancellation) or timer (timeout / ticker)."""
+    m = _RE_GO_RECV.search(line)
+    if not m:
+        return "work"
+    head = line[: m.start()].strip()
+    if head != "case" and not head.endswith("="):
+        return "work"  # `case ch <- v:` is a send: the loop is choosing where output goes
+    chan = m.group(1).strip()
+    if _RE_GO_DONE_CALL.search(chan):
+        return "stop"
+    if _RE_GO_TIMER_CALL.search(chan):
+        return "timer"
+    idents = _RE_IDENT.findall(_RE_GO_CALL_ARGS.sub("", chan))
+    last = idents[-1].lower() if idents else ""
+    if _RE_STOP_NAME.fullmatch(last):
+        return "stop"
+    if _RE_TIMER_NAME.fullmatch(last):
+        return "timer"
+    return "work"
+
+
+def _rust_arm_kind(line: str) -> str:
+    """Classify one `pattern = future => body` arm of a Rust `select!` as work, stop, timer or none (`else`)."""
+    head = line.split("=>", 1)[0].strip().lower()
+    if head.startswith("else") or head.startswith("default") or not head:
+        return "none"  # the fallback arm is neither work nor a stop signal
+    if _RE_RUST_STOP.search(head):
+        return "stop"
+    if _RE_RUST_TIMER.search(head):
+        return "timer"
+    return "work"
+
+
 def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str, Any]]:
     """Extract per-file guest/host/delegated evidence sites from a PRISM code stream.
 
@@ -347,6 +419,8 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
     use_window = lang in _WINDOW_LOOP_LANGS
     is_c_like = lang in _C_LIKE_DEMUX_LANGS
     is_go = lang in _GO_LANGS
+    is_rust = lang == "rust"
+    track_select = is_go or is_rust
     is_agc = lang in _AGC_LANGS
 
     # Loop-context state
@@ -356,12 +430,14 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
     loop_indents: list[int] = []
     window_remaining = 0
 
-    # Go `for { select { case ... case ... } }` tracker:
-    # (select_line_no, select_body_depth, case_count)
+    # Go `for { select { case ... } }` and Rust `loop { select! { arm => ... } }` tracker:
+    # [select_line_no, select_body_depth, work_arms, stop_arms, timer_arms]
     go_select_stack: list[list[int]] = []
+    # Heap pops waiting to see whether the popped item is run: (line_no, construct, run-pattern, last_line)
+    pending_pops: list[tuple[int, str, re.Pattern[str], int]] = []
 
     for line_no, raw_line in enumerate(lines, start=1):
-        if line_no > last_candidate and not go_select_stack:
+        if line_no > last_candidate and not go_select_stack and not pending_pops:
             break
         if not raw_line or not raw_line.strip():
             continue
@@ -406,21 +482,39 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
                 else:
                     pending_brace_loop = True
 
-            # Track Go select blocks inside a for-loop
-            if is_go:
-                if in_loop and _RE_GO_SELECT_OPEN.search(line):
-                    go_select_stack.append([line_no, brace_depth + 1, 0])
-                elif go_select_stack and _RE_GO_CASE.match(line):
-                    go_select_stack[-1][2] += 1
+            # Track Go / Rust select blocks inside a loop, and what each arm brings in
+            if track_select:
+                if in_loop and (_RE_RUST_SELECT if is_rust else _RE_GO_SELECT_OPEN).search(line):
+                    go_select_stack.append([line_no, brace_depth + 1, 0, 0, 0])
+                elif go_select_stack and go_select_stack[-1][1] == brace_depth:
+                    if is_go and _RE_GO_CASE.match(line):
+                        _count_arm(go_select_stack[-1], _go_arm_kind(line))
+                    elif is_rust and _RE_RUST_ARM.search(line):
+                        _count_arm(go_select_stack[-1], _rust_arm_kind(line))
 
             brace_depth = max(0, brace_depth + opens - closes)
             while loop_depths and brace_depth < loop_depths[-1]:
                 loop_depths.pop()
-            if is_go:
+            if track_select:
                 while go_select_stack and brace_depth < go_select_stack[-1][1]:
-                    sel_line, _sel_depth, case_count = go_select_stack.pop()
-                    if case_count >= 2:
-                        _emit("host", "event_demux_loop", f"for+select({case_count} cases)", sel_line)
+                    sel_line, _sel_depth, work, stops, timers = go_select_stack.pop()
+                    if work >= 2:
+                        what = "arms" if is_rust else "cases"
+                        _emit("host", "event_demux_loop", f"for+select({work} {what})", sel_line)
+                    elif work == 1 and stops + timers:
+                        _emit("guest", "worker_loop", "for+select(1 input + stop/timeout)", sel_line)
+                    elif timers:
+                        _emit("guest", "ticker_loop", "for+select(timer)", sel_line)
+
+        # A popped heap item that is run later makes the pop a dispatch; one that is only read does not.
+        if pending_pops:
+            still_waiting = []
+            for pop in pending_pops:
+                if pop[2].search(line):
+                    _emit("host", "custom_queue_drain", pop[1], pop[0])
+                elif line_no < pop[3]:
+                    still_waiting.append(pop)
+            pending_pops = still_waiting
 
         if not is_candidate[line_no - 1]:
             continue
@@ -441,11 +535,25 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
                     _emit("host", "event_demux_loop", m_posix.group(0).rstrip("(").strip(), line_no)
             elif m_sel := _RE_SELECTOR_DEMUX.search(line):
                 _emit("host", "event_demux_loop", m_sel.group(0).rstrip("(").strip(), line_no)
-            elif lang == "rust" and (m_rs := _RE_RUST_SELECT.search(line)):
-                _emit("host", "event_demux_loop", m_rs.group(0).rstrip("{").strip(), line_no)
 
             m_q = _RE_CUSTOM_QUEUE_CALL.search(line)
-            if m_q:
+            if m_q and _RE_HEAP_POP.match(m_q.group(0)):
+                construct = m_q.group(0).rstrip("(").strip()
+                m_lhs = _RE_ASSIGN_LHS.match(line)
+                if _RE_HEAP_POP_CALLED.search(line):
+                    _emit("host", "custom_queue_drain", construct, line_no)
+                elif m_lhs:
+                    names = [n for n in re.split(r"\s{0,4},\s{0,4}", m_lhs.group(1)) if n != "_"]
+                    if names:
+                        alt = "|".join(re.escape(n) for n in names)
+                        run_pat = re.compile(
+                            rf"\b(?:{alt})\s{{0,4}}\(|\b(?:{alt})\.\w{{0,12}}{_RUN_VERBS}\w{{0,12}}\s{{0,4}}\("
+                            rf"|\b(?:{alt})\s{{0,4}}\[\s{{0,4}}\d{{1,2}}\s{{0,4}}\]\s{{0,4}}\("
+                            rf"|\b\w{{0,16}}{_RUN_VERBS}\w{{0,12}}\s{{0,4}}\([^()\n]{{0,60}}\b(?:{alt})\b",
+                            re.IGNORECASE,
+                        )
+                        pending_pops.append((line_no, construct, run_pat, line_no + _HEAP_POP_WINDOW))
+            elif m_q:
                 _emit("host", "custom_queue_drain", m_q.group(0).rstrip("(").strip(), line_no)
             elif m_nq := _RE_NAMED_READY_QUEUE_POP.search(line):
                 _emit("host", "custom_queue_drain", m_nq.group(0).rstrip("(").strip(), line_no)

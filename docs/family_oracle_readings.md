@@ -533,6 +533,25 @@ language-crucible v1.9.0.
 - **Java open:** a statically imported `ADDRESS`, `Unsafe.copyMemory` / `setMemory` / `getInt(address)`, and
   `segment.address()` without a named address type.
 
+## `pointers`: Kotlin and Ruby (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Kotlin | the cinterop address types (`CPointer`, `COpaquePointer`, `CPointed`, `CFunction`, `CValuesRef`, the `...PointerVar` types, `CArrayPointer`, `NativePtr`), `toCPointer`, `staticCFunction`, `.ptr`, `.pointed`, `.addressOf(...)`, and Java's FFM / `Unsafe` address names | `no-instances` |
+| Ruby | `FFI::Pointer`, `AutoPointer`, `Function`; `Fiddle::Pointer`, `Function`, `TYPE_VOIDP`; `:pointer` in a signature or layout; `read_` / `write_` / `get_` / `put_pointer` and the `_array_of_` forms | `no-instances` |
+
+- **Kotlin (fixed):** `CValue`, a struct passed by value, counted. `.ptr`, `.pointed`, `addressOf`, `staticCFunction` and the
+  FFM names were missed.
+- **Ruby (fixed):** only the three type names counted. `:pointer` signatures, pointer reads and writes, `FFI::Function` and
+  `TYPE_VOIDP` were missed.
+- **Kotlin open:** an `import ... as` alias, and `objc` interop pointer types (`ObjCObjectVar`).
+- **Ruby open:** a signature symbol that opens a paren-less call (`callback :cb, ...` with the pointer on a later,
+  comma-less line), and a pointer read without a receiver. The rule cannot see the call, so a `:pointer` after a comma in
+  `attr_accessor` counts there and not in the reader.
+- **Lua next:** no cell yet. Its rule counts `ffi.cdef`, `typeof`, `sizeof`, `alignof` and `offsetof`, which hold no address.
+
 - Objective-C and the other languages have a `pointers` rule and no cell yet. Objective-C needs a ruling first: `NSString *s` is pointer
   syntax for an ARC-managed reference.
 

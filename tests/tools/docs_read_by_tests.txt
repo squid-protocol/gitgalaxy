@@ -143,6 +143,7 @@
 /cics-crucible	tests/tools/equivalence_env.py,tests/tools/test_equivalence_env.py
 /classes	tests/cobol_mainframe,tests/tools/cultural_gauntlet.py
 /clean.txt	tests/security_auditing
+/client.py	tests/core_engine
 /cobol	tests/cobol_mainframe
 /cobol_copy	tests/cobol_mainframe
 /cobol_src	tests/cobol_mainframe
@@ -232,6 +233,7 @@
 /seed	tests/tools/unicode_gauntlet.py
 /server.js	tests/security_auditing
 /service	tests/cobol_mainframe
+/service.go	tests/core_engine
 /service.py	tests/core_engine
 /shared	tests/cobol_mainframe
 /site	tests/core_engine

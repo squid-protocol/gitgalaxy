@@ -1549,6 +1549,7 @@ _FREEZE_ONLY = {
         _ada_name,
         _ada_freeze,
         _ada_mutation,
+        pointers=True,
     ),
     "fortran": _FreezeReading(
         "fortran",

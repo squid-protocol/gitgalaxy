@@ -606,12 +606,13 @@ DEFINITION: dict[str, Any] = {
         # real and commonly used in embedded/avionics Ada for
         # per-target-hardware conditional builds.
         "macros": re.compile(r"^[ \t]*#[ \t]*(?:if|elsif|else|end[ \t]+if)\b", re.I | re.M),
-        # pointers: Ada access types -- declarations, `access all`/
-        # `access constant`, and the 'Access/'Unchecked_Access
-        # attributes.
+        # pointers: every `access` (a reserved word: type definitions, anonymous
+        # parameters / components / returns, access-to-subprogram), the `.all`
+        # dereference, the 'Access family and 'Address, and System.Address.
+        # #11125: `is access` alone missed most of them. The attribute arm is
+        # first, so `'Access` is one hit.
         "pointers": re.compile(
-            r"\bis[ \t]+access\b|\baccess[ \t]+all\b|\baccess[ \t]+constant\b"
-            r"|'Access\b|'Unchecked_Access\b",
+            r"'(?:Unchecked_|Unrestricted_)?Access\b|\baccess\b|\.all\b|'Address\b|\bSystem\.Address\b",
             re.I,
         ),
         # memory_alloc: the `new` allocator.

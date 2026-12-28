@@ -85,6 +85,7 @@ from gitgalaxy.core.receiver_types import (
     cpp_const_receivers,
     file_field_types,
     go_struct_field_types,
+    index_scala_file,
     js_call_result_heads,
     js_callback_receivers,
     js_factory_lookup,
@@ -104,6 +105,7 @@ from gitgalaxy.core.receiver_types import (
     ts_fields_and_namespaces,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
+from gitgalaxy.core.receiver_types import ScalaIndex, scala_class_field_types, scala_receiver_types
 from gitgalaxy.core.return_types import (
     extract_call_assigns,
     extract_expr_chain,
@@ -7622,6 +7624,7 @@ class StructuralExtractor:
         # #8161 (J1): the file's field types, primitives and arrays included (java_arg_types)
         self._java_field_values: dict[str, str | None] | None = None
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
+        self._scala_index: ScalaIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_segment_macro_uses: list[tuple[list[int], list[str]]] = []
@@ -8609,11 +8612,13 @@ class StructuralExtractor:
                 _ruby_qualified_names(classes, class_body_spans, class_safe_stream)
                 _ruby_singleton_scopes(classes, class_methods_by_id)
 
-            struct_fields: dict[str, dict[str, str]] = {}  # #11127: Go / Kotlin, by class name
+            struct_fields: dict[str, dict[str, str]] = {}  # #11127: Go / Kotlin / Scala, by class name
             if self.primary_lang_id == "go":
                 struct_fields = go_struct_field_types(class_safe_stream)
             elif self.primary_lang_id == "kotlin" and self._kt_file_index is not None:
                 struct_fields = overload_types.kotlin_class_field_types(self._kt_file_index)
+            elif self._scala_index is not None:
+                struct_fields = scala_class_field_types(self._scala_index)
             for cls in classes:
                 if known := struct_fields.get(cls["name"]):
                     cls["field_types"] = known
@@ -12323,6 +12328,9 @@ class StructuralExtractor:
         self._det_dispatch = det_dispatch_table(code) if lang_id == "java" else {}
         js_decorators: dict[int, tuple[int, str, str]] | None = None  # #10124: built on the first JS/TS unit
         self._kt_file_index = None
+        self._scala_index = None
+        if lang_id == "scala" and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
+            self._scala_index = index_scala_file(java_mask_literals(code))  # #11127: receiver and field types
         if self.languages.get(lang_id, {}).get("calls_out_arg_types") and lang_id in overload_types.LANGS:
             # #8161 (PR 5): C# / Kotlin field and property types (core/overload_types.py)
             masked_file = java_mask_literals(code)
@@ -13898,6 +13906,9 @@ class StructuralExtractor:
             elif lang_id == "csharp" and _CS_EXTENSION_HEADER.match(code, match.end()):
                 # #8161 (PR 5): a C# extension method (`static string FormatWith(this string s, ..)`): its receiver may
                 # be a type the repo does not define, unlike any other method's
+                sat["def_shape"] = EXTENSION_SHAPE
+            elif self._scala_index and any(a <= match.start() < b for a, b in self._scala_index.enrichments):
+                # #11127: `implicit class` / `extension` methods answer a receiver of a type the repo does not define
                 sat["def_shape"] = EXTENSION_SHAPE
             elif lang_id == "go" and _GO_RECEIVER_HEADER.match(block):
                 # #8161 (X2): a Go method (`func (s *S) f(`): a bare call never reaches it. #8161 (G1): its
@@ -18357,7 +18368,7 @@ class StructuralExtractor:
                         base_seg = ch.split(".", 1)[0]
                         if base_seg and not base_seg.endswith("()"):
                             receivers.add(base_seg)
-            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp", "go", "kotlin"):
+            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp", "go", "kotlin", "scala"):
                 # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] not in ("this.", "self.")}
             if receivers and self.primary_lang_id == "java":
@@ -18377,6 +18388,10 @@ class StructuralExtractor:
                     self._java_field_values,
                     self.primary_lang_id,
                     kt_field_text=kt_scope_text,
+                )
+            elif receivers and self._scala_index is not None:
+                receiver_types = scala_receiver_types(
+                    java_mask_literals(block), receivers, self._scala_index, start_idx
                 )
             elif receivers and self.primary_lang_id in _RUBYISH:
                 receiver_types = _ruby_receiver_types(receiver_text, receivers)

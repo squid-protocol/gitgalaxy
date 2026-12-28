@@ -7,7 +7,7 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 54 | 21,451 | supported 63.2%, known gap 3.0%, untested 33.8% |
-| imports | 7 | 267 | supported 59.2%, known gap 0.7%, untested 40.1% |
+| imports | 7 | 267 | supported 59.9%, untested 40.1% |
 
 ![lua](lua.svg)
 
@@ -15,7 +15,6 @@
 
 - calls: #10711: CALL-LUA-003, CALL-LUA-004 (`call:method+in-function`, `call:self+in-function`) (4.1% of its calls, score 0.000)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector`, `call:selector+in-closure`, `call:name+multiline` and 2 more) (34.6% of its calls, score 0.000)
-- imports: #10716: IMP-LUA-006 (`import:loadfile`) (0.7% of its imports, score 0.000)
 - imports: probe: write catalog cases for the 2 most-written untested shapes (`import:require+bare`, `import:loadfile+bare`) (40.1% of its imports, score 0.000)
 
 ## Known gaps by uses
@@ -24,7 +23,6 @@
 |---|---:|---:|---|---|
 | `call:method+in-function` | 587 | 10 | Known gap | CALL-LUA-003 |
 | `call:self+in-function` | 58 | 4 | Known gap | CALL-LUA-004 |
-| `import:loadfile` | 2 | 1 | Known gap | IMP-LUA-006 |
 
 ## Most-written untested shapes (most repositories first)
 

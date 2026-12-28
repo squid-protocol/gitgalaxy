@@ -95,10 +95,9 @@
 <rect x="939.5" y="280.5" width="14.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+in-closure+multiline: 1 uses in 1 repos (bare-name-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">All 54 shapes drawn.</text>
-<text class="head" x="20" y="332">Imports: 7 shapes, 267 uses. Supported 59.2%, partly 0.0%, known gap 0.7%, untested 40.1%</text>
-<rect x="64.0" y="340.0" width="525.9" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 158 of 267 uses (59.2%), 4 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">59.2%</text>
-<rect x="591.9" y="340.0" width="4.7" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 2 of 267 uses (0.7%), 1 shapes</title></rect>
+<text class="head" x="20" y="332">Imports: 7 shapes, 267 uses. Supported 59.9%, partly 0.0%, known gap 0.0%, untested 40.1%</text>
+<rect x="64.0" y="340.0" width="532.5" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 160 of 267 uses (59.9%), 5 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">59.9%</text>
 <rect x="598.5" y="340.0" width="355.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 107 of 267 uses (40.1%), 2 shapes</title></rect>
 <text class="small" x="602.5" y="352.0">40.1%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
@@ -114,7 +113,7 @@
 <rect x="153.2" y="410.6" width="42.6" height="47.4" rx="2" fill="#4f9be8"><title>import:require+dotted: 38 uses in 1 repos (dotted-module); Supported; IMP-LUA-001, IMP-LUA-010</title></rect>
 <rect x="197.8" y="411.3" width="42.6" height="46.7" rx="2" fill="#4f9be8"><title>import:require+bare+dotted: 36 uses in 4 repos (dotted-module); Supported; IMP-LUA-002</title></rect>
 <rect x="242.4" y="418.3" width="42.6" height="39.7" rx="2" fill="#4f9be8"><title>import:dofile: 21 uses in 1 repos (dotted-module); Supported; IMP-LUA-005</title></rect>
-<rect x="287.0" y="449.0" width="42.6" height="9.0" rx="2" fill="#e5534b"><title>import:loadfile: 2 uses in 1 repos (dotted-module); Known gap; IMP-LUA-006</title></rect>
+<rect x="287.0" y="449.0" width="42.6" height="9.0" rx="2" fill="#4f9be8"><title>import:loadfile: 2 uses in 1 repos (dotted-module); Supported; IMP-LUA-006</title></rect>
 <rect x="331.6" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:loadfile+bare: 1 uses in 1 repos (bare-name); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 7 shapes drawn.</text>

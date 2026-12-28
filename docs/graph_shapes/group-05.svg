@@ -346,10 +346,9 @@
 <rect x="944.9" y="234.3" width="9.2" height="47.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-proc+one-line-body: 39 uses in 2 repos (other-call-shape); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 250 rarer shapes, 1.1% of uses (1 supported, 249 untested).</text>
-<text class="head" x="20" y="332">Imports: 35 shapes, 2,069 uses. Supported 90.0%, partly 0.0%, known gap 2.6%, untested 7.4%</text>
-<rect x="64.0" y="340.0" width="800.8" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,862 of 2,069 uses (90.0%), 7 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">90.0%</text>
-<rect x="866.8" y="340.0" width="20.8" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 53 of 2,069 uses (2.6%), 1 shapes</title></rect>
+<text class="head" x="20" y="332">Imports: 35 shapes, 2,069 uses. Supported 92.6%, partly 0.0%, known gap 0.0%, untested 7.4%</text>
+<rect x="64.0" y="340.0" width="823.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,915 of 2,069 uses (92.6%), 8 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">92.6%</text>
 <rect x="889.6" y="340.0" width="64.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 154 of 2,069 uses (7.4%), 27 shapes</title></rect>
 <text class="small" x="893.6" y="352.0">7.4%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
@@ -364,7 +363,7 @@
 <rect x="89.5" y="371.4" width="23.5" height="86.6" rx="2" fill="#4f9be8"><title>import:package-require+version: 769 uses in 5 repos (bare-name); Supported; IMP-TCL-002</title></rect>
 <rect x="115.0" y="398.1" width="23.5" height="59.9" rx="2" fill="#4f9be8"><title>import:source+literal: 99 uses in 3 repos (relative-path); Supported; IMP-TCL-008, IMP-TCL-009</title></rect>
 <rect x="140.5" y="403.8" width="23.5" height="54.2" rx="2" fill="#4f9be8"><title>import:package-require+in-proc: 64 uses in 2 repos (bare-name); Supported; IMP-TCL-005</title></rect>
-<rect x="165.9" y="406.3" width="23.5" height="51.7" rx="2" fill="#e5534b"><title>import:source+file-join: 53 uses in 3 repos (dotted-module); Known gap; IMP-TCL-010</title></rect>
+<rect x="165.9" y="406.3" width="23.5" height="51.7" rx="2" fill="#4f9be8"><title>import:source+file-join: 53 uses in 3 repos (dotted-module); Supported; IMP-TCL-010, IMP-TCL-017, IMP-TCL-018</title></rect>
 <rect x="191.4" y="410.6" width="23.5" height="47.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+in-expr+in-proc+in-switch: 38 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="216.9" y="417.1" width="23.5" height="40.9" rx="2" fill="#4f9be8"><title>import:package-require+in-catch+in-expr: 23 uses in 2 repos (bare-name); Supported; IMP-TCL-006</title></rect>
 <rect x="242.4" y="419.0" width="23.5" height="39.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+in-expr+version: 20 uses in 1 repos (bare-name); Untested</title></rect>

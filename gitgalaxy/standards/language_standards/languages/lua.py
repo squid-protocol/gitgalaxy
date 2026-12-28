@@ -75,8 +75,9 @@ DEFINITION: dict[str, Any] = {
     "import_directory_init_files": ("init.lua", "init.luau"),
     # #10717: a `require` inside a string or long bracket string is text. Escapes are read, so `\\"` does not close
     # a string; a long string is bounded, so an unclosed `[[` rescans at most that far.
+    # The closing quote is optional so an unclosed one is read once, not once per later quote.
     "import_skip_literal_spans": (
-        r"\"(?:[^\"\\\n]|\\.)*+\"|'(?:[^'\\\n]|\\.)*+'"
+        r"\"(?:[^\"\\\n]|\\.)*+\"?|'(?:[^'\\\n]|\\.)*+'?"
         r"|\[(=*+)\[[\s\S]{0,20000}?\]\1\]"
     ),
     "rules": {

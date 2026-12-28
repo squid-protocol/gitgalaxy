@@ -317,9 +317,11 @@ DEFINITION: dict[str, Any] = {
     "local_import_prefixes": ("crate::", "self::", "super::"),
     # #10717: a `use` / `mod` / `extern crate` inside a string literal is text. Raw strings (`r#"..."#`, bounded so an
     # unclosed one rescans at most that far) and char literals (`'"'` opens no string) are read; escapes are read.
+    # The closing quote of a string is optional so an unclosed one is read once, not once per later quote; a char
+    # literal keeps its quote (`'a` is a lifetime).
     "import_skip_literal_spans": (
-        r"(?<![\w])b?r(#*+)\"[\s\S]{0,200000}?\"\1"
-        r"|\"(?:[^\"\\]|\\[\s\S])*+\""
+        r"(?<![\w])[bc]?r(#*+)\"[\s\S]{0,200000}?\"\1"
+        r"|\"(?:[^\"\\]|\\[\s\S])*+\"?"
         r"|'(?:\\(?:u\{[0-9a-fA-F_]{1,6}\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])'"
     ),
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and

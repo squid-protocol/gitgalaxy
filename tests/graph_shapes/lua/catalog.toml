@@ -276,7 +276,7 @@ expect = ["app.lua -> pkg.lua"]
 id = "IMP-LUA-012"
 kind = "import"
 title = "loadfile of a path concatenated at run time"
-shape = "import:loadfile"
+decoy = "string"
 status = "supported"
 expect = []
 [case.files]
@@ -288,7 +288,7 @@ expect = []
 id = "IMP-LUA-013"
 kind = "import"
 title = "dofile of a path concatenated at run time"
-shape = "import:dofile"
+decoy = "string"
 status = "supported"
 expect = []
 [case.files]

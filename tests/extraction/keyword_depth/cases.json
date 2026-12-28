@@ -42615,6 +42615,350 @@
   "ruling": "owner 2026-12-27 (#12194)"
  },
  {
+  "id": "csharp-telemetry-holdout-11",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "ILogger extension method",
+  "expected": 1,
+  "code": "_logger.LogError(ex, \"Failed to charge order {OrderId}\", orderId);"
+ },
+ {
+  "id": "csharp-telemetry-holdout-12",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "ILogger.Log with LogLevel",
+  "expected": 1,
+  "code": "auditLog.Log(LogLevel.Warning, \"Retry {Attempt} for {Endpoint}\", attempt, endpoint);",
+  "xfail": true
+ },
+ {
+  "id": "csharp-telemetry-holdout-13",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "metric",
+  "form": "Metrics Counter.Add",
+  "expected": 1,
+  "code": "ordersCounter.Add(1, new KeyValuePair<string, object?>(\"region\", region));"
+ },
+ {
+  "id": "csharp-telemetry-holdout-14",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "metric",
+  "form": "Metrics Histogram.Record",
+  "expected": 1,
+  "code": "latencyHistogram.Record(elapsedMs, new KeyValuePair<string, object?>(\"route\", route));"
+ },
+ {
+  "id": "csharp-telemetry-holdout-15",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "trace",
+  "form": "ActivitySource.StartActivity",
+  "expected": 1,
+  "code": "using var activity = activitySource.StartActivity(\"payment.authorize\", ActivityKind.Client);"
+ },
+ {
+  "id": "csharp-telemetry-holdout-16",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "trace",
+  "form": "Activity.AddEvent",
+  "expected": 1,
+  "code": "Activity.Current?.AddEvent(new ActivityEvent(\"cache.miss\"));"
+ },
+ {
+  "id": "csharp-telemetry-holdout-17",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "EventSource.WriteEvent",
+  "expected": 1,
+  "code": "this.WriteEvent(104, orderId, statusCode);",
+  "xfail": true
+ },
+ {
+  "id": "csharp-telemetry-holdout-18",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "Trace.TraceWarning",
+  "expected": 1,
+  "code": "if (elapsedMs > 500)\n{\n    Trace.TraceWarning(\"Slow query took {0} ms\", elapsedMs);\n}",
+  "xfail": true
+ },
+ {
+  "id": "csharp-telemetry-holdout-19",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "Serilog static log",
+  "expected": 1,
+  "code": "Serilog.Log.Information(\"Invoice {InvoiceId} queued for {Customer}\", invoiceId, customerId);"
+ },
+ {
+  "id": "csharp-telemetry-holdout-20",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "trace",
+  "form": "OpenTelemetry StartActiveSpan",
+  "expected": 1,
+  "code": "using var span = tracer.StartActiveSpan(\"inventory.reserve\");",
+  "xfail": true
+ },
+ {
+  "id": "csharp-telemetry-holdout-21",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "print",
+  "form": "Console.Error.WriteLine",
+  "expected": 0,
+  "code": "Console.Error.WriteLine($\"[ERROR] Failed to process order {orderId}\");"
+ },
+ {
+  "id": "csharp-telemetry-holdout-22",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "check",
+  "form": "ILogger.IsEnabled check",
+  "expected": 0,
+  "code": "if (_logger.IsEnabled(LogLevel.Debug))\n{\n    snapshot = Serialize(request);\n}"
+ },
+ {
+  "id": "csharp-telemetry-holdout-23",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "setup",
+  "form": "Meter.CreateCounter setup",
+  "expected": 0,
+  "code": "var requestCounter = meter.CreateCounter<long>(\"http.server.requests\", \"requests\");"
+ },
+ {
+  "id": "csharp-telemetry-holdout-24",
+  "lang": "csharp",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "setup",
+  "form": "ILoggerFactory.CreateLogger",
+  "expected": 0,
+  "code": "var logger = loggerFactory.CreateLogger(\"CheckoutService\");"
+ },
+ {
+  "id": "php-telemetry-holdout-08",
+  "lang": "php",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "PHP syslog",
+  "expected": 1,
+  "code": "if ($retryCount > 0) {\n    syslog(LOG_WARNING, \"Cache eviction threshold reached for {$pool}\");\n}"
+ },
+ {
+  "id": "php-telemetry-holdout-09",
+  "lang": "php",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "PHP error_log",
+  "expected": 1,
+  "code": "error_log(\"Failed to decode webhook payload for order {$orderId}\");"
+ },
+ {
+  "id": "php-telemetry-holdout-10",
+  "lang": "php",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "PSR-3 LoggerInterface call",
+  "expected": 1,
+  "code": "$this->logger->error('Charge failed for invoice', ['invoice_id' => $invoiceId, 'code' => $code]);"
+ },
+ {
+  "id": "php-telemetry-holdout-11",
+  "lang": "php",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "trace",
+  "form": "OpenTelemetry startSpan",
+  "expected": 1,
+  "code": "$span = $tracer->spanBuilder('checkout.process')->startSpan();"
+ },
+ {
+  "id": "php-telemetry-holdout-12",
+  "lang": "php",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "print",
+  "form": "stderr fwrite",
+  "expected": 0,
+  "code": "fwrite(STDERR, \"[ERROR] Failed to connect to {$host}\\n\");"
+ },
+ {
+  "id": "php-telemetry-holdout-13",
+  "lang": "php",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "setup",
+  "form": "PHP openlog setup",
+  "expected": 0,
+  "code": "openlog('billing-worker', LOG_PID | LOG_PERROR, LOG_LOCAL0);"
+ },
+ {
+  "id": "php-telemetry-holdout-14",
+  "lang": "php",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "setup",
+  "form": "Monolog Logger constructor",
+  "expected": 0,
+  "code": "$logger = new Logger('checkout');"
+ },
+ {
+  "id": "php-telemetry-holdout-15",
+  "lang": "php",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "math",
+  "form": "PHP math log",
+  "expected": 0,
+  "code": "$decay = log($elapsedSeconds + 1);"
+ },
+ {
+  "id": "swift-telemetry-holdout-11",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "os.Logger level method",
+  "expected": 1,
+  "code": "logger.error(\"Failed to decode response for \\(endpoint, privacy: .public)\")"
+ },
+ {
+  "id": "swift-telemetry-holdout-12",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "os.Logger.log with level",
+  "expected": 1,
+  "code": "logger.log(level: .fault, \"Corrupt cache entry \\(entryId, privacy: .private)\")"
+ },
+ {
+  "id": "swift-telemetry-holdout-13",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "os_log function",
+  "expected": 1,
+  "code": "os_log(.error, log: networkLog, \"Timeout reaching %{public}@\", host)"
+ },
+ {
+  "id": "swift-telemetry-holdout-14",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "trace",
+  "form": "os_signpost function",
+  "expected": 1,
+  "code": "os_signpost(.begin, log: renderLog, name: \"FrameDecode\", signpostID: signpostID)"
+ },
+ {
+  "id": "swift-telemetry-holdout-15",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "trace",
+  "form": "OSSignposter.beginInterval",
+  "expected": 1,
+  "code": "let state = signposter.beginInterval(\"ImageDecode\", id: signpostID)"
+ },
+ {
+  "id": "swift-telemetry-holdout-16",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "trace",
+  "form": "OSSignposter.emitEvent",
+  "expected": 1,
+  "code": "if evictedCount > 0 {\n    signposter.emitEvent(\"CacheEvicted\", id: signpostID)\n}"
+ },
+ {
+  "id": "swift-telemetry-holdout-17",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "log",
+  "form": "swift-log metadata log",
+  "expected": 1,
+  "code": "appLogger.warning(\"Rate limit exceeded\", metadata: [\"client\": \"\\(clientId)\"])"
+ },
+ {
+  "id": "swift-telemetry-holdout-18",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "metric",
+  "form": "swift-metrics Timer.recordNanoseconds",
+  "expected": 1,
+  "code": "requestTimer.recordNanoseconds(elapsedNs)"
+ },
+ {
+  "id": "swift-telemetry-holdout-19",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "print",
+  "form": "Swift print",
+  "expected": 0,
+  "code": "print(\"[ERROR] Failed to sync profile for \\(userId)\")"
+ },
+ {
+  "id": "swift-telemetry-holdout-20",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "setup",
+  "form": "os.Logger initializer",
+  "expected": 0,
+  "code": "let logger = Logger(subsystem: \"com.acme.checkout\", category: \"network\")"
+ },
+ {
+  "id": "swift-telemetry-holdout-21",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "setup",
+  "form": "swift-metrics Counter init",
+  "expected": 0,
+  "code": "let requestCounter = Counter(label: \"http_requests_total\", dimensions: [(\"route\", route)])"
+ },
+ {
+  "id": "swift-telemetry-holdout-22",
+  "lang": "swift",
+  "family": "telemetry",
+  "set": "holdout",
+  "group": "event",
+  "form": "NotificationCenter.post",
+  "expected": 0,
+  "code": "NotificationCenter.default.post(name: .didFinishSync, object: nil)"
+ },
+ {
   "id": "go-safety_bypasses-holdout-01",
   "lang": "go",
   "family": "safety_bypasses",

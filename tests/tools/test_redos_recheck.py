@@ -608,3 +608,96 @@ def test_the_sweep_runs_the_pr_gates_python():
         pinned[name] = set(re.findall(r'python-version: "([^"]+)"', text))
         assert "python3 tests/tools/redos_recheck.py" not in text  # the image's own interpreter
     assert pinned["redos-recheck-sweep.yml"] == pinned["small-audits.yml"] != set()
+
+
+# ---------------------------------------------------------------- a change that orphans a baseline entry (#12390)
+
+
+def add(repo, name, body):
+    (repo / "gitgalaxy" / name).write_bytes(b"import re\n" + body)
+    git(repo, "add", "-A")
+
+
+def base_with(repo, *keys, files=None):
+    """Commit `files` and a baseline of `keys` on main; the change starts from there."""
+    for name, body in (files or {}).items():
+        add(repo, name, body)
+    (repo / "tests").mkdir(exist_ok=True)
+    path = repo / "tests" / "redos_recheck_baseline.json"
+    path.write_text(json.dumps({"failing": list(keys)}), encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "listed")
+    git(repo, "branch", "-f", "main")
+    return path
+
+
+def call(name, pattern):
+    return f'def {name}(x):\n    return re.search(r"{pattern}", x)\n'.encode()
+
+
+@pytest.mark.parametrize("change", ["edited", "removed", "file deleted"])
+def test_a_change_that_orphans_a_baseline_entry_fails(repo, capsys, monkeypatch, change):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    base_with(repo, "0:old+", files={"held.py": call("f", "old+")})
+    path = repo / "gitgalaxy" / "held.py"
+    if change == "file deleted":
+        path.unlink()
+    else:
+        path.write_bytes(b"import re\n" + (call("f", "new") if change == "edited" else b""))
+    git(repo, "commit", "-q", "-a", "-m", change)
+    assert run_main(repo, fake()) == 1
+    out = capsys.readouterr().out
+    assert "BASELINE STALE" in out and "'0:old+'" in out and "--prune-gone" in out
+
+
+def test_an_orphaned_identifier_class_entry_is_found_by_its_name(repo, capsys, monkeypatch):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    contents = dict(rr.identifier_classes())["ID_START"]
+    source = f"import re\nHEAD = re.compile({('[' + contents + ']+')!r})\n".encode("ascii", "backslashreplace")
+    base_with(repo, "0:[<ID_START>]+")
+    (repo / "gitgalaxy" / "held.py").write_bytes(source)
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "held")
+    git(repo, "branch", "-f", "main")
+    (repo / "gitgalaxy" / "held.py").write_bytes(b"")
+    git(repo, "commit", "-q", "-a", "-m", "gone")
+    assert run_main(repo, fake()) == 1
+    assert "[<ID_START>]+" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("case", ["moved", "held elsewhere", "entry removed", "unlisted", "orphaned before"])
+def test_a_change_that_orphans_nothing_passes(repo, capsys, monkeypatch, case):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    files = {"held.py": call("f", "old+")}
+    if case == "held elsewhere":
+        files["other.py"] = call("g", "old+")
+    listed = {"unlisted": [], "orphaned before": ["0:never+"]}.get(case, ["0:old+"])
+    baseline = base_with(repo, *listed, files=files)
+    (repo / "gitgalaxy" / "held.py").write_bytes(b"import re\n" + call("f", "new"))
+    if case == "moved":
+        add(repo, "moved.py", call("g", "old+"))
+    if case == "entry removed":
+        baseline.write_text('{"failing": []}', encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", case)
+    assert run_main(repo, fake()) == 0
+    assert "BASELINE STALE" not in capsys.readouterr().out
+
+
+def test_prune_gone_only_removes_the_orphans_and_needs_no_analyser(repo, capsys):
+    baseline = base_with(repo, "0:old+", "0:x+y", files={})
+
+    def no_analyser(items):
+        raise AssertionError("--prune-gone runs no analysis")
+
+    assert run_main(repo, no_analyser, "--prune-gone") == 0
+    assert json.loads(baseline.read_text(encoding="utf-8")) == {"failing": ["0:x+y"]}
+    assert "1 entry(ies) pruned, 1 kept" in capsys.readouterr().out
+
+
+def test_prune_gone_refuses_when_a_module_was_not_read(repo, capsys):
+    baseline = base_with(repo, "0:old+", files={"broken.py": b"def (\n"})
+    before = baseline.read_bytes()
+    assert run_main(repo, fake(), "--prune-gone") == 1
+    assert baseline.read_bytes() == before
+    assert "not pruned" in capsys.readouterr().out

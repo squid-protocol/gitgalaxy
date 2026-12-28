@@ -828,7 +828,7 @@ def _encapsulation_sites(lang: str, node) -> list[str]:
     return []
 
 
-_POINTER_LANGS = ("c", "cpp", "go", "rust", "java")  # C# adds the row in `OracleA`
+_POINTER_LANGS = ("c", "cpp", "go", "rust", "java", "kotlin", "ruby", "lua", "php")  # C# adds the row in `OracleA`
 _C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
 _CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
 # a Rust macro's arguments are an opaque token tree, so the raw pointer types in one are read from its text
@@ -980,12 +980,109 @@ def _java_pointer_sites(node) -> list[str]:
     return [_text(called)] if _JAVA_UNSAFE_RECEIVER.search(_text(receiver)) else []
 
 
+# cinterop's address types and the two calls that make one; `CValue` is a struct by value, `alloc` is memory_alloc's
+_KOTLIN_POINTER_NAMES = _JAVA_ADDRESS_TYPES | frozenset(
+    {"CPointer", "COpaquePointer", "CPointed", "CFunction", "CValuesRef", "CPointerVar", "CPointerVarOf"}
+    | {"COpaquePointerVar", "CArrayPointer", "NativePtr", "toCPointer", "staticCFunction"}
+)
+
+
+def _kotlin_pointer_sites(node) -> list[str]:
+    if node.type not in ("simple_identifier", "type_identifier"):
+        return []
+    name, parent = _text(node), node.parent
+    if name in _KOTLIN_POINTER_NAMES:
+        return [name]
+    member = parent.type == "navigation_suffix"
+    if name in _JAVA_ADDRESS_LAYOUTS and (member or parent.type == "user_type"):
+        owner = parent.parent if member else parent
+        return [name] if _text(owner).split(".")[-2:-1] == ["ValueLayout"] else []
+    if not member:
+        return []
+    if name in ("ptr", "pointed"):
+        return [name]
+    access = parent.parent
+    if access.parent.type != "call_expression":
+        return []
+    if name == "addressOf":
+        return [name]
+    unsafe = name in ("getAddress", "putAddress") and _JAVA_UNSAFE_RECEIVER.search(_text(access.children[0]))
+    return [name] if unsafe else []
+
+
+_RUBY_POINTER_TYPES = frozenset(
+    {"FFI::Pointer", "FFI::AutoPointer", "FFI::Function", "Fiddle::Pointer", "Fiddle::Function", "Fiddle::TYPE_VOIDP"}
+)
+# the calls whose arguments are a native signature or layout (a `:pointer` elsewhere is just a symbol)
+_RUBY_SIGNATURE_CALLS = frozenset({"attach_function", "attach_variable", "callback", "layout", "typedef"})
+_RUBY_POINTER_ACCESS = re.compile(r"(?:read|write|get|put)_(?:array_of_)?pointer$")
+
+
+def _ruby_pointer_sites(node) -> list[str]:
+    t = node.type
+    if t == "scope_resolution":
+        name = _text(node).lstrip(":")
+        return [name] if name in _RUBY_POINTER_TYPES else []
+    if t == "simple_symbol" and _text(node) == ":pointer":
+        holder = node.parent
+        if holder.type == "array":  # a signature list
+            return [":pointer"]
+        if holder.type != "argument_list":
+            return []
+        method = holder.parent.child_by_field_name("method")
+        return [":pointer"] if method is not None and _text(method) in _RUBY_SIGNATURE_CALLS else []
+    if t != "call" or node.child_by_field_name("receiver") is None:
+        return []
+    method = node.child_by_field_name("method")
+    name = "" if method is None else _text(method)
+    return [name] if _RUBY_POINTER_ACCESS.match(name) else []
+
+
+# LuaJIT's calls that take, hold or follow an address. `cdef` / `typeof` / `sizeof` describe types.
+_LUA_POINTER_CALLS = frozenset({"cast", "new", "string", "copy", "fill", "addressof"})
+# PHP's FFI: the static calls, and the two an `$ffi` instance also carries. `FFI::new` is memory_alloc's.
+_PHP_FFI_STATIC = frozenset({"cast", "addr", "string", "memcpy", "memset", "memcmp"})
+_PHP_FFI_METHODS = frozenset({"cast", "addr"})
+_PHP_FFI_OBJECTS = frozenset({"$ffi", "$this->ffi"})
+
+
+def _lua_pointer_sites(node) -> list[str]:
+    if node.type != "dot_index_expression":
+        return []
+    table, field = node.child_by_field_name("table"), node.child_by_field_name("field")
+    held = _text(table).split(".")[-1] == "ffi" and _text(field) in _LUA_POINTER_CALLS
+    return [f"ffi.{_text(field)}"] if held else []
+
+
+def _php_pointer_sites(node) -> list[str]:
+    if node.type == "scoped_call_expression":
+        owner, names = node.child_by_field_name("scope"), _PHP_FFI_STATIC
+        if _text(owner).split("\\")[-1] != "FFI":
+            return []
+    elif node.type == "member_call_expression":
+        owner, names = node.child_by_field_name("object"), _PHP_FFI_METHODS
+        if _text(owner) not in _PHP_FFI_OBJECTS:
+            return []
+    else:
+        return []
+    name = _text(node.child_by_field_name("name"))
+    return [name] if name in names else []
+
+
 def _pointer_sites(lang: str, node) -> list[str]:
     """The tokens of the raw-address sites `node` itself is."""
     t = node.type
     operator = node.children[0].type if node.children else ""
     if lang == "java":
         return _java_pointer_sites(node)
+    if lang == "kotlin":
+        return _kotlin_pointer_sites(node)
+    if lang == "ruby":
+        return _ruby_pointer_sites(node)
+    if lang == "lua":
+        return _lua_pointer_sites(node)
+    if lang == "php":
+        return _php_pointer_sites(node)
     if lang == "julia":
         return _julia_pointer_sites(node)
     if lang == "powershell":

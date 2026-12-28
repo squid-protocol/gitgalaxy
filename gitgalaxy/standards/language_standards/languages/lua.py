@@ -318,9 +318,8 @@ DEFINITION: dict[str, Any] = {
         # 34. macros: Preprocessor Hooks. (Lua lacks a native preprocessor).
         "macros": None,
         # 35. pointers: Memory Map. FFI raw memory interactions.
-        "pointers": re.compile(
-            r"\b(ffi\.cast|ffi\.new|ffi\.cdef|ffi\.typeof|ffi\.sizeof|ffi\.alignof|ffi\.offsetof|ffi\.string|ffi\.copy|ffi\.fill)\b"
-        ),
+        # #11125: `cdef`, `typeof`, `sizeof`, `alignof` and `offsetof` describe types and take or follow no address.
+        "pointers": re.compile(r"\bffi\.(?:cast|new|string|copy|fill|addressof)\b"),
         # 36. memory_alloc: Manual Memory Management. Garbage collection triggers and FFI malloc.
         # #10892: `ffi.C.free` is a release, counted by `cleanup`.
         "memory_alloc": re.compile(r"\b(ffi\.C\.malloc|ffi\.C\.calloc|ffi\.C\.realloc|collectgarbage)\b"),

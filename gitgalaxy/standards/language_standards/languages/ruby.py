@@ -525,7 +525,13 @@ DEFINITION: dict[str, Any] = {
         # 34. macros (Preprocessor Directives / Macros)
         "macros": None,  # #12095: ruby has no macro system; `attr_accessor` / `scope` / `delegate` are run-time method calls. Stated absence.
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
-        "pointers": re.compile(r"\b(FFI::Pointer|Fiddle::Pointer|Fiddle::Function)\b"),
+        # #11125: FFI / Fiddle address types, `:pointer` in a signature or layout list, pointer reads and writes.
+        # `FFI::MemoryPointer` is memory_alloc's.
+        "pointers": re.compile(
+            r"\b(?:FFI::(?:Auto)?Pointer|FFI::Function|Fiddle::(?:Pointer|Function|TYPE_VOIDP))\b"
+            r"|(?:[\[,]|\btypedef[ \t(])[ \t]*:pointer\b"
+            r"|\.(?:read|write|get|put)_(?:array_of_)?pointer\b"
+        ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170 (ruling 2026-12-27): a sized request: `Array.new(n)`, `String.new(capacity:)`, IO::Buffer, Fiddle and FFI memory,
         # a buffer's `resize`. `Worker.new` and `Class#allocate` are no sites.

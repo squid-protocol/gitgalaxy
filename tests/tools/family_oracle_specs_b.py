@@ -1432,6 +1432,9 @@ class BOracle(TreeSitterOracle):
             # `<const>` is lua's added lock; `<close>` is a lifetime, not a lock
             if lang == "lua" and t == "attribute" and _text(node).strip("<> ") == "const":
                 add("freeze", "<const>")
+            if lang in ("lua", "php", "ruby"):
+                for token in fts._pointer_sites(lang, node):
+                    add("pointer", token)
             if lang in ("php", "ruby", "bash"):
                 for token in fts._freeze_sites(lang, node):
                     add("freeze", token)

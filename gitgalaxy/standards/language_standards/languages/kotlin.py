@@ -543,8 +543,15 @@ DEFINITION: dict[str, Any] = {
         # 34. macros (Preprocessor Directives / Macros)
         "macros": None,  # #12095: kotlin has no macro system; `@Suppress` / `@OptIn` are annotations, which `decorators` counts. Stated absence.
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
-        # Kotlin/Native FFI boundaries.
-        "pointers": re.compile(r"\b(?:CPointer|COpaquePointer|CFunction|CValue|CPointed)\b"),
+        # Kotlin/Native cinterop and the JVM FFM / Unsafe address names (as java.py). `CValue` is a struct by value,
+        # `alloc` / `memScoped` are memory_alloc's (#11125).
+        "pointers": re.compile(
+            r"\b(?:CPointer|COpaquePointer|CPointed|CFunction|CValuesRef|CPointerVar(?:Of)?|COpaquePointerVar"
+            r"|CArrayPointer|NativePtr|toCPointer|staticCFunction|MemorySegment|MemoryAddress|AddressLayout|SymbolLookup)\b"
+            r"|\bValueLayout\.(?:ADDRESS(?:_UNALIGNED)?|OfAddress)\b"
+            r"|\b\w{0,30}(?:[Uu]nsafe|UNSAFE)(?:\(\))?\.(?:getAddress|putAddress)[ \t]*\("
+            r"|\.(?:ptr|pointed)\b|\.addressOf[ \t]*\("
+        ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170: the Java requests plus Kotlin's sized array constructors (`ByteArray(n)`, `Array(n) { }`, `arrayOfNulls`), sized
         # collections and builders, and `copyOf(n)`.

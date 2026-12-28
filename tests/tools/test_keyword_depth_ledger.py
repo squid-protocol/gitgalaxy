@@ -128,3 +128,44 @@ def test_each_test_skip_inventory_answers_every_taxonomy_group():
     # Every language whose registry has a test_skip rule answers: forms, or a stated "no test-skip form".
     ruled = {lang for lang, spec in LANGUAGE_DEFINITIONS.items() if spec.get("rules", {}).get("test_skip")}
     assert ruled <= set(ledger["cells"])
+
+
+def test_the_svg_matrix_matches_the_ledger_and_is_deterministic():
+    from tests.tools import keyword_depth_matrix_svg as svg
+
+    data = kdl.all_cells()
+    page = svg.render(data)
+    assert page == svg.render(data)
+    # every level's count on the legend is the ledger's tally, and every cell with a rule is drawn once
+    total = kdl.tally(data)
+    for level in kdl.LEVELS:
+        assert f"V{level} {svg.LEVEL_NAME[level]}: {total[level]:,}" in page
+    drawn = sum(page.count(f'fill="{svg.level_fill(level)}"') for level in kdl.LEVELS)
+    assert drawn >= sum(total) and f"{sum(total):,} cells" in page
+
+
+def test_the_family_percentage_is_the_latest_hidden_round():
+    from tests.tools import keyword_depth_matrix_svg as svg
+
+    data = kdl.all_cells()
+    assert svg.hidden_look(data, "calls_out") is None
+    found, total, _old_found, _old_total = svg.hidden_look(data, "cleanup")
+    assert f">{svg.pct(found, total)}%<" in svg.render(data)
+
+
+def test_cells_lists_who_is_at_a_level():
+    data = kdl.all_cells()
+    text = kdl.cells_text(data, level=4, wave=1)
+    assert text.splitlines()[-1] == f"{kdl.tally(data, wave=1)[4]} cell(s)"
+    assert kdl.cells_text(data, level=3, at_least=True, family="io", lang="python").endswith("1 cell(s)")
+
+
+def test_cells_without_a_rule_are_drawn_as_na_and_counted():
+    from tests.tools import keyword_depth_matrix_svg as svg
+
+    data = kdl.all_cells()
+    langs = {lang for names in svg.column_order(data) for lang in names[1]}
+    na = sum(len(langs) - len(data["cells"][family]) for family in data["order"])
+    page = svg.render(data)
+    assert f"N/A: the language has no rule for the family: {na:,}" in page
+    assert page.count('fill="url(#na)"') == na + 1  # every N/A cell, and the legend swatch

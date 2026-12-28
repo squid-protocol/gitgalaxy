@@ -36886,10 +36886,10 @@
         "fn@507": 0,
         "foo@564": 0,
         "gcinfo@23": 0,
-        "m.__gc@448": 1,
+        "m.__gc@448": 0,
         "newproxy@402": 0,
         "nop@21": 0,
-        "tt.__gc@643": 1
+        "tt.__gc@643": 0
       },
       "lua/cosmopolitan/gengc.lua": {
         "foo@43": 0,

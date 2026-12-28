@@ -1,5 +1,5 @@
 {
- "commit": "cef6135ef",
+ "commit": "dbdeee9ce",
  "components": {
   "capabilities": {
    "groups": [
@@ -985,7 +985,7 @@
      "sampled": 574,
      "sampled_pct": 99.5,
      "survived": 162,
-     "unreachable": 2
+     "unreachable": 10
     },
     "example-health-apis": {
      "caught": 0,
@@ -1056,7 +1056,7 @@
     "sampled": 39769,
     "sampled_pct": 28.8,
     "survived": 19915,
-    "unreachable": 1933
+    "unreachable": 1941
    }
   },
   "mutation": {
@@ -1372,7 +1372,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T05:58:30Z",
+  "as_of": "2026-12-28T06:57:02Z",
   "core": {
    "closed": 306,
    "open": 59,

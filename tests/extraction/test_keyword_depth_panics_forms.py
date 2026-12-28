@@ -15,8 +15,8 @@ SITES = {
     "c": [
         'err(1, "open %s", path);',
         'err(EXIT_FAILURE, "open");',
-        'verr(2, fmt, ap);',
-        'verrx(EX_USAGE, fmt, ap);',
+        "verr(2, fmt, ap);",
+        "verrx(EX_USAGE, fmt, ap);",
         "raise(SIGKILL);",
         "__builtin_abort();",
         "__builtin_unreachable();",
@@ -72,7 +72,7 @@ LOOKALIKES = {
     ],
     "cpp": [
         "queue.rethrow_exception(e);",
-        "ADD_FAILURE() << \"soft\";",
+        'ADD_FAILURE() << "soft";',
         "result.FAIL();",
         "Status s = FAIL(code);",
         "// FAIL() would stop here",

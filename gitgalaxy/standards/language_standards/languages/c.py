@@ -760,9 +760,7 @@ DEFINITION: dict[str, Any] = {
         # #9334: call form only (the contract's "in statement or call form"): a parameter or field named `exit`, or the word
         # `abort` inside a string ("abort-current-continuation"), is not an abort; a member call (`x.abort()`) is not
         # the libc one.
-        "panics_and_aborts": re.compile(
-            r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\(|" + _C_FATAL_CALLS
-        ),
+        "panics_and_aborts": re.compile(r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\(|" + _C_FATAL_CALLS),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(sleep|usleep|nanosleep|thrd_sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)

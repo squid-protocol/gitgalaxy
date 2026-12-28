@@ -828,7 +828,7 @@ def _encapsulation_sites(lang: str, node) -> list[str]:
     return []
 
 
-_POINTER_LANGS = ("c", "cpp", "go", "rust")  # C# adds the row in `OracleA`
+_POINTER_LANGS = ("c", "cpp", "go", "rust", "java", "kotlin", "ruby")  # C# adds the row in `OracleA`
 _C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
 _CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
 # a Rust macro's arguments are an opaque token tree, so the raw pointer types in one are read from its text
@@ -956,10 +956,98 @@ def _ocaml_pointer_sites(node) -> list[str]:
     return [name] if not path and _file_has(node, _OCAML_OPENS_CTYPES) else []
 
 
+# the FFM API's address-holding types (`MemoryLayout` and `ValueLayout.JAVA_INT` describe bytes and hold no address)
+_JAVA_ADDRESS_TYPES = frozenset({"MemorySegment", "MemoryAddress", "AddressLayout", "SymbolLookup"})
+_JAVA_ADDRESS_LAYOUTS = frozenset({"ADDRESS", "ADDRESS_UNALIGNED", "OfAddress"})
+_JAVA_UNSAFE_RECEIVER = re.compile(r"(?:[Uu]nsafe|UNSAFE)(?:\(\))?$")
+
+
+def _java_pointer_sites(node) -> list[str]:
+    t = node.type
+    if t in ("identifier", "type_identifier"):
+        name = _text(node)
+        if name in _JAVA_ADDRESS_TYPES:
+            return [name]
+        owner = node.parent
+        if name in _JAVA_ADDRESS_LAYOUTS and owner.type in ("field_access", "scoped_type_identifier"):
+            return [name] if _text(owner).split(".")[-2:-1] == ["ValueLayout"] else []
+        return []
+    if t != "method_invocation":
+        return []
+    called, receiver = node.child_by_field_name("name"), node.child_by_field_name("object")
+    if receiver is None or _text(called) not in ("getAddress", "putAddress"):
+        return []
+    return [_text(called)] if _JAVA_UNSAFE_RECEIVER.search(_text(receiver)) else []
+
+
+# cinterop's address types and the two calls that make one; `CValue` is a struct by value, `alloc` is memory_alloc's
+_KOTLIN_POINTER_NAMES = _JAVA_ADDRESS_TYPES | frozenset(
+    {"CPointer", "COpaquePointer", "CPointed", "CFunction", "CValuesRef", "CPointerVar", "CPointerVarOf"}
+    | {"COpaquePointerVar", "CArrayPointer", "NativePtr", "toCPointer", "staticCFunction"}
+)
+
+
+def _kotlin_pointer_sites(node) -> list[str]:
+    if node.type not in ("simple_identifier", "type_identifier"):
+        return []
+    name, parent = _text(node), node.parent
+    if name in _KOTLIN_POINTER_NAMES:
+        return [name]
+    member = parent.type == "navigation_suffix"
+    if name in _JAVA_ADDRESS_LAYOUTS and (member or parent.type == "user_type"):
+        owner = parent.parent if member else parent
+        return [name] if _text(owner).split(".")[-2:-1] == ["ValueLayout"] else []
+    if not member:
+        return []
+    if name in ("ptr", "pointed"):
+        return [name]
+    access = parent.parent
+    if access.parent.type != "call_expression":
+        return []
+    if name == "addressOf":
+        return [name]
+    unsafe = name in ("getAddress", "putAddress") and _JAVA_UNSAFE_RECEIVER.search(_text(access.children[0]))
+    return [name] if unsafe else []
+
+
+_RUBY_POINTER_TYPES = frozenset(
+    {"FFI::Pointer", "FFI::AutoPointer", "FFI::Function", "Fiddle::Pointer", "Fiddle::Function", "Fiddle::TYPE_VOIDP"}
+)
+# the calls whose arguments are a native signature or layout (a `:pointer` elsewhere is just a symbol)
+_RUBY_SIGNATURE_CALLS = frozenset({"attach_function", "attach_variable", "callback", "layout", "typedef"})
+_RUBY_POINTER_ACCESS = re.compile(r"(?:read|write|get|put)_(?:array_of_)?pointer$")
+
+
+def _ruby_pointer_sites(node) -> list[str]:
+    t = node.type
+    if t == "scope_resolution":
+        name = _text(node).lstrip(":")
+        return [name] if name in _RUBY_POINTER_TYPES else []
+    if t == "simple_symbol" and _text(node) == ":pointer":
+        holder = node.parent
+        if holder.type == "array":  # a signature list
+            return [":pointer"]
+        if holder.type != "argument_list":
+            return []
+        method = holder.parent.child_by_field_name("method")
+        return [":pointer"] if method is not None and _text(method) in _RUBY_SIGNATURE_CALLS else []
+    if t != "call" or node.child_by_field_name("receiver") is None:
+        return []
+    method = node.child_by_field_name("method")
+    name = "" if method is None else _text(method)
+    return [name] if _RUBY_POINTER_ACCESS.match(name) else []
+
+
 def _pointer_sites(lang: str, node) -> list[str]:
     """The tokens of the raw-address sites `node` itself is."""
     t = node.type
     operator = node.children[0].type if node.children else ""
+    if lang == "java":
+        return _java_pointer_sites(node)
+    if lang == "kotlin":
+        return _kotlin_pointer_sites(node)
+    if lang == "ruby":
+        return _ruby_pointer_sites(node)
     if lang == "julia":
         return _julia_pointer_sites(node)
     if lang == "powershell":

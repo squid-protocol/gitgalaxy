@@ -5442,7 +5442,7 @@
   {
    "id": "RT-MQ-UNIT-OF-WORK",
    "family": "MQ",
-   "title": "The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012)",
+   "title": "The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / SRRCMIT / MQDISC / normal end commit, MQBACK / SRRBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012)",
    "methods": [
     "uowEnd",
     "end",
@@ -5455,7 +5455,7 @@
     "doc": "mq-dev",
     "section": "Syncpoints in CICS Transaction Server for z/OS applications"
    },
-   "ibm_note": "SYNCPOINT, SYNCPOINT ROLLBACK, batch MQCMIT / MQBACK / MQDISC, the normal-end commit, the abnormal-end backout and BackoutCount are as IBM says; the z/OS cap of 255 on BackoutCount is not applied, and the joint syncpoint with ggcics.c is the oracle's (W5, W11)",
+   "ibm_note": "SYNCPOINT, SYNCPOINT ROLLBACK, batch MQCMIT / MQBACK / MQDISC, the normal-end commit, the abnormal-end backout and BackoutCount are as IBM says; the z/OS cap of 255 on BackoutCount is not applied, and the joint syncpoint with ggcics.c is the oracle's (W5, W11). SRRCMIT / SRRBACK: their one fullword return code, set to 0, is assumed (IBM's RRS callable-service page is not read, W11)",
    "options": [],
    "register": [
     "W5",

@@ -65,7 +65,7 @@ def test_symnames_are_read_with_the_sysin():
     [
         (" SORT FIELDS=(1,4,CH,A)\n OUTFIL FNAMES=OUT1\n", "the OUTFIL statement"),
         (" SORT FIELDS=(1,4,FI,A)\n", "FI"),
-        (" SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=(5,3,ZD)\n", "SUM FIELDS a ZD field"),
+        (" SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=(5,3,BI)\n", "SUM FIELDS a BI field"),
         ("", "no SORT or MERGE statement"),
     ],
 )

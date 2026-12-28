@@ -96,11 +96,12 @@ AMBIGUOUS_DISPATCH_CAVEAT = (
 # nests. `tests/tools/redos_recheck.py` checks this.
 
 # Python: `with <lock_expr>:` or `async with <lock_expr>:`
-# Two-step match (header line, then lock keyword check) avoids any quadratic
-# backtracking on long lines while catching `_lock`, `my_mutex`, etc.
-_PY_WITH_HEADER_RE = re.compile(r"^[ \t]{0,200}(?:async[ \t]{1,8})?with[ \t]{1,8}([^\n:]{1,400}):", re.MULTILINE)
+# The pattern only finds the statement; `_python_with_header_end` walks to its colon (the header may
+# hold brackets and span lines), then the lock-name check catches `_lock`, `my_mutex`, `self.sem`, etc.
+_PY_WITH_RE = re.compile(r"^[ \t]{0,200}(?:async[ \t]{1,8})?with\b", re.MULTILINE)
+_PY_WITH_HEADER_MAX = 4000
 _PY_LOCK_EXPR_RE = re.compile(
-    r"(?:lock|mutex|rlock|semaphore|condition|rwlock|guard|acquire)",
+    r"(?:lock|mutex|semaphore|condition|guard|acquire|(?<![a-z])(?:cond|mtx|mu|sem)(?![a-z]))",
     re.IGNORECASE,
 )
 
@@ -110,14 +111,19 @@ _GO_DEFER_UNLOCK_RE = re.compile(r"\bdefer[ \t]+([A-Za-z_][A-Za-z0-9_.]*)\.(R?Un
 
 # Java / Kotlin / Scala: `synchronized` method modifier on header vs `synchronized (...) {` block
 _JAVA_SYNC_METHOD_RE = re.compile(r"\bsynchronized\b[^{;\n]{0,400}\(")
-_JAVA_SYNC_BLOCK_RE = re.compile(r"\bsynchronized[ \t]{0,8}\([^)\n]{0,200}\)[ \t]{0,8}\{")
+# These only *find* the keyword; `_guarded_after_keyword` scopes it (nested parentheses, `{` on a
+# later line, a braceless embedded statement), so no pattern here spans the guard expression.
+_JAVA_SYNC_KEYWORD_RE = re.compile(r"\bsynchronized\b")
+# Kotlin `g.withLock { }` and the `ReentrantReadWriteLock` extensions `rw.read { }` / `rw.write { }`.
+_JVM_LOCK_LAMBDA_RE = re.compile(r"\.(?:withLock|withReadLock|withWriteLock)\b|\.(?:read|write)(?=[ \t]{0,8}\{)")
 
-# C#: `lock (expr) {`
-_CS_LOCK_BLOCK_RE = re.compile(r"\block[ \t]{0,8}\([^)\n]{0,200}\)[ \t]{0,8}\{")
+# C#: `lock (expr) { ... }` (also `{` on the next line, or one embedded statement)
+_CS_LOCK_KEYWORD_RE = re.compile(r"(?<![.\w])lock\b")
 
 # C++: RAII guards (`std::lock_guard`, `std::unique_lock`, `std::scoped_lock`, `std::shared_lock`, `QMutexLocker`, etc.)
 _CPP_RAII_GUARD_RE = re.compile(
-    r"\b(?:(?:std::)?(?:lock_guard|unique_lock|scoped_lock|shared_lock)|QMutexLocker|QReadLocker|QWriteLocker)\b"
+    r"\b(?:(?:std::)?(?:lock_guard|unique_lock|scoped_lock|shared_lock)|QMutexLocker|QReadLocker|QWriteLocker"
+    r"|(?:absl::)?(?:MutexLock|ReaderMutexLock|WriterMutexLock|MutexLockMaybe))\b"
 )
 
 # Rust: `let [mut] _guard = expr.lock()` / `.read()` / `.write()` (RAII MutexGuard / RwLockGuard)
@@ -131,15 +137,24 @@ _RUST_RAII_GUARD_RE = re.compile(
 # constructors (`threading.Lock()`, `asyncio.Lock()`), not lock acquisitions.
 _EXPLICIT_ACQUIRE_PY_RE = re.compile(r"\.(?:acquire|wait)\s*\(")
 _EXPLICIT_ACQUIRE_RE = re.compile(
-    r"(?:\.(?:acquire|lock|rlock|Lock|RLock|TryLock|lockInterruptibly|tryLock|readLock|writeLock|wait|Wait|Enter|EnterReadLock|EnterWriteLock)\s*\("
-    r"|\b(?:pthread_mutex_lock|pthread_rwlock_rdlock"
+    r"(?:(?:\.|->|::|:)(?:acquire|lock|rlock|Lock|RLock|TryLock|lockInterruptibly|tryLock|readLock|writeLock|wait|Wait|WaitAsync|Enter|EnterReadLock|EnterWriteLock|EnterUpgradeableReadLock)\s*\("
+    r"|\b(?:pthread_mutex_lock|pthread_rwlock_rdlock|objc_sync_enter|spin_lock(?:_irq|_irqsave|_bh)?|read_lock|write_lock"
+    r"|mutex_lock(?:_interruptible|_killable)?|g_mutex_lock|g_rec_mutex_lock"
     r"|pthread_rwlock_wrlock|pthread_spin_lock|mtx_lock|sem_wait"
     r"|EnterCriticalSection|AcquireSRWLockExclusive"
     r"|AcquireSRWLockShared|Monitor\.Enter|WaitForSingleObject)\s*\()"
 )
 _EXPLICIT_RELEASE_RE = re.compile(
-    r"(?:\.(?:release|unlock|runlock|Unlock|RUnlock|Exit|ExitReadLock|ExitWriteLock)\s*\("
-    r"|\b(?:pthread_mutex_unlock|pthread_rwlock_unlock|pthread_spin_unlock|mtx_unlock|sem_post|LeaveCriticalSection|ReleaseSRWLockExclusive|ReleaseSRWLockShared|Monitor\.Exit|ReleaseMutex)\s*\()"
+    r"(?:(?:\.|->|::|:)(?:release|unlock|runlock|Unlock|RUnlock|Exit|ExitReadLock|ExitWriteLock|ExitUpgradeableReadLock|Leave)\s*\("
+    r"|\b(?:objc_sync_exit|spin_unlock(?:_irq|_irqrestore|_bh)?|read_unlock|write_unlock|mutex_unlock|g_mutex_unlock|g_rec_mutex_unlock"
+    r"|pthread_mutex_unlock|pthread_rwlock_unlock|pthread_spin_unlock|mtx_unlock|sem_post|LeaveCriticalSection|ReleaseSRWLockExclusive|ReleaseSRWLockShared|Monitor\.Exit|ReleaseMutex)\s*\()"
+)
+# Lock constructs with no scoper here (Objective-C / Dart / Ruby / Swift / Nim / JS blocks, a bare
+# `lock(x)`). Seeing one means "takes a lock, region unknown": `unresolved`, never `non_acquiring`
+# (#12324). A definition (`fn lock(...)`) is not a use.
+_UNSCOPED_LOCK_USE_RE = re.compile(
+    r"\bsynchronized\b|\.synchronize\b|\bwithLock\b|\.runExclusive\b|\.sync[ \t]{0,8}\{|\bflock[ \t]{0,8}\("
+    r"|(?<![.\w])(?<!\bfn )(?<!\bfunc )(?<!\bfun )(?<!\bdef )(?<!\bsub )(?<!\bvoid )(?<!\bfunction )lock[ \t]{0,8}\("
 )
 # Branching keywords between a paired lock and unlock (disqualifies straight-line pairing).
 _BRANCH_BETWEEN_RE = re.compile(r"\b(?:if|else|switch|case|match|return|goto|throw|raise|break|continue)\b")
@@ -151,6 +166,9 @@ _FALLBACK_SLEEP_RE = re.compile(
 _FALLBACK_NET_IO_RE = re.compile(
     r"\b(?:fetch|http\.Get|http\.Post|http\.Do|requests\.(?:get|post|put|delete|request)|urllib|urlopen|socket|connect|send|recv|Dial|DialContext|reqwest|Open|ReadFile|WriteFile)\s*\("
 )
+
+# What continues a braceless C# statement after a `;` or `}`.
+_STATEMENT_TAIL_RE = re.compile(r"(?:else|catch|finally)\b")
 
 # Identifier token scanner for matching callees inside a guarded slice.
 _IDENT_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
@@ -186,46 +204,150 @@ def _extract_enclosing_brace_tail(text: str, start_idx: int) -> str:
     return text[start_idx:]
 
 
-def _extract_python_with_bodies(block: str) -> list[str]:
-    """Return indented body slices for each `with <lock>:` block in *block*."""
-    bodies: list[str] = []
-    lines = block.splitlines(keepends=True)
-    if not lines:
-        return bodies
-    # Map character offset -> line index.
-    line_starts: list[int] = []
-    pos = 0
-    for ln in lines:
-        line_starts.append(pos)
-        pos += len(ln)
+def _paren_match_map(text: str) -> dict[int, int]:
+    """Map each `(` index to its matching `)` index in one linear pass.
 
-    for m in _PY_WITH_HEADER_RE.finditer(block):
-        if not _PY_LOCK_EXPR_RE.search(m.group(1)):
+    Unbalanced openers are left out, so a lookup miss means "cannot scope this guard".
+    """
+    stack: list[int] = []
+    match: dict[int, int] = {}
+    for i, ch in enumerate(text):
+        if ch == "(":
+            stack.append(i)
+        elif ch == ")" and stack:
+            match[stack.pop()] = i
+    return match
+
+
+def _skip_ws(text: str, idx: int) -> int:
+    end = len(text)
+    while idx < end and text[idx].isspace():
+        idx += 1
+    return idx
+
+
+def _brace_end(text: str, open_brace_idx: int) -> int | None:
+    depth = 0
+    for i in range(open_brace_idx, len(text)):
+        ch = text[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+    return None
+
+
+def _embedded_statement(text: str, start: int, parens: dict[int, int]) -> str | None:
+    """Return the one braceless statement at *start*, with any `else` / `catch` / `finally` tail.
+
+    ``None`` when it is not terminated.
+    """
+    i, end = start, len(text)
+    while i < end:
+        ch = text[i]
+        if ch == "(":
+            close = parens.get(i)
+            if close is None:
+                return None
+            i = close
+        elif ch == "{":
+            close = _brace_end(text, i)
+            if close is None:
+                return None
+            i = close
+        if text[i] in ";}":
+            nxt = _skip_ws(text, i + 1)
+            # A block may also be an initialiser or lambda body inside the statement: `new A { } .B();`
+            tail = _STATEMENT_TAIL_RE.match(text, nxt)
+            if tail is None and not (text[i] == "}" and nxt < end and text[nxt] in ".,;)"):
+                return text[start : i + 1]
+        i += 1
+    return None
+
+
+def _guarded_blocks(func_code: str, keyword_re: re.Pattern[str], *, embedded: bool = False) -> tuple[list[str], bool]:
+    """Scope every guard that *keyword_re* introduces: ``(regions, ok)``.
+
+    After the keyword comes an optional balanced `( ... )`, whitespace *including newlines*, then a
+    `{ ... }` body or, with *embedded* (C#), one braceless statement. A keyword followed by neither
+    `(` nor `{` is a modifier (`synchronized void f()`) and is skipped. ``ok`` is False as soon as one
+    guard cannot be scoped, so the caller reports `unresolved` rather than a partial region.
+    """
+    regions: list[str] = []
+    parens: dict[int, int] | None = None
+    end = len(func_code)
+    for m in keyword_re.finditer(func_code):
+        i = _skip_ws(func_code, m.end())
+        if i < end and func_code[i] == "(":
+            if parens is None:
+                parens = _paren_match_map(func_code)
+            close = parens.get(i)
+            if close is None:
+                return regions, False
+            i = _skip_ws(func_code, close + 1)
+        elif i >= end or func_code[i] != "{":
             continue
-        header_start = m.start()
-        # Find line index containing header_start.
-        line_idx = 0
-        for idx, ls in enumerate(line_starts):
-            if ls <= header_start:
-                line_idx = idx
-            else:
-                break
-        header_line = lines[line_idx]
-        base_indent = len(header_line) - len(header_line.lstrip(" \t"))
-        body_lines: list[str] = []
-        for j in range(line_idx + 1, len(lines)):
-            ln = lines[j]
-            stripped = ln.strip()
-            if not stripped:
+        if i < end and func_code[i] == "{":
+            regions.append(_extract_brace_body(func_code, i))
+            continue
+        stmt = _embedded_statement(func_code, i, parens or {}) if embedded else None
+        if stmt is None:
+            return regions, False
+        regions.append(stmt)
+    return regions, True
+
+
+def _python_with_header_end(block: str, start: int) -> tuple[int, bool]:
+    """Walk a `with` header from *start* to its colon: ``(index, found)``.
+
+    Newlines count only outside brackets and without a trailing backslash. When there is no colon the
+    index is where the walk stopped, so the caller resumes there and the whole pass stays linear.
+    """
+    depth = 0
+    stop = min(len(block), start + _PY_WITH_HEADER_MAX)
+    for i in range(start, stop):
+        ch = block[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif depth <= 0 and ch == ":":
+            return i, True
+        elif depth <= 0 and ch == "\n" and block[i - 1] != "\\":
+            return i, False
+    return stop, False
+
+
+def _extract_python_with_bodies(block: str) -> tuple[list[str], bool]:
+    """Return ``(bodies, ok)`` for the `with <lock>:` blocks in *block*; ``ok`` is False if one has no body found."""
+    bodies: list[str] = []
+    ok = True
+    pos = 0
+    while (m := _PY_WITH_RE.search(block, pos)) is not None:
+        colon, found = _python_with_header_end(block, m.end())
+        pos = max(colon, m.end())
+        if not _PY_LOCK_EXPR_RE.search(block, m.end(), colon):
+            continue
+        if not found:
+            # Only an unclosed bracket is a header we failed to read; a plain newline is not a `with` statement.
+            ok = ok and colon < len(block) and block[colon] == "\n"
+            continue
+        header = m.group(0)
+        base_indent = len(header) - len(header.lstrip(" \t"))
+        first, *rest = block[colon + 1 :].splitlines(keepends=True) or [""]
+        body_lines = [first] if first.split("#", 1)[0].strip() else []  # `with lock: work()` on one line
+        if not body_lines:
+            for ln in rest:
+                if ln.strip() and len(ln) - len(ln.lstrip(" \t")) <= base_indent:
+                    break
                 body_lines.append(ln)
-                continue
-            indent = len(ln) - len(ln.lstrip(" \t"))
-            if indent <= base_indent:
-                break
-            body_lines.append(ln)
         if body_lines:
             bodies.append("".join(body_lines))
-    return bodies
+        else:
+            ok = False
+    return bodies, ok
 
 
 def _callees_in_regions(regions: list[str], calls_out: list[str]) -> list[str]:
@@ -270,6 +392,26 @@ def _direct_hazards_in_regions(
     return sorted(hazards)
 
 
+def _acquires_outside(func_code: str, regions: list[str]) -> bool:
+    """True when *func_code* takes another lock explicitly outside its scoped *regions*."""
+    if not regions:
+        return False
+    rest = func_code
+    for region in regions:
+        rest = rest.replace(region, " ", 1)
+    return _EXPLICIT_ACQUIRE_RE.search(rest) is not None
+
+
+def _unresolved_scope(mechanism: str, func_code: str, rules: dict[str, Any] | None) -> dict[str, Any]:
+    """The fail-safe result: a lock is taken, so everything in the function may be under it."""
+    return {
+        "confidence": "unresolved",
+        "mechanism": mechanism,
+        "locked_calls": None,
+        "direct_hazards": _direct_hazards_in_regions([func_code], rules=rules),
+    }
+
+
 def analyze_lock_scope(
     lang_id: str,
     func_code: str,
@@ -290,10 +432,11 @@ def analyze_lock_scope(
     low_lang = (lang_id or "").lower()
     guarded_regions: list[str] = []
     mechanism = ""
+    scoped_ok = True  # False once a lock construct is seen whose region cannot be told
 
     # 1. Python `with <lock>:` / `async with <lock>:`
     if low_lang in ("python", "embedded_python"):
-        py_bodies = _extract_python_with_bodies(func_code)
+        py_bodies, scoped_ok = _extract_python_with_bodies(func_code)
         if py_bodies:
             guarded_regions.extend(py_bodies)
             mechanism = "with_guard"
@@ -309,29 +452,26 @@ def analyze_lock_scope(
                 mechanism = "defer_unlock"
                 break
 
-    # 3. Java / Kotlin / Scala `synchronized` block or method modifier
-    if not guarded_regions and low_lang in ("java", "kotlin", "scala", "groovy"):
-        guarded_regions.extend(
-            _extract_brace_body(func_code, m.end() - 1) for m in _JAVA_SYNC_BLOCK_RE.finditer(func_code)
-        )
-        if guarded_regions:
-            mechanism = "synchronized_block"
+    # 3. Java / Kotlin / Scala `synchronized` method modifier or block, Kotlin `x.withLock { }`
+    if low_lang in ("java", "kotlin", "scala", "groovy"):
+        # The modifier (before the first `{`) holds the lock for the whole body, inner blocks included.
+        first_brace = func_code.find("{")
+        header = func_code[:first_brace] if first_brace != -1 else func_code.splitlines()[0] if func_code else ""
+        if _JAVA_SYNC_METHOD_RE.search(header):
+            guarded_regions.append(_extract_brace_body(func_code, first_brace) if first_brace != -1 else func_code)
+            mechanism = "synchronized_method"
         else:
-            # Check for `synchronized` method modifier before the first `{`.
-            first_brace = func_code.find("{")
-            header = func_code[:first_brace] if first_brace != -1 else func_code.splitlines()[0] if func_code else ""
-            if _JAVA_SYNC_METHOD_RE.search(header):
-                body = _extract_brace_body(func_code, first_brace) if first_brace != -1 else func_code
-                guarded_regions.append(body)
-                mechanism = "synchronized_method"
+            sync_blocks, sync_ok = _guarded_blocks(func_code, _JAVA_SYNC_KEYWORD_RE)
+            lambda_blocks, lambda_ok = _guarded_blocks(func_code, _JVM_LOCK_LAMBDA_RE)
+            guarded_regions = sync_blocks + lambda_blocks
+            mechanism = "synchronized_block" if sync_blocks else "lock_lambda"
+            scoped_ok = sync_ok and lambda_ok and not _acquires_outside(func_code, guarded_regions)
 
-    # 4. C# `lock (obj) { ... }`
-    if not guarded_regions and low_lang in ("csharp", "cs"):
-        guarded_regions.extend(
-            _extract_brace_body(func_code, m.end() - 1) for m in _CS_LOCK_BLOCK_RE.finditer(func_code)
-        )
-        if guarded_regions:
-            mechanism = "lock_block"
+    # 4. C# `lock (obj) { ... }` or `lock (obj) statement;`
+    if low_lang in ("csharp", "cs"):
+        guarded_regions, lock_ok = _guarded_blocks(func_code, _CS_LOCK_KEYWORD_RE, embedded=True)
+        mechanism = "lock_block"
+        scoped_ok = lock_ok and not _acquires_outside(func_code, guarded_regions)
 
     # 5. C++ RAII lock guards (`std::lock_guard`, `std::unique_lock`, `std::scoped_lock`, ...)
     if not guarded_regions and low_lang in ("cpp", "c++", "cc", "cxx", "objective-c"):
@@ -350,6 +490,10 @@ def analyze_lock_scope(
                 guarded_regions.append(_extract_enclosing_brace_tail(func_code, semi + 1))
         if guarded_regions:
             mechanism = "raii_guard"
+
+    # A lock construct that could not be scoped, alone or beside one that could: fail safe.
+    if not scoped_ok:
+        return _unresolved_scope("unresolved_lock_block", func_code, rules)
 
     if guarded_regions:
         return {
@@ -376,12 +520,11 @@ def analyze_lock_scope(
                 }
         # Hand-rolled lock/unlock across branches, multiple locks, or unpaired acquire:
         # mark as unresolved and do NOT silently treat as not under a lock.
-        return {
-            "confidence": "unresolved",
-            "mechanism": "unresolved_acquire",
-            "locked_calls": None,
-            "direct_hazards": _direct_hazards_in_regions([func_code], rules=rules),
-        }
+        return _unresolved_scope("unresolved_acquire", func_code, rules)
+
+    # A lock block in a language with no scoper: fail safe.
+    if _UNSCOPED_LOCK_USE_RE.search(func_code):
+        return _unresolved_scope("unresolved_lock_block", func_code, rules)
 
     # 8. `sync_locks > 0` without any acquisition construct (e.g. lock field/constructor
     #    declaration like `self._lock = threading.Lock()` or lock-free atomics).

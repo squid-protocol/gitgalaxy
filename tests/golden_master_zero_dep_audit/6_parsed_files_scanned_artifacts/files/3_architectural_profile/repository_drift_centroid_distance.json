@@ -2053,7 +2053,7 @@
       "groovy/spock_smoke_specs/MisspelledFixtureMethods.groovy": 3.551,
       "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": 3.612,
       "groovy/spock_smoke_specs/NameClashes.groovy": 4.319,
-      "groovy/spock_smoke_specs/RecorderScope.groovy": 4.989,
+      "groovy/spock_smoke_specs/RecorderScope.groovy": 4.903,
       "groovy/spock_smoke_specs/SetupBlocks.groovy": 3.743,
       "groovy/spock_smoke_specs/SharedFields.groovy": 3.355,
       "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": 5.44
@@ -3854,7 +3854,7 @@
       "python/numpy/__init__.py": 0.0,
       "python/numpy/_linalg.py": 6.04,
       "python/numpy/cfuncs.py": 7.846,
-      "python/numpy/core.py": 6.329,
+      "python/numpy/core.py": 6.326,
       "python/numpy/crackfortran.py": 6.53,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 10.686,

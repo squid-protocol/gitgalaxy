@@ -478,3 +478,184 @@ package body Util is
    end Helper;
 end Util;
 '''
+
+[[case]]
+id = "CALL-ADA-009"
+kind = "call"
+title = "function call in a declaration"
+shape = "call:name"
+status = "supported"
+expect = ["app.adb:App -> util.adb:Twice"]
+[case.files]
+"app.adb" = '''
+with Util; use Util;
+procedure App is
+   V : constant Integer := Twice (1);
+begin
+   null;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   function Twice (X : Integer) return Integer;
+   procedure Helper (X, Y : Integer);
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+   procedure Helper (X, Y : Integer) is
+   begin
+      null;
+   end Helper;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-010"
+kind = "call"
+title = "procedure call with arguments as a statement"
+shape = "call:name+statement"
+status = "supported"
+expect = ["app.adb:App -> util.adb:Helper"]
+[case.files]
+"app.adb" = '''
+with Util; use Util;
+procedure App is
+begin
+   Helper (1, 2);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   function Twice (X : Integer) return Integer;
+   procedure Helper (X, Y : Integer);
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+   procedure Helper (X, Y : Integer) is
+   begin
+      null;
+   end Helper;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-011"
+kind = "call"
+title = "qualified procedure call with arguments as a statement"
+shape = "call:qualified+statement"
+status = "gap"
+issue = 10713
+expect = ["app.adb:App -> util.adb:Helper"]
+observed = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+begin
+   Util.Helper (1, 2);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   function Twice (X : Integer) return Integer;
+   procedure Helper (X, Y : Integer);
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+   procedure Helper (X, Y : Integer) is
+   begin
+      null;
+   end Helper;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-012"
+kind = "call"
+title = "qualified procedure call with its arguments over lines"
+shape = "call:qualified+multiline+statement"
+status = "gap"
+issue = 10713
+expect = ["app.adb:App -> util.adb:Helper"]
+observed = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+begin
+   Util.Helper
+     (1,
+      2);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   function Twice (X : Integer) return Integer;
+   procedure Helper (X, Y : Integer);
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+   procedure Helper (X, Y : Integer) is
+   begin
+      null;
+   end Helper;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-013"
+kind = "call"
+title = "qualified function call over lines in a declaration"
+shape = "call:qualified+multiline"
+status = "gap"
+issue = 10713
+expect = ["app.adb:App -> util.adb:Twice"]
+observed = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+   V : constant Integer := Util.Twice
+     (1);
+begin
+   null;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   function Twice (X : Integer) return Integer;
+   procedure Helper (X, Y : Integer);
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+   procedure Helper (X, Y : Integer) is
+   begin
+      null;
+   end Helper;
+end Util;
+'''

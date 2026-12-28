@@ -1120,7 +1120,23 @@ def test_cobol_pointer_rule_is_linear():
 
 
 # `pointers` for Fortran, Nim, Zig, Ada and Swift, and the rules the reading corrected (#11125)
-_PTR_LANGS = ("fortran", "nim", "zig", "ada", "swift", "dart", "haskell", "ocaml", "julia", "powershell", "r")
+_PTR_LANGS = (
+    "fortran",
+    "nim",
+    "zig",
+    "ada",
+    "swift",
+    "dart",
+    "haskell",
+    "ocaml",
+    "julia",
+    "powershell",
+    "r",
+    "python",
+    "java",
+    "kotlin",
+    "ruby",
+)
 _PTR_RULES = {lang: LANGUAGE_DEFINITIONS[lang]["rules"]["pointers"] for lang in _PTR_LANGS}
 _PTR_WRAP = {
     "fortran": "subroutine f(p, t)\n {}\nend subroutine f\n",
@@ -1134,9 +1150,93 @@ _PTR_WRAP = {
     "julia": "function f(p)\n  {}\nend\n",
     "powershell": "function f($p) {{\n  {}\n}}\n",
     "r": "f <- function(p) {{\n  {}\n}}\n",
+    "python": "import ctypes\nfrom ctypes import *\ndef f(p, x, lib):\n    {}\n",
+    "java": "class C {{\n  void f(long p) {{\n  {}\n  }}\n}}\n",
+    "kotlin": "fun f(p: Long) {{\n  {}\n}}\n",
+    "ruby": "def f(p)\n  {}\nend\n",
 }
 
 _PTR_SITES = {
+    "python": [
+        "PI = POINTER(c_int)",
+        "q = ctypes.POINTER(ctypes.c_int)",
+        "q = ctypes.pointer(x)",
+        "lib.g(byref(x))",
+        "lib.g(ctypes.byref(x))",
+        "a = addressof(x)",
+        "a = ctypes.c_void_p(p)",
+        "s = c_char_p(p)",
+        "w = c_wchar_p(p)",
+        "v = T.from_address(p)",
+        "s = string_at(p, 4)",
+        "s = ctypes.wstring_at(p)",
+        "ctypes.memmove(p, x, 4)",
+        "ctypes.memset(p, 0, 4)",
+        "cb = CFUNCTYPE(None)",
+        "q = x.ctypes.data",
+        "q = x.ctypes.data_as(PI)",
+        "q = ffi.addressof(x)",
+        "q = ffi.from_buffer(x)",
+        "s = ffi.string(p)",
+        "s = self._ffi.buffer(p, 4)",
+    ],
+    "java": [
+        "MemorySegment s = arena.allocate(8);",
+        "MemoryAddress a = s.address();",
+        "AddressLayout l = null;",
+        "SymbolLookup lk = Linker.nativeLinker().defaultLookup();",
+        "var h = linker.downcallHandle(FunctionDescriptor.of(ValueLayout.ADDRESS));",
+        "var l = java.lang.foreign.ValueLayout.ADDRESS_UNALIGNED;",
+        "ValueLayout.OfAddress l = null;",
+        "long a = unsafe.getAddress(p);",
+        "UNSAFE.putAddress(p, 0L);",
+        "long a = Unsafe.getUnsafe().getAddress(p);",
+    ],
+    "kotlin": [
+        "val q: CPointer<IntVar>? = null",
+        "val q: COpaquePointer? = null",
+        "val q: CPointed? = null",
+        "val q: CPointer<CFunction<() -> Unit>>? = null",
+        "val q: CValuesRef<IntVar>? = null",
+        "val q = alloc<CPointerVar<ByteVar>>()",
+        "val q: CPointerVarOf<CPointer<ByteVar>>? = null",
+        "val q = alloc<COpaquePointerVar>()",
+        "val q: CArrayPointer<ByteVar>? = null",
+        "val q: NativePtr = x",
+        "val q = p.toCPointer<ByteVar>()",
+        "val cb = staticCFunction(::g)",
+        "val q = s.ptr",
+        "val q = s?.ptr",
+        "val v = q.pointed",
+        "val q = pinned.addressOf(0)",
+        "val s: MemorySegment = arena.allocate(8)",
+        "var a: MemoryAddress? = null",
+        "var l: AddressLayout? = null",
+        "val lk: SymbolLookup? = null",
+        "val l = ValueLayout.ADDRESS",
+        "val l = java.lang.foreign.ValueLayout.ADDRESS_UNALIGNED",
+        "var l: ValueLayout.OfAddress? = null",
+        "val a = unsafe.getAddress(p)",
+        "UNSAFE.putAddress(p, 0L)",
+        "val a = Unsafe.getUnsafe().getAddress(p)",
+    ],
+    "ruby": [
+        "q = FFI::Pointer.new(:int, p)",
+        "q = ::FFI::Pointer::NULL",
+        "q = FFI::AutoPointer.new(p, release)",
+        "cb = FFI::Function.new(:void, []) { }",
+        "q = Fiddle::Pointer[p]",
+        "h = Fiddle::Function.new(p, [], 0)",
+        "t = Fiddle::TYPE_VOIDP",
+        "attach_function :g, [:pointer, :int], :int",
+        "attach_function :g, [:int], :pointer",
+        "layout :next, :pointer",
+        "typedef :pointer, :handle",
+        "v = p.read_pointer",
+        "p.write_pointer(q)",
+        "v = p.get_pointer(0)",
+        "p.put_array_of_pointer(0, qs)",
+    ],
     "fortran": [
         "integer, pointer :: q",
         "pointer :: p",
@@ -1275,6 +1375,51 @@ _PTR_SITES = {
 }
 
 _PTR_LOOKALIKES = {
+    "python": [
+        "pointer = 1",
+        "p = make_pointer(x)",
+        "x = 1  # the pointer to the next node",
+        "s = 'raw pointer'",
+        "n = id(x)",
+        "import ctypes",
+        "n = ctypes.sizeof(x)",
+        "buf = ctypes.create_string_buffer(4)",
+        "h = ffi.new('int *')",
+        "data = x.data",
+        "s = obj.string(p)",
+    ],
+    "java": [
+        "MemoryLayout l = null;",
+        "var l = ValueLayout.JAVA_INT;",
+        "int v = unsafe.getInt(obj, off);",
+        "var a = request.getAddress();",
+        "var a = person.putAddress(home);",
+        "int pointer = 0;",
+    ],
+    "kotlin": [
+        "val q: CValue<Point>? = null",
+        "val q = alloc<IntVar>()",
+        "memScoped { g() }",
+        "val l = ValueLayout.JAVA_INT",
+        "var l: MemoryLayout? = null",
+        "val v = unsafe.getInt(obj, off)",
+        "val a = request.getAddress()",
+        "val a = user.addressOf",
+        "val a = addressOf(user)",
+        "val ptr = 1",
+        "val n = ptr + 1",
+        "val s = x.pointedness",
+    ],
+    "ruby": [
+        "q = FFI::MemoryPointer.new(:pointer, 4)",
+        "c = { cursor: :pointer }",
+        "respond_to?(:pointer)",
+        "v = o.pointer",
+        "p.read_int",
+        "v = read_pointer_count",
+        "pointer = 1",
+        "n = FFI::Struct.size",
+    ],
     "fortran": [
         "use m, only: a => b",
         "procedure :: close => lib_close",
@@ -1401,6 +1546,32 @@ def test_pointer_oracle_and_rule_refuse_every_lookalike(lang, statement):
     assert not _PTR_RULES[lang].search(f"  {statement}"), "rule"
 
 
+@pytest.mark.parametrize("statement", ['String s = "MemorySegment";', "// a MemorySegment lives off heap\n  g();"])
+def test_java_pointer_reader_ignores_strings_and_comments(statement):
+    # the engine strips both before its rules run, so only the reader is asked
+    assert not _pointer_count("java", statement)
+
+
+@pytest.mark.parametrize(
+    ("header", "statement", "sites"),
+    [
+        ("import ctypes as ct", "q = ct.POINTER(ct.c_int)", 1),
+        ("import ctypes as ct", "q = ct.pointer(x)", 1),
+        ("from ctypes import pointer as ptr", "q = ptr(x)", 1),
+        ("from ctypes import c_void_p as vp", "a = vp(p)", 1),
+        ("from mylib import pointer", "q = pointer(x)", 0),
+        ("from .ctypes import byref", "lib.g(byref(x))", 0),
+        ("def pointer(x):\n    return x", "q = pointer(x)", 0),
+    ],
+)
+def test_python_pointer_reader_follows_the_import_binding(header, statement, sites):
+    pytest.importorskip("tree_sitter_language_pack")
+    oracle = fo.get_oracle("python")
+    index = oracle.index(f"{header}\n\ndef f(p, x, lib):\n    {statement}\n")
+    fn = next(node for (name, _), node in index.items() if name == "f")
+    assert oracle.count(fn)[0].get("pointer", 0) == sites
+
+
 @pytest.mark.parametrize(
     ("lang", "unit"),
     [
@@ -1420,6 +1591,16 @@ def test_pointer_oracle_and_rule_refuse_every_lookalike(lang, statement):
         ("powershell", "[System."),
         ("powershell", "Marshal]::Read"),
         ("r", "externalptr."),
+        ("python", "ctypes."),
+        ("python", "affi."),
+        ("python", "byref "),
+        ("java", "unsafe()."),
+        ("java", "ValueLayout."),
+        ("kotlin", "unsafe()."),
+        ("kotlin", ".addressOf "),
+        ("ruby", "FFI::"),
+        ("ruby", ", "),
+        ("ruby", ".read_array_of_"),
     ],
 )
 def test_the_pointer_rule_is_linear(lang, unit):

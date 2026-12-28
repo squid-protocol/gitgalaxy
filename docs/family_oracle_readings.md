@@ -570,6 +570,25 @@ Read from the language pack's parser nodes, per function, on the pinned language
   module (`local C = require("ffi")`), calls through a localised `local cast = ffi.cast` (one site, at the binding) and `ffi.gc`.
 - **PHP open:** an FFI object under another name, `FFI\CData` type hints, `FFI::isNull`, and class names in another case.
 
+## `pointers`: Scala, F# and Crystal (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0 with
+`tree-sitter-language-pack` 1.29.0. Import lines, comments and strings never count.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Scala (`scala`) | `Ptr[`, `CString`, `CVoidPtr`, `CFuncPtr*`, `toPtr`, `fromCString` / `toCString` and the wide forms, `ptr.` and `!ptr` | `no-instances` (575 functions) |
+| F# (`fsharp`) | `nativeptr`, `NativePtr`, `nativeint`, `unativeint`, `voidptr`, `IntPtr`, `UIntPtr`, `fixed`, `&&x`, the `Marshal` address calls | `no-instances` (268 functions) |
+| Crystal (`crystal`) | `Pointer` (not its `malloc`), `pointerof`, `to_unsafe`, a `T*` / `T**` type suffix | 1.0 / 1.0 (361 functions, 2 sites) |
+
+- **Scala (fixed):** the `scala.scalanative.unsafe` import line and `CStructN` (a layout type) counted.
+- **F# (fixed):** `byref` / `inref` / `outref` (managed references), `stackalloc` (`memory_alloc`'s) and any `Marshal.` name
+  counted. `unativeint` and `&&x` were missed.
+- **Crystal (fixed):** `Pointer.malloc` (`memory_alloc`'s) counted, and a `T*` type suffix was missed.
+- **Scala open:** `!p` and `p(i)` on a `Ptr` under another name need the value's type.
+- **F# open:** `&&x` as a bare argument (`f &&x`) reads like the boolean operator, so neither side counts it.
+- **Crystal open:** the grammar fails on `lib` blocks; `Array(T)*` and `T*?` are not matched by the rule.
+
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 
 The language pack has no grammar for these, so each is read by the repo's own statement reader (`tests/tools/family_oracle_mainframe_decl.py`): the

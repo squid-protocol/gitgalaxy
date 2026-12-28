@@ -20,12 +20,12 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | gh-download | 1 | 0 | 0 | 0 | 0 |
 | gh-api | 22 | 0 | 0 | 0 | 8 |
 | grammar | 12 | 0 | 0 | 0 | 0 |
-| artifact-upload | 0 | 15 | 0 | 30 | 0 |
-| artifact-download | 0 | 12 | 0 | 10 | 0 |
+| artifact-upload | 0 | 15 | 0 | 31 | 0 |
+| artifact-download | 0 | 13 | 0 | 10 | 0 |
 | cache | 0 | 63 | 0 | 100 | 0 |
 | setup-toolchain | 0 | 0 | 0 | 88 | 0 |
 | tool-entry | 0 | 0 | 64 | 0 | 0 |
-| **total** | 147 | 90 | 64 | 228 | 19 |
+| **total** | 147 | 91 | 64 | 229 | 19 |
 
 ## Bare steps (the shrink-only backlog)
 

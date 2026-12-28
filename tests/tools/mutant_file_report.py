@@ -22,6 +22,10 @@ A number the report does not carry is blank (`null` in JSON), never 0. LOC is th
 checkout under `mainframe_corpus.corpus_root`; it is blank when the file is not there.
 
 Read-only: writes nothing but `--out`.
+
+Evidence Refresh runs it on the reports it has just built (where the corpora are checked out, for LOC) and publishes
+`docs/language_status/mutant_files/mutant_files.md` / `.json` to the `generated` branch; read one with
+`python tests/tools/generated_branch.py show <path>`.
 """
 
 from __future__ import annotations

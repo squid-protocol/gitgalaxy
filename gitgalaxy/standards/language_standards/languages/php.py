@@ -537,7 +537,10 @@ DEFINITION: dict[str, Any] = {
         # 34. macros (Preprocessor Directives / Macros)
         "macros": None,  # #12095: php has no macro system; `Macroable` / `macro(` / `mixin(` register methods at run time (Laravel). Stated absence.
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
-        "pointers": re.compile(r"\b(FFI::cast|FFI::addr|FFI::scope|FFI::new)\b"),
+        # #11125: `FFI::new` is memory_alloc's and `FFI::scope` loads bindings: neither takes or follows an address.
+        "pointers": re.compile(
+            r"\bFFI::(?:cast|addr|string|memcpy|memset|memcmp)\b|\$(?:this->)?ffi->(?:cast|addr)[ \t]*\("
+        ),
         # 36. memory_alloc
         # #12170 (ruling 2026-12-27): `new Foo` is an ordinary object, not a site. Sized requests: SplFixedArray, FFI native memory,
         # `array_fill` and `array_pad` pre-sizing.

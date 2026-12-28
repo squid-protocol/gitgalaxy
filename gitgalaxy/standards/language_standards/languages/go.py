@@ -235,7 +235,8 @@ DEFINITION: dict[str, Any] = {
         # have a `(` between `import` and the quoted path, which the
         # pattern never crossed before and still doesn't.
         # #12190: also the single-value type assertion (one that goes on, or a one-name assignment or `return`; comma-ok
-        # is two names and is not matched), a discarded second result of a call, a `recover()` whose value is dropped and
+        # is two names and is not matched), a discarded second result of a call, a deferred function that drops the
+        # `recover()` value and
         # an empty error branch.
         "safety_bypasses": re.compile(
             _GO_ASSERTION
@@ -245,7 +246,8 @@ DEFINITION: dict[str, Any] = {
             + _GO_ASSERTION
             + r"(?=[ \t\r]{0,20}(?:$|;|\{|//))"
             + r"|,[ \t]{0,8}_[ \t]{0,8}:?=(?!=)[ \t]{0,8}[\w.]{1,80}\("
-            + r"|(?<![^\n{;])[ \t]{0,40}(?:defer[ \t]+)?recover\(\)"
+            + r"|\bdefer[ \t]+func[ \t]*\(\)[ \t]*\{\s{0,80}(?:_[ \t]*=[ \t]*)?recover\(\)"
+            + r"|\.(?:UnsafePointer|UnsafeAddr)[ \t]*\(\)|\breflect\.NewAt[ \t]*\("
             + r"|\bif[ \t]+(?:[^{};\n]{0,100};[ \t]*)?[\w.]{0,60}(?:err|Err)\w{0,10}[ \t]*!=[ \t]*nil[ \t]*\{[ \t\r\n]{0,80}\}"
             + r"|(?<!["
             + ID_CONTINUE

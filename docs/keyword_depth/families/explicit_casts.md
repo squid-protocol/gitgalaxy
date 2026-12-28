@@ -43,7 +43,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed se
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V3 | 11 | 0 | 8 | 3 | 3 |
+| java | 1 | V3 | 11 | 0 | 9 | 2 | 2 |
 | javascript | 1 | V3 | 8 | 0 | 5 | 3 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V3 | 12 | 0 | 8 | 4 | 4 |
@@ -172,7 +172,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-explicit_casts-first-08` | first | widening | implicit primitive widening | left alone |
 | `java-explicit_casts-first-09` | first | parse | Integer.parseInt text parsing | counted (ruled: owner ruling 2026-12-27 (#12170): converting text to a number through a parse or conversion call is an explicit_casts site; the writer brief predates it) |
 | `java-explicit_casts-first-10` | first | format | String.format string formatting | left alone |
-| `java-explicit_casts-first-11` | first | declaration | typed declaration without conversion | false hit |
+| `java-explicit_casts-first-11` | first | declaration | typed declaration without conversion | counted (ruled: owner Q1 2026-12-02 (planted-holdout-java): a conversion call is an explicit cast, java.time of* factories included (java.py); the writer brief did not say so) |
 
 ### javascript
 

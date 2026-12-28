@@ -50378,9 +50378,9 @@
   "set": "first",
   "group": "declaration",
   "form": "typed declaration without conversion",
-  "expected": 0,
+  "expected": 1,
   "code": "final Duration readTimeout = Duration.ofSeconds(30);",
-  "xfail": true
+  "ruling": "owner Q1 2026-12-02 (planted-holdout-java): a conversion call is an explicit cast, java.time of* factories included (java.py); the writer brief did not say so"
  },
  {
   "id": "go-explicit_casts-first-01",

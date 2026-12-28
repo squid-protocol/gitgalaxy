@@ -731,6 +731,8 @@ class RecordKeeper:
         _ensure_columns(cursor, "repo_data", ["yield_topology_summary TEXT"])
         # #11523: repo-level call-graph deadline propagation summary JSON.
         _ensure_columns(cursor, "repo_data", ["deadline_propagation_summary TEXT"])
+        # #11524: repo-level time-blindness grade and JSON summary.
+        _ensure_columns(cursor, "repo_data", ["time_blindness_grade TEXT", "time_blindness_summary TEXT"])
         # #11520: repo-level guest/host/mixed classification and JSON summary.
         _ensure_columns(cursor, "repo_data", ["dispatch_role TEXT", "dispatch_role_summary TEXT"])
 
@@ -896,6 +898,8 @@ class RecordKeeper:
         _ensure_columns(cursor, "file_data", ["import_libraries TEXT"])
         # #3266: count of genuinely unreferenced population functions in the file (repo-wide call graph).
         self._heal_column(cursor, "file_data", "unreferenced_functions_count", "INTEGER DEFAULT 0")
+        # #11524: per-file time-blindness grade (unexposed / blind / blind (runtime defaults unread) / edge-aware / partial / bounded).
+        self._heal_column(cursor, "file_data", "time_blindness_grade", "TEXT")
 
         # #3313 step 4: the wrapper-aware count -- per rule, the call sites in this
         # file that reach the rule's behaviour through a project wrapper recorded in
@@ -2176,6 +2180,8 @@ class RecordKeeper:
             row_data.append(json.dumps(libraries, sort_keys=True) if libraries else None)
             # #3266: count of repo-wide unreferenced population functions in this file.
             row_data.append(int(file_data.get("unreferenced_functions_count", 0) or 0))
+            # #11524: per-file time-blindness grade.
+            row_data.append(file_data.get("time_blindness_grade"))
 
             # #3183 (B1): accumulate the row and precompute its AUTOINCREMENT id
             # (assigned in list order by the executemany after the loop) instead
@@ -2325,7 +2331,7 @@ class RecordKeeper:
                     {", ".join([f"pct_vec_{r.replace('-', '_')}" for r in self.RISK_SCHEMA])},
                     rel_guard_balance, rel_alloc_cleanup, mitigation_telemetry, doc_umbrella, raw_imports,
                     wrapper_facts, wrapped_debug_prints, wrapped_panics_and_aborts, wrapped_memory_alloc,
-                    declared_names, source_encoding, source_decode, namespace_imports, import_libraries, unreferenced_functions_count
+                    declared_names, source_encoding, source_decode, namespace_imports, import_libraries, unreferenced_functions_count, time_blindness_grade
                 ) VALUES ({file_placeholders})
             """,  # noqa: S608
                 all_file_rows,
@@ -2832,6 +2838,19 @@ class RecordKeeper:
             cursor.execute(
                 "UPDATE repo_data SET deadline_propagation_summary = ? WHERE repo_name = ? AND commit_hash = ?",
                 (json.dumps(deadline_prop_info, sort_keys=True), repo_name, commit_hash),
+            )
+        # #11524: repo-level time-blindness grade and JSON summary.
+        time_blindness_info = summary.get("time_blindness")
+        if isinstance(time_blindness_info, dict):
+            cursor.execute(
+                "UPDATE repo_data SET time_blindness_grade = ?, time_blindness_summary = ? "
+                "WHERE repo_name = ? AND commit_hash = ?",
+                (
+                    time_blindness_info.get("grade"),
+                    json.dumps(time_blindness_info, sort_keys=True),
+                    repo_name,
+                    commit_hash,
+                ),
             )
         # #11520: repo-level guest/host/mixed classification + evidence summary.
         dispatch_role_info = summary.get("dispatch_role")

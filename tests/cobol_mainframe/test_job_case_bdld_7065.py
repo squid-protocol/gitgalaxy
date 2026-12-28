@@ -118,3 +118,30 @@ def test_the_program_and_copy_jobs_stage_the_file_only_the_copy_reads(job, progr
     assert forged["whole_job"]["starts"] == {"PROD.BDLD.ERRMSG": {"step": "est-bdld-gener-bdldinc", "dd": "SYSUT1"}}
     assert forged["whole_job"]["writes"][copy_step] == {"step": "est-bdld-gener-bdldinc", "dd": "SYSUT2", "dsn": "*"}
     assert case.get("jcl_only", {}).get("deck", "").endswith("BDLDSYS.jcl") == (job == "sys")
+
+
+XREFIN_SORT = " SORT FIELDS=(1,10,CH,A)\n INREC FIELDS=(1,40)\n SUM FIELDS=(21,5,ZD)\n OUTREC FIELDS=(1,25,15X)\n"
+
+
+def test_bdldutils_committed_programs_are_the_lowerings_of_its_steps():
+    """#12139: BDLDUTIL's GEN020 (SYSIN DUMMY), ICE030 (COPY with OMIT) and SRT040 (SUM and OUTREC)."""
+    ctl, source, target = dfsort.parse_icetool(
+        " COPY FROM(INDD) TO(OUTDD) USING(CTL1)\n", {"CTL1CNTL": " OMIT COND=(35,1,CH,EQ,C'X')\n"}
+    )
+    for case, program, lowered in (
+        ("gener", "IEBGENER", dfsort.cobol_program(dfsort.iebgener(), 40, ["SYSUT1"], "SYSUT2", "IEBGENER")),
+        ("icetool", "DFSORTST", dfsort.cobol_program(ctl, 40, [source], target)),
+        ("sort", "DFSORTST", dfsort.cobol_program(dfsort.parse(XREFIN_SORT), 40, ["SORTIN"])),
+    ):
+        path = ROOT / f"tests/equivalence/est-bdld-{case}-bdldutil/{program}.cbl"
+        assert path.read_text(encoding="utf-8") == lowered
+
+
+def test_bdldutils_shared_input_loads_a_ksds_the_same_way_in_both_collations():
+    """IDCAMS REPRO takes keys in order with no duplicate, and the model orders them as ASCII (register D1)."""
+    rows = (JOBS / "bdld-xrefin.txt").read_bytes().splitlines()
+    assert (JOBS / "bdld-xrefin.dat").read_bytes() == b"".join(rows), "IDCAMS reads fixed-block bytes"
+    keys = [r[:10].decode("ascii") for r in rows]
+    assert {len(r) for r in rows} == {40}
+    assert keys == sorted(set(keys)) == sorted(set(keys), key=lambda k: k.encode("cp037"))
+    assert b"X" in {r[34:35] for r in rows}, "a record ICE030's OMIT drops"

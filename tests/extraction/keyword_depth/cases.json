@@ -33403,8 +33403,7 @@
   "group": "socket",
   "form": "socket recv call",
   "expected": 1,
-  "code": "packet = client_sock.recv(4096)",
-  "xfail": true
+  "code": "packet = client_sock.recv(4096)"
  },
  {
   "id": "python-io-first-08",
@@ -33609,8 +33608,7 @@
   "group": "import",
   "form": "CommonJS fs module require",
   "expected": 0,
-  "code": "const fs = require(\"node:fs\");",
-  "xfail": true
+  "code": "const fs = require(\"node:fs\");"
  },
  {
   "id": "java-io-first-01",
@@ -33672,8 +33670,7 @@
   "group": "http",
   "form": "HttpClient.send HTTP request",
   "expected": 1,
-  "code": "HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());",
-  "xfail": true
+  "code": "HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());"
  },
  {
   "id": "java-io-first-07",
@@ -33704,8 +33701,7 @@
   "group": "http",
   "form": "OkHttp Call execute",
   "expected": 1,
-  "code": "Response response = okHttpClient.newCall(request).execute();",
-  "xfail": true
+  "code": "Response response = okHttpClient.newCall(request).execute();"
  },
  {
   "id": "java-io-first-10",
@@ -33837,8 +33833,7 @@
   "group": "database",
   "form": "database/sql QueryContext",
   "expected": 1,
-  "code": "rows, err := db.QueryContext(ctx, \"SELECT id FROM users WHERE active = $1\", true)",
-  "xfail": true
+  "code": "rows, err := db.QueryContext(ctx, \"SELECT id FROM users WHERE active = $1\", true)"
  },
  {
   "id": "go-io-first-10",
@@ -33951,8 +33946,7 @@
   "group": "socket",
   "form": "UdpSocket send_to call",
   "expected": 1,
-  "code": "udp_socket.send_to(&datagram, peer_addr)?;",
-  "xfail": true
+  "code": "udp_socket.send_to(&datagram, peer_addr)?;"
  },
  {
   "id": "rust-io-first-08",
@@ -33982,8 +33976,7 @@
   "group": "buffer",
   "form": "Cursor in-memory write",
   "expected": 0,
-  "code": "let mut cursor = std::io::Cursor::new(Vec::new());\ncursor.write_all(b\"header\")?;",
-  "xfail": true
+  "code": "let mut cursor = std::io::Cursor::new(Vec::new());\ncursor.write_all(b\"header\")?;"
  },
  {
   "id": "rust-io-first-11",
@@ -34013,8 +34006,7 @@
   "group": "import",
   "form": "std::fs::File use import",
   "expected": 0,
-  "code": "use std::fs::File;",
-  "xfail": true
+  "code": "use std::fs::File;"
  },
  {
   "id": "csharp-io-first-01",
@@ -34084,8 +34076,7 @@
   "group": "socket",
   "form": "UdpClient.ReceiveAsync receive",
   "expected": 1,
-  "code": "UdpReceiveResult packet = await udpClient.ReceiveAsync(cancellationToken);",
-  "xfail": true
+  "code": "UdpReceiveResult packet = await udpClient.ReceiveAsync(cancellationToken);"
  },
  {
   "id": "csharp-io-first-08",
@@ -34095,8 +34086,7 @@
   "group": "database",
   "form": "DbCommand ExecuteReaderAsync",
   "expected": 1,
-  "code": "DbDataReader reader = await sqlCommand.ExecuteReaderAsync(cancellationToken);",
-  "xfail": true
+  "code": "DbDataReader reader = await sqlCommand.ExecuteReaderAsync(cancellationToken);"
  },
  {
   "id": "csharp-io-first-09",
@@ -34106,8 +34096,7 @@
   "group": "database",
   "form": "Dapper QueryAsync SQL query",
   "expected": 1,
-  "code": "var orders = await dbConnection.QueryAsync<Order>(\"SELECT Id, Total FROM Orders WHERE CustomerId = @Id\", new { Id = customerId });",
-  "xfail": true
+  "code": "var orders = await dbConnection.QueryAsync<Order>(\"SELECT Id, Total FROM Orders WHERE CustomerId = @Id\", new { Id = customerId });"
  },
  {
   "id": "csharp-io-first-10",
@@ -44189,6 +44178,871 @@
   "form": "syslog structured log",
   "expected": 0,
   "code": "syslog(LOG_WARNING, \"retrying upstream %s\", host_name);"
+ },
+ {
+  "id": "python-io-holdout-01",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "Path.read_text file read",
+  "expected": 1,
+  "code": "config_text = Path(config_dir, \"settings.toml\").read_text(encoding=\"utf-8\")"
+ },
+ {
+  "id": "python-io-holdout-02",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "file handle write",
+  "expected": 1,
+  "code": "if record:\n    audit_file.write(f\"{record}\\n\")"
+ },
+ {
+  "id": "python-io-holdout-03",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "fd",
+  "form": "os.read descriptor read",
+  "expected": 1,
+  "code": "chunk = os.read(pipe_fd, 1024)"
+ },
+ {
+  "id": "python-io-holdout-04",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "sys.stdin.readline read",
+  "expected": 1,
+  "code": "raw_line = sys.stdin.readline().strip()"
+ },
+ {
+  "id": "python-io-holdout-05",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "socket.recv TCP read",
+  "expected": 1,
+  "code": "packet = peer_sock.recv(4096)\nif not packet:\n    return b\"\""
+ },
+ {
+  "id": "python-io-holdout-06",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "socket.sendto UDP send",
+  "expected": 1,
+  "code": "sent = udp_sock.sendto(payload, (host, port))"
+ },
+ {
+  "id": "python-io-holdout-07",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "urllib.request.urlopen request",
+  "expected": 1,
+  "code": "response = urllib.request.urlopen(health_url, timeout=5)"
+ },
+ {
+  "id": "python-io-holdout-08",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "json.dump stream write",
+  "expected": 1,
+  "code": "json.dump(snapshot, output_file, indent=2)",
+  "xfail": true
+ },
+ {
+  "id": "python-io-holdout-09",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "sqlite3 cursor.execute",
+  "expected": 1,
+  "code": "db_cursor.execute(\n    \"INSERT INTO jobs (job_id, status) VALUES (?, ?)\",\n    (job_id, \"queued\"),\n)",
+  "xfail": true
+ },
+ {
+  "id": "python-io-holdout-10",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "requests.post HTTP request",
+  "expected": 1,
+  "code": "resp = requests.post(webhook_url, json=event_data, timeout=10)"
+ },
+ {
+  "id": "python-io-holdout-11",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "file handle close",
+  "expected": 0,
+  "code": "if not report_file.closed:\n    report_file.close()"
+ },
+ {
+  "id": "python-io-holdout-12",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "buffer",
+  "form": "io.BytesIO in-memory write",
+  "expected": 0,
+  "code": "buf = io.BytesIO()\nbuf.write(header_bytes)\ndata = buf.getvalue()",
+  "xfail": true
+ },
+ {
+  "id": "python-io-holdout-13",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "Path object construction",
+  "expected": 0,
+  "code": "archive_path = Path(base_dir) / \"exports\" / f\"{run_id}.csv\""
+ },
+ {
+  "id": "python-io-holdout-14",
+  "lang": "python",
+  "family": "io",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "urllib Request declaration",
+  "expected": 0,
+  "code": "req = urllib.request.Request(endpoint, headers={\"Accept\": \"application/json\"})",
+  "xfail": true
+ },
+ {
+  "id": "javascript-io-holdout-01",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "fs.readFileSync file read",
+  "expected": 1,
+  "code": "const rawConfig = fs.readFileSync(configPath, \"utf8\");"
+ },
+ {
+  "id": "javascript-io-holdout-02",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "fs.writeFile async write",
+  "expected": 1,
+  "code": "fs.writeFile(outPath, serialized, \"utf8\", (err) => {\n  if (err) onFailure(err);\n});"
+ },
+ {
+  "id": "javascript-io-holdout-03",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "WriteStream.write chunk",
+  "expected": 1,
+  "code": "if (chunk.length > 0) {\n  fileStream.write(chunk);\n}",
+  "xfail": true
+ },
+ {
+  "id": "javascript-io-holdout-04",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "process.stdin.read",
+  "expected": 1,
+  "code": "const inputChunk = process.stdin.read();",
+  "xfail": true
+ },
+ {
+  "id": "javascript-io-holdout-05",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "fetch HTTP request",
+  "expected": 1,
+  "code": "const pending = fetch(apiUrl, {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: payload,\n});"
+ },
+ {
+  "id": "javascript-io-holdout-06",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "XMLHttpRequest.send",
+  "expected": 1,
+  "code": "if (xhr.readyState === XMLHttpRequest.OPENED) {\n  xhr.send(formBody);\n}"
+ },
+ {
+  "id": "javascript-io-holdout-07",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "WebSocket.send message",
+  "expected": 1,
+  "code": "if (ws.readyState === WebSocket.OPEN) {\n  ws.send(JSON.stringify(heartbeat));\n}",
+  "xfail": true
+ },
+ {
+  "id": "javascript-io-holdout-08",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "dgram socket UDP send",
+  "expected": 1,
+  "code": "udpSocket.send(packet, targetPort, targetHost);",
+  "xfail": true
+ },
+ {
+  "id": "javascript-io-holdout-09",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "axios.get HTTP request",
+  "expected": 1,
+  "code": "const req = axios.get(ordersUrl, { params: { page: currentPage } });"
+ },
+ {
+  "id": "javascript-io-holdout-10",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "pg pool.query",
+  "expected": 1,
+  "code": "const resultPromise = pgPool.query(\n  \"SELECT id, total FROM invoices WHERE account_id = $1\",\n  [accountId]\n);",
+  "xfail": true
+ },
+ {
+  "id": "javascript-io-holdout-11",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "WebSocket.close",
+  "expected": 0,
+  "code": "if (ws.readyState === WebSocket.OPEN) {\n  ws.close(1000, \"done\");\n}"
+ },
+ {
+  "id": "javascript-io-holdout-12",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "buffer",
+  "form": "Buffer.write in-memory",
+  "expected": 0,
+  "code": "const frameBuf = Buffer.alloc(128);\nframeBuf.write(headerText, 0, \"utf8\");"
+ },
+ {
+  "id": "javascript-io-holdout-13",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "Request object declaration",
+  "expected": 0,
+  "code": "const req = new Request(endpoint, { method: \"GET\" });"
+ },
+ {
+  "id": "javascript-io-holdout-14",
+  "lang": "javascript",
+  "family": "io",
+  "set": "holdout",
+  "group": "buffer",
+  "form": "TextEncoder.encode in-memory",
+  "expected": 0,
+  "code": "const encoder = new TextEncoder();\nconst bytes = encoder.encode(messageText);"
+ },
+ {
+  "id": "java-io-holdout-01",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "Files.readString file read",
+  "expected": 1,
+  "code": "String manifest = Files.readString(Path.of(baseDir, \"manifest.json\"));"
+ },
+ {
+  "id": "java-io-holdout-02",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "Files.write file write",
+  "expected": 1,
+  "code": "Files.write(outputPath, payloadBytes, StandardOpenOption.CREATE);"
+ },
+ {
+  "id": "java-io-holdout-03",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "BufferedReader.readLine",
+  "expected": 1,
+  "code": "String line = fileReader.readLine();\nif (line == null) {\n    return \"\";\n}"
+ },
+ {
+  "id": "java-io-holdout-04",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "OutputStream.write",
+  "expected": 1,
+  "code": "if (byteCount > 0) {\n    socketOut.write(buffer, 0, byteCount);\n}",
+  "xfail": true
+ },
+ {
+  "id": "java-io-holdout-05",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "System.in.read",
+  "expected": 1,
+  "code": "int bytesRead = System.in.read(inputBuffer);"
+ },
+ {
+  "id": "java-io-holdout-06",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "channel",
+  "form": "SocketChannel.read",
+  "expected": 1,
+  "code": "int n = clientChannel.read(readBuffer);",
+  "xfail": true
+ },
+ {
+  "id": "java-io-holdout-07",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "DatagramSocket.send",
+  "expected": 1,
+  "code": "datagramSocket.send(outgoingPacket);",
+  "xfail": true
+ },
+ {
+  "id": "java-io-holdout-08",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "HttpClient.send request",
+  "expected": 1,
+  "code": "HttpResponse<String> response = httpClient.send(\n    request,\n    HttpResponse.BodyHandlers.ofString()\n);",
+  "xfail": true
+ },
+ {
+  "id": "java-io-holdout-09",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "PreparedStatement.executeQuery",
+  "expected": 1,
+  "code": "ResultSet rows = preparedStmt.executeQuery();"
+ },
+ {
+  "id": "java-io-holdout-10",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "OkHttp Call.execute",
+  "expected": 1,
+  "code": "okhttp3.Response res = okHttpClient.newCall(httpRequest).execute();"
+ },
+ {
+  "id": "java-io-holdout-11",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "Socket.close",
+  "expected": 0,
+  "code": "if (!clientSocket.isClosed()) {\n    clientSocket.close();\n}"
+ },
+ {
+  "id": "java-io-holdout-12",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "buffer",
+  "form": "ByteArrayOutputStream.write",
+  "expected": 0,
+  "code": "ByteArrayOutputStream memOut = new ByteArrayOutputStream();\nmemOut.write(headerBytes);"
+ },
+ {
+  "id": "java-io-holdout-13",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "builder",
+  "form": "StringBuilder.append",
+  "expected": 0,
+  "code": "StringBuilder report = new StringBuilder();\nreport.append(header).append('\\n').append(summary);"
+ },
+ {
+  "id": "java-io-holdout-14",
+  "lang": "java",
+  "family": "io",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "File pathname declaration",
+  "expected": 0,
+  "code": "File archiveFile = new File(exportDir, \"daily-report.csv\");"
+ },
+ {
+  "id": "go-io-holdout-01",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "os.ReadFile file read",
+  "expected": 1,
+  "code": "data, err := os.ReadFile(configPath)\nif err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-io-holdout-02",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "os.WriteFile file write",
+  "expected": 1,
+  "code": "if err := os.WriteFile(outPath, payload, 0o644); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-io-holdout-03",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "io.ReadAll stream read",
+  "expected": 1,
+  "code": "body, err := io.ReadAll(resp.Body)"
+ },
+ {
+  "id": "go-io-holdout-04",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "io.Copy stream copy",
+  "expected": 1,
+  "code": "written, err := io.Copy(dstFile, srcReader)"
+ },
+ {
+  "id": "go-io-holdout-05",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "bufio.Reader ReadString stdin",
+  "expected": 1,
+  "code": "line, err := bufio.NewReader(os.Stdin).ReadString('\\n')"
+ },
+ {
+  "id": "go-io-holdout-06",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "net.Conn.Read",
+  "expected": 1,
+  "code": "n, err := tcpConn.Read(frameBuf)",
+  "xfail": true
+ },
+ {
+  "id": "go-io-holdout-07",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "UDPConn.WriteToUDP",
+  "expected": 1,
+  "code": "sent, err := udpConn.WriteToUDP(packet, remoteAddr)",
+  "xfail": true
+ },
+ {
+  "id": "go-io-holdout-08",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "http.Get request",
+  "expected": 1,
+  "code": "resp, err := http.Get(healthEndpoint)"
+ },
+ {
+  "id": "go-io-holdout-09",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "sql.DB.Exec query",
+  "expected": 1,
+  "code": "res, err := db.Exec(\"UPDATE orders SET shipped = $1 WHERE id = $2\", true, orderID)",
+  "xfail": true
+ },
+ {
+  "id": "go-io-holdout-10",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "gorilla websocket WriteMessage",
+  "expected": 1,
+  "code": "err := wsConn.WriteMessage(websocket.TextMessage, payload)",
+  "xfail": true
+ },
+ {
+  "id": "go-io-holdout-11",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "defer file.Close",
+  "expected": 0,
+  "code": "defer logFile.Close()"
+ },
+ {
+  "id": "go-io-holdout-12",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "buffer",
+  "form": "bytes.Buffer.Write",
+  "expected": 0,
+  "code": "var buf bytes.Buffer\nbuf.Write(headerBytes)"
+ },
+ {
+  "id": "go-io-holdout-13",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "builder",
+  "form": "strings.Builder.WriteString",
+  "expected": 0,
+  "code": "var sb strings.Builder\nsb.WriteString(prefix)\nsb.WriteString(body)"
+ },
+ {
+  "id": "go-io-holdout-14",
+  "lang": "go",
+  "family": "io",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "http.NewRequest declaration",
+  "expected": 0,
+  "code": "req, err := http.NewRequest(http.MethodGet, endpoint, nil)"
+ },
+ {
+  "id": "rust-io-holdout-01",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "std::fs::read_to_string",
+  "expected": 1,
+  "code": "let contents = std::fs::read_to_string(config_path)?;"
+ },
+ {
+  "id": "rust-io-holdout-02",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "std::fs::write",
+  "expected": 1,
+  "code": "std::fs::write(output_path, serialized.as_bytes())?;"
+ },
+ {
+  "id": "rust-io-holdout-03",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "BufRead::read_line",
+  "expected": 1,
+  "code": "let mut line = String::new();\nlet bytes_read = file_reader.read_line(&mut line)?;",
+  "xfail": true
+ },
+ {
+  "id": "rust-io-holdout-04",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "Write::write_all",
+  "expected": 1,
+  "code": "if !payload.is_empty() {\n    log_writer.write_all(payload)?;\n}",
+  "xfail": true
+ },
+ {
+  "id": "rust-io-holdout-05",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "std::io::stdin read_line",
+  "expected": 1,
+  "code": "let mut answer = String::new();\nstd::io::stdin().read_line(&mut answer)?;"
+ },
+ {
+  "id": "rust-io-holdout-06",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "std::io::copy",
+  "expected": 1,
+  "code": "let copied = std::io::copy(&mut src_file, &mut dst_file)?;"
+ },
+ {
+  "id": "rust-io-holdout-07",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "TcpStream::read",
+  "expected": 1,
+  "code": "let mut buf = [0u8; 1024];\nlet n = tcp_stream.read(&mut buf)?;",
+  "xfail": true
+ },
+ {
+  "id": "rust-io-holdout-08",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "UdpSocket::send_to",
+  "expected": 1,
+  "code": "let sent = udp_socket.send_to(datagram, peer_addr)?;"
+ },
+ {
+  "id": "rust-io-holdout-09",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "reqwest::blocking::get",
+  "expected": 1,
+  "code": "let response = reqwest::blocking::get(status_url)?;"
+ },
+ {
+  "id": "rust-io-holdout-10",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "rusqlite Connection::execute",
+  "expected": 1,
+  "code": "db_conn.execute(\n    \"INSERT INTO events (kind) VALUES (?1)\",\n    [&event_kind],\n)?;",
+  "xfail": true
+ },
+ {
+  "id": "rust-io-holdout-11",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "buffer",
+  "form": "io::Cursor in-memory write",
+  "expected": 0,
+  "code": "let mut cursor = std::io::Cursor::new(Vec::new());\nstd::io::Write::write_all(&mut cursor, header)?;",
+  "xfail": true
+ },
+ {
+  "id": "rust-io-holdout-12",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "builder",
+  "form": "fmt::Write String builder",
+  "expected": 0,
+  "code": "let mut out = String::with_capacity(256);\nstd::fmt::Write::write_str(&mut out, segment)?;"
+ },
+ {
+  "id": "rust-io-holdout-13",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "Path::join declaration",
+  "expected": 0,
+  "code": "let target_path = std::path::Path::new(data_dir).join(\"snapshot.bin\");"
+ },
+ {
+  "id": "rust-io-holdout-14",
+  "lang": "rust",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "drop socket handle",
+  "expected": 0,
+  "code": "drop(tcp_stream);"
+ },
+ {
+  "id": "csharp-io-holdout-01",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "Console.ReadLine",
+  "expected": 1,
+  "code": "if (Console.ReadLine() is { Length: > 0 } command)\n{\n    pendingCommands.Add(command);\n}",
+  "xfail": true
+ },
+ {
+  "id": "csharp-io-holdout-02",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "File.ReadAllTextAsync",
+  "expected": 1,
+  "code": "string manifestJson = await File.ReadAllTextAsync(manifestPath, cancellationToken);"
+ },
+ {
+  "id": "csharp-io-holdout-03",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "FileStream.WriteAsync",
+  "expected": 1,
+  "code": "if (destination is FileStream archiveStream)\n{\n    await archiveStream.WriteAsync(chunkBuffer, 0, byteCount, cancellationToken);\n}"
+ },
+ {
+  "id": "csharp-io-holdout-04",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "http",
+  "form": "HttpClient.GetStringAsync",
+  "expected": 1,
+  "code": "string responseBody = (await httpClient.GetStringAsync($\"https://inventory.internal/items/{sku}\", ct)).Trim();"
+ },
+ {
+  "id": "csharp-io-holdout-05",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "socket",
+  "form": "Socket.Receive",
+  "expected": 1,
+  "code": "int bytesRead = clientSocket.Receive(packetBuffer, 0, packetBuffer.Length, SocketFlags.None);",
+  "xfail": true
+ },
+ {
+  "id": "csharp-io-holdout-06",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "udp",
+  "form": "UdpClient.ReceiveAsync",
+  "expected": 1,
+  "code": "UdpReceiveResult packet = await metricsUdp.ReceiveAsync(ct);"
+ },
+ {
+  "id": "csharp-io-holdout-07",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "websocket",
+  "form": "WebSocket.ReceiveAsync",
+  "expected": 1,
+  "code": "WebSocketReceiveResult frame = await peerSocket.ReceiveAsync(receiveBuffer, ct);"
+ },
+ {
+  "id": "csharp-io-holdout-08",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "DbCommand.ExecuteScalarAsync",
+  "expected": 1,
+  "code": "long activeUsers = Convert.ToInt64(await dbCommand.ExecuteScalarAsync(ct));"
+ },
+ {
+  "id": "csharp-io-holdout-09",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "orm",
+  "form": "Dapper QueryAsync",
+  "expected": 1,
+  "code": "var openInvoices = await dbConn.QueryAsync<Invoice>(\n    \"SELECT id, total FROM invoices WHERE status = @status\",\n    new { status = \"open\" });"
+ },
+ {
+  "id": "csharp-io-holdout-10",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "cache",
+  "form": "StackExchange.Redis StringGetAsync",
+  "expected": 1,
+  "code": "RedisValue cachedToken = await redisDb.StringGetAsync($\"auth:token:{userId}\");",
+  "xfail": true
+ },
+ {
+  "id": "csharp-io-holdout-11",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "FileStream.Close",
+  "expected": 0,
+  "code": "if (fileStream is not null)\n{\n    fileStream.Close();\n}"
+ },
+ {
+  "id": "csharp-io-holdout-12",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "buffer",
+  "form": "MemoryStream.Write",
+  "expected": 0,
+  "code": "var buffer = new MemoryStream(256);\nbuffer.Write(headerBytes, 0, headerBytes.Length);\nbyte[] serialized = buffer.ToArray();"
+ },
+ {
+  "id": "csharp-io-holdout-13",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "string",
+  "form": "StringReader.ReadLine",
+  "expected": 0,
+  "code": "var payloadReader = new StringReader(cachedText);\nstring? firstLine = payloadReader.ReadLine();"
+ },
+ {
+  "id": "csharp-io-holdout-14",
+  "lang": "csharp",
+  "family": "io",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "HttpRequestMessage declaration",
+  "expected": 0,
+  "code": "var request = new HttpRequestMessage(HttpMethod.Get, metricsUri);\nrequest.Headers.Add(\"Accept\", \"application/json\");"
  },
  {
   "id": "groovy-safety_bypasses-first-01",

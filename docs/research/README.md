@@ -25,5 +25,7 @@ This folder holds studies, registrations and the third-party material policy.
 | [fix-ripple-preregistration.md](fix-ripple-preregistration.md) | Pre-registered hypotheses for the fix-history vs call-graph study; rerun with `tests/tools/fix_ripple_study.py` ([manifest](fix_ripple_manifest.json), #8958) |
 | [fix-ripple-results.md](fix-ripple-results.md) | The study's four fresh C repositories rerun at pinned commits: recorded vs rerun, H1 to H5 (#8958) |
 | [eagle-eye-replication-2026-11-29.md](eagle-eye-replication-2026-11-29.md) | Do the fix-ripple, Python keyword and curl keywords-over-time findings survive the Eagle Eye engine changes? (#8863) |
+| [dispatch_role_handcheck_11520.md](dispatch_role_handcheck_11520.md) | Hand-check of the #11520 guest-or-host dispatch-role classifier on 20 pinned import-graph-corpus repositories (#11520) |
+| [time_architecture_separation_corpus_11526.md](time_architecture_separation_corpus_11526.md) | Pre-registered 18-repository hand-labelled corpus with the Apollo 11 AGC (Luminary099) as anchor for the time-architecture separation test ([manifest](time_architecture_separation_corpus_11526.json), #11526) |
 
 - [Third-party material policy](third-party-material-policy.md): how we use other parties' code, papers and artifacts.

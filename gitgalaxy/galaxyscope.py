@@ -813,7 +813,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                 blank,
                 lambda m: (
                     m.group()
-                    if only_multiline and "\n" not in m.group() and not m.group().startswith(comment_prefix)
+                    # #10715: the `open` group is an escaped quote outside a literal, kept as written.
+                    if m.lastgroup == "open"
+                    or (only_multiline and "\n" not in m.group() and not m.group().startswith(comment_prefix))
                     else re.sub(r"[^\n]", " ", m.group())
                 ),
                 content,

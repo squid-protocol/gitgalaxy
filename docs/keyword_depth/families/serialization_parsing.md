@@ -62,7 +62,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | python | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
-| rust | 1 | V4 | 20 | 19 | 23 | 16 | 0 |
+| rust | 1 | V4 | 20 | 19 | 23 | 16 | 4 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -447,11 +447,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-serialization_parsing-first-09` | first | stream_decode | serde_json decode from reader | counted |
 | `rust-serialization_parsing-first-10` | first | stream_encode | serde_json encode to writer | counted |
 | `rust-serialization_parsing-first-11` | first | decode | serde_yaml decode from string | counted |
-| `rust-serialization_parsing-first-12` | first | stream_decode | csv reader deserialize records | counted |
-| `rust-serialization_parsing-first-13` | first | stream_encode | csv writer serialize record | counted |
+| `rust-serialization_parsing-first-12` | first | stream_decode | csv reader deserialize records | missed |
+| `rust-serialization_parsing-first-13` | first | stream_encode | csv writer serialize record | missed |
 | `rust-serialization_parsing-first-14` | first | decode | quick_xml decode from string | counted |
-| `rust-serialization_parsing-first-15` | first | schema_binary | prost protobuf decode bytes | counted |
-| `rust-serialization_parsing-first-16` | first | schema_binary | prost protobuf encode bytes | counted |
+| `rust-serialization_parsing-first-15` | first | schema_binary | prost protobuf decode bytes | missed |
+| `rust-serialization_parsing-first-16` | first | schema_binary | prost protobuf encode bytes | missed |
 | `rust-serialization_parsing-first-17` | first | decode | plain file read of json path | left alone |
 | `rust-serialization_parsing-first-18` | first | encode | format macro json string | left alone |
 | `rust-serialization_parsing-first-19` | first | decode | string split on comma | left alone |

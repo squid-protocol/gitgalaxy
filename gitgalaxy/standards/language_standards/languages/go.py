@@ -849,14 +849,23 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:bcrypt\.CompareHashAndPassword|jwt\.Parse(?:WithClaims)?)\("
             r"|\.BasicAuth\("
         ),
-        # #12209: encoding/json, xml, gob, csv, plus gopkg.in/yaml and protobuf (library ruling 2026-12-27). A decoder or encoder
-        # built on a stream is the site (`json.NewDecoder(r).Decode(&v)` is one), not the later method on it.
+        # #12209: calls that read or write a structured format, at the invocation. Out (owner ruling): base64 / hex /
+        # URL encoding, fixed binary packing, and building a decoder or encoder without calling it. A decoder's,
+        # encoder's, CSV reader's / writer's or HTML tokenizer's own calls are read by core/go_bound_calls.py from the
+        # value's declared type or constructor.
         "serialization_parsing": re.compile(
-            r"\b(?:json|xml|yaml|toml|gob|proto|protojson|prototext)\.(?:Marshal|MarshalIndent|Unmarshal|NewDecoder|NewEncoder|MarshalToString)\b"
-            r"|\bcsv\.New(?:Reader|Writer)\b"
-            # a decoder, encoder or CSV reader held in a variable named for its format (`jsonDecoder.Decode(&v)`, `csvReader.ReadAll()`)
-            r"|\b\w{0,30}(?:[Jj]son|[Xx]ml|[Yy]aml|[Gg]ob)\w{0,20}\.(?:Decode|Encode)[ \t]*\("
-            r"|\b\w{0,30}[Cc]sv\w{0,20}\.(?:ReadAll|Read|Write|WriteAll)[ \t]*\("
+            r"\b(?:(?:json|xml|yaml|toml|msgpack|cbor|bson|asn1|jsoniter|proto|protojson|prototext|jsonpb)\."
+            r"(?:Marshal|Unmarshal)(?:Indent|Strict|WithOptions|ToString|FromString)?"
+            r"|toml\.Decode(?:File|FS)?"
+            r"|html\.Parse(?:Fragment)?(?:WithOptions)?"
+            r"|goquery\.NewDocumentFromReader"
+            r")\("
+            # a type's own codec method, or a web framework's request binder; `.` keeps the definition out
+            r"|\.(?:(?:Unm|M)arshal(?:JSON|YAML|XML)|(?:ShouldBind|Bind)(?:JSON|XML|YAML|TOML))\("
+            # a decoder, encoder, CSV reader or writer held in a field named for its format and role (`s.jsonDecoder.Decode(&v)`,
+            # `csvReader.ReadAll()`). The role is required, so `jsonBase64.Encode` and `csvFile.Write` stay out.
+            r"|\b\w{0,30}(?:[Jj]son|[Xx]ml|[Yy]aml|[Gg]ob)(?:Dec|Enc)(?:oder)?\.(?:Decode|Encode)[ \t]*\("
+            r"|\b\w{0,30}[Cc]sv(?:Reader|Writer)\.(?:ReadAll|Read|Write|WriteAll)[ \t]*\("
         ),
         # #9813: the evaluating methods of a compiled expression. The names that only *regexp.Regexp has count on any
         # receiver; `Split` (strings.Split / bytes.Split share the name) only on a receiver named like an expression

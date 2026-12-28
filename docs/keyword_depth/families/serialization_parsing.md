@@ -19,6 +19,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 47/124 (37%) | - | #12276 |
 | 2026-12-27 | hidden | gemini-4-neon-high | 80/88 (90%) | 39/88 (44%) | 12293 |
+| 2026-12-27 | hidden | gemini-4-neon-high | 19/20 (95%) | 6/20 (30%) | - |
 
 ## Cells
 
@@ -38,7 +39,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
+| go | 1 | V4 | 14 | 28 | 30 | 12 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -61,7 +62,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | python | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
-| rust | 1 | V4 | 20 | 6 | 14 | 12 | 4 |
+| rust | 1 | V4 | 20 | 19 | 23 | 16 | 0 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -76,22 +77,22 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | csv | . | . | . | 1 | . | 1 | . | 2 | 2 | 2 | . | . |
 | declaration | . | . | . | . | . | . | . | . | . | . | 1 | . |
-| decode | 6 | 8 | 6 | 4 | 3 | 5 | 5 | 5 | 6 | 7 | 10 | 7 |
-| encode | 6 | 4 | 2 | 2 | 2 | 3 | 3 | 3 | 2 | 4 | 3 | 4 |
+| decode | 6 | 8 | 6 | 9 | 3 | 5 | 5 | 5 | 6 | 7 | 14 | 7 |
+| encode | 6 | 4 | 2 | 5 | 2 | 3 | 3 | 3 | 2 | 4 | 5 | 4 |
 | import | . | . | . | . | . | . | . | . | . | 1 | . | . |
 | io | 2 | 1 | 1 | 1 | 1 | 1 | 2 | 2 | 1 | 1 | 1 | 1 |
 | json | 1 | 1 | 6 | 5 | 2 | 3 | 2 | 2 | 4 | 2 | 2 | 4 |
 | literal | . | . | . | . | . | 1 | . | . | . | . | . | . |
 | marshal | . | . | . | . | 2 | . | 2 | 2 | . | 2 | . | 2 |
-| native_object | . | . | . | 1 | 2 | 2 | 2 | 2 | 1 | 2 | . | 2 |
+| native_object | . | . | . | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 1 | 2 |
 | number | 1 | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
 | plist | . | . | . | . | . | . | . | . | . | . | . | 2 |
 | primitive | . | . | 1 | 1 | 1 | 1 | . | . | 1 | . | 1 | . |
 | protobuf | . | 1 | . | 1 | . | . | . | . | . | . | . | . |
-| schema_binary | 1 | 3 | 1 | 1 | . | 1 | . | . | 1 | . | 2 | . |
+| schema_binary | 1 | 3 | 1 | 3 | . | 1 | . | . | 1 | . | 4 | . |
 | stream | . | . | 1 | 1 | 1 | . | . | . | 1 | . | . | . |
-| stream_decode | 5 | 4 | 3 | 3 | 5 | 2 | 2 | 2 | 2 | 1 | 3 | 1 |
-| stream_encode | 2 | 1 | 2 | 3 | 2 | . | 1 | 2 | 2 | . | 2 | . |
+| stream_decode | 5 | 4 | 3 | 4 | 5 | 2 | 2 | 2 | 2 | 1 | 6 | 1 |
+| stream_encode | 2 | 1 | 2 | 5 | 2 | . | 1 | 2 | 2 | . | 3 | . |
 | string | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | type | . | 1 | . | . | . | . | . | . | . | . | . | 1 |
 | xml | 1 | . | 4 | 2 | 5 | 2 | 2 | 2 | 2 | 2 | . | 1 |
@@ -228,6 +229,20 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-serialization_parsing-holdout-12` | holdout | primitive | strconv atoi parse | left alone |
 | `go-serialization_parsing-holdout-13` | holdout | io | plain file byte read | left alone |
 | `go-serialization_parsing-holdout-14` | holdout | stream | close response body stream | left alone |
+| `go-serialization_parsing-holdout-15` | holdout | decode | json.Unmarshal bytes to struct | counted |
+| `go-serialization_parsing-holdout-16` | holdout | encode | json.Marshal struct to bytes | counted |
+| `go-serialization_parsing-holdout-17` | holdout | stream_decode | json.Decoder Decode from stream | counted |
+| `go-serialization_parsing-holdout-18` | holdout | stream_encode | json.Encoder Encode to stream | counted |
+| `go-serialization_parsing-holdout-19` | holdout | decode | xml.Unmarshal bytes to struct | counted |
+| `go-serialization_parsing-holdout-20` | holdout | encode | xml.MarshalIndent pretty XML | counted |
+| `go-serialization_parsing-holdout-21` | holdout | decode | csv.Reader ReadAll records | counted |
+| `go-serialization_parsing-holdout-22` | holdout | native_object | gob.Encoder Encode Go value | counted |
+| `go-serialization_parsing-holdout-23` | holdout | decode | yaml.Unmarshal bytes to struct | counted |
+| `go-serialization_parsing-holdout-24` | holdout | schema_binary | proto.Marshal protobuf message | counted |
+| `go-serialization_parsing-holdout-25` | holdout | stream_encode | json.NewEncoder configured without Encode | left alone |
+| `go-serialization_parsing-holdout-26` | holdout | encode | base64.Encoding EncodeToString | left alone |
+| `go-serialization_parsing-holdout-27` | holdout | schema_binary | binary.Write fixed binary packing | left alone |
+| `go-serialization_parsing-holdout-28` | holdout | decode | struct declaration with json tags | left alone |
 
 ### java
 
@@ -432,11 +447,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-serialization_parsing-first-09` | first | stream_decode | serde_json decode from reader | counted |
 | `rust-serialization_parsing-first-10` | first | stream_encode | serde_json encode to writer | counted |
 | `rust-serialization_parsing-first-11` | first | decode | serde_yaml decode from string | counted |
-| `rust-serialization_parsing-first-12` | first | stream_decode | csv reader deserialize records | missed |
-| `rust-serialization_parsing-first-13` | first | stream_encode | csv writer serialize record | missed |
+| `rust-serialization_parsing-first-12` | first | stream_decode | csv reader deserialize records | counted |
+| `rust-serialization_parsing-first-13` | first | stream_encode | csv writer serialize record | counted |
 | `rust-serialization_parsing-first-14` | first | decode | quick_xml decode from string | counted |
-| `rust-serialization_parsing-first-15` | first | schema_binary | prost protobuf decode bytes | missed |
-| `rust-serialization_parsing-first-16` | first | schema_binary | prost protobuf encode bytes | missed |
+| `rust-serialization_parsing-first-15` | first | schema_binary | prost protobuf decode bytes | counted |
+| `rust-serialization_parsing-first-16` | first | schema_binary | prost protobuf encode bytes | counted |
 | `rust-serialization_parsing-first-17` | first | decode | plain file read of json path | left alone |
 | `rust-serialization_parsing-first-18` | first | encode | format macro json string | left alone |
 | `rust-serialization_parsing-first-19` | first | decode | string split on comma | left alone |
@@ -447,6 +462,19 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-serialization_parsing-holdout-04` | holdout | primitive | integer text parse | left alone |
 | `rust-serialization_parsing-holdout-05` | holdout | io | plain file string read | left alone |
 | `rust-serialization_parsing-holdout-06` | holdout | declaration | serde derive struct declaration | left alone |
+| `rust-serialization_parsing-holdout-07` | holdout | decode | serde_json::from_str decode | counted |
+| `rust-serialization_parsing-holdout-08` | holdout | stream_decode | serde_json::from_reader stream decode | counted |
+| `rust-serialization_parsing-holdout-09` | holdout | stream_encode | serde_json::to_writer_pretty stream encode | counted |
+| `rust-serialization_parsing-holdout-10` | holdout | decode | serde_yaml::from_slice decode | counted |
+| `rust-serialization_parsing-holdout-11` | holdout | encode | quick_xml::se::to_string encode | counted |
+| `rust-serialization_parsing-holdout-12` | holdout | stream_decode | csv::Reader read_record | counted |
+| `rust-serialization_parsing-holdout-13` | holdout | schema_binary | prost::Message::decode protobuf | counted |
+| `rust-serialization_parsing-holdout-14` | holdout | native_object | bincode::serialize binary object | counted |
+| `rust-serialization_parsing-holdout-15` | holdout | decode | scraper::Html::parse_document HTML | counted |
+| `rust-serialization_parsing-holdout-16` | holdout | decode | serde derive and attribute on struct | left alone |
+| `rust-serialization_parsing-holdout-17` | holdout | stream_decode | csv::ReaderBuilder without reading | left alone |
+| `rust-serialization_parsing-holdout-18` | holdout | encode | base64 Engine::encode | left alone |
+| `rust-serialization_parsing-holdout-19` | holdout | schema_binary | u32::from_be_bytes fixed binary unpack | left alone |
 
 ### swift
 

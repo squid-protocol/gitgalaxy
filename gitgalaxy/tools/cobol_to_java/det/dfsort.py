@@ -450,9 +450,10 @@ def parse_icetool(toolin: str, decks: dict[str, str]) -> tuple[Control, str, str
     if len(statements) != 1 or more:
         raise Refused(f"{len(statements)} ICETOOL operators (only one COPY)")
     verb, _, operands = statements[0].partition(" ")
-    pairs = re.findall(r"([A-Z]+)\(([A-Z0-9@#$]+)\)", operands.upper())
+    operand = re.compile(r"([A-Z]{1,8})\(([A-Z0-9@#$]{1,8})\)")  # bounded: keywords and DD names
+    pairs = operand.findall(operands.upper())
     ops = dict(pairs)
-    left = re.sub(r"[A-Z]+\([A-Z0-9@#$]+\)", "", operands.upper()).strip()
+    left = operand.sub("", operands.upper()).strip()
     if verb.upper() != "COPY":
         raise Refused(f"the ICETOOL operator {verb.upper()} (only COPY)")
     if left or len(pairs) != len(ops) or set(ops) - {"FROM", "TO", "USING"} or not {"FROM", "TO"} <= set(ops):

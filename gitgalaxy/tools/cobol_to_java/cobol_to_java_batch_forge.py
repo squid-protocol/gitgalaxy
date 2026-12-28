@@ -1389,8 +1389,9 @@ class BatchForge:
                 return f"{fd[1]} says {fd[0]} bytes, but the DCB states LRECL={stated} (not taken)"
             return fd
         seen = {self.unchanged.get((unit, d.get("dsn"), d.get("generation"))) for d in own}
-        if not reasons and len(seen) == 1 and None not in seen:
-            return seen.pop()  # #12139: the last resort, ASSUMED
+        carried = [x for x in seen if x is not None]
+        if not reasons and len(seen) == 1 and carried:
+            return carried[0]  # #12139: the last resort, ASSUMED
         return "; ".join(reasons) or "the job facts carry no record length (LRECL) to lower it"
 
     def _other_jobs_dds(self, unit: tuple, own: list[dict]) -> list[dict]:

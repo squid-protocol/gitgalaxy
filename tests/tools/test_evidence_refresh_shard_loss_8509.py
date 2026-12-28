@@ -65,6 +65,12 @@ def test_the_gates_read_the_marker_verdict_not_the_job_result():
         ({1: "success", 2: "failure"}, False, True),  # a claim failed in a present shard
         ({}, False, True),  # no artifact at all: download failed, nothing is tolerated
         ({2: "success"}, True, False),  # two lost
+        ({1: "cancelled", 2: "success", 3: "success"}, True, False),  # the job's time limit: the 2026-12-27 shape
+        ({1: "cancelled", 2: "cancelled", 3: "cancelled"}, True, False),  # all cut off, markers present
+        ({1: "cancelled", 3: "success"}, True, False),  # one cut off, one lost
+        ({1: "cancelled", 2: "failure", 3: "success"}, False, True),  # a cut-off shard hides no failed claim
+        ({1: "skipped", 2: "success", 3: "success"}, False, True),  # the refresh never ran: a setup step failed
+        ({1: "", 2: "success", 3: "success"}, False, True),  # an empty marker says nothing
     ],
 )
 @pytest.mark.parametrize("result", ["success", "failure", "cancelled"])

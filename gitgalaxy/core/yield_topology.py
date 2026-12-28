@@ -80,28 +80,29 @@ AMBIGUOUS_DISPATCH_CAVEAT = (
 # ------------------------------------------------------------------------------
 # Intra-function lock-scope extraction (Phase 2, sync_locks > 0 functions only)
 # ------------------------------------------------------------------------------
-# All patterns below are strictly linear-time (no nested quantifiers, no
-# unbounded overlapping whitespace loops) so they satisfy the ReDoS policy.
+# All patterns below are linear-time: a repeat that can start anywhere is bounded
+# (`{0,N}`), since an unbounded one is quadratic under `search` even when it never
+# nests. `tests/tools/redos_recheck.py` checks this.
 
 # Python: `with <lock_expr>:` or `async with <lock_expr>:`
 # Two-step match (header line, then lock keyword check) avoids any quadratic
 # backtracking on long lines while catching `_lock`, `my_mutex`, etc.
-_PY_WITH_HEADER_RE = re.compile(r"^[ \t]*(?:async[ \t]+)?with[ \t]+([^\n:]+):", re.MULTILINE)
+_PY_WITH_HEADER_RE = re.compile(r"^[ \t]{0,200}(?:async[ \t]{1,8})?with[ \t]{1,8}([^\n:]{1,400}):", re.MULTILINE)
 _PY_LOCK_EXPR_RE = re.compile(
     r"(?:lock|mutex|rlock|semaphore|condition|rwlock|guard|acquire)",
     re.IGNORECASE,
 )
 
 # Go: `x.Lock()` / `x.RLock()` followed by `defer x.Unlock()` / `defer x.RUnlock()`
-_GO_LOCK_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_.]*)\.(R?Lock)\s*\(\s*\)")
+_GO_LOCK_RE = re.compile(r"(?<![A-Za-z0-9_.])([A-Za-z_][A-Za-z0-9_.]{0,200})\.(R?Lock)\s{0,8}\(\s{0,8}\)")
 _GO_DEFER_UNLOCK_RE = re.compile(r"\bdefer[ \t]+([A-Za-z_][A-Za-z0-9_.]*)\.(R?Unlock)\s*\(\s*\)")
 
 # Java / Kotlin / Scala: `synchronized` method modifier on header vs `synchronized (...) {` block
-_JAVA_SYNC_METHOD_RE = re.compile(r"\bsynchronized\b[^{;\n]*\(")
-_JAVA_SYNC_BLOCK_RE = re.compile(r"\bsynchronized[ \t]*\([^)\n]*\)[ \t]*\{")
+_JAVA_SYNC_METHOD_RE = re.compile(r"\bsynchronized\b[^{;\n]{0,400}\(")
+_JAVA_SYNC_BLOCK_RE = re.compile(r"\bsynchronized[ \t]{0,8}\([^)\n]{0,200}\)[ \t]{0,8}\{")
 
 # C#: `lock (expr) {`
-_CS_LOCK_BLOCK_RE = re.compile(r"\block[ \t]*\([^)\n]*\)[ \t]*\{")
+_CS_LOCK_BLOCK_RE = re.compile(r"\block[ \t]{0,8}\([^)\n]{0,200}\)[ \t]{0,8}\{")
 
 # C++: RAII guards (`std::lock_guard`, `std::unique_lock`, `std::scoped_lock`, `std::shared_lock`, `QMutexLocker`, etc.)
 _CPP_RAII_GUARD_RE = re.compile(
@@ -110,7 +111,8 @@ _CPP_RAII_GUARD_RE = re.compile(
 
 # Rust: `let [mut] _guard = expr.lock()` / `.read()` / `.write()` (RAII MutexGuard / RwLockGuard)
 _RUST_RAII_GUARD_RE = re.compile(
-    r"\blet[ \t]+(?:mut[ \t]+)?[A-Za-z_][A-Za-z0-9_]*[ \t]*=[^\n;]*\.(?:lock|try_lock|read|try_read|write|try_write)\s*\("
+    r"\blet[ \t]{1,8}(?:mut[ \t]{1,8})?[A-Za-z_][A-Za-z0-9_]{0,100}[ \t]{0,8}=[^\n;]{0,400}"
+    r"\.(?:lock|try_lock|read|try_read|write|try_write)\s*\("
 )
 
 # Generic explicit lock acquisition and release tokens (for paired_linear / unresolved)
@@ -119,7 +121,10 @@ _RUST_RAII_GUARD_RE = re.compile(
 _EXPLICIT_ACQUIRE_PY_RE = re.compile(r"\.(?:acquire|wait)\s*\(")
 _EXPLICIT_ACQUIRE_RE = re.compile(
     r"(?:\.(?:acquire|lock|rlock|Lock|RLock|TryLock|lockInterruptibly|tryLock|readLock|writeLock|wait|Wait|Enter|EnterReadLock|EnterWriteLock)\s*\("
-    r"|\b(?:pthread_mutex_lock|pthread_rwlock_rdlock|pthread_rwlock_wrlock|pthread_spin_lock|mtx_lock|sem_wait|EnterCriticalSection|AcquireSRWLockExclusive|AcquireSRWLockShared|Monitor\.Enter|WaitForSingleObject)\s*\()"
+    r"|\b(?:pthread_mutex_lock|pthread_rwlock_rdlock"
+    r"|pthread_rwlock_wrlock|pthread_spin_lock|mtx_lock|sem_wait"
+    r"|EnterCriticalSection|AcquireSRWLockExclusive"
+    r"|AcquireSRWLockShared|Monitor\.Enter|WaitForSingleObject)\s*\()"
 )
 _EXPLICIT_RELEASE_RE = re.compile(
     r"(?:\.(?:release|unlock|runlock|Unlock|RUnlock|Exit|ExitReadLock|ExitWriteLock)\s*\("

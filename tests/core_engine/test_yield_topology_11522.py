@@ -7,6 +7,9 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+import pytest
+from _timing import REDOS_LIMIT_S, assert_cpu_below
+
 from gitgalaxy.core.yield_topology import (
     AMBIGUOUS_DISPATCH_CAVEAT,
     LOCK_SCOPE_CAVEAT,
@@ -391,3 +394,20 @@ def test_end_to_end_scan_persists_yield_topology_db_and_audit(tmp_path: Path, mo
     assert "Yield Topology" in summary_block
     assert summary_block["Yield Topology"]["Counts"]["in_critical_section_functions"] >= 2
     assert len(summary_block["Yield Topology"]["Caveats"]) >= 2
+
+
+@pytest.mark.parametrize(
+    ("lang", "hostile"),
+    [
+        ("csharp", "c" + "{lock(l" * 20000 + "{"),
+        ("go", "L." * 40000),
+        ("java", "h" + "(synchronized(y" * 14000),
+        ("java", "synchronized\x00" * 15000),
+        ("python", "with\t" + "\t" * 55000),
+        ("rust", "_lock(let\tl=" * 15000 + "_lock("),
+    ],
+    ids=["cs_lock", "go_lock", "java_sync_block", "java_sync_method", "py_with", "rust_guard"],
+)
+def test_lock_scope_patterns_are_linear_on_recheck_attack_strings(lang: str, hostile: str) -> None:
+    """The attack strings recheck found for the first, quadratic versions of these patterns."""
+    assert_cpu_below(lambda: analyze_lock_scope(lang, hostile, []), REDOS_LIMIT_S, what=f"{lang} lock scope")

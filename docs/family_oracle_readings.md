@@ -469,6 +469,29 @@ Read from the language pack's parser nodes, per function, on the pinned language
 - **Ada open:** a bare `Address` after `use System;` is counted by neither side; `access` inside a string literal can reach the rule.
 - **Swift open:** `toOpaque()`, `ManagedBufferPointer`, a bare `pointee` / `baseAddress` inside a pointer's own extension, `&x` passed to a C
   function, and project-defined `with...Unsafe...` wrappers are counted by neither side.
+
+## `pointers`: Dart, OCaml and Haskell (#11125)
+
+Read from the language pack's parser nodes, per function, on the pinned language-crucible v1.9.0.
+
+| Language | Reading | Cell (precision / recall) |
+|---|---|---|
+| Dart | the dart:ffi address names `Pointer`, `NativeFunction`, `Opaque`, `IntPtr`, `UintPtr`, `nullptr`, `addressOf` | `no-instances` (1640 functions) |
+| OCaml | Ctypes' pointer API (`ptr`, `addr`, `allocate`, `from_voidp`, `CArray.start`, ...) and `!@`, `<-@`, `+@`, `-@`, `\|->` | `no-instances` (272 functions) |
+| Haskell | the pointer types, `Addr#`, the address and `...Off` / `...Array` calls, `withForeignPtr`; `peek` / `poke` from a `Foreign` module | 1.0 / 1.0 (602 functions, 2 sites) |
+
+- **Dart (fixed):** the rule ignored case, so the word "opaque" and `opaque: false` were pointers (18 raw hits in the corpus, none of them a
+  pointer). The `dart:ffi` import and `ffi.cast` no longer count; `nullptr`, `addressOf`, `UintPtr` and a bare `Pointer` now do.
+- **OCaml (fixed):** `ref x` (a safe cell) and `Obj.magic` (counted by `safety_bypasses`) counted, and so did any `Ctypes.x`, type
+  descriptors included.
+- **Haskell (fixed):** `W.peek` (a StackSet function) counted, and so did the `Storable` class. The `...Off`, `...Array` and
+  `withForeignPtr` calls were missed.
+- **Dart open:** `.ref`, `.value`, `.address`, `.elementAt` and `.asTypedList` need the receiver's type, and `Handle` is counted by neither side.
+- **OCaml open:** the rule misses a bare `ptr` / `allocate` after `open Ctypes` and a `Ctypes.( ... )` local open.
+- **Haskell open:** the rule cannot see imports, so an unqualified `peek` of another module (xmonad's tests import StackSet unqualified) still
+  counts, and `S.peek` through an alias does not. `castPtr` counts as a pointer site, though a reinterpreting cast is `safety_bypasses'`
+  (ruling 2026-12-27) and Haskell's rule for that signal has no `castPtr`.
+
 - Objective-C and the other languages have a `pointers` rule and no cell yet. Objective-C needs a ruling first: `NSString *s` is pointer
   syntax for an ARC-managed reference.
 

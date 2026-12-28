@@ -835,7 +835,9 @@ class DartOracle(TreeSitterOracle):
 
     def __init__(self, spec: Spec) -> None:
         super().__init__(spec)
-        self.families += tuple(fts.Family(*f) for f in (_DART_TEST_FAMILY, fts._FREEZE_FAMILY, fts._MUTATION_FAMILY))
+        self.families += tuple(
+            fts.Family(*f) for f in (_DART_TEST_FAMILY, fts._FREEZE_FAMILY, fts._MUTATION_FAMILY, fts._POINTER_FAMILY)
+        )
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -871,10 +873,18 @@ class DartOracle(TreeSitterOracle):
             for site in _dart_test_sites(fn, file):
                 n["test"] += 1
                 tokens["test"][site] += 1
-        stack = [fn]
+        sig = fn.prev_named_sibling  # an address type in the signature is the function's too
+        while sig is not None and "comment" in sig.type:
+            sig = sig.prev_named_sibling
+        stack = [sig, fn] if sig is not None and sig.type.endswith("signature") else [fn]
         while stack:
             node = stack.pop()
             stack.extend(node.children)
+            for address in fts._pointer_sites("dart", node):
+                n["pointer"] += 1
+                tokens["pointer"][address] += 1
+            if node.start_byte < fn.start_byte:
+                continue  # the other families are read from the body only
             if node.is_named:
                 for token in fts._freeze_sites("dart", node):
                     n["freeze"] += 1
@@ -1541,7 +1551,46 @@ class _FreezeReading(NamedTuple):
     pointers: bool = False  # `state_pointers`, read by `family_oracle_ts._pointer_sites`
 
 
+def _ocaml_name(node):
+    """The name `let f x = ...` or `let f = fun ...` binds; `let v = 1` is a value."""
+    pattern, body = node.child_by_field_name("pattern"), node.child_by_field_name("body")
+    opens = any(c.type == "parameter" for c in node.named_children) or (
+        body is not None and body.type in ("fun_expression", "function_expression")
+    )
+    return pattern if opens and pattern is not None and pattern.type == "value_name" else None
+
+
+def _haskell_name(node):
+    """The name of the first equation of a function; a `let` / `where` value and a later equation give none."""
+    from family_oracle_declarations import _haskell_is_function
+
+    name, prev = node.child_by_field_name("name"), node.prev_named_sibling
+    if name is None or node.child_by_field_name("match") is None or not _haskell_is_function(node):
+        return None
+    again = prev is not None and prev.type == node.type and _same_name(prev, name)
+    return None if again else name
+
+
+def _same_name(node, name) -> bool:
+    other = node.child_by_field_name("name")
+    return other is not None and other.text == name.text
+
+
+def _haskell_run(node) -> list:
+    """A function's type signature and all its equations: one function to the scan."""
+    name = node.child_by_field_name("name")
+    run, prev, after = [node], node.prev_named_sibling, node.next_named_sibling
+    if prev is not None and prev.type == "signature" and _same_name(prev, name):
+        run.append(prev)
+    while after is not None and (after.type == "comment" or (after.type == node.type and _same_name(after, name))):
+        run.append(after)
+        after = after.next_named_sibling
+    return run
+
+
 _FREEZE_ONLY = {
+    "haskell": _FreezeReading("haskell", (".hs",), ("function", "bind"), _haskell_name, pointers=True),
+    "ocaml": _FreezeReading("ocaml", (".ml",), ("let_binding",), _ocaml_name, pointers=True),
     "ada": _FreezeReading(
         "ada",
         (".adb", ".ads", ".ada"),
@@ -1660,14 +1709,17 @@ class FreezeOracle(TreeSitterOracle):
             name = self.reading.name(node)
             if name is None or (self.reading.ts_name == "nim" and _body_cut_off(node, lines)):
                 continue
-            for line in (node.start_point[0] + 1, name.start_point[0] + 1):
+            rows = [node.start_point[0] + 1, name.start_point[0] + 1]
+            if self.reading.ts_name == "haskell":  # a scan may key the function by its signature line
+                rows += [part.start_point[0] + 1 for part in _haskell_run(node) if part.type == "signature"]
+            for line in rows:
                 index.setdefault((_text(name), line), node)
         return index
 
     def count(self, fn):
         n: collections.Counter[str] = collections.Counter()
         tokens: dict = collections.defaultdict(collections.Counter)
-        stack = [fn]
+        stack = _haskell_run(fn) if self.reading.ts_name == "haskell" else [fn]
         while stack:
             node = stack.pop()
             stack.extend(node.children)

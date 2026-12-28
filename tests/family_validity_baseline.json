@@ -983,6 +983,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1640,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
+   },
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1640,
@@ -1400,6 +1410,16 @@
     "recall": 0.93,
     "status": "ok",
     "unit": "declarations"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 602,
+    "n_family": 2,
+    "n_oracle": 2,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "hlasm": {
@@ -2583,6 +2603,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 272,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    }
   },
   "perl": {
@@ -19144,7 +19174,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ref x",
+    "keyword": "CArray.start",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

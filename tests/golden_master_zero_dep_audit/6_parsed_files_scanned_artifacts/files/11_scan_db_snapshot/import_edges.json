@@ -5566,6 +5566,9 @@
     "swift/alamofire": {
       "swift/alamofire/ParameterEncoder.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
+      ],
+      "swift/alamofire/Session.swift": [
+        "fcall:swift/alamofire/Request.swift"
       ]
     },
     "swift/swift_argument_parser": {
@@ -5583,6 +5586,11 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift"
+      ]
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": [
+        "fcall:swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift"
       ]
     },
     "tcl/macports_port_api": {

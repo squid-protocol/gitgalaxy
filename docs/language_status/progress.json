@@ -1,5 +1,5 @@
 {
- "commit": "befac106c",
+ "commit": "7d9f68c98",
  "components": {
   "capabilities": {
    "groups": [
@@ -1373,15 +1373,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-28T17:48:22Z",
+  "as_of": "2026-12-28T17:57:44Z",
   "core": {
    "closed": 307,
    "open": 58,
    "total": 365
   },
   "core_last_window": {
-   "closed": 15,
-   "net_closed": -33,
+   "closed": 14,
+   "net_closed": -34,
    "opened": 48
   },
   "core_milestone": {
@@ -1411,8 +1411,8 @@
    "total": 39
   },
   "infra": {
-   "closed": 588,
-   "open": 43,
+   "closed": 589,
+   "open": 42,
    "total": 631
   },
   "measured": true,

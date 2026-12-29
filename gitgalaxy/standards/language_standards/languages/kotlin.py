@@ -290,6 +290,19 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:readText|readBytes|readLines|writeText|writeBytes|appendText|appendBytes|useLines|bufferedReader|bufferedWriter"
             r"|inputStream|outputStream|listFiles|openConnection|openStream)\b"
             r"|(?<![\w.])(?:readLine|readln|readlnOrNull)\("
+            # #12184: the JVM calls java.py counts (HttpClient, OkHttp, JDBC, JPA, RestTemplate, NIO), and more of
+            # kotlin.io's File extensions. A bare `.read(` / `.write(` on an unknown receiver stays uncounted.
+            r"|(?<![\w.])DatagramSocket\("
+            r"|\.(?:readLine|readAllBytes|readAllLines|getInputStream|getOutputStream|sendAsync|forEachLine|printWriter"
+            r"|copyRecursively|deleteRecursively|mkdirs|createNewFile)\b[ \t]{0,4}[({]"
+            r"|\.[ \t]{0,4}send(?:Async)?[ \t]{0,4}\((?=[^;\n]{0,200}?\bBodyHandlers\.)"
+            r"|\.newCall[ \t]{0,4}\((?:[^()\n]|\([^()\n]{0,100}\)){0,200}\)[ \t\n]{0,40}\.[ \t]{0,4}(?:execute|enqueue)[ \t]{0,4}\("
+            r"|\.(?:executeQuery|executeUpdate|executeBatch|executeLargeUpdate|createNativeQuery|getForObject|getForEntity"
+            r"|postForObject|postForEntity|postForLocation|exchangeToMono|exchangeToFlux)(?:<[^<>()\n]{0,60}>)?[ \t]{0,4}\("
+            r"|\.getResultList\b"
+            r"|\b(?:DriverManager|dataSource)\.getConnection[ \t]{0,4}\("
+            r"|\bSystem\.`?in`?\.read[ \t]{0,4}\("
+            r"|\b(?:FileChannel|AsynchronousFileChannel|SocketChannel|ServerSocketChannel|DatagramChannel)\.open\("
         ),
         # 10. api (Public / Exported Surface)
         # Exposed surface. Implicit public/internal defaults + Ktor/Spring routes.

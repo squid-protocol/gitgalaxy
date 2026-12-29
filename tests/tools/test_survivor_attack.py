@@ -3209,3 +3209,36 @@ def test_a_longer_unpack_read_is_left_to_a_run_when_anything_else_can_see_it(cha
     text = CARRIED.replace(*change) if change[0] else CARRIED
     m = _packed(_UNFROM, _UNFROM.replace("s_C2, 0, 4", after), text)
     assert sa.unpack_longer_unread(text, sa.methods(text), m) is None
+
+
+@pytest.mark.parametrize("budget, minutes_per_step, settled, left", [
+    (None, 100, ["a1", "a2", "b1"], []),
+    (0, 1, [], ["a1", "a2", "b1"]),  # spent before the first corpus: nothing is translated
+    (5, 6, ["a1"], ["a2", "b1"]),  # spent between two cases of one corpus
+    (10, 7, ["a1", "a2"], ["b1"]),  # spent between corpora: the second is not translated
+])  # fmt: skip
+def test_facts_all_starts_nothing_past_its_budget_and_names_what_is_left(
+    tmp_path, monkeypatch, capsys, budget, minutes_per_step, settled, left
+):
+    """#12392: the nightly's state step was killed at its limit, losing the list of what it had not reached."""
+    now, ran, translated = [0.0], [], []
+
+    def spend():
+        now[0] += minutes_per_step * 60
+
+    for case in ("a1", "a2", "b1"):
+        (tmp_path / case).mkdir()
+        (tmp_path / case / "case.json").write_text(json.dumps({"corpus": case[0]}), encoding="utf-8")
+    monkeypatch.setattr(sa.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path)
+    monkeypatch.setattr(sa.dm, "load", lambda: {c: {"survived": [{"id": "x"}]} for c in ("a1", "a2", "b1")})
+    monkeypatch.setattr(sa.dm, "load_survivors", dict)
+    monkeypatch.setattr(sa.dm, "translate", lambda batch, work: translated.append(batch[0][0]))
+    monkeypatch.setattr(sa, "cmd_facts", lambda case, work: ran.append(case) or spend() or 0)
+
+    assert sa.cmd_facts_all([], tmp_path / "work", budget_min=budget) == 0
+
+    out = capsys.readouterr().out
+    assert ran == settled
+    assert translated == sorted({c[0] for c in settled})
+    assert (f"{len(left)} case(s) not settled: {', '.join(left)}" in out) if left else ("budget" not in out)

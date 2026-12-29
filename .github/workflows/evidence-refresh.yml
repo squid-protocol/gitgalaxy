@@ -1594,13 +1594,20 @@ jobs:
           mapfile -t cases < <(find "$RUNNER_TEMP/detmut-in/records/tests/equivalence/det_mutation" -name '*.json' 2>/dev/null \
             | xargs -r -n1 basename | sed 's/\.json$//')
           if [ "${#cases[@]}" -eq 0 ]; then echo "no ledger renewed"; exit 0; fi
-          python -u tests/tools/survivor_attack.py facts-all "${cases[@]}" --auto-state --machine --work "$RUNNER_TEMP/detmut-facts" \
-            > "$RUNNER_TEMP/detmut-facts.txt" 2>&1
+          # #12392: facts-all starts nothing past its budget and names what is left; `timeout` ends a case that overruns it,
+          # inside the step's own limit, so the summary below is still written (a survivor not settled only stays open)
+          timeout --signal=TERM --kill-after=30 13m \
+            python -u tests/tools/survivor_attack.py facts-all "${cases[@]}" --auto-state --machine --budget-min 11 \
+            --work "$RUNNER_TEMP/detmut-facts" > "$RUNNER_TEMP/detmut-facts.txt" 2>&1
           rc=$?
+          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+            echo "::warning title=det mutation::stating the survivors reached the step's 13-min limit: the rest stay open"
+            rc=0
+          fi
           {
             echo "## Survivors stated from the port's text (#11193)"
             echo '```'
-            grep -E 'settle|auto-state|translate failed|Error' "$RUNNER_TEMP/detmut-facts.txt" || echo "(nothing to settle)"
+            grep -E 'settle|auto-state|budget of|translate failed|Error' "$RUNNER_TEMP/detmut-facts.txt" || echo "(nothing to settle)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"

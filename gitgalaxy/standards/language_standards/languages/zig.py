@@ -163,6 +163,7 @@ DEFINITION: dict[str, Any] = {
             # condition of `if`/`while`/`for`/`switch`, a capture `|x|`, a continue expression `: (`
             # and a switch prong `=>` (whose trailing comma ends the prong, not an enum member). The
             # target may be `@field(..)`, `@"name"`, `.?`, a member of a call's result, or a list.
+            # "No trailing comma" ends in `(?![^\n])`, not `$`: CodeQL reads a `$` here as unmatchable.
             r"(?:(?P<prong>=>)|^|[;{}]|:[ \t]*\(|\b(?:else|defer|errdefer)\b"
             r"|\b(?:if|while|for|switch)[ \t]*\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,60}\)){0,80}\)){0,160}\))"
             r"(?:[ \t]*\|[^|\n]{0,60}\|)?[ \t]*(?!_[ \t]*=)"
@@ -170,7 +171,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:\.[A-Za-z_]\w*|\.@\"[^\"\n]{1,60}\"|\.[*?]|\[(?:[^\[\]\n]|\[[^\[\]\n]{0,60}\]){0,80}\]"
             r"|\((?:[^()\n]|\([^()\n]{0,60}\)){0,80}\)(?=[.\[]))*"
             r"(?:[ \t]*,[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\.\*|\[[^\]\n]{0,80}\])*){0,8}"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>|\+%|-%|\*%|\+\||-\||\*\|)?=(?![=>])(?(prong)|(?![^\n(]{0,300},[ \t]*$))",
+            r"[ \t]*(?:[-+*/%&|^]|<<|>>|\+%|-%|\*%|\+\||-\||\*\|)?=(?![=>])(?(prong)|(?![^\n(]{0,300},[ \t]*(?![^\n])))",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code.

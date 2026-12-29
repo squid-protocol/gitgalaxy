@@ -1,5 +1,5 @@
 {
- "commit": "80573ead4",
+ "commit": "31151ad2a",
  "components": {
   "capabilities": {
    "groups": [
@@ -917,11 +917,11 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 8438,
-     "closed": 12,
-     "closed_caught": 3207,
-     "closed_survived": 2467,
+     "closed": 13,
+     "closed_caught": 3328,
+     "closed_survived": 2522,
      "equivalent": 6672,
-     "l5": 12,
+     "l5": 13,
      "measured": 42,
      "mutants": 89181,
      "programs": 44,
@@ -1056,11 +1056,11 @@
    },
    "total": {
     "caught": 19458,
-    "closed": 20,
-    "closed_caught": 4158,
-    "closed_survived": 3620,
+    "closed": 21,
+    "closed_caught": 4279,
+    "closed_survived": 3675,
     "equivalent": 14433,
-    "l5": 20,
+    "l5": 21,
     "measured": 92,
     "mutants": 155179,
     "programs": 158,
@@ -1385,7 +1385,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T18:03:39Z",
+  "as_of": "2026-12-29T18:08:53Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1811,14 +1811,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 12,
+    "l5": 13,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 30,
-     "L5": 12
+     "L4": 29,
+     "L5": 13
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2741,14 +2741,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 20,
+   "l5": 21,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 133,
-    "L5": 20
+    "L4": 132,
+    "L5": 21
    },
    "netted": {
     "infeasible_netted": 503,

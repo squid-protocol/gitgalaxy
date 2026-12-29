@@ -58,7 +58,8 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     measured = [(family, lang) for family, lang in data["facts"] if lang in data["cells"][family]]
     first_sets = {"serialization_parsing", "telemetry", "memory_alloc", "branch"}
     sliced = {"safety_bypasses"}  # looked at in language slices
-    partial = {"debug_prints"}  # #12193: sliced by language, only the looked-at languages have cases yet
+    # #12193 debug_prints, #12196 events: sliced by language, only the looked-at languages have cases yet
+    partial = {"debug_prints", "events"}
     # V3: the blind first set is scored, no hidden set has been opened
     unlooked = {"panics_and_aborts", "safety", "state_mutation"}
     assert sum(1 for family, _ in measured if family not in first_sets | sliced | partial | unlooked | {"io"}) == 84

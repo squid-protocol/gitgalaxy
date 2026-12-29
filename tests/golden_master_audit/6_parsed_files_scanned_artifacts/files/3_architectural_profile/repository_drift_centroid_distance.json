@@ -1348,7 +1348,7 @@
       "csharp/roslyn/LanguageParser.cs": 7.582,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": 7.512,
-      "csharp/roslyn/Workspace.cs": 6.917
+      "csharp/roslyn/Workspace.cs": 6.919
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
@@ -4934,7 +4934,7 @@
     },
     "xml/powertoys": {
       "xml/powertoys/App.xaml.cs": 2.912,
-      "xml/powertoys/MainWindow.xaml.cs": 6.516
+      "xml/powertoys/MainWindow.xaml.cs": 6.279
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 0.0

@@ -641,6 +641,16 @@ DEFINITION: dict[str, Any] = {
             # #9603: a signal name directly followed by `.send`/`.emit` is one publish site; the verb owns the hit.
             r"\b(?:Signal|receiver|post_save|pre_save|blinker)\b(?!\s*\.\s*(?:send|emit)\b)"
             r"|\b(?:asyncio\.Event|EventDispatcher)\b"
+            # #12196: a bus or signal constructed, or an emitter.
+            r"|\b(?:EventEmitter|AsyncIOEventEmitter|EventBus|NamedSignal)\s*\("
+            # #12196: waiting or registering for descriptor readiness (`select`, `selectors`, an asyncio loop) is `events` (#12170).
+            r"|\bselect\s*\.\s*(?:select|pselect)\s*\("
+            r"|(?i:selector|sel|epoll|poller|kq|kqueue)\b\s*\.\s*(?:register|modify|poll|control|select)\s*\("
+            r"|\.\s*(?:add_reader|add_writer)\s*\("
+            # #12196: publish calls of Tk, Django, AMQP and Kafka producers; a redis pub/sub and an MQTT client.
+            r"|\.\s*(?:event_generate|send_robust|basic_publish|send_and_wait)\s*\("
+            r"|(?i:producer)\w{0,30}\s*\.\s*(?:send|produce)\s*\("
+            r"|\.\s*pubsub\s*\(\s*\)|\bmqtt\s*\.\s*Client\s*\("
             # #10698: bare `.send(` counts on an event receiver only (a signal, bus, emitter, dispatcher or hub name, bounded);
             # a socket, transport, process or generator `.send(` is I/O. `emit` stays: Qt/pyee/logging emitters. #9594: `def emit(` declares.
             r"|(?i:signal|event|emitter|bus|dispatcher|hub|pubsub|sio|socketio|post_save|pre_save|post_delete|pre_delete|receiver|blinker)"

@@ -139,7 +139,10 @@ def test_args_counter_is_the_sum_of_function_arities():
 
 def test_calls_out_counter_reads_the_call_graph_surface():
     # calls_out is never an `equations` entry: the count is the distinct callees each function names (#12187)
-    res = {"functions": [{"calls_out_to": ["compute", "send"]}, {"calls_out_to": []}, {}], "equations": {"calls_out": 99}}
+    res = {
+        "functions": [{"calls_out_to": ["compute", "send"]}, {"calls_out_to": []}, {}],
+        "equations": {"calls_out": 99},
+    }
     assert fpr._calls_out_from_functions(res) == 2
     assert fpr._calls_out_from_functions({}) == 0
     assert fpr.run_snippet("python", "calls_out", "def f():\n    x = compute(y)\n    client.send(x)\n") == 2

@@ -1,5 +1,5 @@
 {
- "commit": "1a6d72641",
+ "commit": "c4f86a45f",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "74 multi-step job cases (13 forged from JCL)",
+     "have": "75 multi-step job cases (13 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -601,6 +601,15 @@
       "programs": 5,
       "region": 1,
       "system": {
+       "assumed": {
+        "BDLDCHK": {
+         "cases": [
+          "estate-job-bdldchk"
+         ],
+         "issue": "#12139",
+         "register": "X92"
+        }
+       },
        "chain_proven": [
         "BDLDCKJ",
         "BDLDGDG",
@@ -619,6 +628,7 @@
        },
        "denominator": "operating",
        "job_cases": [
+        "BDLDCHK",
         "BDLDCKJ",
         "BDLDGDG",
         "BDLDINC",
@@ -910,7 +920,7 @@
      "closed": 10,
      "closed_caught": 1104,
      "closed_survived": 521,
-     "equivalent": 6678,
+     "equivalent": 6654,
      "l5": 10,
      "measured": 42,
      "mutants": 88028,
@@ -920,7 +930,7 @@
      "sampled": 15942,
      "sampled_pct": 18.1,
      "survived": 7083,
-     "unreachable": 719
+     "unreachable": 675
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1049,7 +1059,7 @@
     "closed": 18,
     "closed_caught": 2055,
     "closed_survived": 1674,
-    "equivalent": 14399,
+    "equivalent": 14375,
     "l5": 18,
     "measured": 92,
     "mutants": 153675,
@@ -1059,7 +1069,7 @@
     "sampled": 42934,
     "sampled_pct": 27.9,
     "survived": 22532,
-    "unreachable": 2064
+    "unreachable": 2020
    }
   },
   "mutation": {
@@ -1375,15 +1385,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T11:34:33Z",
+  "as_of": "2026-12-29T12:46:42Z",
   "core": {
    "closed": 307,
    "open": 58,
    "total": 365
   },
   "core_last_window": {
-   "closed": 11,
-   "net_closed": -37,
+   "closed": 10,
+   "net_closed": -38,
    "opened": 48
   },
   "core_milestone": {
@@ -2610,6 +2620,15 @@
   "open_world_system": {
    "estate-crucible": {
     "system": {
+     "assumed": {
+      "BDLDCHK": {
+       "cases": [
+        "estate-job-bdldchk"
+       ],
+       "issue": "#12139",
+       "register": "X92"
+      }
+     },
      "chain_proven": [
       "BDLDCKJ",
       "BDLDGDG",
@@ -2628,6 +2647,7 @@
      },
      "denominator": "operating",
      "job_cases": [
+      "BDLDCHK",
       "BDLDCKJ",
       "BDLDGDG",
       "BDLDINC",

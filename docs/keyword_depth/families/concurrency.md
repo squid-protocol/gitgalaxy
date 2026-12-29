@@ -74,7 +74,6 @@ Group taxonomy: not yet fixed (V1).
 | scala | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4~ | 14 | 14 | 20 | 8 | 0 |
 | tcl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V0 | 0 | 0 | 0 | 0 | 0 |

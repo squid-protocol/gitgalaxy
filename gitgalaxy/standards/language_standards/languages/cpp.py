@@ -57,15 +57,6 @@ _CPP_STD_MATH = (
     r"|hermite|(?:comp_)?ellint_[123]"
 )
 
-# scientific (#12195): the `<cmath>` functions that are power, root, exponential, logarithm, trigonometric, hyperbolic or
-# special functions, the `<complex>` ones and `std::rand`, as `std::` members.
-_CPP_STD_MATH = (
-    r"(?:sqrt|cbrt|pow|exp|exp2|expm1|log|log2|log10|log1p|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh"
-    r"|hypot|erf|erfc|tgamma|lgamma|fmod|remainder|fma)[fl]?|isnan|isinf|isfinite|norm|arg|polar|conj|real|imag|s?rand|beta"
-    r"|expint|riemann_zeta|cyl_bessel_[ijk]|cyl_neumann|sph_bessel|sph_neumann|sph_legendre|(?:assoc_)?(?:legendre|laguerre)"
-    r"|hermite|(?:comp_)?ellint_[123]"
-)
-
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
 _CPP_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
 _CPP_QUALIFIER = _CPP_ID + r"(?:<[^<>()\n]{0,80}>)?+::"

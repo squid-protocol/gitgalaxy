@@ -48,7 +48,6 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | go | 1 | V3 | 13 | 0 | 9 | 4 | 3 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V3 | 9 | 0 | 5 | 4 | 0 |

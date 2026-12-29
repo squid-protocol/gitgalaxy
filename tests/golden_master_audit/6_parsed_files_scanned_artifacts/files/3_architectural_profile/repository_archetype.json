@@ -3523,7 +3523,7 @@
       "powershell/runtime/Build-Local.ps1": "Macro-Heavy Files",
       "powershell/runtime/ClearReuseUnicastPort.ps1": "Macro-Heavy Files",
       "powershell/runtime/CommonLibrary.psm1": "Const/Guard-Heavy Files",
-      "powershell/runtime/GenClrDebugResource.ps1": "State Mutators-Led Files",
+      "powershell/runtime/GenClrDebugResource.ps1": "Closure/Test-Heavy Files",
       "powershell/runtime/GenerateLibrariesSln.ps1": "Macro-Heavy Files",
       "powershell/runtime/HttpStress__build-local.ps1": "Macro-Heavy Files",
       "powershell/runtime/LICENSE.TXT": "Static: Literature & Documentation",

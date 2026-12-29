@@ -19319,8 +19319,8 @@
         "triggerNVDAExit@470": 2
       },
       "cpp/NVDA/ensureuv.ps1": {
-        "Install-Uv@16": 1,
-        "Invoke-Uv@11": 1
+        "Install-Uv@16": 0,
+        "Invoke-Uv@11": 0
       },
       "cpp/NVDA/espeak.py": {
         "__init__@214": 0,
@@ -41007,7 +41007,7 @@
         "bindDirective@976": 0,
         "callCustomDirective@684": 1,
         "check@772": 0,
-        "compile@181": 1,
+        "compile@181": 0,
         "compileComponentTags@456": 1,
         "compileExtensions@532": 0,
         "compileStatement@662": 1,
@@ -41052,8 +41052,8 @@
       },
       "php/laravel_core/Collection.php": {
         "__construct@43": 8,
-        "add@1940": 1,
-        "after@1239": 4,
+        "add@1940": 0,
+        "after@1239": 3,
         "all@77": 15,
         "before@1215": 1,
         "chunk@1516": 1,
@@ -41131,7 +41131,7 @@
         "put@1131": 0,
         "random@1147": 0,
         "range@67": 0,
-        "replace@1166": 2,
+        "replace@1166": 1,
         "replaceRecursive@1177": 0,
         "reverse@1187": 0,
         "search@1199": 2,
@@ -41486,7 +41486,7 @@
         "input@1265": 0,
         "is@1335": 0,
         "loadRoutes@521": 1,
-        "match@306": 2,
+        "match@306": 1,
         "matched@1021": 0,
         "mergeGroupAttributesIntoRoute@722": 1,
         "mergeWithLastGroup@510": 2,
@@ -41866,7 +41866,7 @@
         "getNamespaces@674": 1,
         "getSignalRegistry@141": 2,
         "getVersion@528": 1,
-        "has@660": 5,
+        "has@660": 4,
         "init@1371": 5,
         "isAutoExitEnabled@496": 0,
         "isSingleCommand@1308": 0,
@@ -42699,77 +42699,77 @@
     },
     "powershell/PowerToys": {
       "powershell/PowerToys/Build-Awake.ps1": {
-        "Find-MSBuild@234": 1,
-        "Get-ElapsedTime@108": 1,
-        "Invoke-BuildWithSpinner@263": 1,
+        "Find-MSBuild@234": 0,
+        "Get-ElapsedTime@108": 0,
+        "Invoke-BuildWithSpinner@263": 0,
         "Write-BuildTree@153": 1,
-        "Write-ErrorBox@211": 1,
-        "Write-Header@117": 1,
-        "Write-Phase@124": 1,
-        "Write-SuccessBox@164": 1,
+        "Write-ErrorBox@211": 0,
+        "Write-Header@117": 0,
+        "Write-Phase@124": 0,
+        "Write-SuccessBox@164": 0,
         "Write-Task@131": 1,
         "Write-TaskStatus@138": 1
       },
       "powershell/PowerToys/BuildSparsePackage.ps1": {
-        "Find-WindowsSDKTool@45": 1,
+        "Find-WindowsSDKTool@45": 0,
         "Stop-FileProcesses@99": 0,
-        "Test-CertificateValidity@75": 1,
-        "Write-BuildLog@90": 2
+        "Test-CertificateValidity@75": 0,
+        "Write-BuildLog@90": 1
       },
       "powershell/PowerToys/Capture-MonitorLayout.ps1": {
-        "Capture-MonitorLayout@174": 1,
+        "Capture-MonitorLayout@174": 0,
         "Get-MonitorDPI@69": 1
       },
       "powershell/PowerToys/Check preview handler registration.ps1": {
-        "PublicStaticVoidMain@8": 1,
+        "PublicStaticVoidMain@8": 0,
         "ResolveHandlerGUIDtoName@31": 1,
         "WriteMyProgress@39": 1
       },
       "powershell/PowerToys/Invoke-WinMdQuery.ps1": {
         "Get-CachedProjects@89": 2,
-        "Get-EnumValues@450": 1,
+        "Get-EnumValues@450": 0,
         "Get-MatchScore@405": 1,
-        "Get-MembersOfType@269": 1,
-        "Get-Namespaces@214": 1,
+        "Get-MembersOfType@269": 0,
+        "Get-Namespaces@214": 0,
         "Get-PackageCacheDirs@139": 5,
-        "Get-TypesInNamespace@236": 1,
+        "Get-TypesInNamespace@236": 0,
         "Resolve-ProjectManifest@95": 7,
-        "Search-WinMd@314": 1,
-        "Show-Packages@169": 1,
-        "Show-Projects@153": 1,
-        "Show-Stats@185": 1,
+        "Search-WinMd@314": 0,
+        "Show-Packages@169": 0,
+        "Show-Projects@153": 0,
+        "Show-Stats@185": 0,
         "Test-FuzzySubsequence@435": 1
       },
       "powershell/PowerToys/Update-WinMdCache.ps1": {
-        "Get-WinAppSdkVersionFromDirectoryPackagesProps@48": 1,
-        "Get-WinAppSdkVersionFromPackagesConfig@69": 1
+        "Get-WinAppSdkVersionFromDirectoryPackagesProps@48": 0,
+        "Get-WinAppSdkVersionFromPackagesConfig@69": 0
       },
       "powershell/PowerToys/UpdateVersions.ps1": {
         "Add-NuGetSourceAndMapping@77": 2,
-        "Download-ArtifactFromPipeline@144": 1,
+        "Download-ArtifactFromPipeline@144": 0,
         "Get-NuspecDependencies@186": 1,
-        "Read-FileWithEncoding@48": 3,
+        "Read-FileWithEncoding@48": 2,
         "Resolve-ArtifactBasedDependencies@261": 0,
-        "Resolve-WinAppSdkSplitDependencies@403": 1,
-        "Write-FileWithEncoding@64": 1
+        "Resolve-WinAppSdkSplitDependencies@403": 0,
+        "Write-FileWithEncoding@64": 0
       },
       "powershell/PowerToys/apply-labels.ps1": {
-        "Write-Err@42": 1,
-        "Write-Info@40": 1,
-        "Write-OK@43": 1,
-        "Write-Warn@41": 1
+        "Write-Err@42": 0,
+        "Write-Info@40": 0,
+        "Write-OK@43": 0,
+        "Write-Warn@41": 0
       },
       "powershell/PowerToys/collect-or-apply-milestones.ps1": {
-        "Write-Err@82": 1,
-        "Write-Info@80": 1,
-        "Write-Warn@81": 1
+        "Write-Err@82": 0,
+        "Write-Info@80": 0,
+        "Write-Warn@81": 0
       },
       "powershell/PowerToys/format_sources.ps1": {
-        "Get-Dirty-Files-From-Git@22": 1
+        "Get-Dirty-Files-From-Git@22": 0
       },
       "powershell/PowerToys/generateAllFileComponents.ps1": {
-        "Generate-FileComponents@72": 1,
-        "Generate-FileList@7": 1
+        "Generate-FileComponents@72": 0,
+        "Generate-FileList@7": 0
       }
     },
     "powershell/core": {
@@ -42783,11 +42783,11 @@
         "Register-WinRmPlugin@36": 1
       },
       "powershell/core/InstallPSCorePolicyDefinitions.ps1": {
-        "Test-Elevated@22": 1
+        "Test-Elevated@22": 0
       },
       "powershell/core/Parse-MarkdownLink.ps1": {
         "Get-LinksFromMarkdownAst@35": 1,
-        "Parse-ChangelogFiles@134": 1
+        "Parse-ChangelogFiles@134": 0
       },
       "powershell/core/PowerShell__build.psm1": {
         "Add-PSEnvironmentPath@2716": 1,
@@ -42801,7 +42801,7 @@
         "Find-AzCopy@3953": 0,
         "Find-Dotnet@2773": 9,
         "Find-RequiredSDK@2582": 3,
-        "Get-EnvironmentInformation@124": 2,
+        "Get-EnvironmentInformation@124": 1,
         "Get-ExperimentalFeatureTests@1369": 0,
         "Get-PSCommitId@110": 1,
         "Get-PSLatestTag@79": 1,
@@ -42866,46 +42866,46 @@
         "Write-LogGroupEnd@2952": 8,
         "Write-LogGroupStart@2937": 8,
         "Write-Terse@1548": 1,
-        "assemblies@3124": 3,
-        "cdata@3255": 1,
-        "collection@3216": 2,
+        "assemblies@3124": 0,
+        "cdata@3255": 0,
+        "collection@3216": 0,
         "convert-pesterlog@3321": 1,
         "convert-xunitlog@3387": 1,
-        "failure@3265": 1,
+        "failure@3265": 0,
         "op_Addition@3128": 0,
         "precheck@2967": 3,
-        "testAssembly@3163": 2
+        "testAssembly@3163": 0
       },
       "powershell/core/RegisterManifest.ps1": {
-        "Start-NativeExecution@30": 37,
-        "Test-Elevated@50": 1
+        "Start-NativeExecution@30": 36,
+        "Test-Elevated@50": 0
       },
       "powershell/core/Run-AttackSurfaceAnalyzer.ps1": {
-        "Install-DockerDesktop@231": 1,
-        "Start-DockerDesktopApp@169": 1,
-        "Test-DockerAvailable@138": 2,
-        "Test-DockerDesktopInstalled@148": 2,
+        "Install-DockerDesktop@231": 0,
+        "Start-DockerDesktopApp@169": 0,
+        "Test-DockerAvailable@138": 1,
+        "Test-DockerDesktopInstalled@148": 1,
         "Test-DockerDesktopRunning@164": 1,
-        "Test-MsiSignature@80": 1,
+        "Test-MsiSignature@80": 0,
         "Test-WingetAvailable@221": 1,
-        "Write-Log@68": 4
+        "Write-Log@68": 3
       },
       "powershell/core/Run.ps1": {
-        "Get-MappedRepositoryIds@5": 1,
-        "Get-PackageObjects@85": 1,
-        "Publish-PackageToPMC@148": 1
+        "Get-MappedRepositoryIds@5": 0,
+        "Get-PackageObjects@85": 0,
+        "Publish-PackageToPMC@148": 0
       },
       "powershell/core/SSHRemoting.Basic.Tests.ps1": {
         "RestartSSHDService@11": 3,
-        "TryCreateRunspace@254": 1,
-        "TryNewPSSession@28": 1,
-        "TryNewPSSessionHash@71": 1,
-        "VerifyRunspace@302": 1,
-        "VerifySession@114": 1
+        "TryCreateRunspace@254": 0,
+        "TryNewPSSession@28": 0,
+        "TryNewPSSessionHash@71": 0,
+        "VerifyRunspace@302": 0,
+        "VerifySession@114": 0
       },
       "powershell/core/analyze-pr-test-failures.ps1": {
-        "Write-Result@86": 1,
-        "Write-Step@81": 1
+        "Write-Result@86": 0,
+        "Write-Step@81": 0
       },
       "powershell/core/build.psm1": {
         "Add-PSEnvironmentPath@2716": 1,
@@ -42919,14 +42919,14 @@
         "Find-AzCopy@3953": 0,
         "Find-Dotnet@2773": 10,
         "Find-RequiredSDK@2582": 3,
-        "Get-EnvironmentInformation@124": 3,
+        "Get-EnvironmentInformation@124": 1,
         "Get-ExperimentalFeatureTests@1369": 0,
         "Get-PSCommitId@110": 1,
         "Get-PSLatestTag@79": 1,
         "Get-PSOptions@1154": 9,
         "Get-PSOutput@1178": 1,
         "Get-PSVersion@93": 0,
-        "Get-PesterFailureFileInfo@1867": 1,
+        "Get-PesterFailureFileInfo@1867": 0,
         "Get-PesterTag@1191": 0,
         "Get-RedHatPackageManager@2303": 1,
         "Get-UniquePackageFolderName@3681": 1,
@@ -42964,7 +42964,7 @@
         "Stop-DevPowerShell@376": 1,
         "Switch-PSNugetConfig@765": 2,
         "Sync-PSTags@36": 0,
-        "Test-IsPreview@239": 7,
+        "Test-IsPreview@239": 6,
         "Test-IsReleaseCandidate@265": 1,
         "Test-PSPesterResults@1985": 1,
         "Test-ShouldGenerateExperimentalFeatures@815": 1,
@@ -42979,25 +42979,25 @@
         "Update-DotNetSdkVersion@4034": 0,
         "Use-MSBuild@2869": 0,
         "Write-Locale@3928": 1,
-        "Write-Log@2887": 35,
+        "Write-Log@2887": 34,
         "Write-LogGroup@2915": 2,
-        "Write-LogGroupEnd@2952": 9,
-        "Write-LogGroupStart@2937": 9,
+        "Write-LogGroupEnd@2952": 8,
+        "Write-LogGroupStart@2937": 8,
         "Write-Terse@1548": 1,
-        "assemblies@3124": 3,
-        "cdata@3255": 1,
-        "collection@3216": 2,
+        "assemblies@3124": 0,
+        "cdata@3255": 0,
+        "collection@3216": 0,
         "convert-pesterlog@3321": 1,
         "convert-xunitlog@3387": 1,
-        "failure@3265": 1,
+        "failure@3265": 0,
         "op_Addition@3128": 0,
         "precheck@2967": 4,
-        "testAssembly@3163": 2
+        "testAssembly@3163": 0
       },
       "powershell/core/ci.psm1": {
         "Compress-CoverageArtifacts@519": 1,
         "Get-ReleaseTag@540": 3,
-        "Install-CIPester@232": 2,
+        "Install-CIPester@232": 1,
         "Invoke-BootstrapStage@739": 0,
         "Invoke-CIBuild@102": 1,
         "Invoke-CIFinish@554": 1,
@@ -43014,13 +43014,13 @@
         "Set-Path@701": 0,
         "Show-Environment@731": 0,
         "Test-DailyBuild@42": 6,
-        "Test-MergeConflictMarker@1020": 1,
+        "Test-MergeConflictMarker@1020": 0,
         "Write-NoFilesOutput@1059": 1
       },
       "powershell/core/install-powershell.ps1": {
-        "Add-PathTToSettings@199": 1,
-        "Expand-ArchiveInternal@96": 1,
-        "Remove-Destination@116": 1,
+        "Add-PathTToSettings@199": 0,
+        "Expand-ArchiveInternal@96": 0,
+        "Remove-Destination@116": 0,
         "Test-PathNotInSettings@152": 0
       },
       "powershell/core/packaging.psm1": {
@@ -43040,7 +43040,7 @@
         "Get-DirectoryNode@4431": 0,
         "Get-IcuLatestRelease@5814": 1,
         "Get-LinuxPackageSemanticVersion@3689": 1,
-        "Get-MacOSPackageIdentifierInfo@2325": 4,
+        "Get-MacOSPackageIdentifierInfo@2325": 2,
         "Get-NugetSemanticVersion@3716": 0,
         "Get-PEInfo@5436": 1,
         "Get-PackageDependencies@2115": 1,
@@ -43063,8 +43063,8 @@
         "New-ILNugetPackageFromSource@3023": 0,
         "New-ILNugetPackageSource@2861": 0,
         "New-LinkInfo@1440": 1,
-        "New-MSIPackage@3827": 2,
-        "New-MSIXPackage@4219": 2,
+        "New-MSIPackage@3827": 1,
+        "New-MSIXPackage@4219": 1,
         "New-MacOSLauncher@2351": 1,
         "New-MacOSPackage@1960": 1,
         "New-MacOsDistributionPackage@1469": 1,
@@ -43106,21 +43106,21 @@
         "Register-WinRmPlugin@36": 1
       },
       "powershell/core/pwsh.profile.resource.ps1": {
-        "ExportOperation@84": 1,
-        "GetOperation@97": 2,
+        "ExportOperation@84": 0,
+        "GetOperation@97": 1,
         "GetProfilePath@69": 2,
-        "New-PwshResource@21": 3,
-        "SetOperation@134": 1
+        "New-PwshResource@21": 2,
+        "SetOperation@134": 0
       }
     },
     "powershell/nvda": {
       "powershell/nvda/createUpdatableAddons.ps1": {
-        "Update-JsonMetadata@18": 1,
-        "Update-Manifest@29": 1
+        "Update-JsonMetadata@18": 0,
+        "Update-Manifest@29": 0
       },
       "powershell/nvda/ensureuv.ps1": {
-        "Install-Uv@16": 1,
-        "Invoke-Uv@11": 1
+        "Install-Uv@16": 0,
+        "Invoke-Uv@11": 0
       }
     },
     "powershell/roslyn": {
@@ -43135,74 +43135,74 @@
         "New-ScriptShim@209": 0
       },
       "powershell/roslyn/Get-CIStatus.ps1": {
-        "Clear-ExpiredCache@175": 1,
-        "Extract-BuildErrors@801": 1,
-        "Extract-HelixLogUrls@884": 1,
-        "Extract-HelixUrls@763": 1,
-        "Extract-TestFailures@781": 1,
-        "Extract-TestRunUrls@1222": 2,
-        "Find-WorkItemsWithBinlogs@1404": 1,
-        "Format-TestFailure@1463": 1,
-        "Get-AzDOBuildIdFromPR@341": 1,
-        "Get-AzDOBuildStatus@632": 1,
+        "Clear-ExpiredCache@175": 0,
+        "Extract-BuildErrors@801": 0,
+        "Extract-HelixLogUrls@884": 0,
+        "Extract-HelixUrls@763": 0,
+        "Extract-TestFailures@781": 0,
+        "Extract-TestRunUrls@1222": 1,
+        "Find-WorkItemsWithBinlogs@1404": 0,
+        "Format-TestFailure@1463": 0,
+        "Get-AzDOBuildIdFromPR@341": 0,
+        "Get-AzDOBuildStatus@632": 0,
         "Get-AzDOTestResults@1191": 1,
-        "Get-AzDOTimeline@676": 1,
-        "Get-BuildAnalysisKnownIssues@423": 1,
-        "Get-BuildLog@744": 2,
+        "Get-AzDOTimeline@676": 0,
+        "Get-BuildAnalysisKnownIssues@423": 0,
+        "Get-BuildLog@744": 1,
         "Get-CachedResponse@213": 2,
-        "Get-CanceledJobs@713": 1,
-        "Get-FailedJobs@699": 1,
-        "Get-HelixConsoleLog@1391": 1,
-        "Get-HelixJobDetails@1305": 1,
-        "Get-HelixJobInfo@727": 1,
-        "Get-HelixWorkItemDetails@1360": 2,
+        "Get-CanceledJobs@713": 0,
+        "Get-FailedJobs@699": 0,
+        "Get-HelixConsoleLog@1391": 0,
+        "Get-HelixJobDetails@1305": 0,
+        "Get-HelixJobInfo@727": 0,
+        "Get-HelixWorkItemDetails@1360": 1,
         "Get-HelixWorkItemFiles@1335": 1,
-        "Get-HelixWorkItems@1320": 2,
-        "Get-LocalTestFailures@1243": 1,
-        "Get-PRChangedFiles@498": 1,
-        "Get-PRCorrelation@543": 2,
+        "Get-HelixWorkItems@1320": 1,
+        "Get-LocalTestFailures@1243": 0,
+        "Get-PRChangedFiles@498": 0,
+        "Get-PRCorrelation@543": 1,
         "Get-SafeSearchTerm@327": 1,
-        "Get-TempDirectory@127": 1,
+        "Get-TempDirectory@127": 0,
         "Get-UrlHash@199": 2,
         "Invoke-CachedRestMethod@267": 8,
         "Search-KnownIssues@999": 1,
         "Search-MihuBotIssues@917": 1,
         "Set-CachedResponse@240": 2,
-        "Show-KnownIssues@1118": 1,
-        "Show-PRCorrelationSummary@584": 1,
-        "Show-TestRunResults@1553": 1,
+        "Show-KnownIssues@1118": 0,
+        "Show-PRCorrelationSummary@584": 0,
+        "Show-TestRunResults@1553": 0,
         "Test-RepositoryFormat@316": 1
       },
       "powershell/roslyn/Get-CodeflowStatus.ps1": {
-        "Get-CodeflowPRHealth@109": 1,
-        "Get-ShortSha@89": 1,
-        "Get-VMRBuildFreshness@201": 1,
-        "Invoke-GitHubApi@64": 1,
-        "Write-Section@95": 1,
-        "Write-Status@101": 1
+        "Get-CodeflowPRHealth@109": 0,
+        "Get-ShortSha@89": 0,
+        "Get-VMRBuildFreshness@201": 0,
+        "Invoke-GitHubApi@64": 0,
+        "Write-Section@95": 0,
+        "Write-Status@101": 0
       },
       "powershell/roslyn/SetupNugetSources.ps1": {
         "AddCredential@66": 2,
-        "AddOrEnablePackageSource@39": 1,
+        "AddOrEnablePackageSource@39": 0,
         "AddPackageSource@46": 1,
         "EnableInternalPackageSource@115": 2,
-        "EnableMaestroInternalPackageSources@107": 1
+        "EnableMaestroInternalPackageSources@107": 0
       },
       "powershell/roslyn/Test.ps1": {
         "Get-Outcome@34": 1,
-        "Verify-Failed@55": 1,
-        "Verify-HasLogs@74": 1,
-        "Verify-NoLogs@63": 1,
+        "Verify-Failed@55": 0,
+        "Verify-HasLogs@74": 0,
+        "Verify-NoLogs@63": 0,
         "Verify-Outcome@40": 0,
-        "Verify-Passed@51": 1,
-        "Verify-Skipped@59": 1
+        "Verify-Passed@51": 0,
+        "Verify-Skipped@59": 0
       },
       "powershell/roslyn/build-utils-win.ps1": {
         "Capture-Screenshot@9": 1
       },
       "powershell/roslyn/build-utils.ps1": {
-        "EnablePreviewSdks@273": 1,
-        "Ensure-DotnetSdk@159": 2,
+        "EnablePreviewSdks@273": 0,
+        "Ensure-DotnetSdk@159": 1,
         "Exec-Command@140": 4,
         "Exec-CommandCore@72": 2,
         "Exec-DotNet@149": 0,
@@ -43217,40 +43217,40 @@
         "GetProjectOutputBinary@17": 1,
         "GetPublishData@24": 4,
         "GetReleasePublishData@62": 0,
-        "Subst-TempDir@254": 1,
-        "Test-LastExitCode@174": 1,
-        "Unsubst-TempDir@263": 1
+        "Subst-TempDir@254": 0,
+        "Test-LastExitCode@174": 0,
+        "Unsubst-TempDir@263": 0
       },
       "powershell/roslyn/build.ps1": {
-        "BuildSolution@240": 1,
+        "BuildSolution@240": 0,
         "CopyToArtifactLogs@560": 2,
         "Deploy-VsixViaTool@571": 1,
         "Ensure-ProcDump@679": 1,
         "GetCompilerTestAssembliesIncludePaths@355": 1,
         "GetIbcDropName@323": 1,
         "GetIbcSourceBranchName@310": 1,
-        "List-Processes@746": 1,
+        "List-Processes@746": 0,
         "OfficialBuildOnly@142": 1,
         "Print-Usage@79": 1,
-        "Process-Arguments@141": 1,
+        "Process-Arguments@141": 0,
         "RestoreInternalTooling@232": 1,
-        "Setup-IntegrationTestRun@701": 1,
-        "TestUsingRunTests@377": 1,
+        "Setup-IntegrationTestRun@701": 0,
+        "TestUsingRunTests@377": 0,
         "calculate@315": 1
       },
       "powershell/roslyn/cleanup_perf.ps1": {
-        "KillAndIgnore@13": 1
+        "KillAndIgnore@13": 0
       },
       "powershell/roslyn/common__build.ps1": {
-        "Build@99": 1,
+        "Build@99": 0,
         "InitializeCustomToolset@87": 1,
-        "Print-Usage@42": 1
+        "Print-Usage@42": 0
       },
       "powershell/roslyn/execute-all-sdl-tools.ps1": {
-        "Configure-ToolsList@98": 1
+        "Configure-ToolsList@98": 0
       },
       "powershell/roslyn/mark-shipped.ps1": {
-        "MarkShipped@7": 1
+        "MarkShipped@7": 0
       }
     },
     "powershell/runtime": {
@@ -43265,7 +43265,7 @@
         "New-ScriptShim@209": 0
       },
       "powershell/runtime/GenClrDebugResource.ps1": {
-        "Parse-Int@10": 1
+        "Parse-Int@10": 0
       },
       "powershell/runtime/ParallelTestExecution.ps1": {
         "BuildAndTestBinary@14": 1,
@@ -43277,17 +43277,17 @@
         "TileWindows@25": 1
       },
       "powershell/runtime/build-local.ps1": {
-        "PrintUsageAndExit@10": 1
+        "PrintUsageAndExit@10": 0
       },
       "powershell/runtime/build.ps1": {
         "Check-LongPathSupport@138": 0,
-        "Get-Help@34": 2
+        "Get-Help@34": 0
       },
       "powershell/runtime/download-tools.ps1": {
-        "DownloadClangTool@3": 1
+        "DownloadClangTool@3": 0
       },
       "powershell/runtime/generateredefinesfile.ps1": {
-        "Show-Usage@9": 1
+        "Show-Usage@9": 0
       },
       "powershell/runtime/processrc.ps1": {
         "Evaluate-ComplexExpression@6": 0,
@@ -54697,8 +54697,8 @@
         "appendResponseSerializer@561": 0,
         "authenticate@772": 0,
         "authenticate@784": 0,
-        "cURLDescription@1148": 0,
-        "cURLDescription@876": 1,
+        "cURLDescription@1148": 1,
+        "cURLDescription@876": 0,
         "cURLDescription@898": 0,
         "cacheResponse@854": 0,
         "callCURLHandlerIfNecessary@375": 3,
@@ -54748,7 +54748,7 @@
         "description@410": 0,
         "description@418": 0,
         "description@428": 2,
-        "indentingNewlines@449": 0,
+        "indentingNewlines@449": 4,
         "init@256": 4,
         "init@70": 4,
         "map@139": 0,
@@ -54782,7 +54782,7 @@
         "finishRequestsForDeinit@1347": 0,
         "init@129": 0,
         "init@197": 0,
-        "perform@1156": 2,
+        "perform@1156": 3,
         "performDataRequest@1186": 1,
         "performDataStreamRequest@1192": 1,
         "performDownloadRequest@1222": 1,
@@ -54795,7 +54795,7 @@
         "request@308": 1,
         "request@357": 0,
         "request@383": 0,
-        "retrier@1337": 0,
+        "retrier@1337": 1,
         "retryRequest@1395": 0,
         "retryResult@1379": 0,
         "streamRequest@421": 0,
@@ -54832,7 +54832,7 @@
         "handleActivateWindow@178": 0,
         "handleCloseWindow@194": 0,
         "init@32": 0,
-        "stableID@239": 0,
+        "stableID@239": 2,
         "stableID@252": 0,
         "stableID@257": 0,
         "tabIndex@112": 0,
@@ -54873,7 +54873,7 @@
         "append@44": 0,
         "counter@185": 0,
         "errorForMissingValue@274": 1,
-        "first@227": 1,
+        "first@227": 5,
         "firstPositional@233": 0,
         "flag@136": 0,
         "flag@73": 0,
@@ -54887,9 +54887,9 @@
         "parsePositionalValues@529": 1,
         "parseValue@293": 2,
         "positional@239": 0,
-        "setInitialValues@211": 0,
+        "setInitialValues@211": 1,
         "subscript@64": 0,
-        "updateFlag@103": 0
+        "updateFlag@103": 1
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": {
         "<@117": 0,
@@ -54903,19 +54903,19 @@
         "inserting@94": 1
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": {
-        "element@55": 2,
+        "element@55": 3,
         "set@37": 0,
-        "set@42": 2,
+        "set@42": 3,
         "update@59": 0,
-        "update@73": 3
+        "update@73": 1
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": {
-        "allArguments@33": 0,
+        "allArguments@33": 1,
         "init?@137": 0,
         "init?@191": 0,
         "init?@96": 0,
         "init@157": 0,
-        "init@17": 2,
+        "init@17": 1,
         "init@178": 0,
         "init@21": 0,
         "init@46": 0,
@@ -54927,7 +54927,7 @@
         "init@17": 0
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": {
-        "describe@19": 0,
+        "describe@19": 1,
         "encode@37": 1
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": {
@@ -54936,11 +54936,11 @@
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": {
         "==@34": 0,
-        "addChild@27": 0,
+        "addChild@27": 1,
         "firstChild@83": 0,
         "firstChild@87": 0,
         "hash@38": 0,
-        "init@21": 1,
+        "init@21": 0,
         "init@94": 0,
         "path@46": 0,
         "path@79": 0
@@ -54969,7 +54969,7 @@
         "_postDecodeCheck@345": 2,
         "_withNonCoWBuffer@236": 2,
         "append@226": 1,
-        "decode@58": 0,
+        "decode@58": 2,
         "decodeLast@53": 4,
         "decodeLast@67": 0,
         "decodeNext@314": 0,
@@ -54992,7 +54992,7 @@
         "init@40": 0,
         "init@73": 1,
         "makeAsyncIterator@66": 0,
-        "makeFileChunksStream@101": 0,
+        "makeFileChunksStream@101": 1,
         "next@77": 0,
         "pauseProducing@505": 1,
         "performedProduceMore@421": 1,
@@ -55000,18 +55000,18 @@
         "readNextChunk@235": 1,
         "requestedProduceMore@377": 1,
         "setSource@154": 1,
-        "updateRangeWithReadBytes@529": 0
+        "updateRangeWithReadBytes@529": 1
       },
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": {
         "channelRead@27": 0,
         "write@45": 0
       },
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": {
-        "buffer@112": 0,
+        "buffer@112": 2,
         "init@28": 0,
         "run@82": 0,
-        "runWithCoWs@92": 0,
-        "runWithoutCoWs@99": 0,
+        "runWithCoWs@92": 1,
+        "runWithoutCoWs@99": 1,
         "setUp@68": 0,
         "tearDown@78": 0,
         "write@138": 2
@@ -55027,7 +55027,7 @@
         "addCustom@58": 0,
         "init@43": 0,
         "init@99": 0,
-        "randomRequestKey@136": 1,
+        "randomRequestKey@136": 3,
         "randomRequestKey@151": 0,
         "shouldAllowUpgrade@117": 0,
         "shouldAllowUpgrade@62": 0,
@@ -55045,7 +55045,7 @@
         "kilobytes@35": 0,
         "mebibytes@87": 0,
         "megabytes@48": 0,
-        "multipliedSaturating@108": 0
+        "multipliedSaturating@108": 6
       }
     },
     "swift/vapor_sources": {
@@ -55058,7 +55058,7 @@
         "init@138": 1,
         "init@54": 0,
         "init@77": 0,
-        "insertOrReturn@350": 0,
+        "insertOrReturn@350": 1,
         "lock@82": 0,
         "make@169": 0,
         "make@173": 0,
@@ -55069,7 +55069,7 @@
         "use@58": 3
       },
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": {
-        "connect@101": 0,
+        "connect@101": 1,
         "connect@122": 0,
         "connect@81": 0,
         "webSocket@10": 0,
@@ -55095,8 +55095,8 @@
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": {
         "decodeRequest@25": 0,
         "decodeRequest@29": 0,
-        "encodeResponse@13": 2,
-        "encodeResponse@50": 0,
+        "encodeResponse@13": 0,
+        "encodeResponse@50": 1,
         "encodeResponse@67": 0,
         "encodeResponse@74": 0,
         "encodeResponse@82": 0,
@@ -55119,7 +55119,7 @@
         "count@13": 0,
         "count@18": 0,
         "count@23": 0,
-        "count@27": 0,
+        "count@27": 5,
         "count@3": 0,
         "count@8": 0
       },
@@ -65561,7 +65561,7 @@
         "checksum_valid@51": 1
       },
       "zig/tigerbeetle/download.win.ps1": {
-        "checksum_valid@30": 1
+        "checksum_valid@30": 0
       },
       "zig/tigerbeetle/state_machine.zig": {
         "ChangeEventsScanLookupType@4918": 1,

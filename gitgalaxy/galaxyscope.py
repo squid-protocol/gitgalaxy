@@ -61,6 +61,7 @@ from gitgalaxy.core.network_risk_sensor import (
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
+    SWIFT_CONFORMANCE_PREFIX,
     NetworkRiskSensor,
 )
 from gitgalaxy.core.prefetch import start_prefetch
@@ -1649,6 +1650,17 @@ def _zig_namespace_imports(code: str) -> dict[str, str]:
     return found
 
 
+def _swift_conformances(code: str) -> dict[str, str]:
+    """#11127: each `extension X: P` of a file, empty ones included, carried (and persisted) with the aliases."""
+    from gitgalaxy.core.detector import swift_extensions
+
+    return {
+        f"{SWIFT_CONFORMANCE_PREFIX}{extended} {parent}": parent
+        for *_, extended, conforms in swift_extensions(code)
+        for parent in conforms
+    }
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
     a Python file's imported names; #10711: and a Zig
@@ -1668,6 +1680,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         return _groovy_loaded_scripts(code) if "load" in code else {}
     if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
+    if lang_id == "swift":
+        return _swift_conformances(code) if "extension" in code else {}
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
     code = blank_import_text(code)  # #10124: an alias spelled in a string binds nothing

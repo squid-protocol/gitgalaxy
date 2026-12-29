@@ -1629,6 +1629,14 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
                     into.update(dict.fromkeys(_key(m, lang) for m in mods))
     if hooks:
         _run_included_hooks(parents, hooks)
+    # #11127: a Swift `extension X: P` in any file, added after every class row so the superclass stays first
+    for f in parsed_files:
+        lang = str(f.get("lang_id", "")).lower()
+        for key, parent in (f.get("namespace_imports") or {}).items() if lang == "swift" else ():
+            if key.startswith(_SWIFT_CONFORMANCE_PREFIX):
+                extended = key[len(_SWIFT_CONFORMANCE_PREFIX) :].partition(" ")[0]
+                row = parents.setdefault((_group(lang), _key(extended, lang)), {})
+                row.update(dict.fromkeys(_key(b, lang) for b in _parent_names(parent)))
     return parents
 
 
@@ -1709,7 +1717,7 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
-_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala", "dart")
+_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala", "dart", "php")
 # `T`, `E2`: a type parameter by convention, whose bound the walk does not read
 _TYPE_PARAMETER = re.compile(r"[A-Z][0-9]?\Z")
 _ClassFields = dict[str, tuple[str, dict[str, str], tuple[str, ...]]]
@@ -1796,6 +1804,21 @@ def _field_walk(
             return None
         owner_path, fields, raw = class_fields[owner]
         ft = fields[hop]
+        if lang == "php":
+            # `Class|use\Path`: the declaring file's `use` line, which may name a class outside the repo
+            ft, _, written = ft.partition("|")
+            bucket = index.get((group, _key(ft, lang)))
+            if not ft:
+                return None
+            if bucket is None or (
+                written and _php_elsewhere(bucket, written, owner_path, imports.get(owner_path, set()))
+            ):
+                return f"{ft}|{written}" if written else ft
+            php_homes = {d.path for d in bucket.defs if d.kind == "class"}
+            if len(php_homes) != 1:
+                return None
+            classes, home = _lineage(ft, group, lang, parents), php_homes.pop()
+            continue
         qualifier, _, leaf = ft.rpartition(".")
         if lang == "go" and qualifier:
             # `pkg.T` is read through the import names of the file that declares the field
@@ -1866,11 +1889,14 @@ def _php_outside_use(
     written = str(receiver_types.get(ORIGIN_PREFIX + receiver) or "")
     if not name or not written:
         return False
-    tail = "/" + "/".join(written.split("\\")[-2:]).lower() + ".php"
     bucket = index.get((group, _key(name, "php")))
-    return bucket is not None and not any(
-        d.kind == "class"
-        and (d.path == caller.path or d.path in caller.imported or f"/{d.path}".lower().endswith(tail))
+    return bucket is not None and _php_elsewhere(bucket, written, caller.path, caller.imported)
+
+
+def _php_elsewhere(bucket: "_Bucket", written: str, path: str, imported: Iterable[str]) -> bool:
+    tail = "/" + "/".join(written.split("\\")[-2:]).lower() + ".php"
+    return not any(
+        d.kind == "class" and (d.path == path or d.path in imported or f"/{d.path}".lower().endswith(tail))
         for d in bucket.defs
     )
 
@@ -2694,6 +2720,8 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
     return ("nearest", near) if near is not None else ("tie", None)
 
 
+# #11127: the alias-key prefix of a Swift `extension X: P` (network_risk_sensor.SWIFT_CONFORMANCE_PREFIX)
+_SWIFT_CONFORMANCE_PREFIX = "extension conforms "
 # #8161 (G3): the alias-key prefix of a Go dot import (network_risk_sensor.GO_DOT_IMPORT_PREFIX)
 _GO_DOT_IMPORT_PREFIX = ". "
 # #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
@@ -4050,6 +4078,8 @@ def _resolve_call_return_type(
         if RESOLUTION_OF_STEP.get(st) not in CONFIDENT_RESOLUTIONS or d is None or not d.return_type:
             return None
         ret_raw = d.return_type
+        if lang == "php" and ret_raw == "self":
+            ret_raw = d.owner_key or ""  # `): self`, `): static`, `return new static`
         if "." in ret_raw:
             outer, _, inner = ret_raw.rpartition(".")
             outer_files = caller.class_files.get(_key(outer, lang), set())
@@ -4374,6 +4404,14 @@ def resolve_calls(
                         bucket_f[fname] = resolved_ft
     chain_fields = {lang: _class_fields(parsed_files, lang) for lang in _FIELD_CHAIN_LANGS}
     swift_fields = _swift_class_fields(parsed_files)
+    # #11127: the types whose members some swift file writes; a library one (`extension String`) has no class row
+    swift_owners = {
+        _key(_leaf(str(u["parent_class_name"]))[0], "swift")
+        for f in parsed_files
+        if str(f.get("lang_id", "")).lower() == "swift"
+        for u in f.get("functions", []) or []
+        if u.get("parent_class_name")
+    }
     parents = _ancestry(parsed_files)
     # proximity depends only on the caller's directory, so the nearest pick for
     # a candidate set is shared by every caller in that directory
@@ -4543,7 +4581,8 @@ def resolve_calls(
                 )
 
         def qual_lineage(cls_name: str, _g: str = group, _l: str = lang) -> list[str]:
-            return _lineage(cls_name, _g, _l, parents) if _is_class(index, _g, cls_name, _l) else []
+            known = _is_class(index, _g, cls_name, _l) or (_l == "swift" and _key(cls_name, _l) in swift_owners)
+            return _lineage(cls_name, _g, _l, parents) if known else []
 
         for func in f.get("functions", []) or []:
             # #3362: calls, then unconditional transfers (COBOL GO TO). A transfer
@@ -4677,6 +4716,7 @@ def resolve_calls(
                     _is_unique_class(index, group, str(c), lang)
                     if lang in _GUARD_ONLY_RECEIVER_TYPES
                     else _is_class(index, group, str(c), lang)
+                    or (lang == "swift" and _key(str(c), lang) in swift_owners)
                 )
             }
             if lang == "cpp" and cpp_class_fields:
@@ -4709,9 +4749,10 @@ def resolve_calls(
                     # `db.users` starts at the type of `db`; `this.db.users` at the caller's own class
                     base_q, *hops = dq.split(".")
                     # a qualifier is at most four names, so a four-name one not rooted at `this` may be cut off
-                    if dq in typed or (len(hops) > 2 and base_q != own_head):
+                    own = base_q == own_head or (lang == "php" and base_q in ("self", "static"))
+                    if dq in typed or (len(hops) > 2 and not own):
                         continue
-                    start = lineage if base_q == own_head else typed.get(base_q)
+                    start = lineage if own else typed.get(base_q)
                     hit = _field_walk(
                         chain_fields[lang],
                         start,
@@ -4725,7 +4766,10 @@ def resolve_calls(
                         go_packages,
                     )
                     if isinstance(hit, str):
-                        if lang in ("java", "csharp"):  # no repo method that shares the name answers it
+                        if lang == "php":
+                            hit, _, use_path = hit.partition("|")
+                            receiver_types = {**receiver_types, dq: hit, ORIGIN_PREFIX + dq: use_path}
+                        elif lang in ("java", "csharp"):  # no repo method that shares the name answers it
                             receiver_types = {**receiver_types, dq: hit}
                         elif lang in ("go", "kotlin", "scala", "dart"):
                             library_fields[dq] = hit
@@ -5119,6 +5163,24 @@ def resolve_calls(
                     st, d = _resolve_one(
                         _bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage, external_base
                     )
+                    # #11127: a superclass outside the repo (`UITableViewController`) may inherit what an
+                    # extension adds to a library type above it (`extension UIViewController`)
+                    if (
+                        st == "none"
+                        and not q
+                        and _lang == "swift"
+                        and _kind == "call"
+                        and _bucket is not None
+                        and any(not _is_class(index, _group, k, _lang) for k in _lineage)
+                    ):
+                        added = [
+                            m
+                            for owner, held in _bucket.by_owner.items()
+                            if owner in swift_owners and not _is_class(index, _group, owner, _lang)
+                            for m in held
+                        ]
+                        if len(added) == 1:
+                            return "unique", added[0], q
                     return st, d, q
 
                 step, dst, used = _resolve_option(options[0])

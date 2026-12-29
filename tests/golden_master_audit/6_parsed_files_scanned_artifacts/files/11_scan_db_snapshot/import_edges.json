@@ -3833,9 +3833,6 @@
     "powershell/PowerToys": {
       "powershell/PowerToys/BuildSparsePackage.ps1": [
         "import:powershell/core/Microsoft.PowerShell.Security.psd1"
-      ],
-      "powershell/PowerToys/Capture-MonitorLayout.ps1": [
-        "fcall:powershell/runtime/build.ps1"
       ]
     },
     "powershell/core": {
@@ -5580,7 +5577,8 @@
       ],
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
-        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift"
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift",
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
       ]
     },
     "swift/vapor_sources": {

@@ -430,7 +430,48 @@ def _extract_c_like(lang: str, text: str, parent_class: str | None) -> str | Non
     return _normalize_type(ret, parent_class)
 
 
+_PHP_FUNCTION = re.compile(r"\bfunction\b[^(){};$]{0,200}\(")
+_PHP_RETURN_TYPE = re.compile(r"[ \t\r\n]{0,40}:[ \t\r\n]{0,40}(?P<t>[?\\\w|& \t()]{1,200}?)[ \t\r\n]{0,40}(?:[{;]|\Z)")
+_PHP_CLOSURE = re.compile(r"\b(?:function|fn)\b")
+_PHP_RETURN = re.compile(r"(?<![\w$>:])return\b(?P<v>[^;]{0,200});")
+_PHP_RETURN_NEW = re.compile(r"new[ \t]{1,8}\\?(?:\w{1,100}\\){0,10}(?P<t>\w{1,100})[ \t]{0,8}(?:\(|\Z)")
+_PHP_NO_CLASS = frozenset(
+    "array bool callable false float int iterable mixed never null object parent resource string true void".split()  # noqa: SIM905
+)
+
+
+def _extract_php(text: str, parent_class: str | None) -> str | None:
+    """#11127: a PHP function's one declared class (`): ?Store`), or the one class every `return` constructs."""
+    header = _PHP_FUNCTION.search(text)
+    close = _close_paren(text, header.end() - 1, limit=4000) if header else -1
+    if close < 0:
+        return None
+    declared = _PHP_RETURN_TYPE.match(text, close)
+    if declared:
+        parts = [p.strip() for p in declared.group("t").lstrip("?").split("|") if p.strip().lower() != "null"]
+        name = parts[0] if len(parts) == 1 else ""
+        if name.lower() in ("self", "static"):
+            return parent_class or "self"  # the resolver reads it as the declaring class
+        leaf = name.rsplit("\\", 1)[-1]
+        return leaf if leaf.isidentifier() and leaf.lower() not in _PHP_NO_CLASS else None
+    if _PHP_CLOSURE.search(text, close):
+        return None  # a closure's `return` is not this function's
+    made: set[str] = set()
+    for m in _PHP_RETURN.finditer(text, close):
+        value = m.group("v").strip()
+        if value.lower() in ("", "null"):
+            continue
+        new = _PHP_RETURN_NEW.match(value)
+        # the whole value is the new object: nothing follows its `)`
+        if not new or (new.group(0).endswith("(") and _close_paren(value, new.end() - 1, limit=200) != len(value)):
+            return None
+        made.add(parent_class or "self" if new.group("t") in ("self", "static") else new.group("t"))
+    name = next(iter(made), "") if len(made) == 1 else ""
+    return name if name and name != "class" else None
+
+
 _EXTRACTORS = {
+    "php": _extract_php,
     "python": _extract_python,
     "embedded_python": _extract_python,
     "typescript": _extract_ts,
@@ -678,7 +719,16 @@ _CALL_ASSIGN_CS_JAVA = re.compile(
     r"(?:^|[;\n])[ \t]*(?:final[ \t]+)?var[ \t]+(?P<n>" + _S + _C + r"{0,127})[ \t]*=[ \t]*(?:await[ \t]+)?"
     r"(?!new\b)(?P<call>" + _S + _C + r"{0,127}(?:\??\." + _S + _C + r"{0,127}){0,4})[ \t]*\("
 )
+# every `$x =`, so that one which is no call makes `$x` untypeable (`= null` names no value)
+_CALL_ASSIGN_PHP = re.compile(
+    r"(?<![\w>:$])\$(?P<n>\w+)[ \t\r\n]{0,40}(?P<op>\?\?|[-+*/.%|&^])?=(?![=>])(?![ \t\r\n]{0,40}null\b)"
+    r"(?:[ \t\r\n]{0,40}&?(?:\\?(?:\w{1,100}\\){0,10})"
+    r"(?P<call>(?:\$?\w{1,100}[ \t]{0,8}(?:\?->|->|::)[ \t]{0,8}){0,3}\w{1,100})[ \t]{0,8}\()?"
+)
+
+
 _CALL_ASSIGN_PATTERNS = {
+    "php": _CALL_ASSIGN_PHP,
     "typescript": _CALL_ASSIGN_TS,
     "javascript": _CALL_ASSIGN_TS,
     "go": _CALL_ASSIGN_GO,
@@ -703,7 +753,17 @@ def extract_call_assigns(lang: str, text: str, receivers: set[str]) -> dict[str,
         name = m.group("n")
         if name not in receivers:
             continue
-        call: str | None = m.group("call").replace("::", ".").replace("->", ".").replace("?.", ".")
+        call: str | None = m.group("call")
+        if lang == "php":
+            if m.group("op") not in (None, "??"):
+                call = None  # `.=` and `+=` store no object the call returned
+            if call is not None:
+                call = re.sub(r"[ \t$]", "", call).replace("?->", ".")
+                call = "self." + call[8:] if call.startswith("static::") else call
+        if call is None:
+            found[name] = None
+            continue
+        call = call.replace("::", ".").replace("->", ".").replace("?.", ".")
         # Walk past balanced `(...)` and follow any chained `.method(...)` hops (up to 4).
         # Abort on trailing property access (`.prop`) or indexing (`[...]`) so `x = f().prop` isn't mistyped as `f()`.
         end = _close_paren(text, m.end() - 1, limit=600)

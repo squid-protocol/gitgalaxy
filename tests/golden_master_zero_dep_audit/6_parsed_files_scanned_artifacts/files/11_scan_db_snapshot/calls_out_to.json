@@ -165546,7 +165546,6 @@
           "WriteMyProgress",
           "New-Object",
           "Get-ItemPropertyValue",
-          "TypeHandlerData",
           "ResolveHandlerGUIDtoName",
           "Add",
           "Clear-Variable",
@@ -166519,35 +166518,24 @@
           "new"
         ],
         "convert-pesterlog@3321": [
-          "assemblies",
           "new",
           "SelectNodes",
           "Group-Object",
-          "testassembly",
           "Where-Object",
           "ForEach-Object",
-          "collection",
-          "test",
           "Select-Object",
-          "failure",
           "Add",
           "add"
         ],
         "convert-xunitlog@3387": [
-          "assemblies",
           "new",
-          "testAssembly",
-          "collection",
-          "test",
           "Add",
           "add"
         ],
         "failure@3265": [
-          "cdata",
           "new"
         ],
         "op_Addition@3128": [
-          "assemblies",
           "new",
           "AddRange"
         ],
@@ -167301,35 +167289,24 @@
           "new"
         ],
         "convert-pesterlog@3321": [
-          "assemblies",
           "new",
           "SelectNodes",
           "Group-Object",
-          "testassembly",
           "Where-Object",
           "ForEach-Object",
-          "collection",
-          "test",
           "Select-Object",
-          "failure",
           "Add",
           "add"
         ],
         "convert-xunitlog@3387": [
-          "assemblies",
           "new",
-          "testAssembly",
-          "collection",
-          "test",
           "Add",
           "add"
         ],
         "failure@3265": [
-          "cdata",
           "new"
         ],
         "op_Addition@3128": [
-          "assemblies",
           "new",
           "AddRange"
         ],
@@ -167719,7 +167696,6 @@
           "get-item",
           "new",
           "Write-Warning",
-          "InvalidOperationException",
           "WriteError",
           "Dispose",
           "GetValues"
@@ -168165,7 +168141,6 @@
         ],
         "New-ZipPackage@2513": [
           "Get-Location",
-          "R2RVerification",
           "new",
           "Get-PackageSemanticVersion",
           "Write-Verbose",
@@ -226821,8 +226796,7 @@
           "recursiveSubcommand",
           "contains",
           "aliasMatchingCommand",
-          "addChild",
-          "Tree"
+          "addChild"
         ],
         "path@46": [
           "predicate",

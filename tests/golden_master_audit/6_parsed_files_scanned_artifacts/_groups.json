@@ -2871,7 +2871,7 @@
       "Average Risk Exposures": {
         "API Exposure": "15.63%",
         "Cognitive Load Exposure": "33.5%",
-        "Commented Logic Exposure": "33.11%",
+        "Commented Logic Exposure": "24.78%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "29.19%",
         "Error & Exception Exposure": "37.6%",
@@ -10106,7 +10106,7 @@
       "Average Risk Exposures": {
         "API Exposure": "1.46%",
         "Cognitive Load Exposure": "43.18%",
-        "Commented Logic Exposure": "27.69%",
+        "Commented Logic Exposure": "3.93%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "44.0%",
         "Error & Exception Exposure": "69.09%",
@@ -10162,7 +10162,7 @@
       "Average Risk Exposures": {
         "API Exposure": "3.09%",
         "Cognitive Load Exposure": "32.69%",
-        "Commented Logic Exposure": "23.9%",
+        "Commented Logic Exposure": "9.12%",
         "Concurrency Exposure": "3.93%",
         "Documentation Exposure": "45.54%",
         "Error & Exception Exposure": "44.21%",
@@ -10231,7 +10231,7 @@
       "Average Risk Exposures": {
         "API Exposure": "0.19%",
         "Cognitive Load Exposure": "24.41%",
-        "Commented Logic Exposure": "13.33%",
+        "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "13.33%",
         "Error & Exception Exposure": "51.85%",
@@ -10274,7 +10274,7 @@
       "Average Risk Exposures": {
         "API Exposure": "1.17%",
         "Cognitive Load Exposure": "47.69%",
-        "Commented Logic Exposure": "31.09%",
+        "Commented Logic Exposure": "5.14%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "43.68%",
         "Error & Exception Exposure": "60.03%",
@@ -10334,7 +10334,7 @@
       "Average Risk Exposures": {
         "API Exposure": "0.55%",
         "Cognitive Load Exposure": "26.75%",
-        "Commented Logic Exposure": "26.17%",
+        "Commented Logic Exposure": "12.86%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "32.14%",
         "Error & Exception Exposure": "53.08%",
@@ -10350,11 +10350,12 @@
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "3.8%",
         "Closure-Heavy Files": "3.8%",
-        "Closure/Test-Heavy Files": "23.1%",
+        "Closure/Test-Heavy Files": "19.2%",
         "Const/Guard-Heavy Files": "3.8%",
         "Macro-Heavy Files": "50.0%",
         "Mixed Snippets": "7.7%",
         "Spiky Guard/Const-Heavy Files": "3.8%",
+        "State Mutators-Led Files": "3.8%",
         "Static: Literature & Documentation": "3.8%"
       },
       "File Count": 26,
@@ -15810,7 +15811,7 @@
       "Average Risk Exposures": {
         "API Exposure": "21.7%",
         "Cognitive Load Exposure": "23.42%",
-        "Commented Logic Exposure": "21.42%",
+        "Commented Logic Exposure": "18.88%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "73.38%",
         "Error & Exception Exposure": "49.63%",

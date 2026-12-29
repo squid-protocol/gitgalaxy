@@ -3833,6 +3833,9 @@
     "powershell/PowerToys": {
       "powershell/PowerToys/BuildSparsePackage.ps1": [
         "import:powershell/core/Microsoft.PowerShell.Security.psd1"
+      ],
+      "powershell/PowerToys/Capture-MonitorLayout.ps1": [
+        "fcall:powershell/runtime/build.ps1"
       ]
     },
     "powershell/core": {

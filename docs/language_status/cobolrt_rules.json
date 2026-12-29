@@ -5612,6 +5612,29 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-IDC-ALTER-LIST-PRINT",
+   "family": "IDC",
+   "title": "ALTER NEWNAME of a cluster renames its catalog entry; LISTCAT ENTRIES and PRINT INDATASET only test that the entry exists (no listing is written); not-found condition codes are ASSUMED",
+   "methods": [
+    "alter",
+    "listcat",
+    "printData",
+    "notFound",
+    "oneArg",
+    "copyAs"
+   ],
+   "ibm": {
+    "doc": "idcams",
+    "section": "ALTER; LISTCAT; PRINT"
+   },
+   "options": [],
+   "register": [
+    "X94"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-IDC-DELETE",
    "family": "IDC",
    "title": "DELETE of a cluster, alternate index or path: a base takes its alternate indexes and paths with it only with CLUSTER named, otherwise refused",

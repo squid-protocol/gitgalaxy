@@ -1806,10 +1806,10 @@ def _field_walk(
                 written and _php_elsewhere(bucket, written, owner_path, imports.get(owner_path, set()))
             ):
                 return f"{ft}|{written}" if written else ft
-            homes = {d.path for d in bucket.defs if d.kind == "class"}
-            if len(homes) != 1:
+            php_homes = {d.path for d in bucket.defs if d.kind == "class"}
+            if len(php_homes) != 1:
                 return None
-            classes, home = _lineage(ft, group, lang, parents), homes.pop()
+            classes, home = _lineage(ft, group, lang, parents), php_homes.pop()
             continue
         qualifier, _, leaf = ft.rpartition(".")
         if lang == "go" and qualifier:
@@ -4747,8 +4747,8 @@ def resolve_calls(
                     )
                     if isinstance(hit, str):
                         if lang == "php":
-                            hit, _, written = hit.partition("|")
-                            receiver_types = {**receiver_types, dq: hit, ORIGIN_PREFIX + dq: written}
+                            hit, _, use_path = hit.partition("|")
+                            receiver_types = {**receiver_types, dq: hit, ORIGIN_PREFIX + dq: use_path}
                         elif lang in ("java", "csharp"):  # no repo method that shares the name answers it
                             receiver_types = {**receiver_types, dq: hit}
                         elif lang in ("go", "kotlin", "scala", "dart"):

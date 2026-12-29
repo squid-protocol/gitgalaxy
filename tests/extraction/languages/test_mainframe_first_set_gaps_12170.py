@@ -31,7 +31,14 @@ FOUND = [
     ("auth_middleware", "EXEC CICS VERIFY TOKEN(WS-T) END-EXEC."),
     ("time_date_logic", "CALL 'CEEGMTO' USING WS-H WS-M WS-S WS-FC."),
 ]
+FOUND += [
+    ("high_risk_execution", "EXEC CICS LOAD PROGRAM(WS-MOD) SET(WS-P) END-EXEC."),
+    ("telemetry", "EXEC CICS MONITOR POINT(10) DATA1(WS-N) END-EXEC."),
+    ("ipc_rpc_bridges", "EXEC CICS CONVERSE CONVID(WS-C) FROM(WS-M) END-EXEC."),
+]
 NOT_FOUND = [
+    ("ipc_rpc_bridges", "EXEC CICS CONVERSE MAP('M1') END-EXEC."),
+    ("high_risk_execution", "EXEC CICS LOAD TABLE(WS-T) END-EXEC."),
     ("io", "EXEC SQL INCLUDE SQLCA END-EXEC."),
     ("io", "ACCEPT WS-TODAY FROM DATE YYYYMMDD."),
     ("scientific", "COMPUTE WS-D = FUNCTION ABS(WS-A - WS-B)."),
@@ -47,6 +54,9 @@ NOT_FOUND = [
     ("serialization_parsing", "STRING WS-A WS-B DELIMITED BY SIZE INTO WS-C."),
 ]
 JCL_FOUND = [
+    ("safety", "//CHK      IF (STEP1.RC > 4) THEN"),
+    ("system_config_mutation", "//POL      EXEC PGM=IXCMIAPU"),
+    ("high_risk_execution", "//         COMMAND 'START CICSPRD1'"),
     ("safety_bypasses", "//TAPEIN   DD DSN=EXT.ARCHIVE,UNIT=TAPE,LABEL=(1,BLP),DISP=OLD"),
     ("safety_bypasses", "//INFILE   DD DSN=PROD.TAPE,DISP=SHR,DCB=(EROPT=ACC)"),
     ("cleanup", "//WORKOUT  DD DSN=PROD.STAGE,DISP=SHR,FREE=CLOSE"),
@@ -69,3 +79,12 @@ def test_cobol_lookalike_is_left_alone(family, code):
 @pytest.mark.parametrize(("family", "code"), JCL_FOUND, ids=lambda v: v[:40])
 def test_jcl_form_is_found(family, code):
     assert run_snippet("jcl", family, f"//A        JOB 1\n{code}\n") > 0
+
+
+def test_cobol_compiler_card_that_turns_a_check_off():
+    on, off = "       CBL SSRANGE\n", "       CBL LIST,NOSSRANGE\n"
+    assert run_snippet("cobol", "safety_bypasses", off + HEAD) == run_snippet("cobol", "safety_bypasses", on + HEAD) + 1
+
+
+def test_jcl_if_without_a_status_test_is_no_safety_site():
+    assert run_snippet("jcl", "safety", "//A        JOB 1\n//CHK      IF (STEP1.RUN = TRUE) THEN\n") == 0

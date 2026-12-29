@@ -539,8 +539,10 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:NEXT\s+SENTENCE|(?<!SQLERROR\s)(?<!SQLWARNING\s)(?<!FOUND\s)GO\s+TO|CORRESPONDING"
             r"|ANY\s+LENGTH|OMITTED|EXEC\s+CICS\s+IGNORE\s+CONDITION)\b"
             r"|(?<![-\w])NOHANDLE(?![-\w])"
-            r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b",
-            re.I,
+            r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b"
+            # #12170: a CBL / PROCESS card that turns a run-time check or the compiler's diagnostics off.
+            r"|^[ \t0-9]{0,12}(?:CBL|PROCESS)[ \t][^\n]{0,60}?(?<![\w-])(?:NOSSRANGE|NOSSR|NONUMCHECK|NONC|NOPARMCHECK|NOPC|NOINITCHECK|NOIC|NOFLAG)(?![\w-])",
+            re.I | re.M,
         ),
         # 8. danger: High-Risk Execution. Process-stopping commands and self-modifying code (ALTER).
         # #2878 contract C2: hyphen-guarded -- `ALTER-TEST-INIT.` is a paragraph name, not the
@@ -559,7 +561,9 @@ DEFINITION: dict[str, Any] = {
             + NATIONAL
             + WIDE_DIGITS
             + r"0-9]))(?![-\w])"
-            r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b",
+            r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b"
+            # #12170: LOAD brings an executable module into storage at run time (contract family c).
+            r"|\bEXEC\s+CICS\s+LOAD\s+PROGRAM\b",
             re.I,
         ),
         # 9. io: I/O & Network Boundaries. Disk, Database (SQL), and CICS communication.
@@ -622,7 +626,8 @@ DEFINITION: dict[str, Any] = {
             # quote or period between, so the word in a literal is not a statement.
             r"(?<![-\w])(?:MOVE|COMPUTE|ADD|SUBTRACT|MULTIPLY|DIVIDE|SET|INITIALIZE|STRING|UNSTRING"
             r"|INSPECT(?=\s++(?:[^.\"']|\.(?!\s)){1,200}?\b(?:TALLYING|REPLACING|CONVERTING)\b)"
-            r"|EXEC\s+CICS\s+PUT\s+CONTAINER)\b",
+            r"|EXEC\s+CICS\s+PUT\s+CONTAINER"
+            r")\b",
             re.I,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural logic (Column 7 indicator).
@@ -890,7 +895,7 @@ DEFINITION: dict[str, Any] = {
         # WRITEQ TD dual); EXEC DLI LOG writes the IMS log; DSNTIAR formats a Db2
         # diagnostic message (the CEEMOUT class).
         "telemetry": re.compile(
-            r"\b(?:EXEC\s+CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM)"
+            r"\b(?:EXEC\s+CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM|MONITOR\s+POINT)"
             r"|EXEC\s+DLI\s+LOG|CEE3DMP|CEEMOUT|CEEDUMP)\b|CALL\s+['\"](?:DSNTIAR|CEE3DMP|CEEMOUT|CEEDUMP)['\"]",
             re.I,
         ),
@@ -1042,6 +1047,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bEXEC\s+CICS\s+(?:LINK|XCTL|START|RETURN|RUN\s+TRANSID|INVOKE\s+(?:APPLICATION|SERVICE|WEBSERVICE))\b"
             r"|\bEXEC\s+CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
             r"|\bEXEC\s+(?:SQL|DLI)\b"
+            # #12170: ALLOCATE opens a session to a remote system and CONVERSE CONVID talks over one.
+            r"|\bEXEC\s+CICS\s+ALLOCATE\s+(?:SYSID|SESSION|PARTNER)\b|\bEXEC\s+CICS\s+CONVERSE\s+(?:CONVID|SESSION)\b"
         ),
         # system_config_mutation (#3084): contract-level absence. deferred, see
         # 3084: EXEC CICS SET mutates running-CICS resource state (same intent

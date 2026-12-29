@@ -177,7 +177,8 @@ DEFINITION: dict[str, Any] = {
         # the PGM= branch: it contains no ^/$ anchors.
         "high_risk_execution": re.compile(
             # #12170: AMASPZAP patches load modules; an INTRDR SYSOUT submits its text as a job.
-            r"\bPGM=AMASPZAP\b|\bSYSOUT=\([^,()\n]{0,8},INTRDR\b"
+            # COMMAND hands the text of an operator command to the system.
+            r"\bPGM=AMASPZAP\b|^//[^ \t\n]{0,8}[ \t]+COMMAND[ \t]+'|\bSYSOUT=\([^,()\n]{0,8},INTRDR\b"
             r"|\bPGM=(?:IKJEFT01|IKJEFT1[AB]|BPXBATCH|BPXBATSL|BPXBATA[28]|AOPBATCH|IRXJCL|SDSF)\b"
             r"|^[ \t]*BIND[ \t]+(?:PACKAGE|PLAN)[ \t]*\(",
             re.I | re.M,
@@ -245,7 +246,8 @@ DEFINITION: dict[str, Any] = {
         # //DFHCSDUP -- a bare-word rule would count the step name too
         # (#2899). Unanchored like the other operand rules: PGM= can sit on
         # a `//` continuation line (the #2482 shape).
-        "system_config_mutation": re.compile(r"\bPGM=DFHCSDUP\b", re.I),
+        # #12170: the same intent test admits the coupling-facility policy, Db2 bootstrap data set and SMP/E inventory utilities.
+        "system_config_mutation": re.compile(r"\bPGM=(?:DFHCSDUP|IXCMIAPU|DSNJU003|GIMSMP)\b", re.I),
         # I/O (Data Set Names and Sysouts)
         # #2841 contract C4/C5: one hit per DD statement that allocates an
         # external target (a cataloged dataset or spooled output); DSN=&& temps
@@ -269,7 +271,12 @@ DEFINITION: dict[str, Any] = {
         # safety_bypasses below. A combined form like COND=((4,LT),EVEN)
         # deliberately counts BOTH -- it carries a real RC test and a run-even-
         # after-abend bypass at once.
-        "safety": re.compile(r"\bCOND=(?!(?:EVEN|ONLY)\b)", re.I),
+        # #12170: an IF statement that tests a step's RC or ABEND is COND='s modern form (also branch's, as in cobol's SQLCODE test).
+        "safety": re.compile(
+            r"\bCOND=(?!(?:EVEN|ONLY)\b)"
+            r"|^//[^ \t\n]{0,8}[ \t]+IF[ \t][^\n]{0,60}?(?<![\w$#@])(?:RC|ABEND|ABENDCC)(?![\w$#@])",
+            re.I | re.M,
+        ),
         # #2748: a cataloged or in-stream procedure is JCL's callable surface --
         # `//name PROC` declares what `EXEC name` / `EXEC PROC=name` in other
         # members invoke, which is the api contract's definition (a declaration

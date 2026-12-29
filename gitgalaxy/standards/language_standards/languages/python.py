@@ -397,7 +397,16 @@ DEFINITION: dict[str, Any] = {
         # parity); os.exec*/os.spawn* replace or spawn one (C1b).
         # #8865: subprocess.check_call/check_output/getoutput/getstatusoutput spawn a process like call/run.
         "high_risk_execution": re.compile(
-            r"\b(eval|exec|subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|shell=True|sys\.exit|os\._exit|os\.abort)\b"
+            r"\b(eval|exec|shell=True)\b"
+            # #12189: the call, not the name: `runner = subprocess.run` hands nothing over (C2)
+            r"|\b(?:subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|sys\.exit|os\._exit|os\.abort)[ \t]*\("
+            r"|(?<![.\w])(?<!def )breakpoint[ \t]*\(|\bi?pdb\.set_trace[ \t]*\(|\bsignal\.(?:raise_signal|pthread_kill)[ \t]*\("
+            r"|(?:[pP]roc(?:ess)?|[cC]hild)\d{0,3}\.(?:kill|terminate|send_signal)[ \t]*\("
+            r"|\bimportlib\.reload[ \t]*\(|\.loader\.exec_module[ \t]*\("
+            # privilege change, a world-writable mode, and the root directory as a store
+            r"|\bos\.(?:set(?:e|re|res)?[ug]id|setgroups|initgroups|chroot)[ \t]*\(|\bos\.umask[ \t]*\([ \t]*0[ \t]*\)"
+            r"|\bchmod[ \t]*\([^()\n]{0,120}?(?:\b0o[0-7]{0,3}[2367]\b|\bS_IWOTH\b|\bS_IRWXO\b)"
+            r"|\bshutil\.rmtree[ \t]*\([ \t]*(?:\"/\"|'/')"
             # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
             r"|(?<![.\w])(?<!def )exit(?=[ \t]*\()"
             r"|(?<![.\w])(?<!def )(?:Popen|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("

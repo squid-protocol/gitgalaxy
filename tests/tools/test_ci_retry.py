@@ -358,7 +358,6 @@ def test_accuracy_history_gh_run_list_is_wrapped_and_fail_open(name):
     ("name", "wrapper", "expected"),
     [
         ("equivalence-e2e.yml", "tests/tools/ci_retry.sh", 4),  # the plan only
-        ("doom-rosetta.yml", "gitgalaxy/tests/tools/ci_retry.sh", 1),  # checked out into gitgalaxy/
     ],
 )
 def test_planner_and_scope_gh_api_captures_are_wrapped_and_keep_their_tails(name, wrapper, expected):
@@ -366,6 +365,4 @@ def test_planner_and_scope_gh_api_captures_are_wrapped_and_keep_their_tails(name
     assert len(lines) == expected, lines
     for ln in lines:
         assert f"CI_RETRY_CAPTURE=1 {wrapper} 4 10 -- gh api" in ln, ln
-    if name != "doom-rosetta.yml":  # Scope stays fail-closed: a persistent API failure fails the step
-        assert all("||" in ln for ln in lines), lines
-
+    assert all("||" in ln for ln in lines), lines

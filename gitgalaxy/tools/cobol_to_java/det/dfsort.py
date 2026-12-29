@@ -598,7 +598,8 @@ def outfil_stop(sysin: str, symnames: str, stated: dict[str, int]) -> str:
                 copy = True
             elif name == "INREC" and not length and set(ops) - {"PARSE"} in ({"BUILD"}, {"FIELDS"}):
                 parsed: dict[str, int] = {}
-                for entry in _inner(ops["PARSE"], "INREC PARSE") if "PARSE" in ops else []:
+                parse_texts = [v for k, v in ops.items() if k == "PARSE"]
+                for entry in (e for text in parse_texts for e in _inner(text, "INREC PARSE")):
                     m = re.fullmatch(r"(%\d{1,4})=\(ENDBEFR=C'[^']+',FIXLEN=([1-9]\d{0,4})\)", entry)
                     if not m:
                         return ""
@@ -607,7 +608,7 @@ def outfil_stop(sysin: str, symnames: str, stated: dict[str, int]) -> str:
                 length = max(at + _out_len(x) - 1 for at, x in items)
             elif name == "OUTFIL" and len(ops) == 2 and "FNAMES" in ops:
                 (verb,) = set(ops) - {"FNAMES"}
-                dd = ops["FNAMES"].upper()
+                dd = next(v.upper() for k, v in ops.items() if k == "FNAMES")
                 if verb not in ("BUILD", "OUTREC", "OVERLAY") or dd in outs:
                     return ""
                 outs[dd] = (verb, ops[verb])
@@ -913,10 +914,10 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
     slen = ctl.sorted_len(reclen)  # the record the sort works on
     sr = "W-IN" if reformats else "W-REC"  # ... and where the program holds it
     for _, clause in ctl.ifthen:
-        for _, it in clause:
-            if isinstance(it, Field) and (it.pos < 1 or it.pos + it.length - 1 > reclen):
+        for _, src_item in clause:
+            if isinstance(src_item, Field) and (src_item.pos < 1 or src_item.pos + src_item.length - 1 > reclen):
                 raise Refused(
-                    f"INREC IFTHEN a field at {it.pos} of {it.length} bytes, outside the {reclen}-byte record"
+                    f"INREC IFTHEN a field at {src_item.pos} of {src_item.length} bytes, outside the {reclen}-byte record"
                 )
     for items, size, what in ((ctl.inrec, reclen, "INREC"), (ctl.outrec, slen, "OUTREC")):
         for it in items:
@@ -1083,9 +1084,9 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
         proc += ["BUILD-IN.", "    MOVE SPACES TO W-IN", f"    MOVE W-REC TO W-IN(1:{reclen})"]
         for when, (_, clause) in zip(whens, ctl.ifthen, strict=True):
             proc.append(f"    IF {when}")
-            for at, item in clause:
-                src = f"W-REC({item.pos}:{item.length})" if isinstance(item, Field) else _move_source(item)
-                proc.append(f"        MOVE {src} TO W-IN({at}:{_out_len(item)})")
+            for at, part in clause:
+                src = f"W-REC({part.pos}:{part.length})" if isinstance(part, Field) else _move_source(part)
+                proc.append(f"        MOVE {src} TO W-IN({at}:{_out_len(part)})")
             proc.append("    ELSE")
         proc += ["        CONTINUE", *["    END-IF"] * len(whens)]
         proc[-1] += "."

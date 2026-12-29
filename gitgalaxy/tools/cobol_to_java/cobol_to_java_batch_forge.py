@@ -1271,7 +1271,7 @@ class BatchForge:
                 decks.append("\n".join(self._deck(unit, ordinal, st, dd)))
         stated = {d["dd"]: int(d["lrecl"]) for d in st.dds
                   if d.get("dsn") and d.get("lrecl") and str(d.get("recfm") or "").upper().startswith("F")}  # fmt: skip
-        if stop := dfsort.outfil_stop(*decks, stated):  # #12139: IBM ends the step before it reads a record
+        if stop := dfsort.outfil_stop(decks[0], decks[1], stated):  # #12139: IBM ends the step before it reads a record
             st.ice043a = stop
             return None
         try:
@@ -1298,7 +1298,7 @@ class BatchForge:
         reclen = self._sort_reclen(unit, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, ctl.rebuilt)
         if isinstance(reclen, str):
             return f"is a DFSORT {ctl.verb} the model lowers, but {reclen}"
-        built, lrecl = ctl.built_len(reclen[0]), stated.get("SORTOUT")
+        built, lrecl = ctl.built_len(reclen[0]), next((n for dd, n in stated.items() if dd == "SORTOUT"), None)
         cut = lrecl if ctl.rebuilt and lrecl is not None and lrecl < built else None
         try:
             st.lowered = dfsort.cobol_program(ctl, reclen[0], names, "SORTOUT", lrecl=cut)

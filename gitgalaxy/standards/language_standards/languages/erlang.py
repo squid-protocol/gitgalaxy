@@ -132,8 +132,10 @@ DEFINITION: dict[str, Any] = {
         # is an arm, and a clause head after a `;` line is a later clause. A function's own head-to-body arrow and
         # `of` (the case's own word) are not decisions.
         "branch": re.compile(
-            r"\b(?:if|case|try|catch|after|receive)\b"
-            r"|^[ \t]+(?:(?!\bfun\b)[^\n%]){0,200}->"
+            # #12170: `maybe` opens a choice; `try` / `catch` and a handler's `Class:Reason ->` arm are safety's (branch contract C1),
+            # and a receive's `after 1000 ->` counts once, as the arm line it is.
+            r"\b(?:if|case|receive)\b|\bmaybe\b(?=[ \t]*(?:%|$))"
+            r"|^[ \t]++(?![a-zA-Z_]\w{0,60}[ \t]*:[^:\n]{1,200}->)(?:(?!\bfun\b)[^\n%]){0,200}->"
             r"|(?:(?<=;\n)|(?<=;\r\n))" + _ATOM + r"(?=[ \t]*\()",
             re.M,
         ),
@@ -153,35 +155,63 @@ DEFINITION: dict[str, Any] = {
         "class_start": re.compile(r"^-(?:module|behaviou?r|record)[ \t]*\([ \t]*(" + _ATOM + r")", re.M),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         "safety": re.compile(
-            r"\b(?:try|catch|after)\b|\{ok,|\{error,|\bis_(?:atom|binary|integer|list|map|tuple|pid)\("
+            # #12170: `{ok, X}` / `{error, R}` count where a clause handles them (`->`), not where one is built (C1); also a read with a
+            # default, an exit trap, a monitor and `binary_to_term(B, [safe])`.
+            r"\b(?:try|catch|after)\b|\bis_(?:atom|binary|integer|list|map|tuple|pid)\("
+            r"|\{(?:ok|error),[^{}\n]{0,80}+(?:\{[^{}\n]{0,80}+\}[^{}\n]{0,80}+)?\}[ \t]{0,8}+(?:when\b[^\n]{0,80}?)?->"
+            r"|\b(?:maps:get|proplists:get_value)\([^(),\n]{1,80},[^(),\n]{1,80},|\bprocess_flag\([ \t]*trap_exit,[ \t]*true"
+            r"|(?<![\w:])(?:erlang:)?monitor\(|\bbinary_to_term\([^()\n]{1,120},[ \t]*\[[^\]\n]{0,60}\bsafe\b"
         ),
         "safety_bypasses": re.compile(
-            r"\berlang:halt\(|\bbinary_to_term\((?![^)\n]*safe)|\bbinary_to_atom\(|\blist_to_atom\("
-            r"|^-dialyzer\([ \t]*\{?no_",
+            # #12170: also a swallowed error: a catch-all `_:_ ->` or `{error, _} ->` whose whole answer is a constant, and the old
+            # `catch Expr` with its result thrown away. `erlang:halt(` skips no check: high_risk_execution counts it.
+            r"\bbinary_to_term\((?![^)\n]*safe)|\bbinary_to_atom\(|\blist_to_atom\(|^-dialyzer\([ \t]*\{?no_"
+            r"|(?:\bcatch\s{1,80}(?:_\w*[ \t]*:[ \t]*)?_\w*(?:[ \t]*:[ \t]*_\w*)?|\{error,[ \t]*_\w*\})[ \t]*->\s{0,80}"
+            r"(?:ok|error|undefined|false|true|\[\]|#\{\}|<<>>)(?=[ \t]*(?:[;.\n]|end\b|\Z))"
+            r"|\b_[ \t]*=[ \t]*\(?[ \t]*catch\b|^[ \t]+\(?catch[ \t]+[a-z]\w{0,60}(?::[a-z]\w{0,60})?\(",
             re.M,
         ),
         "high_risk_execution": re.compile(
-            r"\b(?:os:cmd|erl_eval:\w+|erlang:apply|apply|open_port|code:load_\w+|compile:file|erl_scan:string)\("
+            # #12170: halts, `exit(Reason)`, script files run, and native code loaded.
+            r"\b(?:os:cmd|erl_eval:\w+|erlang:apply|apply|open_port|code:load_\w+|compile:(?:file|forms)|erl_scan:string"
+            r"|erlang:(?:halt|load_nif)|init:stop|file:(?:script|path_script|eval|path_eval)|erl_ddll:(?:load|load_driver|try_load))\("
+            r"|(?<![\w:])halt\(|(?<![\w:])(?:erlang:)?exit\((?![^(),{\[\n]{1,60},)"
         ),
         "io": re.compile(
-            r"\b(?:file:(?:read|write|open|close|delete|consult|read_file|write_file|rename|copy)\w*"
-            r"|gen_tcp:\w+|gen_udp:\w+|ssl:\w+|io:(?:format|fwrite|put_chars|get_line|read)|filelib:\w+|disk_log:\w+)\("
+            # #12170: console writes are debug_prints' (ruling 2026-12-27) and a close is cleanup's (2026-12-11): `io:format(Fd, ..)` stays.
+            # Also directory reads, HTTP and SQL client calls.
+            r"\b(?:file:(?!close\b|script\b|path_script\b|eval\b|path_eval\b|get_cwd\b|format_error\b|(?:file)?name(?:_all)?\b|posix\b|io_device\b)\w+"
+            r"|gen_tcp:(?!close\b|controlling_process\b)\w+|gen_udp:(?!close\b|controlling_process\b)\w+|ssl:(?!close\b|controlling_process\b)\w+"
+            r"|io:(?:get_line|get_chars|read|fread)|filelib:\w+|disk_log:(?!close\b)\w+|httpc:request|(?:hackney|gun|ibrowse):(?:get|post|put|request|send_req)"
+            r"|(?:epgsql|mysql|emysql|odbc|pgsql):\w{0,12}(?:query|execute)|eredis:qp?)\("
+            r"|\bio:(?:format|fwrite|put_chars|write|nl)\((?=[A-Z_]\w{0,60}[ \t]*,[ \t]*(?:[\"<?]|[A-Z_]\w{0,60}[ \t]*,))"
         ),
         "api": re.compile(
             r"\b(?:cowboy_req:\w+|cowboy:start_\w+|httpc:request|inets:start|mochiweb\w*:\w+|elli:\w+)\("
         ),
         "state_mutation": re.compile(
-            r"\b(?:ets:(?:insert|delete|update_\w+)|put|erase|persistent_term:put|mnesia:(?:write|delete))\("
+            # #12170: the whole ETS / DETS write surface, atomics and counters. `maps:put(` returns a new map, and `ets:delete(Tab)` destroys a
+            # table (cleanup's).
+            r"\b(?:ets:(?:insert|insert_new|update_\w+|delete_object|delete_all_objects|match_delete|select_delete|select_replace|take)"
+            r"|dets:(?:insert|insert_new|update_counter|delete_object|delete_all_objects)|persistent_term:(?:put|erase)|erlang:(?:put|erase)"
+            r"|mnesia:(?:dirty_)?(?:write|delete)|atomics:(?:put|add|sub|add_get|sub_get|exchange|compare_exchange)|counters:(?:add|sub|put))\("
+            r"|(?<![\w:])(?:put|erase)\(|\bd?ets:delete\([^(),\n]{1,80}(?:\([^()\n]{0,80}\))?,"
         ),
         "dead_code": re.compile(r"^[ \t]*%+[ \t]*(?:-?(?:export|module|include)|io:format)[ \t(]", re.M),
         "doc": re.compile(r"^[ \t]*(?:%%[ \t]*@(?:doc|spec|end)|-(?:doc|moduledoc)[ \t(])", re.M),
         "test": re.compile(
-            r"\?(?:assert\w*|_assert\w*)\(|\b(?:eunit|ct|meck|proper|triq):\w+|_test_?\(|^all\(\)", re.M
+            # #12170: also the framework headers and Common Test's suite, group and case fixtures.
+            r"\?(?:assert\w*|_assert\w*)\(|\b(?:eunit|ct|meck|proper|triq):\w+|_test_?\(|^all\(\)"
+            r"|^-include(?:_lib)?\([ \t]*\"(?:eunit|common_test|proper|triq)/|^(?:init|end)_per_(?:suite|group|testcase)(?=\()",
+            re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         "concurrency": re.compile(
-            r"\b(?:spawn|spawn_link|spawn_monitor|spawn_opt|monitor|link|process_flag|pg:\w+|global:\w+|pool:\w+)\("
-            r"|\breceive\b|\bgen_(?:server|statem|event|fsm):\w+|\bsupervisor:\w+|![ \t]*[A-Za-z{(]"
+            # #12170: `Pid ! Msg` is a plain message send, not a site (ruling 2026-12-26); a timer is a deliberate dual with thread_sleeps
+            # (2026-12-11).
+            r"\b(?:spawn|spawn_link|spawn_monitor|spawn_opt|monitor|link|process_flag|pg:\w+|global:\w+|pool:\w+|proc_lib:(?:spawn|start)\w*)\("
+            r"|\breceive\b|\bgen_(?:server|statem|event|fsm):\w+|\bsupervisor:\w+"
+            r"|\b(?:erlang:(?:send_after|start_timer)|timer:(?:send_after|send_interval|apply_after|apply_interval|apply_repeatedly|exit_after|kill_after))\("
         ),
         "ui_framework": re.compile(r"\b(?:wx\w*:\w+|wxFrame|nitrogen:\w+|wf:\w+)\("),
         "closures": re.compile(r"\bfun[ \t]*\(|\bfun[ \t]+[a-z]\w*(?::[a-z]\w*)?/\d+"),
@@ -190,10 +220,15 @@ DEFINITION: dict[str, Any] = {
         # #12132: a type declared with parameters (`-type tree(K, V) ::`); a `-spec` or a plain `-type` has no list.
         "generics": re.compile(r"^-(?:type|opaque|nominal)\b[ \t]*+(?:\([ \t]*+)?[a-z]\w*\([ \t]*[A-Z_]", re.M),
         "comprehensions": re.compile(r"\blists:(?:map|filter|foldl|foldr|flatmap|filtermap|foreach)\(|\|\|"),
-        "scientific": re.compile(r"\b(?:math|rand|crypto):\w+\("),
+        "scientific": re.compile(
+            # #12170: also `-import(math, ..)`; `math:floor` / `math:ceil` are utilities, never sites (ruling 2026-12-28).
+            r"\b(?:math:(?!floor\b|ceil\b)|rand:|crypto:)\w+\(|^-import\([ \t]*math\b",
+            re.M,
+        ),
         "reflection_metaprogramming": re.compile(
-            r"\b(?:erlang:(?:function_exported|module_info|get_module_info)|module_info|apply|code:\w+|erl_parse:\w+"
-            r"|parse_transform)\b"
+            # #12170: also fun introspection and construction, code compiled from forms, and Merl quotes.
+            r"\b(?:erlang:(?:function_exported|module_info|get_module_info|make_fun|fun_info|is_builtin)|module_info|apply|code:\w+|erl_parse:\w+"
+            r"|parse_transform|compile:forms|merl:\w+)\b"
         ),
         "import": re.compile(r"^-(?:include|include_lib|import|behaviou?r)[ \t]*\(", re.M),
         # Group 1 is the header file or module: `-include("x.hrl").`, `-include_lib("app/include/x.hrl").`,
@@ -212,23 +247,51 @@ DEFINITION: dict[str, Any] = {
         "planned_debt": GLOBAL_PLANNED_DEBT,
         "fragile_debt": GLOBAL_FRAGILE_DEBT,
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
-        "events": re.compile(r"\b(?:gen_event:\w+|gen_statem:\w+|handle_event|handle_info|handle_cast|handle_call)\b"),
+        "events": re.compile(
+            # #12170: also the AMQP and Kafka client calls.
+            r"\b(?:gen_event:\w+|gen_statem:\w+|handle_event|handle_info|handle_cast|handle_call"
+            r"|amqp_channel:(?:cast|call)|amqp_connection:(?:start|open_channel)|brod:produce\w*)\b"
+        ),
         "dependency_injection": re.compile(r"\b(?:meck:(?:new|expect)|application:get_env)\("),
         "macros": re.compile(r"\?[A-Z_][A-Z0-9_]*|^-define[ \t]*\(", re.M),
         "pointers": None,  # #12095: `make_ref()` returns a unique token and `enif_*` are C API names; erlang has no addresses. Stated absence.
         "memory_alloc": re.compile(r"\b(?:ets:new|binary:copy|array:new|erlang:garbage_collect)\("),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
-        "telemetry": re.compile(r"(?:\b(?:logger:\w+|error_logger:\w+|telemetry:execute|lager:\w+)|\?LOG_\w+)\b"),
-        "debug_prints": re.compile(r"\b(?:io:format|io:fwrite|erlang:display|dbg:\w+)\("),
+        "telemetry": re.compile(
+            # #12170: only a call that records (ruling 2026-12-27): `logger:set_primary_config`, `logger:allow`, `telemetry:attach` are not. Also
+            # OpenTelemetry's span calls and macros.
+            r"\b(?:logger:(?:debug|info|notice|warning|error|critical|alert|emergency|log|report)|error_logger:\w+_(?:msg|report)|telemetry:(?:execute|span)"
+            r"|lager:(?:debug|info|notice|warning|error|critical|alert|emergency|log)"
+            r"|otel_tracer:(?:start_span|with_span)|otel_span:(?:set_attributes?|add_events?|record_exception|set_status|end_span))\b"
+            r"|\?(?:LOG(?:_\w+)?|with_span|start_span|set_attributes?|add_events?)\b"
+        ),
+        "debug_prints": re.compile(
+            # #12170: `io:put_chars`, `io:write`, `io:nl`; a first argument that is a device variable (`io:format(Fd, "..", Args)`) makes it io's.
+            r"\bio:(?:format|fwrite)\((?![ \t]*[A-Z_]\w{0,60}[ \t]*,[ \t]*(?:[\"<?]|[A-Z_]\w{0,60}[ \t]*,))"
+            r"|\bio:(?:put_chars|write)\((?![ \t]*[A-Z_]\w{0,60}[ \t]*,)|\bio:nl\([ \t]{0,8}+(?:(?:standard_(?:io|error)|user)[ \t]{0,8}+)?\)|\b(?:erlang:display|dbg:\w+)\("
+        ),
         "explicit_casts": re.compile(
             r"\b(?:list_to_\w+|\w+_to_list|\w+_to_binary|binary_to_\w+|integer_to_\w+|float_to_\w+)\("
         ),
-        "panics_and_aborts": re.compile(r"\b(?:erlang:error|erlang:exit|exit|error|erlang:halt|init:stop)\("),
-        "thread_sleeps": re.compile(r"\btimer:sleep\([ \t]*[0-9]"),
+        "panics_and_aborts": re.compile(
+            # #12170: also throw, raise and Common Test's fail; `logger:error(` raises nothing and `exit(Pid, R)` ends another process.
+            r"\b(?:erlang:(?:error|throw|raise|halt|nif_error)|init:stop|ct:fail)\(|(?<![\w:?])(?:error|throw|halt)\("
+            r"|(?<![\w:?])(?:erlang:)?exit\((?![^(),{\[\n]{1,60},)"
+        ),
+        "thread_sleeps": re.compile(
+            # #12170: any argument, not only a digit; also the timers (ruling 2026-12-11).
+            r"\b(?:timer:(?:sleep|send_after|send_interval|apply_after|apply_interval|apply_repeatedly|exit_after|kill_after)|erlang:(?:send_after|start_timer))\("
+        ),
         "bitwise_ops": re.compile(r"\b(?:band|bor|bxor|bnot|bsl|bsr)\b"),
         "sync_locks": re.compile(r"\b(?:global:set_lock|global:trans|mnesia:(?:lock|transaction)|sys:suspend)\("),
         "immutability_locks": None,  # #11125 C4: erlang variables are single-assignment; `protected` is ETS's default access and `ets:setopts/2` changes `heir` only. Stated absence.
-        "cleanup": re.compile(r"\b(?:after|terminate|ets:delete|file:close|gen_tcp:close|erlang:demonitor|unlink)\b"),
+        "cleanup": re.compile(
+            # #12170: port, socket and table releases, file removal, timer cancels (C6). A `terminate(` clause declares a teardown (C1), the
+            # `after 1000 ->` of a `receive` is a timeout, and `ets:delete(Tab, Key)` writes a live table (C5b).
+            r"\bafter\b(?![ \t]*(?:\n\s{0,80})?[\w?:()]{1,60}[ \t]*->)|\bets:delete\([^(),\n]{1,80}\)"
+            r"|\b(?:(?:file|gen_tcp|gen_udp|gen_sctp|ssl|dets|disk_log|inet|socket|zlib):close|file:(?:delete|del_dir|del_dir_r)|timer:cancel"
+            r"|erlang:cancel_timer|(?:erlang:)?(?:port_close|demonitor|unlink))\("
+        ),
         # #11125 C3 / C5: `-export` marks the PUBLIC side and a function left off it is private to its module, so there
         # is no hiding marker to count. Stated absence, read through `hidden_by_default`.
         "encapsulation": None,
@@ -247,8 +310,9 @@ DEFINITION: dict[str, Any] = {
         ),
         "regex_execution": re.compile(r"\bre:(?:run|replace|split|compile)\("),
         "time_date_logic": re.compile(
-            r"\b(?:calendar:\w+|erlang:(?:system_time|monotonic_time|timestamp|localtime|universaltime)|os:timestamp"
-            r"|timer:(?:send_after|apply_after|tc))\b"
+            # #12170: a timer is thread_sleeps' (ruling 2026-12-28); `timer:tc` reads the clock.
+            r"\b(?:calendar:\w+|erlang:(?:system_time|monotonic_time|timestamp|localtime|universaltime)|os:(?:timestamp|system_time)"
+            r"|timer:(?:tc|now_diff|seconds|minutes|hours|hms))\b"
         ),
         "ipc_rpc_bridges": re.compile(r"\b(?:rpc:\w+|erpc:\w+|net_kernel:\w+|net_adm:\w+|gen_rpc:\w+|erl_ddll:\w+)\("),
         "system_config_mutation": re.compile(

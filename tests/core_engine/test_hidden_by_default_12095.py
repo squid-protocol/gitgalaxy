@@ -2,6 +2,9 @@
 
 Neither language has a hiding marker, so the `encapsulation` rule is None. Read as zero, that scored every such
 file as fully public. The functions come from the real detector, so the test covers `is_public` too.
+
+#11125: erlang is the same shape with an export list: its old `encapsulation` rule counted `-export(`, the PUBLIC
+side (contract C3). julia's counted `export` / `public` and is now a stated absence, without hiding by default.
 """
 
 import pytest
@@ -44,8 +47,8 @@ def _hidden(processor, lang, res):
     return processor._unmarked_hidden(lang, [f for f in res["functions"] if not f.get("is_synthetic_slice")])
 
 
-def test_only_zig_and_nim_hide_by_default():
-    assert _HIDDEN_BY_DEFAULT == {"zig", "nim"}
+def test_only_these_languages_hide_by_default():
+    assert _HIDDEN_BY_DEFAULT == {"zig", "nim", "erlang"}
     for lang in _HIDDEN_BY_DEFAULT:
         assert LANGUAGE_DEFINITIONS[lang]["rules"]["encapsulation"] is None, f"{lang}: hidden functions count twice"
 
@@ -73,3 +76,46 @@ def test_the_recorded_score_falls_as_private_functions_are_added(processor, lang
 
     fully_public, half = score(0), score(3)
     assert half == pytest.approx(fully_public / 2, rel=0.01)
+
+
+def _erlang(header, body="a(X) -> X.\n\nb(X, Y) -> {X, Y}.\n\nc() -> ok.\n"):
+    src = "-module(m).\n" + header + "\n" + body
+    ref = PRISM.split_streams(src, "erlang")
+    res = StructuralExtractor("erlang", LANGUAGE_DEFINITIONS).splice(
+        code_stream=ref["code_stream"], comment_stream=ref["comment_stream"], raw_content=src
+    )
+    return res, {f["name"]: f for f in res["functions"] if not f.get("is_synthetic_slice")}
+
+
+@pytest.mark.parametrize(
+    "header, public",
+    [
+        ("-export([a/1]).", {"a"}),
+        ("-export([a/1, b/2]).", {"a", "b"}),
+        ("-export([\n    a/1, % first\n    %% and\n    b/2\n]).", {"a", "b"}),
+        ("-export([a/1]).\n-export([c/0]).", {"a", "c"}),
+        ("-export([]).", set()),
+        ("", set()),
+        ("-export_type([a/0]).", set()),
+        ("%% -export([a/1]).", set()),
+        ("-compile(export_all).", {"a", "b", "c"}),
+        ("-compile([debug_info, export_all]).", {"a", "b", "c"}),
+        ("-compile([nowarn_export_all]).", set()),
+    ],
+)
+def test_erlang_public_functions_are_the_exported_ones(processor, header, public):
+    res, functions = _erlang(header)
+    assert {name for name, f in functions.items() if f["is_public"]} == public
+    assert res["equations"].get("encapsulation", 0) == 0
+    assert _hidden(processor, "erlang", res) == 3 - len(public)
+
+
+def test_julia_public_side_markers_are_not_encapsulation():
+    assert LANGUAGE_DEFINITIONS["julia"]["rules"]["encapsulation"] is None
+    src = "module M\nexport a\npublic b\n\nfunction a(x)\n  x\nend\n\nfunction b(x)\n  x\nend\nend\n"
+    ref = PRISM.split_streams(src, "julia")
+    res = StructuralExtractor("julia", LANGUAGE_DEFINITIONS).splice(
+        code_stream=ref["code_stream"], comment_stream=ref["comment_stream"], raw_content=src
+    )
+    assert res["equations"].get("encapsulation", 0) == 0
+    assert "julia" not in _HIDDEN_BY_DEFAULT

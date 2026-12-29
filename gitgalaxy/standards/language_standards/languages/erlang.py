@@ -95,6 +95,8 @@ def _erlang_calls_out_rewrite(text: str) -> str:
 
 
 DEFINITION: dict[str, Any] = {
+    # #11125: a function not on the export list is private to its module, so it counts as hidden in API exposure.
+    "hidden_by_default": True,
     "_meta": {
         "target_version": "Erlang/OTP 2x (modules, behaviours, gen_server / gen_statem / supervisor, EUnit, Common Test)",
         "last_updated": "2026-11-11",
@@ -227,7 +229,13 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(r"\b(?:global:set_lock|global:trans|mnesia:(?:lock|transaction)|sys:suspend)\("),
         "immutability_locks": None,  # #11125 C4: erlang variables are single-assignment; `protected` is ETS's default access and `ets:setopts/2` changes `heir` only. Stated absence.
         "cleanup": re.compile(r"\b(?:after|terminate|ets:delete|file:close|gen_tcp:close|erlang:demonitor|unlink)\b"),
-        "encapsulation": re.compile(r"^-export(?:_type)?[ \t]*\(", re.M),
+        # #11125 C3 / C5: `-export` marks the PUBLIC side and a function left off it is private to its module, so there
+        # is no hiding marker to count. Stated absence, read through `hidden_by_default`.
+        "encapsulation": None,
+        # The functions `-export([f/1, g/2])` names (`-export_type` names types). `export_all` makes every one public.
+        # The list never runs into the next `-` line, which keeps a file of unclosed lists linear.
+        "_visibility_export_list": re.compile(r"^-export[ \t]*\(\s{0,80}\[((?:[^\]\n]|\n(?!-)){0,20000})\]", re.M),
+        "_visibility_export_all": re.compile(r"^-compile[ \t]*\([^)\n]{0,300}\bexport_all\b", re.M),
         "listeners": re.compile(r"\b(?:gen_tcp:(?:listen|accept)|ranch:start_\w+|cowboy:start_\w+|gen_udp:open)\("),
         "test_skip": re.compile(r"\{skip,|\bct:(?:skip|comment)\(|_skip_|^-ifdef\(TEST", re.M),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Erlang specifics) ---

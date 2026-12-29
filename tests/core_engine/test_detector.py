@@ -4992,13 +4992,15 @@ def test_visibility_export_list_rules_capture_a_region_of_names():
         # #2503: an ENTRY statement publishes any number of additional entry
         # points defined elsewhere in the same member -- the list form.
         "hlasm": ("         ENTRY PROBEGLB,PROBETST", ["PROBEGLB", "PROBETST"]),
+        # #11125: erlang's `-export` list holds `name/arity` entries.
+        "erlang": ("-export([probe_globals/0, probe_test/1]).", ["probe_globals", "probe_test"]),
     }
     declared = {
         lang
         for lang, cfg in LANGUAGE_DEFINITIONS.items()
         if cfg.get("rules", {}).get("_visibility_export_list") is not None
     }
-    assert declared == set(expected), f"exactly the five export-a-list languages opt in, got {declared}"
+    assert declared == set(expected), f"only these export-a-list languages opt in, got {declared}"
 
     for lang, (line, names) in expected.items():
         rule = LANGUAGE_DEFINITIONS[lang]["rules"]["_visibility_export_list"]

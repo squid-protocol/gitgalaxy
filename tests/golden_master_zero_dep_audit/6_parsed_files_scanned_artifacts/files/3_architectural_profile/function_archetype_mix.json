@@ -3805,9 +3805,9 @@
       },
       "cobol/gnucobol_internals/fileio.c": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 11,
+        "Compute Cores": 12,
         "Encapsulated Accessors": 13,
-        "Many-Argument Workhorses": 71,
+        "Many-Argument Workhorses": 70,
         "Parameter Forwarders": 5,
         "Type Conversions": 26
       },

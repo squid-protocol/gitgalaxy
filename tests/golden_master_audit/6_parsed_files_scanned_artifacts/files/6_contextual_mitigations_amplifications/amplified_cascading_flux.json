@@ -714,7 +714,9 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/FormatExpressions.fs": "7 instances",
       "fsharp/giraffe_web/Negotiation.fs": "3 instances",
-      "fsharp/giraffe_web/ResponseCaching.fs": "4 instances"
+      "fsharp/giraffe_web/Preconditional.fs": "2 instances",
+      "fsharp/giraffe_web/ResponseCaching.fs": "7 instances",
+      "fsharp/giraffe_web/Routing.fs": "2 instances"
     },
     "go/core": {
       "go/core/main.go": "30 instances",

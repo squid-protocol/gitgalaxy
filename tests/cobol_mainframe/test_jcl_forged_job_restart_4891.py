@@ -1,14 +1,13 @@
-"""#4891: the forged batch job refuses RESTART= and RD= by name (it always runs from its first step).
+"""#4891 / #12139: the forged batch job starts at JOB RESTART='s step, and refuses by name what it cannot.
 
-The restart answers (`tests/equivalence/jcl/restart/`) are held to `jcl_restart`, which resolves a resubmitted
-RESTART= job. The generated Spring Batch job has no restart: a JOB statement's RESTART= and an EXEC's RD= are carried
-from the scan, through the DB and `galaxy_ir`, to the forge, which refuses the job by name rather than run it whole.
+`jcl_restart.restart_cut` is the one rule for where a resubmitted job starts; the restart answers
+(`tests/equivalence/jcl/restart/`, written from IBM's text) say which steps do not run. The generated job drops those.
+A checkpoint restart is taken only for a sort step (register X92); RD= on any other step is still refused.
 """
 
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -44,9 +43,19 @@ PLAIN = [
     "//Q1       EXEC PGM=PGMA",
     "//         PEND",
     "//CALL1    EXEC PR",
+    "//*",
+    "//CKSORT   JOB (ACCT),'CKPT SORT',CLASS=A,RESTART=(K2,C0000001)",
+    "//SYSCHK   DD DSN=PROD.CKPT,DISP=(OLD,KEEP)",
+    "//K1       EXEC PGM=SORT",
+    "//K2       EXEC PGM=SORT,RD=R",
+    "//SYSCKEOV DD DSN=PROD.CKEOV,DISP=(MOD,KEEP)",
+    "//*",
+    "//TEMPJOB  JOB (ACCT),'SKIPPED TEMP',CLASS=A,RESTART=M2",
+    "//M1       EXEC PGM=PGMA",
+    "//OUT      DD DSN=&&WORK,DISP=(NEW,PASS)",
+    "//M2       EXEC PGM=PGMB",
+    "//IN       DD DSN=&&WORK,DISP=(OLD,DELETE)",
 ]
-# every job of the answers that codes RESTART= (a later job reusing a name would be a defect of the answers)
-RESTART_JOBS = [m.group(1) for line in [*DOC["flow_jcl"], *PLAIN] if (m := re.match(r"//(\w+)\s+JOB .*RESTART=", line))]
 
 
 @pytest.fixture(scope="module")
@@ -65,16 +74,29 @@ def _why(job) -> set[str]:
     return {st.job_refused or "" for st in job.steps}
 
 
-def test_every_job_with_a_restart_parameter_is_refused_by_name(forged):
-    assert len(RESTART_JOBS) >= 20
-    for name in RESTART_JOBS:
-        refusals = _why(forged[name])
-        assert len(refusals) == 1 and "RESTART=" in next(iter(refusals)), (name, refusals)
+def test_a_restarted_job_runs_no_step_the_ibm_answers_say_is_skipped(forged):
+    held = 0
+    for scenario in DOC["scenarios"]:
+        job = forged[scenario["job"]]
+        if any(_why(job)):
+            continue
+        assert [st.jcl for st in job.steps] == [n for n, v in scenario["expect"].items() if v != "skipped"], job.job
+        assert job.restart_note.startswith("JOB RESTART=") and job.steps[0].cond is None, job.job
+        held += 1
+    assert held >= 10
 
 
-def test_the_refusal_names_the_restart_step(forged):
-    assert "RESTART=S3" in next(iter(_why(forged["RSTJOB1"])))
-    assert "RESTART=CALL1.Q1" in next(iter(_why(forged["RSTLATE"])))
+def test_a_form_the_rule_refuses_is_refused_by_name(forged):
+    for case in DOC["refused"]:
+        assert case["match"] in next(iter(_why(forged[case["job"]]))), case["id"]
+    assert _why(forged["RSTLATE"]) == {""}  # RESTART=CALL1.Q1: a procedure step is placed
+    assert "&&WORK" in next(iter(_why(forged["TEMPJOB"])))
+
+
+def test_a_checkpoint_restart_is_taken_for_a_sort_step_only(forged):
+    assert _why(forged["CKSORT"]) == {""}
+    assert [st.jcl for st in forged["CKSORT"].steps] == ["K2"] and "X92" in forged["CKSORT"].restart_note
+    assert "state of PGMC" in next(iter(_why(forged["RSTJOB4"])))
 
 
 def test_an_rd_on_a_step_or_a_procedure_step_is_refused_by_name(forged):
@@ -84,3 +106,4 @@ def test_an_rd_on_a_step_or_a_procedure_step_is_refused_by_name(forged):
 
 def test_a_job_without_either_is_not_refused_for_them(forged):
     assert not any("RESTART=" in w or "RD=" in w for w in _why(forged["PLAIN"]))
+    assert not forged["PLAIN"].restart_note

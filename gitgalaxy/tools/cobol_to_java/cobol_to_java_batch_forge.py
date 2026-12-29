@@ -60,6 +60,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
+from gitgalaxy.core.jcl_restart import JclRestartRefused, restart_cut
 from gitgalaxy.core.jcl_runners import systsin_programs
 from gitgalaxy.core.job_flow import is_control_dd
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
@@ -232,6 +233,7 @@ class Job:
     spring: str = ""  # the Spring Batch job name
     index: int | None = None  # #10008: which job of a file with several JOB cards (`job_index`), else None
     modelled: bool = False  # #10492: a utility job whose every step runs a modelled utility
+    restart_note: str = ""  # #12139: where JOB RESTART= starts the job, and what is not run
 
     @property
     def forged(self) -> bool:
@@ -661,12 +663,20 @@ class BatchForge:
         if not why and (typrun := str(j.get("typrun") or "")) and typrun != "RUN":  # #10065
             why = (f"the JOB statement codes TYPRUN={typrun}, and the generated job always runs its steps "
                    "(SCAN checks the JCL and runs nothing; HOLD and JCLHOLD delay the job)")  # fmt: skip
-        if not why and j.get("restart"):  # #4891: the generated job always starts at the first step
-            why = (f"the JOB statement codes RESTART={j['restart']}, and the generated job runs from its first step "
-                   "(a restart is answered by jcl_restart, not forged)")  # fmt: skip
+        cut, ckpt_step = 0, None  # #12139: the step JOB RESTART= starts at; a checkpoint restart's sort step
+        if not why and j.get("restart"):
+            try:
+                cut = self._restart_at(j, unit, steps)
+            except JclRestartRefused as refused:
+                why = f"the JOB statement codes RESTART={j['restart']}: {refused}"
+            else:
+                ckpt_step = steps[cut] if j.get("restart_checkid") else None
         if not why and (
             rd := [
-                (x.get("step"), x["rd"]) for s in j["steps"] for x in (s, *(s.get("expands_to") or [])) if x.get("rd")
+                (x.get("step"), x["rd"])
+                for s in j["steps"]
+                for x in (s, *(s.get("expands_to") or []))
+                if x.get("rd") and not (ckpt_step and x is s and s["ordinal"] == ckpt_step.ordinal)
             ]
         ):
             why = (f"EXEC {rd[0][0]} codes RD={rd[0][1]}, and checkpoint / automatic restart is not modelled "
@@ -676,7 +686,7 @@ class BatchForge:
                 (st.name, d.get("dd"), d.get("chkpt"))
                 for st in steps
                 for d in st.dds
-                if d.get("chkpt") or str(d.get("dd") or "").upper() == "SYSCKEOV"
+                if d.get("chkpt") or (str(d.get("dd") or "").upper() == "SYSCKEOV" and st is not ckpt_step)
             ]
         ):  # #4891: z/OS MVS JCL Reference, DD CHKPT / SYSCKEOV: a checkpoint at end of volume
             step, dd, chkpt = ck[0]
@@ -695,9 +705,19 @@ class BatchForge:
             )
             or job_cond_refusal(j.get("cond"))
         )
+        note = ""
         if why:
             for st in steps:
                 st.job_refused = why
+        elif j.get("restart"):
+            skipped = ", ".join(st.jcl for st in steps[:cut]) or "none"
+            steps = steps[cut:]  # IBM, JOB RESTART: the steps before the restart step are not executed
+            # and the restart step's own COND is evaluated false (JCL Reference, EXEC COND with JOB RESTART)
+            steps[0].cond = None
+            note = f"JOB RESTART={j['restart']}: the job starts at {steps[0].jcl}; steps not run: {skipped}."
+            if ckpt_step:  # register X92
+                note = (f"JOB RESTART=({j['restart']},{j['restart_checkid']}): {steps[0].jcl} runs from its start, "
+                        f"ASSUMED equal to resuming from the checkpoint (X92); steps not run: {skipped}.")  # fmt: skip
         # A TSO runner running commands only (DSN FREE / BIND, RACF) is utility work, not an unknown program.
         progs: set[str] = {st.program for st in steps if st.program is not None and not st.commands_only}
         progs |= {f"{st.program} (TSO commands)" for st in steps if st.commands_only}
@@ -727,7 +747,32 @@ class BatchForge:
             for st in steps
         )
         return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"),
-                   modelled=modelled)  # fmt: skip
+                   modelled=modelled, restart_note=note)  # fmt: skip
+
+    def _restart_at(self, j: dict, unit: tuple[str, int | None], steps: list[Step]) -> int:
+        """#12139: the index in `steps` the resubmitted job starts at (`jcl_restart.restart_cut`), refusing what the
+        generated job cannot do: run a skipped step's temporary data set, or restore a program's checkpoint."""
+        calls = Counter(s["step"] for s in j["steps"] if s.get("proc"))
+        checkid = j.get("restart_checkid")
+        cut = restart_cut(j.get("job") or "", j["restart"], [st.jcl for st in steps], set(calls),
+                          {name for name, n in calls.items() if n > 1}, checkid, bool(j.get("syschk")))  # fmt: skip
+        skipped = {st.jcl.partition(".")[0] for st in steps[:cut]}
+        temps = {d["dsn"] for st in steps[:cut] for d in st.dds if str(d.get("dsn") or "").startswith("&&")}
+        for st in steps[cut:]:
+            for d in st.dds:
+                dsn = str(d.get("dsn") or "")
+                if dsn in temps or (dsn.startswith("*.") and dsn.split(".")[1] in skipped):
+                    raise JclRestartRefused(f"step {st.jcl} reads {dsn}, a data set of a step the restart does not run")
+        if not checkid:
+            return cut
+        if steps[cut].program not in SORTS or steps[cut].runner:
+            raise JclRestartRefused(
+                f"checkpoint {checkid} holds the state of {steps[cut].program}, which is not restored: only a sort "
+                "step is run again from its start"
+            )
+        if any(d.get("generation") for d in self.file_dds.get(unit, [])):
+            raise JclRestartRefused("a checkpoint restart counts GDG generations from the original run, not modelled")
+        return cut
 
     def _checkpoint_call(self, steps: list[Step]) -> tuple[str, str, str, int | None] | None:
         """#4891: the first step whose program (or a program it CALLs, transitively) CALLs a checkpoint routine by a
@@ -1707,6 +1752,8 @@ class BatchForge:
                " *  each bypassed when its COND= (or the job's) is satisfied, as JCL does."]  # fmt: skip
         if j.cond:
             doc.append(f" *  JOB COND={j.cond}.")
+        if j.restart_note:
+            doc.append(f" *  {j.restart_note}")
         doc += [f" *  Dataset flow: {f}." for f in flows]
         doc.append(f" *  JCL job flow field testing: {self.status}. */")
         java = [f"package {pkg};\n"] + [f"import {i};" for i in sorted(imports)] + [""] + doc

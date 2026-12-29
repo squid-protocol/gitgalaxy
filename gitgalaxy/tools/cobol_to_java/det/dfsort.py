@@ -536,7 +536,7 @@ def _placed(
         if at:
             nxt, t = int(at.group(1)), at.group(2).strip()
             tokens[i] = t
-        fill = re.fullmatch(r"([1-9]\d*)?([XZ])", t.upper())
+        fill = re.fullmatch(r"([1-9]\d{0,4})?([XZ])", t.upper())
         sym = syms.get(t.upper())
         lit = sym if isinstance(sym, Const) else (None if t.isdigit() or sym else _const(t))
         item: Field | Const | Fill

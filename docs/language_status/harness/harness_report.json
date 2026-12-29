@@ -63,7 +63,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 12
+   "tests": 13
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -1767,7 +1767,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 12,
+   "tests": 13,
    "non_vsam": [
     "db2"
    ]
@@ -3459,7 +3459,7 @@
     "src/base/cobol_src/XFRFUN.cbl",
     "zBuilder/MortgageApplication/cobol/epscmort.cbl"
    ],
-   "tests_held": 1342
+   "tests_held": 1343
   },
   {
    "cause": "ims",

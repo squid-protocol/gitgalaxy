@@ -190,6 +190,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   kill mutants the EOC path hides. A fault `resp` must be a name the harness knows (`ec.CICS_RESP`) (#11133).
 - HCDEED (`cruc-hc-deedit-uctranst`): a U-mode input on a terminal other than ZZZZ needs the `INQ-TERMINAL` 4 and
   `SET-TERMINAL` 4 TERMIDERR faults, or the port refuses the whole batch and every mutant reads `port-differs` (#11141).
+- Keep a CALL case's attack args short: about 20 characters worked, 50 broke the generated COBOL driver (#12458).
+- An MQ fault's `reason` is per verb: it must be one `equivalence_mq.FAULT_REASONS` gives that call (#12458).
 - `--inputs` is a plain JSON array; a `{"scenarios": [...]}` object fails with `'str' object has no attribute 'get'`
   (#11179).
 - A named-counter program needs a scenario whose `counters` already hold its names, or a mutated pool or counter name
@@ -203,6 +205,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 
 **Ledgers.**
 - `det_mutation.py state` adds verdicts and keeps stale ones for mutants that no longer survive: prune them (#11174).
+- `det_mutation.py state` refuses the whole batch if one `equivalent` / `unreachable` / `undefined-by-ibm` reason is
+  under 40 characters (`MIN_REASON`, #12458).
 - A sister case's reason is matched by Java text, so it can cross programs (wrong class name, a false "no DFHCOMMAREA"):
   restate it per file, re-check class names, literals and line numbers, and pair sister mutants on (file, operator,
   normalised text, ordinal) (#11172, #11174).
@@ -232,6 +236,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   `apply_sibling` if timeouts hit dead code (#9523).
 - `refresh` can also record a stall as a `timeout` kill, which disproves a sound claim: check `killed_by` in
   `<work>/<case>/rerun/mutation.json` names a scenario before dropping a note (#11730).
+- Before removing a note because a run "killed" its mutant, grep the run log: a `timeout` under load is not an output
+  difference. Re-run those ids alone (#12477).
 - A full `run` on a loaded box can score an inert mutant as `timeout` too, which counts as a kill and refutes a correct
   `equivalent` note: re-run that mutant alone before removing the note (#12410).
 - A note can leave the sample when the port moves: check `tests/tools/l5_gap_report.py` as well as the table's
@@ -283,7 +289,8 @@ input in INPUTS.json has a `name`, a `why`, and exactly one of:
 
 All the inputs of one `try` go into the same run. A record that makes the step ABEND early hides everything after it:
 aim at paths the run continues through, and use a `fault` for an error path. The kill is kept by copying the record,
-SYSIN or fault from the trial case `try` prints into `tests/equivalence/<case>/case.json`.
+SYSIN or fault from the trial case `try` prints into `tests/equivalence/<case>/case.json`. The `fault` wrapper belongs to
+INPUTS.json only: in `case.json` a `faults` entry holds `plan` / `sysin` / `ims_seed` itself (#12458).
 
 ## What `check` refuses in a PR
 

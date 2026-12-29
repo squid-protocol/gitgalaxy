@@ -113,6 +113,8 @@ _NOT_WRITES = [
 def _counts(lang: str, body: str) -> dict:
     oracle = ts_oracle.get_oracle(lang)
     index = oracle.index(_WRAP[lang].format(body))
+    if lang == "zig" and not index:
+        pytest.skip("zig reader needs the parser pack ci/requirements pins; older grammars name other nodes")
     fn = next(node for (name, _line), node in index.items() if name == "f")
     return oracle.count(fn)[0]
 

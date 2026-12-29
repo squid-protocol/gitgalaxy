@@ -28,7 +28,10 @@ import equivalence_job as eq_job  # noqa: E402
 import equivalence_job_mutation as eq_job_mut  # noqa: E402
 import harness_report as hr  # noqa: E402
 import proof_blockers as pb  # noqa: E402
+import s2_job_proofs  # noqa: E402
 import test_proof_blockers as tpb  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[2]
 
 needs_javac = pytest.mark.skipif(shutil.which("javac") is None or shutil.which("java") is None, reason="no JDK")
 
@@ -91,7 +94,9 @@ class _StubApi:
         self.cobol_calls.append((case["program"], json.loads(json.dumps(case["datasets"]))))
         return dict(self.cobol_out[case["program"]])
 
-    def cobol_coverage(self, case: dict[str, Any], _corpus: Path, _traces: list[Path], out: Path) -> dict[str, Any] | None:
+    def cobol_coverage(
+        self, case: dict[str, Any], _corpus: Path, _traces: list[Path], out: Path
+    ) -> dict[str, Any] | None:
         c = self.cov_by_prog.get(case["program"])
         if c is not None:
             out.write_text(json.dumps(c), encoding="utf-8")
@@ -113,7 +118,10 @@ class _StubApi:
                 ok &= c_b == j_b
         return {
             "ok": ok,
-            "return_code": {"cobol": cobol.get("RETURN-CODE", b"0").decode(), "java": java.get("RETURN-CODE", b"0").decode()},
+            "return_code": {
+                "cobol": cobol.get("RETURN-CODE", b"0").decode(),
+                "java": java.get("RETURN-CODE", b"0").decode(),
+            },
             "abend": {"cobol": None, "java": None},
             "outputs": outs,
         }
@@ -177,7 +185,14 @@ def test_generate_input_accepted_and_staged_in_job_case(stub_env, tmp_path: Path
 
 def test_generate_input_refused_without_layout():
     cases = {
-        "a": {"corpus": "c", "program": "PA", "datasets": {"IN": {"organization": "sequential", "reclen": 10}, "OUT": {"organization": "sequential", "reclen": 10, "compare": True}}},
+        "a": {
+            "corpus": "c",
+            "program": "PA",
+            "datasets": {
+                "IN": {"organization": "sequential", "reclen": 10},
+                "OUT": {"organization": "sequential", "reclen": 10, "compare": True},
+            },
+        },
         "b": _step(program="PB"),
     }
     job = _job()
@@ -231,13 +246,65 @@ def test_restart_skips_prior_step_on_java_and_carries_prior_feed(stub_env, tmp_p
 
 def test_restart_without_feed_skips_prior_step_entirely(stub_env, tmp_path: Path):
     cases = {"a": _step(program="PA"), "b": _step(program="PB")}
-    job = {"name": "j-indep", "kind": "job", "job": "JINDEP", "restart": {"step": "b"}, "steps": [{"case": "a"}, {"case": "b"}]}
+    job = {
+        "name": "j-indep",
+        "kind": "job",
+        "job": "JINDEP",
+        "restart": {"step": "b"},
+        "steps": [{"case": "a"}, {"case": "b"}],
+    }
     outs = {"PA": {"OUT": b"0001AAAAAA", "RETURN-CODE": b"0"}, "PB": {"OUT": b"0001BBBBBB", "RETURN-CODE": b"0"}}
     api = _StubApi(cases, outs)
     stub_env["fn"] = lambda case, _port_dir: dict(outs[case["program"]])
 
     assert eq_job.run_case(api, job, tmp_path / "run") == 0
     assert [p for p, _ in api.cobol_calls] == ["PB"]
+
+
+def test_a_checkid_restart_step_is_assumed_never_proven(stub_env, tmp_path: Path):
+    """JOB RESTART=(step,checkid): the sort is run from its start, which is ASSUMED (register X92, #12139)."""
+    cases = {"a": _step(program="DFSORTST"), "b": _step(program="DFSORTST")}
+    job = _job(restart={"step": "b", "checkid": "C0000012"})
+    eq_job.check_job(job, cases)
+    outs = {"DFSORTST": {"OUT": b"0001AAAAAA", "RETURN-CODE": b"0"}}
+    stub_env["fn"] = lambda case, _port_dir: dict(outs[case["program"]])
+
+    assert eq_job.run_case(_StubApi(cases, outs), job, tmp_path / "run") == 1
+    rep = json.loads((tmp_path / "run" / "report.json").read_text(encoding="utf-8"))
+    assert rep["proven"] is False
+    assert rep["steps"][1]["ok"] is True
+    assert "X92" in rep["steps"][1]["assumed"][0] and "C0000012" in rep["steps"][1]["assumed"][0]
+
+
+@pytest.mark.parametrize(
+    ("restart", "program", "why"),
+    [
+        ({"step": "b", "checkid": ""}, "DFSORTST", "a checkid is a name"),
+        ({"step": "*", "checkid": "C1"}, "DFSORTST", "a checkid is a name"),
+        ({"step": "b", "checkid": "C1"}, "PB", "only for a sort step"),
+    ],
+)
+def test_checkid_restart_refusals_by_name(restart: dict, program: str, why: str):
+    cases = {"a": _step(program="PA"), "b": _step(program=program)}
+    with pytest.raises(eq_job.Unsupported, match=why):
+        eq_job.check_job(_job(restart=restart), cases)
+
+
+def test_bdldchk_job_case_states_its_jcls_checkpoint_and_is_listed_assumed():
+    """BDLDCHK.jcl says RESTART=(CHK020,C0000012): without the checkid the case would read as proven."""
+    job = json.loads((REPO / "tests" / "equivalence" / "jobs" / "estate-job-bdldchk.json").read_text(encoding="utf-8"))
+    assert job["restart"] == {"step": "est-bdld-sort-bdldchk-chk020", "checkid": "C0000012"}
+    key = ("estate-crucible", "BDLDCHK")
+    assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X92" and key not in s2_job_proofs.ASSUMED_CREDIT
+    record = json.loads((REPO / "tests" / "fixtures" / "s2_job_proofs.json").read_text(encoding="utf-8"))
+    estate = record["estates"]["estate-crucible"]
+    assert "BDLDCHK" not in estate["proven_jobs"] and "BDLDCHK" in estate["assumed_jobs"]
+
+
+def test_s2_gives_no_credit_for_a_step_skipped_by_restart():
+    info = {"step_cases": ["a", "b"], "step_jobs": ["J", "J"]}
+    skipped = {"case": "a", "ok": True, "restart_skipped": True}
+    assert s2_job_proofs.jobs_from_report(info, {"steps": [skipped, {"case": "b", "ok": True}]}) == ([], [])
 
 
 # ---- 3. Job-level COBOL coverage aggregation --------------------------------------------------------------------
@@ -325,15 +392,17 @@ def test_harness_report_includes_jcl_job_streams_when_present(tmp_path: Path):
     jobs_dir = cases / "jobs"
     jobs_dir.mkdir()
     (jobs_dir / "corp-job-nightly.json").write_text(
-        json.dumps({
-            "kind": "job",
-            "job": "NIGHTLY",
-            "restart": "c-proven",
-            "steps": [
-                {"case": "c-proven", "inputs": {"IN": "@generate"}},
-                {"case": "c-known", "feeds": {"IN": {"step": "c-proven", "dd": "OUT"}}},
-            ],
-        }),
+        json.dumps(
+            {
+                "kind": "job",
+                "job": "NIGHTLY",
+                "restart": "c-proven",
+                "steps": [
+                    {"case": "c-proven", "inputs": {"IN": "@generate"}},
+                    {"case": "c-known", "feeds": {"IN": {"step": "c-proven", "dd": "OUT"}}},
+                ],
+            }
+        ),
         encoding="utf-8",
     )
     s2_file = tmp_path / "s2.json"

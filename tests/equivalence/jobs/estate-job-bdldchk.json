@@ -1,0 +1,8 @@
+{"kind": "job", "job": "BDLDCHK", "corpus": "estate-crucible",
+ "restart": {"step": "est-bdld-sort-bdldchk-chk020", "checkid": "C0000012"},
+ "notes": "#12139: BDLDCHK as submitted, JOB RESTART=(CHK020,C0000012): CHK010 is not run, CHK020 runs. ASSUMED (register X92): the sort run from its start writes what a resume at the checkpoint writes. Never proven. The input is MADE-UP.",
+ "steps": [
+  {"case": "est-bdld-sort-bdldchk-chk010"},
+  {"case": "est-bdld-sort-bdldchk-chk020",
+   "feeds": {"SORTIN": {"step": "est-bdld-sort-bdldchk-chk010", "dd": "SORTOUT"}}}
+ ]}

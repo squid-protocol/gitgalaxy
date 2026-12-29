@@ -388,6 +388,7 @@ def test_propagation_carried_to_external_boundary() -> None:
     assert per_func[("svc.go", "PushContext", 10)] == {
         "deadline_status": "carried",
         "deadline_frontier_depth": 2,
+        "deadline_io_exposed": True,
     }
     assert summary["counts"]["carried"] == 1
     assert summary["counts"]["carried_to_external_boundary"] == 1
@@ -423,10 +424,12 @@ def test_propagation_dropped_at_depth_1_and_depth_2() -> None:
     assert per_func[("app.py", "entry_d1", 1)] == {
         "deadline_status": "dropped",
         "deadline_frontier_depth": 1,
+        "deadline_io_exposed": True,
     }
     assert per_func[("app.py", "entry_d2", 10)] == {
         "deadline_status": "dropped",
         "deadline_frontier_depth": 2,
+        "deadline_io_exposed": True,
     }
     assert summary["counts"]["dropped"] == 2
     assert summary["counts"]["dropped_at_depth_1"] == 1
@@ -475,10 +478,12 @@ def test_propagation_recreated_and_absent_and_cycle_safety() -> None:
     assert per_func[("svc.go", "EntryRecreate", 1)] == {
         "deadline_status": "re-created",
         "deadline_frontier_depth": 2,
+        "deadline_io_exposed": True,
     }
     assert per_func[("svc.go", "EntryAbsent", 40)] == {
         "deadline_status": "absent",
         "deadline_frontier_depth": 0,
+        "deadline_io_exposed": True,
     }
     assert per_func[("svc.go", "CycleEntry", 60)]["deadline_status"] == "carried"
     assert summary["counts"]["re-created"] == 1
@@ -715,6 +720,7 @@ def test_test_callers_do_not_mask_production_entry_points_and_builtins_excluded(
     assert per_func[("command.go", "ExecuteContext", 10)] == {
         "deadline_status": "dropped",
         "deadline_frontier_depth": 1,
+        "deadline_io_exposed": True,
     }
     assert ("command_test.go", "TestExecuteContext", 1) not in per_func
     assert summary["counts"]["carried_to_external_boundary"] == 0

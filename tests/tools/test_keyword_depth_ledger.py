@@ -69,10 +69,10 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
         assert first == core
         # V4: the hidden set's first look is recorded for each (#12293, branch #12183); the rest of the family stays at its measured level
         assert {kdl.level_of(data, first_set, lang)[0] for lang in first} == {4}
-    # #12190 V4 slices 1-3: the hidden looks cover the twelve
+    # #12190 V4 slices 1-4: the hidden looks cover the twelve, then groovy and scala
     for family in sliced:
         first = {lang for f, lang in measured if f == family}
-        assert first == core
+        assert first == core | {"groovy", "scala"}
         assert {kdl.level_of(data, family, lang)[0] for lang in first} == {4}
     for family in partial:
         first = {lang for f, lang in measured if f == family}

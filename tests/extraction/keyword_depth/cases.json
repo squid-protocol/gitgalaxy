@@ -45043,5 +45043,487 @@
   "form": "HttpRequestMessage declaration",
   "expected": 0,
   "code": "var request = new HttpRequestMessage(HttpMethod.Get, metricsUri);\nrequest.Headers.Add(\"Accept\", \"application/json\");"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-01",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "unwrap",
+  "form": "Optional.get forced unwrap",
+  "expected": 1,
+  "code": "User owner = userRepository.findByEmail(email).get()"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-02",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "unchecked generic cast",
+  "expected": 1,
+  "code": "List<String> roles = (List<String>) session.getAttribute('roles')"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-03",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "swallow",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n    Files.delete(tempPath)\n} catch (IOException ignored) {\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-04",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "SuppressWarnings annotation",
+  "expected": 1,
+  "code": "@SuppressWarnings('deprecation')\nString decoded = URLDecoder.decode(rawQuery)"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-05",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "CompileDynamic type-checker opt-out",
+  "expected": 1,
+  "code": "Runnable job = new Runnable() {\n    @CompileDynamic\n    void run() { dispatcher.invoke(payload) }\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-06",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "access",
+  "form": "reflection setAccessible bypass",
+  "expected": 1,
+  "code": "Field tokenField = HttpClient.class.getDeclaredField('authToken')\ntokenField.setAccessible(true)"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-07",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "negation",
+  "form": "double logical negation",
+  "expected": 0,
+  "code": "boolean hasAccess = !!account.permissions"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-08",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "guard",
+  "form": "safe navigation with Elvis default",
+  "expected": 0,
+  "code": "String region = settings?.datacenter?.region ?: 'us-east-1'"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-09",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "guarded runtime-checked cast",
+  "expected": 0,
+  "code": "if (rawHeader instanceof String) {\n    String headerText = (String) rawHeader\n    headers.add(headerText)\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-10",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "catch",
+  "form": "catch block logging and returning",
+  "expected": 0,
+  "code": "try { return orderParser.parse(body) }\ncatch (IOException ex) {\n    log.warn('Failed to parse order', ex)\n    return null\n}",
+  "xfail": true
+ },
+ {
+  "id": "scala-safety_bypasses-first-01",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "unwrap",
+  "form": "Option.get forced unwrap",
+  "expected": 1,
+  "code": "val ownerEmail = userDirectory.findById(userId).get.email"
+ },
+ {
+  "id": "scala-safety_bypasses-first-02",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "unwrap",
+  "form": "refutable val pattern destructuring",
+  "expected": 1,
+  "code": "val Right(parsedOrder) = decodeOrder(requestBody)"
+ },
+ {
+  "id": "scala-safety_bypasses-first-03",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "unwrap",
+  "form": "explicit-nulls .nn assertion",
+  "expected": 1,
+  "code": "val traceId = request.getHeader(\"X-Trace-Id\").nn"
+ },
+ {
+  "id": "scala-safety_bypasses-first-04",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "unchecked generic asInstanceOf cast",
+  "expected": 1,
+  "code": "val headers = rawPayload.asInstanceOf[Map[String, String]]"
+ },
+ {
+  "id": "scala-safety_bypasses-first-05",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "unchecked match exhaustiveness suppression",
+  "expected": 1,
+  "code": "val statusCode = (outcome: @unchecked) match {\n  case HttpOk(code) => code\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-first-06",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "unchecked erased type pattern",
+  "expected": 1,
+  "code": "val tags = rawValue match {\n  case items: List[String @unchecked] => items\n  case _                              => Nil\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-first-07",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "nowarn compiler warning suppression",
+  "expected": 1,
+  "code": "@nowarn(\"cat=deprecation\")\nval legacyHash = crypto.digestLegacy(payload)"
+ },
+ {
+  "id": "scala-safety_bypasses-first-08",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "SuppressWarnings linter suppression",
+  "expected": 1,
+  "code": "@SuppressWarnings(Array(\"org.wartremover.warts.Var\"))\nvar retryCount = 0"
+ },
+ {
+  "id": "scala-safety_bypasses-first-09",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "swallow",
+  "form": "empty catch case",
+  "expected": 1,
+  "code": "try {\n  socket.close()\n} catch {\n  case _: IOException =>\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-first-10",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "access",
+  "form": "reflection setAccessible bypass",
+  "expected": 1,
+  "code": "val resetMethod = classOf[TokenSigner].getDeclaredMethod(\"resetKey\")\nresetMethod.setAccessible(true)"
+ },
+ {
+  "id": "scala-safety_bypasses-first-11",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "guard",
+  "form": "Option.getOrElse default value",
+  "expected": 0,
+  "code": "val timeoutMs = config.getInt(\"http.timeout\").getOrElse(5000)"
+ },
+ {
+  "id": "scala-safety_bypasses-first-12",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "guarded runtime-checked cast",
+  "expected": 0,
+  "code": "val label = if (raw.isInstanceOf[String]) raw.asInstanceOf[String] else \"unknown\"",
+  "xfail": true
+ },
+ {
+  "id": "scala-safety_bypasses-first-13",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "catch",
+  "form": "catch case logging and returning",
+  "expected": 0,
+  "code": "try parseMetrics(rawBody) catch {\n  case ex: ParseException =>\n    logger.warn(\"Malformed metrics\", ex)\n    Map.empty[String, Double]\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-first-14",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "precondition",
+  "form": "require precondition check",
+  "expected": 0,
+  "code": "require(account != null && !account.isSuspended, \"Account unavailable\")"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-01",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Optional.get forced unwrap",
+  "expected": 1,
+  "code": "Optional<User> matched = userRepo.findByEmail(email)\nsendWelcome(matched.get())"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-02",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unchecked generic cast",
+  "expected": 1,
+  "code": "List<Invoice> invoices = (List<Invoice>) session.getAttribute('invoices')"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-03",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n    cacheFile.delete()\n} catch (IOException ignored) {\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-04",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "IOUtils.closeQuietly swallowed error",
+  "expected": 1,
+  "code": "IOUtils.closeQuietly(responseStream)"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-05",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@SuppressWarnings compiler suppression",
+  "expected": 1,
+  "code": "@SuppressWarnings('deprecation')\ndef parsedDate = legacyDateFormat.parse(rawTimestamp)"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-06",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@CompileDynamic type-checker opt-out",
+  "expected": 1,
+  "code": "def task = new Runnable() {\n    @CompileDynamic\n    void run() { dispatcher.handle(payload) }\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-07",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "safe navigation with Elvis default",
+  "expected": 0,
+  "code": "def displayName = account?.profile?.nickname ?: 'guest'"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-08",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Map.get with Optional.orElse default",
+  "expected": 0,
+  "code": "def timeout = Optional.ofNullable(config.get('timeout')).orElse('30s')"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-09",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "instanceof-guarded runtime-checked cast",
+  "expected": 0,
+  "code": "if (payload instanceof String) {\n    return ((String) payload).trim()\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-10",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "catch block that logs error",
+  "expected": 0,
+  "code": "try {\n    paymentClient.charge(order)\n} catch (IOException ex) {\n    log.warn(\"Charge failed for ${order.id}\", ex)\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-01",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Option.get forced unwrap",
+  "expected": 1,
+  "code": "val maybeToken: Option[String] = request.header(\"Authorization\")\nsendAuthorized(maybeToken.get)"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-02",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Try.get forced unwrap",
+  "expected": 1,
+  "code": "if (scala.util.Try(rawPort.toInt).get > 1024) {\n  bindPort(rawPort)\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-03",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Predef.nn non-null unwrap",
+  "expected": 1,
+  "code": "val normalizedHost = System.getenv(\"APP_HOST\").nn.toLowerCase"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-04",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "asInstanceOf unchecked generic cast",
+  "expected": 1,
+  "code": "val headers = envelope.body.asInstanceOf[Map[String, String]]"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-05",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@unchecked exhaustiveness suppression",
+  "expected": 1,
+  "code": "val label = (state: @unchecked) match {\n  case Pending => \"waiting\"\n  case Running => \"active\"\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-06",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@nowarn compiler warning suppression",
+  "expected": 1,
+  "code": "@nowarn(\"cat=deprecation\")\nval legacyToken = authService.issueLegacyToken(userId)"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-07",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@SuppressWarnings WartRemover suppression",
+  "expected": 1,
+  "code": "@SuppressWarnings(Array(\"org.wartremover.warts.MutableDataStructures\"))\nval scratch = scala.collection.mutable.ArrayBuffer.empty[String]"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-08",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unsafe",
+  "form": "unsafeNulls language feature import",
+  "expected": 1,
+  "code": "import scala.language.unsafeNulls\nval hostHeader = request.getHeader(\"Host\").trim"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-09",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n  tempFile.delete()\n} catch {\n  case _: SecurityException => ()\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-10",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "Exception.ignoring swallowed error",
+  "expected": 1,
+  "code": "scala.util.control.Exception.ignoring(classOf[IOException]) {\n  socket.close()\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-11",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Map.get with getOrElse default",
+  "expected": 0,
+  "code": "val timeout = settingsMap.get(\"timeout\").getOrElse(\"30\")"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-12",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "catch returning fallback value",
+  "expected": 0,
+  "code": "val retries = try {\n  rawLimit.toInt\n} catch {\n  case _: NumberFormatException => 3\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-13",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "pattern match type check with fallback",
+  "expected": 0,
+  "code": "val text = payload match {\n  case s: String => s.trim\n  case _ => \"\"\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-14",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "guard",
+  "form": "logical negation with explicit throw",
+  "expected": 0,
+  "code": "if (!session.isValid && session.role != \"admin\") {\n  throw new IllegalStateException(\"expired session\")\n}"
  }
 ]

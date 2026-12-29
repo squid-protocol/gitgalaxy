@@ -37,6 +37,8 @@ WRAP = {
     "kotlin": ("fun f() {\n", "\n}\n", "  "),
     "swift": ("func f() throws {\n", "\n}\n", "  "),
     "c": ("void f(void) {\n", "\n}\n", "  "),
+    "groovy": ("def f() {\n", "\n}\n", "  "),
+    "scala": ("object A {\n  def f(): Unit = {\n", "\n  }\n}\n", "    "),
 }
 
 

@@ -143,7 +143,6 @@
     "2:\\[(?:CmdletBinding|Parameter|Alias|OutputType|AllowNull|AllowEmptyString)\\s*\\([^)]*\\)\\]",
     "2:\\[Http(Get|Post|Put|Delete|Patch)\\s*\\(\\s*[\"\\'](.*?)[\"\\']\\s*\\)\\]",
     "2:\\[[<ID_START>.]+(?:`\\d+)?\\[[^\\]]*\\]\\]",
-    "2:\\b(?:CAST|CONV)\\s*[a-zA-Z0-9_~-]*\\s*#?\\s*\\(|ASSIGNING\\s+<[^>]+>\\s+CASTING",
     "2:\\b(?:List|Set|Map|Iterable|Iterator)\\s*<\\s*[a-z_][^>]*>",
     "2:\\b(?:import|from|require|include|require_once|fetch|XMLHttpRequest)\\b[^\\n]*?(?:[\\u0400-\\u04FF]|[\\u0370-\\u03FF]|[\\U0001D400-\\U0001D7FF])",
     "2:\\b(?:import|from|require|include|require_once|fetch|XMLHttpRequest)\\b[^\\n]*?\\u3164|[\\u3164\\u115f\\u1160\\uffa0]{2,}",

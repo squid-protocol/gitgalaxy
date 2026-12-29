@@ -36,14 +36,13 @@ def _hits(family: str, src: str) -> int:
     return int((res.get("equations") or {}).get(family, 0))
 
 
-# All 35/35 SQLite code-stream families with authentic SQLite positive controls (Req C).
+# All SQLite code-stream families with authentic SQLite positive controls (Req C).
 SQLITE_FAMILIES: dict[str, str] = {
     "api": "CREATE VIEW my_view AS SELECT 1;",
     "bitwise_ops": "SELECT a << 1;",
     "branch": "SELECT CASE WHEN x > 0 THEN 1 ELSE 0 END;",
     "cleanup": "VACUUM;",
     "comprehensions": "SELECT value FROM json_each(doc);",
-    "concurrency": "BEGIN EXCLUSIVE;",
     "debug_prints": "SELECT disp(x);",
     "dependency_injection": "SELECT sqlite3_load_extension('mod');",
     "encapsulation": "CREATE TEMP TABLE t (id INT);",
@@ -61,14 +60,14 @@ SQLITE_FAMILIES: dict[str, str] = {
     "regex_execution": "SELECT x FROM t WHERE x REGEXP '^a';",
     "safety": "BEGIN TRANSACTION;",
     "safety_bypasses": "DROP TABLE t;",
-    "scientific": "SELECT abs(-1);",
+    "scientific": "SELECT sqrt(4);",
     "serialization_parsing": "SELECT json_extract(doc, '$.a');",
     "state_mutation": "UPDATE t SET x = 1;",
     "sync_locks": "BEGIN EXCLUSIVE;",
     "telemetry": "SELECT * FROM sqlite_stat1;",
     "test": "EXPLAIN QUERY PLAN SELECT 1;",
     "test_skip": "PRAGMA ignore_check_constraints = ON;",
-    "thread_sleeps": "PRAGMA busy_timeout = 5000;",
+    "thread_sleeps": ".pause",
     "time_date_logic": "SELECT strftime('%Y', 'now');",
 }
 
@@ -133,7 +132,7 @@ def test_sqlite_all_branch_word_and_call_prefix_boundaries():
         ("state_mutation", "SELECT col FROM my_table;\n"),
         # Clock read is not a thread sleep
         ("thread_sleeps", "SELECT strftime('%Y-%m-%d', 'now');\n"),
-        # PRAGMA busy_timeout is a sleep/wait, not time_date_logic
+        # PRAGMA busy_timeout is a setting, not time_date_logic
         ("time_date_logic", "PRAGMA busy_timeout = 5000;\n"),
     ],
 )

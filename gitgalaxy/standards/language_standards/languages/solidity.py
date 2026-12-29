@@ -192,7 +192,7 @@ DEFINITION: dict[str, Any] = {
             # #12170: the guarded external call and its handlers, the success flag of a low-level call, OpenZeppelin's checked
             # transfer and cast libraries
             r"|\btry[ \t]+[A-Za-z_]|\bcatch\b(?=[ \t]*(?:\{|\(|[A-Z]\w{0,20}[ \t]*\())"
-            r"|\bif[ \t]*\([ \t]*!?[ \t]*(?:ok|success)\b"
+            r"|\bif[ \t]{0,8}\([ \t]{0,8}(?:![ \t]{0,8})?(?:ok|success)\b"
             r"|\.safe(?:Transfer(?:From|ETH)?|(?:Increase|Decrease)Allowance|Approve|Mint)[ \t]*\(|\bforceApprove[ \t]*\("
             r"|\bSafeCast\.to[UI]\w{1,12}[ \t]*\(|\.to(?:Ui|I)nt\d{1,3}[ \t]*\([ \t]*\)"
         ),
@@ -200,7 +200,7 @@ DEFINITION: dict[str, Any] = {
         "safety_bypasses": re.compile(
             r"\b(unchecked|assembly|delegatecall)\b"
             # #12170: OpenZeppelin's bounds-check skip, and a handler that swallows the failure
-            r"|\.unsafe(?:Access|MemoryAccess|SetLength)[ \t]*\(|\bcatch[ \t]*(?:\w{0,20}[ \t]*\([^()\n]{0,80}\)[ \t]*)?\{\s*\}"
+            r"|\.unsafe(?:Access|MemoryAccess|SetLength)[ \t]*\(|\bcatch[ \t]{0,8}(?:\w{0,20}[ \t]{0,8}\([^()\n]{0,80}\)[ \t]{0,8})?\{\s{0,200}\}"
         ),
         # 8. danger: High-Risk Execution. Contract destruction and absolute value termination.
         # #2878 contract C1c: delegatecall runs foreign code in this contract's storage.

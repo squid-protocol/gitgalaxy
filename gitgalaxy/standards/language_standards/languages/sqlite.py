@@ -374,8 +374,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: ABORT/RAISE/EXIT/QUIT, .exit/.quit)
         "panics_and_aborts": re.compile(
-            # #12170: `RAISE(IGNORE)` skips the row and raises nothing; `RAISE(ABORT, ..)` is one site, and `OR ABORT` a clause
-            r"\bRAISE\s*\(\s*(?:ABORT|FAIL|ROLLBACK)\b|^[ \t]*\.(?:exit|quit)\b",
+            # #12170: `RAISE(IGNORE)` skips the row and raises nothing; `RAISE(ABORT, ..)` is one site
+            r"\bRAISE\s*\(\s*(?:ABORT|FAIL|ROLLBACK)\b|\bOR\s+(?:ABORT|FAIL|ROLLBACK)\b|^[ \t]*\.(?:exit|quit)\b",
             re.I | re.M,
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)

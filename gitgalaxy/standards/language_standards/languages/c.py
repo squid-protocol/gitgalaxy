@@ -716,6 +716,9 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             # #10698: `select`/`poll` only as a call, never a struct field (`events.poll`) or a property name (`select-gpios`).
             r"\b(?:epoll_wait|epoll_ctl|kqueue|kevent|libev|libuv)\b|(?<![.>\w-])(?:select|poll|pselect|ppoll)\s*\("
+            # #12170: a signal emitted, and a broker client built or published to
+            r"|(?<![\w\n])(?:g_signal_emit(?:v|_by_name|_valist)?|rd_kafka_(?:new|producev?)|mosquitto_(?:new|publish(?:_v5)?)"
+            r"|amqp_(?:new_connection|basic_publish))[ \t]*\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(

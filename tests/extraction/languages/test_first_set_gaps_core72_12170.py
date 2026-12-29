@@ -205,7 +205,18 @@ SHORT_CIRCUIT = [
     ("ruby", "rows = first.or(second)", 0),
 ]
 
+EVENTS = [
+    ("c", 'g_signal_emit_by_name(list, "changed");', 1),
+    ("c", "mosquitto_publish(mosq, NULL, topic, n, p, 0, false);", 1),
+    ("c", "GType t = signal_type(list);", 0),
+    ("swift", "countSubject.send(3)", 1),
+    ("swift", "let s = DispatchSource.makeWriteSource(fileDescriptor: fd)", 1),
+    ("swift", "socket.send(data)", 0),
+    ("swift", "database.connect()", 0),
+]
+
 CASES = {
+    "events": EVENTS,
     "pointers": POINTERS,
     "short_circuit": SHORT_CIRCUIT,
     "debug_prints": DEBUG_PRINTS,

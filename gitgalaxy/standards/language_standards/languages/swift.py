@@ -536,6 +536,10 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             r"\b(?:NotificationCenter|Combine|Publisher|Subscriber|CurrentValueSubject|PassthroughSubject|AnyCancellable|ObservableObject|Observation)\b"
             r"|\.sink|\.assign|@Published"
+            # #12170: the other notification channels, a send into a Combine subject, a connected publisher, an MQTT client;
+            # waiting for a descriptor to be ready is events' (ruling 2026-12-26)
+            r"|\b(?:DistributedNotificationCenter|NotificationQueue)\b|[sS]ubject\??\.send\(|[pP]ublisher\??\.connect\(\)"
+            r"|\bDispatchSource\.make(?:Read|Write)Source\(|\bCocoaMQTT5?\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         # BUG FIX: `@Environment`/`@EnvironmentObject`/`@Inject`/

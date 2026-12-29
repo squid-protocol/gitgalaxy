@@ -337,12 +337,16 @@ def test_the_abnormal_disposition_reaches_the_forged_dd(forged):
     assert "onAbend" not in forge.BatchForge._dds(forged["ABNJOB"].steps[1])  # FOUT codes none
 
 
-def test_a_restart_job_is_refused_by_name(forged):
+def test_a_step_restart_is_taken_and_a_checkpoint_restart_with_a_gdg_is_refused(forged):
+    """Step restart names generations by their present numbers (JCL Reference p. 431), as the forged job does from the
+    catalog it finds; a checkpoint restart keeps the numbers of the run that made them (p. 432), which it cannot."""
     restarts = {sc["job"] for sc in DOC["scenarios"] if sc.get("restart")}
     assert restarts == {"RSTEP", "RSTEPN", "RSTAR", "RCHK", "RCHKEP"}
-    for job in restarts:
+    for job in ("RSTEP", "RSTEPN", "RSTAR"):
+        assert not any("RESTART=" in (st.job_refused or "") for st in forged[job].steps), job
+    assert [st.jcl for st in forged["RSTEP"].steps][0] == "STEP3"
+    for job in ("RCHK", "RCHKEP"):
         assert all("RESTART=" in (st.job_refused or "") for st in forged[job].steps), job
-    assert not any("RESTART=" in (st.job_refused or "") for st in forged["ABNJOB"].steps)
 
 
 def test_a_gdgbias_step_job_is_refused_by_name(forged):

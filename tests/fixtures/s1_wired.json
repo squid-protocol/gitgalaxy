@@ -344,19 +344,17 @@
         "jobs": 17,
         "not_measured": 0,
         "tested": 17,
-        "no_hole": 11,
+        "no_hole": 13,
         "holes_by_kind": {
-          "application": 1,
           "build": 3,
-          "utility": 2
+          "utility": 1
         },
-        "flow_matches": 15,
+        "flow_matches": 17,
         "flow": {
           "modelled_tests": 2,
-          "modelled_no_tests": 13,
-          "refused": 2
+          "modelled_no_tests": 15
         },
-        "wired_both": 11
+        "wired_both": 13
       },
       "census_jobs": [
         "BDLDADD",
@@ -379,6 +377,7 @@
       ],
       "wired_jobs": [
         "BDLDADD",
+        "BDLDCHK",
         "BDLDCKJ",
         "BDLDGDG",
         "BDLDINC",
@@ -386,12 +385,14 @@
         "BDLDOUT",
         "BDLDOVR",
         "BDLDPRCJ",
+        "BDLDRST",
         "BDLDSET",
         "BDLDSYS",
         "BDLDUTIL"
       ],
       "wired_keys": [
         "estate/apps/BDLD/jcl/BDLDADD.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDCHK.jcl#0",
         "estate/apps/BDLD/jcl/BDLDCKJ.jcl#0",
         "estate/apps/BDLD/jcl/BDLDGDG.jcl#0",
         "estate/apps/BDLD/jcl/BDLDINC.jcl#0",
@@ -399,6 +400,7 @@
         "estate/apps/BDLD/jcl/BDLDOUT.jcl#0",
         "estate/apps/BDLD/jcl/BDLDOVR.jcl#0",
         "estate/apps/BDLD/jcl/BDLDPRCJ.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDRST.jcl#0",
         "estate/apps/BDLD/jcl/BDLDSET.jcl#0",
         "estate/apps/BDLD/jcl/BDLDSYS.jcl#0",
         "estate/apps/BDLD/jcl/BDLDUTIL.jcl#0"

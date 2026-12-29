@@ -852,6 +852,7 @@ class EngineJobFlow:
     disp_abnormal: str | None = None  # #4891: DISP's abnormal-end disposition, None when not coded
     gdgbias: str | None = None  # #4891: a JOB row's GDGBIAS=, as written
     restart: str | None = None  # #4891: a JOB row's RESTART= step, as written (no checkid)
+    restart_checkid: str | None = None  # #12139: a JOB row's RESTART=(step,checkid) checkid
     typrun: str | None = None  # #10065: a JOB row's TYPRUN=, upper-cased
     rd: str | None = None  # #4891: an EXEC row's RD=, as written
     chkpt: str | None = None  # #4891: a DD row's CHKPT=, upper-cased
@@ -5285,8 +5286,11 @@ class GalaxyIR:
                     job_key = {**job_key, "gdgbias": job.gdgbias}
                 if job.typrun:  # #10065: presence-keyed; the forge refuses the job by name
                     job_key = {**job_key, "typrun": job.typrun}
-                if job.restart:  # #4891: presence-keyed; the forge refuses the job by name
+                if job.restart:  # #4891: presence-keyed; the forge starts the job there (#12139)
                     job_key = {**job_key, "restart": job.restart}
+                if job.restart_checkid:  # #12139: a deferred checkpoint restart, and whether SYSCHK is there for it
+                    syschk = any(r.kind == "DD" and r.dd_name == "SYSCHK" for r in rows)
+                    job_key = {**job_key, "restart_checkid": job.restart_checkid, "syschk": syschk}
                 steps = []
                 included = list(rows)  # #4891: the job's statements and those of the procedures it calls
                 for r in rows:
@@ -7991,7 +7995,11 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                 (  # #4891
                     "disp_abnormal, gdgbias" if _has_column(cur, "job_flow_data", "disp_abnormal") else "NULL, NULL"
                 )
-                + (", restart, rd" if _has_column(cur, "job_flow_data", "restart") else ", NULL, NULL")
+                + (
+                    ", restart, rd, restart_checkid"
+                    if _has_column(cur, "job_flow_data", "restart")
+                    else ", NULL, NULL, NULL"
+                )
                 + (", typrun" if _has_column(cur, "job_flow_data", "typrun") else ", NULL")
                 + (", chkpt" if _has_column(cur, "job_flow_data", "chkpt") else ", NULL")
             )
@@ -8054,8 +8062,9 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             gdgbias=row[30],
                             restart=row[31],
                             rd=row[32],
-                            typrun=row[33],
-                            chkpt=row[34],
+                            restart_checkid=row[33],
+                            typrun=row[34],
+                            chkpt=row[35],
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

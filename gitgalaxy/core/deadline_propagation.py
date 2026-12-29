@@ -15,6 +15,8 @@
 #                    `carried` to the boundary and `unknown` beyond it).
 #   - `dropped`    : accepted at the boundary (or depth d), then not passed
 #                    further while callees below wait/do IO unbounded.
+#   - `partial`    : used or passed on by a function that also calls something
+#                    that waits/does IO without it (#12431).
 #   - `absent`     : no deadline parameter at the entry point.
 #   - `re-created` : a fresh timeout/deadline is minted mid-chain, discarding
 #                    the caller's budget.
@@ -35,6 +37,7 @@ from typing import Any
 
 from gitgalaxy.core import agc_executive
 from gitgalaxy.core.call_resolver import CONFIDENT_RESOLUTIONS
+from gitgalaxy.core.clock_limits import find_clock_limits, reads_clock
 from gitgalaxy.core.graph_engine import GraphIndex, WorkBudget, WorkBudgetExceeded
 
 FunctionKey = tuple[str, str, int]  # (path, name, start_line)
@@ -109,6 +112,18 @@ _PURE_BUILTINS: frozenset[str] = frozenset(
         "nameof",
         "typeof",
         "clone",
+        # Printing a deadline does not pass it on (#12431).
+        "debug",
+        "info",
+        "warn",
+        "warning",
+        "error",
+        "Printf",
+        "Println",
+        "Debugf",
+        "Infof",
+        "Warnf",
+        "Noticef",
         "into",
         "from",
         "as_ref",
@@ -169,8 +184,8 @@ LANGUAGE_MATCHING_RULES: dict[str, dict[str, str]] = {
     },
     "java": {
         "java_deadline_type": (
-            "Parameter typed `Duration`, `Instant`, `Deadline`, `Context` (gRPC/Netty), "
-            "`CancellationToken`, or `Timeout`."
+            "Parameter typed `Deadline`, `Context` (gRPC/Netty), `CancellationToken`, or `Timeout`, or typed "
+            "`Duration` / `Instant` with a name that says it is a limit (#12431)."
         ),
         "java_deadline_param": (
             "Parameter named `timeout`, `deadline`, `ctx`, `cancelToken`, `cancellationToken`, "
@@ -215,7 +230,9 @@ LANGUAGE_MATCHING_RULES: dict[str, dict[str, str]] = {
         ),
     },
     "rust": {
-        "rust_deadline_type": "Parameter typed `Duration`, `Instant`, or `CancellationToken`.",
+        "rust_deadline_type": (
+            "Parameter typed `CancellationToken`, or typed `Duration` / `Instant` with a name that says it is a limit."
+        ),
         "rust_deadline_param": (
             "Parameter named `timeout`, `deadline`, `ctx`, `cancel_token`, `cancellation_token`, "
             "`*_timeout`, or `*_deadline`."
@@ -226,7 +243,10 @@ LANGUAGE_MATCHING_RULES: dict[str, dict[str, str]] = {
         ),
     },
     "kotlin": {
-        "kotlin_deadline_type": "Parameter typed `Duration`, `Instant`, `Deadline`, `Context`, or `CancellationToken`.",
+        "kotlin_deadline_type": (
+            "Parameter typed `Deadline`, `Context`, or `CancellationToken`, or typed `Duration` / `Instant` with a "
+            "name that says it is a limit."
+        ),
         "kotlin_deadline_param": (
             "Parameter named `timeout`, `timeoutMillis`, `deadline`, `ctx`, `*Timeout`, or `*Deadline`."
         ),
@@ -288,9 +308,13 @@ AMBIGUOUS_DISPATCH_CAVEAT = (
 )
 DROPPED_AT_DEPTH_1_CAVEAT = (
     "A status of 'dropped' at frontier_depth 1 (accepted at the boundary, not forwarded "
-    "to callees) is an architectural observation, not an error. Storing ctx/timeout on a "
-    "struct or request object instead of passing it down the parameter chain also appears "
-    "as a parameter-chain drop."
+    "to callees) is an architectural observation, not an error. Storing ctx/timeout on the "
+    "function's own object (`self.timeout = timeout`) instead of passing it down the parameter "
+    "chain also appears as a parameter-chain drop."
+)
+UNSUPPORTED_LANGUAGE_CAVEAT = (
+    "Functions in 'unsupported_languages' were not analysed. They are not entry points here, "
+    "and nothing is known about their deadlines."
 )
 
 # ------------------------------------------------------------------------------
@@ -325,6 +349,16 @@ _EXACT_DEADLINE_NAMES: frozenset[str] = frozenset(
 )
 _SIGNAL_NAMES: frozenset[str] = frozenset({"signal", "abortsignal", "abort_signal"})
 _DEADLINE_SUFFIXES: tuple[str, ...] = ("_timeout", "_deadline", "timeout", "deadline")
+
+# #12431: a duration or an instant is a deadline only when its name says so. A cache age, a header date or an
+# animation length has the same type.
+_WAIT_LIMIT_NAMES: frozenset[str] = frozenset(
+    {"until", "wait", "maxwait", "max_wait", "waittime", "wait_time", "budget", "timelimit", "time_limit", "expires_at"}
+)
+_LIMIT_WORD_RE = re.compile(r"time_?out|deadline", re.IGNORECASE)
+_PLAIN_TIME_TYPE_RE = re.compile(r"\b(?:Duration|Instant)\b")
+# `ctx` is a deadline only when its type, if written, is some kind of context or cancellation handle.
+_CTX_TYPE_RE = re.compile(r"context|ctx|cancel|deadline|timeout|scope|\bany\b|\bobject\b", re.IGNORECASE)
 
 # Go patterns
 _GO_CONTEXT_TYPE_RE = re.compile(r"\bcontext\.Context\b")
@@ -474,6 +508,28 @@ def _is_deadline_param_name(name: str, *, include_signal: bool = False) -> bool:
     if include_signal and low in _SIGNAL_NAMES:
         return True
     return any(low.endswith(suf) and len(low) > len(suf) for suf in _DEADLINE_SUFFIXES)
+
+
+def _time_type_is_deadline(name: str, typ: str, strong_type: re.Pattern[str], limits: bool) -> bool:
+    """Whether a parameter whose type matched *strong_type* is a deadline (#12431).
+
+    A cancellation or timeout type is one whatever it is called. `Duration` and `Instant` only say that the value
+    is a time, so its name has to say that it limits something, or the function's name does (*limits*):
+    `connectTimeout(duration: Duration)`.
+    """
+    if strong_type.search(_PLAIN_TIME_TYPE_RE.sub("", typ)):
+        return True
+    return (
+        limits
+        or _is_deadline_param_name(name)
+        or name.lower() in _WAIT_LIMIT_NAMES
+        or _LIMIT_WORD_RE.search(name) is not None
+    )
+
+
+def _is_foreign_ctx(name: str, typ: str) -> bool:
+    """`ctx: dict` and the like: the name of a context on a value that is typed as something else (#12431)."""
+    return name.lower() == "ctx" and bool(typ.strip()) and not _CTX_TYPE_RE.search(typ)
 
 
 def _split_top_level(text: str, sep: str = ",") -> list[str]:
@@ -640,6 +696,8 @@ def _parse_python_deadline_params(param_inner: str) -> tuple[bool, list[str], st
         if not _IDENT_EXACT_RE.match(name) or name in ("self", "cls"):
             continue
 
+        if _is_foreign_ctx(name, type_ann):
+            continue
         if _is_deadline_param_name(name):
             accepts = True
             if rule_used is None:
@@ -656,7 +714,7 @@ def _parse_python_deadline_params(param_inner: str) -> tuple[bool, list[str], st
     return accepts, matched_names, rule_used
 
 
-def _parse_java_deadline_params(param_inner: str) -> tuple[bool, list[str], str | None]:
+def _parse_java_deadline_params(param_inner: str, limits: bool = False) -> tuple[bool, list[str], str | None]:
     """Recognise deadline-bearing parameters in a Java parameter list."""
     if not param_inner.strip():
         return False, [], None
@@ -677,7 +735,9 @@ def _parse_java_deadline_params(param_inner: str) -> tuple[bool, list[str], str 
         typ = " ".join(tokens[:-1])
         if not _IDENT_EXACT_RE.match(name):
             continue
-        if _JAVA_DEADLINE_TYPE_RE.search(typ):
+        if _is_foreign_ctx(name, typ):
+            continue
+        if _JAVA_DEADLINE_TYPE_RE.search(typ) and _time_type_is_deadline(name, typ, _JAVA_DEADLINE_TYPE_RE, limits):
             accepts = True
             if rule_used is None:
                 rule_used = "java_deadline_type"
@@ -719,6 +779,8 @@ def _parse_csharp_deadline_params(param_inner: str) -> tuple[bool, list[str], st
         name = tokens[-1].lstrip("@")
         typ = " ".join(tokens[:-1])
         if not _IDENT_EXACT_RE.match(name):
+            continue
+        if _is_foreign_ctx(name, typ):
             continue
         if _CS_CANCEL_TOKEN_TYPE_RE.search(typ):
             accepts = True
@@ -802,6 +864,8 @@ def _parse_js_ts_deadline_params(param_inner: str, is_ts: bool) -> tuple[bool, l
         if not _IDENT_EXACT_RE.match(name) or name == "this":
             continue
 
+        if _is_foreign_ctx(name, type_ann):
+            continue
         if (type_ann and _JS_ABORT_SIGNAL_TYPE_RE.search(type_ann)) or name.lower() in _SIGNAL_NAMES:
             accepts = True
             if rule_used is None:
@@ -818,7 +882,7 @@ def _parse_js_ts_deadline_params(param_inner: str, is_ts: bool) -> tuple[bool, l
     return accepts, matched_names, rule_used
 
 
-def _parse_rust_deadline_params(param_inner: str) -> tuple[bool, list[str], str | None]:
+def _parse_rust_deadline_params(param_inner: str, limits: bool = False) -> tuple[bool, list[str], str | None]:
     """Recognise deadline-bearing parameters in a Rust parameter list."""
     if not param_inner.strip():
         return False, [], None
@@ -842,7 +906,9 @@ def _parse_rust_deadline_params(param_inner: str) -> tuple[bool, list[str], str 
         if not _IDENT_EXACT_RE.match(name) or name == "_":
             continue
 
-        if _RUST_DEADLINE_TYPE_RE.search(typ):
+        if _is_foreign_ctx(name, typ):
+            continue
+        if _RUST_DEADLINE_TYPE_RE.search(typ) and _time_type_is_deadline(name, typ, _RUST_DEADLINE_TYPE_RE, limits):
             accepts = True
             if rule_used is None:
                 rule_used = "rust_deadline_type"
@@ -858,7 +924,7 @@ def _parse_rust_deadline_params(param_inner: str) -> tuple[bool, list[str], str 
     return accepts, matched_names, rule_used
 
 
-def _parse_kotlin_deadline_params(param_inner: str) -> tuple[bool, list[str], str | None]:
+def _parse_kotlin_deadline_params(param_inner: str, limits: bool = False) -> tuple[bool, list[str], str | None]:
     """Recognise deadline-bearing parameters in a Kotlin parameter list."""
     if not param_inner.strip():
         return False, [], None
@@ -887,7 +953,9 @@ def _parse_kotlin_deadline_params(param_inner: str) -> tuple[bool, list[str], st
         if not _IDENT_EXACT_RE.match(name):
             continue
 
-        if _JAVA_DEADLINE_TYPE_RE.search(typ):
+        if _is_foreign_ctx(name, typ):
+            continue
+        if _JAVA_DEADLINE_TYPE_RE.search(typ) and _time_type_is_deadline(name, typ, _JAVA_DEADLINE_TYPE_RE, limits):
             accepts = True
             if rule_used is None:
                 rule_used = "kotlin_deadline_type"
@@ -1011,20 +1079,22 @@ def _analyze_agc_deadline(func_code: str, calls_out: list[str]) -> dict[str, Any
 
 
 def _parse_deadline_params(norm_lang: str, param_inner: str, func_code: str = "") -> tuple[bool, list[str], str | None]:
+    header = func_code[: func_code.find(param_inner)] if param_inner else ""
+    limits = _LIMIT_WORD_RE.search(header.rsplit("\n", 1)[-1]) is not None
     if norm_lang == "go":
         return _parse_go_deadline_params(param_inner)
     if norm_lang == "python":
         return _parse_python_deadline_params(param_inner)
     if norm_lang == "java":
-        return _parse_java_deadline_params(param_inner)
+        return _parse_java_deadline_params(param_inner, limits)
     if norm_lang == "csharp":
         return _parse_csharp_deadline_params(param_inner)
     if norm_lang in ("javascript", "typescript"):
         return _parse_js_ts_deadline_params(param_inner, is_ts=(norm_lang == "typescript"))
     if norm_lang == "rust":
-        return _parse_rust_deadline_params(param_inner)
+        return _parse_rust_deadline_params(param_inner, limits)
     if norm_lang == "kotlin":
-        return _parse_kotlin_deadline_params(param_inner)
+        return _parse_kotlin_deadline_params(param_inner, limits)
     if norm_lang == "cobol":
         return _parse_cobol_deadline_params(func_code)
     if norm_lang == "pli":
@@ -1063,6 +1133,130 @@ def _scan_call_args_for_callees(
     return result
 
 
+_CLOCK_DIALECT = {
+    "go": "go",
+    "python": "python",
+    "java": "java",
+    "csharp": "csharp",
+    "javascript": "javascript",
+    "typescript": "javascript",
+    "rust": "rust",
+}
+# `conn.SetWriteDeadline(...)`, `sock.settimeout(...)`, `builder.connectTimeout(...)`.
+_LIMIT_SETTER_RE = re.compile(
+    r"(?:\b([A-Za-z_]\w{0,60}))?\.[ \t]{0,8}"
+    r"(?:[Ss]et\w{0,30}?_?|with_?|or|connect_?|read_?|write_?|call_?|request_?)?"
+    r"(?:[Tt]ime_?[Oo]ut|[Dd]eadline)(?:s|After|Millis|Ms)?[ \t]{0,8}\("
+)
+# An object built from its arguments, by the way each language writes it. The name it is bound to is group 1.
+_BIND = r"\b([A-Za-z_]\w{0,60})(?:,[ \t]{0,8}[A-Za-z_]\w{0,60})?[ \t]{0,8}(?::[ \t]{0,8}[A-Za-z_][\w.]{0,60}[ \t]{0,8})?:?=[ \t]{0,8}"
+_NEW_OBJECT_RE = re.compile(_BIND + r"new\b[ \t]{0,8}[\w.]{0,80}(?:<[^<>\n]{0,60}>)?[ \t]{0,8}\(")
+_CAPITAL_CALL_RE = re.compile(_BIND + r"(?:[a-z_]\w{0,40}\.){0,3}[A-Z]\w{0,60}\(")
+_GO_OBJECT_RE = re.compile(_BIND + r"(?:&?(?:[a-z]\w{0,40}\.)?[A-Za-z]\w{0,60}\{|(?:[a-z]\w{0,40}\.)?[Nn]ew\w{0,60}\()")
+_RUST_OBJECT_RE = re.compile(_BIND + r"[A-Z]\w{0,60}(?:::(?:new|with_\w{1,40})\(|[ \t]{0,8}\{)")
+_BUILDS_OBJECT: dict[str, re.Pattern[str]] = {
+    "java": _NEW_OBJECT_RE,
+    "csharp": _NEW_OBJECT_RE,
+    "javascript": _NEW_OBJECT_RE,
+    "typescript": _NEW_OBJECT_RE,
+    "python": _CAPITAL_CALL_RE,
+    "kotlin": _CAPITAL_CALL_RE,
+    "go": _GO_OBJECT_RE,
+    "rust": _RUST_OBJECT_RE,
+}
+# Calls that turn a deadline into another form of the same deadline.
+_VALUE_CALLS = frozenset(
+    {"min", "max", "int", "float", "str", "abs", "round", "ceil", "time", "monotonic", "perf_counter", "now", "dict"}
+    | {"timedelta", "total_seconds", "Timeout", "ClientTimeout"}
+)
+_CALL_NAME_RE = re.compile(r"\b([A-Za-z_][\w.]{0,80})[ \t]{0,8}\(")
+_RECEIVER_RE = re.compile(r"\b([A-Za-z_]\w{0,60})[ \t]{0,8}\.[ \t]{0,8}$")
+_CLOCK_ASSIGN_RE = re.compile(r"\b([A-Za-z_]\w{0,60})[ \t]{0,8}:?=(?!=)[ \t]{0,8}([^\n;]{1,160})")
+
+
+def _is_deadline_value(name: str, rhs: str) -> bool:
+    """Whether a Python name assigned from an expression that uses the deadline still holds a deadline (#12431).
+
+    `end = time.monotonic() + timeout` does. `reply = client.get(url, timeout=timeout)` holds a reply, so passing
+    `reply` on passes no deadline.
+    """
+    if _is_deadline_param_name(name) or _LIMIT_WORD_RE.search(name):
+        return True
+    return all(call.rsplit(".", 1)[-1] in _VALUE_CALLS for call in _CALL_NAME_RE.findall(rhs))
+
+
+def _find_local_use(norm_lang: str, body: str, derived: set[str]) -> tuple[bool, set[str]]:
+    """How a function puts its deadline to use itself (#12431): `(applied, holders)`.
+
+    *applied* is true when the deadline is set on something (`pw.SetWriteDeadline(...)`) or enforced against the
+    clock. *holders* are the local names that carry it from then on: the object it was set on, and an object built
+    with it (`new Session(host, port, timeout)`).
+    """
+    applied = False
+    holders: set[str] = set()
+    if not derived or not body:
+        return applied, holders
+    for m in _LIMIT_SETTER_RE.finditer(body):
+        bal = _extract_balanced_parens(body, m.end() - 1)
+        if bal is not None and set(_IDENT_RE.findall(bal[0])) & derived:
+            applied = True
+            if m.group(1) and m.group(1) not in ("self", "this", "super"):
+                holders.add(m.group(1))
+    builds = _BUILDS_OBJECT.get(norm_lang)
+    for m in builds.finditer(body) if builds else ():
+        inner = _extract_balanced_group(body, m.end() - 1)
+        if inner is not None and set(_IDENT_RE.findall(inner)) & derived:
+            holders.add(m.group(1))
+    dialect = _CLOCK_DIALECT.get(norm_lang)
+    if dialect and reads_clock(body, dialect):
+        limits = set(derived)
+        for m in _CLOCK_ASSIGN_RE.finditer(body):
+            if reads_clock(m.group(2), dialect) and set(_IDENT_RE.findall(m.group(2))) & limits:
+                limits.add(m.group(1))
+        if any(set(_IDENT_RE.findall(body[lim.start : lim.end])) & limits for lim in find_clock_limits(body, dialect)):
+            applied = True
+    return applied, holders - derived
+
+
+def _extract_balanced_group(text: str, open_idx: int) -> str | None:
+    """The text inside the `( ... )` or `{ ... }` that opens at *open_idx*, or None when it does not close in range."""
+    opener = text[open_idx]
+    closer = ")" if opener == "(" else "}"
+    depth = 0
+    for i in range(open_idx, min(len(text), open_idx + _MAX_CALL_ARG_SCAN)):
+        if text[i] == opener:
+            depth += 1
+        elif text[i] == closer:
+            depth -= 1
+            if depth == 0:
+                return text[open_idx + 1 : i]
+    return None
+
+
+def _calls_through(body: str, calls_out_set: set[str], holders: set[str]) -> set[str]:
+    """Callees that every call reaches through a holder: as its receiver (`session.one()`) or an argument (`f(pw)`)."""
+    if not holders:
+        return set()
+    via: set[str] = set()
+    without: set[str] = set()
+    for m in _IDENT_RE.finditer(body):
+        name = m.group(0)
+        if name not in calls_out_set:
+            continue
+        pos = m.end()
+        while pos < len(body) and body[pos] in " \t":
+            pos += 1
+        if pos >= len(body) or body[pos] != "(":
+            continue
+        receiver = _RECEIVER_RE.search(body, max(0, m.start() - 64), m.start())
+        bal = _extract_balanced_parens(body, pos)
+        if (receiver and receiver.group(1) in holders) or (bal and set(_IDENT_RE.findall(bal[0])) & holders):
+            via.add(name)
+        else:
+            without.add(name)
+    return via - without
+
+
 def analyze_function_deadline(
     lang_id: str,
     func_code: str,
@@ -1080,6 +1274,8 @@ def analyze_function_deadline(
       - ``recreated_callees``: sorted list[str]
       - ``background_callees``: sorted list[str] (sentinel drops: Background/TODO/None/ROOT)
       - ``mints_fresh_deadline``: bool
+      - ``applies_deadline``: bool, set on something here or enforced against the clock (#12431)
+      - ``covered_callees``: sorted list[str], reached only through an object that carries the deadline
     """
     norm_lang = SUPPORTED_LANG_MAP.get((lang_id or "").lower())
     if norm_lang is None:
@@ -1123,7 +1319,11 @@ def analyze_function_deadline(
             for am in _PY_SIMPLE_ASSIGN_RE.finditer(body):
                 lhs = am.group(1)
                 rhs = am.group(2)
-                if lhs not in derived_vars and (set(_IDENT_RE.findall(rhs)) & derived_vars):
+                if (
+                    lhs not in derived_vars
+                    and (set(_IDENT_RE.findall(rhs)) & derived_vars)
+                    and _is_deadline_value(lhs, rhs)
+                ):
                     derived_vars.add(lhs)
         for tm in _PY_ASYNC_TIMEOUT_RE.finditer(body):
             arg_expr = tm.group(1).strip()
@@ -1308,6 +1508,8 @@ def analyze_function_deadline(
                 if derived_up and (tokens_up & derived_up):
                     forwarded_callees.add(callee)
 
+    applied, holders = _find_local_use(norm_lang, body, derived_vars)
+
     return {
         "language": norm_lang,
         "accepts_deadline": accepts,
@@ -1317,6 +1519,8 @@ def analyze_function_deadline(
         "recreated_callees": sorted(recreated_callees),
         "background_callees": sorted(background_callees),
         "mints_fresh_deadline": mints_fresh,
+        "applies_deadline": applied,
+        "covered_callees": sorted(_calls_through(body, calls_out_set, holders)),
     }
 
 
@@ -1362,12 +1566,13 @@ def _func_ref(meta: FunctionKey) -> dict[str, Any]:
     return {"path": path, "name": name, "start_line": line}
 
 
-def _empty_summary() -> dict[str, Any]:
+def _empty_summary(parsed_files: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "counts": {
             "entry_points_total": 0,
             "carried": 0,
             "dropped": 0,
+            "partial": 0,
             "absent": 0,
             "re-created": 0,
             "absent_io_exposed": 0,
@@ -1376,14 +1581,36 @@ def _empty_summary() -> dict[str, Any]:
             "work_budget_exhausted": False,
         },
         "by_language": {},
+        "unsupported_languages": _unsupported_languages(parsed_files),
         "frontier_depth_histogram": {},
         "entry_points": [],
         "matching_rules": LANGUAGE_MATCHING_RULES,
-        "caveats": [EXTERNAL_BOUNDARY_CAVEAT, AMBIGUOUS_DISPATCH_CAVEAT, DROPPED_AT_DEPTH_1_CAVEAT],
+        "caveats": [
+            EXTERNAL_BOUNDARY_CAVEAT,
+            AMBIGUOUS_DISPATCH_CAVEAT,
+            DROPPED_AT_DEPTH_1_CAVEAT,
+            UNSUPPORTED_LANGUAGE_CAVEAT,
+        ],
     }
 
 
 _SUPPORTED_CANONICAL_LANGS: frozenset[str] = frozenset(SUPPORTED_LANG_MAP.values())
+
+
+_NOT_PROGRAMS = frozenset({"css", "html", "json", "markdown", "xml", "yaml"})
+
+
+def _unsupported_languages(parsed_files: list[dict[str, Any]]) -> dict[str, int]:
+    """Functions per language that this analysis cannot read, so that zero entry points is not taken for a result."""
+    out: dict[str, int] = {}
+    for f in parsed_files or ():
+        lang = str(f.get("lang_id") or "").lower()
+        if not lang or lang in SUPPORTED_LANG_MAP or lang in _NOT_PROGRAMS or _is_test_path(str(f.get("path") or "")):
+            continue
+        n = sum(1 for fn in f.get("functions") or () if isinstance(fn, dict) and not fn.get("is_synthetic_slice"))
+        if n:
+            out[lang] = out.get(lang, 0) + n
+    return dict(sorted(out.items()))
 
 
 def compute_deadline_propagation(
@@ -1439,7 +1666,7 @@ def compute_deadline_propagation(
 
     n = len(nodes)
     if n == 0:
-        return {}, _empty_summary()
+        return {}, _empty_summary(parsed_files)
 
     node_id_map: dict[str, int] = {nd: i for i, nd in enumerate(nodes)}
 
@@ -1515,7 +1742,7 @@ def compute_deadline_propagation(
             entry_ids.append(v)
 
     if not entry_ids:
-        return {}, _empty_summary()
+        return {}, _empty_summary(parsed_files)
 
     budget = WorkBudget(work_budget)
     budget_exhausted = False
@@ -1525,6 +1752,7 @@ def compute_deadline_propagation(
         "entry_points_total": 0,
         "carried": 0,
         "dropped": 0,
+        "partial": 0,
         "absent": 0,
         "re-created": 0,
         "absent_io_exposed": 0,
@@ -1543,6 +1771,7 @@ def compute_deadline_propagation(
                 "entry_points_total": 0,
                 "carried": 0,
                 "dropped": 0,
+                "partial": 0,
                 "absent": 0,
                 "re-created": 0,
                 "absent_io_exposed": 0,
@@ -1573,6 +1802,8 @@ def compute_deadline_propagation(
             dropped_events: list[tuple[int, FunctionKey, str]] = []
             ext_fwd_all: set[str] = set()
             saw_ambiguous = False
+            saw_untraced = False
+            partial_events: list[tuple[int, FunctionKey, str]] = []
 
             visited: set[int] = {ep}
             bfs: deque[tuple[int, int]] = deque([(ep, 0)])
@@ -1604,6 +1835,11 @@ def compute_deadline_propagation(
                     if mints_fresh and not rec:
                         recreated_events.append((d + 1, node_meta[u], "<fresh_timeout>"))
 
+                    # #12431: the deadline takes effect in u when u sets or enforces it, hands it to an object, or
+                    # passes it to any call. A callee left without it is then a gap in the cover, not a drop.
+                    covered_callees = set(u_info.get("covered_callees") or ())
+                    u_effective = bool(u_info.get("applies_deadline") or covered_callees or (fwd - _PURE_BUILTINS))
+
                     forwarded_any_internal = False
                     u_dropped_any = False
 
@@ -1628,8 +1864,18 @@ def compute_deadline_propagation(
                             if v not in visited:
                                 visited.add(v)
                                 bfs.append((v, d + 1))
+                        elif (v_forwarded or callees_uv & covered_callees) and not (callees_uv & bg_callees):
+                            # Handed over under a name this analysis does not read as a deadline, or inside an
+                            # object. It is not dropped here, and what the callee does with it is not known.
+                            saw_untraced = True
+                            if d + 1 > max_carried_depth:
+                                max_carried_depth = d + 1
                         elif reaches_io_or_wait[v] or v_accepts or (callees_uv & bg_callees):
-                            dropped_events.append((d + 1, node_meta[u], callee_label))
+                            gap = (d + 1, node_meta[u], callee_label)
+                            if u_effective and not (callees_uv & bg_callees):
+                                partial_events.append(gap)
+                            else:
+                                dropped_events.append(gap)
                             u_dropped_any = True
 
                     if (
@@ -1638,6 +1884,7 @@ def compute_deadline_propagation(
                         and not u_dropped_any
                         and not u_ext_rec
                         and not mints_fresh
+                        and not u_effective
                         and has_io_or_wait[u]
                     ):
                         ext_label = min(u_ext) if u_ext else node_meta[u][1]
@@ -1660,6 +1907,13 @@ def compute_deadline_propagation(
                 frontier_depth = depth
                 dies_at = {**_func_ref(meta_u), "callee": callee_lbl}
                 boundary_status = "dropped"
+            elif partial_events:
+                partial_events.sort(key=lambda item: (item[0], item[1], item[2]))
+                depth, meta_u, callee_lbl = partial_events[0]
+                status = "partial"
+                frontier_depth = depth
+                dies_at = {**_func_ref(meta_u), "callee": callee_lbl}
+                boundary_status = "partial"
             else:
                 status = "carried"
                 frontier_depth = max_carried_depth
@@ -1668,6 +1922,8 @@ def compute_deadline_propagation(
                     boundary_status = "unknown_beyond_external"
                 elif saw_ambiguous:
                     boundary_status = "unknown_ambiguous"
+                elif saw_untraced:
+                    boundary_status = "unknown_in_callee"
                 else:
                     boundary_status = "complete"
 
@@ -1718,11 +1974,11 @@ def compute_deadline_propagation(
 
     counts["work_budget_exhausted"] = budget_exhausted
 
-    _status_rank = {"re-created": 0, "dropped": 1, "carried": 2, "absent": 3}
+    _status_rank = {"re-created": 0, "dropped": 1, "partial": 2, "carried": 3, "absent": 4}
     entry_records.sort(
         key=lambda r: (
             _status_rank.get(r["status"], 4),
-            r["frontier_depth"] if r["status"] in ("re-created", "dropped") else -r["frontier_depth"],
+            r["frontier_depth"] if r["status"] in ("re-created", "dropped", "partial") else -r["frontier_depth"],
             r["path"],
             r["start_line"],
             r["name"],
@@ -1734,10 +1990,16 @@ def compute_deadline_propagation(
     repo_summary: dict[str, Any] = {
         "counts": counts,
         "by_language": dict(sorted(by_language.items())),
+        "unsupported_languages": _unsupported_languages(parsed_files),
         "frontier_depth_histogram": sorted_hist,
         "entry_points": entry_records[:TOP_K],
         "matching_rules": LANGUAGE_MATCHING_RULES,
-        "caveats": [EXTERNAL_BOUNDARY_CAVEAT, AMBIGUOUS_DISPATCH_CAVEAT, DROPPED_AT_DEPTH_1_CAVEAT],
+        "caveats": [
+            EXTERNAL_BOUNDARY_CAVEAT,
+            AMBIGUOUS_DISPATCH_CAVEAT,
+            DROPPED_AT_DEPTH_1_CAVEAT,
+            UNSUPPORTED_LANGUAGE_CAVEAT,
+        ],
     }
     return per_func_results, repo_summary
 

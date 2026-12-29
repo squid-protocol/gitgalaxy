@@ -72,6 +72,10 @@ DEFINITION: dict[str, Any] = {
     # #9556: an SSI directive is an HTML comment, blanked before the code-stream rules run, so `macros` also
     # counts it on the raw text (the same directive list as the code-stream rule).
     "raw_directive_rules": {
+        # #12170: a linter's suppression comment (contract: "a lint or type-checker suppression").
+        "safety_bypasses": re.compile(
+            r"<!--[ \t]*(?P<hit>htmlhint\b[^>\n]{0,200}?:[ \t]*false|\[?html-validate-disable|eslint-disable)", re.I
+        ),
         "macros": re.compile(r"(?P<hit><!--#[ \t]*(?:include|exec|echo|config|if|else|endif)\b)", re.I),
     },
     "rules": {
@@ -142,15 +146,20 @@ DEFINITION: dict[str, Any] = {
         # `\b` between two non-word characters can never fire, so all
         # four never matched. Pulled out with no trailing `\b`
         # (self-delimiting on the closing quote).
+        # #12170: a bare `sandbox` is the strictest form; an `onerror=` handler is an installed failure handler. `sandbox` stays off prose.
         "safety": re.compile(
-            r"\b(?:required|readonly|disabled)\b|pattern=(?:\"[^\"]*\"|'[^']*')|sandbox=(?:\"[^\"]*\"|'[^']*')|rel=(?:\"noopener(?: noreferrer)?\"|'noopener(?: noreferrer)?')"
+            r"<iframe\b[^>]{0,1000}?[ \t\n\r\f]sandbox(?=[ \t\n\r\f/>])|\bonerror=(?:\"[^\"]*\"|'[^']*')|\b(?:required|readonly|disabled)\b|pattern=(?:\"[^\"]*\"|'[^']*')|sandbox=(?:\"[^\"]*\"|'[^']*')|rel=(?:\"noopener(?: noreferrer)?\"|'noopener(?: noreferrer)?')"
             r"|integrity=(?:\"[^\"]*\"|'[^']*')|<meta\s+http-equiv=(?:\"Content-Security-Policy\"|'Content-Security-Policy')",
             re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: unguarded target=_blank, javascript: links, inline eval)
         # Actively bypasses standard browser safety (e.g. target="_blank" without noopener).
+        # #12170: `novalidate` / `formnovalidate` switch the form checks off; a template value marked safe skips the auto-escape.
         "safety_bypasses": re.compile(
-            r"target=(?:\"_blank\"|'_blank')(?!\s+rel=(?:\"noopener\"|'noopener'))|href=(?:\"javascript:[^\"]*\"|'javascript:[^']*')|on[a-z]+=(?:\"[^\"]*(?:eval\(|document\.write\()|'[^']*(?:eval\(|document\.write\()')",
+            r"<form\b[^>]{0,1000}?[ \t\n\r\f]novalidate(?=[ \t\n\r\f/>=])"
+            r"|<(?:button|input)\b[^>]{0,1000}?[ \t\n\r\f]formnovalidate(?=[ \t\n\r\f/>=])"
+            r"|\{\{[^{}\n]{1,300}?\|[ \t]*safe[ \t]*(?=[|}-])|\{%-?[ \t]*autoescape[ \t]+(?:off|false)\b|\bv-html=|\[innerHTML\]="
+            r"|target=(?:\"_blank\"|'_blank')(?!\s+rel=(?:\"noopener\"|'noopener'))|href=(?:\"javascript:[^\"]*\"|'javascript:[^']*')|on[a-z]+=(?:\"[^\"]*(?:eval\(|document\.write\()|'[^']*(?:eval\(|document\.write\()')",
             re.I,
         ),
         # 8. danger (High-Risk Execution / System Calls)
@@ -209,7 +218,12 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 14. test (Testing & Assertions)
-        "test": re.compile(r"\bdata-(?:testid|cy|test|test-id|qa)[ \t]*=", re.I),
+        # #12170: a script tag that loads a test framework names it (contract: "the framework named as such").
+        "test": re.compile(
+            r"\bdata-(?:testid|cy|test|test-id|qa)[ \t]*="
+            r"|<script\b[^>]{0,300}?\bsrc=[\"']?[^\"'>\s]{0,300}?(?<![\w-])(?:qunit|mocha|jasmine|chai|sinon|jest)(?:[-.@][\w.-]{0,60})?\.js\b",
+            re.I,
+        ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         # Prioritization and asynchronous fetching logic.
@@ -337,8 +351,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # Ad-hoc debug statements in scripts.
+        # #12170: an inline handler's value is a string to the literal mask, so that arm opens at the attribute.
         "debug_prints": re.compile(
-            r"\b(?:document\.write|alert|confirm|prompt|console\.(?:log|error|warn|dir|trace|info))\s*\(",
+            r"\bon[a-z]{1,30}=[\"'][^\"'<>]{0,200}?\b(?:alert|confirm|prompt|console\.(?:log|error|warn|dir|trace|info))\s*\("
+            r"|\b(?:document\.write|alert|confirm|prompt|console\.(?:log|error|warn|dir|trace|info))\s*\(",
             re.I,
         ),
         # 40. explicit_casts (Explicit Type Casting)

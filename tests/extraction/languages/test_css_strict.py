@@ -323,22 +323,24 @@ def test_css_scientific_nested_call_regression():
     """
     Regression test for a real bug (Rule 11): `[^)]*` cannot represent even
     one level of nesting. Modern CSS math functions nest constantly
-    (`round(var(--x), 1px)`) -- confirmed the old pattern truncated at the
+    (`hypot(var(--x), 1px)`) -- confirmed the old pattern truncated at the
     first *inner* `)` instead of the true closing one.
 
     This covered `args` too until #2893 made css `args` a stated absence; the
-    `scientific` half is still live and keeps the pin.
+    `scientific` half is still live and keeps the pin. #12170: the example was
+    `round(...)` until the 2026-12-28 scientific ruling (utilities such as
+    `abs` and `round` are sites in no language).
     """
     old_sci = re.compile(
         r"\b(?:sin|cos|tan|asin|acos|atan|atan2|hypot|abs|sign|mod|rem|round|pow|sqrt|exp|log)\s*\([^)]*\)", re.I
     )
-    nested_sci = "round(var(--x), 1px)"
+    nested_sci = "hypot(var(--x), 1px)"
     old_sci_m = old_sci.search(nested_sci)
     assert old_sci_m and old_sci_m.group(0) != nested_sci, "sanity check: old pattern must reproduce the truncation"
 
     scientific = CSS_RULES["scientific"]
     m2 = scientific.search(nested_sci)
-    assert m2 and m2.group(0) == nested_sci, f"nested round(var(...)) truncated: {m2.group(0) if m2 else None!r}"
+    assert m2 and m2.group(0) == nested_sci, f"nested hypot(var(...)) truncated: {m2.group(0) if m2 else None!r}"
 
     # non-nested forms must still match cleanly
     assert scientific.search("sqrt(100px)").group(0) == "sqrt(100px)"

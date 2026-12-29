@@ -51,6 +51,31 @@ def test_a_deadline_set_on_a_pipe_covers_the_call_that_gets_the_pipe() -> None:
     assert _status("go", code, ["stream"], ("SetWriteDeadline",))[0] == "carried"
 
 
+@pytest.mark.parametrize(
+    ("lang", "code"),
+    [
+        ("rust", "async fn entry(timeout: Duration) {\n time::timeout(timeout, fetch()).await;\n}\n"),
+        ("typescript", "function entry(timeoutMs: number) {\n return raceTimeout(fetch(), timeoutMs);\n}\n"),
+        ("python", "async def entry(timeout):\n    async with asyncio.timeout(timeout):\n        await fetch()\n"),
+        ("kotlin", "suspend fun entry(timeout: Duration) {\n withTimeout(timeout) {\n  fetch()\n }\n}\n"),
+    ],
+)
+def test_a_call_wrapped_in_the_limit_is_covered(lang: str, code: str) -> None:
+    assert _status(lang, code, ["fetch"])[0] == "carried"
+
+
+def test_a_call_after_the_limited_block_is_a_gap() -> None:
+    code = "async def entry(timeout):\n    async with asyncio.timeout(timeout):\n        await a()\n    fetch()\n"
+    assert _status("python", code, ["a", "fetch"])[:2] == ("partial", "fetch")
+
+
+def test_watching_the_deadline_uses_it_but_reading_from_it_does_not() -> None:
+    watch = "func entry(ctx context.Context) {\n select {\n case <-ctx.Done():\n  return\n }\n}\n"
+    assert _status("go", watch, ["Done"])[0] == "carried"
+    read = 'func entry(ctx context.Context) {\n u := ctx.Value("user")\n fetch(u)\n}\n'
+    assert _status("go", read, ["fetch"])[:2] == ("dropped", "fetch")
+
+
 def test_io_beside_a_used_deadline_is_partial_and_named() -> None:
     code = (
         "func entry(deadline time.Duration) {\n checkMsgs()\n"

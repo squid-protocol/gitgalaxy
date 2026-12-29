@@ -100,6 +100,7 @@ def test_the_engines_own_limits_are_seen() -> None:
         "if (Date.now() - t > 5) {\n" * 2000,
         "x = " + "- " * 20000 + "time.time()\n",
     ],
+    ids=["open-parens", "many-clocks", "nested-ifs", "many-minus"],
 )
 def test_hostile_input_stays_cheap(hostile: str) -> None:
     for dialect in ("python", "javascript", "go"):

@@ -35,10 +35,12 @@ A function also uses its deadline, and does not drop it, when it:
 - **sets it on something**: `pw.SetWriteDeadline(...)`, `sock.settimeout(t)`, `builder.connectTimeout(t)`;
 - **builds it into an object**: `new Session(host, port, t)`, `Session(timeout=t)`, `http.NewRequest...(ctx)`,
   `Client::new(t)`;
+- **watches it**: `<-ctx.Done()`, `ct.ThrowIfCancellationRequested()`, `signal.aborted`;
+- **wraps work in it**: `wait_for(fetch(), t)`, `raceTimeout(read(), ms)`, `withTimeout(t) { ... }`;
 - **enforces it with its own clock**: `while time.monotonic() < end` (`gitgalaxy/core/clock_limits.py`);
 - **passes it to any other call**, resolved or not. Logging calls and pure built-ins do not count.
 
-Calls that go through the object it was set on or built into (`session.one()`, `client.Do(req)`) are covered. Any
+Calls that go through the object it was set on or built into (`session.one()`, `client.Do(req)`), and calls inside such a wrapper, are covered. Any
 other call that reaches IO/wait is a gap, and the entry point is `partial`. Passing an explicit "no deadline"
 (`context.Background()`, `CancellationToken.None`) is still `dropped`.
 

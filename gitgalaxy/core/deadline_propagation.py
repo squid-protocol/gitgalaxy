@@ -1148,6 +1148,15 @@ _LIMIT_SETTER_RE = re.compile(
     r"(?:[Ss]et\w{0,30}?_?|with_?|or|connect_?|read_?|write_?|call_?|request_?)?"
     r"(?:[Tt]ime_?[Oo]ut|[Dd]eadline)(?:s|After|Millis|Ms)?[ \t]{0,8}\("
 )
+# A function that watches its own deadline or cancellation handle: `<-ctx.Done()`, `ct.ThrowIfCancellationRequested()`.
+_HEEDS_RE = re.compile(
+    r"\b([A-Za-z_]\w{0,60})\??\.(?:Done|Err|done|cancelled|is_cancelled|aborted|throwIfAborted|addEventListener"
+    r"|[iI]sCancellationRequested|ThrowIfCancellationRequested|onCancellationRequested|WaitHandle|Register)\b"
+)
+# A call that puts a limit on the work given to it: `wait_for(fetch(), timeout)`, `raceTimeout(read(), ms)`.
+_LIMITING_CALL_RE = re.compile(
+    r"\b(?:\w{0,40}(?:[Tt]ime_?[Oo]ut|[Dd]eadline)\w{0,12}|wait_for|fail_after|move_on_after|WaitAsync)[ \t]{0,8}\("
+)
 # An object built from its arguments, by the way each language writes it. The name it is bound to is group 1.
 _BIND = r"\b([A-Za-z_]\w{0,60})(?:,[ \t]{0,8}[A-Za-z_]\w{0,60})?[ \t]{0,8}(?::[ \t]{0,8}[A-Za-z_][\w.]{0,60}[ \t]{0,8})?:?=[ \t]{0,8}"
 _NEW_OBJECT_RE = re.compile(_BIND + r"new\b[ \t]{0,8}[\w.]{0,80}(?:<[^<>\n]{0,60}>)?[ \t]{0,8}\(")
@@ -1196,6 +1205,8 @@ def _find_local_use(norm_lang: str, body: str, derived: set[str]) -> tuple[bool,
     holders: set[str] = set()
     if not derived or not body:
         return applied, holders
+    if any(m.group(1) in derived for m in _HEEDS_RE.finditer(body)):
+        applied = True
     for m in _LIMIT_SETTER_RE.finditer(body):
         bal = _extract_balanced_parens(body, m.end() - 1)
         if bal is not None and set(_IDENT_RE.findall(bal[0])) & derived:
@@ -1233,12 +1244,54 @@ def _extract_balanced_group(text: str, open_idx: int) -> str | None:
     return None
 
 
-def _calls_through(body: str, calls_out_set: set[str], holders: set[str]) -> set[str]:
-    """Callees that every call reaches through a holder: as its receiver (`session.one()`) or an argument (`f(pw)`)."""
-    if not holders:
-        return set()
-    via: set[str] = set()
+def _limited_spans(norm_lang: str, body: str, derived: set[str]) -> list[tuple[int, int]]:
+    """Text whose work runs under the deadline because a limiting call wraps it (`_LIMITING_CALL_RE`).
+
+    That is the call's arguments and, where the language has one, the block that belongs to it:
+    `withTimeout(t) { ... }` in Kotlin, `async with asyncio.timeout(t):` in Python.
+    """
+    spans: list[tuple[int, int]] = []
+    for m in _LIMITING_CALL_RE.finditer(body):
+        inner = _extract_balanced_group(body, m.end() - 1)
+        if inner is None or not set(_IDENT_RE.findall(inner)) & derived:
+            continue
+        end = m.end() + len(inner)
+        after = end + 1
+        while after < len(body) and body[after] in " \t":
+            after += 1
+        if norm_lang == "kotlin" and body[after : after + 1] == "{":
+            block = _extract_balanced_group(body, after)
+            end = after + len(block) if block is not None else end
+        elif norm_lang == "python" and body[after : after + 1] == ":":
+            line_start = body.rfind("\n", 0, m.start()) + 1
+            header = body[line_start : m.start()]
+            if header.lstrip().startswith(("with ", "async with ")):
+                indent = len(header) - len(header.lstrip())
+                end = after
+                for line in body[after:].splitlines(keepends=True)[1:]:
+                    if line.strip() and len(line) - len(line.lstrip()) <= indent:
+                        break
+                    end += len(line)
+        spans.append((m.end(), end))
+    return spans
+
+
+def _covered_calls(
+    norm_lang: str, body: str, calls_out_set: set[str], derived: set[str], holders: set[str]
+) -> tuple[set[str], bool]:
+    """The callees that every call reaches under the deadline, and whether an object or a wrapper put it there.
+
+    A call is covered when its receiver or an argument is a holder (`session.one()`, `f(pw)`), when a limiting call
+    wraps it, or when it is a call on the deadline itself (`ctx.Done()`), which alone does not use the deadline.
+    """
+    if not derived:
+        return set(), False
+    spans = _limited_spans(norm_lang, body, derived)
+    if not holders and not spans and "." not in body:
+        return set(), False
+    covered: set[str] = set()
     without: set[str] = set()
+    used = False
     for m in _IDENT_RE.finditer(body):
         name = m.group(0)
         if name not in calls_out_set:
@@ -1249,12 +1302,16 @@ def _calls_through(body: str, calls_out_set: set[str], holders: set[str]) -> set
         if pos >= len(body) or body[pos] != "(":
             continue
         receiver = _RECEIVER_RE.search(body, max(0, m.start() - 64), m.start())
-        bal = _extract_balanced_parens(body, pos)
-        if (receiver and receiver.group(1) in holders) or (bal and set(_IDENT_RE.findall(bal[0])) & holders):
-            via.add(name)
+        on = receiver.group(1) if receiver else ""
+        bal = _extract_balanced_parens(body, pos) if holders else None
+        through = on in holders or bool(bal and set(_IDENT_RE.findall(bal[0])) & holders)
+        through = through or any(a <= m.start() < b for a, b in spans)
+        used = used or through
+        if through or on in derived:
+            covered.add(name)
         else:
             without.add(name)
-    return via - without
+    return covered - without, used
 
 
 def analyze_function_deadline(
@@ -1274,8 +1331,8 @@ def analyze_function_deadline(
       - ``recreated_callees``: sorted list[str]
       - ``background_callees``: sorted list[str] (sentinel drops: Background/TODO/None/ROOT)
       - ``mints_fresh_deadline``: bool
-      - ``applies_deadline``: bool, set on something here or enforced against the clock (#12431)
-      - ``covered_callees``: sorted list[str], reached only through an object that carries the deadline
+      - ``applies_deadline``: bool, set on something, watched, enforced or built into an object here (#12431)
+      - ``covered_callees``: sorted list[str], callees that run under the deadline without being passed it
     """
     norm_lang = SUPPORTED_LANG_MAP.get((lang_id or "").lower())
     if norm_lang is None:
@@ -1509,6 +1566,7 @@ def analyze_function_deadline(
                     forwarded_callees.add(callee)
 
     applied, holders = _find_local_use(norm_lang, body, derived_vars)
+    covered, used_through = _covered_calls(norm_lang, body, calls_out_set, derived_vars, holders)
 
     return {
         "language": norm_lang,
@@ -1519,8 +1577,8 @@ def analyze_function_deadline(
         "recreated_callees": sorted(recreated_callees),
         "background_callees": sorted(background_callees),
         "mints_fresh_deadline": mints_fresh,
-        "applies_deadline": applied,
-        "covered_callees": sorted(_calls_through(body, calls_out_set, holders)),
+        "applies_deadline": applied or used_through,
+        "covered_callees": sorted(covered),
     }
 
 
@@ -1838,7 +1896,7 @@ def compute_deadline_propagation(
                     # #12431: the deadline takes effect in u when u sets or enforces it, hands it to an object, or
                     # passes it to any call. A callee left without it is then a gap in the cover, not a drop.
                     covered_callees = set(u_info.get("covered_callees") or ())
-                    u_effective = bool(u_info.get("applies_deadline") or covered_callees or (fwd - _PURE_BUILTINS))
+                    u_effective = bool(u_info.get("applies_deadline") or (fwd - _PURE_BUILTINS))
 
                     forwarded_any_internal = False
                     u_dropped_any = False

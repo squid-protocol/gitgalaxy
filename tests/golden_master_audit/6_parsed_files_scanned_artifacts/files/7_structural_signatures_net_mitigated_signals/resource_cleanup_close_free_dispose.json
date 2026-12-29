@@ -1205,7 +1205,7 @@
       "cpp/NVDA/braille.py": 3,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 2,
+      "cpp/NVDA/core.py": 3,
       "cpp/NVDA/ensureuv.ps1": 0,
       "cpp/NVDA/espeak.py": 0,
       "cpp/NVDA/inProcess.cpp": 7,
@@ -1348,7 +1348,7 @@
       "csharp/roslyn/LanguageParser.cs": 100,
       "csharp/roslyn/License.txt": 0,
       "csharp/roslyn/MethodCompiler.cs": 26,
-      "csharp/roslyn/Workspace.cs": 12
+      "csharp/roslyn/Workspace.cs": 13
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
@@ -1748,9 +1748,9 @@
       "go/core/mgc.go": 3,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 5,
-      "go/core/server.go": 33,
+      "go/core/server.go": 36,
       "go/core/syscall_linux.go": 1,
-      "go/core/value.go": 0
+      "go/core/value.go": 5
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 1
@@ -3836,7 +3836,7 @@
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/LICENSE.md": 0,
       "python/homeassistant_ble_integrations/aranet___init__.py": 0,
-      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 1,
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 2,
       "python/homeassistant_ble_integrations/utils.py": 1
     },
     "python/langchain_agents": {

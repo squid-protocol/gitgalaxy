@@ -14021,7 +14021,6 @@
       ],
       "powershell/core/ci.psm1": [
         "$PSScriptRoot\\wix\\wix.psm1",
-        "(Join-Path",
         "Pester",
         "__DIR__/WindowsCI.psm1"
       ],
@@ -14085,7 +14084,6 @@
         "__DIR__/common/tools.ps1"
       ],
       "powershell/roslyn/build.ps1": [
-        "(Join-Path",
         "__DIR__/build-utils-win.ps1",
         "__DIR__/build-utils.ps1"
       ],
@@ -14106,8 +14104,7 @@
         "$PSScriptRoot\\..\\tools.ps1"
       ],
       "powershell/roslyn/install-tool.ps1": [
-        "$PSScriptRoot\\..\\pipeline-logging-functions.ps1",
-        "-Name"
+        "$PSScriptRoot\\..\\pipeline-logging-functions.ps1"
       ],
       "powershell/roslyn/install.ps1": [],
       "powershell/roslyn/mark-shipped.ps1": [

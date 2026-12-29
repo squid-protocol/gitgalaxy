@@ -174,9 +174,7 @@ id = "IMP-PS-010"
 kind = "import"
 title = "Import-Module -Name"
 shape = "import:import-module+in-if+name+named-parameter"
-status = "gap"
-issue = 10715
-observed = []
+status = "supported"
 expect = ["main.ps1 -> lib.psm1"]
 [case.files]
 "main.ps1" = """
@@ -248,9 +246,7 @@ id = "IMP-PS-014"
 kind = "import"
 title = "ipmo, the built-in alias of Import-Module"
 shape = "import:ipmo+script-dir"
-status = "gap"
-issue = 10715
-observed = []
+status = "supported"
 expect = ["main.ps1 -> lib.psm1"]
 [case.files]
 "main.ps1" = """
@@ -284,9 +280,7 @@ id = "IMP-PS-016"
 kind = "import"
 title = "#Requires -Modules names a module the script needs"
 shape = "import:requires"
-status = "gap"
-issue = 10715
-observed = []
+status = "supported"
 expect = ["main.ps1 -> lib.psm1"]
 [case.files]
 "main.ps1" = """
@@ -1389,6 +1383,73 @@ expect = []
 """
 "lib.ps1" = """
 function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-038"
+kind = "import"
+title = "#Requires -Modules with a module specification table"
+shape = "import:requires+table"
+status = "supported"
+expect = ["main.ps1 -> lib.psm1"]
+[case.files]
+"main.ps1" = """
+#Requires -Modules @{ModuleName='lib'; ModuleVersion='1.0'}
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-039"
+kind = "import"
+title = "#Requires -Modules with a list of modules"
+shape = "import:requires+list"
+status = "supported"
+expect = ["main.ps1 -> lib.psm1", "main.ps1 -> tools.psm1"]
+[case.files]
+"main.ps1" = """
+#Requires -Version 7.0 -Modules lib, "tools"
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+"tools.psm1" = """
+function Get-Tool {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-040"
+kind = "import"
+title = "#Requires in a block comment or a here-string is no directive (decoy: comment)"
+shape = "import:dot-source+relative"
+status = "supported"
+expect = ["main.ps1 -> other.ps1"]
+[case.files]
+"main.ps1" = """
+<#
+#Requires -Modules lib
+#>
+$text = @'
+#Requires -Modules lib
+'@
+. ./other.ps1
+"""
+"lib.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+"other.ps1" = """
+function Get-Other {
     1
 }
 """

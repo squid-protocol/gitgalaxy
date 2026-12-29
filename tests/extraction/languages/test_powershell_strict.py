@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.galaxyscope import extract_raw_imports, requires_directive_tokens
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
@@ -635,8 +636,52 @@ def test_powershell_dependency_capture_after_a_statement_or_brace_on_one_line(li
     assert match and "./lib.ps1" in match.groups()
 
 
-@pytest.mark.parametrize("unit", ["\"`", "`\"", "'"])
+@pytest.mark.parametrize("unit", ['"`', '`"', "'"])
 def test_powershell_import_literal_spans_are_linear_on_unclosed_quotes(unit):
     """#10715: an unclosed quote is read once, not once again from every later quote."""
     spans = re.compile(LANGUAGE_DEFINITIONS["powershell"]["import_skip_literal_spans"])
     assert_scales_linearly(lambda n: list(spans.finditer(unit * n)), 20_000, 80_000)
+
+
+@pytest.mark.parametrize(
+    "line, named",
+    [
+        ("Import-Module -Name lib", {"lib"}),
+        ("Import-Module -Force -Name:lib", {"lib"}),
+        ("Import-Module -ErrorAction Stop lib", {"lib"}),
+        ("ipmo lib", {"lib"}),
+        ("ipmo -Name a, b", {"a", "b"}),
+        ("ipmo $PSScriptRoot/lib.psm1", {"$PSScriptRoot/lib.psm1"}),
+        ("Import-Module -ListAvailable", set()),
+        ("ipmo @parameters", set()),
+        ("Import-Module -Name (Join-Path $unknown 'lib.psm1')", set()),
+    ],
+)
+def test_powershell_import_module_parameters_and_alias(line, named):
+    """#10715: the module operand is read past `-Name`, other parameters and the `ipmo` alias."""
+    definition = LANGUAGE_DEFINITIONS["powershell"]
+    assert extract_raw_imports(definition["rules"]["_dependency_capture"], line, definition) == named
+
+
+@pytest.mark.parametrize(
+    "source, named",
+    [
+        ("#Requires -Modules lib", {"lib"}),
+        ("  #requires -version 5.1 -module a, 'b c' -RunAsAdministrator", {"a", "b c"}),
+        ("#Requires -Modules @{ModuleName='a'; ModuleVersion='1.0'}, .\\b.psd1\r\n", {"a", "./b.psd1"}),
+        ("#Requires -RunAsAdministrator", set()),
+        ("# #Requires -Modules lib", set()),
+        ("Get-Thing #Requires -Modules lib", set()),
+        ("<#\n#Requires -Modules lib\n#>", set()),
+        ("@'\n#Requires -Modules lib\n'@", set()),
+        ('$a = "x\n#Requires -Modules lib\n"', set()),
+    ],
+)
+def test_powershell_requires_modules_directive(source, named):
+    """#10715: `#Requires -Modules` is a directive only as the first item of a code line."""
+    assert requires_directive_tokens(source) == named
+
+
+@pytest.mark.parametrize("unit", ['"`', "'", "<#", '@"\n', "#Requires -Modules a,", "#Requires -Modules @{"])
+def test_powershell_requires_scan_is_linear(unit):
+    assert_scales_linearly(lambda n: requires_directive_tokens(unit * n), 4_000, 16_000)

@@ -22,6 +22,14 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# scientific (#12195): Apache Commons Math (linear algebra, decompositions, statistics) and ND4J (n-dimensional arrays), the two
+# dominant JVM numeric libraries (owner ruling 2026-12-28: up to two per job). Shared with kotlin.
+_JVM_SCIENTIFIC_LIBS = (
+    r"\b(?:MatrixUtils|RealMatrix|RealVector|Array2DRowRealMatrix|BlockRealMatrix|ArrayRealVector|OpenMapRealMatrix"
+    r"|(?:LU|QR|Cholesky|Eigen|SingularValue)Decomposition|DescriptiveStatistics|SummaryStatistics|SimpleRegression"
+    r"|OLSMultipleLinearRegression|PearsonsCorrelation|NormalDistribution|Nd4j|INDArray)\b|\borg\.apache\.commons\.math3?\."
+)
+
 
 def _not_after_keywords(*keywords: str) -> str:
     """#9424: negative lookbehinds so a `(` right after a control keyword (0-2 blanks) opens a condition, never a cast."""
@@ -723,8 +731,13 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:stream|parallelStream|map|filter|reduce|collect|flatMap|forEach|anyMatch|noneMatch|gather)\("
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): `Math` / `StrictMath` members but the utilities (abs, round, rint, min, max,
+        # floor, ceil: sites in no language), the library number, random and Vector API types, and two dominant libraries:
+        # Apache Commons Math (linear algebra, statistics) and ND4J (arrays). `_JVM_SCIENTIFIC_LIBS` is kotlin's too.
         "scientific": re.compile(
-            r"\b(Math\.|BigDecimal|BigInteger|Random|SecureRandom|StrictMath|VectorSpecies|FloatVector|IntVector)\b"
+            r"(?:\bjava\.lang\.|(?<![\w.$]))(?:Math|StrictMath|FastMath)\.(?!(?:abs|absExact|round|rint|min|max|floor|ceil)\b)[A-Za-z_]"
+            r"|\b(?:BigDecimal|BigInteger|Random|SecureRandom|ThreadLocalRandom|SplittableRandom|VectorSpecies"
+            r"|(?:Float|Double|Int|Long|Short|Byte)Vector)\b|" + _JVM_SCIENTIFIC_LIBS
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic proxies. A bare `ClassLoader` type name is not a call (#8862).

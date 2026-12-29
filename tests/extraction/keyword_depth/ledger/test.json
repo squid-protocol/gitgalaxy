@@ -1,7 +1,618 @@
 {
  "family": "test",
  "child_issue": 12198,
- "taxonomy": null,
- "rounds": [],
- "cells": {}
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "Claude (claude-sonnet) for #12198, headed session",
+  "groups": {
+   "case": "a declaration of a test case, suite, subtest, benchmark or parameterised case, by a framework's attribute, block call or naming convention",
+   "fixture": "a declaration or registration of setup, teardown or shared fixture code that a test framework runs",
+   "assertion": "a framework call or macro that checks an outcome or records a failure: assertions, expectations and matchers, expected errors, and unconditional fail or pass",
+   "mock": "a test-double library's call or annotation that creates a mock, stub, fake or spy, programs its answer, or verifies its calls",
+   "framework": "the testing framework or library named as such, in an import, include, require or bare mention"
+  }
+ },
+ "rounds": [
+  {
+   "id": "test-first-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 44,
+   "total": 70,
+   "pr": 12413,
+   "rules_sha": "1a1d1e5486",
+   "set_sha256": "161a4d3fd615b69503dca8b508c1e13254a730b1a10d94cdc7196ca8444666c2",
+   "note": "Rules as on main, no rule change. Plants only; 44 of 48 lookalikes left alone. Sets t7-a-first and t7-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened. Two lookalikes the test contract already settles (JS test.skip chain, Rust assert!) were committed as plants with a `ruling`; the brief predates neither, it just did not say so."
+  },
+  {
+   "id": "test-hidden-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 60,
+   "total": 70,
+   "old_found": 50,
+   "old_total": 70,
+   "pr": 12425,
+   "rules_sha": "42bca445b2",
+   "set_sha256": "2f5ecbc24a12ac98c7afde7421d23acfcc446e3aa75a032d343bb8af48f76a88",
+   "note": "one look after the freeze; 48 of 48 lookalikes left alone (origin/main 46 of 48). Sets t7-a-hidden and t7-b-hidden of the 2026-12-27 agy batch, written before the 2026-12-28 rulings; only this family's items scored and committed; hash over the two whole answer files joined (a then b). 2 of the 10 misses are runner controls, non-sites under the 2026-12-28 rulings (t.Helper, t.Parallel), committed expected 0 with a ruling: 60/68 under the rulings. 4 are Go t.Run/t.Errorf/t.Fatalf/t.Cleanup on an undeclared t (the engine reads t's declared type; snippet-only), 3 unruled (testing.Short, cfg!(test), InitGoogleTest), 1 real (kotlin.test expect block)."
+  }
+ ],
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.python.org/3/library/unittest.html",
+      "https://docs.python.org/3/library/unittest.mock.html",
+      "https://docs.pytest.org/en/stable/reference/reference.html"
+     ],
+     "forms": {
+      "case": [
+       "def test_*",
+       "class Test*",
+       "class X(unittest.TestCase)",
+       "class X(unittest.IsolatedAsyncioTestCase)",
+       "@pytest.mark.parametrize",
+       "self.subTest"
+      ],
+      "fixture": [
+       "@pytest.fixture",
+       "@pytest.mark.usefixtures",
+       "def setUp / tearDown",
+       "def setUpClass / tearDownClass",
+       "def setUpModule / tearDownModule",
+       "asyncSetUp / asyncTearDown",
+       "self.addCleanup"
+      ],
+      "assertion": [
+       "self.assertEqual and the other self.assert* methods",
+       "self.assertRaises",
+       "self.fail",
+       "pytest.raises",
+       "pytest.warns",
+       "pytest.approx",
+       "pytest.fail"
+      ],
+      "mock": [
+       "Mock / MagicMock / AsyncMock",
+       "@patch / patch.object / patch.dict",
+       "create_autospec",
+       "mock.assert_called* / assert_has_calls / assert_not_called",
+       "monkeypatch.setattr / setenv"
+      ],
+      "framework": [
+       "import unittest",
+       "import pytest",
+       "from unittest import ..."
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://jestjs.io/docs/api",
+      "https://jestjs.io/docs/expect",
+      "https://jestjs.io/docs/mock-function-api",
+      "https://mochajs.org/",
+      "https://nodejs.org/api/test.html",
+      "https://nodejs.org/api/assert.html"
+     ],
+     "forms": {
+      "case": [
+       "describe(",
+       "it(",
+       "test(",
+       "describe/it/test .only / .each / .concurrent",
+       "xdescribe / xit",
+       "suite("
+      ],
+      "fixture": [
+       "beforeEach",
+       "afterEach",
+       "beforeAll",
+       "afterAll",
+       "before( / after( (mocha, node:test)"
+      ],
+      "assertion": [
+       "expect(x).toBe and the other matchers",
+       "expect.assertions",
+       "assert.strictEqual and the other assert.* calls",
+       "assert.throws / assert.rejects",
+       "t.assert.*"
+      ],
+      "mock": [
+       "jest.fn",
+       "jest.mock",
+       "jest.spyOn",
+       "mockReturnValue / mockResolvedValue / mockImplementation",
+       "mock.fn / mock.method (node:test)"
+      ],
+      "framework": [
+       "require('node:test') / import from 'node:test'",
+       "require('node:assert')",
+       "import from '@jest/globals'",
+       "jest",
+       "mocha"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://junit.org/junit5/docs/current/user-guide/",
+      "https://junit.org/junit4/javadoc/latest/",
+      "https://site.mockito.org/"
+     ],
+     "forms": {
+      "case": [
+       "@Test",
+       "@ParameterizedTest",
+       "@RepeatedTest",
+       "@TestFactory",
+       "@TestTemplate",
+       "@Nested",
+       "@DisplayName",
+       "@ValueSource / @CsvSource / @MethodSource",
+       "@RunWith",
+       "@ExtendWith"
+      ],
+      "fixture": [
+       "@BeforeEach / @AfterEach",
+       "@BeforeAll / @AfterAll",
+       "@Before / @After",
+       "@BeforeClass / @AfterClass",
+       "@TempDir",
+       "@Rule / @ClassRule"
+      ],
+      "assertion": [
+       "assertEquals / assertTrue / assertNull and the other Assertions.assert*",
+       "assertThrows",
+       "assertAll",
+       "assertThat",
+       "fail("
+      ],
+      "mock": [
+       "mock(X.class)",
+       "spy(X.class)",
+       "@Mock / @Spy / @Captor / @InjectMocks",
+       "when(...).thenReturn",
+       "doReturn / doThrow",
+       "verify("
+      ],
+      "framework": [
+       "import org.junit",
+       "import org.junit.jupiter",
+       "import org.mockito",
+       "Mockito"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://pkg.go.dev/testing",
+      "https://pkg.go.dev/github.com/stretchr/testify/assert",
+      "https://pkg.go.dev/github.com/stretchr/testify/mock"
+     ],
+     "forms": {
+      "case": [
+       "func TestX(t *testing.T)",
+       "func BenchmarkX(b *testing.B)",
+       "func FuzzX(f *testing.F)",
+       "func ExampleX()",
+       "t.Run / b.Run",
+       "f.Fuzz"
+      ],
+      "fixture": [
+       "func TestMain(m *testing.M)",
+       "t.Cleanup",
+       "t.TempDir",
+       "t.Setenv",
+       "suite SetupTest / TearDownTest (testify)"
+      ],
+      "assertion": [
+       "t.Error / t.Errorf",
+       "t.Fatal / t.Fatalf",
+       "t.Fail / t.FailNow",
+       "assert.Equal and the other testify assert.*",
+       "require.NoError and the other testify require.*"
+      ],
+      "mock": [
+       "mock.Mock",
+       "m.On(...).Return",
+       "m.Called",
+       "AssertExpectations / AssertCalled"
+      ],
+      "framework": [
+       "import \"testing\"",
+       "import \"github.com/stretchr/testify/...\""
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://doc.rust-lang.org/reference/attributes/testing.html",
+      "https://doc.rust-lang.org/std/macro.assert.html",
+      "https://doc.rust-lang.org/std/macro.assert_eq.html",
+      "https://docs.rs/tokio/latest/tokio/attr.test.html",
+      "https://docs.rs/rstest/latest/rstest/"
+     ],
+     "forms": {
+      "case": [
+       "#[test]",
+       "#[cfg(test)]",
+       "#[should_panic]",
+       "#[bench]",
+       "#[tokio::test]",
+       "#[rstest] / #[case]",
+       "proptest!"
+      ],
+      "fixture": [
+       "#[fixture] (rstest)"
+      ],
+      "assertion": [
+       "assert_matches!",
+       "prop_assert! / prop_assert_eq!"
+      ],
+      "framework": [
+       "use proptest",
+       "use rstest",
+       "use tokio_test"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://xunit.net/docs/getting-started/v3/getting-started",
+      "https://docs.nunit.org/articles/nunit/writing-tests/attributes.html",
+      "https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-mstest-writing-tests",
+      "https://github.com/devlooped/moq/wiki/Quickstart"
+     ],
+     "forms": {
+      "case": [
+       "[Fact]",
+       "[Theory] / [InlineData] / [MemberData] / [ClassData]",
+       "[Test]",
+       "[TestCase] / [TestCaseSource]",
+       "[TestFixture]",
+       "[TestClass]",
+       "[TestMethod] / [DataTestMethod] / [DataRow]"
+      ],
+      "fixture": [
+       "[SetUp] / [TearDown]",
+       "[OneTimeSetUp] / [OneTimeTearDown]",
+       "[TestInitialize] / [TestCleanup]",
+       "[ClassInitialize] / [ClassCleanup]",
+       "IClassFixture<T> / IAsyncLifetime",
+       "[CollectionDefinition] / [Collection]"
+      ],
+      "assertion": [
+       "Assert.Equal / Assert.True and the other xUnit Assert.*",
+       "Assert.Throws / Assert.ThrowsAsync",
+       "Assert.That",
+       "Assert.AreEqual",
+       "Assert.Fail",
+       "CollectionAssert. / StringAssert."
+      ],
+      "mock": [
+       "new Mock<T>",
+       "Setup(...).Returns",
+       "Verify / VerifyAll",
+       "It.IsAny<T> / It.Is<T>"
+      ],
+      "framework": [
+       "using Xunit",
+       "using NUnit.Framework",
+       "using Microsoft.VisualStudio.TestTools.UnitTesting",
+       "using Moq"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://google.github.io/googletest/reference/testing.html",
+      "https://google.github.io/googletest/reference/assertions.html",
+      "https://google.github.io/googletest/reference/mocking.html",
+      "https://github.com/catchorg/Catch2/blob/devel/docs/assertions.md",
+      "https://github.com/catchorg/Catch2/blob/devel/docs/test-cases-and-sections.md"
+     ],
+     "forms": {
+      "case": [
+       "TEST",
+       "TEST_F",
+       "TEST_P",
+       "TYPED_TEST / TYPED_TEST_P",
+       "INSTANTIATE_TEST_SUITE_P",
+       "TEST_CASE",
+       "TEMPLATE_TEST_CASE",
+       "SECTION",
+       "SCENARIO / GIVEN / WHEN / THEN",
+       "TEST_CASE_METHOD"
+      ],
+      "fixture": [
+       "void SetUp() override / TearDown()",
+       "SetUpTestSuite / TearDownTestSuite",
+       "class X : public ::testing::Test"
+      ],
+      "assertion": [
+       "EXPECT_EQ and the other EXPECT_*",
+       "ASSERT_EQ and the other ASSERT_*",
+       "REQUIRE / CHECK",
+       "REQUIRE_THROWS / CHECK_FALSE and the other REQUIRE_* / CHECK_*",
+       "ADD_FAILURE",
+       "FAIL() / SUCCEED()"
+      ],
+      "mock": [
+       "MOCK_METHOD",
+       "EXPECT_CALL",
+       "ON_CALL"
+      ],
+      "framework": [
+       "#include <gtest/gtest.h>",
+       "#include <gmock/gmock.h>",
+       "#include <catch2/catch_test_macros.hpp>",
+       "Catch::"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://github.com/ThrowTheSwitch/Unity/blob/master/docs/UnityAssertionsReference.md",
+      "https://api.cmocka.org/group__cmocka.html",
+      "https://api.cmocka.org/group__cmocka__asserts.html",
+      "https://api.cmocka.org/group__cmocka__mock.html"
+     ],
+     "forms": {
+      "case": [
+       "RUN_TEST",
+       "cmocka_unit_test",
+       "cmocka_run_group_tests",
+       "void f(void **state)"
+      ],
+      "fixture": [
+       "void setUp(void) / tearDown(void)",
+       "cmocka_unit_test_setup_teardown"
+      ],
+      "assertion": [
+       "TEST_ASSERT_EQUAL_INT and the other TEST_ASSERT*",
+       "TEST_FAIL_MESSAGE / TEST_PASS",
+       "assert_int_equal / assert_non_null and the other cmocka assert_*",
+       "fail() / fail_msg"
+      ],
+      "mock": [
+       "will_return",
+       "mock() / mock_type",
+       "expect_value / expect_string",
+       "check_expected",
+       "expect_function_call / function_called"
+      ],
+      "framework": [
+       "#include \"unity.h\"",
+       "#include <cmocka.h>"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.seattlerb.org/minitest/",
+      "https://rspec.info/features/3-13/rspec-core/",
+      "https://rspec.info/features/3-13/rspec-expectations/",
+      "https://rspec.info/features/3-13/rspec-mocks/"
+     ],
+     "forms": {
+      "case": [
+       "describe",
+       "context",
+       "it / specify",
+       "feature / scenario",
+       "def test_*",
+       "class X < Minitest::Test",
+       "shared_examples / it_behaves_like"
+      ],
+      "fixture": [
+       "before / after / around",
+       "let / let!",
+       "subject",
+       "def setup / teardown",
+       "shared_context"
+      ],
+      "assertion": [
+       "expect(x).to / expect { }",
+       "is_expected",
+       "assert_equal and the other assert_*",
+       "refute_*",
+       "flunk",
+       "must_equal / wont_* (minitest/spec)"
+      ],
+      "mock": [
+       "double / instance_double",
+       "allow(...).to receive",
+       "expect(...).to receive",
+       "expect_any_instance_of",
+       "Minitest::Mock.new",
+       "stub("
+      ],
+      "framework": [
+       "require 'minitest/autorun'",
+       "require 'rspec'",
+       "RSpec",
+       "require 'spec_helper'"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.phpunit.de/en/12.0/writing-tests-for-phpunit.html",
+      "https://docs.phpunit.de/en/12.0/assertions.html",
+      "https://docs.phpunit.de/en/12.0/fixtures.html",
+      "https://docs.phpunit.de/en/12.0/test-doubles.html",
+      "https://docs.phpunit.de/en/12.0/attributes.html"
+     ],
+     "forms": {
+      "case": [
+       "function test*()",
+       "#[Test]",
+       "#[DataProvider]",
+       "class X extends TestCase"
+      ],
+      "fixture": [
+       "setUp / tearDown",
+       "setUpBeforeClass / tearDownAfterClass",
+       "#[Before] / #[After]",
+       "#[BeforeClass] / #[AfterClass]"
+      ],
+      "assertion": [
+       "$this->assertSame and the other PHPUnit assert*",
+       "self::assertEquals / Assert::assert*",
+       "$this->expectException*",
+       "$this->expectOutputString",
+       "$this->fail"
+      ],
+      "mock": [
+       "createMock / createStub",
+       "getMockBuilder",
+       "->expects(...)",
+       "->willReturn / willThrowException"
+      ],
+      "framework": [
+       "use PHPUnit\\Framework\\TestCase",
+       "PHPUnit"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://kotlinlang.org/api/core/kotlin-test/kotlin.test/",
+      "https://junit.org/junit5/docs/current/user-guide/",
+      "https://mockk.io/"
+     ],
+     "forms": {
+      "case": [
+       "@Test",
+       "@ParameterizedTest",
+       "@RepeatedTest",
+       "@Nested",
+       "runTest {"
+      ],
+      "fixture": [
+       "@BeforeTest / @AfterTest",
+       "@BeforeEach / @AfterEach",
+       "@BeforeAll / @AfterAll",
+       "@Before / @After"
+      ],
+      "assertion": [
+       "assertEquals / assertTrue / assertNotNull",
+       "assertFails / assertFailsWith",
+       "assertContentEquals / assertIs",
+       "fail(",
+       "assertThrows"
+      ],
+      "mock": [
+       "mockk / spyk",
+       "every { } / coEvery { }",
+       "verify { } / coVerify { }",
+       "@MockK / @RelaxedMockK / @InjectMockKs"
+      ],
+      "framework": [
+       "import kotlin.test",
+       "import org.junit",
+       "import io.mockk"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.apple.com/documentation/xctest",
+      "https://developer.apple.com/documentation/testing"
+     ],
+     "forms": {
+      "case": [
+       "class X: XCTestCase",
+       "func test*() in an XCTestCase",
+       "@Test",
+       "@Suite",
+       "measure { }"
+      ],
+      "fixture": [
+       "setUp / tearDown",
+       "setUpWithError / tearDownWithError",
+       "addTeardownBlock"
+      ],
+      "assertion": [
+       "XCTAssertEqual and the other XCTAssert*",
+       "XCTUnwrap",
+       "XCTFail",
+       "XCTExpectFailure",
+       "expectation(description:) / wait(for:) / fulfillment(of:)",
+       "#expect",
+       "#require",
+       "Issue.record",
+       "withKnownIssue",
+       "confirmation("
+      ],
+      "framework": [
+       "import XCTest",
+       "import Testing"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

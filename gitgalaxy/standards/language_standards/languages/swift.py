@@ -17,9 +17,10 @@ from .._shared_patterns import (
     CALLS_OUT_SWIFT,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    bare_math_call,
     commented_keyword_statement,
 )
-from .c import _C_SYNC_CALLS
+from .c import _C_MATH_FUNCS, _C_SYNC_CALLS
 
 # Switch `case` patterns (`case .doNotRetryWithError(let err):`, `case let .resumeData(d):`)
 # bind associated values rather than invoking calls (C3); `where` guard expressions keep their calls.
@@ -364,6 +365,10 @@ DEFINITION: dict[str, Any] = {
             r"|\bXCT(?:Fail|Unwrap|ExpectFailure|Context|Waiter|Attachment|MeasureOptions|Issue)\b|\bXCTest(?:Suite|Expectation|Observation|ObservationCenter)\b"
             r"|\b(?:setUpWithError|tearDownWithError|waitForExpectations|addTeardownBlock|withKnownIssue)\b"
             r"|\bwait\(for:|\bfulfillment\(of:|\bexpectation\(description:|\bIssue\.record\("
+            # #12198: Swift Testing, Quick and Nimble imported, Quick's spec class, and Nimble's matcher chain `expect(x).to(`
+            # (the bare `expect(` is an everyday word, C3). `assert` / `precondition` are the language's guard, safety's (C1).
+            r"|(?m:^[ \t]*import[ \t]+(?:Testing|Quick|Nimble)\b)|\bQuickSpec\b"
+            r"|\bexpect[ \t]*\([^\n]{0,300}?\)[ \t]*\.(?:to|toNot|notTo|toEventually|toEventuallyNot|toNever|toAlways)[ \t]*\("
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -432,8 +437,15 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:map|compactMap|flatMap|filter|reduce|forEach|allSatisfy|contains)\s*(?:\(|\{)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): `Double` / `Float` / `Float16` / `CGFloat` are machine primitives, not sites.
+        # A libm function counts in its call form (c's `_C_MATH_FUNCS`, not `func log(`, not `logger.log(`), as do
+        # `.squareRoot()`, `.pi`, `.random(in:)`, the simd and Accelerate types and calls, and Metal.
         "scientific": re.compile(
-            r"\b(simd|Accelerate|Double|Float|Float16|CGFloat|Decimal|CoreML|CreateML|vDSP|sqrt|pow|sin|cos|tan)\b"
+            r"\b(simd|Accelerate|Decimal|NSDecimalNumber|CoreML|CreateML|vDSP|vForce|BNNS)\b|\bsimd_[a-z]\w{0,30}"
+            r"|\bmatrix_(?:float|double)\dx\d\b|\bSIMD(?:2|3|4|8|16|32|64)\b|\bMTL[A-Z]\w{0,40}|\bimport[ \t]+Metal(?:Kit)?\b"
+            r"|\.squareRoot[ \t]*\(|\b(?:Double|Float|CGFloat|Float80|Float16)\.pi\b"
+            r"|\b(?:U?Int(?:8|16|32|64)?|Double|Float|CGFloat|Bool)\.random[ \t]*\(|\barc4random(?:_uniform|_buf)?[ \t]*\("
+            r"|" + bare_math_call(_C_MATH_FUNCS)
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto).
         # Reflection and Dynamic Dispatch.

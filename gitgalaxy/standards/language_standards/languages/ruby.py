@@ -157,6 +157,8 @@ DEFINITION: dict[str, Any] = {
             "func_start": "outside_literals",
             "class_start": "outside_literals",
             "args": "outside_literals",
+            # #12198 (owner ruling 2026-12-28): `def assert_x` and its calls are the file's own helper
+            "test": "outside_literals+own_test_helper",
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_RUBY,  # #3377: paren-less and `?`/`!` calls
@@ -397,6 +399,17 @@ DEFINITION: dict[str, Any] = {
             r"|\bdef[ \t]+test_[A-Za-z0-9_]{1,100}"
             r"|\b(?:assert|refute)(?:_[" + ID_CONTINUE + r"]+|\s*\()"
             r"|\bdef[ \t]+(?:setup|teardown)\b"
+            # #12198: Minitest named (`Minitest::Mock.new`, `Minitest.after_run`, `< Minitest::Test`; one path is one site, C2),
+            # its `flunk`, minitest/spec's `must_*` / `wont_*` expectations, RSpec's test doubles (`double("name")`,
+            # `instance_double`, `allow(x).to receive`), its shared groups and the `around` hook.
+            r"|\bMinitest\b(?:(?:::|\.)\w{1,60}){0,4}|\bflunk\b(?=[ \t]*(?:\(|['\"]|$))"
+            r"|\.(?:must|wont)_[a-z_]{1,40}\b"
+            r"|\b(?:instance|class|object)_(?:double|spy)\b|(?<![.\w:])(?:double|spy)(?:[ \t]*\([ \t]*|[ \t]+)(?:['\"]|:[A-Za-z_])"
+            r"|(?<![.\w])allow(?:_any_instance_of)?[ \t]*\([^\n]{0,200}?\)[ \t]*\.(?:to|not_to|to_not)\b"
+            r"|(?<![/\"'])\b(?:shared_examples(?:_for)?|shared_context|it_behaves_like|it_should_behave_like|include_examples"
+            r"|include_context)\b(?=[ \t]*(?:\([ \t]*)?['\":A-Z])"
+            r"|\baround[ \t]*(?:\(|do\b|\{|:each|:example)",
+            re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -437,7 +450,12 @@ DEFINITION: dict[str, Any] = {
             r"(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?(?:[ \t]*\{|\s*do)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(Math|Complex|Rational|Matrix|Vector|Numo::NArray|BigDecimal)\b"),
+        # #12195 (owner ruling 2026-12-28): Numo's array types (`Numo::DFloat`), `Random`, and the require of the matrix,
+        # bigdecimal or Numo libraries count too.
+        "scientific": re.compile(
+            r"\b(Math|Complex|Rational|Matrix|Vector|BigDecimal)\b|\bNumo::|\bRandom\.(?:new|rand|srand|new_seed|bytes)\b"
+            r"|\brequire[ \t(]{1,4}[\"'](?:matrix|bigdecimal(?:/\w{1,20})?|numo/\w{1,20})[\"']"
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Metaprogramming and runtime object extensions.
         # BUG FIX: `respond_to_missing\?` ends on `?` (non-word), so the

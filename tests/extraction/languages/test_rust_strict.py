@@ -49,7 +49,8 @@ _RUST_SIMPLE_CASES = [
     ("state_mutation", "x = 2;", "let mut x = 1;"),  # #2765: `mut` marks the binding; the write is the assignment
     ("dead_code", "// fn foo() {}", "// just a note"),
     ("doc", "/// doc comment", "// just a note"),
-    ("test", "assert!(x)", "let x = 1;"),
+    # owner ruling 2026-12-28 (#12170, overturning #11123): std's `assert!` is safety's runtime guard (C1), not test's
+    ("test", "#[test]", "assert!(x)"),
     ("concurrency", "async fn foo() {}", "fn foo() {}"),
     ("ui_framework", "html! { <div></div> }", "let x = 1;"),
     ("closures", "let f = |a| { a + 1 };", "let x = 1;"),
@@ -57,7 +58,8 @@ _RUST_SIMPLE_CASES = [
     ("decorators", "#[derive(Debug)]", "let x = 1;"),
     ("generics", "fn foo<T>(x: T) {}", "let x = 1;"),
     ("comprehensions", ".map(|x| x + 1)", "let x = 1;"),
-    ("scientific", "let x: f64 = 1.0;", "let x = 1;"),
+    # #12195 (owner ruling 2026-12-28): the primitive `f64` is not a site; a float math method is.
+    ("scientific", "let r = x.sqrt();", "let x: f64 = 1.0;"),
     ("reflection_metaprogramming", "macro_rules! foo {}", "let x = 1;"),
     ("import", "use std::collections::HashMap;", "let x = 1;"),
     ("ownership", "// Author: Jane Doe", "// just a note"),
@@ -163,7 +165,8 @@ def test_rust_macro_invocation_boundary_regression():
     """
     old_patterns = {
         "high_risk_execution": re.compile(r"\b(panic!|todo!|unimplemented!|process::exit|abort)\b"),
-        "test": re.compile(
+        # the assertion macros were `test`'s then; owner ruling 2026-12-28 (#12170) moved them to `safety` (C1)
+        "safety": re.compile(
             r"#\[(?:tokio::)?test\]|#\[cfg\(test\)\]|\b(?:assert!|assert_eq!|assert_ne!)\b|\b(?:describe|it|test)\s*\("
         ),
         "globals": re.compile(r"\b(static\s+mut|lazy_static!|OnceCell|OnceLock|LazyLock|std::env::var)\b"),
@@ -179,7 +182,7 @@ def test_rust_macro_invocation_boundary_regression():
     }
     realistic = {
         "high_risk_execution": 'panic!("oops")',
-        "test": "assert!(x)",
+        "safety": "assert!(x)",
         "globals": "lazy_static! { static ref X: u32 = 5; }",
         "reflection_metaprogramming": "macro_rules! foo { () => {}; }",
         "macros": "macro_rules! foo { () => {}; }",

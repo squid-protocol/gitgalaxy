@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `1fb623a42` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `fa094ae72` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -63,7 +63,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | 0 | 0 |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 0 | 3/8 no hole, 8/8 flow | 0 | 0 | 0 | 0 + 2 assumed |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | 0 | 0 |
-| `estate-crucible` | 17 | 0 | 2 | 15 | 4 | 2 | 11/17 no hole, 15/17 flow | 0 | 9 | 0 | 0 |
+| `estate-crucible` | 17 | 0 | 2 | 15 | 2 | 4 | 13/17 no hole, 17/17 flow | 0 | 9 | 0 | 0 |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497).
 
@@ -142,7 +142,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 236 rules measured. Register of named limits: 180 entries, 75 refuse by name.
+z/OS: 0 of 236 rules measured. Register of named limits: 181 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-29T10:37:41Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-29T10:43:57Z.
 
 - `scope:core`: 58 open, 307 closed.
 - Milestone 28: 0 open, 57 closed.

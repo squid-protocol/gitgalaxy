@@ -206,6 +206,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X89 | JCL | a PGM=FTP step with no PARM whose SYSIN is a logon and then ASCII, PWD, DIR, CD, PUT 'dsn' name and QUIT sends the data sets to the FTP server with cobolrt/job/FtpSend.java; any other session is refused by name | ASSUMED | yes, CardDemo FTPJCLS (tests/equivalence/jobs/carddemo-job-ftpjcls.json); fixture tests/cobol_mainframe/test_batch_ftp_step_10493.py |
 | X90 | JCL | SUM FIELDS over ZD writes a positive sum of two or more records as printable digits; without EQUALS the step stops by name when the kept record would matter | ASSUMED | yes, BDLD BDLDUTIL (estate-crucible level app, JCL steps only) |
 | X91 | JCL | when a later lowered sort states no length for its input, the length an earlier copy or sort step of the job used for that data set is taken | ASSUMED | yes, BDLD BDLDUTIL (estate-crucible level app, JCL steps only) |
+| X92 | JCL | a JOB RESTART=(step,checkid) is forged as a restart at the start of that step, only when its program is a sort | ASSUMED | yes, BDLD BDLDCHK (estate-crucible level app, JCL only) |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
@@ -2725,8 +2726,10 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   the answer is the flow of the job submitted without it); no job
   completion code is computed. **Restart:** `gitgalaxy/core/jcl_restart.py` resolves a resubmitted JOB RESTART= and
   refuses by name what it cannot place; automatic restart and checkpoint program state are not modelled. The forged
-  batch job refuses by name (the whole job, #4891) a JOB statement's RESTART= and an EXEC's RD= (also on a procedure step): it
-  always runs from its first step. The same refusal covers a DD's `CHKPT=` (checkpoint at end of volume) and a `SYSCKEOV` DD (the CHKPT macro's checkpoint data set; IBM z/OS MVS JCL Reference, DD CHKPT), carried as `chkpt` on the DD row. A program that CALLs a checkpoint routine by a literal name (`CHKPT`, the macro's call form; PL/I's `PLICKPT`; IBM z/OS DFSMS Macro Instructions for Data Sets, CHKPT), directly or through a program it CALLs in the estate, refuses its whole job by name (the `calls` channel; `CHECKPOINT_CALLS` in the batch forge). Not refused: a checkpoint reached through a dynamic CALL (data-name target), a CHKPT macro inside an HLASM program, and a COBOL `RERUN` clause. A dataset a bypassed or abended step was to create is undefined by IBM and never compared.
+  batch job starts at the step a JOB statement's RESTART= names, by the same rule, and runs no earlier step (#12139); a
+  `(step,checkid)` form is taken for a sort step only (ASSUMED, X92). It refuses by name (the whole job, #4891) a RESTART=
+  the rule cannot place, a run step that reads a skipped step's `&&` data set or `*.` referback, and an EXEC's RD= (also on
+  a procedure step) other than on a checkpoint restart's own step. The same refusal covers a DD's `CHKPT=` (checkpoint at end of volume) and a `SYSCKEOV` DD (the CHKPT macro's checkpoint data set; IBM z/OS MVS JCL Reference, DD CHKPT), carried as `chkpt` on the DD row. A program that CALLs a checkpoint routine by a literal name (`CHKPT`, the macro's call form; PL/I's `PLICKPT`; IBM z/OS DFSMS Macro Instructions for Data Sets, CHKPT), directly or through a program it CALLs in the estate, refuses its whole job by name (the `calls` channel; `CHECKPOINT_CALLS` in the batch forge). Not refused: a checkpoint reached through a dynamic CALL (data-name target), a CHKPT macro inside an HLASM program, and a COBOL `RERUN` clause. A dataset a bypassed or abended step was to create is undefined by IBM and never compared.
 - **Forged job temporaries (#4891).** A `&&` temporary in a generated job lives from the step that creates it (`NEW`, or
   `MOD` when the job does not have it) to the step that ends it, or to the end of the job; a bypassed step creates nothing.
   Source: IBM z/OS MVS JCL Reference, DISP for temporary data sets (`PASS` or `DELETE`; `MOD` on a data set that does not
@@ -6959,6 +6962,17 @@ that the health estate's own `CUSTOMER` table behaves the same.
   estate statement says so.
 - **To verify on z/OS:** the LRECL in the label of the input data set.
 
+### X92. A deferred checkpoint restart of a sort step equals running the step from its start — ASSUMED
+- **What.** The forged job of `RESTART=(step,checkid)` starts at `step` and runs it from its beginning, only when the
+  step runs a sort utility and the job holds no GDG DD. Any other program is refused by name: the state its checkpoint
+  holds is not restored. The steps before it are not run, as for `RESTART=step` (#12139).
+- **IBM (z/OS MVS JCL Reference, JOB RESTART parameter; SC23-6865).** A deferred restart with a checkid resumes
+  execution from that checkpoint, using the SYSCHK data set. The wording is paraphrased.
+- **ASSUMED, never proven:** a sort resumed at a checkpoint writes the same output as the same sort run from its start
+  over the same input. No automatic restart is authorised, so `RD=` on the restart step changes nothing, and a
+  `SYSCKEOV` DD with no `CHKPT=` takes no checkpoint.
+- **To verify on z/OS:** restart the job from its checkpoint and compare the sort output with a run from the step's start.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -9818,4 +9832,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 180 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 181 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

@@ -1,5 +1,5 @@
 {
- "commit": "1fb623a42",
+ "commit": "fa094ae72",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 180,
+    "entries": 181,
     "refused": 75
    },
    "rows": [
@@ -631,8 +631,8 @@
        ],
        "jobs": 17,
        "levels": {
-        "S0": 4,
-        "S1": 2,
+        "S0": 2,
+        "S1": 4,
         "S2": 0,
         "S3": 9,
         "S4": 0,
@@ -649,25 +649,24 @@
        "of": 15,
        "s1_counts": {
         "flow": {
-         "modelled_no_tests": 13,
-         "modelled_tests": 2,
-         "refused": 2
+         "modelled_no_tests": 15,
+         "modelled_tests": 2
         },
-        "flow_matches": 15,
+        "flow_matches": 17,
         "holes_by_kind": {
-         "application": 1,
          "build": 3,
-         "utility": 2
+         "utility": 1
         },
         "jobs": 17,
-        "no_hole": 11,
+        "no_hole": 13,
         "not_measured": 0,
         "tested": 17,
-        "wired_both": 11
+        "wired_both": 13
        },
        "s2_without_s1": [],
        "wired_jobs": [
         "BDLDADD",
+        "BDLDCHK",
         "BDLDCKJ",
         "BDLDGDG",
         "BDLDINC",
@@ -675,6 +674,7 @@
         "BDLDOUT",
         "BDLDOVR",
         "BDLDPRCJ",
+        "BDLDRST",
         "BDLDSET",
         "BDLDSYS",
         "BDLDUTIL"
@@ -1375,7 +1375,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T10:37:41Z",
+  "as_of": "2026-12-29T10:43:57Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -2640,8 +2640,8 @@
      ],
      "jobs": 17,
      "levels": {
-      "S0": 4,
-      "S1": 2,
+      "S0": 2,
+      "S1": 4,
       "S2": 0,
       "S3": 9,
       "S4": 0,
@@ -2658,25 +2658,24 @@
      "of": 15,
      "s1_counts": {
       "flow": {
-       "modelled_no_tests": 13,
-       "modelled_tests": 2,
-       "refused": 2
+       "modelled_no_tests": 15,
+       "modelled_tests": 2
       },
-      "flow_matches": 15,
+      "flow_matches": 17,
       "holes_by_kind": {
-       "application": 1,
        "build": 3,
-       "utility": 2
+       "utility": 1
       },
       "jobs": 17,
-      "no_hole": 11,
+      "no_hole": 13,
       "not_measured": 0,
       "tested": 17,
-      "wired_both": 11
+      "wired_both": 13
      },
      "s2_without_s1": [],
      "wired_jobs": [
       "BDLDADD",
+      "BDLDCHK",
       "BDLDCKJ",
       "BDLDGDG",
       "BDLDINC",
@@ -2684,6 +2683,7 @@
       "BDLDOUT",
       "BDLDOVR",
       "BDLDPRCJ",
+      "BDLDRST",
       "BDLDSET",
       "BDLDSYS",
       "BDLDUTIL"

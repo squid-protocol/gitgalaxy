@@ -259,9 +259,17 @@ DEFINITION: dict[str, Any] = {
         # #12170: programs run, libraries and bundles loaded, script text run.
         "high_risk_execution": re.compile(
             r"\b(?:fatalError|preconditionFailure|assertionFailure|abort|exit)\b|\bProcess\(\)|\bProcess\.run[ \t]*\(|\bNSTask\(\)|\.evaluateScript[ \t]*\("
-            r"|(?<![\w.])(?<!func )(?:_exit|dlopen|posix_spawnp?|kill|raise|syscall|system|popen)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|(?<!\w)(?:\w{0,30}[bB]undle)\.(?:load|loadAndReturnError)[ \t]*\("
+            r"|(?<![\w.])(?<!func )(?:_exit|dlopen|posix_spawnp?|kill|raise|syscall|system|popen|exec[lv][pe]{0,2}|set(?:e|re|res)?[ug]id|chroot)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|(?<!\w)(?:\w{0,30}[bB]undle)\.(?:load|loadAndReturnError)[ \t]*\("
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
             r"|" + SETID_CALL + r"|\.posixPermissions[ \t]*:[ \t]*" + SETID_OCTAL
+            # #12189: a process object run or stopped, the app ended, script text run, a world-writable mode.
+            + r"|(?<!\w)(?:process|proc|task|\w{0,30}Process)\??\.(?:launch|run|terminate|interrupt)[ \t]*\(\)"
+            r"|\b(?:NSApp|NSApplication\.shared)\.terminate[ \t]*\(|\.(?:evaluateJavaScript|callAsyncJavaScript)[ \t]*\(|\bNSAppleScript[ \t]*\([ \t]*source:"
+            r"|(?<![\w.])(?<!func )f?chmod[ \t]*\([^;{}\n]{0,200}?,[ \t]*0o[0-7]{2}[2367]\b|\.posixPermissions[ \t]*:[ \t]*0o[0-7]{2}[2367]\b"
+            # #12189: a bundle held under another name, then loaded.
+            r"|\b(?:let|var)[ \t]+(?P<bundle>\w{1,40})[ \t]*=[ \t]*Bundle[ \t]*\((?:path|url|identifier):[^\n]{0,120}\n"
+            r"(?:[^\n]{0,120}\n){0,3}?[ \t]*(?:_[ \t]*=[ \t]*)?(?:try[?!]?[ \t]+)?(?!\w{0,30}[bB]undle\b)(?P=bundle)\??\.(?:load|loadAndReturnError)[ \t]*\(",
+            re.M,
         ),
         # 9. io (I/O & Network Boundaries)
         # BUG FIX: `Data\(contentsOf:`/`write\(to:` both end on `:`

@@ -265,11 +265,18 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C2: a backtick command is one line and not the `$\`` prematch variable
         # (one spanned three lines in the crucible); Process.kill and %x() join (C1a/C1b).
         "high_risk_execution": re.compile(
-            r"\b(abort|exit|system|exec|spawn|fork|Process\.kill)\b|(?<!\$)`[^`\n]+`|IO\.popen|%x[\[({]"
+            # #12189: not an assignment or a hash label (`user.system = 1`, `system: true`).
+            r"\b(abort|exit|system|exec|spawn|fork|Process\.kill)\b(?![ \t]*=(?![=~])|:(?!:))|(?<!\$)`[^`\n]+`|IO\.popen|%x[\[({]"
             r"|\bOpen3\.\w+|\bPTY\.spawn\b|(?:(?<![\w.:])|\bKernel\.)syscall\b(?=[ \t]*[(\d])|\bFiddle(?:\.dlopen\b|::Handle\.new\b|::dlopen\b)|\.(?:drop_database|flushall|flushdb)\b"
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
             r"|(?:(?<![:\w@$])(?<!def )|(?<=::))(?:rm_rf|rm_r|rmtree|remove_entry_secure)\b(?![ \t]*[=:,)\]?])|\bFileUtils(?:\.|::)remove_(?:dir|entry)\b"
-            r"|(?<![:\w@$])(?<!def )chmod(?:_R)?\b[ \t]{0,8}\(?[ \t]{0,8}(?:0o?[2-7][0-7]{3}\b|[\"'](?:[ugoa]{0,4}[-+=][rwxXst]{0,6},){0,3}[uga]{0,4}[+=][rwxXt]{0,5}s)"
+            r"|(?<![:\w@$])(?<!def )chmod(?:_R)?\b[ \t]{0,8}\(?[ \t]{0,8}(?:0o?[2-7][0-7]{3}\b|0o?[0-7]{2}[2367]\b|[\"'](?:[ugoa]{0,4}[-+=][rwxXst]{0,6},){0,3}[uga]{0,4}[+=][rwxXt]{0,5}s)"
+            # #12189: a debugger trap, a forced thread stop, daemonizing, a privilege change, and `load` of a source file.
+            r"|\bbinding\.(?:pry|irb|break)\b|^[ \t]*(?:debugger|byebug)(?=[ \t]*(?:$|;|if\b|unless\b))"
+            r"|(?<![\w])(?:\w{0,30}[tT]hread|Thread\.current)\.(?:kill|terminate|exit)\b"
+            r"|\bProcess\.(?:daemon\b|e?[ug]id[ \t]*=(?![=~]))|\bProcess::(?:Sys|UID|GID)\.(?:set\w{0,10}|change_privilege|eid[ \t]*=(?!=))"
+            r"|(?:(?<![\w.:@$])(?<!def )|\bKernel\.)load\b(?=[ \t]{0,8}\(?[ \t]{0,8}(?:[\"'][^\"'\n]{1,200}\.rb[\"']|File\.(?:join|expand_path)\b))",
+            re.M,
         ),
         # 9. io (I/O & Network Boundaries)
         # #9331 (family validity, cause: the rule counts another construct): the bare words `find|where|create|update|destroy`

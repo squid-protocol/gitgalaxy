@@ -127,12 +127,11 @@ LOAD = (
 )
 
 
-def test_the_copy_writes_fixed_records_and_idcams_reads_them(tmp_path):
-    """The generated job, compiled and run: SYSUT2 is two 80-byte records and REPRO loads them as two records."""
+def _run(tmp_path: Path, forge: BatchForge, job_name: str, staged: dict[str, bytes]) -> tuple[list[str], Path]:
+    """Compile the generated project and run job `job_name` over `staged` data sets: (each step's RC, data sets)."""
     jars = efs.classpath()
     if jars is None or shutil.which("javac") is None or shutil.which("java") is None:
         pytest.skip("no JDK or no Spring jars in the local Maven repository")
-    forge = _forge(tmp_path, {"GEN": LOAD})
     src = tmp_path / "src"
     for (_, where), group in forge.sources().items():
         (src / where).mkdir(parents=True, exist_ok=True)
@@ -147,12 +146,14 @@ def test_the_copy_writes_fixed_records_and_idcams_reads_them(tmp_path):
     classes, ds = tmp_path / "classes", tmp_path / "datasets"
     classes.mkdir()
     ds.mkdir()
+    for dsn, raw in staged.items():
+        (ds / dsn).write_bytes(raw)
     javac = subprocess.run(
         ["javac", "-encoding", "UTF-8", "-cp", cp, "-d", str(classes), *map(str, src.rglob("*.java"))],
         capture_output=True, encoding="utf-8", check=False,
     )  # fmt: skip
     assert javac.returncode == 0, javac.stderr[-4000:]
-    (job,) = (j for j in forge.applications if j.job == "GEN")
+    (job,) = (j for j in forge.applications if j.job == job_name)
     out = subprocess.run(
         ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", f"{classes}:{cp}",
          f"{efs.PKG}.SpringDrive", str(ds), "false", f"{efs.PKG}.{job.cls}"],
@@ -160,8 +161,55 @@ def test_the_copy_writes_fixed_records_and_idcams_reads_them(tmp_path):
     )  # fmt: skip
     assert out.returncode == 0, out.stderr[-4000:]
     steps = [line.split("\t") for line in out.stdout.splitlines() if line.startswith("STEP\t")]
-    assert [s[2] for s in steps] == ["RC=0"] * 3, out.stdout
+    return [s[2] for s in steps], ds
+
+
+def test_the_copy_writes_fixed_records_and_idcams_reads_them(tmp_path):
+    """The generated job, compiled and run: SYSUT2 is two 80-byte records and REPRO loads them as two records."""
+    codes, ds = _run(tmp_path, _forge(tmp_path, {"GEN": LOAD}), "GEN", {})
+    assert codes == ["RC=0"] * 3
     cards = b"K1 first".ljust(80) + b"K2 second".ljust(80)
     assert (ds / "T.CARDS.PS").read_bytes() == cards
     # two records came out of the KSDS: REPRO read two 80-byte records, not one 160-byte line
     assert (ds / "T.BACK").read_bytes().split(b"\n") == [b"K1 first".ljust(80), b"K2 second".ljust(80), b""]
+
+
+def _flat(name: str, dcb: str) -> str:
+    return f"""//{name} JOB 1
+//S1 EXEC PGM=IDCAMS
+//IN DD DSN=T.{name}.FLAT,DISP=SHR{dcb}
+//OUT DD DSN=T.{name}.BACK,DISP=(NEW,CATLG)
+//SYSIN DD *
+  DEFINE CLUSTER(NAME(T.{name}.K) KEYS(2 0) RECORDSIZE(40 40) INDEXED)
+  REPRO INFILE(IN) OUTDATASET(T.{name}.K)
+  REPRO INDATASET(T.{name}.K) OUTFILE(OUT)
+/*
+"""
+
+
+FLAT = b"K1 first".ljust(40) + b"K2 second".ljust(40)
+
+
+def test_only_one_stated_fixed_length_is_used(tmp_path):
+    fixed = ",DCB=(LRECL=40,RECFM=FB)"
+    jobs = {
+        "ONE": _flat("ONE", fixed),
+        "VAR": _flat("VAR", ",DCB=(LRECL=40,RECFM=VB)"),
+        "BARE": _flat("BARE", ""),
+        "TWO": _flat("TWO", fixed),
+        "TWOB": _flat("TWO", ",DCB=(LRECL=80,RECFM=FB)").replace("//TWO JOB", "//TWOB JOB"),
+    }
+    assert _forge(tmp_path, jobs)._idcams_fixed_lengths() == [("T.ONE.FLAT", 40)]
+
+
+# #12139: a staged fixed-block data set has no line ending; its DCB says where each record ends
+def test_idcams_reads_a_flat_file_by_its_stated_lrecl(tmp_path):
+    forge = _forge(tmp_path, {"LEN": _flat("LEN", ",DCB=(LRECL=40,RECFM=FB)")})
+    codes, ds = _run(tmp_path, forge, "LEN", {"T.LEN.FLAT": FLAT})
+    assert codes == ["RC=0"]
+    assert (ds / "T.LEN.BACK").read_bytes().split(b"\n") == [FLAT[:40], FLAT[40:], b""]
+
+
+def test_without_a_stated_lrecl_the_same_bytes_are_one_record_and_the_step_fails(tmp_path):
+    codes, _ = _run(tmp_path, _forge(tmp_path, {"BARE": _flat("BARE", "")}), "BARE", {"T.BARE.FLAT": FLAT})
+    assert codes != ["RC=0"]

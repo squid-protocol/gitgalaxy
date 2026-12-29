@@ -144,6 +144,8 @@ museum_2/
 # #4628: the reviewed survivor notes (tests/tools/det_mutation.py), one file per case
 !tests/cobol_mainframe/zos_captures/*.json
 !tests/equivalence/det_mutation_survivors/*.json
+# #11193: kills proven outside the case run (det_mutation.py outside), one file per case
+!tests/equivalence/det_mutation_outside/*.json
 # #4270: the measured census use / crucible cases the CICS spec status page renders (cics_spec_status.py)
 !docs/language_status/cics_spec_status.json
 # #4711: the cobolrt rule catalogue (tests/tools/cobolrt_rules.py renders docs/language_status/cobolrt_rules.md from it)

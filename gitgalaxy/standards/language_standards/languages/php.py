@@ -617,10 +617,10 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\$this->|\bself::|\bstatic::)fail[ \t]*\([ \t\n]{0,40}['\"]"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        # #12170: call form (`$sleep`, `->sleep(` and `function sleep(` are not the call), the pcntl timed wait and alarm,
+        # #12170: call form (`$sleep` and `function sleep(` are not the call), the pcntl timed wait and alarm,
         # the event-loop timers (ReactPHP, Swoole) and Laravel's `Sleep::for`.
         "thread_sleeps": re.compile(
-            r"(?<![\w$>])(?<!function )(?:sleep|usleep|time_nanosleep|time_sleep_until|pcntl_sigtimedwait|pcntl_alarm)[ \t]*\("
+            r"(?<![\w$])(?<!function )(?:sleep|usleep|time_nanosleep|time_sleep_until|pcntl_sigtimedwait|pcntl_alarm)[ \t]*\("
             r"|(?:->|\bLoop::)add(?:Periodic)?Timer[ \t]*\(|\bTimer::(?:after|tick)[ \t]*\(|\bSleep::(?:for|until)[ \t]*\("
         ),
         # 43. bitwise_ops (Bitwise Operations)
@@ -709,7 +709,14 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![>:$\w])(?:time|date|gmdate|mktime|gmmktime|microtime|hrtime|idate|getdate|localtime|checkdate|strftime|gmstrftime"
             r"|date_default_timezone_(?:get|set))\s*\("
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(shell_exec|exec|system|passthru|proc_open|curl_exec|fsockopen)\b"),
+        # #12170: call form (`$pdo->exec(` runs SQL and is no process call), the socket and stream-socket functions, System V queues and shared
+        # memory, a named pipe, FFI, SOAP and a gRPC channel's credentials (the argument every generated client is constructed with).
+        "ipc_rpc_bridges": re.compile(
+            r"(?<![\w$>:])(?<!function )(?:shell_exec|exec|system|passthru|proc_open|popen|curl_exec|p?fsockopen"
+            r"|socket_(?:create|create_listen|create_pair|connect|send|sendto|sendmsg|write)"
+            r"|stream_socket_(?:client|server|pair|sendto)|msg_(?:get_queue|send)|shm_attach|shmop_open|posix_mkfifo)[ \t]*\("
+            r"|\bFFI::(?:cdef|load)[ \t]*\(|\bnew[ \t]+\\?Soap(?:Client|Server)\b|\bChannelCredentials::create\w{1,20}[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. web-app layer;
         # ini_set( tunes the current process only (program-own state, not
         # durable), and conf-file writes are ordinary I/O.

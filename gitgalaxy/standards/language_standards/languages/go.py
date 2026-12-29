@@ -988,7 +988,17 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:time\.(?:Parse(?:InLocation|Duration)?|Since|Until|Date|Unix(?:Milli|Micro)?|LoadLocation|FixedZone))\b"
             r"|time\.Now\(\)|time\.Duration\("
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(net/rpc|grpc\.Dial|grpc\.NewServer|exec\.Command|syscall)\b"),
+        # #12170: net/rpc and its JSON codec, an RPC client's `Call("Service.Method", ...)`, the net package's sockets, a datagram send, gRPC's
+        # `NewClient`, and a cgo call (`C.int(x)` converts and `C.CString` / `C.free` manage memory: none of them is the call).
+        "ipc_rpc_bridges": re.compile(
+            r"\b(net/rpc|grpc\.Dial|grpc\.DialContext|grpc\.NewClient|grpc\.NewServer|exec\.Command|syscall)\b"
+            r"|\b(?:jsonrpc|rpc)\.(?:Dial(?:HTTP(?:Path)?)?|NewServer|NewClient(?:WithCodec)?|ServeConn|Register(?:Name)?)[ \t]*\("
+            r"|\.Call\([ \t]*\"\w{1,60}\.\w{1,60}\"[ \t]*,"
+            r"|\bnet\.(?:Dial(?:TCP|UDP|Unix|IP|Timeout)?|Listen(?:TCP|UDP|Unix|IP|Packet|Unixgram|MulticastUDP)?)[ \t]*\("
+            r"|\.WriteTo(?:UDP|UDPAddrPort|Unix|IP)[ \t]*\(|\.WriteMsg(?:UDP|Unix|IP)[ \t]*\("
+            r"|(?<![\w.])C\.(?!(?:u?(?:int|char|short|long|longlong)|schar|float|double|size_t|ssize_t|\w{1,40}_t|bool|_Bool|free|malloc|calloc)\()"
+            r"(?:[a-z_]\w{0,60}|[A-Z]\w{0,60}(?<!CString)(?<!CBytes)(?<!GoString)(?<!GoStringN)(?<!GoBytes))\("
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive -- config writes are ordinary file I/O or
         # exec of external tools (io's / high_risk_execution's).

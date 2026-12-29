@@ -969,7 +969,15 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:toISOString|toLocale(?:Date|Time)String|toUTCString|toDateString|toTimeString|toGMTString|getTimezoneOffset)\s*\("
             r"|\bIntl\.DateTimeFormat\b"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"),
+        # #12170: node's net / dgram sockets, a socket or WebSocket send, `process.send`, Electron's ipcRenderer / ipcMain, a gRPC server.
+        # `res.send(` answers an HTTP request and is no bridge.
+        "ipc_rpc_bridges": re.compile(
+            r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"
+            r"|\bnet\.(?:createConnection|connect|createServer)[ \t]*\(|\bdgram\.createSocket[ \t]*\(|\bnew[ \t]+WebSocket(?:Server)?[ \t]*\("
+            r"|(?:\b(?:ws|wss|socket|sock|ws[A-Z]\w{0,30})|[a-z0-9_](?:Socket|Ws|WS))\.send[ \t]*\(|\bprocess\.send[ \t]*\("
+            r"|\bipcRenderer\.(?:invoke|send|sendSync|sendToHost|postMessage)[ \t]*\(|\bipcMain\.handle(?:Once)?[ \t]*\(|\bwebContents\.send[ \t]*\("
+            r"|\bnew[ \t]+grpc\.Server[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. runtime/app
         # layer; host configuration is reachable only through child_process
         # command text (high_risk_execution's exec boundary).

@@ -641,7 +641,7 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:await|awaitTermination|tryAcquire|tryLock|poll|offer|waitFor)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){1,200}?,"
             r"[ \t]*(?:\w+\.)?(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
             r"|\bLockSupport\.park(?:Nanos|Until)[ \t]*\(|\.join[ \t]*\([ \t]*\d"
-            r"|\.(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
+            r"|\.(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\((?!\))"
             r"|(?<![.\w])(?<!fun )(?:fixedRateTimer[ \t]*\(|timer[ \t]*\([^()\n]{0,120}?\bperiod[ \t]*=)"
         ),
         # 43. bitwise_ops (Bitwise Operations)
@@ -749,6 +749,15 @@ DEFINITION: dict[str, Any] = {
         # zero-argument form (`HttpClient()`), where `)` follows.
         "ipc_rpc_bridges": re.compile(
             r"\b(?:BroadcastReceiver|ProcessBuilder|bindService)\b|\bIntent\(|\bHttpClient\("
+            # #12170: the JVM's socket opens and sends, RMI, native bridges and gRPC, as java counts them; Android's Binder call and Flutter's channel.
+            r"|(?<![.\w])(?<!class )(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+            r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
+            r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
+            r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
+            r"|\.downcallHandle[ \t]*\(|\.upcallStub[ \t]*\(|\bNative\.load(?:Library)?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
+            r"|\b(?:ManagedChannelBuilder|NettyChannelBuilder|OkHttpChannelBuilder)\.for(?:Address|Target)[ \t]*\("
+            r"|\b(?:NettyServerBuilder|ServerBuilder)\.for(?:Port|Address)[ \t]*\("
+            r"|\b\w{0,30}[bB]inder\.transact[ \t]*\(|(?<!class )\bMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. JVM app layer;
         # same reasoning as java -- no host-config primitive of its own.

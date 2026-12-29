@@ -934,8 +934,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(std::time::Duration|std::time::Instant|std::time::SystemTime|chrono::Utc::now|chrono::Local::now"
             r"|(?:Duration|Instant|SystemTime)::[a-z_]+)\b"
         ),
+        # #12170: the Unix, UDP and TCP sockets, a datagram send, tonic's endpoint, a `libc::` call and a loaded library. `mpsc::channel` links threads
+        # of one process and crosses nothing (the #2898 reading in docs/domain_sensor_contracts.md); events counts it.
         "ipc_rpc_bridges": re.compile(
-            r"\b(std::process::Command|tokio::process|tonic::transport::Server|mpsc::channel)\b"
+            r"\b(std::process::Command|tokio::process|tonic::transport::Server)\b"
+            r"|\bUnix(?:Stream::(?:connect|pair)|Listener::bind|Datagram::(?:bind|unbound|pair|connect))[ \t]*\("
+            r"|\b(?:UdpSocket::bind|TcpListener::bind|TcpStream::connect(?:_timeout)?)[ \t]*\(|\.send_to[ \t]*\("
+            r"|\b(?:Channel::from_(?:static|shared)|Endpoint::from_(?:static|shared))[ \t]*\("
+            r"|\blibc::[a-z]\w{0,60}[ \t]*\(|\blibloading::Library::new[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive -- config writes are ordinary file I/O

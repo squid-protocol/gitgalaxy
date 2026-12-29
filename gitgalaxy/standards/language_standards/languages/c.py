@@ -853,7 +853,14 @@ DEFINITION: dict[str, Any] = {
             r"(?<![.>\w])(?:clock_gettime|gettimeofday|(?:local|gm)time(?:_r)?|strftime|strptime|difftime|mktime"
             r"|timegm|ctime(?:_r)?|asctime(?:_r)?|time|clock)\s*\("
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(fork|pipe|shmget|shmat|mmap|socket|bind|listen|accept)\b"),
+        # #12170: call form (the contract counts the invocation, so `struct socket *s`, an `.accept` field or a `pipe` variable is no site), the
+        # socket and queue sends, named pipes, shared memory, and the D-Bus and XPC messages.
+        "ipc_rpc_bridges": re.compile(
+            r"(?<![.>\w])(?<!int )(?<!void )(?<!long )(?<!ssize_t )(?:fork|vfork|pipe2?|popen|mkfifo|socketpair|socket|bind|listen|accept4?|send|sendto|sendmsg|sendmmsg"
+            r"|shmget|shmat|shm_open|mmap|msgget|msgsnd|mq_open|mq_(?:timed)?send|CreateNamedPipe[AW]?|CreatePipe)[ \t]*\("
+            r"|\b(?:dbus_connection_send(?:_with_reply(?:_and_block)?)?|dbus_bus_get(?:_private)?)[ \t]*\("
+            r"|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- a sysfs/registry/conf-file write is ordinary
         # file I/O (io's), indistinguishable from a data write at the language

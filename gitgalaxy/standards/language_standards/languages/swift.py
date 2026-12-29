@@ -677,6 +677,11 @@ DEFINITION: dict[str, Any] = {
             # #2898: DispatchQueue removed -- in-process dispatch is concurrency's
             # (its rule already counts it); a bridge crosses a process boundary.
             r"\b(?:URLSession|NSXPCConnection|NotificationCenter)\b|\bProcess\(\)"
+            # #12170: the XPC listener and C messages, a CFMessagePort, a Network.framework or BSD socket, a pipe, gRPC and Flutter's channel.
+            r"|(?<!class )\bNSXPCListener[ \t]*[(.]|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
+            r"|\bCFMessagePort(?:SendRequest|Create(?:Local|Remote))[ \t]*\(|\bNW(?:Connection|Listener)[ \t]*\(|\.send[ \t]*\([ \t]*content:"
+            r"|(?<![\w])(?<!func )send(?:to|msg)[ \t]*\(|(?<![.\w])Pipe\(\)"
+            r"|\bGRPCChannelPool\.with[ \t]*\(|(?<!class )\bFlutterMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. app layer;
         # UserDefaults/plist writes are the app's own state (state_mutation's),

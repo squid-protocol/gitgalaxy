@@ -1165,7 +1165,18 @@ DEFINITION: dict[str, Any] = {
         "time_date_logic": re.compile(
             r"\b(std::chrono::(?:system_clock|steady_clock|duration)|std::time_t|std::localtime)\b"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(boost::interprocess|mmap|shm_open|pipe|fork|grpc::ServerBuilder)\b"),
+        # #12170: call form, C's sockets, pipes, queues and shared memory, gRPC's channel, an Asio datagram send, Qt's local sockets and D-Bus, JNI calls.
+        "ipc_rpc_bridges": re.compile(
+            r"\bboost::interprocess\b|\bgrpc::(?:ServerBuilder\b|Create(?:Custom)?Channel[ \t]*\()"
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:fork|vfork|pipe2?|popen|mkfifo|socketpair|sendto|sendmsg|sendmmsg"
+            r"|shmget|shmat|shm_open|mmap|msgget|msgsnd|mq_open|mq_(?:timed)?send|CreateNamedPipe[AW]?|CreatePipe)[ \t]*\("
+            # `std::bind(f)`, a visitor's `accept(v)` and an actor's `send(m)` are other calls: the socket forms are told by their arguments.
+            r"|(?<![.>\w])(?<!\w::)(?:socket|bind|accept4?)[ \t]*\((?:[^,;(){}]{1,80},){2}|(?<![.>\w])(?<!\w::)send[ \t]*\((?:[^,;{}]{1,80},){3}[ \t\n]{0,40}(?:0|MSG_|\w{0,20}[fF]lags)"
+            r"|\b(?:dbus_connection_send(?:_with_reply(?:_and_block)?)?|dbus_bus_get(?:_private)?)[ \t]*\("
+            r"|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
+            r"|(?:\.|->)(?:async_)?send_to[ \t]*\(|\bnew[ \t]+QLocal(?:Server|Socket)\b|\bQLocal(?:Server|Socket)[ \t]+\w{1,60}[ \t]*[;({]"
+            r"|\bQDBus(?:Interface[ \t]+\w{1,60}[ \t]*[({]|Connection::(?:session|system)Bus[ \t]*\()|\benv->Call(?:Static|Nonvirtual)?[A-Z][a-z]{2,7}Method[AV]?[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- same file-I/O reasoning as c.
         "system_config_mutation": None,

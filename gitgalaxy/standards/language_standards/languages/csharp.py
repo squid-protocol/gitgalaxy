@@ -1019,7 +1019,15 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:DateTime|Stopwatch|TimeZoneInfo|DateOnly|TimeOnly)\.[A-Za-z]|\bnew\s+(?:DateTime|Stopwatch|DateOnly|TimeOnly)\b"
             r"|\bEnvironment\.TickCount(?:64)?\b|\b(?:DateTimeOffset|TimeSpan)\b"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(Process\.Start|NamedPipeServerStream|ChannelFactory|GrpcChannel)\b"),
+        # #12170: every pipe stream, a socket's construction and send, a native library load and function pointer, and a gRPC service or client registration.
+        "ipc_rpc_bridges": re.compile(
+            r"\b(?:Process\.Start|NamedPipe(?:Server|Client)Stream|ChannelFactory|GrpcChannel)\b"
+            r"|\bnew[ \t]+(?:AnonymousPipe(?:Server|Client)Stream|UnixDomainSocketEndPoint|Socket|TcpClient|TcpListener|UdpClient|ClientWebSocket)[ \t]*\("
+            r"|(?:\b(?:socket|udp)|[a-z0-9_]Socket|\b(?:udp|_udp)Client)\.Send(?:To)?(?:Async)?[ \t]*\("
+            r"|\bNativeLibrary\.(?:Try)?(?:Load|GetExport)[ \t]*\("
+            r"|\bMarshal\.Get(?:DelegateForFunctionPointer|FunctionPointerForDelegate)\b"
+            r"|\.(?:MapGrpcService|AddGrpcClient)[ \t]*<"
+        ),
         # system_config_mutation (#3084): contract-level absence. deferred, see
         # 3084: the Microsoft.Win32.Registry/ServiceController surface is real,
         # but crucible incidence is 0 files today.

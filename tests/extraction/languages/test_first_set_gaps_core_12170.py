@@ -66,10 +66,66 @@ NOT_FOUND += [
     ("rust", "thread_sleeps", "let d = Duration::from(raw);"),
     ("ruby", "thread_sleeps", "@cond.wait(@lock)"),
     ("ruby", "thread_sleeps", "jobs.pop(true)"),
-    ("php", "thread_sleeps", "$this->sleep(5);"),
+    ("php", "thread_sleeps", "$sleep = 5;"),
     ("kotlin", "thread_sleeps", "yield()"),
     ("kotlin", "thread_sleeps", "val delay = 5L"),
     ("swift", "thread_sleeps", "sem.wait()"),
+]
+
+
+FOUND += [
+    ("python", "ipc_rpc_bridges", "self.sock.sendall(frame)"),
+    ("python", "ipc_rpc_bridges", "chan = grpc.aio.secure_channel(addr, creds)"),
+    ("python", "ipc_rpc_bridges", "lib = ctypes.CDLL(path)"),
+    ("javascript", "ipc_rpc_bridges", "webSocket.send(msg);"),
+    ("javascript", "ipc_rpc_bridges", "const s = net.connect(port);"),
+    ("javascript", "ipc_rpc_bridges", "ipcRenderer.send('ready');"),
+    ("java", "ipc_rpc_bridges", "ServerSocket s = new ServerSocket(0);"),
+    ("java", "ipc_rpc_bridges", 'System.loadLibrary("codec");'),
+    ("java", "ipc_rpc_bridges", "ManagedChannel ch = ManagedChannelBuilder.forTarget(addr).build();"),
+    ("c", "ipc_rpc_bridges", "sendto(fd, buf, n, 0, &to, tolen);"),
+    ("c", "ipc_rpc_bridges", "if (vfork() == 0) run();"),
+    ("c", "ipc_rpc_bridges", "msgsnd(q, &m, sizeof m, 0);"),
+    ("cpp", "ipc_rpc_bridges", "::send(fd, buf.data(), buf.size(), MSG_NOSIGNAL);"),
+    ("cpp", "ipc_rpc_bridges", "auto ch = grpc::CreateCustomChannel(addr, creds, args);"),
+    ("cpp", "ipc_rpc_bridges", "env->CallStaticVoidMethod(cls, mid);"),
+    ("csharp", "ipc_rpc_bridges", "var tcp = new TcpClient(host, 80);"),
+    ("csharp", "ipc_rpc_bridges", "await udpClient.SendAsync(data);"),
+    ("csharp", "ipc_rpc_bridges", "services.AddGrpcClient<Orders.OrdersClient>();"),
+    ("go", "ipc_rpc_bridges", "c, err := jsonrpc.Dial(network, addr)"),
+    ("go", "ipc_rpc_bridges", 'err = c.Call("Stock.Reserve", in, &out)'),
+    ("go", "ipc_rpc_bridges", "rc := C.compress(dst, src)"),
+    ("rust", "ipc_rpc_bridges", "let l = UnixListener::bind(path)?;"),
+    ("rust", "ipc_rpc_bridges", "let rc = unsafe { libc::flock(fd, 2) };"),
+    ("ruby", "ipc_rpc_bridges", "r, w = IO.pipe"),
+    ("ruby", "ipc_rpc_bridges", "peer = DRbObject.new_with_uri(uri)"),
+    ("php", "ipc_rpc_bridges", "socket_write($s, $buf);"),
+    ("php", "ipc_rpc_bridges", "$c = new \\SoapClient($wsdl);"),
+    ("kotlin", "ipc_rpc_bridges", "val s = Socket(host, 80)"),
+    ("kotlin", "ipc_rpc_bridges", "val reg = LocateRegistry.getRegistry(host)"),
+    ("swift", "ipc_rpc_bridges", "conn.send(content: data, completion: .idempotent)"),
+    ("swift", "ipc_rpc_bridges", "let out = Pipe()"),
+]
+NOT_FOUND += [
+    ("python", "ipc_rpc_bridges", "gen.send(None)"),
+    ("javascript", "ipc_rpc_bridges", "res.send(page);"),
+    ("java", "ipc_rpc_bridges", "producer.send(record);"),
+    (
+        "c",
+        "ipc_rpc_bridges",
+        "struct socket *so = p->accept;",
+    ),  # the contract counts the invocation, not a type or a field
+    ("c", "ipc_rpc_bridges", "ops->bind(self, addr);"),
+    ("cpp", "ipc_rpc_bridges", "auto g = std::bind(f, a, b);"),
+    ("cpp", "ipc_rpc_bridges", "node.accept(v); send(msg);"),
+    ("csharp", "ipc_rpc_bridges", "await mediator.SendAsync(cmd);"),
+    ("go", "ipc_rpc_bridges", "n := C.int(k)"),
+    ("go", "ipc_rpc_bridges", "defer C.free(unsafe.Pointer(p))"),
+    ("rust", "ipc_rpc_bridges", "let (tx, rx) = mpsc::channel();"),  # threads of one process
+    ("ruby", "ipc_rpc_bridges", "obj.send(:name)"),
+    ("php", "ipc_rpc_bridges", "$pdo->exec($sql);"),
+    ("kotlin", "ipc_rpc_bridges", "channel.send(item)"),
+    ("swift", "ipc_rpc_bridges", "subject.send(value)"),
 ]
 
 

@@ -948,7 +948,15 @@ DEFINITION: dict[str, Any] = {
             r"|(?<!def )(?<!class )\b(?:datetime\.datetime|timedelta)(?:[ \t]*(?=\()|\.(?!__)\w+)"
             r"|(?<![\w.])calendar\.(?!__)\w+(?=[ \t]*[(\[])"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"),
+        # #12170: the socket sends, the XML-RPC server class, gRPC channels and servers, a ctypes / cffi library load, and os.fork / pipe / mkfifo.
+        "ipc_rpc_bridges": re.compile(
+            r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"
+            r"|\.send(?:all|to|msg)[ \t]*\(|\b(?:sock|socket|conn|connection)\.send[ \t]*\("
+            r"|(?<!class )\b(?:Simple|DocCGI|Doc|CGI)XMLRPC(?:Server|RequestHandler)[ \t]*\(|(?<!class )\bServerProxy[ \t]*\("
+            r"|\bgrpc\.(?:aio\.)?(?:insecure_channel|secure_channel|server)[ \t]*\("
+            r"|\bctypes\.(?:C|Win|Ole|Py)DLL[ \t]*\(|\b(?:cdll|windll|oledll)\.LoadLibrary[ \t]*\(|\bffi\.dlopen[ \t]*\("
+            r"|\bos\.(?:fork|pipe2?|mkfifo)[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg
         # exists but crucible incidence is 0; host config is otherwise file I/O
         # or subprocess (their owners').

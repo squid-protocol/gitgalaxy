@@ -13550,20 +13550,20 @@
       "powershell/PowerToys/Delete-Worktree.ps1": "029dfdb41e46",
       "powershell/core/PowerShell__build.psm1": "0d7e22a2e084",
       "powershell/core/build.psm1": "0d7e22a2e084",
-      "powershell/core/ci.psm1": "cefdd3d948c2",
+      "powershell/core/ci.psm1": "f305b6542d91",
       "powershell/core/ciModule.Tests.ps1": "92ce1d1ce6af",
       "powershell/core/packaging.psm1": "c2bc6929b510",
       "powershell/core/packaging.tests.ps1": "7f09208d16da",
       "powershell/core/process-pester-results.ps1": "164afb6105c0",
       "powershell/roslyn/SetupNugetSources.ps1": "f2b2022dea54",
       "powershell/roslyn/build-utils.ps1": "587f10857d25",
-      "powershell/roslyn/build.ps1": "4350310e642e",
+      "powershell/roslyn/build.ps1": "e91303f63222",
       "powershell/roslyn/check-channel-consistency.ps1": "71423f20e530",
       "powershell/roslyn/check-for-loc-changes.ps1": "d1dff1b1235f",
       "powershell/roslyn/common__build.ps1": "f2b2022dea54",
       "powershell/roslyn/configure-sdl-tool.ps1": "71423f20e530",
       "powershell/roslyn/execute-all-sdl-tools.ps1": "71423f20e530",
-      "powershell/roslyn/install-tool.ps1": "3081669eebde",
+      "powershell/roslyn/install-tool.ps1": "cdc1cca71ad9",
       "powershell/roslyn/mark-shipped.ps1": "6df45f213c20",
       "powershell/roslyn/nuget-validation.ps1": "71423f20e530",
       "powershell/runtime/build.ps1": "81a73a34fce1",
@@ -14192,7 +14192,7 @@
       "Directory Groups": 447,
       "Functions": 66724,
       "Inbound Dependencies": 967,
-      "Outbound Dependencies": 13992
+      "Outbound Dependencies": 13989
     }
   }
 }

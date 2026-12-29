@@ -1,5 +1,5 @@
 {
- "commit": "91b6a31dd",
+ "commit": "ce55741a7",
  "components": {
   "capabilities": {
    "groups": [
@@ -906,21 +906,21 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8505,
-     "closed": 12,
-     "closed_caught": 1439,
-     "closed_survived": 659,
-     "equivalent": 6074,
-     "l5": 12,
+     "caught": 8426,
+     "closed": 9,
+     "closed_caught": 1008,
+     "closed_survived": 473,
+     "equivalent": 6193,
+     "l5": 9,
      "measured": 42,
-     "mutants": 84156,
+     "mutants": 88028,
      "programs": 44,
-     "raw_pct": 54.9,
-     "ready": 5,
+     "raw_pct": 54.3,
+     "ready": 2,
      "sampled": 15942,
-     "sampled_pct": 18.9,
-     "survived": 6999,
-     "unreachable": 634
+     "sampled_pct": 18.1,
+     "survived": 7083,
+     "unreachable": 670
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1027,39 +1027,39 @@
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 7028,
+     "caught": 7017,
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
      "equivalent": 8961,
      "l5": 0,
      "measured": 69,
-     "mutants": 34268,
+     "mutants": 34352,
      "programs": 139,
-     "raw_pct": 36.5,
+     "raw_pct": 36.4,
      "ready": 0,
      "sampled": 19598,
-     "sampled_pct": 57.2,
-     "survived": 12231,
+     "sampled_pct": 57.1,
+     "survived": 12242,
      "unreachable": 520
     }
    },
    "total": {
-    "caught": 19554,
-    "closed": 20,
-    "closed_caught": 2390,
-    "closed_survived": 1812,
-    "equivalent": 13795,
-    "l5": 20,
+    "caught": 19475,
+    "closed": 17,
+    "closed_caught": 1959,
+    "closed_survived": 1626,
+    "equivalent": 13914,
+    "l5": 17,
     "measured": 92,
-    "mutants": 149803,
+    "mutants": 153675,
     "programs": 158,
-    "raw_pct": 46.6,
-    "ready": 5,
+    "raw_pct": 46.4,
+    "ready": 2,
     "sampled": 42934,
-    "sampled_pct": 28.7,
-    "survived": 22448,
-    "unreachable": 1979
+    "sampled_pct": 27.9,
+    "survived": 22532,
+    "unreachable": 2015
    }
   },
   "mutation": {
@@ -1375,7 +1375,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T00:13:07Z",
+  "as_of": "2026-12-29T02:27:34Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1402,9 +1402,9 @@
   "eta": "not converging",
   "frontier": {
    "closed": 182,
-   "found_last_window": 8,
-   "open": 74,
-   "total": 256
+   "found_last_window": 16,
+   "open": 82,
+   "total": 264
   },
   "frontier_milestone": {
    "closed": 18,
@@ -1414,8 +1414,8 @@
   },
   "infra": {
    "closed": 590,
-   "open": 41,
-   "total": 631
+   "open": 43,
+   "total": 633
   },
   "measured": true,
   "milestones": [
@@ -1583,9 +1583,9 @@
    {
     "closed": 25,
     "number": 27,
-    "open": 1,
+    "open": 2,
     "title": "Save Integrity \ud83d\udcbe \u2014 Same Code, Same Answer",
-    "total": 26
+    "total": 27
    },
    {
     "closed": 155,
@@ -1723,14 +1723,14 @@
    {
     "closed": 9,
     "number": 49,
-    "open": 3,
+    "open": 11,
     "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
-    "total": 12
+    "total": 20
    },
    {
-    "closed": 2,
+    "closed": 3,
     "number": 50,
-    "open": 48,
+    "open": 47,
     "title": "Vocabulary Depth \ud83d\udcda \u2014 Do Keyword Rules Find Every Form Their Contracts Name?",
     "total": 50
    }
@@ -1801,14 +1801,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 12,
+    "l5": 9,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 30,
-     "L5": 12
+     "L4": 33,
+     "L5": 9
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2721,14 +2721,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 20,
+   "l5": 17,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 133,
-    "L5": 20
+    "L4": 136,
+    "L5": 17
    },
    "netted": {
     "infeasible_netted": 503,

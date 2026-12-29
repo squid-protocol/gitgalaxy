@@ -83,6 +83,9 @@ JS_IMPORT_OBJECT_PREFIX = "import object "
 # names no specifier.
 JS_EXPORT_FROM_PREFIX = "export from "
 JS_EXPORT_LOCAL_PREFIX = "export local "
+# #11127: a Swift `extension X: P`, as `{SWIFT_CONFORMANCE_PREFIX + "X P": "P"}`: names no specifier (the call
+# resolver adds P to X's ancestors, from whichever file declares it)
+SWIFT_CONFORMANCE_PREFIX = "extension conforms "
 _DEPENDENCY_FIELDS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
 _LOCAL_DEPENDENCY_PREFIXES = ("workspace:", "file:", "link:", "portal:", ".", "/")
 _MAX_MANIFEST_BYTES = 1_000_000
@@ -2554,8 +2557,8 @@ class NetworkRiskSensor:
             for alias, spec in (f.get("namespace_imports") or {}).items():
                 if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
-                if alias.startswith(JS_EXPORT_LOCAL_PREFIX):
-                    continue  # #11127: a name of this file, not a specifier (read by the call resolver)
+                if alias.startswith((JS_EXPORT_LOCAL_PREFIX, SWIFT_CONFORMANCE_PREFIX)):
+                    continue  # #11127: names, not specifiers (read by the call resolver)
                 if alias.startswith(JS_IMPORT_NAME_PREFIX):
                     local = self._resolve_target(
                         spec, resolution_map, curr_path, src_lang=src_lang, file_facts=file_facts

@@ -943714,7 +943714,7 @@
           "End Line": 357,
           "Function Name": "insertOrReturn",
           "Has Header Comment": 0,
-          "In Critical Section": 0,
+          "In Critical Section": 1,
           "Input Parameters": 2,
           "Is Documented": 0,
           "Is Interruptible": 0,

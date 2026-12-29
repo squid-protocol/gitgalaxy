@@ -62,8 +62,17 @@ from typing import Any, NamedTuple
 from gitgalaxy.core import overload_types
 from gitgalaxy.core.c_module_text import C_MODULE_LANGS
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
+from gitgalaxy.core.cobol_sections import COBOL_AT
 from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
+from gitgalaxy.core.legacy_targets import (
+    AdaUnits,
+    FortranNames,
+    PliCompilations,
+    Target,
+    fortran_targets,
+    pli_targets,
+)
 from gitgalaxy.core.python_outside_receivers import (
     NONE_PREFIX,
     ORIGIN_PREFIX,
@@ -2441,6 +2450,7 @@ class _File:
     """What one calling file brings to every lookup made from it."""
 
     __slots__ = (
+        "ada_units",
         "aliases",
         "class_files",
         "depth",
@@ -2508,6 +2518,7 @@ class _File:
         self.imported_stems = {_stem(p) for p in imported}
         self.imported_dirs = {posixpath.basename(_dirname(p)) for p in imported}
         self.java_imports: tuple[str, ...] = ()
+        self.ada_units: AdaUnits | None = None  # #10713: the library units, with `includes` the files this one sees
 
 
 _Cache = dict[tuple[str, str, int], _Definition | None]
@@ -3473,6 +3484,10 @@ def _resolve_one(
             qualifier = "self"
         else:
             return _rust_path(bucket, caller, path, owned, cache)
+    if caller.ada_units is not None and qualifier:
+        in_unit = caller.ada_units.call(bucket.defs, caller.path, caller.includes or set(), qualifier)
+        if in_unit is not None:
+            return in_unit.step, in_unit.definition
     if caller.lang == "dart" and qualifier and caller.aliases.get(qualifier.split(".", 1)[0]) == {""}:
         return "none", None  # #10713: an import prefix of a library outside the repo names no repo function
     if caller.lang == "go" and qualifier and caller.aliases:
@@ -4505,6 +4520,21 @@ def resolve_calls(
 
     js_exports = _js_export_tables(parsed_files, namespace_aliases or {})
 
+    # #10713 / #10711: what the visibility rules of Ada, Fortran and PL/I prove (core/legacy_targets.py)
+    def paths_of(language: str) -> list[str]:
+        return [str(p.get("path", "")) for p in parsed_files if str(p.get("lang_id", "")).lower() == language]
+
+    def definitions_in(language: str) -> Callable[[str], list[_Definition]]:
+        def lookup(name: str) -> list[_Definition]:
+            found = index.get((_group(language), _key(name, language)))
+            return found.defs if found is not None else []
+
+        return lookup
+
+    ada_units = AdaUnits(paths_of("ada"), imports)
+    fortran_names = FortranNames(parsed_files, imports, definitions_in("fortran"))
+    pli_units = PliCompilations(paths_of("pli"), imports)
+
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
@@ -4541,6 +4571,8 @@ def resolve_calls(
             )
         if lang == "rust":
             caller.rust = rust_tree
+        if lang == "ada":
+            caller.ada_units, caller.includes = ada_units, ada_units.visible(src_path)
         caller.class_files = class_files
         if lang in ("javascript", "typescript"):
             caller.js_imports = _js_import_bindings(file_aliases)
@@ -4590,6 +4622,11 @@ def resolve_calls(
             # its own `kind`: it never counts toward the call-resolution rates.
             if lang in OVERLOAD_LANGS and lang != "kotlin" and "super" in (func.get("calls_out_to") or []):
                 _expand_super_ctor(func, index, parents, group, lang, file_parents)
+            proven: dict[str, Target] = {}
+            if lang == "fortran":
+                proven = fortran_targets(func, src_path, fortran_names)
+            elif lang == "pli":
+                proven = pli_targets(func, src_path, pli_units, definitions_in("pli"))
             calls: list[str] = func.get("calls_out_to") or []
             qualifier_map = func.get("calls_out_qualifiers") or {}
             cref: _Cref | None = None
@@ -5264,6 +5301,23 @@ def resolve_calls(
                             external_recv = True
                     if external_recv:
                         step, dst = "none", None
+                if kind == "call" and callee in proven:
+                    step, dst = proven[callee]
+                facts = func.get("calls_out_receiver_types") or {}
+                if (
+                    lang == "ada"
+                    and dst is not None
+                    and step in ("import", "unique")
+                    and qualifier_map.get(callee) == [""]
+                ):
+                    if ada_units.hidden(src_path, dst.path, callee, facts):
+                        step, dst = "none", None
+                elif lang == "cobol" and COBOL_AT + _key(callee, lang) in facts and bucket is not None:
+                    # #10731: a paragraph name two sections hold, qualified or written inside one of them
+                    line = int(facts[COBOL_AT + _key(callee, lang)])
+                    step, dst = next(
+                        (("file", d) for d in bucket.defs if (d.path, d.line) == (src_path, line)), (step, dst)
+                    )
                 if kind == "reference" and (step not in _REFERENCE_STEPS or dst is None or dst.kind != "function"):
                     continue  # a variable, a class, or a name the scope cannot see: no row
                 if kind == "reference" and lang == "c" and step == "import" and _imported_definers(bucket, caller) > 1:

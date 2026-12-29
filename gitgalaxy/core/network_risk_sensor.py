@@ -70,6 +70,9 @@ GO_DOT_IMPORT_PREFIX = ". "
 # #3641 (IMP-PY-006): a Python file's absolute `from M import a, b` rides there as `{PY_FROM_PREFIX + M: "a,b"}`, so an
 # import of M can reach its submodules; `*` among the names means M itself is imported as well
 PY_FROM_PREFIX = "from "
+# #10715: a Fortran file's `use, intrinsic :: M` rides there as `{INTRINSIC_PREFIX + m: M}`: the compiler's module,
+# never the file of the repo that declares one of that name (ISO/IEC 1539-1, 14.2.2)
+INTRINSIC_PREFIX = "intrinsic "
 # the Python dialects: one import system, so the same from-names and module aliases
 PY_IMPORT_LANGS = frozenset({"python", "embedded_python"})
 # #10124: a JS/TS name bound by an import of a bare specifier rides there as `{JS_IMPORT_NAME_PREFIX + name: spec}`. It
@@ -252,6 +255,11 @@ _SASS_EXTERNAL = re.compile(r"[/~@]|[A-Za-z][\w+.-]{0,63}:")
 
 _ELIXIR_ACRONYM_EDGE = re.compile(r"(?<![A-Z])([A-Z]+)([A-Z][a-z])")  # (?<![A-Z]): one start per run
 _ELIXIR_WORD_EDGE = re.compile(r"([a-z\d])([A-Z])")
+
+
+def _is_intrinsic(f: Any, token: Any) -> bool:
+    """Whether the file takes `token` from the compiler only (`INTRINSIC_PREFIX`)."""
+    return isinstance(token, str) and INTRINSIC_PREFIX + token.casefold() in (f.get("namespace_imports") or {})
 
 
 def _elixir_underscore(segment: str) -> str:
@@ -2447,6 +2455,8 @@ class NetworkRiskSensor:
             else:
                 for imp in f.get("raw_imports", []):
                     target_token = imp[0] if isinstance(imp, tuple) and len(imp) == 2 else imp
+                    if _is_intrinsic(f, target_token):
+                        continue
                     globbed = self._glob_targets(target_token, path, src_lang)
                     if globbed is not None:
                         target_paths.update(globbed)
@@ -2557,7 +2567,7 @@ class NetworkRiskSensor:
             for alias, spec in (f.get("namespace_imports") or {}).items():
                 if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
-                if alias.startswith((JS_EXPORT_LOCAL_PREFIX, SWIFT_CONFORMANCE_PREFIX)):
+                if alias.startswith((JS_EXPORT_LOCAL_PREFIX, SWIFT_CONFORMANCE_PREFIX, INTRINSIC_PREFIX)):
                     continue  # #11127: names, not specifiers (read by the call resolver)
                 if alias.startswith(JS_IMPORT_NAME_PREFIX):
                     local = self._resolve_target(
@@ -2618,6 +2628,8 @@ class NetworkRiskSensor:
                     target_token = imp
                     entity = None
 
+                if _is_intrinsic(f, target_token):
+                    continue
                 targets: list[Any] = []
                 globbed = self._glob_targets(target_token, curr_path, src_lang)
                 if globbed is not None:

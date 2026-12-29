@@ -601,10 +601,11 @@ DEFINITION: dict[str, Any] = {
             r"|menu_button|collapsing|scope)[ \t]*\("
             r"|(?<!fn )\buse_(?:state|state_eq|effect|effect_with|effect_with_deps|reducer|context|ref|mut_ref|node_ref|memo"
             r"|callback|signal|future|resource)[ \t]*(?:::<[^()\n]{1,60}>)?\("
-            # #12170: the document tree through web-sys.
+            # #12170: the document tree through web-sys. Its node calls borrow a node (`append_child(&item)`,
+            # `insert_before(&item, None)`); other trees and ratatui's `insert_before(height, |buf| ..)` do not.
             r"|\.(?:get_element_by_id|get_elements_by_\w{1,20}|query_selector(?:_all)?|create_element(?:_ns)?|create_text_node"
-            r"|append_child|remove_child|replace_child|insert_before|insert_adjacent_html|set_inner_html|set_outer_html"
-            r"|set_inner_text|set_text_content)[ \t]*\("
+            r"|insert_adjacent_html|set_inner_html|set_outer_html|set_inner_text|set_text_content)[ \t]*\("
+            r"|\.(?:append_child|remove_child|replace_child|insert_before)[ \t]*\(\s{0,40}&"
             # #12170: gtk-rs widgets, and iced's named widget functions.
             r"|\b(?:gtk4?|adw)::[A-Z]\w{1,40}::(?:new|builder|with_\w{1,30}|from_\w{1,30})[ \t]*\("
             r"|\.set_child\([ \t]*(?:Some\(|None\b|&)|(?<![\w.:])(?<!fn )(?:text_input|pick_list)[ \t]*\("

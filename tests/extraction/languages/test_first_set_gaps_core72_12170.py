@@ -59,6 +59,8 @@ UI_FRAMEWORK = [
     ("rust", "node.set_text_content(Some(text));", 1),
     ("rust", 'let l = gtk::Button::with_label("Ok");', 1),
     ("rust", "tree.set_child(index, node);", 0),
+    ("rust", "list.insert_before(&item, None)?;", 1),
+    ("rust", "terminal.insert_before(height, |buf| draw(buf))?;", 0),
     ("ruby", "title = TkLabel.new(root)", 1),
     ("ruby", "title.grid(row: 0, column: 1)", 1),
     ("ruby", "button = Gtk::Button.new(label: 'Ok')", 1),

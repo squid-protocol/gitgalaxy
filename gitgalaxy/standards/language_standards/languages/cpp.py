@@ -1188,7 +1188,7 @@ DEFINITION: dict[str, Any] = {
             # #12170: the wide regex and the iterators, where one is built (`std::sregex_iterator()` is only the end mark),
             # RE2's and Boost's calls, and C's libraries.
             r"|\bstd::(?:wregex|[csw]s?regex_(?:token_)?iterator)[ \t]*(?:\w{1,60}[ \t]*)?[({](?=[ \t\n]*[^\s)}])"
-            r"|\bRE2::(?:FullMatch|PartialMatch|Consume|FindAndConsume|Replace|GlobalReplace|Extract)N?[ \t]*\("
+            r"|(?<!bool )(?<!int )\bRE2::(?:FullMatch|PartialMatch|Consume|FindAndConsume|Replace|GlobalReplace|Extract)N?[ \t]*\("
             r"|(?<!class )(?<!struct )\bRE2[ \t]+\w{1,60}[ \t]*[({]"
             r"|\bboost::(?:u32)?regex_(?:match|search|replace|split)\b|\b(?:regcomp|regexec)[ \t]*\(|" + _C_REGEX_CALLS
         ),

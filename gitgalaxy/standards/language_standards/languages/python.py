@@ -650,8 +650,13 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: the call, not its import or a `-> HttpResponse` annotation (count contract, corollary 1); Django's render shortcuts, Flask's
+        # string template and a Jinja2 template rendered where it is loaded.
         "ssr_boundaries": re.compile(
-            r"\b(render_template|HttpResponse|JSONResponse|TemplateResponse|WSGIApplication|ASGIApplication)\b"
+            r"(?<!class )(?<!def )\b(?:render_template(?:_string)?|HttpResponse|JSONResponse|TemplateResponse|WSGIApplication|ASGIApplication"
+            r"|render_to_string|render_to_response)[ \t]*\("
+            r"|(?<!def )(?<![.\w])render[ \t]*\([ \t]*(?:self\.)?request\b"
+            r"|\.(?:get|select)_template[ \t]*\([^()\n]{0,120}\)\.render(?:_async)?[ \t]*\("
         ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(

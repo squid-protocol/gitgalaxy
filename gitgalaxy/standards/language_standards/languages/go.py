@@ -704,7 +704,13 @@ DEFINITION: dict[str, Any] = {
             r"\[(?:\s*SPEC\s*-\s*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=]))[^\]]{0,300}\]", re.I
         ),
         # 31. ssr_boundaries (Server-Side Rendering)
-        "ssr_boundaries": re.compile(r"\b(html/template|ExecuteTemplate|http\.ResponseWriter|Render|gin\.Context)\b"),
+        # #12170: a template's Execute with its writer and data (cobra's `cmd.Execute()` takes neither) and Gin's `c.HTML`.
+        "ssr_boundaries": re.compile(
+            r"\b(html/template|ExecuteTemplate|http\.ResponseWriter|Render|gin\.Context)\b"
+            r"|\b(?:\w{0,40}(?:[tT]mpl|[tT]pl|[tT]emplate)|t)\.Execute[ \t]*\([^,\n]{1,80},"
+            r"|\btemplate\.Must[ \t]*\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)){0,200}\)\.Execute[ \t]*\("
+            r"|\.HTML[ \t]*\([ \t]*(?:http\.Status\w{1,40}|\d{3})[ \t]*,"
+        ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(
             # #10698: `Publish`/`Emit` only called on a bus or broker receiver (`expvar.Publish`, `enc.Emit` are not events);

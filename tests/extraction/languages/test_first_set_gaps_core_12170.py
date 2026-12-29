@@ -179,6 +179,60 @@ NOT_FOUND += [
 ]
 
 
+FOUND += [
+    ("python", "ssr_boundaries", 'return render(request, "a.html")'),
+    ("python", "ssr_boundaries", 'text = env.get_template("a.txt").render(x=1)'),
+    ("javascript", "ssr_boundaries", "const html = renderToStaticMarkup(el);"),
+    ("javascript", "ssr_boundaries", "response.render('home', { user });"),
+    ("javascript", "ssr_boundaries", "const act = async () => {\n  'use server';\n  await save();\n};"),
+    ("java", "ssr_boundaries", 'req.getRequestDispatcher("/a.jsp").include(req, res);'),
+    ("java", "ssr_boundaries", 'ctx.render("home.jte", model);'),
+    ("c", "ssr_boundaries", "FIOBJ page = fiobj_mustache_build(t, d);"),
+    ("cpp", "ssr_boundaries", "out << inja::render(tpl, data);"),
+    ("cpp", "ssr_boundaries", 'auto r = HttpResponse::newHttpViewResponse("A", d);'),
+    ("csharp", "ssr_boundaries", "return PartialView(model);"),
+    ("csharp", "ssr_boundaries", "app.MapRazorComponents<App>().AddInteractiveServerRenderMode();"),
+    ("go", "ssr_boundaries", "err := pageTmpl.Execute(w, data)"),
+    ("go", "ssr_boundaries", 'c.HTML(200, "a.tmpl", nil)'),
+    ("rust", "ssr_boundaries", 'let t = Template::render("home", &ctx);'),
+    ("rust", "ssr_boundaries", 'let s = engine.render("a/b.html", &ctx)?;'),
+    ("ruby", "ssr_boundaries", "render :edit, status: 422"),
+    ("ruby", "ssr_boundaries", 'html = render_to_string(partial: "row")'),
+    ("ruby", "ssr_boundaries", "out = ERB.new(File.read(path)).result(binding)"),
+    ("php", "ssr_boundaries", "return view('home');"),
+    ("php", "ssr_boundaries", "$s = $this->twig->render($name, $vars);"),
+    ("kotlin", "ssr_boundaries", 'val s = templateEngine.process("home", ctx)'),
+    ("swift", "ssr_boundaries", 'req.view.render("home", ctx)'),
+    ("c", "inline_asm", "__asm nop"),
+    ("cpp", "inline_asm", "__asm mov eax, ebx"),
+    ("javascript", "lazy_evaluation", "const g = function* () { step(); };"),
+    ("javascript", "lazy_evaluation", "const o = {\n  *[Symbol.iterator]() {\n    go();\n  },\n};"),
+    ("javascript", "lazy_evaluation", "class A {\n  static async *rows(db) {\n    go();\n  }\n}"),
+]
+NOT_FOUND += [
+    ("python", "ssr_boundaries", "from django.http import HttpResponse"),
+    ("python", "ssr_boundaries", "frame = render(scene)"),
+    ("javascript", "ssr_boundaries", "import { renderToString } from 'react-dom/server';"),
+    ("javascript", "ssr_boundaries", "view.render(scene);"),
+    ("java", "ssr_boundaries", "Class<?> c = HttpServletRequest.class;"),
+    ("java", "ssr_boundaries", 'img.render("plot.png");'),
+    ("c", "ssr_boundaries", "render_frame(t, d);"),
+    ("cpp", "ssr_boundaries", "scene.render(cam);"),
+    ("csharp", "ssr_boundaries", "return Overview(model);"),
+    ("go", "ssr_boundaries", "err := rootCmd.Execute()"),
+    ("rust", "ssr_boundaries", "use askama::Template;"),
+    ("ruby", "ssr_boundaries", "render json: data"),
+    ("ruby", "ssr_boundaries", "future.result(5)"),
+    ("php", "ssr_boundaries", "$img = $chart->render('png');"),
+    ("kotlin", "ssr_boundaries", "scene.render(cam)"),
+    ("swift", "ssr_boundaries", "scene.render(cam)"),
+    ("c", "inline_asm", "int asm_count = 1;"),
+    ("javascript", "lazy_evaluation", "scheduler.yield();"),
+    ("javascript", "lazy_evaluation", "const area = w\n  * height(a);"),
+    ("javascript", "vectorized_math", "const o = {\n  cross(a, b) {\n    return 1;\n  },\n};"),
+]
+
+
 def _count(lang: str, family: str, code: str) -> int:
     head, tail, indent = WRAP[lang]
     body = "\n".join(indent + line for line in code.split("\n"))

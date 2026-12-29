@@ -505,6 +505,9 @@ DEFINITION: dict[str, Any] = {
             # forms, the shapes a server handler actually uses.
             r"\b(Vapor|Hummingbird|Route|app\.get|app\.post|EventLoopFuture)\b"
             r"|:\s*(?:Request|Response)\b|\b(?:Request|Response)\("
+            # #12170: Vapor's view renderer (Leaf), Stencil's environment, a named template file.
+            r"|\bview\.render[ \t]*\(|\.renderTemplate[ \t]*\([ \t]*(?:name|string):"
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # BUG FIX: `@Published` is `@`-prefixed -- same leading-\b bug.

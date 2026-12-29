@@ -733,8 +733,13 @@ DEFINITION: dict[str, Any] = {
         # earlier in this epic. Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: the render calls: Tera's `one_off` and engine, Rocket's `Template::render`, a loaded MiniJinja template, a framework's
+        # `render_to_string`, a named template file. `use tera::Tera;` imports and renders nothing.
         "ssr_boundaries": re.compile(
-            r"\b(actix_web|axum|rocket|HttpResponse|Responder|IntoResponse|Html|askama::|tera::)\b"
+            r"\b(actix_web|axum|rocket|HttpResponse|Responder|IntoResponse|Html)\b|(?<!use )\b(?:askama|tera)::"
+            r"|\bTera::one_off[ \t]*\(|\bTemplate::render[ \t]*\(|(?<![.\w])(?<!fn )render_to_string(?:::<[^>\n]{1,40}>)?[ \t]*\("
+            r"|\.get_template[ \t]*\([^\n;]{0,120}?\.render[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #12196: the channel constructions, publish calls, broker clients and readiness waits, beside the older type and

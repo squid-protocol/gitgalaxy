@@ -773,8 +773,13 @@ DEFINITION: dict[str, Any] = {
         # quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (The Blazor/Razor Horizon)
+        # #12170: ASP.NET's own render forms: an MVC action's view result, a Razor page or component result, Blazor's HtmlRenderer and the
+        # render-mode hooks.
         "ssr_boundaries": re.compile(
             r"@(?:page|rendermode|code|layout)|\[(?:Route|CascadingParameter)\]|\b(RenderFragment|ComponentBase|IViewComponentResult)\b"
+            r"|(?:\breturn|=>)[ \t]+(?:this\.)?(?:(?:Partial)?View|ViewComponent|Page)[ \t]*\("
+            r"|\bnew[ \t]+(?:PageResult|ViewResult|PartialViewResult|RazorComponentResult)\b"
+            r"|\.RenderComponentAsync\b|\.(?:Add|Map)?(?:Add)?Interactive(?:Server|WebAssembly|Auto)RenderMode[ \t]*\("
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # BUG FIX: `+=`/`-=` (event subscribe/unsubscribe operators) used

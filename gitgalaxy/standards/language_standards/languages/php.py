@@ -533,8 +533,11 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: Laravel's `view()` helper and Blade, and a Twig render: Symfony's controller helpers, an engine's, or a named `.twig` file.
         "ssr_boundaries": re.compile(
             r"\b(Response|JsonResponse|HtmlResponse|RedirectResponse|Symfony\\Component\\HttpFoundation|Illuminate\\Http\\Response)\b"
+            r"|(?<![\w$>:])(?<!function )view[ \t]*\([ \t]*['\"$]|\b(?:View::make|Blade::render)[ \t]*\(|->(?:renderView|renderForm)[ \t]*\("
+            r"|(?:\$|->)twig->(?:render|display)[ \t]*\(|->(?:render|display)[ \t]*\([ \t]*(?:'[^'\n]{1,120}\.twig'|\"[^\"\n]{1,120}\.twig\")"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #12196: dispatch / publish / emit calls, not the bare names `Listener` / `EventDispatcher`; dispatcher and broker

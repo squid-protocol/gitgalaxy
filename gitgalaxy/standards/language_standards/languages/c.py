@@ -695,7 +695,10 @@ DEFINITION: dict[str, Any] = {
             r"\[(?:\s*SPEC\s*-\s*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=]))[^\]]{0,300}\]", re.I
         ),
         # 31. ssr_boundaries (Server-Side Rendering)
-        "ssr_boundaries": re.compile(r"\b(FCGI_Accept|khttp_parse|MHD_start_daemon|facil\.io)\b"),
+        # #12170: the template render of the two libraries the rule already names, kcgi and facil.io.
+        "ssr_boundaries": re.compile(
+            r"\b(FCGI_Accept|khttp_parse|MHD_start_daemon|facil\.io)\b|\b(?:khttp_template(?:_\w{1,10})?|fiobj_mustache_build2?)[ \t]*\("
+        ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(
             # #10698: `select`/`poll` only as a call, never a struct field (`events.poll`) or a property name (`select-gpios`).
@@ -748,6 +751,8 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": re.compile(
             r"\b(?:__asm__|asm|__asm)\b(?:\s+(?:volatile|__volatile__|__volatile|inline|__inline__|__inline|goto)){0,4}"
             r"\s*\(|\b(?:__asm__|asm|__asm)\b[ \t]*\{"
+            # #12170: MSVC's one-line statement, `__asm int 3`.
+            r"|\b__asm[ \t]+(?!(?:_{0,2}(?:volatile|inline)_{0,2}|goto)\b)[a-zA-Z]\w{1,10}\b(?![ \t]*\()"
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)

@@ -804,8 +804,14 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: the render calls of react-dom/server in call form (an import renders nothing), Next's app-router hooks, Nuxt's data hook,
+        # Express's `res.render`, EJS, and a function-level server directive. A directive on a file's first line begins at a string literal,
+        # which the stream filter drops; ui_framework reads it (`READS_STRINGS_RULES`).
         "ssr_boundaries": re.compile(
-            r"\b(getServerSideProps|getStaticProps|getInitialProps|renderToString|hydrateRoot)\b"
+            r"\b(?:getServerSideProps|getStaticProps|getStaticPaths|getInitialProps|generateStaticParams|useAsyncData)\b"
+            r"|\b(?:renderTo(?:String|StaticMarkup|NodeStream|PipeableStream|ReadableStream)|hydrateRoot)[ \t]*\("
+            r"|\b(?:res|response|reply)\.render[ \t]*\(|\bejs\.render(?:File)?[ \t]*\("
+            r"|\{[ \t]{0,20}(?:\n[ \t]{0,80})?['\"]use server['\"]"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #9853: BroadcastChannel and postMessage send messages. #9834: `emit(x) {` declares a method.
@@ -927,9 +933,18 @@ DEFINITION: dict[str, Any] = {
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe)\b" + _JS_TEST_SKIPS),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
-        "lazy_evaluation": re.compile(r"\b(yield|yield\s*\*|function\s*\*)\b"),
+        # #12170: every generator form: `function* () {` (the old arm wanted a name glued to the `*`), and the method forms `*items() {`,
+        # `async *rows() {`, `*[Symbol.iterator]() {`. `scheduler.yield()` is a method that yields the thread.
+        "lazy_evaluation": re.compile(
+            r"(?<![.\w$])yield\b(?![ \t]*:)|\bfunction[ \t]*\*"
+            r"|(?:(?<=[\n{},;])|\bstatic|\basync)[ \t]*\*[ \t]*(?:[#\w$]{1,80}|\[[\w$.]{1,80}\])[ \t]*\([^;{}]{0,200}\)[ \t]*\{"
+        ),
         # #4108: tf.js spells its products camelCase (`tf.matMul`, `batchMatMul`, `einsum`, `outerProduct`).
-        "vectorized_math": re.compile(r"\b(matmul|matMul|batchMatMul|einsum|outerProduct|dot|cross|multiply)\s*\("),
+        # #12170: `function dot(a, b) {` and a `cross(v) {` method declare the operation, they do not run it (count contract, corollary 1).
+        "vectorized_math": re.compile(
+            r"(?<!function )\b(matmul|matMul|batchMatMul|einsum|outerProduct|dot|cross|multiply)\s*\("
+            + _NOT_DECL_OPENED
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (JS/TS Specifics) ---
         # auth_middleware (#3004): passport's middleware registration, the express
         # session login/logout and check, JWT/bcrypt credential verification, and

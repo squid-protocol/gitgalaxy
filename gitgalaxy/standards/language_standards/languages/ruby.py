@@ -533,8 +533,12 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: a Rails render of a template, partial, action or view name (`render json:` renders none), Sinatra's template helpers and ERB.
         "ssr_boundaries": re.compile(
             r"\b(ActionController::Base|ActionController::API|Sinatra::Base|Hanami::Action|respond_to|format\.html|format\.json)\b"
+            r"|(?<![\w.:@$])(?<!def )render(?:_to_string)?(?:[ \t]+|[ \t]*\([ \t]*)(?:(?:template|partial|action|layout|inline|file|html)[ \t]*:|[\"'@]|:\w)"
+            r"|(?<![\w.:@$])(?<!def )(?:erb|haml|slim)(?:[ \t]+|[ \t]*\([ \t]*):\w"
+            r"|\bERB\.new\((?:[^()\n]|\([^()\n]{0,80}\)){1,200}\)\.(?:result|run)|\.result_with_hash[ \t]*\(|\.result[ \t]*\([ \t]*binding\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #12196: a publish / broadcast / emit call with arguments (`cond.broadcast` wakes threads, `post.publish` flips a

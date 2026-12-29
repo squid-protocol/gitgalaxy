@@ -794,7 +794,10 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `@ResponseBody`/`@ResponseStatus` both start with `@`
         # (non-word) -- same leading-\b bug as ui_framework above.
         "ssr_boundaries": re.compile(
-            r"\b(?:ModelAndView|FacesServlet|HttpServletRequest|HttpServletResponse|JspWriter|ThymeleafViewResolver)\b"
+            r"\b(?:ModelAndView|FacesServlet|HttpServletRequest|HttpServletResponse|JspWriter|ThymeleafViewResolver)\b(?![ \t]*(?:;|\.class\b))"
+            # #12170: not an import or a class literal, which render nothing; a JSP forward, Thymeleaf, FreeMarker, a named template file.
+            r"|\.getRequestDispatcher[ \t]*\(|\b\w{0,40}[tT]emplateEngine\.process[ \t]*\(|\.getTemplate[ \t]*\([^()\n]{0,120}\)\.process[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
             r"|@ResponseBody|@ResponseStatus"
         ),
         # 32. events (Event Emitters / Pub-Sub)

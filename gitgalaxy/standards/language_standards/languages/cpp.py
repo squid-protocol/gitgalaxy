@@ -869,7 +869,12 @@ DEFINITION: dict[str, Any] = {
         # quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
-        "ssr_boundaries": re.compile(r"\b(FCGI_Accept|render_template|Inja::|ctemplate::)\b"),
+        # #12170: inja's namespace is lower case and its render is the site; Drogon's view response and Crow's mustache page.
+        "ssr_boundaries": re.compile(
+            r"\b(?:FCGI_Accept|render_template|ctemplate::|inja::render(?:_to|_file)?[ \t]*\()"
+            r"|(?:\.|->)render_file[ \t]*\(|\bnewHttpViewResponse[ \t]*\(|\bmustache::load(?:_text)?[ \t]*\([^()\n]{0,120}\)\.render(?:_string)?[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
+        ),
         # 32. events (Event Emitters / Pub-Sub)
         # #2899: `signal` anchored to its call form so the word inside prose strings
         # no longer counts.
@@ -935,6 +940,8 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": re.compile(
             r"\b(?:__asm__|asm|__asm)\b(?:\s+(?:volatile|__volatile__|__volatile|inline|__inline__|__inline|goto)){0,4}"
             r"\s*\(|\b(?:__asm__|asm|__asm)\b[ \t]*\{"
+            # #12170: MSVC's one-line statement, `__asm int 3`.
+            r"|\b__asm[ \t]+(?!(?:_{0,2}(?:volatile|inline)_{0,2}|goto)\b)[a-zA-Z]\w{1,10}\b(?![ \t]*\()"
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)

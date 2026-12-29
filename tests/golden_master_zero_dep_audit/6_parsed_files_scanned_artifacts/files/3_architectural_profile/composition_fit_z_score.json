@@ -4695,7 +4695,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": -0.968,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 0.809,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 0.226,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": -0.238,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": -0.257,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 2.902,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 1.338,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 1.96,

@@ -3247,9 +3247,9 @@ def php_receiver_types(
     for is_prop, name, cls in _php_doc_vars(raw, owner, index.uses):
         if not is_prop:
             _note(documented, name, cls)
-    for name, doc in documented.items():
-        if doc and not local.get(name):  # the code's own class wins: the comment fills what it leaves unread
-            local[name] = doc
+    for name, noted in documented.items():
+        if noted and not local.get(name):  # the code's own class wins: the comment fills what it leaves unread
+            local[name] = noted
     out: dict[str, str] = {}
     for r in receivers:
         head, _, prop = r.partition(".")

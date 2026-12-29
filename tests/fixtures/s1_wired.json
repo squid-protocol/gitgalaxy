@@ -346,8 +346,8 @@
         "tested": 17,
         "no_hole": 13,
         "holes_by_kind": {
-          "build": 3,
-          "utility": 1
+          "build": 2,
+          "utility": 2
         },
         "flow_matches": 17,
         "flow": {

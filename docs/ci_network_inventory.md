@@ -10,7 +10,7 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 
 | Kind | wrapped | advisory | in-tool | action | bare |
 |---|---|---|---|---|---|
-| pip | 64 | 0 | 0 | 0 | 0 |
+| pip | 65 | 0 | 0 | 0 | 0 |
 | os-packages | 1 | 0 | 0 | 0 | 0 |
 | node-packages | 4 | 0 | 0 | 0 | 0 |
 | toolchain | 1 | 0 | 0 | 0 | 0 |
@@ -25,7 +25,7 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | cache | 0 | 63 | 0 | 100 | 0 |
 | setup-toolchain | 0 | 0 | 0 | 87 | 0 |
 | tool-entry | 0 | 0 | 64 | 0 | 0 |
-| **total** | 145 | 91 | 64 | 228 | 19 |
+| **total** | 146 | 91 | 64 | 228 | 19 |
 
 ## Bare steps (the shrink-only backlog)
 

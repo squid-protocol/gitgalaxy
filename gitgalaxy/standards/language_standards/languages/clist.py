@@ -31,6 +31,22 @@ _R = r"(?![\w@#$])"
 # A statement starts at a line start, after a label (`LOOP: `), or after THEN / ELSE / DO.
 _STMT_START = r"(?:^[ \t]*(?:" + _NAME + r"{1,64}:[ \t]*)?|" + _L + r"(?:THEN|ELSE|DO)" + _R + r"[ \t]+)"
 
+# #12170: EXIT as a statement, also after a `WHEN (...)` guard and OTHERWISE; never the label `EXIT:`.
+_EXIT = (
+    r"(?:"
+    + _STMT_START
+    + r"|"
+    + _L
+    + r"OTHERWISE[ \t]+|"
+    + _L
+    + r"WHEN[ \t]*\([^\n]{0,200}?\)[ \t]*)EXIT"
+    + _R
+    + r"(?![ \t]*:)"
+)
+
+# #12170: an ISPF dialog service, `ISPEXEC <service>`.
+_ISPF = _L + r"ISPEXEC[ \t]+"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "z/OS TSO/E CLIST",
@@ -92,14 +108,18 @@ DEFINITION: dict[str, Any] = {
         # safety (Defensive Checks: ERROR/ATTN handlers, &LASTCC): `ERROR DO` / `ATTN DO` / `ERROR ACTION` install the error and attention
         # handlers (CLIST's try/catch) and `&LASTCC` / `&SYSOUTTRAP` read the response.
         "safety": re.compile(
-            _L + r"(?:ERROR|ATTN)[ \t]+(?:DO|ACTION|[A-Z]+[ \t]*\()" + r"|&(?:LASTCC|MAXCC)" + _R,
+            _L
+            + r"(?:ERROR|ATTN)[ \t]+(?:DO|ACTION|[A-Z]+[ \t]*\()"
+            + r"|&(?:LASTCC|MAXCC)"
+            + _R
+            + r"|&DATATYPE\(",  # #12170: validates a value before use, as REXX's DATATYPE(
             re.I,
         ),
         # safety_bypasses (Unsafe Constructs: disabled handlers, GOTO): `CONTROL NOFLUSH` / `ERROR OFF` / `ATTN OFF` disable the handler;
-        # `GOTO` is the unstructured jump (the GO TO ruling).
+        # `GOTO` is the unstructured jump (the GO TO ruling). #12170: `ERROR RETURN` resumes after the failing command.
         "safety_bypasses": re.compile(
             _L
-            + r"(?:ERROR|ATTN)[ \t]+OFF"
+            + r"(?:(?:ERROR|ATTN)[ \t]+OFF|ERROR[ \t]+RETURN)"
             + _R
             + r"|"
             + _L
@@ -112,17 +132,40 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # high_risk_execution: `EXIT` ends the whole member, even from a sub-procedure;
-        # `SYSCALL` / `%name` run other code.
-        "high_risk_execution": re.compile(_L + r"EXIT" + _R + r"(?![ \t]*:)", re.I),
-        # io: the terminal and file verbs -- READ / READDVAL / WRITE / WRITENR, the dataset
-        # I/O OPENFILE / GETFILE / PUTFILE / CLOSFILE, and `ALLOC` / `FREE` for the datasets.
+        # `SYSCALL` / `%name` run other code. #12170: EXIT counts at a statement start (`WRITE EXIT CODE WAS` prints the
+        # word); a batch job, an operator or shell command and an ISPF command or program are text run as code.
+        "high_risk_execution": re.compile(
+            _EXIT
+            + r"|"
+            + _STMT_START
+            + r"(?:SUBMIT|SUB|OSHELL|CONSOLE[ \t]+(?:SYSCMD|SSCMD)\()"
+            + r"|"
+            + _ISPF
+            + r"SELECT[ \t]+(?:PGM|CMD)\(",
+            re.I | re.M,
+        ),
+        # io: READ from the terminal, READDVAL, and the dataset I/O OPENFILE / GETFILE / PUTFILE. WRITE / WRITENR
+        # print to the terminal: debug_prints' alone (ruling 2026-12-27). CLOSFILE is cleanup's (ruling 2026-12-11).
+        # #12170: the dataset rename, the catalog queries and the ISPF library-member and table-file services.
         "io": re.compile(
-            _STMT_START + r"(?:READDVAL|READ|WRITENR|WRITE|OPENFILE|GETFILE|PUTFILE|CLOSFILE)" + _R,
+            _STMT_START
+            + r"(?:READDVAL|READ|OPENFILE|GETFILE|PUTFILE|RENAME|LISTDSI)"
+            + _R
+            + r"|&SYSDSN\("
+            + r"|"
+            + _ISPF
+            + r"(?:LM(?:OPEN|GET|PUT|COPY|MOVE|MADD|MREP|MREN|MLIST|MFIND)|TBOPEN|TBSAVE)"
+            + _R,
             re.I | re.M,
         ),
         "api": None,
-        # state_mutation (State Mutation): `SET &x = ...` is the write (CLIST's only assignment).
-        "state_mutation": re.compile(_STMT_START + r"SET[ \t]+&" + _NAME + r"{1,64}", re.I | re.M),
+        # state_mutation (State Mutation): `SET &x = ...` is the write (CLIST's only assignment). #12170: `SET &&X&I`
+        # writes an indexed variable; the ISPF services write a table row or the shared variable pool.
+        "state_mutation": re.compile(
+            _STMT_START + r"SET[ \t]+&{1,2}" + _NAME + r"{1,64}"
+            r"|" + _ISPF + r"(?:TB(?:ADD|MOD|PUT|DELETE|SORT)|VPUT)" + _R,
+            re.I | re.M,
+        ),
         "dead_code": re.compile(
             r"/\*[ \t]*(?:SET[ \t]+&"
             + _NAME
@@ -139,7 +182,16 @@ DEFINITION: dict[str, Any] = {
         "concurrency": None,
         # ui_framework: the ISPF dialog services a CLIST drives.
         "ui_framework": re.compile(
-            _L + r"ISPEXEC[^\n]{0,120}?" + _L + r"(?:DISPLAY|ADDPOP|REMPOP|SETMSG|PQUERY|LMDDISP|TBDISPL)" + _R,
+            _L
+            + r"ISPEXEC[^\n]{0,120}?"
+            + _L
+            + r"(?:DISPLAY|ADDPOP|REMPOP|SETMSG|PQUERY|LMDDISP|TBDISPL|SELECT[ \t]+PANEL)"
+            + _R
+            # #12170: EDIT / VIEW / BROWSE open the editor screens.
+            + r"|"
+            + _ISPF
+            + r"(?:EDIT|VIEW|BROWSE)"
+            + _R,
             re.I,
         ),
         "closures": None,
@@ -172,18 +224,36 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": None,
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
-        "telemetry": re.compile(_L + r"CONTROL[ \t]+[^\n]{0,60}?(?:LIST|CONLIST|SYMLIST|MSG)" + _R, re.I),
+        "telemetry": re.compile(
+            _L
+            + r"CONTROL[ \t]+[^\n]{0,60}?(?:LIST|CONLIST|SYMLIST|MSG)"
+            + _R
+            + r"|"
+            + _ISPF
+            + r"LOG[ \t]+MSG"
+            + _R,  # #12170: the ISPF log
+            re.I,
+        ),
         # debug_prints: WRITE / WRITENR print to the terminal.
         "debug_prints": re.compile(_STMT_START + r"WRITE(?:NR)?" + _R, re.I | re.M),
         "explicit_casts": None,
-        "panics_and_aborts": re.compile(_L + r"EXIT" + _R + r"(?![ \t]*:)", re.I),
+        "panics_and_aborts": re.compile(_EXIT, re.I | re.M),
         "thread_sleeps": None,
         "bitwise_ops": None,
         "sync_locks": None,
         "immutability_locks": None,
         # cleanup: `FREE` releases allocated datasets, `CLOSFILE` closes a file, `DELETE`
-        # removes a dataset.
-        "cleanup": re.compile(_STMT_START + r"(?:FREE|CLOSFILE)" + _R, re.I | re.M),
+        # removes a dataset. #12170: DELETE joins the pattern, with the data-stack and ISPF handle releases.
+        "cleanup": re.compile(
+            _STMT_START
+            + r"(?:FREE|CLOSFILE|DELETE|DEL|DELSTACK|DROPBUF)"
+            + _R
+            + r"|"
+            + _ISPF
+            + r"(?:LMCLOSE|LMFREE|LMERASE|LMMDEL|TBEND|TBCLOSE|TBERASE)"
+            + _R,
+            re.I | re.M,
+        ),
         "encapsulation": None,
         "listeners": None,
         "test_skip": None,
@@ -191,7 +261,8 @@ DEFINITION: dict[str, Any] = {
         "auth_middleware": None,
         "serialization_parsing": None,
         "regex_execution": None,
-        "time_date_logic": re.compile(r"&SYS(?:DATE|TIME|JDATE|SDATE)" + _R, re.I),
+        # #12170: the four-digit-year dates, the seconds-only time and the CPU clock.
+        "time_date_logic": re.compile(r"&SYS(?:4?[JS]?DATE|S?TIME|CPU)" + _R, re.I),
         # ipc_rpc_bridges: `%name` / `EXEC` hand control to another member.
         "ipc_rpc_bridges": re.compile(
             r"(?<![\w@#$&%])%" + _NAME + r"{1,64}|" + _STMT_START + r"EXEC" + _R, re.I | re.M

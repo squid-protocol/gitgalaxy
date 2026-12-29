@@ -124,6 +124,28 @@
    ]
   },
   {
+   "id": "e67daebf8a",
+   "op": "LIT",
+   "line": 84,
+   "before": "\"VE0gIAAAAAEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XE0gIAAAAAEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "RETRIEVE replaces the MQTM area before any read, and the program never reads STRUCID.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "5b814a3f3b",
    "op": "LIT",
    "line": 87,
@@ -223,6 +245,28 @@
     "atk-put-fails-notfound",
     "atk-second-get-fails",
     "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "d16047b2a4",
+   "op": "LIT",
+   "line": 103,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Byte 0 of this item is overwritten before the read at line 1621, by the pack at 1541 and by the MOVE of REQUEST-MESSAGE at 1582.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   },
   {
@@ -564,6 +608,28 @@
    ]
   },
   {
+   "id": "238f90e723",
+   "op": "DEL",
+   "line": 440,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_GET_QUEUE_MESSAGE, 168, 9, 0, true, false), f207_MQTM_APPLTYPE);",
+   "after": "/* Cobol.putBinary(Field.binary(s_MQ_GET_QUEUE_MESSAGE, 168, 9, 0, true, false), f207_MQTM_APPLTYPE); */",
+   "verdict": "equivalent",
+   "reason": "The program never uses MQTM APPLTYPE or APPLID; after RETRIEVE it reads only QNAME.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "25053648c0",
    "op": "CON",
    "line": 440,
@@ -612,6 +678,28 @@
     "found-then-get-fails",
     "found-then-notfound-with-ids",
     "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "324d4b9d93",
+   "op": "DEL",
+   "line": 455,
+   "before": "f208_MQTM_APPLID = Cobol.text(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 172, 256, false), CS);",
+   "after": "/* f208_MQTM_APPLID = Cobol.text(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 172, 256, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never uses MQTM APPLTYPE or APPLID; after RETRIEVE it reads only QNAME.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   },
   {
@@ -1184,6 +1272,28 @@
    ]
   },
   {
+   "id": "e808126d24",
+   "op": "DEL",
+   "line": 593,
+   "before": "Cobol.putText(Field.alphanumeric(s_MQ_MESSAGE_DESCRIPTOR, 240, 32, false), f81_MQMD_APPLIDENTITYDATA, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_MQ_MESSAGE_DESCRIPTOR, 240, 32, false), f81_MQMD_APPLIDENTITYDATA, CS); */",
+   "verdict": "equivalent",
+   "reason": "APPLIDENTITYDATA is never assigned, so the pack rewrites the bytes already there.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "f57226f020",
    "op": "CON",
    "line": 593,
@@ -1352,6 +1462,28 @@
    ]
   },
   {
+   "id": "c9fce44897",
+   "op": "CON",
+   "line": 617,
+   "before": "f76_MQMD_BACKOUTCOUNT = Cobol.num(Field.binary(s_MQ_MESSAGE_DESCRIPTOR, 96, 9, 0, true, false), CS).longValue();",
+   "after": "f76_MQMD_BACKOUTCOUNT = Cobol.num(Field.binary(s_MQ_MESSAGE_DESCRIPTOR, 96, 10, 0, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "BACKOUTCOUNT is never read; it is an MQGET output field that MQPUT ignores.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "ca55066fb3",
    "op": "AOR",
    "line": 617,
@@ -1452,6 +1584,28 @@
    ]
   },
   {
+   "id": "1e06bf5ae7",
+   "op": "CON",
+   "line": 648,
+   "before": "f46_MQGMO_SIGNAL1 = Cobol.num(Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 16, 9, 0, true, false), CS).longValue();",
+   "after": "f46_MQGMO_SIGNAL1 = Cobol.num(Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 16, 10, 0, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "GMO SIGNAL1 is never read and MQ ignores it without the SET-SIGNAL option.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "4abafe98b7",
    "op": "DEL",
    "line": 655,
@@ -1517,6 +1671,28 @@
     "found-then-get-fails",
     "found-then-notfound-with-ids",
     "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "737e7a39f8",
+   "op": "DEL",
+   "line": 697,
+   "before": "f12_WS_MMDDYYYY = Cobol.text(Field.alphanumeric(s_WS_DATE_TIME, 8, 10, false), CS);",
+   "after": "/* f12_WS_MMDDYYYY = Cobol.text(Field.alphanumeric(s_WS_DATE_TIME, 8, 10, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-MMDDYYYY is only packed and unpacked, never displayed or compared.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   },
   {
@@ -1600,6 +1776,50 @@
    ]
   },
   {
+   "id": "57f6d39b85",
+   "op": "DEL",
+   "line": 716,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 10, false), f268_ACCT_EXPIRAION_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 10, false), f268_ACCT_EXPIRAION_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes these account record fields, so the pack rewrites the bytes already there.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
+   "id": "f66e50ff7f",
+   "op": "DEL",
+   "line": 718,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 10, false), f272_ACCT_ADDR_ZIP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 10, false), f272_ACCT_ADDR_ZIP, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes these account record fields, so the pack rewrites the bytes already there.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "ef32aa1ea6",
    "op": "LIT",
    "line": 726,
@@ -1615,6 +1835,28 @@
     "atk-e",
     "atk-f",
     "atk-g"
+   ]
+  },
+  {
+   "id": "ffe45fa7fa",
+   "op": "CON",
+   "line": 729,
+   "before": "f272_ACCT_ADDR_ZIP = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 10, false), CS);",
+   "after": "f272_ACCT_ADDR_ZIP = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 103, 10, false), CS);",
+   "verdict": "equivalent",
+   "reason": "ACCT-ADDR-ZIP is only read in order to be packed back unchanged.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   },
   {
@@ -1790,6 +2032,28 @@
    ]
   },
   {
+   "id": "dcaa9c8d0a",
+   "op": "DEL",
+   "line": 777,
+   "before": "Cobol.putText(Field.alphanumeric(s_REPLY_MESSAGE, 0, 1000, false), f222_REPLY_MESSAGE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_REPLY_MESSAGE, 0, 1000, false), f222_REPLY_MESSAGE, CS); */",
+   "verdict": "equivalent",
+   "reason": "The REPLY-MESSAGE initial image is all spaces and the STRING statements write a fixed layout into it.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "6144929728",
    "op": "DEL",
    "line": 806,
@@ -1810,6 +2074,28 @@
     "atk-no-request",
     "atk-no-trigger-data",
     "atk-several-requests"
+   ]
+  },
+  {
+   "id": "eafe9beba9",
+   "op": "CON",
+   "line": 806,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 28, 9, 0, true, false), f58_MQPMO_INVALIDDESTCOUNT);",
+   "after": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 29, 9, 0, true, false), f58_MQPMO_INVALIDDESTCOUNT);",
+   "verdict": "equivalent",
+   "reason": "PMO INVALIDDESTCOUNT is 0, and the byte changed is written again by the RESOLVEDQNAME pack that follows.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   },
   {
@@ -1965,6 +2251,28 @@
    ]
   },
   {
+   "id": "04bb4a0fdf",
+   "op": "DEL",
+   "line": 912,
+   "before": "System.arraycopy(IMAGE_s_MQ_BUFFER_LENGTH, 0, s_MQ_BUFFER_LENGTH.bytes, 0, IMAGE_s_MQ_BUFFER_LENGTH.length);",
+   "after": "/* System.arraycopy(IMAGE_s_MQ_BUFFER_LENGTH, 0, s_MQ_BUFFER_LENGTH.bytes, 0, IMAGE_s_MQ_BUFFER_LENGTH.length); */",
+   "verdict": "equivalent",
+   "reason": "MQ-BUFFER-LENGTH is written by putBinary before every use.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "05c1cc015b",
    "op": "DEL",
    "line": 916,
@@ -2030,6 +2338,28 @@
    ]
   },
   {
+   "id": "9a5b111566",
+   "op": "LIT",
+   "line": 934,
+   "before": "f2_WS_RESP_QUEUE_STS = \"N\";",
+   "after": "f2_WS_RESP_QUEUE_STS = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The flag is only ever tested against \"Y\", so any other value behaves the same.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "469eeab242",
    "op": "CON",
    "line": 937,
@@ -2041,6 +2371,28 @@
     "found-then-get-fails",
     "found-then-notfound-with-ids",
     "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "a996e0af89",
+   "op": "LIT",
+   "line": 942,
+   "before": "f12_WS_MMDDYYYY = \"          \";",
+   "after": "f12_WS_MMDDYYYY = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "WS-MMDDYYYY is only packed and unpacked, never displayed or compared.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   },
   {
@@ -2090,6 +2442,28 @@
    ]
   },
   {
+   "id": "fabb289676",
+   "op": "LIT",
+   "line": 980,
+   "before": "f59_MQPMO_RESOLVEDQNAME = \"                                                \";",
+   "after": "f59_MQPMO_RESOLVEDQNAME = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "RESOLVEDQNAME and PUTDATE are MQ output fields the program never reads.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "410d19a504",
    "op": "DEL",
    "line": 996,
@@ -2125,6 +2499,50 @@
     "atk-put-fails-notfound",
     "atk-second-get-fails",
     "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "b50a8f30ea",
+   "op": "LIT",
+   "line": 1003,
+   "before": "f84_MQMD_PUTDATE = \"        \";",
+   "after": "f84_MQMD_PUTDATE = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "RESOLVEDQNAME and PUTDATE are MQ output fields the program never reads.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
+   "id": "d47aaf05cf",
+   "op": "LIT",
+   "line": 1009,
+   "before": "f92_MQOD_OBJECTNAME = \"                                                \";",
+   "after": "f92_MQOD_OBJECTNAME = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "MQOD-OBJECTNAME is assigned before each MQOPEN.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   },
   {
@@ -2271,6 +2689,94 @@
    ]
   },
   {
+   "id": "cd3afa4c4e",
+   "op": "LIT",
+   "line": 1127,
+   "before": "f214_REPLY_QUEUE_NAME = \"                                                \";",
+   "after": "f214_REPLY_QUEUE_NAME = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "REPLY-QUEUE-NAME is assigned on the path where RETRIEVE is normal; the other path never opens the reply queue.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
+   "id": "f9f17289b1",
+   "op": "DEL",
+   "line": 1130,
+   "before": "f217_OUTPUT_QUEUE_HANDLE = 0L;",
+   "after": "/* f217_OUTPUT_QUEUE_HANDLE = 0L; */",
+   "verdict": "equivalent",
+   "reason": "The typed field is a long, whose Java default is the 0 this stores.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
+   "id": "11edf25232",
+   "op": "LIT",
+   "line": 1136,
+   "before": "f223_ERROR_MESSAGE = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f223_ERROR_MESSAGE = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "ERROR-MESSAGE is assigned again (line 1756) before it is read.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
+   "id": "68c72a06cc",
+   "op": "LIT",
+   "line": 1137,
+   "before": "f225_WS_FUNC = \"    \";",
+   "after": "f225_WS_FUNC = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "Byte 0 of this item is overwritten before the read at line 1621, by the pack at 1541 and by the MOVE of REQUEST-MESSAGE at 1582.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "213643ae52",
    "op": "LIT",
    "line": 1150,
@@ -2311,6 +2817,28 @@
     "atk-no-request",
     "atk-no-trigger-data",
     "atk-several-requests"
+   ]
+  },
+  {
+   "id": "caff2f27c1",
+   "op": "LIT",
+   "line": 1163,
+   "before": "f268_ACCT_EXPIRAION_DATE = \"          \";",
+   "after": "f268_ACCT_EXPIRAION_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The file read replaces the record field before it is used.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   },
   {
@@ -2449,6 +2977,28 @@
    ]
   },
   {
+   "id": "c1133070d8",
+   "op": "DEL",
+   "line": 1313,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() + 65, 48, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() + 65, 48, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "These bytes of the error display area are already spaces in the initial image, and MOVE SPACES runs once at the start.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
    "id": "21088e2418",
    "op": "DEL",
    "line": 1364,
@@ -2458,6 +3008,50 @@
    "reason": "f37_MQ_APPL_REASON_CODE at line 1364 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 1369 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "12592f82e5",
+   "op": "CON",
+   "line": 1371,
+   "before": "BigDecimal v2 = Cobol.align(BigDecimal.valueOf(f129_MQOO_INPUT_SHARED).add(BigDecimal.valueOf(f135_MQOO_SAVE_ALL_CONTEXT)), 0).add(BigDecimal.valueOf(f138_MQOO_FAIL_IF_QUIESCING));",
+   "after": "BigDecimal v2 = Cobol.align(BigDecimal.valueOf(f129_MQOO_INPUT_SHARED).add(BigDecimal.valueOf(f135_MQOO_SAVE_ALL_CONTEXT)), 1).add(BigDecimal.valueOf(f138_MQOO_FAIL_IF_QUIESCING));",
+   "verdict": "equivalent",
+   "reason": "Changing the alignment scale of an integer sum gives the same value.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
+   "id": "cc20a4c894",
+   "op": "CON",
+   "line": 1385,
+   "before": "f35_MQ_APPL_CONDITION_CODE = Cobol.zoned(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), 2, 0, false, false, CS);",
+   "after": "f35_MQ_APPL_CONDITION_CODE = Cobol.zoned(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), 2, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "MQCC is 0, 1 or 2, which fits one integer digit.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   },
   {
@@ -2530,6 +3124,94 @@
     "atk-put-fails-notfound",
     "atk-second-get-fails",
     "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "82f5bd3b6e",
+   "op": "DEL",
+   "line": 1569,
+   "before": "f35_MQ_APPL_CONDITION_CODE = Cobol.zoned(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), 2, 0, false, false, CS);",
+   "after": "/* f35_MQ_APPL_CONDITION_CODE = Cobol.zoned(BigDecimal.valueOf(f17_MQ_CONDITION_CODE), 2, 0, false, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The success branch moves MQCC-OK (0) over a 0, and every error path moves its own value again before the display.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
+   "id": "a2b6327d87",
+   "op": "LIT",
+   "line": 1861,
+   "before": "f33_MQ_APPL_RETURN_MESSAGE = \"MQCLOSE ERR              \";",
+   "after": "f33_MQ_APPL_RETURN_MESSAGE = \"XQCLOSE ERR              \";",
+   "verdict": "equivalent",
+   "reason": "The paragraph sets the message and then PERFORMs 8000-TERMINATION, which only closes queues; the message is never displayed.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
+   "id": "289e4352e0",
+   "op": "CON",
+   "line": 1894,
+   "before": "f37_MQ_APPL_REASON_CODE = Cobol.zoned(BigDecimal.valueOf(f18_MQ_REASON_CODE), 5, 0, false, false, CS);",
+   "after": "f37_MQ_APPL_REASON_CODE = Cobol.zoned(BigDecimal.valueOf(f18_MQ_REASON_CODE), 5, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "MQ reason codes are below 10000, so they fit four integer digits.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
+   ]
+  },
+  {
+   "id": "66a0db0746",
+   "op": "DEL",
+   "line": 1916,
+   "before": "unpack_f16_MQ_HCONN();",
+   "after": "/* unpack_f16_MQ_HCONN(); */",
+   "verdict": "equivalent",
+   "reason": "This is after the last MQCLOSE. Hconn is input only for MQCLOSE, so the unpack changes nothing.",
+   "tried": [
+    "co-close-error-2018",
+    "co-close-in-2085",
+    "co-close-reply-12345",
+    "co-get-2085",
+    "co-get-second",
+    "co-long",
+    "co-open-err",
+    "co-open-in-2035",
+    "co-put-second",
+    "co-short",
+    "co-three"
    ]
   }
  ]

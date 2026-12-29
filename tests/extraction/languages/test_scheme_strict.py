@@ -49,7 +49,8 @@ _SCHEME_SIMPLE_CASES = [
     ("safety", "(guard (e (#t (display e))) (risky))", "(+ x 1)"),
     ("safety_bypasses", "(set-car! pair 5)", "(+ x 1)"),
     ("high_risk_execution", "(eval expr env)", "(+ x 1)"),
-    ("io", '(display "hello")', "(+ x 1)"),
+    # A console write is debug_prints' alone, a write to a port io's (ruling 2026-12-27; #12170).
+    ("io", '(display "hello" out)', '(display "hello")'),
     ("api", "(export foo)", "(+ x 1)"),
     ("state_mutation", "(set! x 5)", "(+ x 1)"),
     ("dead_code", "; (define old-foo (lambda (x) x))", "; just a note"),
@@ -229,10 +230,6 @@ def test_scheme_intentional_double_classification_sweep():
     Ambiguity sweep finding: several scheme constructs legitimately fire
     two signatures representing different perspectives on the same
     underlying action -- intentional, not false collisions:
-    - `mutex-lock!` -> concurrency (parallel-execution primitive) + sync_locks
-      (explicit race-condition coordination)
-    - `display`/`write`/`format`/`newline` -> io (output-port interaction) +
-      debug_prints (ad-hoc console output)
     - `add-hook!` -> events (hook/pub-sub paradigm) + listeners (registering
       a broadcast listener)
     - `exit` -> high_risk_execution (process-killing) + panics_and_aborts
@@ -243,11 +240,13 @@ def test_scheme_intentional_double_classification_sweep():
       separate concepts) -- macros' full keyword set is a subset of
       reflection_metaprogramming's.
     """
-    assert SCHEME_RULES["concurrency"].search("(mutex-lock! m)")
+    # Two former pairs left with #12170. A lock starts, awaits or hands off no work, so it is sync_locks' alone
+    # (rulings 2026-12-26 and 2026-12-29); a console write is debug_prints' alone (ruling 2026-12-27).
+    assert not SCHEME_RULES["concurrency"].search("(mutex-lock! m)")
     assert SCHEME_RULES["sync_locks"].search("(mutex-lock! m)")
 
     display_call = '(display "hi")'
-    assert SCHEME_RULES["io"].search(display_call)
+    assert not SCHEME_RULES["io"].search(display_call)
     assert SCHEME_RULES["debug_prints"].search(display_call)
 
     hook_call = "(add-hook! my-hook proc)"

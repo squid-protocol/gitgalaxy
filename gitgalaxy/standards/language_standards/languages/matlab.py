@@ -56,6 +56,28 @@ def _separate_matlab_concat_elements(text: str) -> str:
     return "".join(out)
 
 
+# #12170, scientific judged by function (ruling 2026-12-28): elementary and special functions, linear algebra, statistics,
+# random numbers, transforms, interpolation, solvers, grids, GPU arrays and plots. Not abs, round, floor, min, max, sum.
+_ML_SCIENTIFIC_CALLS = (
+    r"sqrt|nthroot|realsqrt|hypot|exp|expm1|expm|log|log2|log10|log1p|logm|sqrtm"
+    r"|a?(?:sin|cos|tan|sec|csc|cot)[hd]?|atan2d?|gamma|gammaln|erf|erfc|erfinv|bessel[jyikh]|legendre"
+    r"|lu|qr|chol|schur|pinv|norm|kron|eigs|svds|null|orth|linsolve|lsqnonneg|mldivide|mtimes"
+    r"|mean|median|std|var|cov|corrcoef|histcounts|rand|randn|randi|randperm|normrnd|rng"
+    r"|fft2|fftn|ifft2|ifftn|fftshift|conv|conv2|deconv|filter|filtfilt|butter|pwelch|spectrogram"
+    r"|interp[123n]|polyval|roots|spline|pchip|trapz|cumtrapz|quad|quadgk|integral[23]|gradient"
+    r"|ode23s?|ode113|fzero|fsolve|fminsearch|fminunc|fmincon|fminbnd|linprog|quadprog|lsqcurvefit|lsqnonlin"
+    r"|linspace|logspace|meshgrid|ndgrid|vpa|sym|vpasolve|gpuArray"
+    r"|plot|plot3|scatter3?|surfc?|mesh|contourf?|semilog[xy]|loglog|histogram|errorbar|quiver|imagesc|polarplot"
+)
+# `start(t)` of a timer object, told by the constructor or a variable named for it.
+_ML_TIMER_START = r"|(?<![.\w@])start[ \t]*\([ \t]*(?:\w{0,40}[tT]imer\w{0,40}|tmr)\b"
+# The assertion verbs matlab.unittest puts on a test case, after `verify`, `assert` or `fatalAssert`.
+_ML_QUALIFICATIONS = (
+    r"(?:Equal|NotEqual|True|False|Empty|NotEmpty|Error|ErrorFree|Warning|WarningFree|Fail|That|Size|Length|NumElements"
+    r"|GreaterThan|GreaterThanOrEqual|LessThan|LessThanOrEqual|InstanceOf|Class|SameHandle|NotSameHandle|Substring"
+    r"|Matches|ReturnsTrue|NumArgumentsOut|Called|NotCalled|Accessed|Set)"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "MATLAB R2024b",
@@ -106,7 +128,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # branch: MATLAB control flow. EXCLUDES 'error' and 'rethrow' (Error Exits).
-        "branch": re.compile(r"\b(?:if|elseif|else|switch|case|otherwise|for|while)\b|~="),
+        "branch": re.compile(r"\b(?:if|elseif|else|switch|case|otherwise|for|parfor|while)\b|~="),
         "short_circuit": re.compile(r"&&|\|\|"),
         # args: Captures standard function inputs and return signatures `function [out1, out2] = myFun(in1, in2)`.
         # CRITICAL GUARDRAIL: Safely bounds `\([^)]*\)` and `\[[^\]]*\]`.
@@ -152,19 +174,38 @@ DEFINITION: dict[str, Any] = {
         # safety (Defensive Checks: assert/try/guards): modern argument validation (`arguments` block), and type/shape checks.
         "safety": re.compile(
             r"\b(?:try|catch|narginchk|nargoutchk|validateattributes|validatestring|mustBe[A-Za-z_]\w*|assert|isa|isempty|isnumeric|ischar|isstruct|isfield|iscell|islogical|arguments)\b"
+            # #12170: a default for missing values, a file's error status, a warning promoted to an error.
+            r"|(?<![.\w])(?:fillmissing|ferror)[ \t]*\(|\bwarning[ \t]*\([ \t]*['\"]error['\"]"
         ),
         # safety_bypasses (Unsafe Constructs: dynamic eval, caller-workspace writes, warnings off)
-        "safety_bypasses": re.compile(r'\b(?:eval|evalin|assignin|evalc)\b|\bwarning[ \t]*\([ \t]*[\'"]off[\'"]'),
+        # #12170: `typecast` reinterprets bits (ruling 2026-12-28), a `catch` with an empty body swallows the error, and
+        # `coder.extrinsic` keeps a call out of the code generator's checks.
+        "safety_bypasses": re.compile(
+            r"\b(?:eval|evalin|assignin|evalc)\b|\bwarning[ \t]*\([ \t]*['\"]off['\"]|\bwarning[ \t]+off\b"
+            r"|(?<![.\w])typecast[ \t]*\(|\bcoder\.extrinsic[ \t]*\("
+            r"|\bcatch\b(?:[ \t]+[A-Za-z_]\w{0,62})?[ \t]*[;,]?[ \t\n]{0,200}\bend\b"
+        ),
         # danger: Destructive workspace actions and OS bypasses.
         # CRITICAL GUARDRAIL: Raw terminal prints (`disp`) strictly routed to print_hits.
         # #2878 contract C5: `clear all`/`clc` reset the workspace (cleanup's, batch4 dual retired).
         "high_risk_execution": re.compile(
-            r"\b(?:system|dos|unix|exit|quit|keyboard)\b|^[ \t]*![ \t]*[a-zA-Z_]",
+            # #12170: a handle (`runner = @system`) invokes nothing (contract C2). Loading a native library, running Python
+            # text and running a script file by name are families (b) and (c).
+            r"(?<!@)\b(?:system|dos|unix|exit|quit|keyboard)\b|^[ \t]*![ \t]*[a-zA-Z_]"
+            r"|(?<![.\w@])(?:loadlibrary|pyrun|pyrunfile)[ \t]*\("
+            r"|(?<![.\w@])run[ \t]*\([ \t]*(?:['\"]|\w{0,40}(?:script|file|path)\w{0,40}[ \t]*[,)])",
             re.M | re.I,
         ),
         # io: Interactions with disk, hardware, or web.
         "io": re.compile(
             r"\b(?:load|save|fopen|fread|fwrite|fscanf|webread|webwrite|urlread|urlwrite|readtable|writetable|readmatrix|writematrix|serialport|imread|imwrite|audioread)\b"
+            # #12170: standard input, directory listings, mapped files, databases and the rest of the file readers and
+            # writers; `fprintf(fid, ..)` writes a file (ruling 2026-12-27), told by the handle's name.
+            r"|(?<![.\w@])(?:input|dir|memmapfile|sqlread|sqlwrite|fgetl|fgets|textscan|textread|fileread|importdata"
+            r"|dlmread|dlmwrite|csvread|csvwrite|xlsread|xlswrite|readcell|writecell|readlines|writelines|readstruct"
+            r"|writestruct|readtimetable|writetimetable|parquetread|parquetwrite|h5read|h5write|ncread|ncwrite|websave"
+            r"|audiowrite|copyfile|movefile|mkdir)[ \t]*\("
+            r"|(?<![.\w])fprintf[ \t]*\([ \t]*(?:\w{0,30}(?:fid|Fid|FID|[Ff]ile|fout)\w{0,30}|fp|fh)[ \t]*,"
         ),
         # api: Public APIs. We track explicit Methods blocks that don't declare private access.
         # BUG FIX 1: the bare `methods` literal had no trailing boundary at all
@@ -213,7 +254,10 @@ DEFINITION: dict[str, Any] = {
             r"(?:\((?:[^()]|\([^()]*\))*\)|\{(?:[^{}]|\{[^{}]*\})*\}|\.[a-zA-Z_]\w*){0,5}"
             # #2765 contract: `clear`/`clearvars` release state and are the `cleanup`
             # rule's tokens (count contract corollary 4); the write is the assignment.
-            r"[ \t]*=[ \t]*[^=]",
+            r"[ \t]*=[ \t]*[^=]"
+            # #12170: a handle's property or application data set in place, and an entry removed from a containers.Map
+            # (cleanup contract C5b).
+            r"|^[ \t]*(?:set|setappdata|remove)[ \t]*\([ \t]*[A-Za-z_]",
             re.M,
         ),
         # #2654: MATLAB has no `return <value>` statement -- a function result
@@ -254,12 +298,20 @@ DEFINITION: dict[str, Any] = {
         ),
         # test: MATLAB unit testing framework keywords.
         "test": re.compile(
-            r"\b(?:matlab\.unittest|TestCase|verifyEqual|assertEqual|assertGreaterThan|verifyTrue|verifyFalse|verifyError)\b"
+            r"\b(?:matlab\.unittest|TestCase)\b|\b(?:verify|assert|fatalAssert)" + _ML_QUALIFICATIONS + r"\b"
+            # #12170: function-based suites, a class's test and fixture blocks, added teardowns and mocks.
+            r"|\b(?:functiontests|runtests|addTeardown|createMock)[ \t]*\("
+            r"|^[ \t]*methods[ \t]*\([^()\n]{0,80}\bTest(?:(?:Class|Method|Suite)(?:Setup|Teardown))?\b[^()\n]{0,80}\)",
+            re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # concurrency: Parallel Computing Toolbox (parallel loops and batch jobs).
         "concurrency": re.compile(
             r"\b(?:parfor|parfeval|spmd|batch|createJob|createTask|BackgroundPool|parpool|fetchOutputs)\b"
+            # #12170: the other future calls, starting a timer (thread_sleeps' too, ruling 2026-12-11), waiting on a job.
+            r"|(?<![.\w@])(?:parfevalOnAll|fetchNext|afterEach|afterAll|startat)[ \t]*\("
+            + _ML_TIMER_START
+            + r"|(?<![.\w@])wait[ \t]*\("
         ),
         # ui_framework: MATLAB UI Figures and App Designer interfaces.
         "ui_framework": re.compile(
@@ -279,10 +331,15 @@ DEFINITION: dict[str, Any] = {
         # scientific: The core of MATLAB. High-density built-in numerical solvers and DSP operations.
         "scientific": re.compile(
             r"\b(?:fft|ifft|svd|eig|inv|det|polyfit|ode45|ode15s|integral|cross|dot)\b|\.\*|\./|\.\^"
+            r"|(?<![.\w@])(?:" + _ML_SCIENTIFIC_CALLS + r")[ \t]*\("
         ),
         # reflection_metaprogramming (Metaprogramming: feval), implicit expansion (bsxfun), and reflection.
         "reflection_metaprogramming": re.compile(
-            r"\b(?:feval|bsxfun|cell2mat|mat2cell|num2cell|struct2cell|str2func|func2str|meta\.class|metaclass)\b|\?[a-zA-Z_]\w*"
+            r"\b(?:feval|bsxfun|cell2mat|mat2cell|num2cell|struct2cell|str2func|func2str|metaclass)\b|\?[a-zA-Z_]\w*"
+            # #12170: field and method introspection, and a member named at run time (`s.(name)`). `import meta.class`
+            # is import's.
+            r"|(?<!import )\bmeta\.class\b|(?<![.\w])(?:fieldnames|ismethod|isprop|findprop|getfield|setfield)[ \t]*\("
+            r"|(?<=[\w)}])\.\([ \t]*[A-Za-z_\['\"]"
         ),
         # import: Namespace/Class loading.
         "import": re.compile(r"^[ \t]*import[ \t]+[a-zA-Z0-9_.*]+", re.M),
@@ -321,7 +378,11 @@ DEFINITION: dict[str, Any] = {
         # ssr_boundaries: Web App compiler hooks.
         "ssr_boundaries": re.compile(r"\b(?:webwindow|htmlTree)\b"),
         # events: MATLAB Object-Oriented Event triggering.
-        "events": re.compile(r"\b(?:notify|event\.EventData|event\.PropertyEvent)\b"),
+        "events": re.compile(
+            r"\b(?:notify|event\.EventData|event\.PropertyEvent)\b"
+            # #12170: a broker client and a ROS publisher.
+            r"|(?<![.\w@])(?:mqttclient|ros2?publisher)[ \t]*\("
+        ),
         "dependency_injection": None,
         "macros": None,
         # pointers: C/C++ FFI pointer manipulation via MATLAB's `libpointer` or `handle` class.
@@ -335,11 +396,21 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # telemetry: Custom structured logging frameworks.
         "telemetry": re.compile(
-            r"\b(?:log4m|logger\.(?:info|debug|warn|error)|logDebug|logInfo|logWarn|logError)\b",
+            # #12170: only a call that records (ruling 2026-12-27, #12194): getLogger, setLogLevel and `logger.DEBUG` are
+            # not. mlog is MathWorks' logger.
+            r"\b(?:log4m(?:\.getLogger\([^()\n]{0,120}\))?|logger)\.(?:trace|info|debug|warn|error|fatal|critical)[ \t]*\("
+            r"|\b(?:logDebug|logInfo|logWarn|logError)\b|\bmlog\.Logger[ \t]*\([^()\n]{0,120}\)\.write[ \t]*\(",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
-        "debug_prints": re.compile(r"\b(?:disp|warning|fprintf(?![ \t]*\([ \t]*[a-zA-Z_]))\b"),
+        "debug_prints": re.compile(
+            # #12170: `warning('off', id)` and its siblings set a state and print nothing.
+            r"\b(?:disp|warning(?![ \t]*\([ \t]*['\"](?:off|on|error|query)['\"]|[ \t]+(?:off|on)\b)"
+            r"|fprintf(?![ \t]*\([ \t]*[a-zA-Z_]))\b"
+            # A statement whose value nobody takes prints it: the variable list, the call stack, the elapsed time.
+            r"|^[ \t]*(?:who|whos|dbstack|toc)\b(?![ \t]*=)",
+            re.M,
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             r"\b(?:cast|typecast|int8|uint8|int16|uint16|int32|uint32|int64|uint64|single|double|logical)\s*\("
@@ -352,18 +423,33 @@ DEFINITION: dict[str, Any] = {
         # which actually throws and halts execution. A dot immediately before
         # "error" is always a method-call chain, never the standalone
         # builtin, so excluded via a negative lookbehind.
-        "panics_and_aborts": re.compile(r"\b(?:throw|rethrow|MException|throwAsCaller)\b|(?<!\.)\berror\b"),
+        "panics_and_aborts": re.compile(
+            # #12170: building an MException raises nothing; `exit` / `quit` as a statement end the process, and
+            # `fatalAssertFail` stops the test run (ruling 2026-12-11).
+            r"\b(?:throw|rethrow|throwAsCaller|fatalAssertFail)\b|(?<!\.)\berror\b"
+            r"|(?:^|[,;])[ \t]*(?:exit|quit)[ \t]*(?:\(|[;,]|$)",
+            re.M,
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\bpause[ \t]*\("),
+        "thread_sleeps": re.compile(
+            r"\bpause[ \t]*\("
+            # #12170: a wait with a time limit, a timer started (ruling 2026-12-11), Java's sleep.
+            r"|(?<![.\w@])uiwait[ \t]*\([^(),\n]{1,80},|(?<![.\w@])wait[ \t]*\([^(),\n]{1,80},[^()\n]{0,40}\d"
+            r"|(?<![.\w@])startat[ \t]*\(" + _ML_TIMER_START + r"|\bjava\.lang\.Thread\.sleep[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"\b(?:bitand|bitor|bitxor|bitcmp|bitshift|bitset|bitget)\b"),
         # sync_locks: Managing parallel data queues and thread pooling barriers.
-        "sync_locks": re.compile(r"\b(?:labBarrier|labSend|labReceive|labBroadcast)\b"),
+        "sync_locks": re.compile(
+            r"\b(?:labBarrier|labSend|labReceive|labBroadcast|spmdBarrier|spmdSend|spmdReceive|spmdBroadcast)\b"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\bConstant\b"),
         # cleanup: Garbage collection and explicit file/handle destruction.
         "cleanup": re.compile(
-            r"(?:^|[,;])[ \t]*(?:clear|clearvars|close|fclose|delete)\b(?![ \t]*=(?!=))|\b(?:delete|close|fclose|onCleanup)[ \t]*\(",
+            r"(?:^|[,;])[ \t]*(?:clear|clearvars|close|fclose|delete)\b(?![ \t]*=(?!=))|\b(?:delete|close|fclose|onCleanup)[ \t]*\("
+            # #12170: a directory removed, a System object's resources released, a native library unloaded.
+            r"|(?<![.\w@])(?:rmdir|release|unloadlibrary)[ \t]*\(",
             re.M,
         ),  # #2888 C3: command form at statement position or call form; a bare token mid-expression is a name
         # 47. encapsulation (Private Scope: private/static/_name)

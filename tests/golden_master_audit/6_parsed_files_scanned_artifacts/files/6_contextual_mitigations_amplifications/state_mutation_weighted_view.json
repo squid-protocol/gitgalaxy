@@ -714,7 +714,9 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/FormatExpressions.fs": 21,
       "fsharp/giraffe_web/Negotiation.fs": 9,
-      "fsharp/giraffe_web/ResponseCaching.fs": 12
+      "fsharp/giraffe_web/Preconditional.fs": 6,
+      "fsharp/giraffe_web/ResponseCaching.fs": 21,
+      "fsharp/giraffe_web/Routing.fs": 6
     },
     "go/core": {
       "go/core/main.go": 113,

@@ -1731,10 +1731,10 @@
       "fsharp/giraffe_web/ModelParser.fs": 1.087,
       "fsharp/giraffe_web/ModelValidation.fs": 0.08,
       "fsharp/giraffe_web/Negotiation.fs": 0.452,
-      "fsharp/giraffe_web/Preconditional.fs": 0.465,
+      "fsharp/giraffe_web/Preconditional.fs": 0.558,
       "fsharp/giraffe_web/RequestLimitation.fs": 0.189,
-      "fsharp/giraffe_web/ResponseCaching.fs": 0.853,
-      "fsharp/giraffe_web/Routing.fs": 0.278,
+      "fsharp/giraffe_web/ResponseCaching.fs": 1.224,
+      "fsharp/giraffe_web/Routing.fs": 0.422,
       "fsharp/giraffe_web/ShortGuid.fs": 0.24,
       "fsharp/giraffe_web/Streaming.fs": 0.276,
       "fsharp/giraffe_web/Xml.fs": 0.22

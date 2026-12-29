@@ -4755,20 +4755,20 @@
     "fsharp/giraffe_web": {
       "Average Risk Exposures": {
         "API Exposure": "3.21%",
-        "Cognitive Load Exposure": "11.0%",
+        "Cognitive Load Exposure": "11.96%",
         "Commented Logic Exposure": "78.93%",
-        "Concurrency Exposure": "23.71%",
+        "Concurrency Exposure": "25.53%",
         "Documentation Exposure": "28.58%",
-        "Error & Exception Exposure": "17.42%",
+        "Error & Exception Exposure": "21.51%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "14.99%",
+        "State Flux Exposure": "17.7%",
         "Tech Debt Exposure": "59.88%",
         "Testing Exposure": "34.15%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1670.94,
+      "Directory Group Magnitude": 1696.94,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "9.1%",
         "Closure/Test-Heavy Files": "9.1%",

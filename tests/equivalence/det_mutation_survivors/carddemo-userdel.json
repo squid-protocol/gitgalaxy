@@ -12,32 +12,6 @@
  "case": "carddemo-userdel",
  "survivors": [
   {
-   "id": "33ad341ee0",
-   "op": "CON",
-   "line": 40,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 1 << 21;",
-   "verdict": "unreachable",
-   "reason": "Paragraph dispatch bitmask GOTO: COUSR03C registers no CICS HANDLE CONDITION handlers, so condition handler dispatch to a target paragraph never executes",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "ccc1b68bf8",
-   "op": "CON",
-   "line": 40,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 2 << 20;",
-   "verdict": "unreachable",
-   "reason": "Paragraph dispatch bitmask GOTO: COUSR03C registers no CICS HANDLE CONDITION handlers, so condition handler dispatch to a target paragraph never executes",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "4c340039e2",
    "op": "LIT",
    "line": 47,
@@ -1648,71 +1622,6 @@
    ]
   },
   {
-   "id": "54e3105863",
-   "op": "CON",
-   "line": 193,
-   "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
-   "after": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 13, 80, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 193: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "ea2fd87f65",
-   "op": "CON",
-   "line": 193,
-   "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
-   "after": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS_VARIABLES, 12, 81, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 193: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "6cc617d83c",
-   "op": "CON",
-   "line": 195,
-   "before": "private final Field f8_WS_REAS_CD = Field.binary(s_WS_VARIABLES, 105, 9, 0, true, false);",
-   "after": "private final Field f8_WS_REAS_CD = Field.binary(s_WS_VARIABLES, 106, 9, 0, true, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 195: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "b1af02f62c",
-   "op": "CON",
-   "line": 197,
-   "before": "private final Field f12_CDEMO_FROM_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 4, false);",
-   "after": "private final Field f12_CDEMO_FROM_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 5, false);",
-   "verdict": "equivalent",
-   "reason": "COMMAREA field descriptor: structure definition for CARDDEMO-COMMAREA fields; mutations in unreferenced offset calculations do not change data positions read by the program",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "afb62d1f04",
-   "op": "CON",
-   "line": 198,
-   "before": "private final Field f13_CDEMO_FROM_PROGRAM = Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 8, false);",
-   "after": "private final Field f13_CDEMO_FROM_PROGRAM = Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 9, false);",
-   "verdict": "equivalent",
-   "reason": "COMMAREA field descriptor: structure definition for CARDDEMO-COMMAREA fields; mutations in unreferenced offset calculations do not change data positions read by the program",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "916b77d667",
    "op": "CON",
    "line": 203,
@@ -3039,32 +2948,6 @@
    ]
   },
   {
-   "id": "544f94bcad",
-   "op": "CON",
-   "line": 271,
-   "before": "private final Field f182_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false);",
-   "after": "private final Field f182_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 5, 0, false, false, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 271: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "a8335d16e2",
-   "op": "CON",
-   "line": 271,
-   "before": "private final Field f182_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false);",
-   "after": "private final Field f182_WS_CURDATE_YEAR = Field.zoned(s_WS_DATE_TIME, 0, 4, 1, false, false, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 271: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "b301af763c",
    "op": "CON",
    "line": 277,
@@ -3098,45 +2981,6 @@
    "after": "private final Field f221_SEC_USER_DATA = Field.group(s_SEC_USER_DATA, 0, 81);",
    "verdict": "equivalent",
    "reason": "BMS symbolic layout descriptor at line 285: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "825890e4a5",
-   "op": "CON",
-   "line": 287,
-   "before": "private final Field f223_SEC_USR_FNAME = Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false);",
-   "after": "private final Field f223_SEC_USR_FNAME = Field.alphanumeric(s_SEC_USER_DATA, 8, 21, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 287: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "fd13fed0b6",
-   "op": "CON",
-   "line": 288,
-   "before": "private final Field f224_SEC_USR_LNAME = Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false);",
-   "after": "private final Field f224_SEC_USR_LNAME = Field.alphanumeric(s_SEC_USER_DATA, 28, 21, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 288: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "44803cb3c7",
-   "op": "CON",
-   "line": 289,
-   "before": "private final Field f226_SEC_USR_TYPE = Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false);",
-   "after": "private final Field f226_SEC_USR_TYPE = Field.alphanumeric(s_SEC_USER_DATA, 56, 2, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 289: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
@@ -4352,58 +4196,6 @@
    ]
   },
   {
-   "id": "515c9aa334",
-   "op": "ROR",
-   "line": 371,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() >= 1) {",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 371: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "5d15ef4e20",
-   "op": "ROR",
-   "line": 371,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() <= 1) {",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 371: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "8f433ccda1",
-   "op": "CON",
-   "line": 371,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() > 2) {",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 371: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "1565cc66c7",
-   "op": "DEL",
-   "line": 372,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 372: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "5da59abf37",
    "op": "CON",
    "line": 376,
@@ -5058,19 +4850,6 @@
    ]
   },
   {
-   "id": "6440555aa7",
-   "op": "ROR",
-   "line": 404,
-   "before": "if (i == null) {",
-   "after": "if (i != null) {",
-   "verdict": "equivalent",
-   "reason": "initialState() setup statement at line 404: initializes working-storage fields that are either redundant with static storage copy or overwritten prior to use",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "76b5f019ba",
    "op": "CON",
    "line": 404,
@@ -5083,19 +4862,6 @@
    ]
   },
   {
-   "id": "83c9d1fc8a",
-   "op": "NEG",
-   "line": 404,
-   "before": "if (i == null) {",
-   "after": "if (!(i == null)) {",
-   "verdict": "equivalent",
-   "reason": "initialState() setup statement at line 404: initializes working-storage fields that are either redundant with static storage copy or overwritten prior to use",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "a3d3183acf",
    "op": "DEL",
    "line": 404,
@@ -5105,19 +4871,6 @@
    "reason": "f30_CDEMO_LAST_MAP is set only from its own bytes (s_CARDDEMO_COMMAREA 146-152), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
    "tried": [
     "solver-unobservable"
-   ]
-  },
-  {
-   "id": "067ddef824",
-   "op": "LIT",
-   "line": 405,
-   "before": "throw new IllegalStateException(\"no paragraph \" + name);",
-   "after": "throw new IllegalStateException(\"Xo paragraph \" + name);",
-   "verdict": "equivalent",
-   "reason": "initialState() setup statement at line 405: initializes working-storage fields that are either redundant with static storage copy or overwritten prior to use",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
    ]
   },
   {
@@ -5397,19 +5150,6 @@
    ]
   },
   {
-   "id": "cd82dbd64b",
-   "op": "CON",
-   "line": 421,
-   "before": "return -1;",
-   "after": "return -2;",
-   "verdict": "equivalent",
-   "reason": "initialState() setup statement at line 421: initializes working-storage fields that are either redundant with static storage copy or overwritten prior to use",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "828fc30e5a",
    "op": "CON",
    "line": 422,
@@ -5431,19 +5171,6 @@
    "reason": "f22_CDEMO_CUST_MNAME is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
    "tried": [
     "solver-unobservable"
-   ]
-  },
-  {
-   "id": "a7ab85c0be",
-   "op": "LIT",
-   "line": 423,
-   "before": "Integer error = handlers.get(\"ERROR\");",
-   "after": "Integer error = handlers.get(\"XRROR\");",
-   "verdict": "equivalent",
-   "reason": "initialState() setup statement at line 423: initializes working-storage fields that are either redundant with static storage copy or overwritten prior to use",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
    ]
   },
   {
@@ -6847,84 +6574,6 @@
    ]
   },
   {
-   "id": "dfa0283938",
-   "op": "NEG",
-   "line": 499,
-   "before": "if (s_DFHCOMMAREA.bytes != whole) {",
-   "after": "if (!(s_DFHCOMMAREA.bytes != whole)) {",
-   "verdict": "equivalent",
-   "reason": "initialState() setup statement at line 499: initializes working-storage fields that are either redundant with static storage copy or overwritten prior to use",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "ef1418fa9e",
-   "op": "ROR",
-   "line": 499,
-   "before": "if (s_DFHCOMMAREA.bytes != whole) {",
-   "after": "if (s_DFHCOMMAREA.bytes == whole) {",
-   "verdict": "equivalent",
-   "reason": "initialState() setup statement at line 499: initializes working-storage fields that are either redundant with static storage copy or overwritten prior to use",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "93f8573e7b",
-   "op": "CON",
-   "line": 500,
-   "before": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "after": "System.arraycopy(s_DFHCOMMAREA.bytes, 1, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "verdict": "equivalent",
-   "reason": "initialState() storage copy: copying static byte image into working storage; procedure division statements explicitly initialize or overwrite all referenced variables",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "9ad2f5fc09",
-   "op": "CON",
-   "line": 500,
-   "before": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "after": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 1, s_DFHCOMMAREA.bytes.length);",
-   "verdict": "equivalent",
-   "reason": "initialState() storage copy: copying static byte image into working storage; procedure division statements explicitly initialize or overwrite all referenced variables",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c187d495a9",
-   "op": "DEL",
-   "line": 500,
-   "before": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "after": "/* System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length); */",
-   "verdict": "equivalent",
-   "reason": "initialState() storage copy: copying static byte image into working storage; procedure division statements explicitly initialize or overwrite all referenced variables",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "b60a04032e",
-   "op": "DEL",
-   "line": 501,
-   "before": "s_DFHCOMMAREA.bytes = whole;",
-   "after": "/* s_DFHCOMMAREA.bytes = whole; */",
-   "verdict": "equivalent",
-   "reason": "initialState() setup statement at line 501: initializes working-storage fields that are either redundant with static storage copy or overwritten prior to use",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "9187a7e704",
    "op": "DEL",
    "line": 503,
@@ -7793,214 +7442,6 @@
    ]
   },
   {
-   "id": "09f2b16727",
-   "op": "DEL",
-   "line": 623,
-   "before": "caBack = () -> fill_Cousr03cCarddemoCommarea(x, s_DFHCOMMAREA, 0);",
-   "after": "/* caBack = () -> fill_Cousr03cCarddemoCommarea(x, s_DFHCOMMAREA, 0); */",
-   "verdict": "equivalent",
-   "reason": "runTask setup statement at line 623: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "7219a65289",
-   "op": "CON",
-   "line": 623,
-   "before": "caBack = () -> fill_Cousr03cCarddemoCommarea(x, s_DFHCOMMAREA, 0);",
-   "after": "caBack = () -> fill_Cousr03cCarddemoCommarea(x, s_DFHCOMMAREA, 1);",
-   "verdict": "equivalent",
-   "reason": "runTask setup statement at line 623: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "cd7a2471f7",
-   "op": "CON",
-   "line": 624,
-   "before": "calen = cx(task, 194);",
-   "after": "calen = cx(task, 195);",
-   "verdict": "equivalent",
-   "reason": "runTask setup statement at line 624: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "4107c994b4",
-   "op": "DEL",
-   "line": 626,
-   "before": "s_DFHCOMMAREA.beyond = null;",
-   "after": "/* s_DFHCOMMAREA.beyond = null; */",
-   "verdict": "equivalent",
-   "reason": "runTask setup statement at line 626: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "52f43ca3e3",
-   "op": "DEL",
-   "line": 629,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "/* System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length)); */",
-   "verdict": "equivalent",
-   "reason": "runTask setup statement at line 629: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "b7c035d6eb",
-   "op": "CON",
-   "line": 629,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "System.arraycopy(cb, 1, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "verdict": "equivalent",
-   "reason": "runTask setup statement at line 629: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "f305c75681",
-   "op": "CON",
-   "line": 629,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 1, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "verdict": "equivalent",
-   "reason": "runTask setup statement at line 629: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "4e8b65412d",
-   "op": "ROR",
-   "line": 630,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (cb.length <= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "runTask setup statement at line 630: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "bd0f6c1a69",
-   "op": "DEL",
-   "line": 631,
-   "before": "s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length);",
-   "after": "/* s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length); */",
-   "verdict": "equivalent",
-   "reason": "runTask setup statement at line 631: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "38332edb6f",
-   "op": "ROR",
-   "line": 644,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() && calen >= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "runTask exactCommarea buffer restoration: for a terminal transaction, RETURN TRANSID COMMAREA copies CARDDEMO-COMMAREA into the outbound event, discarding local buffer sizing",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "441a785fdb",
-   "op": "NEG",
-   "line": 644,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (!(task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length)) {",
-   "verdict": "equivalent",
-   "reason": "runTask exactCommarea buffer restoration: for a terminal transaction, RETURN TRANSID COMMAREA copies CARDDEMO-COMMAREA into the outbound event, discarding local buffer sizing",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "61d751caa9",
-   "op": "ROR",
-   "line": 644,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "runTask exactCommarea buffer restoration: for a terminal transaction, RETURN TRANSID COMMAREA copies CARDDEMO-COMMAREA into the outbound event, discarding local buffer sizing",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "8f04b40f39",
-   "op": "COR",
-   "line": 644,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() || calen < s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "cutting DFHCOMMAREA to EIBCALEN bytes (X23) matters only to a reference past EIBCALEN; COUSR03C reads DFHCOMMAREA only as DFHCOMMAREA(1:EIBCALEN), the plumbing's own in_ runs before the cut and fill_ after caWhole restores the whole array, and at calen == the area's length the cut keeps every byte, so cutting or not is unobservable",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "1659208c15",
-   "op": "DEL",
-   "line": 645,
-   "before": "caWhole = s_DFHCOMMAREA.bytes;",
-   "after": "/* caWhole = s_DFHCOMMAREA.bytes; */",
-   "verdict": "equivalent",
-   "reason": "runTask exactCommarea buffer restoration: for a terminal transaction, RETURN TRANSID COMMAREA copies CARDDEMO-COMMAREA into the outbound event, discarding local buffer sizing",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "77a2d8e341",
-   "op": "DEL",
-   "line": 646,
-   "before": "s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen);",
-   "after": "/* s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen); */",
-   "verdict": "equivalent",
-   "reason": "runTask exactCommarea buffer restoration: for a terminal transaction, RETURN TRANSID COMMAREA copies CARDDEMO-COMMAREA into the outbound event, discarding local buffer sizing",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "3cf55adff3",
-   "op": "DEL",
-   "line": 649,
-   "before": "caBack = () -> { caWhole(whole); typed.run(); };",
-   "after": "/* caBack = () -> { caWhole(whole); typed.run(); }; */",
-   "verdict": "equivalent",
-   "reason": "caWhole(whole) in caBack restores the full DFHCOMMAREA array; runTask's finally block (lines 661-663) unconditionally calls caWhole(caWhole) on task exit anyway, so skipping caWhole here has no effect on subsequent operations",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "ab287ab0e7",
    "op": "CON",
    "line": 654,
@@ -8008,32 +7449,6 @@
    "after": "perform(0, 11);",
    "verdict": "equivalent",
    "reason": "runTask setup statement at line 654: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "27916c7567",
-   "op": "ROR",
-   "line": 659,
-   "before": "if (caWhole == null) {",
-   "after": "if (caWhole != null) {",
-   "verdict": "equivalent",
-   "reason": "runTask exactCommarea buffer restoration: for a terminal transaction, RETURN TRANSID COMMAREA copies CARDDEMO-COMMAREA into the outbound event, discarding local buffer sizing",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "35ecacf57a",
-   "op": "NEG",
-   "line": 659,
-   "before": "if (caWhole == null) {",
-   "after": "if (!(caWhole == null)) {",
-   "verdict": "unreachable",
-   "reason": "the IndexOutOfBoundsException catch is reached only by a reference past a COMMAREA cut to EIBCALEN; COUSR03C makes none, so nothing throws it",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
@@ -8088,32 +7503,6 @@
    ]
   },
   {
-   "id": "79120880fd",
-   "op": "LIT",
-   "line": 662,
-   "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "after": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \"Xbytes): not modelled\");",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 662: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "f5e29fcbec",
-   "op": "LIT",
-   "line": 662,
-   "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "after": "throw new DetCics.PastFrom(\"XOMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 662: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "ad1c2fc695",
    "op": "LIT",
    "line": 664,
@@ -8135,19 +7524,6 @@
     "pf3-from-x-blank",
     "pf3-from-x-low",
     "pf3-wide-to"
-   ]
-  },
-  {
-   "id": "b4dc4ba105",
-   "op": "DEL",
-   "line": 665,
-   "before": "caWhole(caWhole);",
-   "after": "/* caWhole(caWhole); */",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 665: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
    ]
   },
   {
@@ -8307,97 +7683,6 @@
    ]
   },
   {
-   "id": "549c3a361a",
-   "op": "DEL",
-   "line": 733,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 733: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "4720fdcd72",
-   "op": "CON",
-   "line": 760,
-   "before": "private int[] performThru = new int[64];",
-   "after": "private int[] performThru = new int[65];",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 760: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "892adeb3c7",
-   "op": "CON",
-   "line": 761,
-   "before": "private int performDepth = 0;",
-   "after": "private int performDepth = 1;",
-   "verdict": "equivalent",
-   "reason": "Perform loop depth bookkeeping: tracks active nested perform depth; COUSR03C uses single-level perform calls between p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 without recursion",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "5a0d62a135",
-   "op": "DEL",
-   "line": 769,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 769: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "488028e504",
-   "op": "AOR",
-   "line": 780,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
-   "verdict": "unreachable",
-   "reason": "performThru grows only at a PERFORM nesting depth of 64; COUSR03C nests at most 5",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "a0b652ea84",
-   "op": "CON",
-   "line": 780,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 780: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "ba182bc940",
-   "op": "DEL",
-   "line": 780,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
-   "verdict": "unreachable",
-   "reason": "perform() reaches this only after a paragraph that is not its range's last returns, or for a GO TO; COUSR03C's PERFORMs of single paragraphs (from == thru) return at `i == thru`, it has no GO TO or THRU, and MAIN-PARA (runTask's perform(0, 10), the one multi-paragraph range) always ends in RETURN / XCTL / an abend, so no paragraph falls through, the outer-PERFORM scan never iterates, no PerformExit is thrown and the stack never grows (it nests a handful of paragraphs deep, not 64)",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "95dd179568",
    "op": "DEL",
    "line": 784,
@@ -8421,214 +7706,6 @@
     "attack-del-pf9-invalid",
     "attack-del-short-id",
     "attack-del-user2"
-   ]
-  },
-  {
-   "id": "0fb4f41c13",
-   "op": "AOR",
-   "line": 793,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine + 1; d >= 0; d--) {",
-   "verdict": "unreachable",
-   "reason": "perform() reaches this only after a paragraph that is not its range's last returns, or for a GO TO; COUSR03C's PERFORMs of single paragraphs (from == thru) return at `i == thru`, it has no GO TO or THRU, and MAIN-PARA (runTask's perform(0, 10), the one multi-paragraph range) always ends in RETURN / XCTL / an abend, so no paragraph falls through, the outer-PERFORM scan never iterates, no PerformExit is thrown and the stack never grows (it nests a handful of paragraphs deep, not 64)",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "594ec71932",
-   "op": "CON",
-   "line": 793,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d >= 1; d--) {",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 793: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "7804cfd238",
-   "op": "CON",
-   "line": 793,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 2; d >= 0; d--) {",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 793: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "91aa76bbe9",
-   "op": "ROR",
-   "line": 793,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d < 0; d--) {",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 793: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c3be24f74b",
-   "op": "AOR",
-   "line": 793,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d >= 0; d++) {",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 793: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "d554f402ab",
-   "op": "ROR",
-   "line": 793,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d > 0; d--) {",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 793: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "8dd14b09b2",
-   "op": "NEG",
-   "line": 794,
-   "before": "if (performThru[d] == i) {",
-   "after": "if (!(performThru[d] == i)) {",
-   "verdict": "unreachable",
-   "reason": "perform() reaches this only after a paragraph that is not its range's last returns, or for a GO TO; COUSR03C's PERFORMs of single paragraphs (from == thru) return at i == thru, it has no GO TO or THRU, and MAIN-PARA (runTask's perform(0, 10)) always ends in RETURN / XCTL / an abend, so performThru[d] == i is only reached at depth 0 where d is -1",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "a2338196f2",
-   "op": "ROR",
-   "line": 794,
-   "before": "if (performThru[d] == i) {",
-   "after": "if (performThru[d] != i) {",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 794: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "156a01cd09",
-   "op": "ROR",
-   "line": 799,
-   "before": "if (next >= 11) {",
-   "after": "if (next > 11) {",
-   "verdict": "equivalent",
-   "reason": "Perform loop termination condition: checks whether paragraph execution index has reached target; single paragraph performs perform(k, k) terminate immediately when p(k) returns",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "34f4546c98",
-   "op": "ROR",
-   "line": 799,
-   "before": "if (next >= 11) {",
-   "after": "if (next < 11) {",
-   "verdict": "unreachable",
-   "reason": "perform() reaches this only after a paragraph that is not its range's last returns, or for a GO TO; COUSR03C's PERFORMs of single paragraphs (from == thru) return at `i == thru`, it has no GO TO or THRU, and MAIN-PARA (runTask's perform(0, 10), the one multi-paragraph range) always ends in RETURN / XCTL / an abend, so no paragraph falls through, the outer-PERFORM scan never iterates, no PerformExit is thrown and the stack never grows (it nests a handful of paragraphs deep, not 64)",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "4f4897c762",
-   "op": "NEG",
-   "line": 799,
-   "before": "if (next >= 11) {",
-   "after": "if (!(next >= 11)) {",
-   "verdict": "equivalent",
-   "reason": "Perform loop termination condition: checks whether paragraph execution index has reached target; single paragraph performs perform(k, k) terminate immediately when p(k) returns",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c6c68df696",
-   "op": "CON",
-   "line": 799,
-   "before": "if (next >= 11) {",
-   "after": "if (next >= 12) {",
-   "verdict": "unreachable",
-   "reason": "perform() reaches this only after a paragraph that is not its range's last returns; COUSR03C's PERFORMs each name one paragraph (from == thru) and MAIN-PARA (runTask's 0-10) always ends in RETURN / XCTL / an abend, so `next >= 11` is never evaluated",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "5aecd16ecc",
-   "op": "DEL",
-   "line": 802,
-   "before": "i = next;",
-   "after": "/* i = next; */",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 802: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "4012dd61b9",
-   "op": "ROR",
-   "line": 805,
-   "before": "if (e.depth != mine) {",
-   "after": "if (e.depth == mine) {",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 805: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "976ce79772",
-   "op": "NEG",
-   "line": 805,
-   "before": "if (e.depth != mine) {",
-   "after": "if (!(e.depth != mine)) {",
-   "verdict": "equivalent",
-   "reason": "Perform control flow statement at line 805: internal perform loop dispatch bookkeeping managing sequential paragraph execution and method dispatch",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "4ee93b81f4",
-   "op": "DEL",
-   "line": 809,
-   "before": "performDepth = mine;",
-   "after": "/* performDepth = mine; */",
-   "verdict": "equivalent",
-   "reason": "Perform loop depth bookkeeping: tracks active nested perform depth; COUSR03C uses single-level perform calls between p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 without recursion",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
    ]
   },
   {
@@ -8665,19 +7742,6 @@
    "after": "f9_WS_USR_MODIFIED = \"X\";",
    "verdict": "equivalent",
    "reason": "WS-USR-MODIFIED assignment at line 835: in paragraph logic, WS-USR-MODIFIED is updated for audit tracking but is never evaluated in conditional branching in COUSR03C",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "20f44bebe3",
-   "op": "DEL",
-   "line": 837,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f4_WS_MESSAGE, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f4_WS_MESSAGE, CS); */",
-   "verdict": "equivalent",
-   "reason": "WS-MESSAGE clearing at line 837: moving SPACES to WS-MESSAGE is redundant because the field already holds spaces or is immediately overwritten before SEND-MAP",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
@@ -8769,19 +7833,6 @@
    "after": "f6_WS_ERR_FLG = \"X\";",
    "verdict": "equivalent",
    "reason": "the 'Y' written for an invalid key is never tested afterwards: the SEND that follows does not read ERR-FLG, MAIN-PARA ends in RETURN, and the next task starts from MAIN-PARA's SET ERR-FLG-OFF",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "6cbd027d69",
-   "op": "DEL",
-   "line": 905,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "equivalent",
-   "reason": "COMMAREA write-back runner at line {line}: for terminal task execution, out_CarddemoCommarea serializes CARDDEMO-COMMAREA directly into the outbound RETURN response",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
@@ -8974,32 +8025,6 @@
     "resp-code-receive-invreq-bad-key",
     "resp-code-receive-invreq-then-enter-ioerr",
     "resp-code-receive-invreq-then-pf4"
-   ]
-  },
-  {
-   "id": "12cfee752a",
-   "op": "COR",
-   "line": 985,
-   "before": "if ((Cobol.compareFigurative(f15_CDEMO_TO_PROGRAM, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f15_CDEMO_TO_PROGRAM, Figurative.SPACES, CS) == 0)) {",
-   "after": "if ((Cobol.compareFigurative(f15_CDEMO_TO_PROGRAM, Figurative.LOW_VALUES, CS) == 0 && Cobol.compareFigurative(f15_CDEMO_TO_PROGRAM, Figurative.SPACES, CS) == 0)) {",
-   "verdict": "equivalent",
-   "reason": "`CDEMO-TO-PROGRAM = LOW-VALUES AND = SPACES` for OR: every caller of RETURN-TO-PREV-SCREEN moves a program name into CDEMO-TO-PROGRAM first ('COSGN00C', CDEMO-FROM-PROGRAM when it is not blank, else 'COADM01C'), so it is neither, and both conditions are false",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "9f8e0ce623",
-   "op": "LIT",
-   "line": 987,
-   "before": "Cobol.move(\"COSGN00C\", f15_CDEMO_TO_PROGRAM, CS);",
-   "after": "Cobol.move(\"XOSGN00C\", f15_CDEMO_TO_PROGRAM, CS);",
-   "verdict": "equivalent",
-   "reason": "RETURN-TO-PREV-SCREEN XCTL handling at line 987: CDEMO-TO-PROGRAM is explicitly set prior to p3, and XCTL either succeeds (throwing Goback) or abends with PGMIDERR",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
    ]
   },
   {
@@ -9751,45 +8776,6 @@
    ]
   },
   {
-   "id": "c907393a91",
-   "op": "DEL",
-   "line": 1095,
-   "before": "Cobol.store(f7_WS_RESP_CD, BigDecimal.valueOf(resp8), false, CS);",
-   "after": "/* Cobol.store(f7_WS_RESP_CD, BigDecimal.valueOf(resp8), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "WS-RESP-CD assignment at line 1095: value stored after RECEIVE MAP is never evaluated and is overwritten by EXEC CICS READ in READ-USER-SEC-FILE before being read",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "3c7ff97382",
-   "op": "CON",
-   "line": 1096,
-   "before": "Cobol.store(f8_WS_REAS_CD, BigDecimal.valueOf(0), false, CS);",
-   "after": "Cobol.store(f8_WS_REAS_CD, BigDecimal.valueOf(1), false, CS);",
-   "verdict": "equivalent",
-   "reason": "CICS response code store at line 1096: EIBRESP, EIBRESP2, and WS-REAS-CD are write-only status fields that COUSR03C never reads or inspects in conditional branching",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "6212dc97d9",
-   "op": "DEL",
-   "line": 1096,
-   "before": "Cobol.store(f8_WS_REAS_CD, BigDecimal.valueOf(0), false, CS);",
-   "after": "/* Cobol.store(f8_WS_REAS_CD, BigDecimal.valueOf(0), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "COUSR03C only reads WS-REAS-CD in DISPLAY statements immediately following READ or DELETE operations; each file READ or DELETE command overwrites WS-REAS-CD from RESP2, so clearing WS-REAS-CD to 0 beforehand is never observed",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "454e569923",
    "op": "CON",
    "line": 1097,
@@ -9978,19 +8964,6 @@
    ]
   },
   {
-   "id": "035e8a065a",
-   "op": "DEL",
-   "line": 1191,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f4_WS_MESSAGE, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f4_WS_MESSAGE, CS); */",
-   "verdict": "equivalent",
-   "reason": "WS-MESSAGE clearing at line 1191: moving SPACES to WS-MESSAGE is redundant because the field already holds spaces or is immediately overwritten before SEND-MAP",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "1ddfbeac32",
    "op": "CON",
    "line": 1195,
@@ -10012,19 +8985,6 @@
     "pf3-from-x-blank",
     "pf3-from-x-low",
     "pf3-wide-to"
-   ]
-  },
-  {
-   "id": "e7c3da0d82",
-   "op": "LIT",
-   "line": 1195,
-   "before": "Cobol.string(f4_WS_MESSAGE, null, CS, Cobol.StringPart.size(\"User \", CS), Cobol.StringPart.delimited(f222_SEC_USR_ID, \" \", CS), Cobol.StringPart.size(\" has been deleted ...\", CS));",
-   "after": "Cobol.string(f4_WS_MESSAGE, null, CS, Cobol.StringPart.size(\"User \", CS), Cobol.StringPart.delimited(f222_SEC_USR_ID, \"X\", CS), Cobol.StringPart.size(\" has been deleted ...\", CS));",
-   "verdict": "equivalent",
-   "reason": "WS-MESSAGE clearing at line 1195: moving SPACES to WS-MESSAGE is redundant because the field already holds spaces or is immediately overwritten before SEND-MAP",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
    ]
   },
   {
@@ -10159,19 +9119,6 @@
    "after": "return 11;",
    "verdict": "equivalent",
    "reason": "Paragraph return statement at line 1228: single-paragraph perform perform(k, k) terminates when p(k) returns regardless of whether return code is k+1 or k+2",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "6ffba0de65",
-   "op": "DEL",
-   "line": 1240,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f4_WS_MESSAGE, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f4_WS_MESSAGE, CS); */",
-   "verdict": "equivalent",
-   "reason": "WS-MESSAGE clearing at line 1240: moving SPACES to WS-MESSAGE is redundant because the field already holds spaces or is immediately overwritten before SEND-MAP",
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"

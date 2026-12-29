@@ -1147,6 +1147,18 @@
    ]
   },
   {
+   "id": "4d524caa64",
+   "op": "CON",
+   "line": 129,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNXFILE_STATUS, 0, 1, false), f16_TRNXFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNXFILE_STATUS, 0, 2, false), f16_TRNXFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f15_TRNXFILE_STATUS: bytes 1-1 of s_TRNXFILE_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "989648e43b",
    "op": "LIT",
    "line": 129,
@@ -1303,6 +1315,18 @@
    ]
   },
   {
+   "id": "ebb279b2c9",
+   "op": "CON",
+   "line": 136,
+   "before": "f16_TRNXFILE_STAT1 = Cobol.text(Field.alphanumeric(s_TRNXFILE_STATUS, 0, 1, false), CS);",
+   "after": "f16_TRNXFILE_STAT1 = Cobol.text(Field.alphanumeric(s_TRNXFILE_STATUS, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f16_TRNXFILE_STAT1 is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "862ddbc1f0",
    "op": "LIT",
    "line": 137,
@@ -1360,6 +1384,18 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "4ad084421b",
+   "op": "CON",
+   "line": 142,
+   "before": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), f19_XREFFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_XREFFILE_STATUS, 0, 2, false), f19_XREFFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f18_XREFFILE_STATUS: bytes 1-1 of s_XREFFILE_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1587,6 +1623,18 @@
    ]
   },
   {
+   "id": "fdd093bb46",
+   "op": "CON",
+   "line": 149,
+   "before": "f19_XREFFILE_STAT1 = Cobol.text(Field.alphanumeric(s_XREFFILE_STATUS, 0, 1, false), CS);",
+   "after": "f19_XREFFILE_STAT1 = Cobol.text(Field.alphanumeric(s_XREFFILE_STATUS, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f19_XREFFILE_STAT1 is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "9caf554e46",
    "op": "LIT",
    "line": 150,
@@ -1678,6 +1726,18 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "dae3df4162",
+   "op": "CON",
+   "line": 155,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTFILE_STATUS, 0, 1, false), f22_CUSTFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTFILE_STATUS, 0, 2, false), f22_CUSTFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f21_CUSTFILE_STATUS: bytes 1-1 of s_CUSTFILE_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1881,6 +1941,18 @@
    ]
   },
   {
+   "id": "b31ed7f570",
+   "op": "CON",
+   "line": 162,
+   "before": "f22_CUSTFILE_STAT1 = Cobol.text(Field.alphanumeric(s_CUSTFILE_STATUS, 0, 1, false), CS);",
+   "after": "f22_CUSTFILE_STAT1 = Cobol.text(Field.alphanumeric(s_CUSTFILE_STATUS, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f22_CUSTFILE_STAT1 is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "47ba8e36c6",
    "op": "LIT",
    "line": 163,
@@ -1950,6 +2022,18 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "b8a6262c68",
+   "op": "CON",
+   "line": 168,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCTFILE_STATUS, 0, 1, false), f25_ACCTFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCTFILE_STATUS, 0, 2, false), f25_ACCTFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f24_ACCTFILE_STATUS: bytes 1-1 of s_ACCTFILE_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -2034,6 +2118,18 @@
    "reason": "the first byte of one base64 chunk of the WS-TRNX-TABLE initial image; the program's first statement after OPEN (CBSTM03A.CBL:294) is INITIALIZE WS-TRNX-TABLE, and the table is all PIC X items with no FILLER, so the fill rewrites every byte of the image to spaces before the table is first read",
    "tried": [
     "attack-trnx-image"
+   ]
+  },
+  {
+   "id": "66f3c4c5a1",
+   "op": "CON",
+   "line": 175,
+   "before": "f25_ACCTFILE_STAT1 = Cobol.text(Field.alphanumeric(s_ACCTFILE_STATUS, 0, 1, false), CS);",
+   "after": "f25_ACCTFILE_STAT1 = Cobol.text(Field.alphanumeric(s_ACCTFILE_STATUS, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f25_ACCTFILE_STAT1 is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -11490,6 +11586,42 @@
    ]
   },
   {
+   "id": "13be37fa73",
+   "op": "CON",
+   "line": 835,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_M03B_AREA, 0, 8, false), f72_WS_M03B_DD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_M03B_AREA, 0, 9, false), f72_WS_M03B_DD, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f71_WS_M03B_AREA: bytes 8-8 of s_WS_M03B_AREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "89b5505ccb",
+   "op": "CON",
+   "line": 836,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_M03B_AREA, 8, 1, false), f73_WS_M03B_OPER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_M03B_AREA, 8, 2, false), f73_WS_M03B_OPER, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f71_WS_M03B_AREA: bytes 9-9 of s_WS_M03B_AREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5a7a2b54cb",
+   "op": "CON",
+   "line": 837,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_M03B_AREA, 9, 2, false), f74_WS_M03B_RC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_M03B_AREA, 9, 3, false), f74_WS_M03B_RC, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f71_WS_M03B_AREA: bytes 11-11 of s_WS_M03B_AREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "4bbf246a41",
    "op": "CON",
    "line": 838,
@@ -11520,6 +11652,18 @@
    ]
   },
   {
+   "id": "c26cd718d5",
+   "op": "CON",
+   "line": 838,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_M03B_AREA, 11, 25, false), f75_WS_M03B_KEY, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_M03B_AREA, 11, 26, false), f75_WS_M03B_KEY, CS);",
+   "verdict": "equivalent",
+   "reason": "f75_WS_M03B_KEY always holds exactly 25 characters and putText pads nothing: the 26-byte write copies the same 25 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "fc5310414b",
    "op": "CON",
    "line": 839,
@@ -11547,6 +11691,42 @@
     "trnx-7",
     "trnx-8",
     "trnx-9"
+   ]
+  },
+  {
+   "id": "6e263e6c38",
+   "op": "CON",
+   "line": 845,
+   "before": "f72_WS_M03B_DD = Cobol.text(Field.alphanumeric(s_WS_M03B_AREA, 0, 8, false), CS);",
+   "after": "f72_WS_M03B_DD = Cobol.text(Field.alphanumeric(s_WS_M03B_AREA, 0, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f72_WS_M03B_DD is read only by putText into 8-byte items, which copy its first 8 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0e1dcfd438",
+   "op": "CON",
+   "line": 846,
+   "before": "f73_WS_M03B_OPER = Cobol.text(Field.alphanumeric(s_WS_M03B_AREA, 8, 1, false), CS);",
+   "after": "f73_WS_M03B_OPER = Cobol.text(Field.alphanumeric(s_WS_M03B_AREA, 8, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f73_WS_M03B_OPER is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e2d890ddbe",
+   "op": "CON",
+   "line": 848,
+   "before": "f75_WS_M03B_KEY = Cobol.text(Field.alphanumeric(s_WS_M03B_AREA, 11, 25, false), CS);",
+   "after": "f75_WS_M03B_KEY = Cobol.text(Field.alphanumeric(s_WS_M03B_AREA, 11, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f75_WS_M03B_KEY is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -11697,6 +11877,42 @@
     "trnx-star-in-id-and-desc",
     "xref-card-without-transactions",
     "xref-customer-not-on-file"
+   ]
+  },
+  {
+   "id": "8de58738b6",
+   "op": "CON",
+   "line": 854,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 16, false), f21_XREF_CARD_NUM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 17, false), f21_XREF_CARD_NUM, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f20_CARD_XREF_RECORD() is followed at once by a MOVE that writes all 50 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "932132c69e",
+   "op": "CON",
+   "line": 854,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 16, false), f21_XREF_CARD_NUM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 1, 16, false), f21_XREF_CARD_NUM, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f20_CARD_XREF_RECORD() is followed at once by a MOVE that writes all 50 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d7f5eb1d78",
+   "op": "DEL",
+   "line": 854,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 16, false), f21_XREF_CARD_NUM, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARD_XREF_RECORD, 0, 16, false), f21_XREF_CARD_NUM, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f20_CARD_XREF_RECORD() is followed at once by a MOVE that writes all 50 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12040,6 +12256,54 @@
    ]
   },
   {
+   "id": "31ca855bf9",
+   "op": "CON",
+   "line": 865,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 9, 25, false), f27_CUST_FIRST_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 10, 25, false), f27_CUST_FIRST_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4e4700400a",
+   "op": "CON",
+   "line": 865,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 9, 25, false), f27_CUST_FIRST_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 9, 26, false), f27_CUST_FIRST_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 34-34 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "79941a0acb",
+   "op": "DEL",
+   "line": 865,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 9, 25, false), f27_CUST_FIRST_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 9, 25, false), f27_CUST_FIRST_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "798ce9fc0b",
+   "op": "DEL",
+   "line": 866,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 34, 25, false), f28_CUST_MIDDLE_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 34, 25, false), f28_CUST_MIDDLE_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "b5079f507d",
    "op": "DEL",
    "line": 866,
@@ -12067,6 +12331,498 @@
     "trnx-7",
     "trnx-8",
     "trnx-9"
+   ]
+  },
+  {
+   "id": "bd8eaa37f1",
+   "op": "CON",
+   "line": 866,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 34, 25, false), f28_CUST_MIDDLE_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 35, 25, false), f28_CUST_MIDDLE_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e60def0311",
+   "op": "CON",
+   "line": 866,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 34, 25, false), f28_CUST_MIDDLE_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 34, 26, false), f28_CUST_MIDDLE_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 59-59 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "534e013743",
+   "op": "DEL",
+   "line": 867,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 59, 25, false), f29_CUST_LAST_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 59, 25, false), f29_CUST_LAST_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5e82eac743",
+   "op": "CON",
+   "line": 867,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 59, 25, false), f29_CUST_LAST_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 59, 26, false), f29_CUST_LAST_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 84-84 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "692f800a68",
+   "op": "CON",
+   "line": 867,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 59, 25, false), f29_CUST_LAST_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 60, 25, false), f29_CUST_LAST_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "436f81dc4f",
+   "op": "CON",
+   "line": 868,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 84, 50, false), f30_CUST_ADDR_LINE_1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 85, 50, false), f30_CUST_ADDR_LINE_1, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6abf0b0dce",
+   "op": "DEL",
+   "line": 868,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 84, 50, false), f30_CUST_ADDR_LINE_1, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 84, 50, false), f30_CUST_ADDR_LINE_1, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ff531ead4a",
+   "op": "CON",
+   "line": 868,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 84, 50, false), f30_CUST_ADDR_LINE_1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 84, 51, false), f30_CUST_ADDR_LINE_1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 134-134 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7c7336363a",
+   "op": "CON",
+   "line": 869,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 134, 50, false), f31_CUST_ADDR_LINE_2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 135, 50, false), f31_CUST_ADDR_LINE_2, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "bbb2766baa",
+   "op": "DEL",
+   "line": 869,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 134, 50, false), f31_CUST_ADDR_LINE_2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 134, 50, false), f31_CUST_ADDR_LINE_2, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "dac51a964c",
+   "op": "CON",
+   "line": 869,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 134, 50, false), f31_CUST_ADDR_LINE_2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 134, 51, false), f31_CUST_ADDR_LINE_2, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 184-184 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "af935e8e67",
+   "op": "CON",
+   "line": 870,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 184, 50, false), f32_CUST_ADDR_LINE_3, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 185, 50, false), f32_CUST_ADDR_LINE_3, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "cc2df70699",
+   "op": "DEL",
+   "line": 870,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 184, 50, false), f32_CUST_ADDR_LINE_3, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 184, 50, false), f32_CUST_ADDR_LINE_3, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ea7a9b3697",
+   "op": "CON",
+   "line": 870,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 184, 50, false), f32_CUST_ADDR_LINE_3, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 184, 51, false), f32_CUST_ADDR_LINE_3, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 234-234 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "11737ee3c6",
+   "op": "CON",
+   "line": 871,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 234, 2, false), f33_CUST_ADDR_STATE_CD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 235, 2, false), f33_CUST_ADDR_STATE_CD, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8089dd4a16",
+   "op": "DEL",
+   "line": 871,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 234, 2, false), f33_CUST_ADDR_STATE_CD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 234, 2, false), f33_CUST_ADDR_STATE_CD, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a6fd5f2854",
+   "op": "CON",
+   "line": 871,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 234, 2, false), f33_CUST_ADDR_STATE_CD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 234, 3, false), f33_CUST_ADDR_STATE_CD, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 236-236 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "387d5e352b",
+   "op": "CON",
+   "line": 872,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 236, 3, false), f34_CUST_ADDR_COUNTRY_CD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 237, 3, false), f34_CUST_ADDR_COUNTRY_CD, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9c842d1a7b",
+   "op": "DEL",
+   "line": 872,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 236, 3, false), f34_CUST_ADDR_COUNTRY_CD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 236, 3, false), f34_CUST_ADDR_COUNTRY_CD, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "addad90ca9",
+   "op": "CON",
+   "line": 872,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 236, 3, false), f34_CUST_ADDR_COUNTRY_CD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 236, 4, false), f34_CUST_ADDR_COUNTRY_CD, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 239-239 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9e5950e824",
+   "op": "CON",
+   "line": 873,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 239, 10, false), f35_CUST_ADDR_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 239, 11, false), f35_CUST_ADDR_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 249-249 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f5c317737a",
+   "op": "DEL",
+   "line": 873,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 239, 10, false), f35_CUST_ADDR_ZIP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 239, 10, false), f35_CUST_ADDR_ZIP, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "fa5a16f7e8",
+   "op": "CON",
+   "line": 873,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 239, 10, false), f35_CUST_ADDR_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 240, 10, false), f35_CUST_ADDR_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "1190e96cd1",
+   "op": "CON",
+   "line": 874,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 15, false), f36_CUST_PHONE_NUM_1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 250, 15, false), f36_CUST_PHONE_NUM_1, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8a6280999b",
+   "op": "DEL",
+   "line": 874,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 15, false), f36_CUST_PHONE_NUM_1, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 15, false), f36_CUST_PHONE_NUM_1, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "993ab70241",
+   "op": "CON",
+   "line": 874,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 15, false), f36_CUST_PHONE_NUM_1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 16, false), f36_CUST_PHONE_NUM_1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 264-264 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "49ca22def5",
+   "op": "DEL",
+   "line": 875,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 264, 15, false), f37_CUST_PHONE_NUM_2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 264, 15, false), f37_CUST_PHONE_NUM_2, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c9aa5c02b2",
+   "op": "CON",
+   "line": 875,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 264, 15, false), f37_CUST_PHONE_NUM_2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 265, 15, false), f37_CUST_PHONE_NUM_2, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d27fafd539",
+   "op": "CON",
+   "line": 875,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 264, 15, false), f37_CUST_PHONE_NUM_2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 264, 16, false), f37_CUST_PHONE_NUM_2, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "113a67dc8c",
+   "op": "DEL",
+   "line": 876,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 288, 20, false), f39_CUST_GOVT_ISSUED_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 288, 20, false), f39_CUST_GOVT_ISSUED_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "38cb9e6908",
+   "op": "CON",
+   "line": 876,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 288, 20, false), f39_CUST_GOVT_ISSUED_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 288, 21, false), f39_CUST_GOVT_ISSUED_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 308-308 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "430e38efb0",
+   "op": "CON",
+   "line": 876,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 288, 20, false), f39_CUST_GOVT_ISSUED_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 289, 20, false), f39_CUST_GOVT_ISSUED_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7c44aa5d28",
+   "op": "DEL",
+   "line": 877,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), f40_CUST_DOB_YYYYMMDD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), f40_CUST_DOB_YYYYMMDD, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a6449ce305",
+   "op": "CON",
+   "line": 877,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), f40_CUST_DOB_YYYYMMDD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 309, 10, false), f40_CUST_DOB_YYYYMMDD, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "fcca4b41bf",
+   "op": "CON",
+   "line": 877,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), f40_CUST_DOB_YYYYMMDD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 11, false), f40_CUST_DOB_YYYYMMDD, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 318-318 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0af12af946",
+   "op": "CON",
+   "line": 878,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 318, 10, false), f41_CUST_EFT_ACCOUNT_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 318, 11, false), f41_CUST_EFT_ACCOUNT_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f25_CUSTOMER_RECORD: bytes 328-328 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c30056d91b",
+   "op": "DEL",
+   "line": 878,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 318, 10, false), f41_CUST_EFT_ACCOUNT_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 318, 10, false), f41_CUST_EFT_ACCOUNT_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d3fc114d45",
+   "op": "CON",
+   "line": 878,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 318, 10, false), f41_CUST_EFT_ACCOUNT_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 319, 10, false), f41_CUST_EFT_ACCOUNT_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "39275fa05a",
+   "op": "DEL",
+   "line": 879,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 1, false), f42_CUST_PRI_CARD_HOLDER_IND, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 1, false), f42_CUST_PRI_CARD_HOLDER_IND, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8b2b31d733",
+   "op": "CON",
+   "line": 879,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 1, false), f42_CUST_PRI_CARD_HOLDER_IND, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 2, false), f42_CUST_PRI_CARD_HOLDER_IND, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8f7cd93b40",
+   "op": "CON",
+   "line": 879,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 1, false), f42_CUST_PRI_CARD_HOLDER_IND, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 329, 1, false), f42_CUST_PRI_CARD_HOLDER_IND, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12106,6 +12862,30 @@
    ]
   },
   {
+   "id": "8856497bf1",
+   "op": "CON",
+   "line": 894,
+   "before": "f36_CUST_PHONE_NUM_1 = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 15, false), CS);",
+   "after": "f36_CUST_PHONE_NUM_1 = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 249, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f36_CUST_PHONE_NUM_1 is read only by putText into 15-byte items, which copy its first 15 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "07c987e177",
+   "op": "CON",
+   "line": 895,
+   "before": "f37_CUST_PHONE_NUM_2 = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 264, 15, false), CS);",
+   "after": "f37_CUST_PHONE_NUM_2 = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 264, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f37_CUST_PHONE_NUM_2 is read only by putText into 15-byte items, which copy its first 15 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "71f0c0923f",
    "op": "DEL",
    "line": 895,
@@ -12127,6 +12907,30 @@
    "reason": "Deleting `s_CUSTOMER_RECORD.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_CUSTOMER_RECORD (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
    "tried": [
     "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "94249e8f0e",
+   "op": "CON",
+   "line": 896,
+   "before": "f39_CUST_GOVT_ISSUED_ID = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 288, 20, false), CS);",
+   "after": "f39_CUST_GOVT_ISSUED_ID = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 288, 21, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f39_CUST_GOVT_ISSUED_ID is read only by putText into 20-byte items, which copy its first 20 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "2e6bb57e93",
+   "op": "CON",
+   "line": 897,
+   "before": "f40_CUST_DOB_YYYYMMDD = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 10, false), CS);",
+   "after": "f40_CUST_DOB_YYYYMMDD = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 308, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f40_CUST_DOB_YYYYMMDD is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12154,6 +12958,18 @@
    ]
   },
   {
+   "id": "b03073ba4c",
+   "op": "CON",
+   "line": 898,
+   "before": "f41_CUST_EFT_ACCOUNT_ID = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 318, 10, false), CS);",
+   "after": "f41_CUST_EFT_ACCOUNT_ID = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 318, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f41_CUST_EFT_ACCOUNT_ID is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "8db1246dec",
    "op": "DEL",
    "line": 899,
@@ -12163,6 +12979,18 @@
    "reason": "Deleting `s_COMP3_VARIABLES.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_COMP3_VARIABLES (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
    "tried": [
     "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "98ef0767aa",
+   "op": "CON",
+   "line": 899,
+   "before": "f42_CUST_PRI_CARD_HOLDER_IND = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 1, false), CS);",
+   "after": "f42_CUST_PRI_CARD_HOLDER_IND = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f42_CUST_PRI_CARD_HOLDER_IND is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12214,6 +13042,30 @@
    ]
   },
   {
+   "id": "30beb04ae4",
+   "op": "CON",
+   "line": 904,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 11, 1, false), f47_ACCT_ACTIVE_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 11, 2, false), f47_ACCT_ACTIVE_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7163e0f14b",
+   "op": "CON",
+   "line": 904,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 11, 1, false), f47_ACCT_ACTIVE_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 12, 1, false), f47_ACCT_ACTIVE_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "851d1435a6",
    "op": "DEL",
    "line": 904,
@@ -12223,6 +13075,54 @@
    "reason": "Deleting `s_WS_TRNX_TABLE.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_WS_TRNX_TABLE (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
    "tried": [
     "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "b76d1cd354",
+   "op": "DEL",
+   "line": 904,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 11, 1, false), f47_ACCT_ACTIVE_STATUS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 11, 1, false), f47_ACCT_ACTIVE_STATUS, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "14fd663bb2",
+   "op": "CON",
+   "line": 905,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 10, false), f51_ACCT_OPEN_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 49, 10, false), f51_ACCT_OPEN_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "648c68d24e",
+   "op": "DEL",
+   "line": 905,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 10, false), f51_ACCT_OPEN_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 10, false), f51_ACCT_OPEN_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "72ed12168d",
+   "op": "CON",
+   "line": 905,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 10, false), f51_ACCT_OPEN_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 11, false), f51_ACCT_OPEN_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f45_ACCOUNT_RECORD: bytes 58-58 of s_ACCOUNT_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12250,6 +13150,66 @@
    ]
   },
   {
+   "id": "720f7cf085",
+   "op": "CON",
+   "line": 906,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 10, false), f52_ACCT_EXPIRAION_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 11, false), f52_ACCT_EXPIRAION_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f45_ACCOUNT_RECORD: bytes 68-68 of s_ACCOUNT_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c2719ec35e",
+   "op": "CON",
+   "line": 906,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 10, false), f52_ACCT_EXPIRAION_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 59, 10, false), f52_ACCT_EXPIRAION_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d32e72ae21",
+   "op": "DEL",
+   "line": 906,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 10, false), f52_ACCT_EXPIRAION_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 10, false), f52_ACCT_EXPIRAION_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "42ba5df64b",
+   "op": "DEL",
+   "line": 907,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 68, 10, false), f53_ACCT_REISSUE_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 68, 10, false), f53_ACCT_REISSUE_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6570cfdf61",
+   "op": "CON",
+   "line": 907,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 68, 10, false), f53_ACCT_REISSUE_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 69, 10, false), f53_ACCT_REISSUE_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "93b385c1c3",
    "op": "DEL",
    "line": 907,
@@ -12259,6 +13219,54 @@
    "reason": "Deleting `s_BUMP_TIOT.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_BUMP_TIOT (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
    "tried": [
     "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "9c2a1342b5",
+   "op": "CON",
+   "line": 907,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 68, 10, false), f53_ACCT_REISSUE_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 68, 11, false), f53_ACCT_REISSUE_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4c404c3311",
+   "op": "CON",
+   "line": 908,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 10, false), f56_ACCT_ADDR_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 103, 10, false), f56_ACCT_ADDR_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "82d3f185ee",
+   "op": "CON",
+   "line": 908,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 10, false), f56_ACCT_ADDR_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 11, false), f56_ACCT_ADDR_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f45_ACCOUNT_RECORD: bytes 112-112 of s_ACCOUNT_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9b3519c711",
+   "op": "DEL",
+   "line": 908,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 10, false), f56_ACCT_ADDR_ZIP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 10, false), f56_ACCT_ADDR_ZIP, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12283,6 +13291,42 @@
    "reason": "Deleting `s_PSA_BLOCK.unalias()` in initialState: Storage.unalias() is a no-op unless Storage.alias() set its home, and nothing in this port ever calls alias() on s_PSA_BLOCK (the only SET forms are DetMvs.setAddress on the OS control blocks, which assigns bytes/base directly, and advancePointer; there is no setAddressOfItem or LE-token SET), so home stays null and the call does nothing. Attack on record: a PARM variant, 0 kills.",
    "tried": [
     "unalias-parm-probe"
+   ]
+  },
+  {
+   "id": "5be9892c28",
+   "op": "CON",
+   "line": 909,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 10, false), f57_ACCT_GROUP_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 113, 10, false), f57_ACCT_GROUP_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9233d7b8de",
+   "op": "CON",
+   "line": 909,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 10, false), f57_ACCT_GROUP_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 11, false), f57_ACCT_GROUP_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ee8fe5d6c1",
+   "op": "DEL",
+   "line": 909,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 10, false), f57_ACCT_GROUP_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 10, false), f57_ACCT_GROUP_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12384,6 +13428,30 @@
    ]
   },
   {
+   "id": "940920e28e",
+   "op": "CON",
+   "line": 915,
+   "before": "f47_ACCT_ACTIVE_STATUS = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 11, 1, false), CS);",
+   "after": "f47_ACCT_ACTIVE_STATUS = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 11, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f47_ACCT_ACTIVE_STATUS is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "39fd75ffc7",
+   "op": "CON",
+   "line": 916,
+   "before": "f51_ACCT_OPEN_DATE = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 10, false), CS);",
+   "after": "f51_ACCT_OPEN_DATE = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f51_ACCT_OPEN_DATE is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "478cfb023a",
    "op": "DEL",
    "line": 916,
@@ -12434,6 +13502,18 @@
    ]
   },
   {
+   "id": "a716667845",
+   "op": "CON",
+   "line": 917,
+   "before": "f52_ACCT_EXPIRAION_DATE = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 10, false), CS);",
+   "after": "f52_ACCT_EXPIRAION_DATE = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f52_ACCT_EXPIRAION_DATE is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "30e4384d68",
    "op": "DEL",
    "line": 918,
@@ -12459,6 +13539,30 @@
    ]
   },
   {
+   "id": "43bc6e7a70",
+   "op": "CON",
+   "line": 918,
+   "before": "f53_ACCT_REISSUE_DATE = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 68, 10, false), CS);",
+   "after": "f53_ACCT_REISSUE_DATE = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 68, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f53_ACCT_REISSUE_DATE is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6e151940d1",
+   "op": "CON",
+   "line": 919,
+   "before": "f56_ACCT_ADDR_ZIP = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 10, false), CS);",
+   "after": "f56_ACCT_ADDR_ZIP = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 102, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f56_ACCT_ADDR_ZIP is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "816d7f0cb2",
    "op": "DEL",
    "line": 919,
@@ -12481,6 +13585,18 @@
     "trnx-max-desc",
     "trnx-neg-amt",
     "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "3e277ca097",
+   "op": "CON",
+   "line": 920,
+   "before": "f57_ACCT_GROUP_ID = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 10, false), CS);",
+   "after": "f57_ACCT_GROUP_ID = Cobol.text(Field.alphanumeric(s_ACCOUNT_RECORD, 112, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f57_ACCT_GROUP_ID is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12571,6 +13687,18 @@
    ]
   },
   {
+   "id": "a67e962dfc",
+   "op": "CON",
+   "line": 925,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 32, 2, false), f8_TRNX_TYPE_CD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 32, 3, false), f8_TRNX_TYPE_CD, CS);",
+   "verdict": "equivalent",
+   "reason": "f8_TRNX_TYPE_CD always holds exactly 2 characters and putText pads nothing: the 3-byte write copies the same 2 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "161712f6a0",
    "op": "DEL",
    "line": 926,
@@ -12596,6 +13724,30 @@
    ]
   },
   {
+   "id": "3aee50697b",
+   "op": "CON",
+   "line": 926,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 38, 10, false), f10_TRNX_SOURCE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 38, 11, false), f10_TRNX_SOURCE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f7_TRNX_REST: bytes 48-48 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "319d819b8f",
+   "op": "CON",
+   "line": 927,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 48, 100, false), f11_TRNX_DESC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 48, 101, false), f11_TRNX_DESC, CS);",
+   "verdict": "equivalent",
+   "reason": "f11_TRNX_DESC always holds exactly 100 characters and putText pads nothing: the 101-byte write copies the same 100 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "4a0673c582",
    "op": "DEL",
    "line": 927,
@@ -12608,6 +13760,18 @@
    ]
   },
   {
+   "id": "21bc2bf7ac",
+   "op": "CON",
+   "line": 928,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 168, 50, false), f14_TRNX_MERCHANT_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 168, 51, false), f14_TRNX_MERCHANT_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f7_TRNX_REST: bytes 218-218 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "c65b880419",
    "op": "DEL",
    "line": 928,
@@ -12617,6 +13781,18 @@
    "reason": "Deleting the initialState arraycopy of IMAGE_s_PSAPTR: that image is all zero bytes (8 of 0x00) and `new Storage(n)` allocates a zeroed byte[] of the same length, which nothing touches before initialState runs (the constructor only stores four collaborators); the equivalence runs put each run on its own Spring context (@DirtiesContext), so runBatch/runProgram runs initialState once on a fresh instance and the copy writes the zeros already there.",
    "tried": [
     "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "2ae709bf54",
+   "op": "CON",
+   "line": 929,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 218, 50, false), f15_TRNX_MERCHANT_CITY, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 218, 51, false), f15_TRNX_MERCHANT_CITY, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f7_TRNX_REST: bytes 268-268 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12641,6 +13817,18 @@
    "reason": "Deleting the initialState arraycopy of IMAGE_s_ALIGN_PSA: that image is all zero bytes (8 of 0x00) and `new Storage(n)` allocates a zeroed byte[] of the same length, which nothing touches before initialState runs (the constructor only stores four collaborators); the equivalence runs put each run on its own Spring context (@DirtiesContext), so runBatch/runProgram runs initialState once on a fresh instance and the copy writes the zeros already there.",
    "tried": [
     "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "e57b07ecba",
+   "op": "CON",
+   "line": 930,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 268, 10, false), f16_TRNX_MERCHANT_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 268, 11, false), f16_TRNX_MERCHANT_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f7_TRNX_REST: bytes 278-278 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12669,6 +13857,18 @@
    ]
   },
   {
+   "id": "f8fc6d3451",
+   "op": "CON",
+   "line": 931,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 278, 26, false), f17_TRNX_ORIG_TS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 278, 27, false), f17_TRNX_ORIG_TS, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f7_TRNX_REST: bytes 304-304 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "4bb41c4b89",
    "op": "DEL",
    "line": 932,
@@ -12691,6 +13891,18 @@
     "trnx-max-desc",
     "trnx-neg-amt",
     "trnx-zero-amt"
+   ]
+  },
+  {
+   "id": "d065fc04d1",
+   "op": "CON",
+   "line": 932,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 304, 26, false), f18_TRNX_PROC_TS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 304, 27, false), f18_TRNX_PROC_TS, CS);",
+   "verdict": "equivalent",
+   "reason": "f18_TRNX_PROC_TS always holds exactly 26 characters and putText pads nothing: the 27-byte write copies the same 26 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12777,6 +13989,18 @@
    "reason": "Deleting `f61_TR_CNT = 0L` in initialState: the field is a Java long that a fresh instance holds as 0L, nothing sets it before initialState runs (constructor stores four collaborators), and each equivalence run has its own Spring context (@DirtiesContext), so initialState runs once on a fresh instance and the store writes the zero already there.",
    "tried": [
     "zero-img-parm-probe"
+   ]
+  },
+  {
+   "id": "06f13f77ec",
+   "op": "CON",
+   "line": 938,
+   "before": "f8_TRNX_TYPE_CD = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 32, 2, false), CS);",
+   "after": "f8_TRNX_TYPE_CD = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 32, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f8_TRNX_TYPE_CD is read only by putText into 2-byte items, which copy its first 2 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -12878,6 +14102,54 @@
    ]
   },
   {
+   "id": "d7fda7d77a",
+   "op": "CON",
+   "line": 939,
+   "before": "f10_TRNX_SOURCE = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 38, 10, false), CS);",
+   "after": "f10_TRNX_SOURCE = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 38, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f10_TRNX_SOURCE is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "cd64e190e5",
+   "op": "CON",
+   "line": 941,
+   "before": "f14_TRNX_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 168, 50, false), CS);",
+   "after": "f14_TRNX_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 168, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f14_TRNX_MERCHANT_NAME is read only by putText into 50-byte items, which copy its first 50 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "75aa2520e5",
+   "op": "CON",
+   "line": 942,
+   "before": "f15_TRNX_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 218, 50, false), CS);",
+   "after": "f15_TRNX_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 218, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f15_TRNX_MERCHANT_CITY is read only by putText into 50-byte items, which copy its first 50 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b8a4d330ec",
+   "op": "CON",
+   "line": 943,
+   "before": "f16_TRNX_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 268, 10, false), CS);",
+   "after": "f16_TRNX_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 268, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f16_TRNX_MERCHANT_ZIP is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "bf05a0eea5",
    "op": "LIT",
    "line": 943,
@@ -12908,6 +14180,18 @@
    ]
   },
   {
+   "id": "0cf997624f",
+   "op": "CON",
+   "line": 944,
+   "before": "f17_TRNX_ORIG_TS = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 278, 26, false), CS);",
+   "after": "f17_TRNX_ORIG_TS = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 278, 27, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f17_TRNX_ORIG_TS is read only by putText into 26-byte items, which copy its first 26 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "b4ba7349d0",
    "op": "LIT",
    "line": 945,
@@ -12935,6 +14219,18 @@
     "trnx-7",
     "trnx-8",
     "trnx-9"
+   ]
+  },
+  {
+   "id": "dff4727ae0",
+   "op": "CON",
+   "line": 945,
+   "before": "f18_TRNX_PROC_TS = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 304, 26, false), CS);",
+   "after": "f18_TRNX_PROC_TS = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 304, 27, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f18_TRNX_PROC_TS is read only by putText into 26-byte items, which copy its first 26 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -13050,6 +14346,30 @@
    ]
   },
   {
+   "id": "f616821efc",
+   "op": "CON",
+   "line": 950,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 80, 75, false), f84_ST_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 80, 76, false), f84_ST_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "f84_ST_NAME always holds exactly 75 characters and putText pads nothing: the 76-byte write copies the same 75 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "da28f989e5",
+   "op": "CON",
+   "line": 951,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 160, 50, false), f87_ST_ADD1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 160, 51, false), f87_ST_ADD1, CS);",
+   "verdict": "equivalent",
+   "reason": "f87_ST_ADD1 always holds exactly 50 characters and putText pads nothing: the 51-byte write copies the same 50 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "e29ffe3e41",
    "op": "DEL",
    "line": 951,
@@ -13064,6 +14384,78 @@
     "trnx-sibling-record-b",
     "trnxfile-read-nth3-30",
     "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "9ba0658ddc",
+   "op": "CON",
+   "line": 952,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 240, 50, false), f90_ST_ADD2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 240, 51, false), f90_ST_ADD2, CS);",
+   "verdict": "equivalent",
+   "reason": "f90_ST_ADD2 always holds exactly 50 characters and putText pads nothing: the 51-byte write copies the same 50 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "669a0bda9b",
+   "op": "CON",
+   "line": 953,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 320, 80, false), f93_ST_ADD3, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 320, 81, false), f93_ST_ADD3, CS);",
+   "verdict": "equivalent",
+   "reason": "f93_ST_ADD3 always holds exactly 80 characters and putText pads nothing: the 81-byte write copies the same 80 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d672de9c1a",
+   "op": "CON",
+   "line": 954,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 580, 20, false), f102_ST_ACCT_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 580, 21, false), f102_ST_ACCT_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "f102_ST_ACCT_ID always holds exactly 20 characters and putText pads nothing: the 21-byte write copies the same 20 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "194c6ed4ec",
+   "op": "CON",
+   "line": 955,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 740, 20, false), f111_ST_FICO_SCORE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 740, 21, false), f111_ST_FICO_SCORE, CS);",
+   "verdict": "equivalent",
+   "reason": "f111_ST_FICO_SCORE always holds exactly 20 characters and putText pads nothing: the 21-byte write copies the same 20 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "606b8ace53",
+   "op": "CON",
+   "line": 956,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 1120, 16, false), f126_ST_TRANID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 1120, 17, false), f126_ST_TRANID, CS);",
+   "verdict": "equivalent",
+   "reason": "f126_ST_TRANID always holds exactly 16 characters and putText pads nothing: the 17-byte write copies the same 16 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "02173cc33b",
+   "op": "CON",
+   "line": 957,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 1137, 49, false), f128_ST_TRANDT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 1137, 50, false), f128_ST_TRANDT, CS);",
+   "verdict": "equivalent",
+   "reason": "f128_ST_TRANDT always holds exactly 49 characters and putText pads nothing: the 50-byte write copies the same 49 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -13178,6 +14570,18 @@
    ]
   },
   {
+   "id": "7f387e9011",
+   "op": "CON",
+   "line": 975,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 80, 75, false), f84_ST_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 80, 76, false), f84_ST_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "f84_ST_NAME always holds exactly 75 characters and putText pads nothing: the 76-byte write copies the same 75 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "34c907c98c",
    "op": "LIT",
    "line": 978,
@@ -13255,6 +14659,18 @@
    ]
   },
   {
+   "id": "28ad82664d",
+   "op": "CON",
+   "line": 986,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 320, 80, false), f93_ST_ADD3, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 320, 81, false), f93_ST_ADD3, CS);",
+   "verdict": "equivalent",
+   "reason": "f93_ST_ADD3 always holds exactly 80 characters and putText pads nothing: the 81-byte write copies the same 80 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "b0762662bf",
    "op": "CON",
    "line": 993,
@@ -13269,6 +14685,42 @@
     "trnx-sibling-record-b",
     "trnxfile-read-nth3-30",
     "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "60f69e956b",
+   "op": "CON",
+   "line": 997,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 80, 75, false), f84_ST_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 80, 76, false), f84_ST_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "f84_ST_NAME always holds exactly 75 characters and putText pads nothing: the 76-byte write copies the same 75 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c49f83fdd2",
+   "op": "CON",
+   "line": 1008,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 160, 50, false), f87_ST_ADD1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 160, 51, false), f87_ST_ADD1, CS);",
+   "verdict": "equivalent",
+   "reason": "f87_ST_ADD1 always holds exactly 50 characters and putText pads nothing: the 51-byte write copies the same 50 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c4dca1b75f",
+   "op": "CON",
+   "line": 1019,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 240, 50, false), f90_ST_ADD2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 240, 51, false), f90_ST_ADD2, CS);",
+   "verdict": "equivalent",
+   "reason": "f90_ST_ADD2 always holds exactly 50 characters and putText pads nothing: the 51-byte write copies the same 50 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -13299,6 +14751,54 @@
     "trnx-7",
     "trnx-8",
     "trnx-9"
+   ]
+  },
+  {
+   "id": "5ba3951f1b",
+   "op": "CON",
+   "line": 1030,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 320, 80, false), f93_ST_ADD3, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 320, 81, false), f93_ST_ADD3, CS);",
+   "verdict": "equivalent",
+   "reason": "f93_ST_ADD3 always holds exactly 80 characters and putText pads nothing: the 81-byte write copies the same 80 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "72472fda2c",
+   "op": "CON",
+   "line": 1041,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 580, 20, false), f102_ST_ACCT_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 580, 21, false), f102_ST_ACCT_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "f102_ST_ACCT_ID always holds exactly 20 characters and putText pads nothing: the 21-byte write copies the same 20 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "388e389c66",
+   "op": "CON",
+   "line": 1052,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 740, 20, false), f111_ST_FICO_SCORE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 740, 21, false), f111_ST_FICO_SCORE, CS);",
+   "verdict": "equivalent",
+   "reason": "f111_ST_FICO_SCORE always holds exactly 20 characters and putText pads nothing: the 21-byte write copies the same 20 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "44d7ae166a",
+   "op": "CON",
+   "line": 1063,
+   "before": "Cobol.putText(Field.alphanumeric(s_HTML_LINES, 134, 20, false), f144_L11_ACCT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HTML_LINES, 134, 21, false), f144_L11_ACCT, CS);",
+   "verdict": "equivalent",
+   "reason": "f144_L11_ACCT always holds exactly 20 characters and putText pads nothing: the 21-byte write copies the same 20 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -15124,6 +16624,18 @@
    ]
   },
   {
+   "id": "983b6233dd",
+   "op": "CON",
+   "line": 1096,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 1120, 16, false), f126_ST_TRANID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 1120, 17, false), f126_ST_TRANID, CS);",
+   "verdict": "equivalent",
+   "reason": "f126_ST_TRANID always holds exactly 16 characters and putText pads nothing: the 17-byte write copies the same 16 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "9c7b0de177",
    "op": "CON",
    "line": 1096,
@@ -15229,6 +16741,18 @@
    "reason": "bytes 26864..67152 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "9a62f842c4",
+   "op": "CON",
+   "line": 1097,
+   "before": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 1137, 49, false), f128_ST_TRANDT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_STATEMENT_LINES, 1137, 50, false), f128_ST_TRANDT, CS);",
+   "verdict": "equivalent",
+   "reason": "f128_ST_TRANDT always holds exactly 49 characters and putText pads nothing: the 50-byte write copies the same 49 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -16396,6 +17920,30 @@
    ]
   },
   {
+   "id": "0ee03b1b87",
+   "op": "CON",
+   "line": 1120,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 0, 16, false), f5_TRNX_CARD_NUM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 0, 17, false), f5_TRNX_CARD_NUM, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f3_TRNX_RECORD: bytes 16-16 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "242df0da4f",
+   "op": "DEL",
+   "line": 1120,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 0, 16, false), f5_TRNX_CARD_NUM, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 0, 16, false), f5_TRNX_CARD_NUM, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "3989977581",
    "op": "DEL",
    "line": 1120,
@@ -16405,6 +17953,18 @@
    "reason": "bytes 53696..53711 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "b26ae75b13",
+   "op": "CON",
+   "line": 1120,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 0, 16, false), f5_TRNX_CARD_NUM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 1, 16, false), f5_TRNX_CARD_NUM, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -16444,6 +18004,42 @@
    ]
   },
   {
+   "id": "6c4ad21e91",
+   "op": "DEL",
+   "line": 1121,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 16, 16, false), f6_TRNX_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 16, 16, false), f6_TRNX_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a73673d007",
+   "op": "CON",
+   "line": 1121,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 16, 16, false), f6_TRNX_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 16, 17, false), f6_TRNX_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f3_TRNX_RECORD: bytes 32-32 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "af1d99089d",
+   "op": "CON",
+   "line": 1121,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 16, 16, false), f6_TRNX_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 17, 16, false), f6_TRNX_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "be0256fb5f",
    "op": "CON",
    "line": 1121,
@@ -16480,6 +18076,18 @@
    ]
   },
   {
+   "id": "3c6e4bfcef",
+   "op": "CON",
+   "line": 1122,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 32, 2, false), f8_TRNX_TYPE_CD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 32, 3, false), f8_TRNX_TYPE_CD, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "408e56ad12",
    "op": "CON",
    "line": 1122,
@@ -16489,6 +18097,18 @@
    "reason": "bytes 53728..94318 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "5eeeca33ab",
+   "op": "CON",
+   "line": 1122,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 32, 2, false), f8_TRNX_TYPE_CD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 33, 2, false), f8_TRNX_TYPE_CD, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -16504,6 +18124,18 @@
    ]
   },
   {
+   "id": "cd64604b84",
+   "op": "DEL",
+   "line": 1122,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 32, 2, false), f8_TRNX_TYPE_CD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 32, 2, false), f8_TRNX_TYPE_CD, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "2b80889ff7",
    "op": "CON",
    "line": 1123,
@@ -16513,6 +18145,18 @@
    "reason": "bytes 57052..97340 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "6b66c6e5e4",
+   "op": "CON",
+   "line": 1123,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 38, 10, false), f10_TRNX_SOURCE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 39, 10, false), f10_TRNX_SOURCE, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -16528,6 +18172,18 @@
    ]
   },
   {
+   "id": "b9be83cae4",
+   "op": "CON",
+   "line": 1123,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 38, 10, false), f10_TRNX_SOURCE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 38, 11, false), f10_TRNX_SOURCE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f3_TRNX_RECORD: bytes 48-48 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "cb8cbde65a",
    "op": "CON",
    "line": 1123,
@@ -16537,6 +18193,42 @@
    "reason": "bytes 57052..97340 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "f1ca53ebc4",
+   "op": "DEL",
+   "line": 1123,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 38, 10, false), f10_TRNX_SOURCE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 38, 10, false), f10_TRNX_SOURCE, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "43bd3a4c4f",
+   "op": "CON",
+   "line": 1124,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 48, 100, false), f11_TRNX_DESC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 48, 101, false), f11_TRNX_DESC, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4fdc2deaa9",
+   "op": "DEL",
+   "line": 1124,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 48, 100, false), f11_TRNX_DESC, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 48, 100, false), f11_TRNX_DESC, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -16576,6 +18268,30 @@
    ]
   },
   {
+   "id": "ee9f603053",
+   "op": "CON",
+   "line": 1124,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 48, 100, false), f11_TRNX_DESC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 49, 100, false), f11_TRNX_DESC, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "2e4fa86240",
+   "op": "DEL",
+   "line": 1125,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 168, 50, false), f14_TRNX_MERCHANT_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 168, 50, false), f14_TRNX_MERCHANT_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "4518e451fe",
    "op": "CON",
    "line": 1125,
@@ -16600,6 +18316,18 @@
    ]
   },
   {
+   "id": "7d51a1e68e",
+   "op": "CON",
+   "line": 1125,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 168, 50, false), f14_TRNX_MERCHANT_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 169, 50, false), f14_TRNX_MERCHANT_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "dc1e5c09a4",
    "op": "CON",
    "line": 1125,
@@ -16612,6 +18340,30 @@
    ]
   },
   {
+   "id": "efa55af311",
+   "op": "CON",
+   "line": 1125,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 168, 50, false), f14_TRNX_MERCHANT_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 168, 51, false), f14_TRNX_MERCHANT_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f3_TRNX_RECORD: bytes 218-218 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "313d161b5e",
+   "op": "DEL",
+   "line": 1126,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 218, 50, false), f15_TRNX_MERCHANT_CITY, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 218, 50, false), f15_TRNX_MERCHANT_CITY, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "468ebf63dc",
    "op": "CON",
    "line": 1126,
@@ -16621,6 +18373,18 @@
    "reason": "bytes 60408..100696 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "6dbd9dcb58",
+   "op": "CON",
+   "line": 1126,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 218, 50, false), f15_TRNX_MERCHANT_CITY, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 218, 51, false), f15_TRNX_MERCHANT_CITY, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f3_TRNX_RECORD: bytes 268-268 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -16648,6 +18412,18 @@
    ]
   },
   {
+   "id": "f723f85e65",
+   "op": "CON",
+   "line": 1126,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 218, 50, false), f15_TRNX_MERCHANT_CITY, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 219, 50, false), f15_TRNX_MERCHANT_CITY, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "016a560d81",
    "op": "CON",
    "line": 1127,
@@ -16672,6 +18448,18 @@
    ]
   },
   {
+   "id": "136eb6a950",
+   "op": "DEL",
+   "line": 1127,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 268, 10, false), f16_TRNX_MERCHANT_ZIP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 268, 10, false), f16_TRNX_MERCHANT_ZIP, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "b0486faf86",
    "op": "CON",
    "line": 1127,
@@ -16681,6 +18469,30 @@
    "reason": "bytes 60424..100712 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "bdb50e045f",
+   "op": "CON",
+   "line": 1127,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 268, 10, false), f16_TRNX_MERCHANT_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 269, 10, false), f16_TRNX_MERCHANT_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f81bcb319e",
+   "op": "CON",
+   "line": 1127,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 268, 10, false), f16_TRNX_MERCHANT_ZIP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 268, 11, false), f16_TRNX_MERCHANT_ZIP, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f3_TRNX_RECORD: bytes 278-278 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -16705,6 +18517,42 @@
    "reason": "bytes 60440..60757 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "db32ecdfae",
+   "op": "CON",
+   "line": 1128,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 278, 26, false), f17_TRNX_ORIG_TS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 278, 27, false), f17_TRNX_ORIG_TS, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f3_TRNX_RECORD: bytes 304-304 of s_TRNX_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e078489e63",
+   "op": "CON",
+   "line": 1128,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 278, 26, false), f17_TRNX_ORIG_TS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 279, 26, false), f17_TRNX_ORIG_TS, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "fc3edae417",
+   "op": "DEL",
+   "line": 1128,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 278, 26, false), f17_TRNX_ORIG_TS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 278, 26, false), f17_TRNX_ORIG_TS, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -16744,6 +18592,18 @@
    ]
   },
   {
+   "id": "88eef10346",
+   "op": "CON",
+   "line": 1129,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 304, 26, false), f18_TRNX_PROC_TS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 304, 27, false), f18_TRNX_PROC_TS, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "aef21862d1",
    "op": "CON",
    "line": 1129,
@@ -16753,6 +18613,30 @@
    "reason": "bytes 63764..104052 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "b14d7816c8",
+   "op": "CON",
+   "line": 1129,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 304, 26, false), f18_TRNX_PROC_TS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 305, 26, false), f18_TRNX_PROC_TS, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b66975375d",
+   "op": "DEL",
+   "line": 1129,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 304, 26, false), f18_TRNX_PROC_TS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRNX_RECORD, 304, 26, false), f18_TRNX_PROC_TS, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -17020,6 +18904,18 @@
    ]
   },
   {
+   "id": "5dafc7ed96",
+   "op": "CON",
+   "line": 1137,
+   "before": "f8_TRNX_TYPE_CD = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 32, 2, false), CS);",
+   "after": "f8_TRNX_TYPE_CD = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 32, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f8_TRNX_TYPE_CD is read only by putText into 2-byte items, which copy its first 2 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "808787333e",
    "op": "CON",
    "line": 1137,
@@ -17041,6 +18937,18 @@
    "reason": "bytes 70508..111098 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "1b4b531944",
+   "op": "CON",
+   "line": 1138,
+   "before": "f10_TRNX_SOURCE = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 38, 10, false), CS);",
+   "after": "f10_TRNX_SOURCE = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 38, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f10_TRNX_SOURCE is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -17140,6 +19048,18 @@
    ]
   },
   {
+   "id": "da1ef01776",
+   "op": "CON",
+   "line": 1140,
+   "before": "f14_TRNX_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 168, 50, false), CS);",
+   "after": "f14_TRNX_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 168, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f14_TRNX_MERCHANT_NAME is read only by putText into 50-byte items, which copy its first 50 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "f20018a387",
    "op": "CON",
    "line": 1140,
@@ -17185,6 +19105,30 @@
    "reason": "bytes 77188..77203 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "f20de13c5c",
+   "op": "CON",
+   "line": 1141,
+   "before": "f15_TRNX_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 218, 50, false), CS);",
+   "after": "f15_TRNX_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 218, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f15_TRNX_MERCHANT_CITY is read only by putText into 50-byte items, which copy its first 50 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "75d0da3c4f",
+   "op": "CON",
+   "line": 1142,
+   "before": "f16_TRNX_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 268, 10, false), CS);",
+   "after": "f16_TRNX_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 268, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f16_TRNX_MERCHANT_ZIP is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -17236,6 +19180,18 @@
    ]
   },
   {
+   "id": "8745fadd9a",
+   "op": "CON",
+   "line": 1143,
+   "before": "f17_TRNX_ORIG_TS = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 278, 26, false), CS);",
+   "after": "f17_TRNX_ORIG_TS = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 278, 27, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f17_TRNX_ORIG_TS is read only by putText into 26-byte items, which copy its first 26 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "dae57fd5af",
    "op": "DEL",
    "line": 1143,
@@ -17281,6 +19237,18 @@
    "reason": "bytes 80544..80559 of s_WS_TRNX_TABLE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "52086f63ae",
+   "op": "CON",
+   "line": 1144,
+   "before": "f18_TRNX_PROC_TS = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 304, 26, false), CS);",
+   "after": "f18_TRNX_PROC_TS = Cobol.text(Field.alphanumeric(s_TRNX_RECORD, 304, 27, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f18_TRNX_PROC_TS is read only by putText into 26-byte items, which copy its first 26 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -24749,6 +26717,18 @@
    ]
   },
   {
+   "id": "a8c62d755a",
+   "op": "DEL",
+   "line": 1739,
+   "before": "pack_f20_CARD_XREF_RECORD();",
+   "after": "/* pack_f20_CARD_XREF_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f20_CARD_XREF_RECORD() is followed at once by a MOVE that writes all 50 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "23dbd212b6",
    "op": "CON",
    "line": 1743,
@@ -25040,6 +27020,18 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "fdd0653ff0",
+   "op": "DEL",
+   "line": 1782,
+   "before": "pack_f25_CUSTOMER_RECORD();",
+   "after": "/* pack_f25_CUSTOMER_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f25_CUSTOMER_RECORD() is followed at once by a MOVE that writes all 500 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -25338,6 +27330,18 @@
    ]
   },
   {
+   "id": "96df525581",
+   "op": "DEL",
+   "line": 1825,
+   "before": "pack_f45_ACCOUNT_RECORD();",
+   "after": "/* pack_f45_ACCOUNT_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f45_ACCOUNT_RECORD() is followed at once by a MOVE that writes all 300 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "9c901a6dfd",
    "op": "CON",
    "line": 1826,
@@ -25593,6 +27597,18 @@
     "extra-trnx-big",
     "extra-trnx-negative",
     "extra-trnx-same-card"
+   ]
+  },
+  {
+   "id": "446def8fe0",
+   "op": "DEL",
+   "line": 1847,
+   "before": "pack_f7_TRNX_REST();",
+   "after": "/* pack_f7_TRNX_REST(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f7_TRNX_REST() is followed at once by a MOVE that writes all 318 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -29291,6 +31307,30 @@
     "trnx-sibling-record-b",
     "trnxfile-read-nth3-30",
     "xreffile-read-nth3-30"
+   ]
+  },
+  {
+   "id": "56ebae7225",
+   "op": "DEL",
+   "line": 2567,
+   "before": "pack_f3_TRNX_RECORD();",
+   "after": "/* pack_f3_TRNX_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "358175d9ec",
+   "op": "DEL",
+   "line": 2725,
+   "before": "pack_f3_TRNX_RECORD();",
+   "after": "/* pack_f3_TRNX_RECORD(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f3_TRNX_RECORD() is followed at once by a MOVE that writes all 350 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   }
  ]

@@ -109,7 +109,14 @@ _JVM_SYNC_CALLS = (
 _JVM_RISK_CALLS = (
     r"\b(?:Runtime\.getRuntime\(\)\.(?:exec|halt|exit|load|loadLibrary)|System\.(?:exit|load|loadLibrary)|URLClassLoader\.newInstance|DefaultExecutor\(\)\.execute)[ \t]*\("
     r"|\bThread\.stop\b|\.[ \t]*(?:destroyForcibly|redefineClasses|retransformClasses|flushAll|flushDB|flushDb)[ \t]*\("
-    r"|\.[ \t]*(?:downcallHandle|parseExpression)[ \t]*\(|\bSymbolLookup\.libraryLookup[ \t]*\("
+    r"|\.[ \t]*(?:downcallHandle|parseExpression|defineClass|defineHiddenClass|dropDatabase)[ \t]*\(|\bSymbolLookup\.libraryLookup[ \t]*\("
+    # #12189: a forced thread stop (by the receiver's declared type or name), a world-writable mode, a runtime held in a variable
+    r"|\bThread[ \t]+(?P<thread>\w{1,40})\b[^{}]{0,200}?(?<![\w.])(?P=thread)\.[ \t]*(?:stop|suspend)[ \t]*\([ \t]*\)"
+    r"|(?<![\w.])(?:\w{1,30}Thread|thread)\.[ \t]*(?:stop|suspend)[ \t]*\([ \t]*\)|\bThread\.currentThread\(\)\.[ \t]*(?:stop|suspend)[ \t]*\("
+    r"|\bPosixFilePermissions\.fromString[ \t]*\([ \t]*\"[r-][w-][xsS-][r-][w-][xsS-][r-]w[xtT-]\"|\.[ \t]*add[ \t]*\([ \t]*PosixFilePermission\.OTHERS_WRITE\b"
+    r"|\.[ \t]*setWritable[ \t]*\([ \t]*true[ \t]*,[ \t]*false[ \t]*\)|(?<![\w.])[rR]untime\.[ \t]*(?:exec|halt|exit|load|loadLibrary)[ \t]*\("
+    r"|\bgetSystemJavaCompiler[ \t]*\(|\bnew[ \t]+GroovyShell\b|\bSystem\.setSecurityManager[ \t]*\([ \t]*null\b"
+    r"|\bdeleteDirectory[ \t]*\([ \t]*new[ \t]+File[ \t]*\([ \t]*\"/\""
     r"|(?:[eE]ngine|[cC]ompiledScript|[sS]hell)\w{0,20}(?:\([^()\n]{0,60}\))?\.[ \t]*eval(?:uate)?[ \t]*\(|(?<![\w.])(?:[pP]roc|[pP]rocess|\w{1,30}Process)\.[ \t]*destroy[ \t]*\("
 )
 

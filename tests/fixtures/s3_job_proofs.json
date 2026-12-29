@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "dcf20492e",
+  "commit": "6971d46f4",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -55,6 +55,7 @@
     "estate-job-bdldovr",
     "estate-job-bdldset.forged",
     "estate-job-bdldsys",
+    "estate-job-bdldutil.forged",
     "genapp-job-genadb2",
     "genapp-job-genavsam (derived)",
     "genapp-job-s4-db2",
@@ -146,7 +147,8 @@
         "BDLDOUT",
         "BDLDOVR",
         "BDLDSET",
-        "BDLDSYS"
+        "BDLDSYS",
+        "BDLDUTIL"
       ],
       "not_proven": {}
     },

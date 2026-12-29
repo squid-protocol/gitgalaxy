@@ -84,6 +84,10 @@ A cell is red when the weaker of recall and precision is under 0.8 on at least 1
   Lua, shell) have their own `count()` that never calls `TreeSitterOracle.count`: a new tree-sitter family needs a hook in
   each, and C# also its family row in `OracleA.__init__`. Adding lua to `_FREEZE_LANGS` in `family_oracle_ts.py` alone
   does nothing (#12101, #12273).
+- So a new per-language parser-oracle family costs a `family_oracle_specs_a.py` or `family_oracle_specs_b.py` file in the PR file cap
+  (#12385).
+- A new oracle language is named by its registry id in `docs/family_oracle_readings.md` and listed in
+  `test_every_spec_lists_families_the_tool_can_score` (`tests/tools/test_family_oracle.py`) (#12407).
 - Test parser oracles in a scratch venv installed from `ci/requirements/treesitter.txt`: an older local
   `tree-sitter-language-pack` has a different Java grammar from CI's pin, and a venv with no pack silently skips those
   tests (#12273). The sweep's scan still runs `gitgalaxy` by name, so keep the selfscan `bin` on PATH too, or it fails

@@ -1783,6 +1783,15 @@
    ]
   },
   {
+   "id": "3152768062",
+   "op": "LIT",
+   "line": 1511,
+   "before": "f284_PA_RQ_MERCHANT_CATAGORY_CODE = \"    \";",
+   "after": "f284_PA_RQ_MERCHANT_CATAGORY_CODE = \"X   \";",
+   "verdict": "case-gap",
+   "reason": "PA-RQ-MERCHANT-CATAGORY-CODE is WORKING-STORAGE with no VALUE clause (CCPAURQY), so its first content shows only when the task's first request ends before it. A request cut after the amount separates port and mutant (survivor_attack try, 2026-12-29: killed), but that kill rests on GnuCOBOL's initial spaces, which register L3 leaves ASSUMED, so no scenario is added (#12308). Open until the owner rules whether it is undefined-by-ibm."
+  },
+  {
    "id": "ea5f12cdad",
    "op": "LIT",
    "line": 1525,

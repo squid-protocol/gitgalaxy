@@ -56,10 +56,11 @@
 import posixpath
 import re
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any, NamedTuple
 
 from gitgalaxy.core import overload_types
+from gitgalaxy.core.c_module_text import C_MODULE_LANGS
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
@@ -76,6 +77,7 @@ from gitgalaxy.core.python_outside_receivers import (
     outside_names,
     repo_module_names,
 )
+from gitgalaxy.core.receiver_types import ZIG_MADE_PREFIX, ZIG_TYPE_PREFIX
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
@@ -1627,6 +1629,14 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
                     into.update(dict.fromkeys(_key(m, lang) for m in mods))
     if hooks:
         _run_included_hooks(parents, hooks)
+    # #11127: a Swift `extension X: P` in any file, added after every class row so the superclass stays first
+    for f in parsed_files:
+        lang = str(f.get("lang_id", "")).lower()
+        for key, parent in (f.get("namespace_imports") or {}).items() if lang == "swift" else ():
+            if key.startswith(_SWIFT_CONFORMANCE_PREFIX):
+                extended = key[len(_SWIFT_CONFORMANCE_PREFIX) :].partition(" ")[0]
+                row = parents.setdefault((_group(lang), _key(extended, lang)), {})
+                row.update(dict.fromkeys(_key(b, lang) for b in _parent_names(parent)))
     return parents
 
 
@@ -1707,7 +1717,7 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
-_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala")
+_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala", "dart", "php")
 # `T`, `E2`: a type parameter by convention, whose bound the walk does not read
 _TYPE_PARAMETER = re.compile(r"[A-Z][0-9]?\Z")
 _ClassFields = dict[str, tuple[str, dict[str, str], tuple[str, ...]]]
@@ -1740,6 +1750,35 @@ def _field_type_visible(home: str, ft: str, owner_path: str, raw: tuple[str, ...
     return _package_dir(_dirname(home), lang) == _package_dir(_dirname(owner_path), lang)
 
 
+def _swift_class_fields(parsed_files: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+    """#11127: class key -> property -> declared type, over the type's body and its extensions ("" where two differ)."""
+    found: dict[str, dict[str, str]] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "swift":
+            continue
+        for cls in f.get("classes", []) or []:
+            if (name := str(cls.get("name") or "")) and (fields := cls.get("field_types")):
+                held = found.setdefault(_key(_leaf(name)[0], "swift"), {})
+                for field, ftype in fields.items():
+                    held[field] = ftype if held.get(field, ftype) == ftype else ""
+    return found
+
+
+def _swift_self_fields(
+    fields: dict[str, dict[str, str]],
+    receiver_types: dict[str, str],
+    qualifiers: Iterable[str],
+    lineage: list[str],
+) -> dict[str, str]:
+    """#11127: `h` / `self.h` no local declares is the nearest property `h` of the caller's class or its ancestors."""
+    out = dict(receiver_types)
+    for q in qualifiers:
+        name = q.removeprefix("self.")
+        if q and q not in out:
+            out[q] = next((held[name] for k in lineage if name in (held := fields.get(k, {}))), "")
+    return out
+
+
 def _field_walk(
     class_fields: _ClassFields,
     start: list[str] | None,
@@ -1765,6 +1804,21 @@ def _field_walk(
             return None
         owner_path, fields, raw = class_fields[owner]
         ft = fields[hop]
+        if lang == "php":
+            # `Class|use\Path`: the declaring file's `use` line, which may name a class outside the repo
+            ft, _, written = ft.partition("|")
+            bucket = index.get((group, _key(ft, lang)))
+            if not ft:
+                return None
+            if bucket is None or (
+                written and _php_elsewhere(bucket, written, owner_path, imports.get(owner_path, set()))
+            ):
+                return f"{ft}|{written}" if written else ft
+            php_homes = {d.path for d in bucket.defs if d.kind == "class"}
+            if len(php_homes) != 1:
+                return None
+            classes, home = _lineage(ft, group, lang, parents), php_homes.pop()
+            continue
         qualifier, _, leaf = ft.rpartition(".")
         if lang == "go" and qualifier:
             # `pkg.T` is read through the import names of the file that declares the field
@@ -1820,6 +1874,31 @@ def _go_embedding(class_fields: _ClassFields, classes: list[str], hop: str) -> l
 def _is_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
     bucket = index.get((group, _key(name, lang)))
     return bucket is not None and any(d.kind == "class" for d in bucket.defs)
+
+
+def _php_outside_use(
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    receiver_types: dict[str, str],
+    receiver: str,
+    caller: "_File",
+) -> bool:
+    """#11127: the receiver's class is written with a namespace (a `use` line or `\\A\\B`), and no file defining
+    that name is this one, one it imports, or one at the namespace's PSR-4 tail (`Lib\\Pump` -> `lib/Pump.php`)."""
+    name = str(receiver_types.get(receiver) or "")
+    written = str(receiver_types.get(ORIGIN_PREFIX + receiver) or "")
+    if not name or not written:
+        return False
+    bucket = index.get((group, _key(name, "php")))
+    return bucket is not None and _php_elsewhere(bucket, written, caller.path, caller.imported)
+
+
+def _php_elsewhere(bucket: "_Bucket", written: str, path: str, imported: Iterable[str]) -> bool:
+    tail = "/" + "/".join(written.split("\\")[-2:]).lower() + ".php"
+    return not any(
+        d.kind == "class" and (d.path == path or d.path in imported or f"/{d.path}".lower().endswith(tail))
+        for d in bucket.defs
+    )
 
 
 def _is_unique_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
@@ -2641,6 +2720,8 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
     return ("nearest", near) if near is not None else ("tie", None)
 
 
+# #11127: the alias-key prefix of a Swift `extension X: P` (network_risk_sensor.SWIFT_CONFORMANCE_PREFIX)
+_SWIFT_CONFORMANCE_PREFIX = "extension conforms "
 # #8161 (G3): the alias-key prefix of a Go dot import (network_risk_sensor.GO_DOT_IMPORT_PREFIX)
 _GO_DOT_IMPORT_PREFIX = ". "
 # #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
@@ -3449,6 +3530,10 @@ def _resolve_one(
                 d = owned(owner_key)
                 if d is not None and caller.lang in _TYPED_SEEN_LANGS and not _class_in_view(d, owner_key, caller):
                     d = None
+            if d is not None and caller.lang == "swift" and d.shape == C_STATIC_SHAPE:
+                d = next((m for m in by_owner.get(owner_key, ()) if m.shape != C_STATIC_SHAPE), None)
+                if d is None:
+                    return "none", None  # #11127: an instance never calls a type method: the type is not this repo's
             if d is not None:
                 return "typed", d
         if caller.lang == "java":
@@ -3993,6 +4078,8 @@ def _resolve_call_return_type(
         if RESOLUTION_OF_STEP.get(st) not in CONFIDENT_RESOLUTIONS or d is None or not d.return_type:
             return None
         ret_raw = d.return_type
+        if lang == "php" and ret_raw == "self":
+            ret_raw = d.owner_key or ""  # `): self`, `): static`, `return new static`
         if "." in ret_raw:
             outer, _, inner = ret_raw.rpartition(".")
             outer_files = caller.class_files.get(_key(outer, lang), set())
@@ -4226,6 +4313,48 @@ def _zig_type_member(
     return step, direct[0] if len(direct) == 1 else None
 
 
+def _zig_typed_member(
+    receiver_types: dict[str, str],
+    q: str,
+    member: _Bucket | None,
+    index: dict[tuple[str, str], _Bucket],
+    group: str,
+    caller: _File,
+    lineage: list[str],
+    cache: _Cache,
+    typed: dict[str, list[str]],
+    typed_scope: dict[str, set[str]],
+    static_memo: dict[tuple[int, str], _Bucket],
+    unit_ends: dict[tuple[str, int], int],
+) -> _Definition | None:
+    """#11127: the method a Zig receiver's repo type declares, or None when the type does not say.
+
+    `p: *Parser` under `const Parser = @import("Parser.zig");` is that file's struct: its methods are the file's
+    top-level functions. `const IntBox = Box(i32);` is what the type function `Box` builds (see `_zig_type_member`).
+    """
+    made = receiver_types.get(ZIG_MADE_PREFIX + q)
+    if made:
+        found = _zig_type_member(
+            made + "()",
+            member,
+            index,
+            group,
+            caller,
+            lineage,
+            cache,
+            typed,
+            typed_scope,
+            static_memo,
+            unit_ends,
+        )
+        return found[1] if found else None
+    files = caller.aliases.get(receiver_types.get(ZIG_TYPE_PREFIX + q, ""))
+    if not files or member is None:
+        return None
+    via = [d for d in member.all.defs if d.path in files and d.owner_key is None and d.kind == "function"]
+    return via[0] if len(via) == 1 else None
+
+
 def resolve_calls(
     parsed_files: list[dict[str, Any]],
     dependency_edges: list[dict[str, Any]] | None = None,
@@ -4274,6 +4403,15 @@ def resolve_calls(
                         resolved_ft = (class_alias_targets or {}).get(str(ftype), str(ftype))
                         bucket_f[fname] = resolved_ft
     chain_fields = {lang: _class_fields(parsed_files, lang) for lang in _FIELD_CHAIN_LANGS}
+    swift_fields = _swift_class_fields(parsed_files)
+    # #11127: the types whose members some swift file writes; a library one (`extension String`) has no class row
+    swift_owners = {
+        _key(_leaf(str(u["parent_class_name"]))[0], "swift")
+        for f in parsed_files
+        if str(f.get("lang_id", "")).lower() == "swift"
+        for u in f.get("functions", []) or []
+        if u.get("parent_class_name")
+    }
     parents = _ancestry(parsed_files)
     # proximity depends only on the caller's directory, so the nearest pick for
     # a candidate set is shared by every caller in that directory
@@ -4443,7 +4581,8 @@ def resolve_calls(
                 )
 
         def qual_lineage(cls_name: str, _g: str = group, _l: str = lang) -> list[str]:
-            return _lineage(cls_name, _g, _l, parents) if _is_class(index, _g, cls_name, _l) else []
+            known = _is_class(index, _g, cls_name, _l) or (_l == "swift" and _key(cls_name, _l) in swift_owners)
+            return _lineage(cls_name, _g, _l, parents) if known else []
 
         for func in f.get("functions", []) or []:
             # #3362: calls, then unconditional transfers (COBOL GO TO). A transfer
@@ -4545,6 +4684,9 @@ def resolve_calls(
                         # in another) types the name "": the caller's own class knows which field it means
                         if not receiver_types.get(fname):
                             receiver_types[fname] = ftype
+            if lang == "swift" and lineage:
+                written = (q for qs in qualifier_map.values() for q in qs if q)
+                receiver_types = _swift_self_fields(swift_fields, receiver_types, written, lineage)
             if lang == "cpp" and class_alias_targets:
                 receiver_types = {q: class_alias_targets.get(str(c), c) if c else c for q, c in receiver_types.items()}
             if lang in ("python", "embedded_python"):
@@ -4561,6 +4703,7 @@ def resolve_calls(
                 if c
                 and receiver_types.get(ORIGIN_PREFIX + q) not in outside  # #10711: `threading.Event()`
                 and lang != "zig"  # #10126: a Zig type here is always a `std` one, no repo class
+                and not (lang == "php" and _php_outside_use(index, group, receiver_types, q, caller))
                 # #10711: a type imported from outside is that package's, not a repo class of the same name
                 and not (
                     lang in ("javascript", "typescript")
@@ -4573,6 +4716,7 @@ def resolve_calls(
                     _is_unique_class(index, group, str(c), lang)
                     if lang in _GUARD_ONLY_RECEIVER_TYPES
                     else _is_class(index, group, str(c), lang)
+                    or (lang == "swift" and _key(str(c), lang) in swift_owners)
                 )
             }
             if lang == "cpp" and cpp_class_fields:
@@ -4605,9 +4749,10 @@ def resolve_calls(
                     # `db.users` starts at the type of `db`; `this.db.users` at the caller's own class
                     base_q, *hops = dq.split(".")
                     # a qualifier is at most four names, so a four-name one not rooted at `this` may be cut off
-                    if dq in typed or (len(hops) > 2 and base_q != own_head):
+                    own = base_q == own_head or (lang == "php" and base_q in ("self", "static"))
+                    if dq in typed or (len(hops) > 2 and not own):
                         continue
-                    start = lineage if base_q == own_head else typed.get(base_q)
+                    start = lineage if own else typed.get(base_q)
                     hit = _field_walk(
                         chain_fields[lang],
                         start,
@@ -4621,9 +4766,12 @@ def resolve_calls(
                         go_packages,
                     )
                     if isinstance(hit, str):
-                        if lang in ("java", "csharp"):  # no repo method that shares the name answers it
+                        if lang == "php":
+                            hit, _, use_path = hit.partition("|")
+                            receiver_types = {**receiver_types, dq: hit, ORIGIN_PREFIX + dq: use_path}
+                        elif lang in ("java", "csharp"):  # no repo method that shares the name answers it
                             receiver_types = {**receiver_types, dq: hit}
-                        elif lang in ("go", "kotlin", "scala"):
+                        elif lang in ("go", "kotlin", "scala", "dart"):
                             library_fields[dq] = hit
                     elif hit is not None:
                         # the caller sees the class through the fields, not through its own imports
@@ -4982,6 +5130,23 @@ def resolve_calls(
                         ops = index.get((_group, _key("operator " + _callee, _lang)))
                         st, d = _resolve_one(ops, _caller, _lineage, None, cache)
                         return (st, d, q) if st in ("class", "receiver") else ("none", None, q)
+                    if _lang == "zig" and _kind == "call" and q:
+                        zig_hit = _zig_typed_member(
+                            _receiver_types,
+                            q,
+                            _bucket,
+                            index,
+                            _group,
+                            _caller,
+                            _lineage,
+                            cache,
+                            _typed,
+                            _typed_scope,
+                            static_memo,
+                            unit_ends,
+                        )
+                        if zig_hit is not None:
+                            return "typed", zig_hit, q
                     external_base = (
                         _lang == "java"
                         and q == "this"
@@ -4998,6 +5163,24 @@ def resolve_calls(
                     st, d = _resolve_one(
                         _bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage, external_base
                     )
+                    # #11127: a superclass outside the repo (`UITableViewController`) may inherit what an
+                    # extension adds to a library type above it (`extension UIViewController`)
+                    if (
+                        st == "none"
+                        and not q
+                        and _lang == "swift"
+                        and _kind == "call"
+                        and _bucket is not None
+                        and any(not _is_class(index, _group, k, _lang) for k in _lineage)
+                    ):
+                        added = [
+                            m
+                            for owner, held in _bucket.by_owner.items()
+                            if owner in swift_owners and not _is_class(index, _group, owner, _lang)
+                            for m in held
+                        ]
+                        if len(added) == 1:
+                            return "unique", added[0], q
                     return st, d, q
 
                 step, dst, used = _resolve_option(options[0])
@@ -5033,6 +5216,21 @@ def resolve_calls(
                             step, dst = "typed", _nearest_of(impls, caller.parts) or min(impls, key=lambda d: d.path)
                     elif lang in ("java", "scala"):
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
+                    elif lang == "php":
+                        external_recv = bool(recv_t) and (
+                            not _is_class(index, group, recv_t, lang)
+                            or _php_outside_use(index, group, receiver_types, used, caller)
+                        )
+                    elif lang == "dart":
+                        external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
+                        covering = (
+                            [x for x in bucket.all.defs if x.shape == EXTENSION_SHAPE]
+                            if (external_recv or used in library_fields) and bucket
+                            else []
+                        )
+                        if len(covering) == 1:  # #11127: the repo's one extension of that name answers it
+                            external_recv, step, dst = False, "typed", covering[0]
+                            library_fields.pop(used, None)
                     elif lang in ("python", "embedded_python"):
                         # #10711/#10712: `sys.exit()`, or `done = threading.Event(); done.set()`
                         own = func.get("calls_out_receiver_types") or {}
@@ -5398,6 +5596,15 @@ def resolve_calls(
                             and quals.get(callee) == [""]
                         ):
                             recursive.append(callee)
+                        continue
+                    if (
+                        kind == "call"
+                        and lang in C_MODULE_LANGS
+                        and caller_name == "__global_context__"
+                        and func.get("is_synthetic_slice")
+                        and not (step == "none" and callee in c_macro_index and not used)
+                    ):
+                        # #11127: nothing runs at C file scope, so its only calls are macro invocations
                         continue
                     if (
                         step == "none"

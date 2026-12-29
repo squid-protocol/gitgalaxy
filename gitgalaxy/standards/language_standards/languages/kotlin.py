@@ -553,8 +553,23 @@ DEFINITION: dict[str, Any] = {
         # ... }`, omitting the parens entirely) is the dominant
         # real-world style for Flow collectors -- more common than the
         # parenthesized form. Widened to accept either `(` or `{`.
+        # #12196: publish / emit calls, bus and flow construction, broker clients, readiness waits. A bare type name
+        # (`LiveData<T>`, `: Observer`) is no site. `.send(` is read only on a producer / template name: a coroutine
+        # channel send is a queue.
         "events": re.compile(
-            r"\.(?:collect|collectLatest|observe|subscribe|onNext)\s*[\(\{]|\b(LiveData|Observer|Observable|FlowCollector)\b"
+            r"\.(?:collect|collectLatest|observe|subscribe|onNext)\s*[\(\{]"
+            r"|\.[ \t]*(?:publish|publishEvent|basicPublish|convertAndSend|dispatchEvent|sendBroadcast|sendOrderedBroadcast|postValue"
+            r"|notifyObservers|emit|tryEmit\w{0,20}|emitNext|emitComplete|emitError|fire(?!And)[A-Z]\w{0,60})[ \t]*\("
+            r"|(?<![\w.])(?<!\bfun )emit[ \t]*\("
+            r"|\b\w{0,40}[Bb]us\.[ \t]*post[ \t]*\(|\bEventBus\.getDefault\(\)\.post(?:Sticky)?[ \t]*\("
+            r"|\b(?:\w{0,40}Publisher|publisher)\.[ \t]*(?:submit|offer)[ \t]*\("
+            r"|\b(?:\w{0,40}(?:Producer|Template)|producer)\.[ \t]*send[ \t]*\("
+            r"|(?<!class )\b(?:SubmissionPublisher|PropertyChangeSupport|VetoableChangeSupport|MutableSharedFlow|BroadcastChannel"
+            r"|MutableLiveData|KafkaProducer|KafkaConsumer|MqttClient|MqttAsyncClient|(?:[A-Z]\w{0,60})?(?:EventBus|MessageBus))"
+            r"[ \t]*(?:<[^()\n]{0,80}>)?[ \t]{0,4}\("
+            r"|\bSinks\.(?:many|one|empty)[ \t]*\(|\bNats\.connect[ \t]*\(|\bPulsarClient\.builder[ \t]*\("
+            r"|\b(?:[a-z]\w{0,40}Selector|selector)\.[ \t]*select(?:Now)?[ \t]*\((?![ \t]*\")"
+            r"|\.[ \t]*register[ \t]*\([^;{}()\n]{0,80}?(?:\bSelectionKey\.OP_|\b\w{0,40}[sS]elector[ \t]*,)"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -611,6 +626,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bRuntime\.getRuntime\(\)\.halt\("
             # #10894 (2026-12-11 ruling): a test framework's unconditional fail (JUnit `Assertions.fail`, `Assert.fail`, `kotlin.test.fail`)
             r"|\b(?:Assert|Assertions)\.fail\b|\bkotlin\.test\.fail\b"
+            # #12185: an imported `fail("..")` (a string message: `fail(msg)` may be a local function), the qualified
+            # stdlib spellings, and the JVM / Android process exits.
+            r"|(?<![\w.])fail[ \t]*\([ \t\n]{0,40}\""
+            r"|\bkotlin\.(?:system\.exitProcess|error)[ \t]*\("
+            r"|\bRuntime\.getRuntime\(\)\.exit\("
+            r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(delay|Thread\.sleep|yield)\b"),

@@ -31,6 +31,11 @@ python tests/tools/keyword_depth.py score first-a.json first-b.json
 Sort each miss: a real gap, a form another family owns, or a bad case. Record the scores before changing a rule.
 - Say in the brief that a lookalike (fake-out) must not contain a guarded-region opener: a "catch-all except" one carries a `try:` that the `safety` contract counts.
 
+- A language outside the twelve of round 1 (scala, groovy, yacc and the like) needs a `WRAP` entry in
+  `tests/extraction/test_keyword_depth.py` before scoring, or `score` wraps it as a C function. `pytest
+  tests/extraction/keyword_depth` does not run that test. Commit its cases in a standalone test file, not `cases.json`:
+  there it fails `test_depth` with a `KeyError` and breaks the measured-cells pin (#12381, #12396, #12412).
+
 ## 3. Rules
 
 - Work in a worktree. Rules live in `gitgalaxy/standards/language_standards/languages/<lang>.py`; regex rules 5-18 are in
@@ -38,6 +43,11 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - Count the call or keyword form, not a type name, an import or a declaration.
 - Change the twins too, and share a constant where the vocabulary is the same.
 - `python tests/tools/keyword_depth.py real FAMILY --base origin/main` for each family. Read the gained and lost lines. Fix what is wrong.
+- A `debug_prints` change can move `io`: score `python tests/tools/keyword_depth.py real io` too (#12391).
+- A new `io` exclusion needs every arm that can match the line: an `os.write(2, ...)` was still counted through the
+  generic `.write` arm (#12391).
+- Java `io` typed-receiver arms are filtered only in the detector, and `test_java_strict.py` runs the raw regex: keep a
+  new arm off `task` and SCREAMING_CASE receivers (#12415).
 - `python tests/tools/redos_recheck.py --base origin/main`.
 - A rule for a bare postfix `!` needs a follow-set lookahead, or the `!` inside a string ("goodbye!") counts.
 
@@ -52,6 +62,10 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 
 - Fix the leftovers worth fixing. `keyword_depth.py add FILE... --set first`, then `--set holdout`. `add` restarts case
   numbering on each call, so pass all answer files of one set in one call, or it stops on "already committed" (#12276).
+  For the same reason it cannot append a second round to a family and set that already has cases: add those to
+  `cases.json` with ids that continue its numbering (#12442).
+- `keyword_depth.py real` knows only the languages in its `EXTENSIONS`: leave one it lacks (`embedded_python`) out of
+  `--langs`, or it raises `KeyError` once that rule has changed (#12442).
 - `add` imports every family in an answer file: cut a shared round's `cases.json` down to your family first (#12348).
 - For each case marked `xfail`: leave it as a known gap, or replace the mark with `expected: 0` and a `ruling` naming the owner.
 - Update the contract doc with each ruling, and the results table in the method page.

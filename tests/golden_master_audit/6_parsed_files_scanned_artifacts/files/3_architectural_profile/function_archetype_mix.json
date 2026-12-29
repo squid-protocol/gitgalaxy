@@ -4196,10 +4196,10 @@
       "crystal/crystal_stdlib_http/cookie.cr": {
         "Branch-Dense Kernels": 5,
         "Callbacks & Closures": 4,
-        "Compute Cores": 1,
+        "Compute Cores": 2,
         "Defensive Guards": 3,
         "Encapsulated Accessors": 2,
-        "Interface Declarations": 4,
+        "Interface Declarations": 3,
         "Parameter Forwarders": 6
       },
       "crystal/crystal_stdlib_http/cookies.cr": {
@@ -13707,10 +13707,10 @@
         "Parameter Forwarders": 1
       },
       "scala/kafka/LogManager.scala": {
-        "Callbacks & Closures": 25,
+        "Callbacks & Closures": 26,
         "Compute Cores": 2,
         "Encapsulated Accessors": 9,
-        "Generic / Templated Code": 18,
+        "Generic / Templated Code": 17,
         "Many-Argument Workhorses": 6,
         "State Mutators": 15
       },
@@ -13727,25 +13727,25 @@
       },
       "scala/kafka/ReplicaManager.scala": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 35,
+        "Callbacks & Closures": 34,
         "Compute Cores": 5,
         "Encapsulated Accessors": 11,
         "Generic / Templated Code": 27,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 2,
-        "State Mutators": 13
+        "State Mutators": 14
       },
       "scala/kafka/SocketServer.scala": {
         "Branch-Dense Kernels": 3,
-        "Callbacks & Closures": 26,
+        "Callbacks & Closures": 25,
         "Compute Cores": 5,
         "Encapsulated Accessors": 29,
-        "Generic / Templated Code": 10,
+        "Generic / Templated Code": 11,
         "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 1,
-        "State Mutators": 21,
-        "Type Conversions": 5
+        "State Mutators": 22,
+        "Type Conversions": 4
       }
     },
     "scheme": {
@@ -15843,9 +15843,9 @@
       },
       "zig/bun/comptime_string_map.zig": {
         "Compute Cores": 2,
-        "Defensive Guards": 7,
+        "Defensive Guards": 6,
         "Generic / Templated Code": 6,
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 3,
         "Test Methods": 2
       },
@@ -15993,9 +15993,9 @@
       "zig/zig/InternPool.zig": {
         "Branch-Dense Kernels": 5,
         "Compute Cores": 70,
-        "Defensive Guards": 70,
+        "Defensive Guards": 69,
         "Generic / Templated Code": 9,
-        "Many-Argument Workhorses": 36,
+        "Many-Argument Workhorses": 37,
         "Parameter Forwarders": 142,
         "State Mutators": 21,
         "Type Conversions": 84
@@ -16003,9 +16003,9 @@
       "zig/zig/Sema.zig": {
         "Branch-Dense Kernels": 3,
         "Compute Cores": 33,
-        "Defensive Guards": 541,
+        "Defensive Guards": 538,
         "Generic / Templated Code": 7,
-        "Many-Argument Workhorses": 52,
+        "Many-Argument Workhorses": 55,
         "Parameter Forwarders": 42,
         "State Mutators": 10,
         "Type Conversions": 11

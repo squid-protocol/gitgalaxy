@@ -132,6 +132,9 @@ filled full width, values unlike their neighbours, attacked against the open sur
 that killed. A fill the port gets wrong is a port gap found: read it, never keep it. A file record (`SEC-USER-DATA`
 packed before a READ) is not a COMMAREA value: attack it with a record or a `faults` entry.
 
+A mutant on a record's filler or type pack / unpack needs a record whose filler is not blank, committed in the case's
+dataset file (#12447).
+
 ## After a kill
 
 Do not add a scenario for a kill that needs the initial content of an item with no VALUE clause: it rests on register L3
@@ -172,6 +175,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   the freshly translated port (`--work`'s `det/<case>/port`) by its Java line (#12345).
 - An IMS checkpoint drops the database position (CBPAUP0C): an input that checkpoints inside the loop needs a fault on
   GN to end the run (#12345).
+- CBPAUP0C: a summary DLET after a failed GNP abends with status DJ, so a fault planned for a later GNP or CHKP never
+  fires unless the seeded data uses expiry 99 or leaves approval counts above 0 (#12389).
 - Build a `commarea_hex` in the case's data page, with `equivalence_cics.commarea_record(fields, values, enc)` and
   `enc` from `equivalence_common.data_encoding(case)` (Latin-1 by default): bytes built in cp037 for such a case
   make the COBOL run refuse the whole batch (#12351).
@@ -191,6 +196,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   survives every proof (#11182).
 - A CICS program with no named COMMAREA field refuses typed inputs: use a non-empty `commarea_hex` (#9110). A
   `commarea_length` above the layout or the COMMAREA is refused too: `commarea_hex` for long areas (#9615, #9669).
+- A short `commarea_length` can leave numeric COMMAREA items as spaces, which IBM leaves undefined, and the unmutated
+  port then reads `port-differs`: drop that input (#12447).
 - Avoid 0x85 bytes in link-area inputs while `DetCics.commareaIn` does not round-trip them (#9666).
 - `survivor_attack.py screen` fails the baseline Java build on the cruc-pc estate: use `try` (#9255).
 
@@ -225,6 +232,10 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   `apply_sibling` if timeouts hit dead code (#9523).
 - `refresh` can also record a stall as a `timeout` kill, which disproves a sound claim: check `killed_by` in
   `<work>/<case>/rerun/mutation.json` names a scenario before dropping a note (#11730).
+- A full `run` on a loaded box can score an inert mutant as `timeout` too, which counts as a kill and refutes a correct
+  `equivalent` note: re-run that mutant alone before removing the note (#12410).
+- A note can leave the sample when the port moves: check `tests/tools/l5_gap_report.py` as well as the table's
+  unaccounted count (#12402).
 - **Published counts run high.** The run on `generated` can predate the newest scenarios and notes: compare its `commit` with
   main, and `try` the scenarios added since, before planning work from it (#11684, #12026, #12117).
 - A translator change redraws the sample and brings new, unjudged survivors: `refresh --run-moved` (keeps verdicts), not

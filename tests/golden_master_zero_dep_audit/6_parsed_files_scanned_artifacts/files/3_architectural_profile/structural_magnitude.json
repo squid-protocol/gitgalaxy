@@ -1257,38 +1257,38 @@
       "crystal/SOURCES.md": 1.0
     },
     "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/client.cr": 361.24,
-      "crystal/crystal_stdlib_http/client_response.cr": 164.0,
-      "crystal/crystal_stdlib_http/common.cr": 506.7,
-      "crystal/crystal_stdlib_http/content.cr": 300.96,
-      "crystal/crystal_stdlib_http/cookie.cr": 216.66,
-      "crystal/crystal_stdlib_http/cookies.cr": 87.92,
-      "crystal/crystal_stdlib_http/formdata.cr": 91.34,
-      "crystal/crystal_stdlib_http/formdata_builder.cr": 105.92,
+      "crystal/crystal_stdlib_http/client.cr": 364.24,
+      "crystal/crystal_stdlib_http/client_response.cr": 173.0,
+      "crystal/crystal_stdlib_http/common.cr": 530.7,
+      "crystal/crystal_stdlib_http/content.cr": 333.96,
+      "crystal/crystal_stdlib_http/cookie.cr": 222.66,
+      "crystal/crystal_stdlib_http/cookies.cr": 94.92,
+      "crystal/crystal_stdlib_http/formdata.cr": 94.34,
+      "crystal/crystal_stdlib_http/formdata_builder.cr": 120.92,
       "crystal/crystal_stdlib_http/formdata_parser.cr": 9.06,
-      "crystal/crystal_stdlib_http/formdata_part.cr": 12.44,
-      "crystal/crystal_stdlib_http/headers.cr": 327.98,
+      "crystal/crystal_stdlib_http/formdata_part.cr": 15.44,
+      "crystal/crystal_stdlib_http/headers.cr": 351.98,
       "crystal/crystal_stdlib_http/log.cr": 3.22,
       "crystal/crystal_stdlib_http/params.cr": 1.18,
-      "crystal/crystal_stdlib_http/request.cr": 360.5,
-      "crystal/crystal_stdlib_http/server.cr": 150.44,
+      "crystal/crystal_stdlib_http/request.cr": 375.5,
+      "crystal/crystal_stdlib_http/server.cr": 155.44,
       "crystal/crystal_stdlib_http/server_context.cr": 3.64,
-      "crystal/crystal_stdlib_http/server_handler.cr": 7.08,
-      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 41.8
+      "crystal/crystal_stdlib_http/server_handler.cr": 10.08,
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 47.8
     },
     "crystal/kemal_framework": {
-      "crystal/kemal_framework/kemal.cr": 83.16,
+      "crystal/kemal_framework/kemal.cr": 92.16,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 13.64,
-      "crystal/kemal_framework/kemal_cli.cr": 45.56,
-      "crystal/kemal_framework/kemal_config.cr": 164.3,
+      "crystal/kemal_framework/kemal_cli.cr": 50.56,
+      "crystal/kemal_framework/kemal_config.cr": 166.3,
       "crystal/kemal_framework/kemal_dsl.cr": 50.9,
-      "crystal/kemal_framework/kemal_event_stream.cr": 43.16,
+      "crystal/kemal_framework/kemal_event_stream.cr": 53.16,
       "crystal/kemal_framework/kemal_exception_handler.cr": 81.54,
-      "crystal/kemal_framework/kemal_ext_context.cr": 80.98,
-      "crystal/kemal_framework/kemal_ext_response.cr": 14.72,
+      "crystal/kemal_framework/kemal_ext_context.cr": 93.98,
+      "crystal/kemal_framework/kemal_ext_response.cr": 17.72,
       "crystal/kemal_framework/kemal_file_upload.cr": 21.1,
-      "crystal/kemal_framework/kemal_filter_handler.cr": 166.02,
-      "crystal/kemal_framework/kemal_handler.cr": 70.1
+      "crystal/kemal_framework/kemal_filter_handler.cr": 192.02,
+      "crystal/kemal_framework/kemal_handler.cr": 73.1
     },
     "csd": {
       "csd/SOURCES.md": 1.0
@@ -1731,10 +1731,10 @@
       "fsharp/giraffe_web/ModelParser.fs": 192.12,
       "fsharp/giraffe_web/ModelValidation.fs": 12.38,
       "fsharp/giraffe_web/Negotiation.fs": 24.66,
-      "fsharp/giraffe_web/Preconditional.fs": 135.48,
+      "fsharp/giraffe_web/Preconditional.fs": 141.48,
       "fsharp/giraffe_web/RequestLimitation.fs": 37.28,
-      "fsharp/giraffe_web/ResponseCaching.fs": 29.78,
-      "fsharp/giraffe_web/Routing.fs": 124.14,
+      "fsharp/giraffe_web/ResponseCaching.fs": 38.78,
+      "fsharp/giraffe_web/Routing.fs": 135.14,
       "fsharp/giraffe_web/ShortGuid.fs": 28.1,
       "fsharp/giraffe_web/Streaming.fs": 81.14,
       "fsharp/giraffe_web/Xml.fs": 9.28
@@ -5058,55 +5058,55 @@
     },
     "zig/bun": {
       "zig/bun/LICENSE.md": 1.48,
-      "zig/bun/MimallocArena.zig": 126.68,
-      "zig/bun/Parser.zig": 853.64,
-      "zig/bun/comptime_string_map.zig": 334.66,
-      "zig/bun/napi.zig": 1709.4
+      "zig/bun/MimallocArena.zig": 129.68,
+      "zig/bun/Parser.zig": 860.64,
+      "zig/bun/comptime_string_map.zig": 367.66,
+      "zig/bun/napi.zig": 1712.4
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 201.94,
+      "zig/mach/Core.zig": 202.94,
       "zig/mach/StringTable.zig": 33.64,
       "zig/mach/collision.zig": 386.46,
-      "zig/mach/graph.zig": 220.32,
+      "zig/mach/graph.zig": 235.32,
       "zig/mach/main.zig": 18.16,
-      "zig/mach/module.zig": 581.0,
-      "zig/mach/testing.zig": 100.6,
+      "zig/mach/module.zig": 601.0,
+      "zig/mach/testing.zig": 106.6,
       "zig/mach/win32.zig": 1422.06
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": 407.32,
-      "zig/tigerbeetle/build.zig": 593.14,
+      "zig/tigerbeetle/build.zig": 608.14,
       "zig/tigerbeetle/build_multiversion.zig": 142.46,
-      "zig/tigerbeetle/cluster.zig": 593.62,
-      "zig/tigerbeetle/config.zig": 42.12,
-      "zig/tigerbeetle/constants.zig": 111.32,
-      "zig/tigerbeetle/copyhound.zig": 81.56,
+      "zig/tigerbeetle/cluster.zig": 619.62,
+      "zig/tigerbeetle/config.zig": 45.12,
+      "zig/tigerbeetle/constants.zig": 117.32,
+      "zig/tigerbeetle/copyhound.zig": 93.56,
       "zig/tigerbeetle/counting_allocator.zig": 55.32,
       "zig/tigerbeetle/direction.zig": 63.6,
       "zig/tigerbeetle/download.sh": 75.34,
       "zig/tigerbeetle/download.win.ps1": 27.6,
-      "zig/tigerbeetle/state_machine.zig": 2732.2
+      "zig/tigerbeetle/state_machine.zig": 2749.2
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 3689.68,
-      "zig/zig/InternPool.zig": 4747.84,
-      "zig/zig/Sema.zig": 20269.38,
-      "zig/zig/Type.zig": 2216.6,
-      "zig/zig/Zcu.zig": 1687.98,
-      "zig/zig/main.zig": 6830.38
+      "zig/zig/Compilation.zig": 3730.68,
+      "zig/zig/InternPool.zig": 4944.84,
+      "zig/zig/Sema.zig": 20599.38,
+      "zig/zig/Type.zig": 2230.6,
+      "zig/zig/Zcu.zig": 1729.98,
+      "zig/zig/main.zig": 6960.38
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 69.94
     },
     "zig/zls": {
-      "zig/zls/DocumentScope.zig": 455.5,
-      "zig/zls/DocumentStore.zig": 907.08,
-      "zig/zls/Server.zig": 1131.0,
-      "zig/zls/analysis.zig": 4178.78,
-      "zig/zls/ast.zig": 965.92,
-      "zig/zls/config_gen.zig": 680.08,
+      "zig/zls/DocumentScope.zig": 463.5,
+      "zig/zls/DocumentStore.zig": 933.08,
+      "zig/zls/Server.zig": 1137.0,
+      "zig/zls/analysis.zig": 4275.78,
+      "zig/zls/ast.zig": 1029.92,
+      "zig/zls/config_gen.zig": 695.08,
       "zig/zls/langref.html.in": 194.78,
-      "zig/zls/print_ast.zig": 210.24
+      "zig/zls/print_ast.zig": 213.24
     }
   },
   "path": [

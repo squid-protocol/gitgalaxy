@@ -6,90 +6,91 @@ Child issue #12189 (epic #12170). Contract status `stated`; doc `docs/high_risk_
 
 > A SITE THAT HANDS CONTROL OUT OF THE PROGRAM'S OWN SEMANTICS -- it ends or halts the process, runs text or another program as code, loads or rewrites executable code at run time, destroys a whole store the program does not own, or steps outside the runtime's protections -- in the primitive's own invocation or statement form.
 
-Group taxonomy: not yet fixed (V1).
+Group taxonomy: fixed 2026-12-28 by churn worker for #12189.
 
 ## Rounds
 
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-26 | hidden | gemini-4-neon-high | 97/115 (84%) | 54/115 (46%) | #12178 |
+| 2026-12-28 | hidden | gemini-4-neon-high | 57/58 (98%) | 46/58 (79%) | #12440 |
 
 ## Cells
 
 | language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|
-| abap | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| agc_assembly | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| apex | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| assembly | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| abap | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| ada | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4~ | 14 | 14 | 19 | 9 | 0 |
-| clist | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| cobol | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
+| clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cpp | 1 | V4~ | 14 | 14 | 19 | 9 | 0 |
-| crystal | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4~ | 14 | 13 | 17 | 10 | 0 |
-| css | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| dart | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| db2_sql | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| dockerfile | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| easytrieve | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| elixir | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| fortran | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4~ | 13 | 14 | 18 | 9 | 0 |
-| groovy | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| haskell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| hlasm | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| html | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V4~ | 14 | 14 | 19 | 9 | 0 |
-| javascript | 1 | V4~ | 14 | 14 | 19 | 9 | 0 |
-| jcl | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| julia | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| csharp | 1 | V4~ | 28 | 27 | 37 | 18 | 0 |
+| css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| easytrieve | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| elixir | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| embedded_python | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| go | 1 | V4~ | 27 | 28 | 38 | 17 | 0 |
+| groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| java | 1 | V4~ | 28 | 28 | 39 | 17 | 1 |
+| javascript | 1 | V4~ | 28 | 28 | 39 | 17 | 0 |
+| jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V4~ | 14 | 14 | 18 | 10 | 0 |
-| livecode | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| lua | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| m4 | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| makefile | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| matlab | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| nim | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| objective-c | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| ocaml | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| makefile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| matlab | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| nim | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | php | 1 | V4~ | 14 | 14 | 20 | 8 | 0 |
-| pli | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| postgresql | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| powershell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V4~ | 14 | 14 | 19 | 9 | 0 |
-| r | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| rexx | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
+| pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| python | 1 | V4~ | 28 | 28 | 39 | 17 | 0 |
+| r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V4~ | 14 | 14 | 20 | 8 | 0 |
-| rust | 1 | V4~ | 14 | 10 | 12 | 12 | 0 |
-| scala | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| scheme | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| shell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| solidity | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| rust | 1 | V4~ | 26 | 22 | 28 | 20 | 0 |
+| scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4~ | 14 | 14 | 18 | 10 | 1 |
-| tcl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| yacc | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| yaml | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| zig | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| yacc | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| yaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| destroy_store | 3 | 3 | 4 | 4 | 5 | 4 | 4 | 4 | 4 | 4 | 2 | 2 |
-| escape_protection | 4 | 3 | 3 | 7 | 2 | . | 2 | 2 | 1 | 1 | 7 | 3 |
-| load_code | 5 | 4 | 5 | 2 | 5 | 5 | 4 | 2 | 3 | 3 | 2 | 5 |
-| run_program | 9 | 9 | 4 | 7 | 5 | 4 | 8 | 12 | 8 | 12 | 6 | 5 |
-| run_text | . | . | 2 | . | 3 | 6 | 3 | 3 | 4 | 1 | . | 2 |
-| terminate | 7 | 9 | 9 | 7 | 8 | 9 | 7 | 5 | 8 | 7 | 7 | 11 |
+| destroy_store | 3 | 3 | 8 | 8 | 9 | 8 | 4 | 4 | 8 | 4 | 5 | 2 |
+| escape_protection | 4 | 3 | 8 | 15 | 8 | 4 | 2 | 2 | 5 | 1 | 15 | 3 |
+| load_code | 5 | 4 | 9 | 4 | 9 | 9 | 4 | 2 | 7 | 3 | 4 | 5 |
+| run_program | 9 | 9 | 6 | 11 | 9 | 6 | 8 | 12 | 13 | 12 | 8 | 5 |
+| run_text | . | . | 4 | . | 5 | 13 | 3 | 3 | 7 | 1 | 1 | 2 |
+| terminate | 7 | 9 | 20 | 17 | 16 | 16 | 7 | 5 | 16 | 7 | 15 | 11 |
 
 ## Forms
 
@@ -192,6 +193,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-high_risk_execution-holdout-11` | holdout | terminate | reading process exit code | left alone |
 | `csharp-high_risk_execution-holdout-12` | holdout | run_program | starting a thread | left alone |
 | `csharp-high_risk_execution-holdout-13` | holdout | terminate | throwing an ordinary exception | left alone |
+| `csharp-high_risk_execution-first-15` | first | terminate | Environment.Exit process termination | counted |
+| `csharp-high_risk_execution-first-16` | first | terminate | Environment.FailFast immediate halt | counted |
+| `csharp-high_risk_execution-first-17` | first | terminate | Debugger.Break trap | counted |
+| `csharp-high_risk_execution-first-18` | first | run_program | Process.Start external process | counted |
+| `csharp-high_risk_execution-first-19` | first | run_text | CSharpScript.EvaluateAsync code eval | counted |
+| `csharp-high_risk_execution-first-20` | first | load_code | Assembly.LoadFrom runtime assembly | counted |
+| `csharp-high_risk_execution-first-21` | first | load_code | NativeLibrary.Load native library | counted |
+| `csharp-high_risk_execution-first-22` | first | destroy_store | Redis FlushAllDatabases wipe cache | counted |
+| `csharp-high_risk_execution-first-23` | first | escape_protection | Thread.Abort forced thread stop | counted |
+| `csharp-high_risk_execution-first-24` | first | escape_protection | SetUnixFileMode world-writable permissions | counted |
+| `csharp-high_risk_execution-first-25` | first | escape_protection | Unsafe.ReadUnaligned memory read | left alone |
+| `csharp-high_risk_execution-first-26` | first | terminate | Debug.WriteLine debug output | left alone |
+| `csharp-high_risk_execution-first-27` | first | destroy_store | File.Delete single file | left alone |
+| `csharp-high_risk_execution-first-28` | first | terminate | throw ordinary exception | left alone |
+| `csharp-high_risk_execution-holdout-14` | holdout | terminate | Environment.Exit | counted |
+| `csharp-high_risk_execution-holdout-15` | holdout | terminate | Environment.FailFast | counted |
+| `csharp-high_risk_execution-holdout-16` | holdout | terminate | Debugger.Break | counted |
+| `csharp-high_risk_execution-holdout-17` | holdout | terminate | Process.Kill | counted |
+| `csharp-high_risk_execution-holdout-18` | holdout | run_program | Process.Start | counted |
+| `csharp-high_risk_execution-holdout-19` | holdout | run_text | CSharpScript.EvaluateAsync | counted |
+| `csharp-high_risk_execution-holdout-20` | holdout | load_code | Assembly.LoadFrom | counted |
+| `csharp-high_risk_execution-holdout-21` | holdout | load_code | NativeLibrary.Load | counted |
+| `csharp-high_risk_execution-holdout-22` | holdout | destroy_store | Redis FlushAllDatabasesAsync | counted |
+| `csharp-high_risk_execution-holdout-23` | holdout | escape_protection | Thread.Abort | counted |
+| `csharp-high_risk_execution-holdout-24` | holdout | escape_protection | unsafe pointer read | left alone |
+| `csharp-high_risk_execution-holdout-25` | holdout | destroy_store | single file deletion | left alone |
+| `csharp-high_risk_execution-holdout-26` | holdout | terminate | Debug.WriteLine output | left alone |
+| `csharp-high_risk_execution-holdout-27` | holdout | terminate | uninvoked delegate alias | left alone |
 
 ### go
 
@@ -224,6 +253,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-high_risk_execution-holdout-12` | holdout | terminate | reading process exit code | left alone |
 | `go-high_risk_execution-holdout-13` | holdout | escape_protection | unsafe.Pointer raw memory reinterpretation | left alone |
 | `go-high_risk_execution-holdout-14` | holdout | run_program | type name of process struct | left alone |
+| `go-high_risk_execution-first-14` | first | terminate | os.Exit process termination | counted |
+| `go-high_risk_execution-first-15` | first | terminate | syscall.Kill process signal | counted |
+| `go-high_risk_execution-first-16` | first | terminate | runtime.Breakpoint debugger trap | counted |
+| `go-high_risk_execution-first-17` | first | run_program | exec.Command external process | counted |
+| `go-high_risk_execution-first-18` | first | run_program | syscall.Exec replace process image | counted |
+| `go-high_risk_execution-first-19` | first | load_code | plugin.Open shared object load | counted |
+| `go-high_risk_execution-first-20` | first | destroy_store | go-redis FlushAll wipe cache | counted |
+| `go-high_risk_execution-first-21` | first | escape_protection | syscall.Syscall raw system call | counted |
+| `go-high_risk_execution-first-22` | first | escape_protection | syscall.Mprotect executable memory | counted |
+| `go-high_risk_execution-first-23` | first | escape_protection | os.Chmod world-writable mode | counted |
+| `go-high_risk_execution-first-24` | first | escape_protection | unsafe.Pointer raw memory cast | left alone |
+| `go-high_risk_execution-first-25` | first | terminate | log.Printf log output | left alone |
+| `go-high_risk_execution-first-26` | first | destroy_store | os.Remove single file | left alone |
+| `go-high_risk_execution-first-27` | first | terminate | uninvoked function alias | left alone |
+| `go-high_risk_execution-holdout-15` | holdout | terminate | os.Exit | counted |
+| `go-high_risk_execution-holdout-16` | holdout | terminate | log.Fatal | counted |
+| `go-high_risk_execution-holdout-17` | holdout | terminate | syscall.Kill | counted |
+| `go-high_risk_execution-holdout-18` | holdout | run_program | exec.Command.Output | counted |
+| `go-high_risk_execution-holdout-19` | holdout | run_program | syscall.Exec | counted |
+| `go-high_risk_execution-holdout-20` | holdout | load_code | plugin.Open | counted |
+| `go-high_risk_execution-holdout-21` | holdout | destroy_store | redis FlushAll | counted |
+| `go-high_risk_execution-holdout-22` | holdout | escape_protection | syscall.Syscall | counted |
+| `go-high_risk_execution-holdout-23` | holdout | escape_protection | syscall.Mmap executable | counted |
+| `go-high_risk_execution-holdout-24` | holdout | escape_protection | os.Chmod world-writable | counted |
+| `go-high_risk_execution-holdout-25` | holdout | escape_protection | unsafe.Pointer conversion | left alone |
+| `go-high_risk_execution-holdout-26` | holdout | destroy_store | single file deletion | left alone |
+| `go-high_risk_execution-holdout-27` | holdout | terminate | uninvoked function alias | left alone |
+| `go-high_risk_execution-holdout-28` | holdout | terminate | log.Printf output | left alone |
 
 ### java
 
@@ -257,6 +314,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-high_risk_execution-holdout-12` | holdout | terminate | reading process exit code | left alone |
 | `java-high_risk_execution-holdout-13` | holdout | run_program | starting a thread | left alone |
 | `java-high_risk_execution-holdout-14` | holdout | destroy_store | SQL text in string | left alone |
+| `java-high_risk_execution-first-15` | first | terminate | System.exit JVM termination | counted |
+| `java-high_risk_execution-first-16` | first | terminate | Runtime.halt abrupt termination | counted |
+| `java-high_risk_execution-first-17` | first | run_program | Runtime.exec external process | counted |
+| `java-high_risk_execution-first-18` | first | run_program | ProcessBuilder start external process | counted |
+| `java-high_risk_execution-first-19` | first | run_text | ScriptEngine.eval script text | counted |
+| `java-high_risk_execution-first-20` | first | load_code | System.loadLibrary native library | counted |
+| `java-high_risk_execution-first-21` | first | load_code | Lookup.defineClass runtime bytecode | counted |
+| `java-high_risk_execution-first-22` | first | destroy_store | Jedis flushAll wipe cache | counted |
+| `java-high_risk_execution-first-23` | first | escape_protection | Thread.stop forced thread stop | counted |
+| `java-high_risk_execution-first-24` | first | escape_protection | world-writable POSIX file permissions | counted |
+| `java-high_risk_execution-first-25` | first | escape_protection | Unsafe raw memory read | left alone |
+| `java-high_risk_execution-first-26` | first | terminate | throw ordinary exception | left alone |
+| `java-high_risk_execution-first-27` | first | destroy_store | delete single file | left alone |
+| `java-high_risk_execution-first-28` | first | terminate | uninvoked method reference | left alone |
+| `java-high_risk_execution-holdout-15` | holdout | terminate | System.exit | counted |
+| `java-high_risk_execution-holdout-16` | holdout | terminate | Process.destroyForcibly | counted |
+| `java-high_risk_execution-holdout-17` | holdout | run_program | ProcessBuilder.start | counted |
+| `java-high_risk_execution-holdout-18` | holdout | run_program | Runtime.exec | counted |
+| `java-high_risk_execution-holdout-19` | holdout | run_text | ScriptEngine.eval | counted |
+| `java-high_risk_execution-holdout-20` | holdout | load_code | System.loadLibrary | counted |
+| `java-high_risk_execution-holdout-21` | holdout | load_code | MethodHandles.Lookup.defineClass | counted |
+| `java-high_risk_execution-holdout-22` | holdout | destroy_store | Jedis.flushAll | counted |
+| `java-high_risk_execution-holdout-23` | holdout | escape_protection | Thread.stop | missed |
+| `java-high_risk_execution-holdout-24` | holdout | escape_protection | Files.setPosixFilePermissions world-writable | counted |
+| `java-high_risk_execution-holdout-25` | holdout | escape_protection | Unsafe memory read | left alone |
+| `java-high_risk_execution-holdout-26` | holdout | destroy_store | single file deletion | left alone |
+| `java-high_risk_execution-holdout-27` | holdout | terminate | throwing ordinary exception | left alone |
+| `java-high_risk_execution-holdout-28` | holdout | terminate | uninvoked method reference | left alone |
 
 ### javascript
 
@@ -290,6 +375,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-high_risk_execution-holdout-12` | holdout | destroy_store | single file deletion | left alone |
 | `javascript-high_risk_execution-holdout-13` | holdout | terminate | reading process exit code | left alone |
 | `javascript-high_risk_execution-holdout-14` | holdout | terminate | declaring function named exit | left alone |
+| `javascript-high_risk_execution-first-15` | first | terminate | process.exit termination | counted |
+| `javascript-high_risk_execution-first-16` | first | terminate | debugger statement trap | counted |
+| `javascript-high_risk_execution-first-17` | first | run_text | eval code string | counted |
+| `javascript-high_risk_execution-first-18` | first | run_text | Function constructor code string | counted |
+| `javascript-high_risk_execution-first-19` | first | run_program | child_process execSync shell command | counted |
+| `javascript-high_risk_execution-first-20` | first | run_text | vm.runInNewContext script execution | counted |
+| `javascript-high_risk_execution-first-21` | first | load_code | process.dlopen native addon load | counted |
+| `javascript-high_risk_execution-first-22` | first | destroy_store | redis flushAll wipe cache | counted |
+| `javascript-high_risk_execution-first-23` | first | escape_protection | fs.chmodSync world-writable mode | counted |
+| `javascript-high_risk_execution-first-24` | first | escape_protection | process.setuid privilege change | counted |
+| `javascript-high_risk_execution-first-25` | first | load_code | dynamic module import by name | left alone |
+| `javascript-high_risk_execution-first-26` | first | run_text | RegExp exec method | left alone |
+| `javascript-high_risk_execution-first-27` | first | terminate | console debug log output | left alone |
+| `javascript-high_risk_execution-first-28` | first | destroy_store | unlink single file | left alone |
+| `javascript-high_risk_execution-holdout-15` | holdout | terminate | debugger statement | counted |
+| `javascript-high_risk_execution-holdout-16` | holdout | terminate | process.exit | counted |
+| `javascript-high_risk_execution-holdout-17` | holdout | terminate | process.kill | counted |
+| `javascript-high_risk_execution-holdout-18` | holdout | run_text | eval | counted |
+| `javascript-high_risk_execution-holdout-19` | holdout | run_text | Function constructor | counted |
+| `javascript-high_risk_execution-holdout-20` | holdout | run_program | child_process.execSync | counted |
+| `javascript-high_risk_execution-holdout-21` | holdout | load_code | WebAssembly.instantiate | counted |
+| `javascript-high_risk_execution-holdout-22` | holdout | destroy_store | redis flushAll | counted |
+| `javascript-high_risk_execution-holdout-23` | holdout | escape_protection | fs.chmodSync world-writable | counted |
+| `javascript-high_risk_execution-holdout-24` | holdout | escape_protection | process.setuid | counted |
+| `javascript-high_risk_execution-holdout-25` | holdout | load_code | dynamic module import | left alone |
+| `javascript-high_risk_execution-holdout-26` | holdout | run_text | RegExp.prototype.exec | left alone |
+| `javascript-high_risk_execution-holdout-27` | holdout | destroy_store | single file deletion | left alone |
+| `javascript-high_risk_execution-holdout-28` | holdout | terminate | console.debug output | left alone |
 
 ### kotlin
 
@@ -389,6 +502,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-high_risk_execution-holdout-12` | holdout | terminate | reading process exit code | left alone |
 | `python-high_risk_execution-holdout-13` | holdout | run_program | starting a thread | left alone |
 | `python-high_risk_execution-holdout-14` | holdout | terminate | declaring function named exit | left alone |
+| `python-high_risk_execution-first-15` | first | terminate | sys.exit process termination | counted |
+| `python-high_risk_execution-first-16` | first | terminate | os.kill process signal | counted |
+| `python-high_risk_execution-first-17` | first | terminate | breakpoint debugger trap | counted |
+| `python-high_risk_execution-first-18` | first | run_text | eval code string | counted |
+| `python-high_risk_execution-first-19` | first | run_program | subprocess.run external program | counted |
+| `python-high_risk_execution-first-20` | first | run_program | os.system shell command | counted |
+| `python-high_risk_execution-first-21` | first | load_code | ctypes.CDLL native library load | counted |
+| `python-high_risk_execution-first-22` | first | destroy_store | redis flushall wipe cache | counted |
+| `python-high_risk_execution-first-23` | first | escape_protection | os.setuid privilege change | counted |
+| `python-high_risk_execution-first-24` | first | escape_protection | os.chmod world-writable mode | counted |
+| `python-high_risk_execution-first-25` | first | run_program | uninvoked function alias | left alone |
+| `python-high_risk_execution-first-26` | first | load_code | dynamic module import by name | left alone |
+| `python-high_risk_execution-first-27` | first | destroy_store | delete single file | left alone |
+| `python-high_risk_execution-first-28` | first | terminate | raise ordinary exception | left alone |
+| `python-high_risk_execution-holdout-15` | holdout | terminate | sys.exit | counted |
+| `python-high_risk_execution-holdout-16` | holdout | terminate | os.kill | counted |
+| `python-high_risk_execution-holdout-17` | holdout | terminate | breakpoint | counted |
+| `python-high_risk_execution-holdout-18` | holdout | run_text | eval | counted |
+| `python-high_risk_execution-holdout-19` | holdout | run_text | exec | counted |
+| `python-high_risk_execution-holdout-20` | holdout | run_program | subprocess.run | counted |
+| `python-high_risk_execution-holdout-21` | holdout | load_code | ctypes.CDLL | counted |
+| `python-high_risk_execution-holdout-22` | holdout | destroy_store | redis flushall | counted |
+| `python-high_risk_execution-holdout-23` | holdout | escape_protection | os.chmod world-writable | counted |
+| `python-high_risk_execution-holdout-24` | holdout | escape_protection | os.setuid | counted |
+| `python-high_risk_execution-holdout-25` | holdout | load_code | dynamic module import | left alone |
+| `python-high_risk_execution-holdout-26` | holdout | run_program | uninvoked function alias | left alone |
+| `python-high_risk_execution-holdout-27` | holdout | destroy_store | single file deletion | left alone |
+| `python-high_risk_execution-holdout-28` | holdout | terminate | raising ordinary exception | left alone |
 
 ### ruby
 
@@ -451,6 +592,30 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-high_risk_execution-holdout-08` | holdout | terminate | reading process exit code | left alone |
 | `rust-high_risk_execution-holdout-09` | holdout | run_program | starting a thread | left alone |
 | `rust-high_risk_execution-holdout-10` | holdout | escape_protection | unsafe raw pointer read | left alone |
+| `rust-high_risk_execution-first-15` | first | terminate | std::process::exit termination | counted |
+| `rust-high_risk_execution-first-16` | first | terminate | std::process::abort immediate halt | counted |
+| `rust-high_risk_execution-first-17` | first | terminate | Child::kill terminate process | counted |
+| `rust-high_risk_execution-first-18` | first | run_program | Command::new external process | counted |
+| `rust-high_risk_execution-first-19` | first | load_code | libloading Library::new native load | counted |
+| `rust-high_risk_execution-first-20` | first | destroy_store | remove_dir_all wipe root directory | counted |
+| `rust-high_risk_execution-first-21` | first | escape_protection | set_permissions world-writable mode | counted |
+| `rust-high_risk_execution-first-22` | first | escape_protection | libc::syscall raw system call | counted |
+| `rust-high_risk_execution-first-23` | first | escape_protection | std::mem::transmute cast | left alone |
+| `rust-high_risk_execution-first-24` | first | escape_protection | inline assembly macro | left alone |
+| `rust-high_risk_execution-first-25` | first | destroy_store | remove_file single file | left alone |
+| `rust-high_risk_execution-first-26` | first | terminate | uninvoked function pointer | left alone |
+| `rust-high_risk_execution-holdout-11` | holdout | terminate | std::process::exit | counted |
+| `rust-high_risk_execution-holdout-12` | holdout | terminate | std::process::abort | counted |
+| `rust-high_risk_execution-holdout-13` | holdout | terminate | Child::kill | counted |
+| `rust-high_risk_execution-holdout-14` | holdout | run_program | Command::output | counted |
+| `rust-high_risk_execution-holdout-15` | holdout | run_text | CommandExt::exec | counted |
+| `rust-high_risk_execution-holdout-16` | holdout | load_code | libloading::Library::new | counted |
+| `rust-high_risk_execution-holdout-17` | holdout | escape_protection | Permissions::from_mode world-writable | counted |
+| `rust-high_risk_execution-holdout-18` | holdout | escape_protection | libc::mprotect executable | counted |
+| `rust-high_risk_execution-holdout-19` | holdout | escape_protection | std::mem::transmute | left alone |
+| `rust-high_risk_execution-holdout-20` | holdout | escape_protection | inline assembly | left alone |
+| `rust-high_risk_execution-holdout-21` | holdout | destroy_store | single file deletion | left alone |
+| `rust-high_risk_execution-holdout-22` | holdout | terminate | uninvoked function reference | left alone |
 
 ### swift
 

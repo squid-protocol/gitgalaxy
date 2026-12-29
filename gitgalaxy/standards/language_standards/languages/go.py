@@ -265,7 +265,11 @@ DEFINITION: dict[str, Any] = {
         # runs a program (C1b); both were invisible.
         # #12170: raw system calls, plugins, process kills and whole-store wipes.
         "high_risk_execution": re.compile(
-            r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.Goexit)\b|(?<!func )\bpanic\s*\("
+            # #12189: the call, not the name: `exitFn := os.Exit` ends nothing (C2). A lookahead: the span stays
+            # the name, shared with panics_and_aborts / ipc_rpc_bridges (#8010)
+            r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.(?:Goexit|Breakpoint))(?=[ \t]*\()|(?<!func )\bpanic\s*\("
+            r"|\b(?:syscall|unix)\.(?:Set(?:e|re|res)?[ug]id|Setgroups|Chroot)[ \t]*\(|\b(?:syscall|unix)\.Umask[ \t]*\([ \t]*0[ \t]*\)"
+            r"|\.(?:F|L)?[cC]hmod[ \t]*\([^()\n]{0,120}?(?:\b0o?[0-7]{0,3}[2367]\b|\bModePerm\b)|\bos\.RemoveAll[ \t]*\([ \t]*\"/\""
             r"|\b(?:syscall|unix|windows)\.(?:Kill|RawSyscall\w{0,10}|Syscall\w{0,4}|Exec|ForkExec|StartProcess|Reboot|LoadLibrary|LoadDLL|NewLazyDLL|TerminateProcess)[ \t]*\("
             r"|\b(?:syscall|unix)\.(?:Mprotect|Mmap)[ \t]*\([^;{}\n]{0,120}PROT_EXEC|\.Process\.(?:Kill|Signal)[ \t]*\(|\.Flush(?:All|DB)(?:Async)?[ \t]*\("
         ),
@@ -706,6 +710,12 @@ DEFINITION: dict[str, Any] = {
             # #10698: `Publish`/`Emit` only called on a bus or broker receiver (`expvar.Publish`, `enc.Emit` are not events);
             # kafka./rabbitmq. only as a client constructor or type, not any identifier of the package.
             r"\b(?:EventBus|Subscribe|OnEvent)\b"
+            # #12196: waiting or registering for descriptor readiness is `events` (#12170).
+            r"|\b(?:syscall|unix)\.(?:EpollCtl|EpollWait|EpollPwait|Select|Pselect|Poll|Ppoll|Kevent)\s*\("
+            # #12196: broker clients and publish calls of the AMQP, NATS, Kafka and MQTT libraries.
+            r"|\b(?:nats|amqp)\.(?:Connect|Dial\w{0,10})\s*\(|\b(?:mqtt\.NewClient|sarama\.New\w{0,30})\s*\("
+            r"|\b(?:ch|channel|amqpChannel)\s*\.\s*Publish(?:WithContext)?\s*\(|\.WriteMessages\s*\("
+            r"|(?i:producer)\w{0,30}\s*\.\s*(?:Produce|SendMessages?)\s*\("
             r"|(?i:bus|broker|event|emitter|dispatcher|pubsub|topic|publisher|hub|nats|stream)\w{0,30}\s*\.\s*(?:Publish|Emit)\w{0,10}\s*\("
             r"|\b(?:nc|js|ps)\s*\.\s*Publish\w{0,10}\s*\("
             r"|\b(?:kafka|rabbitmq)\.(?:New\w{0,30}|Dial\w{0,10}|Writer|Reader|Producer|Consumer|Connection|Channel)\b"
@@ -841,11 +851,20 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\bdefer\b(?![ \t]+[\w.]*\.R?Unlock\b)"
             r"(?![ \t]+func[ \t]*\([^()\n]{0,100}\)[ \t]*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\}){0,3000}?"
-            r"(?<![\w])(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t\n]*\()"
-            r"(?:[ \t]+[\w.]*\.(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t]*\()?"
+            r"(?<![\w])(?:Close(?:Write|Read|Send|IdleConnections|WithError)?|Stop|GracefulStop|Cleanup|Shutdown|Munmap|Destroy|Free|Unmap|Unsubscribe|Disconnect)[ \t\n]*\()"
+            r"(?:[ \t]+[\w.]*\.(?:Close(?:Write|Read|Send|IdleConnections|WithError)?|Stop|GracefulStop|Cleanup|Shutdown|Munmap"
+            r"|Destroy|Free|Unmap|Unsubscribe|Disconnect|Release|Put|Delete)[ \t]*\()?"
             r"|(?<!func )(?<!\) )\b(?:Close|Stop|Cleanup)\b[ \t\n]*\("
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
             r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b|\bC\.free[ \t]*\(|\.(?:Shutdown|Close(?:Write|Read|Send|IdleConnections))[ \t]*\(|\b(?:syscall|unix)\.Munmap[ \t]*\("
+            # #12188: the collector, raw and Windows release calls, wrapper Destroy / Free / Unmap, C6 unsubscribe and
+            # disconnect; `Release` / `Put` / `Delete` only on a named resource, pool or handle (a semaphore's is sync_locks')
+            r"|\bruntime\.GC[ \t]*\(|\bdebug\.FreeOSMemory[ \t]*\(|\bunix\.(?:Unlink|Unlinkat|Rmdir)\b"
+            r"|\bC\.\w{0,40}(?:close|destroy|finalize)\w{0,20}[ \t]*\("
+            r"|\b(?:syscall|windows|mmap)\.(?:CloseHandle|FreeLibrary|LocalFree|VirtualFree|UnmapViewOfFile)\b"
+            r"|\.(?:Destroy|Free|Unmap|CloseWithError|GracefulStop|Unsubscribe|Disconnect)[ \t]*\("
+            r"|(?:[cC]onn|\bdll|DLL|\bproc|Proc|[rR]esource)\w{0,20}\.Release[ \t]*\(|[pP]ool\w{0,20}\.Put[ \t]*\("
+            r"|[hH]andle\w{0,20}\)?\.Delete[ \t]*\([ \t]*\)"
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Unexported identifiers (lowercase) in Go are private/internal.

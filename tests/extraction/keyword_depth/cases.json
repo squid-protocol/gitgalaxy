@@ -3219,8 +3219,7 @@
   "group": "deallocate",
   "form": "memoryview.release call",
   "expected": 1,
-  "code": "buffer_memoryview.release()",
-  "xfail": true
+  "code": "buffer_memoryview.release()"
  },
  {
   "id": "python-cleanup-holdout-12",
@@ -3831,8 +3830,7 @@
   "group": "delete_external",
   "form": "Preferences.removeNode",
   "expected": 1,
-  "code": "userPreferences.removeNode();",
-  "xfail": true
+  "code": "userPreferences.removeNode();"
  },
  {
   "id": "java-cleanup-holdout-08",
@@ -35788,8 +35786,7 @@
   "group": "fatal",
   "form": "assert.fail unconditional failure",
   "expected": 1,
-  "code": "switch (state) {\n  case \"open\": return handleOpen();\n  default: assert.fail(\"unreachable state\");\n}",
-  "xfail": true
+  "code": "switch (state) {\n  case \"open\": return handleOpen();\n  default: assert.fail(\"unreachable state\");\n}"
  },
  {
   "id": "javascript-panics_and_aborts-first-06",
@@ -36232,8 +36229,7 @@
   "group": "fatal",
   "form": "Assert.Fail test fatal",
   "expected": 1,
-  "code": "if (response is null)\n{\n    Assert.Fail(\"expected non-null response\");\n}",
-  "xfail": true
+  "code": "if (response is null)\n{\n    Assert.Fail(\"expected non-null response\");\n}"
  },
  {
   "id": "csharp-panics_and_aborts-first-07",
@@ -36573,8 +36569,7 @@
   "group": "exit",
   "form": "Kernel exit call",
   "expected": 1,
-  "code": "exit(1) unless config.valid?",
-  "xfail": true
+  "code": "exit(1) unless config.valid?"
  },
  {
   "id": "ruby-panics_and_aborts-first-06",
@@ -36594,8 +36589,7 @@
   "group": "throw",
   "form": "Kernel throw unwind call",
   "expected": 1,
-  "code": "throw(:halt, :unauthorized) unless current_user",
-  "xfail": true
+  "code": "throw(:halt, :unauthorized) unless current_user"
  },
  {
   "id": "ruby-panics_and_aborts-first-08",
@@ -36605,8 +36599,7 @@
   "group": "fatal",
   "form": "Minitest flunk call",
   "expected": 1,
-  "code": "flunk(\"expected webhook to enqueue a job\") if jobs.empty?",
-  "xfail": true
+  "code": "flunk(\"expected webhook to enqueue a job\") if jobs.empty?"
  },
  {
   "id": "ruby-panics_and_aborts-first-09",
@@ -36616,8 +36609,7 @@
   "group": "unreachable",
   "form": "Sorbet T.absurd marker",
   "expected": 1,
-  "code": "T.absurd(order_state)",
-  "xfail": true
+  "code": "T.absurd(order_state)"
  },
  {
   "id": "ruby-panics_and_aborts-first-10",
@@ -36707,8 +36699,7 @@
   "group": "fatal",
   "form": "trigger_error with E_USER_ERROR",
   "expected": 1,
-  "code": "if (!$validHeader) {\n    trigger_error('corrupt archive header', E_USER_ERROR);\n}",
-  "xfail": true
+  "code": "if (!$validHeader) {\n    trigger_error('corrupt archive header', E_USER_ERROR);\n}"
  },
  {
   "id": "php-panics_and_aborts-first-06",
@@ -36718,8 +36709,7 @@
   "group": "fatal",
   "form": "PHPUnit fail call",
   "expected": 1,
-  "code": "if ($events === []) {\n    $this->fail('expected at least one domain event');\n}",
-  "xfail": true
+  "code": "if ($events === []) {\n    $this->fail('expected at least one domain event');\n}"
  },
  {
   "id": "php-panics_and_aborts-first-07",
@@ -36829,8 +36819,7 @@
   "group": "fatal",
   "form": "kotlin.test fail call",
   "expected": 1,
-  "code": "if (records.isEmpty()) {\n    fail(\"expected at least one persisted record\")\n}",
-  "xfail": true
+  "code": "if (records.isEmpty()) {\n    fail(\"expected at least one persisted record\")\n}"
  },
  {
   "id": "kotlin-panics_and_aborts-first-07",
@@ -45042,6 +45031,5605 @@
   "form": "HttpRequestMessage declaration",
   "expected": 0,
   "code": "var request = new HttpRequestMessage(HttpMethod.Get, metricsUri);\nrequest.Headers.Add(\"Accept\", \"application/json\");"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-01",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "unwrap",
+  "form": "Optional.get forced unwrap",
+  "expected": 1,
+  "code": "User owner = userRepository.findByEmail(email).get()"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-02",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "unchecked generic cast",
+  "expected": 1,
+  "code": "List<String> roles = (List<String>) session.getAttribute('roles')"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-03",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "swallow",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n    Files.delete(tempPath)\n} catch (IOException ignored) {\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-04",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "SuppressWarnings annotation",
+  "expected": 1,
+  "code": "@SuppressWarnings('deprecation')\nString decoded = URLDecoder.decode(rawQuery)"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-05",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "CompileDynamic type-checker opt-out",
+  "expected": 1,
+  "code": "Runnable job = new Runnable() {\n    @CompileDynamic\n    void run() { dispatcher.invoke(payload) }\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-06",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "access",
+  "form": "reflection setAccessible bypass",
+  "expected": 1,
+  "code": "Field tokenField = HttpClient.class.getDeclaredField('authToken')\ntokenField.setAccessible(true)"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-07",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "negation",
+  "form": "double logical negation",
+  "expected": 0,
+  "code": "boolean hasAccess = !!account.permissions"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-08",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "guard",
+  "form": "safe navigation with Elvis default",
+  "expected": 0,
+  "code": "String region = settings?.datacenter?.region ?: 'us-east-1'"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-09",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "guarded runtime-checked cast",
+  "expected": 0,
+  "code": "if (rawHeader instanceof String) {\n    String headerText = (String) rawHeader\n    headers.add(headerText)\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-first-10",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "catch",
+  "form": "catch block logging and returning",
+  "expected": 0,
+  "code": "try { return orderParser.parse(body) }\ncatch (IOException ex) {\n    log.warn('Failed to parse order', ex)\n    return null\n}",
+  "xfail": true
+ },
+ {
+  "id": "scala-safety_bypasses-first-01",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "unwrap",
+  "form": "Option.get forced unwrap",
+  "expected": 1,
+  "code": "val ownerEmail = userDirectory.findById(userId).get.email"
+ },
+ {
+  "id": "scala-safety_bypasses-first-02",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "unwrap",
+  "form": "refutable val pattern destructuring",
+  "expected": 1,
+  "code": "val Right(parsedOrder) = decodeOrder(requestBody)"
+ },
+ {
+  "id": "scala-safety_bypasses-first-03",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "unwrap",
+  "form": "explicit-nulls .nn assertion",
+  "expected": 1,
+  "code": "val traceId = request.getHeader(\"X-Trace-Id\").nn"
+ },
+ {
+  "id": "scala-safety_bypasses-first-04",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "unchecked generic asInstanceOf cast",
+  "expected": 1,
+  "code": "val headers = rawPayload.asInstanceOf[Map[String, String]]"
+ },
+ {
+  "id": "scala-safety_bypasses-first-05",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "unchecked match exhaustiveness suppression",
+  "expected": 1,
+  "code": "val statusCode = (outcome: @unchecked) match {\n  case HttpOk(code) => code\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-first-06",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "unchecked erased type pattern",
+  "expected": 1,
+  "code": "val tags = rawValue match {\n  case items: List[String @unchecked] => items\n  case _                              => Nil\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-first-07",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "nowarn compiler warning suppression",
+  "expected": 1,
+  "code": "@nowarn(\"cat=deprecation\")\nval legacyHash = crypto.digestLegacy(payload)"
+ },
+ {
+  "id": "scala-safety_bypasses-first-08",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "suppression",
+  "form": "SuppressWarnings linter suppression",
+  "expected": 1,
+  "code": "@SuppressWarnings(Array(\"org.wartremover.warts.Var\"))\nvar retryCount = 0"
+ },
+ {
+  "id": "scala-safety_bypasses-first-09",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "swallow",
+  "form": "empty catch case",
+  "expected": 1,
+  "code": "try {\n  socket.close()\n} catch {\n  case _: IOException =>\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-first-10",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "access",
+  "form": "reflection setAccessible bypass",
+  "expected": 1,
+  "code": "val resetMethod = classOf[TokenSigner].getDeclaredMethod(\"resetKey\")\nresetMethod.setAccessible(true)"
+ },
+ {
+  "id": "scala-safety_bypasses-first-11",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "guard",
+  "form": "Option.getOrElse default value",
+  "expected": 0,
+  "code": "val timeoutMs = config.getInt(\"http.timeout\").getOrElse(5000)"
+ },
+ {
+  "id": "scala-safety_bypasses-first-12",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "cast",
+  "form": "guarded runtime-checked cast",
+  "expected": 0,
+  "code": "val label = if (raw.isInstanceOf[String]) raw.asInstanceOf[String] else \"unknown\"",
+  "xfail": true
+ },
+ {
+  "id": "scala-safety_bypasses-first-13",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "catch",
+  "form": "catch case logging and returning",
+  "expected": 0,
+  "code": "try parseMetrics(rawBody) catch {\n  case ex: ParseException =>\n    logger.warn(\"Malformed metrics\", ex)\n    Map.empty[String, Double]\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-first-14",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "first",
+  "group": "precondition",
+  "form": "require precondition check",
+  "expected": 0,
+  "code": "require(account != null && !account.isSuspended, \"Account unavailable\")"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-01",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Optional.get forced unwrap",
+  "expected": 1,
+  "code": "Optional<User> matched = userRepo.findByEmail(email)\nsendWelcome(matched.get())"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-02",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unchecked generic cast",
+  "expected": 1,
+  "code": "List<Invoice> invoices = (List<Invoice>) session.getAttribute('invoices')"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-03",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n    cacheFile.delete()\n} catch (IOException ignored) {\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-04",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "IOUtils.closeQuietly swallowed error",
+  "expected": 1,
+  "code": "IOUtils.closeQuietly(responseStream)"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-05",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@SuppressWarnings compiler suppression",
+  "expected": 1,
+  "code": "@SuppressWarnings('deprecation')\ndef parsedDate = legacyDateFormat.parse(rawTimestamp)"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-06",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@CompileDynamic type-checker opt-out",
+  "expected": 1,
+  "code": "def task = new Runnable() {\n    @CompileDynamic\n    void run() { dispatcher.handle(payload) }\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-07",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "safe navigation with Elvis default",
+  "expected": 0,
+  "code": "def displayName = account?.profile?.nickname ?: 'guest'"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-08",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Map.get with Optional.orElse default",
+  "expected": 0,
+  "code": "def timeout = Optional.ofNullable(config.get('timeout')).orElse('30s')"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-09",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "instanceof-guarded runtime-checked cast",
+  "expected": 0,
+  "code": "if (payload instanceof String) {\n    return ((String) payload).trim()\n}"
+ },
+ {
+  "id": "groovy-safety_bypasses-holdout-10",
+  "lang": "groovy",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "catch block that logs error",
+  "expected": 0,
+  "code": "try {\n    paymentClient.charge(order)\n} catch (IOException ex) {\n    log.warn(\"Charge failed for ${order.id}\", ex)\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-01",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Option.get forced unwrap",
+  "expected": 1,
+  "code": "val maybeToken: Option[String] = request.header(\"Authorization\")\nsendAuthorized(maybeToken.get)"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-02",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Try.get forced unwrap",
+  "expected": 1,
+  "code": "if (scala.util.Try(rawPort.toInt).get > 1024) {\n  bindPort(rawPort)\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-03",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Predef.nn non-null unwrap",
+  "expected": 1,
+  "code": "val normalizedHost = System.getenv(\"APP_HOST\").nn.toLowerCase"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-04",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "asInstanceOf unchecked generic cast",
+  "expected": 1,
+  "code": "val headers = envelope.body.asInstanceOf[Map[String, String]]"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-05",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@unchecked exhaustiveness suppression",
+  "expected": 1,
+  "code": "val label = (state: @unchecked) match {\n  case Pending => \"waiting\"\n  case Running => \"active\"\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-06",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@nowarn compiler warning suppression",
+  "expected": 1,
+  "code": "@nowarn(\"cat=deprecation\")\nval legacyToken = authService.issueLegacyToken(userId)"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-07",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppress",
+  "form": "@SuppressWarnings WartRemover suppression",
+  "expected": 1,
+  "code": "@SuppressWarnings(Array(\"org.wartremover.warts.MutableDataStructures\"))\nval scratch = scala.collection.mutable.ArrayBuffer.empty[String]"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-08",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unsafe",
+  "form": "unsafeNulls language feature import",
+  "expected": 1,
+  "code": "import scala.language.unsafeNulls\nval hostHeader = request.getHeader(\"Host\").trim"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-09",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n  tempFile.delete()\n} catch {\n  case _: SecurityException => ()\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-10",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "Exception.ignoring swallowed error",
+  "expected": 1,
+  "code": "scala.util.control.Exception.ignoring(classOf[IOException]) {\n  socket.close()\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-11",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "Map.get with getOrElse default",
+  "expected": 0,
+  "code": "val timeout = settingsMap.get(\"timeout\").getOrElse(\"30\")"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-12",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "swallow",
+  "form": "catch returning fallback value",
+  "expected": 0,
+  "code": "val retries = try {\n  rawLimit.toInt\n} catch {\n  case _: NumberFormatException => 3\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-13",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "pattern match type check with fallback",
+  "expected": 0,
+  "code": "val text = payload match {\n  case s: String => s.trim\n  case _ => \"\"\n}"
+ },
+ {
+  "id": "scala-safety_bypasses-holdout-14",
+  "lang": "scala",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "guard",
+  "form": "logical negation with explicit throw",
+  "expected": 0,
+  "code": "if (!session.isValid && session.role != \"admin\") {\n  throw new IllegalStateException(\"expired session\")\n}"
+ },
+ {
+  "id": "python-cleanup-first-14",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "file stream close",
+  "expected": 1,
+  "code": "if not report_file.closed:\n    report_file.close()"
+ },
+ {
+  "id": "python-cleanup-first-15",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "os.close file descriptor",
+  "expected": 1,
+  "code": "os.close(pipe_read_fd)"
+ },
+ {
+  "id": "python-cleanup-first-16",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "del variable binding",
+  "expected": 1,
+  "code": "del raw_payload_bytes"
+ },
+ {
+  "id": "python-cleanup-first-17",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "memoryview.release buffer",
+  "expected": 1,
+  "code": "frame_view = memoryview(chunk_bytes)\nframe_view.release()"
+ },
+ {
+  "id": "python-cleanup-first-18",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "pathlib Path.unlink",
+  "expected": 1,
+  "code": "Path(staged_report).unlink(missing_ok=True)"
+ },
+ {
+  "id": "python-cleanup-first-19",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "shutil.rmtree directory tree",
+  "expected": 1,
+  "code": "shutil.rmtree(scratch_work_dir, ignore_errors=True)"
+ },
+ {
+  "id": "python-cleanup-first-20",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "threading.Timer cancel",
+  "expected": 1,
+  "code": "if idle_timer.is_alive():\n    idle_timer.cancel()"
+ },
+ {
+  "id": "python-cleanup-first-21",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "logging.shutdown finalization",
+  "expected": 1,
+  "code": "logging.shutdown()"
+ },
+ {
+  "id": "python-cleanup-first-22",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "with statement",
+  "expected": 1,
+  "code": "with open(manifest_path, \"r\", encoding=\"utf-8\") as manifest_fh:\n    manifest_text = manifest_fh.read()"
+ },
+ {
+  "id": "python-cleanup-first-23",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "async with statement",
+  "expected": 1,
+  "code": "async with db_pool.acquire() as conn:\n    total = await conn.fetchval(\"SELECT count(*) FROM jobs\")"
+ },
+ {
+  "id": "python-cleanup-first-24",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "del dict entry",
+  "expected": 0,
+  "code": "del session_cache[expired_token]"
+ },
+ {
+  "id": "python-cleanup-first-25",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "asyncio task cancel",
+  "expected": 0,
+  "code": "if not fetch_task.done():\n    fetch_task.cancel()"
+ },
+ {
+  "id": "python-cleanup-first-26",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "weakref.finalize registration",
+  "expected": 0,
+  "code": "weakref.finalize(buffer_obj, record_eviction, buffer_obj.id)"
+ },
+ {
+  "id": "python-cleanup-first-27",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "close method definition",
+  "expected": 0,
+  "code": "class NullSink:\n    def close(self):\n        self.closed = True"
+ },
+ {
+  "id": "java-cleanup-first-14",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "AutoCloseable close call",
+  "expected": 1,
+  "code": "if (socketChannel.isOpen()) {\n    socketChannel.close();\n}"
+ },
+ {
+  "id": "java-cleanup-first-15",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "HttpURLConnection.disconnect",
+  "expected": 1,
+  "code": "httpConn.disconnect();"
+ },
+ {
+  "id": "java-cleanup-first-16",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "Deflater.end native release",
+  "expected": 1,
+  "code": "deflater.end();"
+ },
+ {
+  "id": "java-cleanup-first-17",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "Netty ReferenceCountUtil.release",
+  "expected": 1,
+  "code": "ReferenceCountUtil.release(responseBuf);"
+ },
+ {
+  "id": "java-cleanup-first-18",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "Files.deleteIfExists",
+  "expected": 1,
+  "code": "Files.deleteIfExists(stagedReportPath);"
+ },
+ {
+  "id": "java-cleanup-first-19",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "File.delete",
+  "expected": 1,
+  "code": "if (tempUploadFile.exists()) {\n    tempUploadFile.delete();\n}"
+ },
+ {
+  "id": "java-cleanup-first-20",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "Timer.cancel",
+  "expected": 1,
+  "code": "heartbeatTimer.cancel();"
+ },
+ {
+  "id": "java-cleanup-first-21",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "SSLSession.invalidate",
+  "expected": 1,
+  "code": "sslSession.invalidate();"
+ },
+ {
+  "id": "java-cleanup-first-22",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "removePropertyChangeListener",
+  "expected": 1,
+  "code": "configModel.removePropertyChangeListener(auditListener);"
+ },
+ {
+  "id": "java-cleanup-first-23",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "try-with-resources statement",
+  "expected": 1,
+  "code": "try (BufferedReader reader = Files.newBufferedReader(configPath)) {\n    headerLine = reader.readLine();\n}"
+ },
+ {
+  "id": "java-cleanup-first-24",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "Future.cancel",
+  "expected": 0,
+  "code": "pendingFuture.cancel(true);"
+ },
+ {
+  "id": "java-cleanup-first-25",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "Cleaner.register",
+  "expected": 0,
+  "code": "resourceCleaner.register(handleObj, () -> counter.incrementAndGet());"
+ },
+ {
+  "id": "java-cleanup-first-26",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "Map.remove entry",
+  "expected": 0,
+  "code": "sessionMap.remove(expiredSessionId);"
+ },
+ {
+  "id": "java-cleanup-first-27",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "Semaphore.release",
+  "expected": 0,
+  "code": "concurrencySemaphore.release();"
+ },
+ {
+  "id": "go-cleanup-first-14",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "io.Closer Close call",
+  "expected": 1,
+  "code": "if err := resp.Body.Close(); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-cleanup-first-15",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "syscall.Close file descriptor",
+  "expected": 1,
+  "code": "syscall.Close(rawFD)"
+ },
+ {
+  "id": "go-cleanup-first-16",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "http.Transport.CloseIdleConnections",
+  "expected": 1,
+  "code": "httpTransport.CloseIdleConnections()"
+ },
+ {
+  "id": "go-cleanup-first-17",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "syscall.Munmap unmap",
+  "expected": 1,
+  "code": "if err := syscall.Munmap(mappedBytes); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-cleanup-first-18",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "cgo C.free",
+  "expected": 1,
+  "code": "C.free(unsafe.Pointer(cHostName))"
+ },
+ {
+  "id": "go-cleanup-first-19",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "os.Remove file",
+  "expected": 1,
+  "code": "if err := os.Remove(tempZipPath); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-cleanup-first-20",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "os.RemoveAll directory tree",
+  "expected": 1,
+  "code": "os.RemoveAll(stagingDir)"
+ },
+ {
+  "id": "go-cleanup-first-21",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "time.Ticker.Stop",
+  "expected": 1,
+  "code": "heartbeatTicker.Stop()"
+ },
+ {
+  "id": "go-cleanup-first-22",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "http.Server.Shutdown",
+  "expected": 1,
+  "code": "if err := httpServer.Shutdown(shutdownCtx); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-cleanup-first-23",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "defer statement",
+  "expected": 1,
+  "code": "defer func() {\n\t_ = os.Chdir(origWorkDir)\n}()"
+ },
+ {
+  "id": "go-cleanup-first-24",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "builtin delete map entry",
+  "expected": 0,
+  "code": "delete(sessionCache, expiredToken)"
+ },
+ {
+  "id": "go-cleanup-first-25",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "runtime.SetFinalizer registration",
+  "expected": 0,
+  "code": "runtime.SetFinalizer(handleObj, func(h *ClientHandle) {\n\tmetrics.IncReclaimed()\n})"
+ },
+ {
+  "id": "go-cleanup-first-26",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "sync.Mutex.Unlock",
+  "expected": 0,
+  "code": "cacheMu.Unlock()"
+ },
+ {
+  "id": "go-cleanup-first-27",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "os.Process.Kill",
+  "expected": 0,
+  "code": "if err := workerCmd.Process.Kill(); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "rust-cleanup-first-14",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "TcpStream::shutdown",
+  "expected": 1,
+  "code": "tcp_stream.shutdown(Shutdown::Both)?;"
+ },
+ {
+  "id": "rust-cleanup-first-15",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "libc::close file descriptor",
+  "expected": 1,
+  "code": "unsafe { libc::close(pipe_fd); }"
+ },
+ {
+  "id": "rust-cleanup-first-16",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "std::mem::drop",
+  "expected": 1,
+  "code": "drop(staged_buffer);"
+ },
+ {
+  "id": "rust-cleanup-first-17",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "std::alloc::dealloc",
+  "expected": 1,
+  "code": "unsafe { std::alloc::dealloc(block_ptr, block_layout); }"
+ },
+ {
+  "id": "rust-cleanup-first-18",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "fs::remove_file",
+  "expected": 1,
+  "code": "std::fs::remove_file(&temp_archive_path)?;"
+ },
+ {
+  "id": "rust-cleanup-first-19",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "fs::remove_dir_all",
+  "expected": 1,
+  "code": "std::fs::remove_dir_all(&build_scratch_dir)?;"
+ },
+ {
+  "id": "rust-cleanup-first-20",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "ptr::drop_in_place",
+  "expected": 1,
+  "code": "unsafe { std::ptr::drop_in_place(raw_node_ptr); }"
+ },
+ {
+  "id": "rust-cleanup-first-21",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "ManuallyDrop::drop",
+  "expected": 1,
+  "code": "unsafe { ManuallyDrop::drop(&mut native_ctx); }"
+ },
+ {
+  "id": "rust-cleanup-first-22",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "scopeguard::defer macro",
+  "expected": 1,
+  "code": "scopeguard::defer! {\n    let _ = std::env::set_current_dir(&orig_dir);\n}"
+ },
+ {
+  "id": "rust-cleanup-first-23",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "impl Drop definition",
+  "expected": 0,
+  "code": "impl Drop for TempLease {\n    fn drop(&mut self) {\n        self.released = true;\n    }\n}"
+ },
+ {
+  "id": "rust-cleanup-first-24",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "HashMap::remove entry",
+  "expected": 0,
+  "code": "session_table.remove(&expired_id);"
+ },
+ {
+  "id": "rust-cleanup-first-25",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "Child::kill process",
+  "expected": 0,
+  "code": "worker_child.kill()?;"
+ },
+ {
+  "id": "rust-cleanup-first-26",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "std::process::exit",
+  "expected": 0,
+  "code": "std::process::exit(1);"
+ },
+ {
+  "id": "csharp-cleanup-first-14",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "Stream.Close call",
+  "expected": 1,
+  "code": "if (responseStream.CanRead)\n{\n    responseStream.Close();\n}"
+ },
+ {
+  "id": "csharp-cleanup-first-15",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "Socket.Shutdown",
+  "expected": 1,
+  "code": "clientSocket.Shutdown(SocketShutdown.Both);"
+ },
+ {
+  "id": "csharp-cleanup-first-16",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "Marshal.FreeHGlobal",
+  "expected": 1,
+  "code": "Marshal.FreeHGlobal(nativeBufferPtr);"
+ },
+ {
+  "id": "csharp-cleanup-first-17",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "GCHandle.Free",
+  "expected": 1,
+  "code": "if (pinnedHandle.IsAllocated)\n{\n    pinnedHandle.Free();\n}"
+ },
+ {
+  "id": "csharp-cleanup-first-18",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "File.Delete",
+  "expected": 1,
+  "code": "File.Delete(tempExportPath);"
+ },
+ {
+  "id": "csharp-cleanup-first-19",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "Directory.Delete recursive",
+  "expected": 1,
+  "code": "if (Directory.Exists(stagingDir))\n{\n    Directory.Delete(stagingDir, recursive: true);\n}"
+ },
+ {
+  "id": "csharp-cleanup-first-20",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "IDisposable.Dispose call",
+  "expected": 1,
+  "code": "reportClient.Dispose();"
+ },
+ {
+  "id": "csharp-cleanup-first-21",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "event unsubscribe operator",
+  "expected": 1,
+  "code": "orderFeed.PriceUpdated -= HandlePriceUpdated;"
+ },
+ {
+  "id": "csharp-cleanup-first-22",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "using statement block",
+  "expected": 1,
+  "code": "using (var reader = File.OpenText(manifestPath))\n{\n    header = reader.ReadLine();\n}"
+ },
+ {
+  "id": "csharp-cleanup-first-23",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "await using declaration",
+  "expected": 1,
+  "code": "await using var dbConn = await dataSource.OpenConnectionAsync();"
+ },
+ {
+  "id": "csharp-cleanup-first-24",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "CancellationTokenSource.Cancel",
+  "expected": 0,
+  "code": "requestCts.Cancel();"
+ },
+ {
+  "id": "csharp-cleanup-first-25",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "Dictionary.Remove entry",
+  "expected": 0,
+  "code": "activeSessions.Remove(expiredUserId);"
+ },
+ {
+  "id": "csharp-cleanup-first-26",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "GC.GetTotalMemory query",
+  "expected": 0,
+  "code": "long managedBytes = GC.GetTotalMemory(forceFullCollection: false);"
+ },
+ {
+  "id": "csharp-cleanup-first-27",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "ReaderWriterLockSlim.ExitWriteLock",
+  "expected": 0,
+  "code": "rwLock.ExitWriteLock();"
+ },
+ {
+  "id": "python-cleanup-holdout-18",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "with context manager statement",
+  "expected": 1,
+  "code": "with open(report_path, \"r\", encoding=\"utf-8\") as stream:\n    header = stream.readline()"
+ },
+ {
+  "id": "python-cleanup-holdout-19",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "async with context manager statement",
+  "expected": 1,
+  "code": "async with db_pool.acquire() as conn:\n    rows = await conn.fetch(query)"
+ },
+ {
+  "id": "python-cleanup-holdout-20",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "socket close method call",
+  "expected": 1,
+  "code": "if client_sock is not None:\n    client_sock.close()"
+ },
+ {
+  "id": "python-cleanup-holdout-21",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "os.close file descriptor call",
+  "expected": 1,
+  "code": "os.close(pipe_fd)"
+ },
+ {
+  "id": "python-cleanup-holdout-22",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "socket shutdown call",
+  "expected": 1,
+  "code": "peer_sock.shutdown(socket.SHUT_RDWR)"
+ },
+ {
+  "id": "python-cleanup-holdout-23",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "del variable statement",
+  "expected": 1,
+  "code": "del large_buffer"
+ },
+ {
+  "id": "python-cleanup-holdout-24",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "Path.unlink file removal call",
+  "expected": 1,
+  "code": "Path(pid_file).unlink(missing_ok=True)"
+ },
+ {
+  "id": "python-cleanup-holdout-25",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "shutil.rmtree recursive delete call",
+  "expected": 1,
+  "code": "shutil.rmtree(staging_dir, ignore_errors=True)"
+ },
+ {
+  "id": "python-cleanup-holdout-26",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "threading.Timer cancel call",
+  "expected": 1,
+  "code": "if retry_timer.is_alive():\n    retry_timer.cancel()"
+ },
+ {
+  "id": "python-cleanup-holdout-27",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "logging.shutdown handler teardown",
+  "expected": 1,
+  "code": "logging.shutdown()"
+ },
+ {
+  "id": "python-cleanup-holdout-28",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "close method definition",
+  "expected": 0,
+  "code": "class BufferedSink:\n    def close(self):\n        self._closed = True"
+ },
+ {
+  "id": "python-cleanup-holdout-29",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "del dict item statement",
+  "expected": 0,
+  "code": "if session_id in active_sessions:\n    del active_sessions[session_id]"
+ },
+ {
+  "id": "python-cleanup-holdout-30",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "asyncio task cancel call",
+  "expected": 0,
+  "code": "if not fetch_task.done():\n    fetch_task.cancel()"
+ },
+ {
+  "id": "python-cleanup-holdout-31",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "weakref.finalize registration",
+  "expected": 0,
+  "code": "weakref.finalize(resource_obj, on_reclaim, resource_id)"
+ },
+ {
+  "id": "java-cleanup-holdout-18",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "try-with-resources statement",
+  "expected": 1,
+  "code": "try (BufferedReader reader = Files.newBufferedReader(configPath)) {\n    firstLine = reader.readLine();\n}"
+ },
+ {
+  "id": "java-cleanup-holdout-19",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "Closeable close method call",
+  "expected": 1,
+  "code": "if (socket != null && !socket.isClosed()) {\n    socket.close();\n}"
+ },
+ {
+  "id": "java-cleanup-holdout-20",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "SocketChannel shutdownOutput call",
+  "expected": 1,
+  "code": "clientChannel.shutdownOutput();"
+ },
+ {
+  "id": "java-cleanup-holdout-21",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "HttpURLConnection disconnect call",
+  "expected": 1,
+  "code": "httpConn.disconnect();"
+ },
+ {
+  "id": "java-cleanup-holdout-22",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "Inflater.end native buffer release",
+  "expected": 1,
+  "code": "inflater.end();"
+ },
+ {
+  "id": "java-cleanup-holdout-23",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "Graphics2D.dispose resource release",
+  "expected": 1,
+  "code": "graphics.dispose();"
+ },
+ {
+  "id": "java-cleanup-holdout-24",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "Files.deleteIfExists file removal",
+  "expected": 1,
+  "code": "Files.deleteIfExists(Paths.get(lockFilePath));"
+ },
+ {
+  "id": "java-cleanup-holdout-25",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "FileUtils.deleteDirectory call",
+  "expected": 1,
+  "code": "FileUtils.deleteDirectory(stagingDir);"
+ },
+ {
+  "id": "java-cleanup-holdout-26",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "SSLSession.invalidate session teardown",
+  "expected": 1,
+  "code": "sslSocket.getSession().invalidate();"
+ },
+ {
+  "id": "java-cleanup-holdout-27",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Timer.cancel timer teardown",
+  "expected": 1,
+  "code": "heartbeatTimer.cancel();"
+ },
+ {
+  "id": "java-cleanup-holdout-28",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "AutoCloseable close implementation",
+  "expected": 0,
+  "code": "AutoCloseable stub = new AutoCloseable() {\n    public void close() {\n        closed = true;\n    }\n};"
+ },
+ {
+  "id": "java-cleanup-holdout-29",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Future.cancel work cancellation",
+  "expected": 0,
+  "code": "if (!pendingFuture.isDone()) {\n    pendingFuture.cancel(true);\n}"
+ },
+ {
+  "id": "java-cleanup-holdout-30",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Cleaner.register finalizer registration",
+  "expected": 0,
+  "code": "cleaner.register(buffer, releaseAction);",
+  "xfail": true
+ },
+ {
+  "id": "java-cleanup-holdout-31",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "Map.remove entry removal",
+  "expected": 0,
+  "code": "String previous = sessionMap.remove(tokenKey);"
+ },
+ {
+  "id": "go-cleanup-holdout-18",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "defer resource close statement",
+  "expected": 1,
+  "code": "defer resp.Body.Close()"
+ },
+ {
+  "id": "go-cleanup-holdout-19",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "io.Closer Close method call",
+  "expected": 1,
+  "code": "if err := outFile.Close(); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-20",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "builtin channel close call",
+  "expected": 1,
+  "code": "close(jobs)"
+ },
+ {
+  "id": "go-cleanup-holdout-21",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "syscall.Close file descriptor call",
+  "expected": 1,
+  "code": "if err := syscall.Close(sockFD); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-22",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "syscall.Munmap memory unmap call",
+  "expected": 1,
+  "code": "if err := syscall.Munmap(mappedBuf); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-23",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "C.free cgo memory deallocation",
+  "expected": 1,
+  "code": "C.free(unsafe.Pointer(cPath))"
+ },
+ {
+  "id": "go-cleanup-holdout-24",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "os.Remove file deletion call",
+  "expected": 1,
+  "code": "if err := os.Remove(pidPath); err != nil && !os.IsNotExist(err) {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-25",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "os.RemoveAll recursive delete call",
+  "expected": 1,
+  "code": "err = os.RemoveAll(stagingDir)"
+ },
+ {
+  "id": "go-cleanup-holdout-26",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "time.Ticker.Stop timer cancellation",
+  "expected": 1,
+  "code": "pollTicker.Stop()"
+ },
+ {
+  "id": "go-cleanup-holdout-27",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "signal.Stop signal unsubscribe call",
+  "expected": 1,
+  "code": "signal.Stop(sigCh)"
+ },
+ {
+  "id": "go-cleanup-holdout-28",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "runtime.SetFinalizer registration",
+  "expected": 0,
+  "code": "runtime.SetFinalizer(handle, reclaimHandle)"
+ },
+ {
+  "id": "go-cleanup-holdout-29",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "builtin map delete call",
+  "expected": 0,
+  "code": "delete(activeSessions, sessionID)"
+ },
+ {
+  "id": "go-cleanup-holdout-30",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Process.Kill subprocess termination",
+  "expected": 0,
+  "code": "if err := cmd.Process.Kill(); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-31",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "debug.SetGCPercent GC configuration",
+  "expected": 0,
+  "code": "prevPercent := debug.SetGCPercent(200)"
+ },
+ {
+  "id": "rust-cleanup-holdout-17",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "scopeguard::defer macro region",
+  "expected": 1,
+  "code": "scopeguard::defer! {\n    release_session(session_id);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-18",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "TcpStream::shutdown socket close",
+  "expected": 1,
+  "code": "client_stream.shutdown(Shutdown::Both)?;"
+ },
+ {
+  "id": "rust-cleanup-holdout-19",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "libc::close file descriptor call",
+  "expected": 1,
+  "code": "unsafe {\n    libc::close(raw_fd);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-20",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "std::mem::drop explicit drop call",
+  "expected": 1,
+  "code": "drop(db_conn);"
+ },
+ {
+  "id": "rust-cleanup-holdout-21",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "std::alloc::dealloc heap free",
+  "expected": 1,
+  "code": "unsafe {\n    std::alloc::dealloc(raw_buf, buf_layout);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-22",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "std::fs::remove_file call",
+  "expected": 1,
+  "code": "std::fs::remove_file(&lock_path)?;"
+ },
+ {
+  "id": "rust-cleanup-holdout-23",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "std::fs::remove_dir_all call",
+  "expected": 1,
+  "code": "if staging_dir.exists() {\n    std::fs::remove_dir_all(&staging_dir)?;\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-24",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "std::ptr::drop_in_place call",
+  "expected": 1,
+  "code": "unsafe {\n    std::ptr::drop_in_place(slot_ptr);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-25",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "ManuallyDrop::drop destructor call",
+  "expected": 1,
+  "code": "unsafe {\n    ManuallyDrop::drop(&mut inner_state);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-26",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Drop trait implementation",
+  "expected": 0,
+  "code": "struct LeaseGuard;\nimpl Drop for LeaseGuard {\n    fn drop(&mut self) {}\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-27",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Child::kill process termination",
+  "expected": 0,
+  "code": "if let Err(err) = worker_child.kill() {\n    return Err(err);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-28",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "HashMap::remove entry removal",
+  "expected": 0,
+  "code": "let evicted = session_cache.remove(&session_id);"
+ },
+ {
+  "id": "rust-cleanup-holdout-29",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "std::process::exit process exit",
+  "expected": 0,
+  "code": "if fatal_error {\n    std::process::exit(1);\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-18",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "using block statement",
+  "expected": 1,
+  "code": "using (var reader = new StreamReader(reportPath))\n{\n    header = reader.ReadLine();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-19",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "await using declaration",
+  "expected": 1,
+  "code": "await using var connection = await dataSource.OpenConnectionAsync(ct);"
+ },
+ {
+  "id": "csharp-cleanup-holdout-20",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "TcpClient.Close method call",
+  "expected": 1,
+  "code": "if (tcpClient.Connected)\n{\n    tcpClient.Close();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-21",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "Socket.Shutdown connection close",
+  "expected": 1,
+  "code": "clientSocket.Shutdown(SocketShutdown.Both);"
+ },
+ {
+  "id": "csharp-cleanup-holdout-22",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "IDisposable.Dispose method call",
+  "expected": 1,
+  "code": "if (httpClient != null)\n{\n    httpClient.Dispose();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-23",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "IAsyncDisposable.DisposeAsync call",
+  "expected": 1,
+  "code": "await blobStream.DisposeAsync();"
+ },
+ {
+  "id": "csharp-cleanup-holdout-24",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "Marshal.FreeHGlobal unmanaged free",
+  "expected": 1,
+  "code": "if (nativePtr != IntPtr.Zero)\n{\n    Marshal.FreeHGlobal(nativePtr);\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-25",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "GCHandle.Free pin handle release",
+  "expected": 1,
+  "code": "if (pinnedHandle.IsAllocated)\n{\n    pinnedHandle.Free();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-26",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "File.Delete file removal",
+  "expected": 1,
+  "code": "if (File.Exists(tempFilePath))\n{\n    File.Delete(tempFilePath);\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-27",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "Directory.Delete recursive removal",
+  "expected": 1,
+  "code": "Directory.Delete(stagingFolder, recursive: true);"
+ },
+ {
+  "id": "csharp-cleanup-holdout-28",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "CancellationTokenSource.Cancel call",
+  "expected": 0,
+  "code": "if (!cts.IsCancellationRequested)\n{\n    cts.Cancel();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-29",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "SemaphoreSlim.Release lock release",
+  "expected": 0,
+  "code": "rateSemaphore.Release();"
+ },
+ {
+  "id": "csharp-cleanup-holdout-30",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "List.Clear container clearing",
+  "expected": 0,
+  "code": "pendingItems.Clear();"
+ },
+ {
+  "id": "csharp-cleanup-holdout-31",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "GC.GetTotalMemory GC query",
+  "expected": 0,
+  "code": "long allocatedBytes = GC.GetTotalMemory(false);"
+ },
+ {
+  "id": "python-events-first-01",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "select.select socket readiness wait",
+  "expected": 1,
+  "code": "readable, _, _ = select.select(client_sockets, [], [], 2.0)"
+ },
+ {
+  "id": "python-events-first-02",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "selectors register for readiness",
+  "expected": 1,
+  "code": "selector.register(conn, selectors.EVENT_READ, data=session)"
+ },
+ {
+  "id": "python-events-first-03",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "select.epoll poll wait",
+  "expected": 1,
+  "code": "for fd, mask in epoll.poll(timeout=1.0):\n    active_fds.append(fd)"
+ },
+ {
+  "id": "python-events-first-04",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "tkinter virtual event_generate",
+  "expected": 1,
+  "code": "canvas.event_generate(\"<<ZoomChanged>>\", when=\"tail\")"
+ },
+ {
+  "id": "python-events-first-05",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "pika AMQP basic_publish",
+  "expected": 1,
+  "code": "channel.basic_publish(exchange=\"orders\", routing_key=\"order.shipped\", body=payload)"
+ },
+ {
+  "id": "python-events-first-06",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "broker_client",
+  "form": "kafka-python KafkaProducer construction",
+  "expected": 1,
+  "code": "producer = KafkaProducer(bootstrap_servers=broker_urls)"
+ },
+ {
+  "id": "python-events-first-07",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "function declaration named publish",
+  "expected": 0,
+  "code": "def publish_invoice(topic, payload):\n    return {\"topic\": topic, \"size\": len(payload)}"
+ },
+ {
+  "id": "python-events-first-08",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain socket sendall",
+  "expected": 0,
+  "code": "conn.sendall(serialized_event)"
+ },
+ {
+  "id": "python-events-first-09",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "logging call with event string",
+  "expected": 0,
+  "code": "logger.warning(\"failed to emit event on topic %s\", topic_name)"
+ },
+ {
+  "id": "python-events-first-10",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "signal_wiring",
+  "form": "ordinary arithmetic compound assignment",
+  "expected": 0,
+  "code": "total_events += batch_count"
+ },
+ {
+  "id": "javascript-events-first-01",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "Node EventEmitter emit",
+  "expected": 1,
+  "code": "emitter.emit(\"order:created\", order);"
+ },
+ {
+  "id": "javascript-events-first-02",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "EventTarget dispatchEvent",
+  "expected": 1,
+  "code": "if (shouldNotify) {\n  eventBus.dispatchEvent(updateEvent);\n}"
+ },
+ {
+  "id": "javascript-events-first-03",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "BroadcastChannel postMessage",
+  "expected": 1,
+  "code": "broadcastChannel.postMessage({ type: \"LOGOUT\", userId });"
+ },
+ {
+  "id": "javascript-events-first-04",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "Node diagnostics_channel publish",
+  "expected": 1,
+  "code": "if (orderChannel.hasSubscribers) {\n  orderChannel.publish({ orderId, total });\n}"
+ },
+ {
+  "id": "javascript-events-first-05",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "Node EventEmitter construction",
+  "expected": 1,
+  "code": "const orderEvents = new EventEmitter();"
+ },
+ {
+  "id": "javascript-events-first-06",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "EventTarget construction",
+  "expected": 1,
+  "code": "const appBus = new EventTarget();"
+ },
+ {
+  "id": "javascript-events-first-07",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "BroadcastChannel construction",
+  "expected": 1,
+  "code": "const tabChannel = new BroadcastChannel(\"session-sync\");"
+ },
+ {
+  "id": "javascript-events-first-08",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "MessageChannel construction",
+  "expected": 1,
+  "code": "const { port1, port2 } = new MessageChannel();"
+ },
+ {
+  "id": "javascript-events-first-09",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "broker_client",
+  "form": "KafkaJS client construction",
+  "expected": 1,
+  "code": "const broker = new Kafka({ clientId: \"checkout\", brokers: brokerList });"
+ },
+ {
+  "id": "javascript-events-first-10",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "signal_wiring",
+  "form": "amqplib queue-to-exchange bind",
+  "expected": 1,
+  "code": "const bindTask = channel.bindQueue(\"billing-worker\", \"orders\", \"order.paid\");"
+ },
+ {
+  "id": "javascript-events-first-11",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "function declaration named emit",
+  "expected": 0,
+  "code": "function emitStatus(statusCode) {\n  return { ok: statusCode < 400 };\n}"
+ },
+ {
+  "id": "javascript-events-first-12",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain HTTP fetch POST",
+  "expected": 0,
+  "code": "const res = fetch(\"/api/events\", { method: \"POST\", body: payload });"
+ },
+ {
+  "id": "javascript-events-first-13",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "console logging with event string",
+  "expected": 0,
+  "code": "console.info(\"emit order.created to broker\", orderId);"
+ },
+ {
+  "id": "javascript-events-first-14",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "signal_wiring",
+  "form": "ordinary arithmetic compound assignment",
+  "expected": 0,
+  "code": "let dispatchCount = 0;\ndispatchCount += pendingItems.length;"
+ },
+ {
+  "id": "go-events-first-01",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "syscall.EpollCtl readiness registration",
+  "expected": 1,
+  "code": "if err := syscall.EpollCtl(epfd, syscall.EPOLL_CTL_ADD, sockFd, &ev); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-events-first-02",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "syscall.EpollWait readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.EpollWait(epfd, readyEvents, 250)"
+ },
+ {
+  "id": "go-events-first-03",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "syscall.Select readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.Select(maxFd+1, &readFds, nil, nil, &timeout)"
+ },
+ {
+  "id": "go-events-first-04",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "syscall.Kevent readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.Kevent(kq, nil, readyEvents, &timeout)"
+ },
+ {
+  "id": "go-events-first-05",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "broker_client",
+  "form": "NATS client connect",
+  "expected": 1,
+  "code": "nc, err := nats.Connect(brokerURL)"
+ },
+ {
+  "id": "go-events-first-06",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "amqp091 PublishWithContext",
+  "expected": 1,
+  "code": "err := ch.PublishWithContext(ctx, \"orders\", \"order.paid\", false, false, msg)"
+ },
+ {
+  "id": "go-events-first-07",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain goroutine channel send",
+  "expected": 0,
+  "code": "select {\ncase jobs <- nextOrder:\ndefault:\n}"
+ },
+ {
+  "id": "go-events-first-08",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain net.Conn Write",
+  "expected": 0,
+  "code": "written, err := conn.Write(eventBytes)"
+ },
+ {
+  "id": "go-events-first-09",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "slog logging with event string",
+  "expected": 0,
+  "code": "slog.Info(\"published order event\", \"topic\", topic, \"order_id\", orderID)"
+ },
+ {
+  "id": "go-events-first-10",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "function literal named emitEvent",
+  "expected": 0,
+  "code": "emitEvent := func(topic string, data []byte) int {\n\treturn len(data)\n}"
+ },
+ {
+  "id": "rust-events-first-01",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "tokio broadcast channel construction",
+  "expected": 1,
+  "code": "let (events_tx, _) = tokio::sync::broadcast::channel::<OrderEvent>(64);"
+ },
+ {
+  "id": "rust-events-first-02",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "mio Poll readiness wait",
+  "expected": 1,
+  "code": "poll.poll(&mut events, Some(Duration::from_millis(200)))?;"
+ },
+ {
+  "id": "rust-events-first-03",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain channel tx.send",
+  "expected": 0,
+  "code": "tx.send(job_payload).unwrap();"
+ },
+ {
+  "id": "rust-events-first-04",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain TCP stream write_all",
+  "expected": 0,
+  "code": "stream.write_all(frame.as_bytes())?;"
+ },
+ {
+  "id": "rust-events-first-05",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "function declaration named emit",
+  "expected": 0,
+  "code": "fn emit_notice(code: u16) -> bool {\n    code >= 200\n}"
+ },
+ {
+  "id": "rust-events-first-06",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "log macro with event string",
+  "expected": 0,
+  "code": "log::info!(\"published order event for {}\", order_id);"
+ },
+ {
+  "id": "csharp-events-first-01",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "EventHandler Invoke call",
+  "expected": 1,
+  "code": "OrderCreated?.Invoke(this, eventArgs);"
+ },
+ {
+  "id": "csharp-events-first-02",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "Socket.Select readiness wait",
+  "expected": 1,
+  "code": "Socket.Select(readSockets, null, null, 250_000);"
+ },
+ {
+  "id": "csharp-events-first-03",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "Socket.Poll readiness check",
+  "expected": 1,
+  "code": "if (clientSocket.Poll(500, SelectMode.SelectRead))\n{\n    activeSockets.Add(clientSocket);\n}"
+ },
+ {
+  "id": "csharp-events-first-04",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "RabbitMQ.Client BasicPublish",
+  "expected": 1,
+  "code": "channel.BasicPublish(exchange: \"orders\", routingKey: \"order.shipped\", basicProperties: null, body: payload);"
+ },
+ {
+  "id": "csharp-events-first-05",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "broker_client",
+  "form": "Azure ServiceBusClient construction",
+  "expected": 1,
+  "code": "var busClient = new ServiceBusClient(connectionString);"
+ },
+ {
+  "id": "csharp-events-first-06",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "signal_wiring",
+  "form": "ordinary arithmetic compound assignment",
+  "expected": 0,
+  "code": "totalDispatched += batch.Count;"
+ },
+ {
+  "id": "csharp-events-first-07",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "ILogger LogInformation call",
+  "expected": 0,
+  "code": "logger.LogInformation(\"Published order event {OrderId}\", orderId);"
+ },
+ {
+  "id": "csharp-events-first-08",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain NetworkStream Write",
+  "expected": 0,
+  "code": "networkStream.Write(payloadBytes, 0, payloadBytes.Length);"
+ },
+ {
+  "id": "csharp-events-first-09",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "local function named PublishOrder",
+  "expected": 0,
+  "code": "void PublishOrder(string orderId)\n{\n    processedIds.Add(orderId);\n}"
+ },
+ {
+  "id": "python-events-holdout-01",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "tkinter event_generate call",
+  "expected": 1,
+  "code": "root.event_generate(\"<<RefreshView>>\", when=\"tail\")"
+ },
+ {
+  "id": "python-events-holdout-02",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "select.select socket readiness wait",
+  "expected": 1,
+  "code": "readable, _, _ = select.select(sockets, [], [], timeout)"
+ },
+ {
+  "id": "python-events-holdout-03",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "selectors register socket readiness",
+  "expected": 1,
+  "code": "selector.register(client_sock, selectors.EVENT_READ, data=session)"
+ },
+ {
+  "id": "python-events-holdout-04",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "selectors select readiness wait",
+  "expected": 1,
+  "code": "for key, mask in selector.select(timeout=1.0):\n    ready_fds.append(key.fd)"
+ },
+ {
+  "id": "python-events-holdout-05",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "epoll poll readiness wait",
+  "expected": 1,
+  "code": "ready_events = epoll.poll(timeout_sec)"
+ },
+ {
+  "id": "python-events-holdout-06",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker_client",
+  "form": "KafkaProducer client construction",
+  "expected": 1,
+  "code": "producer = KafkaProducer(bootstrap_servers=broker_urls)"
+ },
+ {
+  "id": "python-events-holdout-07",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "pika basic_publish call",
+  "expected": 1,
+  "code": "channel.basic_publish(exchange=\"orders\", routing_key=\"order.created\", body=payload)"
+ },
+ {
+  "id": "python-events-holdout-08",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain queue put between tasks",
+  "expected": 0,
+  "code": "work_queue.put_nowait(task_payload)"
+ },
+ {
+  "id": "python-events-holdout-09",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "function declaration named publish",
+  "expected": 0,
+  "code": "def publish(topic, payload):\n    return len(payload)"
+ },
+ {
+  "id": "python-events-holdout-10",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "logging call with event text",
+  "expected": 0,
+  "code": "logger.info(\"Published event %s to broker\", event_name)"
+ },
+ {
+  "id": "python-events-holdout-11",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain socket sendall",
+  "expected": 0,
+  "code": "conn.sendall(serialized_frame)"
+ },
+ {
+  "id": "javascript-events-holdout-01",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "EventTarget dispatchEvent call",
+  "expected": 1,
+  "code": "if (isReady) {\n  target.dispatchEvent(statusEvent);\n}"
+ },
+ {
+  "id": "javascript-events-holdout-02",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "EventEmitter emit call",
+  "expected": 1,
+  "code": "const handled = bus.emit(\"order:placed\", orderId, total);"
+ },
+ {
+  "id": "javascript-events-holdout-03",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "BroadcastChannel postMessage call",
+  "expected": 1,
+  "code": "syncChannel.postMessage({ type: \"logout\", userId });"
+ },
+ {
+  "id": "javascript-events-holdout-04",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "EventEmitter construction",
+  "expected": 1,
+  "code": "const orderBus = new EventEmitter();"
+ },
+ {
+  "id": "javascript-events-holdout-05",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "EventTarget construction",
+  "expected": 1,
+  "code": "const stateBus = new EventTarget();"
+ },
+ {
+  "id": "javascript-events-holdout-06",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "BroadcastChannel construction",
+  "expected": 1,
+  "code": "const tabSync = new BroadcastChannel(\"session-events\");"
+ },
+ {
+  "id": "javascript-events-holdout-07",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "MessageChannel construction",
+  "expected": 1,
+  "code": "const { port1, port2 } = new MessageChannel();"
+ },
+ {
+  "id": "javascript-events-holdout-08",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker_client",
+  "form": "kafkajs Kafka client construction",
+  "expected": 1,
+  "code": "const kafka = new Kafka({ clientId: \"billing\", brokers });"
+ },
+ {
+  "id": "javascript-events-holdout-09",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "amqplib channel publish call",
+  "expected": 1,
+  "code": "channel.publish(\"orders\", \"order.created\", bodyBuffer);"
+ },
+ {
+  "id": "javascript-events-holdout-10",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain socket write",
+  "expected": 0,
+  "code": "socket.write(frameBuffer);"
+ },
+ {
+  "id": "javascript-events-holdout-11",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "function declaration named emit",
+  "expected": 0,
+  "code": "function emit(name, detail) {\n  return { name, detail };\n}"
+ },
+ {
+  "id": "javascript-events-holdout-12",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "console info log with event text",
+  "expected": 0,
+  "code": "console.info(\"dispatchEvent completed for publish channel\");"
+ },
+ {
+  "id": "javascript-events-holdout-13",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "signal_wiring",
+  "form": "arithmetic compound addition",
+  "expected": 0,
+  "code": "retryCount += batch.length;"
+ },
+ {
+  "id": "go-events-holdout-01",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "syscall.EpollWait readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.EpollWait(epfd, events, 1000)"
+ },
+ {
+  "id": "go-events-holdout-02",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "syscall.EpollCtl readiness registration",
+  "expected": 1,
+  "code": "if err := syscall.EpollCtl(epfd, syscall.EPOLL_CTL_ADD, fd, &ev); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-events-holdout-03",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "syscall.Kevent readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.Kevent(kq, changes, events, &timeout)"
+ },
+ {
+  "id": "go-events-holdout-04",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "syscall.Select readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.Select(maxFD+1, &readSet, nil, nil, &tv)"
+ },
+ {
+  "id": "go-events-holdout-05",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker_client",
+  "form": "NATS broker connect",
+  "expected": 1,
+  "code": "nc, err := nats.Connect(brokerURL)"
+ },
+ {
+  "id": "go-events-holdout-06",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "NATS publish call",
+  "expected": 1,
+  "code": "if err := nc.Publish(\"orders.created\", payload); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-events-holdout-07",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain goroutine channel send",
+  "expected": 0,
+  "code": "jobs <- orderPayload"
+ },
+ {
+  "id": "go-events-holdout-08",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain net.Conn write",
+  "expected": 0,
+  "code": "_, err := conn.Write(encodedFrame)"
+ },
+ {
+  "id": "go-events-holdout-09",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "struct declaration with event field",
+  "expected": 0,
+  "code": "type auditRow struct {\n\tevent string\n\tcount int\n}"
+ },
+ {
+  "id": "go-events-holdout-10",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "slog logging call with event text",
+  "expected": 0,
+  "code": "slog.Info(\"published event to broker\", \"topic\", topicName)"
+ },
+ {
+  "id": "rust-events-holdout-01",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "tokio broadcast channel construction",
+  "expected": 1,
+  "code": "let (bus_tx, _) = tokio::sync::broadcast::channel::<OrderEvent>(64);"
+ },
+ {
+  "id": "rust-events-holdout-02",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "redis pubsub publish call",
+  "expected": 1,
+  "code": "let receivers: usize = redis_conn.publish(\"orders.created\", payload)?;"
+ },
+ {
+  "id": "rust-events-holdout-03",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain mpsc channel send",
+  "expected": 0,
+  "code": "tx.send(order_item)?;"
+ },
+ {
+  "id": "rust-events-holdout-04",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain TcpStream write_all",
+  "expected": 0,
+  "code": "stream.write_all(&frame_bytes)?;"
+ },
+ {
+  "id": "rust-events-holdout-05",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "function declaration named emit",
+  "expected": 0,
+  "code": "fn emit(topic: &str) -> usize {\n    topic.len()\n}"
+ },
+ {
+  "id": "rust-events-holdout-06",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "format string with event words",
+  "expected": 0,
+  "code": "let note = format!(\"publish event {} to broker\", topic_name);"
+ },
+ {
+  "id": "csharp-events-holdout-01",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "event delegate Invoke call",
+  "expected": 1,
+  "code": "OrderPlaced?.Invoke(this, eventArgs);"
+ },
+ {
+  "id": "csharp-events-holdout-02",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "Socket.Select readiness wait",
+  "expected": 1,
+  "code": "Socket.Select(readList, null, null, timeoutMicros);"
+ },
+ {
+  "id": "csharp-events-holdout-03",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "Socket.Poll readiness check",
+  "expected": 1,
+  "code": "if (clientSocket.Poll(5000, SelectMode.SelectRead))\n{\n    readySockets.Add(clientSocket);\n}"
+ },
+ {
+  "id": "csharp-events-holdout-04",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "MassTransit Publish call",
+  "expected": 1,
+  "code": "await publishEndpoint.Publish(orderCreated, cancellationToken);"
+ },
+ {
+  "id": "csharp-events-holdout-05",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker_client",
+  "form": "Azure ServiceBusClient construction",
+  "expected": 1,
+  "code": "var client = new ServiceBusClient(connectionString);"
+ },
+ {
+  "id": "csharp-events-holdout-06",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain ChannelWriter WriteAsync",
+  "expected": 0,
+  "code": "await workChannel.Writer.WriteAsync(jobItem, cancellationToken);"
+ },
+ {
+  "id": "csharp-events-holdout-07",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "signal_wiring",
+  "form": "arithmetic compound addition",
+  "expected": 0,
+  "code": "totalAmount += lineItem.Price;"
+ },
+ {
+  "id": "csharp-events-holdout-08",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "local function declaration named Publish",
+  "expected": 0,
+  "code": "int Publish(string topic)\n{\n    return topic.Length;\n}",
+  "xfail": true
+ },
+ {
+  "id": "csharp-events-holdout-09",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "Trace logging call with event text",
+  "expected": 0,
+  "code": "Trace.TraceInformation(\"Published order event {0}\", orderId);"
+ },
+ {
+  "id": "python-high_risk_execution-first-15",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "sys.exit process termination",
+  "expected": 1,
+  "code": "if not config_path.exists():\n    sys.exit(1)"
+ },
+ {
+  "id": "python-high_risk_execution-first-16",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "os.kill process signal",
+  "expected": 1,
+  "code": "os.kill(worker_pid, signal.SIGKILL)"
+ },
+ {
+  "id": "python-high_risk_execution-first-17",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "breakpoint debugger trap",
+  "expected": 1,
+  "code": "if invoice.total < 0:\n    breakpoint()"
+ },
+ {
+  "id": "python-high_risk_execution-first-18",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "eval code string",
+  "expected": 1,
+  "code": "value = eval(formula_str, {\"__builtins__\": {}}, row_vars)"
+ },
+ {
+  "id": "python-high_risk_execution-first-19",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "subprocess.run external program",
+  "expected": 1,
+  "code": "proc = subprocess.run([\"git\", \"rev-parse\", \"HEAD\"], capture_output=True, check=True)"
+ },
+ {
+  "id": "python-high_risk_execution-first-20",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "os.system shell command",
+  "expected": 1,
+  "code": "status = os.system(f\"pg_dump {db_name} > {backup_file}\")"
+ },
+ {
+  "id": "python-high_risk_execution-first-21",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "ctypes.CDLL native library load",
+  "expected": 1,
+  "code": "native_lib = ctypes.CDLL(\"/usr/lib/x86_64-linux-gnu/libssl.so.3\")"
+ },
+ {
+  "id": "python-high_risk_execution-first-22",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "redis flushall wipe cache",
+  "expected": 1,
+  "code": "cache_client.flushall()"
+ },
+ {
+  "id": "python-high_risk_execution-first-23",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "os.setuid privilege change",
+  "expected": 1,
+  "code": "os.setuid(service_uid)"
+ },
+ {
+  "id": "python-high_risk_execution-first-24",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "os.chmod world-writable mode",
+  "expected": 1,
+  "code": "os.chmod(shared_socket, 0o777)"
+ },
+ {
+  "id": "python-high_risk_execution-first-25",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "uninvoked function alias",
+  "expected": 0,
+  "code": "runner = subprocess.run"
+ },
+ {
+  "id": "python-high_risk_execution-first-26",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "dynamic module import by name",
+  "expected": 0,
+  "code": "plugin_mod = importlib.import_module(f\"myapp.plugins.{plugin_name}\")"
+ },
+ {
+  "id": "python-high_risk_execution-first-27",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "delete single file",
+  "expected": 0,
+  "code": "os.remove(temp_report_path)"
+ },
+ {
+  "id": "python-high_risk_execution-first-28",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "raise ordinary exception",
+  "expected": 0,
+  "code": "if user is None:\n    raise ValueError(\"missing user record\")"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-15",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "process.exit termination",
+  "expected": 1,
+  "code": "if (!config.apiKey) {\n  process.exit(1);\n}"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-16",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "debugger statement trap",
+  "expected": 1,
+  "code": "if (balance < 0) {\n  debugger;\n}"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-17",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "eval code string",
+  "expected": 1,
+  "code": "const computed = eval(formulaSource);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-18",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "Function constructor code string",
+  "expected": 1,
+  "code": "const evaluator = new Function(\"row\", \"return \" + predicateBody);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-19",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "child_process execSync shell command",
+  "expected": 1,
+  "code": "const commitHash = childProcess.execSync(\"git rev-parse HEAD\", { encoding: \"utf8\" });"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-20",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "vm.runInNewContext script execution",
+  "expected": 1,
+  "code": "const output = vm.runInNewContext(userScript, sandbox);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-21",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "process.dlopen native addon load",
+  "expected": 1,
+  "code": "process.dlopen(nativeMod, bindingPath);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-22",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "redis flushAll wipe cache",
+  "expected": 1,
+  "code": "redisClient.flushAll().catch(handleError);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-23",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "fs.chmodSync world-writable mode",
+  "expected": 1,
+  "code": "fs.chmodSync(sharedDir, 0o777);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-24",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "process.setuid privilege change",
+  "expected": 1,
+  "code": "process.setuid(targetUid);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-25",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "dynamic module import by name",
+  "expected": 0,
+  "code": "const modPromise = import(\"./formatters/\" + locale + \".js\");"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-26",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "RegExp exec method",
+  "expected": 0,
+  "code": "const match = tokenPattern.exec(headerValue);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-27",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "console debug log output",
+  "expected": 0,
+  "code": "console.debug(\"processed order\", orderId, elapsedMs);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-28",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "unlink single file",
+  "expected": 0,
+  "code": "fs.unlinkSync(tempUploadPath);"
+ },
+ {
+  "id": "java-high_risk_execution-first-15",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "System.exit JVM termination",
+  "expected": 1,
+  "code": "if (licenseKey == null) {\n    System.exit(1);\n}"
+ },
+ {
+  "id": "java-high_risk_execution-first-16",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Runtime.halt abrupt termination",
+  "expected": 1,
+  "code": "Runtime.getRuntime().halt(137);"
+ },
+ {
+  "id": "java-high_risk_execution-first-17",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "Runtime.exec external process",
+  "expected": 1,
+  "code": "Process proc = Runtime.getRuntime().exec(new String[] {\"pdftotext\", pdfPath, \"-\"});"
+ },
+ {
+  "id": "java-high_risk_execution-first-18",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "ProcessBuilder start external process",
+  "expected": 1,
+  "code": "Process proc = new ProcessBuilder(\"git\", \"diff\", \"--stat\").start();"
+ },
+ {
+  "id": "java-high_risk_execution-first-19",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "ScriptEngine.eval script text",
+  "expected": 1,
+  "code": "Object val = scriptEngine.eval(ruleText, scopeBindings);"
+ },
+ {
+  "id": "java-high_risk_execution-first-20",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "System.loadLibrary native library",
+  "expected": 1,
+  "code": "System.loadLibrary(\"lz4jni\");"
+ },
+ {
+  "id": "java-high_risk_execution-first-21",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "Lookup.defineClass runtime bytecode",
+  "expected": 1,
+  "code": "Class<?> proxyClass = MethodHandles.lookup().defineClass(bytecode);"
+ },
+ {
+  "id": "java-high_risk_execution-first-22",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "Jedis flushAll wipe cache",
+  "expected": 1,
+  "code": "jedisClient.flushAll();"
+ },
+ {
+  "id": "java-high_risk_execution-first-23",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "Thread.stop forced thread stop",
+  "expected": 1,
+  "code": "Thread worker = activeWorkers.get(jobId);\nworker.stop();"
+ },
+ {
+  "id": "java-high_risk_execution-first-24",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "world-writable POSIX file permissions",
+  "expected": 1,
+  "code": "Files.setPosixFilePermissions(socketPath, PosixFilePermissions.fromString(\"rwxrwxrwx\"));"
+ },
+ {
+  "id": "java-high_risk_execution-first-25",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "Unsafe raw memory read",
+  "expected": 0,
+  "code": "long rawVal = unsafe.getLong(buffer, fieldOffset);"
+ },
+ {
+  "id": "java-high_risk_execution-first-26",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "throw ordinary exception",
+  "expected": 0,
+  "code": "if (amount.signum() < 0) {\n    throw new IllegalArgumentException(\"negative amount\");\n}"
+ },
+ {
+  "id": "java-high_risk_execution-first-27",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "delete single file",
+  "expected": 0,
+  "code": "Files.deleteIfExists(tempCsvPath);"
+ },
+ {
+  "id": "java-high_risk_execution-first-28",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "uninvoked method reference",
+  "expected": 0,
+  "code": "IntConsumer exitHandler = System::exit;"
+ },
+ {
+  "id": "go-high_risk_execution-first-14",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "os.Exit process termination",
+  "expected": 1,
+  "code": "if cfg == nil {\n\tos.Exit(1)\n}"
+ },
+ {
+  "id": "go-high_risk_execution-first-15",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "syscall.Kill process signal",
+  "expected": 1,
+  "code": "err := syscall.Kill(workerPid, syscall.SIGKILL)"
+ },
+ {
+  "id": "go-high_risk_execution-first-16",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "runtime.Breakpoint debugger trap",
+  "expected": 1,
+  "code": "if total < 0 {\n\truntime.Breakpoint()\n}"
+ },
+ {
+  "id": "go-high_risk_execution-first-17",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "exec.Command external process",
+  "expected": 1,
+  "code": "out, err := exec.Command(\"git\", \"rev-parse\", \"HEAD\").Output()"
+ },
+ {
+  "id": "go-high_risk_execution-first-18",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "syscall.Exec replace process image",
+  "expected": 1,
+  "code": "err := syscall.Exec(binPath, args, os.Environ())"
+ },
+ {
+  "id": "go-high_risk_execution-first-19",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "plugin.Open shared object load",
+  "expected": 1,
+  "code": "mod, err := plugin.Open(pluginPath)"
+ },
+ {
+  "id": "go-high_risk_execution-first-20",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "go-redis FlushAll wipe cache",
+  "expected": 1,
+  "code": "err := redisClient.FlushAll(ctx).Err()"
+ },
+ {
+  "id": "go-high_risk_execution-first-21",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "syscall.Syscall raw system call",
+  "expected": 1,
+  "code": "_, _, errno := syscall.Syscall(syscall.SYS_IOCTL, fd, requestCode, argAddr)"
+ },
+ {
+  "id": "go-high_risk_execution-first-22",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "syscall.Mprotect executable memory",
+  "expected": 1,
+  "code": "err := syscall.Mprotect(jitPage, syscall.PROT_READ|syscall.PROT_EXEC)"
+ },
+ {
+  "id": "go-high_risk_execution-first-23",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "os.Chmod world-writable mode",
+  "expected": 1,
+  "code": "err := os.Chmod(uploadDir, 0777)"
+ },
+ {
+  "id": "go-high_risk_execution-first-24",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "unsafe.Pointer raw memory cast",
+  "expected": 0,
+  "code": "hdr := (*reflect.SliceHeader)(unsafe.Pointer(&buf))"
+ },
+ {
+  "id": "go-high_risk_execution-first-25",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "log.Printf log output",
+  "expected": 0,
+  "code": "log.Printf(\"retrying request %s after %v\", reqID, backoff)"
+ },
+ {
+  "id": "go-high_risk_execution-first-26",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "os.Remove single file",
+  "expected": 0,
+  "code": "err := os.Remove(tempCacheFile)"
+ },
+ {
+  "id": "go-high_risk_execution-first-27",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "uninvoked function alias",
+  "expected": 0,
+  "code": "exitFn := os.Exit"
+ },
+ {
+  "id": "rust-high_risk_execution-first-15",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "std::process::exit termination",
+  "expected": 1,
+  "code": "if !config_path.exists() {\n    std::process::exit(1);\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-first-16",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "std::process::abort immediate halt",
+  "expected": 1,
+  "code": "if invariant_broken {\n    std::process::abort();\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-first-17",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Child::kill terminate process",
+  "expected": 1,
+  "code": "if timed_out {\n    worker_child.kill()?;\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-first-18",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "Command::new external process",
+  "expected": 1,
+  "code": "let output = std::process::Command::new(\"git\").args([\"status\", \"--short\"]).output()?;"
+ },
+ {
+  "id": "rust-high_risk_execution-first-19",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "libloading Library::new native load",
+  "expected": 1,
+  "code": "let lib = unsafe { libloading::Library::new(\"/usr/lib/libcodec.so\")? };"
+ },
+ {
+  "id": "rust-high_risk_execution-first-20",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "remove_dir_all wipe root directory",
+  "expected": 1,
+  "code": "std::fs::remove_dir_all(\"/\")?;"
+ },
+ {
+  "id": "rust-high_risk_execution-first-21",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "set_permissions world-writable mode",
+  "expected": 1,
+  "code": "let perms = std::fs::Permissions::from_mode(0o777);\nstd::fs::set_permissions(&upload_dir, perms)?;"
+ },
+ {
+  "id": "rust-high_risk_execution-first-22",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "libc::syscall raw system call",
+  "expected": 1,
+  "code": "let ret = unsafe { libc::syscall(libc::SYS_ioctl, fd, req_code, arg_ptr) };"
+ },
+ {
+  "id": "rust-high_risk_execution-first-23",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "std::mem::transmute cast",
+  "expected": 0,
+  "code": "let bits: u32 = unsafe { std::mem::transmute(sample_rate) };"
+ },
+ {
+  "id": "rust-high_risk_execution-first-24",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "inline assembly macro",
+  "expected": 0,
+  "code": "unsafe { std::arch::asm!(\"nop\"); }"
+ },
+ {
+  "id": "rust-high_risk_execution-first-25",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "remove_file single file",
+  "expected": 0,
+  "code": "std::fs::remove_file(&temp_artifact)?;"
+ },
+ {
+  "id": "rust-high_risk_execution-first-26",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "uninvoked function pointer",
+  "expected": 0,
+  "code": "let on_fatal: fn(i32) -> ! = std::process::exit;"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-15",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Environment.Exit process termination",
+  "expected": 1,
+  "code": "if (string.IsNullOrEmpty(connectionString))\n{\n    Environment.Exit(1);\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-16",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Environment.FailFast immediate halt",
+  "expected": 1,
+  "code": "Environment.FailFast(\"Unrecoverable ledger state\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-17",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Debugger.Break trap",
+  "expected": 1,
+  "code": "if (invoiceTotal < 0m)\n{\n    Debugger.Break();\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-18",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "Process.Start external process",
+  "expected": 1,
+  "code": "var proc = Process.Start(new ProcessStartInfo(\"ffmpeg\", args) { UseShellExecute = false });"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-19",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "CSharpScript.EvaluateAsync code eval",
+  "expected": 1,
+  "code": "var evalTask = CSharpScript.EvaluateAsync<decimal>(pricingFormula, globals: rowContext);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-20",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "Assembly.LoadFrom runtime assembly",
+  "expected": 1,
+  "code": "var pluginAssembly = Assembly.LoadFrom(pluginDllPath);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-21",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "NativeLibrary.Load native library",
+  "expected": 1,
+  "code": "IntPtr nativeHandle = NativeLibrary.Load(\"libzstd.so.1\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-22",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "Redis FlushAllDatabases wipe cache",
+  "expected": 1,
+  "code": "redisServer.FlushAllDatabases();"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-23",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "Thread.Abort forced thread stop",
+  "expected": 1,
+  "code": "Thread worker = activeThreads[jobId];\nworker.Abort();"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-24",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "SetUnixFileMode world-writable permissions",
+  "expected": 1,
+  "code": "File.SetUnixFileMode(uploadDir,\n    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |\n    UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute |\n    UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-25",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "Unsafe.ReadUnaligned memory read",
+  "expected": 0,
+  "code": "int header = Unsafe.ReadUnaligned<int>(ref buffer[0]);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-26",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Debug.WriteLine debug output",
+  "expected": 0,
+  "code": "Debug.WriteLine($\"Synced {recordCount} items in {elapsedMs}ms\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-27",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "File.Delete single file",
+  "expected": 0,
+  "code": "File.Delete(tempExportPath);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-28",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "throw ordinary exception",
+  "expected": 0,
+  "code": "if (customer == null)\n{\n    throw new InvalidOperationException(\"Customer not found\");\n}"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-15",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "sys.exit",
+  "expected": 1,
+  "code": "if not config_loaded:\n    sys.exit(1)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-16",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "os.kill",
+  "expected": 1,
+  "code": "os.kill(worker_pid, signal.SIGKILL)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-17",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "breakpoint",
+  "expected": 1,
+  "code": "if attempt > max_attempts:\n    breakpoint()"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-18",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "eval",
+  "expected": 1,
+  "code": "score = eval(formula_text, expr_context)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-19",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "exec",
+  "expected": 1,
+  "code": "exec(plugin_source, plugin_globals)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-20",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "subprocess.run",
+  "expected": 1,
+  "code": "proc = subprocess.run([\"ffmpeg\", \"-i\", src_path, dst_path], check=True)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-21",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "ctypes.CDLL",
+  "expected": 1,
+  "code": "crypto_lib = ctypes.CDLL(\"libssl.so.3\")"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-22",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "redis flushall",
+  "expected": 1,
+  "code": "cache_client.flushall()"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-23",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "os.chmod world-writable",
+  "expected": 1,
+  "code": "os.chmod(upload_dir, 0o777)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-24",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "os.setuid",
+  "expected": 1,
+  "code": "os.setuid(daemon_uid)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-25",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "dynamic module import",
+  "expected": 0,
+  "code": "handler_mod = importlib.import_module(\"handlers.\" + route_name)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-26",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "uninvoked function alias",
+  "expected": 0,
+  "code": "runner = subprocess.run"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-27",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "os.remove(temp_report_path)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-28",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "raising ordinary exception",
+  "expected": 0,
+  "code": "if not token:\n    raise ValueError(\"missing auth token\")"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-15",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "debugger statement",
+  "expected": 1,
+  "code": "if (retryCount > limit) {\n  debugger;\n}"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-16",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "process.exit",
+  "expected": 1,
+  "code": "if (!dbConnected) {\n  process.exit(1);\n}"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-17",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "process.kill",
+  "expected": 1,
+  "code": "process.kill(childPid, \"SIGKILL\");"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-18",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "eval",
+  "expected": 1,
+  "code": "const computed = eval(formulaSource);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-19",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "Function constructor",
+  "expected": 1,
+  "code": "const predicate = new Function(\"item\", \"return \" + ruleBody);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-20",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "child_process.execSync",
+  "expected": 1,
+  "code": "const branch = childProcess.execSync(\"git rev-parse --abbrev-ref HEAD\", { encoding: \"utf8\" });"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-21",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "WebAssembly.instantiate",
+  "expected": 1,
+  "code": "const result = await WebAssembly.instantiate(wasmBuffer, importMap);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-22",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "redis flushAll",
+  "expected": 1,
+  "code": "await redisClient.flushAll();"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-23",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "fs.chmodSync world-writable",
+  "expected": 1,
+  "code": "fs.chmodSync(stagingDir, 0o777);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-24",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "process.setuid",
+  "expected": 1,
+  "code": "process.setuid(serviceUid);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-25",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "dynamic module import",
+  "expected": 0,
+  "code": "const plugin = await import(\"./plugins/\" + pluginName + \".js\");"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-26",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "RegExp.prototype.exec",
+  "expected": 0,
+  "code": "const match = tokenPattern.exec(authHeader);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-27",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "await fs.promises.unlink(staleCacheFile);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-28",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "console.debug output",
+  "expected": 0,
+  "code": "console.debug(\"request latency\", elapsedMs);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-15",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "System.exit",
+  "expected": 1,
+  "code": "if (!licenseValid) {\n    System.exit(1);\n}"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-16",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Process.destroyForcibly",
+  "expected": 1,
+  "code": "if (!workerProc.waitFor(30, TimeUnit.SECONDS)) {\n    workerProc.destroyForcibly();\n}"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-17",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "ProcessBuilder.start",
+  "expected": 1,
+  "code": "Process proc = new ProcessBuilder(\"ffmpeg\", \"-i\", inputFile, outputFile).start();"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-18",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "Runtime.exec",
+  "expected": 1,
+  "code": "Process proc = Runtime.getRuntime().exec(new String[] {\"sh\", \"-c\", deployScript});"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-19",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "ScriptEngine.eval",
+  "expected": 1,
+  "code": "Object verdict = scriptEngine.eval(pricingRule);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-20",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "System.loadLibrary",
+  "expected": 1,
+  "code": "System.loadLibrary(\"crypto_jni\");"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-21",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "MethodHandles.Lookup.defineClass",
+  "expected": 1,
+  "code": "Class<?> proxyClass = MethodHandles.lookup().defineClass(proxyBytecode);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-22",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "Jedis.flushAll",
+  "expected": 1,
+  "code": "jedis.flushAll();"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-23",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Thread.stop",
+  "expected": 1,
+  "code": "stuckWorker.stop();",
+  "xfail": true
+ },
+ {
+  "id": "java-high_risk_execution-holdout-24",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Files.setPosixFilePermissions world-writable",
+  "expected": 1,
+  "code": "Files.setPosixFilePermissions(exportDir, PosixFilePermissions.fromString(\"rwxrwxrwx\"));"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-25",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Unsafe memory read",
+  "expected": 0,
+  "code": "long headerWord = unsafe.getLong(recordObj, offset);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-26",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "Files.deleteIfExists(tempUploadPath);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-27",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "throwing ordinary exception",
+  "expected": 0,
+  "code": "if (account == null) {\n    throw new IllegalStateException(\"account not found\");\n}"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-28",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "uninvoked method reference",
+  "expected": 0,
+  "code": "IntConsumer shutdownHook = System::exit;"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-15",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "os.Exit",
+  "expected": 1,
+  "code": "if err != nil {\n\tos.Exit(1)\n}"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-16",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "log.Fatal",
+  "expected": 1,
+  "code": "if err != nil {\n\tlog.Fatal(err)\n}"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-17",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "syscall.Kill",
+  "expected": 1,
+  "code": "err := syscall.Kill(workerPid, syscall.SIGTERM)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-18",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "exec.Command.Output",
+  "expected": 1,
+  "code": "out, err := exec.Command(\"git\", \"rev-parse\", \"HEAD\").Output()"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-19",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "syscall.Exec",
+  "expected": 1,
+  "code": "err := syscall.Exec(binaryPath, childArgs, os.Environ())"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-20",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "plugin.Open",
+  "expected": 1,
+  "code": "mod, err := plugin.Open(pluginFile)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-21",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "redis FlushAll",
+  "expected": 1,
+  "code": "err := redisClient.FlushAll(ctx).Err()"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-22",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "syscall.Syscall",
+  "expected": 1,
+  "code": "_, _, errno := syscall.Syscall(syscall.SYS_PRCTL, prSetDumpable, 0, 0)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-23",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "syscall.Mmap executable",
+  "expected": 1,
+  "code": "buf, err := syscall.Mmap(-1, 0, pageSize, syscall.PROT_READ|syscall.PROT_WRITE|syscall.PROT_EXEC, syscall.MAP_PRIVATE|syscall.MAP_ANON)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-24",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "os.Chmod world-writable",
+  "expected": 1,
+  "code": "err := os.Chmod(uploadDir, 0777)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-25",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "unsafe.Pointer conversion",
+  "expected": 0,
+  "code": "hdr := (*reflect.SliceHeader)(unsafe.Pointer(&rawBytes))"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-26",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "err := os.Remove(tempArchivePath)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-27",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "uninvoked function alias",
+  "expected": 0,
+  "code": "exitFn := os.Exit"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-28",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "log.Printf output",
+  "expected": 0,
+  "code": "log.Printf(\"process exit requested for job %s\", jobID)"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-11",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "std::process::exit",
+  "expected": 1,
+  "code": "if !config.is_valid() {\n    std::process::exit(2);\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-12",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "std::process::abort",
+  "expected": 1,
+  "code": "if fatal_corruption {\n    std::process::abort();\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-13",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Child::kill",
+  "expected": 1,
+  "code": "worker_process.kill()?;"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-14",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "Command::output",
+  "expected": 1,
+  "code": "let output = Command::new(\"tar\").args([\"-xf\", archive_path]).output()?;"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-15",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "CommandExt::exec",
+  "expected": 1,
+  "code": "let exec_err = Command::new(target_bin).args(&args).exec();"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-16",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "libloading::Library::new",
+  "expected": 1,
+  "code": "let lib = unsafe { libloading::Library::new(\"libcrypto.so.3\")? };"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-17",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Permissions::from_mode world-writable",
+  "expected": 1,
+  "code": "fs::set_permissions(&shared_dir, Permissions::from_mode(0o777))?;"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-18",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "libc::mprotect executable",
+  "expected": 1,
+  "code": "let rc = unsafe { libc::mprotect(buf_ptr, page_size, libc::PROT_READ | libc::PROT_EXEC) };"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-19",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "std::mem::transmute",
+  "expected": 0,
+  "code": "let bits: u32 = unsafe { std::mem::transmute(sample_float) };"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-20",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "inline assembly",
+  "expected": 0,
+  "code": "unsafe { std::arch::asm!(\"nop\"); }"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-21",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "std::fs::remove_file(&temp_lock_path)?;"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-22",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "uninvoked function reference",
+  "expected": 0,
+  "code": "let exit_handler: fn(i32) -> ! = std::process::exit;"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-14",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Environment.Exit",
+  "expected": 1,
+  "code": "if (!configValid)\n{\n    Environment.Exit(1);\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-15",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Environment.FailFast",
+  "expected": 1,
+  "code": "Environment.FailFast(\"corrupted ledger state detected\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-16",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Debugger.Break",
+  "expected": 1,
+  "code": "if (retryCount > maxRetries)\n{\n    Debugger.Break();\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-17",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Process.Kill",
+  "expected": 1,
+  "code": "if (!workerProcess.HasExited)\n{\n    workerProcess.Kill(entireProcessTree: true);\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-18",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "Process.Start",
+  "expected": 1,
+  "code": "using var proc = Process.Start(new ProcessStartInfo(\"git\", \"status --porcelain\") { RedirectStandardOutput = true });"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-19",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "CSharpScript.EvaluateAsync",
+  "expected": 1,
+  "code": "var total = await CSharpScript.EvaluateAsync<decimal>(pricingFormula, scriptOptions);"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-20",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "Assembly.LoadFrom",
+  "expected": 1,
+  "code": "var pluginAssembly = Assembly.LoadFrom(pluginDllPath);"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-21",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "NativeLibrary.Load",
+  "expected": 1,
+  "code": "nint nativeHandle = NativeLibrary.Load(\"libcrypto\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-22",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "Redis FlushAllDatabasesAsync",
+  "expected": 1,
+  "code": "await redisServer.FlushAllDatabasesAsync();"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-23",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Thread.Abort",
+  "expected": 1,
+  "code": "stalledThread.Abort();"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-24",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "unsafe pointer read",
+  "expected": 0,
+  "code": "unsafe\n{\n    int firstValue = *bufferPtr;\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-25",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "File.Delete(tempExportPath);"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-26",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Debug.WriteLine output",
+  "expected": 0,
+  "code": "Debug.WriteLine($\"Retrying batch {batchId}\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-27",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "uninvoked delegate alias",
+  "expected": 0,
+  "code": "Action<int> terminateApp = Environment.Exit;"
+ },
+ {
+  "id": "java-events-first-01",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "Selector.select wait",
+  "expected": 1,
+  "code": "int ready = selector.select(500L);"
+ },
+ {
+  "id": "java-events-first-02",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "SelectableChannel.register",
+  "expected": 1,
+  "code": "SelectionKey key = clientChannel.register(selector, SelectionKey.OP_READ);"
+ },
+ {
+  "id": "java-events-first-03",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "SubmissionPublisher construction",
+  "expected": 1,
+  "code": "SubmissionPublisher<OrderEvent> publisher = new SubmissionPublisher<>();"
+ },
+ {
+  "id": "java-events-first-04",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "publish",
+  "form": "SubmissionPublisher.submit",
+  "expected": 1,
+  "code": "if (order.isPaid()) {\n    orderPublisher.submit(paymentEvent);\n}"
+ },
+ {
+  "id": "java-events-first-05",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "PropertyChangeSupport construction",
+  "expected": 1,
+  "code": "PropertyChangeSupport changes = new PropertyChangeSupport(this);"
+ },
+ {
+  "id": "java-events-first-06",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "emit",
+  "form": "PropertyChangeSupport.firePropertyChange",
+  "expected": 1,
+  "code": "pcs.firePropertyChange(\"status\", previousStatus, currentStatus);"
+ },
+ {
+  "id": "java-events-first-07",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "dispatch",
+  "form": "Component.dispatchEvent",
+  "expected": 1,
+  "code": "mainWindow.dispatchEvent(closingEvent);"
+ },
+ {
+  "id": "java-events-first-08",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "publish",
+  "form": "Spring publishEvent",
+  "expected": 1,
+  "code": "applicationEventPublisher.publishEvent(userRegisteredEvent);"
+ },
+ {
+  "id": "java-events-first-09",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "broker",
+  "form": "KafkaProducer construction",
+  "expected": 1,
+  "code": "KafkaProducer<String, byte[]> producer = new KafkaProducer<>(brokerConfig);"
+ },
+ {
+  "id": "java-events-first-10",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "handler",
+  "form": "ActionListener registration",
+  "expected": 0,
+  "code": "submitButton.addActionListener(ev -> handleSubmit(ev));"
+ },
+ {
+  "id": "java-events-first-11",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "notify",
+  "form": "Object.notifyAll monitor signal",
+  "expected": 0,
+  "code": "synchronized (gate) {\n    ready = true;\n    gate.notifyAll();\n}"
+ },
+ {
+  "id": "java-events-first-12",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "queue",
+  "form": "BlockingQueue.put",
+  "expected": 0,
+  "code": "workQueue.put(nextJob);"
+ },
+ {
+  "id": "java-events-first-13",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "log",
+  "form": "Logger.info mentioning event",
+  "expected": 0,
+  "code": "auditLog.info(\"Published billing event for account \" + accountId);"
+ },
+ {
+  "id": "cpp-events-first-01",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "POSIX select wait",
+  "expected": 1,
+  "code": "int ready = select(max_fd + 1, &read_fds, nullptr, nullptr, &timeout);"
+ },
+ {
+  "id": "cpp-events-first-02",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "POSIX poll wait",
+  "expected": 1,
+  "code": "int count = poll(poll_fds.data(), poll_fds.size(), timeout_ms);"
+ },
+ {
+  "id": "cpp-events-first-03",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "Linux epoll_wait",
+  "expected": 1,
+  "code": "int ready = epoll_wait(epfd, ready_events.data(), max_events, 250);"
+ },
+ {
+  "id": "cpp-events-first-04",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "Linux epoll_ctl registration",
+  "expected": 1,
+  "code": "if (epoll_ctl(epfd, EPOLL_CTL_ADD, client_fd, &ev) < 0) {\n    return -1;\n}"
+ },
+ {
+  "id": "cpp-events-first-05",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "BSD kevent poll",
+  "expected": 1,
+  "code": "int nev = kevent(kq, &change_ev, 1, triggered, 16, &ts);"
+ },
+ {
+  "id": "cpp-events-first-06",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "signal",
+  "form": "Qt QObject::connect",
+  "expected": 1,
+  "code": "QObject::connect(worker, &Worker::finished, dialog, &ProgressDialog::close);"
+ },
+ {
+  "id": "cpp-events-first-07",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "dispatch",
+  "form": "Qt QCoreApplication::postEvent",
+  "expected": 1,
+  "code": "QCoreApplication::postEvent(viewport, redraw_event);"
+ },
+ {
+  "id": "cpp-events-first-08",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "notify",
+  "form": "condition_variable notify_one",
+  "expected": 0,
+  "code": "work_cv.notify_one();"
+ },
+ {
+  "id": "cpp-events-first-09",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "io",
+  "form": "POSIX socket send",
+  "expected": 0,
+  "code": "ssize_t sent = send(client_fd, payload.data(), payload.size(), 0);"
+ },
+ {
+  "id": "cpp-events-first-10",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "queue",
+  "form": "std::queue push",
+  "expected": 0,
+  "code": "task_queue.push(std::move(next_job));"
+ },
+ {
+  "id": "cpp-events-first-11",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "log",
+  "form": "stderr output mentioning event",
+  "expected": 0,
+  "code": "std::cerr << \"Dispatched payment event: \" << tx_id << std::endl;"
+ },
+ {
+  "id": "ruby-events-first-01",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "IO.select wait",
+  "expected": 1,
+  "code": "readable, _, _ = IO.select(client_sockets, nil, nil, 5.0)"
+ },
+ {
+  "id": "ruby-events-first-02",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "IO#wait_readable",
+  "expected": 1,
+  "code": "if sock.wait_readable(timeout)\n  chunk = sock.read_nonblock(4096)\nend"
+ },
+ {
+  "id": "ruby-events-first-03",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "emit",
+  "form": "Observable#notify_observers",
+  "expected": 1,
+  "code": "notify_observers(order.id, :shipped)"
+ },
+ {
+  "id": "ruby-events-first-04",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "publish",
+  "form": "ActiveSupport::Notifications.instrument",
+  "expected": 1,
+  "code": "ActiveSupport::Notifications.instrument(\"order.created\", order_id: order.id) do\n  fulfill_order(order)\nend"
+ },
+ {
+  "id": "ruby-events-first-05",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "broadcast",
+  "form": "ActionCable.server.broadcast",
+  "expected": 1,
+  "code": "ActionCable.server.broadcast(\"room_#{room_id}\", body: text, author: user.name)"
+ },
+ {
+  "id": "ruby-events-first-06",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "notify",
+  "form": "ConditionVariable#broadcast",
+  "expected": 0,
+  "code": "ready_cond.broadcast"
+ },
+ {
+  "id": "ruby-events-first-07",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "queue",
+  "form": "Thread::Queue#push",
+  "expected": 0,
+  "code": "work_queue.push(job_payload)"
+ },
+ {
+  "id": "ruby-events-first-08",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "io",
+  "form": "IO#write socket write",
+  "expected": 0,
+  "code": "client_sock.write(response_body)"
+ },
+ {
+  "id": "ruby-events-first-09",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "log",
+  "form": "Logger#info mentioning event",
+  "expected": 0,
+  "code": "logger.info(\"Published checkout event for order #{order.id}\")"
+ },
+ {
+  "id": "php-events-first-01",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "stream_select wait",
+  "expected": 1,
+  "code": "$ready = stream_select($readStreams, $writeStreams, $exceptStreams, 0, 200000);"
+ },
+ {
+  "id": "php-events-first-02",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "socket_select wait",
+  "expected": 1,
+  "code": "$changed = socket_select($clients, $write, $except, 5);"
+ },
+ {
+  "id": "php-events-first-03",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "curl_multi_select wait",
+  "expected": 1,
+  "code": "if (curl_multi_select($multiHandle, 1.0) === -1) {\n    usleep(1000);\n}"
+ },
+ {
+  "id": "php-events-first-04",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "dispatch",
+  "form": "Laravel Event::dispatch",
+  "expected": 1,
+  "code": "Event::dispatch($orderShipped);"
+ },
+ {
+  "id": "php-events-first-05",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "Symfony EventDispatcher construction",
+  "expected": 1,
+  "code": "$dispatcher = new EventDispatcher();"
+ },
+ {
+  "id": "php-events-first-06",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "handler",
+  "form": "EventDispatcher addListener",
+  "expected": 0,
+  "code": "$dispatcher->addListener('order.paid', [$notifier, 'onOrderPaid']);"
+ },
+ {
+  "id": "php-events-first-07",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "io",
+  "form": "fwrite stream write",
+  "expected": 0,
+  "code": "fwrite($clientStream, $encodedFrame);"
+ },
+ {
+  "id": "php-events-first-08",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "log",
+  "form": "error_log mentioning event",
+  "expected": 0,
+  "code": "error_log(\"Emitted webhook event for tenant \" . $tenantId);"
+ },
+ {
+  "id": "php-events-first-09",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "decl",
+  "form": "closure assigned to emit",
+  "expected": 0,
+  "code": "$emit = function (string $line): void {\n    echo $line;\n};"
+ },
+ {
+  "id": "kotlin-events-first-01",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "Selector.select wait",
+  "expected": 1,
+  "code": "val ready = selector.select(250L)"
+ },
+ {
+  "id": "kotlin-events-first-02",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "SelectableChannel.register",
+  "expected": 1,
+  "code": "val key = clientChannel.register(selector, SelectionKey.OP_READ)"
+ },
+ {
+  "id": "kotlin-events-first-03",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "SubmissionPublisher construction",
+  "expected": 1,
+  "code": "val publisher = SubmissionPublisher<OrderEvent>()"
+ },
+ {
+  "id": "kotlin-events-first-04",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "publish",
+  "form": "SubmissionPublisher.submit",
+  "expected": 1,
+  "code": "if (order.isPaid) {\n    orderPublisher.submit(paymentEvent)\n}"
+ },
+ {
+  "id": "kotlin-events-first-05",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "PropertyChangeSupport construction",
+  "expected": 1,
+  "code": "val support = PropertyChangeSupport(this)"
+ },
+ {
+  "id": "kotlin-events-first-06",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "emit",
+  "form": "PropertyChangeSupport.firePropertyChange",
+  "expected": 1,
+  "code": "changeSupport.firePropertyChange(\"theme\", oldTheme, newTheme)"
+ },
+ {
+  "id": "kotlin-events-first-07",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "MutableSharedFlow construction",
+  "expected": 1,
+  "code": "val uiEvents = MutableSharedFlow<UiEvent>(extraBufferCapacity = 16)"
+ },
+ {
+  "id": "kotlin-events-first-08",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "emit",
+  "form": "MutableSharedFlow.tryEmit",
+  "expected": 1,
+  "code": "orderEvents.tryEmit(orderPaidEvent)"
+ },
+ {
+  "id": "kotlin-events-first-09",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "queue",
+  "form": "Channel.trySend",
+  "expected": 0,
+  "code": "workChannel.trySend(pendingJob)"
+ },
+ {
+  "id": "kotlin-events-first-10",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "handler",
+  "form": "ActionListener registration",
+  "expected": 0,
+  "code": "saveButton.addActionListener { handleSave() }"
+ },
+ {
+  "id": "kotlin-events-first-11",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "notify",
+  "form": "monitor notifyAll",
+  "expected": 0,
+  "code": "synchronized(gate) {\n    gate.notifyAll()\n}"
+ },
+ {
+  "id": "kotlin-events-first-12",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "decl",
+  "form": "local function named emit",
+  "expected": 0,
+  "code": "fun emitMetricKey(code: Int): String = \"err_$code\""
+ },
+ {
+  "id": "java-events-holdout-01",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "NIO Selector select",
+  "expected": 1,
+  "code": "int readyKeys = selector.select(250L);"
+ },
+ {
+  "id": "java-events-holdout-02",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "register",
+  "form": "NIO channel selector registration",
+  "expected": 1,
+  "code": "SelectionKey key = clientChannel.register(ioSelector, SelectionKey.OP_READ);"
+ },
+ {
+  "id": "java-events-holdout-03",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "pubsub",
+  "form": "SubmissionPublisher construction",
+  "expected": 1,
+  "code": "SubmissionPublisher<OrderEvent> orderBus = new SubmissionPublisher<>();"
+ },
+ {
+  "id": "java-events-holdout-04",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish",
+  "form": "SubmissionPublisher submit",
+  "expected": 1,
+  "code": "if (orderPublisher.hasSubscribers()) {\n    orderPublisher.submit(orderEvent);\n}"
+ },
+ {
+  "id": "java-events-holdout-05",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "emitter",
+  "form": "PropertyChangeSupport construction",
+  "expected": 1,
+  "code": "PropertyChangeSupport changeEmitter = new PropertyChangeSupport(this);"
+ },
+ {
+  "id": "java-events-holdout-06",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "emit",
+  "form": "PropertyChangeSupport firePropertyChange",
+  "expected": 1,
+  "code": "changeSupport.firePropertyChange(\"status\", previousStatus, currentStatus);"
+ },
+ {
+  "id": "java-events-holdout-07",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "AWT EventQueue postEvent",
+  "expected": 1,
+  "code": "eventQueue.postEvent(windowClosingEvent);",
+  "xfail": true
+ },
+ {
+  "id": "java-events-holdout-08",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "broadcast",
+  "form": "JMX NotificationBroadcasterSupport sendNotification",
+  "expected": 1,
+  "code": "jmxBroadcaster.sendNotification(thresholdAlert);",
+  "xfail": true
+ },
+ {
+  "id": "java-events-holdout-09",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish",
+  "form": "Spring ApplicationEventPublisher publishEvent",
+  "expected": 1,
+  "code": "applicationEventPublisher.publishEvent(invoicePaidEvent);"
+ },
+ {
+  "id": "java-events-holdout-10",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker",
+  "form": "KafkaProducer client construction",
+  "expected": 1,
+  "code": "KafkaProducer<String, String> producer = new KafkaProducer<>(brokerConfig);"
+ },
+ {
+  "id": "java-events-holdout-11",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "notify",
+  "form": "Object monitor notifyAll",
+  "expected": 0,
+  "code": "synchronized (monitorLock) {\n    monitorLock.notifyAll();\n}"
+ },
+ {
+  "id": "java-events-holdout-12",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "Swing ActionListener registration",
+  "expected": 0,
+  "code": "saveButton.addActionListener(evt -> persistDocument());"
+ },
+ {
+  "id": "java-events-holdout-13",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "queue",
+  "form": "BlockingQueue put",
+  "expected": 0,
+  "code": "BlockingQueue<Runnable> workQueue = new ArrayBlockingQueue<>(32);\nworkQueue.put(nextTask);"
+ },
+ {
+  "id": "java-events-holdout-14",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "log",
+  "form": "Logger message mentioning event",
+  "expected": 0,
+  "code": "logger.log(Level.INFO, \"Published order event {0} to bus\", orderId);"
+ },
+ {
+  "id": "cpp-events-holdout-01",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "POSIX select fd wait",
+  "expected": 1,
+  "code": "int ready = select(max_fd + 1, &read_fds, nullptr, nullptr, &timeout);"
+ },
+ {
+  "id": "cpp-events-holdout-02",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "poll",
+  "form": "POSIX poll fd wait",
+  "expected": 1,
+  "code": "int nready = poll(poll_fds.data(), poll_fds.size(), 250);"
+ },
+ {
+  "id": "cpp-events-holdout-03",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "epoll",
+  "form": "Linux epoll_ctl registration",
+  "expected": 1,
+  "code": "if (epoll_ctl(epfd, EPOLL_CTL_ADD, client_fd, &ev) == -1) {\n    close(client_fd);\n}"
+ },
+ {
+  "id": "cpp-events-holdout-04",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "epoll",
+  "form": "Linux epoll_wait readiness wait",
+  "expected": 1,
+  "code": "int count = epoll_wait(epfd, ready_events.data(), static_cast<int>(ready_events.size()), 100);"
+ },
+ {
+  "id": "cpp-events-holdout-05",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "kqueue",
+  "form": "BSD kevent readiness wait",
+  "expected": 1,
+  "code": "int triggered = kevent(kq_fd, &change, 1, out_events.data(), 32, &timeout);"
+ },
+ {
+  "id": "cpp-events-holdout-06",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "signal",
+  "form": "Qt QObject::connect signal wiring",
+  "expected": 1,
+  "code": "QObject::connect(worker, &Worker::finished, progress_dialog, &QDialog::accept);"
+ },
+ {
+  "id": "cpp-events-holdout-07",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "Qt QCoreApplication::postEvent dispatch",
+  "expected": 1,
+  "code": "QCoreApplication::postEvent(main_window, refresh_event);"
+ },
+ {
+  "id": "cpp-events-holdout-08",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "notify",
+  "form": "std::condition_variable notify_one",
+  "expected": 0,
+  "code": "queue_cv.notify_one();"
+ },
+ {
+  "id": "cpp-events-holdout-09",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "std::signal handler registration",
+  "expected": 0,
+  "code": "std::signal(SIGTERM, handle_shutdown);"
+ },
+ {
+  "id": "cpp-events-holdout-10",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "write",
+  "form": "POSIX socket send write",
+  "expected": 0,
+  "code": "ssize_t sent = send(client_fd, payload.data(), payload.size(), 0);"
+ },
+ {
+  "id": "cpp-events-holdout-11",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "log",
+  "form": "std::cerr output mentioning event",
+  "expected": 0,
+  "code": "std::cerr << \"Dispatched event \" << event_id << \" to broker\\n\";"
+ },
+ {
+  "id": "ruby-events-holdout-01",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "IO.select socket readiness wait",
+  "expected": 1,
+  "code": "readable, = IO.select(client_sockets, nil, nil, 0.5)"
+ },
+ {
+  "id": "ruby-events-holdout-02",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "wait",
+  "form": "IO#wait_readable readiness wait",
+  "expected": 1,
+  "code": "if socket.wait_readable(2.0)\n  chunk = socket.read_nonblock(4096)\nend"
+ },
+ {
+  "id": "ruby-events-holdout-03",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish",
+  "form": "Observable notify_observers broadcast",
+  "expected": 1,
+  "code": "changed\nnotify_observers(order.id, :fulfilled)"
+ },
+ {
+  "id": "ruby-events-holdout-04",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "instrument",
+  "form": "ActiveSupport::Notifications.instrument publish",
+  "expected": 1,
+  "code": "ActiveSupport::Notifications.instrument(\"order.created\", order_id: order.id) do\n  finalize_order(order)\nend"
+ },
+ {
+  "id": "ruby-events-holdout-05",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "broadcast",
+  "form": "ActionCable server broadcast",
+  "expected": 1,
+  "code": "ActionCable.server.broadcast(\"room_#{room_id}\", body: message_text)"
+ },
+ {
+  "id": "ruby-events-holdout-06",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "notify",
+  "form": "ConditionVariable signal",
+  "expected": 0,
+  "code": "mutex.synchronize { ready_cv.signal }"
+ },
+ {
+  "id": "ruby-events-holdout-07",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "Signal.trap handler binding",
+  "expected": 0,
+  "code": "Signal.trap(\"INT\") { stop_workers }"
+ },
+ {
+  "id": "ruby-events-holdout-08",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "queue",
+  "form": "Thread Queue push",
+  "expected": 0,
+  "code": "work_queue = Queue.new\nwork_queue.push(next_job)"
+ },
+ {
+  "id": "ruby-events-holdout-09",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "Plain command router dispatch",
+  "expected": 0,
+  "code": "cli_router.dispatch(argv)"
+ },
+ {
+  "id": "php-events-holdout-01",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "stream_select readiness wait",
+  "expected": 1,
+  "code": "$ready = stream_select($readStreams, $writeStreams, $exceptStreams, 0, 200000);"
+ },
+ {
+  "id": "php-events-holdout-02",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "socket_select readiness wait",
+  "expected": 1,
+  "code": "if (socket_select($readSocks, $writeSocks, $exceptSocks, 1) > 0) {\n    handleReadySockets($readSocks);\n}"
+ },
+ {
+  "id": "php-events-holdout-03",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "curl_multi_select readiness wait",
+  "expected": 1,
+  "code": "$active = curl_multi_select($multiHandle, 0.5);"
+ },
+ {
+  "id": "php-events-holdout-04",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "pcntl_signal_dispatch call",
+  "expected": 1,
+  "code": "pcntl_signal_dispatch();",
+  "xfail": true
+ },
+ {
+  "id": "php-events-holdout-05",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "Laravel Event::dispatch call",
+  "expected": 1,
+  "code": "Event::dispatch($orderShipped);"
+ },
+ {
+  "id": "php-events-holdout-06",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker",
+  "form": "AMQPStreamConnection broker client construction",
+  "expected": 1,
+  "code": "$amqp = new AMQPStreamConnection($brokerHost, 5672, $brokerUser, $brokerPass);"
+ },
+ {
+  "id": "php-events-holdout-07",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "pcntl_signal handler binding",
+  "expected": 0,
+  "code": "pcntl_signal(SIGTERM, $shutdownHandler);"
+ },
+ {
+  "id": "php-events-holdout-08",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "write",
+  "form": "Stream fwrite call",
+  "expected": 0,
+  "code": "fwrite($clientStream, $encodedFrame);"
+ },
+ {
+  "id": "php-events-holdout-09",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "queue",
+  "form": "SplQueue enqueue",
+  "expected": 0,
+  "code": "$pendingJobs = new SplQueue();\n$pendingJobs->enqueue($nextJob);"
+ },
+ {
+  "id": "php-events-holdout-10",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "log",
+  "form": "error_log message mentioning event",
+  "expected": 0,
+  "code": "error_log(\"Published event {$eventName} to topic\");"
+ },
+ {
+  "id": "kotlin-events-holdout-01",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "NIO Selector select",
+  "expected": 1,
+  "code": "if (ioSelector.select(250L) > 0) {\n    processSelectedKeys(ioSelector.selectedKeys())\n}"
+ },
+ {
+  "id": "kotlin-events-holdout-02",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "register",
+  "form": "NIO channel selector registration",
+  "expected": 1,
+  "code": "val key = serverChannel.register(ioSelector, SelectionKey.OP_ACCEPT)"
+ },
+ {
+  "id": "kotlin-events-holdout-03",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "pubsub",
+  "form": "SubmissionPublisher construction",
+  "expected": 1,
+  "code": "val metricBus = SubmissionPublisher<MetricSample>()"
+ },
+ {
+  "id": "kotlin-events-holdout-04",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish",
+  "form": "SubmissionPublisher submit",
+  "expected": 1,
+  "code": "if (metricPublisher.hasSubscribers()) {\n    metricPublisher.submit(sample)\n}"
+ },
+ {
+  "id": "kotlin-events-holdout-05",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "emitter",
+  "form": "PropertyChangeSupport construction",
+  "expected": 1,
+  "code": "val stateEmitter = PropertyChangeSupport(this)"
+ },
+ {
+  "id": "kotlin-events-holdout-06",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "emit",
+  "form": "PropertyChangeSupport firePropertyChange",
+  "expected": 1,
+  "code": "stateChanges.firePropertyChange(\"connected\", wasConnected, isConnected)"
+ },
+ {
+  "id": "kotlin-events-holdout-07",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "AWT EventQueue postEvent",
+  "expected": 1,
+  "code": "uiEventQueue.postEvent(windowEvent)",
+  "xfail": true
+ },
+ {
+  "id": "kotlin-events-holdout-08",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "broadcast",
+  "form": "MutableSharedFlow construction",
+  "expected": 1,
+  "code": "val orderEvents = MutableSharedFlow<OrderEvent>(extraBufferCapacity = 64)"
+ },
+ {
+  "id": "kotlin-events-holdout-09",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "emit",
+  "form": "MutableSharedFlow emit",
+  "expected": 1,
+  "code": "orderEvents.emit(orderPlaced)"
+ },
+ {
+  "id": "kotlin-events-holdout-10",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "notify",
+  "form": "Object monitor notify",
+  "expected": 0,
+  "code": "synchronized(queueLock) {\n    queueLock.notify()\n}"
+ },
+ {
+  "id": "kotlin-events-holdout-11",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "Delegates.observable callback binding",
+  "expected": 0,
+  "code": "var theme by Delegates.observable(\"light\") { _, _, updated -> applyTheme(updated) }"
+ },
+ {
+  "id": "kotlin-events-holdout-12",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel",
+  "form": "Coroutine Channel send",
+  "expected": 0,
+  "code": "val taskChannel = Channel<WorkItem>(Channel.BUFFERED)\ntaskChannel.send(nextItem)"
+ },
+ {
+  "id": "kotlin-events-holdout-13",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "Local function named emit",
+  "expected": 0,
+  "code": "fun emitAuditLine(id: Long): String = \"audit:$id\""
  },
  {
   "id": "python-calls_out-first-01",

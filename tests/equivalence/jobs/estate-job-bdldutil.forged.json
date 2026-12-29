@@ -1,0 +1,71 @@
+{
+ "case": "estate-job-bdldutil",
+ "corpus": "estate-crucible",
+ "jcl_dir": "estate/apps/BDLD/jcl",
+ "proc_dir": "estate/apps/BDLD/proclib",
+ "jobs": {
+  "BDLDUTIL": "BDLDUTIL.jcl"
+ },
+ "forge_utility_jobs": [
+  "BDLDUTIL"
+ ],
+ "datasets": {
+  "PROD.BDLD.XREFIN": {
+   "job": "BDLDUTIL",
+   "lrecl": 40,
+   "recfm": "FB",
+   "seed": "tests/equivalence/jobs/bdld-xrefin.txt",
+   "source": "made-up records (the estate ships no data); LRECL from the job's cards"
+  }
+ },
+ "steps": [
+  {
+   "case": "est-bdld-idcams-bdldutil",
+   "job": "BDLDUTIL",
+   "jcl_steps": [
+    "IDC010"
+   ]
+  },
+  {
+   "case": "est-bdld-gener-bdldutil",
+   "job": "BDLDUTIL",
+   "jcl_steps": [
+    "GEN020"
+   ]
+  },
+  {
+   "case": "est-bdld-icetool-bdldutil",
+   "job": "BDLDUTIL",
+   "jcl_steps": [
+    "ICE030"
+   ]
+  },
+  {
+   "case": "est-bdld-sort-bdldutil",
+   "job": "BDLDUTIL",
+   "jcl_steps": [
+    "SRT040"
+   ]
+  }
+ ],
+ "final_outputs": [
+  {
+   "case": "est-bdld-gener-bdldutil",
+   "dd": "SYSUT2",
+   "job": "BDLDUTIL",
+   "dataset": "PROD.BDLD.XREFBAK"
+  },
+  {
+   "case": "est-bdld-icetool-bdldutil",
+   "dd": "OUTDD",
+   "job": "BDLDUTIL",
+   "dataset": "PROD.BDLD.XREFOUT"
+  },
+  {
+   "case": "est-bdld-sort-bdldutil",
+   "dd": "SORTOUT",
+   "job": "BDLDUTIL",
+   "dataset": "PROD.BDLD.XREFSUM"
+  }
+ ]
+}

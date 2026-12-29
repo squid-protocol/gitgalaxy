@@ -61,6 +61,7 @@ from gitgalaxy.core.network_risk_sensor import (
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
+    SWIFT_CONFORMANCE_PREFIX,
     NetworkRiskSensor,
 )
 from gitgalaxy.core.prefetch import start_prefetch
@@ -780,6 +781,48 @@ def unlit_haskell(content: str) -> str:
         else:
             lines.append("")
     return "\n".join(lines) if marked else content
+
+
+# #10715: PowerShell `#Requires -Modules`. The other alternatives consume the text a `#requires` may sit in
+# without being a directive: a block comment, a here-string, a string, a trailing comment, an escaped character.
+_PS_REQUIRES_SCAN = re.compile(
+    r"<#(?s:.*?)(?:#>|\Z)"
+    r"""|@(?P<here>["'])[ \t\r]*\n(?s:.*?)(?:^(?P=here)@|\Z)"""
+    r"""|"(?:[^"`]|`(?s:.))*+"?|'[^']*+'?|`(?s:.)"""
+    r"|^[ \t]*#requires[ \t]+(?P<directive>[^\n]*)"
+    r"|#[^\n]*",
+    re.I | re.M,
+)
+_PS_REQUIRED_LIST = re.compile(r"(?:^|[ \t])-modules?[ \t]+", re.I)
+# one list entry (a `@{...}` specification, a quoted name or a bare one) and the comma before the next one
+_PS_REQUIRED_MODULE = re.compile(
+    r"""(?:@\{([^{}]*)\}|'([^'\n]+)'|"([^"\n]+)"|([^\s,'"@{}-][^\s,'"{}]*))(?:[ \t]*(,)[ \t]*)?"""
+)
+_PS_SPECIFICATION_NAME = re.compile(r"""\bModuleName[ \t]*=[ \t]*(?:'([^'\n]+)'|"([^"\n]+)")""", re.I)
+
+
+def requires_directive_tokens(content: str) -> set[str]:
+    """#10715: the modules the `#Requires -Modules` directives of a PowerShell file name."""
+    tokens: set[str] = set()
+    for found in _PS_REQUIRES_SCAN.finditer(content):
+        directive = found.group("directive")
+        listed = _PS_REQUIRED_LIST.search(directive) if directive else None
+        if not directive or not listed:
+            continue
+        position = listed.end()
+        while entry := _PS_REQUIRED_MODULE.match(directive, position):
+            table, single, double, bare, comma = entry.groups()
+            if table is not None:
+                named = _PS_SPECIFICATION_NAME.search(table)
+                name = (named.group(1) or named.group(2)) if named else None
+            else:
+                name = single or double or bare
+            if name and "$" not in name:
+                tokens.add(name.replace("\\", "/"))
+            if not comma:
+                break
+            position = entry.end()
+    return tokens
 
 
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
@@ -1607,6 +1650,17 @@ def _zig_namespace_imports(code: str) -> dict[str, str]:
     return found
 
 
+def _swift_conformances(code: str) -> dict[str, str]:
+    """#11127: each `extension X: P` of a file, empty ones included, carried (and persisted) with the aliases."""
+    from gitgalaxy.core.detector import swift_extensions
+
+    return {
+        f"{SWIFT_CONFORMANCE_PREFIX}{extended} {parent}": parent
+        for *_, extended, conforms in swift_extensions(code)
+        for parent in conforms
+    }
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
     a Python file's imported names; #10711: and a Zig
@@ -1626,6 +1680,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         return _groovy_loaded_scripts(code) if "load" in code else {}
     if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
+    if lang_id == "swift":
+        return _swift_conformances(code) if "extension" in code else {}
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
     code = blank_import_text(code)  # #10124: an alias spelled in a string binds nothing
@@ -2322,6 +2378,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     )
                     if lang_defs.get(lang_id, {}).get("imports_follow_reference_directives"):
                         raw_imports.update(reference_directive_tokens(content_buffer))
+                    if lang_defs.get(lang_id, {}).get("imports_follow_requires_directives"):
+                        raw_imports.update(requires_directive_tokens(content_buffer))
                     if lang_defs.get(lang_id, {}).get("imports_follow_rexx_include"):
                         raw_imports.update(
                             m.group(1)

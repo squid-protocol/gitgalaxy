@@ -1342,7 +1342,7 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 53,
+      "csharp/roslyn/CSharpCompilation.cs": 54,
       "csharp/roslyn/CSharpSyntaxTree.cs": 11,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
       "csharp/roslyn/LanguageParser.cs": 11,
@@ -4032,10 +4032,10 @@
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0,
-      "ruby/rails/Rakefile": 0,
+      "ruby/rails/Rakefile": 1,
       "ruby/rails/base.rb": 1,
       "ruby/rails/blob.rb": 2,
-      "ruby/rails/generator.rb": 0,
+      "ruby/rails/generator.rb": 1,
       "ruby/rails/inbound_emails_controller.rb": 1,
       "ruby/rails/metal.rb": 0,
       "ruby/rails/routing.rb": 0

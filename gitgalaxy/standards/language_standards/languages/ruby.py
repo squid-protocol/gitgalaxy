@@ -537,7 +537,16 @@ DEFINITION: dict[str, Any] = {
             r"\b(ActionController::Base|ActionController::API|Sinatra::Base|Hanami::Action|respond_to|format\.html|format\.json)\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(Wisper|broadcast|subscribe|ActiveSupport::Notifications\.instrument|publish)\b"),
+        # #12196: a publish / broadcast / emit call with arguments (`cond.broadcast` wakes threads, `post.publish` flips a
+        # flag), Turbo broadcasts, broker clients and readiness waits (ruling 2026-12-26). `def publish` declares.
+        "events": re.compile(
+            r"(?<!def )(?<!def self\.)\b(?:broadcast|publish|subscribe|emit)(?:\(|[ \t]{1,4}(?=[:\"'@\[]))"
+            r"|(?<!def )(?<!def self\.)\bbroadcast_(?:\w{1,40}_to|to|append|prepend|replace|update|remove|render|refresh|action)(?:_later)?\b"
+            r"|\bActiveSupport::Notifications\.instrument\b|(?<!def )\bnotify_observers\b"
+            r"|\b(?:Bunny|Kafka|NIO::Selector)\.new\b|\b(?:NATS|MQTT::Client)\.(?:connect|new)\b|\bRdkafka::Config\.new\b"
+            r"|\bproducer\.(?:produce|produce_async|deliver_messages)\b"
+            r"|\b(?:IO|Kernel)\.select\b|\.wait_(?:readable|writable)\b"
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(r"\b(Dry::Container|Dry::AutoInject|include\s+Import|inject)\b"),
         # 34. macros (Preprocessor Directives / Macros)
@@ -589,12 +598,16 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        # BUG FIX: `exit!` ends on `!` (non-word), so the shared
-        # trailing \b could never fire -- unlike high_risk_execution's
-        # copy of this same alternative (which is harmlessly masked by
-        # its own bare `exit` alternative), there's no bare `exit` here
-        # to save it. Never matched.
-        "panics_and_aborts": re.compile(r"\b(?:raise|fail|abort)\b|\bexit!"),
+        # BUG FIX: `exit!` ends on `!` (non-word), so a shared trailing \b could never fire: it has its own alternative.
+        # #12185: Kernel `exit`, `flunk` and `throw :tag` are counted with no receiver (`Kernel.` / `Process.` also end the
+        # process). `def exit`, `thread.exit`, a `:exit` symbol, an `exit:` key, `exit?` and `exit = 1` are not the call.
+        "panics_and_aborts": re.compile(
+            r"\b(?:raise|fail|abort)\b|\bexit!"
+            r"|\b(?:Kernel|Process)(?:\.|::)exit\b(?![?!])"
+            r"|(?<![\w.:@$&|])(?<!def )(?:exit|flunk)(?!\w|[?!.]|:(?!:)|[ \t]*(?:=(?![=~])|,))"
+            r"|(?<![\w.:@$&|])(?<!def )throw\b(?=[ \t]*\(?[ \t]*:[\w\"'])"
+            r"|(?<![\w.])T\.absurd\b"
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9331 (family validity, cause: a missing form): Kernel#sleep is the pause whatever its argument, so `sleep(timeout)`,
         # `sleep delay` and `Kernel.sleep 1` count, not only a numeric literal. A `def sleep`, `sleep = x`, a `:sleep` symbol,

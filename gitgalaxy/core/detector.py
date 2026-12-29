@@ -34,6 +34,7 @@ from gitgalaxy.core import (
     ruby_endless,
     template_holes,
 )
+from gitgalaxy.core.c_module_text import C_MODULE_LANGS, c_module_text
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
@@ -82,10 +83,16 @@ from gitgalaxy.core.python_outside_receivers import (
 )
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
+    DartIndex,
+    PhpIndex,
     ScalaIndex,
     cpp_const_receivers,
+    dart_class_field_types,
+    dart_receiver_types,
     file_field_types,
     go_struct_field_types,
+    index_dart_file,
+    index_php_file,
     index_scala_file,
     js_call_result_heads,
     js_callback_receivers,
@@ -102,9 +109,14 @@ from gitgalaxy.core.receiver_types import (
     js_type_namespaces,
     member_field_types,
     objc_receiver_types,
+    php_class_field_types,
+    php_new_receiver,
+    php_receiver_types,
     rust_receiver,
     scala_class_field_types,
     scala_receiver_types,
+    swift_member_field_types,
+    swift_receiver_types,
     ts_fields_and_namespaces,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
@@ -1511,7 +1523,7 @@ _QUALIFIER_SEPARATORS_NO_ARROW = tuple(s for s in _QUALIFIER_SEPARATORS if s != 
 # #10702: OCaml reads `->` as a match-arm / lambda arrow and `::` as list cons: only `Mod.f` is a qualifier.
 _DOT_ONLY_QUALIFIER_LANGS = frozenset({"ocaml"})
 _QUALIFIER_SEPARATORS_DOT_ONLY = (".",)
-# #11127: TypeScript's non-null assertion is read through, `db!.users.save(`
+# #11127: TypeScript's and Dart's non-null assertion is read through, `db!.users.save(`
 _TS_QUALIFIER_SEPARATORS = ("->", "::", "?.", "!.", ".")
 _QUALIFIER_MAX_SEGMENTS = 4
 _RUBYISH = frozenset({"ruby", "crystal"})
@@ -1679,6 +1691,8 @@ def _call_qualifier(
         if sep is None:
             break
         k = j - len(sep)
+        if sep == "->" and k > 0 and text[k - 1] == "?":
+            k -= 1  # PHP's `$a?->f()` is `a`'s, as `$a->f()`
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
             root = "::" if segments else ""
             break
@@ -1731,7 +1745,7 @@ _ERLANG_SEPARATORS = (":",)  # #10701: `lib:help(`
 def _qualifier_separators(lang_id: str) -> tuple[str, ...]:
     if lang_id == "erlang":
         return _ERLANG_SEPARATORS
-    if lang_id == "typescript":
+    if lang_id in ("typescript", "dart"):
         return _TS_QUALIFIER_SEPARATORS
     if lang_id in _DOT_ONLY_QUALIFIER_LANGS:
         return _QUALIFIER_SEPARATORS_DOT_ONLY
@@ -2549,6 +2563,25 @@ def _swift_class_parents(stream: str, name_end: int, body_end: int, is_enum: boo
             break
     names = [p.strip() for p in parts]
     return [n for n in names if n and not (is_enum and _SWIFT_RAW_VALUE_TYPE.match(n))]
+
+
+# #11127: `[attributes / modifiers] extension Outer.Name`: no class row (#11122 C5), but its members belong to Name
+_SWIFT_NAME = "`?[" + ID_START + "][" + ID_CONTINUE + "]{0,200}`?"
+_SWIFT_EXTENSION_HEADER = re.compile(
+    "(?m)^[ \\t]*(?:@?" + _SWIFT_NAME + r"(?:\([^()\n]{0,200}\))?[ \t]+){0,4}extension[ \t]+"
+    r"((?:" + _SWIFT_NAME + r"\.){0,8}" + _SWIFT_NAME + ")"
+)
+
+
+def swift_extensions(stream: str) -> Iterator[tuple[int, int, int, str, list[str]]]:
+    """#11127: each Swift extension as (header start, name end, body `{`, extended type, conformances it declares)."""
+    for m in _SWIFT_EXTENSION_HEADER.finditer(stream):
+        open_at = stream.find("{", m.end(), m.end() + 3000)
+        if open_at < 0:
+            continue
+        written = _swift_class_parents(stream, m.end(), open_at + 1, False)
+        conforms = [p.split()[-1] for p in written]  # `@retroactive P`, `@unchecked Sendable` -> the protocol
+        yield m.start(), m.end(), open_at, m.group(1).rsplit(".", 1)[-1].strip("`"), conforms
 
 
 def _kotlin_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
@@ -6885,6 +6918,7 @@ _INDEXABLE_NAME_RE = re.compile(r"[\w-]+")
 # Haskell `pattern` keyword) costs nothing while an under-wide one would move
 # the offset and stop discounting the export.
 _EXPORT_LIST_NAME = re.compile(r"[^\s,()\[\]{}]+")
+_EXPORT_ARITY = re.compile(r"(?<=[^/])/[0-9]{1,3}$")
 
 
 # #2692: a colon with whitespace on either side marks a type annotation
@@ -7682,6 +7716,8 @@ class StructuralExtractor:
         self._java_field_values: dict[str, str | None] | None = None
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
         self._scala_index: ScalaIndex | None = None
+        self._dart_index: DartIndex | None = None
+        self._php_index: PhpIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_segment_macro_uses: list[tuple[list[int], list[str]]] = []
@@ -8020,6 +8056,9 @@ class StructuralExtractor:
             export_declared_names = {
                 (n.casefold() if _fold_names else n) for n in self._export_declared_names(code_stream)
             }
+            # #11125: a file-wide switch that exports every function (erlang `-compile(export_all)`).
+            _export_all_rule = self.primary_rules.get("_visibility_export_all")
+            export_all = _export_all_rule is not None and _export_all_rule.search(code_stream) is not None
 
             # #2908 Phase 2, D3: the positional `doc`-rule pass. Built from
             # `positional_comment_stream` (prism.py's line-number-aligned
@@ -8527,6 +8566,10 @@ class StructuralExtractor:
                     end_m = _OBJC_END.search(class_safe_stream, m.end())
                     end_idx = end_m.end() if end_m else len(class_safe_stream)
                     impl_spans.append((_line_at(m.start(1)), _line_at(end_idx), m.group(1)))
+            elif self.primary_lang_id == "swift":
+                for start_at, _, open_at, extended, _ in swift_extensions(class_safe_stream):
+                    end_idx = self._find_balanced_end(class_safe_stream, open_at, "{", "}")
+                    impl_spans.append((_line_at(start_at), _line_at(max(open_at, end_idx - 1)), extended))
 
             # ---> LINK FUNCTIONS TO CLASSES & CALCULATE CLASS PHYSICS <---
             # Assign each function to its innermost (most specific) enclosing
@@ -8673,13 +8716,17 @@ class StructuralExtractor:
                 _ruby_qualified_names(classes, class_body_spans, class_safe_stream)
                 _ruby_singleton_scopes(classes, class_methods_by_id)
 
-            struct_fields: dict[str, dict[str, str]] = {}  # #11127: Go / Kotlin / Scala, by class name
+            struct_fields: dict[str, dict[str, str]] = {}  # #11127: Go / Kotlin / Scala, by class name (and Dart)
             if self.primary_lang_id == "go":
                 struct_fields = go_struct_field_types(class_safe_stream)
             elif self.primary_lang_id == "kotlin" and self._kt_file_index is not None:
                 struct_fields = overload_types.kotlin_class_field_types(self._kt_file_index)
             elif self._scala_index is not None:
                 struct_fields = scala_class_field_types(self._scala_index)
+            elif self._dart_index is not None:
+                struct_fields = dart_class_field_types(self._dart_index)
+            elif self.primary_lang_id == "php" and self._php_index is not None:
+                struct_fields = php_class_field_types(self._php_index)
             for cls in classes:
                 if known := struct_fields.get(cls["name"]):
                     cls["field_types"] = known
@@ -8695,6 +8742,10 @@ class StructuralExtractor:
                 if self.primary_lang_id in ("java", "csharp") and id(cls) in class_body_spans:
                     span = class_body_spans[id(cls)]  # #11127: the same, for Java fields and C# properties
                     if known := member_field_types(class_safe_stream[span[0] : span[1]]):
+                        cls["field_types"] = known
+                if self.primary_lang_id == "swift" and id(cls) in class_body_spans:
+                    span = class_body_spans[id(cls)]  # #11127: `h.inst()` reads `h`'s declared type
+                    if known := swift_member_field_types(class_safe_stream[span[0] : span[1]]):
                         cls["field_types"] = known
                 if self.primary_lang_id == "cpp" and id(cls) in class_body_spans:
                     # #8161 (P5): member declarations with defaults / variadics, for out-of-line definitions
@@ -8966,7 +9017,7 @@ class StructuralExtractor:
                     (func_name.casefold() if _fold_names else func_name) in export_declared_names
                 )
 
-                func["is_public"] = is_public_a or is_public_b
+                func["is_public"] = is_public_a or is_public_b or (export_all and bool(func_name))
 
                 # --- #2908 Phase 2, D3: is_documented ---
                 # A `doc`-rule match whose END line lands in the unit's
@@ -11147,6 +11198,7 @@ class StructuralExtractor:
                             or lang_id in JAVA_MODULE_LANGS
                             or lang_id in PERL_MODULE_LANGS
                             or lang_id in PHP_MODULE_LANGS
+                            or lang_id in C_MODULE_LANGS
                             or lang_id in DECL_MODULE_LANGS
                         ):
                             module_sat = self._module_level_unit(code, sats, rules, offset)
@@ -12392,6 +12444,16 @@ class StructuralExtractor:
         self._scala_index = None
         if lang_id == "scala" and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
             self._scala_index = index_scala_file(java_mask_literals(code))  # #11127: receiver and field types
+        self._php_index = None
+        if lang_id == "php" and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
+            self._php_index = index_php_file(
+                self._apply_literal_shield(code, lang_id), "\n".join(self.raw_content_lines)
+            )  # #11127
+        self._dart_index = None
+        if lang_id == "dart" and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
+            self._dart_index = index_dart_file(
+                self._apply_literal_shield(code, lang_id)
+            )  # #11127: receiver and field types
         if self.languages.get(lang_id, {}).get("calls_out_arg_types") and lang_id in overload_types.LANGS:
             # #8161 (PR 5): C# / Kotlin field and property types (core/overload_types.py)
             masked_file = java_mask_literals(code)
@@ -13956,6 +14018,10 @@ class StructuralExtractor:
                 # file, or a file that #includes it) can call it. A class's `static` method is unaffected: the
                 # resolver reads the mark on free functions only.
                 sat["def_shape"] = C_STATIC_SHAPE
+            elif lang_id == "swift" and {"static", "class"} & set(match.group(0)[: match.group(0).rfind(name)].split()):
+                # #11127: a Swift type method: no instance receiver reaches it (`encoder.encode(x)` on Foundation's
+                # `JSONEncoder` is not the repo `enum JSONEncoder`'s `static func encode`)
+                sat["def_shape"] = C_STATIC_SHAPE
             elif lang_id == "kotlin" and match.group(0)[: match.group(0).rfind(name)].rstrip().endswith("."):
                 # #8161 (PR 5): a Kotlin extension function (`fun KClass<*>.asClassName()`): a call through a receiver
                 # (`x.asClassName()`, `a().b().c()`) reaches it, as it reaches a method
@@ -13971,6 +14037,8 @@ class StructuralExtractor:
             elif self._scala_index and any(a <= match.start() < b for a, b in self._scala_index.enrichments):
                 # #11127: `implicit class` / `extension` methods answer a receiver of a type the repo does not define
                 sat["def_shape"] = EXTENSION_SHAPE
+            elif self._dart_index and any(a <= match.start() < b for a, b in self._dart_index.extensions):
+                sat["def_shape"] = EXTENSION_SHAPE  # #11127: `extension .. on T` answers a type the repo lacks
             elif lang_id == "go" and _GO_RECEIVER_HEADER.match(block):
                 # #8161 (X2): a Go method (`func (s *S) f(`): a bare call never reaches it. #8161 (G1): its
                 # receiver type is its owner, as a class is a method's elsewhere
@@ -14624,6 +14692,8 @@ class StructuralExtractor:
             text = perl_module_text(text)
         elif self._call_lang() in PHP_MODULE_LANGS:
             text = php_module_text(text)
+        elif self._call_lang() in C_MODULE_LANGS:
+            text = c_module_text(text, self._build_brace_safe_stream(text, self.primary_lang_id))
         elif self._call_lang() in DECL_MODULE_LANGS:
             safe = self._build_brace_safe_stream(text, self.primary_lang_id)
             text = decl_module_text(text, safe, self._call_lang())
@@ -18113,6 +18183,8 @@ class StructuralExtractor:
                             rust_receiver(safe_block, callee_pos, typing_text or safe_block, self._file_declared_types)
                             or marked
                         )
+                    if marked == "<expr>" and self.primary_lang_id == "php":
+                        marked = php_new_receiver(safe_block, callee_pos) or marked  # `(new X())->f()`
                     if marked not in seen:
                         seen.append(marked)
                     if not is_decl:
@@ -18431,7 +18503,17 @@ class StructuralExtractor:
                         base_seg = ch.split(".", 1)[0]
                         if base_seg and not base_seg.endswith("()"):
                             receivers.add(base_seg)
-            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp", "go", "kotlin", "scala"):
+            if self.primary_lang_id in (
+                "javascript",
+                "typescript",
+                "java",
+                "csharp",
+                "go",
+                "kotlin",
+                "scala",
+                "dart",
+                "php",
+            ):
                 # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] not in ("this.", "self.")}
             if receivers and self.primary_lang_id == "java":
@@ -18452,9 +18534,23 @@ class StructuralExtractor:
                     self.primary_lang_id,
                     kt_field_text=kt_scope_text,
                 )
+            elif receivers and self.primary_lang_id == "swift":
+                receiver_types = swift_receiver_types(self._apply_literal_shield(block, "swift"), receivers)
             elif receivers and self._scala_index is not None:
                 receiver_types = scala_receiver_types(
                     java_mask_literals(block), receivers, self._scala_index, start_idx
+                )
+            elif receivers and self._php_index is not None:
+                receiver_types = php_receiver_types(
+                    self._apply_literal_shield(block, "php"),
+                    receivers,
+                    self._php_index,
+                    start_idx,
+                    "\n".join(self.raw_content_lines[start_line - 1 : start_line + block.count("\n")]),
+                )
+            elif receivers and self._dart_index is not None:
+                receiver_types = dart_receiver_types(
+                    self._apply_literal_shield(block, "dart"), receivers, self._dart_index, start_idx
                 )
             elif receivers and self.primary_lang_id in _RUBYISH:
                 receiver_types = _ruby_receiver_types(receiver_text, receivers)
@@ -18877,7 +18973,8 @@ class StructuralExtractor:
                     region = m.group(group)
                     if not region:
                         continue
-                    names.update(t.group(0) for t in _EXPORT_LIST_NAME.finditer(region))
+                    # #11125: erlang lists `name/arity`; a unit is named without it.
+                    names.update(_EXPORT_ARITY.sub("", t.group(0)) for t in _EXPORT_LIST_NAME.finditer(region))
 
         return names
 

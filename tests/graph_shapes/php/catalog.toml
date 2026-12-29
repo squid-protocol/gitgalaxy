@@ -690,3 +690,270 @@ use Lib\Motor;
 
 $m = new Motor();
 '''
+
+[[case]]
+id = "CALL-PHP-041"
+kind = "call"
+title = "receiver typed by a parameter: the namesake is not linked"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+class Main
+{
+    public function go(Pump $p)
+    {
+        $p->start();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-042"
+kind = "call"
+title = "receiver typed by a promoted constructor property"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+class Main
+{
+    public function __construct(private Pump $pump) {}
+
+    public function go()
+    {
+        $this->pump->start();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-043"
+kind = "call"
+title = "property built with new in the constructor"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start", "app/Main.php:__construct -> lib/Pump.php:Pump"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+class Main
+{
+    private $pump;
+
+    public function __construct()
+    {
+        $this->pump = new Pump;
+    }
+
+    public function go()
+    {
+        $this->pump->start();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-044"
+kind = "call"
+title = "receiver typed by a catch clause"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+function go()
+{
+    try {
+    } catch (Pump $p) {
+        $p->start();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-045"
+kind = "call"
+title = "a parameter of a class outside the repo links nowhere"
+shape = "call:selector+in-method"
+status = "supported"
+expect = []
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+class Main
+{
+    public function go(\Vendor\Logger $p)
+    {
+        $p->start();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-046"
+kind = "call"
+title = "receiver typed by a @var docblock"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+class Main
+{
+    public function go($x)
+    {
+        /** @var Pump $p */
+        $p = $x->get();
+        $p->start();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-047"
+kind = "call"
+title = "receiver typed by a factory's declared return type"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> app/Main.php:make", "app/Main.php:go -> lib/Pump.php:start"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+class Main
+{
+    public function make(): Pump
+    {
+    }
+
+    public function go()
+    {
+        $p = $this->make();
+        $p->start();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-048"
+kind = "call"
+title = "inherited property typed on the parent class"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+class Base
+{
+    /** @var Pump */
+    protected $pump;
+}
+
+class Main extends Base
+{
+    public function go()
+    {
+        $this->pump->start();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-049"
+kind = "call"
+title = "receiver is a new expression"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:Pump", "app/Main.php:go -> lib/Pump.php:start"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+class Main
+{
+    public function go()
+    {
+        (new Pump())->start();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-050"
+kind = "call"
+title = "field chain with a nullsafe arrow"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
+"lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
+"app/Main.php" = '''
+<?php
+use Lib\Motor;
+use Lib\Pump;
+
+class Holder
+{
+    public ?Pump $pump;
+}
+
+class Main
+{
+    public function go(Holder $h)
+    {
+        $h?->pump->start();
+    }
+}
+'''

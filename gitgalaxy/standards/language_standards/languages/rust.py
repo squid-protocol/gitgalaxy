@@ -502,7 +502,10 @@ DEFINITION: dict[str, Any] = {
         # file -- ever matched. Pulled out of the shared boundary group.
         # #2878 contract C1: unreachable! aborts like panic!; Command::new spawns (C1b).
         "high_risk_execution": re.compile(
-            r"panic!|todo!|unimplemented!|unreachable!|\b(?:process::(?:exit|abort)|abort|Command::new)\b"
+            # #12189: the call, not the name: a function pointer to `process::exit` ends nothing (C2)
+            r"panic!|todo!|unimplemented!|unreachable!|\b(?:process::(?:exit|abort)|abort(?:::<[^<>()\n]{0,60}>)?|Command::new)[ \t]*\("
+            r"|\b(?:libc|nix::unistd|unistd)::(?:set(?:e|re|res)?[ug]id|setgroups|chroot|execv\w{0,3})[ \t]*\(|\bcmd!\("
+            r"|\b(?:from_mode|set_mode)[ \t]*\([ \t]*0o[0-7]{0,3}[2367]\b|\bremove_dir_all[ \t]*\([ \t]*\"/\""
             r"|\blibc::(?:kill|raise|_?exit|abort|fork|exec[lv][pe]{0,2}|system|dlopen|syscall|ptrace)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|\bCommandExt::exec\b|\.exec\(\)"
             r"|\b(?:libloading::)?Library::(?:new|open)[ \t]*\(|\b(?:signal|nix::sys::signal)::(?:kill|raise)[ \t]*\(|(?:[cC]hild|[pP]roc(?:ess)?)\w{0,20}\.(?:start_)?kill[ \t]*\("
         ),
@@ -734,7 +737,18 @@ DEFINITION: dict[str, Any] = {
             r"\b(actix_web|axum|rocket|HttpResponse|Responder|IntoResponse|Html|askama::|tera::)\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(tokio::sync::broadcast|std::sync::mpsc|crossbeam_channel|Sender|Receiver)\b"),
+        # #12196: the channel constructions, publish calls, broker clients and readiness waits, beside the older type and
+        # module names (first arm). A plain `tx.send(..)` / `recv()` is not a site (#12170).
+        "events": re.compile(
+            r"\b(tokio::sync::broadcast|std::sync::mpsc|crossbeam_channel|Sender|Receiver)\b"
+            r"|\b(?:broadcast|watch|mpsc)::(?:channel|sync_channel|unbounded_channel)(?:[ \t]{0,8}::<[^;\n]{0,80}>)?[ \t]{0,8}\("
+            r"|\b(?:crossbeam_channel|crossbeam::channel)::(?:bounded|unbounded)(?:[ \t]{0,8}::<[^;\n]{0,80}>)?[ \t]{0,8}\("
+            r"|\.(?:publish|emit|emit_all|dispatch|basic_publish)[ \t]*\("
+            r"|\b(?:async_nats|nats)::connect[ \t]*\(|\blapin::Connection::connect[ \t]*\("
+            # waiting or registering for descriptor readiness (mio, libc)
+            r"|\bpoll\.poll[ \t]*\(|\.registry\(\)[ \t]{0,8}\.(?:re|de)?register[ \t]*\("
+            r"|\blibc::(?:epoll_ctl|epoll_wait|epoll_pwait|poll|ppoll|select|pselect|kevent)[ \t]*\("
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
             r"\b(axum::extract::State|actix_web::web::Data|Extension|Provider|shaku::)\b"
@@ -852,6 +866,11 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             # #12170: file removal, raw deallocation and the scope guards. `fn drop(&mut self)` declares the Drop impl; drop(x) invokes it (#2888 C1).
             r"\b(?<!fn )(drop|free|delete|close|shutdown|dealloc|drop_in_place|assume_init_drop|remove_file|remove_dir|remove_dir_all)\b\s*\(|\bdefer(?:_on_unwind)?!|\bscopeguard::guard\b"
+            # #12188: the FFI release calls (`libc::munmap`, Win32, sqlite / OpenSSL / curl), allocator and secret teardown
+            r"|\b(?:libc|ffi|sys)::\w{0,40}?(?:free|destroy|unlink|rmdir|close|cleanup|finalize|unmap|umount)\w{0,20}[ \t]*\("
+            r"|\b(?<!fn )(?:CloseHandle|FreeLibrary|LocalFree|VirtualFree|CoTaskMemFree|RegCloseKey|closesocket|DeleteObject"
+            r"|sqlite3_(?:free|finalize|close)|curl_easy_cleanup|EVP_\w{1,40}_free|SSL_(?:free|shutdown)|pthread_\w{1,30}_destroy)[ \t]*\("
+            r"|\.deallocate[ \t]*\(|\.zeroize[ \t]*\([ \t]*\)"
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility variant tracking.

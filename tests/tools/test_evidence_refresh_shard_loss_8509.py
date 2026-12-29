@@ -2,6 +2,7 @@
 uploads nothing, and failed the whole Evidence Refresh. The class: a lost shard versus a failed claim. The refresh job
 reads a per-shard marker the stage step writes; these tests run the workflow's own shell over temp dirs."""
 
+import shlex
 import shutil
 import subprocess
 import sys
@@ -137,9 +138,14 @@ def _run_put_in_place(tmp_path, files, symlink=None):
     tools.mkdir(parents=True)
     for name in ("det_mutation.py", "job_cores.py"):
         shutil.copy(Path(__file__).parent / name, tools / name)
+    bin_dir = tmp_path / "bin"  # the step calls `python`; a system interpreter's own directory only has `python3`
+    bin_dir.mkdir()
+    shim = bin_dir / "python"
+    shim.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} "$@"\n', encoding="utf-8")
+    shim.chmod(0o755)
     r = subprocess.run(
         ["bash", "-c", _put_in_place_script()],
-        env={"PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", "RUNNER_TEMP": str(temp)},
+        env={"PATH": f"{bin_dir}:/usr/bin:/bin", "RUNNER_TEMP": str(temp)},
         cwd=tmp_path,
         capture_output=True,
         text=True,

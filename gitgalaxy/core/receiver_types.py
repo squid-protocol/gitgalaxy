@@ -1364,8 +1364,17 @@ def _cpp_fields(code: str) -> _Found:
 
 
 # ------------------------------------------------------------------------------ Zig
-# #10126: only a standard-library type is answered (`std.Io.Group`). The resolver cannot yet link a Zig receiver
-# to a repo type, so every other receiver is left out and resolves as before.
+# #10126: a standard-library type is answered as the receiver's type (`std.Io.Group`). #11127: a repo receiver is
+# answered only under its own two keys, for the two spellings the resolver can follow: a type named by a bare const
+# (`ZIG_TYPE_PREFIX`, which the resolver looks up in the file's `@import` consts) and a type function's result
+# (`ZIG_MADE_PREFIX`, `const IntBox = Box(i32);`). Every other receiver is left out and resolves as before.
+ZIG_TYPE_PREFIX = "@zigtype:"
+ZIG_MADE_PREFIX = "@zigmade:"
+# a top-level (column 0) `const N = Box(` / `lib.Box(`: N is the type that PascalCase function builds
+_ZIG_MADE = re.compile(
+    r"(?m)^(?:pub[ \t]++)?const[ \t]++(?P<n>[A-Za-z_]\w{0,127})[ \t]*+=[ \t]*+"
+    r"(?P<t>(?:[A-Za-z_]\w{0,127}\.){0,8}[A-Z]\w{0,127})(?=\()"
+)
 _ZIG_NAME = r"[A-Za-z_]\w{0,127}"
 _ZIG_PATH = _ZIG_NAME + r"(?:\." + _ZIG_NAME + r"){0,8}"
 # `name: ?*const T`; group `t` is the written type's path (absent for a type this cannot read, `[]T`, `struct {`)
@@ -1433,7 +1442,8 @@ def _zig_std(path: str | None, aliases: dict[str, str]) -> str:
 
 
 def _zig_fields(code: str) -> _Found:
-    """The file's struct fields, plus `@alias:N` (`const N = std.A.B;`) and `@this:N` (`const N = @This();`)."""
+    """The file's struct fields, plus `@alias:N` (`const N = std.A.B;`), `@this:N` (`const N = @This();`) and
+    `@made:N` (`const N = Box(i32);`)."""
     found: _Found = {}
     aliases: dict[str, str] = {}
     for m in _ZIG_BOUND.finditer(code):
@@ -1447,6 +1457,10 @@ def _zig_fields(code: str) -> _Found:
             aliases[m.group("n")] = target
     for m in _ZIG_THIS.finditer(code):
         found["@this:" + m.group(1)] = "1"
+    for m in _ZIG_MADE.finditer(code):
+        end = _close(code, m.end(), 1000)
+        if end > 0 and code[end : end + 40].lstrip().startswith(";"):
+            _note(found, "@made:" + m.group("n"), m.group("t"))
     for m in _ZIG_FIELD.finditer(_blank_parens(_blank_bodies(code, _ZIG_FN_BODY_OPEN))):
         _note(found, m.group("n"), m.group("t"))
     return found
@@ -1459,16 +1473,24 @@ def _zig_receiver_types(text: str, receivers: Iterable[str], fields: _Found) -> 
     out: dict[str, str] = {}
     for r in receivers:
         head, _, rest = r.partition(".")
+        written = None  # the type as written, when the receiver is a value of one
         if not rest and head in local:
-            cls = _zig_std(local[head], aliases)
+            written = local[head]
+            cls = _zig_std(written, aliases)
         elif head == "self" or head in local:
             # a field of the file's own type: `self.group`, `server.group` where `server: *Server`
             mine = head == "self" or local[head] in own_types
-            cls = _zig_std(fields.get(rest), aliases) if mine and "." not in rest else ""
+            written = fields.get(rest) if mine and "." not in rest else None
+            cls = _zig_std(written, aliases)
         else:
             cls = _zig_std(r, aliases) if head in aliases else ""
+            written = r  # no value of that name: the receiver is itself the type
         if cls:
             out[r] = cls
+        elif written and (made := fields.get("@made:" + written)):
+            out[ZIG_MADE_PREFIX + r] = made
+        elif written and written != r and "." not in written and written not in own_types:
+            out[ZIG_TYPE_PREFIX + r] = written
     return out
 
 
@@ -1508,6 +1530,14 @@ def member_field_types(code: str) -> dict[str, str]:
 
     Only the class's own members: method and accessor bodies, nested classes and parameter lists are dropped.
     """
+    found: _Found = {}
+    for d in _MEMBER_DECL.finditer(_member_text(code)):
+        _note(found, d.group("n"), d.group("t"))
+    return {k: v for k, v in found.items() if v}
+
+
+def _member_text(code: str) -> str:
+    """A class's own member declarations: bodies, nested classes and parenthesised text blanked."""
     kept: list[str] = []
     depth = parens = last = 0
     for m in _MEMBER_TOKEN.finditer(code):
@@ -1521,9 +1551,79 @@ def member_field_types(code: str) -> dict[str, str]:
             parens = parens + 1 if mark == "(" else max(parens - 1, 0)
         if depth <= 2:
             kept.append(mark)
+    return "".join(kept)
+
+
+# #11127: Swift. A type is one bare capitalised name, optionally `?` / `!`; `[T]`, `A.B`, `(..) -> T` type nothing.
+_SW_TYPE = r"(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?[?!]{0,2}(?![\w.])"
+# `let` / `var` name, then `: T` or `= T(..)` / `= T.init(..)` as the whole initializer
+_SW_BOUND = re.compile(r"\b(?:let|var)[ \t]{1,40}+(?P<n>[a-z_]\w{0,127})[ \t]{0,40}+(?P<rest>[:=])?")
+_SW_ANNOTATED = re.compile(r"[ \t\r\n]{0,80}+" + _SW_TYPE + r"(?![ \t]{0,40}+(?:&|->))")
+_SW_BUILT = re.compile(r"[ \t\r\n]{0,80}+(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?(?:\.init)?\(")
+# `if let h`, `guard let h = self.h`: the unwrapped name keeps the type it had
+_SW_UNWRAP = re.compile(r"[ \t]{0,40}+(?:self\.)?(?P<src>\w{1,128})[ \t]{0,40}+(?=,|\{|else\b|$)", re.M)
+# a parameter: `name: T`, `label name: inout T`, `_ name: @escaping T`
+_SW_PARAM = re.compile(
+    r"[(,][ \t\r\n]{0,80}+(?:\w{1,128}[ \t\r\n]{1,80}+)?(?P<n>[a-z_]\w{0,127})[ \t]{0,40}+:[ \t\r\n]{0,80}+"
+    r"(?:(?:inout|borrowing|consuming|sending|any|some|@\w{1,40})[ \t]{1,40}+){0,3}"
+)
+# names bound with no type to read: closure parameters, `for x in`, a pattern's `let x`
+_SW_UNTYPED = (
+    re.compile(
+        r"\{[ \t]{0,40}+(?:\[[^\]\n]{0,120}+\][ \t]{0,40}+)?+\(?+"
+        r"(?P<n>(?:[a-z_]\w{0,63}+[ \t]{0,4}+,[ \t]{0,4}+){0,6}+[a-z_]\w{0,63}+)\)?+[ \t]{1,4}+in\b"
+    ),
+    re.compile(r"\bfor[ \t]{1,4}+(?P<n>[a-z_]\w{0,127}+)[ \t]{1,4}+in\b"),
+)
+
+
+def _swift_value(text: str, m: re.Match[str]) -> str | None:
+    """The class one `let` / `var` match binds: "" unknown, None when the binding keeps the old type."""
+    name, rest, i = m.group("n"), m.group("rest"), m.end()
+    if rest == ":":
+        typed = _SW_ANNOTATED.match(text, i)
+        return typed.group("t") if typed else ""
+    if rest == "=":
+        built = _SW_BUILT.match(text, i)
+        if built:
+            end = _close(text, built.end() - 1, 1000)
+            tail = text[end : end + 200] if end > 0 else "."
+            # `T(..).make()` / `T() ?? x` is something else; the next line may chain too
+            return built.group("t") if not tail.lstrip().startswith((".", "?", "!", "[", "(")) else ""
+        same = _SW_UNWRAP.match(text, i)
+        return None if same and same.group("src") == name else ""
+    return None
+
+
+def swift_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
+    """#11127: receiver -> class for the parameters and locals one Swift unit declares (literal-shielded `text`).
+
+    A name the unit binds with no readable type maps to "", so no field of that name answers for it. A name it
+    never declares is left out: the resolver reads it as a field of the caller's class (`self` is implicit).
+    """
+    head = text[: text.find("{") + 1] or text
     found: _Found = {}
-    for d in _MEMBER_DECL.finditer("".join(kept)):
-        _note(found, d.group("n"), d.group("t"))
+    for m in _SW_PARAM.finditer(head):
+        typed = _SW_ANNOTATED.match(head, m.end())
+        _note(found, m.group("n"), typed.group("t") if typed else "")
+    for m in _SW_BOUND.finditer(text):
+        value = _swift_value(text, m)
+        if value is not None:
+            _note(found, m.group("n"), value)
+    for pattern in _SW_UNTYPED:
+        for m in pattern.finditer(text):
+            for n in m.group("n").split(","):
+                _note(found, n.strip(), "")
+    return {r: found[r] or "" for r in receivers if r in found}
+
+
+def swift_member_field_types(code: str) -> dict[str, str]:
+    """#11127: stored / computed property -> class for one Swift type body (`code`: literal-shielded, name on)."""
+    text = _member_text(code)
+    found: _Found = {}
+    for m in _SW_BOUND.finditer(text):
+        if m.group("rest"):
+            _note(found, m.group("n"), _swift_value(text, m) or "")
     return {k: v for k, v in found.items() if v}
 
 
@@ -2525,4 +2625,447 @@ def scala_receiver_types(text: str, receivers: set[str], index: ScalaIndex, star
                 if r in c.fields:
                     out[r] = c.fields[r]
                     break
+    return out
+
+
+# ------------------------------------------------------------------------------
+# #11127: Dart. A parameter, local, field or getter written `Repo x`, or a `final x = Repo(..);` construction.
+# The text is comment-stripped and literal-shielded, so offsets match the file's.
+_DART_GENERIC = r"(?:<[^;{}()=]{0,200}>)?"
+_DART_DECLARED = re.compile(
+    r"(?<![\w$.])(?P<t>(?:" + NAME + r"\.){0,2}" + NAME + r")" + _DART_GENERIC + r"\??[ \t\r\n]{1,40}"
+    r"(?:get[ \t]{1,20})?(?P<n>" + NAME + r")(?=[ \t\r\n]{0,40}(?:[;=,)\]}:{]|in\b|when\b))"
+)
+_DART_BOUND = re.compile(
+    r"\b(?:var|final|const)[ \t\r\n]{1,40}(?P<n>" + NAME + r")(?=[ \t\r\n]{0,40}(?P<next>[=;,)]|in\b))"
+)
+_DART_CONSTRUCTED = re.compile(
+    r"[ \t\r\n]{0,40}=[ \t\r\n]{0,40}(?:(?:new|const)[ \t\r\n]{1,40})?(?P<t>" + NAME + r")" + _DART_GENERIC + r"\("
+)
+_DART_CLOSURE = re.compile(r"\((?P<in>[^()]{0,300})\)[ \t\r\n]{0,40}(?:(?:async|sync)\*?[ \t\r\n]{0,40})?(?:=>|\{)")
+_DART_STATEMENT_HEAD = re.compile(r"(?<![\w$])(?:if|while|switch|for)[ \t\r\n]{0,8}\Z")
+_DART_CLASS = re.compile(
+    r"(?<![\w$.])(?:mixin[ \t\r\n]{1,40}class|class|mixin|enum|extension[ \t\r\n]{1,40}type(?:[ \t]{1,8}const)?)"
+    r"[ \t\r\n]{1,40}(?P<n>" + NAME + r")(?P<head>[^;{=]{0,400})\{"
+)
+_DART_EXTENSION = re.compile(r"(?<![\w$.])extension(?![ \t\r\n]{1,40}type\b)\b[^;{=]{0,300}\{")
+_DART_TYPEDEF = re.compile(r"(?<![\w$.])typedef[ \t\r\n]{1,40}(?P<n>" + NAME + r")(?=[ \t\r\n<=])")
+_DART_TYPE_PARAMS = re.compile(r"(?:<|,)[ \t\r\n]{0,40}(?P<n>" + NAME + r")")
+# The core types no repo declares: a value of one is a library object
+_DART_CORE_TYPES = frozenset({"int", "double", "num", "bool"})
+
+
+class DartClass(NamedTuple):
+    name: str
+    start: int
+    end: int
+    fields: dict[str, str]  # member -> its class, "" when the text does not say
+    hidden: frozenset[str]  # type parameters
+
+
+class DartIndex(NamedTuple):
+    classes: list[DartClass]
+    extensions: list[tuple[int, int]]  # `extension .. on T {}` bodies
+    aliases: frozenset[str]  # typedef names
+
+
+def _dart_type(written: str, hidden: frozenset[str]) -> str | None:
+    """The class a written type names; "" when it names none the walk can use; None when it is no type at all."""
+    if "." in written:
+        return ""  # an import prefix: which library's class is not read
+    if written in _DART_CORE_TYPES:
+        return written
+    bare = written.lstrip("_")
+    if not bare[:1].isupper():
+        return None  # `return x;`, `else y = 1;`
+    if len(bare) == 1 or written in hidden or written in ("Object", "Function", "FutureOr"):
+        return ""
+    return written
+
+
+def _dart_constructed(text: str, pos: int, hidden: frozenset[str]) -> str:
+    """The class of `= Repo(..);` after the name ending at `pos`, else ""."""
+    m = _DART_CONSTRUCTED.match(text, pos)
+    if not m:
+        return ""
+    end = _close(text, m.end() - 1)
+    if end < 0 or not text[end : end + 40].lstrip().startswith((";", "..")):
+        return ""  # `Repo().users`: the value is a member's
+    return _dart_type(m.group("t"), hidden) or ""
+
+
+def _dart_bindings(text: str, hidden: frozenset[str], wanted: set[str] | None) -> _Found:
+    found: _Found = {}
+    for m in _DART_DECLARED.finditer(text):
+        name = m.group("n")
+        if wanted is None or name in wanted:
+            cls = _dart_type(m.group("t"), hidden)
+            if cls is not None:
+                _note(found, name, cls)
+    for m in _DART_BOUND.finditer(text):
+        name = m.group("n")
+        if wanted is None or name in wanted:
+            if m.group("next") == "=":
+                _note(found, name, _dart_constructed(text, m.end("n"), hidden))
+            else:
+                found.setdefault(name, "")
+    return found
+
+
+def _dart_members(text: str, start: int, end: int) -> str:
+    """A class body with method bodies and parenthesised text blanked: what is left declares its members."""
+    out: list[str] = []
+    braces = parens = 0
+    for ch in text[start:end]:
+        if ch == "}":
+            braces -= 1
+        elif ch == ")":
+            parens -= 1
+        out.append(ch if braces <= 0 and parens <= 0 else " ")
+        if ch == "{":
+            braces += 1
+        elif ch == "(":
+            parens += 1
+    return "".join(out)
+
+
+def index_dart_file(text: str) -> DartIndex:
+    """Every class of one file with its members, and where its extensions are."""
+    closes = _brace_closes(text)
+    aliases = frozenset(m.group("n") for m in _DART_TYPEDEF.finditer(text))
+    classes: list[DartClass] = []
+    done = 0
+    for m in _DART_CLASS.finditer(text):
+        end = closes.get(m.end() - 1)
+        if end is None or m.start() < done:  # Dart nests no class: skipping one inside keeps the pass linear
+            continue
+        done = end
+        head = m.group("head").lstrip()
+        params = head[: _close(head, 0)] if head.startswith("<") else ""
+        hidden = aliases | frozenset(p.group("n") for p in _DART_TYPE_PARAMS.finditer(params))
+        found = _dart_bindings(_dart_members(text, m.end(), end - 1), hidden, None)
+        classes.append(DartClass(m.group("n"), m.start(), end, {n: t or "" for n, t in found.items()}, hidden))
+    extensions = [(m.start(), closes[m.end() - 1]) for m in _DART_EXTENSION.finditer(text) if m.end() - 1 in closes]
+    return DartIndex(classes, extensions, aliases)
+
+
+def dart_class_field_types(index: DartIndex) -> dict[str, dict[str, str]]:
+    """Class name -> member -> class."""
+    out = {c.name: {n: t for n, t in c.fields.items() if t} for c in index.classes}
+    return {n: f for n, f in out.items() if f}
+
+
+def dart_receiver_types(text: str, receivers: set[str], index: DartIndex, start: int) -> dict[str, str]:
+    """#11127: receiver -> class for the unit `text` (shielded) beginning at `start` of the indexed file.
+
+    The unit's own parameters and locals win, a name it binds with no readable type maps to "", and any other
+    name (or `this.x`) is a member of the class around the unit."""
+    around = next((c for c in index.classes if c.start <= start < c.end), None)
+    hidden = index.aliases | (around.hidden if around else frozenset())
+    local = _dart_bindings(text, hidden, receivers)
+    for m in _DART_CLOSURE.finditer(text):
+        if _DART_STATEMENT_HEAD.search(text, max(0, m.start() - 16), m.start()):
+            continue
+        for part in m.group("in").split(","):
+            name = part.strip()
+            if name in receivers:
+                local.setdefault(name, "")  # an untyped closure parameter or `catch (e)`
+    out: dict[str, str] = {}
+    for r in receivers:
+        if r.startswith("this."):
+            if around and r[5:] in around.fields:
+                out[r] = around.fields[r[5:]]
+        elif r in local:
+            out[r] = local[r] or ""
+        elif around and r in around.fields:
+            out[r] = around.fields[r]
+    return out
+
+
+# #11127: PHP. A variable has no declared type, so a receiver is what its unit's parameters, `new` expressions and
+# `catch` clauses say; `$this->x` / `self::$x` is what the class around the unit declares, promotes or constructs.
+_PHP_USE = re.compile(r"^[ \t]{0,40}use[ \t]{1,8}(?!function\b|const\b)(?P<body>[^;(\s][^;(]{0,600});", re.M)
+_PHP_SIGNATURE = re.compile(r"\b(?:function\b[^(){};$]{0,200}|fn[ \t]{0,8}&?[ \t]{0,8})\(")
+_PHP_MODIFIERS = re.compile(r"\b(?:public|protected|private|readonly|static|final|var)\b(?:\(set\))?")
+_PHP_VARIABLE = re.compile(r"\$(?P<n>\w+)")
+_PHP_CATCH = re.compile(r"\bcatch[ \t]{0,8}\((?P<t>[^()$]{1,300})\$(?P<n>\w+)")
+_PHP_ASSIGNED = re.compile(r"(?<![\w>:$])\$(?P<n>\w+)\s{0,40}(?:\?\?|[-+*/.%|&^])?=(?![=>])")
+_PHP_FIELD_ASSIGNED = re.compile(r"\$this\s{0,8}->\s{0,8}(?P<n>\w+)\s{0,40}(?:\?\?|[-+*/.%|&^])?=(?![=>])")
+_PHP_CONSTRUCTED = re.compile(r"\s{0,40}new\s{1,8}(?P<t>\\?[A-Za-z_][\w\\]{0,200})\s{0,8}(?P<open>\()?")
+_PHP_NULL = re.compile(r"\s{0,40}null\s{0,8}[;,)]", re.I)
+_PHP_FORWARDED = re.compile(r"\s{0,40}\$(?P<n>\w+)\s{0,8};")
+# names bound with no readable type: `foreach (.. as $k => $v)`, `global $x`, `static $x`, `[$a, $b] = ..`
+_PHP_LOOPED = re.compile(
+    r"\bas\s{1,8}(?:&?\$\w+\s{0,8}=>\s{0,8})?&?\$(?P<n>\w+)|\b(?:global|static)\s{1,8}\$(?P<m>\w+)"
+)
+_PHP_DESTRUCTURED = re.compile(r"(?:\blist\s{0,8}\(|(?<![\w\])>])\[)(?P<in>[^\[\]();]{0,300})[\])]\s{0,8}=(?![=>])")
+_PHP_CLASS = re.compile(r"(?<![:>$\w])(?:class|trait|interface|enum)\b(?:\s{1,8}(?P<n>\w+))?[^{};]{0,500}\{")
+_PHP_PROPERTY = re.compile(
+    r"\b(?:public|protected|private|readonly|static|final|var)\b(?P<t>[^;=(){}$,]{0,200})\$(?P<n>\w+)"
+)
+_PHP_NO_CLASS = frozenset(
+    "array bool callable false float int iterable mixed never null object parent resource string true void".split()  # noqa: SIM905
+)
+
+
+# `@var T`, `@var T $x` in a comment: the type is written for a name that carries none
+_PHP_VAR_DOC = re.compile(
+    r"(?:/\*|^[ \t]{0,80}\*)[^\n]{0,200}?@var[ \t]{1,8}(?P<t>[^\s*$]{1,200})(?:[ \t]{1,8}&?\$(?P<n>\w+))?", re.M
+)
+# what a docblock with no name is written for: the property or the local after it
+_PHP_ATTRIBUTE = re.compile(r"\s{0,200}#\[[^\n#]{0,300}\]")  # skipped one at a time: a repeated group times ReDoS out
+_PHP_DOCUMENTED = re.compile(
+    r"\s{0,200}(?P<mod>(?:(?:public|protected|private|readonly|static|final|var)\b"
+    r"(?:\(set\))?\s{0,8}){0,4})(?:[?\\\w|]{1,200}\s{1,8})?&?\$(?:this\s{0,8}->\s{0,8}(?P<prop>\w+)|(?P<n>\w+))"
+)
+_PHP_DOC_NO_CLASS = frozenset("boolean class-string double integer list number numeric real scalar".split())  # noqa: SIM905
+# `(new X(..))->m()`, and PHP 8.4's `new X(..)->m()`
+_PHP_NEW_NAME = re.compile(r"new\s{1,8}(?P<t>\\?[A-Za-z_][\w\\]{0,200})\s{0,8}(?=\(|\Z)")
+
+
+class PhpClass(NamedTuple):
+    name: str
+    start: int
+    end: int
+    fields: dict[str, str]  # property -> `Class` / `Class|use\Path`, "" when the text does not say
+
+
+class PhpIndex(NamedTuple):
+    classes: list[PhpClass]
+    uses: dict[str, str]  # local class name -> the path its `use` line writes
+
+
+def _php_uses(text: str) -> dict[str, str]:
+    uses: dict[str, str] = {}
+    for m in _PHP_USE.finditer(text):
+        body = m.group("body")
+        prefix, brace, inside = body.partition("{")
+        if not brace:
+            prefix, inside = "", body
+        for item in inside.rstrip(" \t\r\n}").split(","):
+            words = item.split()
+            if not words or words[0] in ("function", "const"):
+                continue
+            path = (prefix.strip() + words[0]).lstrip("\\")
+            if "\\" in path:  # a one-part `use T;` in a class body is a trait, not an import
+                uses[words[-1] if len(words) == 3 else path.rsplit("\\", 1)[-1]] = path
+    return uses
+
+
+def _php_type(written: str, owner: str, uses: dict[str, str]) -> str:
+    """`Class` (or `Class|use\\Path`) a written type names, else "" (a union, a scalar, a qualified path)."""
+    parts = [p.strip() for p in written.strip().lstrip("?").split("|") if p.strip().lower() != "null"]
+    if len(parts) != 1 or not parts[0]:
+        return ""
+    name = parts[0]
+    if name.lower() in ("self", "static"):
+        return owner
+    if name.lower() in _PHP_NO_CLASS or "&" in name or "(" in name:
+        return ""
+    if "\\" in name:
+        # `\A\B` is written in full, `\DateTime` is the global class; a relative `Sub\Name` is not read
+        if not name.startswith("\\"):
+            return ""
+        path = name[1:]
+        return f"{path.rsplit(chr(92), 1)[-1]}|{path}" if "\\" in path else path
+    used = uses.get(name)
+    return f"{used.rsplit(chr(92), 1)[-1]}|{used}" if used else name
+
+
+def _php_params(text: str, opened: int, owner: str, uses: dict[str, str]) -> Iterator[tuple[str, str, bool]]:
+    """(name, class, promoted) for each parameter of the list opening at `opened`."""
+    end = _close(text, opened)
+    if end < 0:
+        return
+    depth, last = 0, opened + 1
+    for i in range(opened + 1, end):
+        ch = text[i]
+        depth += 1 if ch in "([{" else -1 if ch in ")]}" else 0
+        if (ch == "," and depth == 0) or i == end - 1:
+            part = text[last : i + 1].rstrip(",)")
+            last = i + 1
+            v = _PHP_VARIABLE.search(part)
+            if v:
+                head = part[: v.start()]
+                written = _PHP_MODIFIERS.sub(" ", head).strip()
+                variadic = written.endswith("...")
+                written = written.rstrip(".& \t\r\n")
+                yield (
+                    v.group("n"),
+                    "" if variadic else _php_type(written, owner, uses),
+                    bool(_PHP_MODIFIERS.search(head)),
+                )
+
+
+def _php_value(text: str, pos: int, owner: str, uses: dict[str, str]) -> str | None:
+    """The class of the value assigned at `pos`: `new T(..)` alone, else "". None for `null`, which names none."""
+    if _PHP_NULL.match(text, pos):
+        return None
+    m = _PHP_CONSTRUCTED.match(text, pos)
+    if not m:
+        return ""
+    end = _close(text, m.start("open")) if m.group("open") else m.end("t")
+    if end < 0 or not text[end : end + 40].lstrip().startswith((";", ")", ",")):
+        return ""  # `new Repo()->users`: the value is a member's
+    return _php_type(m.group("t"), owner, uses)
+
+
+def _php_doc_vars(raw: str, owner: str, uses: dict[str, str]) -> Iterator[tuple[bool, str, str]]:
+    """(is a property, name, class) for each `@var` of `raw` naming one class."""
+    for m in _PHP_VAR_DOC.finditer(raw):
+        written = m.group("t")
+        if any(c in written for c in "<[{(") or written.lower() in _PHP_DOC_NO_CLASS:
+            continue  # a generic, an array or a shape: the name holds no object of the written class
+        cls = _php_type(written, owner, uses)
+        close = raw.find("*/", m.end(), m.end() + 2000)
+        pos = close + 2
+        for _ in range(8 if close >= 0 else 0):
+            attribute = _PHP_ATTRIBUTE.match(raw, pos)
+            if not attribute:
+                break
+            pos = attribute.end()
+        after = _PHP_DOCUMENTED.match(raw, pos) if close >= 0 else None
+        name, held = m.group("n"), (after.group("prop") or after.group("n")) if after else None
+        if cls and (name or held):
+            is_prop = bool(after and held == (name or held) and (after.group("prop") or after.group("mod")))
+            yield is_prop, name or str(held), cls
+
+
+def php_new_receiver(text: str, pos: int) -> str:
+    """#11127: `new X` when the call name at `pos` is written on `(new X(..))->` or `new X(..)->`, else ""."""
+    head = text[max(0, pos - 600) : pos].rstrip()
+    if not head.endswith("->"):
+        return ""
+    head = head[:-2].removesuffix("?").rstrip()
+    if not head.endswith(")"):
+        return ""
+    depth = 0
+    for i in range(len(head) - 1, -1, -1):
+        depth += 1 if head[i] == ")" else -1 if head[i] == "(" else 0
+        if depth == 0:
+            break
+    else:
+        return ""
+    inside, before = head[i + 1 : -1].strip(), head[:i].rstrip()
+    if found := _PHP_NEW_NAME.match(inside):
+        end = found.end()
+        if end < len(inside) and _close(inside, end) != len(inside):
+            return ""  # `(new X() ?: $y)->`, `(new X)->y()`: the value is not the new object
+    else:
+        start = before.rfind("new")
+        found = _PHP_NEW_NAME.match(before, start) if start >= 0 else None
+        if (
+            not found
+            or found.end() != len(before)
+            or (start and (before[start - 1].isalnum() or before[start - 1] in "_$>"))
+        ):
+            return ""
+    return "" if found.group("t") == "class" else "new " + found.group("t")
+
+
+def php_class_field_types(index: PhpIndex) -> dict[str, dict[str, str]]:
+    """#11127: class -> property -> type, for the subclasses, trait users and field chains that read it."""
+    return {c.name: c.fields for c in index.classes if c.name and c.fields}
+
+
+def index_php_file(text: str, raw: str = "") -> PhpIndex:
+    """Every class of one file with its properties, and the file's `use` names. `raw` is the source with its
+    comments (line for line with `text`), where `@var` types are written."""
+    raw_lines = raw.split("\n")
+    uses = _php_uses(text)
+    closes = _brace_closes(text)
+    classes: list[PhpClass] = []
+    for m in _PHP_CLASS.finditer(text):
+        end = closes.get(m.end() - 1)
+        if end is None:
+            continue
+        name = m.group("n") or ""
+        body = text[m.end() : end - 1]
+        members = _dart_members(text, m.end(), end - 1)
+        declared = {
+            p.group("n"): _php_type(_PHP_MODIFIERS.sub(" ", p.group("t")), name, uses)
+            for p in _PHP_PROPERTY.finditer(members)
+        }
+        ctor, ctor_span = {}, range(0)
+        for s in _PHP_SIGNATURE.finditer(body):
+            if "__construct" in s.group(0):
+                for param, cls, promoted in _php_params(body, s.end() - 1, name, uses):
+                    ctor[param] = cls
+                    if promoted:
+                        declared[param] = cls
+                opened = body.find("{", s.end())
+                ctor_span = range(opened, closes.get(m.end() + opened, 0) - m.end())
+                break
+        assigned: _Found = {}
+        value: str | None
+        for a in _PHP_FIELD_ASSIGNED.finditer(body):
+            forwarded = _PHP_FORWARDED.match(body, a.end())
+            if forwarded and a.start() in ctor_span and forwarded.group("n") in ctor:
+                value = ctor[forwarded.group("n")]
+            else:
+                value = _php_value(body, a.end(), name, uses)
+            if value is not None:
+                _note(assigned, a.group("n"), value)
+        fields = {n: t or "" for n, t in assigned.items()}
+        fields.update({n: t for n, t in declared.items() if t or n not in fields})  # a declared type wins
+        if raw:
+            first = text.count("\n", 0, m.start())
+            documented: _Found = {}
+            for is_prop, prop, cls in _php_doc_vars(
+                "\n".join(raw_lines[first : first + text.count("\n", m.start(), end) + 1]), name, uses
+            ):
+                if is_prop:
+                    _note(documented, prop, cls)
+            # a native type wins over the comment, the comment over what an assignment suggests
+            fields.update({n: t for n, t in documented.items() if t and not declared.get(n)})
+        classes.append(PhpClass(name, m.start(), end, fields))
+    return PhpIndex(classes, uses)
+
+
+def php_receiver_types(text: str, receivers: set[str], index: PhpIndex, start: int, raw: str = "") -> dict[str, str]:
+    """#11127: receiver -> class for the unit `text` (shielded) beginning at `start` of the indexed file.
+
+    A name the unit binds with no single readable class maps to "". A class a `use` line names also gets
+    `@from:<receiver>` (the written path), so the resolver can tell an outside class from a repo namesake."""
+    around = next((c for c in reversed(index.classes) if c.start <= start < c.end), None)
+    owner = around.name if around else ""
+    local: _Found = {}
+    for s in _PHP_SIGNATURE.finditer(text):
+        for name, cls, _ in _php_params(text, s.end() - 1, owner, index.uses):
+            _note(local, name, cls)
+    for m in _PHP_CATCH.finditer(text):
+        _note(local, m.group("n"), _php_type(m.group("t"), owner, index.uses))
+    for m in _PHP_ASSIGNED.finditer(text):
+        value = _php_value(text, m.end(), owner, index.uses)
+        if value is not None:
+            _note(local, m.group("n"), value)
+    for m in _PHP_LOOPED.finditer(text):
+        _note(local, m.group("n") or m.group("m"), "")
+    for m in _PHP_DESTRUCTURED.finditer(text):
+        for v in _PHP_VARIABLE.finditer(m.group("in")):
+            _note(local, v.group("n"), "")
+    documented: _Found = {}
+    for is_prop, name, cls in _php_doc_vars(raw, owner, index.uses):
+        if not is_prop:
+            _note(documented, name, cls)
+    for name, doc in documented.items():
+        if doc and not local.get(name):  # the code's own class wins: the comment fills what it leaves unread
+            local[name] = doc
+    out: dict[str, str] = {}
+    for r in receivers:
+        head, _, prop = r.partition(".")
+        if r.startswith("new "):
+            value = _php_type(r[4:], owner, index.uses)
+        elif prop and head in ("this", "self", "static"):
+            if not around or prop not in around.fields:
+                continue
+            value = around.fields[prop]
+        elif r in local:
+            value = local[r]
+        else:
+            continue
+        cls, _, path = (value or "").partition("|")
+        out[r] = cls
+        if path:
+            out[f"@from:{r}"] = path
     return out

@@ -1633,7 +1633,7 @@
       "erlang/cowboy_http_server/cowboy_loop.erl": "Spiky Guard/Const-Heavy Files",
       "erlang/cowboy_http_server/cowboy_metrics_h.erl": "Const/Pointer-Heavy Modules",
       "erlang/cowboy_http_server/cowboy_middleware.erl": "Mixed Snippets",
-      "erlang/cowboy_http_server/cowboy_quicer.erl": "Spiky Guard/Const-Heavy Files",
+      "erlang/cowboy_http_server/cowboy_quicer.erl": "Annotation/Test-Heavy Files",
       "erlang/cowboy_http_server/cowboy_req.erl": "Spiky Guard/Const-Heavy Files",
       "erlang/cowboy_http_server/cowboy_router.erl": "Spiky Guard/Const-Heavy Files"
     },
@@ -1784,13 +1784,13 @@
     "groovy/flutter_android_gradle": {
       "groovy/flutter_android_gradle/dev_a11y_assessments_android_app_build.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_a11y_assessments_android_build.gradle": "Macro-Heavy Files",
-      "groovy/flutter_android_gradle/dev_a11y_assessments_android_settings.gradle": "Mixed Snippets",
+      "groovy/flutter_android_gradle/dev_a11y_assessments_android_settings.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_app_build.gradle": "Closure/Test-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_build.gradle": "Macro-Heavy Files",
-      "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_settings.gradle": "Mixed Snippets",
+      "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_settings.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_app_build.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_build.gradle": "Macro-Heavy Files",
-      "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_settings.gradle": "Mixed Snippets",
+      "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_settings.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_app_build.gradle": "Closure/Test-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_build.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_settings.gradle": "Mixed Snippets",
@@ -1799,13 +1799,13 @@
       "groovy/flutter_android_gradle/dev_benchmarks_multiple_flutters_android_settings.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_app_build.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_build.gradle": "Macro-Heavy Files",
-      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_settings.gradle": "Mixed Snippets",
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_settings.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_app_build.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_build.gradle": "Macro-Heavy Files",
-      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_settings.gradle": "Mixed Snippets",
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_settings.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_app_build.gradle": "Macro-Heavy Files",
       "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_build.gradle": "Macro-Heavy Files",
-      "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_settings.gradle": "Mixed Snippets"
+      "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_settings.gradle": "Macro-Heavy Files"
     },
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": "Static: Literature & Documentation",

@@ -1,0 +1,26 @@
+{
+ "corpus": "estate-crucible",
+ "program": "DFSORTST",
+ "program_source": "@case/DFSORTST.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDCHK",
+ "step": "CHK020",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SORTIN": {
+   "input": "@case/sortin.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "SORTOUT": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/BDLD/copybook/BDLREC.cpy"
+  }
+ },
+ "notes": "#12139: BDLDCHK CHK020, SORT FIELDS=(1,10,CH,D) over the 40-byte record. The case runs the sort from its start; that a restart at checkpoint C0000012 writes the same is ASSUMED (register X92), not tested here. SYSCKEOV takes no checkpoint and is not compared. The input is MADE-UP (the same records as est-bdld-sort-bdldset): the estate ships no data. The oracle is GnuCOBOL running the lowered program, not DFSORT on z/OS."
+}

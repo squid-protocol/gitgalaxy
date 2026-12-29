@@ -594,8 +594,10 @@ def test_every_spec_lists_families_the_tool_can_score():
             extra |= {"state_pointers"} if lang in ("ada", "fortran", "julia", "nim", "powershell", "r") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
-        if lang in ("crystal", "fsharp", "haskell", "ocaml", "zig"):  # pointers only (#11125)
-            assert columns == {"state_pointers"}, lang
+        if lang in ("crystal", "fsharp", "haskell", "ocaml", "zig"):  # pointers, plus what #11125 has added
+            extra = {"state_flux"}
+            extra |= {"def_encapsulation"} if lang in ("crystal", "fsharp") else set()
+            assert columns == {"state_pointers"} | extra, lang
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 

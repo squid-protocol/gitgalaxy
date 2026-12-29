@@ -102,6 +102,7 @@ DEFINITION: dict[str, Any] = {
     # to explicitly hunt for <?php execution boundaries. It also supports multiple
     # comment styles (//, #, and /* */).
     "lexical_family": "standard_block",
+    "calls_out_receiver_types": True,  # #11127: core/receiver_types.py, PhpIndex
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -536,7 +537,17 @@ DEFINITION: dict[str, Any] = {
             r"\b(Response|JsonResponse|HtmlResponse|RedirectResponse|Symfony\\Component\\HttpFoundation|Illuminate\\Http\\Response)\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(EventDispatcher|dispatchEvent|Listener|dispatch|broadcast|notify|Event::|listen)\b"),
+        # #12196: dispatch / publish / emit calls, not the bare names `Listener` / `EventDispatcher`; dispatcher and broker
+        # client construction; readiness waits (ruling 2026-12-26). `function dispatch(` declares; `listen` binds a handler (listeners).
+        "events": re.compile(
+            r"(?<![\w$])(?<!function )(?:dispatch|dispatchEvent|dispatchSync|dispatchNow|dispatchIf|dispatchUnless"
+            r"|dispatchAfterResponse|broadcast)[ \t]*\("
+            r"|(?:->|::)(?:notify|notifyNow|emit|publish|basic_publish|produce)[ \t]*\("
+            r"|(?<![\w>:$])(?<!function )event[ \t]*\(|\bEvent::(?:fire|subscribe|until)[ \t]*\("
+            r"|\bnew[ \t]+\\?(?:\w{1,60}\\){0,8}(?:\w{0,60}EventDispatcher|AMQPStreamConnection|AMQPConnection)\b"
+            r"|\bnew[ \t]+\\?(?:RdKafka\\(?:Producer|KafkaConsumer)|Mosquitto\\Client)\b"
+            r"|\b(?:stream_select|socket_select|curl_multi_select)[ \t]*\(|->(?:addReadStream|addWriteStream)[ \t]*\("
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         # BUG FIX: `app\(`/`make\(` both end on `(` (non-word), so the
         # shared trailing \b only fired when a word char immediately
@@ -596,7 +607,15 @@ DEFINITION: dict[str, Any] = {
             r"\((?:int|integer|bool|boolean|float|double|string|array|object|unset)\)\s*|\bsettype\s*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(throw|die|exit|abort)\b"),
+        # #12185: a fatal user error (only with E_USER_ERROR; a quoted argument may hold a `;`) and PHPUnit's fail.
+        # `$this->fail($e)` is not counted: in a Laravel queued job it marks the job failed and goes on.
+        "panics_and_aborts": re.compile(
+            r"\b(?:throw|die|exit|abort)\b"
+            r"|(?<![\w$>:])(?:trigger_error|user_error)[ \t]*\("
+            r"(?:[^;'\"]|'[^'\n]{0,200}'|\"[^\"\n]{0,200}\"){0,200}?\bE_USER_ERROR\b"
+            r"|\bAssert::fail[ \t]*\("
+            r"|(?:\$this->|\bself::|\bstatic::)fail[ \t]*\([ \t\n]{0,40}['\"]"
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(sleep|usleep|time_nanosleep|time_sleep_until)\b"),
         # 43. bitwise_ops (Bitwise Operations)

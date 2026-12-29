@@ -2836,7 +2836,7 @@ _PHP_INSTANCEOF = re.compile(r"\$(?P<n>\w+)[ \t\r\n]{1,8}instanceof[ \t\r\n]{1,8
 _PHP_CONDITION = re.compile(r"\b(?:if|elseif|while|assert)[ \t\r\n]{0,8}\(")
 _PHP_LEAVES = re.compile(r"(?:\A|[;{}])\s{0,200}(?:return|throw|continue|break|exit|die)\b[^;{}]{0,500};\s{0,200}\Z")
 # a property assigned a call on the class itself: its type is that method's return type
-_PHP_OWN_FACTORY = re.compile(r"\s{0,40}(?:\$this[ \t]{0,8}->|self::|static::)[ \t]{0,8}(?P<n>\w+)[ \t]{0,8}\(")
+_PHP_OWN_FACTORY = re.compile(r"(?:\$this->|self::|static::)(?P<n>\w+)\(")
 # what a docblock with no name is written for: the property or the local after it
 _PHP_ATTRIBUTE = re.compile(r"\s{0,200}#\[[^\n#]{0,300}\]")  # skipped one at a time: a repeated group times ReDoS out
 _PHP_DOCUMENTED = re.compile(
@@ -3003,6 +3003,8 @@ def _php_value(text: str, pos: int, owner: str, uses: dict[str, str]) -> str | N
 
 def _php_factory(body: str, pos: int, owner: str, uses: dict[str, str], raw: str) -> str:
     """The class `$this->make(..)` / `self::make(..)` at `pos` returns, by `make`'s own declaration, else ""."""
+    ahead = body[pos : pos + 200]
+    pos += len(ahead) - len(ahead.lstrip())
     call = _PHP_OWN_FACTORY.match(body, pos)
     if not call:
         return ""

@@ -39,6 +39,14 @@ WRAP = {
     "c": ("void f(void) {\n", "\n}\n", "  "),
     "groovy": ("def f() {\n", "\n}\n", "  "),
     "scala": ("object A {\n  def f(): Unit = {\n", "\n  }\n}\n", "    "),
+    # #12184 wave 2: column layout matters. COBOL code starts in area B, JCL at column 1.
+    "cobol": (
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. A.\n       PROCEDURE DIVISION.\n       P000-MAIN.\n",
+        "\n",
+        "           ",
+    ),
+    "jcl": ("//JOB1     JOB (A),'X'\n", "\n", ""),
+    "pli": (" P: PROC OPTIONS(MAIN);\n", "\n END P;\n", "   "),
 }
 
 

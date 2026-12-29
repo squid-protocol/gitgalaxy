@@ -86,6 +86,7 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           # Not github.event.before: a queued run is replaced by a newer one, so its diff would miss the replaced push. The
           # base is the last successful run's commit (a planned skip is a success too), so the diffs chain with no gap. No

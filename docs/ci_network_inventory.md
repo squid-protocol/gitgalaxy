@@ -18,14 +18,14 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | maven-gradle | 11 | 0 | 0 | 0 | 0 |
 | git-fetch | 26 | 0 | 0 | 0 | 1 |
 | gh-download | 1 | 0 | 0 | 0 | 0 |
-| gh-api | 22 | 0 | 0 | 0 | 8 |
+| gh-api | 22 | 0 | 0 | 0 | 7 |
 | grammar | 12 | 0 | 0 | 0 | 0 |
-| artifact-upload | 0 | 15 | 0 | 31 | 0 |
-| artifact-download | 0 | 13 | 0 | 10 | 0 |
+| artifact-upload | 0 | 16 | 0 | 31 | 0 |
+| artifact-download | 0 | 13 | 0 | 9 | 0 |
 | cache | 0 | 63 | 0 | 100 | 0 |
 | setup-toolchain | 0 | 0 | 0 | 88 | 0 |
 | tool-entry | 0 | 0 | 64 | 0 | 0 |
-| **total** | 148 | 91 | 64 | 229 | 19 |
+| **total** | 148 | 92 | 64 | 228 | 18 |
 
 ## Bare steps (the shrink-only backlog)
 
@@ -61,7 +61,3 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 - `git-fetch` - refresh / Advance gitgalaxy to latest origin/main before staging the bot PR
 - `gh-api` - refresh / Enable squash auto-merge on the bot PR
 - `docker` - sweep / Load or build the oracle image, and check it against its pin (#4309)
-
-### smoke-test.yml
-
-- `gh-api` - suite-time / Total against the budget

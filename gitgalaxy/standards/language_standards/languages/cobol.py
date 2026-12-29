@@ -677,9 +677,9 @@ DEFINITION: dict[str, Any] = {
         # this a modern async CICS app read arch_concurrency = 0. RUN TRANSID also counts in
         # ipc_rpc_bridges (the dual START already carries); SUSPEND also in thread_sleeps.
         "concurrency": re.compile(
-            r"\bEXEC\s+CICS\s+(?:ENQ|DEQ|WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
+            r"\bEXEC\s+CICS\s+(?:WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
             r"|RUN\s+(?:TRANSID|ACTIVITY|ACQPROCESS)|FETCH\s+(?:CHILD|ANY)|FREE\s+CHILD)\b"
-            # #12170: BPX1PTC creates and BPX1PTJ joins a z/OS UNIX thread.
+            # #12170 (ruling 2026-12-29): ENQ / DEQ are sync_locks' alone. BPX1PTC creates and BPX1PTJ joins a z/OS UNIX thread.
             r"|\bCALL\s+['\"]BPX[14]PT[CJ]['\"]",
             re.I,
         ),
@@ -876,8 +876,8 @@ DEFINITION: dict[str, Any] = {
         # #2990: FREE CHILD discards an async child's token (cleanup's), not storage;
         # GETMAIN64 / FREEMAIN64 are the 64-bit forms.
         "memory_alloc": re.compile(
-            # #12170: EXEC CICS ALLOCATE gets a session, not storage; the CALLs are LE's and C's heap requests.
-            r"\b(?:(?<!CICS\s)ALLOCATE|FREE(?!\s+CHILD\b)|EXEC\s+CICS\s+(?:GETMAIN|FREEMAIN)(?:64)?)\b"
+            # #12170 (ruling 2026-12-29): FREE / FREEMAIN are cleanup's alone. EXEC CICS ALLOCATE gets a session, not storage; the CALLs are LE's and C's heap requests.
+            r"\b(?:(?<!CICS\s)ALLOCATE|EXEC\s+CICS\s+GETMAIN(?:64)?)\b"
             r"|\bCALL\s+['\"](?:CEEGTST|CEECZST|CEECRHP|malloc|calloc|realloc)['\"]",
             re.I,
         ),
@@ -994,8 +994,8 @@ DEFINITION: dict[str, Any] = {
         ),
         "serialization_parsing": re.compile(
             # #2990: EXEC CICS TRANSFORM DATATOXML / XMLTODATA / DATATOJSON / JSONTODATA.
-            # #12170: HWTJ* is the z/OS JSON API.
-            r"(?i)\bCALL\s+['\"]HWTJ(?:PARS|SERI)['\"]|\b(UNSTRING|STRING|JSON\s+PARSE|JSON\s+GENERATE|XML\s+PARSE|XML\s+GENERATE|EXEC\s+CICS\s+TRANSFORM)\b"
+            # #12170 (ruling 2026-12-29): STRING / UNSTRING join and split plain text, no interchange format. HWTJ* is the z/OS JSON API.
+            r"(?i)\bCALL\s+['\"]HWTJ(?:PARS|SERI)['\"]|\b(JSON\s+PARSE|JSON\s+GENERATE|XML\s+PARSE|XML\s+GENERATE|EXEC\s+CICS\s+TRANSFORM)\b"
         ),
         "regex_execution": None,  # #12095: `INSPECT` / `TALLYING` / `REPLACING` do literal substring work, which the contract excludes; cobol has no regex. Stated absence.
         # BUG FIX (severe ReDoS): `\s+.*\s+FROM` has three adjacent

@@ -78,7 +78,8 @@ _COBOL_SIMPLE_CASES = [
     ("dead_code", "      * MOVE X TO Y.", "      * just a note"),
     ("doc", "       DATE-WRITTEN. 2026-01-01.", "      * just a note"),
     ("test", "ASSERT X = Y", "MOVE X TO Y."),
-    ("concurrency", "EXEC CICS ENQ END-EXEC", "MOVE X TO Y."),
+    # Owner rulings 2026-12-29: ENQ / DEQ are sync_locks' alone, FREE is cleanup's alone, STRING is no interchange format.
+    ("concurrency", "EXEC CICS WAIT EVENT(X) END-EXEC", "EXEC CICS ENQ END-EXEC"),
     ("ui_framework", "SCREEN SECTION.", "MOVE X TO Y."),
     # #2805: item-level GLOBAL/EXTERNAL/COMMON are the real shared-state surface;
     # the WORKING-STORAGE SECTION region header (now the negative) is program-
@@ -125,7 +126,7 @@ _COBOL_SIMPLE_CASES = [
     ),  # 2766: memory section is not visibility
     ("listeners", "EXEC CICS RECEIVE END-EXEC", "MOVE X TO Y."),
     ("test_skip", "IGNORE.", "MOVE X TO Y."),
-    ("serialization_parsing", "STRING A B INTO C.", "MOVE X TO Y."),
+    ("serialization_parsing", "JSON GENERATE A FROM B.", "STRING A B INTO C."),
     ("time_date_logic", "ACCEPT WS-DATE FROM DATE.", "MOVE X TO Y."),
     ("ipc_rpc_bridges", "CALL 'SUBPROG' USING X.", "MOVE X TO Y."),
     # --- DEEP ADVERSARIAL CASES ---
@@ -213,7 +214,7 @@ _COBOL_SIMPLE_CASES = [
     ("ssr_boundaries", "EXEC CICS DOCUMENT CREATE(D) END-EXEC", "MOVE X TO Y."),
     ("memory_alloc", "EXEC CICS GETMAIN64 SET(WS-PTR) END-EXEC", "EXEC CICS ENQ END-EXEC"),
     # negative controls: verbs that must NOT move
-    ("memory_alloc", "FREE WS-BUFFER.", "EXEC CICS FREE CHILD(X) END-EXEC"),
+    ("memory_alloc", "EXEC CICS GETMAIN SET(P) END-EXEC", "FREE WS-BUFFER."),
     ("cleanup", "EXEC CICS FREE CHILD(X) END-EXEC", "EXEC CICS ENQ END-EXEC"),
     ("io", "START CUST-FILE.", "EXEC CICS START TRANSID('T') END-EXEC"),
     # real-corpus regression (cics-genapp lgwebst5.cbl): TWO spaces between CICS and
@@ -401,14 +402,12 @@ def test_cobol_intentional_double_classification_sweep():
       reflection_metaprogramming (memory aliasing)
     - `EXEC CICS DELAY` -> concurrency (async primitive) + thread_sleeps
       (blocking wait)
-    - `EXEC CICS ENQ` -> concurrency + sync_locks (both explicitly define
-      ENQ as their own primitive)
     - `CALL 'MQGET'` -> events (pub/sub action) + listeners (bare MQGET
       substring, waiting to receive)
-    - `FREE` -> cleanup (resource release) + memory_alloc (deallocation)
     - `STOP RUN` -> high_risk_execution + structural_boundaries (not
       panics_and_aborts: owner ruling 2026-12-25)
-    - `STRING ... INTO ...` -> serialization_parsing + state_mutation
+    Owner rulings 2026-12-29 ended three former duals: ENQ is sync_locks' alone,
+    FREE cleanup's, STRING state_mutation's.
     - `EXEC CICS`/`EXEC SQL` (any) -> reflection_metaprogramming's own
       bare catch-all alternative deliberately overlaps with every other
       CICS/SQL-specific signature (io, concurrency, events, memory_alloc,
@@ -425,7 +424,7 @@ def test_cobol_intentional_double_classification_sweep():
     assert COBOL_RULES["thread_sleeps"].search(delay)
 
     enq = "EXEC CICS ENQ END-EXEC"
-    assert COBOL_RULES["concurrency"].search(enq)
+    assert not COBOL_RULES["concurrency"].search(enq)
     assert COBOL_RULES["sync_locks"].search(enq)
 
     mqget = "CALL 'MQGET' USING queue-name."
@@ -434,7 +433,7 @@ def test_cobol_intentional_double_classification_sweep():
 
     free_call = "FREE WS-BUFFER."
     assert COBOL_RULES["cleanup"].search(free_call)
-    assert COBOL_RULES["memory_alloc"].search(free_call)
+    assert not COBOL_RULES["memory_alloc"].search(free_call)
 
     stop_run = "STOP RUN."
     assert COBOL_RULES["high_risk_execution"].search(stop_run)
@@ -442,7 +441,7 @@ def test_cobol_intentional_double_classification_sweep():
     assert COBOL_RULES["structural_boundaries"].search(stop_run)
 
     string_stmt = "STRING A B INTO C."
-    assert COBOL_RULES["serialization_parsing"].search(string_stmt)
+    assert not COBOL_RULES["serialization_parsing"].search(string_stmt)
     assert COBOL_RULES["state_mutation"].search(string_stmt)
 
     # #2485: a transient-data write is a real io boundary AND the CICS

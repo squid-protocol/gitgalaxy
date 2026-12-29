@@ -41,6 +41,10 @@ NOT_FOUND = [
     ("ui_framework", "CALL 'ISPLINK' USING BY CONTENT 'VGET ' WS-NAMES."),
     ("sync_locks", "DISPLAY 'EXEC CICS DEQ'."),
     ("panics_and_aborts", "GOBACK."),
+    ("safety_bypasses", "01 WS-NUM REDEFINES WS-RAW PIC S9(9) COMP."),
+    ("concurrency", "EXEC CICS DEQ RESOURCE(WS-KEY) END-EXEC."),
+    ("memory_alloc", "EXEC CICS FREEMAIN DATAPOINTER(WS-P) END-EXEC."),
+    ("serialization_parsing", "STRING WS-A WS-B DELIMITED BY SIZE INTO WS-C."),
 ]
 JCL_FOUND = [
     ("safety_bypasses", "//TAPEIN   DD DSN=EXT.ARCHIVE,UNIT=TAPE,LABEL=(1,BLP),DISP=OLD"),

@@ -275,7 +275,7 @@ DEFINITION: dict[str, Any] = {
                 ),
             },
             "concurrency": {"r_thread": ("Thread",)},
-            # #12205: `plus`, `format`, `toMillis`, `add`... on a value the file declares as one of these
+            # #12205: `plus`, `format`, `toMillis`... on a value the file declares as one of these
             "time_date_logic": {
                 "r_time": (
                     "Instant",
@@ -1124,12 +1124,12 @@ DEFINITION: dict[str, Any] = {
             # `Money.plus` / `.minus` was 9 in 10 of its hits): they count on a receiver the file declares as a clock, date or duration type
             # (`_typed_receivers`), right after `now()`, or, for `plus` / `minus`, with an argument that names a unit or duration type.
             r"\b(?:Instant|Duration|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|YearMonth|MonthDay|Year|Period|Clock"
-            r"|DateTimeFormatter|Calendar|Date|ZoneId|ZoneOffset|TimeZone)\.(?!class\b)[A-Za-z]"
+            r"|DateTimeFormatter|DateFormat|Calendar|Date|ZoneId|ZoneOffset|TimeZone)\.(?!class\b)[A-Za-z]"
             r"|\b(?:TimeUnit|ChronoUnit)\.[A-Z_]+\.[a-z]"
             r"|\bTimeUnit\.(?:of|valueOf)[ \t]*\("
             r"|\.[ \t]*(?:(?:plus|minus)(?:Nanos|Millis|Seconds|Minutes|Hours|Days|Weeks|Months|Years)|truncatedTo|isBefore|isAfter|at(?:Zone|Offset|StartOfDay)"
             r"|with(?:ZoneSame(?:Instant|Local)|OffsetSame(?:Instant|Local)|DayOf(?:Month|Year)|Month|Year))[ \t]*\("
-            r"|\b(?P<r_time>[a-z_]\w*)[ \t\n]*\.[ \t]*(?:until|multipliedBy|dividedBy|isEqual|format|parse|between|convert|instant|millis|add|roll|before|after"
+            r"|\b(?P<r_time>[a-z_]\w*)[ \t\n]*\.[ \t]*(?:until|multipliedBy|dividedBy|isEqual|format|parse|between|convert|instant|millis|before|after"
             r"|to(?:Nanos|Micros|Millis|Seconds|Minutes|Hours|Days)|(?:plus|minus)(?![ \t]*\([^()\n]{0,80}\b(?:Duration|Period|ChronoUnit|TimeUnit)\b))[ \t]*\("
             r"|\.[ \t]*(?:plus|minus)[ \t]*\((?=[^()\n]{0,80}\b(?:Duration|Period|ChronoUnit|TimeUnit)\b)"
             r"|(?<=now\(\))[ \t\n]*\.[ \t]*(?:plus|minus|until|format)[ \t]*\("

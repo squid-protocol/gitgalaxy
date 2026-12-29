@@ -1753,6 +1753,7 @@ SPECS: dict[str, Spec] = {
                 "Date",
                 "Calendar.",
                 "SimpleDateFormat",
+                "DateFormat.",
                 "GregorianCalendar",
                 "Timestamp",
                 "ZoneId.",
@@ -2375,7 +2376,7 @@ _JAVA_TIME_ONLY_CALL = re.compile(
     r"|at(?:Zone|Offset|StartOfDay)|with(?:(?:Zone|Offset)Same(?:Instant|Local)|DayOf(?:Month|Year)|Month|Year)"
 )
 _JAVA_TIME_VALUE_CALL = re.compile(
-    r"plus|minus|until|multipliedBy|dividedBy|isEqual|format|parse|between|convert|instant|millis|add|roll|before|after"
+    r"plus|minus|until|multipliedBy|dividedBy|isEqual|format|parse|between|convert|instant|millis|before|after"
     r"|to(?:Nanos|Micros|Millis|Seconds|Minutes|Hours|Days)"
 )
 
@@ -2427,7 +2428,7 @@ def _java_is_time_value(node, values: frozenset[str], methods: frozenset[str]) -
     name, owner = _text(node.child_by_field_name("name")), node.child_by_field_name("object")
     if owner is None or _text(owner) == "this":
         return name in methods
-    if _JAVA_TIME_ONLY_CALL.fullmatch(name):
+    if name == "now" or _JAVA_TIME_ONLY_CALL.fullmatch(name):
         return not name.startswith("is")
     if _text(owner).rsplit(".", 1)[-1] in _JAVA_TIME_TYPES:  # a factory: `Instant.now()`, `Duration.ofDays(1)`
         return name != "between" or _text(owner).endswith(("Duration", "Period"))

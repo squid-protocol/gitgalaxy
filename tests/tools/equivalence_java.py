@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any
 
 import equivalence_common as common
+import equivalence_ims
 import java_target_matrix as jtm
 from maven_exe import (
     JVM_SHORT_RUN_FLAGS,
@@ -2528,8 +2529,7 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
             sqlout = area / "out" / "sqlout.txt"
             read["SQL"] = sqlout.read_bytes() if sqlout.is_file() else b""
     for name in (case.get("ims") or {}).get("compare", []):  # #4893: DetDli.leave's databases
-        f = area / "out" / "dli" / f"{name}.out"
-        read[f"IMS {name}"] = f.read_bytes() if f.is_file() else b""
+        read[f"IMS {name}"] = equivalence_ims.read_output(area / "out" / "dli" / f"{name}.out")
     if (case.get("mq") or {}).get("mode") == "batch":  # #11412 (W11): BatchMq's exit dump
         f = area / "out" / "mq" / "mq.out"
         read["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""

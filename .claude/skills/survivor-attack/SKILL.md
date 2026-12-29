@@ -132,6 +132,9 @@ filled full width, values unlike their neighbours, attacked against the open sur
 that killed. A fill the port gets wrong is a port gap found: read it, never keep it. A file record (`SEC-USER-DATA`
 packed before a READ) is not a COMMAREA value: attack it with a record or a `faults` entry.
 
+A mutant on a record's filler or type pack / unpack needs a record whose filler is not blank, committed in the case's
+dataset file (#12447).
+
 ## After a kill
 
 Do not add a scenario for a kill that needs the initial content of an item with no VALUE clause: it rests on register L3
@@ -193,6 +196,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   survives every proof (#11182).
 - A CICS program with no named COMMAREA field refuses typed inputs: use a non-empty `commarea_hex` (#9110). A
   `commarea_length` above the layout or the COMMAREA is refused too: `commarea_hex` for long areas (#9615, #9669).
+- A short `commarea_length` can leave numeric COMMAREA items as spaces, which IBM leaves undefined, and the unmutated
+  port then reads `port-differs`: drop that input (#12447).
 - Avoid 0x85 bytes in link-area inputs while `DetCics.commareaIn` does not round-trip them (#9666).
 - `survivor_attack.py screen` fails the baseline Java build on the cruc-pc estate: use `try` (#9255).
 

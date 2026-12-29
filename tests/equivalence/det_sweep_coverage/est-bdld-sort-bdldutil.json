@@ -2,12 +2,12 @@
  "format": "det-sweep-coverage/2",
  "scenarios": 1,
  "paragraphs": {
-  "covered": 1,
-  "live": 1
+  "covered": 8,
+  "live": 9
  },
  "branches": {
-  "covered": 0,
-  "total": 0
+  "covered": 6,
+  "total": 10
  },
  "inputs": {
   "case": "cd067c6709943aa4047bb622b103c423165ddbfd88baa77c2e96dbd820b7f535",
@@ -25,5 +25,5 @@
    }
   }
  },
- "measured_at": "d5411ebf0285e2e89e29417a03c69a84f0207722"
+ "measured_at": "c15d4e75bc9144f80690aecca86c2ba83dae27c0"
 }

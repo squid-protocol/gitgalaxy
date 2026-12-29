@@ -1,4 +1,4 @@
-"""#12185: the `panics_and_aborts` forms added for C, C++, Rust, Go and Python beyond the blind cases, and their lookalikes."""
+"""#12185: the `panics_and_aborts` forms added beyond the blind cases (C family, Rust, Go, scripting, JVM and .NET), and their lookalikes."""
 
 from __future__ import annotations
 
@@ -53,6 +53,42 @@ SITES = {
         'self.fail("no error raised")',
         "assert_never(value)",
     ],
+    "javascript": [
+        'assert.strict.fail("no");',
+        'chai.assert.fail("no");',
+        'expect.fail("unreachable");',
+        "Deno.exit(1);",
+    ],
+    "csharp": [
+        'Debug.Fail("bad state");',
+        'Trace.Fail("bad state");',
+        "Application.Exit();",
+        "ExceptionDispatchInfo.Capture(ex).Throw();",
+        "System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(ex);",
+        'NUnit.Framework.Assert.Fail("x");',
+    ],
+    "kotlin": [
+        "kotlin.system.exitProcess(1)",
+        'kotlin.error("bad state")',
+        "Runtime.getRuntime().exit(2)",
+        "Process.killProcess(Process.myPid())",
+        "android.os.Process.killProcess(android.os.Process.myPid())",
+    ],
+    "ruby": [
+        "exit",
+        "exit 1 if failed",
+        "Kernel.exit(1)",
+        "Process.exit(false)",
+        'trap("INT") { exit }',
+        "throw :done",
+        "flunk 'no such record'",
+    ],
+    "php": [
+        "user_error('bad; state', E_USER_ERROR);",
+        "\\trigger_error(sprintf('%s', $m), E_USER_ERROR);",
+        'Assert::fail("no");',
+        "self::fail('no exception');",
+    ],
 }
 LOOKALIKES = {
     "c": [
@@ -95,6 +131,46 @@ LOOKALIKES = {
         "self.fail_count += 1",
         "signal.alarm(1)",
     ],
+    "javascript": [
+        'result.assert.fail("x");',
+        "const report = expect.fail;",
+        "promise.catch(done.fail);",
+        "Deno.exitCode = 1;",
+        'fail("no");',
+    ],
+    "csharp": [
+        "Assert.Failures.Clear();",
+        "result.Fail();",
+        "Application.ExitThreadCount++;",
+        "var info = ExceptionDispatchInfo.Capture(ex);",
+    ],
+    "kotlin": [
+        "import kotlin.system.exitProcess",
+        'result.fail("x")',
+        "fun fail(message: String): Nothing",
+        "Process.killProcess(childPid)",
+        "fail(listener)",
+    ],
+    "ruby": [
+        "def exit",
+        "worker.exit",
+        "status = :exit",
+        "run(exit: true)",
+        "exit = gets",
+        "return if exit?",
+        "at_exit { cleanup }",
+        "queue.throw :x",
+        "def throw(tag)",
+        "pitcher.throw(ball)",
+        "job.flunk",
+    ],
+    "php": [
+        "trigger_error('deprecated', E_USER_WARNING);",
+        "trigger_error('x'); $level = E_USER_ERROR;",
+        "$this->fail($exception);",
+        "$job->fail('x');",
+        "Assert::failureCount();",
+    ],
 }
 WRAP = {
     "c": ("void f(void) {\n", "\n}\n", "  "),
@@ -102,6 +178,11 @@ WRAP = {
     "rust": ("fn f() {\n", "\n}\n", "    "),
     "go": ("package p\n\nfunc f() {\n", "\n}\n", "\t"),
     "python": ("def f(self):\n", "\n", "    "),
+    "javascript": ("function f() {\n", "\n}\n", "  "),
+    "csharp": ("class C {\n    void F() {\n", "\n    }\n}\n", "        "),
+    "kotlin": ("fun f() {\n", "\n}\n", "    "),
+    "ruby": ("def f\n", "\nend\n", "  "),
+    "php": ("<?php\nfunction f() {\n", "\n}\n", "    "),
 }
 
 

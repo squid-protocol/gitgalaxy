@@ -5674,7 +5674,7 @@
         "concurrency": 0.0,
         "dead_code": 6.06,
         "documentation": 31.55,
-        "safety_score": 50.45,
+        "safety_score": 53.17,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 44.74,

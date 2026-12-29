@@ -1038,7 +1038,8 @@
       "severity": "fact",
       "found_by": "review",
       "issue": 12139,
-      "summary": "Coverage reachability followed a SORT / MERGE OUTPUT PROCEDURE's PROCESSING sibling but not INPUT / OUTPUT PROCEDURE, so every paragraph a SORT verb runs read as dead and left the paragraph and branch totals (BDLDUTIL's SRT040 program: 1/1 paragraphs, 0/0 branches). Not fixed here."
+      "fixed_by": "#12444",
+      "summary": "Coverage reachability followed a SORT / MERGE OUTPUT PROCEDURE's PROCESSING sibling but not INPUT / OUTPUT PROCEDURE, so every paragraph a SORT verb runs read as dead and left the paragraph and branch totals (BDLDUTIL's SRT040 program: 1/1 paragraphs, 0/0 branches)."
     },
     {
       "id": "D062",
@@ -1052,7 +1053,8 @@
       "severity": "fact",
       "found_by": "review",
       "issue": 12139,
-      "summary": "The generated IDCAMS step takes a flat input data set's LRECL from its line lengths, so a fixed-block data set (no newlines) is read as one record and REPRO is refused ('between record lengths'): BDLDUTIL's IDC010, 8 records of 40 read as 320. Not fixed here."
+      "fixed_by": "#12444",
+      "summary": "The generated IDCAMS step takes a flat input data set's LRECL from its line lengths, so a fixed-block data set (no newlines) is read as one record and REPRO is refused ('between record lengths'): BDLDUTIL's IDC010, 8 records of 40 read as 320. The step now splits such a file by the data set's stated fixed LRECL."
     }
   ],
   "fields": {

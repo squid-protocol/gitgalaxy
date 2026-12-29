@@ -507,10 +507,16 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C3: `goto` is a jump inside the unit and nobody's signal (as in c/go/perl).
         # #12170: assemblies and native libraries loaded, scripts run, processes killed, stores wiped.
         "high_risk_execution": re.compile(
-            r"\b(?:Thread\.Abort|Process\.Start|Environment\.FailFast|Environment\.Exit|Application\.Exit)\b|(?:[pP]roc|[pP]rocess)\.(?:Start|Kill|CloseMainWindow)[ \t]*\(|Process\.Kill[ \t]*\("
+            r"\b(?:Thread\.Abort|Process\.Start|Environment\.FailFast|Environment\.Exit|Application\.Exit|Debugger\.(?:Break|Launch))[ \t]*\(|(?:[pP]roc|[pP]rocess)\.(?:Start|Kill|CloseMainWindow)[ \t]*\(|Process\.Kill[ \t]*\("
             r"|\bAssembly\.(?:Load|LoadFrom|LoadFile|UnsafeLoadFrom)[ \t]*\(|\.(?:LoadFromAssembly(?:Path|Name)|LoadFromStream)[ \t]*\(|\bMarshal\.GetDelegateForFunctionPointer\b|\bNativeLibrary\.(?:Load|TryLoad)[ \t]*\("
             r"|(?<!extern IntPtr )\bLoadLibrary(?:Ex)?[AW]?[ \t]*\(|\bCSharpScript\.\w{1,20}[ \t]*(?:<[^<>()\n]{0,60}>)?[ \t]*\(|\.CompileAssemblyFrom\w{1,12}[ \t]*\("
-            r"|\.Flush(?:AllDatabases|Database)(?:Async)?[ \t]*\("
+            r"|\.(?:Flush(?:AllDatabases|Database)|EnsureDeleted)(?:Async)?[ \t]*\("
+            # #12189: a forced thread stop (by declared type or name), a world-writable mode, a drive root, emitted code
+            r"|\bThread[ \t]+(?P<thread>\w{1,40})\b[^{}]{0,200}?(?<![\w.])(?P=thread)\.(?:Abort|Suspend)[ \t]*\("
+            r"|(?<![\w.])(?:\w{1,30}Thread|thread)\.(?:Abort|Suspend)[ \t]*\(|\bThread\.CurrentThread\.(?:Abort|Suspend)[ \t]*\("
+            r"|\bSetUnixFileMode[ \t]*\([^;{}]{0,300}?\bUnixFileMode\.OtherWrite\b|\bFileSystemAccessRule[ \t]*\([ \t]*\"Everyone\""
+            r"|\bDirectory\.Delete[ \t]*\([ \t]*@?\"(?:/|[A-Za-z]:\\{1,2})\""
+            r"|\bDefineDynamicAssembly[ \t]*\(|\bnew[ \t]+DynamicMethod\b"
         ),
         # 9. io (I/O & Network Boundaries)
         # #8863: `Path.` (GetFileName / Combine / GetExtension) is string arithmetic on a path, not data crossing the runtime
@@ -875,7 +881,12 @@ DEFINITION: dict[str, Any] = {
             + _CSHARP_CONVERSION_CALL
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/FailFast/Environment.Exit)
-        "panics_and_aborts": re.compile(r"\b(throw|abort|FailFast|Environment\.Exit)\b"),
+        "panics_and_aborts": re.compile(
+            r"\b(?:throw|abort|FailFast|Environment\.Exit)\b"
+            # #12185: the test and diagnostics fails, the UI process exit, and a captured exception rethrown.
+            r"|\b(?:Assert|Debug|Trace)\.Fail[ \t]*\(|\bApplication\.Exit[ \t]*\("
+            r"|\bExceptionDispatchInfo\b[^;{}\n]{0,120}?\.Throw[ \t]*\("
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # BUG FIX: `Wait\(\)` ends on `)` (non-word), so the shared
         # trailing \b could never fire (`task.Wait();` -- the next

@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 6.148,
       "assembly/cosmopolitan/ape.S": 5.163,
-      "assembly/cosmopolitan/loader.c": 6.121,
+      "assembly/cosmopolitan/loader.c": 6.083,
       "assembly/cosmopolitan/notice.inc": 0.0,
       "assembly/cosmopolitan/start.S": 4.885
     },
@@ -531,11 +531,11 @@
       "c/cpython/Makefile.pre.in": 7.342,
       "c/cpython/ceval.c": 6.042,
       "c/cpython/compile.c": 4.496,
-      "c/cpython/dictobject.c": 9.872,
-      "c/cpython/frameobject.c": 6.598,
+      "c/cpython/dictobject.c": 9.87,
+      "c/cpython/frameobject.c": 6.59,
       "c/cpython/gc.c": 6.339,
-      "c/cpython/object.c": 6.676,
-      "c/cpython/typeobject.c": 8.391
+      "c/cpython/object.c": 6.673,
+      "c/cpython/typeobject.c": 8.39
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -556,23 +556,23 @@
       "c/freebsd_openpam/pam_acct_mgmt.c": 4.962
     },
     "c/micropython": {
-      "c/micropython/compile.c": 6.262,
+      "c/micropython/compile.c": 6.223,
       "c/micropython/compile.h": 5.668,
-      "c/micropython/emitnative.c": 7.337,
+      "c/micropython/emitnative.c": 7.334,
       "c/micropython/gc.c": 7.024,
       "c/micropython/gc.h": 4.779,
-      "c/micropython/modmachine.c": 6.55,
+      "c/micropython/modmachine.c": 6.599,
       "c/micropython/modmachine.h": 5.147,
-      "c/micropython/objtype.c": 7.574,
+      "c/micropython/objtype.c": 7.56,
       "c/micropython/objtype.h": 4.909,
-      "c/micropython/vfs.c": 6.774,
+      "c/micropython/vfs.c": 6.824,
       "c/micropython/vfs.h": 4.514,
-      "c/micropython/vm.c": 6.07
+      "c/micropython/vm.c": 6.851
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 8.093,
+      "c/sqlite/lemon.c": 8.087,
       "c/sqlite/parse.y": 8.968
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 8.438,
+      "cobol/gnucobol_internals/codegen.c": 8.436,
       "cobol/gnucobol_internals/fileio.c": 8.21,
-      "cobol/gnucobol_internals/numeric.c": 6.206,
+      "cobol/gnucobol_internals/numeric.c": 6.199,
       "cobol/gnucobol_internals/parser.y": 8.849,
       "cobol/gnucobol_internals/scanner.l": 8.936,
       "cobol/gnucobol_internals/syn_misc.at": 3.843
@@ -1225,7 +1225,7 @@
       "cpp/godot/node.cpp": 9.759,
       "cpp/godot/node.h": 7.536,
       "cpp/godot/object.cpp": 8.09,
-      "cpp/godot/object.h": 7.35,
+      "cpp/godot/object.h": 7.265,
       "cpp/godot/rendering_server_default.cpp": 8.408,
       "cpp/godot/rendering_server_default.h": 7.026,
       "cpp/godot/variant.cpp": 8.88,
@@ -1342,7 +1342,7 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 6.109
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 8.052,
+      "csharp/roslyn/CSharpCompilation.cs": 8.053,
       "csharp/roslyn/CSharpSyntaxTree.cs": 6.54,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 6.403,
       "csharp/roslyn/LanguageParser.cs": 7.582,
@@ -3858,13 +3858,13 @@
       "python/numpy/crackfortran.py": 6.527,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 10.686,
-      "python/numpy/genapi.py": 5.53,
+      "python/numpy/genapi.py": 5.531,
       "python/numpy/generate_numpy_api.py": 6.392,
       "python/numpy/generate_ufunc_api.py": 4.36,
       "python/numpy/generate_umath.py": 6.593,
       "python/numpy/generate_umath_doc.py": 4.835,
-      "python/numpy/lapack_litemodule.c": 6.384,
-      "python/numpy/numpy_api.py": 4.587,
+      "python/numpy/lapack_litemodule.c": 6.604,
+      "python/numpy/numpy_api.py": 4.592,
       "python/numpy/symbolic.py": 5.983,
       "python/numpy/testutils.py": 7.176,
       "python/numpy/ufunc_docstrings.py": 5.181,
@@ -4032,10 +4032,10 @@
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0.0,
-      "ruby/rails/Rakefile": 5.364,
+      "ruby/rails/Rakefile": 5.379,
       "ruby/rails/base.rb": 5.265,
       "ruby/rails/blob.rb": 6.699,
-      "ruby/rails/generator.rb": 6.939,
+      "ruby/rails/generator.rb": 6.926,
       "ruby/rails/inbound_emails_controller.rb": 6.418,
       "ruby/rails/metal.rb": 6.491,
       "ruby/rails/routing.rb": 5.312
@@ -4177,8 +4177,8 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
       "scheme/racket/cpnanopass.ss": 7.263,
-      "scheme/racket/eval.c": 6.854,
-      "scheme/racket/fun.c": 7.718,
+      "scheme/racket/eval.c": 6.865,
+      "scheme/racket/fun.c": 7.716,
       "scheme/racket/io.ss": 6.509,
       "scheme/racket/schemify.rkt": 6.181,
       "scheme/racket/thread.rkt": 6.045

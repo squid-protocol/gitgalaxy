@@ -810,6 +810,8 @@ DEFINITION: dict[str, Any] = {
         # #8868: the timer constructors are timed waits too (thread_sleeps: "a sleep, a timed wait, a timeout-driven deferral")
         "thread_sleeps": re.compile(
             r"\b(time\.Sleep|time\.After|time\.AfterFunc|time\.Tick|time\.NewTimer|time\.NewTicker)\b"
+            # #12170: re-arming a timer schedules the delay again; `buf.Reset()` is not one.
+            r"|[tT](?:imer|icker)\.Reset[ \t]*\("
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8863: `&` / `|` (and `&=` / `|=`) in operator position: an operand on both sides, spaced (`a & b`) or tight (`a&b`).

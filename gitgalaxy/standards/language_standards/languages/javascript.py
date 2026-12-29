@@ -869,6 +869,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:sleep|setTimeout|setInterval|delay|Atomics\.wait(?:Async)?|scheduler\.wait)(?=[ \t]*\("
             + _NOT_DECL_OPENED
             + r")"
+            # #12170: a task posted with a delay.
+            r"|\bscheduler\.postTask[ \t]*\([^;\n]{0,200}?\bdelay[ \t]*:"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9342: a bitwise operator in operator position (the contract): binary `&` and `|` count, as do their compound forms

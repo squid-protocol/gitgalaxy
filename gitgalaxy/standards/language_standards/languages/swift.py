@@ -592,6 +592,11 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(
             # #8863: a call that blocks or defers; `retryResult.delay` is a property, not a sleep.
             r"\b(?:u|nano)?sleep[ \t]*\(|\.asyncAfter\b|\bTimer\.scheduledTimer\b"
+            # #12170: a wait with a limit (semaphore, group, condition, XCTest), a run loop run until a date, and the source and
+            # selector timers. `semaphore.wait()` waits without a limit.
+            r"|\bwait[ \t]*\([ \t]*(?:(?:wallT|t)imeout|until):|\bwait[ \t]*\([ \t]*for:[^\n]{0,120}?\btimeout:"
+            r"|\.run[ \t]*\([ \t]*(?:mode:[^\n,]{1,40},[ \t]*before|until):|\.schedule[ \t]*\([ \t]*(?:wallD|d)eadline:"
+            r"|\bwaitFor(?:Expectations|Existence)[ \t]*\([ \t]*timeout:|\bafterDelay:"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"<<|>>|\^|(?<![=!])~|<<=|>>=|\^="),

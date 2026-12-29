@@ -799,7 +799,15 @@ DEFINITION: dict[str, Any] = {
         # the libc one.
         "panics_and_aborts": re.compile(r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\(|" + _C_FATAL_CALLS),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(sleep|usleep|nanosleep|thrd_sleep)\b"),
+        # #12170: call form (a `sleep` variable or string is no sleep), the timed waits and locks, the timers that defer a callback,
+        # and the kernel's `msleep` / `mdelay` / `schedule_timeout`. An untimed `pthread_cond_wait` is concurrency's (2026-12-11).
+        "thread_sleeps": re.compile(
+            r"(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:u|nano|clock_nano|thrd_|ms|ss)?sleep[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:pthread_(?:cond_timedwait|mutex_timedlock|rwlock_timed(?:rd|wr)lock|timedjoin_np)|cnd_timedwait|mtx_timedlock"
+            r"|sem_timedwait|sigtimedwait|mq_timed(?:send|receive)|timer_settime|timerfd_settime|setitimer|u?alarm|uv_timer_start"
+            r"|Sleep(?:Ex)?|usleep_range|[mun]delay|schedule_timeout(?:_\w{1,20})?)[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )WaitFor(?:Single|Multiple)Objects?(?:Ex)?[ \t]*\((?![^;\n]{0,120}\bINFINITE\b)"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9334: binary `&` and `|` count in operator position (after an operand: a non-keyword word or number, `]`, or `)`),
         # never `&&`/`||`, a compound `&=`/`|=` (the arms below), or an address-of (`return &x`, `f(a, &b)`, `= &c`,

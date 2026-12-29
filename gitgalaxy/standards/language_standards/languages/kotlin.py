@@ -634,7 +634,16 @@ DEFINITION: dict[str, Any] = {
             r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(delay|Thread\.sleep|yield)\b"),
+        # #12170: `delay` is the call, not a name; `yield()` hands the thread over without a delay and is concurrency's (go's Gosched, #9814).
+        # The timed forms of java.util.concurrent, as java counts them, and kotlin.concurrent's timers.
+        "thread_sleeps": re.compile(
+            r"(?<![.\w])(?<!fun )delay[ \t]*\(|\bThread\.sleep\b|\bTimeUnit\.[A-Z_]+\.sleep[ \t]*\("
+            r"|\.(?:await|awaitTermination|tryAcquire|tryLock|poll|offer|waitFor)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){1,200}?,"
+            r"[ \t]*(?:\w+\.)?(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
+            r"|\bLockSupport\.park(?:Nanos|Until)[ \t]*\(|\.join[ \t]*\([ \t]*\d"
+            r"|\.(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
+            r"|(?<![.\w])(?<!fun )(?:fixedRateTimer[ \t]*\(|timer[ \t]*\([^()\n]{0,120}?\bperiod[ \t]*=)"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9330: Kotlin's bitwise operators are the infix functions `and` / `or` as well.
         "bitwise_ops": re.compile(

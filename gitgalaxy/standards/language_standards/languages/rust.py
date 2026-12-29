@@ -831,8 +831,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #8868: time::sleep (tokio/async_std) and a bare sleep( after `use std::thread::sleep;`.
+        # #12170: the timed parks and waits, a timed receive, and tokio's interval and timeout. `Duration::from(x)` converts, it does not wait.
         "thread_sleeps": re.compile(
-            r"\b(std::thread::sleep|thread::sleep|time::sleep|Duration::from)\b|(?<![.\w])(?<!fn )sleep[ \t]*\("
+            r"\b(?:std::)?thread::sleep\b|\btime::sleep(?:_until)?\b|(?<![.\w])(?<!fn )sleep[ \t]*\("
+            r"|(?<![.\w])(?<!fn )park_timeout[ \t]*\(|\.(?:wait_timeout(?:_while)?|recv_timeout|recv_deadline)[ \t]*\("
+            r"|\btime::(?:interval|timeout)(?:_at)?[ \t]*\("
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9340: binary `&` and `|` count in operator position only (the contract), as does `&=` / `|=`. An operand is a

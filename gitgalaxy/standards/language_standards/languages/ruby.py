@@ -615,6 +615,11 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(
             r"\bKernel\.sleep\b"
             r"|(?<![\w.@$:])(?<!def[ \t])sleep(?:\(|[ \t]+(?![=:]|do\b)[\w\"'(@$:.\[-])"
+            # #12170: the timed waits: `cond.wait(mutex, 5)`, `thread.join(5)`, `queue.pop(timeout: 3)`, `IO.select(nil, nil, nil, t)`,
+            # and the deferrals of concurrent-ruby and EventMachine. `cond.wait(mutex)` waits without a limit.
+            r"|\.wait[ \t]*\([ \t]*@{0,2}\w+[ \t]*,[ \t]*[^ \t)]|\.(?:wait|join)[ \t]*\([ \t]*\d"
+            r"|\.(?:pop|shift|deq)[ \t]*\([^()\n]{0,60}?\btimeout:|\bIO\.select[ \t]*\((?:[ \t]*nil[ \t]*,){3}"
+            r"|\bConcurrent::(?:ScheduledTask|TimerTask)\.(?:execute|new)\b|\b(?:EventMachine|EM)\.add_(?:periodic_)?timer\b"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9331 (family validity, cause: the rule counts another construct): a bare `\^` matched the anchor of a regex literal

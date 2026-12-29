@@ -900,7 +900,17 @@ DEFINITION: dict[str, Any] = {
         # trailing \b could never fire (`task.Wait();` -- the next
         # char is always `;`, a newline, or another `.method`, never a
         # word character). Never matched.
-        "thread_sleeps": re.compile(r"\b(?:sleep|delay|Task\.Delay|Thread\.Sleep)\b|\bWait\(\)"),
+        # #12170: only a wait with a time limit is a site: `task.Wait()` waits on other work and is concurrency's (ruling 2026-12-11, #8863).
+        # A lower-case `delay` is a parameter, not a call. Timed forms: `Monitor.Wait(o, ms)`, `WaitOne(ms)`, `WaitAsync(ms)`, the timers.
+        "thread_sleeps": re.compile(
+            r"(?<![\w.])(?:sleep|delay)[ \t]*\(|\bTask\.Delay\b|\bThread\.Sleep\b"
+            r"|\b(?:Monitor\.Wait|SpinWait\.SpinUntil|(?:Task|WaitHandle)\.Wait(?:All|Any))[ \t]*\("
+            r"(?:[^()\n;]|\([^()\n]{0,80}\)){1,200}?,[ \t]*(?!Timeout\.Infinite)"
+            r"(?:\d|TimeSpan\b|\w{0,40}(?:[Tt]imeout|[Mm]illis|[Dd]elay|[Ii]nterval|Ms\b))"
+            r"|\.(?:Wait|WaitAsync|WaitOne|Join)[ \t]*\([ \t]*(?!Timeout\.Infinite)"
+            r"(?:\d|TimeSpan\b|\w{0,40}(?:[Tt]imeout|[Mm]illis|[Dd]elay|[Ii]nterval|Ms\b))"
+            r"|\bnew[ \t]+(?:System\.(?:Threading|Timers)\.)?(?:Periodic)?Timer[ \t]*\([ \t]*[^ \t)]"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. Safely maps to C# bitwise operators without overlapping language-specific pipelines.
         # #8866: a ">>" closing a generic list is not a shift

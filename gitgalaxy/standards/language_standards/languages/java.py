@@ -902,9 +902,10 @@ DEFINITION: dict[str, Any] = {
             # #9942: the timed forms of the java.util.concurrent blocking API, read by the method (the receiver is a latch, condition, barrier, executor, TimeUnit...):
             # `await(n, unit)` (an `await` with an argument; a bare `await()` waits without a timeout, as a bare `wait()` does), `awaitNanos`, `awaitUntil`,
             # `awaitTermination`, `TimeUnit.timedJoin` / `timedWait`, and the timed `poll` / `offer` / `waitFor` / `exchange` / `tryTransfer` whose last argument is a TimeUnit.
-            r"\b(Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep|delay)\b"
+            # #12170: `delay` counts as a call, not as the name of a field or variable; Guava's `sleepUninterruptibly`; a timed `tryLock` / `tryAcquire`.
+            r"\b(?:Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep)\b|(?<!void )\b(?:delay|sleepUninterruptibly)[ \t]*\("
             r"|\.[ \t]*(?:await[ \t]*\([ \t]*[^ \t)]|(?:awaitNanos|awaitUntil|awaitTermination|timedJoin|timedWait)[ \t]*\()"
-            r"|\.[ \t]*(?:poll|offer|waitFor|exchange|tryTransfer)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){0,200}?,[ \t]*(?:\w+\.)*(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
+            r"|\.[ \t]*(?:poll|offer|waitFor|exchange|tryTransfer|tryLock|tryAcquire)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){0,200}?,[ \t]*(?:\w+\.)*(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
             r"|\b(?<!void )wait[ \t]*\([ \t]*[^ \t)]|\bLockSupport\.park\w*\b"
             r"|\.[ \t]*join[ \t]*\([ \t]*(?:\d[\d_]*[lL]?|\w+|\w+(?:\.\w+)*\([ \t]*\d[\d_]*[lL]?[ \t]*\))[ \t]*\)"
             r"|\.[ \t]*(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("

@@ -1045,9 +1045,16 @@ DEFINITION: dict[str, Any] = {
         # Admission of race conditions or lazy polling.
         # #9335: call form, so `"--frame-delay"` and a `delay` variable are not sleeps; `Sleep` / `SleepEx` (Win32) and
         # `thrd_sleep` are the same call under another spelling.
+        # #12170: the timed waits and locks (C's and the standard library's `*_for` / `*_until`) and the Boost.Asio and Qt timers.
         "thread_sleeps": re.compile(
-            r"(?<![.>\w])(?:sleep|usleep|nanosleep|Sleep|SleepEx|thrd_sleep|delay)[ \t]*\("
+            r"(?<![.>\w])(?:sleep|usleep|nanosleep|clock_nanosleep|msleep|Sleep|SleepEx|thrd_sleep|delay)[ \t]*\("
             r"|\bsleep_(?:for|until)[ \t]*\("
+            r"|(?:\.|->)(?:wait|try_lock|try_acquire)_(?:for|until)[ \t]*\(|(?:\.|->)expires_(?:after|from_now)[ \t]*\([ \t]*[^ \t)]"
+            r"|\bQTimer::singleShot[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:pthread_(?:cond_timedwait|mutex_timedlock|rwlock_timed(?:rd|wr)lock|timedjoin_np)|cnd_timedwait|mtx_timedlock"
+            r"|sem_timedwait|sigtimedwait|mq_timed(?:send|receive)|timer_settime|timerfd_settime|setitimer|u?alarm|uv_timer_start"
+            r")[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )WaitFor(?:Single|Multiple)Objects?(?:Ex)?[ \t]*\((?![^;\n]{0,120}\bINFINITE\b)"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. A bare `<<` / `>>` is a stream insertion or a template close far more often than a

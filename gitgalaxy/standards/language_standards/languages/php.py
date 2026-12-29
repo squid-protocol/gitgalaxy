@@ -617,7 +617,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\$this->|\bself::|\bstatic::)fail[ \t]*\([ \t\n]{0,40}['\"]"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(sleep|usleep|time_nanosleep|time_sleep_until)\b"),
+        # #12170: call form (`$sleep`, `->sleep(` and `function sleep(` are not the call), the pcntl timed wait and alarm,
+        # the event-loop timers (ReactPHP, Swoole) and Laravel's `Sleep::for`.
+        "thread_sleeps": re.compile(
+            r"(?<![\w$>])(?<!function )(?:sleep|usleep|time_nanosleep|time_sleep_until|pcntl_sigtimedwait|pcntl_alarm)[ \t]*\("
+            r"|(?:->|\bLoop::)add(?:Periodic)?Timer[ \t]*\(|\bTimer::(?:after|tick)[ \t]*\(|\bSleep::(?:for|until)[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #2899: `&` no longer matches HTML entities (&amp;, &#123;) inside the string
         # stream -- 12316 of php's 15137 crucible hits were entity ampersands.

@@ -748,6 +748,8 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:wait|join)[ \t]*\([ \t]*\d"
             r"|\bthreading\.Timer\b|(?<!class )(?<!\.)\bTimer[ \t]*\("
             r"|\.call_(?:later|at)[ \t]*\("
+            # #12170: `sched.scheduler`'s deferral, told from other `enter(` calls by its (delay, priority, action) arguments.
+            r"|\.enterabs[ \t]*\(|\.enter[ \t]*\([^,()\n]{1,60},[ \t]*\d{1,3}[ \t]*,"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8861: the contract's and / or operators too (`a & b`, `a | b`, `m &= x`); a `| None` /

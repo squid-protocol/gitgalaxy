@@ -270,6 +270,17 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(?:URLSession|FileManager|FileHandle|UserDefaults|CoreData|SwiftData|NWConnection)\b"
             r"|\b(?:Data|String)\(contentsOf(?:File)?:|write\(to:"
+            # #12184: FileHandle, Network.framework, Alamofire, URLSession tasks and stdin, read by their labels. A
+            # `URLSession.shared.` task is the one hit of its type name above.
+            r"|\.(?:readToEnd|readDataToEndOfFile|readDataToEnd|receiveMessage)\b"
+            r"|\.read[ \t]{0,4}\([ \t]{0,4}upToCount:|\.readData[ \t]{0,4}\([ \t]{0,4}ofLength:"
+            r"|\.write[ \t]{0,4}\([ \t]{0,4}contentsOf:|\.send[ \t]{0,4}\([ \t\n]{0,40}content:"
+            r"|\.receive[ \t]{0,4}\([ \t\n]{0,40}minimumIncompleteLength:"
+            r"|(?<![\w.])AF\.(?:request|download|upload|streamRequest)\b"
+            r"|(?<!URLSession\.shared)\.(?:dataTask|downloadTask|uploadTask|webSocketTask|dataTaskPublisher)[ \t]{0,4}\("
+            r"|(?<![\w.])(?<!func )readLine[ \t]{0,4}\("
+            r"|\b(?:InputStream|OutputStream)[ \t]{0,4}\([ \t]{0,4}(?:url|fileAtPath|toFileAtPath):"
+            r"|\bNWListener[ \t]{0,4}\("
         ),
         # 10. api (Public / Exported Surface)
         # Exposed surface area. Explicit visibility and Objective-C bridges.

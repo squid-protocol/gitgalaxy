@@ -28,11 +28,13 @@ from .._tree_and_bytes import ARGS
 from .c import (
     _C_CHECK_OFF,
     _C_CONCURRENCY_CALLS,
+    _C_CONSOLE_FD,
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
     _C_DEBUG_PRINTS,
     _C_ENCODING_CALLS,
     _C_FATAL_CALLS,
+    _C_IO_CALLS,
     _C_LISTENER_CALLS,
     _C_MATH_FUNCS,
     _C_NOT_CONSOLE,
@@ -679,6 +681,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.>\w])"
             + _C_NOT_CONSOLE
             + r"(?:fgets|fputs|fgetc|fputc|mmap|pread|pwrite|recvfrom|sendto|recvmsg|sendmsg)[ \t]{0,4}\("
+            # #12184: C's vocabulary, the global-namespace POSIX call, and the iostream forms whose arguments name them.
+            r"|" + _C_IO_CALLS + r"|(?<![\w>])::(?!write" + _C_CONSOLE_FD + r")(?:read|write|open)[ \t]{0,4}\("
+            r"|\.open[ \t]{0,4}\([^;\n]{0,160}?\bstd::ios(?:_base)?::(?:in|out|app|ate|trunc|binary)\b"
+            r"|\.(?:read|write)[ \t]{0,4}\([ \t]{0,4}reinterpret_cast[ \t]{0,4}<[ \t]{0,4}(?:const[ \t]{1,4})?"
+            r"(?:(?:unsigned|signed)[ \t]{1,4})?char[ \t]{0,4}\*"
+            r"|\.(?:read|write)[ \t]{0,4}\([^;\n]{0,160}?\bstd::streamsize\b"
             # #9335 a capitalised class's static open (`FileAccess::open(`, `DirAccess::open(`): a file or directory handle.
             r"|\b[A-Z]\w{2,40}::open[ \t]{0,4}\("
         ),

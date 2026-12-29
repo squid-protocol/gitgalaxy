@@ -232,7 +232,18 @@ DEFINITION: dict[str, Any] = {
             r"(?<![>:$\w])(?:fopen|fread|fwrite|fputs|fgets|fgetc|fgetcsv|fputcsv|fscanf|file_get_contents|file_put_contents"
             r"|file|readfile|fpassthru|unlink|rename|copy|mkdir|rmdir|touch|tempnam|tmpfile|scandir|glob|opendir|readdir"
             r"|fsockopen|pfsockopen|stream_socket_client|stream_socket_server|stream_get_contents|curl_exec|move_uploaded_file"
-            r"|readline|mysqli_connect|mysqli_query|pg_connect|pg_query)[ \t]*\("
+            r"|readline|mysqli_connect|mysqli_query|pg_connect|pg_query"
+            # #12184: the sockets, streams, zlib, FTP, mail and database-driver families.
+            r"|socket_(?:create|connect|accept|read|write|recv|recvfrom|recvmsg|send|sendto|sendmsg)"
+            r"|stream_(?:copy_to_stream|get_line|socket_accept|socket_recvfrom|socket_sendto)"
+            r"|gzopen|gzread|gzwrite|gzgets|gzgetc|gzputs|gzfile|readgzfile|curl_multi_exec|mail|mb_send_mail"
+            r"|ftp_(?:connect|ssl_connect|login|get|fget|put|fput|nb_get|nb_put|append|delete|rename|mkdir|rmdir|nlist|rawlist)"
+            r"|mysqli_(?:real_connect|real_query|multi_query|execute_query|stmt_execute)"
+            r"|pg_(?:pconnect|query_params|execute|send_query)|oci_(?:connect|pconnect|execute)"
+            r"|parse_ini_file|simplexml_load_file|hash_file|md5_file|sha1_file)[ \t]*\("
+            # #12184: `->query(` / `->exec(` only over literal SQL: the names alone are a query builder's too.
+            r"|->[ \t]{0,4}(?:query|exec)[ \t]{0,4}\([ \t\n]{0,40}[\"'][ \t\n]{0,40}"
+            r"(?i:SELECT|INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|WITH|SHOW|CALL|TRUNCATE)\b"
             r"|\bnew[ \t]+\\?(?:PDO|mysqli)\b"
             r"|(?<![>:$\w])\\?PDO::\w+[ \t]*\("
         ),

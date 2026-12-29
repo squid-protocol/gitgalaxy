@@ -40,6 +40,23 @@ _C_MATH_FUNCS = (
 _C_CONSOLE_FD = r"[ \t]*\([ \t]*(?:[12]|STD(?:OUT|ERR)_FILENO)[ \t]*,"
 _C_TO_STD = r"[ \t]*\([^;\n]{0,160}?,[ \t]*std(?:out|err)[ \t]*\)"
 _C_NOT_CONSOLE = r"(?!(?:fwrite|fputs|fputc)" + _C_TO_STD + r"|write" + _C_CONSOLE_FD + r")"
+# #12184: calls that move data through a file, descriptor, socket or database client, shared with C++. Call form only:
+# member calls and longer names stay out. The printf family and `putc` count only when the target is not the console
+# (that write is debug_prints'). `remove(` is deferred to cleanup; `connect` / `accept` are ordinary identifiers (C1).
+_C_IO_CALLS = (
+    r"(?<![.>\w])(?!putc"
+    + _C_TO_STD
+    + r")(?:(?:fprintf|fprintf_s|vfprintf|fwprintf|vfwprintf)(?![ \t]{0,4}\([ \t]{0,4}(?:std(?:out|err)|err(?:stream|file|fp|out)?)\b)"
+    + r"|(?:dprintf|vdprintf)(?!"
+    + _C_CONSOLE_FD
+    + r")"
+    + r"|freopen|fdopen|getc|putc|getchar|fgetws|scanf|vscanf|vfscanf|fread_unlocked|fwrite_unlocked|getc_unlocked"
+    + r"|openat|creat|unlink|unlinkat|mkdir|mkdirat|rmdir|opendir|readdir|truncate|ftruncate|lstat|fstat|fsync"
+    + r"|fdatasync|readv|writev|preadv|pwritev|sendfile|splice|shm_open|msgsnd|msgrcv|mq_send|mq_receive|getaddrinfo"
+    + r"|curl_easy_perform|curl_easy_send|curl_easy_recv|curl_multi_perform|SSL_read|SSL_write|SSL_connect|SSL_accept"
+    + r"|BIO_read|BIO_write|sqlite3_exec|sqlite3_step|PQconnectdb|PQexec|PQexecParams|PQexecPrepared"
+    + r"|mysql_real_connect|mysql_query|mysql_real_query|redisCommand)[ \t]{0,4}\("
+)
 # #9334 / #12193: text for a developer on the console. The first group always writes to stdout / stderr / the debug
 # log; a stream- or descriptor-addressed writer counts only when it names the console. A call, not a bare name.
 _C_DEBUG_PRINTS = (
@@ -491,11 +508,12 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b"
             + _C_NOT_CONSOLE
-            + r"(?:fopen|fread|fwrite|fscanf|sscanf|socket|recv|send|open|read|write|stat|fseek|rename)\b\s*\("
+            + r"(?:fopen|fread|fwrite|fscanf|socket|recv|send|open|read|write|stat|fseek|rename)\b\s*\("
             # #8868 libc/POSIX transfer calls the contract names (close stays cleanup's, C2); member calls
             # (`x.fgets(`, `p->mmap(`) and longer names (`myfgets(`) stay out.
             r"|(?<![.>\w])" + _C_NOT_CONSOLE + r"(?:fgets|fputs|fgetc|fputc|getline|getdelim|mmap|pread|pwrite"
             r"|recvfrom|sendto|recvmsg|sendmsg)[ \t]{0,4}\("
+            r"|" + _C_IO_CALLS +
             # #8016 kernel / BSD vocabulary: MMIO, port I/O, user copies, bus_space.
             r"|\b(?:(?:read|write)[bwlq](?:_relaxed)?|io(?:read|write)(?:8|16|32|64)(?:be)?"
             r"|(?:in|out)[bwl]|copy_(?:to|from)_user|__copy_(?:to|from)_user"

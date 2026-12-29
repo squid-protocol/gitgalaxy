@@ -283,6 +283,15 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:IO|FileUtils|Tempfile)\.[a-z_]"
             r"|\bNet::HTTP\b|\bURI\.open\b|\b(?:TCP|UDP|UNIX)?Socket\b|\bTCPServer\b"
             r"|\.(?:read|write|readlines|binread|binwrite|open|mkpath|rmtree|readpartial)\b"
+            # #12184: IO's and Socket's other transfer methods (`Ractor.recv` moves nothing outside), pg's queries,
+            # the net clients, the common HTTP libraries and CSV's file calls.
+            r"|\.(?:gets|getc|readchar|readbyte|sysread|syswrite|sysopen|read_nonblock|write_nonblock|recvfrom|recvmsg"
+            r"|recv_nonblock|recvfrom_nonblock|accept_nonblock|connect_nonblock|exec_params|exec_prepared|async_exec"
+            r"|async_exec_params)\b"
+            r"|(?<!\bRactor)\.recv\b"
+            r"|\bPG\.connect\b|\bNet::(?:FTP|SMTP|POP3|IMAP)\b"
+            r"|\b(?:HTTParty|Faraday|RestClient|Typhoeus|Excon)\.(?:get|post|put|patch|delete|head|request)\b"
+            r"|\bCSV\.(?:foreach|read|readlines|table)\b"
             r"|(?<![\w.:@$])(?<!def )(?:open|gets|readlines|readline)\b(?=\(|[ \t]+[\w\"'])"
         ),
         # 10. api (Public / Exported Surface)

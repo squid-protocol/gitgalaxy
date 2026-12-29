@@ -242,9 +242,14 @@ DEFINITION: dict[str, Any] = {
         # ADD/UPGRADE command changes the installed resource inventory. This is the
         # same intent family jcl.py flags on `PGM=DFHCSDUP` (the step); here it is
         # the deck body that step runs. Statement-anchored so the words in a `*`
-        # banner or a DESCRIPTION literal cannot match.
+        # banner or a DESCRIPTION literal cannot match. #12170: APPEND merges a list, COPY / MOVE / RENAME rewrite
+        # definitions, a bare UPGRADE applies the release's changes, and CEDA is the same command typed at a terminal.
         "system_config_mutation": re.compile(
-            _STMT + r"(?:DEFINE|DELETE|ALTER|ADD|UPGRADE|REMOVE)[ \t]+" + _RESOURCE + r"\b",
+            _STMT
+            + r"(?:CEDA[ \t]+)?(?:DEFINE|DELETE|ALTER|ADD|UPGRADE|REMOVE|APPEND|COPY|MOVE|RENAME)[ \t]+"
+            + _RESOURCE
+            + r"\b"
+            r"|" + _STMT + r"UPGRADE(?=[ \t]+(?:USING|REPLACE)\b|[ \t]*$)",
             re.M | re.I,
         ),
     },

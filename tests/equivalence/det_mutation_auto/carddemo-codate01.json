@@ -12,27 +12,123 @@
  "case": "carddemo-codate01",
  "survivors": [
   {
-   "id": "0c617df039",
+   "id": "9738c17213",
    "op": "CON",
-   "line": 1104,
-   "before": "Cobol.store(f262_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
-   "after": "Cobol.store(f262_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "line": 148,
+   "before": "private final Field f235_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f235_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);",
    "verdict": "equivalent",
-   "reason": "f262_EIBRESP2 at line 1104 is unconditionally overwritten by f262_EIBRESP2 at line 1109 before any read (store-dominates-read)",
+   "reason": "f235_EIBTRNID is only stored into: bytes 8..12 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a479234c5a",
+   "op": "CON",
+   "line": 154,
+   "before": "private final Field f264_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f264_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f264_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
+   ]
+  },
+  {
+   "id": "57e85fa06f",
+   "op": "CON",
+   "line": 388,
+   "before": "Cobol.putText(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 8, 48, false), f204_MQTM_QNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 8, 49, false), f204_MQTM_QNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f201_MQTM: bytes 56-56 of s_MQ_GET_QUEUE_MESSAGE the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "61deae981a",
+   "op": "CON",
+   "line": 389,
+   "before": "Cobol.putText(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 56, 48, false), f205_MQTM_PROCESSNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 56, 49, false), f205_MQTM_PROCESSNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f201_MQTM: bytes 104-104 of s_MQ_GET_QUEUE_MESSAGE the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "80773adf3e",
+   "op": "LIT",
+   "line": 763,
+   "before": "java.util.Map.entry(\"1000-CONTROL\", 0)",
+   "after": "java.util.Map.entry(\"X000-CONTROL\", 0)",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7c6a2669db",
+   "op": "DEL",
+   "line": 812,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_DFHEIBLK's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "c2695580ff",
+   "op": "DEL",
+   "line": 906,
+   "before": "f109_MQRC_INT_ATTR_COUNT_TOO_SMALL = 2022L;",
+   "after": "/* f109_MQRC_INT_ATTR_COUNT_TOO_SMALL = 2022L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f109_MQRC_INT_ATTR_COUNT_TOO_SMALL follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
    ]
   },
   {
-   "id": "13e216d363",
+   "id": "414b65ea24",
    "op": "DEL",
-   "line": 1104,
-   "before": "Cobol.store(f262_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
-   "after": "/* Cobol.store(f262_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "line": 958,
+   "before": "f161_MQPMO_NO_CONTEXT = 16384L;",
+   "after": "/* f161_MQPMO_NO_CONTEXT = 16384L; */",
    "verdict": "equivalent",
-   "reason": "f262_EIBRESP2 at line 1104 is unconditionally overwritten by f262_EIBRESP2 at line 1109 before any read (store-dominates-read)",
+   "reason": "every read of f161_MQPMO_NO_CONTEXT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9c7047b434",
+   "op": "DEL",
+   "line": 975,
+   "before": "f178_MQHC_UNUSABLE_HCONN = -1L;",
+   "after": "/* f178_MQHC_UNUSABLE_HCONN = -1L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f178_MQHC_UNUSABLE_HCONN follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "be3fba285b",
+   "op": "CON",
+   "line": 1062,
+   "before": "calen = DetCics.eibCalen(task, 1040);",
+   "after": "calen = DetCics.eibCalen(task, 1041);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
    ]
   }
  ]

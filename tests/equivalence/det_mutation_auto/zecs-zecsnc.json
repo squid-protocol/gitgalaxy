@@ -1,0 +1,375 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "zecs-zecsnc",
+ "survivors": [
+  {
+   "id": "6ba748a1c9",
+   "op": "DEL",
+   "line": 166,
+   "before": "Cobol.putText(Field.alphanumeric(s_STCODE, 0, 2, false), f7_STCODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_STCODE, 0, 2, false), f7_STCODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f7_STCODE only ever holds spaces and nothing but the pack helpers writes s_STCODE: its bytes 0-1 always hold that, so the changed write leaves every byte as it was (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "935ffcc5e0",
+   "op": "CON",
+   "line": 177,
+   "before": "Cobol.putText(Field.alphanumeric(s_TC_DATA, 0, 4, false), f16_TC_ZCNC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TC_DATA, 0, 5, false), f16_TC_ZCNC, CS);",
+   "verdict": "equivalent",
+   "reason": "f16_TC_ZCNC always holds exactly 4 characters and putText pads nothing: the 5-byte write copies the same 4 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "40f833a62b",
+   "op": "CON",
+   "line": 190,
+   "before": "Cobol.putText(Field.alphanumeric(s_Z_NC, 0, 4, false), f11_Z_TRAN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_Z_NC, 0, 5, false), f11_Z_TRAN, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_Z_NC: bytes 4-4 of s_Z_NC the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "be7db451fa",
+   "op": "DEL",
+   "line": 197,
+   "before": "f11_Z_TRAN = Cobol.text(Field.alphanumeric(s_Z_NC, 0, 4, false), CS);",
+   "after": "/* f11_Z_TRAN = Cobol.text(Field.alphanumeric(s_Z_NC, 0, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_Z_NC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "35a2f7bd9b",
+   "op": "DEL",
+   "line": 198,
+   "before": "f12_Z_SUFFIX = Cobol.text(Field.alphanumeric(s_Z_NC, 4, 12, false), CS);",
+   "after": "/* f12_Z_SUFFIX = Cobol.text(Field.alphanumeric(s_Z_NC, 4, 12, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_Z_NC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "5755bfeb20",
+   "op": "CON",
+   "line": 198,
+   "before": "f12_Z_SUFFIX = Cobol.text(Field.alphanumeric(s_Z_NC, 4, 12, false), CS);",
+   "after": "f12_Z_SUFFIX = Cobol.text(Field.alphanumeric(s_Z_NC, 4, 13, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f10_Z_NC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "49f97f6953",
+   "op": "CON",
+   "line": 203,
+   "before": "Cobol.putText(Field.alphanumeric(s_Z_NC, 0, 4, false), f11_Z_TRAN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_Z_NC, 0, 5, false), f11_Z_TRAN, CS);",
+   "verdict": "equivalent",
+   "reason": "f11_Z_TRAN always holds exactly 4 characters and putText pads nothing: the 5-byte write copies the same 4 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7d75092090",
+   "op": "DEL",
+   "line": 209,
+   "before": "f11_Z_TRAN = Cobol.text(Field.alphanumeric(s_Z_NC, 0, 4, false), CS);",
+   "after": "/* f11_Z_TRAN = Cobol.text(Field.alphanumeric(s_Z_NC, 0, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f11_Z_TRAN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "c537b4c1cd",
+   "op": "CON",
+   "line": 209,
+   "before": "f11_Z_TRAN = Cobol.text(Field.alphanumeric(s_Z_NC, 0, 4, false), CS);",
+   "after": "f11_Z_TRAN = Cobol.text(Field.alphanumeric(s_Z_NC, 0, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f11_Z_TRAN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ca3caf872c",
+   "op": "CON",
+   "line": 209,
+   "before": "f11_Z_TRAN = Cobol.text(Field.alphanumeric(s_Z_NC, 0, 4, false), CS);",
+   "after": "f11_Z_TRAN = Cobol.text(Field.alphanumeric(s_Z_NC, 1, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f11_Z_TRAN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "3305cf473c",
+   "op": "CON",
+   "line": 214,
+   "before": "Cobol.putText(Field.alphanumeric(s_TD_DATA, 0, 10, false), f22_TD_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TD_DATA, 0, 11, false), f22_TD_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "f22_TD_DATE always holds exactly 10 characters and putText pads nothing: the 11-byte write copies the same 10 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ac475ff880",
+   "op": "CON",
+   "line": 216,
+   "before": "Cobol.putText(Field.alphanumeric(s_TD_DATA, 20, 4, false), f26_TD_TRAN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TD_DATA, 20, 5, false), f26_TD_TRAN, CS);",
+   "verdict": "equivalent",
+   "reason": "f26_TD_TRAN always holds exactly 4 characters and putText pads nothing: the 5-byte write copies the same 4 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "eb0f89fe4a",
+   "op": "CON",
+   "line": 240,
+   "before": "Cobol.putText(Field.alphanumeric(s_TD_DATA, 0, 10, false), f22_TD_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TD_DATA, 0, 11, false), f22_TD_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "f22_TD_DATE always holds exactly 10 characters and putText pads nothing: the 11-byte write copies the same 10 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b9835ef4ce",
+   "op": "CON",
+   "line": 246,
+   "before": "f22_TD_DATE = Cobol.text(Field.alphanumeric(s_TD_DATA, 0, 10, false), CS);",
+   "after": "f22_TD_DATE = Cobol.text(Field.alphanumeric(s_TD_DATA, 0, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f22_TD_DATE is read only by putText into 10-byte items, which copy its first 10 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f5bf6cca21",
+   "op": "CON",
+   "line": 251,
+   "before": "Cobol.putText(Field.alphanumeric(s_TD_DATA, 11, 8, false), f24_TD_TIME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TD_DATA, 11, 9, false), f24_TD_TIME, CS);",
+   "verdict": "equivalent",
+   "reason": "f24_TD_TIME always holds exactly 8 characters and putText pads nothing: the 9-byte write copies the same 8 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "375141ee26",
+   "op": "DEL",
+   "line": 612,
+   "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned11[1]), false, CS);",
+   "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned11[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f85_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "9e16a47267",
+   "op": "DEL",
+   "line": 621,
+   "before": "pack_f29_ER_DATA();",
+   "after": "/* pack_f29_ER_DATA(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f29_ER_DATA() is followed at once by a MOVE that writes all 73 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "341864f688",
+   "op": "DEL",
+   "line": 638,
+   "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned14[1]), false, CS);",
+   "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned14[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f85_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "4a79eea264",
+   "op": "DEL",
+   "line": 649,
+   "before": "pack_f21_TD_DATA();",
+   "after": "/* pack_f21_TD_DATA(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f21_TD_DATA() is followed at once by a MOVE that writes all 74 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9364050822",
+   "op": "CON",
+   "line": 656,
+   "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f84_EIBRESP at line 656 is unconditionally overwritten by f84_EIBRESP at line 665 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d191cb057b",
+   "op": "DEL",
+   "line": 656,
+   "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f84_EIBRESP at line 656 is unconditionally overwritten by f84_EIBRESP at line 665 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "8f881a93d0",
+   "op": "DEL",
+   "line": 657,
+   "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f85_EIBRESP2 at line 657 is unconditionally overwritten by f85_EIBRESP2 at line 666 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "21766abbae",
+   "op": "DEL",
+   "line": 665,
+   "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f84_EIBRESP at line 665 is unconditionally overwritten by f84_EIBRESP at line 677 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7b5da9d472",
+   "op": "CON",
+   "line": 665,
+   "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f84_EIBRESP at line 665 is unconditionally overwritten by f84_EIBRESP at line 677 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "6874fa113d",
+   "op": "DEL",
+   "line": 666,
+   "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f85_EIBRESP2 at line 666 is unconditionally overwritten by f85_EIBRESP2 at line 678 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7fc439f46f",
+   "op": "CON",
+   "line": 666,
+   "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f85_EIBRESP2 at line 666 is unconditionally overwritten by f85_EIBRESP2 at line 678 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "99aeac6dbd",
+   "op": "DEL",
+   "line": 677,
+   "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(resp17), false, CS);",
+   "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(resp17), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f84_EIBRESP at line 677 is unconditionally overwritten by f84_EIBRESP at line 683 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "45cf818a36",
+   "op": "DEL",
+   "line": 678,
+   "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f85_EIBRESP2 at line 678 is unconditionally overwritten by f85_EIBRESP2 at line 684 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "ae01032765",
+   "op": "CON",
+   "line": 678,
+   "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f85_EIBRESP2 at line 678 is unconditionally overwritten by f85_EIBRESP2 at line 684 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "478c6a418b",
+   "op": "DEL",
+   "line": 684,
+   "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(wto18[1]), false, CS);",
+   "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(wto18[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f85_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  }
+ ]
+}

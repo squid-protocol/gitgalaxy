@@ -5,24 +5,25 @@
  "case": "carddemo-dbunldgs",
  "entry": {
   "program": "DBUNLDGS",
-  "commit": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
-  "date": "2026-12-28",
+  "commit": "1a6d7264142605c55895d09316cea704b36e25bd",
+  "date": "2026-12-29",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 526,
   "out_of_scope": 0,
   "chosen": 167,
-  "coverage": "proven on 5 runs, covering 14/14 paragraphs and 18/18 branches",
+  "coverage": "proven on 7 runs, covering 14/14 paragraphs and 18/18 branches",
   "counts": {
-   "killed": 75,
+   "killed": 80,
    "timeout": 3,
-   "survived": 86,
+   "survived": 81,
    "stillborn": 3,
    "error": 0,
    "pending": 0
   },
   "killed": [
    "02b743075b",
+   "0dcddd5c10",
    "0e9dc648ef",
    "1193563bca",
    "18a7586cbe",
@@ -47,7 +48,9 @@
    "4cbf85913b",
    "50bddbffa5",
    "52134228f0",
+   "52cf7af291",
    "52d3b32cfe",
+   "586bfa5ce9",
    "5a475d4291",
    "5a724c3766",
    "5dd5eae465",
@@ -58,6 +61,7 @@
    "698d354fa5",
    "6c0b373f64",
    "6cdc692bc6",
+   "706d82aff8",
    "706f43dbca",
    "7202add05f",
    "74d98fdedc",
@@ -95,6 +99,7 @@
    "df1917570e",
    "df54a26c0d",
    "e0cf7bd7ca",
+   "e49f871612",
    "e59ba1a106",
    "e5cc1c6ef8",
    "f28e842b80",
@@ -174,16 +179,6 @@
     "line": 205,
     "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f72_PA_DECLINED_AUTH_CNT);",
     "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f72_PA_DECLINED_AUTH_CNT); */",
-    "method": "pack_f62_PENDING_AUTH_SUMMARY",
-    "twins": 1
-   },
-   {
-    "id": "706d82aff8",
-    "op": "CON",
-    "file": "service/DbunldgsService.java",
-    "line": 205,
-    "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f72_PA_DECLINED_AUTH_CNT);",
-    "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 53, 4, 0, true, false), f72_PA_DECLINED_AUTH_CNT);",
     "method": "pack_f62_PENDING_AUTH_SUMMARY",
     "twins": 1
    },
@@ -368,52 +363,12 @@
     "twins": 1
    },
    {
-    "id": "52cf7af291",
-    "op": "CON",
-    "file": "service/DbunldgsService.java",
-    "line": 264,
-    "before": "f89_PA_AUTH_RESP_REASON = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 4, false), CS);",
-    "after": "f89_PA_AUTH_RESP_REASON = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 65, 4, false), CS);",
-    "method": "unpack_f76_PENDING_AUTH_DETAILS",
-    "twins": 1
-   },
-   {
-    "id": "e49f871612",
-    "op": "DEL",
-    "file": "service/DbunldgsService.java",
-    "line": 274,
-    "before": "f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), CS);",
-    "after": "/* f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), CS); */",
-    "method": "unpack_f76_PENDING_AUTH_DETAILS",
-    "twins": 1
-   },
-   {
-    "id": "0dcddd5c10",
-    "op": "CON",
-    "file": "service/DbunldgsService.java",
-    "line": 274,
-    "before": "f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), CS);",
-    "after": "f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 1, false), CS);",
-    "method": "unpack_f76_PENDING_AUTH_DETAILS",
-    "twins": 1
-   },
-   {
     "id": "f307fe5373",
     "op": "CON",
     "file": "service/DbunldgsService.java",
     "line": 274,
     "before": "f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), CS);",
     "after": "f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 2, false), CS);",
-    "method": "unpack_f76_PENDING_AUTH_DETAILS",
-    "twins": 1
-   },
-   {
-    "id": "586bfa5ce9",
-    "op": "DEL",
-    "file": "service/DbunldgsService.java",
-    "line": 275,
-    "before": "f104_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), CS);",
-    "after": "/* f104_PA_FRAUD_RPT_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), CS); */",
     "method": "unpack_f76_PENDING_AUTH_DETAILS",
     "twins": 1
    },
@@ -970,33 +925,41 @@
   ],
   "inputs": {
    "port": "492adffb4cd80b4bc04bd07e579011c13bd63985709d96572aff72401b213c19",
-   "runtime": "7e0f3e7f6d86107e44fc9cb499c29454f420893b9798d8460e090edd29243113",
-   "generator": "209a6ff47ade4b5e4023d974046dadd14dc1548ca0dfe006e637a7929561ce3b",
-   "case": "890225aea456ead181be857477bd799c406b09625392cd9d78ae8b78b3f724b9",
+   "runtime": "6b1a9fb042bf1add41aa2df72caeff71182bdb1e768f3bbe01c2f26fb2134428",
+   "generator": "2d2a4b3470c88908bd34d116f851781a79fb8a8ef7b54252bc7ba4442d75dc36",
+   "case": "338c18af612813c69daf05c32abf633ed36c531963b84e9240d7e7d646378155",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "603d6e4092fcd32b5dc2f886dd0ab3e1dfad8cc9f531e61dc16a41a6d78cd465",
-   "oracle": "75ec968fc9614c6fe81660ca4eccede2b424e3d5710e44299cba1e5b18d54e85",
-   "survivors": "d6438982bac4d615f833badb9a41e0171de3ebb4db08505a2efd9872a494ee2b"
+   "harness": "d64212d3b581f3e1f221659c77c0aeba6813e38d2d10e702d1186225315f1db3",
+   "oracle": "7438203521bbfc129fd7cea2bb1b744d42ee272e0b2721f334610c1750de8a74",
+   "survivors": "faf528481153bbe7ae4caaf7fadd436f601bb90eb1b8a9799572a78a1d60a822"
   },
   "components": {
    "generator": {
-    "generator:core": "a1de328e61ea586cde3a0c1e56342dccd7700d8f76343bc6d1c98ace4df30a76",
+    "generator:core": "e9bfeafe61c1f34db38f0d416b0f4ec52b49ed16fa46ab2a66a2838ac717f870",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
     "generator:det/source": "8bd9972c5974993497e5ef946c0982233e3b4e6d97d9830625ec7e6512a3f1e5"
    },
    "harness": {
-    "harness:core": "b0dda7f70be20b1159c8f1c96833111bc1e1c2e3aedef8e44755342f32458c6d",
-    "harness:ims": "420b91439ce72d0c63561b916e3b39d684a3fc9058dc1899aa66973bf9935be1"
+    "harness:core": "abaa61b0901411838774cafe37c52fcc76daa7e6fdd88b35d569d3d2f327efbc",
+    "harness:ims": "90709c1d30119bdd6b72c094a8d63c2801f97aa6f01058c8b8266cff1056bada"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:file-io": "0ecd446034a89fc019cfe1c19c84014766059179c1628f2b3a5f6a98c85a332e",
-    "oracle:ims": "8fa749f677a6b57492c42f87cc9ba1b47ee5a6ff86955fd62ddf31deab9cb456",
+    "oracle:ims": "652dae396a98c1563e82b20ff0920b7293da08cf4c4b29af539f851a90f5d064",
     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
   },
-  "every": "00180cdde4 0135b8d361 017d48b62e 0203d92441 02b743075b 05cc6856b4 06c9d22bf2 06de8e0b40 06efbe0b1e 07212229d6 079eed23e7 086dd4937f 08eaac0280 09e7e86c83 0bbf72c510 0c27f036df 0c30f07795 0c744a737c 0d6ac36687 0dcddd5c10 0e79641c1f 0e9022f38d 0e99b8ea23 0e9dc648ef 0eeeea63dd 0f047b8a57 0f9f60e0a6 0fff52bd26 10154582d0 10bfd654a4 111f8e8d02 1172aa3253 1193563bca 1209528372 123ee1b33a 1328789b3b 1356998bb7 1419eb435a 15c48b3c0e 165e5d20f7 16e02bc07e 16f2f6146f 17074ce580 17ccc96e2c 17eb858da0 183692f476 18a7586cbe 1965f6f43e 19edceb50a 19f1af78dd 1a1b4259b1 1c94ba8eaf 1c990bf71a 1d6963372b 1e09e14486 1f057bbf0d 1f15af39e9 1f3c0690e5 1f3f1584b8 1fd46c52ef 1fdb652c18 2007f28a2d 201269c668 2035acf80c 20fe3b50b4 215ee12d0d 22b9fb058b 22e7c3c2c9 231ee0e98a 249ffff1ce 25096a8f64 259e6777b5 26724676c1 26a4bcbadb 27c76752c1 2808702305 2868fbd85d 2889f6520c 296d162fc4 29e9c07622 2a12156994 2c4207ea18 2c771b229d 2cd42ad7d4 2cf481f21b 2d5224b134 2d9e04b885 2da6c9a7e6 2daa0bb560 2db4e26000 2def050d8d 2e7503a109 2ed507bf38 2edc10d2e4 2f062068fc 2f596f253c 2f78837df9 2ff4863eff 30efd9e1ec 31d25a052d 32339179c2 32bbc3f74d 32be9ece32 341cf2707c 3473139fbf 34b504168e 356567f87b 3579a9fbe7 35871926b7 35aa9ad798 3674eee5e4 37056d479c 3720ce686c 3723ff0821 37ec00928d 38297a5047 382d5aaffa 3845dd1e9b 38caab19b6 390d88a703 3988501e48 39d0cb7306 3a1e62aa4e 3a6d74d9d8 3ac6526e2f 3bad9561a1 3c0383772f 3c53184915 3d2626f4f2 3e0e9ac737 3eb56c6f93 3fe9452eb4 407f25a683 40b8217656 416401ad61 417db2ac3e 417e7e6b0e 41fef43cd1 4265030cab 433f850b23 4341d6b23a 437ff47aa5 43a5d99acd 43f72661a1 4545c95bc5 45592f7152 45c5d8e203 45cdeb704c 466e410a39 476a9bf2b8 47f2481135 49a682683a 4a9c2b6e65 4aaac73269 4bb6980d44 4bce64c741 4c70bc804d 4cbf85913b 4d0dc7a5be 4d563370cf 4d9409eeb4 5015140227 503d82d824 5087f4c1ea 50b0347dd3 50bddbffa5 50e41d6ac4 50f2e53f51 51288660a0 51b71752b1 52134228f0 523cf6934a 52c1a7192f 52cf7af291 52d3b32cfe 531a9d1fc8 531bdcf3fe 532bfc929a 5331dc7016 534222e42b 5378d591f9 540ade4101 5437a95473 54d730e981 562dcce8d0 568744c03f 56e2f38187 57e0f34e1b 5827d260e2 586bfa5ce9 593ef07ee2 59f6db02ae 5a475d4291 5a724c3766 5af642a536 5b76991ca8 5bc1e0c6ef 5bcd7e0c9d 5d37a2386d 5d5bef4da3 5d8cb30f50 5dd5eae465 5df2c225bd 5e108968e8 5ee8c5cbef 5f2cd11f73 5fbb926e62 5fe5a3aab7 602655c6d1 60a387809a 60b4def86e 622a7ef7a4 624b7201fb 627a470872 629c7386f8 63148598a5 635f501bf5 63b9cae796 63d7945e97 63e835c809 64411af8ff 64a165d014 64e5326407 65691ab8e3 65bfcc8496 65f9324825 6645e46c98 66d2260d50 67fb12e4c5 691602b0cf 6964e4ec3a 6974de94a6 698d354fa5 69ebb59bd8 6aaa76bd0e 6b4202c8c9 6c0b373f64 6c35845dab 6c83646435 6cdc692bc6 6d3e504b9a 6ee9e3ea8b 7042cb2209 706d82aff8 706f43dbca 70e431e9b2 7202add05f 72153e9174 7216f13015 733d104a17 73f776c6e0 74d98fdedc 75ba93a5b3 7612e431eb 76ddae9f3b 7729c602d3 772b1ea6f2 780429cdfb 782865ccfe 78641bbe97 788cc22364 78a1a9ed8c 79aede065a 79f0bc489f 7a4a36a572 7a5547c9f4 7aaeba7547 7ad9a9be88 7b4e775910 7b9f9bdc6b 7cc440d4c1 7d50380ea9 7d519cf756 7dbbe6710c 7e96edb593 7f9c5a9c50 7fd290b93d 80075a4d8c 800862cab9 8045207a5f 8355729e80 85d94449f2 85ee68db65 86fd8cda26 87312fc43a 875de8c495 8763cfcd71 87792f1f53 87f14e272d 87fcd7d5df 8804da4662 88cf7ce61b 8a6d5505cc 8ac0555a93 8b46073b2c 8b9c61d52c 8be428e7a5 8c7845e19e 8c78930218 8cadaaa6b4 8cc3feda92 8dd2f77c5f 8e3e80f9a8 8ea18e7db1 8f1ed0e301 8f2a882441 8f6e8cfdf2 8f80256ad1 90658200ff 90f0cd57e2 913aee91ed 921bf17a1b 92a93b34fe 94b8717a23 94f10e753c 95b739578a 95b9acfeb9 96dcfa41a5 96e9152238 98315a239e 9a441094e2 9a8bd99e2b 9af9e074fe 9b0495e745 9b2e77cbcf 9c6f9697c8 9ca177ceba 9ce436730e 9d23638f3f 9d5be43070 9e1cf74448 9f77c332d1 9fb6329337 a016a084ff a08f3c1617 a0e5785002 a1988e963c a19d17f057 a3715aab23 a3961b0400 a3ed9f791a a406cc444e a4b8cd6698 a4f606db87 a587c7313f a5f8e96a3e a60921a676 a674e1bcc0 a6a61c4a65 a6ad895e71 a6f7bf5968 a72d6c0689 a754bdca9b a79d73d2b7 a7ea303a8e a7eb2e9cd0 a909fa4614 a954d5aea3 a97be88076 a9a05d29eb aa8f024aa7 ab38f85390 ab609a03cd ac05feae59 acca3e9465 ad1d62f096 ad89ed77d9 afe8627e28 b100a188bf b29287941d b2e1566397 b30c8e76f2 b376a0ff29 b3cde54196 b46deab253 b49b3c40f2 b4fba51326 b4ff9baf0b b5b9a12e67 b6c2616dc8 b79986f522 b79f103c42 b7eff6cb37 b820be14a5 b82a5671e1 b8a08eeef1 b926e1fc2b b9c5b6b420 bb49759796 bb60168d34 bce8b9893f bdb3f15916 be8c4ed9ed c01474bd29 c0c3d1bb37 c2d39e8c91 c33f81e494 c3bf179e43 c44bfe95be c462d32f6b c505b43a59 c551948a13 c557c33231 c72e9b0dbd c7507ee85b c7662ca674 c7d8206add c81f831860 c8503a61b1 c87ef86ed4 c8a88d59c7 c95fcc66f8 c9f96d813e cb2a35e48d cba429dfae cbc3e92727 cbe6704f9c cc0ec27813 cc3961bb5e cc5e9dc498 cc963214a2 cce89b130b cd434a90ba cd89a77f8b cdf3c4b154 ce417f30c1 ce605568d6 ce779a21ec ced0153b7d cfc0312bfc d031d93c68 d171d6b444 d19a277962 d1ceb849cd d216e14bbc d2955179dc d3c1fce5b8 d3c215497b d402821259 d4e8fb9e4a d4f1f0432a d55436cbfd d5878b279c d60f80e82d d645009bea d72df1119f d7366f8356 d78c387ec6 d95a30adb9 da21ade591 da99a1c0af daab15ae72 dac6f3f5e9 db328b9a17 ddd9c70521 de15cf178a de81de95b5 de8ab68f47 debef4b9ca df1917570e df54a26c0d e0852d05b4 e0ae3c67bd e0b5afd0b1 e0cf7bd7ca e0ff3e62e4 e1017bd6a1 e243d7dbaa e262ab73c2 e39cc29a1c e3d1067a4f e49f871612 e59ba1a106 e5c6304bd0 e5cc1c6ef8 e5fee64e37 e73677dcbe e7927cf1bc e79a7da439 e83e80165a e950f27a4d e9fbc910ce ebcc4a909f ec006ec435 ec581645f5 ec6330aa02 ed1bc6966c eeb20f5012 ef5987b2c9 ef9731b4ab f009eb4b55 f1467fd04d f1a68895ba f28e842b80 f28ebbd08b f29e35d3bd f2e9c97e09 f307fe5373 f36555225d f55c789c7f f630986836 f690f662f9 f72b6d0b55 f7efff9d36 f860caf9c4 f86b0e1b7b f8beb6c68c f91bca00eb f98357e9a6 f990494077 f994c64242 f9b51eddb7 fc40282685 fc40ac1b41 fc8a91342c fcbb100cc6 fcf6efad13 fd0a32ebad fd3e9edaa5 fd5a19fe0f fd60ac6571 fd86b9a15e fe044d35c6 feb2ac4a9b ff5064463b ff69e75a8f"
+  "every": "00180cdde4 0135b8d361 017d48b62e 0203d92441 02b743075b 05cc6856b4 06c9d22bf2 06de8e0b40 06efbe0b1e 07212229d6 079eed23e7 086dd4937f 08eaac0280 09e7e86c83 0bbf72c510 0c27f036df 0c30f07795 0c744a737c 0d6ac36687 0dcddd5c10 0e79641c1f 0e9022f38d 0e99b8ea23 0e9dc648ef 0eeeea63dd 0f047b8a57 0f9f60e0a6 0fff52bd26 10154582d0 10bfd654a4 111f8e8d02 1172aa3253 1193563bca 1209528372 123ee1b33a 1328789b3b 1356998bb7 1419eb435a 15c48b3c0e 165e5d20f7 16e02bc07e 16f2f6146f 17074ce580 17ccc96e2c 17eb858da0 183692f476 18a7586cbe 1965f6f43e 19edceb50a 19f1af78dd 1a1b4259b1 1c94ba8eaf 1c990bf71a 1d6963372b 1e09e14486 1f057bbf0d 1f15af39e9 1f3c0690e5 1f3f1584b8 1fd46c52ef 1fdb652c18 2007f28a2d 201269c668 2035acf80c 20fe3b50b4 215ee12d0d 22b9fb058b 22e7c3c2c9 231ee0e98a 249ffff1ce 25096a8f64 259e6777b5 26724676c1 26a4bcbadb 27c76752c1 2808702305 2868fbd85d 2889f6520c 296d162fc4 29e9c07622 2a12156994 2c4207ea18 2c771b229d 2cd42ad7d4 2cf481f21b 2d5224b134 2d9e04b885 2da6c9a7e6 2daa0bb560 2db4e26000 2def050d8d 2e7503a109 2ed507bf38 2edc10d2e4 2f062068fc 2f596f253c 2f78837df9 2ff4863eff 30efd9e1ec 31d25a052d 32339179c2 32bbc3f74d 32be9ece32 341cf2707c 3473139fbf 34b504168e 356567f87b 3579a9fbe7 35871926b7 35aa9ad798 3674eee5e4 37056d479c 3720ce686c 3723ff0821 37ec00928d 38297a5047 382d5aaffa 3845dd1e9b 38caab19b6 390d88a703 3988501e48 39d0cb7306 3a1e62aa4e 3a6d74d9d8 3ac6526e2f 3bad9561a1 3c0383772f 3c53184915 3d2626f4f2 3e0e9ac737 3eb56c6f93 3fe9452eb4 407f25a683 40b8217656 416401ad61 417db2ac3e 417e7e6b0e 41fef43cd1 4265030cab 433f850b23 4341d6b23a 437ff47aa5 43a5d99acd 43f72661a1 4545c95bc5 45592f7152 45c5d8e203 45cdeb704c 466e410a39 476a9bf2b8 47f2481135 49a682683a 4a9c2b6e65 4aaac73269 4bb6980d44 4bce64c741 4c70bc804d 4cbf85913b 4d0dc7a5be 4d563370cf 4d9409eeb4 5015140227 503d82d824 5087f4c1ea 50b0347dd3 50bddbffa5 50e41d6ac4 50f2e53f51 51288660a0 51b71752b1 52134228f0 523cf6934a 52c1a7192f 52cf7af291 52d3b32cfe 531a9d1fc8 531bdcf3fe 532bfc929a 5331dc7016 534222e42b 5378d591f9 540ade4101 5437a95473 54d730e981 562dcce8d0 568744c03f 56e2f38187 57e0f34e1b 5827d260e2 586bfa5ce9 593ef07ee2 59f6db02ae 5a475d4291 5a724c3766 5af642a536 5b76991ca8 5bc1e0c6ef 5bcd7e0c9d 5d37a2386d 5d5bef4da3 5d8cb30f50 5dd5eae465 5df2c225bd 5e108968e8 5ee8c5cbef 5f2cd11f73 5fbb926e62 5fe5a3aab7 602655c6d1 60a387809a 60b4def86e 622a7ef7a4 624b7201fb 627a470872 629c7386f8 63148598a5 635f501bf5 63b9cae796 63d7945e97 63e835c809 64411af8ff 64a165d014 64e5326407 65691ab8e3 65bfcc8496 65f9324825 6645e46c98 66d2260d50 67fb12e4c5 691602b0cf 6964e4ec3a 6974de94a6 698d354fa5 69ebb59bd8 6aaa76bd0e 6b4202c8c9 6c0b373f64 6c35845dab 6c83646435 6cdc692bc6 6d3e504b9a 6ee9e3ea8b 7042cb2209 706d82aff8 706f43dbca 70e431e9b2 7202add05f 72153e9174 7216f13015 733d104a17 73f776c6e0 74d98fdedc 75ba93a5b3 7612e431eb 76ddae9f3b 7729c602d3 772b1ea6f2 780429cdfb 782865ccfe 78641bbe97 788cc22364 78a1a9ed8c 79aede065a 79f0bc489f 7a4a36a572 7a5547c9f4 7aaeba7547 7ad9a9be88 7b4e775910 7b9f9bdc6b 7cc440d4c1 7d50380ea9 7d519cf756 7dbbe6710c 7e96edb593 7f9c5a9c50 7fd290b93d 80075a4d8c 800862cab9 8045207a5f 8355729e80 85d94449f2 85ee68db65 86fd8cda26 87312fc43a 875de8c495 8763cfcd71 87792f1f53 87f14e272d 87fcd7d5df 8804da4662 88cf7ce61b 8a6d5505cc 8ac0555a93 8b46073b2c 8b9c61d52c 8be428e7a5 8c7845e19e 8c78930218 8cadaaa6b4 8cc3feda92 8dd2f77c5f 8e3e80f9a8 8ea18e7db1 8f1ed0e301 8f2a882441 8f6e8cfdf2 8f80256ad1 90658200ff 90f0cd57e2 913aee91ed 921bf17a1b 92a93b34fe 94b8717a23 94f10e753c 95b739578a 95b9acfeb9 96dcfa41a5 96e9152238 98315a239e 9a441094e2 9a8bd99e2b 9af9e074fe 9b0495e745 9b2e77cbcf 9c6f9697c8 9ca177ceba 9ce436730e 9d23638f3f 9d5be43070 9e1cf74448 9f77c332d1 9fb6329337 a016a084ff a08f3c1617 a0e5785002 a1988e963c a19d17f057 a3715aab23 a3961b0400 a3ed9f791a a406cc444e a4b8cd6698 a4f606db87 a587c7313f a5f8e96a3e a60921a676 a674e1bcc0 a6a61c4a65 a6ad895e71 a6f7bf5968 a72d6c0689 a754bdca9b a79d73d2b7 a7ea303a8e a7eb2e9cd0 a909fa4614 a954d5aea3 a97be88076 a9a05d29eb aa8f024aa7 ab38f85390 ab609a03cd ac05feae59 acca3e9465 ad1d62f096 ad89ed77d9 afe8627e28 b100a188bf b29287941d b2e1566397 b30c8e76f2 b376a0ff29 b3cde54196 b46deab253 b49b3c40f2 b4fba51326 b4ff9baf0b b5b9a12e67 b6c2616dc8 b79986f522 b79f103c42 b7eff6cb37 b820be14a5 b82a5671e1 b8a08eeef1 b926e1fc2b b9c5b6b420 bb49759796 bb60168d34 bce8b9893f bdb3f15916 be8c4ed9ed c01474bd29 c0c3d1bb37 c2d39e8c91 c33f81e494 c3bf179e43 c44bfe95be c462d32f6b c505b43a59 c551948a13 c557c33231 c72e9b0dbd c7507ee85b c7662ca674 c7d8206add c81f831860 c8503a61b1 c87ef86ed4 c8a88d59c7 c95fcc66f8 c9f96d813e cb2a35e48d cba429dfae cbc3e92727 cbe6704f9c cc0ec27813 cc3961bb5e cc5e9dc498 cc963214a2 cce89b130b cd434a90ba cd89a77f8b cdf3c4b154 ce417f30c1 ce605568d6 ce779a21ec ced0153b7d cfc0312bfc d031d93c68 d171d6b444 d19a277962 d1ceb849cd d216e14bbc d2955179dc d3c1fce5b8 d3c215497b d402821259 d4e8fb9e4a d4f1f0432a d55436cbfd d5878b279c d60f80e82d d645009bea d72df1119f d7366f8356 d78c387ec6 d95a30adb9 da21ade591 da99a1c0af daab15ae72 dac6f3f5e9 db328b9a17 ddd9c70521 de15cf178a de81de95b5 de8ab68f47 debef4b9ca df1917570e df54a26c0d e0852d05b4 e0ae3c67bd e0b5afd0b1 e0cf7bd7ca e0ff3e62e4 e1017bd6a1 e243d7dbaa e262ab73c2 e39cc29a1c e3d1067a4f e49f871612 e59ba1a106 e5c6304bd0 e5cc1c6ef8 e5fee64e37 e73677dcbe e7927cf1bc e79a7da439 e83e80165a e950f27a4d e9fbc910ce ebcc4a909f ec006ec435 ec581645f5 ec6330aa02 ed1bc6966c eeb20f5012 ef5987b2c9 ef9731b4ab f009eb4b55 f1467fd04d f1a68895ba f28e842b80 f28ebbd08b f29e35d3bd f2e9c97e09 f307fe5373 f36555225d f55c789c7f f630986836 f690f662f9 f72b6d0b55 f7efff9d36 f860caf9c4 f86b0e1b7b f8beb6c68c f91bca00eb f98357e9a6 f990494077 f994c64242 f9b51eddb7 fc40282685 fc40ac1b41 fc8a91342c fcbb100cc6 fcf6efad13 fd0a32ebad fd3e9edaa5 fd5a19fe0f fd60ac6571 fd86b9a15e fe044d35c6 feb2ac4a9b ff5064463b ff69e75a8f",
+  "refreshed": {
+   "from": "2026-12-28",
+   "survivors_rerun": 86,
+   "fresh": 0,
+   "stale": [
+    "case"
+   ]
+  }
  }
 }

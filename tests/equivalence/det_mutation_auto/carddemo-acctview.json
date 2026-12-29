@@ -1,0 +1,159 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-acctview",
+ "survivors": [
+  {
+   "id": "31765ab450",
+   "op": "CON",
+   "line": 283,
+   "before": "private final Field f178_DFHMSRE = Field.alphanumeric(s_DFHAID, 6, 1, false);",
+   "after": "private final Field f178_DFHMSRE = Field.alphanumeric(s_DFHAID, 7, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHMSRE at (7, 1) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ba33d62204",
+   "op": "CON",
+   "line": 373,
+   "before": "private final Field f333_ACSTDOBI = Field.alphanumeric(s_CACTVWAI, 408, 10, false);",
+   "after": "private final Field f333_ACSTDOBI = Field.alphanumeric(s_CACTVWAI, 408, 11, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: ACSTDOBI is only ever moved whole into alphanumeric items of at most 10 bytes, so its 10 or 11 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0200fe22cc",
+   "op": "CON",
+   "line": 389,
+   "before": "private final Field f364_ACSSTTEL = Field.binary(s_CACTVWAI, 581, 4, 0, true, false);",
+   "after": "private final Field f364_ACSSTTEL = Field.binary(s_CACTVWAI, 581, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f364_ACSSTTEL is only stored as a text length and read as == -1, which no scale makes true (map-length-scale)",
+   "tried": [
+    "map-length-scale"
+   ]
+  },
+  {
+   "id": "8343542088",
+   "op": "CON",
+   "line": 448,
+   "before": "private final Field f483_ACSTTUSH = Field.alphanumeric(s_CACTVWAI, 185, 1, false);",
+   "after": "private final Field f483_ACSTTUSH = Field.alphanumeric(s_CACTVWAI, 185, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: ACSTTUSH is only ever moved whole into alphanumeric items of at most 1 bytes, so its 1 or 2 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3d85369d8e",
+   "op": "CON",
+   "line": 451,
+   "before": "private final Field f489_ADTOPENH = Field.alphanumeric(s_CACTVWAI, 193, 1, false);",
+   "after": "private final Field f489_ADTOPENH = Field.alphanumeric(s_CACTVWAI, 193, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: ADTOPENH is only ever moved whole into alphanumeric items of at most 1 bytes, so its 1 or 2 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8bc4342aed",
+   "op": "CON",
+   "line": 730,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_MISC_STORAGE, 13, 1, false), f7_WS_PFK_FLAG, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_MISC_STORAGE, 13, 2, false), f7_WS_PFK_FLAG, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f1_WS_MISC_STORAGE: bytes 14-14 of s_WS_MISC_STORAGE the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0a2bb0548b",
+   "op": "DEL",
+   "line": 922,
+   "before": "f21_ERROR_OPNAME = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 66, 8, false), CS);",
+   "after": "/* f21_ERROR_OPNAME = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 66, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f19_WS_FILE_ERROR_MESSAGE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "44ce6a33b5",
+   "op": "CON",
+   "line": 923,
+   "before": "f23_ERROR_FILE = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 78, 9, false), CS);",
+   "after": "f23_ERROR_FILE = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 78, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f19_WS_FILE_ERROR_MESSAGE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "80c9866d18",
+   "op": "AOR",
+   "line": 1385,
+   "before": "Cobol.store(f765_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f765_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f765_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "cc3acbdc32",
+   "op": "AOR",
+   "line": 1386,
+   "before": "Cobol.store(f764_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f764_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f764_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "8c296b5894",
+   "op": "AOR",
+   "line": 1602,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 0, 9, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() - 0, 9, 0, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "`.offset() + 0` became `.offset() - 0`: the same offset (zero-offset)",
+   "tried": [
+    "zero-offset"
+   ]
+  },
+  {
+   "id": "0ed96819bc",
+   "op": "AOR",
+   "line": 1652,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f98_WS_THIS_PROGCOMMAREA.storage(), f98_WS_THIS_PROGCOMMAREA.offset() + 0, 8, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f98_WS_THIS_PROGCOMMAREA.storage(), f98_WS_THIS_PROGCOMMAREA.offset() - 0, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "`.offset() + 0` became `.offset() - 0`: the same offset (zero-offset)",
+   "tried": [
+    "zero-offset"
+   ]
+  }
+ ]
+}

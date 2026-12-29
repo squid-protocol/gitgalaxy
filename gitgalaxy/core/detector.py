@@ -83,6 +83,7 @@ from gitgalaxy.core.python_outside_receivers import (
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     DartIndex,
+    PhpIndex,
     ScalaIndex,
     cpp_const_receivers,
     dart_class_field_types,
@@ -7636,6 +7637,7 @@ class StructuralExtractor:
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
         self._scala_index: ScalaIndex | None = None
         self._dart_index: DartIndex | None = None
+        self._php_index: PhpIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_segment_macro_uses: list[tuple[list[int], list[str]]] = []

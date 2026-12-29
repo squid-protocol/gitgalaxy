@@ -6,14 +6,14 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 86 | 1,950,812 | supported 91.9%, untested 8.1% |
+| calls | 86 | 1,950,812 | supported 92.7%, untested 7.3% |
 | imports | 18 | 216,220 | supported 100% |
 
 ![php](php.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:chained`, `call:chained+in-method+multiline`, `call:other+in-method` and 2 more) (12.1% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:chained`, `call:chained+in-method+multiline`, `call:selector+in-closure` and 2 more) (12.1% of its calls, score 0.001)
 
 ## Most-written untested shapes (most repositories first)
 
@@ -21,7 +21,6 @@
 |---|---:|---:|---|
 | `call:selector+in-method+multiline` | 27,824 | 13 | self-receiver-call |
 | `call:chained+in-method+multiline` | 21,464 | 13 | chained-call |
-| `call:other+in-method` | 15,116 | 13 | bare-name-call |
 | `call:chained` | 14,111 | 13 | bare-name-call |
 | `call:selector+in-closure` | 13,632 | 13 | receiver-qualified-call |
 | `call:this+in-closure` | 6,213 | 13 | self-receiver-call |
@@ -39,6 +38,7 @@
 | `call:selector+in-closure+multiline` | 756 | 11 | receiver-qualified-call |
 | `call:self+in-closure` | 425 | 11 | self-receiver-call |
 | `call:new+in-fn` | 1,712 | 10 | constructor-call |
+| `call:other+in-method+multiline` | 1,124 | 10 | chained-call |
 
 Catalog shapes not seen in the mined sources: 3.
 

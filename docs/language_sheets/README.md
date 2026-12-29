@@ -121,11 +121,11 @@ reference tool exists, or the public corpus is small.
 | [blp](blp.md) | 1 of 4 stats that apply (3 n/a) | unclassified | 100% recall / 100% precision | n/a | n/a | n/a | not measured | not measured | not measured |
 | [dockerfile](dockerfile.md) | 2 of 6 stats that apply (1 n/a) | unclassified | 100% recall / 100% precision | not measured | n/a | not measured | decoy test only (32) | 58 of 58 passed, 0 failed | not measured |
 | [elixir](elixir.md) | 2 of 7 stats | unclassified | not measured | not measured | not measured | 92.9% precision / 97.3% recall | 2 of 56 families: 2 >90; 31 more decoy-tested only | not measured | not measured |
-| [erlang](erlang.md) | 3 of 7 stats | unclassified | not measured | 100% recall / 100% precision | not measured | 100% precision / 100% recall | 2 of 55 families: 2 >90; 20 more decoy-tested only | not measured | not measured |
+| [erlang](erlang.md) | 3 of 7 stats | unclassified | not measured | 100% recall / 100% precision | not measured | 100% precision / 100% recall | 2 of 56 families: 2 >90; 20 more decoy-tested only | not measured | not measured |
 | [glsl](glsl.md) | 0 of 5 stats that apply (2 n/a) | unclassified | not measured | n/a | not measured | n/a | not measured | not measured | not measured |
 | [hcl](hcl.md) | 1 of 6 stats that apply (1 n/a) | DSL / config | not measured | not measured | n/a | 100% precision / 100% recall | decoy test only (31) | not measured | not measured |
 | [hlo](hlo.md) | 1 of 5 stats that apply (2 n/a) | unclassified | 100% recall / 100% precision | n/a | not measured | n/a | not measured | not measured | not measured |
-| [julia](julia.md) | 3 of 7 stats | unclassified | not measured | 97.8% recall / 99.5% precision | not measured | 99.4% precision / 99.4% recall | 3 of 61 families: 2 >90, 1 90-75; 40 more decoy-tested only | not measured | not measured |
+| [julia](julia.md) | 3 of 7 stats | unclassified | not measured | 97.8% recall / 99.5% precision | not measured | 99.4% precision / 99.4% recall | 3 of 60 families: 2 >90, 1 90-75; 39 more decoy-tested only | not measured | not measured |
 | [livecode](livecode.md) | 2 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (33) | 59 of 59 passed, 0 failed | not measured |
 | [m4](m4.md) | 2 of 7 stats | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (21) | 52 of 52 passed, 0 failed | not measured |
 | [mlir](mlir.md) | 1 of 5 stats that apply (2 n/a) | unclassified | 100% recall / 100% precision | n/a | not measured | n/a | not measured | not measured | not measured |

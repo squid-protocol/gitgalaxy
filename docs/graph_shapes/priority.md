@@ -34,7 +34,7 @@ Total on the table: 1.67 points of known gaps and 0.154 points of expected gaps 
 | 17 | 0.004 | 0.4% | 98% | ruby | calls | #10123: CALL-RB-098, CALL-RB-099, CALL-RB-101 (`call:new+no-parens`, `call:new+no-parens+safe-nav`) |
 | 18 | 0.004 | 0.3% | 98% | c | calls | probe: write catalog cases for the 1 most-written untested shapes (`call:other+multiline`) |
 | 19 | 0.003 | 8.0% | 98% | rust | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:self+in-fn+multiline`, `call:selector+in-closure+multiline`, `call:name+in-closure+multiline` and 2 more) |
-| 20 | 0.003 | 8.5% | 98% | solidity | calls | #10711: CALL-SOL-010 (`call:member+in-function+receiver-chained`) |
+| 20 | 0.003 | 8.5% | 99% | solidity | calls | #10711: CALL-SOL-010 (`call:member+in-function+receiver-chained`) |
 | 21 | 0.002 | 0.4% | 99% | perl | calls | #10707: CALL-PL-018 (`call:super+in-sub`) |
 | 22 | 0.002 | 4.3% | 99% | scheme | calls | #10713: CALL-SC-010, CALL-SC-011 (`call:name+in-define`) |
 | 23 | 0.002 | 0.2% | 99% | shell | calls | #10714: CALL-SH-016, CALL-SH-017, CALL-SH-018, CALL-SH-020 and 1 more (`call:namespaced+in-function`, `call:dotted+in-function`, `call:trap-string+in-function` and 2 more) |
@@ -46,7 +46,7 @@ Total on the table: 1.67 points of known gaps and 0.154 points of expected gaps 
 | 29 | 0.001 | 8.8% | 99% | swift | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:name+in-lambda+trailing-closure`, `call:name+multiline` and 2 more) |
 | 30 | 0.001 | 2.3% | 99% | powershell | calls | #10710: CALL-PS-025, CALL-PS-026 (`call:constructor+assigned`, `call:new-object+assigned`) |
 | 31 | 0.001 | 2.2% | 99% | scala | calls | #10714: CALL-SCA-008 (`call:infix+in-method`) |
-| 32 | 0.001 | 12.1% | 99% | php | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:chained`, `call:chained+in-method+multiline`, `call:other+in-method` and 2 more) |
+| 32 | 0.001 | 12.1% | 99% | php | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:chained`, `call:chained+in-method+multiline`, `call:selector+in-closure` and 2 more) |
 | 33 | 0.001 | 40.6% | 99% | scheme | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+multiline`, `call:other+in-define+multiline` and 2 more) |
 | 34 | 0.001 | 0.1% | 99% | perl | imports | #11127: IMP-PL-046 (`import:use+base`) |
 | 35 | 0.001 | 10.3% | 99% | fortran | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:subroutine+in-if+in-program+multiline`, `call:subroutine+in-function+in-if`, `call:function+in-if+in-subroutine+multiline` and 2 more) |

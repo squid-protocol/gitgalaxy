@@ -23,11 +23,11 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 86 shapes, 1,950,812 uses. Supported 91.9%, partly 0.0%, known gap 0.0%, untested 8.1%</text>
-<rect x="64.0" y="104.0" width="818.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,793,643 of 1,950,812 uses (91.9%), 22 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">91.9%</text>
-<rect x="884.1" y="104.0" width="69.9" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 157,169 of 1,950,812 uses (8.1%), 64 shapes</title></rect>
-<text class="small" x="888.1" y="116.0">8.1%</text>
+<text class="head" x="20" y="96">Calls: 86 shapes, 1,950,812 uses. Supported 92.7%, partly 0.0%, known gap 0.0%, untested 7.3%</text>
+<rect x="64.0" y="104.0" width="825.0" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,808,759 of 1,950,812 uses (92.7%), 23 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">92.7%</text>
+<rect x="891.0" y="104.0" width="63.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 142,053 of 1,950,812 uses (7.3%), 63 shapes</title></rect>
+<text class="small" x="895.0" y="116.0">7.3%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="257.0" y2="257.0"/>
@@ -42,7 +42,7 @@
 <text class="axis" x="60" y="160.0" text-anchor="end">100,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
-<rect x="64.0" y="140.8" width="9.2" height="141.2" rx="2" fill="#4f9be8"><title>call:selector+in-method: 446,526 uses in 15 repos (receiver-qualified-call); Supported; CALL-PHP-003, CALL-PHP-041, CALL-PHP-042, CALL-PHP-043, CALL-PHP-045</title></rect>
+<rect x="64.0" y="140.8" width="9.2" height="141.2" rx="2" fill="#4f9be8"><title>call:selector+in-method: 446,526 uses in 15 repos (receiver-qualified-call); Supported; CALL-PHP-003, CALL-PHP-041, CALL-PHP-042, CALL-PHP-043, CALL-PHP-045, CALL-PHP-046, CALL-PHP-047, CALL-PHP-048</title></rect>
 <rect x="75.2" y="141.5" width="9.2" height="140.5" rx="2" fill="#4f9be8"><title>call:this+in-method: 417,858 uses in 16 repos (self-receiver-call); Supported; CALL-PHP-004</title></rect>
 <rect x="86.3" y="146.8" width="9.2" height="135.2" rx="2" fill="#4f9be8"><title>call:chained+in-method: 254,817 uses in 15 repos (chained-call); Supported; CALL-PHP-008</title></rect>
 <rect x="97.5" y="149.0" width="9.2" height="133.0" rx="2" fill="#4f9be8"><title>call:name+in-method: 209,717 uses in 17 repos (bare-name-call); Supported; CALL-PHP-009</title></rect>
@@ -55,7 +55,7 @@
 <rect x="175.5" y="170.9" width="9.2" height="111.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-method+multiline: 27,824 uses in 13 repos (self-receiver-call); Untested</title></rect>
 <rect x="186.7" y="173.7" width="9.2" height="108.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-method+multiline: 21,464 uses in 13 repos (chained-call); Untested</title></rect>
 <rect x="197.8" y="174.2" width="9.2" height="107.8" rx="2" fill="#4f9be8"><title>call:self+in-method: 20,509 uses in 13 repos (self-receiver-call); Supported; CALL-PHP-005</title></rect>
-<rect x="209.0" y="177.5" width="9.2" height="104.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-method: 15,116 uses in 13 repos (bare-name-call); Untested</title></rect>
+<rect x="209.0" y="177.5" width="9.2" height="104.5" rx="2" fill="#4f9be8"><title>call:other+in-method: 15,116 uses in 13 repos (bare-name-call); Supported; CALL-PHP-049, CALL-PHP-050</title></rect>
 <rect x="220.1" y="178.3" width="9.2" height="103.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained: 14,111 uses in 13 repos (bare-name-call); Untested</title></rect>
 <rect x="231.2" y="178.6" width="9.2" height="103.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-closure: 13,632 uses in 13 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="242.4" y="179.4" width="9.2" height="102.6" rx="2" fill="#4f9be8"><title>call:qualified+in-method: 12,750 uses in 10 repos (bare-name-call); Supported; CALL-PHP-010</title></rect>

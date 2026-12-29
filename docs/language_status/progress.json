@@ -1,5 +1,5 @@
 {
- "commit": "c4f86a45f",
+ "commit": "3db4c6333",
  "components": {
   "capabilities": {
    "groups": [
@@ -916,21 +916,21 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8426,
-     "closed": 10,
-     "closed_caught": 1104,
-     "closed_survived": 521,
-     "equivalent": 6654,
-     "l5": 10,
+     "caught": 8438,
+     "closed": 12,
+     "closed_caught": 3207,
+     "closed_survived": 2467,
+     "equivalent": 6672,
+     "l5": 12,
      "measured": 42,
-     "mutants": 88028,
+     "mutants": 89181,
      "programs": 44,
-     "raw_pct": 54.3,
-     "ready": 2,
+     "raw_pct": 54.4,
+     "ready": 0,
      "sampled": 15942,
-     "sampled_pct": 18.1,
-     "survived": 7083,
-     "unreachable": 675
+     "sampled_pct": 17.9,
+     "survived": 7074,
+     "unreachable": 677
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -950,20 +950,20 @@
      "unreachable": 117
     },
     "cics-banking-sample-application-cbsa": {
-     "caught": 3343,
+     "caught": 3342,
      "closed": 5,
      "closed_caught": 794,
      "closed_survived": 922,
-     "equivalent": 3355,
+     "equivalent": 3371,
      "l5": 5,
      "measured": 23,
-     "mutants": 46844,
+     "mutants": 47096,
      "programs": 31,
      "raw_pct": 41.9,
      "ready": 0,
      "sampled": 8192,
-     "sampled_pct": 17.5,
-     "survived": 4632,
+     "sampled_pct": 17.4,
+     "survived": 4631,
      "unreachable": 878
     },
     "cics-genapp": {
@@ -1018,58 +1018,58 @@
      "unreachable": 0
     },
     "zecs": {
-     "caught": 1230,
+     "caught": 1202,
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 965,
+     "equivalent": 989,
      "l5": 0,
      "measured": 4,
-     "mutants": 2650,
+     "mutants": 2749,
      "programs": 7,
-     "raw_pct": 47.8,
+     "raw_pct": 46.7,
      "ready": 0,
      "sampled": 2650,
-     "sampled_pct": 100.0,
-     "survived": 1342,
-     "unreachable": 336
+     "sampled_pct": 96.4,
+     "survived": 1374,
+     "unreachable": 342
     }
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 7017,
+     "caught": 7012,
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 8961,
+     "equivalent": 8968,
      "l5": 0,
      "measured": 69,
-     "mutants": 34352,
+     "mutants": 34420,
      "programs": 139,
      "raw_pct": 36.4,
      "ready": 0,
      "sampled": 19598,
-     "sampled_pct": 57.1,
-     "survived": 12242,
-     "unreachable": 520
+     "sampled_pct": 56.9,
+     "survived": 12249,
+     "unreachable": 532
     }
    },
    "total": {
-    "caught": 19475,
-    "closed": 18,
-    "closed_caught": 2055,
-    "closed_survived": 1674,
-    "equivalent": 14375,
-    "l5": 18,
+    "caught": 19458,
+    "closed": 20,
+    "closed_caught": 4158,
+    "closed_survived": 3620,
+    "equivalent": 14433,
+    "l5": 20,
     "measured": 92,
-    "mutants": 153675,
+    "mutants": 155179,
     "programs": 158,
-    "raw_pct": 46.4,
-    "ready": 2,
+    "raw_pct": 46.3,
+    "ready": 0,
     "sampled": 42934,
-    "sampled_pct": 27.9,
-    "survived": 22532,
-    "unreachable": 2020
+    "sampled_pct": 27.7,
+    "survived": 22554,
+    "unreachable": 2028
    }
   },
   "mutation": {
@@ -1385,7 +1385,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T12:46:42Z",
+  "as_of": "2026-12-29T13:18:32Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1811,14 +1811,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 10,
+    "l5": 12,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 32,
-     "L5": 10
+     "L4": 30,
+     "L5": 12
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2741,14 +2741,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 18,
+   "l5": 20,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 135,
-    "L5": 18
+    "L4": 133,
+    "L5": 20
    },
    "netted": {
     "infeasible_netted": 503,

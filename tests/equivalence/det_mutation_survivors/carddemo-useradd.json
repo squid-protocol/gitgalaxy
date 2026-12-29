@@ -5267,6 +5267,27 @@
    ]
   },
   {
+   "id": "70408aff70",
+   "op": "CON",
+   "line": 404,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 7, false), f30_CDEMO_LAST_MAPSET, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 8, false), f30_CDEMO_LAST_MAPSET, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C packs the customer-area field at 153 one byte long; the following field pack starts at that byte and overwrites it",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "9d80b1d4b0",
    "op": "NEG",
    "line": 405,
@@ -5339,6 +5360,27 @@
    "reason": "f13_CDEMO_TO_TRANID is read only by putText into 4-byte items, which copy its first 4 characters: the longer read's extra characters reach nothing (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7977f9f0b1",
+   "op": "CON",
+   "line": 413,
+   "before": "f14_CDEMO_TO_PROGRAM = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 8, false), CS);",
+   "after": "f14_CDEMO_TO_PROGRAM = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C reads TO-PROGRAM 9 wide from the COMMAREA, but the pack writes only 8 bytes back and every XCTL path assigns TO-PROGRAM before using it",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -5740,6 +5782,27 @@
    ]
   },
   {
+   "id": "3d9ee6e5a2",
+   "op": "CON",
+   "line": 432,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f194_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 3, 0, false, false, false), f194_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "pack width 3 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "529e78f0aa",
    "op": "CON",
    "line": 432,
@@ -5761,6 +5824,27 @@
    "reason": "every pack_f184_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c5fdee0358",
+   "op": "CON",
+   "line": 432,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f194_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 15, 2, 0, false, false, false), f194_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "pack offset 15 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -5803,6 +5887,27 @@
    ]
   },
   {
+   "id": "5e3d2b6c16",
+   "op": "CON",
+   "line": 444,
+   "before": "f194_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f194_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 15, 2, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack offset 15 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "6873ebea8b",
    "op": "CON",
    "line": 444,
@@ -5813,6 +5918,69 @@
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "7a5adbff07",
+   "op": "DEL",
+   "line": 444,
+   "before": "f194_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "/* f194_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "unpack removed on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "ab827b1e4c",
+   "op": "CON",
+   "line": 444,
+   "before": "f194_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f194_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 3, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack width 3 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "e247e0ec15",
+   "op": "CON",
+   "line": 444,
+   "before": "f194_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f194_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 1, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack scale 1 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -5971,6 +6139,48 @@
    ]
   },
   {
+   "id": "f1f6d22adb",
+   "op": "DEL",
+   "line": 465,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f226_SEC_USR_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f226_SEC_USR_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "COUSR01C ID pack removed in the key helper: the key argument is evaluated again after the record pack, which already wrote the ID",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "885f740392",
+   "op": "CON",
+   "line": 466,
+   "before": "return Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false);",
+   "after": "return Field.alphanumeric(s_SEC_USER_DATA, 0, 9, false);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C key area 9 wide: WRITE is keyed on the file, whose KEYLENGTH 8 makes SEC-USR-ID the whole key, so a ninth byte never reaches the lookup",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "2a4c83d0cf",
    "op": "CON",
    "line": 471,
@@ -6007,6 +6217,27 @@
    ]
   },
   {
+   "id": "560e490287",
+   "op": "DEL",
+   "line": 476,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f226_SEC_USR_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f226_SEC_USR_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "COUSR01C ID pack removed from the record build: the key argument, evaluated first, packs the ID into the same bytes",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "bd2a93ad89",
    "op": "CON",
    "line": 476,
@@ -6016,6 +6247,27 @@
    "reason": "pack_f225_SEC_USER_DATA: bytes 8-8 of s_SEC_USER_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c3f6477e2d",
+   "op": "CON",
+   "line": 476,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f226_SEC_USR_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 1, 8, false), f226_SEC_USR_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C ID packed at offset 1 in the record build: offset 0 keeps the ID from the key pack and the FNAME pack overwrites from offset 8",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -6064,6 +6316,48 @@
    "reason": "pack_f225_SEC_USER_DATA: bytes 57-57 of s_SEC_USER_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "46275bb07b",
+   "op": "CON",
+   "line": 481,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), f231_SEC_USR_FILLER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 24, false), f231_SEC_USR_FILLER, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C FILLER packed 24 wide: the WRITE stores 80 bytes, so the extra byte is dropped",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "f8633556f9",
+   "op": "DEL",
+   "line": 481,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), f231_SEC_USR_FILLER, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), f231_SEC_USR_FILLER, CS); */",
+   "verdict": "equivalent",
+   "reason": "COUSR01C FILLER pack removed: the buffer filler is the initial spaces the field also holds",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -7325,6 +7619,48 @@
    ]
   },
   {
+   "id": "42bebe0839",
+   "op": "LIT",
+   "line": 635,
+   "before": "f11_CDEMO_FROM_TRANID = \"    \";",
+   "after": "f11_CDEMO_FROM_TRANID = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "COUSR01C FROM-TRANID initial value: with EIBCALEN 0 the program assigns the routing fields before use, otherwise the DFHCOMMAREA move space-pads the area and unpacks over it",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "1c5f9453b4",
+   "op": "LIT",
+   "line": 636,
+   "before": "f12_CDEMO_FROM_PROGRAM = \"        \";",
+   "after": "f12_CDEMO_FROM_PROGRAM = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "COUSR01C FROM-PROGRAM initial value: replaced by the COMMAREA unpack on a normal entry, and set before the XCTL on the cold-start path",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "8db3ba40f6",
    "op": "DEL",
    "line": 636,
@@ -7335,6 +7671,27 @@
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "e22e5b6cf2",
+   "op": "LIT",
+   "line": 638,
+   "before": "f14_CDEMO_TO_PROGRAM = \"        \";",
+   "after": "f14_CDEMO_TO_PROGRAM = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "COUSR01C TO-PROGRAM initial value: assigned COSGN00C on cold start and re-unpacked from the padded COMMAREA otherwise",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -7426,6 +7783,111 @@
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "dfe519e664",
+   "op": "LIT",
+   "line": 672,
+   "before": "f226_SEC_USR_ID = \"        \";",
+   "after": "f226_SEC_USR_ID = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "COUSR01C initial SEC-USR-ID: every input path moves the map value into it before the WRITE builds the record",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "b48e16b487",
+   "op": "LIT",
+   "line": 673,
+   "before": "f227_SEC_USR_FNAME = \"                    \";",
+   "after": "f227_SEC_USR_FNAME = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "COUSR01C initial SEC-USR-FNAME: every input path moves the map value into it before the WRITE builds the record",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "1a86135b2b",
+   "op": "LIT",
+   "line": 674,
+   "before": "f228_SEC_USR_LNAME = \"                    \";",
+   "after": "f228_SEC_USR_LNAME = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "COUSR01C initial SEC-USR-LNAME: every input path moves the map value into it before the WRITE builds the record",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "a40d87608d",
+   "op": "LIT",
+   "line": 675,
+   "before": "f229_SEC_USR_PWD = \"        \";",
+   "after": "f229_SEC_USR_PWD = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "COUSR01C initial SEC-USR-PWD: every input path moves the map value into it before the WRITE builds the record",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "9293e9d67f",
+   "op": "LIT",
+   "line": 676,
+   "before": "f230_SEC_USR_TYPE = \" \";",
+   "after": "f230_SEC_USR_TYPE = \"X\";",
+   "verdict": "equivalent",
+   "reason": "COUSR01C initial SEC-USR-TYPE: every input path moves the map value into it before the WRITE builds the record",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -7946,6 +8408,27 @@
    ]
   },
   {
+   "id": "41f02e9cc0",
+   "op": "DEL",
+   "line": 913,
+   "before": "pack_f9_CARDDEMO_COMMAREA();",
+   "after": "/* pack_f9_CARDDEMO_COMMAREA(); */",
+   "verdict": "equivalent",
+   "reason": "COUSR01C pre-RETURN COMMAREA pack: the entry pack and the DFHCOMMAREA move already stored these bytes, and the only later change (PGM-CONTEXT) is a storage-backed field",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "e8b9f667dd",
    "op": "CON",
    "line": 946,
@@ -8086,6 +8569,195 @@
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "0b1689514c",
+   "op": "CON",
+   "line": 977,
+   "before": "f226_SEC_USR_ID = Cobol.moveText(f86_USERIDI, 8, CS);",
+   "after": "f226_SEC_USR_ID = Cobol.moveText(f86_USERIDI, 9, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C add move of the typed ID one byte wider than the item: the record pack writes only the item width, and the appended pad is outside it",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "31c43ebd52",
+   "op": "CON",
+   "line": 979,
+   "before": "f227_SEC_USR_FNAME = Cobol.moveText(f74_FNAMEI, 20, CS);",
+   "after": "f227_SEC_USR_FNAME = Cobol.moveText(f74_FNAMEI, 21, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C add move of the typed FNAME one byte wider than the item: the record pack writes only the item width, and the appended pad is outside it",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "4f71e65134",
+   "op": "CON",
+   "line": 981,
+   "before": "f228_SEC_USR_LNAME = Cobol.moveText(f80_LNAMEI, 20, CS);",
+   "after": "f228_SEC_USR_LNAME = Cobol.moveText(f80_LNAMEI, 21, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C add move of the typed LNAME one byte wider than the item: the record pack writes only the item width, and the appended pad is outside it",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "93f08384a1",
+   "op": "CON",
+   "line": 983,
+   "before": "f229_SEC_USR_PWD = Cobol.moveText(f92_PASSWDI, 8, CS);",
+   "after": "f229_SEC_USR_PWD = Cobol.moveText(f92_PASSWDI, 9, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C add move of the typed PWD one byte wider than the item: the record pack writes only the item width, and the appended pad is outside it",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "1b4fbf6d77",
+   "op": "CON",
+   "line": 985,
+   "before": "f230_SEC_USR_TYPE = Cobol.moveText(f98_USRTYPEI, 1, CS);",
+   "after": "f230_SEC_USR_TYPE = Cobol.moveText(f98_USRTYPEI, 2, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C add move of the typed TYPE one byte wider than the item: the record pack writes only the item width, and the appended pad is outside it",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "6fa0589ca8",
+   "op": "COR",
+   "line": 996,
+   "before": "if ((f14_CDEMO_TO_PROGRAM.equals(\"\\000\\000\\000\\000\\000\\000\\000\\000\") || f14_CDEMO_TO_PROGRAM.equals(\"        \"))) {",
+   "after": "if ((f14_CDEMO_TO_PROGRAM.equals(\"\\000\\000\\000\\000\\000\\000\\000\\000\") && f14_CDEMO_TO_PROGRAM.equals(\"        \"))) {",
+   "verdict": "equivalent",
+   "reason": "COUSR01C RETURN-TO-PREV-SCREEN guard (or turned into and): TO-PROGRAM is already a program name on every path that performs it, so the test stays false",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "aeb8a8c9a3",
+   "op": "LIT",
+   "line": 996,
+   "before": "if ((f14_CDEMO_TO_PROGRAM.equals(\"\\000\\000\\000\\000\\000\\000\\000\\000\") || f14_CDEMO_TO_PROGRAM.equals(\"        \"))) {",
+   "after": "if ((f14_CDEMO_TO_PROGRAM.equals(\"X00\\000\\000\\000\\000\\000\\000\\000\") || f14_CDEMO_TO_PROGRAM.equals(\"        \"))) {",
+   "verdict": "equivalent",
+   "reason": "COUSR01C RETURN-TO-PREV-SCREEN guard (changed low-values literal): TO-PROGRAM is already a program name on every path that performs it, so the test stays false",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "b0831cfa0b",
+   "op": "LIT",
+   "line": 996,
+   "before": "if ((f14_CDEMO_TO_PROGRAM.equals(\"\\000\\000\\000\\000\\000\\000\\000\\000\") || f14_CDEMO_TO_PROGRAM.equals(\"        \"))) {",
+   "after": "if ((f14_CDEMO_TO_PROGRAM.equals(\"\\000\\000\\000\\000\\000\\000\\000\\000\") || f14_CDEMO_TO_PROGRAM.equals(\"X       \"))) {",
+   "verdict": "equivalent",
+   "reason": "COUSR01C RETURN-TO-PREV-SCREEN guard (changed blank literal): TO-PROGRAM is already a program name on every path that performs it, so the test stays false",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "3880f1bf53",
+   "op": "LIT",
+   "line": 998,
+   "before": "f14_CDEMO_TO_PROGRAM = \"COSGN00C\";",
+   "after": "f14_CDEMO_TO_PROGRAM = \"XOSGN00C\";",
+   "verdict": "unreachable",
+   "reason": "COUSR01C default COSGN00C inside the guard never runs: every PERFORM of RETURN-TO-PREV-SCREEN follows a MOVE of a non-blank program name to TO-PROGRAM",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -8805,6 +9477,69 @@
    ]
   },
   {
+   "id": "8c94ce032d",
+   "op": "CON",
+   "line": 1138,
+   "before": "f197_WS_CURDATE_MM = Cobol.zoned(f187_WS_CURDATE_MONTH, 2, 0, false, false, CS);",
+   "after": "f197_WS_CURDATE_MM = Cobol.zoned(f187_WS_CURDATE_MONTH, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C header month: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "c80df03fda",
+   "op": "CON",
+   "line": 1140,
+   "before": "f199_WS_CURDATE_DD = Cobol.zoned(f188_WS_CURDATE_DAY, 2, 0, false, false, CS);",
+   "after": "f199_WS_CURDATE_DD = Cobol.zoned(f188_WS_CURDATE_DAY, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C header day: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "50bac74aca",
+   "op": "CON",
+   "line": 1142,
+   "before": "f201_WS_CURDATE_YY = Cobol.zoned(new BigDecimal(Cobol.displayNumber(f186_WS_CURDATE_YEAR, 4, 0, false, CS).substring(2, 4)), 2, 0, false, false, CS);",
+   "after": "f201_WS_CURDATE_YY = Cobol.zoned(new BigDecimal(Cobol.displayNumber(f186_WS_CURDATE_YEAR, 4, 0, false, CS).substring(2, 4)), 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C header two-digit year: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "7c1646f1bd",
    "op": "CON",
    "line": 1142,
@@ -8818,6 +9553,69 @@
    ]
   },
   {
+   "id": "0201ed6ee4",
+   "op": "CON",
+   "line": 1147,
+   "before": "f203_WS_CURTIME_HH = Cobol.zoned(f191_WS_CURTIME_HOURS, 2, 0, false, false, CS);",
+   "after": "f203_WS_CURTIME_HH = Cobol.zoned(f191_WS_CURTIME_HOURS, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C header hour: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "a5e9d24293",
+   "op": "CON",
+   "line": 1149,
+   "before": "f205_WS_CURTIME_MM = Cobol.zoned(f192_WS_CURTIME_MINUTE, 2, 0, false, false, CS);",
+   "after": "f205_WS_CURTIME_MM = Cobol.zoned(f192_WS_CURTIME_MINUTE, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C header minute: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "4471949930",
+   "op": "CON",
+   "line": 1151,
+   "before": "f207_WS_CURTIME_SS = Cobol.zoned(f193_WS_CURTIME_SECOND, 2, 0, false, false, CS);",
+   "after": "f207_WS_CURTIME_SS = Cobol.zoned(f193_WS_CURTIME_SECOND, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR01C header second: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "af893cb21c",
    "op": "CON",
    "line": 1151,
@@ -8828,6 +9626,27 @@
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "9ef0e5b4e8",
+   "op": "CON",
+   "line": 1163,
+   "before": "int resp10 = task.write(f5_WS_USRSEC_FILE.stripTrailing(), store(f5_WS_USRSEC_FILE.stripTrailing()).exists(DetCics.bytes(pack_f226_SEC_USR_ID())), () -> store(f5_WS_USRSEC_FILE.stripTrailing()).store(DetCics.bytes(f225_SEC_USER_DATA, BigDecimal.valueOf(80).intValue())));",
+   "after": "int resp10 = task.write(f5_WS_USRSEC_FILE.stripTrailing(), store(f5_WS_USRSEC_FILE.stripTrailing()).exists(DetCics.bytes(pack_f226_SEC_USR_ID())), () -> store(f5_WS_USRSEC_FILE.stripTrailing()).store(DetCics.bytes(f225_SEC_USER_DATA, BigDecimal.valueOf(81).intValue())));",
+   "verdict": "equivalent",
+   "reason": "COUSR01C WRITE passes 81 bytes: SecUserData keeps the first 80, so the stored row is the same",
+   "tried": [
+    "add-eight-char-id",
+    "add-late-single-digit",
+    "add-write-duprec",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {

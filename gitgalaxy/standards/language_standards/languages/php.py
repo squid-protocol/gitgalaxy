@@ -101,6 +101,7 @@ DEFINITION: dict[str, Any] = {
     # to explicitly hunt for <?php execution boundaries. It also supports multiple
     # comment styles (//, #, and /* */).
     "lexical_family": "standard_block",
+    "calls_out_receiver_types": True,  # #11127: core/receiver_types.py, PhpIndex
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

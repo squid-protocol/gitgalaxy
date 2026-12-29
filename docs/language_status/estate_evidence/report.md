@@ -35,7 +35,7 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 | COBIL00C | carddemo-billpay | 363 | E3 | 37 runs / 13 fault | gnucobol-models | 16/16 / 46/48 (net 16/16 / 46/46) | 66/86, open 4 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (7470befa4) |
 | COCRDLIC | carddemo-cardlist | 849 | E3 | 57 runs / 9 fault | gnucobol-models | 36/36 / 147/149 (net 36/36 / 147/147) | 82/94, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (6d3d283347618d109842b3e8a7bd55709b974e45) |
 | COCRDSLC | carddemo-cardview | 442 | E3 | 25 runs / 3 fault | gnucobol-models | 30/30 / 69/75 (net 30/30 / 69/69) | 60/91, open 5 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (7470befa4) |
-| CBPAUP0C | carddemo-cbpaup0c | 180 | E3 | 21 runs / 20 fault | gnucobol-models | 15/16 / 39/40 (net 15/15 / 39/39) | - | 0 | - | no mutation score recorded |
+| CBPAUP0C | carddemo-cbpaup0c | 180 | E3 | 24 runs / 23 fault | gnucobol-models | 15/16 / 39/40 (net 15/15 / 39/39) | - | 0 | - | no mutation score recorded |
 | CBSTM03A | carddemo-cbstm03a | 566 | E3 | 24 runs / 23 fault | gnucobol-models | 25/25 / 44/46 (net 25/25 / 44/44) | - | 0 | - | no mutation score recorded |
 | COPAUA0C | carddemo-copaua0c | 607 | E3 | 44 runs / 9 fault | gnucobol-models | 41/41 / 66/71 (net 41/41 / 66/66) | - | 0 | - | no mutation score recorded |
 | COPAUS0C | carddemo-copaus0c | 665 | E3 | 48 runs / 12 fault | gnucobol-models | 20/20 / 90/93 (net 20/20 / 90/90) | - | 0 | - | no mutation score recorded |

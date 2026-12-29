@@ -499,8 +499,56 @@ def test_model_judged_cells_rank_under_a_planted_test_and_stay_grey_until_quotab
     assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {lang: {fam: {}}}, model)[0] == "planted"
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, model=model)
     assert ">3/12</text>" in svg and "indicative only" in svg
-    assert fvc.summary(FAMILIES, LANGUAGES, DEFINED, {}, model=model)["model_only"] == 0  # thin: shown, not counted as tested
+    assert (
+        fvc.summary(FAMILIES, LANGUAGES, DEFINED, {}, model=model)["model_only"] == 0
+    )  # thin: shown, not counted as tested
     dec = {lang: {fam: {}}}
     assert fvc.cell_state(lang, fam, DEFINED, {}, dec, {}, model)[0] == "decoy"  # thin never replaces a decoy result
     assert fvc.cell_state(lang, fam, DEFINED, {}, dec, {}, {lang: {fam: full}})[0] == "model"
     assert "model-judged" in fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, model=model)
+
+
+def test_a_predicted_rating_marks_only_cells_with_no_better_result():
+    predicted = {
+        "zig": {"branch": ("likely bad", 0.9)},  # a decoy test only: marked
+        "c": {"io": ("likely good", 0.1)},  # a decoy test only: marked
+        "go": {"branch": ("likely bad", 0.9)},  # a parser score: the measurement wins
+    }
+    for draw in (fvc.render_matrix_svg, fvc.render_summary_svg):
+        plain = draw(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS)
+        svg = draw(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, predicted=predicted)
+        assert svg == draw(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, predicted=predicted)
+        assert "go / branch: predicted" not in svg
+        assert "SOP-007 predicted rating: an estimate to rank work" in svg
+        # the legend draws two either way; the summary has no zig column here
+        assert svg.count('class="pm"') - plain.count('class="pm"') == (2 if draw is fvc.render_matrix_svg else 1)
+    # a prediction is not a test: the counts do not move
+    counts = "measured against a parser"
+    assert [t for t in re.findall(r">([^<]*)<", svg) if counts in t] == [
+        t for t in re.findall(r">([^<]*)<", plain) if counts in t
+    ]
+
+
+def test_a_predicted_rating_gives_way_to_a_planted_test():
+    predicted = {"zig": {"branch": ("likely bad", 0.9)}}
+    svg = fvc.render_matrix_svg(
+        FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, {"zig": PLANTED["go"]}, predicted=predicted
+    )
+    assert svg.count('class="pm"') == 2  # only the legend
+
+
+def test_the_published_charts_carry_every_sop():
+    """The page builder must pass the planted, model-judged and predicted rows: SOP-004 and SOP-005 were once left out of the published charts."""
+    import generated_docs
+
+    baseline = json.loads(fvc.BASELINE.read_text(encoding="utf-8"))
+    summary = generated_docs.PAGES["docs/self_scan/family_validity_chart.svg"]()
+    matrix = generated_docs.PAGES["docs/self_scan/family_validity_matrix.svg"]()
+    if baseline.get("planted"):
+        assert "planted-construct test (SOP-004): recall" in summary
+        assert "PLANTED TEST" in matrix
+    if baseline.get("model_judged"):
+        assert "model-judged audit (SOP-005)" in summary
+        assert "MODEL AUDIT" in matrix
+    if fvc.load_predicted():
+        assert summary.count('class="pm"') > 2 and matrix.count('class="pm"') > 2

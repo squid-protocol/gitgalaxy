@@ -28,6 +28,9 @@ WHAT THE NUMBERS ARE
     precision / lower-of-the-two like a parser cell (baseline section `planted`). More rigorous than a decoy test, less than a parser: light green cells,
     score printed, ranked ahead of the decoy-only cells.
 
+    Predicted rating (SOP-007): a thin x (likely bad) or check mark (likely good) on a cell with no parser, planted or model result. It is a statistical
+    estimate made to rank work: no test of the cell was run, it has no fill of its own and it is not counted as tested.
+
     Score bins are fixed here, before the data is read again, and are not tuned to it: under 50%, 50-79%, 80-89%, 90-97%, 98-100%.
 
 USAGE
@@ -54,6 +57,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the shared hover-card module sits beside this file
+import predicted_marks  # noqa: E402
 from svg_hover_cards import Card, HoverLayer  # noqa: E402
 
 BASELINE = REPO_ROOT / "tests" / "family_validity_baseline.json"
@@ -210,6 +214,19 @@ def load_model(path: Path = BASELINE) -> dict[str, dict[str, dict]]:
     return json.loads(path.read_text(encoding="utf-8")).get("model_judged", {}) if path.exists() else {}
 
 
+def load_predicted() -> dict[str, dict[str, tuple[str, float]]]:
+    """{language: {family: (rating, chance)}}: the SOP-007 ratings the charts draw, from the keyword-depth ledger."""
+    from tests.tools import keyword_depth_ledger as kdl
+
+    return kdl.shown_ratings(kdl.load_predictions())
+
+
+def _predicted_caveats() -> tuple[str, str]:
+    from tests.tools import keyword_depth_ledger as kdl
+
+    return predicted_marks.caveats(kdl.load_predictions())
+
+
 def model_quotable(row: dict) -> bool:
     return row["n"] >= MODEL_MIN_N and row.get("audit") == "language"
 
@@ -230,12 +247,17 @@ def _model_tip(lang: str, rule: str, row: dict) -> str:
     )
 
 
-def _model_box(p: list[str], x: float, y: float, w: float, h: float, row: dict, tip: str, text_y: float, small: bool) -> None:
+def _model_box(
+    p: list[str], x: float, y: float, w: float, h: float, row: dict, tip: str, text_y: float, small: bool
+) -> None:
     """One SOP-005 mark: amber when quotable, otherwise a grey outline."""
     if model_quotable(row):
         style, cls = f'fill="{MODEL_AMBER}"', "plantd" if small else "numd"
     else:
-        style, cls = f'fill="#0f1117" stroke="{NEUTRAL}" stroke-width="1"', "modelt"  # opaque: readable on a bright parser cell
+        style, cls = (
+            f'fill="#0f1117" stroke="{NEUTRAL}" stroke-width="1"',
+            "modelt",
+        )  # opaque: readable on a bright parser cell
     p.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {style}><title>{escape(tip)}</title></rect>')
     text = f"{model_pct(row)}m" if model_quotable(row) else f"{row['real']}/{row['n']}"
     p.append(f'<text class="{cls}" x="{x + w / 2}" y="{text_y}">{text}</text>')
@@ -303,7 +325,9 @@ def summary(
                     counts["untested"] += 1
     decoy_only = counts["decoy"] + empty_with_decoy
     planted_n = counts["planted"] + empty_with_planted
-    defined_n = counts["scored"] + counts["empty"] + counts["untested"] + counts["decoy"] + counts["planted"] + counts["model"]
+    defined_n = (
+        counts["scored"] + counts["empty"] + counts["untested"] + counts["decoy"] + counts["planted"] + counts["model"]
+    )
     return {
         **counts,
         "defined": defined_n,
@@ -389,11 +413,13 @@ def render_summary_svg(
     decoys: dict | None = None,
     planted: dict | None = None,
     model: dict | None = None,
+    predicted: dict | None = None,
 ) -> str:
     """The README figure: coverage bar, the table of measured cells with scores printed in them (parser blue, then SOP-004 light green), and the rigor key."""
     decoys = decoys or {}
     planted = planted or {}
     model = model or {}
+    predicted = predicted or {}
     s = summary(families, languages, defined, cells, decoys, planted, model)
     # this figure draws only the spec-grade decoy cells; a first-pass (SOP-001) cell is counted with "not tested yet"
     deep = sum(
@@ -468,7 +494,7 @@ def render_summary_svg(
     table_w = sum(w + cgap for w in colw)
     width = max(gx + table_w + 16, 880)  # about the width GitHub shows a README image at: the text must stay readable
     top_a = 200
-    height = top_a + (ch + cgap) * len(rows) + 276
+    height = top_a + (ch + cgap) * len(rows) + 276 + PREDICTED_KEY_H
     p = _svg_open(width, height)
     model_said = f"{_fmt_int(s['model_only'])} model-judged only (SOP-005), " if s["model_only"] else ""
     p.append(f'<text class="title" x="{left}" y="24">Keyword families: how much is checked, and how well</text>')
@@ -500,7 +526,7 @@ def render_summary_svg(
         lx += 22 + int(len(text) * 5.6)
     # panel A: parser table, language names rotated so 15+ columns stay narrow
     p.append(
-        f'<text class="h" x="{left}" y="{top_a - 80}">Score in %: blue = parser, light green = SOP-004 planted test. Grey = SOP-002 decoy test, % of checks passed</text>'
+        f'<text class="h" x="{left}" y="{top_a - 80}">Score in %: blue = parser, light green = SOP-004 planted test. Grey = SOP-002 decoy test, % of checks passed. Thin x / check = SOP-007 prediction, no test</text>'
     )
     for i, lang in enumerate(langs):
         cx = colx[i] + colw[i] / 2 + 4
@@ -560,6 +586,13 @@ def render_summary_svg(
                     f'<text class="{"numd" if cw >= 22 else "sided"}" x="{x0 + cw / 2}" y="{y + 13}">{decoy_gate_pct(dec)}</text>'
                 )
                 _strips(p, x0, y, cw, ch, lang, fam.key, {}, model)
+                if rating := predicted.get(lang, {}).get(fam.key):
+                    # under the number; this grey is half transparent, so it takes the light ink
+                    p.append(predicted_marks.mark(x0 + (cw - 11) / 2, y + ch - 12, 11, rating[0]))
+            elif state in ("untested", "decoy") and (rating := predicted.get(lang, {}).get(fam.key)):
+                p.append(f"<g><title>{escape(f'{lang} / {fam.key}: {predicted_marks.tip(*rating)}')}</title>")
+                p.append(f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{MATRIX_COLOR["untested"]}"/>')
+                p.append(predicted_marks.mark(x0 + (cw - 14) / 2, y + (ch - 14) / 2, 14, rating[0]) + "</g>")
             elif (
                 state in ("untested", "decoy", "planted", "model") and i < n_parser
             ):  # a tier-1 decoy cell is drawn like not tested: too light to quote
@@ -589,6 +622,7 @@ def render_summary_svg(
     # the decoy ladder, then the footnotes: only the parser cells above carry score colours (owner ruling 2026-11-27)
     ladder_y = ya + len(key_lines) * 13 + 15
     _ladder_legend(p, left, ladder_y)
+    ladder_y += PREDICTED_KEY_H
     for i, line in enumerate(
         (
             "One repository per language; the parser's reading is our interpretation of each family's contract, not ground truth.",
@@ -601,6 +635,8 @@ def render_summary_svg(
 
 
 # Test rigor, lowest to highest (owner ruling 2026-11-29). Each rung says what the test does, so the colours read without the docs.
+PREDICTED_KEY_H = 46  # the SOP-007 rung and its two caveat lines
+PREDICTED_ITEM = "Thin x = likely bad, check = likely good, SOP-007 predicted rating: an estimate to rank work. No test was run on the cell."
 LADDER_ITEMS = (
     (
         DECOY_GREY,
@@ -621,6 +657,15 @@ LADDER_ITEMS = (
 def _ladder_legend(p: list[str], x0: int, y: int, items: tuple = LADDER_ITEMS) -> None:
     """The rigor ladder: one line per rung, lowest first, each with its colour and what the test actually does."""
     p.append(f'<text class="legend" x="{x0}" y="{y - 4}">Test rigor, lowest to highest:</text>')
+    y += 6
+    for k, rating in enumerate(predicted_marks.INK):
+        xx = x0 + 15 * k
+        p.append(f'<rect x="{xx}" y="{y - 2}" width="13" height="{CELL}" fill="{MATRIX_COLOR["untested"]}"/>')
+        p.append(predicted_marks.mark(xx + 1, y - 2, CELL, rating))
+    p.append(f'<text class="legend" x="{x0 + 34}" y="{y + 6}">{escape(PREDICTED_ITEM)}</text>')
+    for k, line in enumerate(_predicted_caveats()):
+        p.append(f'<text class="note" x="{x0 + 34}" y="{y + 19 + 12 * k}">{escape(line)}</text>')
+    y += PREDICTED_KEY_H - 6
     for k, (color, text) in enumerate(items):
         yy = y + 6 + k * 14
         p.append(
@@ -688,14 +733,16 @@ def render_matrix_svg(
     decoys: dict | None = None,
     planted: dict | None = None,
     model: dict | None = None,
+    predicted: dict | None = None,
 ) -> str:
     """The maintainer matrix: every language against every contracted family, with tooltips."""
     decoys = decoys or {}
     planted = planted or {}
     order = _order(languages, families, defined, cells)
     model = model or {}
+    predicted = predicted or {}
     s = summary(families, languages, defined, cells, decoys, planted, model)
-    left, label_w, top = 16, 176, 310
+    left, label_w, top = 16, 176, 310 + PREDICTED_KEY_H
     grid_x = left + label_w
     rows: list[tuple[str, Family | str]] = []
     last = None
@@ -738,11 +785,16 @@ def render_matrix_svg(
         (MATRIX_COLOR["empty"], "parser: construct never seen", True),
         (MATRIX_COLOR["na"], "N/A: no rule", False),
     )
-    for row, items in ((ly + 20, legend2[:2]), (ly + 38, legend2[2:3]), (ly + 56, legend2[3:4]), (ly + 74, legend2[4:])):
+    for row, items in (
+        (ly + 20, legend2[:2]),
+        (ly + 38, legend2[2:3]),
+        (ly + 56, legend2[3:4]),
+        (ly + 74, legend2[4:]),
+    ):
         _legend_row(p, lx, row, items)
     _ladder_legend(p, lx, ly + 108)
     p.append(
-        f'<text class="legend" x="{lx}" y="{ly + 172}">Parser cells: colour = the lower of recall and precision. Faded: under {SMALL_N} functions. Hatched: corpus not pinned (exploratory).</text>'
+        f'<text class="legend" x="{lx}" y="{ly + 172 + PREDICTED_KEY_H}">Parser cells: colour = the lower of recall and precision. Faded: under {SMALL_N} functions. Hatched: corpus not pinned (exploratory).</text>'
     )
     for i, lang in enumerate(order):
         cx = grid_x + i * PITCH + CELL / 2
@@ -769,8 +821,13 @@ def render_matrix_svg(
             x = grid_x + i * PITCH
             if state == "na":
                 continue
+            rating = predicted.get(lang, {}).get(fam.key) if state in ("untested", "decoy") else None
             if state == "untested":
-                cells_out.append(f'<use href="#c" x="{x}" y="{y}" class="u"/>')
+                blank = f'<use href="#c" x="{x}" y="{y}" class="u"/>'
+                if rating:
+                    said = escape(f"{lang} / {fam.key}: {predicted_marks.tip(*rating)}")
+                    blank = f"<g><title>{said}</title>{blank}{predicted_marks.mark(x, y, CELL, rating[0])}</g>"
+                cells_out.append(blank)
                 continue
             dec = decoys.get(lang, {}).get(fam.key)
             plant = planted.get(lang, {}).get(fam.key)
@@ -788,6 +845,9 @@ def render_matrix_svg(
                 g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" {style}/>')
             elif state == "decoy" and dec is not None:
                 g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{decoy_fill(dec)}"/>')
+                if rating:
+                    g.append(predicted_marks.mark(x, y, CELL, rating[0], on_grey=True))
+                    card.rows.append(("PREDICTED", predicted_marks.tip(*rating)))
             elif cell is not None and state == "empty":
                 g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{MATRIX_COLOR["empty"]}"/>')
                 g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="url(#dots)"/>')
@@ -1040,9 +1100,10 @@ def main(argv: list[str] | None = None) -> int:
     decoys = load_decoys(Path(a.baseline))
     planted = load_planted(Path(a.baseline))
     model = load_model(Path(a.baseline))
+    predicted = load_predicted()
     outputs = {
-        CHART_PATH: render_summary_svg(families, languages, defined, cells, decoys, planted, model),
-        MATRIX_PATH: render_matrix_svg(families, languages, defined, cells, decoys, planted, model),
+        CHART_PATH: render_summary_svg(families, languages, defined, cells, decoys, planted, model, predicted),
+        MATRIX_PATH: render_matrix_svg(families, languages, defined, cells, decoys, planted, model, predicted),
     }
     if a.history:
         when = os.environ.get("FAMILY_VALIDITY_TIMESTAMP") or dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")

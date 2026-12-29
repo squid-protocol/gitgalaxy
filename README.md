@@ -466,21 +466,25 @@ coverage and is not an accuracy score.
 
 Every per-function signal (I/O, regex, time, decorators, bitwise and so on) is a keyword family with a written
 contract ([`signal_contracts.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/signal_contracts.py):
-72 families across 73 code languages). There are 2,942 language-by-family rules, and 2,162 of them have
+72 families across 73 code languages). There are 2,900 language-by-family rules, and 2,074 of them have
 no quotable test yet. The rest are tested on these rungs.
 
-| Rung | Rules (chart of 2026-12-24) | What the test does |
+| Rung | Rules (chart of 2026-12-29) | What the test does |
 |---|---|---|
-| **Parser** (blue cells) | 358, in 48 languages. In 28 of those only the function and type rules are covered | A parser (Python `ast`, Tree-sitter) says what each function does. The family is scored against it on recall and precision, and the cell shows the lower of the two. |
-| **Planted constructs** (light green) | none on this chart | Known constructs are planted among fake-outs (comments, strings, identifiers, near misses), run through the real pipeline and scored the same way ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)). |
-| **Decoy only** (gray) | 422 | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
-| **Not tested, or a first pass only** | 2,162 | Nothing quotable yet. |
+| **Parser** (blue cells) | 423, in 48 languages. In 14 of those only the function and type rules are covered | A parser (Python `ast`, Tree-sitter) says what each function does. The family is scored against it on recall and precision, and the cell shows the lower of the two. |
+| **Planted constructs** (light green) | 25 with no parser score | Known constructs are planted among fake-outs (comments, strings, identifiers, near misses), run through the real pipeline and scored the same way ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)). |
+| **Decoy only** (gray) | 378 | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
+| **Not tested, or a first pass only** | 2,074 | Nothing quotable yet. |
+| **Predicted only** (thin ✗ or ✓) | 270 of the rules above | No test was run. A statistical estimate of which rules are likely bad or likely good, made to rank which to check first ([SOP-007](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/predicted-rating-protocol.md)). |
 
 - The measured cells range from 4% to 100%. The chart prints every score, including the bad ones.
 - A cell shows the lower of recall and precision, so a family that finds every construct but also fires on strings
   does not look good.
 - A planted score on the set a rule was tuned against is optimistic. The blind-holdout mean is the figure to trust
   ([protocol, section 10](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)).
+- A thin ✗ or ✓ ranks what to check first. In a back-test 76% of the cells marked ✗ were bad, against 48% of all cells and 21% of
+  those marked ✓. It comes mostly from how the same family did in other languages, so it is not a test of that rule and is not
+  counted as one. We will update it as cells are scored.
 - There is one corpus per language, and the parser's reading is our interpretation of each contract. It is not
   ground truth. Cells marked † come from repositories that are not pinned and are exploratory
   ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)).
@@ -504,6 +508,8 @@ first set, hidden set scored, reviewed on real code, locked. This matrix shows t
 reading the matrix above uses. The column on the right is how much of the family's hidden vocabulary the rules
 found on their first look, before any fix, and the score before that round's rule changes. That score is per family,
 because a round is scored per family. A cell is a count of work done, not a claim that the rule is correct.
+A thin ✗ (likely bad) or ✓ (likely good) is a prediction for a cell nobody has scored. It sits below the ladder and only ranks
+what to check next ([SOP-007 and its caveats](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/predicted-rating-protocol.md)).
 
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/keyword_depth/matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/keyword_depth/matrix.svg" width="100%" alt="Matrix of every keyword family against every language, colored by how far the vocabulary depth ladder has been taken, with each family's hidden-set first-look score"></a></p>
 

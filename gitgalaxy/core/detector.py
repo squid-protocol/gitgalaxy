@@ -11096,7 +11096,7 @@ class StructuralExtractor:
                             or lang_id in PERL_MODULE_LANGS
                             or lang_id in PHP_MODULE_LANGS
                             or lang_id in C_MODULE_LANGS
-                    or lang_id in DECL_MODULE_LANGS
+                            or lang_id in DECL_MODULE_LANGS
                         ):
                             module_sat = self._module_level_unit(code, sats, rules, offset)
                             if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)

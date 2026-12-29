@@ -852,7 +852,7 @@ kind = "call"
 title = "receiver typed by a factory's declared return type"
 shape = "call:selector+in-method"
 status = "supported"
-expect = ["app/Main.php:go -> lib/Pump.php:start"]
+expect = ["app/Main.php:go -> app/Main.php:make", "app/Main.php:go -> lib/Pump.php:start"]
 [case.files]
 "lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
 "lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
@@ -909,9 +909,9 @@ class Main extends Base
 id = "CALL-PHP-049"
 kind = "call"
 title = "receiver is a new expression"
-shape = "call:selector+in-method"
+shape = "call:other+in-method"
 status = "supported"
-expect = ["app/Main.php:go -> lib/Pump.php:start"]
+expect = ["app/Main.php:go -> lib/Pump.php:Pump", "app/Main.php:go -> lib/Pump.php:start"]
 [case.files]
 "lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function start() {}\n}\n"
 "lib/Pump.php" = "<?php\nnamespace Lib;\n\nclass Pump\n{\n    public function start() {}\n}\n"
@@ -933,7 +933,7 @@ class Main
 id = "CALL-PHP-050"
 kind = "call"
 title = "field chain with a nullsafe arrow"
-shape = "call:selector+in-method"
+shape = "call:other+in-method"
 status = "supported"
 expect = ["app/Main.php:go -> lib/Pump.php:start"]
 [case.files]

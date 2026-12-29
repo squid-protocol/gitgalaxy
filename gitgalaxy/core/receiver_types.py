@@ -2813,8 +2813,9 @@ _PHP_VAR_DOC = re.compile(
     r"(?:/\*|^[ \t]{0,80}\*)[^\n]{0,200}?@var[ \t]{1,8}(?P<t>[^\s*$]{1,200})(?:[ \t]{1,8}&?\$(?P<n>\w+))?", re.M
 )
 # what a docblock with no name is written for: the property or the local after it
+_PHP_ATTRIBUTE = re.compile(r"\s{0,200}#\[[^\n#]{0,300}\]")  # skipped one at a time: a repeated group times ReDoS out
 _PHP_DOCUMENTED = re.compile(
-    r"\s{0,200}(?:#\[[^\n]{0,300}\]\s{0,80}){0,8}(?P<mod>(?:(?:public|protected|private|readonly|static|final|var)\b"
+    r"\s{0,200}(?P<mod>(?:(?:public|protected|private|readonly|static|final|var)\b"
     r"(?:\(set\))?\s{0,8}){0,4})(?:[?\\\w|]{1,200}\s{1,8})?&?\$(?:this\s{0,8}->\s{0,8}(?P<prop>\w+)|(?P<n>\w+))"
 )
 _PHP_DOC_NO_CLASS = frozenset("boolean class-string double integer list number numeric real scalar".split())  # noqa: SIM905
@@ -2917,7 +2918,13 @@ def _php_doc_vars(raw: str, owner: str, uses: dict[str, str]) -> Iterator[tuple[
             continue  # a generic, an array or a shape: the name holds no object of the written class
         cls = _php_type(written, owner, uses)
         close = raw.find("*/", m.end(), m.end() + 2000)
-        after = _PHP_DOCUMENTED.match(raw, close + 2) if close >= 0 else None
+        pos = close + 2
+        for _ in range(8 if close >= 0 else 0):
+            attribute = _PHP_ATTRIBUTE.match(raw, pos)
+            if not attribute:
+                break
+            pos = attribute.end()
+        after = _PHP_DOCUMENTED.match(raw, pos) if close >= 0 else None
         name, held = m.group("n"), (after.group("prop") or after.group("n")) if after else None
         if cls and (name or held):
             is_prop = bool(after and held == (name or held) and (after.group("prop") or after.group("mod")))

@@ -88,3 +88,65 @@ def test_cobol_compiler_card_that_turns_a_check_off():
 
 def test_jcl_if_without_a_status_test_is_no_safety_site():
     assert run_snippet("jcl", "safety", "//A        JOB 1\n//CHK      IF (STEP1.RUN = TRUE) THEN\n") == 0
+
+
+FAILURE_PHRASES = [
+    "ADD 1 TO WS-N ON SIZE ERROR DISPLAY 'BIG' END-ADD.",
+    "READ F1 AT END SET WS-EOF TO TRUE END-READ.",
+    "READ F1 INVALID KEY PERFORM 900-BAD END-READ.",
+    "STRING A B DELIMITED BY SIZE INTO C ON OVERFLOW PERFORM 900-BAD END-STRING.",
+    "CALL WS-P ON EXCEPTION PERFORM 900-BAD END-CALL.",
+]
+
+
+@pytest.mark.parametrize("stmt", FAILURE_PHRASES)
+def test_cobol_failure_phrase_is_safety_and_branch(stmt):
+    # owner ruling 2026-12-29
+    for rule in ("safety", "branch"):
+        assert run_snippet("cobol", rule, HEAD + "           " + stmt + "\n") == run_snippet("cobol", rule, HEAD) + 1
+
+
+def test_cobol_success_arm_is_no_safety_site_and_swallowed_error_is_a_bypass():
+    base = {r: run_snippet("cobol", r, HEAD) for r in ("safety", "safety_bypasses")}
+    ok = HEAD + "           ADD 1 TO WS-N NOT ON SIZE ERROR DISPLAY 'OK' END-ADD.\n"
+    assert run_snippet("cobol", "safety", ok) == base["safety"]
+    swallowed = HEAD + "           ADD 1 TO WS-N ON SIZE ERROR CONTINUE END-ADD.\n"
+    assert run_snippet("cobol", "safety_bypasses", swallowed) == base["safety_bypasses"] + 1
+
+
+def _step(pgm, dd, command):
+    return f"//A        JOB 1\n//S1       EXEC PGM={pgm}\n//{dd:<8} DD *\n{command}\n/*\n"
+
+
+COMMANDS = [
+    ("cleanup", "IDCAMS", "SYSIN", "  DELETE PROD.OLD.KSDS CLUSTER"),
+    ("cleanup", "IEHPROGM", "SYSIN", "  UNCATLG DSNAME=PROD.OLD"),
+    ("cleanup", "IKJEFT01", "SYSTSIN", "  FREE FILE(INDD)"),
+    ("io", "IDCAMS", "SYSIN", "  REPRO INFILE(A) OUTFILE(B)"),
+    ("io", "FTP", "INPUT", "PUT 'PROD.OUT' out.txt"),
+    ("state_mutation", "IDCAMS", "SYSIN", "  ALTER PROD.KSDS NEWNAME(PROD.K2)"),
+    ("safety", "IDCAMS", "SYSIN", "  IF LASTCC > 4 THEN PRINT INFILE(A)"),
+    ("safety_bypasses", "IDCAMS", "SYSIN", "  SET MAXCC = 0"),
+    ("high_risk_execution", "ICKDSF", "SYSIN", "  INIT UNITADDRESS(0A81) NOVERIFY"),
+    ("system_config_mutation", "CSQUTIL", "SYSIN", "  DEFINE QLOCAL('Q1') REPLACE"),
+]
+
+
+@pytest.mark.parametrize("rule,pgm,dd,command", COMMANDS)
+def test_jcl_utility_command_counts_only_under_its_own_step_and_dd(rule, pgm, dd, command):
+    # owner ruling 2026-12-29, over #3002
+    def gain(p, d):
+        return run_snippet("jcl", rule, _step(p, d, command)) - run_snippet("jcl", rule, _step(p, d, "X"))
+
+    assert gain(pgm, dd) == 1
+    assert gain("MYPROG", dd) == 0
+    assert gain(pgm, "MYDATA") == 0
+
+
+def test_jcl_sql_delete_in_a_db2_step_is_not_a_dataset_delete():
+    assert run_snippet("jcl", "cleanup", _step("IKJEFT01", "SYSIN", "  DELETE FROM PAY.T1;")) == 0
+
+
+def test_jcl_command_under_a_procedure_step_is_not_guessed():
+    src = "//A        JOB 1\n//S1       EXEC PGM=IDCAMS\n//S2       EXEC MYPROC\n//SYSIN    DD *\n  DELETE A.B\n/*\n"
+    assert run_snippet("jcl", "cleanup", src) == 0

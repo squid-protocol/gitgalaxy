@@ -6,6 +6,10 @@ Child issue #12191 (epic #12170). Contract status `stated`; doc `docs/state_muta
 
 > A statement that writes a new value into state that already exists
 
+Owner rulings:
+
+- 2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS ALTER.
+
 Group taxonomy: fixed 2026-12-28 by churn worker for #12191.
 
 ## Rounds

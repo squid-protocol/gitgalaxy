@@ -758,9 +758,11 @@ EXPECTED_COBOL: dict[str, Owner] = {
         reason="pre-#2990 dual, unchanged: a forced wait (async primitive) that also blocks the task (thread_sleeps).",
     ),
     "CICS:ENQ": owned(
-        "concurrency", "sync_locks", reason="pre-#2990 dual, unchanged: task coordination + the CICS lock primitive."
+        "sync_locks", reason="owner ruling 2026-12-29 (#12170): the CICS lock primitive, sync_locks alone."
     ),
-    "CICS:DEQ": owned("concurrency", reason="pre-#2990, unchanged: releases the ENQ lock -- task coordination."),
+    "CICS:DEQ": owned(
+        "sync_locks", reason="owner ruling 2026-12-29 (#12170): releases the ENQ lock, sync_locks alone."
+    ),
     # --- CICS: browse / file control (io) ---
     "CICS:READ": owned("io", reason="pre-#2990, unchanged: VSAM/file read."),
     "CICS:WRITE": owned("io", reason="pre-#2990, unchanged: VSAM/file write."),
@@ -872,7 +874,9 @@ EXPECTED_COBOL: dict[str, Owner] = {
     # --- CICS: queue lifecycle (already owned pre-#2990) ---
     "CICS:WRITEQ TS": owned("io", reason="pre-#2990, unchanged."),
     "CICS:READQ TS": owned("io", reason="pre-#2990, unchanged."),
-    "CICS:DELETEQ TS": owned("io", reason="pre-#2990, unchanged."),
+    "CICS:DELETEQ TS": owned(
+        "io", "cleanup", reason="#12170: removes a queue from the external store, as CICS DELETE does."
+    ),
     "CICS:WRITEQ TD": owned(
         "io",
         "telemetry",
@@ -883,8 +887,7 @@ EXPECTED_COBOL: dict[str, Owner] = {
     # --- CICS: exception suppression ---
     "CICS:IGNORE CONDITION": owned(
         "safety_bypasses",
-        "test_skip",
-        reason="pre-#2990 dual, unchanged: IGNORE CONDITION suppresses a handler (safety_bypasses); the bare word IGNORE is also test_skip's keyword.",
+        reason="#12170: IGNORE CONDITION suppresses a handler (safety_bypasses); it skips no test.",
     ),
     # --- SQL: every EXEC SQL form fires the bare-block io + ipc_rpc_bridges alternative ---
     "SQL:INCLUDE": owned(
@@ -901,7 +904,10 @@ EXPECTED_COBOL: dict[str, Owner] = {
         reason="pre-#2990, unchanged: an UPDATE ... SET is both a boundary and a write.",
     ),
     "SQL:DELETE": owned("io", "cleanup", "ipc_rpc_bridges", reason="pre-#2990, unchanged."),
-    "SQL:DECLARE": owned("io", "ipc_rpc_bridges", reason="pre-#2990, unchanged: declares a cursor."),
+    "SQL:DECLARE": owned(
+        "ipc_rpc_bridges",
+        reason="#12170: declaring a cursor or table moves no data, so it is not io's; OPEN / FETCH are.",
+    ),
     "SQL:OPEN": owned("io", "ipc_rpc_bridges", reason="pre-#2990, unchanged: opens a cursor."),
     "SQL:FETCH": owned("io", "ipc_rpc_bridges", reason="pre-#2990, unchanged: reads through a cursor."),
     "SQL:CLOSE": owned("io", "cleanup", "ipc_rpc_bridges", reason="pre-#2990, unchanged: releases a cursor."),
@@ -926,9 +932,7 @@ EXPECTED_COBOL: dict[str, Owner] = {
         )
         for n in (
             "RANDOM",
-            "INTEGER",
             "MOD",
-            "INTEGER-PART",
             "REM",
             "MEAN",
             "STANDARD-DEVIATION",
@@ -941,8 +945,6 @@ EXPECTED_COBOL: dict[str, Owner] = {
             "RANGE",
             "ANNUITY",
             "FACTORIAL",
-            "MAX",
-            "MIN",
             "ACOS",
             "ASIN",
             "ATAN",
@@ -969,6 +971,14 @@ EXPECTED_COBOL: dict[str, Owner] = {
         reason="#2990 dual: WHEN-COMPILED is time's, and every real occurrence is inside an IF/EVALUATE (branch's decision) -- an incidental corollary of the corpus's own usage, not a design requirement.",
     ),
     # --- Native COBOL: conversion intrinsics -> explicit_casts ---
+    "NATIVE:FUNCTION ORD": owned("explicit_casts", reason="#12170: character to its ordinal number."),
+    "NATIVE:FUNCTION CHAR": owned("explicit_casts", reason="#12170: ordinal number to its character."),
+    **{
+        f"NATIVE:FUNCTION {n}": none_owned(
+            "owner ruling 2026-12-28 (#12170): a numeric utility, not a scientific site."
+        )
+        for n in ("INTEGER", "INTEGER-PART", "MAX", "MIN")
+    },
     "NATIVE:FUNCTION NUMVAL": owned("explicit_casts", reason="#2990: string-to-numeric conversion."),
     "NATIVE:FUNCTION NUMVAL-C": owned(
         "explicit_casts", reason="#2990: string-to-numeric conversion (currency-edited)."
@@ -984,8 +994,6 @@ EXPECTED_COBOL: dict[str, Owner] = {
             "LOWER-CASE",
             "LENGTH",
             "REVERSE",
-            "ORD",
-            "CHAR",
             "PIC",
             "TEST-NUMVAL-C",
             "TEST-NUMVAL",
@@ -1095,7 +1103,11 @@ EXPECTED_JCL: dict[str, Owner] = {
         "globals",
         reason="pre-#2990, unchanged: a job-wide symbol assignment is both a write and the creation of shared state (#2750's dual).",
     ),
-    "STMT:IF": owned("branch", reason="pre-#2990, unchanged."),
+    "STMT:IF": owned(
+        "branch",
+        "safety",
+        reason="#12170: an IF that tests a step's RC or ABEND is COND='s modern form, so safety's too.",
+    ),
     "STMT:ELSE": owned("branch", reason="pre-#2990, unchanged."),
     "STMT:ENDIF": none_owned(
         "a block closer, same class as cobol's END-* terminators -- structure, not a second decision."
@@ -1294,11 +1306,11 @@ EXPECTED_JCL: dict[str, Owner] = {
     "PAYLOAD:DEFINE CLUSTER": none_owned(
         "#3002: IDCAMS's VSAM-allocation command -- io's territory conceptually (it names a dataset to create), not high_risk_execution's; same fixed-command-language reasoning as the rest of the IDCAMS family."
     ),
-    "PAYLOAD:REPRO": none_owned(
-        "#3002: IDCAMS's copy-between-datasets command -- io's territory conceptually, not high_risk_execution's; same fixed-command-language reasoning as DEFINE CLUSTER."
+    "PAYLOAD:REPRO": owned(
+        "io", reason="owner ruling 2026-12-29 (#12170), over #3002: IDCAMS copies between datasets."
     ),
-    "PAYLOAD:FREE": none_owned(
-        "#3002: releases a dataset allocation -- cleanup-shaped (same family as DELETE above), not high_risk_execution's."
+    "PAYLOAD:FREE": owned(
+        "cleanup", reason="owner ruling 2026-12-29 (#12170), over #3002: TSO / DSN FREE releases what it names."
     ),
 }
 

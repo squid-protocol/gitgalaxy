@@ -502,7 +502,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards): defensive scope terminators and declarative blocks.
-        # C2: END-* closers are structure. C4: hyphen guards (#2622 shape). ON ERROR/AT END/INVALID KEY stay branch's (verified owner, #2822 disposition).
+        # C2: END-* closers are structure. C4: hyphen guards (#2622 shape). ON SIZE ERROR / AT END / INVALID KEY are branch's (#2822) and, since the owner's ruling of 2026-12-29, safety's too.
         # #2990: the stated #2869 sentence names "an installed failure handler" and "a
         # value-level failure check". CICS installs handlers with HANDLE CONDITION / HANDLE
         # ABEND (PUSH/POP HANDLE stack them) -- HANDLE CONDITION moved here from `events`,
@@ -521,7 +521,10 @@ DEFINITION: dict[str, Any] = {
             r"|\bDFHRESP\("
             r"|\b(?:IF|EVALUATE)\s+(?:SQLCODE|SQLSTATE)\b"
             # #12170: the class test checks a value before use; CEEHDLR installs an LE failure handler.
-            r"|(?<![-\w])(?:IS\s+(?:NOT\s+)?|NOT\s+)NUMERIC(?![-\w])|\bCALL\s+['\"]CEEHDLR['\"]",
+            r"|(?<![-\w])(?:IS\s+(?:NOT\s+)?|NOT\s+)NUMERIC(?![-\w])|\bCALL\s+['\"]CEEHDLR['\"]"
+            # Owner ruling 2026-12-29 (#12170), over #2822: a statement's failure phrase handles that failure, so it is
+            # safety's as well as branch's. The NOT forms are the success arm and stay branch's alone.
+            r"|(?<!NOT\s)(?<!NOT\sON\s)(?<![-\w])(?:(?:ON\s+)?SIZE\s+ERROR|(?:ON\s+)?(?:OVERFLOW|EXCEPTION)|INVALID\s+KEY|AT\s+END)(?![-\w])",
             re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: GO TO, NEXT SENTENCE, ignored conditions)
@@ -540,6 +543,8 @@ DEFINITION: dict[str, Any] = {
             r"|ANY\s+LENGTH|OMITTED|EXEC\s+CICS\s+IGNORE\s+CONDITION)\b"
             r"|(?<![-\w])NOHANDLE(?![-\w])"
             r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b"
+            # #12170: a failure phrase whose only action is CONTINUE swallows the error (AT END CONTINUE is a normal loop end).
+            r"|(?<!NOT\s)(?<!NOT\sON\s)(?<![-\w])(?:SIZE\s+ERROR|OVERFLOW|EXCEPTION|INVALID\s+KEY)\s+CONTINUE(?![-\w])"
             # #12170: a CBL / PROCESS card that turns a run-time check or the compiler's diagnostics off.
             r"|^[ \t0-9]{0,12}(?:CBL|PROCESS)[ \t][^\n]{0,60}?(?<![\w-])(?:NOSSRANGE|NOSSR|NONUMCHECK|NONC|NOPARMCHECK|NOPC|NOINITCHECK|NOIC|NOFLAG)(?![\w-])",
             re.I | re.M,
@@ -563,7 +568,9 @@ DEFINITION: dict[str, Any] = {
             + r"0-9]))(?![-\w])"
             r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b"
             # #12170: LOAD brings an executable module into storage at run time (contract family c).
-            r"|\bEXEC\s+CICS\s+LOAD\s+PROGRAM\b",
+            r"|\bEXEC\s+CICS\s+LOAD\s+PROGRAM\b"
+            # #12170: PERFORM SHUTDOWN ends the region and SET TASK PURGE ends another task (ABEND stays panics_and_aborts' alone, #2485).
+            r"|\bEXEC\s+CICS\s+PERFORM\s+SHUTDOWN\b|\bEXEC\s+CICS\s+SET\s+TASK\s*\([^()\n]{1,40}\)\s*(?:FORCE)?PURGE\b",
             re.I,
         ),
         # 9. io: I/O & Network Boundaries. Disk, Database (SQL), and CICS communication.
@@ -592,8 +599,8 @@ DEFINITION: dict[str, Any] = {
             # (cics-genapp's lgwebst5.cbl has two), so a lookahead on the CICS-only operand
             # words (TRANSID/BREXIT/CHANNEL/AFTER, never a file-control START's next token)
             # backs it up regardless of spacing.
-            r"\b(READ|WRITE|REWRITE|OPEN|(?<!CICS\s)START(?!\s+(?:TRANSID|BREXIT|CHANNEL|AFTER)\b)|DELETE|EXEC\s+(?:SQL(?!\s+INCLUDE\b)|DLI)"
-            r"|EXEC\s+CICS\s+(?:READQ|WRITEQ|DELETEQ)\s+(?:TS|TD)"
+            r"\b(READ|WRITE|REWRITE|OPEN|(?<!CICS\s)START(?!\s+(?:TRANSID|BREXIT|CHANNEL|AFTER)\b)|DELETE|EXEC\s+(?:SQL(?!\s+(?:INCLUDE|DECLARE)\b)|DLI)"
+            r"|EXEC\s+CICS\s+WEB\s+(?:CONVERSE|SEND|RECEIVE)|EXEC\s+CICS\s+(?:READQ|WRITEQ|DELETEQ)\s+(?:TS|TD)"
             r"|EXEC\s+CICS\s+(?:READ|WRITE|REWRITE|DELETE|UNLOCK|STARTBR|READNEXT|READPREV|ENDBR|RESETBR"
             r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER))\b"
             r"|CALL\s+'(?:CBLTDLI|AIBTDLI)'"
@@ -671,7 +678,10 @@ DEFINITION: dict[str, Any] = {
         # reads the name must start its match at CALL (code), or the default `outside_literals` filter drops it; the same
         # name inside a DISPLAY / MOVE message is still dropped.
         "test": re.compile(
-            r"\bCALL\s+['\"](?:ZUNIT|CBLUNIT|AZU[A-Z0-9]{3,5})['\"]|(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)",
+            r"\bCALL\s+['\"](?:ZUNIT|CBLUNIT|AZU[A-Z0-9]{3,5})['\"]|(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)"
+            # #12170: COBOL Check, the unit-test framework for COBOL.
+            r"|(?<![-\w])(?:TEST(?:SUITE|CASE)\s+['\"]|EXPECT\s+[\w-]{1,30}[^.\n]{0,60}?\s(?:NOT\s+)?TO\s+(?:BE|EQUAL)(?![-\w])"
+            r"|(?:MOCK\s+(?:PARAGRAPH|SECTION|CALL|FILE)|VERIFY\s+(?:PARAGRAPH|SECTION|CALL))(?![-\w])|(?:BEFORE|AFTER)[ \t]+EACH(?![-\w]))",
             re.I,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
@@ -915,7 +925,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:REDEFINES)\b"
             r"|\bFUNCTION\s+(?:NUMVAL|NUMVAL-C|NUMVAL-F|DISPLAY-OF|NATIONAL-OF|HEX-OF|HEX-TO-CHAR|ORD|CHAR"
             r"|INTEGER-OF-FORMATTED-DATE)(?![-\w])"
-            r"|\bEXEC\s+CICS\s+BIF\s+DEEDIT\b",
+            r"|\bEXEC\s+CICS\s+BIF\s+DEEDIT\b|\bCAST\s*\((?=[^()]{1,60}(?:\([^()]*\))?[^()]{0,20}\sAS\s)",
             re.I,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution.
@@ -931,7 +941,7 @@ DEFINITION: dict[str, Any] = {
         # sibling of EXEC CICS ABEND (8 crucible calls, ipc-only before this).
         "panics_and_aborts": re.compile(
             # Owner ruling 2026-12-25: GOBACK and STOP RUN are normal ends, not aborts. ILBOABN0 is the pre-LE CEE3ABD.
-            r"\b(?:EXIT\s+PROGRAM|EXEC\s+CICS\s+ABEND)\b|CALL\s+['\"](?:CEE3ABD|ILBOABN0)['\"]",
+            r"\b(?:EXIT\s+PROGRAM|EXEC\s+CICS\s+ABEND)\b|CALL\s+['\"](?:CEE3ABD|CEE3AB2|CEESGL|ILBOABN0)['\"]",
             re.I,
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay).
@@ -940,7 +950,7 @@ DEFINITION: dict[str, Any] = {
             r"\bEXEC\s+CICS\s+(?:DELAY|SUSPEND)\b"
             # #12170: a START or POST that names an interval is a timer (also concurrency's, as setTimeout is); LE and z/OS UNIX sleeps.
             r"|\bEXEC\s+CICS\s+(?:START|POST)\b(?:(?!END-EXEC)[^.]){0,200}?\b(?:AFTER|INTERVAL)\b"
-            r"|\bCALL\s+['\"](?:CEE3DLY|CEEDLYM|BPX[14](?:SLP|CTW))['\"]",
+            r"|\bCALL\s+['\"](?:CEE3DLY|CEEDLYM|ILBOWAT0|BPX[14](?:SLP|CTW))['\"]",
             re.I,
         ),
         # 43. bitwise_ops (Bitwise Operations) (Modern intrinsic bitwise).
@@ -948,7 +958,7 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         # #12170: the release side (DEQ), z/OS latches and UNIX semaphores, pthread mutexes, and SQL LOCK TABLE.
         "sync_locks": re.compile(
-            r"\bEXEC\s+CICS\s+(?:ENQ|DEQ)\b|\bEXEC\s+SQL\s+LOCK\s+TABLE\b"
+            r"\bEXEC\s+CICS\s+(?:ENQ|DEQ|UNLOCK)\b|\bEXEC\s+DLI\s+DEQ\b|\bEXEC\s+SQL\s+LOCK\s+TABLE\b"
             r"|\bCALL\s+['\"](?:ISGLOBT|ISGLREL|BPX[14]SOP|pthread_mutex_(?:lock|trylock|unlock))['\"]",
             re.I,
         ),
@@ -962,7 +972,7 @@ DEFINITION: dict[str, Any] = {
         # CONTAINER reach the bare verbs already and are contract-correct releases of state.
         "cleanup": re.compile(
             r"(?<![\w\'-])(CLOSE|FREE|DELETE)(?![\w-])|\bEXEC\s+CICS\s+(?:ENDBR|SPOOLCLOSE|FREEMAIN(?:64)?|DELETEQ|RELEASE)\b"
-            r"|\bCALL\s+['\"](?:CEEFRST|CEEDSHP|free)['\"]",
+            r"|\bCALL\s+['\"](?:CEEFRST|CEEDSHP|free|MQCLOSE|MQDISC)['\"]",
             re.I,
         ),  # #2888 C3: \\b fired inside 9000-DALYTRAN-CLOSE and \'CLOSE...\' literals; END-DECLARATIVES is a structural closer (#2869\'s END-* family); DELETE removes a record (#2843)
         # 47. encapsulation (Private Scope: private/static/_name)
@@ -977,7 +987,7 @@ DEFINITION: dict[str, Any] = {
         # reads the name must start its match at CALL (code), or the default `outside_literals` filter drops it; the same
         # name inside a DISPLAY / MOVE message is still dropped.
         "listeners": re.compile(
-            r"\bCALL\s+['\"](?:MQGET|MQSUB|BPX[14]SIA)['\"]|\b(?:MQGET|EXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID))\b",
+            r"\bCALL\s+['\"](?:MQGET|MQSUB|MQCB|BPX[14]SIA)['\"]|\b(?:MQGET|EXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID))\b",
             re.I,
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
@@ -1000,7 +1010,7 @@ DEFINITION: dict[str, Any] = {
         "serialization_parsing": re.compile(
             # #2990: EXEC CICS TRANSFORM DATATOXML / XMLTODATA / DATATOJSON / JSONTODATA.
             # #12170 (ruling 2026-12-29): STRING / UNSTRING join and split plain text, no interchange format. HWTJ* is the z/OS JSON API.
-            r"(?i)\bCALL\s+['\"]HWTJ(?:PARS|SERI)['\"]|\b(JSON\s+PARSE|JSON\s+GENERATE|XML\s+PARSE|XML\s+GENERATE|EXEC\s+CICS\s+TRANSFORM)\b"
+            r"(?i)\bCALL\s+['\"]HWTJ(?:PARS|SERI)['\"]|\b(JSON\s+PARSE|JSON\s+GENERATE|XML\s+PARSE|XML\s+GENERATE|EXEC\s+CICS\s+TRANSFORM|XMLPARSE|XMLSERIALIZE)\b"
         ),
         "regex_execution": None,  # #12095: `INSPECT` / `TALLYING` / `REPLACING` do literal substring work, which the contract excludes; cobol has no regex. Stated absence.
         # BUG FIX (severe ReDoS): `\s+.*\s+FROM` has three adjacent
@@ -1027,6 +1037,9 @@ DEFINITION: dict[str, Any] = {
             r"|FORMATTED-(?:DATE|TIME|DATETIME|CURRENT-DATE)|INTEGER-OF-FORMATTED-DATE|COMBINED-DATETIME"
             r"|TEST-(?:DATE-YYYYMMDD|DAY-YYYYDDD|FORMATTED-DATETIME))(?![-\w])"
             r"|CALL\s+'CEE(?:GMT|DATM|DATE|LOCT|SECS|DAYS|UTC|GMTO)'"
+            # #12170: Db2's clock registers and labelled durations inside EXEC SQL.
+            r"|[=,(]\s*CURRENT[ \t_]+(?:DATE|TIMESTAMP|TIME)\b"
+            r"|\bEXEC\s+SQL\b(?:(?!END-EXEC)[^;]){0,300}?\s[+-]\s*:?[\w-]{1,30}\s+(?:YEAR|MONTH|DAY|HOUR|MINUTE|SECOND)S?\b(?![-\w])"
         ),
         # BUG FIX: `CALL\s+` shared a trailing `\b` with word-ending
         # siblings, but ends in whitespace (non-word) -- broke on the
@@ -1048,7 +1061,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bEXEC\s+CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
             r"|\bEXEC\s+(?:SQL|DLI)\b"
             # #12170: ALLOCATE opens a session to a remote system and CONVERSE CONVID talks over one.
-            r"|\bEXEC\s+CICS\s+ALLOCATE\s+(?:SYSID|SESSION|PARTNER)\b|\bEXEC\s+CICS\s+CONVERSE\s+(?:CONVID|SESSION)\b"
+            r"|\bEXEC\s+CICS\s+ALLOCATE\s+(?:SYSID|SESSION|PARTNER)\b|\bEXEC\s+CICS\s+(?:CONVERSE|SEND)\s+(?:CONVID|SESSION)\b|\bEXEC\s+CICS\s+CONNECT\s+PROCESS\b"
         ),
         # system_config_mutation (#3084): contract-level absence. deferred, see
         # 3084: EXEC CICS SET mutates running-CICS resource state (same intent

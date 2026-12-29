@@ -16206,6 +16206,46 @@ class StructuralExtractor:
             spans.append((start, offset))
         return spans
 
+    # Owner ruling 2026-12-29 (#12170): a utility's control statement counts, but only where that utility reads it:
+    # {program: (DD names it reads commands from, its verbs)}. `DELETE FROM` under an IKJEFT01 step's SYSIN is SQL.
+    _JCL_UTILITY_COMMANDS: ClassVar[dict[str, tuple[frozenset[str], frozenset[str]]]] = {
+        "IDCAMS": (
+            frozenset({"SYSIN"}),
+            frozenset({"DELETE", "ALTER", "REPRO", "EXPORT", "IMPORT", "VERIFY", "EXAMINE", "IF", "ELSE", "SET"}),
+        ),
+        "IEHPROGM": (frozenset({"SYSIN"}), frozenset({"SCRATCH", "UNCATLG"})),
+        "ICKDSF": (frozenset({"SYSIN"}), frozenset({"INIT"})),
+        "FTP": (frozenset({"INPUT", "SYSIN"}), frozenset({"GET", "PUT", "MGET", "MPUT", "DELETE", "CLOSE"})),
+        "DSNUTILB": (frozenset({"SYSIN"}), frozenset({"LOAD", "UNLOAD", "CHECK"})),
+        "CSQUTIL": (frozenset({"SYSIN", "CMDINP"}), frozenset({"DEFINE", "ALTER"})),
+        **dict.fromkeys(
+            ("IKJEFT01", "IKJEFT1A", "IKJEFT1B"),
+            (frozenset({"SYSTSIN"}), frozenset({"DELETE", "FREE", "SETROPTS"})),
+        ),
+    }
+    _JCL_EXEC: ClassVar[re.Pattern[str]] = re.compile(
+        r"^//[^ \t\n*]{0,20}[ \t]+EXEC[ \t]+(?:PGM=([\w$#@]{1,8}))?", re.I | re.M
+    )
+    _JCL_DDNAME: ClassVar[re.Pattern[str]] = re.compile(r"^[ \t]*//(?:[\w$#@]{1,8}\.)?([\w$#@]{1,8})[ \t]", re.I)
+
+    def _jcl_command_is_the_steps(
+        self, m: re.Match[str], code: str, spans: list[tuple[int, int]], starts: list[int], execs: list[re.Match[str]]
+    ) -> bool:
+        """True when the command `m` names in its `verb` group belongs to the utility its step runs (#12170)."""
+        at = m.start("verb")
+        idx = bisect.bisect_right(starts, at) - 1
+        if idx < 0 or at >= spans[idx][1]:
+            return False
+        opener = code[code.rfind("\n", 0, max(starts[idx] - 1, 0)) + 1 : starts[idx]]
+        step = bisect.bisect_right([e.start() for e in execs], starts[idx]) - 1
+        dd = self._JCL_DDNAME.match(opener)
+        if step < 0 or dd is None:
+            return False
+        ddnames, verbs = self._JCL_UTILITY_COMMANDS.get(
+            (execs[step].group(1) or "").upper(), (frozenset(), frozenset())
+        )
+        return dd.group(1).upper() in ddnames and m.group("verb").upper() in verbs
+
     def _apply_scope_filter(
         self,
         filter_name: str,
@@ -16331,6 +16371,18 @@ class StructuralExtractor:
                 if idx >= 0 and m.start() < spans[idx][1]:
                     kept.append(m)
             return kept
+        if filter_name == "jcl_utility_command":
+            # #12170: only a match that names a `verb` is a candidate; a rule's JCL-statement arms pass untouched.
+            if not any(m.groupdict().get("verb") for m in matches):
+                return matches
+            spans = self._jcl_instream_payload_spans(code)
+            starts = [s for s, _ in spans]
+            execs = list(self._JCL_EXEC.finditer(code))
+            return [
+                m
+                for m in matches
+                if not m.groupdict().get("verb") or self._jcl_command_is_the_steps(m, code, spans, starts, execs)
+            ]
         if filter_name == "batch_call_target":
             # #3338: keep a batch `:label` only when the same file reaches it
             # with `call :label` -- the only invoke-by-name form; a label that

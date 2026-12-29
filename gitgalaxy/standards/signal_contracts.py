@@ -268,6 +268,7 @@ _ROWS = [
         planted=True,
         rulings=(
             "2026-12-28 (#12170, PR #12413): the language's built-in runtime assertion is safety's in every language (C1): Rust `assert!` / `assert_eq!` / `assert_ne!`, Kotlin `assert(`, Swift `assert` / `precondition`; see test's ruling of the same day.",
+            "2026-12-29 (#12170): a COBOL statement's failure phrase (ON SIZE ERROR, INVALID KEY, AT END, ON OVERFLOW, ON EXCEPTION) handles that failure and is a site, beside branch; this overturns #2822's branch-only reading. The NOT forms are branch's alone.",
         ),
     ),
     _c(
@@ -308,6 +309,7 @@ _ROWS = [
         rulings=(
             "2026-12-11 (#8863): closing a file, socket or connection is not io -- it moves no data; it is cleanup's hit.",
             "2026-12-27 (#12170): writing text to the console or a diagnostic stream for a developer is debug_prints' site, not io; reading standard input and reading or writing files, sockets and other outside systems stay io.",
+            "2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS REPRO / EXPORT / IMPORT, FTP GET / PUT, Db2 LOAD / UNLOAD.",
         ),
     ),
     _c(
@@ -328,6 +330,9 @@ _ROWS = [
         doc="docs/state_mutation_rule_contract.md",
         issue=2765,
         planted=True,
+        rulings=(
+            "2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS ALTER.",
+        ),
     ),
     _c(
         "dead_code",
@@ -731,7 +736,10 @@ _ROWS = [
         doc="docs/cleanup_rule_contract.md",
         issue=2888,
         planted=True,
-        rulings=("2026-12-11 (#8863): closing a file, socket or connection is cleanup, never io.",),
+        rulings=(
+            "2026-12-11 (#8863): closing a file, socket or connection is cleanup, never io.",
+            "2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS DELETE, IEHPROGM SCRATCH / UNCATLG, TSO DELETE / FREE.",
+        ),
     ),
     _c(
         "encapsulation",

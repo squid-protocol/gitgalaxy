@@ -49,7 +49,8 @@ _OBJC_SIMPLE_CASES = [
         "[arr enumerateObjectsUsingBlock:^(id obj, NSUInteger idx, BOOL *stop) {}];",
         "[arr objectAtIndex:0];",
     ),
-    ("scientific", "double r = sqrt(4.0);", "double r = pow(x, 2.0);"),
+    # `pow` is a site and `abs` is none in every language (ruling 2026-12-28, #12170)
+    ("scientific", "double r = pow(x, 2.0);", "int r = abs(x);"),
     ("reflection_metaprogramming", "objc_msgSend(obj, sel);", "id obj = [MyClass new];"),
     ("ownership", "// @author Jane Doe", "// Reviewed by: Jane Doe"),
     ("planned_debt", "// TODO: refactor this", "// DONE: refactored, no further action"),

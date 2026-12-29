@@ -17,9 +17,45 @@ from .._shared_patterns import (
     BLOCK_SYNTAX_TYPE_NAME,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    bare_math_call,
     commented_keyword_statement,
 )
-from .c import _C_SYNC_CALLS
+from .c import (
+    _C_CONCURRENCY_CALLS,
+    _C_CONVERSION_GUARD,
+    _C_CONVERSIONS,
+    _C_DEBUG_PRINTS,
+    _C_FATAL_CALLS,
+    _C_LISTENER_CALLS,
+    _C_MATH_FUNCS,
+    _C_NOT_CONSOLE,
+    _C_RAW_SUPPRESSIONS,
+    _C_REFLECTION_CALLS,
+    _C_RELEASE_CALLS,
+    _C_RISK_CALLS,
+    _C_SERIALIZATION,
+    _C_SYNC_CALLS,
+    _C_TELEMETRY,
+)
+
+# #12170: where a cast may open. Not after a name (`f(int) x`, `if (e) return`: C's #9433 guard), not the return type of a method
+# line (`- (NSString *)name`), and after a selector's colon only inside a send: a parameter (`foo:(int)x {`) reaches its `{` or `;`
+# with no `]`.
+_OBJC_CAST_HEAD = (
+    r"(?:(?<![\w:])(?<![\w:][ \t])(?<!^[-+])(?<!^[-+][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bcase[ \t])"
+    r"|(?:(?<=:)|(?<=:[ \t]))(?=\([^;{}]{0,300}\]))"
+)
+_OBJC_CAST_WORDS = r"(?:(?:const|volatile|struct|union|enum|unsigned|signed|long|short|__bridge(?:_transfer|_retained)?|__kindof)[ \t]++){0,4}"
+_OBJC_TYPE = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*+[ \t]*+(?:<[^()\n]{1,120}>[ \t]*+)?"
+_OBJC_POINTER_CAST = (
+    _OBJC_CAST_HEAD
+    + r"\([ \t]*+"
+    + _OBJC_CAST_WORDS
+    + _OBJC_TYPE
+    + r"(?:const[ \t]++)?\*{1,3}+[ \t]*+(?:const[ \t]*+)?\)(?=[ \t]*+["
+    + ID_CONTINUE
+    + r"$&*(\[@\"])"
+)
 
 # #10128 (contract C1): words `calls_out` reads that are no invocation. Block-syntax type names (shared with C), then:
 # a later selector keyword after an argument that ends in `]` (`decodeObjectOfClass:[NSSet class] forKey:k`,
@@ -155,6 +191,8 @@ DEFINITION: dict[str, Any] = {
     "calls_out_receiver_types": True,
     # #10128: `(*fp)(x)` calls through a pointer (detector `_open_deref_calls`). A top-level helper flag.
     "calls_out_deref_callees": True,
+    # #12170: c's comment pragmas (`// NOLINT`)
+    "raw_directive_rules": {"safety_bypasses": re.compile(_C_RAW_SUPPRESSIONS)},
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -478,7 +516,12 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: @try/@catch/@finally never matched -- same \b-before-@
         # shape as branch's fix above.
         # C4: bare nil is every null literal. C1: NSError is a type name. ARC qualifiers stay: zeroing weak refs are a runtime crash-prevention mechanism (C5 note).
-        "safety": re.compile(r"@(try|catch|finally)\b|\b(__weak|__strong|__auto_type|NSAssert|NSParameterAssert)\b"),
+        "safety": re.compile(
+            r"@(try|catch|finally)\b|\b(__weak|__strong|__auto_type|NSAssert|NSParameterAssert)\b"
+            # #12170: a type or capability test before use, the `?:` fallback, bounded copies and asserts (c's arms), a crash handler
+            r"|(?<!\))\b(?:isKindOfClass|isMemberOfClass|respondsToSelector|conformsToProtocol):|\?[ \t]?:(?!:)"
+            r"|\b(?:strlcpy|strlcat|strncpy|strncat|snprintf|static_assert|assert|NSCAssert|NSCParameterAssert|NSSetUncaughtExceptionHandler)[ \t]*\("
+        ),
         # 7. safety_bypasses (Unsafe Constructs: __unsafe_unretained, id, void*, dynamic selectors)
         # BUG FIX: `void\s*\*` (trailing \b after a literal `*`) and
         # `performSelector:` (trailing \b after a literal `:`) only
@@ -490,13 +533,27 @@ DEFINITION: dict[str, Any] = {
         # prefix (alternation tries left-to-right and returns first hit).
         "safety_bypasses": re.compile(
             r"\b(__unsafe_unretained|unsafe_unretained|id)\b|void\s*\*|performSelector:|!\s*[;,\]\)\.]|#pragma\s+clang\s+diagnostic\s+ignored"
+            # #12170: c's arms (an unchecked pointer cast, the unbounded string calls), and an empty handler
+            r"|(?<![\w.>])(?:strcpy|strcat|sprintf|gets|alloca)[ \t]*\(|@catch[ \t]*\([^()\n]{0,100}\)\s{0,20}\{\s{0,40}\}|"
+            + _OBJC_POINTER_CAST,
+            re.M,
         ),
         # 8. danger: High-Risk Execution. Process killers.
         # #2878 contract C1b: system( and NSTask run a program (c parity; call form, C2).
-        "high_risk_execution": re.compile(r"\b(abort|exit)\b|\bsystem\s*\(|\bNSTask\b"),
+        "high_risk_execution": re.compile(
+            # #12170: c's calls (`exit(`, not `&exit`), and an implementation swapped under a live class
+            r"\bNSTask\b|\bmethod_(?:exchangeImplementations|setImplementation)[ \t]*\(|" + _C_RISK_CALLS
+        ),
         # 9. io: I/O & Network Boundaries. Disk, Network, and URL fetching (Includes NeXTSTEP NX prefixes & TBL WWW wrappers).
         "io": re.compile(
             r"\b(NSFileHandle|NSFileManager|NSURLSession|NSURLConnection|NSData|NXNetPath|NXSocket|NXStream|NXFile|HTLoad|HyperText|HTGet|socket|connect|send|recv)\b"
+            # #12170: Foundation's file and network messages, SQLite, and c's calls
+            r"|\b(?:stringWithContentsOf|initWithContentsOf|arrayWithContentsOf|dictionaryWithContentsOf)(?:File|URL):|\bwriteTo(?:File|URL):"
+            r"|(?<!\))\b(?:writeData|readDataOfLength|(?:data|download|upload)TaskWith(?:Request|URL)):|\breadDataToEndOfFile\b"
+            r"|\bsqlite3_(?:open(?:_v2)?|exec|step|prepare(?:_v2)?)[ \t]*\(|(?<![.>\w])"
+            + _C_NOT_CONSOLE
+            + r"(?:fopen|fread|fwrite|fscanf|open|read|write"
+            r"|stat|fseek|rename|fgets|fputs|fgetc|fputc|getline|mmap|pread|pwrite|recvfrom|sendto|recvmsg|sendmsg)[ \t]*\("
         ),
         # 10. api (Public / Exported Surface). Exposed interface/C-level exports and Interface Builder hooks.
         # BUG FIX #2730 (api contract): Objective-C's primary way of making a
@@ -568,7 +625,9 @@ DEFINITION: dict[str, Any] = {
             r"|deleteCharactersInRange|exchangeObjectAtIndex|sortUsing["
             + ID_CONTINUE
             + r"]++|filterUsingPredicate|unionSet|minusSet|intersectSet|increaseLengthBy|resetBytesInRange):"
-            r"|(?:removeAllObjects|removeLastObject|removeFirstObject|removeAllIndexes)(?=\s*+\]))",
+            r"|(?:removeAllObjects|removeLastObject|removeFirstObject|removeAllIndexes)(?=\s*+\]))"
+            # #12170: a block of memory overwritten, an atomic written
+            r"|(?<![.>\w])(?:memcpy|memmove|memset|atomic_(?:store|exchange|compare_exchange|fetch)\w{0,30})[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code.
@@ -601,17 +660,31 @@ DEFINITION: dict[str, Any] = {
         # 14. test: Testing & Assertions. Unit testing framework markers (OCUnit/XCTest).
         "test": re.compile(
             r"\b(XCTest|XCTestCase|XCTAssert[A-Za-z]*|SenTestCase|STAssert[A-Za-z]*)\b|\b(?:setUp|tearDown)\s*\("
+            # #12170: a test method and its fixtures, XCTest's other calls, OCMock's doubles
+            r"|^[ \t]*[-+][ \t]*\([ \t]*void[ \t]*\)[ \t]*(?:test[A-Z0-9_]\w{0,100}|setUp|tearDown)\b|\b(?:measureBlock|measureMetrics|addTeardownBlock|expectationWithDescription):"
+            r"|\b(?:XCTFail|XCTExpectFailure\w{0,20}|OCM(?:ClassMock|StrictClassMock|ProtocolMock|PartialMock|Stub|Verify|VerifyAll\w{0,12}|Expect))[ \t]*\(",
+            re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. GCD (Grand Central Dispatch), NSOperation, and Locks.
         # BUG FIX: @synchronized never matched -- same \b-before-@ shape
         # as branch's fix above.
         "concurrency": re.compile(
-            r"\b(dispatch_async|dispatch_sync|dispatch_once|dispatch_queue_t|NSOperation|NSThread|NSLock|NXConditionLock)\b|@(synchronized)\b"
+            # #12170: `NSThread sleep..` is thread_sleeps', a superclass is a declaration
+            r"\b(dispatch_async|dispatch_sync|dispatch_once|dispatch_queue_t|NSOperation|(?<!: )NSThread(?![ \t]+sleep)|NSLock|NXConditionLock)\b|@(synchronized)\b"
+            # the rest of GCD's submissions and waits, operation queues, background selectors, timers (ruled dual with thread_sleeps), c's calls
+            r"|\bdispatch_(?:after|apply|group_async|group_notify|group_wait)(?:_f)?[ \t]*\(|\b(?:addOperations?|addOperationWithBlock|performSelectorInBackground"
+            r"|performSelectorOnMainThread|detachNewThread\w{1,20}|(?:scheduledTimer|timer)WithTimeInterval):|"
+            + _C_CONCURRENCY_CALLS
         ),
         # 16. ui_framework: UI / View Components. Cocoa, UIKit, and AppKit hierarchies (Includes legacy NX classes).
         "ui_framework": re.compile(
             r"\b(UIView|UIViewController|UIWindow|NSView|NSWindow|NXWindow|NXApp|NXBrowser|NXText|Text|ScrollView|HyperText|WorldWideWeb|SGML)\b"
+            # #12170: a control built, and the messages that change the view tree
+            r"|\[[ \t]*(?:UI|NS)(?:Label|Button|ImageView|TextField|TextView|TableView|CollectionView|StackView|ScrollView|Switch|Slider|SegmentedControl"
+            r"|AlertController|Alert|NavigationController|TabBarController|ProgressView|PickerView|DatePicker|SearchBar|Menu|MenuItem|Toolbar)[ \t]+\w"
+            r"|\b(?:addSubview|insertSubview|addArrangedSubview|activateConstraints|pushViewController|presentViewController|dismissViewControllerAnimated"
+            r"|addChildViewController|animateWithDuration):|\b(?:removeFromSuperview|setNeedsDisplay|setNeedsLayout|layoutIfNeeded|layoutSubviews)(?=[ \t]*\])"
         ),
         # 17. closures: Closures / Anonymous Functions. Objective-C Blocks.
         # #3641: possessive blank and name runs (the next token is never a blank or a name character): linear, same
@@ -644,15 +717,25 @@ DEFINITION: dict[str, Any] = {
         # \b to before the colon instead, where it correctly applies to
         # the preceding word character.
         "comprehensions": re.compile(
-            r"\b(?:enumerateObjectsUsingBlock|filteredArrayUsingPredicate|makeObjectsPerformSelector)\b:"
+            # #12170: the siblings on sets, dictionaries and index sets
+            r"\b(?:enumerateObjects(?:UsingBlock|WithOptions|AtIndexes)|enumerateKeysAndObjects(?:UsingBlock|WithOptions)|enumerateIndexesUsingBlock"
+            r"|filtered(?:Array|Set|OrderedSet)UsingPredicate|makeObjectsPerformSelector|index(?:es)?OfObjects?(?:PassingTest|WithOptions)|objects(?:PassingTest|WithOptions)"
+            r"|keysOfEntries(?:PassingTest|WithOptions)|sortedArrayUsing(?:Comparator|Selector|Descriptors|Function))\b:"
         ),
         # 22. scientific: Numerical / Compute Libraries. C-Math and CoreGraphics structs.
         "scientific": re.compile(
-            r"\b(math\.h|sin|cos|tan|sqrt|exp|log|abs|NSDecimalNumber|CGVector|CGAffineTransform|CGPoint|CGRect|CGSize|NXRect|NXSize)\b"
+            # #12170 (rulings 2026-12-28): c's math functions in call form, `abs` never; random numbers, simd / Accelerate, a GPU device
+            bare_math_call(_C_MATH_FUNCS)
+            + r"|\barc4random(?:_uniform|_buf)?[ \t]*\(|\b(?:simd|vDSP|cblas)_\w{1,40}[ \t]*\(|\bMTLCreateSystemDefaultDevice[ \t]*\("
+            r"|\b(math\.h|NSDecimalNumber|CGVector|CGAffineTransform|CGPoint|CGRect|CGSize|NXRect|NXSize)\b"
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Objective-C Runtime Swizzling and dynamic messaging.
         "reflection_metaprogramming": re.compile(
             r"\b(objc_msgSend|performSelector|method_exchangeImplementations|class_addMethod|objc_allocateClassPair|isa|object_setClass)\b|<objc/runtime\.h>"
+            # #12170: a class, selector or member looked up by name, associated objects, key-value coding, c's lookups
+            r"|\bNS(?:Class|Selector|Protocol)FromString[ \t]*\(|\bNSStringFrom(?:Class|Selector|Protocol)[ \t]*\((?![ \t]*@selector\b)|(?<!\))\b(?:respondsToSelector|methodSignatureForSelector|valueForKey|valueForKeyPath):"
+            r"|\bsetValue:[^;\n]{0,200}?\bforKey(?:Path)?:|\b(?:class|method|object|objc|sel|protocol|ivar|property)_(?:get|copy|set|replace|add|create|register|lookUp)\w{1,40}[ \t]*\(|"
+            + _C_REFLECTION_CALLS
         ),
         # 24. import: Dependency Inclusions. Module and header inclusion.
         "import": re.compile(r"^[ \t]*(?:#import|#include|@import)\b", re.M),
@@ -686,7 +769,11 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         "ssr_boundaries": re.compile(r"\b(WOComponent|WOResponse|WOContext|WOApplication|WODirectAction|WebObjects)\b"),
-        "events": re.compile(r"\b(NSNotificationCenter|addObserver|postNotification|NXApp\s+run|sendEvent)\b"),
+        "events": re.compile(
+            r"\b(NSNotificationCenter|addObserver|postNotification|NXApp\s+run|sendEvent)\b"
+            # #12170: the other ways to post: by name, through a queue, Darwin's center, a control's own event
+            r"|\bpostNotificationName:|\benqueueNotification:|\bsendActionsForControlEvents:|\bCFNotificationCenter(?:Post\w{1,30}|Get\w{1,30}Center)[ \t]*\(|\bnotify_post[ \t]*\("
+        ),
         # BUG FIX: `inject:`/`initWithDependency:` (trailing \b after a
         # literal `:`) only matched when immediately followed by another
         # non-word char -- true for a plain identifier argument, but
@@ -710,6 +797,9 @@ DEFINITION: dict[str, Any] = {
         ),
         "memory_alloc": re.compile(
             r"\b(alloc|init|new|copy|mutableCopy|retain|malloc|calloc|NX_MALLOC|NX_ZONEMALLOC|NSZoneMalloc)\b"
+            # #12170: c's other requests, and a buffer or collection given its size
+            r"|\b(?:realloc|reallocf|posix_memalign|aligned_alloc|valloc|mmap|alloca|strdup|strndup|asprintf|CFAllocator(?:Allocate|Reallocate))[ \t]*\("
+            r"|\b(?:(?:array|dictionary|set|string|data)WithCapacity|dataWithLength|setLength):(?![ \t]*0[ \t]*\])"
         ),
         # GCC stacks its qualifiers (`asm volatile goto (`, `asm inline (`, `__asm__ __volatile__ (`).
         "inline_asm": re.compile(
@@ -718,19 +808,45 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics.
-        "telemetry": re.compile(r"\b(os_log|OSLog|DDLogInfo|DDLogError|DDLogWarn|DDLogDebug|syslog)\b"),
+        # #12170: unified logging's levels and signposts (`os_log_create` / `os_log_type_enabled` record nothing), c's calls
+        "telemetry": re.compile(
+            r"\b(os_log|OSLog|DDLogInfo|DDLogError|DDLogWarn|DDLogDebug|DDLogVerbose|syslog)\b"
+            r"|\bos_log_(?:info|debug|error|fault|with_type)[ \t]*\(|\bos_signpost_(?:interval_begin|interval_end|event_emit)[ \t]*\(|"
+            + _C_TELEMETRY
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output.
-        "debug_prints": re.compile(r"\b(printf|fprintf|NXPrintf|NSLog)\b"),
+        # #12170: c's console calls (`fprintf` only to stdout / stderr), plus Foundation's
+        "debug_prints": re.compile(
+            r"\b(NXPrintf|NSLog)\b|\b(?:CFShow|backtrace_symbols_fd)[ \t]*\(|" + _C_DEBUG_PRINTS
+        ),
         # 40. explicit_casts (Explicit Type Casting): "Trust Me" Tax. Explicit type coercion.
         # #3641: possessive blank and name runs (the next token is never a blank or a name character): linear, same
         # matches
         "explicit_casts": re.compile(
-            r"\(\s*+[" + ID_START + r"][" + ID_CONTINUE + r"]*+\s*+\*?\s*+\)\s*+[" + ID_START + r"$]|typeof\b"
+            # #12170: `if (e) return` and a method's own types are no casts; qualified, bridged, generic and multi-pointer types are
+            _OBJC_POINTER_CAST
+            + r"|"
+            + _OBJC_CAST_HEAD
+            + r"\([ \t]*+"
+            + _OBJC_CAST_WORDS
+            + _OBJC_TYPE
+            + r"\)[ \t]*+["
+            + ID_START
+            + r"$\[]|typeof\b"
+            # conversion calls: c's, NSNumber boxing, text to number and back, dates, encodings, collections
+            r"|(?=[abcmsw])" + _C_CONVERSION_GUARD + r"(?:" + _C_CONVERSIONS + r")[ \t]*\("
+            r"|\bnumberWith(?:Int|Integer|UnsignedInteger|UnsignedInt|Long|LongLong|UnsignedLongLong|Float|Double|Bool|Char|Short):|\b(?:dateFromString|numberFromString|stringFromNumber):"
+            r"|(?<=[\w\]])[ \t]+(?:intValue|integerValue|longLongValue|floatValue|doubleValue|boolValue|stringValue|allObjects)(?=[ \t]*\])",
+            re.M,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution context.
         # BUG FIX: @throw never matched -- same \b-before-@ shape as
         # branch's fix above.
-        "panics_and_aborts": re.compile(r"@(throw)\b|\b(abort|exit)\b"),
+        "panics_and_aborts": re.compile(
+            # #12170: calls, not the bare names; an exception raised by message, XCTest's unconditional fail (ruling 2026-12-11), c's
+            r"@(throw)\b|(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\(|\bNSException[ \t]+raise:|(?<=\w)[ \t]+raise(?=[ \t]*\])|\bXCTFail[ \t]*\(|"
+            + _C_FATAL_CALLS
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) Forcing threads to sleep.
         # #8907: the Foundation sleep and the timed deferrals are the same contract
         # ("a sleep, a timed wait, a timeout-driven deferral").
@@ -738,6 +854,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(sleep|usleep|nanosleep|dispatch_after)\s*\("
             r"|\[\s*NSThread\s+sleep(?:ForTimeInterval|UntilDate)\s*:"
             r"|\bperformSelector\s*:[^;\]]*\bafterDelay\s*:"
+            # #12170: a repeating or delayed timer, and the waits given a deadline
+            r"|\b(?:(?:scheduledTimer|timer)WithTimeInterval|waitUntilDate|lockBeforeDate|waitForExpectationsWithTimeout|waitUntilTimeout):"
+            r"|\bdispatch_(?:semaphore|group|block)_wait[ \t]*\((?![^;\n]{0,120}\bDISPATCH_TIME_(?:FOREVER|NOW)[ \t]*\))|\bpthread_cond_timedwait[ \t]*\("
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8907: `&` and `^` count only in binary position (an operand before them). A unary
@@ -762,6 +881,10 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown) Resource release (Crucial for MRC NeXT era).
         "cleanup": re.compile(
             r"(?<![-+] )(?<!\))\b(dealloc|release|autorelease|free|NX_FREE)\b|@autoreleasepool\b"
+            # #12170: the teardown region, CoreFoundation's release, a handle closed, a file removed, an observer dropped, c's calls
+            r"|@finally\b|\bCF(?:Release|AutoRelease)[ \t]*\(|(?<=[\w\]])[ \t]+(?:closeFile|closeAndReturnError:|finishEncoding|invalidateAndCancel)\b|\bremoveItemAt(?:Path|URL):|\bremoveObserver:|"
+            + _C_RELEASE_CALLS,
+            re.M,
         ),  # #2888 C1: `- free` and `- (void)free` declare; `[super free]` and free(x) are sites
         # 47. encapsulation Hiding logic from the application.
         # BUG FIX: the leading \b before `@` never matched (same shape as
@@ -773,9 +896,19 @@ DEFINITION: dict[str, Any] = {
         # immediately followed by another non-word char -- true for a
         # plain identifier argument, false for the equally common
         # `@selector(...)` argument form. Moved the \b to before the colon.
-        "listeners": re.compile(r"\b(?:addObserver|observeValueForKeyPath|subscribeNext)\b:"),
+        "listeners": re.compile(
+            r"\b(?:addObserver|observeValueForKeyPath|subscribeNext)\b:"
+            # #12170: block and target-action registrations, Darwin's center, GCD sources, crash and signal hooks (c's arms)
+            r"|\b(?:addObserverForName|addTarget|addLocalMonitorForEventsMatchingMask|addGlobalMonitorForEventsMatchingMask):"
+            r"|\b(?:CFNotificationCenterAddObserver|dispatch_source_set_(?:event|cancel)_handler|NSSetUncaughtExceptionHandler|notify_register_dispatch)[ \t]*\(|"
+            + _C_LISTENER_CALLS
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(XCTSkip|xit|xdescribe)\b"),
+        "test_skip": re.compile(
+            # #12170: the conditional skips, and a test renamed out of the run
+            r"\b(XCTSkip(?:If|Unless)?|xit|xdescribe)\b|^[ \t]*-[ \t]*\([ \t]*void[ \t]*\)[ \t]*(?:(?i:disabled)_?|x)[tT]est\w{0,100}",
+            re.M,
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Objective-C Specifics) ---
         # auth_middleware (#3004): LocalAuthentication's policy evaluation
         # (selector-anchored) and the Authorization Services calls.
@@ -785,12 +918,29 @@ DEFINITION: dict[str, Any] = {
         ),
         "serialization_parsing": re.compile(
             r"\b(NSJSONSerialization|NSKeyedUnarchiver|NSKeyedArchiver|NSXMLParser|NSPropertyListSerialization)\b"
+            r"|\b\w{0,30}(?:[pP]arser)[ \t]+parse(?=[ \t]*\])|"
+            + _C_SERIALIZATION  # #12170: the parse itself; c's libraries
         ),
-        "regex_execution": re.compile(r"\b(NSRegularExpression|NSRegularExpressionSearch)\b"),
+        "regex_execution": re.compile(
+            r"\b(NSRegularExpression|NSRegularExpressionSearch)\b"
+            # #12170: the matching messages, POSIX regex (c's arm)
+            r"|\b(?:firstMatchInString|matchesInString|numberOfMatchesInString|rangeOfFirstMatchInString|stringByReplacingMatchesInString|replaceMatchesInString"
+            r"|enumerateMatchesInString):|\b(?:regcomp|regexec)[ \t]*\("
+        ),
         "time_date_logic": re.compile(
-            r"\b(NSDate|NSDateFormatter|NSTimer|CFAbsoluteTimeGetCurrent|NSDateComponents)\b"
+            # #12170: a timer is concurrency's and thread_sleeps' (ruling 2026-12-26)
+            r"\b(NSDate|NSDateFormatter|CFAbsoluteTimeGetCurrent|NSDateComponents)\b"
+            r"|\b(?:stringFromDate|dateFromString|timeIntervalSinceDate|dateByAdding\w{1,40}|timeZoneWith(?:Name|Abbreviation)|timeZoneForSecondsFromGMT|dateFromComponents):"
+            r"|(?<=[\w\]])[ \t]+timeIntervalSinceNow\b|\b(?:CACurrentMediaTime|mach_absolute_time)[ \t]*\("
+            r"|(?<![.>\w])(?:clock_gettime|gettimeofday|(?:local|gm)time(?:_r)?|strftime|strptime|difftime|mktime|timegm|time|clock)[ \t]*\("
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(NSXPCConnection|NSTask|NSPipe|NSURLConnection|NSURLSession|NSMachPort)\b"),
+        "ipc_rpc_bridges": re.compile(
+            r"\b(NSXPCConnection|NSTask|NSPipe|NSURLConnection|NSURLSession|NSMachPort)\b"
+            # #12170: XPC, message ports and Mach, a pipe's writing end, sockets and forks, a foreign symbol, script in a web view
+            r"|\bNSXPCListener\b|\b(?:synchronousRemote|remote)ObjectProxy(?:WithErrorHandler\b|(?=[ \t]*\]))|\bxpc_(?:connection|session)_(?:create|send)\w{0,40}[ \t]*\("
+            r"|\bCFMessagePort(?:SendRequest|Create\w{1,10})[ \t]*\(|\bmach_msg(?:_overwrite|_send)?[ \t]*\(|\bfileHandleForWriting[ \t]+write"
+            r"|(?<![.>\w])(?:fork|pipe|shmget|shmat|socketpair|socket|bind|listen|accept|sendto|sendmsg|recvfrom|recvmsg|dlsym|mkfifo)[ \t]*\(|\bevaluateJavaScript:"
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- same file-I/O reasoning as c; NSUserDefaults
         # is the app's own state.

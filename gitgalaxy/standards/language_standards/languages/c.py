@@ -58,6 +58,12 @@ _WIN32_UI_CALLS = (
     r"|CreateDialog(?:Param)?[AW]?|InvalidateRect|RedrawWindow|ShowWindow|UpdateWindow|SetWindowPos|MoveWindow"
     r"|DestroyWindow|GetDlgItem|BeginPaint|EndPaint|FindWindow(?:Ex)?[AW]?|TrackPopupMenu(?:Ex)?|AppendMenu[AW]?)"
 )
+# #12170 regex_execution: GNU regex, PCRE / PCRE2 and GLib, at the compile, match, substitute and split calls. Shared with cpp.
+_C_REGEX_CALLS = (
+    r"(?<![\w\n])(?:re_(?:compile_pattern|search(?:_2)?|match(?:_2)?)"
+    r"|pcre2?_(?:compile2?|exec|match|dfa_exec|dfa_match|jit_exec|jit_match|substitute)(?:_(?:8|16|32))?"
+    r"|g_regex_(?:new|match(?:_simple|_full|_all)?|replace(?:_literal|_eval)?|split(?:_simple|_full)?))[ \t]*\((?![ \t]*\))"
+)
 _C_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
 
 # #11125 state_mutation: the places a statement can start, `else x = 1`, `do x = 1`, `if (a) x = 1`,
@@ -848,7 +854,7 @@ DEFINITION: dict[str, Any] = {
             r"|LogonUser[AW]?|CheckTokenMembership)[ \t]*\("
         ),
         "serialization_parsing": re.compile(_C_SERIALIZATION),
-        "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b"),
+        "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b|" + _C_REGEX_CALLS),
         "time_date_logic": re.compile(
             # #9334: call-anchored (contract: "at its invocation"). A bare `time_t` declaration or cast is a type, not
             # a clock computation (28 of redis's 30 over-counted functions); the call that fills it (`time(`) counts

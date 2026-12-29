@@ -739,6 +739,10 @@ DEFINITION: dict[str, Any] = {
         # #9330: `.matches(` / `.find(` are collection and string members, not regex sites.
         "regex_execution": re.compile(
             r"\bRegex[.(]|\.toRegex\(|\bPattern\.(?:compile|matches|quote)\(|\.(?:matcher|matchEntire|containsMatchIn)\("
+            # #12170: the members collections and strings share, on a receiver named like a regex, and the infix call
+            r"|(?:\b[rR]egex|\bregexp|\bpattern|\bREGEX|\bPATTERN|\w(?:Regex|Regexp|Pattern|_REGEX|_PATTERN|_RE))"
+            r"\??\.(?:find|findAll|matches|matchAt|matchesAt|split|splitToSequence|replace(?:First)?(?!\([\"']))\("
+            r"|[\w)\"][ \t]{1,4}matches[ \t]{1,4}(?:\w{0,60}[rR]egex\b|\w{0,60}REGEX\b)"
         ),
         "time_date_logic": re.compile(
             r"\b(?:System\.(?:currentTimeMillis|nanoTime)|measureTime(?:Millis|Nanos)?|measureNanoTime)\b"

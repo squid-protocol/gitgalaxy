@@ -944,7 +944,15 @@ DEFINITION: dict[str, Any] = {
             # an HTTP body decoded or encoded as JSON (reqwest)
             r"|\.json(?:::<[^\n(]{0,80}>\(|\(&|\(\)[ \t]{0,4}\.await\b)"
         ),
-        "regex_execution": re.compile(r"\b(Regex::new)\b"),
+        "regex_execution": re.compile(
+            r"\b(Regex::new)\b"
+            # #12170: the builder and the set, the calls only a regex has, and those other types share (`str::split`,
+            # `find`, `GlobSet::is_match`) on a receiver named like a regex.
+            r"|\bRegexBuilder::new\b|\bRegexSet(?:Builder)?::new\b|\.captures_iter[ \t]*\("
+            r"|\b(?:\w{0,60}_)?(?:re|rx|regex|regexp|RE|RX|REGEX|REGEXP)(?:_\w{1,30}|\d)?(?:\(\))?[ \t]*\.(?:is_match(?:_at)?|find(?:_at|_iter)?"
+            r"|captures(?:_at)?|captures_len|replace(?:n|_all)?|splitn?|matches|shortest_match)[ \t]*\("
+            r"|\.captures[ \t]*\([ \t]*&?[a-z]"
+        ),
         "time_date_logic": re.compile(
             r"\b(std::time::Duration|std::time::Instant|std::time::SystemTime|chrono::Utc::now|chrono::Local::now"
             r"|(?:Duration|Instant|SystemTime)::[a-z_]+)\b"

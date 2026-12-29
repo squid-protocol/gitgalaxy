@@ -675,6 +675,12 @@ DEFINITION: dict[str, Any] = {
         "regex_execution": re.compile(
             r"\b(?:NSRegularExpression|Regex|try\s+Regex)\b"
             r"|\.(?:range|replacingOccurrences)\(of:.*\.regularExpression\b"
+            # #12170: NSRegularExpression's evaluating calls (`in:` is their first label), Swift Regex's `of:` / `in:` matches
+            r"|\.(?:firstMatch|matches|numberOfMatches|enumerateMatches|stringByReplacingMatches|replaceMatches"
+            r"|rangeOfFirstMatch|wholeMatch|prefixMatch)\(in:|\.(?:wholeMatch|prefixMatch|firstMatch|matches)\(of:"
+            # and a regex literal, bound to a name or handed to a string call
+            r"|\.(?:replacing|replace|split|trimmingPrefix|contains|starts|ranges|firstRange)\((?:\w{1,20}:[ \t]*)?#?/(?![/*])"
+            r"|=[ \t]{1,4}#?/(?![ \t/*=])(?:[^/\n\\]|\\.){1,300}/"
         ),
         # BUG FIX: `Date\(\)` ends on `)` (non-word), so the shared
         # trailing \b could never fire. Never matched.

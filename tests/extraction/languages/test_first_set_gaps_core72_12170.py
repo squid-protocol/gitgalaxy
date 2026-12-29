@@ -80,7 +80,36 @@ UI_FRAMEWORK = [
     ("swift", "message.text = body", 0),
 ]
 
-CASES = {"ui_framework": UI_FRAMEWORK}
+REGEX_EXECUTION = [
+    ("python", 'ok = names.str.contains("^a")', 1),
+    ("python", 'ok = names.str.contains("a.b", regex=False)', 0),
+    ("python", 'out = names.str.replace("a", "b")', 0),
+    ("java", 'String id = in.findWithinHorizon("[0-9]+", 0);', 1),
+    ("c", "int rc = pcre_exec(re, NULL, s, n, 0, 0, ov, 30);", 1),
+    ("c", "gchar **parts = g_regex_split(re, s, 0);", 1),
+    ("cpp", "std::cregex_iterator it(p, p + n, word);", 1),
+    ("cpp", "auto last = std::sregex_iterator();", 0),
+    ("cpp", 'RE2 word("[a-z]+");', 1),
+    ("csharp", "var parts = _blankRegex.Split(row);", 1),
+    ("csharp", "var p = baseRelativePath.Replace(a, b);", 0),
+    ("rust", "let set = RegexSet::new(names)?;", 1),
+    ("rust", "if WORD_RE.is_match(&word) {}", 1),
+    ("rust", "if globs.is_match(&path) {}", 0),
+    ("rust", "let parts = store.split(',');", 0),
+    ("ruby", "clean = name.gsub(blank, '-')", 1),
+    ("ruby", "clean = name.gsub('_', '-')", 0),
+    ("ruby", "ok = name.match('a+')", 1),
+    ("php", "$hits = preg_grep($pattern, $names);", 1),
+    ("php", "$ok = mb_ereg_match('a', $name);", 1),
+    ("kotlin", "val hit = wordRegex.find(line)", 1),
+    ("kotlin", "val hit = users.find { it.ok }", 0),
+    ("kotlin", 'val path = filePattern.replace("#", n)', 0),
+    ("swift", "let n = wordRegex.numberOfMatches(in: s, range: r)", 1),
+    ("swift", "let word = /[a-z]+/", 1),
+    ("swift", 'let parts = row.split(separator: ",")', 0),
+]
+
+CASES = {"ui_framework": UI_FRAMEWORK, "regex_execution": REGEX_EXECUTION}
 
 
 @pytest.mark.parametrize(

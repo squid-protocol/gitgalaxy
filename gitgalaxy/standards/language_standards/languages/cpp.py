@@ -37,6 +37,7 @@ from .c import (
     _C_POINTER_CAST,
     _C_RAW_SUPPRESSIONS,
     _C_REFLECTION_CALLS,
+    _C_REGEX_CALLS,
     _C_RELEASE_CALLS,
     _C_RISK_CALLS,
     _C_SERIALIZATION,
@@ -1179,7 +1180,15 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:pugi::xml_document|property_tree::(?:read|write)_(?:json|xml|ini|info))\b"
             r"|\bXMLDocument(?:::|[ \t]*\.)?(?:Parse|LoadFile|SaveFile)\b|\.[ \t]*(?:load_string|load_file)[ \t]*\("
         ),
-        "regex_execution": re.compile(r"\b(std::regex|std::regex_match|std::regex_search|std::regex_replace)\b"),
+        "regex_execution": re.compile(
+            r"\b(std::regex|std::regex_match|std::regex_search|std::regex_replace)\b"
+            # #12170: the wide regex and the iterators, where one is built (`std::sregex_iterator()` is only the end mark),
+            # RE2's and Boost's calls, and C's libraries.
+            r"|\bstd::(?:wregex|[csw]s?regex_(?:token_)?iterator)[ \t]*(?:\w{1,60}[ \t]*)?[({](?=[ \t\n]*[^\s)}])"
+            r"|\bRE2::(?:FullMatch|PartialMatch|Consume|FindAndConsume|Replace|GlobalReplace|Extract)N?[ \t]*\("
+            r"|(?<!class )(?<!struct )\bRE2[ \t]+\w{1,60}[ \t]*[({]"
+            r"|\bboost::(?:u32)?regex_(?:match|search|replace|split)\b|\b(?:regcomp|regexec)[ \t]*\(|" + _C_REGEX_CALLS
+        ),
         "time_date_logic": re.compile(
             r"\b(std::chrono::(?:system_clock|steady_clock|duration)|std::time_t|std::localtime)\b"
         ),

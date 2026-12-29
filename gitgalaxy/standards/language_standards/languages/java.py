@@ -1044,6 +1044,8 @@ DEFINITION: dict[str, Any] = {
             # (JPA's `em.find(Type, id)`); the Matcher's own `find()` takes no argument.
             r"\.[ \t]*(?:replaceAll|replaceFirst|split|splitAsStream|asPredicate|asMatchPredicate|lookingAt|results)[ \t]*\("
             r"|\.[ \t]*find[ \t]*\([ \t]*\)"
+            # #12170: `java.util.Scanner` runs a pattern over its input too.
+            r"|\.[ \t]*(?:findInLine|findWithinHorizon)[ \t]*\("
             r"|\bPattern\.(?:compile|matches)\b|(?:\b[a-z][" + ID_CONTINUE + r"]*|[)\"]|(?m:^)[ \t]*)\.matches\("
         ),
         "time_date_logic": re.compile(

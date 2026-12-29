@@ -1023,6 +1023,8 @@ DEFINITION: dict[str, Any] = {
         # #8863: the split / count / enumerate forms, and an instance `regex.IsMatch(` / `.EnumerateMatches(` call.
         "regex_execution": re.compile(
             r"\bRegex\.(?:Match(?:es)?|Replace|IsMatch|Split|Count|EnumerateMatches)\b|\bnew\s+Regex\b|\.(?:IsMatch|EnumerateMatches)\("
+            # #12170: the instance calls whose names other types share, on a receiver named like a regex
+            r"|\b\w{0,60}(?:(?<=\w)Regex|regex|REGEX|RegEx)\w{0,20}(?:\(\))?\??\.(?:Match(?:es)?|Replace|Split|Count)\("
         ),
         # #8863: any `DateTime.` / `Stopwatch.` / `TimeZoneInfo.` / `DateOnly.` / `TimeOnly.` static member (Today, Parse, MinValue,
         # GetTimestamp ...), `new DateTime(` / `new Stopwatch(`, and the tick counters -- not a bare type name in a signature.

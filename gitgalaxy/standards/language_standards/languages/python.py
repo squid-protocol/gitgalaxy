@@ -963,6 +963,10 @@ DEFINITION: dict[str, Any] = {
             r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
             r"|(?<=\bre\.compile)\((?:[^()]|\([^()]*\))*\)"
             r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            # #12170: pandas' `.str` methods that take a regular expression; `replace` only when `regex=True` says so.
+            r"|\.str\.(?:extract|extractall|match|fullmatch|findall)[ \t]*\("
+            r"|\.str\.contains[ \t]*\((?![^\n]{0,200}\bregex[ \t]*=[ \t]*False)"
+            r"|\.str\.replace[ \t]*\((?=[^\n]{0,200}\bregex[ \t]*=[ \t]*True)"
         ),
         # time_date_logic (#8859): clock reads (qualified, and bare after `from time import`),
         # datetime constructors, and format/parse calls. A bare `now(` is NOT matched (noisy);

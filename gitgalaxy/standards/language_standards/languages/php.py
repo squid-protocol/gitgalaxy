@@ -702,7 +702,11 @@ DEFINITION: dict[str, Any] = {
             r"|->[ \t]*(?:loadXML|loadHTML|loadHTMLFile|saveXML|asXML)[ \t]*\("
             r"|\bYaml::(?:parse|parseFile|dump)\b"
         ),
-        "regex_execution": re.compile(r"\b(preg_match(?:_all)?|preg_replace(?:_callback)?|preg_split|preg_filter)\b"),
+        "regex_execution": re.compile(
+            r"\b(preg_match(?:_all)?|preg_replace(?:_callback(?:_array)?)?|preg_split|preg_filter|preg_grep)\b"
+            # #12170: the multibyte regex functions
+            r"|(?<![\w>:$])(?<!function )mb_(?:eregi?(?:_match|_replace(?:_callback)?|_search(?:_pos|_regs|_init)?)?|split)[ \t]*\("
+        ),
         # BUG FIX: `time\s*\(`/`date\s*\(` both end on `(` (non-word),
         # so the shared trailing \b only fired when a word char
         # immediately followed the paren -- never true for the

@@ -424,7 +424,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(ActionView|render|render_to_string|ViewComponent::Base|Phlex::HTML|form_with|form_for|link_to|stylesheet_link_tag|Turbo|Stimulus|Hotwire)\b|<%|%>"
             # #12170: the other Action View tag helpers, and Ruby's Tk and GTK bindings.
             r"|(?<![\w.:])(?<!def )(?:button_to|content_tag|image_tag|javascript_include_tag|fields_for|form_tag|submit_tag"
-            r"|text_field_tag|turbo_frame_tag|turbo_stream_from)\b(?=[ \t]|\()"
+            r"|text_field_tag|turbo_frame_tag|turbo_stream_from)(?=[ \t]|\()"
             r"|\b(?:Tk::Tile::|Tk)(?:Root|Toplevel|Frame|Label|Button|Entry|Text|Canvas|Checkbutton|CheckButton|Radiobutton"
             r"|RadioButton|Scale|Scrollbar|Listbox|Menu|Menubutton|Spinbox|Combobox|Notebook|Treeview|Progressbar)\.new\b"
             r"|\bTk\.(?:messageBox|mainloop|getOpenFile|getSaveFile|chooseColor)\b"
@@ -696,7 +696,9 @@ DEFINITION: dict[str, Any] = {
         # #9331: add the regex LITERAL (`/re/` after `(`, `[`, `,`, `=`, `~` or `when`/`if`/`unless`/`return`, where a `/` can only open a
         # literal, never divide; `%r{}`), `!~`, and the `Regexp.compile` / `Regexp.union` constructors the contract names.
         "regex_execution": re.compile(
-            r"\bRegexp\.(?:new|compile|union)\b|\.(?:match|scan|gsub|sub)\b|[=!]~"
+            # #12170: `gsub` / `sub` / `scan` with a plain string pattern search for that text: no expression is evaluated
+            # (`match` turns a string into one, so it stays).
+            r"\bRegexp\.(?:new|compile|union)\b|\.match\b|\.(?:scan|g?sub)\b(?!!?[ \t]*\(?[ \t]*['\"])|[=!]~"
             r"|(?:[(\[,=~]|\b(?:when|if|unless|return))[ \t]*/(?![ \t=*/])[^/\n]+/[imxounse]*"
             r"|%r(?=[{(\[<|!/])"
         ),

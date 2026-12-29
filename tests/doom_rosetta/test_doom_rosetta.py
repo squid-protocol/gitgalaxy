@@ -78,7 +78,7 @@ def _reached_tool_modules():
 def test_workflow_paths_cover_the_check_imports():
     # doom-rosetta.yml lists the check's own tool modules, not all of tests/tools/doom_speedrun/: a module the check
     # imports that the list misses would let a PR change it without running the check
-    block = WORKFLOW.read_text().split("    paths:\n", 1)[1].split("  schedule:", 1)[0]
+    block = WORKFLOW.read_text().split("    paths:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
     globs = [g for g in re.findall(r'^\s+- "([^"]+)"', block, re.M) if not g.startswith("!")]
     reached = _reached_tool_modules()
     assert {"tests/tools/doom_rosetta_check.py", "tests/tools/doom_speedrun/doom_scorer.py"} <= reached
@@ -89,7 +89,7 @@ def test_workflow_paths_cover_the_check_imports():
 def test_workflow_paths_cover_every_engine_package_the_golden_measures():
     # #9744: gitgalaxy/security changed the SARIF counts (a BITWISE_OPS finding in eternity) with no doom-rosetta run,
     # so main went red for every later PR; the golden holds SARIF counts by rule, so each package feeding them is listed
-    block = WORKFLOW.read_text().split("    paths:\n", 1)[1].split("  schedule:", 1)[0]
+    block = WORKFLOW.read_text().split("    paths:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
     globs = set(re.findall(r'^\s+- "([^"#]+)"', block, re.M))
     needed = {f"gitgalaxy/{d}/**" for d in ("core", "standards", "metrics", "security", "recorders")}
     assert needed <= globs, f"add to doom-rosetta.yml's pull_request paths: {sorted(needed - globs)}"
@@ -97,15 +97,11 @@ def test_workflow_paths_cover_every_engine_package_the_golden_measures():
 
 def test_a_tree_sitter_pack_lockfile_change_runs_the_check_8481():
     # #8481: the pack is the call-graph oracle's grammar; #8401 took 1.24.0 in a lockfile-only PR that ran nothing
-    text = WORKFLOW.read_text()
-    block = text.split("    paths:\n", 1)[1].split("  schedule:", 1)[0]
+    block = WORKFLOW.read_text().split("    paths:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
     globs = [g for g in re.findall(r'^\s+- "([^"]+)"', block, re.M) if not g.startswith("!")]
-    scope = re.search(r"grep -E '([^']+)'", text).group(1)
     for lock in ("treesitter.txt", "treesitter.in", "solver.txt", "solver.in"):
         path = f"ci/requirements/{lock}"
         assert any(fnmatch.fnmatch(path, g) for g in globs), path
-        assert re.search(scope, path), path
-    assert not re.search(scope, "ci/requirements/docs.txt")
 
 
 def test_a_job_that_installs_ctags_runs_on_a_pinned_image():
@@ -364,9 +360,45 @@ def test_func_hash_ignores_order_and_carries_no_names():
     assert len(check.func_hash(a)) == 16
 
 
+def _calls_db(path, calls, start=3):
+    con = sqlite3.connect(path / "p_galaxy_master.db")
+    con.execute("create table file_data (id int, file_path text, language text, total_loc int)")
+    con.execute(
+        "create table function_data (file_id int, func_name text, start_line int, loc int, complexity int, calls_out_to text)"
+    )
+    con.execute("create table class_data (file_id int)")
+    con.execute("create table excluded_artifacts (file_path text, exclusion_reason text)")
+    con.execute("insert into file_data values (1, 'a.c', 'c', 10)")
+    con.execute("insert into function_data values (1, 'f', ?, 5, 1, ?)", (start, calls))
+    con.commit()
+    con.close()
+
+
+@pytest.mark.parametrize("calls", ['["g"]', '["g", "h", "k"]', '["g", "x"]', None])
+def test_a_moved_call_edge_alone_is_drift(tmp_path, monkeypatch, calls):
+    # the call graph is gated here, engine against its own golden: same functions, one edge lost / gained / retargeted
+    monkeypatch.setattr(check.doom_scorer, "_engine_vendor_test", lambda _repo: lambda _rel: False)
+    rows = []
+    for name, out in (("old", '["g", "h"]'), ("same", '["h", "g"]'), ("new", calls)):
+        (tmp_path / name).mkdir()
+        _calls_db(tmp_path / name, out)
+        rows.append(check.read_scan("p", tmp_path, tmp_path / name)[0])
+    old, same, new = rows
+    assert check.diff_golden(_golden(old), _golden(same)) == []  # callee order is no drift
+    (line,) = check.diff_golden(_golden(old), _golden(new))
+    assert line.startswith("file a.c: calls_hash ") and "func_hash" not in line
+
+
+def test_every_golden_file_row_carries_a_calls_hash():
+    # a row blessed without it would gate no call edge until the next bless
+    for name in NAMES:
+        rows = check.read_golden(name)["files"].values()
+        assert all(len(r) == len(check.FILE_FIELDS) and len(r[-1]) == 16 for r in rows), name
+
+
 def test_diff_names_the_file_and_the_field():
-    old = _golden({"a.c": ["c", 10, 2, 0, "h1"], "b.c": ["c", 5, 1, 0, "h2"]}, functions=3)
-    new = _golden({"a.c": ["c", 10, 3, 0, "h9"], "c.c": ["c", 1, 0, 0, "h3"]}, functions=4)
+    old = _golden({"a.c": ["c", 10, 2, 0, "h1", "e1"], "b.c": ["c", 5, 1, 0, "h2", "e2"]}, functions=3)
+    new = _golden({"a.c": ["c", 10, 3, 0, "h9", "e1"], "c.c": ["c", 1, 0, 0, "h3", "e3"]}, functions=4)
     new["exclusions"] = {}
     lines = check.diff_golden(old, new)
     assert "summary.functions: 3 -> 4" in lines

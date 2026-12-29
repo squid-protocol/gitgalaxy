@@ -838,6 +838,11 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             # #12170: file removal, raw deallocation and the scope guards. `fn drop(&mut self)` declares the Drop impl; drop(x) invokes it (#2888 C1).
             r"\b(?<!fn )(drop|free|delete|close|shutdown|dealloc|drop_in_place|assume_init_drop|remove_file|remove_dir|remove_dir_all)\b\s*\(|\bdefer(?:_on_unwind)?!|\bscopeguard::guard\b"
+            # #12188: the FFI release calls (`libc::munmap`, Win32, sqlite / OpenSSL / curl), allocator and secret teardown
+            r"|\b(?:libc|ffi|sys)::\w{0,40}?(?:free|destroy|unlink|rmdir|close|cleanup|finalize|unmap|umount)\w{0,20}[ \t]*\("
+            r"|\b(?<!fn )(?:CloseHandle|FreeLibrary|LocalFree|VirtualFree|CoTaskMemFree|RegCloseKey|closesocket|DeleteObject"
+            r"|sqlite3_(?:free|finalize|close)|curl_easy_cleanup|EVP_\w{1,40}_free|SSL_(?:free|shutdown)|pthread_\w{1,30}_destroy)[ \t]*\("
+            r"|\.deallocate[ \t]*\(|\.zeroize[ \t]*\([ \t]*\)"
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility variant tracking.

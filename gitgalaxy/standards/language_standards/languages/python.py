@@ -758,7 +758,7 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12170: acquire / release, `with <lock>:`, a file lock, and waiting on or signalling a condition, event or barrier. Creating a lock is
             # not a site (owner ruling 2026-12-26). `.wait(` is also a process's, so it needs the primitive's name; `with block:` is not a lock.
-            r"(?<![pP]ool)\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)|\bfcntl\.(?:flock|lockf)[ \t]*\(|\bfcntl\.fcntl[ \t]*\([^()\n]{0,120}\bF_(?:OFD_)?SETLK|\bmsvcrt\.locking[ \t]*\(|\.notify_all[ \t]*\("
+            r"(?<![pP]ool)\.acquire[ \t]*\(|(?<![vV]iew)\.release[ \t]*\([ \t]*\)|\bfcntl\.(?:flock|lockf)[ \t]*\(|\bfcntl\.fcntl[ \t]*\([^()\n]{0,120}\bF_(?:OFD_)?SETLK|\bmsvcrt\.locking[ \t]*\(|\.notify_all[ \t]*\("
             r"|\bwith[ \t]+(?:[\w.]{0,100}[._])?(?:r?lock|mutex|sem|semaphore|cond|condition|\w{0,60}(?:Lock|Mutex|Semaphore|Condition))\d{0,3}(?:_\w{1,40})?(?:\[[^\]\n]{0,80}\]|\([^()\n]{0,120}\))?[ \t]*(?:[:,]|as\b)"
             r"|(?:[eE]vent|[cC]ond(?:ition)?|[bB]arrier|[lL]atch|\bcv|_cv|not_empty|not_full)\w{0,20}\.(?:wait|wait_for|notify)[ \t]*\(|[eE]vent\w{0,20}\.set[ \t]*\([ \t]*\)"
         ),
@@ -774,6 +774,13 @@ DEFINITION: dict[str, Any] = {
             # #8862 cleanup contract: also the openers of a guaranteed-teardown region (`with x:` / `with f(..)`,
             # `finally:`) and the `del` statement, not only the call forms
             r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bfinally\s*:|\bdel\s+(?![\w.]{1,100}[ \t]*\[)[\w.\[(]"
+            # #12188: the other release calls of the stdlib: async and server closes, fds, ctypes handles, the collector,
+            # disconnect / destroy, a named view's `.release()` (a lock's is sync_locks'), C6 timer / subscription cancel
+            # and observer removal
+            r"|(?<!def )\b(?:aclose|__aexit__|closerange|server_close|release_conn|CloseHandle|dlclose)[ \t]*\("
+            r"|\bgc\.collect[ \t]*\(|\blibc\.(?:free|munmap|fclose)[ \t]*\(|\.(?:disconnect|destroy)[ \t]*\("
+            r"|(?<![rR]e)(?:[vV]iew|\bmv)\w{0,20}\.release[ \t]*\([ \t]*\)|(?:[tT]imer|[sS]ubscription)\w{0,40}\.cancel[ \t]*\("
+            r"|\.remove_(?:listener|signal_handler|done_callback|event_handler|reader|writer)[ \t]*\("
         ),  # #2888 C1: `def close(self):` declares (embedded_python twin)
         # 47. encapsulation (Private Scope: private/static/_name)
         # Captures protected/private members via underscore convention.

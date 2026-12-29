@@ -827,3 +827,14 @@ expect = ["Sources/Origin.swift:inserting -> Sources/Origin.swift:insert", "Sour
 "Sources/Origin.swift" = "struct InputOrigin {\n    mutating func insert(_ x: Int) {}\n    func inserting(_ x: Int) -> Self {\n        var result = self\n        result.insert(x)\n        return result\n    }\n}\n"
 "Sources/Pump.swift" = "final class Pump<Store: Sink> {\n    var store: Store\n    func drain() { store.push() }\n}\n"
 "Sources/Sink.swift" = "protocol Sink {}\nextension Sink {\n    func push() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-066"
+kind = "call"
+title = "a leading-dot call of a sibling that shares a standard-library member's name keeps its edge"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Count.swift:bounded -> Sources/Count.swift:count"]
+[case.files]
+"Sources/Count.swift" = "extension Validator {\n    static func bounded(_ upper: Int) -> Validator {\n        .count(min: upper)\n    }\n    static func count(min: Int) -> Validator {\n        fatalError()\n    }\n}\n"

@@ -5200,6 +5200,7 @@ def resolve_calls(
                         and q
                         and q not in ("self", "super", "Self")
                         and st not in ("typed", "qualified", "class")
+                        and not (q == "<expr>" and st == "file")  # `.count(min:)`: a leading-dot sibling
                         and _swift_library_receiver(
                             q, _callee, d, str(_receiver_types.get(q) or ""), index, _group, parents, swift_owners
                         )

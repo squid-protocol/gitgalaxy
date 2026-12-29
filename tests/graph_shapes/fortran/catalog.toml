@@ -2277,3 +2277,85 @@ end module util_mod
 "params.h" = '''
 #define LIMIT 10
 '''
+
+[[case]]
+id = "CALL-FTN-050"
+kind = "call"
+title = "a function the module describes in an interface block"
+shape = "call:function+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> twice.f90:twice"]
+[case.files]
+"app.f90" = '''
+module app
+  interface
+    integer function twice(n)
+      integer :: n
+    end function twice
+  end interface
+contains
+  subroutine run(v)
+    integer :: v
+    v = twice(2)
+  end subroutine run
+end module app
+'''
+"twice.f90" = '''
+integer function twice(n)
+  integer :: n
+  twice = n * 2
+end function twice
+'''
+
+[[case]]
+id = "CALL-FTN-051"
+kind = "call"
+title = "a procedure pointer declaration and a prefixed function header are no calls"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+module app
+contains
+  elemental logical function check(v) result(ok)
+    integer, intent(in) :: v
+    ok = v > 0
+  end function check
+  subroutine run(p)
+    procedure(iface) :: p
+  end subroutine run
+end module app
+'''
+"other.f90" = '''
+subroutine procedure(n)
+  integer :: n
+end subroutine procedure
+integer function result(n)
+  integer :: n
+  result = n
+end function result
+'''
+
+[[case]]
+id = "CALL-FTN-052"
+kind = "call"
+title = "a computed GO TO is no call of a function named to"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f" = '''
+      SUBROUTINE RUN(I)
+      INTEGER I
+      GO TO ( 20, 90 ) I
+   20 CONTINUE
+   90 CONTINUE
+      END
+'''
+"to.f" = '''
+      INTEGER FUNCTION TO(N)
+      INTEGER N
+      TO = N
+      END
+'''

@@ -49,7 +49,12 @@ _KEYWORD_WORDS = (
     "endfile return stop pause allocate deallocate nullify goto assign associate block format wait flush "
     "type class selectcase kind len"
 )
-_KEYWORDS = frozenset(_KEYWORD_WORDS.split())
+# `character(len=n)` is a type (`allocate (character(len=n) :: s)`), `intent (in)` and `procedure (iface)` attributes
+_KEYWORDS = frozenset(_KEYWORD_WORDS.split()) | {"character", "intent", "procedure"}
+_TYPE_GUARD = re.compile(r"(?i)^(?:type|class)[ \t]+is\b")  # `type is (integer)` in a `select type`
+_COMPUTED_GO_TO = re.compile(r"(?i)^go[ \t]*to[ \t]*(?=\()")  # `GO TO (10, 20), I`
+# `elemental logical function f(a) result(b)`: any prefix, which `_DECL` does not list
+_HEADER = re.compile(r"(?i)^(?!end\b)[^'\"=!%:]*\b(?:subroutine|function)[ \t]+" + _NAME + r"[ \t]*(?:\(|$)")
 
 
 def _statements(text: str) -> list[str]:
@@ -147,7 +152,7 @@ def fortran_call_names(block: str, ignore: frozenset[str]) -> list[str]:
             arrays |= _declared_arrays(s)
     calls: list[str] = []
     for stmt in statements:
-        if _DECL.match(stmt):
+        if _DECL.match(stmt) or _HEADER.match(stmt) or _TYPE_GUARD.match(stmt):
             continue
         while True:
             g = _GUARD.match(stmt)
@@ -165,6 +170,7 @@ def fortran_call_names(block: str, ignore: frozenset[str]) -> list[str]:
             stmt = rest
         if not stmt:
             continue
+        stmt = _COMPUTED_GO_TO.sub("", stmt)
         m = _CALL.match(stmt)
         if m:
             calls.append(m.group(1))
@@ -277,18 +283,38 @@ def _outside_types(statements: list[str]) -> list[str]:
     return out
 
 
+def _own_statements(statements: list[str]) -> list[str]:
+    """The statements that declare names of their own scope: without the `interface` blocks (each body in one is a
+    scope of its own) and the procedure headers, whose `f(a, b)` declares no array."""
+    out, inside = [], False
+    for stmt in statements:
+        if re.match(r"(?i)(?:abstract[ \t]+)?interface\b(?![ \t]*[=(%])", stmt):
+            inside = True
+        elif inside:
+            inside = re.match(r"(?i)end[ \t]*interface\b", stmt) is None
+        elif not _HEADER.match(stmt):
+            out.append(stmt)
+    return out
+
+
 def fortran_type_facts(code: str) -> dict[str, dict[str, str]]:
     """Module or derived type -> what a name in it is, casefolded: a component's or a module object's type, `()` for an
     array, `%name` -> the procedure a binding runs (only when it names one), and `<` -> the type it extends."""
     facts: dict[str, dict[str, str]] = {}
     module: str | None = None
     current: str | None = None
-    bindings = in_procedures = False
+    bindings = in_procedures = interface = False
     for stmt in _statements(_LITERAL_OR_COMMENT.sub(" ", code)):
         if current is None:
             m = _MODULE_OPEN.match(stmt)
             if m:
                 module, in_procedures = m.group(1).casefold(), False
+                continue
+            if interface:
+                interface = re.match(r"(?i)end[ \t]*interface\b", stmt) is None
+                continue
+            if re.match(r"(?i)(?:abstract[ \t]+)?interface\b(?![ \t]*[=(%])", stmt):
+                interface = True  # each body in the block is a scope of its own
                 continue
             if re.match(r"(?i)(?:contains$|end[ \t]*module\b|[^!'\"=]*\b(?:subroutine|function)[ \t]+\w)", stmt):
                 in_procedures = True  # past the module's own declarations
@@ -379,7 +405,7 @@ def fortran_call_pass(code: str, sats: list[Any]) -> None:
                 out = out[: a - start] + _STRING_BLANK.sub(" ", out[a - start : b - start]) + out[b - start :]
         return [_LABEL.sub("", s) for s in _statements(out)]
 
-    host = _outside_types(own(0, len(text)))
+    host = _own_statements(_outside_types(own(0, len(text))))
     scopes = {span: own(*span) for span in spans}
     defined = {str(s.get("name") or "").casefold() for s in sats}
     host_arrays = {n for s in host if _DECL.match(s) for n in _declared_arrays(s)} - defined
@@ -393,11 +419,11 @@ def fortran_call_pass(code: str, sats: list[Any]) -> None:
         types: dict[str, str] = {}
         uses: dict[str, None] = {}
         arrays = set(host_arrays)
-        for statements in visible:
+        for statements in map(_own_statements, visible):
             types.update(_object_types(statements))
             uses.update(dict.fromkeys(u for s in statements if (u := _use_fact(s))))
         for statements in around:
-            arrays |= {n for s in statements if _DECL.match(s) for n in _declared_arrays(s)} - defined
+            arrays |= {n for s in _own_statements(statements) if _DECL.match(s) for n in _declared_arrays(s)} - defined
         calls: list[str] = sat.setdefault("calls_out_to", [])
         calls[:] = [c for c in calls if c.casefold() not in arrays]
         facts: dict[str, dict[str, None]] = {}

@@ -766,6 +766,17 @@ def test_the_miner_registers_abap_and_livecode(lang, suffix):
 # ------------------------------------------------------------------------------------------------ project names
 
 
+def test_fortran_text_the_grammar_cannot_parse_keeps_its_unit_and_its_keywords_are_no_calls():
+    units = miner._ftn_units(
+        b"module m\ncontains\nreal function f(x)\nend function\nsubroutine s\nif (a) then\nendif\nend\n"
+    )
+    assert [u for _, u in units] == [None, None, "in-function", None, "in-subroutine", None]
+    assert miner._ftn_unit_at(units, 60, {"in-if"}) == {"in-if", "in-subroutine"}
+    assert miner._ftn_unit_at(units, 60, {"in-program"}) == {"in-program"}
+    broken = b"subroutine s(n)\n@@ ((\nx = IF (n)\ny = INTENT(n) + f(n)\nend subroutine s\n"
+    assert {k for k in _keys(miner.fortran_shapes(broken)) if k.startswith("call:")} <= {"call:function+in-subroutine"}
+
+
 @pytest.mark.parametrize(
     ("lang", "suffix", "caller", "array", "function"),
     [

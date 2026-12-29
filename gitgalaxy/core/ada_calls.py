@@ -30,6 +30,10 @@ _ALIAS = re.compile(
 _OBJECT = re.compile(r"(?<![\w.'])(" + _NAME + r"(?:\s*,\s*" + _NAME + r"){0,40})\s*:(?!=)\s*(" + _NAME + r")?")
 _NOT_AN_OBJECT = frozenset({"exception", "loop", "declare", "begin", "for", "while"})
 _TYPE = re.compile(r"\b(?:sub)?type\s+(" + _NAME + r")\b", re.I)
+_CALLABLE = re.compile(
+    r"\s*:\s*(?:(?:constant|not\s+null)\s+)*access\s+(?:protected\s+)?(?:procedure|function)\b", re.I
+)
+_PACKAGE = re.compile(r"\bpackage\s+(?:body\s+)?(" + _DOTTED + r")\s+is\b(?!\s+(?:new|separate)\b)", re.I)
 _RECORD = re.compile(r"(?<!null )\brecord\b(.*?)\bend\s+record\b", re.I | re.S)
 
 
@@ -72,6 +76,8 @@ def ada_declared_objects(text: str, own_header: bool = False) -> set[str]:
             header_end = next((i for i in range(m.end(), len(text)) if text[i] == ")" and depths[i] == 0), -1)
     names: set[str] = set()
     for m in _OBJECT.finditer(text):
+        if _CALLABLE.match(text, m.end(1)):
+            continue  # `Doing : access procedure (..)`: applied, it is called
         if depths[m.start()] and not m.start() < header_end:
             continue
         if (m.group(2) or "").casefold() not in _NOT_AN_OBJECT:
@@ -85,6 +91,33 @@ def _aliases(text: str) -> dict[str, str]:
     for m in _ALIAS.finditer(text):
         found.setdefault(m.group(1).casefold(), set()).add(re.sub(r"\s+", "", m.group(2)))
     return {name: min(units) for name, units in found.items() if len(units) == 1}
+
+
+def _own_level(text: str, library: bool = False) -> str:
+    """`text` without the packages nested in it: what they declare is not directly visible outside. `library`: the
+    first package is the file's own unit, whose declarations count."""
+    first = _PACKAGE.search(text) if library else None
+    out = text if first is None else text[: first.start()] + _blank(first) + text[first.end() :]
+    while (m := _PACKAGE.search(out)) is not None:
+        name = r"\s*\.\s*".join(re.escape(part.strip()) for part in m.group(1).split("."))
+        end = re.compile(r"\bend\s+" + name + r"\s*;", re.I).search(out, m.end())
+        stop = end.end() if end else m.end()
+        out = out[: m.start()] + re.sub(r"[^\n]", " ", out[m.start() : stop]) + out[stop:]
+    return out
+
+
+def _called_as_statement(name: str, block: str) -> bool:
+    """`Visit (Node);`: a statement that only applies a name is a call (RM 5.1), whatever declares the name."""
+    head = r"(?:;|\b(?:begin|then|else|loop|do|declare|is)\b|=>|>>)\s*"
+    for m in re.finditer(head + re.escape(name) + r"\s*\(", block, re.I):
+        depth = 1
+        for i in range(m.end(), len(block)):
+            depth += (block[i] == "(") - (block[i] == ")")
+            if not depth:
+                if block[i + 1 :].lstrip().startswith(";"):
+                    return True
+                break
+    return False
 
 
 def _only_in_own_declaration(name: str, sat: Any, text: str) -> bool:
@@ -126,10 +159,11 @@ def ada_call_pass(code: str, sats: list[Any]) -> None:
                 out = out[: a - start] + re.sub(r"[^\n]", " ", out[a - start : b - start]) + out[b - start :]
         return out
 
-    held = {span: ada_declared_objects(own_text(*span), own_header=True) for span in spans}
-    held_types = {span: ada_declared_types(own_text(*span)) for span in spans}
-    outer_types = ada_declared_types(own_text(0, len(text)))
-    outer = ada_declared_objects(re.sub(r"(?i)\bpackage\s+(?:body\s+)?[\w.]+\s+is\b", _blank, own_text(0, len(text))))
+    levels = {span: _own_level(own_text(*span)) for span in spans}
+    held = {span: ada_declared_objects(level, own_header=True) for span, level in levels.items()}
+    held_types = {span: ada_declared_types(level) for span, level in levels.items()}
+    library = _own_level(own_text(0, len(text)), library=True)
+    outer_types, outer = ada_declared_types(library), ada_declared_objects(library)
     for sat in calling:
         qualifiers = sat.setdefault("calls_out_qualifiers", {})
         sat.setdefault("calls_out_receiver_types", {})[ADA_USED] = used
@@ -144,7 +178,11 @@ def ada_call_pass(code: str, sats: list[Any]) -> None:
             seen = qualifiers.get(callee)
             if seen is None:
                 continue
-            is_data = callee.casefold() in data and not _only_in_own_declaration(callee, sat, text)
+            is_data = (
+                callee.casefold() in data
+                and not _only_in_own_declaration(callee, sat, text)
+                and not _called_as_statement(callee, text[sat["start_idx"] : sat["end_idx"]])
+            )
             kept = [q for q in seen if q or not is_data]
             if not kept:
                 sat["calls_out_to"].remove(callee)

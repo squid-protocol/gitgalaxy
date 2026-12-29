@@ -6,10 +6,11 @@ import pytest
 
 from gitgalaxy.core.ada_calls import ADA_USED, ada_call_pass
 from gitgalaxy.core.cobol_sections import COBOL_AT, cobol_section_pass
-from gitgalaxy.core.fortran_calls import fortran_call_pass, fortran_type_facts
+from gitgalaxy.core.fortran_calls import fortran_call_names, fortran_call_pass, fortran_type_facts
 from gitgalaxy.core.legacy_targets import AdaUnits
 from gitgalaxy.core.mainframe_boundary import extract_boundary
 from gitgalaxy.galaxyscope import extract_namespace_imports
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 
 def _unit(code, name, head, tail, callees, **more):
@@ -46,6 +47,14 @@ def _ada(body, callees):
         ("   T : Guard (T (Path));\nbegin\n   null;", {"T": [""]}, {"T": [""]}),  # its own constraint calls T
         ("   package P renames Util;\nbegin\n   P.F (1);", {"F": ["P"]}, {"F": ["Util"]}),
         ("   package P is new Lists (Integer);\nbegin\n   P.F (1);", {"F": ["P"]}, {"F": ["Lists"]}),
+        ("   T : access procedure (N : Integer);\nbegin\n   N := G (T (1));", {"T": [""]}, {"T": [""]}),
+        ("   T : Visitor;\nbegin\n   T (1);", {"T": [""]}, {"T": [""]}),  # a statement: a call through an object
+        ("   T : Table;\nbegin\n   T (1) := 2;", {"T": [""]}, {}),  # a store
+        (
+            '   package Keys is\n      T : constant String := "t";\n   end Keys;\nbegin\n   N := T (1);',
+            {"T": [""]},
+            {"T": [""]},
+        ),
         ("begin\n   F (T => 1);", {"F": [""]}, {"F": [""]}),  # `=>` names a parameter, declares nothing
     ],
 )
@@ -112,6 +121,39 @@ def test_fortran_binds_a_type_bound_call_to_the_object_type_even_from_the_host()
     fortran_call_pass(code, [host, one])
     assert one["calls_out_receiver_types"]["@bound:draw"] == "circle"
     assert "shapes|only" in one["calls_out_receiver_types"]["@use"]
+
+
+@pytest.mark.parametrize(
+    ("statement", "calls"),
+    [
+        ("elemental logical function f(a) result(b)", []),
+        ("pure module function f(a) result(b)", []),
+        ("procedure(iface), pointer :: p", []),
+        ("allocate (character(len=n) :: s)", []),
+        ("type is (character(*))", []),
+        ("GO TO ( 20, 90 )IFLOW", []),
+        ("go to (20, 90), pick(i)", ["pick"]),
+        ("if (ok(i)) go to (20, 90), i", ["ok"]),
+        ("x = f(a) + g(b)", ["f", "g"]),
+        ("call function_table(a)", ["function_table"]),
+    ],
+)
+def test_fortran_statement_words_are_no_calls(statement, calls):
+    ignore = LANGUAGE_DEFINITIONS["fortran"]["rules"]["_calls_out_ignore"]
+    assert fortran_call_names(statement + "\n", ignore) == calls
+
+
+def test_fortran_an_interface_body_declares_nothing_of_the_module_around_it():
+    code = (
+        "module lib\n  integer :: row(4)\n  interface\n    function load(name, n) &\n        bind(C) result(h)\n"
+        "      integer :: n\n      character :: name(*)\n    end function load\n  end interface\n  integer :: col(4)\n"
+        "contains\n  subroutine go(h)\n    integer :: h\n    h = load('a', 1) + row(1) + col(1) + name(2)\n"
+        "  end subroutine go\nend module lib\n"
+    )
+    go = _unit(code, "go", "subroutine go", "end subroutine go", {n: [""] for n in ("load", "row", "col", "name")})
+    fortran_call_pass(code, [go])
+    assert go["calls_out_to"] == ["load", "name"]
+    assert fortran_type_facts(code)["lib"] == {"row": "()", "col": "()"}
 
 
 @pytest.mark.parametrize(

@@ -1029,3 +1029,33 @@ end Ops;
 package Ops.Deep is
 end Ops.Deep;
 '''
+
+[[case]]
+id = "CALL-ADA-023"
+kind = "call"
+title = "a function whose name a nested package gives a constant"
+shape = "call:name"
+status = "supported"
+expect = ["app.adb:Run -> app.adb:Twice"]
+[case.files]
+"app.adb" = '''
+package body App is
+   package Keys is
+      Twice : constant String := "twice";
+   end Keys;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+   procedure Run is
+      N : Integer;
+   begin
+      N := Twice (2);
+   end Run;
+end App;
+'''
+"app.ads" = '''
+package App is
+   procedure Run;
+end App;
+'''

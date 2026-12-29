@@ -22,6 +22,7 @@ See tests/graph_shapes/README.md.
 from __future__ import annotations
 
 import argparse
+import bisect
 import contextlib
 import os
 import posixpath
@@ -3345,6 +3346,46 @@ def _ftn_source(source: bytes) -> bytes:
     return _FTN_COLUMN_6.sub(rb"\1&", _FTN_COMMENT.sub(b"!", source))
 
 
+# A statement's own word before a `(`. Inside a region the grammar could not parse, `IF (N.GT.1)` or `INTENT(IN)` reads
+# as an expression, and the word as a function.
+_FTN_STATEMENT_WORDS = frozenset(
+    "allocate associate backspace bind block call case character class close codimension common complex critical data "
+    "deallocate dimension do double else elseif elsewhere end endfile endif entry equivalence error exit extends "
+    "flush forall format function generic go goto if implicit inquire integer intent interface namelist nullify open "
+    "parameter pass precision print procedure program public private read result return rewind save select stop "
+    "subroutine then to type use wait where while write".split()
+)
+_FTN_UNIT_LINE = re.compile(
+    rb"(?im)^[ \t]*(?:(?P<end>end(?:[ \t]*(?:program|subroutine|function|procedure)\b[^\n]*|[ \t]*(?:!.*)?$))"
+    rb"|(?!end\b)(?P<module>module[ \t]+(?!procedure\b|subroutine\b|function\b)\w)"
+    rb"|(?!end\b)[^\n'\"=!%]{0,120}?\b(?P<unit>subroutine|function|program)[ \t]+\w)"
+)
+
+
+def _ftn_units(source: bytes) -> list[tuple[int, str | None]]:
+    """(byte, the feature of the program unit open from there on), read from the unit lines alone: after a region the
+    grammar cannot parse, its tree no longer says which unit a statement is in."""
+    out: list[tuple[int, str | None]] = [(0, None)]
+    stack: list[str | None] = []
+    for m in _FTN_UNIT_LINE.finditer(source):
+        if m.group("end"):
+            del stack[-1:]
+        elif m.group("module"):
+            stack = [None]
+        else:
+            stack.append(_FTN_UNITS[m.group("unit").decode().lower()])
+        out.append((m.start(), stack[-1] if stack else None))
+    return out
+
+
+def _ftn_unit_at(units: list[tuple[int, str | None]], byte: int, features: set[str]) -> set[str]:
+    """`features` with the open unit when the tree gave none."""
+    if features & set(_FTN_UNITS.values()):
+        return features
+    unit = units[bisect.bisect_right(units, byte, key=lambda u: u[0]) - 1][1]
+    return features | {unit} if unit else features
+
+
 def _ftn_context(ancestors: list[Any]) -> set[str]:
     unit = next((_FTN_UNITS[a.type] for a in reversed(ancestors) if a.type in _FTN_UNITS), None)
     features = {unit} if unit else set()
@@ -3469,7 +3510,7 @@ def _ftn_call(node: Any, ancestors: list[Any], arrays: tuple[set[str], set[str],
             return None
     if callee.type == "identifier":
         name = _text(callee)
-        if not statement and name.lower() in variables | _FTN_INTRINSICS:
+        if not statement and name.lower() in variables | _FTN_INTRINSICS | _FTN_STATEMENT_WORDS:
             return None
         head = "subroutine" if statement else "constructor" if name.lower() in types else "function"
     elif callee.type == "derived_type_member_expression":
@@ -3494,20 +3535,23 @@ def fortran_shapes(source: bytes) -> list[Shape]:
     from call_graph_resolution import shape_family
     from import_graph_accuracy import import_shape
 
-    root, _ = _parse(_ftn_source(source), "fortran")
+    text = _ftn_source(source)
+    root, _ = _parse(text, "fortran")
     lines = source.decode("utf-8", "replace").split("\n")
-    arrays = _ftn_arrays(root)
+    arrays, units = _ftn_arrays(root), _ftn_units(text)
     shapes = []
     for node, ancestors in _walk(root):
         line = node.start_point[0] + 1
         load = _ftn_import(node, ancestors)
         if load is not None:
             head, features, target = load
+            features = _ftn_unit_at(units, node.start_byte, features)
             shapes.append(Shape(_key("import", head, features), import_shape(target), line, anchor=_span(node)))
             continue
         call = _ftn_call(node, ancestors, arrays)
         if call is not None:
             head, features, name = call
+            features = _ftn_unit_at(units, node.start_byte, features)
             shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
     return shapes
 

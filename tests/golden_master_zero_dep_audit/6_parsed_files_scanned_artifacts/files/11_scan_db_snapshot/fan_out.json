@@ -54828,7 +54828,7 @@
         "performDefaultImplementation@11": 0
       },
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": {
-        "controller@136": 1,
+        "controller@136": 0,
         "handleActivateWindow@178": 0,
         "handleCloseWindow@194": 0,
         "init@32": 1,
@@ -55010,8 +55010,8 @@
         "buffer@112": 0,
         "init@28": 1,
         "run@82": 2,
-        "runWithCoWs@92": 1,
-        "runWithoutCoWs@99": 2,
+        "runWithCoWs@92": 0,
+        "runWithoutCoWs@99": 1,
         "setUp@68": 0,
         "tearDown@78": 0,
         "write@138": 0

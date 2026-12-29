@@ -169,13 +169,19 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
         "safety": re.compile(
-            r"\b(TRANSACTION|COMMIT|ROLLBACK|SAVEPOINT|RELEASE|CONSTRAINT|CHECK|UNIQUE|PRIMARY\s+KEY|FOREIGN\s+KEY|STRICT|IF\s+NOT\s+EXISTS|ON\s+DELETE\s+CASCADE|PRAGMA\s+foreign_keys[ \t]*=\s*(?:1|ON))\b",
+            r"\b(TRANSACTION|COMMIT|ROLLBACK|SAVEPOINT|RELEASE|CONSTRAINT|CHECK|UNIQUE|PRIMARY\s+KEY|FOREIGN\s+KEY|STRICT|IF\s+NOT\s+EXISTS|ON\s+DELETE\s+CASCADE|PRAGMA\s+foreign_keys[ \t]*=\s*(?:1|ON))\b"
+            # #12170: the null fallback (js / kotlin count `??` / `?:` here and in branch), a skipped conflict, a validation
+            # call, the engine's own consistency checks (a runtime guard, never test's: test contract C1) and the busy handler
+            r"|\b(?:COALESCE|IFNULL|NULLIF)\s*\(|\bOR\s+IGNORE\b|\bON\s+CONFLICT\b[^;]{0,200}?\bDO\s+NOTHING\b|\bjsonb?_valid\s*\("
+            r"|\bPRAGMA\s+(?:[\w\"]{1,60}\.)?(?:integrity_check|quick_check|foreign_key_check|busy_timeout)\b",
             re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: disabled checks and structural removals)
         # Bypassing safety checks and structural removals.
         "safety_bypasses": re.compile(
-            r"\b(DROP\s+TABLE|DROP\s+VIEW|DROP\s+INDEX|PRAGMA\s+foreign_keys[ \t]*=\s*(?:0|OFF)|PRAGMA\s+writable_schema[ \t]*=\s*(?:1|ON)|PRAGMA\s+ignore_check_constraints[ \t]*=\s*(?:1|ON)|IF\s+EXISTS)\b",
+            r"\b(DROP\s+TABLE|DROP\s+VIEW|DROP\s+INDEX|PRAGMA\s+foreign_keys[ \t]*=\s*(?:0|OFF)|PRAGMA\s+writable_schema[ \t]*=\s*(?:1|ON)|PRAGMA\s+ignore_check_constraints[ \t]*=\s*(?:1|ON)|IF\s+EXISTS)\b"
+            # #12170: unsafe functions allowed from the schema; the page-corruption check off
+            r"|\bPRAGMA\s+trusted_schema\s*=\s*(?:1|ON|TRUE|YES)\b|\bPRAGMA\s+cell_size_check\s*=\s*(?:0|OFF|FALSE|NO)\b",
             re.I,
         ),
         # 8. danger (High-Risk Execution / System Calls)
@@ -192,7 +198,8 @@ DEFINITION: dict[str, Any] = {
             # is computation, not a boundary crossing; io is what leaves the engine
             # (host files, spooled output). C2: .read/.import/ATTACH are import's
             # hits, DETACH is cleanup's.
-            r"\b(?:readfile|writefile)\s*\(|^[ \t]*\.(?:output|once|dump|backup)\b",
+            # #12170: `VACUUM INTO 'copy.db'` writes a database file, as `.backup` does
+            r"\b(?:readfile|writefile)\s*\(|^[ \t]*\.(?:output|once|dump|backup)\b|\bVACUUM\s+(?:[\w\"]{1,60}\s+)?INTO\b",
             re.I | re.M,
         ),
         # 10. api (Public / Exported Surface)
@@ -209,7 +216,9 @@ DEFINITION: dict[str, Any] = {
             # `ALTER TABLE t RENAME TO ...` count once each, not once per clause. A
             # constraint's `ON UPDATE CASCADE` is a declaration, not a write.
             r"^[ \t]*(?:UPDATE(?:[ \t]+OR[ \t]+\w+)?[ \t]+[\w\"\[`]|ALTER[ \t]+TABLE\b|REPLACE[ \t]+INTO\b|INSERT[ \t]+OR[ \t]+REPLACE\b)"
-            r"|\bON[ \t]+CONFLICT[ \t]+DO[ \t]+UPDATE\b|\bjsonb?_(?:insert|replace|set|remove|patch)\s*\(",
+            r"|\bON[ \t]+CONFLICT[ \t]+DO[ \t]+UPDATE\b|\bjsonb?_(?:insert|replace|set|remove|patch)\s*\("
+            # #12170: the two header fields a script writes
+            r"|\bPRAGMA\s+(?:[\w\"]{1,60}\.)?(?:user_version|application_id)\s*=",
             re.I | re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -221,15 +230,15 @@ DEFINITION: dict[str, Any] = {
         "doc": re.compile(r"--\s*@(?:param|return|brief|table|column)|/\*\*|--\s*Description:"),
         # 14. test (Testing & Assertions)
         "test": re.compile(
-            r"\b(?:EXPLAIN[ \t]+QUERY[ \t]+PLAN|PRAGMA[ \t]+integrity_check|PRAGMA[ \t]+foreign_key_check)\b|^[ \t]*\.(?:testcase|lint)\b",
+            # #12170: the integrity checks are the engine's runtime guard, safety's
+            r"\bEXPLAIN[ \t]+QUERY[ \t]+PLAN\b|^[ \t]*\.(?:testcase|lint)\b",
             re.I | re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
-        "concurrency": re.compile(
-            r"\b(BEGIN\s+EXCLUSIVE|BEGIN\s+IMMEDIATE|PRAGMA\s+journal_mode[ \t]*=\s*WAL|PRAGMA\s+busy_timeout|PRAGMA\s+synchronous|PRAGMA\s+wal_checkpoint)\b",
-            re.I,
-        ),
+        # #12170: BEGIN IMMEDIATE / EXCLUSIVE take a lock (sync_locks' alone, rulings 2026-12-26 and 2026-12-29); journal_mode,
+        # synchronous and busy_timeout are settings. SQL text starts, schedules and awaits no work. Stated absence.
+        "concurrency": None,
         # 16. ui_framework
         "ui_framework": None,
         # 17. closures (Closures / Anonymous Functions)
@@ -252,13 +261,19 @@ DEFINITION: dict[str, Any] = {
         ),
         # 22. scientific (Numerical / Compute Libraries)
         "scientific": re.compile(
-            r"\b(abs|acos|asin|atan|ceil|cos|degrees|exp|floor|ln|log|pi|pow|radians|sin|sqrt|tan|random|match|bm25|snippet|highlight|rtree|geopoly_[a-z_]+)\b",
+            # #12170 (rulings 2026-12-28): the call form; abs, ceil and floor are utilities, sites in no language
+            r"\b(?:a?cosh?|a?sinh?|a?tanh?|atan2|degrees|exp|ln|log|log10|log2|pi|pow|power|radians|sqrt|random)\s*\("
+            r"|\b(match|bm25|snippet|highlight|rtree|geopoly_[a-z_]+)\b",
             re.I,
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto).
         # Recursive logic and JSON paths.
         "reflection_metaprogramming": re.compile(
-            r"\bWITH\s+RECURSIVE\b|\bGENERATED\s+ALWAYS\s+AS\b[^,;()]{0,20}\([^()]{0,300}\)[ \t]*(?:STORED|VIRTUAL)\b|->>|->|\b(?:json_extract|jsonb_extract)\b",
+            r"\bWITH\s+RECURSIVE\b|\bGENERATED\s+ALWAYS\s+AS\b[^,;()]{0,20}\([^()]{0,300}\)[ \t]*(?:STORED|VIRTUAL)\b|->>|->|\b(?:json_extract|jsonb_extract)\b"
+            # #12170: a value's run-time type, and the schema read back through a PRAGMA or its table-valued function
+            r"|\btypeof\s*\(|\bPRAGMA\s+(?:[\w\"]{1,60}\.)?(?:table_x?info|table_list|index_x?info|index_list|foreign_key_list|function_list"
+            r"|module_list|pragma_list|database_list|collation_list)\b"
+            r"|\bpragma_(?:table_x?info|table_list|index_x?info|index_list|foreign_key_list|function_list|module_list|database_list)\b",
             re.I,
         ),
         # 24. import (Dependency Inclusions)
@@ -333,7 +348,8 @@ DEFINITION: dict[str, Any] = {
         "pointers": None,
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(
-            r"\bPRAGMA\s+(?:mmap_size|cache_size|temp_store|page_size|shrink_memory)\b",
+            # #12170: shrink_memory releases, so it is cleanup's (ruling 2026-12-29)
+            r"\bPRAGMA\s+(?:mmap_size|cache_size|temp_store|page_size)\b",
             re.I,
         ),
         # 37. inline_asm
@@ -357,20 +373,30 @@ DEFINITION: dict[str, Any] = {
             r"\bCAST[ \t]*\([^()]{0,500}(?:\([^()]{0,300}\)[^()]{0,300}){0,10}[ \t]+AS[ \t]+[a-zA-Z_]+\s*\)", re.I
         ),
         # 41. panics_and_aborts (Error Exits: ABORT/RAISE/EXIT/QUIT, .exit/.quit)
-        "panics_and_aborts": re.compile(r"\b(ABORT|RAISE|EXIT|QUIT)\b|^[ \t]*\.(?:exit|quit)\b", re.I | re.M),
+        "panics_and_aborts": re.compile(
+            # #12170: `RAISE(IGNORE)` skips the row and raises nothing; `RAISE(ABORT, ..)` is one site, and `OR ABORT` a clause
+            r"\bRAISE\s*\(\s*(?:ABORT|FAIL|ROLLBACK)\b|^[ \t]*\.(?:exit|quit)\b",
+            re.I | re.M,
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\bPRAGMA\s+busy_timeout\b|^[ \t]*\.pause\b", re.I | re.M),
+        # #12170: `PRAGMA busy_timeout` installs a handler and waits for nothing itself (as a debounce wrapper, ruling 2026-12-11)
+        "thread_sleeps": re.compile(r"^[ \t]*\.pause\b", re.I | re.M),
         # 43. bitwise_ops (Bitwise Operations)
         # (?<!-)>> excludes the `->>` JSON arrow operator (reflection_metaprogramming),
         # which is not a bitwise right-shift.
-        "bitwise_ops": re.compile(r"<<|(?<!-)>>|\^|~|(?<!\|)\|(?!\|)"),
+        "bitwise_ops": re.compile(r"<<|(?<!-)>>|\^|~|(?<!\|)\|(?!\|)|(?<!&)&(?!&)"),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(BEGIN\s+EXCLUSIVE|BEGIN\s+IMMEDIATE|PRAGMA\s+synchronous)\b", re.I),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #12132: `STRICT` checks column types and `WITHOUT ROWID` picks a storage layout; rows stay writable. Stated absence.
         "immutability_locks": None,
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(DROP\s+TABLE|VACUUM|DETACH|CLOSE|CLEAR|DELETE\s+FROM)\b", re.I),
+        "cleanup": re.compile(
+            # #12170: a dropped view, index or trigger as a dropped table (postgresql's rule); `VACUUM INTO` writes a copy (io)
+            r"\b(DROP\s+(?:TABLE|VIEW|INDEX|TRIGGER)|VACUUM(?!\s+(?:[\w\"]{1,60}\s+)?INTO\b)|DETACH|CLOSE|CLEAR|DELETE\s+FROM"
+            r"|PRAGMA\s+shrink_memory)\b",
+            re.I,
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Temporary/Local scopes and hidden columns.
         "encapsulation": re.compile(r"\b(TEMP|TEMPORARY|HIDDEN)\b", re.I),

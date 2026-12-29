@@ -577,7 +577,7 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"\b(?:raise|fail|abort)\b|\bexit!"
             r"|\b(?:Kernel|Process)(?:\.|::)exit\b(?![?!])"
-            r"|(?<![\w.:@$&|])(?<!def )(?:exit|flunk)\b(?![?!.]|:(?!:)|[ \t]*(?:=(?![=~])|,))"
+            r"|(?<![\w.:@$&|])(?<!def )(?:exit|flunk)(?!\w|[?!.]|:(?!:)|[ \t]*(?:=(?![=~])|,))"
             r"|(?<![\w.:@$&|])(?<!def )throw\b(?=[ \t]*\(?[ \t]*:[\w\"'])"
             r"|(?<![\w.])T\.absurd\b"
         ),

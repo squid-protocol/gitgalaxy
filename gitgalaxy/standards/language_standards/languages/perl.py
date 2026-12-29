@@ -562,7 +562,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bPOSIX::(?:_exit|abort)\b|(?<![\w>:$&])_exit[ \t]*\(|\bDynaLoader::dl_load_file\b"
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
             r"|(?:(?<![\w$@%&>:-])(?<!sub )|(?<=File::Path::))(?:rmtree|remove_tree)(?:[ \t]*\([ \t]*[^\s)]|[ \t]+[$@\"'\[])|->(?:remove_tree|rmtree)\b"
-            r"|(?<![\w$@%&>:-])(?<!sub )chmod[ \t]*\(?[ \t]*0o?[2-7][0-7]{3}\b"
+            r"|(?<![\w$@%&>:-])(?<!sub )chmod[ \t]{0,8}\(?[ \t]{0,8}0o?[2-7][0-7]{3}\b"
         ),
         # 9. io: I/O & Network Boundaries. Disk, Network, DBI, and standard handles.
         "io": re.compile(
@@ -859,7 +859,7 @@ DEFINITION: dict[str, Any] = {
             + CHARSET
             + r"|\$(?:enc|encoding|charset|cs)\b)"
             r"|\$(?:enc|encoding)->(?:en|de)code[ \t]*\(|(?<![$@%&>-])\b(?:encode|decode)_utf8(?=[ \t]*\(|[ \t]+\$)|\butf8::(?:encode|decode|upgrade|downgrade)[ \t]*\("
-            r"|(?<![\w$@%&>-])(?:un)?pack[ \t]*\(?[ \t]*[\"'](?:[CcU]0?\*|U0C\*|C0U\*|A\*|a\*)[\"']"
+            r"|(?<![\w$@%&>-])(?:un)?pack[ \t]{0,8}\(?[ \t]{0,8}[\"'](?:[CcU]0?\*|U0C\*|C0U\*|A\*|a\*)[\"']"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort): The Detonators. Forcefully destroying the current execution context.
         "panics_and_aborts": re.compile(

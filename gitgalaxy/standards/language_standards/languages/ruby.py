@@ -269,7 +269,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bOpen3\.\w+|\bPTY\.spawn\b|(?:(?<![\w.:])|\bKernel\.)syscall\b(?=[ \t]*[(\d])|\bFiddle(?:\.dlopen\b|::Handle\.new\b|::dlopen\b)|\.(?:drop_database|flushall|flushdb)\b"
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
             r"|(?:(?<![:\w@$])(?<!def )|(?<=::))(?:rm_rf|rm_r|rmtree|remove_entry_secure)\b(?![ \t]*[=:,)\]?])|\bFileUtils(?:\.|::)remove_(?:dir|entry)\b"
-            r"|(?<![:\w@$])(?<!def )chmod(?:_R)?\b[ \t]*\(?[ \t]*(?:0o?[2-7][0-7]{3}\b|[\"'](?:[ugoa]{0,4}[-+=][rwxXst]{0,6},){0,3}[uga]{0,4}[+=][rwxXt]{0,5}s)"
+            r"|(?<![:\w@$])(?<!def )chmod(?:_R)?\b[ \t]{0,8}\(?[ \t]{0,8}(?:0o?[2-7][0-7]{3}\b|[\"'](?:[ugoa]{0,4}[-+=][rwxXst]{0,6},){0,3}[uga]{0,4}[+=][rwxXt]{0,5}s)"
         ),
         # 9. io (I/O & Network Boundaries)
         # #9331 (family validity, cause: the rule counts another construct): the bare words `find|where|create|update|destroy`
@@ -630,10 +630,10 @@ DEFINITION: dict[str, Any] = {
             r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
             r"|(?<=[\w)\]\"'?!])(?<!\d)(?<!SecureRandom)(?<!Random)(?<!\bresp)(?<!response)(?<!request)\.bytes\b(?![ \t]*(?:\(|=))|\.each_byte\b"
-            r"|\.force_encoding\b(?=[ \t]*\(|[ \t]+[\w\"'])|\.encode[ \t]*\(?[ \t]*(?:"
+            r"|\.force_encoding\b(?=[ \t]*\(|[ \t]+[\w\"'])|\.encode[ \t]{0,8}\(?[ \t]{0,8}(?:"
             + CHARSET_NAME
             + r"|(?:::)?Encoding\b)"
-            r"|\.(?:unpack1?|pack)[ \t]*\(?[ \t]*[\"'][CcUaA]\*[\"']"
+            r"|\.(?:unpack1?|pack)[ \t]{0,8}\(?[ \t]{0,8}[\"'][CcUaA]\*[\"']"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # BUG FIX: `exit!` ends on `!` (non-word), so a shared trailing \b could never fire: it has its own alternative.

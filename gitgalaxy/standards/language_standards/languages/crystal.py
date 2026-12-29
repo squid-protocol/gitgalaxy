@@ -357,7 +357,7 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"\.as\??\(|\.unsafe_as\(|\.to_(?:i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|[ifusc])\b[!?]?"
             # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
-            r"|\bString\.new[ \t]*\([ \t]*(?![ \t)])|(?<=\")\.to_slice\b|(?<![\d.)])(?<=\w)\.bytes\b(?![ \t]*(?:\(|=))|\.encode[ \t]*\(?[ \t]*"
+            r"|\bString\.new[ \t]*\([ \t]*(?![ \t)])|(?<=\")\.to_slice\b|(?<![\d.)])(?<=\w)\.bytes\b(?![ \t]*(?:\(|=))|\.encode[ \t]{0,8}\(?[ \t]{0,8}"
             + CHARSET_NAME
         ),
         "panics_and_aborts": re.compile(

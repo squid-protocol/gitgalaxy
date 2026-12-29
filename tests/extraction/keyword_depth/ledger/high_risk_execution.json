@@ -1,7 +1,18 @@
 {
  "family": "high_risk_execution",
  "child_issue": 12189,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "churn worker for #12189",
+  "groups": {
+   "terminate": "ends or halts the process, traps into a debugger, or kills a process",
+   "run_text": "runs text as code",
+   "run_program": "starts another program or a shell command",
+   "load_code": "loads or rewrites executable code at run time",
+   "destroy_store": "wipes a whole data store the program does not own",
+   "escape_protection": "steps outside the runtime's protections: raw system call, executable memory, privilege change, world-writable mode, forced thread stop"
+  }
+ },
  "rounds": [
   {
    "id": "high_risk_execution-hidden-2026-12-26",
@@ -16,6 +27,20 @@
    "rules_sha": null,
    "set_sha256": null,
    "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+  },
+  {
+   "id": "high_risk_execution-hidden-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 57,
+   "total": 58,
+   "old_found": 46,
+   "old_total": 58,
+   "pr": "#12440",
+   "rules_sha": "297adc361e",
+   "set_sha256": "5e0f335c991de3ae0653a08cb23cbe244a26c4ac860d1419637a72639e4249f4",
+   "note": "python, javascript, java, go, rust, csharp. One look after the freeze; 24 of 24 lookalikes left alone (origin/main 20 of 24). First set before the rules: 43 of 58, 21 of 24."
   }
  ],
  "cells": {}

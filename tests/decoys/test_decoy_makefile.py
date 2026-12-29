@@ -63,7 +63,7 @@ MAKEFILE_FAMILIES: dict[str, str] = {
     "short_circuit": "\ttest -d build && ls build",
     "state_mutation": "CFLAGS += -Wall",
     "sync_locks": ".NOTPARALLEL:",
-    "telemetry": "$(info Starting build)",
+    "telemetry": "\tlogger -t build started",  # #12170: `$(info ..)` is debug_prints' (ruling 2026-12-27)
     "test": "\tpytest",
     "test_skip": "SKIP_TESTS = 1",
     "thread_sleeps": "\tsleep 2",
@@ -124,7 +124,7 @@ def test_makefile_all_branch_word_and_call_prefix_boundaries():
         ("branch", "CC := gcc\n"),
         # Plain := assignment is not a += / != state_mutation
         ("state_mutation", "CC := gcc\n"),
-        # $(info ...) is telemetry, not panics_and_aborts
+        # $(info ...) is debug_prints', not panics_and_aborts
         ("panics_and_aborts", "$(info Building project)\n"),
         # Plain date check is time_date_logic, not thread_sleeps
         ("thread_sleeps", "NOW := $(shell date +%s)\n"),

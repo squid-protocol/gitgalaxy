@@ -14,6 +14,7 @@ Owner rulings:
 - 2026-12-28 (#12170, PR #12413): a type test (`is`, `instanceof`, `isinstance`, a type switch), with or without a pattern binding, converts nothing and is not a site.
 - 2026-12-28 (#12170, PR #12413): Owner Q1 (2026-12-02), recorded here: a conversion call is an explicit cast. Value-to-text (`toString()`, `to_string()`, `to_s`, `ToString()`, `strconv.Itoa`), collection conversion (`toList()`, `ToList()`, `Array(xs)`, `list(x)`, `toTypedArray()`) and text to a boolean, enum or date (`Boolean.parseBoolean`, `Enum.Parse`, `LocalDate.parse`) are sites in every language; a date parse is also a time_date_logic site.
 - 2026-12-28 (#12170, PR #12413): `String(format:)` and other formatting calls are not casts.
+- 2026-12-29 (#12170): turning text into bytes or bytes into text (str.encode / decode, getBytes, TextEncoder, []byte(s)) is a site.
 
 Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12202, headed session.
 

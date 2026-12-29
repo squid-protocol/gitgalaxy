@@ -12,7 +12,20 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
+from .. import _embedded_shell as sh
 from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+
+# #12170: a mapping key at a line start, behind any `- ` list markers, and Ansible's collection prefix on a module name.
+_KEY = r"^[ \t]*(?:-[ \t]+){0,4}"
+_ANSIBLE = r"(?:(?:ansible\.(?:builtin|legacy|posix|windows)|community\.[a-z_]{1,30})\.)"
+# Where a step's shell command starts: a line of a block scalar, a list item, or the value of a command key.
+_LINE = (
+    r"(?<!\\\n)"
+    + _KEY
+    + r"(?:(?:run|script|before_script|after_script|cmd|command|"
+    + _ANSIBLE
+    + r"?(?:shell|command|raw))[ \t]*:[ \t]*)?[\"']?"
+)
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -45,11 +58,25 @@ DEFINITION: dict[str, Any] = {
     # pre-compiler trap).
     "invocation_model": "positional",
     "lexical_family": "line_exclusive",
+    # #12170: a lint or policy-scanner suppression is a comment, so it is counted on the raw text.
+    "raw_directive_rules": {
+        "safety_bypasses": re.compile(
+            r"(?m)(?:^|(?<=[ \t]))(?P<hit>#[ \t]*(?:yamllint[ \t]+disable|noqa\b|" + sh.SUPPRESSIONS + r"))"
+        ),
+    },
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
-        "branch": re.compile(r"\b(?:if|else|elif|case|for|while)\b", re.I),
+        # #12170: Ansible's task keywords decide and repeat too: `when:`, `loop:`, `with_items:`, `until:`.
+        "branch": re.compile(
+            r"\b(?:if|else|elif|case|for|while)\b"
+            r"|"
+            + _KEY
+            + r"(?:when|until|loop|with_(?:items|dict|list|nested|sequence|together|subelements|indexed_items|flattened"
+            r"|first_found|fileglob|file|lines|random_choice))[ \t]*:(?=[ \t]|$)",
+            re.I | re.M,
+        ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # BUG FIX (#2753): the rule was narrower than the language on two axes.
         #  1. `with:` is the CALL-SITE argument block (it binds to `uses:`); the
@@ -148,22 +175,73 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
+        # #12170: a failure handler (`rescue:`, `if: failure()`), a runtime assertion or check (Ansible `assert`, `failed_when`,
+        # `validate: cmd %s`), the `| default(x)` fallback, a container watchdog (as dockerfile's HEALTHCHECK) and the
+        # Kubernetes hardening switches. `failed_when: false` swallows the error: safety_bypasses'.
         "safety": re.compile(
-            r"^[ \t]*continue-on-error:[ \t]*false|^[ \t]*permissions:[ \t]*\n(?:[ \t]+(?:contents|id-token|actions|security-events):[ \t]*read)",
+            r"^[ \t]*continue-on-error:[ \t]*false|^[ \t]*permissions:[ \t]*\n(?:[ \t]+(?:contents|id-token|actions|security-events):[ \t]*read)|"
+            + _KEY
+            + r"(?:rescue[ \t]*:[ \t]*$|if[ \t]*:(?![^\n]{0,200}\bsuccess\(\))[^\n]{0,200}?\bfailure\(\)|"
+            + _ANSIBLE
+            + r"?assert[ \t]*:[ \t]*(?:$|that=)|failed_when[ \t]*:(?![ \t]*[\"']?(?:false|no)\b)"
+            r"|validate[ \t]*:[^\n]{1,200}?%s|[\"']?(?:[\w.-]{1,80}[ \t]*:[ \t])?[^\n]{0,300}?\|[ \t]*default\("
+            r"|(?:livenessProbe|readinessProbe|startupProbe|healthcheck)[ \t]*:[ \t]*$(?!\n[ \t]+disable[ \t]*:)"
+            r"|(?:readOnlyRootFilesystem|runAsNonRoot)[ \t]*:[ \t]*true\b|allowPrivilegeEscalation[ \t]*:[ \t]*false\b)|(?-i:"
+            + r"|".join((sh.STRICT_MODE, sh.CHECKS, sh.FALLBACK, sh.at_command(_LINE, sh.TRAP_SAFETY)))
+            + r")",
             re.M | re.I,
         ),
         # Catches the classic curl-to-bash supply chain dropper inside a run block
+        # #12170: an ignored task error, a certificate check turned off, a container opened up (as dockerfile's `--privileged`),
+        # and a policy scanner's skip annotation.
         "safety_bypasses": re.compile(
-            r"^[ \t]*continue-on-error:[ \t]*true|chmod[ \t]+777|\b(?:curl|wget)[ \t]+[^|\n]{1,200}\|[ \t]*(?:bash|sh|zsh)\b",
+            r"^[ \t]*continue-on-error:[ \t]*true|chmod[ \t]+(?:-R[ \t]+)?0?777|"
+            + _KEY
+            + r"(?:ignore_errors[ \t]*:[ \t]*[\"']?(?:true|yes)\b|failed_when[ \t]*:[ \t]*[\"']?(?:false|no)\b"
+            r"|(?:validate_certs|verify_ssl|ssl_verify|gpgcheck)[ \t]*:[ \t]*[\"']?(?:false|no)\b"
+            r"|(?:insecureSkipTLSVerify|insecureSkipVerify|insecure_skip_verify|insecure-skip-tls-verify|disable_gpg_check|privileged"
+            r"|allowPrivilegeEscalation|hostNetwork|hostPID)[ \t]*:[ \t]*[\"']?(?:true|yes)\b"
+            r"|[\"']?checkov\.io/skip\d{0,4}[\"']?[ \t]*:)|(?-i:" + sh.UNCHECKED + r")",
             re.M | re.I,
         ),
-        # #2878 contract C4: root-only recursive delete, the same form in shell/makefile/dockerfile
-        # (the non-root form is cleanup's, below).
+        # Owner ruling 2026-12-29 (#12170), over #2878 C4: a recursive delete of any target, the same form in shell/makefile/dockerfile
+        # (on a path it is cleanup's too, below).
         "high_risk_execution": re.compile(
-            r"\brm[ \t]+(?:-[rR][fF]|-[fF][rR])[ \t]+[\"']?/(?![A-Za-z])|\beval\b|\bexec\b", re.M | re.I
+            r"\beval\b|\bexec\b|(?-i:"
+            # #12170: C1 (b): the Ansible modules that run a command, by full name (a bare `command:` is also a container's
+            # key), a bare `shell:` whose value is a command line (`shell: bash` picks an interpreter); `sh -c` in both forms.
+            + _KEY
+            + r"(?:"
+            + _ANSIBLE
+            + r"(?:shell|command|raw|script|expect|win_shell|win_command|psexec)[ \t]*:"
+            r"|shell[ \t]*:[ \t]+(?![^\n]{0,100}\{0\})(?:[|>][-+]?[ \t]*$|[\"']?[^\s#|>]{1,200}[ \t]+[^\s#])"
+            r"|(?:command|entrypoint)[ \t]*:[ \t]*\[[ \t]*[\"'](?:/[\w.-]{1,40}){0,5}/?(?:ba|da)?sh[\"'][ \t]*,[ \t]*[\"']-[a-z]{0,5}c[\"'])|"
+            + sh.at_command(_LINE, r"|".join((sh.SUDO, sh.RUNS_TEXT, sh.PRIVILEGED, sh.EXIT)))
+            + r")"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|"
+            + sh.TREE_DELETE
+            + r"|"
+            + sh.SETID
+            + r"|^[ \t]*(?:-[ \t]+)?mode[ \t]*:[ \t]*[\"']?(?:0?[2-7][0-7]{3}\b|(?:[ugoa]{0,3}[-+=][rwxXst]{0,6},){0,3}[uga]{0,3}[+=][rwxXt]{0,5}s)",
+            re.M | re.I,
         ),
+        # #12170: the Ansible modules that move files, HTTP bodies or rows (a bare `copy:` / `template:` only over a `src:` /
+        # `dest:` / `url:` / `content:` child: Kubernetes has a `template:` too), and a step's file commands as shell.py.
         "io": re.compile(
-            r"\b(?:wget|curl|apt-get|apk|yum|git[ \t]+clone|npm[ \t]+install|pip[ \t]+install)\b",
+            r"\b(?:wget|curl|apt-get|apk|yum)\b|"
+            + _KEY
+            + r"(?:"
+            + _ANSIBLE
+            + r"(?:uri|get_url|copy|template|slurp|fetch|unarchive|synchronize|assemble|find|stat|lineinfile|blockinfile|replace"
+            r"|git|tempfile|win_copy|win_template|win_get_url|(?:postgresql|mysql|mongodb)_\w{1,30})[ \t]*:"
+            r"|(?:get_url|slurp|unarchive|synchronize|lineinfile|blockinfile)[ \t]*:"
+            r"|(?:uri|copy|template|fetch|assemble)[ \t]*:[ \t]*(?:\n[ \t]+(?:src|dest|url|content)[ \t]*:|(?:src|dest|url)=)"
+            r"|"
+            + _ANSIBLE
+            + r"?file[ \t]*:[ \t]*(?:\n[^\n]{1,200}){0,6}?(?:\n[ \t]+state[ \t]*:[ \t]*|[ \t]state=)[\"']?(?:directory|touch|link|hard)\b)|(?-i:"
+            + r"|".join((sh.FETCHES, sh.at_command(_LINE, sh.FILE_IO + r"|" + sh.ECHO_TO_FILE)))
+            + r")",
             re.M | re.I,
         ),
         # Webhook/Workflow triggers
@@ -175,7 +253,9 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*on:[ \t]*(?:#.*)?\n(?:[ \t]*(?:#.*)?\n){0,10}[ \t]+(?:push|pull_request|workflow_dispatch|workflow_call|issues):",
             re.M | re.I,
         ),
+        # #12170: Ansible's `set_fact` is its assignment statement.
         "state_mutation": re.compile(
+            _KEY + _ANSIBLE + r"?set_fact[ \t]*:|"
             r"^[ \t]*env:[ \t]*(?:#.*)?\n(?:[ \t]*(?:#.*)?\n){0,10}[ \t]+[a-zA-Z0-9_-]+:[ \t]*.*|export[ \t]+[a-zA-Z0-9_]+[ \t]*=",
             re.M | re.I,
         ),
@@ -184,13 +264,18 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         "doc": re.compile(r"^[ \t]*name:[ \t]+.*|^[ \t]*description:[ \t]+.*", re.M | re.I),
-        "test": re.compile(
-            r"\b(?:npm[ \t]+test|pytest|make[ \t]+test|cargo[ \t]+test|go[ \t]+test)\b",
-            re.M | re.I,
-        ),
+        # #12170: the other runners named as the command (`npx jest`, `vendor/bin/phpunit`).
+        "test": re.compile(sh.TEST_SCRIPTS + r"|" + sh.at_command(_LINE, sh.TEST_RUNNERS), re.M),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
+        # #12170: an Ansible task sent to the background (`async: 1800`) and the module that awaits it; a step's `cmd &`, `make -j`.
         "concurrency": re.compile(
-            r"^[ \t]*strategy:[ \t]*\n[ \t]+matrix:|^[ \t]*concurrency:",
+            r"^[ \t]*strategy:[ \t]*\n[ \t]+matrix:|^[ \t]*concurrency:|"
+            + _KEY
+            + r"(?:async[ \t]*:[ \t]*[\"']?[1-9{]|"
+            + _ANSIBLE
+            + r"?async_status[ \t]*:)|(?<=[\w\"')}])[ \t]&[ \t]*$|(?-i:"
+            + r"|".join((sh.PARALLEL, sh.at_command(_LINE, r"(?:wait|nohup)" + sh.END)))
+            + r")",
             re.M | re.I,
         ),
         "ui_framework": None,
@@ -204,7 +289,14 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": None,
         "scientific": None,
         # Catching complex GitHub Expression injection logic
-        "reflection_metaprogramming": re.compile(r"\$\{\{[ \t]*fromJson\(|to[A-Z][a-zA-Z]{0,40}\(", re.M),
+        # #12170: an Ansible variable looked up by a computed name (`lookup('vars', ..)`, `varnames`), as shell's `${!x}`.
+        "reflection_metaprogramming": re.compile(
+            r"\$\{\{[ \t]*fromJson\(|to[A-Z][a-zA-Z]{0,40}\("
+            r"|"
+            + _KEY
+            + r"[\"']?[^\n]{0,300}?\b(?:lookup|query|q)\([ \t]*\\?[\"'](?:ansible\.builtin\.)?(?:vars|varnames)\\?[\"']",
+            re.M,
+        ),
         # The Gravity Links: External dependencies
         "import": re.compile(
             r"^[ \t]*(?:-?[ \t]*uses:|image:)[ \t]*(?:(?:#.*)?\n(?:[ \t]*(?:#.*)?\n){0,10}[ \t]*)?(?:[\'\"]?[a-zA-Z0-9_./@:-]+[\'\"]?)",
@@ -295,14 +387,38 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         "telemetry": re.compile(r"::(?:debug|warning|error)(?:[ \t]|::)", re.M),
-        "debug_prints": re.compile(r"\b(?:echo|printf)\b", re.I),
+        # #12170: an `echo` piped on or written to a file (`>> $GITHUB_OUTPUT`) is no print (contract, #9338); Ansible's `debug`
+        # module over its `msg:` / `var:` is one, and `printenv` dumps the environment.
+        "debug_prints": re.compile(
+            sh.at_command(_LINE, sh.PRINTS, capture=False)
+            + r"|"
+            + _KEY
+            + _ANSIBLE
+            + r"?debug[ \t]*:[ \t]*(?:(?:\n[^\n]{1,200}){0,2}?\n[ \t]+(?:msg|var)[ \t]*:|(?:msg|var)=)"
+            + r"|"
+            + _KEY
+            + r"(?:command|entrypoint)[ \t]*:[ \t]*\[[ \t]*[\"'](?:/[\w.-]{1,40}){0,5}/?(?:echo|printf|printenv)[\"']",
+            re.M,
+        ),
         "explicit_casts": None,
         # GitHub action specific bailout outputs
         "panics_and_aborts": re.compile(
-            r"\b(?:exit[ \t]+[1-9]|kill[ \t]+-[0-9]+)\b|^[ \t]*::error::",
+            # #12170: Ansible's `fail` module ends the play for the host.
+            r"\bkill[ \t]+-[0-9]+\b|^[ \t]*::error::|"
+            + _KEY
+            + r"(?:"
+            + _ANSIBLE
+            + r"fail[ \t]*:|fail[ \t]*:[ \t]*(?:\n[ \t]+msg[ \t]*:|msg=))",
             re.M | re.I,
         ),
-        "thread_sleeps": re.compile(r"\bsleep[ \t]+[0-9]+\b", re.I),
+        # #12170: Ansible's `pause` for a time and `wait_for` (a timed wait).
+        "thread_sleeps": re.compile(
+            r"\bsleep[ \t]+[0-9]+\b|"
+            + _KEY
+            + _ANSIBLE
+            + r"?(?:pause[ \t]*:[ \t]*(?:(?:\n[^\n]{1,200}){0,2}?\n[ \t]+)?(?:seconds|minutes)[ \t]*[:=]|wait_for(?:_connection)?[ \t]*:)",
+            re.I | re.M,
+        ),
         "bitwise_ops": None,
         "sync_locks": None,
         # Strict SHA-1 pinning for immutable security
@@ -311,7 +427,7 @@ DEFINITION: dict[str, Any] = {
         # `script:` content -- `rm -rf <non-root-path>`, `docker rm`/`stop`/`down`
         # (hyphenated `docker-compose` and modern space-separated `docker compose`
         # both), bare `kill <pid>` -- matched no existing rule. `high_risk_execution`'s
-        # `rm -rf` stays deliberately root-only; `panics_and_aborts`'s `kill` stays
+        # `rm -rf` was root-only until 2026-12-29 (#12170: both count a path); `panics_and_aborts`'s `kill` stays
         # deliberately numbered-signal-only (`kill -9 ...`) -- this rule is the
         # non-root/non-numbered-signal complement, not a re-claim of either.
         # BOUNDARY FIX vs. the issue's illustrative regex: its root-path exclusion
@@ -332,14 +448,35 @@ DEFINITION: dict[str, Any] = {
         # with `func_start` the same way any `run:`/`script:` shell content already
         # double-counts with `branch`/`io`/`high_risk_execution` per this language's own
         # documented philosophy (shell embedded in run:/script: counts like code).
+        # #12170: `rm -f`, and the removals shell.py's kin share; Ansible's `state: absent` / `unmounted` removes what the task
+        # names, and a block's `always:` opens a guaranteed teardown.
         "cleanup": re.compile(
-            r"\brm[ \t]+-rf?[ \t]+(?!/(?:[^A-Za-z]|$))\S{1,200}\b"
-            r"|\bdocker(?:[ \t]+compose|-compose)?[ \t]+(?:rm|stop|down)\b"
-            r"|\bkill[ \t]+(?!-[0-9])\S{1,64}\b",
+            r"\brm[ \t]+-r[ \t]+(?![\"']?/(?:[^A-Za-z]|$))\S"
+            r"|\bkill[ \t]+(?!-[0-9])\S{1,64}\b|"
+            + _KEY
+            + r"(?:state[ \t]*:[ \t]*[\"']?(?:absent|unmounted)\b|[^\n]{1,200}?[ \t]state=absent\b|always[ \t]*:[ \t]*$)|(?-i:"
+            + r"|".join(
+                (
+                    sh.RM_FORCED,
+                    sh.DOCKER_TEARDOWNS,
+                    sh.PACKAGE_CLEANUPS,
+                    sh.at_command(_LINE, sh.REMOVES + r"|" + sh.TRAP_EXIT),
+                )
+            )
+            + r")",
             re.M | re.I,
         ),
         "encapsulation": None,
-        "listeners": re.compile(r"^[ \t]*webhook:", re.M | re.I),
+        # #12170: an Ansible handler's `listen: topic` (nginx-like `listen: 8080` is an address), a container's `preStop` hook and
+        # an installed trap (ruling 2026-12-26: a shutdown hook is a site).
+        "listeners": re.compile(
+            r"^[ \t]*webhook:|"
+            + _KEY
+            + r"(?:listen[ \t]*:[ \t]*[\"']?(?!localhost\b)[A-Za-z_][\w -]{0,100}[\"']?[ \t]*$|preStop[ \t]*:[ \t]*$)|(?-i:"
+            + sh.at_command(_LINE, sh.TRAP_LISTENER)
+            + r")",
+            re.M | re.I,
+        ),
         "test_skip": re.compile(r"\|\|[ \t]*true\b|--passWithNoTests\b|\bskipTests\b|--no-audit\b", re.I),
     },
 }

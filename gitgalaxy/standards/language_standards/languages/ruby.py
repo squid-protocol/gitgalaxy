@@ -21,6 +21,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
     ruby_open_writers,
 )
+from .._tree_and_bytes import CHARSET_NAME
 
 # #3641: the Ruby static loads. `require` and friends, bare or on `Kernel.` (any other receiver
 # is a different method), not a local being assigned.
@@ -178,7 +179,8 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. EXCLUDES raise/throw (Error Exits).
         "branch": re.compile(r"\b(if|unless|elsif|else|case|when|in|for|while|until)\b|(?<![" + ID_CONTINUE + r"])\?"),
-        "short_circuit": re.compile(r"&&|\|\|"),
+        # #12170: the word forms (the contract names them): not a method (`x.or(y)`), a symbol or a hash key
+        "short_circuit": re.compile(r"&&|\|\||(?<=[\w)\]}\"'?!/][ \t])(?:and|or)\b(?=\s)(?!\s+[=,])"),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of methods, lambdas, and blocks. Bounded to prevent ReDoS.
         # #1209: parameter-list span wrapped in its own capture group in
@@ -265,6 +267,9 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(abort|exit|system|exec|spawn|fork|Process\.kill)\b|(?<!\$)`[^`\n]+`|IO\.popen|%x[\[({]"
             r"|\bOpen3\.\w+|\bPTY\.spawn\b|(?:(?<![\w.:])|\bKernel\.)syscall\b(?=[ \t]*[(\d])|\bFiddle(?:\.dlopen\b|::Handle\.new\b|::dlopen\b)|\.(?:drop_database|flushall|flushdb)\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?:(?<![:\w@$])(?<!def )|(?<=::))(?:rm_rf|rm_r|rmtree|remove_entry_secure)\b(?![ \t]*[=:,)\]?])|\bFileUtils(?:\.|::)remove_(?:dir|entry)\b"
+            r"|(?<![:\w@$])(?<!def )chmod(?:_R)?\b[ \t]{0,8}\(?[ \t]{0,8}(?:0o?[2-7][0-7]{3}\b|[\"'](?:[ugoa]{0,4}[-+=][rwxXst]{0,6},){0,3}[uga]{0,4}[+=][rwxXt]{0,5}s)"
         ),
         # 9. io (I/O & Network Boundaries)
         # #9331 (family validity, cause: the rule counts another construct): the bare words `find|where|create|update|destroy`
@@ -278,6 +283,15 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:IO|FileUtils|Tempfile)\.[a-z_]"
             r"|\bNet::HTTP\b|\bURI\.open\b|\b(?:TCP|UDP|UNIX)?Socket\b|\bTCPServer\b"
             r"|\.(?:read|write|readlines|binread|binwrite|open|mkpath|rmtree|readpartial)\b"
+            # #12184: IO's and Socket's other transfer methods (`Ractor.recv` moves nothing outside), pg's queries,
+            # the net clients, the common HTTP libraries and CSV's file calls.
+            r"|\.(?:gets|getc|readchar|readbyte|sysread|syswrite|sysopen|read_nonblock|write_nonblock|recvfrom|recvmsg"
+            r"|recv_nonblock|recvfrom_nonblock|accept_nonblock|connect_nonblock|exec_params|exec_prepared|async_exec"
+            r"|async_exec_params)\b"
+            r"|(?<!\bRactor)\.recv\b"
+            r"|\bPG\.connect\b|\bNet::(?:FTP|SMTP|POP3|IMAP)\b"
+            r"|\b(?:HTTParty|Faraday|RestClient|Typhoeus|Excon)\.(?:get|post|put|patch|delete|head|request)\b"
+            r"|\bCSV\.(?:foreach|read|readlines|table)\b"
             r"|(?<![\w.:@$])(?<!def )(?:open|gets|readlines|readline)\b(?=\(|[ \t]+[\w\"'])"
         ),
         # 10. api (Public / Exported Surface)
@@ -422,6 +436,15 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(ActionView|render|render_to_string|ViewComponent::Base|Phlex::HTML|form_with|form_for|link_to|stylesheet_link_tag|Turbo|Stimulus|Hotwire)\b|<%|%>"
+            # #12170: the other Action View tag helpers, and Ruby's Tk and GTK bindings.
+            r"|(?<![\w.:])(?<!def )(?:button_to|content_tag|image_tag|javascript_include_tag|fields_for|form_tag|submit_tag"
+            r"|text_field_tag|turbo_frame_tag|turbo_stream_from)(?=[ \t]|\()"
+            r"|\b(?:Tk::Tile::|Tk)(?:Root|Toplevel|Frame|Label|Button|Entry|Text|Canvas|Checkbutton|CheckButton|Radiobutton"
+            r"|RadioButton|Scale|Scrollbar|Listbox|Menu|Menubutton|Spinbox|Combobox|Notebook|Treeview|Progressbar)\.new\b"
+            r"|\bTk\.(?:messageBox|mainloop|getOpenFile|getSaveFile|chooseColor)\b"
+            r"|\.(?:pack|grid|place)[ \t]*(?:\([ \t]*)?(?:\{[ \t]*)?['\":]?(?:side|fill|expand|anchor|padx|pady|row|column|sticky|relx"
+            r"|rely)\b['\"]?[ \t]*(?::|=>)"
+            r"|\bGtk::(?!TreeIter|TreePath)[A-Z]\w{1,40}\.new\b|\.(?:pack_start|pack_end|show_all|set_child)\b"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # BUG FIX: all 4 alternatives shared one leading \b, but the
@@ -448,6 +471,16 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b"
             # an argument list may sit between the method and its block: `.inject(0) {`, `.each_with_object([]) {` (#9442)
             r"(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?(?:[ \t]*\{|\s*do)"
+            # #12170: the for-each calls, the aggregates (ruling 2026-12-28) and the testing calls with a block
+            r"|\.(?:each|each_with_index|each_slice|each_cons|each_pair|each_key|each_value|reverse_each|map!|select!|reject!"
+            r"|collect_concat|sum|min_by|max_by|detect|find|find_all|find_index|any\?|all\?|none\?|count|to_h"
+            r"|each_entry|zip|tally_by|chunk_while|slice_when|take_while|drop_while|delete_if|keep_if|transform_values"
+            r"|transform_keys)(?:[ \t]*\([^()\n]{0,120}\))?(?:[ \t]*\{|[ \t]+do\b)"
+            # #12170: the function handed over by name, `map(&:id)`, `inject(:+)`
+            r"|\.(?:map|collect|select|reject|reduce|inject|filter|filter_map|flat_map|partition|group_by|each|sum|min_by|max_by"
+            r"|detect|find|any\?|all\?|none\?|count|index_by|transform_values|transform_keys)"
+            r"[ \t]*\((?:[^()\n]{0,60},[ \t]*)?&"
+            r"|\.(?:reduce|inject)[ \t]*\((?:[^()\n]{0,60},[ \t]*)?:(?=[-+*/%&|^\w])"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner ruling 2026-12-28): Numo's array types (`Numo::DFloat`), `Random`, and the require of the matrix,
@@ -533,14 +566,18 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: a Rails render of a template, partial, action or view name (`render json:` renders none), Sinatra's template helpers and ERB.
         "ssr_boundaries": re.compile(
-            r"\b(ActionController::Base|ActionController::API|Sinatra::Base|Hanami::Action|respond_to|format\.html|format\.json)\b"
+            r"\b(?:respond_to(?![?\w])|format\.(?:html|json)\b)"
+            r"|(?<![\w.:@$])(?<!def )render(?:_to_string)?(?:[ \t]+|[ \t]*\([ \t]*)(?:(?:template|partial|action|layout|inline|file|html)[ \t]*:|[\"'@]|:\w)"
+            r"|(?<![\w.:@$])(?<!def )(?:erb|haml|slim)(?:[ \t]+|[ \t]*\([ \t]*):\w"
+            r"|\bERB\.new\((?:[^()\n]|\([^()\n]{0,80}\)){1,200}\)\.(?:result|run)|\.result_with_hash[ \t]*\(|\.result[ \t]*\([ \t]*binding\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #12196: a publish / broadcast / emit call with arguments (`cond.broadcast` wakes threads, `post.publish` flips a
         # flag), Turbo broadcasts, broker clients and readiness waits (ruling 2026-12-26). `def publish` declares.
         "events": re.compile(
-            r"(?<!def )(?<!def self\.)\b(?:broadcast|publish|subscribe|emit)(?:\(|[ \t]{1,4}(?=[:\"'@\[]))"
+            r"(?<!def )(?<!def self\.)\b(?:broadcast|publish|emit)(?:\(|[ \t]{1,4}(?=[:\"'@\[]))"
             r"|(?<!def )(?<!def self\.)\bbroadcast_(?:\w{1,40}_to|to|append|prepend|replace|update|remove|render|refresh|action)(?:_later)?\b"
             r"|\bActiveSupport::Notifications\.instrument\b|(?<!def )\bnotify_observers\b"
             r"|\b(?:Bunny|Kafka|NIO::Selector)\.new\b|\b(?:NATS|MQTT::Client)\.(?:connect|new)\b|\bRdkafka::Config\.new\b"
@@ -594,9 +631,19 @@ DEFINITION: dict[str, Any] = {
             r"(?<![\w.:@$|&])(?<!def )(?:puts|print|printf|putc|pp|p|warn)\b"
             r"(?=\(|[ \t]+(?![=.,;)\]}|&?+*/<>%-]|:[ \t]|(?:if|unless|and|or|then|do|end|rescue|while|until)\b)\S)"
             r"|\$std(?:out|err)\.(?:puts|print|printf|write)\b|\bSTD(?:OUT|ERR)\.(?:puts|print|printf|write)\b"
+            # #12170: appended to the console, `$stderr << text`, and the rest of the console object's writers
+            r"|(?:\$std(?:out|err)|\bSTD(?:OUT|ERR))(?:[ \t]*<<(?![~-])|\.(?:p|pp|putc|syswrite|write_nonblock)\b)"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("),
+        "explicit_casts": re.compile(
+            r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<=[\w)\]\"'?!])(?<!\d)(?<!SecureRandom)(?<!Random)(?<!\bresp)(?<!response)(?<!request)\.bytes\b(?![ \t]*(?:\(|=))|\.each_byte\b"
+            r"|\.force_encoding\b(?=[ \t]*\(|[ \t]+[\w\"'])|\.encode[ \t]{0,8}\(?[ \t]{0,8}(?:"
+            + CHARSET_NAME
+            + r"|(?:::)?Encoding\b)"
+            r"|\.(?:unpack1?|pack)[ \t]{0,8}\(?[ \t]{0,8}[\"'][CcUaA]\*[\"']"
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # BUG FIX: `exit!` ends on `!` (non-word), so a shared trailing \b could never fire: it has its own alternative.
         # #12185: Kernel `exit`, `flunk` and `throw :tag` are counted with no receiver (`Kernel.` / `Process.` also end the
@@ -615,6 +662,11 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(
             r"\bKernel\.sleep\b"
             r"|(?<![\w.@$:])(?<!def[ \t])sleep(?:\(|[ \t]+(?![=:]|do\b)[\w\"'(@$:.\[-])"
+            # #12170: the timed waits: `cond.wait(mutex, 5)`, `thread.join(5)`, `queue.pop(timeout: 3)`, `IO.select(nil, nil, nil, t)`,
+            # and the deferrals of concurrent-ruby and EventMachine. `cond.wait(mutex)` waits without a limit.
+            r"|\.wait[ \t]*\([ \t]*@{0,2}\w+[ \t]*,[ \t]*[^ \t)]|\.(?:wait|join)[ \t]*\([ \t]*\d"
+            r"|\.(?:pop|shift|deq)[ \t]*\([^()\n]{0,60}?\btimeout:|\bIO\.select[ \t]*\((?:[ \t]*nil[ \t]*,){3}"
+            r"|\bConcurrent::(?:ScheduledTask|TimerTask)\.(?:execute|new)\b|\b(?:EventMachine|EM)\.add_(?:periodic_)?timer\b"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9331 (family validity, cause: the rule counts another construct): a bare `\^` matched the anchor of a regex literal
@@ -676,6 +728,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bcan\?[ \t]*(?:\([ \t]*)?:"  # one blank run unless a `(` splits it, linear (#3641)
             r"|\bauthorize[ \t]+[@:][" + ID_CONTINUE + r"]"
             r"|\.valid_password\?\("
+            # #12170: `has_secure_password`'s and BCrypt's checks, devise's sign-in and sign-out, cancancan's `authorize!` / `cannot?`, the Warden
+            # and Rack::Auth middleware, Rails' HTTP auth, and a GRANT / REVOKE statement run from code.
+            r"|\.authenticate[ \t]*\(|(?<![\w.:@$])(?<!def )sign_(?:in|out)(?:\(|[ \t]+[:@a-z])|(?<!def )\bauthorize!|\bcannot\?[ \t]*(?:\([ \t]*)?:"
+            r"|\bload_and_authorize_resource\b(?!:)|\buse[ \t]*\(?[ \t]*(?:Warden::Manager|Rack::Auth::\w{1,20})\b"
+            r"|\bBCrypt::Password\.new\([^()\n]{1,80}\)[ \t]*(?:==|\.is_password\?)|(?<!def )\bhttp_basic_authenticate_with\b"
+            r"|(?<!def )\bauthenticate_(?:or_request_)?with_http_(?:basic|token|digest)\b"
+            r"|\b(?:execute|exec|exec_query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: encode as well as decode. json, yaml, csv, rexml and Marshal are the standard library; Nokogiri is the one library.
         "serialization_parsing": re.compile(
@@ -687,7 +746,9 @@ DEFINITION: dict[str, Any] = {
         # #9331: add the regex LITERAL (`/re/` after `(`, `[`, `,`, `=`, `~` or `when`/`if`/`unless`/`return`, where a `/` can only open a
         # literal, never divide; `%r{}`), `!~`, and the `Regexp.compile` / `Regexp.union` constructors the contract names.
         "regex_execution": re.compile(
-            r"\bRegexp\.(?:new|compile|union)\b|\.(?:match|scan|gsub|sub)\b|[=!]~"
+            # #12170: `gsub` / `sub` / `scan` with a plain string pattern search for that text: no expression is evaluated
+            # (`match` turns a string into one, so it stays).
+            r"\bRegexp\.(?:new|compile|union)\b|\.match\b|\.(?:scan|g?sub)\b(?!!?[ \t]*(?:\([ \t]*)?['\"])|[=!]~"
             r"|(?:[(\[,=~]|\b(?:when|if|unless|return))[ \t]*/(?![ \t=*/])[^/\n]+/[imxounse]*"
             r"|%r(?=[{(\[<|!/])"
         ),
@@ -701,7 +762,13 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `system\s*\(` ends on `(` and `%x\{` both starts and
         # ends on non-word characters (`%` / `{`) -- the shared \b
         # boundaries could never fire for either. Neither ever matched.
-        "ipc_rpc_bridges": re.compile(r"\b(?:Open3|IO\.popen|Net::HTTP|TCPSocket)\b|\bsystem\s*\(|%x\{"),
+        "ipc_rpc_bridges": re.compile(
+            r"\b(?:Open3|IO\.popen|TCPSocket)\b|\bsystem\s*\(|%x\{"
+            # #12170: pipes, the other socket classes and their sends, DRb, a Fiddle foreign function, XML-RPC and a gRPC stub.
+            r"|\bIO\.pipe\b|\b(?:UNIXSocket|UNIXServer|UDPSocket|TCPServer)\.(?:new|open|pair)\b|(?<!::)\bSocket\.(?:new|tcp|unix|pair)\b"
+            r"|\.sendmsg(?:_nonblock)?[ \t(]|\b(?:sock|socket|\w{1,30}_sock(?:et)?)\.send[ \t(]"
+            r"|\bDRb\.start_service\b|\bDRbObject\.new\w{0,10}\b|\bFiddle(?:::Function\.new|\.dlopen)\b|\bXMLRPC::Client\.new\w{0,2}\b|::Stub\.new\b"
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive; host config is file I/O or backtick command
         # text (their owners').

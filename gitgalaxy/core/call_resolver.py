@@ -1143,6 +1143,30 @@ class _Bucket:
         return self._methods
 
 
+def _cpp_tie_order(functions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """`functions` with every set of same-named ones reordered in the slots they hold, for the ties the first one wins.
+
+    A free function comes before a class's member (`fmt::format(x)` is not `formatter<bytes>::format`), and among the
+    free ones, or one class's, the last written comes first; classes keep their listed order. The detector lists a
+    file's functions by weight, so without this a changed `branch` count moved C++ links (#12170).
+    """
+    groups: dict[str, dict[str, list[int]]] = {}  # name -> owner ("" = free) -> slots
+    for i, fn in enumerate(functions):
+        owner = str(fn.get("parent_class_name") or "")
+        groups.setdefault(str(fn.get("name") or ""), {}).setdefault(owner, []).append(i)
+    out = list(functions)
+    for owners in groups.values():
+        by_line = {
+            owner: sorted(slots, key=lambda i: int(functions[i].get("start_line", 0) or 0), reverse=True)
+            for owner, slots in owners.items()
+        }
+        slot_owner = sorted((i, owner) for owner, slots in owners.items() for i in slots)
+        ranked = by_line.get("", []) + [by_line[owner].pop(0) for _, owner in slot_owner if owner]
+        for (slot, _), i in zip(slot_owner, ranked, strict=True):
+            out[slot] = functions[i]
+    return out
+
+
 def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]:
     """(link group, name key) -> every definition of that name, in scan order.
 
@@ -1164,7 +1188,10 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
             start = int(cls.get("start_line", 0) or 0)
             definition = _Definition(path, dir_, parts, stem, name, start, None, "class", pkg=pkg)
             entries.append(((group, _key(entry, lang)), definition))
-        for func in f.get("functions", []) or []:
+        functions = f.get("functions", []) or []
+        if lang == "cpp":
+            functions = _cpp_tie_order(functions)
+        for func in functions:
             if func.get("is_synthetic_slice"):
                 continue
             shape = func.get("def_shape") or None
@@ -1285,7 +1312,7 @@ _CONSTRUCTOR_NAMES: dict[str, tuple[str, ...]] = {
     "swift": ("init",),
     "solidity": ("constructor",),
 }
-_CLASS_NAMED_CONSTRUCTOR_LANGS = frozenset({"java", "csharp", "cpp", "dart", "apex", "objective-c"})
+_CLASS_NAMED_CONSTRUCTOR_LANGS = frozenset({"java", "csharp", "cpp", "dart", "apex", "objective-c", "powershell"})
 
 
 def _constructor_of(
@@ -1786,6 +1813,45 @@ def _swift_self_fields(
         if q and q not in out:
             out[q] = next((held[name] for k in lineage if name in (held := fields.get(k, {}))), "")
     return out
+
+
+# #11127: member names the Swift standard library gives its collections, optionals and results
+_SWIFT_LIBRARY_MEMBERS = frozenset(
+    {
+        *("map", "flatMap", "compactMap", "mapError", "flatMapError", "filter", "reduce", "forEach", "get"),
+        *("first", "last", "append", "insert", "remove", "removeAll", "contains", "joined", "sorted", "split"),
+        *("min", "max", "index", "count", "enumerated", "reversed", "prefix", "suffix"),
+    }
+)
+
+
+def _swift_library_receiver(
+    qualifier: str,
+    callee: str,
+    target: "_Definition",
+    held: str,
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    parents: "_Parents",
+    owners: set[str],
+) -> bool:
+    """#11127: True when `qualifier.callee()` is a library object's call that `target` cannot answer.
+
+    A type no repo class is named after (`Result`, `[Tree]`, `JSONEncoder.`) is answered only by what the repo
+    adds to it, to a type it conforms to, or to another library type (a superclass or protocol the scan cannot
+    see). A receiver with no readable type is refused the standard library's member names only.
+    """
+    held = held or (qualifier if qualifier[:1].isupper() and "." not in qualifier else "")
+    if held == "Self":
+        return False
+    if not held:
+        return callee in _SWIFT_LIBRARY_MEMBERS
+    if _is_class(index, group, held, "swift"):
+        return False
+    if target.owner_key in _lineage(held, group, "swift", parents):
+        return False
+    added = target.owner_key in owners and not _is_class(index, group, str(target.owner_key), "swift")
+    return not added or callee in _SWIFT_LIBRARY_MEMBERS
 
 
 def _field_walk(
@@ -5218,6 +5284,19 @@ def resolve_calls(
                         ]
                         if len(added) == 1:
                             return "unique", added[0], q
+                    if (
+                        d is not None
+                        and _lang == "swift"
+                        and _kind == "call"
+                        and q
+                        and q not in ("self", "super", "Self")
+                        and st not in ("typed", "qualified", "class")
+                        and not (q == "<expr>" and st == "file")  # `.count(min:)`: a leading-dot sibling
+                        and _swift_library_receiver(
+                            q, _callee, d, str(_receiver_types.get(q) or ""), index, _group, parents, swift_owners
+                        )
+                    ):
+                        return "none", None, q
                     return st, d, q
 
                 step, dst, used = _resolve_option(options[0])
@@ -5425,6 +5504,8 @@ def resolve_calls(
                         cls, dst = dst, ctor
                 if kind == "ctor" and (cls is None or dst is None):
                     continue  # not a repository class with a constructor of its own: no unit runs that we know
+                if lang == "powershell" and dst is not None and dst.kind == "class":
+                    continue  # #10710: a class without a constructor runs no unit, and a bare command never names one
                 # #3835: a confident call to one of several overloads -> the overloads
                 # its argument counts pick, each its own row; a count that cannot
                 # choose leaves an ambiguous `overload` row (the first overload kept

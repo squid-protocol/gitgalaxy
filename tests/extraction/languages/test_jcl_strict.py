@@ -44,7 +44,7 @@ _JCL_SIMPLE_CASES = [
     # --- ADVERSARIAL CASES ---
     # branch: anchored properly vs inline data
     ("branch", "//IF1     IF (STEP1.RC=0) THEN", "IF (STEP1.RC=0) THEN"),
-    ("branch", "//        ELSE", "ELSE inside some text"),
+    ("branch", "//        ELSE", "SOMETHING ELSE inside some text"),
     ("branch", "//ELSE1   ELSE", "//ENDIF1  ENDIF"),  # 2822 corollary 2: closing word
     ("branch", "//$IF     IF (RC > 0) THEN", "    IF  "),
     ("branch", "//#IF_A   ELSE", "//* IF"),
@@ -135,7 +135,7 @@ _JCL_SIMPLE_CASES = [
     (
         "cleanup",
         "//TEMP     DD DISP=(,DELETE),UNIT=SYSDA,SPACE=(TRK,1)",
-        "//SYSIN    DD *\n  DELETE HLQ.OLD.CLUSTER CLUSTER",
+        "//SYSUT1   DD DISP=OLD,DSN=HLQ.DELETE.ME",
     ),
     # #2750: globals = the job-scoped declarations (JOBLIB, SET, EXPORT SYMLIST)
     ("globals", "//JOBLIB   DD DSN=DSNC10.SDSNLOAD,DISP=SHR", "//STEPLIB  DD DSN=DSNC10.SDSNLOAD,DISP=SHR"),
@@ -636,7 +636,7 @@ def test_jcl_cleanup_only_the_normal_termination_delete():
         "//SYSUT1   DD DISP=(OLD,KEEP),DSN=HLQ.KEEP",
         "//SYSUT1   DD DISP=OLD,DSN=HLQ.DELETE.ME",  # DELETE in a dataset name
         "//S1       EXEC PGM=IDCAMS,PARM='DELETE'",  # a PARM value
-        "//SYSIN    DD *\n  DELETE HLQ.OLD.CLUSTER CLUSTER\n/*",  # IDCAMS command in SYSIN payload
+        # an IDCAMS DELETE in a payload counts since the 2026-12-29 ruling, by the step's utility (jcl_utility_command filter)
         "//X        DD DISPOSITION=(OLD,DELETE)",
     ):
         assert not cleanup.search(not_teardown), f"counted a non-teardown: {not_teardown!r}"
@@ -816,7 +816,8 @@ def test_jcl_new_rules_count_through_the_real_pipeline():
     )["equations"]
 
     assert equations.get("api", 0) == 1, "the PROC statement, not the EXEC that calls it"
-    assert equations.get("cleanup", 0) == 1, "the (MOD,DELETE,DELETE), not the (NEW,CATLG,DELETE)"
+    # owner ruling 2026-12-29 (#12170, over #3002): the TSO DELETE under IKJEFT01's SYSTSIN counts too
+    assert equations.get("cleanup", 0) == 2, "the (MOD,DELETE,DELETE) and the TSO DELETE, not the (NEW,CATLG,DELETE)"
     assert equations.get("globals", 0) == 3, "JOBLIB + two SETs; not the concatenation, STEPLIB or the SYSIN SET"
     assert equations.get("high_risk_execution", 0) == 1, "IKJEFT01 only; IEFBR14 is a step"
 

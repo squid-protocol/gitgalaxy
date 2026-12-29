@@ -454,7 +454,6 @@
       "cobol/CICS-Cobol/CBL0307v01ClausuleComp-3.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0401v01ClausuleCopy.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0501v01DeclaracioCondicionIF.cbl": "None Detected",
-      "cobol/CICS-Cobol/CBL0504v01CondicionClass.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0507v01CondicionCombined.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0601v01InOutLineLoop.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0602v01PerformUntil.cbl": "None Detected",
@@ -463,7 +462,6 @@
       "cobol/CICS-Cobol/CBL0605v01GotoStatement.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0701v01StatementInspect.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0702v01InspectReplacing.cbl": "None Detected",
-      "cobol/CICS-Cobol/CBL0703v01StatementString.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0704v01StatementNotString.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0801v01TableOneDimention.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0802v01TableTwoDimention.cbl": "None Detected",
@@ -556,7 +554,6 @@
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET_IDMS.cbl": "None Detected",
       "cobol/che-che4z_lsp_project_fixtures/TEST.CBL": "None Detected",
       "cobol/che-che4z_lsp_project_fixtures/TEST1.CBL": "None Detected",
-      "cobol/che-che4z_lsp_project_fixtures/TEST14.CBL": "None Detected",
       "cobol/che-che4z_lsp_project_fixtures/TEST15.CBL": "None Detected",
       "cobol/che-che4z_lsp_project_fixtures/TEST16.CBL": "None Detected",
       "cobol/che-che4z_lsp_project_fixtures/TEST2.CBL": "None Detected",
@@ -626,7 +623,6 @@
       "cobol/che-che4z_nist_ccvs85/OBIC14.2.cbl": "None Detected",
       "cobol/che-che4z_nist_ccvs85/PDC0001.cbl": "None Detected",
       "cobol/che-che4z_nist_ccvs85/RL3014.2.cbl": "None Detected",
-      "cobol/che-che4z_nist_ccvs85/RL4014.2.cbl": "None Detected",
       "cobol/che-che4z_nist_ccvs85/SG3034.2.cbl": "None Detected",
       "cobol/che-che4z_nist_ccvs85/SG4014.2.cbl": "None Detected",
       "cobol/che-che4z_nist_ccvs85/SM1064.2.cbl": "None Detected",
@@ -985,7 +981,6 @@
       "dockerfile/moby/builder/dockerfile/utils_test.go": "None Detected"
     },
     "dockerfile/moby/builder/remotecontext": {
-      "dockerfile/moby/builder/remotecontext/git.go": "None Detected",
       "dockerfile/moby/builder/remotecontext/mimetype.go": "None Detected",
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": "None Detected",
       "dockerfile/moby/builder/remotecontext/remote_test.go": "None Detected",
@@ -1001,7 +996,6 @@
     },
     "dockerfile/moby/test_targets": {
       "dockerfile/moby/test_targets/daemon.Dockerfile": "None Detected",
-      "dockerfile/moby/test_targets/generate-files.Dockerfile": "None Detected",
       "dockerfile/moby/test_targets/syscall.Dockerfile": "None Detected",
       "dockerfile/moby/test_targets/windows.Dockerfile": "None Detected"
     },
@@ -1037,7 +1031,6 @@
       "elixir/phoenix_framework/channel_server.ex": "None Detected",
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": "None Detected",
       "elixir/phoenix_framework/code_reloader_proxy.ex": "None Detected",
-      "elixir/phoenix_framework/code_reloader_server.ex": "None Detected",
       "elixir/phoenix_framework/controller_pipeline.ex": "None Detected",
       "elixir/phoenix_framework/debug.ex": "None Detected",
       "elixir/phoenix_framework/digester.ex": "None Detected",
@@ -1059,7 +1052,6 @@
       "erlang/cowboy_http_server/cowboy.erl": "None Detected",
       "erlang/cowboy_http_server/cowboy_app.erl": "None Detected",
       "erlang/cowboy_http_server/cowboy_children.erl": "None Detected",
-      "erlang/cowboy_http_server/cowboy_clear.erl": "None Detected",
       "erlang/cowboy_http_server/cowboy_compress_h.erl": "None Detected",
       "erlang/cowboy_http_server/cowboy_constraints.erl": "None Detected",
       "erlang/cowboy_http_server/cowboy_decompress_h.erl": "None Detected",
@@ -1068,11 +1060,9 @@
       "erlang/cowboy_http_server/cowboy_loop.erl": "None Detected",
       "erlang/cowboy_http_server/cowboy_metrics_h.erl": "None Detected",
       "erlang/cowboy_http_server/cowboy_middleware.erl": "None Detected",
-      "erlang/cowboy_http_server/cowboy_req.erl": "None Detected",
       "erlang/cowboy_http_server/cowboy_router.erl": "None Detected"
     },
     "erlang/ranch_socket_pool": {
-      "erlang/ranch_socket_pool/ranch_acceptor.erl": "None Detected",
       "erlang/ranch_socket_pool/ranch_app.erl": "None Detected",
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "None Detected",
       "erlang/ranch_socket_pool/ranch_crc32c.erl": "None Detected",
@@ -1129,10 +1119,8 @@
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "None Detected",
       "fsharp/giraffe_web/Json.fs": "None Detected",
       "fsharp/giraffe_web/Middleware.fs": "None Detected",
-      "fsharp/giraffe_web/ModelParser.fs": "None Detected",
       "fsharp/giraffe_web/ModelValidation.fs": "None Detected",
       "fsharp/giraffe_web/RequestLimitation.fs": "None Detected",
-      "fsharp/giraffe_web/ShortGuid.fs": "None Detected",
       "fsharp/giraffe_web/Streaming.fs": "None Detected",
       "fsharp/giraffe_web/Xml.fs": "None Detected"
     },
@@ -1273,6 +1261,7 @@
       "groovy/gradle_sample_task_classes/organizingGradleProjects_customGradleDistribution_groovy_buildSrc_src_main_groovy_org_gradle_distribution_DownloadGradle.groovy": "None Detected",
       "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionCustomTestSourceSet_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": "None Detected",
       "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionQuickstart_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": "None Detected",
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": "None Detected",
       "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_MyCacheableTask.groovy": "None Detected"
     },
     "groovy/jenkins_view_groovy": {
@@ -1353,9 +1342,7 @@
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": "None Detected",
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": "None Detected",
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": "None Detected",
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": "None Detected",
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": "None Detected",
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": "None Detected",
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": "None Detected",
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": "None Detected",
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": "None Detected",
@@ -1483,7 +1470,6 @@
     "haskell/xmonad_core": {
       "haskell/xmonad_core/Main.hs": "None Detected",
       "haskell/xmonad_core/src_XMonad.hs": "None Detected",
-      "haskell/xmonad_core/src_XMonad_Core.hs": "None Detected",
       "haskell/xmonad_core/tests_Instances.hs": "None Detected",
       "haskell/xmonad_core/tests_Properties_Delete.hs": "None Detected",
       "haskell/xmonad_core/tests_Properties_Floating.hs": "None Detected",
@@ -1794,7 +1780,6 @@
     },
     "jcl/cics-genapp": {
       "jcl/cics-genapp/README.md": "None Detected",
-      "jcl/cics-genapp/adef121.jcl": "None Detected",
       "jcl/cics-genapp/asmmap.jcl": "None Detected",
       "jcl/cics-genapp/cdef121.jcl": "None Detected",
       "jcl/cics-genapp/cdef122.jcl": "None Detected",
@@ -1876,12 +1861,9 @@
       "jcl/zopeneditor-sample/ASMALLOC.jcl": "None Detected",
       "jcl/zopeneditor-sample/COMPROC.jcl": "None Detected",
       "jcl/zopeneditor-sample/COMPSET.jcl": "None Detected",
-      "jcl/zopeneditor-sample/INCLUDE.jcl": "None Detected",
       "jcl/zopeneditor-sample/PLIALLOC.jcl": "None Detected",
       "jcl/zopeneditor-sample/REXALLOC.jcl": "None Detected",
-      "jcl/zopeneditor-sample/RUN.jcl": "None Detected",
-      "jcl/zopeneditor-sample/RUNASAM1.jcl": "None Detected",
-      "jcl/zopeneditor-sample/RUNPSAM1.jcl": "None Detected"
+      "jcl/zopeneditor-sample/RUN.jcl": "None Detected"
     },
     "json": {
       "json/SOURCES.md": "None Detected"
@@ -1988,7 +1970,6 @@
       "livecode/livecode/dynamic-call.lcb": "None Detected",
       "livecode/livecode/edition_utilities.livecodescript": "None Detected",
       "livecode/livecode/encoding.lcb": "None Detected",
-      "livecode/livecode/engine.livecodescript": "None Detected",
       "livecode/livecode/file.lcb": "None Detected",
       "livecode/livecode/foreign-binding.lcb": "None Detected",
       "livecode/livecode/foreign.lcb": "None Detected",
@@ -2003,7 +1984,6 @@
       "livecode/livecode/list.lcb": "None Detected",
       "livecode/livecode/literal-evaluation.livecodescript": "None Detected",
       "livecode/livecode/logic.lcb": "None Detected",
-      "livecode/livecode/map.lcb": "None Detected",
       "livecode/livecode/math-foundation.lcb": "None Detected",
       "livecode/livecode/math.lcb": "None Detected",
       "livecode/livecode/printing.livecodescript": "None Detected",
@@ -2386,7 +2366,6 @@
       "powershell/runtime/LICENSE.TXT": "None Detected",
       "powershell/runtime/PSScriptAnalyzerSettings.psd1": "None Detected",
       "powershell/runtime/aspnetcore-sync-checkdiff.ps1": "None Detected",
-      "powershell/runtime/generate-wasi-http-bindings.ps1": "None Detected",
       "powershell/runtime/generate-wasi-poll-bindings.ps1": "None Detected",
       "powershell/runtime/run-benchmark.ps1": "None Detected",
       "powershell/runtime/update-machine-certs.ps1": "None Detected"
@@ -2863,13 +2842,11 @@
       "shell/ansible/ansible-test-coverage__runme.sh": "None Detected",
       "shell/ansible/ansible-test-debugging-env__runme.sh": "None Detected",
       "shell/ansible/hello__runme.sh": "None Detected",
-      "shell/ansible/module_common_regex_regression.sh": "None Detected",
       "shell/ansible/runme.sh": "None Detected",
       "shell/ansible/test__runme.sh": "None Detected",
       "shell/ansible/windows.sh": "None Detected"
     },
     "shell/brew": {
-      "shell/brew/Dockerfile": "None Detected",
       "shell/brew/LICENSE.txt": "None Detected",
       "shell/brew/formula_installer.rb": "None Detected",
       "shell/brew/sandbox.rb": "None Detected"
@@ -2879,7 +2856,6 @@
       "shell/curl/cmakelint.sh": "None Detected",
       "shell/curl/codespell.sh": "None Detected",
       "shell/curl/coverage.sh": "None Detected",
-      "shell/curl/distfiles.sh": "None Detected",
       "shell/curl/gnv_curl_configure.sh": "None Detected",
       "shell/curl/make-docs.sh": "None Detected",
       "shell/curl/make_gnv_curl_install.sh": "None Detected",
@@ -2904,7 +2880,6 @@
       "shell/freebsd-src/mkdir_test.sh": "None Detected",
       "shell/freebsd-src/mkerrno.sh": "None Detected",
       "shell/freebsd-src/mv_test.sh": "None Detected",
-      "shell/freebsd-src/pkg-install.sh": "None Detected",
       "shell/freebsd-src/pwd_test.sh": "None Detected",
       "shell/freebsd-src/rm_test.sh": "None Detected",
       "shell/freebsd-src/rmdir_test.sh": "None Detected",
@@ -2930,8 +2905,7 @@
       "shell/illumos-gate/dfshares.sh": "None Detected",
       "shell/illumos-gate/dmesg.sh": "None Detected",
       "shell/illumos-gate/ikecert.sh": "None Detected",
-      "shell/illumos-gate/mkerror.sh": "None Detected",
-      "shell/illumos-gate/newvers.sh": "None Detected"
+      "shell/illumos-gate/mkerror.sh": "None Detected"
     },
     "shell/kubernetes": {
       "shell/kubernetes/build-image.sh": "None Detected",
@@ -2948,7 +2922,6 @@
     },
     "shell/linux": {
       "shell/linux/COPYING": "None Detected",
-      "shell/linux/check-fpatchable-function-entry.sh": "None Detected",
       "shell/linux/gen_compat_vdso_offsets.sh": "None Detected",
       "shell/linux/gen_vdso32_offsets.sh": "None Detected",
       "shell/linux/gen_vdso_offsets.sh": "None Detected",
@@ -3009,6 +2982,7 @@
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "None Detected",
+      "solidity/openzeppelin/Proxy.sol": "None Detected",
       "solidity/openzeppelin/ReentrancyGuard.sol": "None Detected",
       "solidity/openzeppelin/StorageSlot.sol": "None Detected"
     },
@@ -3024,7 +2998,8 @@
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": "None Detected",
       "solidity/solady_utils/src_Milady.sol": "None Detected",
-      "solidity/solady_utils/src_utils_SafeCastLib.sol": "None Detected"
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "None Detected",
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "None Detected"
     },
     "sql": {
       "sql/SOURCES.md": "None Detected"
@@ -3092,7 +3067,6 @@
       "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": "None Detected",
       "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": "None Detected",
       "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql": "None Detected",
-      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": "None Detected",
       "sqlite/mediawiki_sqlite_tables/tables-generated.sql": "None Detected"
     },
     "sqlite/prisma_sqlite_migrations": {
@@ -3397,8 +3371,7 @@
     },
     "yaml/serenity_composite_actions": {
       "yaml/serenity_composite_actions/cache-restore_action.yml": "None Detected",
-      "yaml/serenity_composite_actions/cache-save_action.yml": "None Detected",
-      "yaml/serenity_composite_actions/setup_action.yml": "None Detected"
+      "yaml/serenity_composite_actions/cache-save_action.yml": "None Detected"
     },
     "yaml/sqlmap_openapi": {
       "yaml/sqlmap_openapi/sqlmapapi.yaml": "None Detected"

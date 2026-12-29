@@ -6,6 +6,10 @@ Child issue #12204 (epic #12170). Contract status `declared`; doc `docs/resource
 
 > A site that acquires, releases or wraps a mutual-exclusion or atomic-ordering primitive so that threaded code does not race -- a lock or unlock call, a mutex, semaphore or synchronized region, an atomic operation -- in its own invocation form
 
+Owner rulings:
+
+- 2026-12-29 (#12170): EXEC CICS ENQ and DEQ are sites of this family alone, not of concurrency.
+
 Group taxonomy: not yet fixed (V1).
 
 ## Rounds

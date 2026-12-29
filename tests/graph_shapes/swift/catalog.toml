@@ -777,3 +777,64 @@ expect = ["Sources/List.swift:setup -> Sources/Toast.swift:toast"]
 "Sources/List.swift" = "class List: UITableViewController {\n    func setup() { toast() }\n}\n"
 "Sources/Toast.swift" = "extension UIViewController {\n    func toast() {}\n}\n"
 "Sources/Engine.swift" = "class Engine {\n    func toast() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-062"
+kind = "call"
+title = "a `Result`'s `.map` does not reach a repo method of that name"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Use.swift:run -> Sources/Text.swift:shout"]
+[case.files]
+"Sources/Response.swift" = "struct DownloadResponse {\n    func map() -> Int { return 1 }\n    func mapError() -> Int { return 2 }\n}\n"
+"Sources/Text.swift" = "extension String {\n    func shout() {}\n}\n"
+"Sources/Use.swift" = "func run(result: Result<Int, Error>, label: String) {\n    _ = result.map { $0 }\n    _ = result.mapError { $0 }\n    label.shout()\n}\n"
+
+[[case]]
+id = "CALL-SW-063"
+kind = "call"
+title = "a standard-library object's method does not reach the one repo class that writes the name"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Use.swift:run -> Sources/Request.swift:cancel"]
+[case.files]
+"Sources/Request.swift" = "class Request {\n    func cancel() {}\n    func resume() {}\n}\n"
+"Sources/Use.swift" = "func run(task: URLSessionTask, request: Request) {\n    task.resume()\n    task.cancel()\n    request.cancel()\n}\n"
+
+[[case]]
+id = "CALL-SW-064"
+kind = "call"
+title = "a collection or untyped receiver is not answered by a namesake of a standard-library member"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Use.swift:run -> Sources/Set.swift:record"]
+[case.files]
+"Sources/Set.swift" = "struct ArgumentSet {\n    func append(_ x: Int) {}\n    func first() {}\n    func record() {}\n}\n"
+"Sources/Use.swift" = "func run(names: [String], log: Journal) {\n    var seen = [Int]()\n    seen.append(1)\n    names.first()\n    log.entries.append(2)\n    log.entries.record()\n}\n"
+
+[[case]]
+id = "CALL-SW-065"
+kind = "call"
+title = "a copy of `self` and a generic parameter keep their repo method"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Origin.swift:inserting -> Sources/Origin.swift:insert", "Sources/Pump.swift:drain -> Sources/Sink.swift:push"]
+[case.files]
+"Sources/Origin.swift" = "struct InputOrigin {\n    mutating func insert(_ x: Int) {}\n    func inserting(_ x: Int) -> Self {\n        var result = self\n        result.insert(x)\n        return result\n    }\n}\n"
+"Sources/Pump.swift" = "final class Pump<Store: Sink> {\n    var store: Store\n    func drain() { store.push() }\n}\n"
+"Sources/Sink.swift" = "protocol Sink {}\nextension Sink {\n    func push() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-066"
+kind = "call"
+title = "a leading-dot call of a sibling that shares a standard-library member's name keeps its edge"
+shape = "call:implicit-member+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Count.swift:bounded -> Sources/Count.swift:count"]
+[case.files]
+"Sources/Count.swift" = "extension Validator {\n    static func bounded(_ upper: Int) -> Validator {\n        .count(min: upper)\n    }\n    static func count(min: Int) -> Validator {\n        fatalError()\n    }\n}\n"

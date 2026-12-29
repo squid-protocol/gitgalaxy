@@ -2420,7 +2420,7 @@
       "javascript/threejs/BufferGeometry.js": 4,
       "javascript/threejs/Editor.js": 0,
       "javascript/threejs/GLTFLoader.js": 0,
-      "javascript/threejs/Matrix4.js": 1,
+      "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 0,
       "javascript/threejs/WebGLRenderer.js": 0
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,

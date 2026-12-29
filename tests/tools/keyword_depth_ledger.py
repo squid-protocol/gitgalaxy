@@ -25,7 +25,7 @@ The levels (never "proven"; report the count at each):
 
 A cell's *reached* level is the highest rung with evidence; its *unbroken* level is the highest rung with every lower
 rung evidenced. They differ when a rung was skipped, which the pages mark with `~` (round 1 and 2 cells have V3 and V4
-but no V1 or V2). `predictions.json` holds predicted ratings for cells nobody has scored: a triage order, not yet counted as evidence,
+but no V1 or V2). `predictions.json` holds predicted ratings for cells nobody has scored: an estimate made to rank work (SOP-007),
 and they never change a level. Plan: `docs/keyword_depth/plan.md`; method: `docs/agents/keyword-depth-method.md`.
 """
 
@@ -81,6 +81,17 @@ def band(chance: float, predictions: dict[str, Any]) -> str:
     if chance >= predictions["bands"]["likely_bad_min"]:
         return "likely bad"
     return "likely good" if chance <= predictions["bands"]["likely_good_max"] else "unsure"
+
+
+def shown_ratings(predictions: dict[str, Any]) -> dict[str, dict[str, tuple[str, float]]]:
+    """{language: {family: (rating, chance)}} for the charts (SOP-007): no "unsure" cell, and none that has been scored since."""
+    shown: dict[str, dict[str, tuple[str, float]]] = {}
+    for family, langs in predictions["cells"].items():
+        for lang, chance in langs.items():
+            rating = band(chance, predictions)
+            if rating != "unsure" and f"{family}/{lang}" not in predictions["outcomes"]:
+                shown.setdefault(lang, {})[family] = (rating, chance)
+    return shown
 
 
 def prediction_tally(predictions: dict[str, Any]) -> dict[str, dict[str, int]]:
@@ -424,10 +435,10 @@ def render_predictions(predictions: dict[str, Any]) -> list[str]:
         family: collections.Counter(band(chance, predictions) for chance in langs.values())
         for family, langs in predictions["cells"].items()
     }
-    out = ["", "## Predicted ratings (a triage order, not yet counted as evidence)\n",
+    out = ["", "## Predicted ratings (SOP-007: made to rank work)\n",
            (f"Made {predictions['date']} for cells with no blind score, and frozen: a rating is never re-fitted to match a result. "
             f"Bad means {predictions['bad_means']}. Back-test: {predictions['backtest']}. "
-            "These ratings do not change a cell's level. List them with `keyword_depth.py ledger predictions`.\n"),
+            "These ratings do not change a cell's level. Caveats: `docs/agents/predicted-rating-protocol.md`. List them with `keyword_depth.py ledger predictions`.\n"),
            "| rating | cells | scored since | of those, bad |", "|---|---:|---:|---:|"]  # fmt: skip
     for name, row in prediction_tally(predictions).items():
         out.append(f"| {name} | {row['cells']} | {row['scored']} | {row['bad']} |")

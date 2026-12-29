@@ -540,7 +540,7 @@
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
       "c/doom/README.TXT": 0,
-      "c/doom/d_main.c": 0,
+      "c/doom/d_main.c": 7,
       "c/doom/doomdef.h": 0,
       "c/doom/i_system.c": 0,
       "c/doom/m_fixed.c": 0,
@@ -2399,7 +2399,7 @@
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
-      "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
+      "javascript/node_tls_security_tests/test-fs-lchown.js": 1,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 0,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
       "javascript/node_tls_security_tests/test-tls-psk-server.js": 0,
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
@@ -4042,7 +4041,7 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 2
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 5
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 0,

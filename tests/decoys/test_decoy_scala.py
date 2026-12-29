@@ -130,7 +130,7 @@ def test_scala_numeric_conversion_branches(fn: str):
     assert _hits("explicit_casts", f"val v = raw.{fn}\n") >= 1
     assert _hits("explicit_casts", f"val v = raw.my_{fn}\n") == 0  # identifier prefix after the dot
     assert _hits("explicit_casts", f"val v = raw{fn}\n") == 0  # no dot: a plain identifier
-    assert _hits("explicit_casts", f"val v = raw.{fn}Option\n") == 0  # longer member name
+    assert _hits("explicit_casts", f"val v = raw.{fn}Option\n") == 1  # a parse, once (ruling 2026-12-27, #12170)
     assert _hits("explicit_casts", f"val v = raw.{fn}_x\n") == 0
 
 
@@ -148,16 +148,28 @@ def test_scala_as_instance_of_branch():
     "negative_src",
     [
         "val ok = value.isInstanceOf[String]\n",  # a type test is not a conversion
-        "val s = value.toString\n",
-        "val s = value.toString()\n",
-        "val xs = value.toList\n",
-        "val m = pairs.toSeq.toMap\n",
-        "val n = raw.toIntOption\n",
-        "val n = Integer.parseInt(raw)\n",  # a library parse call, not the cast form
         "val n: Int = 3\n",  # a type ascription
+        'val s = f"$total%.2f"\n',  # formatting is no cast (ruling 2026-12-28)
+        "val n = values.size\n",
         "val r = value match { case i: Int => i; case _ => 0 }\n",  # a typed pattern is a match, not a cast
-        "val big = BigInt(5)\n",
     ],
 )
 def test_scala_cross_family_negative_controls(negative_src: str):
     assert _hits("explicit_casts", negative_src) == 0
+
+
+# Rulings 2026-12-27 and 2026-12-28 (#12170): a conversion call is an explicit cast, whatever it converts to.
+@pytest.mark.parametrize(
+    ("src", "sites"),
+    [
+        ("val s = value.toString\n", 1),
+        ("val s = value.toString()\n", 1),
+        ("val xs = value.toList\n", 1),
+        ("val m = pairs.toSeq.toMap\n", 2),
+        ("val n = raw.toIntOption\n", 1),
+        ("val n = Integer.parseInt(raw)\n", 1),
+        ("val big = BigInt(5)\n", 1),
+    ],
+)
+def test_scala_conversion_calls_are_casts(src: str, sites: int):
+    assert _hits("explicit_casts", src) == sites

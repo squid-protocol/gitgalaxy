@@ -13,6 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._tree_and_bytes import SETID_CALL
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -126,7 +127,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards). Error handling, payload capturing (|val|), and debug assertions.
-        "safety": re.compile(r"\b(try|catch|orelse|errdefer|std\.debug\.assert)\b|\|[ \t]*[a-zA-Z_]\w*[ \t]*\|"),
+        "safety": re.compile(
+            r"\b(try|catch|orelse|errdefer|std\.debug\.assert)\b|\|[ \t]*[a-zA-Z_]\w*[ \t]*\|"
+            # #12170: checked arithmetic, and the checks switched on
+            r"|@(?:add|sub|mul|shl)WithOverflow\b|\bstd\.math\.(?:add|sub|mul|cast)[ \t]*\(|@setRuntimeSafety\([ \t]*true\b"
+        ),
         # 7. safety_bypasses (Unsafe Constructs: undefined, unreachable, raw pointer casts)
         # BUG FIX: the 6 `@`-prefixed builtins (Zig's cast/truncate
         # operations are all `@builtin` forms) start with a non-word
@@ -136,16 +141,29 @@ DEFINITION: dict[str, Any] = {
         "safety_bypasses": re.compile(
             r"\b(?:undefined|unreachable)\b"
             r"|@ptrCast|@intCast|@alignCast|@bitCast|@truncate|@enumFromInt"
+            # #12170: a forced unwrap, `const` cast away, a pointer made of a number, the checks switched off, an error swallowed
+            r"|\.\?|@constCast\b|@volatileCast\b|@ptrFromInt\b|@setRuntimeSafety\([ \t]*false\b|\bcatch[ \t]*(?:\|_\|[ \t]*)?\{[ \t]*\}"
         ),
         # 8. danger: High-Risk Execution. Forceful panics and process terminations.
         # BUG FIX: `@panic` is `@`-prefixed -- same leading-\b bug.
         # #2878 contract C2: `.panic` enum tags, `panic,` fields and the `pub fn panic(` handler
         # definition are not sites; the call and the builtin are.
         "high_risk_execution": re.compile(
-            r"@panic\b|\bstd\.(?:process\.(?:exit|abort)|debug\.panic|os\.abort)\b|(?<!fn )(?<![.\w\"])panic\s*\("
+            r"@panic\b|\bstd\.(?:process\.(?:exit|abort)|debug\.panic|os\.abort|posix\.(?:abort|exit))[ \t]*\(|(?<!fn )(?<![.\w\"])panic\s*\("
+            # #12170: a program run or replaced, a process killed, native code loaded, a raw syscall, memory made executable (c's arms)
+            r"|\bstd\.process\.(?:Child\.(?:run|init|exec)|execv|execve)[ \t]*\(|\bstd\.(?:posix|os\.linux|c)\.(?:kill|fork|execve\w{0,3}|ptrace)[ \t]*\("
+            r"|\b(?:std\.)?DynLib\.open(?:Z)?[ \t]*\(|\bstd\.os\.linux\.syscall\d[ \t]*\(|\.(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?\bPROT\.EXEC\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<=\w)\.deleteTree(?:MinStackSize|Absolute)?[ \t]*\(|" + SETID_CALL
         ),
         # 9. io: I/O & Network Boundaries. Standard library IO, Network, and Filesystem interactions.
-        "io": re.compile(r"\b(std\.fs|std\.net|std\.io(?!\.getStdOut)|std\.ChildProcess|std\.posix|std\.os)\b"),
+        "io": re.compile(
+            r"\b(std\.fs(?!\.path\b)|std\.net|std\.io(?!\.getStd(?:Out|Err))|std\.ChildProcess|std\.posix|std\.os)\b"
+            # #12170: a file, stream or socket read or written, an HTTP request sent. The console's writer is debug_prints'.
+            r"|(?<!getStdOut\(\))(?<!getStdErr\(\))(?<!stdout\(\))(?<!stderr\(\))(?<!writer\(\))(?<![wW]riter)(?<!\bw)"
+            r"\.(?:readAll|readToEndAlloc|readFileAlloc|preadAll|pwriteAll|writeAll|writeFile|openFile|createFile|openDir|copyFile)[ \t]*\("
+            r"|\b\w{0,20}[cC]lient\.(?:fetch|open|request)[ \t]*\("
+        ),
         # 10. api (Public / Exported Surface). Exposed boundaries via 'pub' and 'export' (C ABI).
         "api": re.compile(r"\b(pub|export)\b"),
         # 11. flux: State Mutation. State mutation (var) and pointer dereference assignments (.* =).
@@ -171,7 +189,11 @@ DEFINITION: dict[str, Any] = {
             r"(?:\.[A-Za-z_]\w*|\.@\"[^\"\n]{1,60}\"|\.[*?]|\[(?:[^\[\]\n]|\[[^\[\]\n]{0,60}\]){0,80}\]"
             r"|\((?:[^()\n]|\([^()\n]{0,60}\)){0,80}\)(?=[.\[]))*"
             r"(?:[ \t]*,[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\.\*|\[[^\]\n]{0,80}\])*){0,8}"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>|\+%|-%|\*%|\+\||-\||\*\|)?=(?![=>])(?(prong)|(?![^\n(]{0,300},[ \t]*(?![^\n])))",
+            r"[ \t]*(?:[-+*/%&|^]|<<|>>|\+%|-%|\*%|\+\||-\||\*\|)?=(?![=>])(?(prong)|(?![^\n(]{0,300},[ \t]*(?![^\n])))"
+            # #12170: a container's mutator, a block of memory or a caller's buffer written in place, an atomic written
+            r"|\.(?:append(?:Slice|NTimes|AssumeCapacity|SliceAssumeCapacity)?|prepend|insert|insertSlice|put|putNoClobber|putAssumeCapacity|remove|fetchRemove"
+            r"|swapRemove|orderedRemove|pop|popOrNull|clearRetainingCapacity|clearAndFree|shrinkRetainingCapacity|fetchAdd|fetchSub)[ \t]*\("
+            r"|@(?:memcpy|memset|memmove|atomicStore|atomicRmw)\b|\bstd\.mem\.(?:sort|sortUnstable|swap|reverse|rotate|copyForwards|copyBackwards)[ \t]*\(|\bstd\.fmt\.bufPrintZ?[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code.
@@ -189,18 +211,23 @@ DEFINITION: dict[str, Any] = {
         # matched at all. Pulled out with no trailing `\b`
         # (self-delimiting on the closing quote).
         "test": re.compile(
-            r'test\s+"[^"]*"|\b(?:test\s+[a-zA-Z_]\w*|std\.testing\.expect|std\.testing\.expectEqual)\b'
+            # #12170: an unnamed test block, and the framework named (contract), whatever its member
+            r'test\s+"[^"]*"|\b(?:test\s+[a-zA-Z_]\w*|std\.testing)\b|^[ \t]*test[ \t]*\{|@import\("std"\)\.testing\b',
+            re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. Suspend/resume and thread primitives.
         # BUG FIX: `@atomicLoad`/`@atomicStore`/`@atomicRmw` are
         # `@`-prefixed builtins -- same leading-\b bug.
         "concurrency": re.compile(
-            r"\b(?:std\.Thread|std\.Thread\.Mutex|std\.Thread\.RwLock|std\.atomic|suspend|resume|await)\b"
+            # #12170: the call, not the type (`const Thread = std.Thread;`, `m: std.Thread.Mutex`); a sleep is thread_sleeps'
+            r"\b(?:std\.)?Thread\.(?:spawn|yield|Futex\.\w{1,20})[ \t]*\(|\b(?:std\.atomic|suspend|resume|await)\b"
+            r"|\.(?:spawnWg|spawnManager|waitAndWork)[ \t]*\(|[pP]ool\.spawn[ \t]*\(|(?:\bt|\bthr|[tT]hread|[wW]orker)\.(?:join|detach)[ \t]*\([ \t]*\)"
+            r"|(?:\bwg|[wW]ait_?[gG]roup)\.wait[ \t]*\([ \t]*\)"
             r"|@atomicLoad|@atomicStore|@atomicRmw"
         ),
         # 16. ui_framework: UI / View Components. (Zig lacks native UI; targets common bindings like Mach/zgui).
-        "ui_framework": re.compile(r"\b(mach\.|zgui\.|zopengl\.|capy\.|vaxis\.|raylib\.)\b"),
+        "ui_framework": re.compile(r"\b(mach\.|zgui\.|zopengl\.|capy\.|vaxis\.|raylib\.|dvui\.)\b"),
         # 17. closures: Closures / Anonymous Functions. (Zig lacks traditional anonymous closures).
         "closures": None,
         # 18. globals: Global / Shared State. Top-level file-scoped state.
@@ -219,12 +246,19 @@ DEFINITION: dict[str, Any] = {
         # 22. scientific: Numerical / Compute Libraries. Math intrinsics and SIMD @Vector support.
         # BUG FIX: `@Vector`/`@sqrt`/`@sin`/`@cos`/`@splat`/`@reduce`
         # are `@`-prefixed builtins -- same leading-\b bug.
-        "scientific": re.compile(r"\b(?:std\.math|f16|f32|f64|f80|f128)\b|@Vector|@sqrt|@sin|@cos|@splat|@reduce"),
+        # #12170 (rulings 2026-12-28): a primitive type name (`f64`) and the utilities (`min`, `max`, `floor` ..) are no sites
+        "scientific": re.compile(
+            r"\bstd\.math\b(?!\.(?:abs|absCast|round|min|max|floor|ceil|trunc|clamp|cast|add|sub|mul)\b)"
+            r"|@Vector|@sqrt|@sin|@cos|@splat|@reduce|@tan\b|@exp2?\b|@log(?:2|10)?\b|@mulAdd\b"
+            r"|@import\(\"std\"\)\.math\b|\bstd\.(?:Random|rand)\b|\b(?:zmath|zlm|zalgebra)\.\w"
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Comptime metaprogramming and reflection.
         # BUG FIX: `@Type`/`@typeInfo`/`@compileLog`/`@hasDecl`/
         # `@hasField` are `@`-prefixed builtins -- same leading-\b bug.
         "reflection_metaprogramming": re.compile(
             r"\b(?:comptime[ \t]*\{|inline\s+for|inline\s+while)\b|@Type|@typeInfo|@compileLog|@hasDecl|@hasField"
+            # #12170: a member reached by name, a type's name, std.meta's listings
+            r"|@field\b|@typeName\b|@FieldType\b|\bstd\.meta\.(?:fields|declarations|fieldNames|fieldInfo|declarationInfo|hasFn|hasMethod|FieldEnum|DeclEnum)[ \t]*\("
         ),
         # 24. import: Dependency Inclusions. Module and C-header bridges.
         # BUG FIX: all 3 are `@`-prefixed builtins -- same leading-\b
@@ -275,37 +309,67 @@ DEFINITION: dict[str, Any] = {
         ),
         # 36. memory_alloc: Manual Memory Management. Allocators bypassing the GC.
         "memory_alloc": re.compile(
-            r"\b(std\.mem\.Allocator|allocator\.alloc|allocator\.free|allocator\.create|ArenaAllocator|c_allocator|page_allocator)\b"
+            # #12170: `allocator.free` is cleanup's (ruling 2026-12-26)
+            r"\b(std\.mem\.Allocator|allocator\.alloc|allocator\.create|ArenaAllocator|c_allocator|page_allocator)\b"
+            r"|\b\w{0,30}(?:[aA]lloc(?:ator)?|gpa|arena)\.(?:alloc|create|allocSentinel|alignedAlloc|allocWithOptions|realloc|reallocAdvanced|resize|remap|dupeZ?)[ \t]*\("
+            r"|\.(?:initCapacity|ensureTotalCapacity|ensureTotalCapacityPrecise|ensureUnusedCapacity)[ \t]*\(|\bstd\.c\.(?:malloc|calloc|realloc)[ \t]*\("
         ),
         # 37. inline_asm: Bare Metal.
         "inline_asm": re.compile(r"\basm\b(?:\s+volatile)?\s*\([^)]+\)"),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics.
-        "telemetry": re.compile(r"\b(?:std\.log\.(?:info|err|warn|debug)|std\.log\.scoped)\b"),
+        "telemetry": re.compile(
+            # #12170: a scoped logger's calls, not its creation (ruling 2026-12-27)
+            r"\bstd\.log\.(?:info|err|warn|debug|defaultLog|scoped\([^()\n]{1,60}\)\.(?:info|err|warn|debug))\b|(?<![\w.])(?:\w{0,30}_)?log\.(?:info|err|warn|debug)[ \t]*\("
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output.
-        "debug_prints": re.compile(r"\b(std\.debug\.print)\b"),
+        "debug_prints": re.compile(
+            # #12170: console writes, and std.debug's dumps
+            r"\b(std\.debug\.print)\b|\bstd\.debug\.(?:dump\w{1,40}|printLineInfo)[ \t]*\("
+            r"|\bgetStd(?:Out|Err)\(\)(?:\.(?:writer|deprecatedWriter)\([^()\n]{0,40}\))?\.(?:print|writeAll|write|writeByte)[ \t]*\("
+        ),
         # 40. explicit_casts (Explicit Type Casting): "Trust Me" Tax. Explicit casting.
         # BUG FIX: all 5 are `@`-prefixed builtins -- same leading-\b
         # bug. None ever matched.
-        "explicit_casts": re.compile(r"@ptrCast\b|@intCast\b|@alignCast\b|@bitCast\b|@as\b"),
+        # #12170: the rest of the cast builtins, value to text, and std's parses (conversion calls, rulings 2026-12-27 and 2026-12-28)
+        "explicit_casts": re.compile(
+            r"@ptrCast\b|@intCast\b|@alignCast\b|@bitCast\b|@as\b|@(?:float|const|volatile|error|addrSpace)Cast\b|@truncate\b"
+            r"|@(?:floatFromInt|enumFromInt|ptrFromInt|errorFromInt|intFrom(?:Enum|Float|Ptr|Bool|Error)|tagName|errorName)\b"
+            r"|\bstd\.fmt\.parse(?:Int|Unsigned|Float|IntSizeSuffix)[ \t]*\(|\bstd\.meta\.stringToEnum[ \t]*\(|\bstd\.unicode\.utf8(?:Encode|Decode)\w{0,10}[ \t]*\("
+        ),
         # 41. panics_and_aborts (Error Exits: unreachable/@panic) Aborting context.
         # BUG FIX: `@panic` is `@`-prefixed -- same leading-\b bug.
         # #2898: `return` removed -- an unconditional transfer is structural_boundaries'
         # (7538 crucible hits, none of them a panic/abort).
-        "panics_and_aborts": re.compile(r"\bunreachable\b|@panic"),
+        "panics_and_aborts": re.compile(
+            r"\bunreachable\b|@panic"
+            # #12170: the trap builtin, and std's exits
+            r"|@trap\b|\bstd\.(?:debug\.panic|process\.(?:exit|abort|fatal)|(?:posix|os)\.(?:abort|exit))[ \t]*\("
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (Forced waits/sleep).
-        "thread_sleeps": re.compile(r"\b(std\.time\.sleep)\b"),
+        # #12170: std.Thread's sleep (0.15), nanosleep, and the timed waits
+        "thread_sleeps": re.compile(
+            r"\b(std\.time\.sleep)\b|\bThread\.sleep[ \t]*\(|\.nanosleep[ \t]*\(|\.timedWait[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #2898: binary `&`/`|` require the zig-fmt spacing (` a & b `) so the prefix
         # address-of `&x` and payload captures `|err|` no longer count.
-        "bitwise_ops": re.compile(r"(?<= )&(?= )|(?<= )\|(?= )|<<|>>|\^|~"),
+        "bitwise_ops": re.compile(r"(?<= )&(?= )|(?<= )\|(?= )|<<|>>|\^|~|(?<= )[&|]=(?= )"),
         # 44. sync_locks (Resource Management & Stability) Coordinated threading.
-        "sync_locks": re.compile(r"\b(Mutex|RwLock|Semaphore|lock|unlock)\b"),
+        # #12170 (ruling 2026-12-26): calls, not a lock's type or creation; semaphores, conditions and atomics count.
+        "sync_locks": re.compile(
+            r"(?<!fn )\b(?:lock|unlock|tryLock|lockShared|unlockShared|tryLockShared|lockUncancelable)[ \t]*\("
+            r"|(?:[sS]em(?:aphore)?|[cC]ond(?:ition)?)\.(?:wait|post|signal|broadcast|timedWait)[ \t]*\("
+            r"|\.(?:fetch(?:Add|Sub|And|Or|Xor|Max|Min)|cmpxchg(?:Weak|Strong))[ \t]*\(|@(?:atomic(?:Load|Store|Rmw)|cmpxchg(?:Weak|Strong))\b"
+            r"|\.(?:load|store|swap)[ \t]*\((?:[^()\n]|\([^()\n]{0,60}\)){0,120}\.(?:unordered|monotonic|acquire|release|acq_rel|seq_cst)[ \t]*\)"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         "immutability_locks": None,  # #2772 C1: `const` is zig's ordinary binding declaration for locals, imports and containers alike; there is no added lock form. Stated absence.
         # 46. cleanup (Resource Cleanup / Teardown) Resource release.
         "cleanup": re.compile(
             r"\b(?<!fn )(deinit|free|destroy|allocator\.free)\b"
+            # #12170: the teardown opener, a handle closed, a file or tree removed
+            r"|\b(?:defer|errdefer)\b|\.close[ \t]*\(|\.(?:deleteFile|deleteTree|deleteDir|deleteFileAbsolute|deleteTreeAbsolute|unlink|munmap)Z?[ \t]*\("
         ),  # #2888 C1: `pub fn deinit(` declares
         # 47. encapsulation Scope hiding (Lack of pub).
         # #2766: contract-level absence. Zig hiding is the UNMARKED default (there is
@@ -316,18 +380,31 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         "listeners": None,
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(std\.testing\.expect|assume|expectError)\b"),
+        # #12170: zig skips a test by returning this error. `expect` / `expectError` are assertions, test's (contract).
+        "test_skip": re.compile(r"\berror\.SkipZigTest\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Zig Specifics) ---
         # auth_middleware (#3004): the std posix/linux identity switches in call
         # form -- zig has no auth framework, but a call that drops or assumes an
         # identity gates privilege. Path-anchored so std's own `pub fn setuid`
         # definitions never count.
         "auth_middleware": re.compile(r"\bstd\.(?:posix|os\.linux)\.sete?[ug]id\("),
-        "serialization_parsing": re.compile(r"\b(std\.json\.parseFrom(?:Slice|TokenSource)|std\.json\.stringify)\b"),
+        "serialization_parsing": re.compile(
+            r"\b(std\.json\.parseFrom(?:Slice|TokenSource)|std\.json\.stringify)\b"
+            # #12170: the allocating, formatting and value forms, and ZON's own pair
+            r"|\bstd\.json\.(?:stringifyAlloc|stringifyArbitraryDepth|stringifyMaxDepth|fmt|parseFromValue|Stringify\.\w{1,20})\b"
+            r"|\bstd\.zon\.(?:parse|stringify)\.\w{1,30}[ \t]*\("
+        ),
         "regex_execution": None,  # #12095: zig has no regex; `std.mem.indexOf` / `split` / `replace` take literal substrings. Stated absence.
-        "time_date_logic": re.compile(r"\b(std\.time\.(?:nanoTimestamp|milliTimestamp|Timer|sleep))\b"),
+        # #12170: the other clock reads, epoch arithmetic; a sleep is thread_sleeps'
+        "time_date_logic": re.compile(
+            r"\b(std\.time\.(?:nanoTimestamp|microTimestamp|milliTimestamp|timestamp|Timer|Instant\.now))\b|\bstd\.time\.epoch\.\w{1,30}[ \t]*[({]"
+            r"|\bInstant\.now[ \t]*\(|\w\.since[ \t]*\(|\.(?:calculateYearDay|calculateMonthDay|getEpochDay|getDaySeconds)[ \t]*\("
+        ),
         "ipc_rpc_bridges": re.compile(
             r"\b(std\.process\.Child|std\.net\.tcpConnectToHost|std\.Thread\.spawn|std\.posix|std\.os\.execve)\b"
+            # #12170: a unix socket, a listening server, a child's stdin pipe, a foreign library and its symbols (c's arms)
+            r"|\bstd\.net\.connectUnixSocket[ \t]*\(|(?:[aA]ddr(?:ess)?)\.listen[ \t]*\(|\.stdin\.\?\.write\w{0,6}[ \t]*\("
+            r"|\bDynLib\.openZ?[ \t]*\(|\.lookup[ \t]*\([^,()\n]{1,80},[ \t]*\""
         ),
         # system_config_mutation (#3084): contract-level absence. systems
         # language with no dedicated config-mutation primitive -- config writes

@@ -144,6 +144,18 @@
         }
       ]
     },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/src_XMonad_Core.hs": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "catchIO",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        }
+      ]
+    },
     "java/springboot": {
       "java/springboot/SpringApplication.java": [
         {
@@ -261,6 +273,16 @@
       ]
     },
     "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "AFCertificateTrustChainForServerTrust",
+          "Rule": "memory_alloc",
+          "Via": "primitive"
+        }
+      ],
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": [
         {
           "Call Sites": 2,
@@ -330,16 +352,6 @@
           "Rule": "panics_and_aborts",
           "Via": "primitive"
         }
-      ],
-      "r/rlang_package/cnd-last.R": [
-        {
-          "Call Sites": 2,
-          "Calling Files": 1,
-          "Kind": "function",
-          "Name": "new_list_of_conditions",
-          "Rule": "panics_and_aborts",
-          "Via": "primitive"
-        }
       ]
     },
     "scheme/racket": {
@@ -362,6 +374,18 @@
           "Kind": "function",
           "Name": "show",
           "Rule": "debug_prints",
+          "Via": "primitive"
+        }
+      ]
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/cluster.zig": [
+        {
+          "Call Sites": 5,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "fatal",
+          "Rule": "panics_and_aborts",
           "Via": "primitive"
         }
       ]

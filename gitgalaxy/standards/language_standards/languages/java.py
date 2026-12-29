@@ -21,6 +21,7 @@ from .._shared_patterns import (
     SIZED_ARG,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, CHARSET, SETID_OCTAL
 
 # scientific (#12195): Apache Commons Math (linear algebra, decompositions, statistics) and ND4J (n-dimensional arrays), the two
 # dominant JVM numeric libraries (owner ruling 2026-12-28: up to two per job). Shared with kotlin.
@@ -28,6 +29,14 @@ _JVM_SCIENTIFIC_LIBS = (
     r"\b(?:MatrixUtils|RealMatrix|RealVector|Array2DRowRealMatrix|BlockRealMatrix|ArrayRealVector|OpenMapRealMatrix"
     r"|(?:LU|QR|Cholesky|Eigen|SingularValue)Decomposition|DescriptiveStatistics|SummaryStatistics|SimpleRegression"
     r"|OLSMultipleLinearRegression|PearsonsCorrelation|NormalDistribution|Nd4j|INDArray)\b|\borg\.apache\.commons\.math3?\."
+)
+
+# #12170 ui_framework: Swing's component classes. Shared with kotlin.
+_SWING_WIDGETS = (
+    r"J(?:Button|ToggleButton|Label|TextField|FormattedTextField|TextArea|TextPane|EditorPane|PasswordField|CheckBox"
+    r"|CheckBoxMenuItem|RadioButton|RadioButtonMenuItem|ComboBox|List|Table|Tree|ScrollPane|SplitPane|TabbedPane"
+    r"|LayeredPane|DesktopPane|InternalFrame|Dialog|Window|Menu|MenuBar|MenuItem|PopupMenu|ToolBar|Slider|Spinner"
+    r"|ProgressBar|ScrollBar|Separator|FileChooser|ColorChooser)"
 )
 
 
@@ -124,8 +133,22 @@ _JVM_RISK_CALLS = (
     r"|\bPosixFilePermissions\.fromString[ \t]*\([ \t]*\"[r-][w-][xsS-][r-][w-][xsS-][r-]w[xtT-]\"|\.[ \t]*add[ \t]*\([ \t]*PosixFilePermission\.OTHERS_WRITE\b"
     r"|\.[ \t]*setWritable[ \t]*\([ \t]*true[ \t]*,[ \t]*false[ \t]*\)|(?<![\w.])[rR]untime\.[ \t]*(?:exec|halt|exit|load|loadLibrary)[ \t]*\("
     r"|\bgetSystemJavaCompiler[ \t]*\(|\bnew[ \t]+GroovyShell\b|\bSystem\.setSecurityManager[ \t]*\([ \t]*null\b"
-    r"|\bdeleteDirectory[ \t]*\([ \t]*new[ \t]+File[ \t]*\([ \t]*\"/\""
     r"|(?:[eE]ngine|[cC]ompiledScript|[sS]hell)\w{0,20}(?:\([^()\n]{0,60}\))?\.[ \t]*eval(?:uate)?[ \t]*\(|(?<![\w.])(?:[pP]roc|[pP]rocess|\w{1,30}Process)\.[ \t]*destroy[ \t]*\("
+    # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+    r"|(?:(?<=\.)|(?<![\w>\]][ \t])(?<!\w)|(?<=\breturn[ \t])|(?<=\belse[ \t]))(?:deleteDirectory|deleteRecursively|deleteRecursive|deleteDir|cleanDirectory|fullyDelete)[ \t]*\("
+    r"|(?:[fF]s|FS|[fF]ile[sS]ystem)(?:\([^()\n]{0,60}\))?\.[ \t]*delete[ \t]*\(" + ARGS + r",[ \t]*true[ \t]*\)"
+    r"|\"unix:mode\"[ \t]*,[ \t]*" + SETID_OCTAL
+)
+
+# Owner ruling 2026-12-29 (#12170): text to bytes and back. `getBytes` / `toString` need a charset (`getBytes()` alone is String's;
+# `rs.getBytes("col")`, `buf.getBytes(0, dst)` read a field or a buffer). Shared with groovy, kotlin and scala.
+_JVM_BYTES_TEXT = (
+    r"\.[ \t]*getBytes[ \t]*\(\s*(?:\)|"
+    + CHARSET
+    + r")|\bnew[ \t]+(?:java\.lang\.)?String[ \t]*\(\s{0,80}(?![\s\")])|\.[ \t]*toString[ \t]*\([ \t]*"
+    + CHARSET
+    + r"|(?:\bUTF_(?:8|16(?:[BL]E)?)|\bUS_ASCII|\bISO_8859_1|[cC]harset|\bdefaultCharset\(\))\.(?:en|de)code[ \t]*\("
+    r"|\.(?:copyFromUtf8|toStringUtf8)[ \t]*\("
 )
 
 # #12170: raw memory is `safety_bypasses`' alone (owner ruling 2026-12-26).
@@ -685,6 +708,22 @@ DEFINITION: dict[str, Any] = {
         "ui_framework": re.compile(
             r"\b(?:SwingUtilities|JFrame|JPanel|javafx\.|ModelAndView|ModelMap|Model|VaadinSession|FacesContext|UIComponent)\b"
             r"|@ModelAttribute"
+            # #12170: Swing / AWT components and layouts, built or subclassed (`JFrame` / `JPanel` count above).
+            r"|\b(?:new|extends)[ \t]+(?:javax\.swing\.)?" + _SWING_WIDGETS + r"\b"
+            r"|\bnew[ \t]+(?:BorderLayout|FlowLayout|GridLayout|GridBagLayout|GridBagConstraints|BoxLayout|CardLayout"
+            r"|GroupLayout|SpringLayout)\b|\bJOptionPane\.show\w{1,40}[ \t]*\("
+            r"|\.(?:setLayout|repaint|revalidate|setVisible|setContentPane|setDefaultCloseOperation|setJMenuBar)[ \t]*\("
+            r"|\.add[ \t]*\([^;\n]{1,120}\b(?:BorderLayout\.[A-Z]|GridBagConstraints\b)"
+            r"|(?:[pP]anel|[fF]rame|[pP]ane|[tT]oolBar|[mM]enu|[mM]enuBar|[dD]ialog|getContentPane\(\))\.add[ \t]*\("
+            r"|(?:[lL]abel|[bB]utton|[bB]tn|[tT]extField|[tT]extArea|[tT]extPane|[tT]extView|[eE]ditText|[tT]itleView"
+            r"|[mM]enuItem|\btv\w{0,40})\.set(?:Text|Icon|Hint)[ \t]*\("
+            # #12170: JavaFX scene nodes (ASM's `new Label()` takes no argument) and scene-graph writes.
+            r"|\bnew[ \t]+(?:Stage|Scene|VBox|HBox|BorderPane|GridPane|StackPane|AnchorPane|FlowPane|FXMLLoader)[ \t]*\("
+            r"|\bnew[ \t]+(?:Button|Label|TextField|TextArea|CheckBox)[ \t]*\((?=[ \t]*[^ \t)])"
+            r"|\.getChildren\(\)\.(?:add|addAll|setAll|remove|clear)[ \t]*\("
+            # #12170: Android views.
+            r"|(?<!void )\b(?:findViewById|setContentView)[ \t]*(?:<[\w.]{1,60}>[ \t]*)?\(|\.inflate[ \t]*\([ \t]*R\.layout\."
+            r"|\bLayoutInflater\.from[ \t]*\(|\b(?:Toast\.makeText|Snackbar\.make)[ \t]*\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: an anonymous callable only -- a lambda `x ->` / `(a, b) ->` / `() ->`. A method reference (`Foo::bar`) names an
@@ -729,6 +768,10 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:stream|parallelStream|map|filter|reduce|collect|flatMap|forEach|anyMatch|noneMatch|gather)\("
+            # #12170: the typed maps, `allMatch`, `forEachOrdered`, `mapMulti`, and a stream's aggregates (ruling
+            # 2026-12-28), which take no argument
+            r"|\.(?:mapTo(?:Obj|Int|Long|Double)|flatMapTo(?:Int|Long|Double)|mapMulti|allMatch|forEachOrdered|takeWhile"
+            r"|dropWhile)\(|\.(?:average|sum|summaryStatistics)\(\)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): `Math` / `StrictMath` members but the utilities (abs, round, rint, min, max,
@@ -794,7 +837,10 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `@ResponseBody`/`@ResponseStatus` both start with `@`
         # (non-word) -- same leading-\b bug as ui_framework above.
         "ssr_boundaries": re.compile(
-            r"\b(?:ModelAndView|FacesServlet|HttpServletRequest|HttpServletResponse|JspWriter|ThymeleafViewResolver)\b"
+            r"\bnew[ \t]+(?:ModelAndView|FacesServlet|ThymeleafViewResolver)[ \t]*\("
+            # #12170: not an import or a class literal, which render nothing; a JSP forward, Thymeleaf, FreeMarker, a named template file.
+            r"|\.getRequestDispatcher[ \t]*\(|\b\w{0,40}[tT]emplateEngine\.process[ \t]*\(|\.getTemplate[ \t]*\([^()\n]{0,120}\)\.process[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
             r"|@ResponseBody|@ResponseStatus"
         ),
         # 32. events (Event Emitters / Pub-Sub)
@@ -847,6 +893,10 @@ DEFINITION: dict[str, Any] = {
         "pointers": re.compile(
             r"\b(?:MemorySegment|MemoryAddress|AddressLayout|SymbolLookup)\b"
             r"|\bValueLayout\.(?:ADDRESS(?:_UNALIGNED)?|OfAddress)\b"
+            # #12170: a buffer's or segment's native address read out, and JNA's pointer types, declared or built
+            r"|(?:[bB]uf(?:fer)?|[sS]egment|[sS]eg|[pP]tr|[pP]ointer|[mM]emory)\.address\(\)"
+            r"|\bnew[ \t]+(?:com\.sun\.jna\.(?:ptr\.)?)?(?:Pointer|PointerByReference)[ \t]*\("
+            r"|(?<![\w.] )(?<![\w.])(?:Pointer|PointerByReference)[ \t]+[a-z]\w{0,60}[ \t]*[=;]"
             r"|\b\w{0,30}(?:[Uu]nsafe|UNSAFE)(?:\(\))?\.(?:getAddress|putAddress)[ \t]*\("
         ),
         # 36. memory_alloc
@@ -863,6 +913,9 @@ DEFINITION: dict[str, Any] = {
             # #9802: `System.out.format(...)` is `printf`'s alias.
             r"\b(?:System\.out\.(?:print|println|printf|format)|System\.err\.(?:print|println|printf|format))\b"
             r"|\.printStackTrace\(\)"
+            # #12170 (ruling 2026-12-27): every write to the console streams, a dump addressed to one, and the stack dump
+            r"|\bSystem\.(?:out|err)\.(?:write|writeBytes|append)[ \t]*\(|\bThread\.dumpStack[ \t]*\("
+            r"|\.(?:list|store|dump|printStackTrace)[ \t]*\([ \t]*System\.(?:out|err)\b"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
@@ -885,6 +938,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bCharacter\.(?:forDigit|digit|getNumericValue|toChars)[ \t]*\("
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|ZoneId|ZoneOffset|Year|YearMonth|MonthDay"
             r"|DayOfWeek|Month)\.(?:parse|of\w*|from)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _JVM_BYTES_TEXT
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
         # #9766 / #9768: `Runtime.getRuntime().exit(n)` / `.halt(n)` end the process as `System.exit` does. The bare words `halt` and `abort` are not anchored
@@ -902,9 +957,10 @@ DEFINITION: dict[str, Any] = {
             # #9942: the timed forms of the java.util.concurrent blocking API, read by the method (the receiver is a latch, condition, barrier, executor, TimeUnit...):
             # `await(n, unit)` (an `await` with an argument; a bare `await()` waits without a timeout, as a bare `wait()` does), `awaitNanos`, `awaitUntil`,
             # `awaitTermination`, `TimeUnit.timedJoin` / `timedWait`, and the timed `poll` / `offer` / `waitFor` / `exchange` / `tryTransfer` whose last argument is a TimeUnit.
-            r"\b(Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep|delay)\b"
+            # #12170: `delay` counts as a call, not as the name of a field or variable; Guava's `sleepUninterruptibly`; a timed `tryLock` / `tryAcquire`.
+            r"\b(?:Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep)\b|(?<!void )\b(?:delay|sleepUninterruptibly)[ \t]*\("
             r"|\.[ \t]*(?:await[ \t]*\([ \t]*[^ \t)]|(?:awaitNanos|awaitUntil|awaitTermination|timedJoin|timedWait)[ \t]*\()"
-            r"|\.[ \t]*(?:poll|offer|waitFor|exchange|tryTransfer)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){0,200}?,[ \t]*(?:\w+\.)*(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
+            r"|\.[ \t]*(?:poll|offer|waitFor|exchange|tryTransfer|tryLock|tryAcquire)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){0,200}?,[ \t]*(?:\w+\.)*(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
             r"|\b(?<!void )wait[ \t]*\([ \t]*[^ \t)]|\bLockSupport\.park\w*\b"
             r"|\.[ \t]*join[ \t]*\([ \t]*(?:\d[\d_]*[lL]?|\w+|\w+(?:\.\w+)*\([ \t]*\d[\d_]*[lL]?[ \t]*\))[ \t]*\)"
             r"|\.[ \t]*(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
@@ -1008,6 +1064,14 @@ DEFINITION: dict[str, Any] = {
             r"|\.authorizeHttpRequests\("
             r"|\bnew[ \t]+LoginContext\("
             r"|\.checkPermission\("
+            # #12170: JAAS sign-on and sign-off and its privileged run, SASL and GSS-API verification, Spring Security's manager, password check
+            # and filter registration, the servlet container's own login, and a GRANT / REVOKE statement run from code.
+            r"|\b(?:\w{0,40}L|l)oginContext\.log(?:in|out)\(|\bSubject\.(?:doAs|doAsPrivileged|callAs)\("
+            r"|\.evaluateResponse\(|\.(?:accept|init)SecContext\("
+            r"|\b\w{0,40}[aA]uthentication(?:Manager|Provider)\.authenticate\(|\b\w{0,40}[eE]ncoder\.matches\("
+            r"|\b(?:req|request|httpRequest|httpServletRequest)\.(?:login|logout|authenticate|isUserInRole)\("
+            r"|\.addFilter(?:Before|After|At)?\([^;\n]{0,160}?Auth"
+            r"|\b(?:execute|executeUpdate|prepareStatement|update)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_JVM_SERIALIZATION),
         # #8863: `Pattern.compile` / `Pattern.matches` and a `.matches(` called on a variable, call result, string literal or a chained line (`str.matches(re)`,
@@ -1020,6 +1084,8 @@ DEFINITION: dict[str, Any] = {
             # (JPA's `em.find(Type, id)`); the Matcher's own `find()` takes no argument.
             r"\.[ \t]*(?:replaceAll|replaceFirst|split|splitAsStream|asPredicate|asMatchPredicate|lookingAt|results)[ \t]*\("
             r"|\.[ \t]*find[ \t]*\([ \t]*\)"
+            # #12170: `java.util.Scanner` runs a pattern over its input too.
+            r"|\.[ \t]*(?:findInLine|findWithinHorizon)[ \t]*\("
             r"|\bPattern\.(?:compile|matches)\b|(?:\b[a-z][" + ID_CONTINUE + r"]*|[)\"]|(?m:^)[ \t]*)\.matches\("
         ),
         "time_date_logic": re.compile(
@@ -1041,6 +1107,15 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"\b(ProcessBuilder|KafkaTemplate|RabbitTemplate|JmsTemplate|java\.rmi)\b"
             r"|\btask\.(?:link|xctl|returnTransid)\("
+            # #12170: the socket opens and sends, RMI, the native bridges (FFM, JNA, `System.loadLibrary`) and gRPC channels and servers.
+            r"|\bnew[ \t]+(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+            r"|\bnative[ \t]+[\w.<>\[\]]{1,80}[ \t]+\w{1,80}[ \t]*\([^()\n]{0,200}\)[^;{}\n]{0,80};"  # ruling 2026-12-29: a JNI declaration
+            r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
+            r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
+            r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
+            r"|\.downcallHandle[ \t]*\(|\.upcallStub[ \t]*\(|\bNative\.load(?:Library)?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
+            r"|\b(?:ManagedChannelBuilder|NettyChannelBuilder|OkHttpChannelBuilder)\.for(?:Address|Target)[ \t]*\("
+            r"|\b(?:NettyServerBuilder|ServerBuilder)\.for(?:Port|Address)[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. no host-config
         # primitive; java.util.prefs writes the app's own preference tree

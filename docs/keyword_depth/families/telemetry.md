@@ -49,7 +49,6 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | go | 1 | V4 | 20 | 11 | 20 | 11 | 0 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V4 | 19 | 10 | 15 | 14 | 0 |
@@ -78,7 +77,6 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12194 (edge-case owner rul
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4 | 9 | 22 | 19 | 12 | 0 |
 | tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |

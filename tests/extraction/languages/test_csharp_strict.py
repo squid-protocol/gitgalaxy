@@ -104,8 +104,9 @@ def test_csharp_events_plus_minus_equals_operators():
     whitespace (e.g. "x+=y") -- never idiomatic C# like "MyEvent += handler".
     """
     pattern = LANGUAGE_DEFINITIONS["csharp"]["rules"]["events"]
-    assert pattern.search("MyEvent += handler;"), "Failed to match the idiomatic spaced += form"
-    assert pattern.search("MyEvent -= handler;"), "Failed to match the idiomatic spaced -= form"
+    # ruling 2026-12-29 (#12170): hooking up a handler is listeners' alone.
+    assert not pattern.search("MyEvent += handler;")
+    assert LANGUAGE_DEFINITIONS["csharp"]["rules"]["listeners"].search("MyEvent += handler;")
     assert pattern.search("public event EventHandler Clicked;")
 
 
@@ -131,7 +132,9 @@ def test_csharp_events_plus_minus_equals_operators():
 def test_csharp_should_and_wait_boundary_regression():
     r = LANGUAGE_DEFINITIONS["csharp"]["rules"]
     assert r["test"].search("result.Should().Be(x);")
-    assert r["thread_sleeps"].search("task.Wait();")
+    # Ruling 2026-12-11 (#8863): a wait with no time limit is concurrency's, so `task.Wait()` is no sleep (#12170); a timed one is.
+    assert not r["thread_sleeps"].search("task.Wait();")
+    assert r["thread_sleeps"].search("task.Wait(500);")
     assert not r["thread_sleeps"].search("myWait();"), "thread_sleeps incorrectly matched a substring identifier"
 
 
@@ -192,7 +195,7 @@ _CSHARP_SIMPLE_CASES = [
     ("fragile_debt", "// HACK: workaround", "// clean"),
     ("spec_exposure", "[SPEC-123]", "// just a note"),
     ("ssr_boundaries", '@page "/counter"', "x = 1;"),
-    ("events", "MyEvent += Handler;", "x = 1;"),
+    ("events", "MyEvent?.Invoke(this, args);", "MyEvent += Handler;"),
     ("dependency_injection", "services.AddScoped<IFoo, Foo>();", "x = 1;"),
     ("macros", "#define FOO", "int x = 1;"),
     ("pointers", "IntPtr ptr = IntPtr.Zero;", "int x = 1;"),
@@ -485,8 +488,9 @@ def test_csharp_events_plus_minus_equals_operators_folded():
     operators), folded into this suite unchanged.
     """
     pattern = CSHARP_RULES["events"]
-    assert pattern.search("MyEvent += handler;"), "Failed to match the idiomatic spaced += form"
-    assert pattern.search("MyEvent -= handler;"), "Failed to match the idiomatic spaced -= form"
+    # ruling 2026-12-29 (#12170): hooking up a handler is listeners' alone.
+    assert not pattern.search("MyEvent += handler;")
+    assert LANGUAGE_DEFINITIONS["csharp"]["rules"]["listeners"].search("MyEvent += handler;")
     assert pattern.search("public event EventHandler Clicked;")
 
 
@@ -497,7 +501,9 @@ def test_csharp_should_and_wait_boundary_regression_folded():
     """
     r = CSHARP_RULES
     assert r["test"].search("result.Should().Be(x);")
-    assert r["thread_sleeps"].search("task.Wait();")
+    # Ruling 2026-12-11 (#8863): a wait with no time limit is concurrency's, so `task.Wait()` is no sleep (#12170); a timed one is.
+    assert not r["thread_sleeps"].search("task.Wait();")
+    assert r["thread_sleeps"].search("task.Wait(500);")
     assert not r["thread_sleeps"].search("myWait();"), "thread_sleeps incorrectly matched a substring identifier"
 
 
@@ -540,12 +546,12 @@ def test_csharp_intentional_double_classification_sweep():
     assert CSHARP_RULES["immutability_locks"].search(readonly_field)
 
     event_sub = "MyEvent += Handler;"
-    assert CSHARP_RULES["events"].search(event_sub)
+    assert not CSHARP_RULES["events"].search(event_sub)  # ruling 2026-12-29 (#12170)
     assert CSHARP_RULES["listeners"].search(event_sub)
 
     blazor_component = "public class Home : ComponentBase {}"
     assert CSHARP_RULES["ui_framework"].search(blazor_component)
-    assert CSHARP_RULES["ssr_boundaries"].search(blazor_component)
+    assert not CSHARP_RULES["ssr_boundaries"].search(blazor_component)  # ruling 2026-12-29 (#12170): a type name alone
 
     process_start = 'Process.Start("foo");'
     assert CSHARP_RULES["ipc_rpc_bridges"].search(process_start)
@@ -930,3 +936,20 @@ def test_csharp_listeners_ignores_arithmetic_and_enum_on_10752(line):
 )
 def test_csharp_listeners_keeps_real_registrations_10752(line):
     assert CSHARP_RULES["listeners"].search(line)
+
+
+@pytest.mark.parametrize(
+    ("line", "sites"),
+    [
+        ("PropertyChanged?.Invoke(this, e);", 1),
+        ("handler.Invoke(sender, args);", 1),
+        ("OnSaved?.Invoke(order);", 1),
+        ("Progress.Completed?.Invoke();", 1),
+        ("BuildFinished?.Invoke(BuildResult.Success);", 1),
+        ("method.Invoke(null, new object[] { });", 0),  # reflection
+        ("initializeWorkspace?.Invoke(workspace);", 0),  # a delegate parameter
+        ("var x = callback.Invoke(3);", 0),
+    ],
+)
+def test_only_a_raise_is_an_events_invoke_10752(line, sites):
+    assert len(CSHARP_RULES["events"].findall(line)) == sites

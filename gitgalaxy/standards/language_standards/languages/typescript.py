@@ -25,12 +25,15 @@ from .._shared_patterns import (
     JS_LLM_ORCHESTRATOR,
     JS_LLM_VECTOR_STORE,
     JS_MATH_CALL,
+    SIZED_ARG,
     commented_keyword_statement,
 )
 from .javascript import (
+    _JS_BYTES_TEXT,
     _JS_CHAIN_REST,
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
+    _JS_DEBUG_PRINTS,
     _JS_LISTENERS,
     _JS_MEMORY_ALLOC,
     _JS_NOT_MEMBER,
@@ -46,6 +49,7 @@ from .javascript import (
     _JS_TEST_SKIPS,
     _LVALUE,
     _NAME,
+    _NOT_DECL,
     _js_calls_out_pre_shield,
 )
 
@@ -83,6 +87,11 @@ _TYPE_ATOM = r"(?:[^<>()=]|=>|\((?:[^()<>=]|=>){0,200}\))"
 _TYPE_ARGS = rf"<(?:{_TYPE_ATOM}){{0,300}}>"
 for _ in range(3):
     _TYPE_ARGS = rf"<(?:{_TYPE_ATOM}|{_TYPE_ARGS}){{0,300}}>"
+# #12170: the program word that opens a spawned command (rce_funnel): a shell or interpreter, by name or path
+_INTERPRETER = (
+    r"['\"`](?:/(?:[\w.-]{1,30}/){1,5}(?:env[ \t]+)?)?(?:python\d*(?:\.\d+)*|bash|sh|zsh|dash|ksh|bun|node|deno|perl|ruby|php"
+    r"|powershell|pwsh|cmd)(?:\.exe)?(?![\w.-])"
+)
 _TEST_LOADER = r"(?:jest\.(?:requireActual|requireMock)|vi\.(?:importActual|importMock|requireActual))"
 
 # #10128: `readonly (A | B)[]` is a type modifier before a parenthesized array element type, not a call of `readonly(`.
@@ -233,6 +242,15 @@ DEFINITION: dict[str, Any] = {
     "calls_out_receiver_types": True,
     # #10124: a leading `/// <reference path="x" />` directive names a file (read from the raw source).
     "imports_follow_reference_directives": True,
+    # #12170: the lint and type-check pragmas live in comments, which are blanked before the code-stream rules run, so
+    # `safety_bypasses` also counts them on the raw text, as javascript does (#9850).
+    "raw_directive_rules": {
+        "safety_bypasses": re.compile(
+            r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`"
+            r"|(?:(?P<blk>/\*)|//)[ \t*/]*(?P<hit>(?:eslint|biome|tslint)[-:]?(?:disable|ignore)\b|@ts-(?:ignore|expect-error|nocheck)\b)?"
+            r"(?(blk)(?s:.*?)(?:\*/|\Z)|[^\n]*)"
+        ),
+    },
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -252,16 +270,16 @@ DEFINITION: dict[str, Any] = {
                 "void",
                 "instanceof",
                 "keyof",
-                # #3361: constructor-chaining keyword; it left the global set
-                # because Python's super() IS a call.
-                "super",
+                # `super(..)` is a call: ruling 2026-12-28 (#12170) overturned #3361.
             }
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # EXCLUDES: Exceptions (throw). Includes control flow and logical short-circuits.
-        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?\?|\?"),
+        "branch": re.compile(
+            r"\b(if|else|switch|case|default|for|while|do)\b|\?\?|\?(?!\.(?!\d))"
+        ),  # #12170: `a?.b` chooses no arm (javascript, #9932)
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
         # CRITICAL FIX: Added negative lookahead for control flow, and `[^=;{]*` to support TypeScript return types.
@@ -820,6 +838,9 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.$\w])catch(?=[ \t\r\n]{0,40}(?:\([^()]{0,120}\)[ \t\r\n]{0,40})?\{)"
             r"|\.catch(?=[ \t\r\n]{0,40}(?:<[^<>()\n]{0,80}>)?\()"
             r"|\b(?:satisfies|Object\.freeze|z\.(?:string|object|parse)|v\.(?:string|parse))\b"
+            # #12170: a schema's non-throwing validation, and the process-level failure handlers (javascript, #9847)
+            r"|\.safeParse(?:Async)?[ \t]*\("
+            r"|\bprocess\.(?:on|once)\([ \t]*['\"](?:uncaughtException(?:Monitor)?|unhandledRejection)['\"]"
             r"|\b(?:Array\.isArray|Number\.(?:isFinite|isNaN|isInteger|isSafeInteger)|Object\.hasOwn)\b|\?\?|\?\.(?!\d)"
             r"|(?:\)[ \t\r\n]{0,20}:|=>)[ \t\r\n]{0,20}"
             r"(?:asserts[ \t]{1,20}[A-Za-z_$][\w$]{0,60}(?:[ \t]{1,20}is\b)?|[A-Za-z_$][\w$]{0,60}[ \t]{1,20}is\b)"
@@ -829,6 +850,10 @@ DEFINITION: dict[str, Any] = {
         # Force unwrapping, any, and linter bypasses.
         "safety_bypasses": re.compile(
             r"\b(any)\b|as\s+any|!\s*[;,\n)\]\.]|!\.|@ts-ignore|@ts-expect-error|@ts-nocheck|eslint-disable|as\s+unknown\s+as|<any>"
+            # #12170: a definite-assignment assertion (`let db!: Db`), an empty `catch` body and a no-op `.catch(() => {})`
+            r"|(?<=[\w$])!(?=:[ \t]*[A-Za-z_{(\[])"
+            r"|\bcatch\b[ \t\n]*+(?:\([^()]*\))?[ \t\n]*+\{[ \t\n]*+\}"
+            r"|\.catch\([ \t\n]*+(?:async[ \t\n]++)?(?:function[ \t\n]*+\*?[ \t\n]*+[\w$]*+[ \t\n]*+\([^()]*\)|\([^()]*\)[ \t\n]*+=>|[\w$]++[ \t\n]*+=>)[ \t\n]*+\{[ \t\n]*+\}[ \t\n]*+\)"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and catastrophic vulnerabilities. EXCLUDES TODO (debt) and console.log (print).
@@ -849,6 +874,11 @@ DEFINITION: dict[str, Any] = {
             r"|\bhttps?\.(?:get|request|createServer|Agent|globalAgent)\b"
             r"|\brequire\(\s*['\"](?:https?|net|dgram|dns|tls|fs)['\"]\s*\)"
             r"|(?<!function )\b(?:readFile|writeFile|createReadStream|createWriteStream)(?:Sync)?\s*\("
+            # #12170: node's socket, datagram and DNS openers, a WebSocket or server-sent stream, the beacon API (javascript,
+            # #12184), and a SQL text or statement sent through a pool, client or connection
+            r"|\b(?:net|tls)\.(?:connect|createConnection|createServer)\b|\bdgram\.createSocket\b"
+            r"|\bdns\.(?:promises\.)?(?:lookup|reverse|resolve\w{0,8})[ \t]*\(|\bnew[ \t]+(?:EventSource|WebSocket)\b|\bsendBeacon[ \t]*\("
+            r"|(?:[pP]ool|[cC]lient|[cC]onn(?:ection)?|\b[dD][bB]|\bpg|[sS]ql)\.query[ \t]*\("
         ),
         # 10. api (Public / Exported Surface)
         # Captures explicit exports and public visibility.
@@ -923,7 +953,10 @@ DEFINITION: dict[str, Any] = {
             r"|\bsetState[ \t]*\("
             # Owner ruling 2026-12-02 (Q4): the DOM Node child-list mutators are writes too, as in javascript.
             r"|\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|delete|add|clear"
-            r"|removeChild|replaceChild|appendChild|insertBefore)[ \t]*\(",
+            r"|removeChild|replaceChild|appendChild|insertBefore)[ \t]*\("
+            # #12170: a DataView or Buffer field write and an atomic write store into an existing buffer
+            r"|\.set(?:Big)?(?:Uint|Int|Float)(?:8|16|32|64)[ \t]*\(|\.write(?:Big)?(?:U?Int|Float|Double)(?:8|(?:16|32|64)?(?:LE|BE))[ \t]*\("
+            r"|\bAtomics\.(?:store|add|sub|and|or|xor|exchange|compareExchange)[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -985,6 +1018,11 @@ DEFINITION: dict[str, Any] = {
             # <ModifierLike>). A generic always follows an identifier; a JSX element
             # never does -- the not-word lookbehind separates them.
             r'(?<!\w)<[A-Z][\w.]*(?=\s+[\w-]+\s*=|\s*/>)|</[A-Z][\w.]*\s*>|className=|use(?:State|Effect|Context|Reducer|Ref|Memo|Callback|Transition|Id)|props\.|this\.state|@Component|@Injectable|document\.(?:getElementById|querySelector)|["\']use\s+(?:client|server)["\']'
+            # #12170: the document tree built, searched or changed, and a custom element registered
+            r"|\bdocument\.(?:createElement(?:NS)?|createTextNode|createDocumentFragment|getElementsBy\w{1,20})[ \t]*\("
+            r"|\.(?:appendChild|removeChild|replaceChild|replaceChildren|insertBefore|insertAdjacent(?:HTML|Element|Text)|attachShadow)[ \t]*\("
+            r"|\.classList\.(?:add|remove|toggle|replace)[ \t]*\(|(?<![sS]pan)\.(?:set|remove|toggle)Attribute(?:NS)?[ \t]*\("
+            r"|\.(?:innerHTML|outerHTML|innerText|textContent)[ \t]*\+?=(?!=)|\bcustomElements\.define[ \t]*\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: anonymous callables only -- every value arrow (single-parameter and expression-bodied too) and anonymous
@@ -1024,10 +1062,19 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)<"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
-        "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
+        "comprehensions": re.compile(
+            r"\.(?:map|filter|reduce(?:Right)?|flatMap|some|every|find(?:Last)?(?:Index)?|forEach|groupBy)\s*\("
+        ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195: `Math.` shares javascript's `JS_MATH_CALL` (its utilities are sites in no language, ruling 2026-12-28).
-        "scientific": re.compile(JS_MATH_CALL + r"|\b(tf\.|THREE\.|d3\.|gl-matrix|random)\b"),
+        "scientific": re.compile(
+            # #12170: javascript's arms (#12195): the floating typed arrays, WebGL / WebGPU, three.js, d3 and Chart.js called or
+            # imported. A bare word `random` (a parameter, a property) is no call.
+            JS_MATH_CALL + r"|\b(tf\.|THREE\.|d3\.|gl-matrix)\b|(?<![\w.$])(?<=new )Float(?:16|32|64)Array\b"
+            r"|\bgetContext[ \t]*\([ \t]*[\"'`](?:webgl2?|experimental-webgl|webgpu)[\"'`]|\bnavigator\.gpu\b"
+            r"|\bnew[ \t]+Chart[ \t]*\("
+            r"|\b(?:from|import|require)[ \t]*(?:\([ \t]*)?['\"`](?:three|d3(?:-[\w-]{1,30})?|chart\.js)(?=['\"`/])"
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # BUG FIX: `.bind(`, `.call(`, `.apply(` shared a trailing `\b`
         # with word-ending siblings, but end in a literal `(` -- broke
@@ -1144,13 +1191,29 @@ DEFINITION: dict[str, Any] = {
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
         "ssr_boundaries": re.compile(
-            r"\b(getServerSideProps|getStaticProps|generateStaticParams|LoaderFunction|ActionFunction)\b"
+            r"\b(getServerSideProps|getStaticProps|generateStaticParams|LoaderFunction|ActionFunction|getInitialProps|hydrateRoot)\b"
+            # #12170: the contract's other forms (`'use client'`, a string literal, is masked for this family): a render-mode export, SvelteKit's typed load
+            # hooks, react-dom/server's render calls and an Express template render (its first argument is the view's name)
+            r"|\bexport[ \t]+const[ \t]+(?:dynamic|dynamicParams|revalidate|fetchCache|runtime|prerender|ssr|csr)[ \t]*(?::[^=\n]{1,60})?="
+            r"|:[ \t]*(?:Page|Layout)(?:Server)?Load\b"
+            r"|\b(?:renderToString|renderToStaticMarkup|renderToPipeableStream|renderToReadableStream|renderToNodeStream)[ \t]*\("
+            r"|\b(?:res|response|reply)\.render[ \t]*\([ \t]*[\"'`]"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #2899: the short generic words anchored to their method-call form -- bare
         # `emit` was the typescript compiler's own emit pipeline (9/file), and bare
         # on/once/off matched prose and identifiers.
-        "events": re.compile(r"\.(?:emit|on|once|off)\s*\(|\b(dispatchEvent|EventEmitter|EventTarget)\b"),
+        # #12170: a construction or a call, not the class named in an import or a type; the broker, channel and producer forms
+        # are javascript's (#12196).
+        "events": re.compile(
+            r"\.emit\s*\(|\b(?:dispatchEvent|dispatch|publish|postMessage)[ \t]*\("
+            + _TS_NOT_DECL
+            + r"|\bnew\s+(?:[\w$]+\.)*(?:EventEmitter|EventTarget|BroadcastChannel|MessageChannel)\b"
+            r"|\bnew\s+(?:[\w$]+\.)*(?:Kafka|PubSub|SQSClient|SNSClient|EventBridgeClient)[ \t]*\("
+            r"|\b(?:amqp|amqplib|mqtt|nats)\.connect[ \t]*\(|\b(?:diagnostics_channel|dc)\.channel[ \t]*\("
+            r"|\.(?:bindQueue|bindExchange|sendToQueue|emitAsync)[ \t]*\("
+            r"|\b\w{0,30}[pP]roducer\w{0,30}\.(?:send|sendBatch)[ \t]*\("
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
             # #10697: an injection annotation, a DI library name, or a call on a container receiver. Bare `resolve` /
@@ -1166,30 +1229,47 @@ DEFINITION: dict[str, Any] = {
         # #2898: `new <AnyCapitalized>` counted every object construction (new Error,
         # new Promise). The registry reads memory_alloc as UNMANAGED allocation only
         # (java/kotlin/scala/dart precedent: Arena/memScoped/ffi.Allocator, honest 0s).
-        "memory_alloc": re.compile(_JS_MEMORY_ALLOC),
+        "memory_alloc": re.compile(
+            _JS_MEMORY_ALLOC + r"|\bnew[ \t]+Array<[^()\n]{1,80}>[ \t]*\(" + SIZED_ARG  # #12170: `new Array<T>(n)`
+        ),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(_JS_TELEMETRY),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
-        "debug_prints": re.compile(r"\bconsole\.(?:log|warn|error|dir|trace|info|table|time)\b"),
+        "debug_prints": re.compile(_JS_DEBUG_PRINTS),  # #12170: javascript's call forms (#9930, #12193)
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             # #9458: `* as X` and a brace alias (`{ A as B }`, `export { X as Y }`) rename a binding, not a value.
             # #9459: `<T>` before `extends` / `implements` / ... closes a type-argument list, not a `<T>value` cast.
-            r"(?<!\*\s)\bas\s+[A-Z]\w*(?!\w*(?:\s*,\s*[\w$]+(?:\s+as\s+[\w$]+)?)*\s*,?\s*\}\s*(?:from\b|;|$))"
+            r"(?<!\*\s)\bas\s+[A-Z]\w*(?!\w*+(?:\s*+,\s*+[\w$]++(?:\s++as\s++[\w$]++)?)*+\s*+(?:,\s*+)?\}\s*+(?:from\b|;|$))"
             r"|<\s*[A-Z]\w*\s*>\s*(?!(?:extends|implements|in|is|as|keyof|infer|satisfies|instanceof)\b)[a-zA-Z_]"
             # #11123: a conversion call is a cast too, the same calls JavaScript counts
-            r"|" + _JS_CONVERSION_CALL,
+            r"|"
+            + _JS_CONVERSION_CALL
+            # #12170 (ruling 2026-12-28): value to text, a collection to an array, and text to a date
+            + r"|\.to(?:String|Array)[ \t]*\((?![^()\n]*\)[ \t]*(?::|\{))|(?<![\w$.])Date\.parse[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _JS_BYTES_TEXT,
             re.M,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(throw|fatalError|abort|process\.exit)\b"),
+        "panics_and_aborts": re.compile(
+            # #12170: javascript's call forms (#9930, #12185): `controller.abort()` cancels a request and `throw` as a key is no raise
+            r"(?<![.$])\bthrow\b(?![ \t]*[:,;)}\].=?])"
+            + _NOT_DECL
+            + r"|(?<![.$])\babort[ \t]*\("
+            + _TS_NOT_DECL
+            + r"|\bprocess\.(?:exit|abort)\b"
+            r"|(?<![.$])\b(?:(?:chai\.)?(?:assert(?:\.strict)?|expect)\.fail|Deno\.exit)[ \t]*\("
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #8863: a call -- `delay` is also a parameter, a getter and a property name.
         "thread_sleeps": re.compile(
             r"(?<!get )(?<!set )(?<!function )\b(?:sleep|delay|setTimeout|setInterval|setImmediate)\s*\(|\bAtomics\.wait(?:Async)?\s*\("
+            # #12170: Prioritized Task Scheduling's timed wait, and RxJS `timer(5000)`
+            r"|\bscheduler\.wait[ \t]*\(|(?:(?<![\w$.])|\brxjs\.)timer[ \t]*\([ \t]*\d"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8866: a ">>" closing a generic list is not a shift
@@ -1237,7 +1317,12 @@ DEFINITION: dict[str, Any] = {
             + _JS_LISTENERS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe)\b" + _JS_TEST_SKIPS),
+        "test_skip": re.compile(
+            r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe)\b"
+            + _JS_TEST_SKIPS
+            # #12170: Deno's `ignore` option and `Deno.test.ignore(`
+            + r"|\bDeno\.test(?:\.ignore[ \t]*\(|\([^{}]{0,120}\{[^{}]{0,200}?\bignore[ \t]*:(?![ \t]*false\b))"
+        ),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
         # BUG FIX: `function\s*\*` shared a trailing `\b` with word-ending
         # siblings, but ends in a literal `*` -- `\b` right after can only
@@ -1249,10 +1334,16 @@ DEFINITION: dict[str, Any] = {
         # bare `function*` generator declarations -- a genuine, unmasked
         # false negative. Pulled both out of the shared boundary group.
         "lazy_evaluation": re.compile(
-            r"\byield\b|yield\s*\*|function\s*\*|\b(?:Generator|AsyncGenerator|Iterable|AsyncIterable)\b"
+            # #12170: `scheduler.yield()` is a method; an iterator annotation is `Iterator<T>` / `IterableIterator<T>`
+            r"(?<![.$\w])yield\b|function\s*\*|\b(?:Generator|AsyncGenerator|Iterable|AsyncIterable)\b"
+            r"|\b(?:Async)?(?:Iterable)?Iterator<"
         ),
         # #4108: tf.js spells its products camelCase (`tf.matMul`, `batchMatMul`, `einsum`, `outerProduct`).
-        "vectorized_math": re.compile(r"\b(matmul|matMul|batchMatMul|einsum|outerProduct|dot|cross|multiply)\s*\("),
+        "vectorized_math": re.compile(
+            # #12170: a call, not `function dot(` or a method header
+            r"(?<!function )\b(matmul|matMul|batchMatMul|einsum|tensordot|outerProduct|dot|cross|multiply)\s*\("
+            + _TS_NOT_DECL
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (JS/TS Specifics) ---
         # auth_middleware (#3004): javascript's vocabulary plus Nest's @UseGuards
         # guard registration.
@@ -1268,22 +1359,40 @@ DEFINITION: dict[str, Any] = {
         # opener, `=`, `:`, `!`, `&`, `|`, `?` or `return`), never a division or a `//` comment.
         "regex_execution": re.compile(
             r"\bnew\s+RegExp\b"
-            r"|(?<!child_process)\.(?:match|matchAll|replace|replaceAll|search|split|exec|test)\s*\("
+            r"|(?<!child_process)\.(?:match|matchAll|replaceAll|search|exec|test)\s*\("
+            # #12170: a string or template literal is matched as text (javascript, #9933)
+            r"|\.(?:replace|split)\s*\((?![ \t\n]*['\"`])"
             r"|(?:[(,=:!&|?\[{]|\breturn)[ \t]*/(?![/*])"
             r"(?:[^/\n\\\[]|\\.|\[(?:[^\]\n\\]|\\.)*\])+/[dgimsuvy]*(?=[ \t]*(?:[.),;\]}]|$))",
             re.MULTILINE,
         ),
         "time_date_logic": re.compile(
-            r"\b(Date\.now|new\s+Date|performance\.now)\b"  # #8868: timers are thread_sleeps' timed waits, not clock values
+            # #8868: timers are thread_sleeps' timed waits, not clock values. #12170: javascript's forms (#9842), and the two ruled
+            # libraries, date-fns and moment, in call form.
+            r"\b(Date\.(?:now|parse|UTC)|new\s+Date|performance\.now|process\.hrtime)\b"
+            r"|\.(?:toISOString|toLocale(?:Date|Time)String|toUTCString|toDateString|toTimeString|toGMTString|getTimezoneOffset)\s*\("
+            r"|\bIntl\.(?:DateTime|RelativeTime)Format\b|(?<![\w$.])moment(?:\.(?:utc|unix|duration|tz))?[ \t]*\("
+            r"|(?<![\w$.])(?<!function )(?:(?:add|sub|differenceIn(?:Calendar)?)(?:Milliseconds|Seconds|Minutes|Hours|(?:Business)?Days|Weeks|Months|Quarters|Years)"
+            r"|(?:startOf|endOf)(?:Second|Minute|Hour|Day|Week|ISOWeek|Month|Quarter|Year)|parseISO|formatISO|formatDistance(?:ToNow)?(?:Strict)?)[ \t]*\("
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"),
+        "ipc_rpc_bridges": re.compile(
+            r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"
+            # #12170: a message or bytes sent to another process or host: child / parent IPC, Electron's bridge, a socket's
+            # connect, listen and send, a child's stdin pipe, a gRPC server
+            r"|\bprocess\.send(?:\?\.)?[ \t]*\(|(?:[cC]hild|[wW]orker|[pP]roc(?:ess)?)\w{0,10}\??\.send(?:\?\.)?[ \t]*\("
+            r"|\bipcRenderer\.(?:invoke|send(?:Sync|To|ToHost)?|on|once)[ \t]*\(|\bipcMain\.(?:handle(?:Once)?|on|once)[ \t]*\("
+            r"|\b(?:net|tls)\.(?:connect|createConnection|createServer)[ \t]*\(|\bdgram\.createSocket[ \t]*\("
+            r"|[sS]ocket\.(?:write|send)[ \t]*\(|\.stdin!?\??\.write[ \t]*\(|\bnew[ \t]+(?:WebSocket[ \t]*\(|grpc\.Server\b)"
+        ),
         # system_config_mutation (#3084): contract-level absence. runtime/app
         # layer; same reasoning as javascript -- host config only through
         # child_process command text.
         "system_config_mutation": None,
         # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
         "rce_funnel": re.compile(
-            r"(?<![\w$])child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python\d*(?:\.\d+)*|bash|sh|bun|node)\b"
+            # #12170: every child_process spawn call, bare or on its module, plus Bun, Deno and execa, with the interpreter first
+            r"(?:(?<![\w$.])(?<!function )|(?<![\w$])(?:child_?[pP]rocess|cp|Bun)\.)(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|execa|execaSync|execaCommand)"
+            r"\s*\(\s*(?:\[\s*)?" + _INTERPRETER + r"|\bnew[ \t]+Deno\.Command\(\s*" + _INTERPRETER
         ),
         # BUG FIX (Rule 11, nested-delimiter coverage): the flat `[^)]*`
         # broke on one level of nested parens before the camouflage

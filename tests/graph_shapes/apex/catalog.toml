@@ -915,10 +915,8 @@ id = "CALL-APX-017"
 kind = "call"
 title = "new of a generic class"
 shape = "call:new+in-method+type-args"
-status = "gap"
-issue = 10710
+status = "supported"
 expect = ["App.cls:run -> Box.cls:Box"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -1057,10 +1055,8 @@ id = "CALL-APX-022"
 kind = "call"
 title = "new of a generic class in a constructor"
 shape = "call:new+in-ctor+type-args"
-status = "gap"
-issue = 10710
+status = "supported"
 expect = ["App.cls:App -> Box.cls:Box"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -1214,10 +1210,8 @@ id = "CALL-APX-027"
 kind = "call"
 title = "new of a generic class in a property accessor"
 shape = "call:new+in-accessor+type-args"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["App.cls:<module> -> Box.cls:Box"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -1269,10 +1263,8 @@ id = "CALL-APX-029"
 kind = "call"
 title = "new of a generic class in a field initialiser"
 shape = "call:new+in-field-init+type-args"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["App.cls:<module> -> Box.cls:Box"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {

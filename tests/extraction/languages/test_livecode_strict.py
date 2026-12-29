@@ -99,7 +99,11 @@ _LIVECODE_SIMPLE_CASES = [
     ("debug_prints", 'put "debug: entered handler"', "put tValue into tField"),
     ("explicit_casts", "if tValue is a number then", "put 1 into x"),
     ("panics_and_aborts", 'throw "custom error"', "put 1 into x"),
-    ("thread_sleeps", "wait 2 seconds", "wait 2 seconds with messages"),
+    (
+        "thread_sleeps",
+        "wait 2 seconds with messages",
+        "wait until tDone with messages",
+    ),  # #12170: a timed wait (2026-12-11)
     ("bitwise_ops", "put bitAnd(5,3) into x", "put 1 into x"),
     ("immutability_locks", "constant kMaxRetries = 5", "put 1 into x"),
     ("cleanup", "close file tFile", "put 1 into x"),
@@ -114,7 +118,7 @@ _LIVECODE_SIMPLE_CASES = [
     ("branch", "next   repeat", "put the next_repeat into x"),
     ("branch", "repeat for each item tItem in tList", "put 1 into switcharoo"),
     ("branch", "repeat with i = 1 to 3", "try\n  put 1\ncatch tError"),  # 2822 corollary 1
-    ("branch", "next repeat", "finally"),  # 2822 corollary 1
+    ("branch", "repeat 3 times", "next repeat"),  # ruling 2026-12-29 (#12170): a loop jump chooses no path
     ("branch", "if (x = 1) and (y = 2) then", "put 1 into if_func"),
     # --- DEEP ADVERSARIAL CASES: args ---
     ("args", "on myHandler p1, p2, p3", "on myHandler"),
@@ -332,7 +336,7 @@ def test_livecode_concurrency_send_multiword_target_regression():
     assert pattern.search('send "doThing" to button "Go" in 500 milliseconds'), (
         "multi-word send target with object reference still didn't match"
     )
-    assert pattern.search("dispatch"), "unrelated concurrency alternative regressed"
+    assert pattern.search("cancel tMessageId"), "unrelated concurrency alternative regressed"
 
 
 def test_livecode_comprehensions_filter_multiword_target_regression():

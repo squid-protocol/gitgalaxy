@@ -571,9 +571,9 @@ DEFINITION: dict[str, Any] = {
         "concurrency": re.compile(
             # #12170: the construct called or constructed (`Future { .. }`, `Promise[T]()`, `ZIO.fork`), not its type name
             # (`type Lookup = Future[Account]`); java's hand-off, scheduling and thread calls.
-            r"(?<![\w$])(?:Future|Promise|Await|Actor|Behaviors?|ZIO|UIO|Task|RIO|cats\.effect\.IO|Fiber|FiberRef|Ref|Deferred|Semaphore)(?!\w)(?=[ \t]*"
+            r"(?<![\w$])(?:Future|Promise|Await|Actor|Behaviors?|ZIO|UIO|Task|RIO|cats\.effect\.IO|Fiber|FiberRef|Ref|Deferred|Semaphore)(?!\w)(?=[ \t]{0,4}"
             + _SCALA_TYPE_ARGS
-            + r"(?:[ \t]*[({]|\.\w))"
+            + r"(?:[ \t]{0,4}[({]|\.\w))"
             r"|\.[ \t]*(?:execute|submit)[ \t]*\((?![ \t]*[\")])|\.[ \t]*(?:invokeAll|invokeAny|schedule|scheduleOnce|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
             r"|\bCompletableFuture\.(?:runAsync|supplyAsync|allOf|anyOf)\b|\bThread\.(?:ofVirtual|ofPlatform|startVirtualThread)\b"
             r"|\bnew[ \t]+(?:java\.lang\.)?Thread[ \t]*[({]|(?:\bt|[tT]hread)\.(?:start|join)[ \t]*\([ \t]*\)"

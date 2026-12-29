@@ -107,8 +107,9 @@ _CALLS_OUT_KEYWORDS = frozenset(
 # `@m x` / `@m(x)` is the call of `@m` (the `@` stays in the callee, so a function `m` is never its target and a
 # `macro m` unit is named `@m`), and a pipe `x |> f` / `x |> Mod.f` calls `f` (`|> f(a)` is the call of `f`, read
 # by the parenthesis rule).
+# #12170: a parametric constructor, `Dict{String, Int}()`, is a call of the type's name.
 CALLS_OUT_JULIA = re.compile(
-    r"(?<![" + ID_CONTINUE + r".@$:!])(" + _NAME + r")(?=\.?\()"
+    r"(?<![" + ID_CONTINUE + r".@$:!])(" + _NAME + r")(?=\.?\(|\{(?:[^{}()\n]|\{[^{}()\n]{0,80}\}){0,120}\}\()"
     r"|(?<=[" + ID_CONTINUE + r"]\.)(" + _NAME + r")(?=\()"
     r"|(?<![" + ID_CONTINUE + r".@$:!])(@" + _NAME + r")(?![" + ID_CONTINUE + r"])"
     r"|\|>[ \t]*(?:[^\W\d][" + ID_CONTINUE + r"]*\.)*(" + _NAME + r")(?![" + ID_CONTINUE + r".(!\"])(?![ \t]*->)"
@@ -203,7 +204,8 @@ DEFINITION: dict[str, Any] = {
         "_calls_out_pre_shield": _julia_pre_shield,
         "_calls_out_file_pass": _julia_file_calls,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
-        "branch": re.compile(r"\b(?:if|elseif|else|for|while|try|catch|finally)\b|[ \t]\?[ \t]"),
+        # #12170: `try` / `catch` / `finally` are safety's; a handler is no decision (branch contract, corollary 1)
+        "branch": re.compile(r"\b(?:if|elseif|else|for|while)\b|[ \t]\?[ \t]"),
         "short_circuit": re.compile(r"&&|\|\|"),
         # args: group 1 is the parenthesised parameter list of `function name(...)`; it may span lines (#8924), capped.
         "args": re.compile(
@@ -240,17 +242,28 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        "safety": re.compile(r"\b(?:try|catch|finally|isnothing|ismissing|isa)\b|@assert\b|\bsomething\("),
+        "safety": re.compile(
+            r"\b(?:try|catch|finally|isnothing|ismissing|isa)\b|@assert\b|\bsomething\("
+            # #12170: bounds, index, encoding and overflow checks, the `missing` fallback, a task's failure hook
+            r"|\b(?:checkbounds|checkindex|require_one_based_indexing|isvalid|coalesce|errormonitor)\("
+            r"|\bchecked_(?:add|sub|mul|div|rem|neg|abs|pow|cld|fld|mod)\("
+        ),
         "safety_bypasses": re.compile(
             r"@(?:inbounds|fastmath|simd|propagate_inbounds)\b|\bunsafe_(?:load|store!|wrap|convert|string|pointer)\("
             r"|\breinterpret\("
+            r"|\bunsafe_trunc\(|\bcatch\b[ \t]*(?:[A-Za-z_]\w{0,40}[ \t]*)?[;\n][\s;]{0,80}end\b"  # #12170: an empty handler
         ),
         "high_risk_execution": re.compile(
             r"(?<![\w.])(?:run|eval|evalfile|include_string|ccall|pipeline)\(|@eval\b|\bMeta\.parse\(|`[^`\n]+`"
+            # #12170, contract C1: the end of the process, a signal sent, a file run in a module, a native library loaded
+            r"|(?<![\w.])(?:exit|quit|kill)\(|\bBase\.include\(|(?<![\w.])(?:Libdl\.)?dlopen\("
         ),
         "io": re.compile(
-            r"(?<![\w.])(?:open|read|write|readlines|readline|readdir|readchomp|eachline|mkdir|mkpath|rm|cp|mv|download"
-            r"|filesize|isfile|isdir)\(|\bHTTP\.[a-z_]+|\bSockets\.[a-z_]+|\b(?:stdin|stdout|stderr)\b"
+            r"(?<![\w.])(?:open|read|write|readlines|readline|readdir|readchomp|eachline|mkdir|mkpath|cp|mv|download"
+            # #12170: `rm(` removes a file, which is cleanup's (io contract, corollary 2). Console writes are debug_prints'
+            # alone (ruling 2026-12-27), so `stdout` / `stderr` are no sites; reading `stdin` is.
+            r"|filesize|isfile|isdir)\((?![ \t]*std(?:out|err)\b)|\bHTTP\.[a-z_]+|\bSockets\.[a-z_]+|\bstdin\b"
+            r"|\bDBInterface\.execute(?:many)?\(|\b(?:Mmap\.)?mmap\("
         ),
         "api": re.compile(r"^[ \t]*@(?:get|post|put|patch|delete)[ \t(]|\broute\([ \t]*\"", re.M),
         # #11125: a write into state that already exists. A plain `x = v` is a first binding on one line, so only the
@@ -259,13 +272,20 @@ DEFINITION: dict[str, Any] = {
         "dead_code": re.compile(r"^[ \t]*#[ \t]*(?:function|println|@show|using|import)[ \t(]", re.M),
         "doc": re.compile(r"^[ \t]*(?:@doc[ \t]+)?\"\"\"", re.M),
         "test": re.compile(
-            r"^[ \t]*@(?:testset|test|test_throws|test_broken|test_skip|test_logs|inferred)\b|\busing[ \t]+Test\b",
+            # #12170: `@test_skip` never runs its test, so it is test_skip's alone (ruling 2026-12-28)
+            r"^[ \t]*@(?:testset|test|test_throws|test_broken|test_logs|test_warn|test_nowarn|test_deprecated|inferred"
+            r"|testitem|testsetup|testmodule|testsnippet)\b|\busing[ \t]+Test\b"
+            r"|(?:^|=)[ \t]*@patch\b",  # Mocking.jl's test double
             re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         "concurrency": re.compile(
-            r"(?:Threads\.)?@(?:spawn|threads|async|sync|distributed)\b|\b(?:Channel|Threads\.[A-Za-z]+|pmap"
-            r"|remotecall(?:_fetch)?|Distributed)\b"
+            # #12170 (rulings 2026-12-26): the call that starts, schedules or awaits work, not a channel, a lock, an atomic, a
+            # thread count or a package name. `Channel(n) do ch` starts the task that fills it.
+            r"(?:Threads\.)?@(?:spawn|spawnat|threads|async|sync|distributed)\b|\bThreads\.foreach\("
+            r"|\bChannel(?:\{[^{}\n]{0,80}\})?\([^()\n]{0,120}\)[ \t]+do\b"
+            r"|(?<![\w.])(?:Distributed\.)?(?:pmap|remotecall(?:_fetch|_wait)?|remote_do|fetch|schedule|asyncmap|Task|Timer)\("
+            r"|(?<![\w.])wait\([ \t]*\w{0,40}(?:task|job|worker|future|timer)\w{0,20}[ \t]*\)|(?<![\w.])waitall\("
         ),
         "ui_framework": re.compile(r"\b(?:Makie|GLMakie|CairoMakie|Gtk|QML|Blink|Pluto|Plots|Gadfly|Stipple)\b"),
         # #3641: the blank/argument tail is read possessively (blank run, then argument run, then trailing blanks):
@@ -281,10 +301,16 @@ DEFINITION: dict[str, Any] = {
         "scientific": re.compile(
             r"\b(?:LinearAlgebra|DifferentialEquations|OrdinaryDiffEq|Flux|Zygote|DataFrames|Statistics|SparseArrays"
             r"|FFTW|JuMP|Optim|Turing|CUDA|Distributions|StatsBase|ForwardDiff)\b"
+            # #12170, ruling 2026-12-28: by function -- powers, logs, trigonometry, random numbers, array constructors, big
+            # numbers -- and the plotting library. `abs`, `round`, `min`, `max` and `floor` are sites in no language.
+            r"|(?<![\w.!])(?:sqrt|cbrt|exp|exp2|exp10|expm1|log|log2|log10|log1p|a?(?:sin|cos|tan)h?|atand?|sincos|hypot|gamma"
+            r"|rand|randn|randexp|randperm|zeros|ones|BigInt|BigFloat)\.?\("
+            r"|\b(?:Plots|Makie|GLMakie|CairoMakie)\.[a-z]\w{0,40}!?\("
         ),
         "reflection_metaprogramming": re.compile(
-            r"@(?:eval|generated|macroexpand)\b|\beval\(|\bMeta\.[a-z_]+|\b(?:quote|macro)\b"
-            r"|\b(?:fieldnames|fieldtypes|getfield|setfield!|hasmethod|methods|propertynames|invokelatest|nameof)\("
+            r"@(?:eval|generated|macroexpand1?|which)\b|\beval\(|\bMeta\.[a-z_]+|\b(?:quote|macro)\b"
+            r"|\b(?:fieldnames|fieldtypes|getfield|setfield!|hasmethod|methods|propertynames|invokelatest|nameof"
+            r"|macroexpand|which)\(|\b(?:getproperty|setproperty!)\((?![ \t]*\w{0,40}::)|(?<![\w.:{])Expr\("  # #12170
         ),
         "import": re.compile(r"^[ \t]*(?:using|import)[ \t]+\.*[^\W\d]", re.M),
         # Group 1 is the module path list (`using .Local` names `.Local`, `import A: b` names `A`, `using A, B` names
@@ -299,7 +325,11 @@ DEFINITION: dict[str, Any] = {
         "fragile_debt": GLOBAL_FRAGILE_DEBT,
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         "ssr_boundaries": re.compile(r"\b(?:Genie\.(?:Router|Renderer)|Oxygen|HTTP\.(?:serve|Router))\b|\bserve\("),
-        "events": re.compile(r"\bObservables?\b|\bnotify\(|\b(?:put|take)!\("),
+        "events": re.compile(
+            r"\bObservables?\b|\bnotify\(|\b(?:put|take)!\("
+            # #12170: a broker connection or client, and a publish to it
+            r"|\bAMQPClient\.connection\(|\bbasic_publish\(|\bKafkaProducer\(|\bRDKafka\.produce\(|\b(?:Redis|MQTTClient)\.publish\("
+        ),
         "dependency_injection": re.compile(r"@load_preference\b|\bScopedValues?\b|\bwith_logger\("),
         "macros": re.compile(r"^[ \t]*macro[ \t]+\w", re.M),
         # #11125: `Ref` is a safe reference, not a raw address
@@ -308,32 +338,46 @@ DEFINITION: dict[str, Any] = {
             r"|unsafe_store!|unsafe_wrap|unsafe_string)\.?\("
         ),
         "memory_alloc": re.compile(
-            r"\bLibc\.(?:malloc|calloc|realloc|free)\(|\b(?:sizehint!|resize!|similar|zeros|ones|fill)\("
+            r"\bLibc\.(?:malloc|calloc|realloc)\(|\b(?:sizehint!|resize!|similar|zeros|ones|fill)\("
             r"|\b(?:Vector|Array)\{[^}\n]*\}\(undef"
         ),
         "inline_asm": re.compile(r"\b(?:Base\.)?llvmcall\("),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
-        "telemetry": re.compile(r"@(?:debug|info|warn|error|logmsg)\b|\bwith_logger\b|\bGlobalLogger\b"),
-        "debug_prints": re.compile(r"@show\b|@infiltrate\b|@enter\b|\b(?:println|print|display|dump)\("),
+        # Ruling 2026-12-27 (#12194): installing a logger (`with_logger`, `global_logger`) records nothing.
+        "telemetry": re.compile(r"@(?:debug|info|warn|error|logmsg)\b|\b(?:with_span|start_span)\("),
+        # #12170: `println(io, ...)` is addressed to a writer; `stdout` / `stderr` are the console.
+        "debug_prints": re.compile(
+            r"@show\b|@infiltrate\b|@enter\b"
+            r"|\b(?:println|print|printstyled|display|dump)\((?![ \t]*(?:\w{0,30}(?:io|IO|file|buf|buffer|stream)|fh|out)[ \t]*,)"
+            r"|\b(?:write|show|showerror|show_backtrace)\([ \t]*std(?:out|err)\b"
+        ),
         "explicit_casts": re.compile(
             r"\b(?:parse|tryparse|convert|trunc|round|floor|ceil|Int|Int8|Int16|Int32|Int64|UInt|UInt8|UInt16|UInt32"
             r"|UInt64|Float16|Float32|Float64|BigInt|BigFloat|Char|String|Symbol)\("
         ),
         "panics_and_aborts": re.compile(r"(?<![@\w])(?:error|throw|rethrow|exit|quit)\("),
-        "thread_sleeps": re.compile(r"\bsleep\([ \t]*[0-9.]+"),
+        # #12170: any delay, not only a literal one; a timer (ruling 2026-12-11: also concurrency's) and a timed wait
+        "thread_sleeps": re.compile(r"(?<!function )\b(?:sleep|systemsleep|timedwait)\([ \t]*[^\s)]|(?<![\w.])Timer\("),
         "bitwise_ops": re.compile(
-            r"\b(?:xor|count_ones|leading_zeros|trailing_zeros|bitrotate)\(|<<|>>>?|(?<![|&])[ \t](?:&|\|)[ \t]"
+            # #12170, rulings 2026-12-28: a bit-count or rotate call is no operator; a compound assignment is a site
+            r"\bxor\(|<<|>>>?|(?<![|&])[ \t](?:&|\|)[ \t]|⊻|(?<![|&])[|&]=(?!=)"
+            r"|(?:(?<=[=(,\[&|⊻])|(?<=[=(,\[&|⊻][ \t])|(?<=return[ \t]))~(?=[\w(])"
         ),
         "sync_locks": re.compile(r"\b(?:ReentrantLock|SpinLock|Semaphore|Atomic|lock|unlock|trylock)\(|@lock\b"),
         # `const` is the added lock, wherever it sits (`global const`, `@eval const`, a field of a mutable struct). A plain
         # `struct` is julia's default (C4) and `NamedTuple` is a type name (C3). `@const` and `:const` are not the keyword.
         "immutability_locks": re.compile(r"(?<![\w.:@$!])const[ \t]+(?=[^\s=,)\]])"),
-        "cleanup": re.compile(r"\bfinally\b|\b(?:close|finalizer|atexit|unlock)\("),
+        # #12170: `unlock` is sync_locks' alone (cleanup contract C5). `open(...) do` closes at the block's end.
+        "cleanup": re.compile(
+            r"\bfinally\b|\b(?:close|closewrite|dlclose|finalize|finalizer|atexit)\(|\bLibc\.free\(|\bGC\.gc\("
+            r"|(?<![\w.])rm\(|(?<![\w.])open\((?:[^()\n]|\([^()\n]{0,120}\)){0,240}\)[ \t]+do\b"
+        ),
         # #11125 C3 / C5: `export` and `public` mark the PUBLIC side, and julia has no hiding marker (`private` is not a
         # keyword). Stated absence. Not `hidden_by_default`: a module's export list sits apart from its included files.
         "encapsulation": None,
         "listeners": re.compile(r"\b(?:listen|accept|serve|take!|wait_readable)\(|@async[ \t]+while\b"),
-        "test_skip": re.compile(r"^[ \t]*@(?:test_skip|test_broken)\b", re.M),
+        # Ruling 2026-12-28 (#12170): `@test_broken` still runs its test, so it is test's
+        "test_skip": re.compile(r"^[ \t]*@test_skip\b", re.M),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Julia specifics) ---
         "auth_middleware": re.compile(r"\b(?:JSONWebTokens|JWTs?|Bcrypt|OAuth|BasicAuth|authenticate|authorize)\b"),
         "serialization_parsing": re.compile(

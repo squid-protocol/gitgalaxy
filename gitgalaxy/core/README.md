@@ -125,6 +125,9 @@ Properties worth knowing before extending either:
 ### 5h. `time_blindness.py` (Time-Blindness Grade, #11524)
 **Role:** Grades temporal exposure without temporal control per file and per repo (`unexposed`, `blind`, `blind (runtime defaults unread)`, `edge-aware`, `partial`, `bounded`) by joining IO/IPC/concurrency/queue exposure against scarcity bounds (#11519), temporal verbs (#11521), deadline propagation (#11523), and a named list of recognised default-deadline runtimes (`RECOGNIZED_DEFAULT_DEADLINE_RUNTIMES`, reusing `dispatch_role.py` #11520 and file imports). Explicitly an architectural description, never a risk or quality score.
 
+### 5h. `clock_card.py` (The Clock Card — Per-Repo Temporal Profile, #11525)
+**Role:** Synthesizes all time-management channels (#11519 scarcity bounds, #11520 guest/host dispatch role, #11521 temporal verbs, #11522 yield topology, #11523 deadline propagation, and #11524 time-blindness grade when present) into one ratio-based per-repo profile: rung (`time-blind` / `time-aware` / `time-arbitrating`), stance, normalized 5-shape mixture (`linear` / `reactive` / `queued` / `clockwork` / `preemptive`), scarcity budget table, and unscored preference ordering (`inside_locks`, `carries_retries`, `no_timeout`). Rendered in `gitgalaxy_architecture_brief.md` (Section 4.7), emitted to the Audit JSON, and persisted to `repo_data`. Gated by the #11526 separation test.
+
 ### 6. `spatial_mapper.py` (The Positioning Engine)
 **Role:** 3D Geometric Resolution.
 Transforms the import graph into a deterministic 3D Cartesian coordinate map for the WebGPU visualizer. It groups files into directory clusters relative to high-impact central nodes.

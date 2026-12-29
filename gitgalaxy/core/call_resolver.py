@@ -77,6 +77,7 @@ from gitgalaxy.core.python_outside_receivers import (
     outside_names,
     repo_module_names,
 )
+from gitgalaxy.core.receiver_types import ZIG_MADE_PREFIX, ZIG_TYPE_PREFIX
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
@@ -4260,6 +4261,48 @@ def _zig_type_member(
     return step, direct[0] if len(direct) == 1 else None
 
 
+def _zig_typed_member(
+    receiver_types: dict[str, str],
+    q: str,
+    member: _Bucket | None,
+    index: dict[tuple[str, str], _Bucket],
+    group: str,
+    caller: _File,
+    lineage: list[str],
+    cache: _Cache,
+    typed: dict[str, list[str]],
+    typed_scope: dict[str, set[str]],
+    static_memo: dict[tuple[int, str], _Bucket],
+    unit_ends: dict[tuple[str, int], int],
+) -> _Definition | None:
+    """#11127: the method a Zig receiver's repo type declares, or None when the type does not say.
+
+    `p: *Parser` under `const Parser = @import("Parser.zig");` is that file's struct: its methods are the file's
+    top-level functions. `const IntBox = Box(i32);` is what the type function `Box` builds (see `_zig_type_member`).
+    """
+    made = receiver_types.get(ZIG_MADE_PREFIX + q)
+    if made:
+        found = _zig_type_member(
+            made + "()",
+            member,
+            index,
+            group,
+            caller,
+            lineage,
+            cache,
+            typed,
+            typed_scope,
+            static_memo,
+            unit_ends,
+        )
+        return found[1] if found else None
+    files = caller.aliases.get(receiver_types.get(ZIG_TYPE_PREFIX + q, ""))
+    if not files or member is None:
+        return None
+    via = [d for d in member.all.defs if d.path in files and d.owner_key is None and d.kind == "function"]
+    return via[0] if len(via) == 1 else None
+
+
 def resolve_calls(
     parsed_files: list[dict[str, Any]],
     dependency_edges: list[dict[str, Any]] | None = None,
@@ -5020,6 +5063,23 @@ def resolve_calls(
                         ops = index.get((_group, _key("operator " + _callee, _lang)))
                         st, d = _resolve_one(ops, _caller, _lineage, None, cache)
                         return (st, d, q) if st in ("class", "receiver") else ("none", None, q)
+                    if _lang == "zig" and _kind == "call" and q:
+                        hit = _zig_typed_member(
+                            _receiver_types,
+                            q,
+                            _bucket,
+                            index,
+                            _group,
+                            _caller,
+                            _lineage,
+                            cache,
+                            _typed,
+                            _typed_scope,
+                            static_memo,
+                            unit_ends,
+                        )
+                        if hit is not None:
+                            return "typed", hit, q
                     external_base = (
                         _lang == "java"
                         and q == "this"

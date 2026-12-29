@@ -578,6 +578,8 @@ DEFINITION: dict[str, Any] = {
         # #3641: `to` cannot start inside the blank run, so `\s+` is possessive: linear, same matches
         "ipc_rpc_bridges": re.compile(
             r"(?i)\b(open\s+socket|read\s+from\s+socket|post\s++[^\n]{0,300}to|get\s+url|open\s+process)\b|shell\s*\("
+            # ruling 2026-12-29 (#12170): LiveCode Builder's foreign-function declaration
+            r"|(?im:^[ \t]*(?:(?:public|private|unsafe)[ \t]+){0,3}foreign[ \t]+handler[ \t]+\w)"
         ),
         # system_config_mutation (#3084): contract-level absence. desktop
         # scripting layer; no host-configuration vocabulary of its own -- file

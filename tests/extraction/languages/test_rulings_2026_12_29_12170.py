@@ -286,6 +286,7 @@ SOCKET_OR_FOREIGN_CALL = [
             ("swift", '@_silgen_name("f") func f()'),
             ("typescript", "const s = net.connect(80, h);"),
             ("haskell", 'foreign import ccall "sin" c_sin :: Double -> Double'),
+            ("livecode", 'public foreign handler MCMapEvalEmpty(out rMap as Map) returns nothing binds to "<builtin>"'),
         ],
     ),
 ]

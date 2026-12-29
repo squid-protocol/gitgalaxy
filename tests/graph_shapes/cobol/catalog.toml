@@ -1621,3 +1621,178 @@ expect = ["app.cbl:MAIN-PARA -> LIB.cbl:SUBB"]
            GOBACK.
        END PROGRAM SUBB.
 '''
+
+[[case]]
+id = "CALL-COBOL-047"
+kind = "call"
+title = "GO TO a paragraph IN a section"
+shape = "call:go-to+qualified"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GO TO P2 IN S2.
+       S1 SECTION.
+       P1.
+           CONTINUE.
+       S2 SECTION.
+       P2.
+           CONTINUE.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-048"
+kind = "call"
+title = "GO without TO to a paragraph OF a section"
+shape = "call:go-to+qualified+without-to"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GO P2 OF S2.
+       S1 SECTION.
+       P1.
+           CONTINUE.
+       S2 SECTION.
+       P2.
+           CONTINUE.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-049"
+kind = "call"
+title = "GO TO a paragraph name two sections hold"
+shape = "call:go-to+qualified"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P1@13 [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GO TO P1 IN S2.
+       S1 SECTION.
+       P1.
+           CONTINUE.
+       S2 SECTION.
+       P1.
+           CONTINUE.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-050"
+kind = "call"
+title = "CALL an identifier with ON EXCEPTION"
+shape = "call:call+identifier+on-exception"
+status = "out-of-contract"
+why = "the program name is data at run time"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+observed = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL WS-P ON EXCEPTION CONTINUE END-CALL.
+       S1 SECTION.
+       P1.
+           CONTINUE.
+       S2 SECTION.
+       P2.
+           CONTINUE.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-COBOL-015"
+kind = "import"
+title = "COPY of a quoted file name REPLACING text"
+shape = "import:copy+literal+replacing"
+status = "supported"
+expect = ["app.cbl -> BOOK.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY 'BOOK.cpy' REPLACING ==AA== BY ==BB==.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CONTINUE.
+       S1 SECTION.
+       P1.
+           CONTINUE.
+       S2 SECTION.
+       P2.
+           CONTINUE.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+"BOOK.cpy" = '''
+       01  AA PIC X(8).
+'''

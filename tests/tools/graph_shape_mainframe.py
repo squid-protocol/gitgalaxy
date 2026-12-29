@@ -640,6 +640,12 @@ def _pli_declare(items: list[_PliTokens], params: set[str], kinds: dict[str, str
             kinds[name] = kind
 
 
+# The procedures of the repository being mined (`graph_shape_miner.project_names`); None for a lone file. PL/I has a
+# function declared (`ENTRY`, or an internal procedure), so an undeclared `NAME(I)` in a member is an array of another
+# member unless some procedure of the repository has that name.
+PLI_PROJECT_CALLS: frozenset[str] | None = None
+
+
 class _PliReader:
     def __init__(self, statements: list[_PliTokens]) -> None:
         self.internal: set[str] = set()
@@ -672,8 +678,9 @@ class _PliReader:
         for declaration in declarations:
             _pli_declare(_pli_split(declaration), self.params, self.kinds)
 
-    def features(self, name: str) -> set[str] | None:
-        """What a reference to `name` invokes; None when it is data (an array subscript, not a call)."""
+    def features(self, name: str, called: bool = False) -> set[str] | None:
+        """What a reference to `name` invokes; None when it is data (an array subscript, not a call). `called`: the
+        name follows CALL, which only a procedure does."""
         if name in self.internal:
             return {"internal"}
         kind = self.kinds.get(name)
@@ -681,7 +688,11 @@ class _PliReader:
             return None if kind == "data" else {kind}
         if name in self.params:
             return {"variable"}
-        return {"builtin"} if name in _PLI_BUILTINS else {"undeclared"}
+        if name in _PLI_BUILTINS:
+            return {"builtin"}
+        if PLI_PROJECT_CALLS is not None and name not in PLI_PROJECT_CALLS and not called:
+            return None
+        return {"undeclared"}
 
     def add(self, head: str, family: str, features: set[str], line: int) -> None:
         self.shapes.append(_Shape(_key("call", head, features), family, line))
@@ -706,7 +717,7 @@ class _PliReader:
         i = 0
         while i + 2 < len(tokens) and tokens[i + 1].text in (".", "->") and tokens[i + 2].kind == "sym":
             i += 2
-        features = self.features(tokens[i].word)
+        features = self.features(tokens[i].word, called=True)
         self.add(head, "routine", {"variable"} if features is None else features, tokens[i].line)
         self.references(tokens[i + 1 :], frozenset({"TASK", "EVENT", "PRIORITY"}))
 
@@ -776,6 +787,11 @@ class _PliReader:
             self.references(rest, frozenset({"WHILE", "UNTIL", "TO", "BY", "UPTHRU", "DOWNTHRU", "REPEAT"}))
         else:
             self.references(rest)
+
+
+def pli_procedures(source: bytes) -> frozenset[str]:
+    """The labels of every PROCEDURE and ENTRY of one file."""
+    return frozenset(_PliReader(_pli_statements(source.decode("utf-8", "replace"))[0]).internal)
 
 
 def pli_shapes(source: bytes) -> list[_Shape]:

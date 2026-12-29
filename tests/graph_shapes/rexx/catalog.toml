@@ -619,3 +619,17 @@ say util
 /* REXX */
 say 'util'
 '''
+
+[[case]]
+id = "CALL-REXX-031"
+kind = "call"
+title = "quoted name of a built-in function"
+shape = "call:function+builtin+string"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+x = 'SUBSTR'('abc', 2)
+'''

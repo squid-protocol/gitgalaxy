@@ -1,0 +1,159 @@
+# ==============================================================================
+# GitGalaxy
+# Copyright (c) 2026 Joe Esquibel
+#
+# This source code is licensed under the PolyForm Noncommercial License 1.0.0.
+# You may not use this file except in compliance with the License.
+# A copy of the license can be found in the LICENSE file in the root directory
+# of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
+# ==============================================================================
+"""Ada names that `calls_out_to` alone reads wrong (#10713).
+
+`Name (X)` is a call, an array element or a type conversion, all spelled alike (RM 4.1.1, 4.6, 6.4). The unit or the
+package around it says which: a bare name it declares as an object is an element, no call; one it declares as a type is
+a conversion, a call to the name written (contract C3) that no function of another package answers.
+A package prefix may be a local name too (`package U renames Util;`, `package Ints is new Lists (Integer);`):
+the qualifier is recorded as the library unit it stands for.
+The units a file names in its `use` clauses travel as `ADA_USED`: without one, a bare name never reaches a package.
+"""
+
+import re
+from typing import Any
+
+_NAME = r"[^\W\d]\w*"
+_DOTTED = _NAME + r"(?:\s*\.\s*" + _NAME + r")*"
+_LITERAL_OR_COMMENT = re.compile(r"""--[^\n]*|"[^"\n]*"|(?<![\w)])'[^\n]'""")
+_ALIAS = re.compile(
+    r"\bpackage\s+(" + _NAME + r")\s+(?:renames|is\s+new)\s+(" + _DOTTED + r")\s*(?=[;(]|\bwith\b)", re.I
+)
+# `A, B : [aliased] [constant] T`; `:=` assigns. A parameter association is `=>`, never `:`.
+_OBJECT = re.compile(r"(?<![\w.'])(" + _NAME + r"(?:\s*,\s*" + _NAME + r"){0,40})\s*:(?!=)\s*(" + _NAME + r")?")
+_NOT_AN_OBJECT = frozenset({"exception", "loop", "declare", "begin", "for", "while"})
+_TYPE = re.compile(r"\b(?:sub)?type\s+(" + _NAME + r")\b", re.I)
+_RECORD = re.compile(r"(?<!null )\brecord\b(.*?)\bend\s+record\b", re.I | re.S)
+
+
+_USE = re.compile(r"\buse\s+(?!type\b|all\b)(" + _DOTTED + r"(?:\s*,\s*" + _DOTTED + r")*)\s*;", re.I)
+_RENAMED = re.compile(r"\brenames\s+(" + _DOTTED + r")", re.I)
+ADA_USED = "@use"  # calls_out_receiver_types key: the units `use`d, and the names a renaming brings in as `=name`
+
+
+def _blank(m: "re.Match[str]") -> str:
+    return re.sub(r"[^\n]", " ", m.group(0))
+
+
+def _depths(text: str) -> list[int]:
+    out, depth = [], 0
+    for ch in text:
+        if ch == ")":
+            depth -= 1
+        out.append(depth)
+        if ch == "(":
+            depth += 1
+    return out
+
+
+def ada_declared_types(text: str) -> set[str]:
+    """The types and subtypes `text` declares, casefolded."""
+    return {m.group(1).casefold() for m in _TYPE.finditer(text)}
+
+
+def ada_declared_objects(text: str, own_header: bool = False) -> set[str]:
+    """The objects `text` declares, casefolded. A record's components are left out (only `R.Name` reaches
+    one), and so are the parameters of a subprogram it only declares; with `own_header` the first parenthesis group
+    is this unit's own parameter list, which counts."""
+    text = _RECORD.sub(_blank, text)
+    depths = _depths(text)
+    header_end = -1
+    if own_header:
+        opened = re.compile(r"\s*(?:overriding\s+|not\s+overriding\s+)*(?:procedure|function)\s+[\w.\"]+\s*(\()?", re.I)
+        m = opened.match(text)
+        if m and m.group(1):
+            header_end = next((i for i in range(m.end(), len(text)) if text[i] == ")" and depths[i] == 0), -1)
+    names: set[str] = set()
+    for m in _OBJECT.finditer(text):
+        if depths[m.start()] and not m.start() < header_end:
+            continue
+        if (m.group(2) or "").casefold() not in _NOT_AN_OBJECT:
+            names.update(n.strip().casefold() for n in m.group(1).split(","))
+    return names
+
+
+def _aliases(text: str) -> dict[str, str]:
+    """Local package name -> the unit it renames or instantiates; a name bound to two units is left out."""
+    found: dict[str, set[str]] = {}
+    for m in _ALIAS.finditer(text):
+        found.setdefault(m.group(1).casefold(), set()).add(re.sub(r"\s+", "", m.group(2)))
+    return {name: min(units) for name, units in found.items() if len(units) == 1}
+
+
+def _only_in_own_declaration(name: str, sat: Any, text: str) -> bool:
+    """`Enter : Guard (Enter (Path));`: every `name (` of the unit is in the declaration of the object `name`."""
+    block = text[sat["start_idx"] : sat["end_idx"]]
+    uses = list(re.finditer(r"(?<![\w.])" + re.escape(name) + r"\s*\(", block, re.I))
+    own = re.compile(r"(?:.*\b(?:is|declare)\s)?\s*" + re.escape(name) + r"\s*:(?!=)", re.I | re.S)
+    return bool(uses) and all(own.match(block, block.rfind(";", 0, m.start()) + 1, m.start()) for m in uses)
+
+
+def _used(text: str, aliases: dict[str, str]) -> str:
+    """`ADA_USED`: every unit a `use` clause of the file names, a local package as the unit it stands for."""
+    out = {"=" + m.group(1).rpartition(".")[2].strip().casefold() for m in _RENAMED.finditer(text)}
+    for m in _USE.finditer(text):
+        for unit in m.group(1).split(","):
+            head, dot, rest = re.sub(r"\s+", "", unit).partition(".")
+            out.add((aliases.get(head.casefold(), head) + dot + rest).casefold())
+    return " ".join(sorted(out))
+
+
+def ada_call_pass(code: str, sats: list[Any]) -> None:
+    """`_calls_out_file_pass`: drops the elements and conversions, and names each package alias's unit."""
+    calling = [s for s in sats if s.get("calls_out_to") and isinstance(s.get("start_idx"), int)]
+    if not calling:
+        return
+    text = _LITERAL_OR_COMMENT.sub(_blank, code)
+    aliases = _aliases(text)
+    used = _used(text, aliases)
+    spans = sorted(
+        {(s["start_idx"], s["end_idx"]) for s in sats if isinstance(s.get("start_idx"), int) and s.get("end_idx")}
+    )
+    defined = {str(s.get("name") or "").casefold() for s in sats}
+
+    def own_text(start: int, end: int) -> str:
+        """`text[start:end]` without the units nested in it."""
+        out = text[start:end]
+        for a, b in spans:
+            if start <= a and b <= end and (a, b) != (start, end):
+                out = out[: a - start] + re.sub(r"[^\n]", " ", out[a - start : b - start]) + out[b - start :]
+        return out
+
+    held = {span: ada_declared_objects(own_text(*span), own_header=True) for span in spans}
+    held_types = {span: ada_declared_types(own_text(*span)) for span in spans}
+    outer_types = ada_declared_types(own_text(0, len(text)))
+    outer = ada_declared_objects(re.sub(r"(?i)\bpackage\s+(?:body\s+)?[\w.]+\s+is\b", _blank, own_text(0, len(text))))
+    for sat in calling:
+        qualifiers = sat.setdefault("calls_out_qualifiers", {})
+        sat.setdefault("calls_out_receiver_types", {})[ADA_USED] = used
+        data, types = set(outer), set(outer_types)
+        for a, b in spans:
+            if a <= sat["start_idx"] and sat["end_idx"] <= b:
+                data |= held[(a, b)]
+                types |= held_types[(a, b)]
+        data -= defined
+        types -= defined
+        for callee in list(sat["calls_out_to"]):
+            seen = qualifiers.get(callee)
+            if seen is None:
+                continue
+            is_data = callee.casefold() in data and not _only_in_own_declaration(callee, sat, text)
+            kept = [q for q in seen if q or not is_data]
+            if not kept:
+                sat["calls_out_to"].remove(callee)
+                del qualifiers[callee]
+                continue
+            renamed = []
+            for q in kept:
+                head, dot, rest = q.partition(".")
+                renamed.append(aliases.get(head.casefold(), head) + dot + rest)
+            if callee.casefold() in types:
+                renamed = ["<expr>" if q == "" else q for q in renamed]
+            qualifiers[callee] = list(dict.fromkeys(renamed))

@@ -22,6 +22,7 @@ See tests/graph_shapes/README.md.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import posixpath
 import re
@@ -74,6 +75,47 @@ def with_call_kinds(lang: str, source: bytes, shapes: list[Shape]) -> list[Shape
 
 def _span(node: Any) -> tuple[int, int]:
     return node.start_byte, node.end_byte
+
+
+class ProjectNames(NamedTuple):
+    """What a repository's files say about a name: it is called (a procedure, a type, a binding) or it is data."""
+
+    calls: frozenset[str]
+    data: frozenset[str]
+
+
+# `NAME(i)` is an array element and a function call in Ada, Fortran and PL/I, and the declaration that decides may be
+# in another file. Set by `project_names` while one repository is mined; None for a lone file, which keeps the shape.
+_PROJECT: ProjectNames | None = None
+
+
+def _is_project_data(name: str) -> bool:
+    return _PROJECT is not None and name in _PROJECT.data and name not in _PROJECT.calls
+
+
+@contextlib.contextmanager
+def project_names(lang: str, paths: Iterable[Path]) -> Iterator[None]:
+    """Within the block, `lang`'s extractor knows the names every file of `paths` declares."""
+    global _PROJECT
+    collect = PROJECT_NAMES.get(lang)
+    if collect is None:
+        yield
+        return
+    calls: set[str] = set()
+    data: set[str] = set()
+    for path in paths:
+        try:
+            found = collect(path.read_bytes())
+        except Exception:  # noqa: S112 -- an unparsable file is counted by the mine itself; it declares nothing here
+            continue
+        calls |= found.calls
+        data |= found.data
+    _PROJECT = ProjectNames(frozenset(calls), frozenset(data))
+    mainframe.PLI_PROJECT_CALLS = _PROJECT.calls if lang == "pli" else None
+    try:
+        yield
+    finally:
+        _PROJECT = mainframe.PLI_PROJECT_CALLS = None
 
 
 def _key(kind: str, head: str, features: set[str]) -> str:
@@ -3329,6 +3371,29 @@ def _ftn_arrays(root: Any) -> tuple[set[str], set[str], set[str]]:
     return variables, components, types
 
 
+def _ftn_project_names(source: bytes) -> ProjectNames:
+    """What a Fortran file tells the other files of its repository: its module arrays and array components, and its
+    procedures and type-bound names."""
+    root, _ = _parse(_ftn_source(source), "fortran")
+    data: set[str] = set()
+    calls: set[str] = set()
+    for node, ancestors in _walk(root):
+        above = {a.type for a in ancestors}
+        if node.type in ("subroutine_statement", "function_statement", "module_procedure_statement"):
+            calls.update(_text(c).lower() for c in node.named_children if c.type == "name")
+        elif (
+            node.type in ("procedure_statement", "binding", "generic_statement") and "derived_type_procedures" in above
+        ):
+            calls.update(_text(n).lower() for n, _ in _walk(node) if n.type in ("method_name", "binding_name"))
+        elif node.type == "sized_declarator" and not above & {"subroutine", "function", "program"}:
+            data.add(_text(node.named_children[0]).lower())
+        elif node.type == "variable_declaration" and not above & {"subroutine", "function", "program"}:
+            qualifiers = " ".join(_text(c).lower() for c in node.named_children if c.type == "type_qualifier")
+            if "dimension" in qualifiers or "allocatable" in qualifiers:
+                data.update(_text(c).lower() for c in node.named_children if c.type == "identifier")
+    return ProjectNames(frozenset(calls), frozenset(data))
+
+
 def _ftn_import(node: Any, ancestors: list[Any]) -> tuple[str, set[str], str] | None:
     """(head word, features, the name or path loaded) for a load statement, else None."""
     features = _ftn_context(ancestors)
@@ -3381,8 +3446,8 @@ def _ftn_call(node: Any, ancestors: list[Any], arrays: tuple[set[str], set[str],
     `a(i)` and `f(x)` are spelled alike. A type this file declares, written so, is a constructor (a call to the
     name written, contract C3). Not a call: an array this file declares, an array section or
     substring, a store target, a `read` / `data` item, an element that is itself subscripted or a receiver,
-    and an intrinsic. An array another file declares cannot be told apart: `f(i)` counts as a function reference,
-    and `a%b(i)` gets its own head, `member-reference`, because the corpora write it mostly for elements.
+    and an intrinsic. An array another file declares is told apart only when a whole repository is mined
+    (`project_names`): alone, `f(i)` counts as a function reference and `a%b(i)` as a `member-reference`.
     """
     if node.type not in ("subroutine_call", "call_expression") or not node.named_children:
         return None
@@ -3415,6 +3480,8 @@ def _ftn_call(node: Any, ancestors: list[Any], arrays: tuple[set[str], set[str],
         head = "type-bound" if statement else "member-reference"  # a bound function, or a component element
     else:
         return None
+    if not statement and _is_project_data(name.lower()):
+        return None  # an element of an array another file of the repository declares
     if statement and (arguments is None or not arguments.named_children):
         features.add("no-args")
     if node.start_point[0] != node.end_point[0]:
@@ -5155,12 +5222,40 @@ def _ada_callee(node: Any) -> Any | None:
     return first if first is not None and first.type in ("identifier", "selected_component") else None
 
 
+_ADA_DECLARES = ("object_declaration", "number_declaration", "parameter_specification", "component_declaration")
+_ADA_SUBPROGRAMS = ("procedure_specification", "function_specification")
+
+
+def _ada_project_names(source: bytes) -> ProjectNames:
+    """The objects, parameters and components an Ada file declares, and its subprograms and types (whose names are
+    called: a conversion is a call to the name written, contract C3)."""
+    root, _ = _parse(source, "ada")
+    data: set[str] = set()
+    calls: set[str] = set()
+    for node, _ancestors in _walk(root):
+        names = [c for c in node.named_children if c.type == "identifier"]
+        if node.type in _ADA_DECLARES:
+            for child in node.children:  # the names before the colon
+                if child.type == ":":
+                    break
+                if child.type == "identifier":
+                    data.add(_text(child).lower())
+        elif node.type in _ADA_SUBPROGRAMS and node.named_children:
+            calls.add(_text(node.named_children[0]).rsplit(".", 1)[-1].lower())
+        elif node.type in ("full_type_declaration", "subtype_declaration", "private_type_declaration") and names:
+            calls.add(_text(names[0]).lower())
+        elif node.type == "generic_instantiation" and node.named_children:
+            calls.add(_text(node.named_children[0]).rsplit(".", 1)[-1].lower())
+    return ProjectNames(frozenset(calls), frozenset(data))
+
+
 def ada_shapes(source: bytes) -> list[Shape]:
     from call_graph_resolution import shape_family
     from import_graph_accuracy import import_shape
 
     root, _ = _parse(source, "ada")
     lines = source.decode("utf-8", "replace").split("\n")
+    own = _ada_project_names(source)
     shapes: list[Shape] = []
     for node, _ancestors in _walk(root):
         line = node.start_point[0] + 1
@@ -5191,6 +5286,10 @@ def ada_shapes(source: bytes) -> list[Shape]:
                 head, name = "qualified", _text(callee.named_children[-1])
             else:
                 head, name = "name", _text(callee)
+            if node.type != "procedure_call_statement":
+                low = name.lower()
+                if (head == "name" and low in own.data - own.calls) or _is_project_data(low):
+                    continue  # `Table (I)`: an element, spelled like a function call
             shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
     return shapes
 
@@ -8061,7 +8160,16 @@ def source_files(roots: list[Path], suffixes: tuple[str, ...]) -> Iterator[Path]
 
 def mine(roots: list[Path], lang: str) -> tuple[Counter[str], dict[str, Counter[str]], dict[str, list[str]]]:
     """(shape -> count, shape -> family counts, shape -> `file:line` examples)."""
-    return mine_files(source_files(roots, EXTRACTORS[lang][0]), lang)
+    paths = list(source_files(roots, EXTRACTORS[lang][0]))
+    with project_names(lang, paths):
+        return mine_files(paths, lang)
+
+
+PROJECT_NAMES: dict[str, Callable[[bytes], ProjectNames]] = {
+    "ada": _ada_project_names,
+    "fortran": _ftn_project_names,
+    "pli": lambda source: ProjectNames(mainframe.pli_procedures(source), frozenset()),
+}
 
 
 def mine_files(paths: Iterable[Path], lang: str) -> tuple[Counter[str], dict[str, Counter[str]], dict[str, list[str]]]:

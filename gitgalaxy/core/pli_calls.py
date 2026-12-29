@@ -54,27 +54,80 @@ _DCL_EXTERNAL = re.compile(
     r"\bEXT(?:ERNAL)?[ \t]*\([ \t]*['\"]([^'\"\n]{1,64})['\"][ \t]*\)",
     re.I,
 )
-# CALL-PLI-008: `DCL SUB ENTRY ...;` declares an external entry callable as a function `SUB(...)`.
-_DCL_ENTRY = re.compile(
-    r"(?<![\w@#$%.])(?:DCL|DECLARE)[ \t\r\n]+((?![0-9])" + _ID + r"{1,64})\b[^;]{0,200}?\bENTRY\b",
-    re.I,
-)
+_DCL = re.compile(r"(?<![\w@#$%.])(?:DCL|DECLARE)(?![\w@#$])([^;]{0,20000})", re.I)
+_LITERAL = re.compile(r"'[^'\n]*'")
+_DCL_NAME = re.compile(r"\s*(?:[0-9]+\s+)?((?![0-9])" + _ID + r"{1,64})")
+_NAME_PAREN = re.compile(r"(?<![\w@#$%.])((?![0-9])" + _ID + r"{1,64})[ \t]*\(")
+PLI_REFERENCES = "@ref"  # the `calls_out_receiver_types` key of a unit's unproven `name(..)` references
 _BLOCK_LIMIT = 2000  # characters one EXEC CICS statement may run over
+
+
+def _split_items(text: str) -> list[str]:
+    """The comma-separated items of `text`, commas inside parentheses left alone."""
+    items, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        depth += (ch == "(") - (ch == ")")
+        if ch == "," and depth == 0:
+            items.append(text[start:i])
+            start = i + 1
+    return [*items, text[start:]]
+
+
+def _declare(items: list[str], shared: str, entries: set[str], data: set[str]) -> None:
+    for item in items:
+        level = re.match(r"\s*([0-9]+)\s+", item)
+        body = item[level.end() :] if level else item.lstrip()
+        if body.startswith("("):  # factored: `DCL (A, B) ENTRY`
+            depth = 0
+            for i, ch in enumerate(body):
+                depth += (ch == "(") - (ch == ")")
+                if depth == 0:
+                    _declare(_split_items(body[1:i]), body[i + 1 :] + " " + shared, entries, data)
+                    break
+            continue
+        m = _DCL_NAME.match(body)
+        if not m:
+            continue
+        attributes = body[m.end() :] + " " + shared
+        dimensioned = attributes.lstrip().startswith("(")
+        flat, depth = [], 0
+        for ch in attributes:
+            depth += ch == "("
+            flat.append(" " if depth else ch)
+            depth -= ch == ")"
+        words = set(re.findall(_ID + "+", "".join(flat).upper()))
+        name = m.group(1).upper()
+        if (
+            words & {"ENTRY", "RETURNS"}
+            and not dimensioned
+            and "VARIABLE" not in words
+            and (level is None or level.group(1) == "1")
+        ):
+            entries.add(name)
+        elif not words & {"BUILTIN", "GENERIC"}:
+            data.add(name)
+
+
+def pli_declared(code: str) -> tuple[set[str], set[str]]:
+    """(entry constants, data) this file declares, upper-cased. Each name of a DECLARE has its own attributes:
+    `DCL TAB(10) FIXED, GETIT ENTRY` declares an array and an entry."""
+    entries: set[str] = set()
+    data: set[str] = set()
+    for m in _DCL.finditer(_LITERAL.sub("''", code)):
+        _declare(_split_items(m.group(1)), "", entries, data)
+    return entries, data - entries
 
 
 def pli_function_ref_callees(code: str, sats: list[Any]) -> None:
     """Add parenthesised function calls `name(...)` for internal PROCs and declared ENTRY names (CALL-PLI-007/008).
 
-    Only names defined as a PROC/ENTRY in this file or explicitly declared `DCL name ... ENTRY` are matched, so
-    PL/I built-ins (`LENGTH`, `SUBSTR`), I/O attributes (`ENV`, `BLKSIZE`), format items (`A`, `X`, `R`), and
-    array subscripts (`DCL SUB(4); SUB(2)`) never fire as false calls.
+    A name this file declares as data is an array element. One it does not declare is an array of an included
+    member, a built-in, or a function of another member of the same compilation: only the include graph tells, so
+    the names are kept under `PLI_REFERENCES` and core/legacy_targets.py makes a call of the ones it proves.
     """
     clean = blank_sequence_fields(code)
-    callable_names = internal_names(clean) | {m.group(1).upper() for m in _DCL_ENTRY.finditer(clean)}
-    if not callable_names:
-        return
-    names = "|".join(re.escape(n) for n in sorted(callable_names))
-    rx = re.compile(rf"(?i)(?<![\w@#$%.])({names})[ \t]*\(")
+    entries, data = pli_declared(clean)
+    callable_names = internal_names(clean) | (entries - data)
     for sat in sats:
         start, end = sat.get("start_idx"), sat.get("end_idx")
         if not isinstance(start, int) or not isinstance(end, int):
@@ -82,16 +135,23 @@ def pli_function_ref_callees(code: str, sats: list[Any]) -> None:
         callees = sat.setdefault("calls_out_to", [])
         qualifiers = sat.setdefault("calls_out_qualifiers", {})
         seen = {c.upper() for c in callees}
-        for m in rx.finditer(clean, start, end):
-            # Skip `DCL name(...)` / `DECLARE name(...)` / `PROC(` / `ENTRY(` headers.
-            prefix = clean[max(start, m.start() - 20) : m.start()]
-            if re.search(r"(?i)\b(?:DCL|DECLARE|CALL)\s+$", prefix):
-                continue
+        block = _DCL.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), clean[start:end])
+        block = _LITERAL.sub(lambda m: " " * len(m.group(0)), block)
+        unproven: dict[str, None] = {}
+        for m in _NAME_PAREN.finditer(block):
             name = m.group(1)
-            if name.upper() not in seen:
+            if name.upper() in seen or re.search(
+                r"(?i)(?<![\w@#$])CALL\s+$", block[max(0, m.start() - 20) : m.start()]
+            ):
+                continue
+            if name.upper() in callable_names:
                 seen.add(name.upper())
                 callees.append(name)
                 qualifiers[name] = [""]
+            elif name.upper() not in data:
+                unproven[name.upper()] = None
+        if unproven:
+            sat.setdefault("calls_out_receiver_types", {})[PLI_REFERENCES] = " ".join(unproven)
 
 
 def _statement_end(code: str, start: int) -> int:

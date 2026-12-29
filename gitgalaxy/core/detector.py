@@ -53,7 +53,7 @@ from gitgalaxy.core.decl_module_text import module_text as decl_module_text
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
 from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
 from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
-from gitgalaxy.core.fortran_calls import fortran_call_names
+from gitgalaxy.core.fortran_calls import fortran_call_names, fortran_type_facts
 from gitgalaxy.core.import_renames import RENAME_LANGS, import_renames
 from gitgalaxy.core.java_arg_types import declared_value_types as java_value_types
 from gitgalaxy.core.java_arg_types import mask_literals as java_mask_literals
@@ -8727,6 +8727,9 @@ class StructuralExtractor:
                 struct_fields = dart_class_field_types(self._dart_index)
             elif self.primary_lang_id == "php" and self._php_index is not None:
                 struct_fields = php_class_field_types(self._php_index)
+            elif self.primary_lang_id == "fortran" and classes:
+                ftn_facts = fortran_type_facts(code_stream)  # #10711: components, bindings and module arrays
+                struct_fields = {cls["name"]: ftn_facts.get(cls["name"].casefold(), {}) for cls in classes}
             for cls in classes:
                 if known := struct_fields.get(cls["name"]):
                     cls["field_types"] = known

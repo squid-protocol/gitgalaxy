@@ -101,3 +101,27 @@ def test_markers_match_committed_lockfiles(path):
 def test_all_templates_share_one_ref():
     refs = {m[0] for p in TEMPLATES for m in MARKER.findall(p.read_text())}
     assert len(refs) == 1, refs
+
+
+LAST_RELEASE_WITH_GALAXYSCOPE = (2, 13, 0)
+WORKFLOWS = [
+    p
+    for p in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+    if "-r templates/requirements/" in p.read_text(encoding="utf-8")
+]
+
+
+def test_some_workflow_installs_the_pinned_release():
+    assert WORKFLOWS
+
+
+@pytest.mark.parametrize("path", WORKFLOWS, ids=lambda p: p.name)
+def test_workflow_scans_with_a_command_the_pinned_release_has(path):
+    """#12092 renamed the scan on main; the daily report still installed v2.11.0 and died with exit 127."""
+    pin = re.search(r"^gitgalaxy==(\S+)", (REQS / "full.txt").read_text(), re.M).group(1)
+    has_old_name = tuple(int(n) for n in pin.split(".")) <= LAST_RELEASE_WITH_GALAXYSCOPE
+    after_install = path.read_text(encoding="utf-8").split("-r templates/requirements/", 1)[1]
+    scans = re.findall(r"^\s*(?:run: )?(galaxyscope|gitgalaxy scan) ", after_install, re.M)
+    assert scans, f"{path.name}: installs the pinned release but never scans with it"
+    expected = "galaxyscope" if has_old_name else "gitgalaxy scan"
+    assert set(scans) == {expected}, f"{path.name}: the pinned gitgalaxy {pin} needs `{expected}`, found {scans}"

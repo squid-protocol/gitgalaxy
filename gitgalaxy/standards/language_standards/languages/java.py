@@ -30,6 +30,14 @@ _JVM_SCIENTIFIC_LIBS = (
     r"|OLSMultipleLinearRegression|PearsonsCorrelation|NormalDistribution|Nd4j|INDArray)\b|\borg\.apache\.commons\.math3?\."
 )
 
+# #12170 ui_framework: Swing's component classes. Shared with kotlin.
+_SWING_WIDGETS = (
+    r"J(?:Button|ToggleButton|Label|TextField|FormattedTextField|TextArea|TextPane|EditorPane|PasswordField|CheckBox"
+    r"|CheckBoxMenuItem|RadioButton|RadioButtonMenuItem|ComboBox|List|Table|Tree|ScrollPane|SplitPane|TabbedPane"
+    r"|LayeredPane|DesktopPane|InternalFrame|Dialog|Window|Menu|MenuBar|MenuItem|PopupMenu|ToolBar|Slider|Spinner"
+    r"|ProgressBar|ScrollBar|Separator|FileChooser|ColorChooser)"
+)
+
 
 def _not_after_keywords(*keywords: str) -> str:
     """#9424: negative lookbehinds so a `(` right after a control keyword (0-2 blanks) opens a condition, never a cast."""
@@ -685,6 +693,22 @@ DEFINITION: dict[str, Any] = {
         "ui_framework": re.compile(
             r"\b(?:SwingUtilities|JFrame|JPanel|javafx\.|ModelAndView|ModelMap|Model|VaadinSession|FacesContext|UIComponent)\b"
             r"|@ModelAttribute"
+            # #12170: Swing / AWT components and layouts, built or subclassed (`JFrame` / `JPanel` count above).
+            r"|\b(?:new|extends)[ \t]+(?:javax\.swing\.)?" + _SWING_WIDGETS + r"\b"
+            r"|\bnew[ \t]+(?:BorderLayout|FlowLayout|GridLayout|GridBagLayout|GridBagConstraints|BoxLayout|CardLayout"
+            r"|GroupLayout|SpringLayout)\b|\bJOptionPane\.show\w{1,40}[ \t]*\("
+            r"|\.(?:setLayout|repaint|revalidate|setVisible|setContentPane|setDefaultCloseOperation|setJMenuBar)[ \t]*\("
+            r"|\.add[ \t]*\([^;\n]{1,120}\b(?:BorderLayout\.[A-Z]|GridBagConstraints\b)"
+            r"|(?:[pP]anel|[fF]rame|[pP]ane|[tT]oolBar|[mM]enu|[mM]enuBar|[dD]ialog|getContentPane\(\))\.add[ \t]*\("
+            r"|(?:[lL]abel|[bB]utton|[bB]tn|[tT]extField|[tT]extArea|[tT]extPane|[tT]extView|[eE]ditText|[tT]itleView"
+            r"|[mM]enuItem|\btv\w{0,40})\.set(?:Text|Icon|Hint)[ \t]*\("
+            # #12170: JavaFX scene nodes (ASM's `new Label()` takes no argument) and scene-graph writes.
+            r"|\bnew[ \t]+(?:Stage|Scene|VBox|HBox|BorderPane|GridPane|StackPane|AnchorPane|FlowPane|FXMLLoader)[ \t]*\("
+            r"|\bnew[ \t]+(?:Button|Label|TextField|TextArea|CheckBox)[ \t]*\((?=[ \t]*[^ \t)])"
+            r"|\.getChildren\(\)\.(?:add|addAll|setAll|remove|clear)[ \t]*\("
+            # #12170: Android views.
+            r"|(?<!void )\b(?:findViewById|setContentView)[ \t]*(?:<[\w.]{1,60}>[ \t]*)?\(|\.inflate[ \t]*\([ \t]*R\.layout\."
+            r"|\bLayoutInflater\.from[ \t]*\(|\b(?:Toast\.makeText|Snackbar\.make)[ \t]*\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: an anonymous callable only -- a lambda `x ->` / `(a, b) ->` / `() ->`. A method reference (`Foo::bar`) names an

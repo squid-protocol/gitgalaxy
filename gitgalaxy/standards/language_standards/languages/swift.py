@@ -383,7 +383,26 @@ DEFINITION: dict[str, Any] = {
         # same leading-\b bug as api above.
         "ui_framework": re.compile(
             r"\b(?:View|Body|ZStack|VStack|HStack|Text|Image|Button|SwiftUI|UIKit|AppKit|UIView|UIViewController|NSView|NSWindow)\b"
-            r"|@State|@Binding|@Environment"
+            r"|@State|@Binding|@Environment|@ObservedObject|@FocusState"
+            # #12170: UIKit and AppKit -- a view or control built or subclassed, the view tree, layout, and navigation.
+            r"|(?<![\w.])(?:UI|NS)(?:Label|Button|TextField|TextView|ImageView|ScrollView|StackView|TableView|TableViewCell"
+            r"|CollectionView|CollectionViewCell|Switch|Slider|Stepper|SegmentedControl|ProgressView|PickerView|DatePicker"
+            r"|SearchBar|NavigationController|TabBarController|TableViewController|CollectionViewController|AlertController"
+            r"|AlertAction|HostingController|Window|WindowController|Alert|Menu|MenuItem|Panel|OpenPanel|SavePanel)[ \t]*\("
+            r"|:[ \t]*(?:UI|NS)(?:TableView|CollectionView|TabBar|Navigation|Window)(?:Cell|Controller)\b(?=[^\n=]{0,120}\{)"
+            r"|\.(?:addSubview|insertSubview|addArrangedSubview|removeFromSuperview|setNeedsLayout|setNeedsDisplay"
+            r"|setNeedsUpdateConstraints|layoutIfNeeded|layoutSubviews|reloadData|reloadRows|dequeueReusableCell"
+            r"|pushViewController|popViewController|performSegue)[ \t]*\("
+            r"|(?<!func )\b(?:present|dismiss)\([^()\n]{0,120}\banimated:|\bNSLayoutConstraint\.activate[ \t]*\("
+            r"|(?:[lL]abel|[bB]utton|[tT]extField|[tT]extView|[tT]itleView)\??\.(?:text|attributedText|isHidden|stringValue)"
+            r"[ \t]*=(?!=)"
+            # #12170: the rest of SwiftUI's common views, and its modifiers.
+            r"|(?<![\w.])(?:List|Form|ScrollView|LazyVStack|LazyHStack|LazyVGrid|LazyHGrid|NavigationStack|NavigationView"
+            r"|NavigationSplitView|NavigationLink|TabView|TextField|SecureField|TextEditor|Toggle|Picker|Slider|Stepper|Spacer"
+            r"|Divider|ProgressView|GeometryReader|WindowGroup|ForEach)[ \t]*[({]"
+            r"|\.(?:padding(?!\(toLength)|frame|foregroundColor|foregroundStyle|cornerRadius|clipShape|navigationTitle"
+            r"|navigationBarTitle|toolbar|overlay|sheet|fullScreenCover|listStyle|buttonStyle|textFieldStyle|onAppear"
+            r"|onDisappear|fixedSize|lineLimit)[ \t]*[({]"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: also a capture list with no parameters (`{ [self] in`), a declared return type

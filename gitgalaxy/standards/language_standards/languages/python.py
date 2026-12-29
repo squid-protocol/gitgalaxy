@@ -33,6 +33,19 @@ from .._shared_patterns import (
 # word `for` in a log string or comment between brackets is not one.
 _COMP_FOR = r"for[ \t]+[\w.,()*\[\] \t]{1,60}?[ \t]+in\b"
 
+# #12170 ui_framework: tkinter's widget classes, and the Qt widget and layout classes of PyQt / PySide.
+_TK_WIDGETS = (
+    r"(?:Label)?Frame|Label|Button|Entry|Text|Canvas|Checkbutton|Radiobutton|Scale|Scrollbar|Listbox|Menu|Menubutton"
+    r"|Message|PanedWindow|Panedwindow|Labelframe|Spinbox|Combobox|Notebook|Progressbar|Treeview|Separator|Style"
+)
+_QT_WIDGETS = (
+    r"Q(?:Application|MainWindow|Widget|Dialog|DialogButtonBox|MessageBox|FileDialog|InputDialog|PushButton|ToolButton"
+    r"|RadioButton|CheckBox|ComboBox|Label|LineEdit|TextEdit|PlainTextEdit|SpinBox|DoubleSpinBox|Slider|ProgressBar"
+    r"|TabWidget|TableWidget|TableView|TreeWidget|TreeView|ListWidget|ListView|GroupBox|Frame|ScrollArea|Splitter"
+    r"|StackedWidget|StackedLayout|VBoxLayout|HBoxLayout|GridLayout|FormLayout|Menu|MenuBar|ToolBar|StatusBar"
+    r"|DockWidget|SystemTrayIcon|GraphicsView|GraphicsScene|SplashScreen)"
+)
+
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
 # One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
 _NAME = "[" + ID_START + "][" + ID_CONTINUE + "]*"
@@ -535,7 +548,35 @@ DEFINITION: dict[str, Any] = {
         "concurrency": re.compile(_PY_CONCURRENCY),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
-            r"\b(streamlit|django\.shortcuts|flask\.render_template|gradio|dash|fasthtml|jinja2|render)\b"
+            r"\b(?:streamlit|django\.shortcuts|flask\.render_template|gradio|dash|fasthtml|jinja2)\b"
+            # #12170: `template.render(..)` on another object fills in text (an e-mail, a query): only Django's
+            # `render(request, ..)`, a component's own `self.render()` and its definition count.
+            r"|(?<![\w.])render\b|\bself\.render\b"
+            # #12170: tkinter -- a widget built or subclassed, geometry managers, options, drawing, dialogs.
+            r"|\b(?:tk|ttk|tkinter|Tkinter)\.(?:Tk|Toplevel|" + _TK_WIDGETS + r")[ \t]*\("
+            r"|^[ \t]{0,40}class[ \t]+\w{1,80}\((?:[\w.]{1,60},[ \t]{0,4}){0,4}(?:(?:tk|ttk|tkinter|Tkinter)\.(?:Tk|Toplevel|"
+            + _TK_WIDGETS
+            + r")|(?:QtWidgets\.)?"
+            + _QT_WIDGETS
+            + r")\b"
+            r"|\.(?:pack|grid|place)[ \t]*\(\s{0,40}(?:side|fill|expand|anchor|padx|pady|ipadx|ipady|row|column|sticky"
+            r"|rowspan|columnspan|relx|rely|relwidth|relheight|in_)[ \t]*="
+            r"|\.config(?:ure)?[ \t]*\(\s{0,40}(?:text|textvariable|bg|fg|background|foreground|font|image|command|cursor"
+            r"|relief|menu|yscrollcommand|xscrollcommand|scrollregion)[ \t]*="
+            r"|\.create_(?:line|rectangle|oval|polygon|text|arc|image|window)[ \t]*\("
+            r"|\b(?:messagebox\.(?:show|ask)|filedialog\.ask|simpledialog\.ask)\w{1,30}[ \t]*\("
+            r"|\.(?:mainloop|columnconfigure|rowconfigure)[ \t]*\("
+            # #12170: PyQt / PySide widgets, layouts and their property setters.
+            r"|\b" + _QT_WIDGETS + r"(?:\.(?:information|warning|critical|question|about|get\w{1,30}))?[ \t]*\("
+            r"|\.(?:addWidget|addLayout|setLayout|setCentralWidget|setWindowTitle|setStyleSheet|setText|setPlaceholderText"
+            r"|setPixmap)[ \t]*\("
+            # #12170: Streamlit's elements (`st.text` is also Hypothesis's strategy, so it is left out).
+            r"|\bst\.(?:sidebar\.)?(?:title|header|subheader|write|markdown|caption|slider|select_slider|button|download_button"
+            r"|selectbox|multiselect|checkbox|toggle|radio|columns|container|expander|form|form_submit_button|tabs|metric"
+            r"|dataframe|data_editor|table|image|pyplot|plotly_chart|altair_chart|line_chart|bar_chart|area_chart|text_input"
+            r"|text_area|number_input|date_input|time_input|file_uploader|chat_input|chat_message|progress|spinner|empty"
+            r"|set_page_config)[ \t]*\(",
+            re.MULTILINE,
         ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(r"\blambda\b"),

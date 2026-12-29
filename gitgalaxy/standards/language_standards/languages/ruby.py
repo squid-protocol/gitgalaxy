@@ -422,6 +422,15 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(ActionView|render|render_to_string|ViewComponent::Base|Phlex::HTML|form_with|form_for|link_to|stylesheet_link_tag|Turbo|Stimulus|Hotwire)\b|<%|%>"
+            # #12170: the other Action View tag helpers, and Ruby's Tk and GTK bindings.
+            r"|(?<![\w.:])(?<!def )(?:button_to|content_tag|image_tag|javascript_include_tag|fields_for|form_tag|submit_tag"
+            r"|text_field_tag|turbo_frame_tag|turbo_stream_from)\b(?=[ \t]|\()"
+            r"|\b(?:Tk::Tile::|Tk)(?:Root|Toplevel|Frame|Label|Button|Entry|Text|Canvas|Checkbutton|CheckButton|Radiobutton"
+            r"|RadioButton|Scale|Scrollbar|Listbox|Menu|Menubutton|Spinbox|Combobox|Notebook|Treeview|Progressbar)\.new\b"
+            r"|\bTk\.(?:messageBox|mainloop|getOpenFile|getSaveFile|chooseColor)\b"
+            r"|\.(?:pack|grid|place)[ \t]*\(?[ \t]*\{?[ \t]*['\":]?(?:side|fill|expand|anchor|padx|pady|row|column|sticky|relx"
+            r"|rely)\b['\"]?[ \t]*(?::|=>)"
+            r"|\bGtk::(?!TreeIter|TreePath)[A-Z]\w{1,40}\.new\b|\.(?:pack_start|pack_end|show_all|set_child)\b"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # BUG FIX: all 4 alternatives shared one leading \b, but the

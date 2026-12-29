@@ -394,7 +394,17 @@ DEFINITION: dict[str, Any] = {
         # real call shape `view("index")`, where a quote follows.
         "ui_framework": re.compile(
             r"\b(?:renderView|extends\s+Controller|Blade::|Twig\\Environment)\b"
-            r"|\bview\s*\(|\brender\s*\("
+            # #12170: `$formatter->render($invoice)` fills in text: a `render` call counts bare or on `$this`, on a
+            # receiver named like a view, or with a template name; a method's definition still counts.
+            r"|\bview\s*\(|(?<!->)(?<!::)\brender\s*\("
+            r"|(?i:\$this->|parent::|getView\(\)->|(?:\$|->)\w{0,40}(?:twig|view|template|tpl|page|layout|widget|block|form|blade"
+            r"|component|controller|breadcrumbs|select|input|button|menu|modal)->)render\s*\(|(?:->|::)render\s*\(\s*['\"]"
+            # #12170: Livewire and Blade components by their full name (Yii's plain `extends Component` is any service),
+            # and the WordPress screens, boxes and widgets.
+            r"|\bextends\s+\\?(?:Livewire|Illuminate\\View)\\Component\b|\bextends\s+\\?WP_Widget\b"
+            r"|(?<![\w>:$])(?<!function )(?:wp_add_dashboard_widget|add_meta_box|add_menu_page|add_submenu_page|add_options_page"
+            r"|add_settings_field|add_settings_section|register_widget|register_sidebar|dynamic_sidebar|register_block_type"
+            r"|get_template_part)\s*\("
             r'|@(?:if|foreach|yield|section|extends)\b|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%\s*[^%]*\s*%\}'
         ),
         # 17. closures (Closures / Anonymous Functions)

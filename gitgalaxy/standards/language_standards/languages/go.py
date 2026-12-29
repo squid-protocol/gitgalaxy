@@ -454,6 +454,14 @@ DEFINITION: dict[str, Any] = {
         # Go is primarily backend; targets templates and web handlers.
         "ui_framework": re.compile(
             r"\b(html/template|text/template|http\.HandleFunc|ServeHTTP|gin\.|echo\.|fiber\.)\b"
+            # #12170: the document tree through syscall/js, and Fyne's widgets, containers and dialogs.
+            r"|\.Call\([ \t]*\"(?:getElementById|getElementsBy\w{1,20}|querySelector(?:All)?|createElement(?:NS)?|createTextNode"
+            r"|appendChild|removeChild|replaceChild(?:ren)?|insertBefore|insertAdjacentHTML|setAttribute|removeAttribute)\""
+            r"|\.Set\([ \t]*\"(?:innerHTML|outerHTML|innerText|textContent|className)\""
+            r"|\bwidget\.New[A-Z]\w{0,60}\(|\bcontainer\.New(?:VBox|HBox|Border|GridWith\w{1,20}|GridWrap|AdaptiveGrid|Stack|Max"
+            r"|Center|Padded|AppTabs|DocTabs|TabItem\w{0,20}|(?:[VH])?Scroll|[VH]Split|WithoutLayout)\("
+            r"|\bcanvas\.New(?:Text|Rectangle|Circle|Line|Image\w{1,30}|Raster\w{0,30})\("
+            r"|\bdialog\.(?:Show|New)(?:Information|Error|Confirm|Custom\w{0,20}|Form|File\w{1,20}|Folder\w{1,20})\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # BUG FIX (ReDoS): confirmed genuine O(n^2) scaling (0.32s/

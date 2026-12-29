@@ -32,6 +32,7 @@ from .java import (
     _JVM_TELEMETRY,
     _JVM_TEST_SKIPS,
     _JVM_UNSAFE_CALLS,
+    _SWING_WIDGETS,
 )
 
 # An extension function's receiver type and its dot, shared by `args` and
@@ -410,6 +411,20 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"@Composable|\bModifier\b|\b(Column|Row|Box|Text|Image|Button|Scaffold|LazyColumn|LazyRow|Surface|remember|mutableStateOf|findViewById|View|Activity|Fragment)\b"
+            # #12170: Compose's effects and the rest of its common components, as calls.
+            r"|(?<!fun )(?<![\w.])(?:LaunchedEffect|DisposableEffect|SideEffect|rememberSaveable|rememberCoroutineScope"
+            r"|TextField|OutlinedTextField|BasicTextField|Card|Icon|IconButton|TextButton|OutlinedButton|FloatingActionButton"
+            r"|Spacer|HorizontalDivider|Divider|TopAppBar|AlertDialog|Checkbox|RadioButton|LinearProgressIndicator"
+            r"|CircularProgressIndicator|LazyVerticalGrid|NavHost)[ \t]*[({]"
+            # #12170: Android views.
+            r"|(?<!fun )(?<![\w.])setContent(?:View[ \t]*\(|[ \t]*\{)|\.inflate[ \t]*\([ \t]*(?:R\.layout\.|layoutInflater\b)"
+            r"|\bLayoutInflater\.from[ \t]*\(|\b(?:Toast\.makeText|Snackbar\.make)[ \t]*\("
+            r"|(?:\b[bB]inding\.\w{1,60}|[lL]abel|[bB]utton|[bB]tn|[tT]extView|[tT]itleView|[eE]ditText|\btv\w{0,40})"
+            r"\.(?:text|visibility|isVisible|isEnabled|hint)[ \t]*=(?!=)"
+            # #12170: Swing on the JVM (no `new` in Kotlin), and the DOM through kotlinx.browser.
+            r"|(?<![\w.])(?:JFrame|JPanel|JOptionPane\.show\w{1,40}|" + _SWING_WIDGETS + r")[ \t]*\("
+            r"|\bdocument\.(?:getElementById|getElementsBy\w{1,20}|querySelector(?:All)?|createElement)[ \t]*\("
+            r"|\.(?:appendChild|insertBefore|removeChild|querySelector(?:All)?)[ \t]*\(|\.(?:innerHTML|textContent)[ \t]*=(?!=)"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # OPTIMIZED: Removed overlapping whitespace quantifiers to fix ReDoS.

@@ -44,6 +44,7 @@ from .c import (
     _C_SYNC_CALLS,
     _C_TELEMETRY,
     _C_TEST_SKIPS,
+    _WIN32_UI_CALLS,
 )
 
 # scientific (#12195): the `<cmath>` functions that are power, root, exponential, logarithm, trigonometric, hyperbolic or
@@ -112,6 +113,15 @@ _ANNOT_MACRO = (
 # (`std::map<int, int>`, `join_view<decltype(a), decltype(b)>`). Excludes `{};` to stay bounded.
 _RET_TPL = r"(?:<(?:[^<>{};]|<(?:[^<>{};]|<[^<>{};]*>)*>)*>)?"
 _RET_TOKEN = r"[a-zA-Z_:" + ID_CONTINUE + r"*]+" + _RET_TPL
+
+# #12170 ui_framework: the Qt widget and layout classes.
+_QT_WIDGETS = (
+    r"Q(?:Application|MainWindow|Dialog|DialogButtonBox|MessageBox|PushButton|ToolButton|RadioButton|CheckBox|ComboBox"
+    r"|Label|LineEdit|TextEdit|PlainTextEdit|SpinBox|DoubleSpinBox|Slider|ProgressBar|ProgressDialog|TabWidget"
+    r"|TableWidget|TableView|TreeWidget|TreeView|ListWidget|ListView|GroupBox|Frame|ScrollArea|Splitter|StackedWidget"
+    r"|StackedLayout|VBoxLayout|HBoxLayout|GridLayout|FormLayout|Menu|MenuBar|ToolBar|StatusBar|DockWidget"
+    r"|SystemTrayIcon|GraphicsView|GraphicsScene|SplashScreen)"
+)
 
 # #12193: C's console calls plus the stream objects, `std::print` / `fmt::print` (not addressed to another stream) and Qt.
 _CPP_DEBUG_PRINTS = (
@@ -761,7 +771,22 @@ DEFINITION: dict[str, Any] = {
         # a word character). `ImGui::` also ends in non-word (`::`) but
         # verified self-healing: real usage is always immediately
         # followed by an identifier (`ImGui::Begin(...)`), so left as-is.
-        "ui_framework": re.compile(r"\b(?:Q_OBJECT|QWidget|wxFrame|ImGui::|Fl_Window)\b|\bslots:|\bsignals:"),
+        "ui_framework": re.compile(
+            r"\b(?:Q_OBJECT|QWidget|wxFrame|ImGui::|Fl_Window)\b|\bslots:|\bsignals:"
+            # #12170: Qt widgets and layouts -- built on the heap, in a smart pointer or as a value, or subclassed --
+            # their static dialogs, and the setters only a widget has.
+            r"|\bnew[ \t]+" + _QT_WIDGETS + r"\b|\bmake_(?:unique|shared)<[ \t]*" + _QT_WIDGETS + r"[ \t]*>"
+            r"|\b(?:public|protected|private)[ \t]+" + _QT_WIDGETS + r"\b"
+            r"|(?<!class )(?<!new )\b" + _QT_WIDGETS + r"[ \t]+\w{1,60}[ \t]*[({;]"
+            r"|\b(?:QMessageBox|QFileDialog|QInputDialog|QColorDialog|QFontDialog)::\w{1,40}[ \t]*\("
+            r"|(?<!uilder)(?:\.|->)(?:addWidget|addLayout|setLayout|setText|setStyleSheet|setWindowTitle|setCentralWidget|setPixmap"
+            r"|setPlaceholderText|setToolTip)[ \t]*\(|(?:\.|->)findChild(?:ren)?[ \t]*<"
+            # #12170: wxWidgets controls and sizers, and Win32.
+            r"|\b(?:new|public)[ \t]+wx(?:Panel|Dialog|Button|BitmapButton|StaticText|TextCtrl|CheckBox|RadioButton|Choice"
+            r"|ComboBox|ListBox|ListCtrl|TreeCtrl|Notebook|Slider|Gauge|SpinCtrl|Menu|MenuBar|ToolBar|StatusBar|App"
+            r"|BoxSizer|StaticBoxSizer|GridSizer|FlexGridSizer|GridBagSizer)\b|\bwxMessageBox[ \t]*\("
+            r"|" + _WIN32_UI_CALLS + r"[ \t]*\("
+        ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(
             # #9441: a lambda introducer `[` never directly follows an identifier character or `]`; an array

@@ -22,6 +22,15 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #12170 ui_framework: the WinForms and WPF control and panel classes.
+_WIN_CONTROLS = (
+    r"(?:Form|Button|Label|TextBox|RichTextBox|CheckBox|RadioButton|ComboBox|ListBox|ListView|TreeView|DataGridView"
+    r"|DataGrid|PictureBox|ProgressBar|NumericUpDown|DateTimePicker|TabControl|TabPage|TabItem|GroupBox|FlowLayoutPanel"
+    r"|TableLayoutPanel|SplitContainer|MenuStrip|ToolStrip|StatusStrip|ContextMenuStrip|ToolStripMenuItem|MenuItem|ToolTip"
+    r"|OpenFileDialog|SaveFileDialog|FolderBrowserDialog|ColorDialog|FontDialog|StackPanel|WrapPanel|DockPanel|Grid"
+    r"|TextBlock|ScrollViewer|UserControl|Window)"
+)
+
 # #12194: a call's arguments, one level of nesting deep
 _CSHARP_LOG_ARGS = r"\((?:[^()]|\([^()]{0,60}\)){0,200}\)"
 
@@ -651,6 +660,18 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(ControllerBase|IActionResult|Binding|ObservableCollection|DependencyProperty|ComponentBase|RenderFragment|MonoBehaviour)\b"
+            # #12170: WinForms and WPF -- a control built, a window class, the control tree, layout and repaint calls.
+            r"|\bnew[ \t]+(?:System\.Windows\.(?:Forms|Controls)\.)?" + _WIN_CONTROLS + r"[ \t]*[({]"
+            r"|\bclass[ \t]+\w{1,80}[ \t]*:[ \t]*(?:System\.Windows\.(?:Forms\.)?)?(?:Form|Window|UserControl|ContentPage)\b"
+            r"|\.(?:Controls|Children)\.(?:Add|AddRange|Remove|Clear)[ \t]*\(|\bMessageBox\.Show(?:Async)?[ \t]*\("
+            r"|(?<!void )(?<![\w.])InitializeComponent[ \t]*\(|\.ShowDialog[ \t]*\(|\.FindName[ \t]*\("
+            r"|\b(?:Grid|Canvas|DockPanel|Panel)\.Set(?:Row|Column|RowSpan|ColumnSpan|Left|Top|Right|Bottom|Dock|ZIndex)[ \t]*\("
+            r"|(?:[lL]abel|[bB]utton|[bB]tn|[lL]bl|[tT]ext[bB]ox|[tT]xt\w{0,40}|[tT]ext[bB]lock)\.(?:Text|Content)[ \t]*\+?=(?![=>])"
+            r"|(?:[pP]anel|[cC]ontrol|[cC]anvas|[fF]orm|[cC]hart|[vV]iew|[gG]rid|[bB]ox|[wW]indow|\bthis)\.(?:Invalidate(?:Visual"
+            r"|Arrange|Measure)?|PerformLayout|SuspendLayout|ResumeLayout)[ \t]*\("
+            # #12170: Blazor's refresh call and render-tree builder.
+            r"|\bStateHasChanged\b|\.(?:Open|Close)(?:Element|Component)(?:<\w{1,60}>)?[ \t]*\("
+            r"|\.Add(?:MarkupContent|ComponentParameter)[ \t]*\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: an anonymous callable only -- a lambda `x =>` / `(a, b) =>` (optionally `async` / `static`) or an anonymous method

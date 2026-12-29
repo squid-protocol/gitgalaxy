@@ -672,6 +672,21 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r'<[A-Z]\w+|className=|use(?:State|Effect|Context|Reducer|Ref|Memo|Callback|Transition)|props\.|this\.state|document\.(?:getElementById|querySelector|addEventListener)|["\']use\s+(?:client|server)["\']'
+            # #12170: the DOM query and mutation calls the contract names, on any element, and the React and Vue mount and
+            # component calls. A tracing span's `setAttribute` is telemetry's; a WebGL geometry's takes a vertex buffer.
+            r"|\.(?:querySelector(?:All)?|getElementsBy(?:ClassName|TagName|Name)|appendChild|insertBefore|removeChild"
+            r"|replaceChild(?:ren)?|insertAdjacent(?:HTML|Element|Text)|attachShadow|scrollIntoView)[ \t]*\("
+            r"|\bdocument\.(?:createElement(?:NS)?|createTextNode|createDocumentFragment)[ \t]*\("
+            r"|(?<![sS]pan)(?<!eometry)(?<!eometry\d)\.(?:set|remove|toggle)Attribute(?:NS)?[ \t]*\("
+            r"(?![^(),\n]{0,60},[ \t]*(?:new\b|accessor\b|\w{0,40}[aA]ttributes?\b))"
+            r"|\.classList\.(?:add|remove|toggle|replace)[ \t]*\(|\.style\.setProperty[ \t]*\("
+            r"|\.(?:innerHTML|outerHTML|innerText|textContent|className|style\.\w{1,40})[ \t]*\+?=(?![=>])"
+            r"|\bcustomElements\.define[ \t]*\("
+            r"|\bReact\.createElement[ \t]*\(|\bReactDOM\.\w{1,40}[ \t]*\(|(?<![\w$.])(?:createRoot|hydrateRoot|createPortal"
+            r"|createApp|defineComponent|useLayoutEffect|useImperativeHandle|useInsertionEffect)[ \t]*\("
+            r"|\bextends[ \t]+(?:React\.)?(?:Pure)?Component\b|\bextends[ \t]+HTML\w{0,40}Element\b"
+            # jQuery's query of the document: `$(".row")`, `$(document)`, `$(this)`
+            r"|(?<![\w$.])(?:\$|jQuery)\([ \t]*(?:['\"`][ \t]*[.#\w<:\[*]|(?:document|window|this)[ \t]*\))"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8868: anonymous callables only -- every value arrow (single-parameter and expression-bodied too) and

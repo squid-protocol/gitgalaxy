@@ -187,7 +187,7 @@ _JAVA_SIMPLE_CASES = [
     ("time_date_logic", "LocalDate.now();", "Duration timeout = cfg.getTimeout();"),
     ("time_date_logic", "long t0 = System.nanoTime();", "long nanoTimeout = 5;"),
     ("time_date_logic", "TimeUnit.SECONDS.sleep(1);", "long unit = timeUnitCount;"),
-    ("ui_framework", "JFrame frame = new JFrame();", "JTable table = new JTable();"),
+    ("ui_framework", "JFrame frame = new JFrame();", "JsonTable table = parse(text);"),
     ("dead_code", "// public void foo() {}", "// just a note"),
 ]
 

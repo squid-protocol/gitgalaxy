@@ -590,7 +590,25 @@ DEFINITION: dict[str, Any] = {
         # invocations are always followed by `{`/`(`, never a word char,
         # so none of them -- Yew's/Dioxus's/Leptos's canonical templating
         # macros -- ever matched.
-        "ui_framework": re.compile(r"\b(?:yew::|dioxus::|iced::|slint|leptos::|tauri::)\b|html!|rsx!|view!"),
+        "ui_framework": re.compile(
+            r"\b(?:yew::|dioxus::|iced::|slint|leptos::|tauri::)\b|html!|rsx!|view!"
+            # #12170: egui's containers and its `ui.` widget and layout calls, and the hooks yew, dioxus and leptos share.
+            r"|\begui::(?:Window|CentralPanel|SidePanel|TopBottomPanel|Area|Grid|ScrollArea|ComboBox|CollapsingHeader|Button"
+            r"|Label|TextEdit|Slider|Checkbox|DragValue|Image|ProgressBar)::\w{1,30}[ \t]*\("
+            r"|\bui\.(?:button|small_button|label|heading|monospace|strong|checkbox|radio|radio_value|selectable_label"
+            r"|selectable_value|text_edit_singleline|text_edit_multiline|hyperlink|hyperlink_to|image|separator|spinner|add"
+            r"|add_enabled|add_sized|add_space|horizontal|horizontal_wrapped|vertical|vertical_centered|columns|group|indent"
+            r"|menu_button|collapsing|scope)[ \t]*\("
+            r"|(?<!fn )\buse_(?:state|state_eq|effect|effect_with|effect_with_deps|reducer|context|ref|mut_ref|node_ref|memo"
+            r"|callback|signal|future|resource)[ \t]*(?:::<[^()\n]{1,60}>)?\("
+            # #12170: the document tree through web-sys.
+            r"|\.(?:get_element_by_id|get_elements_by_\w{1,20}|query_selector(?:_all)?|create_element(?:_ns)?|create_text_node"
+            r"|append_child|remove_child|replace_child|insert_before|insert_adjacent_html|set_inner_html|set_outer_html"
+            r"|set_inner_text|set_text_content)[ \t]*\("
+            # #12170: gtk-rs widgets, and iced's named widget functions.
+            r"|\b(?:gtk4?|adw)::[A-Z]\w{1,40}::(?:new|builder|with_\w{1,30}|from_\w{1,30})[ \t]*\("
+            r"|\.set_child\([ \t]*(?:Some\(|None\b|&)|(?<![\w.:])(?<!fn )(?:text_input|pick_list)[ \t]*\("
+        ),
         # 17. closures (Closures / Anonymous Functions)
         # #8868: also `|x| x + 1` and `move |x| ..`. A closure opens where an expression starts (after `(`, `,`, `=`, `:`, `{`, `;`,
         # `=>`, `move`, `return`), so a bit-or between operands (`a | b | c`) is not one.

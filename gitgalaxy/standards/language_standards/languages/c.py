@@ -52,6 +52,12 @@ _C_DEBUG_PRINTS = (
     + r"|(?<!\w::)(?<![.>\w])write"
     + _C_CONSOLE_FD
 )
+# #12170 ui_framework: the Win32 calls that build, find or change a window (cpp.py reads the same list).
+_WIN32_UI_CALLS = (
+    r"\b(?:CreateWindow(?:Ex)?[AW]?|MessageBox(?:Ex)?[AW]?|SetWindowText[AW]?|SetDlgItemText[AW]?|DialogBox(?:Param)?[AW]?"
+    r"|CreateDialog(?:Param)?[AW]?|InvalidateRect|RedrawWindow|ShowWindow|UpdateWindow|SetWindowPos|MoveWindow"
+    r"|DestroyWindow|GetDlgItem|BeginPaint|EndPaint|FindWindow(?:Ex)?[AW]?|TrackPopupMenu(?:Ex)?|AppendMenu[AW]?)"
+)
 _C_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
 
 # #11125 state_mutation: the places a statement can start, `else x = 1`, `do x = 1`, `if (a) x = 1`,
@@ -612,6 +618,10 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(GtkWidget|CreateWindow|MessageBox|XOpenDisplay|gtk_window_new|Fl_Window|initscr|wprintw)\b"
+            # #12170: a call into GTK (a name at the start of a line is GTK's own definition; `gtk_x_get_type` is the
+            # type system's), the Win32 window calls in their A / W spellings, and the curses window calls.
+            r"|(?<![\w\n])gtk_(?!\w{0,60}_get_type\b)\w{1,80}[ \t]*\(|" + _WIN32_UI_CALLS + r"[ \t]*\("
+            r"|\b(?:mvw?printw|mvw?addstr|waddstr|wrefresh|newwin|subwin|wborder|wattron)[ \t]*\("
         ),
         # 17. closures
         "closures": None,  # Strict C23 lacks native closures (blocks are non-standard).

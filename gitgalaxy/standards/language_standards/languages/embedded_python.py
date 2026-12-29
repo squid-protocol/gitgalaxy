@@ -19,7 +19,8 @@ from .._shared_patterns import (
     PY_CRYPTOGRAPHY,
     commented_keyword_statement,
 )
-from .python import _PY_CONCURRENCY, _PY_OPT_OUTS, _PY_RAW_SUPPRESSIONS, _PY_TEST_SKIPS
+from .._tree_and_bytes import SETID_CALL
+from .python import _PY_BYTES_TEXT, _PY_CONCURRENCY, _PY_OPT_OUTS, _PY_RAW_SUPPRESSIONS, _PY_TEST_SKIPS
 
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
 # One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
@@ -183,6 +184,8 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C1a: the os-level exits join (python twin parity).
         "high_risk_execution": re.compile(
             r"\b(machine\.reset|machine\.deepsleep|machine\.bootloader|machine\.disable_irq|eval|exec|sys\.exit|os\._exit|os\.abort)\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<!\w)(?<!def )rmtree[ \t]*\(|" + SETID_CALL
         ),
         # 9. io (I/O & Network Boundaries)
         # Hardware Peripherals (I2C, SPI, UART, Pin) and Networking.
@@ -399,7 +402,11 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(r"\b(print|input)\s*\("),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("),
+        "explicit_casts": re.compile(
+            r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _PY_BYTES_TEXT
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(raise|quit|exit|sys\.exit|abort)\b"),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)

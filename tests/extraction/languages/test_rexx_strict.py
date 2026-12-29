@@ -83,7 +83,11 @@ _REXX_SIMPLE_CASES = [
     ("telemetry", "  TRACE I", "  TRACE(I)"),
     ("debug_prints", "  SAY 'JOB COMPLETE'", "  sayings = 1"),
     ("explicit_casts", "  C2D(1)", "  X = C2D"),
-    ("panics_and_aborts", "  EXIT 0", "  EXIT:"),
+    (
+        "panics_and_aborts",
+        "  RAISE SYNTAX 40",
+        "  EXIT 0",
+    ),  # ruling 2026-12-29 (#12170): a plain EXIT is high_risk_execution's alone
     ("panics_and_aborts", "  RAISE ERROR", "  RAISE = 1"),
     ("thread_sleeps", "  SYSSLEEP(1)", "  X = SYSSLEEP"),
     ("bitwise_ops", "  BITAND(1)", "  X = BITAND"),
@@ -282,9 +286,10 @@ def test_rexx_signal_ownership():
     assert not REXX_RULES["safety"].search("  SIGNAL VALUE EXPR")
 
 
-def test_rexx_exit_dual():
+def test_rexx_exit_is_high_risk_only():
+    # ruling 2026-12-29 (#12170): a plain EXIT ends the program as STOP RUN does; it is not a panic.
     assert REXX_RULES["high_risk_execution"].search("  EXIT 0")
-    assert REXX_RULES["panics_and_aborts"].search("  EXIT 0")
+    assert not REXX_RULES["panics_and_aborts"].search("  EXIT 0")
 
     assert not REXX_RULES["high_risk_execution"].search("  SIGNAL EXIT")
     assert not REXX_RULES["panics_and_aborts"].search("  SIGNAL EXIT")

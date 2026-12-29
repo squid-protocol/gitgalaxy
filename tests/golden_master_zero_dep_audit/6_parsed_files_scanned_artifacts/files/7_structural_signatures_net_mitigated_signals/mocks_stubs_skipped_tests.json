@@ -714,7 +714,7 @@
       "cobol/aws-mainframe-modernization-carddemo/UNUSED1Y.cpy": 0
     },
     "cobol/cash-account-cobol": {
-      "cobol/cash-account-cobol/CASH00.cbl": 2,
+      "cobol/cash-account-cobol/CASH00.cbl": 0,
       "cobol/cash-account-cobol/DCLCASH.cpy": 0,
       "cobol/cash-account-cobol/DCLFRANK.cpy": 0
     },
@@ -1885,13 +1885,13 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheAllowedStartParametersIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": 0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": 0,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": 1,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCircularReferenceIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": 1,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": 0,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": 1,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": 0,
@@ -1904,7 +1904,7 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": 0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildInputsChangesIntegrationTest.groovy": 0,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildInputsChangesIntegrationTest.groovy": 1,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicChangesIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildScriptChangesIntegrationTest.groovy": 0
@@ -2037,7 +2037,7 @@
       "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": 0,
       "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": 0,
       "groovy/spock_smoke_specs/Blocks.groovy": 0,
-      "groovy/spock_smoke_specs/BuiltInMembersOfClassSpecification.groovy": 0,
+      "groovy/spock_smoke_specs/BuiltInMembersOfClassSpecification.groovy": 1,
       "groovy/spock_smoke_specs/CleanupBlocks.groovy": 0,
       "groovy/spock_smoke_specs/CompileTimeErrorReporting.groovy": 0,
       "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": 0,
@@ -2073,13 +2073,13 @@
       "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": 0,
-      "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": 0,
+      "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": 8,
       "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_IssueDocSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_MockMakerConfigurationDocSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_ParameterInjectionSpec.groovy": 0,
-      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": 1,
-      "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": 0,
+      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": 7,
+      "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": 3,
       "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_SeeDocSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_SnapshotDocSpec.groovy": 0,
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
@@ -5060,7 +5059,7 @@
       "zig/bun/LICENSE.md": 0,
       "zig/bun/MimallocArena.zig": 0,
       "zig/bun/Parser.zig": 0,
-      "zig/bun/comptime_string_map.zig": 6,
+      "zig/bun/comptime_string_map.zig": 0,
       "zig/bun/napi.zig": 0
     },
     "zig/mach": {
@@ -5089,11 +5088,11 @@
     },
     "zig/zig": {
       "zig/zig/Compilation.zig": 0,
-      "zig/zig/InternPool.zig": 2,
+      "zig/zig/InternPool.zig": 0,
       "zig/zig/Sema.zig": 0,
       "zig/zig/Type.zig": 0,
       "zig/zig/Zcu.zig": 0,
-      "zig/zig/main.zig": 1
+      "zig/zig/main.zig": 0
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 0
@@ -5103,7 +5102,7 @@
       "zig/zls/DocumentStore.zig": 0,
       "zig/zls/Server.zig": 0,
       "zig/zls/analysis.zig": 0,
-      "zig/zls/ast.zig": 7,
+      "zig/zls/ast.zig": 0,
       "zig/zls/config_gen.zig": 0,
       "zig/zls/langref.html.in": 0,
       "zig/zls/print_ast.zig": 0

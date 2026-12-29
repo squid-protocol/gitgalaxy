@@ -1,29 +1,5 @@
 {
   "groups": {
-    "abap/abap2xlsx": {
-      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": "4 instances",
-      "abap/abap2xlsx/src_zcl_excel.clas.abap": "3 instances",
-      "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": "3 instances",
-      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": "3 instances",
-      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": "1 instances",
-      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": "5 instances"
-    },
-    "abap/abapGit": {
-      "abap/abapGit/zcl_abapgit_ajson.clas.abap": "8 instances",
-      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": "8 instances",
-      "abap/abapGit/zcl_abapgit_objects.clas.abap": "7 instances"
-    },
-    "abap/abapgit_objects_core": {
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": "2 instances",
-      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": "2 instances",
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": "3 instances"
-    },
-    "abap/abapgit_ui_pages": {
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": "4 instances",
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": "1 instances",
-      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": "2 instances",
-      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "7 instances"
-    },
     "ada/alire": {
       "ada/alire/alire-directories.adb": "1 instances",
       "ada/alire/alire-roots.adb": "1 instances",
@@ -109,6 +85,9 @@
       "nim/nim_stdlib/asynchttpserver.nim": "1 instances",
       "nim/nim_stdlib/collections_sharedtables.nim": "1 instances"
     },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "3 instances"
+    },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": "1 instances",
       "objective-c/worldwideweb/HText.c": "3 instances",
@@ -151,37 +130,36 @@
     },
     "zig/bun": {
       "zig/bun/MimallocArena.zig": "1 instances",
-      "zig/bun/Parser.zig": "2 instances"
+      "zig/bun/Parser.zig": "8 instances"
     },
     "zig/mach": {
       "zig/mach/Core.zig": "2 instances",
       "zig/mach/StringTable.zig": "1 instances",
-      "zig/mach/graph.zig": "5 instances",
+      "zig/mach/graph.zig": "12 instances",
       "zig/mach/module.zig": "7 instances"
     },
     "zig/tigerbeetle": {
-      "zig/tigerbeetle/aof.zig": "12 instances",
-      "zig/tigerbeetle/build.zig": "4 instances",
-      "zig/tigerbeetle/cluster.zig": "54 instances",
+      "zig/tigerbeetle/aof.zig": "11 instances",
+      "zig/tigerbeetle/cluster.zig": "21 instances",
       "zig/tigerbeetle/copyhound.zig": "3 instances",
       "zig/tigerbeetle/counting_allocator.zig": "2 instances",
       "zig/tigerbeetle/state_machine.zig": "2 instances"
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": "8 instances",
-      "zig/zig/InternPool.zig": "1 instances",
-      "zig/zig/Sema.zig": "5 instances",
-      "zig/zig/Type.zig": "2 instances",
-      "zig/zig/main.zig": "10 instances"
+      "zig/zig/Compilation.zig": "41 instances",
+      "zig/zig/InternPool.zig": "31 instances",
+      "zig/zig/Sema.zig": "50 instances",
+      "zig/zig/Type.zig": "5 instances",
+      "zig/zig/Zcu.zig": "21 instances",
+      "zig/zig/main.zig": "22 instances"
     },
     "zig/zls": {
       "zig/zls/DocumentScope.zig": "3 instances",
-      "zig/zls/DocumentStore.zig": "52 instances",
-      "zig/zls/Server.zig": "35 instances",
-      "zig/zls/analysis.zig": "5 instances",
-      "zig/zls/ast.zig": "6 instances",
-      "zig/zls/config_gen.zig": "21 instances",
-      "zig/zls/print_ast.zig": "1 instances"
+      "zig/zls/DocumentStore.zig": "41 instances",
+      "zig/zls/Server.zig": "26 instances",
+      "zig/zls/analysis.zig": "14 instances",
+      "zig/zls/ast.zig": "8 instances",
+      "zig/zls/config_gen.zig": "10 instances"
     }
   },
   "path": [

@@ -80,7 +80,7 @@ _COBOL_CANONICAL = {
     "CICS:HANDLE ABEND": ("EXEC CICS HANDLE ABEND LABEL(X) END-EXEC", {"safety"}),
     "CICS:HANDLE CONDITION": ("EXEC CICS HANDLE CONDITION ERROR(X) END-EXEC", {"safety"}),
     "CICS:SYNCPOINT": ("EXEC CICS SYNCPOINT END-EXEC", {"safety"}),
-    "SQL:COMMIT": ("EXEC SQL COMMIT END-EXEC", {"safety", "io", "ipc_rpc_bridges"}),
+    "SQL:COMMIT": ("EXEC SQL COMMIT END-EXEC", {"safety", "io"}),
 }
 
 
@@ -116,7 +116,7 @@ def test_high_risk_execution_cancel_guard_excludes_cics_option_form():
     from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
     hre = LANGUAGE_DEFINITIONS["cobol"]["rules"]["high_risk_execution"]
-    assert not hre.search("EXEC CICS ABEND ABCODE('X') CANCEL END-EXEC")
+    assert len(hre.findall("EXEC CICS ABEND ABCODE('X') CANCEL END-EXEC")) == 1  # the ABEND (2026-12-29), not CANCEL
     assert not hre.search("EXEC CICS HANDLE ABEND CANCEL\n END-EXEC")
     assert not hre.search("EXEC CICS CANCEL REQID('R') END-EXEC")
     assert hre.search("CANCEL 'SUBPROG'.")

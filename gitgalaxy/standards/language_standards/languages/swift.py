@@ -20,6 +20,7 @@ from .._shared_patterns import (
     bare_math_call,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import SETID_CALL, SETID_OCTAL
 from .c import _C_MATH_FUNCS, _C_SYNC_CALLS
 
 # Switch `case` patterns (`case .doNotRetryWithError(let err):`, `case let .resumeData(d):`)
@@ -132,7 +133,7 @@ DEFINITION: dict[str, Any] = {
         # `f(for: x)`); `case` is a switch arm only when a depth-0 `:` ends its
         # pattern (an enum `case a, b(x: Int)` has none); `default` only before `:`.
         "branch": re.compile(
-            r"\b(if|guard|switch|while|repeat|break|continue)\b"
+            r"\b(if|guard|switch|while|repeat)\b"
             r"|\bcase\b(?=(?:[^\n:()]|\([^\n()]*\))*:)"
             r"|(?<![(,])(?<![(,][ \t])(?<![(,]\n)\bfor\b(?![ \t]*:)"
             r"|(?<!\.)\bdefault\b(?=[ \t]*:)|\}\s*else\b|\?\?|(?<=\s)\?(?=\s)"
@@ -180,7 +181,7 @@ DEFINITION: dict[str, Any] = {
         # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and let (Immutability).
         "structural_boundaries": re.compile(
-            r"\b(func|init|subscript|var|struct|class|enum|protocol|extension|actor|macro|import|typealias|associatedtype|mutating|nonmutating|isolated|nonisolated|return|yield|await|inout|try|throws|defer|do)\b|(?<!\blet )(?<!\bvar )(?<!\bfunc )(?<!\bclass )(?<!\bstruct )\b(some|any|consume|borrow|discard)\b|~Copyable"
+            r"\b(break|continue|func|init|subscript|var|struct|class|enum|protocol|extension|actor|macro|import|typealias|associatedtype|mutating|nonmutating|isolated|nonisolated|return|yield|await|inout|try|throws|defer|do)\b|(?<!\blet )(?<!\bvar )(?<!\bfunc )(?<!\bclass )(?<!\bstruct )\b(some|any|consume|borrow|discard)\b|~Copyable"
         ),
         # 4. func_start (Executable Logic Anchors)
         # ONLY executable logic blocks. EXCLUDES types/classes. Steps over Concurrency modifiers.
@@ -259,6 +260,8 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(?:fatalError|preconditionFailure|assertionFailure|abort|exit)\b|\bProcess\(\)|\bProcess\.run[ \t]*\(|\bNSTask\(\)|\.evaluateScript[ \t]*\("
             r"|(?<![\w.])(?<!func )(?:_exit|dlopen|posix_spawnp?|kill|raise|syscall|system|popen)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|(?<!\w)(?:\w{0,30}[bB]undle)\.(?:load|loadAndReturnError)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|" + SETID_CALL + r"|\.posixPermissions[ \t]*:[ \t]*" + SETID_OCTAL
         ),
         # 9. io (I/O & Network Boundaries)
         # BUG FIX: `Data\(contentsOf:`/`write\(to:` both end on `:`
@@ -267,6 +270,17 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(?:URLSession|FileManager|FileHandle|UserDefaults|CoreData|SwiftData|NWConnection)\b"
             r"|\b(?:Data|String)\(contentsOf(?:File)?:|write\(to:"
+            # #12184: FileHandle, Network.framework, Alamofire, URLSession tasks and stdin, read by their labels. A
+            # `URLSession.shared.` task is the one hit of its type name above.
+            r"|\.(?:readToEnd|readDataToEndOfFile|readDataToEnd|receiveMessage)\b"
+            r"|\.read[ \t]{0,4}\([ \t]{0,4}upToCount:|\.readData[ \t]{0,4}\([ \t]{0,4}ofLength:"
+            r"|\.write[ \t]{0,4}\([ \t]{0,4}contentsOf:|\.send[ \t]{0,4}\([ \t\n]{0,40}content:"
+            r"|\.receive[ \t]{0,4}\([ \t\n]{0,40}minimumIncompleteLength:"
+            r"|(?<![\w.])AF\.(?:request|download|upload|streamRequest)\b"
+            r"|(?<!URLSession\.shared)\.(?:dataTask|downloadTask|uploadTask|webSocketTask|dataTaskPublisher)[ \t]{0,4}\("
+            r"|(?<![\w.])(?<!func )readLine[ \t]{0,4}\("
+            r"|\b(?:InputStream|OutputStream)[ \t]{0,4}\([ \t]{0,4}(?:url|fileAtPath|toFileAtPath):"
+            r"|\bNWListener[ \t]{0,4}\("
         ),
         # 10. api (Public / Exported Surface)
         # Exposed surface area. Explicit visibility and Objective-C bridges.
@@ -383,7 +397,26 @@ DEFINITION: dict[str, Any] = {
         # same leading-\b bug as api above.
         "ui_framework": re.compile(
             r"\b(?:View|Body|ZStack|VStack|HStack|Text|Image|Button|SwiftUI|UIKit|AppKit|UIView|UIViewController|NSView|NSWindow)\b"
-            r"|@State|@Binding|@Environment"
+            r"|@State|@Binding|@Environment|@ObservedObject|@FocusState"
+            # #12170: UIKit and AppKit -- a view or control built or subclassed, the view tree, layout, and navigation.
+            r"|(?<![\w.])(?:UI|NS)(?:Label|Button|TextField|TextView|ImageView|ScrollView|StackView|TableView|TableViewCell"
+            r"|CollectionView|CollectionViewCell|Switch|Slider|Stepper|SegmentedControl|ProgressView|PickerView|DatePicker"
+            r"|SearchBar|NavigationController|TabBarController|TableViewController|CollectionViewController|AlertController"
+            r"|AlertAction|HostingController|Window|WindowController|Alert|Menu|MenuItem|Panel|OpenPanel|SavePanel)[ \t]*\("
+            r"|:[ \t]*(?:UI|NS)(?:TableView|CollectionView|TabBar|Navigation|Window)(?:Cell|Controller)\b(?=[^\n=]{0,120}\{)"
+            r"|\.(?:addSubview|insertSubview|addArrangedSubview|removeFromSuperview|setNeedsLayout|setNeedsDisplay"
+            r"|setNeedsUpdateConstraints|layoutIfNeeded|layoutSubviews|reloadData|reloadRows|dequeueReusableCell"
+            r"|pushViewController|popViewController|performSegue)[ \t]*\("
+            r"|(?<!func )\b(?:present|dismiss)\([^()\n]{0,120}\banimated:|\bNSLayoutConstraint\.activate[ \t]*\("
+            r"|(?:[lL]abel|[bB]utton|[tT]extField|[tT]extView|[tT]itleView)\??\.(?:text|attributedText|isHidden|stringValue)"
+            r"[ \t]*=(?!=)"
+            # #12170: the rest of SwiftUI's common views, and its modifiers.
+            r"|(?<![\w.])(?:List|Form|ScrollView|LazyVStack|LazyHStack|LazyVGrid|LazyHGrid|NavigationStack|NavigationView"
+            r"|NavigationSplitView|NavigationLink|TabView|TextField|SecureField|TextEditor|Toggle|Picker|Slider|Stepper|Spacer"
+            r"|Divider|ProgressView|GeometryReader|WindowGroup|ForEach)[ \t]*[({]"
+            r"|\.(?:padding(?!\(toLength)|frame|foregroundColor|foregroundStyle|cornerRadius|clipShape|navigationTitle"
+            r"|navigationBarTitle|toolbar|overlay|sheet|fullScreenCover|listStyle|buttonStyle|textFieldStyle|onAppear"
+            r"|onDisappear|fixedSize|lineLimit)[ \t]*[({]"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: also a capture list with no parameters (`{ [self] in`), a declared return type
@@ -435,6 +468,9 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:map|compactMap|flatMap|filter|reduce|forEach|allSatisfy|contains)\s*(?:\(|\{)"
+            # #12170: a dictionary's transforms, and the calls that take a predicate
+            r"|\.(?:mapValues|compactMapValues|mapKeys)\s*[({]"
+            r"|\.(?:first|last|firstIndex|lastIndex|removeAll|count|prefix|drop)\((?:where|while):"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): `Double` / `Float` / `Float16` / `CGFloat` are machine primitives, not sites.
@@ -505,6 +541,9 @@ DEFINITION: dict[str, Any] = {
             # forms, the shapes a server handler actually uses.
             r"\b(Vapor|Hummingbird|Route|app\.get|app\.post|EventLoopFuture)\b"
             r"|:\s*(?:Request|Response)\b|\b(?:Request|Response)\("
+            # #12170: Vapor's view renderer (Leaf), Stencil's environment, a named template file.
+            r"|\bview\.render[ \t]*\(|\.renderTemplate[ \t]*\([ \t]*(?:name|string):"
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # BUG FIX: `@Published` is `@`-prefixed -- same leading-\b bug.
@@ -512,8 +551,12 @@ DEFINITION: dict[str, Any] = {
         # by an identifier in real method-chain usage, e.g.
         # `publisher.sink { ... }`, so that leading \b fires correctly.)
         "events": re.compile(
-            r"\b(?:NotificationCenter|Combine|Publisher|Subscriber|CurrentValueSubject|PassthroughSubject|AnyCancellable|ObservableObject|Observation)\b"
-            r"|\.sink|\.assign|@Published"
+            r"\b(?:NotificationCenter(?!\.default\.(?:addObserver|removeObserver|publisher|notifications)\b)|Combine|Publisher|Subscriber|CurrentValueSubject|PassthroughSubject|AnyCancellable|ObservableObject|Observation)\b"
+            r"|@Published"
+            # #12170: the other notification channels, a send into a Combine subject, a connected publisher, an MQTT client;
+            # waiting for a descriptor to be ready is events' (ruling 2026-12-26)
+            r"|\b(?:DistributedNotificationCenter|NotificationQueue)\b|[sS]ubject\??\.send\(|[pP]ublisher\??\.connect\(\)"
+            r"|\bDispatchSource\.make(?:Read|Write)Source\(|\bCocoaMQTT5?\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         # BUG FIX: `@Environment`/`@EnvironmentObject`/`@Inject`/
@@ -573,7 +616,14 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(print|debugPrint|dump)\b"),
+        "debug_prints": re.compile(
+            # #12170: `print(x, to: &text)` writes to that stream, not to the console (unless it is named for stderr)
+            r"\b(?:print|debugPrint|dump)\b(?!\([^\n]{1,300}?\bto:[ \t]*&(?![\w.]{0,40}(?:[eE]rr|[sS]td[oO]ut|[sS]tandardOut)))"
+            # the Foundation log and C's console calls (ruling 2026-12-27)
+            r"|\bNSLog\(|(?<![\w.])(?<!func )perror\(|(?<![\w.])(?:fputs|fputc|putc|fwrite)\([^\n]{1,200},[ \t]*(?:stderr|stdout)\)"
+            r"|(?<![\w.])v?fprintf\((?:stderr|stdout)\b|(?<![\w.])(?:puts|printf)\("
+            r"|\bFileHandle\.standard(?:Error|Output)\.write\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             r"\bas[!?]?\s+["
@@ -585,6 +635,8 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*|\b(?:Int|Double|Float|Float16|CGFloat|String|Bool)\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\.(?:data|cString)[ \t]*\([ \t]*using[ \t]*:|\b(?:Data|Array|ContiguousArray)[ \t]*\([ \t]*[^()\n]{1,80}(?:\([^()\n]{0,80}\))?\.utf8[ \t]*\)|\[UInt8\]\([ \t]*[^()\n]{1,80}\.utf8[ \t]*\)|\.utf8CString\b"
         ),
         # 41. panics_and_aborts (Error Exits: throw/fatalError/abort/exit/preconditionFailure)
         "panics_and_aborts": re.compile(r"\b(throw|fatalError|abort|exit|preconditionFailure)\b"),
@@ -592,6 +644,11 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(
             # #8863: a call that blocks or defers; `retryResult.delay` is a property, not a sleep.
             r"\b(?:u|nano)?sleep[ \t]*\(|\.asyncAfter\b|\bTimer\.scheduledTimer\b"
+            # #12170: a wait with a limit (semaphore, group, condition, XCTest), a run loop run until a date, and the source and
+            # selector timers. `semaphore.wait()` waits without a limit.
+            r"|\bwait[ \t]*\([ \t]*(?:(?:wallT|t)imeout|until):|\bwait[ \t]*\([ \t]*for:[^\n]{0,120}?\btimeout:"
+            r"|\.run[ \t]*\([ \t]*(?:mode:[^\n,]{1,40},[ \t]*before|until):|\.schedule[ \t]*\([ \t]*(?:wallD|d)eadline:"
+            r"|\bwaitFor(?:Expectations|Existence)[ \t]*\([ \t]*timeout:|\bafterDelay:"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"<<|>>|\^|(?<![=!])~|<<=|>>=|\^="),
@@ -622,7 +679,7 @@ DEFINITION: dict[str, Any] = {
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(
-            r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"
+            r"\.onAppear\(|\.onChange\(|\.sink\(|\.assign[ \t]*\([ \t]*to:|addObserver|subscribe"
             + r"|\.sink[ \t]*\{|\.(?:addTarget|observe|addGestureRecognizer|setEventHandler)[ \t]*[({]"
             r"|\.on(?:Receive|TapGesture|LongPressGesture)[ \t]*[({]|(?<![\w.])signal[ \t]*\([ \t]*SIG(?![^()\n]{0,60}\bSIG_(?:IGN|DFL)\b)"
             r"|\bNSSetUncaughtExceptionHandler\b|(?<![\w.])atexit[ \t]*[({]"
@@ -645,6 +702,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bcanEvaluatePolicy\("
             r"|\bLAContext\("
             r"|\bASAuthorizationController\("
+            # #12170: a web sign-on session, Authorization Services, Vapor's session calls and middleware groups, the POSIX privilege calls, and a
+            # GRANT / REVOKE statement run from code.
+            r"|(?<!class )\bASWebAuthenticationSession\(|\bAuthorization(?:Create|CopyRights)\("
+            r"|\.auth\.(?:login|logout|require|has)\(|\.grouped\([^\n]{0,120}?(?:[aA]uthenticator|[gG]uardMiddleware)\("
+            r"|(?<![.\w])(?<!func )(?:geteuid|sete?[ug]id)\("
+            r"|\b(?:raw|execute|query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: Foundation's coders and archivers, by either direction, plus Yams (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
@@ -656,6 +719,12 @@ DEFINITION: dict[str, Any] = {
         "regex_execution": re.compile(
             r"\b(?:NSRegularExpression|Regex|try\s+Regex)\b"
             r"|\.(?:range|replacingOccurrences)\(of:.*\.regularExpression\b"
+            # #12170: NSRegularExpression's evaluating calls (`in:` is their first label), Swift Regex's `of:` / `in:` matches
+            r"|\.(?:firstMatch|matches|numberOfMatches|enumerateMatches|stringByReplacingMatches|replaceMatches"
+            r"|rangeOfFirstMatch|wholeMatch|prefixMatch)\(in:|\.(?:wholeMatch|prefixMatch|firstMatch|matches)\(of:"
+            # and a regex literal, bound to a name or handed to a string call
+            r"|\.(?:replacing|replace|split|trimmingPrefix|contains|starts|ranges|firstRange)\((?:\w{1,20}:[ \t]*)?#?/(?![/*])"
+            r"|=[ \t]{1,4}#?/(?![ \t/*=])(?:[^/\n\\]|\\.){1,300}/"
         ),
         # BUG FIX: `Date\(\)` ends on `)` (non-word), so the shared
         # trailing \b could never fire. Never matched.
@@ -671,7 +740,13 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             # #2898: DispatchQueue removed -- in-process dispatch is concurrency's
             # (its rule already counts it); a bridge crosses a process boundary.
-            r"\b(?:URLSession|NSXPCConnection|NotificationCenter)\b|\bProcess\(\)"
+            r"\b(?:NSXPCConnection|NotificationCenter)\b|\bProcess\(\)"
+            # #12170: the XPC listener and C messages, a CFMessagePort, a Network.framework or BSD socket, a pipe, gRPC and Flutter's channel.
+            r"|(?<!class )\bNSXPCListener[ \t]*[(.]|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
+            r"|\bCFMessagePort(?:SendRequest|Create(?:Local|Remote))[ \t]*\(|\bNW(?:Connection|Listener)[ \t]*\(|\.send[ \t]*\([ \t]*content:"
+            r"|(?<![\w])(?<!func )send(?:to|msg)[ \t]*\(|(?<![.\w])Pipe\(\)"
+            r"|@_silgen_name\b"  # ruling 2026-12-29: a foreign-function declaration
+            r"|\bGRPCChannelPool\.with[ \t]*\(|(?<!class )\bFlutterMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. app layer;
         # UserDefaults/plist writes are the app's own state (state_mutation's),

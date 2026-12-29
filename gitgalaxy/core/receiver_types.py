@@ -1559,6 +1559,15 @@ _SW_TYPE = r"(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?[?!]{0,2}(?![\w.])"
 # `let` / `var` name, then `: T` or `= T(..)` / `= T.init(..)` as the whole initializer
 _SW_BOUND = re.compile(r"\b(?:let|var)[ \t]{1,40}+(?P<n>[a-z_]\w{0,127})[ \t]{0,40}+(?P<rest>[:=])?")
 _SW_ANNOTATED = re.compile(r"[ \t\r\n]{0,80}+" + _SW_TYPE + r"(?![ \t]{0,40}+(?:&|->))")
+# `[T]` / `[K: V]`, or a literal: the standard library's collection, whatever it holds
+_SW_COLLECTION = re.compile(r"[ \t\r\n]{0,80}+\[")
+# the type parameters of `func f<T: P, U>` / `struct S<T>`: what they stand for is not in the name
+# `var copy = self`
+_SW_SELF_VALUE = re.compile(r"[ \t]{0,80}+self(?![\w.(\[?!])")
+_SW_GENERICS = re.compile(
+    r"\b(?:func|init|subscript|class|struct|enum|actor)\b[^<({\n]{0,128}+<(?P<g>[^(){}]{1,300}?)>"
+)
+_SW_GENERIC_NAME = re.compile(r"(?:\A|,)[ \t\r\n]{0,80}+(?P<n>[A-Z]\w{0,127})")
 _SW_BUILT = re.compile(r"[ \t\r\n]{0,80}+(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?(?:\.init)?\(")
 # `if let h`, `guard let h = self.h`: the unwrapped name keeps the type it had
 _SW_UNWRAP = re.compile(r"[ \t]{0,40}+(?:self\.)?(?P<src>\w{1,128})[ \t]{0,40}+(?=,|\{|else\b|$)", re.M)
@@ -1580,6 +1589,13 @@ _SW_UNTYPED = (
 def _swift_value(text: str, m: re.Match[str]) -> str | None:
     """The class one `let` / `var` match binds: "" unknown, None when the binding keeps the old type."""
     name, rest, i = m.group("n"), m.group("rest"), m.end()
+    if rest == "=" and _SW_SELF_VALUE.match(text, i):
+        return "Self"
+    if rest and (opened := _SW_COLLECTION.match(text, i)):
+        end = _close(text, opened.end() - 1, 1000)
+        tail = text[end : end + 200] if end > 0 else "."
+        # `[a, b].first` / `[x][0]` is something else, as is `[T].Element`
+        return "Array" if not tail.lstrip().startswith((".", "[")) else ""
     if rest == ":":
         typed = _SW_ANNOTATED.match(text, i)
         return typed.group("t") if typed else ""
@@ -1605,7 +1621,8 @@ def swift_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
     found: _Found = {}
     for m in _SW_PARAM.finditer(head):
         typed = _SW_ANNOTATED.match(head, m.end())
-        _note(found, m.group("n"), typed.group("t") if typed else "")
+        collection = "Array" if _SW_COLLECTION.match(head, m.end()) else ""
+        _note(found, m.group("n"), typed.group("t") if typed else collection)
     for m in _SW_BOUND.finditer(text):
         value = _swift_value(text, m)
         if value is not None:
@@ -1614,7 +1631,17 @@ def swift_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
         for m in pattern.finditer(text):
             for n in m.group("n").split(","):
                 _note(found, n.strip(), "")
-    return {r: found[r] or "" for r in receivers if r in found}
+    generics = _swift_generics(head)
+    return {r: "" if found[r] in generics else found[r] or "" for r in receivers if r in found}
+
+
+def _swift_generics(head: str) -> set[str]:
+    return {n for m in _SW_GENERICS.finditer(head) for n in _SW_GENERIC_NAME.findall(m.group("g"))}
+
+
+def swift_type_parameters(code: str) -> set[str]:
+    """#11127: the type parameters one Swift type declares (`code`: its source from the name on)."""
+    return _swift_generics("class " + code[: code.find("{") + 1])
 
 
 def swift_member_field_types(code: str) -> dict[str, str]:
@@ -1624,7 +1651,8 @@ def swift_member_field_types(code: str) -> dict[str, str]:
     for m in _SW_BOUND.finditer(text):
         if m.group("rest"):
             _note(found, m.group("n"), _swift_value(text, m) or "")
-    return {k: v for k, v in found.items() if v}
+    generics = swift_type_parameters(code)
+    return {k: v for k, v in found.items() if v and v not in generics}
 
 
 def file_field_types(lang: str, code: str) -> _Found | None:

@@ -19,7 +19,16 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
-from .java import _JVM_SYNC_CALLS, _JVM_UNSAFE_CALLS
+from .java import (
+    _JVM_BYTES_TEXT,
+    _JVM_LISTENER_CALLS,
+    _JVM_RISK_CALLS,
+    _JVM_SCIENTIFIC_LIBS,
+    _JVM_SYNC_CALLS,
+    _JVM_TELEMETRY,
+    _JVM_TEST_SKIPS,
+    _JVM_UNSAFE_CALLS,
+)
 
 # #12190: IDE, Sonar and CodeNarc suppressions are comments, counted from the raw text; the other arms consume strings
 # and comments.
@@ -77,13 +86,10 @@ DEFINITION: dict[str, Any] = {
         "_calls_out_ignore": frozenset(
             {
                 "throw",  # #3645: a keyword here; a real function in go/matlab/haskell
-                "this",
                 "in",
-                # #3361: statement keywords here (`assert(x)`, a constructor's
-                # `super(x)`); they left the global set because C's assert macro
-                # and Python's super() ARE calls.
+                # #3361: a statement keyword here (`assert(x)`); it left the global set because C's assert macro IS a call.
+                # Constructor chaining, `super(x)` / `this(x)`, is a call (#12170, ruling 2026-12-28).
                 "assert",
-                "super",
             }
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
@@ -339,7 +345,13 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK ENGINE (Structural Integrity) ---
         # 6. safety (Defensive Checks: assert/try/guards)
         # C1: Optional is a type name; @Immutable is not runtime validation (twin of java.py).
-        "safety": re.compile(r"\b(try|catch|finally|assert|instanceof)\b|@(?:Valid|Validated|NotNull|NonNull)"),
+        # #12170: safe navigation and the elvis fallback (Kotlin's arms), checked arithmetic, null checks, fallbacks and an
+        # installed handler (java's arms).
+        "safety": re.compile(
+            r"\b(try|catch|finally|assert|instanceof)\b|@(?:Valid|Validated|NotNull|NonNull)"
+            r"|\?\.(?!\d)|\?:|\b(?:Objects\.(?:requireNonNull\w{0,10}|check(?:Index|FromToIndex|FromIndexSize))|(?:Strict)?Math\.\w{2,12}Exact)[ \t]*\("
+            r"|\.[ \t]*(?:orElse|orElseGet|getOrDefault|exceptionally|set(?:Default)?UncaughtExceptionHandler)[ \t]*[({]"
+        ),
         # 7. safety_bypasses (Unsafe Constructs: null, broad or empty catches, unchecked casts, suppressions)
         # #12190: a null comparison (== null, != null, case null) is the guard, not the bypass (#10796's Java ruling).
         "safety_bypasses": re.compile(
@@ -347,6 +359,7 @@ DEFINITION: dict[str, Any] = {
             r"|\([A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>(?:\[\])*\)\s*(?!->)(?=[A-Za-z_$(])"
             r"|(?<![=!]=)(?<![=!]= )(?<!\bcase )\bnull\b(?![ \t]*[=!]=)"
             r"|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|@SafeVarargs\b|\.get\(\)|\bIOUtils\.closeQuietly[ \t]*\("
+            r"|\bas[ \t]+[A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?=[^<>\n])"  # #12170: a coercion to a generic type is unchecked
             r"|\bTypeCheckingMode\.SKIP\b|@(?:groovy\.transform\.)?CompileDynamic\b"
             r"|\.orElseThrow\s*\(\s*\)|\.setAccessible\s*\(\s*true\b|\.accessible[ \t]*=[ \t]*true\b|\.reinterpret\s*\("
             r"|" + _JVM_UNSAFE_CALLS
@@ -357,6 +370,9 @@ DEFINITION: dict[str, Any] = {
         # run text as code (C1b).
         "high_risk_execution": re.compile(
             r"\b(?:System\.exit|Runtime\.getRuntime\(\)\.(?:exec|halt)|Eval\.(?:me|x|xy|xyz)|GroovyShell)\s*\(|(?:\"|\'|\])\.execute\s*\("
+            # #12170: a script compiled or run, a process built, and java's arms with Groovy's `Runtime.runtime`
+            r"|\bnew[ \t]+(?:[a-z]\w*\.){0,4}(?:GroovyClassLoader|GroovyScriptEngine|ProcessBuilder|URLClassLoader)[ \t]*\("
+            r"|\bRuntime\.runtime\.(?:exec|halt|exit|load|loadLibrary)[ \t]*\(|" + _JVM_RISK_CALLS
         ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
@@ -364,6 +380,11 @@ DEFINITION: dict[str, Any] = {
             # ordinary identifiers and strings; the type names and Gradle's
             # file(...) call form are the io constructs.
             r"\b(File|Files|Paths|FileReader|FileWriter|Socket|Connection|ResultSet)\b|\bfile\s*\("
+            # #12170: a URL's or stream's content read, a groovy.sql or JDBC statement sent, a pipe opened
+            r"|\.(?:getText|openStream|openConnection|newReader|newWriter|newInputStream|newOutputStream|withReader|withWriter|withInputStream"
+            r"|withOutputStream|eachLine|readLines|readBytes|readLine|getInputStream|getOutputStream)[ \t]*[({]"
+            r"|\b(?:\w{0,30}Sql|sql|db)\.(?:rows|eachRow|firstRow|execute|executeUpdate|executeInsert|query|call|withBatch)[ \t]*[({]"
+            r"|\.(?:executeQuery|executeUpdate|executeBatch)[ \t]*\(|\b(?:DriverManager\.getConnection|Sql\.(?:newInstance|withInstance)|Pipe\.open)[ \t]*\("
         ),
         # 10. api (Public / Exported Surface)
         # Groovy classes/methods are implicitly public by default, making the whole file highly exposed.
@@ -424,7 +445,10 @@ DEFINITION: dict[str, Any] = {
             + r"]*|\[[^\]\n]{0,80}\])*"
             r"[ \t]*(?:[-+*/%&|^]|<<|>>|\*\*|\?)?=(?![=~>])(?![^\n(]{0,300},[ \t]*$)"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
-            r"|\.(?:add|addAll|put|putAll|remove|clear|push|pop|set)[ \t]*\(",
+            # #12170: java's mutators: a setter call, an atomic's and a deque's writes, a buffer's typed `putX`
+            r"|\.(?:set[A-Z]\w*|set|lazySet|add|addAll|addFirst|addLast|put|putAll|putIfAbsent|putAt|remove|removeAll|removeFirst|removeLast|pollFirst"
+            r"|pollLast|clear|replace|computeIfAbsent|merge|offer|poll|push|pop|put(?:Int|Long|Short|Char|Float|Double)"
+            r"|compareAndSet|getAndSet|incrementAndGet|decrementAndGet|addAndGet|getAndIncrement|getAndDecrement)[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -464,18 +488,33 @@ DEFINITION: dict[str, Any] = {
             # but drops groovy's parenthesized power-assert `assert(cond)` -- a
             # runtime guard, safety's. Spock block labels are untouched. Bounded so
             # a long `\w` run with no `(` can't catastrophically backtrack.
-            r"@(?:Test|Before|After|BeforeEach|AfterEach|Mock)|assert\w{1,40}\s*\(|^[ \t]*(?:given|when|then|expect|setup|cleanup|where):",
+            r"@(?:Test|Before|After|BeforeEach|AfterEach|Mock)|assert\w{1,40}\s*\(|^[ \t]*(?:given|when|then|expect|setup|cleanup|where):"
+            # #12170: JUnit 3 / GroovyTestCase methods, GroovyAssert's `shouldFail`, and Groovy's and Spock's test doubles
+            r"|\bvoid[ \t]+(?:test[A-Z]\w{0,80}|setUp|tearDown)[ \t]*\([ \t]*\)|(?<![\w.])(?<!def )shouldFail(?:WithCause)?[ \t]*[({]"
+            r"|\bnew[ \t]+(?:[a-z]\w*\.){0,4}(?:MockFor|StubFor)[ \t]*\(|(?<![\w.])(?:Mock|Stub|Spy|GroovyMock|GroovyStub|GroovySpy)[ \t]*\("
+            r"|\bGroovyTestCase\b|\bextends[ \t]+Specification\b",
             re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(synchronized|Thread|Runnable|Future|ExecutorService|Promise|Atomic["
-            + ID_CONTINUE
-            + r"]+|task)\b|@(?:Async|Scheduled)"
+            # #12170: the call that hands work off or waits for it (java's arms), not a type name in a signature or import, not
+            # `synchronized` (sync_locks'), not a Gradle `task` (a build step, no thread).
+            r"\bnew[ \t]+(?:[a-z]\w*\.){0,4}Thread[ \t]*[({]|\bThread\.(?:start(?:Daemon)?|startVirtualThread|ofVirtual|ofPlatform)\b"
+            # Gradle's `action.execute(it)` runs in place: `execute` needs an executor's name
+            r"|(?:[eE]xecutor|[pP]ool|[eE]xecutorService)\.execute[ \t]*(?:\((?![ \t]*[)\"'])|\{)|\.[ \t]*submit[ \t]*(?:\((?![ \t]*(?:[)\"']|\w+[ \t]*:))|\{)"
+            r"|\.[ \t]*(?:invokeAll|invokeAny|schedule|scheduleAtFixedRate|scheduleWithFixedDelay|runAfter)[ \t]*\("
+            r"|\bCompletableFuture\.(?:runAsync|supplyAsync|allOf|anyOf)\b|\.[ \t]*parallelStream[ \t]*\(|\.[ \t]*(?:then|when|handle)\w{0,20}Async[ \t]*[({]"
+            r"|(?:\bt|[tT]hread|[wW]orker)\.(?:start|join)[ \t]*\([ \t]*\)|(?:[lL]atch|[bB]arrier|[cC]ond(?:ition)?)\.await[ \t]*\([ \t]*\)"
+            r"|\bGParsPool\.withPool\b|(?m:^)[ \t]*parallel(?:[ \t]*[({]|[ \t]+\w+[ \t]*:)|@(?:Async|Scheduled)"
         ),
         # 16. ui_framework (UI / View Components)
-        "ui_framework": re.compile(r"\b(SwingBuilder|JFrame|JPanel|ModelAndView|ModelMap|Model|UIComponent)\b"),
+        "ui_framework": re.compile(
+            r"\b(SwingBuilder|JFrame|JPanel|ModelAndView|ModelMap|Model|UIComponent)\b"
+            # #12170: a Swing component built, a dialog shown, a container filled, and SwingBuilder's nodes
+            r"|\bnew[ \t]+(?:javax\.swing\.)?J[A-Z]\w{2,20}[ \t]*\(|\bJOptionPane\.show\w{1,20}[ \t]*\(|\bSwingUtilities\.\w{1,20}[ \t]*[({]"
+            r"|\.(?:setLayout|setContentPane)[ \t]*\(|\bswing(?:Builder)?\.(?:frame|dialog|panel|edt|doLater|doOutside|build|action)[ \t]*[({]"
+        ),
         # 17. closures (Closures / Anonymous Functions)
         # REDOS FIX: `[\w\s,]+` followed by a separate trailing `\s*`
         # let both consume the same whitespace run -- an unclosed `{`
@@ -510,14 +549,27 @@ DEFINITION: dict[str, Any] = {
         # trailing closure (`list.each { it }`, `.collect { it * 2 }`)
         # -- the far more common shape never matched at all.
         "comprehensions": re.compile(
-            r"\.(?:collect|find|findAll|grep|inject|each|eachWithIndex|map|filter|reduce)[ \t]*[({]"
+            # #12170: the GDK siblings; `sum` / `max` / `min` / `count` only with a closure (`list.sum()` walks nothing by hand)
+            r"\.(?:collect|find|findAll|grep|inject|each|eachWithIndex|map|filter|reduce|collectMany|collectEntries|collectNested|any|every"
+            r"|groupBy|countBy|findResult|findResults|findIndexOf|findIndexValues|flatMap|forEach|eachEntry|reverseEach|takeWhile|dropWhile|anyMatch|allMatch|noneMatch)[ \t]*[({]"
+            r"|\.(?:sum|max|min|count|sort|toSorted|unique|partition|split)[ \t]*\{"
         ),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(Math\.|BigDecimal|BigInteger|Random|SecureRandom)\b"),
+        # #12170: java's arms; utilities (`abs`, `round`, `min`, `max`, `floor`, `ceil`) never count (ruling 2026-12-28)
+        "scientific": re.compile(
+            r"(?:\bjava\.lang\.|(?<![\w.$]))(?:Math|StrictMath|FastMath)\.(?!(?:abs|absExact|round|rint|min|max|floor|ceil)\b)[A-Za-z_]"
+            r"|\b(?:BigDecimal|BigInteger|Random|SecureRandom|ThreadLocalRandom|SplittableRandom|StatUtils)\b|"
+            + _JVM_SCIENTIFIC_LIBS
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto).
         # Groovy's highly dynamic Meta-Object Protocol (MOP).
         "reflection_metaprogramming": re.compile(
             r"\b(invokeMethod|getProperty|setProperty|methodMissing|propertyMissing|ExpandoMetaClass|metaClass)\b"
+            # #12170: the MOP's lookups (`hasProperty(obj, name)`: Gradle's one-argument `project.hasProperty('x')` reads a build
+            # flag), a member named by a string at run time, and java's lookup calls
+            r"|\.(?:respondsTo|getMetaMethod|getMetaProperty|getMetaClass|pickMethod)[ \t]*\(|\.hasProperty[ \t]*\([^()\n,]{1,80},"
+            r"|\w\??\.\"\$\{?\w[^\"\n]{0,80}\"|\bClass\.forName\b|\.(?:getDeclared(?:Methods?|Fields?|Constructors?|Annotations?))[ \t]*\("
+            r"|[cC]lass(?:\(\))?\.(?:getMethods?|getConstructors?)[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         # #3641: C1, a loader call is the statement: `loadScript(new File(..))` / `runScript(f)`.
@@ -596,12 +648,20 @@ DEFINITION: dict[str, Any] = {
         # `@`, never true for how annotations are actually written.
         # Never matched at all.
         "ssr_boundaries": re.compile(
+            # #12170: every engine of groovy.text by name (`SimpleTemplateEngine`), a template by path, and a Grails view
             r"\b(?:MarkupBuilder|StreamingMarkupBuilder|TemplateEngine|HttpServletRequest|HttpServletResponse)\b"
-            r"|@ResponseBody"
+            r"|@ResponseBody|\bnew[ \t]+(?:groovy\.text\.(?:markup\.)?)?(?:Simple|GString|Streaming|Markup|Xml)TemplateEngine\b|\.createTemplateByPath[ \t]*\(|\brender[ \t]*(?:\([ \t]*|[ \t])(?:view|template)[ \t]*:"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # BUG FIX: `@EventListener` is `@`-prefixed -- same bug.
-        "events": re.compile(r"\b(?:ApplicationEvent|ApplicationListener|publishEvent)\b|@EventListener"),
+        "events": re.compile(
+            r"\b(?:ApplicationEvent|ApplicationListener|publishEvent)\b|@EventListener"
+            # #12170: java's publishing calls and bus / broker constructions
+            r"|\.[ \t]*(?:convertAndSend|dispatchEvent|basicPublish|notifyObservers|fire[A-Z]\w*)[ \t]*\(|\b\w{0,40}[bB]us\.[ \t]*(?:post|publish)[ \t]*\("
+            r"|\b(?:\w{0,40}Publisher|publisher)\.[ \t]*(?:submit|offer)[ \t]*\(|\.[ \t]*send[ \t]*\([ \t]*(?:\"[^\"\n]{0,80}\"|'[^'\n]{0,80}')[ \t]*,"
+            r"|\bnew[ \t]+(?:[a-z]\w*\.){0,6}(?:\w{0,40}EventBus|\w{0,40}MessageBus|KafkaProducer|KafkaConsumer|KafkaTemplate|RabbitTemplate|JmsTemplate|MqttClient"
+            r"|SubmissionPublisher|PropertyChangeSupport|VetoableChangeSupport)\b|@(?:Kafka|Rabbit|Jms)Listener\b"
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         # Heavily captures Gradle plugin and dependency architecture.
         # BUG FIX: 7 of the 10 alternatives are `@`-prefixed Spring
@@ -626,12 +686,18 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         # #12194 (ruling 2026-12-27): logger annotations (`@Slf4j`, `@Log4j2`, `@Log`) record nothing.
-        "telemetry": re.compile(r"\b(log|logger|LOGGER|LoggerFactory)\.(?:info|error|warn|warning|debug|trace)\b"),
+        # #12170: java's arms: any logger-named receiver, Micrometer, OpenTelemetry (libraries ruled 2026-12-27)
+        "telemetry": re.compile(
+            r"\b(log|logger|LOGGER|LoggerFactory)\.(?:info|error|warn|warning|debug|trace)\b"
+            r"|\b(?:jul|sys|system)Log\.log[ \t]*\(|\b\w{0,20}[sS]pan\.(?:setAttribute|addEvent|setStatus)[ \t]*\(|"
+            + _JVM_TELEMETRY
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         # BUG FIX: `\.printStackTrace\(\)` ends on `)` (non-word), so
         # the shared trailing \b could never fire. Never matched.
         "debug_prints": re.compile(
-            r"\b(?:println|print|printf|System\.out\.print|System\.err\.print)\b|\.printStackTrace\(\)"
+            # #12170: a writer's own `println` (`csvWriter.println(..)`) prints no debug output
+            r"(?<![\w$.])(?:println|print|printf)\b|\bSystem\.(?:out|err)\.(?:print(?:ln|f)?|write|format)\b|\.printStackTrace\(\)"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
@@ -644,16 +710,38 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*)\s*\)\s*[a-zA-Z_$]"
+            # #12170 (rulings 2026-12-02, 2026-12-27, 2026-12-28): conversion calls: java's, the GDK's `toInteger()` family, value to
+            # text, collection conversions, a number built from a value, a class token's `cast`
+            r"|\b[A-Z]\w*\.valueOf[ \t]*\(|\b(?:Byte|Short|Integer|Long|Float|Double|Boolean)\.(?:parse\w{1,12}|decode)[ \t]*\("
+            r"|\.to(?:Integer|Long|Float|Double|Short|BigDecimal|BigInteger|Boolean|Character|String|List|Set|Array|URI|URL)[ \t]*\([ \t]*\)"
+            r"|\bnew[ \t]+(?:java\.math\.)?Big(?:Decimal|Integer)[ \t]*\(|[cC]lass\.cast[ \t]*\("
+            r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|YearMonth|Date)\.parse[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _JVM_BYTES_TEXT + r"|(?<=[\w)][\"'])\.bytes\b(?![ \t]*\()"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(throw|System\.exit|GradleException)\b"),
+        "panics_and_aborts": re.compile(
+            r"\b(throw|System\.exit|GradleException)\b"
+            # #12170: a halt, and a test framework's unconditional fail (ruling 2026-12-11)
+            r"|\bRuntime\.(?:runtime|getRuntime\(\))\.(?:halt|exit)\b|\b(?:Assert|Assertions)\.fail\b"
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(Thread\.sleep|sleep)\b"),
+        "thread_sleeps": re.compile(
+            r"\b(Thread\.sleep|sleep)\b"
+            # #12170: a timed wait and a delayed or repeated schedule (java's arms), Groovy's `Timer.runAfter`
+            r"|\.[ \t]*(?:await[ \t]*\([ \t]*[^ \t)]|(?:awaitNanos|awaitUntil|awaitTermination)[ \t]*\()|\b(?<!void )(?<!def )wait[ \t]*\([ \t]*[^ \t)]"
+            r"|\bLockSupport\.park\w*\b|\.[ \t]*(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay|runAfter)[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # EXCLUDES `<<` and `>>` because Groovy heavily overloads `<<` for list/stream appending.
         # #8912: `=~` / `==~` (regex find / match) and the `~/.../` pattern
         # operator are regex operators, not bit operations.
-        "bitwise_ops": re.compile(r"\^|(?<![=~])~(?![ \t]*/)"),
+        # #12170: `&`, `>>>` and the compound assignments (ruling 2026-12-28); a shift by or of a number (`1 << n`, `x >> 8`) is no append.
+        # `|` only between mask constants: a Spock data table separates its cells with it, a multi-catch its types.
+        "bitwise_ops": re.compile(
+            r"\^|(?<![=~])~(?![ \t]*/)|(?<=[\w)\]])[ \t]*(?:(?<!&)&=?(?![&.=])|\|=|>>>=?)(?=[ \t]*[\w(~-])"
+            r"|\b[A-Z][A-Z\d]*_\w+[ \t]*\|(?=[ \t]*[A-Z][A-Z\d]*_[A-Z\d_]+\b(?![ \t]*\|\|))|(?<![\w.])(?:0[xX][\da-fA-F]+|\d+)[lLgG]?[ \t]*<<(?!<)|(?<=[\w)\]])[ \t]*(?:>>|<<)=?(?=[ \t]*\d+\b(?!\.))"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         # #12170: calls and regions, not a lock's name, type or creation (owner ruling 2026-12-26).
         "sync_locks": re.compile(
@@ -670,13 +758,30 @@ DEFINITION: dict[str, Any] = {
             r"|@Immutable"
         ),
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(close|dispose|shutdown)\b\s*\("),
+        "cleanup": re.compile(
+            r"\b(close|dispose|shutdown)\b\s*\("
+            # #12170: a guaranteed-teardown region, a connection dropped, a pool stopped, a file or directory removed (java's arms)
+            r"|\btry[ \t\n]*\(|\bfinally\b|\.[ \t]*(?:shutdownNow|disconnect|deleteOnExit)[ \t]*\(|\.[ \t]*with(?:Auto)?Closeable[ \t]*[({]"
+            r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\bdeleteDir[ \t]*\([ \t]*\)|\bcloseQuietly[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(addListener|on[" + CAPITAL + r"][" + ID_CONTINUE + r"]*|subscribe)\b"),
+        "listeners": re.compile(
+            # #12170: `def onFailed = {..}` / `void onClick(..)` declare a handler and register nothing. Added: java's registrations, and an
+            # event property given a closure (`button.actionPerformed = { .. }`, ruling 2026-12-28).
+            r"\b(?:addListener|(?<!def )(?<!void )on[" + CAPITAL + r"][" + ID_CONTINUE + r"]*|subscribe)\b"
+            r"|\.[ \t]*(?!addListener\b)(?:add\w{1,40}Listener|set\w{1,40}Listener|addObserver)[ \t]*[({]|(?<![\w.])(?<!def )addShutdownHook[ \t]*[({]"
+            r"|\w\.(?:actionPerformed|(?:mouse|key|window|item|state|property|focus|component)[A-Z]\w{2,20})[ \t]*=[ \t]*\{"
+            + _JVM_LISTENER_CALLS
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"@(?:Ignore|Disabled|PendingFeature)\b"),
+        # #12170: Spock's conditions, and java's: JUnit's conditions and assumptions, TestNG's switch, a skip thrown
+        "test_skip": re.compile(
+            r"@(?:Ignore|IgnoreIf|IgnoreRest|Requires|Disabled(?:If|On|For)?\w{0,40}|PendingFeature(?:If)?)\b"
+            r"|\bAssumptions\.(?:assume[A-Z]\w{0,40}|abort)[ \t]*\(|(?<![\w.])assume(?:True|False|That|NotNull|NoException)[ \t]*\("
+            + _JVM_TEST_SKIPS
+        ),
         # #3171 (see c.py, python.py): the mutator-call arm binds `[ \t]*\(`, not
         # `\s*\(`, so the rule is provably line-local (zero match movement on the
         # crucible + rosetta corpora); eligibility is re-proven at cache build.

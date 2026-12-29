@@ -56,6 +56,7 @@ on:
       - "tests/tools/keyword_depth_matrix_svg.py"  # #12170: the vocabulary-depth matrix and its ledger sources
       - "tests/tools/keyword_depth_ledger.py"
       - "tests/tools/svg_hover_cards.py"
+      - "tests/tools/predicted_marks.py"
       - "tests/extraction/keyword_depth/**"
       - "tests/tools/language_sheets.py"
       - "tests/family_validity_baseline.json"
@@ -108,6 +109,7 @@ on:
       - "tests/tools/keyword_depth_matrix_svg.py"  # #12170: the vocabulary-depth matrix and its ledger sources
       - "tests/tools/keyword_depth_ledger.py"
       - "tests/tools/svg_hover_cards.py"
+      - "tests/tools/predicted_marks.py"
       - "tests/extraction/keyword_depth/**"
       - "tests/tools/language_sheets.py"
       - "tests/family_validity_baseline.json"

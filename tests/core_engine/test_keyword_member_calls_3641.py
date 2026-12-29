@@ -146,8 +146,7 @@ def test_member_forms_10126(lang, body, member):
         ("scala", "  while (x > 0) { m() }", "while"),
         ("scala", '  m("p.include(x)") // p.include(x)', "include"),
         ("groovy", "  switch (x) { }", "switch"),
-        ("groovy", "  p.super(x)", "super"),
-        ("groovy", "  p.this(x)", "this"),
+        # groovy `super(x)` / `this(x)` left the ignored words: constructor chaining is a call (ruling 2026-12-28, #12170)
         ("dart", "  m([...await (x)]);", "await"),
         ("dart", "  if (x) { m(); }", "if"),
         ("dart", "  m('p.when(x)'); // p.when(x)", "when"),

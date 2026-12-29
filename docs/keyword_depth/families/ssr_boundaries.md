@@ -6,6 +6,10 @@ Child issue #12212 (epic #12170). Contract status `declared`; doc `docs/domain_s
 
 > A server-side rendering boundary -- a framework's data-loading or render-mode hook, a server/client directive, or a template-render call -- in the framework's own form
 
+Owner rulings:
+
+- 2026-12-29 (#12170): a type name, import or annotation alone (http.ResponseWriter, HttpServletResponse) is not a site; the hook or render call is.
+
 Group taxonomy: not yet fixed (V1).
 
 ## Rounds

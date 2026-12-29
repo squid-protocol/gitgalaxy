@@ -96,8 +96,9 @@ def test_real_keywords_still_count_and_terminators_do_not():
         )
     )
     assert eq.get("io") == 2  # OPEN, READ -- not END-READ
-    assert eq.get("serialization_parsing") == 1  # STRING -- not END-STRING
-    assert eq.get("ipc_rpc_bridges") == 1  # CALL -- not END-CALL
+    # STRING and a local CALL are no longer sites of these two (rulings 2026-12-29, #12170)
+    assert not eq.get("serialization_parsing")
+    assert not eq.get("ipc_rpc_bridges")
 
 
 def test_accept_from_day_of_week_is_a_time_source():

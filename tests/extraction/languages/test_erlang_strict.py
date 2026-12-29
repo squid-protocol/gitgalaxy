@@ -159,7 +159,8 @@ def test_branches_and_concurrency():
     assert _hits("branch", "case X of\n    a -> 1\nend") == ["case", "a ->"]
     assert _hits("branch", "inc(X) -> X + 1.\n") == []
     assert _hits("branch", "f() ->\n    G = fun(Y) -> Y end,\n    G(1).\n") == []
-    assert _hits("concurrency", "Pid = spawn(fun() -> ok end),\nPid ! stop,\n") == ["spawn(", "! s"]
+    # owner ruling 2026-12-26 (#12170): a plain message send passes data between running tasks and is not a site
+    assert _hits("concurrency", "Pid = spawn(fun() -> ok end),\nPid ! stop,\n") == ["spawn("]
 
 
 def test_doc_and_test_signals():

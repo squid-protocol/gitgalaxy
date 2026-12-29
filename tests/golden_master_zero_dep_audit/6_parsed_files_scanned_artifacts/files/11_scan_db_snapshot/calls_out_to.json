@@ -2,60 +2,183 @@
   "groups": {
     "abap/abap2xlsx": {
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": {
-        "create_wt_fcat@48": [],
-        "create_wt_filt@81": [],
-        "create_wt_sort@110": [],
-        "get_columns_info@139": [],
-        "get_fields_info@161": [],
+        "create_wt_fcat@48": [
+          "describe_by_data_ref",
+          "describe_structure",
+          "get_fields_info",
+          "get_columns_info"
+        ],
+        "create_wt_filt@81": [
+          "if_salv_wd_filter~get_filter_rules",
+          "get_included",
+          "get_operator",
+          "get_high_value",
+          "get_low_value"
+        ],
+        "create_wt_sort@110": [
+          "if_salv_wd_sort~get_sort_rule",
+          "get_sort_order",
+          "get_sort_position",
+          "get_group_aggregation"
+        ],
+        "get_columns_info@139": [
+          "get_position",
+          "get_fixed_position",
+          "get_visible"
+        ],
+        "get_fields_info@161": [
+          "if_salv_wd_aggr~get_aggr_rule",
+          "get_aggregation_type"
+        ],
         "zif_excel_converter~can_convert_object@193": [],
-        "zif_excel_converter~create_fieldcatalog@206": [],
+        "zif_excel_converter~create_fieldcatalog@206": [
+          "zif_excel_converter~can_convert_object",
+          "get_table",
+          "if_salv_wd_field_settings~get_fields",
+          "if_salv_wd_column_settings~get_columns",
+          "create_wt_fcat",
+          "create_wt_sort",
+          "create_wt_filt",
+          "apply_sort",
+          "get_filter",
+          "update_catalog"
+        ],
         "zif_excel_converter~get_supported_class@189": []
       },
       "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": {
         "constructor@9": [],
         "get_alv_attributes@100": [],
         "i_oi_error~flush_error@23": [
-          "c_oi_errors"
+          "translate_proxy_error_code",
+          "get_message"
         ],
         "i_oi_error~get_message@80": [],
         "i_oi_error~raise_message@66": []
       },
       "abap/abap2xlsx/src_zcl_excel.clas.abap": {
-        "add_new_autofilter@192": [],
-        "add_new_comment@198": [],
-        "add_new_drawing@205": [],
-        "add_new_range@223": [],
-        "add_new_style@230": [],
-        "add_new_worksheet@253": [],
-        "add_static_styles@266": [],
-        "constructor@286": [],
-        "delete_worksheet@320": [],
-        "delete_worksheet_by_index@340": [],
-        "delete_worksheet_by_name@355": [],
-        "fill_template@370": [],
+        "add_new_autofilter@192": [
+          "add"
+        ],
+        "add_new_comment@198": [
+          "add"
+        ],
+        "add_new_drawing@205": [
+          "add"
+        ],
+        "add_new_range@223": [
+          "add"
+        ],
+        "add_new_style@230": [
+          "add",
+          "stylemapping_dynamic_style"
+        ],
+        "add_new_worksheet@253": [
+          "add",
+          "size"
+        ],
+        "add_static_styles@266": [
+          "add_new_style",
+          "recursive_struct_to_class"
+        ],
+        "constructor@286": [
+          "zif_excel_book_protection~initialize",
+          "zif_excel_book_properties~initialize",
+          "add_new_worksheet",
+          "add_new_style"
+        ],
+        "delete_worksheet@320": [
+          "get_worksheets_size",
+          "get_worksheet_by_index",
+          "raise_text",
+          "remove"
+        ],
+        "delete_worksheet_by_index@340": [
+          "get_worksheet_by_index",
+          "raise_text",
+          "delete_worksheet"
+        ],
+        "delete_worksheet_by_name@355": [
+          "get_worksheet_by_name",
+          "raise_text",
+          "delete_worksheet"
+        ],
+        "fill_template@370": [
+          "create",
+          "fill_sheet"
+        ],
         "get_active_sheet_index@392": [],
-        "get_active_worksheet@397": [],
+        "get_active_worksheet@397": [
+          "get"
+        ],
         "get_autofilters_reference@404": [],
         "get_default_style@411": [],
-        "get_drawings_iterator@416": [],
-        "get_next_table_id@429": [],
-        "get_ranges_iterator@448": [],
-        "get_static_cellstyle_guid@455": [],
-        "get_style_from_guid@483": [],
-        "get_style_index_in_styles@500": [],
-        "get_style_to_guid@526": [],
-        "get_styles_iterator@476": [],
+        "get_drawings_iterator@416": [
+          "get_iterator"
+        ],
+        "get_next_table_id@429": [
+          "get_worksheets_iterator",
+          "has_next",
+          "get_next",
+          "get_tables_size"
+        ],
+        "get_ranges_iterator@448": [
+          "get_iterator"
+        ],
+        "get_static_cellstyle_guid@455": [
+          "guid_create"
+        ],
+        "get_style_from_guid@483": [
+          "get_iterator",
+          "has_next",
+          "get_next",
+          "get_guid"
+        ],
+        "get_style_index_in_styles@500": [
+          "get_styles_iterator",
+          "has_next",
+          "get_next",
+          "get_guid",
+          "raise_text"
+        ],
+        "get_style_to_guid@526": [
+          "raise_text",
+          "get_style_from_guid",
+          "recursive_class_to_struct"
+        ],
+        "get_styles_iterator@476": [
+          "get_iterator"
+        ],
         "get_theme@543": [],
-        "get_worksheet_by_index@569": [],
-        "get_worksheet_by_name@580": [],
-        "get_worksheets_iterator@548": [],
+        "get_worksheet_by_index@569": [
+          "get"
+        ],
+        "get_worksheet_by_name@580": [
+          "get_worksheets_size",
+          "get",
+          "get_title"
+        ],
+        "get_worksheets_iterator@548": [
+          "get_iterator"
+        ],
         "get_worksheets_name@555": [],
-        "get_worksheets_size@562": [],
-        "set_active_sheet_index@600": [],
-        "set_active_sheet_index_by_name@618": [],
+        "get_worksheets_size@562": [
+          "size"
+        ],
+        "set_active_sheet_index@600": [
+          "get_worksheet_by_index",
+          "raise_text"
+        ],
+        "set_active_sheet_index_by_name@618": [
+          "get_iterator",
+          "has_next",
+          "get_next",
+          "get_title"
+        ],
         "set_default_style@640": [],
         "set_theme@645": [],
-        "stylemapping_dynamic_style@650": [],
+        "stylemapping_dynamic_style@650": [
+          "get_guid"
+        ],
         "zif_excel_book_properties~initialize@662": [],
         "zif_excel_book_protection~initialize@677": [],
         "zif_excel_book_vba_project~set_codename@687": [],
@@ -67,22 +190,34 @@
         "clear@48": [],
         "get@53": [],
         "get_iterator@58": [],
-        "is_empty@65": [],
+        "is_empty@65": [
+          "boolc",
+          "size"
+        ],
         "remove@70": [],
-        "size@81": []
+        "size@81": [
+          "lines"
+        ]
       },
       "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": {
-        "add@53": [],
+        "add@53": [
+          "get_column_index"
+        ],
         "clear@65": [],
         "constructor@71": [],
         "get@78": [],
         "get_iterator@88": [],
         "is_empty@93": [],
-        "remove@98": [],
+        "remove@98": [
+          "get_column_index"
+        ],
         "size@104": []
       },
       "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": {
-        "calculate@10": []
+        "calculate@10": [
+          "calculate_text_width",
+          "assert_equals"
+        ]
       },
       "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": {
         "create_ax@105": [],
@@ -95,212 +230,832 @@
       },
       "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": {
         "constructor@45": [],
-        "get_color@123": [],
+        "get_color@123": [
+          "raise_text"
+        ],
         "get_colors@134": [],
         "is_modified@139": [],
-        "set_color@144": []
+        "set_color@144": [
+          "raise_text"
+        ]
       },
       "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": {
-        "guid_create@19": []
+        "guid_create@19": [
+          "if_system_uuid_static~create_uuid_x16"
+        ]
       },
       "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": {
-        "fill_cell_from_attributes@112": [],
-        "get_cell_coord@134": [],
-        "get_shared_string@147": [],
-        "get_style@163": [],
-        "get_sxml_reader@188": [],
-        "load_shared_strings@198": [],
-        "load_worksheet@216": [],
-        "put_cell_to_worksheet@234": [
-          "io_worksheet"
+        "fill_cell_from_attributes@112": [
+          "next_attribute",
+          "get_style",
+          "get_cell_coord"
         ],
-        "read_shared_strings@249": [],
-        "read_worksheet_data@274": [],
-        "skip_to@315": []
+        "get_cell_coord@134": [
+          "convert_columnrow2column_a_row"
+        ],
+        "get_shared_string@147": [],
+        "get_style@163": [
+          "get_guid"
+        ],
+        "get_sxml_reader@188": [
+          "get_from_zip_archive",
+          "create"
+        ],
+        "load_shared_strings@198": [
+          "get_sxml_reader",
+          "read_shared_strings",
+          "unescape_string_value"
+        ],
+        "load_worksheet@216": [
+          "get_sxml_reader",
+          "read_worksheet_data",
+          "raise_text"
+        ],
+        "put_cell_to_worksheet@234": [
+          "set_cell"
+        ],
+        "read_shared_strings@249": [
+          "next_node"
+        ],
+        "read_worksheet_data@274": [
+          "skip_to",
+          "next_node",
+          "fill_cell_from_attributes",
+          "get_shared_string",
+          "put_cell_to_worksheet"
+        ],
+        "skip_to@315": [
+          "next_node"
+        ]
       },
       "abap/abap2xlsx/src_zcl_excel_style.clas.abap": {
-        "constructor@39": [],
+        "constructor@39": [
+          "guid_create"
+        ],
         "get_guid@99": []
       },
       "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": {
-        "add_further_data_to_zip@37": [],
-        "create@48": [],
-        "create_content_types@241": [],
-        "create_xl_relationships@318": [],
-        "create_xl_sheet@391": [],
-        "create_xl_workbook@441": []
+        "add_further_data_to_zip@37": [
+          "add"
+        ],
+        "create@48": [
+          "add_static_styles",
+          "create_content_types",
+          "add",
+          "create_relationships",
+          "create_docprops_app",
+          "create_docprops_core",
+          "create_xl_relationships",
+          "create_xl_theme",
+          "create_xl_workbook",
+          "create_xl_styles",
+          "create_xl_sharedstrings",
+          "get_worksheets_iterator",
+          "get_active_worksheet",
+          "has_next",
+          "get_next",
+          "get_guid",
+          "create_xl_sheet",
+          "create_xl_sheet_rels",
+          "get_tables_iterator",
+          "create_xl_table",
+          "get_name",
+          "get_drawings",
+          "is_empty",
+          "create_xl_drawings",
+          "create_xl_drawings_rels",
+          "get_drawings_iterator",
+          "get_media",
+          "get_media_name",
+          "save"
+        ],
+        "create_content_types@241": [
+          "parse_xstring",
+          "if_ixml_node~get_first_child",
+          "create_simple_element",
+          "set_attribute_ns",
+          "append_child",
+          "get_elements_by_tag_name",
+          "create_iterator",
+          "get_next",
+          "get_attribute_ns",
+          "remove_attribute_ns",
+          "create",
+          "create_stream_factory",
+          "create_ostream_xstring",
+          "create_renderer",
+          "render"
+        ],
+        "create_xl_relationships@318": [
+          "parse_xstring",
+          "if_ixml_node~get_first_child",
+          "get_worksheets_size",
+          "create_simple_element",
+          "set_attribute_ns",
+          "append_child",
+          "create",
+          "create_stream_factory",
+          "create_ostream_xstring",
+          "create_renderer",
+          "render"
+        ],
+        "create_xl_sheet@391": [
+          "parse_xstring",
+          "if_ixml_node~get_first_child",
+          "get_elements_by_tag_name",
+          "create_iterator",
+          "get_next",
+          "set_attribute_ns",
+          "create",
+          "create_stream_factory",
+          "create_ostream_xstring",
+          "create_renderer",
+          "render"
+        ],
+        "create_xl_workbook@441": [
+          "parse_xstring",
+          "if_ixml_node~get_first_child",
+          "get_elements_by_tag_name",
+          "create_iterator",
+          "get_next",
+          "set_attribute_ns",
+          "create",
+          "create_stream_factory",
+          "create_ostream_xstring",
+          "create_renderer",
+          "render"
+        ]
       },
       "abap/abap2xlsx/test_cl_excel_test.clas.abap": {
-        "run@9": []
+        "run@9": [
+          "get_active_worksheet",
+          "set_cell",
+          "create_external_link",
+          "get_column",
+          "set_width",
+          "zcl_excel_writer_2007",
+          "write_file"
+        ]
       },
       "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap": {
-        "test@7": []
+        "test@7": [
+          "run"
+        ]
       }
     },
     "abap/abapGit": {
       "abap/abapGit/zcl_abapgit_ajson.clas.abap": {
-        "constructor@140": [],
+        "constructor@140": [
+          "format_datetime"
+        ],
         "create_empty@147": [],
-        "create_from@157": [],
-        "delete_subtree@192": [],
-        "get_item@225": [],
+        "create_from@157": [
+          "raise",
+          "opts",
+          "add",
+          "new",
+          "lif_mutator_runner~run"
+        ],
+        "delete_subtree@192": [
+          "get_item"
+        ],
+        "get_item@225": [
+          "split_path"
+        ],
         "new@239": [],
         "normalize_path@248": [],
-        "parse@253": [],
-        "prove_path_exists@272": [],
-        "read_only_watchdog@314": [],
-        "zif_abapgit_ajson~array_to_string_table@321": [],
-        "zif_abapgit_ajson~clear@360": [],
-        "zif_abapgit_ajson~clone@368": [],
-        "zif_abapgit_ajson~delete@373": [],
-        "zif_abapgit_ajson~exists@389": [],
-        "zif_abapgit_ajson~filter@394": [],
+        "parse@253": [
+          "freeze"
+        ],
+        "prove_path_exists@272": [
+          "validate_array_index"
+        ],
+        "read_only_watchdog@314": [
+          "raise"
+        ],
+        "zif_abapgit_ajson~array_to_string_table@321": [
+          "normalize_path",
+          "get_item",
+          "raise"
+        ],
+        "zif_abapgit_ajson~clear@360": [
+          "read_only_watchdog"
+        ],
+        "zif_abapgit_ajson~clone@368": [
+          "create_from"
+        ],
+        "zif_abapgit_ajson~delete@373": [
+          "read_only_watchdog",
+          "split_path",
+          "delete_subtree"
+        ],
+        "zif_abapgit_ajson~exists@389": [
+          "boolc",
+          "get_item"
+        ],
+        "zif_abapgit_ajson~filter@394": [
+          "create_from"
+        ],
         "zif_abapgit_ajson~format_datetime@401": [],
         "zif_abapgit_ajson~freeze@407": [],
-        "zif_abapgit_ajson~get@412": [],
-        "zif_abapgit_ajson~get_boolean@423": [],
-        "zif_abapgit_ajson~get_date@438": [],
-        "zif_abapgit_ajson~get_integer@457": [],
-        "zif_abapgit_ajson~get_node_type@468": [],
-        "zif_abapgit_ajson~get_number@479": [],
-        "zif_abapgit_ajson~get_string@490": [],
-        "zif_abapgit_ajson~get_timestamp@501": [],
-        "zif_abapgit_ajson~get_timestampl@523": [],
-        "zif_abapgit_ajson~is_empty@545": [],
+        "zif_abapgit_ajson~get@412": [
+          "get_item"
+        ],
+        "zif_abapgit_ajson~get_boolean@423": [
+          "get_item",
+          "boolc"
+        ],
+        "zif_abapgit_ajson~get_date@438": [
+          "get_item"
+        ],
+        "zif_abapgit_ajson~get_integer@457": [
+          "get_item"
+        ],
+        "zif_abapgit_ajson~get_node_type@468": [
+          "get_item"
+        ],
+        "zif_abapgit_ajson~get_number@479": [
+          "get_item"
+        ],
+        "zif_abapgit_ajson~get_string@490": [
+          "get_item"
+        ],
+        "zif_abapgit_ajson~get_timestamp@501": [
+          "get_item",
+          "to_timestamp"
+        ],
+        "zif_abapgit_ajson~get_timestampl@523": [
+          "get_item",
+          "to_timestampl"
+        ],
+        "zif_abapgit_ajson~is_empty@545": [
+          "boolc",
+          "lines"
+        ],
         "zif_abapgit_ajson~keep_item_order@550": [],
-        "zif_abapgit_ajson~map@556": [],
-        "zif_abapgit_ajson~members@563": [],
+        "zif_abapgit_ajson~map@556": [
+          "create_from"
+        ],
+        "zif_abapgit_ajson~members@563": [
+          "normalize_path"
+        ],
         "zif_abapgit_ajson~opts@577": [],
-        "zif_abapgit_ajson~push@582": [],
-        "zif_abapgit_ajson~set@624": [],
-        "zif_abapgit_ajson~set_boolean@788": [],
-        "zif_abapgit_ajson~set_date@802": [],
-        "zif_abapgit_ajson~set_integer@817": [],
-        "zif_abapgit_ajson~set_null@829": [],
-        "zif_abapgit_ajson~set_string@842": [],
-        "zif_abapgit_ajson~set_timestamp@856": [],
-        "zif_abapgit_ajson~set_timestampl@871": [],
-        "zif_abapgit_ajson~setx@716": [],
-        "zif_abapgit_ajson~slice@886": [],
-        "zif_abapgit_ajson~stringify@931": [],
-        "zif_abapgit_ajson~to_abap@998": [],
+        "zif_abapgit_ajson~push@582": [
+          "read_only_watchdog",
+          "get_item",
+          "raise",
+          "normalize_path",
+          "convert"
+        ],
+        "zif_abapgit_ajson~set@624": [
+          "read_only_watchdog",
+          "raise",
+          "split_path",
+          "insert_with_type",
+          "convert",
+          "prove_path_exists",
+          "delete_subtree",
+          "validate_array_index",
+          "lines"
+        ],
+        "zif_abapgit_ajson~set_boolean@788": [
+          "boolc",
+          "zif_abapgit_ajson~set"
+        ],
+        "zif_abapgit_ajson~set_date@802": [
+          "format_date",
+          "zif_abapgit_ajson~set"
+        ],
+        "zif_abapgit_ajson~set_integer@817": [
+          "zif_abapgit_ajson~set"
+        ],
+        "zif_abapgit_ajson~set_null@829": [
+          "zif_abapgit_ajson~set"
+        ],
+        "zif_abapgit_ajson~set_string@842": [
+          "zif_abapgit_ajson~set"
+        ],
+        "zif_abapgit_ajson~set_timestamp@856": [
+          "format_timestamp",
+          "zif_abapgit_ajson~set"
+        ],
+        "zif_abapgit_ajson~set_timestampl@871": [
+          "format_timestampl",
+          "zif_abapgit_ajson~set"
+        ],
+        "zif_abapgit_ajson~setx@716": [
+          "zif_abapgit_ajson~set_null",
+          "zif_abapgit_ajson~set_boolean",
+          "zif_abapgit_ajson~set_integer",
+          "create_matcher",
+          "match",
+          "zif_abapgit_ajson~set",
+          "parse",
+          "strlen",
+          "substring",
+          "zif_abapgit_ajson~set_string"
+        ],
+        "zif_abapgit_ajson~slice@886": [
+          "normalize_path",
+          "strlen",
+          "split_path",
+          "substring"
+        ],
+        "zif_abapgit_ajson~stringify@931": [
+          "stringify"
+        ],
+        "zif_abapgit_ajson~to_abap@998": [
+          "boolc",
+          "to_abap"
+        ],
         "zif_abapgit_ajson~to_abap_corresponding_only@1018": [],
-        "zif_abapgit_ajson~touch_array@941": []
+        "zif_abapgit_ajson~touch_array@941": [
+          "read_only_watchdog",
+          "split_path",
+          "delete_subtree",
+          "get_item",
+          "prove_path_exists",
+          "raise"
+        ]
       },
       "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": {
-        "build_trees@197": [],
-        "create_annotated_tag@254": [],
-        "create_branch@296": [],
-        "create_lightweight_tag@312": [],
-        "create_tag@324": [],
-        "delete_annotated_tag@352": [],
-        "delete_branch@379": [],
-        "delete_lightweight_tag@393": [],
-        "delete_tag@404": [],
-        "empty_packfile@423": [],
+        "build_trees@197": [
+          "find_folders",
+          "strlen",
+          "encode_tree",
+          "sha1_tree"
+        ],
+        "create_annotated_tag@254": [
+          "encode_tag",
+          "sha1_tag",
+          "encode",
+          "receive_pack"
+        ],
+        "create_branch@296": [
+          "raise",
+          "receive_pack",
+          "empty_packfile"
+        ],
+        "create_lightweight_tag@312": [
+          "receive_pack",
+          "empty_packfile"
+        ],
+        "create_tag@324": [
+          "raise",
+          "create_annotated_tag",
+          "create_lightweight_tag"
+        ],
+        "delete_annotated_tag@352": [
+          "get_git_transport",
+          "branches",
+          "get_tags_only",
+          "remove_peel",
+          "raise",
+          "receive_pack"
+        ],
+        "delete_branch@379": [
+          "receive_pack"
+        ],
+        "delete_lightweight_tag@393": [
+          "receive_pack"
+        ],
+        "delete_tag@404": [
+          "delete_annotated_tag",
+          "delete_lightweight_tag"
+        ],
+        "empty_packfile@423": [
+          "encode"
+        ],
         "find_folders@435": [],
-        "full_tree@476": [],
-        "pull@497": [],
-        "pull_by_branch@521": [],
-        "pull_by_commit@538": [],
-        "push@555": [],
-        "receive_pack_push@644": [],
-        "walk@742": [],
-        "walk_tree@794": []
+        "full_tree@476": [
+          "raise",
+          "decode_commit",
+          "walk_tree"
+        ],
+        "pull@497": [
+          "raise",
+          "decode_commit",
+          "walk"
+        ],
+        "pull_by_branch@521": [
+          "upload_pack_by_branch",
+          "pull"
+        ],
+        "pull_by_commit@538": [
+          "upload_pack_by_commit",
+          "pull"
+        ],
+        "push@555": [
+          "full_tree",
+          "get_all",
+          "sha1_blob",
+          "raise",
+          "build_trees",
+          "receive_pack_push",
+          "get_merge_source",
+          "walk"
+        ],
+        "receive_pack_push@644": [
+          "get_unix",
+          "encode_commit",
+          "sha1_commit",
+          "sha1_blob",
+          "encode",
+          "receive_pack"
+        ],
+        "walk@742": [
+          "raise",
+          "decode_tree"
+        ],
+        "walk_tree@794": [
+          "raise",
+          "decode_tree"
+        ]
       },
       "abap/abapGit/zcl_abapgit_http_client.clas.abap": {
-        "check_http_200@49": [],
-        "check_smart_response@88": [],
+        "check_http_200@49": [
+          "get_status",
+          "raise",
+          "get_cdata"
+        ],
+        "check_smart_response@88": [
+          "get_content_type",
+          "raise",
+          "get_cdata"
+        ],
         "close@111": [],
         "constructor@116": [],
         "get_cdata@121": [],
-        "send_receive@126": [],
-        "send_receive_close@169": [],
+        "send_receive@126": [
+          "send",
+          "receive",
+          "get_last_error",
+          "raise"
+        ],
+        "send_receive_close@169": [
+          "set_data",
+          "send_receive",
+          "check_http_200",
+          "get_data",
+          "close"
+        ],
         "set_digest@181": [],
-        "set_header@186": [],
-        "set_headers@193": []
+        "set_header@186": [
+          "set_header_field"
+        ],
+        "set_headers@193": [
+          "set_header_field",
+          "path_name",
+          "run"
+        ]
       },
       "abap/abapGit/zcl_abapgit_objects.clas.abap": {
-        "change_package_assignments@262": [],
-        "changed_by@238": [],
-        "check_duplicates@280": [],
-        "check_objects_locked@311": [],
-        "check_original_system@337": [],
+        "change_package_assignments@262": [
+          "get_tadir",
+          "insert_single",
+          "add_success",
+          "add_error"
+        ],
+        "changed_by@238": [
+          "is_type_supported",
+          "create_object",
+          "get_extra_from_filename"
+        ],
+        "check_duplicates@280": [
+          "raise"
+        ],
+        "check_objects_locked@311": [
+          "is_type_supported",
+          "create_object",
+          "is_locked",
+          "raise"
+        ],
+        "check_original_system@337": [
+          "get_original_system",
+          "add_info",
+          "add_error",
+          "raise"
+        ],
         "class_name@366": [],
         "collect_packages@373": [],
-        "create_object@395": [],
-        "delete@469": [],
-        "delete_object@571": [],
-        "deserialize@588": [],
+        "create_object@395": [
+          "class_name",
+          "get_environment",
+          "is_merged",
+          "zcl_abapgit_objects_bridge"
+        ],
+        "delete@469": [
+          "lines",
+          "add_info",
+          "get_default_transport",
+          "set",
+          "resolve",
+          "get_instance",
+          "map_tadir_to_items",
+          "check_objects_locked",
+          "reset",
+          "show",
+          "delete_object",
+          "add_exception",
+          "add_error",
+          "raise",
+          "off"
+        ],
+        "delete_object@571": [
+          "is_type_supported",
+          "create_object",
+          "delete"
+        ],
+        "deserialize@588": [
+          "get_deserialize_steps",
+          "get_package",
+          "get_dot_abapgit",
+          "get_default_transport",
+          "set",
+          "clear",
+          "get_files_remote",
+          "get_results",
+          "checks_adjust",
+          "get_instance",
+          "lines",
+          "map_results_to_items",
+          "create",
+          "start",
+          "get_cts_api",
+          "confirm_transport_messages",
+          "check_objects_locked",
+          "check_original_system",
+          "new",
+          "determine_i18n_parameters",
+          "get_local_settings",
+          "add_info",
+          "show",
+          "path_to_package",
+          "get_sap_package",
+          "check_object_type",
+          "get_abap_language_vers_by_objt",
+          "change_package_assignments",
+          "set_files",
+          "is_json_metadata",
+          "read_xml",
+          "get_metadata",
+          "create_object",
+          "is_ddic_type",
+          "raise",
+          "add_exception",
+          "add_error",
+          "off",
+          "deserialize_steps",
+          "update_package_trees",
+          "collect_packages",
+          "update_original_system",
+          "reset",
+          "end"
+        ],
         "deserialize_checks@801": [],
-        "deserialize_lxe@808": [],
-        "deserialize_step@847": [],
-        "deserialize_steps@933": [],
-        "exists@964": [],
+        "deserialize_lxe@808": [
+          "add_success",
+          "get_lxe_texts",
+          "deserialize",
+          "get_accessed_files",
+          "add_exception",
+          "add_error"
+        ],
+        "deserialize_step@847": [
+          "clear",
+          "add_success",
+          "get_instance",
+          "lines",
+          "show",
+          "get_cts_api",
+          "is_object_type_customizing",
+          "deserialize",
+          "get_accessed_files",
+          "add_exception",
+          "add_error",
+          "activate",
+          "off",
+          "deserialize_postprocess"
+        ],
+        "deserialize_steps@933": [
+          "deserialize_step",
+          "is_lxe_applicable",
+          "deserialize_lxe"
+        ],
+        "exists@964": [
+          "is_type_supported",
+          "create_object"
+        ],
         "get_deserialize_steps@993": [],
-        "get_extra_from_filename@1030": [],
-        "is_active@1042": [],
-        "is_prog_enho_include@1065": [],
-        "is_supported@1096": [],
-        "is_type_supported@1110": [],
-        "is_type_supported_exit@1148": [],
-        "jump@1165": [],
+        "get_extra_from_filename@1030": [
+          "unescape_url"
+        ],
+        "is_active@1042": [
+          "is_type_supported",
+          "create_object"
+        ],
+        "is_prog_enho_include@1065": [
+          "boolc"
+        ],
+        "is_supported@1096": [
+          "create_object"
+        ],
+        "is_type_supported@1110": [
+          "is_type_supported_exit",
+          "is_supported"
+        ],
+        "is_type_supported_exit@1148": [
+          "get_instance",
+          "change_supported_object_types",
+          "boolc"
+        ],
+        "jump@1165": [
+          "is_type_supported",
+          "raise",
+          "create_object",
+          "exists",
+          "get_extra_from_filename",
+          "get_gui_jumper"
+        ],
         "map_results_to_items@1201": [],
         "map_tadir_to_items@1220": [],
-        "serialize@1239": [],
-        "supported_list@1306": [],
-        "update_original_system@1359": [],
-        "update_package_trees@1418": []
+        "serialize@1239": [
+          "is_type_supported",
+          "raise",
+          "is_prog_enho_include",
+          "new",
+          "create_object",
+          "zcl_abapgit_xml_output",
+          "boolc",
+          "is_active",
+          "is_lxe_applicable",
+          "get_lxe_texts",
+          "is_json_metadata",
+          "add_xml",
+          "get_metadata",
+          "get_files",
+          "check_duplicates",
+          "sha1_blob"
+        ],
+        "supported_list@1306": [
+          "TR_OBJECT_TABLE",
+          "get_instance",
+          "change_supported_object_types",
+          "is_supported"
+        ],
+        "update_original_system@1359": [
+          "get_original_system",
+          "add_info",
+          "exists",
+          "get_tadir",
+          "insert_single",
+          "add_error",
+          "get_text",
+          "get_cts_api",
+          "change_transport_type"
+        ],
+        "update_package_trees@1418": [
+          "get_sap_package",
+          "update_tree"
+        ]
       },
       "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": {
-        "add@104": [],
-        "delete@119": [],
+        "add@104": [
+          "validate_entry_type"
+        ],
+        "delete@119": [
+          "lock"
+        ],
         "get_instance@132": [],
-        "get_update_function@142": [],
+        "get_update_function@142": [
+          "get_function_module",
+          "function_exists"
+        ],
         "list@154": [],
         "list_by_keys@160": [],
         "list_by_type@171": [],
         "lock@179": [
+          "ENQUEUE_EZABAPGIT",
+          "raise_t100",
+          "get_update_function",
           "lv_dummy_update_function"
         ],
-        "modify@204": [],
+        "modify@204": [
+          "lock",
+          "raise"
+        ],
         "read@223": [],
-        "update@235": [],
-        "validate_and_unprettify_xml@258": [],
-        "validate_entry_type@268": []
+        "update@235": [
+          "validate_and_unprettify_xml",
+          "lock",
+          "raise"
+        ],
+        "validate_and_unprettify_xml@258": [
+          "print"
+        ],
+        "validate_entry_type@268": [
+          "raise"
+        ]
       },
       "abap/abapGit/zcl_abapgit_xml_output.clas.abap": {
-        "build_asx_node@25": [],
-        "zif_abapgit_xml_output~add@47": [],
-        "zif_abapgit_xml_output~add_xml@85": [],
-        "zif_abapgit_xml_output~render@97": [],
+        "build_asx_node@25": [
+          "create_element_ns",
+          "create_attribute_ns",
+          "if_ixml_node~set_value",
+          "set_attribute_node_ns"
+        ],
+        "zif_abapgit_xml_output~add@47": [
+          "create",
+          "create_document",
+          "get_root",
+          "get_first_child",
+          "append_child"
+        ],
+        "zif_abapgit_xml_output~add_xml@85": [
+          "create_element",
+          "append_child",
+          "get_root",
+          "get_first_child"
+        ],
+        "zif_abapgit_xml_output~render@97": [
+          "get_root",
+          "get_first_child",
+          "remove_child",
+          "build_asx_node",
+          "create_element",
+          "set_attribute",
+          "append_child",
+          "to_xml"
+        ],
         "zif_abapgit_xml_output~set_raw@130": []
       }
     },
     "abap/abapgit_objects_core": {
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": {
-        "z_abapgit_serialize_package@1": []
+        "z_abapgit_serialize_package@1": [
+          "build_default",
+          "set_folder_logic",
+          "export",
+          "get_text"
+        ]
       },
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": {
-        "z_abapgit_serialize_parallel@1": []
+        "z_abapgit_serialize_parallel@1": [
+          "serialize",
+          "new",
+          "get_text"
+        ]
       },
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": {
         "get_ddls_dependencies@57": [],
-        "resolve@71": [],
-        "resolve_ddic@211": [],
-        "resolve_packages@366": []
+        "resolve@71": [
+          "resolve_ddic",
+          "resolve_packages"
+        ],
+        "resolve_ddic@211": [
+          "RS_EU_CROSSREF",
+          "raise",
+          "get_ddls_dependencies",
+          "lines"
+        ],
+        "resolve_packages@366": [
+          "get_sap_package",
+          "list_subpackages",
+          "condense"
+        ]
       },
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": {
         "constructor@27": [],
-        "g4ba_after_srvb@249": [],
+        "g4ba_after_srvb@249": [
+          "given_tadir",
+          "resolve",
+          "then_should_be_deleted_before"
+        ],
         "given_tadir@173": [],
         "given_tadir@289": [],
-        "resolve_single@144": [],
+        "resolve_single@144": [
+          "given_tadir",
+          "when_packages_are_resolved",
+          "then_korrnum_should_be"
+        ],
         "set_sub_packages@60": [],
-        "sush_after_g4ba@269": [],
-        "then_korrnum_should_be@209": [],
-        "then_should_be_deleted_before@299": [],
-        "when_packages_are_resolved@191": [],
+        "sush_after_g4ba@269": [
+          "given_tadir",
+          "resolve",
+          "then_should_be_deleted_before"
+        ],
+        "then_korrnum_should_be@209": [
+          "assert_equals"
+        ],
+        "then_should_be_deleted_before@299": [
+          "assert_true",
+          "boolc"
+        ],
+        "when_packages_are_resolved@191": [
+          "set_sub_packages",
+          "set_sap_package",
+          "resolve_packages"
+        ],
         "zif_abapgit_sap_package~are_changes_recorded_in_tr_req@66": [],
         "zif_abapgit_sap_package~check_object_type@45": [],
         "zif_abapgit_sap_package~create@70": [],
@@ -319,232 +1074,925 @@
         "zif_abapgit_sap_package~validate_name@33": []
       },
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": {
-        "filter_files_to_deserialize@43": [],
-        "get_results@137": [],
+        "filter_files_to_deserialize@43": [
+          "add_success",
+          "add_warning"
+        ],
+        "get_results@137": [
+          "filter_files_to_deserialize",
+          "calculate",
+          "prioritize_deser"
+        ],
         "map_results_to_items@152": [],
-        "prioritize_deser@167": []
+        "prioritize_deser@167": [
+          "map_results_to_items",
+          "add_edge",
+          "has_vertices",
+          "get_next"
+        ]
       },
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": {
-        "check@446": [],
-        "clas_before_pinf@378": [],
-        "ddls_before_dcls@410": [],
-        "enho_before_enhc@282": [],
-        "enhs_before_ensc@266": [],
-        "ensc_before_enho@274": [],
-        "filter_duplicates@43": [],
-        "filter_duplicates_changes_01@123": [],
-        "filter_duplicates_changes_02@149": [],
-        "filter_duplicates_deleted@175": [],
-        "filter_duplicates_init_objtype@110": [],
-        "filter_duplicates_lstate@82": [],
-        "filter_duplicates_match@96": [],
-        "filter_duplicates_rstate@57": [],
+        "check@446": [
+          "assert_equals"
+        ],
+        "clas_before_pinf@378": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "ddls_before_dcls@410": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "enho_before_enhc@282": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "enhs_before_ensc@266": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "ensc_before_enho@274": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "filter_duplicates@43": [
+          "given_result",
+          "when_filter_is_applied",
+          "assert_equals",
+          "lines"
+        ],
+        "filter_duplicates_changes_01@123": [
+          "given_result",
+          "when_filter_is_applied",
+          "assert_equals",
+          "lines"
+        ],
+        "filter_duplicates_changes_02@149": [
+          "given_result",
+          "when_filter_is_applied",
+          "assert_equals",
+          "lines"
+        ],
+        "filter_duplicates_deleted@175": [
+          "given_result",
+          "when_filter_is_applied",
+          "assert_equals",
+          "lines"
+        ],
+        "filter_duplicates_init_objtype@110": [
+          "given_result",
+          "when_filter_is_applied",
+          "assert_equals",
+          "lines"
+        ],
+        "filter_duplicates_lstate@82": [
+          "given_result",
+          "when_filter_is_applied",
+          "assert_equals",
+          "lines"
+        ],
+        "filter_duplicates_match@96": [
+          "given_result",
+          "when_filter_is_applied",
+          "assert_equals",
+          "lines"
+        ],
+        "filter_duplicates_rstate@57": [
+          "given_result",
+          "when_filter_is_applied",
+          "assert_equals",
+          "lines"
+        ],
         "given@422": [],
         "given_result@187": [],
-        "iarp_before_iatu@354": [],
-        "iasp_before_iarp@346": [],
-        "iobj_before_odso@338": [],
-        "otgr_before_char@314": [],
-        "pinf_before_devc@322": [],
-        "prog_before_iaxu@362": [],
+        "iarp_before_iatu@354": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "iasp_before_iarp@346": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "iobj_before_odso@338": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "otgr_before_char@314": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "pinf_before_devc@322": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "prog_before_iaxu@362": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
         "setup@261": [],
         "setup@37": [],
-        "sprx_before_clas@290": [],
-        "sprx_before_intf@298": [],
-        "sprx_before_tabl@306": [],
-        "tobj_before_scp1@330": [],
-        "webi_before_sprx@370": [],
-        "when_deser_is_priorized@433": [],
-        "when_filter_is_applied@208": [],
-        "xslt_before_clas@386": [],
-        "xslt_before_prog@402": []
+        "sprx_before_clas@290": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "sprx_before_intf@298": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "sprx_before_tabl@306": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "tobj_before_scp1@330": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "webi_before_sprx@370": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "when_deser_is_priorized@433": [
+          "prioritize_deser"
+        ],
+        "when_filter_is_applied@208": [
+          "filter_files_to_deserialize"
+        ],
+        "xslt_before_clas@386": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ],
+        "xslt_before_prog@402": [
+          "given",
+          "when_deser_is_priorized",
+          "check"
+        ]
       },
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": {
-        "detect_obj_definition@128": [],
-        "file_to_object@136": [],
-        "get_lang_and_ext@187": [],
-        "i18n_file_to_object@222": [],
-        "is_obj_definition_file@247": [],
+        "detect_obj_definition@128": [
+          "boolc",
+          "to_upper",
+          "strlen"
+        ],
+        "file_to_object@136": [
+          "to_upper",
+          "get_registry",
+          "is_supported_object_type",
+          "name_unescape",
+          "map_filename_to_object",
+          "detect_obj_definition"
+        ],
+        "get_lang_and_ext@187": [
+          "lines",
+          "raise",
+          "to_lower",
+          "language_bcp47_to_sap1",
+          "language_sap1_to_sap2"
+        ],
+        "i18n_file_to_object@222": [
+          "build_default",
+          "file_to_object",
+          "get_lang_and_ext"
+        ],
+        "is_obj_definition_file@247": [
+          "to_upper",
+          "detect_obj_definition",
+          "boolc"
+        ],
         "map_filename_to_object@271": [],
         "map_object_to_filename@301": [],
         "name_escape@330": [],
-        "name_unescape@346": [],
-        "object_to_file@352": [],
-        "object_to_i18n_file@408": []
+        "name_unescape@346": [
+          "unescape_url"
+        ],
+        "object_to_file@352": [
+          "to_lower",
+          "name_escape",
+          "map_object_to_filename",
+          "get_registry",
+          "is_supported_object_type"
+        ],
+        "object_to_i18n_file@408": [
+          "object_to_file"
+        ]
       },
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": {
-        "dot_abapgit@54": [],
-        "file_to_object@93": [],
-        "file_to_object_package@513": [],
-        "i18n_file_to_object@409": [],
-        "i18n_file_to_object_is_initial@388": [],
-        "is_obj_def_file@73": [],
-        "object_to_file@299": [],
-        "object_to_file_package@552": [],
-        "object_to_i18n_file@463": [],
-        "object_to_i18n_file_bcp47@493": [],
-        "setup@42": [],
+        "dot_abapgit@54": [
+          "file_to_object",
+          "assert_equals"
+        ],
+        "file_to_object@93": [
+          "assert_equals"
+        ],
+        "file_to_object_package@513": [
+          "file_to_object",
+          "assert_equals"
+        ],
+        "i18n_file_to_object@409": [
+          "assert_equals"
+        ],
+        "i18n_file_to_object_is_initial@388": [
+          "i18n_file_to_object",
+          "assert_initial"
+        ],
+        "is_obj_def_file@73": [
+          "assert_equals",
+          "is_obj_definition_file"
+        ],
+        "object_to_file@299": [
+          "assert_equals"
+        ],
+        "object_to_file_package@552": [
+          "object_to_file",
+          "assert_equals"
+        ],
+        "object_to_i18n_file@463": [
+          "assert_equals"
+        ],
+        "object_to_i18n_file_bcp47@493": [
+          "object_to_i18n_file",
+          "assert_equals"
+        ],
+        "setup@42": [
+          "build_default",
+          "set_settings"
+        ],
         "zif_abapgit_persist_settings~modify@10": [],
         "zif_abapgit_persist_settings~read@14": []
       }
     },
     "abap/abapgit_ui_pages": {
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": {
-        "ask_user_for_check_variant@79": [],
-        "constructor@90": [],
+        "ask_user_for_check_variant@79": [
+          "get_popups",
+          "choose_code_insp_check_variant",
+          "raise"
+        ],
+        "constructor@90": [
+          "determine_check_variant",
+          "run_code_inspector",
+          "raise"
+        ],
         "create@107": [],
-        "determine_check_variant@124": [],
-        "has_inspection_errors@139": [],
-        "is_stage_allowed@147": [],
-        "run_code_inspector@155": [],
+        "determine_check_variant@124": [
+          "get_local_settings",
+          "ask_user_for_check_variant"
+        ],
+        "has_inspection_errors@139": [
+          "boolc"
+        ],
+        "is_stage_allowed@147": [
+          "boolc",
+          "get_local_settings",
+          "has_inspection_errors"
+        ],
+        "run_code_inspector@155": [
+          "get_code_inspector",
+          "get_package",
+          "run",
+          "get_summary"
+        ],
         "status@172": [],
-        "zif_abapgit_gui_event_handler~on_event@189": [],
+        "zif_abapgit_gui_event_handler~on_event@189": [
+          "is_stage_allowed",
+          "create",
+          "status",
+          "get_key",
+          "run_code_inspector",
+          "on_event"
+        ],
         "zif_abapgit_gui_hotkeys~get_hotkey_actions@259": [],
-        "zif_abapgit_gui_menu_provider~get_menu@283": [],
+        "zif_abapgit_gui_menu_provider~get_menu@283": [
+          "build_base_menu",
+          "is_stage_allowed",
+          "is_offline",
+          "add"
+        ],
         "zif_abapgit_gui_page_title~get_page_title@330": [],
-        "zif_abapgit_gui_renderable~render@335": []
+        "zif_abapgit_gui_renderable~render@335": [
+          "register_handlers",
+          "zcl_abapgit_html",
+          "div",
+          "render_repo_top",
+          "add",
+          "render_error",
+          "render_ci_report"
+        ]
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": {
         "apply_filter_kind@131": [],
-        "apply_sorting@147": [],
-        "build_base_menu@167": [],
+        "apply_sorting@147": [
+          "to_upper"
+        ],
+        "build_base_menu@167": [
+          "create",
+          "add"
+        ],
         "build_nav_link@176": [],
-        "convert_result_to_view@186": [],
-        "explain_include@221": [],
-        "handle_navigation@265": [],
-        "jump@293": [],
-        "on_event@365": [],
-        "render_ci_report@394": [],
-        "render_detail@419": [],
-        "render_head@467": [],
-        "render_limit_warning@478": [],
-        "render_stat@486": [],
-        "render_stats@504": [],
+        "convert_result_to_view@186": [
+          "build_nav_link",
+          "to_lower",
+          "explain_include"
+        ],
+        "explain_include@221": [
+          "to_lower",
+          "get_method_by_include"
+        ],
+        "handle_navigation@265": [
+          "to_upper",
+          "jump"
+        ],
+        "jump@293": [
+          "get_settings",
+          "read",
+          "get_adt_jump_enabled",
+          "raise",
+          "get_result_node",
+          "set_info",
+          "if_ci_test~navigate"
+        ],
+        "on_event@365": [
+          "replace",
+          "handle_navigation",
+          "detect_sorting_request",
+          "query",
+          "get"
+        ],
+        "render_ci_report@394": [
+          "add",
+          "render_head",
+          "lines",
+          "render_success",
+          "render_stats",
+          "render_detail"
+        ],
+        "render_detail@419": [
+          "create",
+          "define_column",
+          "icon",
+          "convert_result_to_view",
+          "apply_sorting",
+          "apply_filter_kind",
+          "div",
+          "render",
+          "lines",
+          "render_limit_warning"
+        ],
+        "render_head@467": [
+          "div"
+        ],
+        "render_limit_warning@478": [
+          "add",
+          "icon"
+        ],
+        "render_stat@486": [
+          "a",
+          "add"
+        ],
+        "render_stats@504": [
+          "add",
+          "render_stat"
+        ],
         "zif_abapgit_html_table~get_row_attrs@561": [],
-        "zif_abapgit_html_table~render_cell@580": []
+        "zif_abapgit_html_table~render_cell@580": [
+          "create",
+          "a",
+          "render_user_name",
+          "render",
+          "escape"
+        ]
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": {
-        "build_tadir@74": [],
-        "constructor@92": [],
+        "build_tadir@74": [
+          "get_tadir_objects"
+        ],
+        "constructor@92": [
+          "raise"
+        ],
         "create@106": [],
-        "get_text_for_method@131": [],
+        "get_text_for_method@131": [
+          "subtract"
+        ],
         "run@192": [
-          "lo_runner"
+          "build_tadir",
+          "create",
+          "lines",
+          "start",
+          "raise",
+          "lo_runner",
+          "end"
         ],
         "zif_abapgit_gui_event_handler~on_event@237": [],
-        "zif_abapgit_gui_menu_provider~get_menu@249": [],
-        "zif_abapgit_gui_renderable~render@265": []
+        "zif_abapgit_gui_menu_provider~get_menu@249": [
+          "create",
+          "add"
+        ],
+        "zif_abapgit_gui_renderable~render@265": [
+          "register_handlers",
+          "zcl_abapgit_html",
+          "add",
+          "render_repo_top",
+          "run",
+          "get_item_icon",
+          "get_item_link",
+          "get_text_for_method"
+        ]
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": {
-        "constructor@47": [],
+        "constructor@47": [
+          "run_syntax_check"
+        ],
         "create@54": [],
-        "run_syntax_check@67": [],
-        "zif_abapgit_gui_event_handler~on_event@85": [],
+        "run_syntax_check@67": [
+          "get_code_inspector",
+          "get_package",
+          "run",
+          "get_summary"
+        ],
+        "zif_abapgit_gui_event_handler~on_event@85": [
+          "run_syntax_check",
+          "on_event"
+        ],
         "zif_abapgit_gui_hotkeys~get_hotkey_actions@100": [],
-        "zif_abapgit_gui_menu_provider~get_menu@114": [],
+        "zif_abapgit_gui_menu_provider~get_menu@114": [
+          "build_base_menu",
+          "add"
+        ],
         "zif_abapgit_gui_page_title~get_page_title@125": [],
-        "zif_abapgit_gui_renderable~render@130": []
+        "zif_abapgit_gui_renderable~render@130": [
+          "register_handlers",
+          "zcl_abapgit_html",
+          "div",
+          "render_repo_top",
+          "render_ci_report"
+        ]
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": {
-        "constructor@73": [],
+        "constructor@73": [
+          "get_package",
+          "get_local_settings",
+          "get_sap_package",
+          "exists",
+          "raise",
+          "run_where_used"
+        ],
         "create@91": [],
-        "init_table_component@105": [],
-        "render_filter_help_hint@156": [],
-        "render_header@175": [],
-        "run_where_used@192": [],
-        "zif_abapgit_gui_event_handler~on_event@199": [],
-        "zif_abapgit_gui_hotkeys~get_hotkey_actions@222": [],
-        "zif_abapgit_gui_menu_provider~get_menu@227": [],
+        "init_table_component@105": [
+          "create",
+          "define_column_group",
+          "define_column"
+        ],
+        "render_filter_help_hint@156": [
+          "create",
+          "add",
+          "render_help_hint",
+          "render"
+        ],
+        "render_header@175": [
+          "div",
+          "render_package_name",
+          "render",
+          "render_filter_help_hint"
+        ],
+        "run_where_used@192": [
+          "new",
+          "select_external_usages"
+        ],
+        "zif_abapgit_gui_event_handler~on_event@199": [
+          "process_sorting_request",
+          "run_where_used",
+          "boolc"
+        ],
+        "zif_abapgit_gui_hotkeys~get_hotkey_actions@222": [
+          "zif_abapgit_gui_menu_provider~get_menu",
+          "get_hotkeys"
+        ],
+        "zif_abapgit_gui_menu_provider~get_menu@227": [
+          "create",
+          "add"
+        ],
         "zif_abapgit_gui_page_title~get_page_title@266": [],
-        "zif_abapgit_gui_renderable~render@271": [],
+        "zif_abapgit_gui_renderable~render@271": [
+          "register_handlers",
+          "init_table_component",
+          "create",
+          "render_header",
+          "add",
+          "render_success",
+          "div",
+          "render"
+        ],
         "zif_abapgit_html_table~get_row_attrs@295": [],
-        "zif_abapgit_html_table~render_cell@299": []
+        "zif_abapgit_html_table~render_cell@299": [
+          "get_item_link"
+        ]
       },
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": {
-        "constructor@124": [],
+        "constructor@124": [
+          "register_stylesheet"
+        ],
         "create@130": [],
-        "do_backup_db@145": [],
-        "do_delete_entry@214": [],
-        "do_restore_db@244": [],
-        "explain_content@344": [],
-        "explain_content_background@407": [],
-        "explain_content_repo@438": [],
-        "explain_content_repo_cs@482": [],
+        "do_backup_db@145": [
+          "get_instance",
+          "list",
+          "add",
+          "string_to_xstring_utf8",
+          "explain_content",
+          "concat_lines_of",
+          "save",
+          "get_frontend_services",
+          "show_file_save_dialog",
+          "file_download"
+        ],
+        "do_delete_entry@214": [
+          "get_instance",
+          "delete",
+          "init"
+        ],
+        "do_restore_db@244": [
+          "get_frontend_services",
+          "show_file_open_dialog",
+          "file_upload",
+          "load",
+          "raise",
+          "validate_entry_type",
+          "get",
+          "xstring_to_string_utf8",
+          "get_instance",
+          "list",
+          "delete",
+          "add"
+        ],
+        "explain_content@344": [
+          "explain_content_repo",
+          "explain_content_background",
+          "get_user_record",
+          "get_name",
+          "explain_content_repo_cs",
+          "explain_content_repo_data",
+          "strlen",
+          "escape"
+        ],
+        "explain_content_background@407": [
+          "get_instance",
+          "get",
+          "get_name",
+          "list_methods"
+        ],
+        "explain_content_repo@438": [
+          "name"
+        ],
+        "explain_content_repo_cs@482": [
+          "strlen",
+          "lines",
+          "escape"
+        ],
         "explain_content_repo_data@502": [],
-        "register_stylesheet@510": [],
-        "render_stats@526": [],
-        "render_table@558": [],
-        "zif_abapgit_gui_event_handler~on_event@576": [],
-        "zif_abapgit_gui_menu_provider~get_menu@633": [],
-        "zif_abapgit_gui_renderable~render@650": [],
+        "register_stylesheet@510": [
+          "gui_services",
+          "register_page_asset",
+          "join_w_newline_and_flush"
+        ],
+        "render_stats@526": [
+          "create",
+          "add"
+        ],
+        "render_table@558": [
+          "create",
+          "define_column",
+          "render"
+        ],
+        "zif_abapgit_gui_event_handler~on_event@576": [
+          "query",
+          "to_abap",
+          "create",
+          "close",
+          "do_delete_entry",
+          "do_backup_db",
+          "do_restore_db"
+        ],
+        "zif_abapgit_gui_menu_provider~get_menu@633": [
+          "create",
+          "add"
+        ],
+        "zif_abapgit_gui_renderable~render@650": [
+          "register_handlers",
+          "get_instance",
+          "list",
+          "create",
+          "add",
+          "render_stats",
+          "render_table",
+          "render"
+        ],
         "zif_abapgit_html_table~get_row_attrs@673": [],
-        "zif_abapgit_html_table~render_cell@677": []
+        "zif_abapgit_html_table~render_cell@677": [
+          "explain_content",
+          "dbkey_encode",
+          "create",
+          "add",
+          "get_instance",
+          "enhance_any_toolbar",
+          "render"
+        ]
       },
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": {
         "close@58": [],
         "create@36": [],
-        "render@50": []
+        "render@50": [
+          "was_closed",
+          "create"
+        ]
       },
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": {
-        "build_toolbar@98": [],
-        "constructor@121": [],
+        "build_toolbar@98": [
+          "create",
+          "add"
+        ],
+        "constructor@121": [
+          "register_stylesheet"
+        ],
         "create@131": [],
-        "dbcontent_decode@148": [],
-        "do_update@161": [],
-        "register_stylesheet@175": [],
-        "render_edit@191": [],
+        "dbcontent_decode@148": [
+          "get"
+        ],
+        "do_update@161": [
+          "get_instance",
+          "update"
+        ],
+        "register_stylesheet@175": [
+          "gui_services",
+          "register_page_asset",
+          "join_w_newline_and_flush"
+        ],
+        "render_edit@191": [
+          "escape",
+          "print",
+          "add"
+        ],
         "render_entry_tag@209": [],
-        "render_header@220": [],
-        "render_view@230": [],
-        "zif_abapgit_gui_event_handler~on_event@264": [],
+        "render_header@220": [
+          "add",
+          "render",
+          "render_entry_tag"
+        ],
+        "render_view@230": [
+          "create",
+          "print",
+          "process_line",
+          "add"
+        ],
+        "zif_abapgit_gui_event_handler~on_event@264": [
+          "boolc",
+          "do_update",
+          "dbcontent_decode",
+          "form_data"
+        ],
         "zif_abapgit_gui_page_title~get_page_title@278": [],
-        "zif_abapgit_gui_renderable~render@289": []
+        "zif_abapgit_gui_renderable~render@289": [
+          "register_handlers",
+          "get_instance",
+          "read",
+          "zcl_abapgit_html",
+          "add",
+          "render_header",
+          "build_toolbar",
+          "lock",
+          "render_edit",
+          "raise",
+          "render_view"
+        ]
       },
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": {
-        "create@28": []
+        "create@28": [
+          "get_page_layout"
+        ]
       },
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": {
-        "add_filter_sub_menu@265": [],
-        "add_jump_sub_menu@338": [],
-        "add_menu_begin@363": [],
-        "add_menu_end@384": [],
-        "add_view_sub_menu@397": [],
-        "append_diff@435": [],
-        "calculate_diff@534": [],
-        "constructor@600": [],
-        "get_files_and_status@631": [],
-        "get_normalized_fname_with_path@671": [],
-        "get_page_layout@680": [],
+        "add_filter_sub_menu@265": [
+          "lines",
+          "add"
+        ],
+        "add_jump_sub_menu@338": [
+          "add"
+        ],
+        "add_menu_begin@363": [
+          "add"
+        ],
+        "add_menu_end@384": [
+          "add",
+          "add_view_sub_menu"
+        ],
+        "add_view_sub_menu@397": [
+          "add"
+        ],
+        "append_diff@435": [
+          "raise",
+          "changed_by",
+          "reverse",
+          "substring",
+          "is_binary",
+          "get",
+          "create"
+        ],
+        "calculate_diff@534": [
+          "get_files_and_status",
+          "raise",
+          "append_diff",
+          "is_file_requested"
+        ],
+        "constructor@600": [
+          "get_user",
+          "get_diff_unified",
+          "get_instance",
+          "get",
+          "calculate_diff",
+          "lines",
+          "raise"
+        ],
+        "get_files_and_status@631": [
+          "file_to_object",
+          "get_dot_abapgit",
+          "get_package",
+          "get_files_local_filtered",
+          "get_files_remote",
+          "calculate",
+          "get_files_local"
+        ],
+        "get_normalized_fname_with_path@671": [
+          "normalize_path",
+          "normalize_filename"
+        ],
+        "get_page_layout@680": [
+          "get_user",
+          "get_diff_unified"
+        ],
         "get_sci_result@695": [],
         "has_diffs@702": [],
         "is_binary@712": [],
-        "is_file_requested@727": [],
-        "is_refresh@742": [],
+        "is_file_requested@727": [
+          "lines",
+          "boolc"
+        ],
+        "is_refresh@742": [
+          "boolc"
+        ],
         "modify_files_before_diff_calc@750": [],
-        "normalize_filename@769": [],
-        "normalize_path@779": [],
-        "refresh@789": [],
-        "refresh_full@814": [],
-        "refresh_local@819": [],
-        "refresh_local_object@824": [],
-        "render_beacon@848": [],
-        "render_beacon_begin_of_row@888": [],
-        "render_diff@895": [],
-        "render_diff_head@930": [],
-        "render_diff_head_after_state@1016": [],
-        "render_line_no_diffs@1117": [],
-        "render_line_split@1137": [],
-        "render_line_split_row@1204": [],
-        "render_line_unified@1217": [],
-        "render_lines@1038": [],
-        "render_scripts@1271": [],
-        "render_table_head@1302": [],
-        "render_table_head_non_unified@1330": [],
-        "render_table_head_unified@1342": [],
-        "zif_abapgit_gui_event_handler~on_event@1352": [],
+        "normalize_filename@769": [
+          "replace"
+        ],
+        "normalize_path@779": [
+          "replace"
+        ],
+        "refresh@789": [
+          "refresh_full",
+          "refresh_local",
+          "refresh_local_object",
+          "modify_files_before_diff_calc",
+          "calculate_diff"
+        ],
+        "refresh_full@814": [
+          "refresh"
+        ],
+        "refresh_local@819": [
+          "refresh_local_objects"
+        ],
+        "refresh_local_object@824": [
+          "to_upper",
+          "raise"
+        ],
+        "render_beacon@848": [
+          "zcl_abapgit_html",
+          "get_beacons",
+          "add",
+          "render_beacon_begin_of_row"
+        ],
+        "render_beacon_begin_of_row@888": [
+          "add"
+        ],
+        "render_diff@895": [
+          "zcl_abapgit_html",
+          "add",
+          "render_diff_head",
+          "render_table_head",
+          "render_lines"
+        ],
+        "render_diff_head@930": [
+          "zcl_abapgit_html",
+          "add",
+          "add_icon",
+          "stats",
+          "jump_encode",
+          "a",
+          "render_item_state",
+          "render_diff_head_after_state",
+          "render_user_name"
+        ],
+        "render_diff_head_after_state@1016": [
+          "add",
+          "add_a",
+          "icon"
+        ],
+        "render_line_no_diffs@1117": [
+          "zcl_abapgit_html",
+          "add",
+          "render_line_unified",
+          "render_line_split"
+        ],
+        "render_line_split@1137": [
+          "zcl_abapgit_html",
+          "add",
+          "render_line_split_row"
+        ],
+        "render_line_split_row@1204": [
+          "add"
+        ],
+        "render_line_unified@1217": [
+          "zcl_abapgit_html",
+          "add"
+        ],
+        "render_lines@1038": [
+          "create",
+          "zcl_abapgit_html",
+          "get",
+          "has_diffs",
+          "add",
+          "render_line_no_diffs",
+          "insert_nav",
+          "render_beacon",
+          "process_line",
+          "escape",
+          "render_line_unified",
+          "render_line_split",
+          "get_normalized_fname_with_path"
+        ],
+        "render_scripts@1271": [
+          "zcl_abapgit_html",
+          "set_title",
+          "describe_by_object_ref",
+          "get_relative_name",
+          "add"
+        ],
+        "render_table_head@1302": [
+          "zcl_abapgit_html",
+          "add",
+          "render_table_head_unified",
+          "render_table_head_non_unified"
+        ],
+        "render_table_head_non_unified@1330": [
+          "add"
+        ],
+        "render_table_head_unified@1342": [
+          "add"
+        ],
+        "zif_abapgit_gui_event_handler~on_event@1352": [
+          "get_user",
+          "toggle_diff_unified",
+          "create",
+          "get_page_layout",
+          "boolc",
+          "is_refresh",
+          "refresh"
+        ],
         "zif_abapgit_gui_hotkeys~get_hotkey_actions@1413": [],
-        "zif_abapgit_gui_menu_provider~get_menu@1442": [],
-        "zif_abapgit_gui_renderable~render@1454": []
+        "zif_abapgit_gui_menu_provider~get_menu@1442": [
+          "create",
+          "add_menu_begin",
+          "add_jump_sub_menu",
+          "add_filter_sub_menu",
+          "add_menu_end"
+        ],
+        "zif_abapgit_gui_renderable~render@1454": [
+          "register_handlers",
+          "zcl_abapgit_html",
+          "get_instance",
+          "lines",
+          "add",
+          "render_repo_top",
+          "get_sci_result",
+          "render_js_error_banner",
+          "show",
+          "render_diff",
+          "register_deferred_script",
+          "render_scripts",
+          "off"
+        ]
       }
     },
     "ada/alire": {
@@ -8385,7 +9833,9 @@
         "getFirstXRecords@142": [],
         "getLargeNumberOfRecords@35": [],
         "getParentRecordDetailsFromChildRecord@215": [],
-        "getRecords@17": [],
+        "getRecords@17": [
+          "List"
+        ],
         "getRecordsByFieldValue@85": [],
         "getRecordsByMultipleFieldValues@102": [
           "AND"
@@ -8458,6 +9908,7 @@
         ],
         "testGetAccountsAndContactsPositive@398": [
           "genXnumberOfAccounts",
+          "List",
           "add",
           "genContactForAccount",
           "startTest",
@@ -8465,6 +9916,7 @@
           "stopTest",
           "areEqual",
           "size",
+          "Map",
           "getSObjects",
           "isNotNull",
           "isTrue",
@@ -8541,6 +9993,7 @@
           "areEqual",
           "COUNT",
           "createMinAccessUser",
+          "List",
           "startTest",
           "runAs",
           "getRecordsByFieldValue",
@@ -8590,6 +10043,7 @@
         ],
         "testgetSumOfOpportunityRecordsPositive@497": [
           "genAccountWithOptions",
+          "List",
           "add",
           "Opportunity",
           "today",
@@ -8604,19 +10058,27 @@
     "apex/fflib_apex_common": {
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": {
         "DomainFactory@301": [],
-        "DomainFactory@312": [],
+        "DomainFactory@312": [
+          "Map"
+        ],
         "DomainFactory@329": [
-          "getConstructorTypeByObject"
+          "getConstructorTypeByObject",
+          "Map"
         ],
         "SelectorFactory@189": [],
-        "SelectorFactory@198": [],
+        "SelectorFactory@198": [
+          "Map"
+        ],
         "ServiceFactory@134": [],
-        "ServiceFactory@144": [],
+        "ServiceFactory@144": [
+          "Map"
+        ],
         "UnitOfWorkFactory@45": [],
         "UnitOfWorkFactory@52": [
           "clone"
         ],
         "getConstructorTypeByObject@441": [
+          "Map",
           "keySet",
           "put",
           "get"
@@ -8666,12 +10128,14 @@
         "selectById@233": [
           "size",
           "DeveloperException",
+          "List",
           "getSObjectType",
           "getSobjectType",
           "newInstance",
           "selectSObjectsById"
         ],
         "selectByRelationship@261": [
+          "Set",
           "get",
           "add",
           "selectById"
@@ -8704,7 +10168,9 @@
           "contains",
           "getObjects"
         ],
-        "containsAll@53": [],
+        "containsAll@53": [
+          "Set"
+        ],
         "containsAll@60": [
           "getObjects",
           "contains"
@@ -8712,7 +10178,9 @@
         "containsNot@71": [
           "contains"
         ],
-        "containsNot@76": [],
+        "containsNot@76": [
+          "Set"
+        ],
         "containsNot@83": [
           "getObjects",
           "contains"
@@ -8749,7 +10217,8 @@
           "toLowerCase"
         ],
         "NamespacedAttributeMap@257": [
-          "this"
+          "this",
+          "Map"
         ],
         "containsKey@281": [],
         "containsKey@284": [
@@ -8820,6 +10289,7 @@
         "keySet@300": [],
         "keySet@303": [
           "keySet",
+          "Set",
           "add",
           "removeStartIgnoreCase"
         ],
@@ -8905,6 +10375,7 @@
         "getDataAccess@269": [],
         "getFieldListBuilder@279": [
           "CommaDelimitedListBuilder",
+          "List",
           "newQueryFactory",
           "getSelectedFields"
         ],
@@ -9012,16 +10483,19 @@
           "clone"
         ],
         "getFieldValues@195": [
+          "Set",
           "getRecords",
           "add",
           "get"
         ],
         "getIdFieldValues@163": [
+          "Set",
           "getRecords",
           "add",
           "get"
         ],
         "getRecordIds@62": [
+          "Map",
           "getRecords",
           "keySet"
         ],
@@ -9032,18 +10506,21 @@
           "getRecordsByFieldValues"
         ],
         "getRecordsByFieldValues@223": [
+          "List",
           "getRecords",
           "contains",
           "get",
           "add"
         ],
         "getRecordsWithAllBlankFieldValues@274": [
+          "List",
           "getRecords",
           "isNotBlank",
           "get",
           "add"
         ],
         "getRecordsWithAllNotBlankFieldValues@332": [
+          "List",
           "getRecords",
           "isBlank",
           "get",
@@ -9051,6 +10528,7 @@
         ],
         "getRecordsWithBlankFieldValues@241": [],
         "getRecordsWithBlankFieldValues@253": [
+          "List",
           "getRecords",
           "isNotBlank",
           "get",
@@ -9058,6 +10536,7 @@
         ],
         "getRecordsWithNotBlankFieldValues@298": [],
         "getRecordsWithNotBlankFieldValues@310": [
+          "List",
           "getRecords",
           "isNotBlank",
           "get",
@@ -9067,6 +10546,7 @@
           "getSObjectType"
         ],
         "getStringFieldValues@179": [
+          "Set",
           "getRecords",
           "add",
           "get"
@@ -9156,11 +10636,13 @@
         ],
         "itShouldGetTheObjectType@154": [
           "fflib_Objects",
+          "List",
           "assertEquals",
           "getType"
         ],
         "itShouldHaveAnEmptyDomain@112": [
           "Domain",
+          "List",
           "assert",
           "isEmpty"
         ],
@@ -71800,16 +73282,13 @@
           "message"
         ],
         "call_exception_with_exception@53": [
-          "context",
-          "exception",
-          "handler",
           "Proc",
-          "status_code",
           "response",
           "discard_unsent_body",
           "content_type",
           "headers",
           "has_key?",
+          "status_code",
           "print",
           "call"
         ],
@@ -107323,6 +108802,7 @@
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": {
         "AbstractSuperClassChangesRule@28": [
+          "super",
           "compile"
         ],
         "isInternal@59": [
@@ -107339,7 +108819,9 @@
         ]
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": {
-        "BinaryBreakingSuperclassChangeRule@34": [],
+        "BinaryBreakingSuperclassChangeRule@34": [
+          "super"
+        ],
         "changed@38": [],
         "checkSuperClassChanges@43": [
           "acceptOrReject",
@@ -107347,7 +108829,9 @@
         ]
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": {
-        "IncubatingInternalInterfaceAddedRule@27": [],
+        "IncubatingInternalInterfaceAddedRule@27": [
+          "super"
+        ],
         "addedInterfaceIsIncubatingOrInternal@74": [
           "isIncubating",
           "isInternal"
@@ -107382,7 +108866,9 @@
         ]
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": {
-        "KotlinModifiersBreakingChangeRule@28": [],
+        "KotlinModifiersBreakingChangeRule@28": [
+          "super"
+        ],
         "maybeViolation@32": [
           "isNewOrRemoved",
           "get",
@@ -107396,7 +108882,9 @@
         "modifierChangeDetail@69": []
       },
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": {
-        "MethodsRemovedInInternalSuperClassRule@30": [],
+        "MethodsRemovedInInternalSuperClassRule@30": [
+          "super"
+        ],
         "changed@34": [],
         "checkSuperClassChanges@38": [
           "collectAllPublicApiMethods",
@@ -109647,9 +111135,11 @@
       },
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": {
         "EmbeddedSpecRunner@56": [
+          "this",
           "EmbeddedSpecCompiler"
         ],
         "EmbeddedSpecRunner@68": [
+          "this",
           "EmbeddedSpecCompiler"
         ],
         "EmbeddedSpecRunner@80": [
@@ -109861,11 +111351,14 @@
         ]
       },
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": {
-        "BlockingVariables@57": [],
+        "BlockingVariables@57": [
+          "this"
+        ],
         "BlockingVariables@71": [
           "BlockingVariablesImpl"
         ],
         "BlockingVariables@84": [
+          "this",
           "toSeconds"
         ],
         "getProperty@109": [
@@ -109899,7 +111392,9 @@
         ]
       },
       "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_extension_SpockSnapshotter.groovy": {
-        "SpockSnapshotter@42": [],
+        "SpockSnapshotter@42": [
+          "super"
+        ],
         "featureBody@57": [
           "wrappedAs"
         ],
@@ -110095,16 +111590,24 @@
           "verify",
           "Java4"
         ],
-        "Groovy1@65": [],
-        "Groovy1@69": [],
+        "Groovy1@65": [
+          "super"
+        ],
+        "Groovy1@69": [
+          "super"
+        ],
         "Groovy2@75": [
           "verify"
         ],
         "Groovy2@79": [
           "verify"
         ],
-        "Groovy3@85": [],
-        "Groovy3@89": [],
+        "Groovy3@85": [
+          "super"
+        ],
+        "Groovy3@89": [
+          "super"
+        ],
         "Groovy4@95": [
           "verify"
         ],
@@ -124857,6 +126360,7 @@
         "_show@446": [
           "_check_consistency",
           "IOBuffer",
+          "Vector",
           "size",
           "throw",
           "ArgumentError",
@@ -124894,6 +126398,7 @@
         "escapedprint@543": [],
         "escapedprint@545": [],
         "getmaxwidths@39": [
+          "Vector",
           "size",
           "ourstrwidth",
           "batch_compacttype",
@@ -124981,6 +126486,7 @@
           "join",
           "@assert",
           "Symbol",
+          "Vector",
           "hasproperty",
           "repeated",
           "nrow",
@@ -125515,6 +127021,7 @@
           "eltype",
           "promote_typejoin",
           "mapreduce",
+          "Vector",
           "ncol",
           "collect",
           "isreadonly",
@@ -125627,6 +127134,7 @@
           "get",
           "size",
           "fill",
+          "Dict",
           "zip",
           "nonmissingtype",
           "summary",
@@ -125654,6 +127162,7 @@
           "get",
           "size",
           "fill",
+          "Dict",
           "zip",
           "nonmissingtype",
           "summary",
@@ -125699,11 +127208,13 @@
         "batch_compacttype@66": [
           "@assert",
           "length",
+          "Dict",
           "map",
           "get!",
           "compacttype"
         ],
         "batch_compacttype@76": [
+          "Dict",
           "map",
           "get!",
           "compacttype"
@@ -125853,7 +127364,9 @@
           "@inline",
           "tail"
         ],
-        "order@70": [],
+        "order@70": [
+          "UserColOrdering"
+        ],
         "ordering@173": [],
         "ordering@179": [
           "length",
@@ -126025,6 +127538,7 @@
         "subset!@472": [
           "@nospecialize",
           "_preprocess_subset_args",
+          "Ref",
           "isempty",
           "_get_subset_conditions",
           "deleteat!"
@@ -126033,6 +127547,7 @@
           "@nospecialize",
           "parent",
           "_preprocess_subset_args",
+          "Ref",
           "isempty",
           "nrow",
           "minimum",
@@ -126051,6 +127566,7 @@
         "subset@278": [
           "@nospecialize",
           "_preprocess_subset_args",
+          "Ref",
           "isempty",
           "axes",
           "_get_subset_conditions",
@@ -126060,6 +127576,7 @@
           "@nospecialize",
           "parent",
           "_preprocess_subset_args",
+          "Ref",
           "isempty",
           "nrow",
           "minimum",
@@ -126110,6 +127627,7 @@
           "row_group_slots!",
           "Val",
           "@inbounds",
+          "Vector",
           "@assert"
         ],
         "unique!@376": [],
@@ -126278,6 +127796,7 @@
         "_threaded_getindex@565": [
           "length",
           "nthreads",
+          "Vector",
           "@sync",
           "eachindex",
           "@spawn",
@@ -126449,6 +127968,7 @@
           "BoundsError",
           "index",
           "_names",
+          "Dict",
           "zip",
           "Index",
           "length",
@@ -126798,19 +128318,22 @@
           "throw",
           "ArgumentError",
           "nrow",
-          "_row_inserter!"
+          "_row_inserter!",
+          "Val"
         ],
         "insert!@829": [
           "throw",
           "ArgumentError",
           "nrow",
-          "_dfr_row_inserter!"
+          "_dfr_row_inserter!",
+          "Val"
         ],
         "insert!@899": [
           "throw",
           "ArgumentError",
           "nrow",
-          "_row_inserter!"
+          "_row_inserter!",
+          "Val"
         ],
         "inserthelper!@843": [
           "@noinline"
@@ -126839,7 +128362,8 @@
         "push!@538": [
           "throw",
           "ArgumentError",
-          "_row_inserter!"
+          "_row_inserter!",
+          "Val"
         ],
         "push!@819": [],
         "push!@887": [],
@@ -126854,7 +128378,8 @@
         "pushfirst!@643": [
           "throw",
           "ArgumentError",
-          "_row_inserter!"
+          "_row_inserter!",
+          "Val"
         ],
         "pushfirst!@824": [],
         "pushfirst!@893": [],
@@ -126869,7 +128394,9 @@
         "Array@410": [
           "Vector"
         ],
-        "Array@411": [],
+        "Array@411": [
+          "Vector"
+        ],
         "Base@458": [
           "@eval",
           "_equal_names",
@@ -127249,9 +128776,11 @@
         "_combine_multicol@8": [
           "@assert",
           "only",
+          "Vector",
           "length",
           "fillfirst!",
           "_combine_with_first",
+          "Ref",
           "wrap"
         ],
         "_combine_rows_with_first!@244": [
@@ -127264,7 +128793,9 @@
           "nthreads",
           "partition",
           "ReentrantLock",
+          "Ref",
           "fill",
+          "Vector",
           "enumerate",
           "@spawn_or_run_task",
           "_combine_rows_with_first_task!",
@@ -127480,7 +129011,8 @@
           "adjust",
           "allocatecolumn",
           "length",
-          "fill!"
+          "fill!",
+          "Vector"
         ],
         "isagg@292": []
       },
@@ -127488,7 +129020,9 @@
         "Array@752": [
           "Vector"
         ],
-        "Array@753": [],
+        "Array@753": [
+          "Vector"
+        ],
         "Base@336": [
           "length",
           "all",
@@ -127656,6 +129190,7 @@
         "firstindex@554": [],
         "firstindex@650": [],
         "genkeymap@276": [
+          "Dict",
           "sizehint!",
           "length",
           "enumerate",
@@ -128046,6 +129581,7 @@
           "nrow",
           "GroupedDataFrame",
           "copy",
+          "Dict",
           "ReentrantLock",
           "getfield",
           "gen_groups"
@@ -128072,6 +129608,8 @@
           "cs_i",
           "similar",
           "_combine_multicol",
+          "Ref",
+          "Vector",
           "fillfirst!",
           "eachindex",
           "haskey",
@@ -128113,6 +129651,7 @@
           "length",
           "do_call",
           "_combine_process_pair_symbol",
+          "Ref",
           "_combine_process_pair_astable",
           "throw",
           "ArgumentError"
@@ -128121,6 +129660,7 @@
           "only",
           "@assert",
           "_combine_with_first",
+          "Ref",
           "wrap",
           "length",
           "isempty",
@@ -128129,6 +129669,7 @@
           "columntable",
           "oldfun",
           "_combine_multicol",
+          "Vector",
           "fillfirst!",
           "throw",
           "ArgumentError",
@@ -128142,9 +129683,11 @@
           "only",
           "throw",
           "ArgumentError",
+          "Vector",
           "length",
           "fillfirst!",
           "_combine_with_first",
+          "Ref",
           "wrap",
           "columnindex",
           "parent"
@@ -128160,9 +129703,11 @@
           "@inbounds",
           "@simd",
           "popfirst!",
-          "sum"
+          "sum",
+          "Vector"
         ],
         "_dealias_dataframe!@871": [
+          "IdDict",
           "enumerate",
           "eachcol"
         ],
@@ -128209,6 +129754,7 @@
           "last"
         ],
         "prepare_idx_keeprows@652": [
+          "Vector",
           "zip",
           "@assert"
         ],
@@ -128240,6 +129786,7 @@
         "select@892": [
           "@nospecialize",
           "_combine_prepare",
+          "Ref",
           "map",
           "broadcast_pair",
           "parent",
@@ -128279,7 +129826,8 @@
         ],
         "IntegerRefpool@116": [
           "@assert",
-          "typemax"
+          "typemax",
+          "new"
         ],
         "_reduce_or!@264": [
           "length",
@@ -128295,6 +129843,7 @@
         "compute_indices@476": [
           "zeros",
           "@inbounds",
+          "Vector",
           "length",
           "copyto!",
           "enumerate",
@@ -128328,6 +129877,7 @@
           "length",
           "refarray",
           "firstindex",
+          "Vector",
           "@spawn_for_chunks",
           "eachindex",
           "@inbounds",
@@ -128363,6 +129913,7 @@
           "typemin",
           "typemax",
           "Int64",
+          "IntegerRefpool",
           "Int",
           "IntegerRefarray"
         ],
@@ -128410,6 +129961,7 @@
           "clamp",
           "round",
           "fill",
+          "Vector",
           "split_to_chunks",
           "firstindex",
           "sortperm",
@@ -128442,6 +129994,7 @@
         "OnColRow@8": [],
         "_innerjoin_dup@379": [
           "length",
+          "Vector",
           "@inbounds",
           "get",
           "@assert",
@@ -128449,6 +130002,7 @@
         ],
         "_innerjoin_dup_int@403": [
           "length",
+          "Vector",
           "@inbounds",
           "Int",
           "@assert",
@@ -128456,6 +130010,7 @@
         ],
         "_innerjoin_postprocess@446": [
           "zeros",
+          "Vector",
           "sizehint!",
           "compute_join_indices!",
           "@inbounds",
@@ -128465,6 +130020,7 @@
         ],
         "_innerjoin_postprocess_int@483": [
           "zeros",
+          "Vector",
           "sizehint!",
           "compute_join_indices!",
           "@inbounds",
@@ -128486,6 +130042,7 @@
           "isless"
         ],
         "_innerjoin_unsorted@278": [
+          "Dict",
           "length",
           "sizehint!",
           "min",
@@ -128523,6 +130080,7 @@
         ],
         "_semijoin_dup@706": [
           "length",
+          "Vector",
           "@inbounds",
           "get",
           "@assert",
@@ -128530,6 +130088,7 @@
         ],
         "_semijoin_dup_int@733": [
           "length",
+          "Vector",
           "@inbounds",
           "Int",
           "@assert",
@@ -128537,6 +130096,7 @@
         ],
         "_semijoin_postprocess@761": [
           "zeros",
+          "Vector",
           "compute_join_indices!",
           "@inbounds",
           "enumerate",
@@ -128544,6 +130104,7 @@
         ],
         "_semijoin_postprocess_int@783": [
           "zeros",
+          "Vector",
           "compute_join_indices!",
           "@inbounds",
           "enumerate",
@@ -128560,12 +130121,14 @@
           "length",
           "_prehash",
           "@assert",
+          "Set",
           "sizehint!",
           "min",
           "typemax",
           "push!",
           "@inbounds",
           "enumerate",
+          "Dict",
           "haskey",
           "_semijoin_dup",
           "get"
@@ -128724,6 +130287,7 @@
           "insertcols!",
           "_copy_col_note_metadata!",
           "ncol",
+          "Dict",
           "PooledArray",
           "RefArray",
           "UInt32",
@@ -128948,9 +130512,12 @@
       "julia/dataframes_jl/other_index.jl": {
         "Index@26": [
           "make_unique",
+          "Dict",
           "zip"
         ],
-        "Index@32": [],
+        "Index@32": [
+          "Dict"
+        ],
         "SubIndex@500": [],
         "SubIndex@539": [
           "last",
@@ -128986,6 +130553,7 @@
         "_levenshtein@299": [
           "collect",
           "length",
+          "Matrix",
           "min"
         ],
         "_names@37": [],
@@ -129109,7 +130677,8 @@
           "@inline",
           "any",
           "throw",
-          "ArgumentError"
+          "ArgumentError",
+          "Vector"
         ],
         "getindex@258": [
           "@inline"
@@ -129272,6 +130841,8 @@
         "rename!@607": [],
         "rename!@65": [
           "copy",
+          "Set",
+          "Dict",
           "copy!",
           "throw",
           "ArgumentError",
@@ -129500,6 +131071,7 @@
         ],
         "metadata!@189": [
           "getfield",
+          "Dict",
           "setfield!"
         ],
         "metadata!@205": [
@@ -165496,6 +167068,7 @@
           "WriteMyProgress",
           "New-Object",
           "Get-ItemPropertyValue",
+          "TypeHandlerData",
           "ResolveHandlerGUIDtoName",
           "Add",
           "Clear-Variable",
@@ -166468,24 +168041,35 @@
           "new"
         ],
         "convert-pesterlog@3321": [
+          "assemblies",
           "new",
           "SelectNodes",
           "Group-Object",
+          "testassembly",
           "Where-Object",
           "ForEach-Object",
+          "collection",
+          "test",
           "Select-Object",
+          "failure",
           "Add",
           "add"
         ],
         "convert-xunitlog@3387": [
+          "assemblies",
           "new",
+          "testAssembly",
+          "collection",
+          "test",
           "Add",
           "add"
         ],
         "failure@3265": [
+          "cdata",
           "new"
         ],
         "op_Addition@3128": [
+          "assemblies",
           "new",
           "AddRange"
         ],
@@ -167239,24 +168823,35 @@
           "new"
         ],
         "convert-pesterlog@3321": [
+          "assemblies",
           "new",
           "SelectNodes",
           "Group-Object",
+          "testassembly",
           "Where-Object",
           "ForEach-Object",
+          "collection",
+          "test",
           "Select-Object",
+          "failure",
           "Add",
           "add"
         ],
         "convert-xunitlog@3387": [
+          "assemblies",
           "new",
+          "testAssembly",
+          "collection",
+          "test",
           "Add",
           "add"
         ],
         "failure@3265": [
+          "cdata",
           "new"
         ],
         "op_Addition@3128": [
+          "assemblies",
           "new",
           "AddRange"
         ],
@@ -167646,6 +169241,7 @@
           "get-item",
           "new",
           "Write-Warning",
+          "InvalidOperationException",
           "WriteError",
           "Dispose",
           "GetValues"
@@ -168091,6 +169687,7 @@
         ],
         "New-ZipPackage@2513": [
           "Get-Location",
+          "R2RVerification",
           "new",
           "Get-PackageSemanticVersion",
           "Write-Verbose",
@@ -212405,7 +214002,6 @@
           "uvar-name"
         ],
         "make-restricted-unspillable@9569": [
-          "only",
           "safe-assert",
           "andmap",
           "var-index",
@@ -212420,25 +214016,20 @@
         ],
         "make-tmp@3503": [
           "x",
-          "only",
           "cons"
         ],
         "make-tmp@3676": [
-          "only",
           "cons"
         ],
         "make-tmp@4031": [
           "x",
-          "only",
           "cons"
         ],
         "make-tmp@6736": [
-          "only",
           "cons"
         ],
         "make-tmp@9561": [
           "x",
-          "only",
           "make-unspillable",
           "cons"
         ],
@@ -212570,7 +214161,6 @@
           "literal@?"
         ],
         "mktmp@3293": [
-          "only",
           "make-tmp",
           "cons"
         ],
@@ -230688,99 +232278,252 @@
         "compilesToConst@778": [
           "changetype"
         ],
-        "constructor@1085": [],
-        "constructor@1111": [],
-        "constructor@1130": [],
-        "constructor@1155": [],
-        "constructor@1167": [],
-        "constructor@1191": [],
-        "constructor@1207": [],
-        "constructor@1223": [],
-        "constructor@1261": [],
-        "constructor@1271": [],
-        "constructor@1283": [],
+        "constructor@1085": [
+          "super"
+        ],
+        "constructor@1111": [
+          "super"
+        ],
+        "constructor@1130": [
+          "super"
+        ],
+        "constructor@1155": [
+          "super"
+        ],
+        "constructor@1167": [
+          "super"
+        ],
+        "constructor@1191": [
+          "super"
+        ],
+        "constructor@1207": [
+          "super"
+        ],
+        "constructor@1223": [
+          "super"
+        ],
+        "constructor@1261": [
+          "super"
+        ],
+        "constructor@1271": [
+          "super"
+        ],
+        "constructor@1283": [
+          "super"
+        ],
         "constructor@129": [],
-        "constructor@1294": [],
-        "constructor@1308": [],
-        "constructor@1320": [],
-        "constructor@1330": [],
-        "constructor@1344": [],
-        "constructor@1356": [],
-        "constructor@1392": [],
-        "constructor@1403": [],
-        "constructor@1417": [],
-        "constructor@1427": [],
-        "constructor@1439": [],
-        "constructor@1453": [],
-        "constructor@1467": [],
-        "constructor@1483": [],
-        "constructor@1495": [],
-        "constructor@1506": [],
-        "constructor@1524": [],
-        "constructor@1535": [],
-        "constructor@1546": [],
-        "constructor@1557": [],
-        "constructor@1573": [],
-        "constructor@1587": [],
-        "constructor@1601": [],
+        "constructor@1294": [
+          "super"
+        ],
+        "constructor@1308": [
+          "super"
+        ],
+        "constructor@1320": [
+          "super"
+        ],
+        "constructor@1330": [
+          "super"
+        ],
+        "constructor@1344": [
+          "super"
+        ],
+        "constructor@1356": [
+          "super"
+        ],
+        "constructor@1392": [
+          "super"
+        ],
+        "constructor@1403": [
+          "super"
+        ],
+        "constructor@1417": [
+          "super"
+        ],
+        "constructor@1427": [
+          "super"
+        ],
+        "constructor@1439": [
+          "super"
+        ],
+        "constructor@1453": [
+          "super"
+        ],
+        "constructor@1467": [
+          "super"
+        ],
+        "constructor@1483": [
+          "super"
+        ],
+        "constructor@1495": [
+          "super"
+        ],
+        "constructor@1506": [
+          "super"
+        ],
+        "constructor@1524": [
+          "super"
+        ],
+        "constructor@1535": [
+          "super"
+        ],
+        "constructor@1546": [
+          "super"
+        ],
+        "constructor@1557": [
+          "super"
+        ],
+        "constructor@1573": [
+          "super"
+        ],
+        "constructor@1587": [
+          "super"
+        ],
+        "constructor@1601": [
+          "super"
+        ],
         "constructor@1641": [
+          "super",
           "Range",
           "mangleInternalPath",
           "lastIndexOf",
           "substring"
         ],
-        "constructor@1722": [],
-        "constructor@1749": [],
-        "constructor@1765": [],
-        "constructor@1787": [],
-        "constructor@1799": [],
-        "constructor@1811": [],
-        "constructor@1843": [],
-        "constructor@1855": [],
-        "constructor@1869": [],
-        "constructor@1879": [],
-        "constructor@1897": [],
-        "constructor@1913": [],
-        "constructor@1927": [],
+        "constructor@1722": [
+          "super"
+        ],
+        "constructor@1749": [
+          "super"
+        ],
+        "constructor@1765": [
+          "super"
+        ],
+        "constructor@1787": [
+          "super"
+        ],
+        "constructor@1799": [
+          "super"
+        ],
+        "constructor@1811": [
+          "super"
+        ],
+        "constructor@1843": [
+          "super"
+        ],
+        "constructor@1855": [
+          "super"
+        ],
+        "constructor@1869": [
+          "super"
+        ],
+        "constructor@1879": [
+          "super"
+        ],
+        "constructor@1897": [
+          "super"
+        ],
+        "constructor@1913": [
+          "super"
+        ],
+        "constructor@1927": [
+          "super"
+        ],
         "constructor@1941": [
+          "super",
           "normalizePath",
           "startsWith",
           "resolvePath"
         ],
-        "constructor@1971": [],
-        "constructor@1983": [],
-        "constructor@1993": [],
-        "constructor@2015": [],
-        "constructor@2033": [],
-        "constructor@2059": [],
-        "constructor@2103": [],
-        "constructor@2119": [],
+        "constructor@1971": [
+          "super"
+        ],
+        "constructor@1983": [
+          "super"
+        ],
+        "constructor@1993": [
+          "super"
+        ],
+        "constructor@2015": [
+          "super"
+        ],
+        "constructor@2033": [
+          "super"
+        ],
+        "constructor@2059": [
+          "super"
+        ],
+        "constructor@2103": [
+          "super"
+        ],
+        "constructor@2119": [
+          "super"
+        ],
         "constructor@2133": [
+          "super",
           "normalizePath",
           "startsWith",
           "resolvePath",
           "mangleInternalPath"
         ],
-        "constructor@2159": [],
-        "constructor@2184": [],
-        "constructor@2207": [],
-        "constructor@2225": [],
-        "constructor@2237": [],
-        "constructor@2255": [],
-        "constructor@2269": [],
-        "constructor@2281": [],
-        "constructor@2299": [],
-        "constructor@2313": [],
-        "constructor@2333": [],
-        "constructor@2353": [],
-        "constructor@2367": [],
-        "constructor@2379": [],
-        "constructor@825": [],
-        "constructor@874": [],
-        "constructor@888": [],
-        "constructor@915": [],
-        "constructor@933": [],
-        "constructor@959": [],
+        "constructor@2159": [
+          "super"
+        ],
+        "constructor@2184": [
+          "super"
+        ],
+        "constructor@2207": [
+          "super"
+        ],
+        "constructor@2225": [
+          "super"
+        ],
+        "constructor@2237": [
+          "super"
+        ],
+        "constructor@2255": [
+          "super"
+        ],
+        "constructor@2269": [
+          "super"
+        ],
+        "constructor@2281": [
+          "super"
+        ],
+        "constructor@2299": [
+          "super"
+        ],
+        "constructor@2313": [
+          "super"
+        ],
+        "constructor@2333": [
+          "super"
+        ],
+        "constructor@2353": [
+          "super"
+        ],
+        "constructor@2367": [
+          "super"
+        ],
+        "constructor@2379": [
+          "super"
+        ],
+        "constructor@825": [
+          "super"
+        ],
+        "constructor@874": [
+          "super"
+        ],
+        "constructor@888": [
+          "super"
+        ],
+        "constructor@915": [
+          "super"
+        ],
+        "constructor@933": [
+          "super"
+        ],
+        "constructor@959": [
+          "super"
+        ],
         "createArrayLiteralExpression@223": [
           "ArrayLiteralExpression"
         ],
@@ -235688,6 +237431,7 @@
         ],
         "constructor@234": [],
         "constructor@486": [
+          "super",
           "i64_new",
           "setLowMemoryUnused",
           "hasFeature",
@@ -236571,7 +238315,9 @@
           "error",
           "range"
         ],
-        "constructor@123": [],
+        "constructor@123": [
+          "super"
+        ],
         "constructor@96": [],
         "determinePrecedence@4509": [],
         "finish@462": [
@@ -238434,6 +240180,7 @@
           "close"
         ],
         "constructor@169": [
+          "super",
           "setMaxListeners"
         ],
         "constructor@48": [
@@ -238548,8 +240295,11 @@
           "clear",
           "emit"
         ],
-        "constructor@53": [],
+        "constructor@53": [
+          "super"
+        ],
         "constructor@84": [
+          "super",
           "createInstrumentation",
           "Root"
         ],
@@ -238663,15 +240413,18 @@
           "close"
         ],
         "constructor@117": [
+          "super",
           "setMaxListeners"
         ],
         "constructor@208": [
+          "super",
           "createChildSession",
           "emit",
           "addEventListener",
           "_onClose"
         ],
         "constructor@54": [
+          "super",
           "setMaxListeners",
           "CRSession",
           "set",
@@ -238786,10 +240539,12 @@
           "values"
         ],
         "constructor@182": [
+          "super",
           "createRootSdkObject"
         ],
         "constructor@205": [],
         "constructor@62": [
+          "super",
           "registerDispatcher",
           "assert",
           "has",
@@ -239167,6 +240922,7 @@
           "retain"
         ],
         "constructor@479": [
+          "super",
           "_allocateFrameSeq",
           "FrameSelectors",
           "set",
@@ -239175,7 +240931,9 @@
           "add",
           "_startNetworkIdleTimer"
         ],
-        "constructor@87": [],
+        "constructor@87": [
+          "super"
+        ],
         "content@887": [
           "race",
           "_content"
@@ -268369,13 +270127,19 @@
           "warn",
           "bind"
         ],
-        "constructor@1253": [],
-        "constructor@1319": [],
+        "constructor@1253": [
+          "super"
+        ],
+        "constructor@1319": [
+          "super"
+        ],
         "constructor@1504": [
           "_runWhenIdle",
           "_executor"
         ],
-        "constructor@1545": [],
+        "constructor@1545": [
+          "super"
+        ],
         "constructor@1699": [
           "now"
         ],
@@ -268407,7 +270171,9 @@
           "_finishError",
           "_finishOk"
         ],
-        "constructor@2528": [],
+        "constructor@2528": [
+          "super"
+        ],
         "constructor@2551": [],
         "constructor@390": [],
         "constructor@465": [
@@ -268418,13 +270184,16 @@
           "Promise"
         ],
         "constructor@525": [
+          "super",
           "setTimeout",
           "open"
         ],
         "constructor@709": [
           "Emitter"
         ],
-        "constructor@793": [],
+        "constructor@793": [
+          "super"
+        ],
         "consume@2349": [
           "shift",
           "resolve",
@@ -269317,11 +271086,15 @@
         ],
         "constructor@2124": [],
         "constructor@2159": [
+          "super",
           "_register",
           "Emitter"
         ],
-        "constructor@2189": [],
+        "constructor@2189": [
+          "super"
+        ],
         "constructor@2218": [
+          "super",
           "createKey",
           "getId",
           "bindTo",
@@ -269341,6 +271114,7 @@
           "set"
         ],
         "constructor@2315": [
+          "super",
           "bindTo",
           "_register",
           "onDidChangeModel",
@@ -269353,6 +271127,7 @@
           "set"
         ],
         "constructor@271": [
+          "super",
           "willCreateCodeEditor",
           "_register",
           "_createConfiguration",
@@ -271516,6 +273291,7 @@
           "push"
         ],
         "constructor@22": [
+          "super",
           "findCycleSlow",
           "toString"
         ],
@@ -271524,7 +273300,9 @@
           "set",
           "Graph"
         ],
-        "constructor@411": [],
+        "constructor@411": [
+          "super"
+        ],
         "constructor@428": [],
         "createChild@73": [
           "_throwIfDisposed",
@@ -272149,6 +273927,7 @@
           "trackDisposable"
         ],
         "constructor@971": [
+          "super",
           "ResourceMap"
         ],
         "createReferencedObject@711": [],
@@ -273132,6 +274911,7 @@
       "xml/apex/IterationRecipes_Tests.cls": {
         "testIterableApiClientRecipeNegativeWhenRecordPageRequestFails@46": [
           "HttpCalloutMockFactory",
+          "Map",
           "setMock",
           "startTest",
           "iterableApiClientRecipe",
@@ -273141,6 +274921,7 @@
         ],
         "testIterableApiClientRecipePositive@19": [
           "generateHttpResponse",
+          "Map",
           "HttpCalloutMockFactory",
           "setMock",
           "startTest",

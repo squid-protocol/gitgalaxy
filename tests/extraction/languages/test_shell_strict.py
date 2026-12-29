@@ -92,8 +92,8 @@ _SHELL_SIMPLE_CASES = [
     (
         "high_risk_execution",
         "rm -rf /",
-        "rm -rf /tmp/build",
-    ),  # #2878 C4: root only; a path is cleanup's question (#2843)
+        "rm -f /tmp/build.log",
+    ),  # owner ruling 2026-12-29 (#12170): a recursive delete of any target; one file is cleanup's
     ("io", "curl -O https://example.com/file", "echo done"),
     ("api", "export MY_VAR=1", "local MY_VAR=1"),
     ("state_mutation", "x=5", "echo x"),
@@ -120,7 +120,7 @@ _SHELL_SIMPLE_CASES = [
     # --- PHASE 5 ---
     ("telemetry", "logger 'message'", "true"),
     ("debug_prints", "echo 'debug info'", "true"),
-    ("panics_and_aborts", "exit 1", "return 1"),
+    ("panics_and_aborts", "kill -TERM $$", "exit 1"),  # ruling 2026-12-29 (#12170): exit is high_risk_execution's alone
     ("thread_sleeps", "sleep 5", "date"),
     ("sync_locks", "flock /tmp/lock", "echo lock"),
     ("immutability_locks", "readonly CONST=1", "local CONST=1"),

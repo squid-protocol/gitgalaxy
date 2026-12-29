@@ -12,6 +12,7 @@ Owner rulings:
 - 2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both concurrency and thread_sleeps -- a deliberate dual.
 - 2026-12-11 (#8863): a debounce or throttle wrapper is not a site on the line that wraps; the delay happens later.
 - 2026-12-26 (#12170): a plain channel send or receive (Go ch <- x, <-ch; Rust recv()) is not a site: it passes data between tasks that already run. Go select is one.
+- 2026-12-29 (#12170): EXEC CICS ENQ and DEQ are sync_locks' alone, not concurrency sites: they serialize on a resource and start, await or hand off no work.
 
 Group taxonomy: not yet fixed (V1).
 
@@ -73,7 +74,6 @@ Group taxonomy: not yet fixed (V1).
 | scala | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4~ | 14 | 14 | 20 | 8 | 0 |
 | tcl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V0 | 0 | 0 | 0 | 0 | 0 |

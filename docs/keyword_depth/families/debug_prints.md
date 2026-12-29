@@ -74,6 +74,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12193.
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
 | tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |

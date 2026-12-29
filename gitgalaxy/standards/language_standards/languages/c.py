@@ -23,6 +23,7 @@ from .._shared_patterns import (
     bare_math_call,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import SETID_CALL
 
 # scientific (#12195, owner rulings 2026-12-28): the libm functions that are power, root, exponential, logarithm,
 # trigonometric, hyperbolic or special functions, with their float / long double and complex spellings, the floating-point
@@ -39,6 +40,23 @@ _C_MATH_FUNCS = (
 _C_CONSOLE_FD = r"[ \t]*\([ \t]*(?:[12]|STD(?:OUT|ERR)_FILENO)[ \t]*,"
 _C_TO_STD = r"[ \t]*\([^;\n]{0,160}?,[ \t]*std(?:out|err)[ \t]*\)"
 _C_NOT_CONSOLE = r"(?!(?:fwrite|fputs|fputc)" + _C_TO_STD + r"|write" + _C_CONSOLE_FD + r")"
+# #12184: calls that move data through a file, descriptor, socket or database client, shared with C++. Call form only:
+# member calls and longer names stay out. The printf family and `putc` count only when the target is not the console
+# (that write is debug_prints'). `remove(` is deferred to cleanup; `connect` / `accept` are ordinary identifiers (C1).
+_C_IO_CALLS = (
+    r"(?<![.>\w])(?!putc"
+    + _C_TO_STD
+    + r")(?:(?:fprintf|fprintf_s|vfprintf|fwprintf|vfwprintf)(?![ \t]{0,4}\([ \t]{0,4}(?:std(?:out|err)|err(?:stream|file|fp|out)?)\b)"
+    + r"|(?:dprintf|vdprintf)(?!"
+    + _C_CONSOLE_FD
+    + r")"
+    + r"|freopen|fdopen|getc|putc|getchar|fgetws|scanf|vscanf|vfscanf|fread_unlocked|fwrite_unlocked|getc_unlocked"
+    + r"|openat|creat|unlink|unlinkat|mkdir|mkdirat|rmdir|opendir|readdir|truncate|ftruncate|lstat|fstat|fsync"
+    + r"|fdatasync|readv|writev|preadv|pwritev|sendfile|splice|shm_open|msgsnd|msgrcv|mq_send|mq_receive|getaddrinfo"
+    + r"|curl_easy_perform|curl_easy_send|curl_easy_recv|curl_multi_perform|SSL_read|SSL_write|SSL_connect|SSL_accept"
+    + r"|BIO_read|BIO_write|sqlite3_exec|sqlite3_step|PQconnectdb|PQexec|PQexecParams|PQexecPrepared"
+    + r"|mysql_real_connect|mysql_query|mysql_real_query|redisCommand)[ \t]{0,4}\("
+)
 # #9334 / #12193: text for a developer on the console. The first group always writes to stdout / stderr / the debug
 # log; a stream- or descriptor-addressed writer counts only when it names the console. A call, not a bare name.
 _C_DEBUG_PRINTS = (
@@ -51,6 +69,18 @@ _C_DEBUG_PRINTS = (
     + _C_CONSOLE_FD
     + r"|(?<!\w::)(?<![.>\w])write"
     + _C_CONSOLE_FD
+)
+# #12170 ui_framework: the Win32 calls that build, find or change a window (cpp.py reads the same list).
+_WIN32_UI_CALLS = (
+    r"\b(?:CreateWindow(?:Ex)?[AW]?|MessageBox(?:Ex)?[AW]?|SetWindowText[AW]?|SetDlgItemText[AW]?|DialogBox(?:Param)?[AW]?"
+    r"|CreateDialog(?:Param)?[AW]?|InvalidateRect|RedrawWindow|ShowWindow|UpdateWindow|SetWindowPos|MoveWindow"
+    r"|DestroyWindow|GetDlgItem|BeginPaint|EndPaint|FindWindow(?:Ex)?[AW]?|TrackPopupMenu(?:Ex)?|AppendMenu[AW]?)"
+)
+# #12170 regex_execution: GNU regex, PCRE / PCRE2 and GLib, at the compile, match, substitute and split calls. Shared with cpp.
+_C_REGEX_CALLS = (
+    r"(?<![\w\n])(?:re_(?:compile_pattern|search(?:_2)?|match(?:_2)?)"
+    r"|pcre2?_(?:compile2?|exec|match|dfa_exec|dfa_match|jit_exec|jit_match|substitute)(?:_(?:8|16|32))?"
+    r"|g_regex_(?:new|match(?:_simple|_full|_all)?|replace(?:_literal|_eval)?|split(?:_simple|_full)?))[ \t]*\((?![ \t]*\))"
 )
 _C_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
 
@@ -114,6 +144,11 @@ _C_CONVERSIONS = (
 # a call, not a prototype (`int atoi(const char *)`: the name follows a type) and not a member (`p->atoi(x)`)
 _C_CONVERSION_GUARD = (
     r"(?:(?<![\w.])(?<!->)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
+)
+# Owner ruling 2026-12-29 (#12170): text to bytes and back, beside `wcstombs` above. Shared with cpp and objective-c.
+_C_ENCODING_CALLS = _C_CONVERSION_GUARD + (
+    r"(?:MultiByteToWideChar|WideCharToMultiByte|iconv|g_convert|g_(?:locale|filename)_(?:to|from)_utf8"
+    r"|g_utf8_to_utf16|g_utf16_to_utf8)[ \t]*\("
 )
 # #12190 safety_bypasses, shared with cpp. A pointer cast: qualifiers, one type name, stars, then an operand (so a
 # prototype `f(char *);` is not one, and `sizeof(T *)` is left out).
@@ -189,6 +224,8 @@ _C_RISK_CALLS = (
     r"|popen|_popen|fork|vfork|exec[lv][pe]{0,2}|execvpe|fexecve|posix_spawnp?|syscall|ptrace|dlopen|dlmopen"
     r"|LoadLibrary(?:Ex)?[AW]?|CreateProcess[AW]?|ShellExecute(?:Ex)?[AW]?|WinExec|TerminateProcess|ExitProcess)[ \t]*\("
     r"|\bmemcached_flush[ \t]*\(|\b(?:mprotect|mmap|VirtualProtect|VirtualAlloc)[ \t]*\([^;{}]{0,200}?(?:PROT_EXEC|PAGE_EXECUTE)"
+    # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+    r"|" + SETID_CALL
 )
 
 # #12170: looks a symbol, a type name or a property up at run time.
@@ -471,11 +508,12 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b"
             + _C_NOT_CONSOLE
-            + r"(?:fopen|fread|fwrite|fscanf|sscanf|socket|recv|send|open|read|write|stat|fseek|rename)\b\s*\("
+            + r"(?:fopen|fread|fwrite|fscanf|socket|recv|send|open|read|write|stat|fseek|rename)\b\s*\("
             # #8868 libc/POSIX transfer calls the contract names (close stays cleanup's, C2); member calls
             # (`x.fgets(`, `p->mmap(`) and longer names (`myfgets(`) stay out.
             r"|(?<![.>\w])" + _C_NOT_CONSOLE + r"(?:fgets|fputs|fgetc|fputc|getline|getdelim|mmap|pread|pwrite"
             r"|recvfrom|sendto|recvmsg|sendmsg)[ \t]{0,4}\("
+            r"|" + _C_IO_CALLS +
             # #8016 kernel / BSD vocabulary: MMIO, port I/O, user copies, bus_space.
             r"|\b(?:(?:read|write)[bwlq](?:_relaxed)?|io(?:read|write)(?:8|16|32|64)(?:be)?"
             r"|(?:in|out)[bwl]|copy_(?:to|from)_user|__copy_(?:to|from)_user"
@@ -612,6 +650,10 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(GtkWidget|CreateWindow|MessageBox|XOpenDisplay|gtk_window_new|Fl_Window|initscr|wprintw)\b"
+            # #12170: a call into GTK (a name at the start of a line is GTK's own definition; `gtk_x_get_type` is the
+            # type system's), the Win32 window calls in their A / W spellings, and the curses window calls.
+            r"|(?<![\w\n])gtk_(?!\w{0,60}_get_type\b)\w{1,80}[ \t]*\(|" + _WIN32_UI_CALLS + r"[ \t]*\("
+            r"|\b(?:mvw?printw|mvw?addstr|waddstr|wrefresh|newwin|subwin|wborder|wattron)[ \t]*\("
         ),
         # 17. closures
         "closures": None,  # Strict C23 lacks native closures (blocks are non-standard).
@@ -695,11 +737,17 @@ DEFINITION: dict[str, Any] = {
             r"\[(?:\s*SPEC\s*-\s*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=]))[^\]]{0,300}\]", re.I
         ),
         # 31. ssr_boundaries (Server-Side Rendering)
-        "ssr_boundaries": re.compile(r"\b(FCGI_Accept|khttp_parse|MHD_start_daemon|facil\.io)\b"),
+        # #12170: the template render of the two libraries the rule already names, kcgi and facil.io.
+        "ssr_boundaries": re.compile(
+            r"\b(FCGI_Accept|khttp_parse|MHD_start_daemon|facil\.io)\b|\b(?:khttp_template(?:_\w{1,10})?|fiobj_mustache_build2?)[ \t]*\("
+        ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(
             # #10698: `select`/`poll` only as a call, never a struct field (`events.poll`) or a property name (`select-gpios`).
             r"\b(?:epoll_wait|epoll_ctl|kqueue|kevent|libev|libuv)\b|(?<![.>\w-])(?:select|poll|pselect|ppoll)\s*\("
+            # #12170: a signal emitted, and a broker client built or published to
+            r"|(?<![\w\n])(?:g_signal_emit(?:v|_by_name|_valist)?|rd_kafka_(?:new|producev?)|mosquitto_(?:new|publish(?:_v5)?)"
+            r"|amqp_(?:new_connection|basic_publish))[ \t]*\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -748,6 +796,8 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": re.compile(
             r"\b(?:__asm__|asm|__asm)\b(?:\s+(?:volatile|__volatile__|__volatile|inline|__inline__|__inline|goto)){0,4}"
             r"\s*\(|\b(?:__asm__|asm|__asm)\b[ \t]*\{"
+            # #12170: MSVC's one-line statement, `__asm int 3`.
+            r"|\b__asm[ \t]+(?!(?:_{0,2}(?:volatile|inline)_{0,2}|goto)\b)[a-zA-Z]\w{1,10}\b(?![ \t]*\()"
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
@@ -790,6 +840,8 @@ DEFINITION: dict[str, Any] = {
             + r"]))|"
             # #11123: a conversion call is a cast too (`atoi(s)`, `strtoul(s, &end, 10)`)
             r"(?=[abcmsw])" + _C_CONVERSION_GUARD + r"(?:" + _C_CONVERSIONS + r")[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _C_ENCODING_CALLS
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #8868: `return -1` is an error return, not an abort (contract: abort, fatal error, unreachable, process exit);
@@ -799,7 +851,15 @@ DEFINITION: dict[str, Any] = {
         # the libc one.
         "panics_and_aborts": re.compile(r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\(|" + _C_FATAL_CALLS),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(sleep|usleep|nanosleep|thrd_sleep)\b"),
+        # #12170: call form (a `sleep` variable or string is no sleep), the timed waits and locks, the timers that defer a callback,
+        # and the kernel's `msleep` / `mdelay` / `schedule_timeout`. An untimed `pthread_cond_wait` is concurrency's (2026-12-11).
+        "thread_sleeps": re.compile(
+            r"(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:u|nano|clock_nano|thrd_|ms|ss)?sleep[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:pthread_(?:cond_timedwait|mutex_timedlock|rwlock_timed(?:rd|wr)lock|timedjoin_np)|cnd_timedwait|mtx_timedlock"
+            r"|sem_timedwait|sigtimedwait|mq_timed(?:send|receive)|timer_settime|timerfd_settime|setitimer|u?alarm|uv_timer_start"
+            r"|Sleep(?:Ex)?|usleep_range|[mun]delay|schedule_timeout(?:_\w{1,20})?)[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )WaitFor(?:Single|Multiple)Objects?(?:Ex)?[ \t]*\((?![^;\n]{0,120}\bINFINITE\b)"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9334: binary `&` and `|` count in operator position (after an operand: a non-keyword word or number, `]`, or `)`),
         # never `&&`/`||`, a compound `&=`/`|=` (the arms below), or an address-of (`return &x`, `f(a, &b)`, `= &c`,
@@ -832,20 +892,30 @@ DEFINITION: dict[str, Any] = {
         # auth_middleware (#3004): PAM's verification conversation, the POSIX
         # identity switches, and the Win32 logon/token queries. Call-anchored so
         # a comment-stripped mention or an identifier never counts.
+        # #12170: the other POSIX privilege calls, a permission query with `access` (its `F_OK` form only asks whether the file exists), the
+        # password-hash verification of libsodium, Kerberos and GSS-API credential checks, and a GRANT / REVOKE statement run through libpq.
         "auth_middleware": re.compile(
-            r"\b(?:pam_authenticate|pam_acct_mgmt|pam_open_session"
-            r"|set(?:e|res)?uid|set(?:e|res)?gid"
-            r"|LogonUser[AW]?|CheckTokenMembership)[ \t]*\("
+            r"\b(?:pam_authenticate|pam_acct_mgmt|pam_open_session|set(?:e|res)?uid|set(?:e|res)?gid|setgroups|initgroups|geteuid"
+            r"|LogonUser[AW]?|CheckTokenMembership|crypto_pwhash(?:_\w{1,40})?_str_verify|krb5_verify_init_creds|gss_accept_sec_context)[ \t]*\("
+            r"|\b(?:access|faccessat2?|eaccess|euidaccess)[ \t]*\([^;\n]{0,120}?\b[RWX]_OK\b"
+            r"|\bPQexec(?:Params)?[ \t]*\([^,;\n]{1,60},[ \t]*\"[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_C_SERIALIZATION),
-        "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b"),
+        "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b|" + _C_REGEX_CALLS),
         "time_date_logic": re.compile(
             # #9334: call-anchored (contract: "at its invocation"). A bare `time_t` declaration or cast is a type, not
             # a clock computation (28 of redis's 30 over-counted functions); the call that fills it (`time(`) counts
             r"(?<![.>\w])(?:clock_gettime|gettimeofday|(?:local|gm)time(?:_r)?|strftime|strptime|difftime|mktime"
             r"|timegm|ctime(?:_r)?|asctime(?:_r)?|time|clock)\s*\("
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(fork|pipe|shmget|shmat|mmap|socket|bind|listen|accept)\b"),
+        # #12170: call form (the contract counts the invocation, so `struct socket *s`, an `.accept` field or a `pipe` variable is no site), the
+        # socket and queue sends, named pipes, shared memory, and the D-Bus and XPC messages.
+        "ipc_rpc_bridges": re.compile(
+            r"(?<![.>\w])(?<!int )(?<!void )(?<!long )(?<!ssize_t )(?:fork|vfork|pipe2?|popen|mkfifo|socketpair|socket|bind|listen|accept4?|send|sendto|sendmsg|sendmmsg"
+            r"|shmget|shmat|shm_open|mmap|msgget|msgsnd|mq_open|mq_(?:timed)?send|CreateNamedPipe[AW]?|CreatePipe)[ \t]*\("
+            r"|\b(?:dbus_connection_send(?:_with_reply(?:_and_block)?)?|dbus_bus_get(?:_private)?)[ \t]*\("
+            r"|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- a sysfs/registry/conf-file write is ordinary
         # file I/O (io's), indistinguishable from a data write at the language

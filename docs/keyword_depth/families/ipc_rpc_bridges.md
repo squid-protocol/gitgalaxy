@@ -6,6 +6,11 @@ Child issue #12203 (epic #12170). Contract status `declared`; doc `docs/domain_s
 
 > A site that crosses a process or host boundary through a bridge -- an RPC or IPC client or server construction, a pipe or socket-message send, a foreign-function or platform-channel call -- at its invocation
 
+Owner rulings:
+
+- 2026-12-29 (#12170): a COBOL CALL of a local program and ordinary EXEC SQL / EXEC DLI are not sites; a CALL of an MQ, socket or HTTP service, SQL CONNECT and a stored-procedure CALL are.
+- 2026-12-29 (#12170): a TCP socket opened and a foreign-function declaration ([DllImport], extern "C", JNI native, ctypes.CDLL) are sites; a plain HTTP client call (Net::HTTP, URLSession, curl_exec) is io's.
+
 Group taxonomy: not yet fixed (V1).
 
 ## Rounds

@@ -190,11 +190,11 @@ DEFINITION: dict[str, Any] = {
         "concurrency": None,
         # ui_framework: THE signal (#2505's whole point) -- every BMS macro
         # statement builds the 3270 UI surface: DFHMSD (mapset), DFHMDI (map),
-        # DFHMDF (field). Statement-position anchored so the words in a `*`
+        # DFHMDF (field), and (#12170) DFHPSD / DFHPDI (partition set and partition). Statement-position anchored so the words in a `*`
         # banner comment (stripped from the code stream anyway) or inside an
         # INITIAL='...' literal mid-line cannot match; one macro statement is
         # one hit, whatever its continuation lines carry.
-        "ui_framework": re.compile(_STMT + r"DFH(?:MSD|MDI|MDF)\b", re.M | re.I),
+        "ui_framework": re.compile(_STMT + r"DFH(?:MSD|MDI|MDF|PSD|PDI)\b", re.M | re.I),
         "closures": None,
         # globals: HLASM global SET symbols (GBLA/GBLB/GBLC) exist in the
         # assembler but not in application map sources; the macros rule counts

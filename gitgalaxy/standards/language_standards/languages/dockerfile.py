@@ -12,7 +12,26 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
+from .. import _embedded_shell as sh
 from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+
+# #12170: where a shell command starts -- after `RUN [--flag]`, `CMD`, `ENTRYPOINT`, `HEALTHCHECK [--flag] CMD`, or at a
+# line start that continues no line (a `RUN <<EOF` body). A continuation line is an argument list unless `&& \` precedes it.
+_GAP = r"(?:[ \t]|\\[ \t]*\r?\n)"
+_LINE = (
+    r"^[ \t]*(?:(?i:ONBUILD)[ \t]+)?(?:(?i:RUN|CMD|ENTRYPOINT)|(?i:HEALTHCHECK)(?:"
+    + _GAP
+    + r"{1,40}--[^\s]{1,60}){0,5}"
+    + _GAP
+    + r"{1,40}(?i:CMD))(?:"
+    + _GAP
+    + r"{1,40}--[^\s]{1,200}){0,5}"
+    + _GAP
+    + r"{1,40}|(?<!\\\n)^[ \t]*"
+)
+# The exec form `CMD ["prog", ...]`: the match opens at the instruction, so the string mask keeps it.
+_EXEC = r"^[ \t]*(?i:RUN|CMD|ENTRYPOINT)[ \t]*\[[ \t]*\"(?:/?[\w.-]{1,40}/){0,6}"
+_EXEC_TRAP = _EXEC + r"(?:ba|da)?sh\"[ \t]*,[ \t]*\"-[a-z]{0,5}c\"[ \t]*,[ \t]*\"[^\"\n]{0,300}?\b"
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -60,6 +79,12 @@ DEFINITION: dict[str, Any] = {
     # blank line, other comment or instruction), so the second arm swallows the rest of the file from the first
     # line that is not a directive: a later `# syntax=` (or one inside a heredoc) stays at 0 hits.
     "raw_directive_rules": {
+        # #12170: a lint or policy-scanner suppression is a comment too (contract: "a lint or type-checker suppression").
+        "safety_bypasses": re.compile(
+            r"(?m)^[ \t]*(?P<hit>#[ \t]*(?:hadolint[ \t]+(?:global[ \t]+)?ignore=|check[ \t]*=[ \t]*skip=|"
+            + sh.SUPPRESSIONS
+            + r"))"
+        ),
         "macros": re.compile(
             r"(?P<hit>(?:\A|(?<=\n))[ \t]*#[ \t]*(?:syntax|escape)[ \t]*=)"
             r"|(?:\A|\n)(?![ \t]*#[ \t]*(?:syntax|escape)[ \t]*=)(?s:.*)\Z",
@@ -109,16 +134,25 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards)
         # Hardening the container. Dropping root privileges (`USER nonroot`), explicit `HEALTHCHECK`,
         # setting explicit shell crash flags (`set -e`), and safe file ownership (`--chown`).
+        # #12170: strict-mode flags in any cluster (`set -eux`; a lone `set -x` only traces), a `SHELL [.. pipefail ..]`, the
+        # `${X:-default}` fallback (C5), a checksum or signature check and an installed trap. `HEALTHCHECK NONE` installs none.
         "safety": re.compile(
-            r"^[ \t]*HEALTHCHECK\b|--chown=|^[ \t]*USER[ \t]+(?!root\b|0\b)[a-zA-Z0-9_-]+|\bset[ \t]+-[exuo]\b",
+            r"^[ \t]*HEALTHCHECK\b(?![ \t]+NONE\b)|--chown=|^[ \t]*USER[ \t]+(?!root\b|0\b)[a-zA-Z0-9_-]+"
+            r"|^[ \t]*SHELL[ \t]*\[[^\]\n]{0,200}\"(?:pipefail|errexit|nounset|-(?-i:[a-z]{0,5}[eu][a-z]{0,5}))\""
+            r"|^[ \t]*ADD[ \t]+(?:--\S{1,100}[ \t]+){0,4}--checksum=|(?-i:"
+            + r"|".join((sh.STRICT_MODE, sh.CHECKS, sh.FALLBACK, sh.at_command(_LINE, sh.TRAP_SAFETY)))
+            + r")",
             re.M | re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: :latest, root user, chmod 777, curl piped to a shell)
         # Actively bypassing isolation or safety logic.
         # Using `:latest`, running as root, setting permissions to 777, or blindly curling directly into bash.
         # CRITICAL GUARDRAIL: Safely bounds the curl/wget pipe `[^|\n]{1,200}` to prevent ReDoS on massive RUN chains.
+        # #12170: BuildKit's `--security=insecure` is `--privileged` for one step; certificate and signature checks turned off.
         "safety_bypasses": re.compile(
-            r":latest\b|^[ \t]*USER[ \t]+(?:root|0)\b|chmod[ \t]+777|--privileged|--allow-unauthenticated|\b(?:curl|wget)[ \t]+[^|\n]{1,200}\|[ \t]*(?:bash|sh|zsh)\b",
+            r":latest\b|^[ \t]*USER[ \t]+(?:root|0)\b|chmod[ \t]+(?:-R[ \t]+)?0?777|--privileged|--security=insecure\b|(?-i:"
+            + sh.UNCHECKED
+            + r")",
             re.M | re.I,
         ),
         # 8. danger (High-Risk Execution)
@@ -131,9 +165,22 @@ DEFINITION: dict[str, Any] = {
         # word chars, so the old pattern could never match the single most catastrophic
         # command a Dockerfile could contain. Pulled out of the shared group, same as the
         # Rule 9 playbook's canonical fix.
-        # #2878 contract C4: root-only recursive delete, the same form in shell/makefile/yaml.
+        # Owner ruling 2026-12-29 (#12170), over #2878 C4: a recursive delete of any target, the same form in shell/makefile/yaml.
+        # #12170: C1's other named families, as shell.py: text handed to an interpreter (`sh -c`, `python3 -c`), `sudo`,
+        # `chown root`, `mkfs`, `dd`. A download piped to a shell stays safety_bypasses'.
         "high_risk_execution": re.compile(
-            r"\brm[ \t]+(?:-[rR][fF]|-[fF][rR])[ \t]+[\"']?/(?![A-Za-z])|\beval\b|\bexec\b", re.M | re.I
+            r"\beval\b|\bexec\b|(?-i:"
+            + sh.at_command(_LINE, r"|".join((sh.SUDO, sh.RUNS_TEXT, sh.PRIVILEGED, sh.EXIT)))
+            + r"|"
+            + _EXEC
+            + r"(?:(?:ba|da|z|k)?sh\"[ \t]*,[ \t]*\"-[a-z]{0,5}c|python[0-9.]{0,5}\"[ \t]*,[ \t]*\"-c)\")"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|"
+            + sh.TREE_DELETE
+            + r"|"
+            + sh.SETID
+            + r"|^[ \t]*(?:COPY|ADD)[ \t][^\n]{0,120}?--chmod=0?[2-7][0-7]{3}\b",
+            re.M | re.I,
         ),
         # 9. io (I/O & Network Boundaries)
         # Interaction with external networks, copying files from host, or executing package managers.
@@ -143,10 +190,13 @@ DEFINITION: dict[str, Any] = {
         # those exact phrases. Now requires a non-clean subcommand. The
         # corpus's probe_cleanup in c.dockerfile (`apt-get clean` + `yum
         # clean all`) contributed the entire +2 over the planted value.
+        # #12170: file commands and redirects as shell.py; `apk del` and `apt-get purge` join the cleanup subcommands #2675 left to `cleanup`.
         "io": re.compile(
-            r"^[ \t]*(?:COPY|ADD)[ \t]+"
-            r"|\b(?:wget|curl|git[ \t]+clone|tar[ \t]+-[cx]f|unzip|pip[ \t]+install|npm[ \t]+install)\b"
-            r"|\b(?:apt-get|apk|yum|dnf)[ \t]+(?!clean\b|cache[ \t]+clean\b)[a-z-]+",
+            r"^[ \t]*(?:COPY|ADD)[ \t]+|\b(?:wget|curl)\b"
+            r"|\b(?:apt-get|apt|apk|yum|dnf|microdnf)[ \t]+(?:-\S{1,40}[ \t]+){0,4}"
+            r"(?!(?:clean|cache|autoclean|autoremove|purge|remove|del|erase)\b)[a-z][a-z-]*|(?-i:"
+            + r"|".join((sh.FETCHES, sh.at_command(_LINE, sh.FILE_IO), sh.REDIRECT))
+            + r")",
             re.M | re.I,
         ),
         # 10. api (Public / Exported Surface)
@@ -180,9 +230,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # 14. test (Testing & Assertions)
         # Explicit test runner executions inside the build layer (often used in CI multi-stage pipelines).
+        # #12170: the other runners named as the command (`npx jest`, `vendor/bin/phpunit`), in the exec form too.
         "test": re.compile(
-            r"\b(?:npm[ \t]+test|yarn[ \t]+test|pytest|go[ \t]+test|cargo[ \t]+test|make[ \t]+test)\b",
-            re.M | re.I,
+            sh.TEST_SCRIPTS
+            + r"|"
+            + sh.at_command(_LINE, sh.TEST_RUNNERS)
+            + r"|"
+            + _EXEC
+            + r"(?:(?:npx|yarn|pnpm|bundle)\"[ \t]*,[ \t]*(?:\"exec\"[ \t]*,[ \t]*)?\")?(?:jest|vitest|mocha|rspec|phpunit|pytest|tox)\"",
+            re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -194,7 +250,11 @@ DEFINITION: dict[str, Any] = {
         # numeric-suffix form entirely (only the spaced-out `make -j 4` form worked).
         # Pulled these two out of the shared trailing-`\b` group; `nohup`/`parallel` keep
         # it since they legitimately end on whitespace/EOL in real usage.
-        "concurrency": re.compile(r"&[ \t]*$|\b(?:nohup|parallel)\b|make[ \t]+-j|xargs[ \t]+-P", re.M),
+        # #12170: `a & b` mid-line, and the flag after other options (`xargs -0 -P 4`, `make -C src -j4`).
+        "concurrency": re.compile(
+            r"|".join((sh.BACKGROUND, sh.PARALLEL, r"\b(?:nohup|parallel)\b", sh.at_command(_LINE, r"wait" + sh.END))),
+            re.M,
+        ),
         # 16. ui_framework (UI / View Components)
         # Containerizing GUI applications (X11, Wayland, GTK).
         # CRITICAL GUARDRAIL: real Debian/Ubuntu package names for these libraries are
@@ -294,12 +354,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # Shell echos used for ad-hoc debugging in the build output log.
-        "debug_prints": re.compile(r"\b(?:echo|printf)\b", re.I),
+        # #12170: at a command position; an `echo` piped on or written to a file is no print (#9338, contract); `printenv` dumps.
+        "debug_prints": re.compile(
+            sh.at_command(_LINE, sh.PRINTS, capture=False) + r"|" + _EXEC + r"(?:echo|printf|printenv)\"", re.M
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": None,
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Hard execution aborts forcing the build to fail dynamically.
-        "panics_and_aborts": re.compile(r"\b(?:exit[ \t]+[1-9]|kill[ \t]+-[0-9]+)\b", re.I),
+        "panics_and_aborts": re.compile(r"\bkill[ \t]+-[0-9]+\b", re.I),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Forcing the build thread to sleep (often a hack to wait for a daemon/network).
         "thread_sleeps": re.compile(r"\bsleep[ \t]+[0-9]+\b", re.I),
@@ -317,9 +380,18 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"@sha256:[a-f0-9]{64}\b|--read-only|:ro\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown)
         # Explicitly purging apt/apk caches to reduce final container bloat. .
+        # #12170: any forced `rm` below the root (#2843), as shell.py; `rmdir`, `unlink`, `find -delete`, removed packages.
         "cleanup": re.compile(
-            r"\b(?:apt-get[ \t]+clean|rm[ \t]+-rf[ \t]+/var/lib/apt/lists|apk[ \t]+(?:cache[ \t]+)?clean|yum[ \t]+clean[ \t]+all|npm[ \t]+cache[ \t]+clean)\b",
-            re.I,
+            r"|".join(
+                (
+                    sh.PACKAGE_CLEANUPS,
+                    sh.RM_FORCED,
+                    sh.DOCKER_TEARDOWNS,
+                    sh.at_command(_LINE, sh.REMOVES + r"|" + sh.TRAP_EXIT),
+                    _EXEC_TRAP + sh.TRAP_EXIT,
+                )
+            ),
+            re.M,
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Explicitly encapsulating logic in multi-stage builds (`AS builder`). Hides intermediate build layers.
@@ -329,7 +401,16 @@ DEFINITION: dict[str, Any] = {
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
         # Exposing ports for network consumption. .
-        "listeners": re.compile(r"^[ \t]*EXPOSE[ \t]+[0-9]+", re.M | re.I),
+        # #12170: an installed signal handler is a site (ruling 2026-12-26).
+        "listeners": re.compile(
+            r"^[ \t]*EXPOSE[ \t]+[0-9]+|(?-i:"
+            + sh.at_command(_LINE, sh.TRAP_LISTENER)
+            + r"|"
+            + _EXEC_TRAP
+            + sh.TRAP_LISTENER
+            + r")",
+            re.M | re.I,
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # Bypassing package manager tests/audits or using logical OR to ignore failures (`|| true`).
         "test_skip": re.compile(
@@ -362,7 +443,10 @@ DEFINITION: dict[str, Any] = {
             r"(?im)^(?:HEALTHCHECK[^\n]*(?:\\\r?\n[^\n]*){0,50}(?:--interval|--timeout)"
             r"|RUN\s+(?!\s)[^\n]*(?:\\\r?\n[^\n]*){0,50}sleep)\b"
         ),
-        "ipc_rpc_bridges": re.compile(r"(?im)^(?:EXPOSE|VOLUME|ENTRYPOINT|CMD|STOPSIGNAL)\b"),
+        # #12170: an RPC or socket client run by RUN or HEALTHCHECK (`CMD` / `ENTRYPOINT` lines already count).
+        "ipc_rpc_bridges": re.compile(
+            r"^(?i:EXPOSE|VOLUME|ENTRYPOINT|CMD|STOPSIGNAL)\b|" + sh.at_command(_LINE, sh.IPC_CLIENTS), re.M
+        ),
         # system_config_mutation (#3084): contract-level absence. every
         # instruction mutates the image being built -- the build's own artifact,
         # not shared infrastructure; a RUN's command text is shell's morphology.

@@ -63,7 +63,7 @@
    "name": "branch coverage"
   },
   {
-   "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); a fresh det_mutation/ entry, #4628: the case, corpus and survivors list unchanged and the det port's bytes not found moved; generator, harness and oracle drift is recorded, not staling, #5862)",
+   "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); read from the latest det_mutation/ entry (#4628), which slides like L0-L4: an entry gone stale (the case, corpus, survivors list or det port moved since it ran) keeps the level, shown stale, until the nightly re-measures it (owner, 2026-12-28); generator, harness and oracle drift is recorded, not staling, #5862)",
    "level": "L5",
    "name": "mutants accounted for"
   }
@@ -3967,10 +3967,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+   "sha": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
    "translator": {
     "files": 243,
-    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
+    "sha256": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
    }
   },
   "sweeps": {}
@@ -19211,8 +19211,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
-   "python tests/tools/evidence_report.py estate-crucible --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+   "python tests/tools/cics_census.py survey --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+   "python tests/tools/evidence_report.py estate-crucible --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases est-aixa-aixacic,est-aixa-aixaesd,est-aixa-aixaesu,est-aixa-aixaflk,est-aixa-aixafop,est-aixa-aixafsq,est-aixa-aixaks2,est-aixa-aixaks3,est-aixa-aixaksd,est-aixa-aixamod,est-aixa-aixarrd,est-aixa-aixarrs,est-aixa-aixauxf,est-aixa-aixauxr,est-aixa-aixavar,est-aixa-aixavkw,est-aixa-aixavrw,est-bdld-bdldckp,est-bdld-bdlddb2,est-bdld-bdldrpt,est-hkep-hkepadd,est-hkep-hkepfind,est-hkep-hkepupd,est-hkep-hkepwalk,est-mqsa-mqsaavl,est-mqsa-mqsabko,est-mqsa-mqsabrw,est-mqsa-mqsacb2,est-mqsa-mqsacb3,est-mqsa-mqsacbf,est-mqsa-mqsacbk,est-mqsa-mqsacnx,est-mqsa-mqsacop,est-mqsa-mqsadlq,est-mqsa-mqsadyn,est-mqsa-mqsaflr,est-mqsa-mqsagcm,est-mqsa-mqsaget,est-mqsa-mqsaglo,est-mqsa-mqsagrp,est-mqsa-mqsagst,est-mqsa-mqsainq,est-mqsa-mqsalck,est-mqsa-mqsamdl,est-mqsa-mqsamhb,est-mqsa-mqsamhg,est-mqsa-mqsamrk,est-mqsa-mqsap1g,est-mqsa-mqsapmh,est-mqsa-mqsaprp,est-mqsa-mqsaput,est-mqsa-mqsarep,est-mqsa-mqsarrs,est-mqsa-mqsaseg,est-mqsa-mqsaset,est-mqsa-mqsasgb,est-mqsa-mqsasrq,est-mqsa-mqsasta,est-mqsa-mqsasub,est-mqsa-mqsatmc,est-mqsa-mqsatrg,est-mqsa-mqsaucr  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -19233,13 +19233,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+   "sha": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
    "translator": {
     "files": 243,
-    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
+    "sha256": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
    }
   },
-  "translator_commit": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+  "translator_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -19282,6 +19282,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
+  "fingerprint": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
  }
 }

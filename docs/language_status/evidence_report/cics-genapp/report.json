@@ -155,7 +155,7 @@
    "name": "branch coverage"
   },
   {
-   "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); a fresh det_mutation/ entry, #4628: the case, corpus and survivors list unchanged and the det port's bytes not found moved; generator, harness and oracle drift is recorded, not staling, #5862)",
+   "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for (each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap entry left that no run still measures -- one whose mutant the current sample neither carries nor killed is deleted or re-triaged first (owner, 2026-12-21, #11662); read from the latest det_mutation/ entry (#4628), which slides like L0-L4: an entry gone stale (the case, corpus, survivors list or det port moved since it ran) keeps the level, shown stale, until the nightly re-measures it (owner, 2026-12-28); generator, harness and oracle drift is recorded, not staling, #5862)",
    "level": "L5",
    "name": "mutants accounted for"
   }
@@ -3858,10 +3858,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+   "sha": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
    "translator": {
     "files": 243,
-    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
+    "sha256": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
    }
   },
   "sweeps": {}
@@ -6343,7 +6343,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
        "oracle_matches_pin": true,
        "records_compared": 98,
        "records_equal": 98,
@@ -6552,7 +6552,7 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+      "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
       "oracle_matches_pin": true,
       "records_compared": 98,
       "records_equal": 98,
@@ -7769,7 +7769,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
        "oracle_matches_pin": true,
        "records_compared": 98,
        "records_equal": 98,
@@ -10772,7 +10772,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
        "oracle_matches_pin": true,
        "records_compared": 55,
        "records_equal": 55,
@@ -10937,7 +10937,7 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+      "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
       "oracle_matches_pin": true,
       "records_compared": 55,
       "records_equal": 55,
@@ -15323,7 +15323,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
        "oracle_matches_pin": true,
        "records_compared": 98,
        "records_equal": 98,
@@ -15605,7 +15605,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
        "oracle_matches_pin": true,
        "records_compared": 55,
        "records_equal": 55,
@@ -15979,7 +15979,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
        "oracle_matches_pin": true,
        "records_compared": 158,
        "records_equal": 158,
@@ -22021,7 +22021,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
        "oracle_matches_pin": true,
        "records_compared": 158,
        "records_equal": 158,
@@ -22207,7 +22207,7 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+      "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
       "oracle_matches_pin": true,
       "records_compared": 158,
       "records_equal": 158,
@@ -23545,7 +23545,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033",
+       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
        "oracle_matches_pin": true,
        "records_compared": 158,
        "records_equal": 158,
@@ -24863,8 +24863,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
-   "python tests/tools/evidence_report.py cics-genapp --baseline --sha 7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+   "python tests/tools/cics_census.py survey --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+   "python tests/tools/evidence_report.py cics-genapp --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases genapp-lgacdb01,genapp-lgacdb01-generated,genapp-lgacdb02,genapp-lgacdb02-generated,genapp-lgacus01,genapp-lgacus01-generated,genapp-lgacvs01,genapp-lgapdb01,genapp-lgapdb01-generated,genapp-lgapol01,genapp-lgapol01-generated,genapp-lgapvs01,genapp-lgastat1,genapp-lgdpdb01,genapp-lgdpdb01-generated,genapp-lgdpol01,genapp-lgdpol01-generated,genapp-lgdpvs01,genapp-lgicdb01,genapp-lgicdb01-generated,genapp-lgicus01,genapp-lgicus01-generated,genapp-lgicvs01,genapp-lgicvs01-linked,genapp-lgipdb01,genapp-lgipdb01-generated,genapp-lgipol01,genapp-lgipol01-generated,genapp-lgipvs01,genapp-lgipvs01-linked,genapp-lgsetup,genapp-lgstsq,genapp-lgtestc1,genapp-lgtestp1,genapp-lgtestp2,genapp-lgtestp3,genapp-lgtestp4,genapp-lgucdb01,genapp-lgucdb01-generated,genapp-lgucus01,genapp-lgucus01-generated,genapp-lgucvs01,genapp-lgupdb01,genapp-lgupdb01-generated,genapp-lgupol01,genapp-lgupol01-generated,genapp-lgupvs01,genapp-lgwebst5  # Db2 cases (35) need the Db2 container",
    "python tests/tools/evidence.py prove genapp-lgapdb01 genapp-lgapvs01 genapp-lgicdb01 genapp-lgstsq genapp-lgupdb01 genapp-lgupvs01",
@@ -24882,20 +24882,20 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:72d6c2cfd03172d83c712c1084348c4eec93199d7e008e2b181c5bf19ac17033"
+   "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
   "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+   "sha": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
    "translator": {
     "files": 243,
-    "sha256": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
+    "sha256": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
    }
   },
-  "translator_commit": "7db2fc8199d6551607dd0d8a9cd10e1ebab763c3",
+  "translator_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -24938,6 +24938,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "d0789e5a1dbffa683f63bb9449b3fb348fa30929ed9e77a18bf36c8205a6d98a"
+  "fingerprint": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
  }
 }

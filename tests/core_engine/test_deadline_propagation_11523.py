@@ -630,6 +630,7 @@ def test_end_to_end_scan_persists_and_rehydrates_deadline_propagation(tmp_path: 
     assert audit_files, "Expected audit JSON to be created by full scan"
     audit_data = json.loads(audit_files[0].read_text(encoding="utf-8"))
     dp_section = audit_data["2. Global Ecosystem Summary"]["Deadline Propagation"]
+    assert dp_section["Unsupported Languages"] == {}, "both languages of this repo are read"
     by_name = {ep["name"]: ep for ep in dp_section["Entry Points"]}
 
     assert by_name["HandleCarried"]["status"] == "carried"

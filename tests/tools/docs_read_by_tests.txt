@@ -248,6 +248,7 @@
 /unreadable.dat	tests/security_auditing
 /unrelated.h	tests/core_engine
 /untracked.py	tests/tools/test_graph_shapes.py
+/util.c	tests/core_engine
 /vmops.h	tests/core_engine
 /worker.go	tests/tools_recorders
 /worker.js	tests/tools_recorders

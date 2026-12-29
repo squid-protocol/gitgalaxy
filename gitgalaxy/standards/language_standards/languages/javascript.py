@@ -176,6 +176,13 @@ _JS_RISK = (
     r"|\bvm\.(?:runIn\w{1,20}|compileFunction)[ \t]*\(|\bnew[ \t]+vm\.(?:Script|SourceTextModule)\b"
     r"|\bWebAssembly\.(?:instantiate|compile)(?:Streaming)?[ \t]*\(|\bnew[ \t]+WebAssembly\.(?:Module|Instance)\b"
     r"|\.(?:flushall|flushAll|flushdb|flushDb|flushDB|dropDatabase)[ \t]*\("
+    # #12189: privilege change, a world-writable mode, the root directory, text run by a timer or `Function`, other runtimes
+    r"|\bprocess\.(?:set(?:e)?[ug]id|setgroups|initgroups)[ \t]*\(|\bprocess\.umask[ \t]*\([ \t]*0[ \t]*\)"
+    r"|(?<![\w$])[fl]?chmod(?:Sync)?[ \t]*\([^()\n]{0,120}?\b0o?[0-7]{0,3}[2367]\b"
+    r"|\b(?:rm|rmSync|rmdir|rmdirSync|rimraf|rimrafSync|emptyDir|emptyDirSync)[ \t]*\([ \t]*[\"'`]/[\"'`]"
+    r"|(?<![\w$.])(?:Function|set(?:Timeout|Interval))[ \t]*\([ \t]*[\"'`]"
+    r"|(?:[cC]hild|[pP]roc(?:ess)?)\d{0,3}\.kill[ \t]*\("
+    r"|\b(?:Deno\.(?:exit|kill|run|dlopen)|Bun\.spawn(?:Sync)?)[ \t]*\(|\bnew[ \t]+Deno\.Command\b"
 )
 
 # #12170: shared with typescript.
@@ -816,6 +823,8 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\bprocess\.(?:exit|abort)\b"
             + _NOT_DECL
+            # #12185: an assertion library's unconditional fail and Deno's process exit. A bare `fail(` stays uncounted.
+            + r"|(?<![.$])\b(?:(?:chai\.)?(?:assert(?:\.strict)?|expect)\.fail|Deno\.exit)[ \t]*\("
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9841: `delay` counts as a call (`await delay(100)`), not as a name. #9834: `sleep(ms) {` declares a method.

@@ -585,7 +585,15 @@ DEFINITION: dict[str, Any] = {
             r"\((?:int|integer|bool|boolean|float|double|string|array|object|unset)\)\s*|\bsettype\s*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(throw|die|exit|abort)\b"),
+        # #12185: a fatal user error (only with E_USER_ERROR; a quoted argument may hold a `;`) and PHPUnit's fail.
+        # `$this->fail($e)` is not counted: in a Laravel queued job it marks the job failed and goes on.
+        "panics_and_aborts": re.compile(
+            r"\b(?:throw|die|exit|abort)\b"
+            r"|(?<![\w$>:])(?:trigger_error|user_error)[ \t]*\("
+            r"(?:[^;'\"]|'[^'\n]{0,200}'|\"[^\"\n]{0,200}\"){0,200}?\bE_USER_ERROR\b"
+            r"|\bAssert::fail[ \t]*\("
+            r"|(?:\$this->|\bself::|\bstatic::)fail[ \t]*\([ \t\n]{0,40}['\"]"
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(sleep|usleep|time_nanosleep|time_sleep_until)\b"),
         # 43. bitwise_ops (Bitwise Operations)

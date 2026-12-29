@@ -60,6 +60,7 @@ from collections.abc import Callable, Iterable
 from typing import Any, NamedTuple
 
 from gitgalaxy.core import overload_types
+from gitgalaxy.core.c_module_text import C_MODULE_LANGS
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
@@ -5473,6 +5474,15 @@ def resolve_calls(
                             and quals.get(callee) == [""]
                         ):
                             recursive.append(callee)
+                        continue
+                    if (
+                        kind == "call"
+                        and lang in C_MODULE_LANGS
+                        and caller_name == "__global_context__"
+                        and func.get("is_synthetic_slice")
+                        and not (step == "none" and callee in c_macro_index and not used)
+                    ):
+                        # #11127: nothing runs at C file scope, so its only calls are macro invocations
                         continue
                     if (
                         step == "none"

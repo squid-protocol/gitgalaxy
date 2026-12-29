@@ -1522,6 +1522,20 @@ class BatchForge:
         file runtime (CobolFiles and what it needs), not the Spring Batch job classes or the controller."""
         return self.enabled and not self.applications and bool(self.unscheduled)
 
+    def _idcams_fixed_lengths(self) -> list[tuple[str, int]]:
+        """#12139: (data set, LRECL) of each data set an IDCAMS step's DD names whose DD statements in the estate state
+        one record length and only fixed formats. The length is the data set's (its DCB), not something its bytes
+        show. No stated format, a variable one or a disputed length gives no entry."""
+        found: dict[str, int] = {}
+        steps = (st for j in self.applications for st in j.steps if st.idcams_deck)
+        for dsn in {d["dsn"] for st in steps for d in st.dds if d.get("dsn")}:
+            rows = self.estate_dds.get(dsn, [])
+            formats = {str(r["recfm"]).upper()[:1] for r in rows if r.get("recfm")}
+            lengths = {int(r["lrecl"]) for r in rows if r.get("lrecl")}
+            if formats == {"F"} and len(lengths) == 1:
+                found[dsn] = lengths.pop()
+        return sorted(found.items())
+
     def sources(self) -> dict[tuple[str, ...], dict[str, str]]:
         # #10483: every ticket's rules name the program runtime (DISPLAY, abend, clock), so a project with programs and
         # no batch work (CICS-only, CALLed only) gets those three. No CobolFiles: det's has_batch stays False there.
@@ -1560,6 +1574,10 @@ class BatchForge:
                 ),
             )
             .replace("/*{card_datasets}*/", ", ".join(_jstr(d) for d in sorted(self.card_datasets)))
+            .replace(
+                "/*{fixed_lengths}*/",
+                ", ".join(f"java.util.Map.entry({_jstr(d)}, {n})" for d, n in self._idcams_fixed_lengths()),
+            )
             .replace("{pkg}", pkg)
             .replace("__BASE__", self.package)
             .replace("{zone}", self.target.culture.zone)
@@ -3763,11 +3781,15 @@ public class JclSteps {
     /** #10492: data sets IEBGENER fills from in-stream cards: fixed 80-byte records with no line ending. */
     private static final java.util.Set<String> CARD_DATASETS = java.util.Set.of(/*{card_datasets}*/);
 
+    /** #12139: data sets whose DD statements state one fixed LRECL, with it. */
+    private static final Map<String, Integer> FIXED_LENGTHS = Map.ofEntries(/*{fixed_lengths}*/);
+
     /**
      * An IDCAMS step the det model runs (#8886): the commands of `deck` against the catalog the job's earlier IDCAMS
      * steps left (kept per job execution) and this step's DDs, then the step's return code is MAXCC. A DD naming a
      * cluster of the catalog is a VSAM DD; any other DD with a dataset is a sequential file of lines, one record each,
-     * padded to the longest line (80 for an empty one). A sequential dataset the deck changed is written back. A
+     * padded to the longest line (80 for an empty one). A file of a data set with a stated fixed LRECL
+     * that holds no line ending is records of that length instead (#12139). A sequential dataset the deck changed is written back. A
      * command or operand the model does not cover fails the step by name (Idcams.Refused), never a silent success.
      */
     public Tasklet idcams(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
@@ -3845,17 +3867,26 @@ public class JclSteps {
         }
     }
 
-    private static List<String> fixedCards(String jcl, Path p) throws IOException {
+    private static List<String> fixedRecords(String jcl, Path p, int length) throws IOException {
         String all = Files.exists(p) ? Files.readString(p, StandardCharsets.ISO_8859_1) : "";
-        if (all.length() % 80 != 0) {
+        if (all.length() % length != 0) {
             throw new UnsupportedOperationException(jcl + " IDCAMS: " + p.getFileName() + " holds " + all.length()
-                    + " bytes, not whole 80-byte records (#10492)");
+                    + " bytes, not whole " + length + "-byte records (#10492, #12139)");
         }
         List<String> out = new ArrayList<>();
-        for (int i = 0; i < all.length(); i += 80) {
-            out.add(all.substring(i, i + 80));
+        for (int i = 0; i < all.length(); i += length) {
+            out.add(all.substring(i, i + length));
         }
         return out;
+    }
+
+    /** #12139: whether the file holds no line ending, so it is not in the line-per-record form. */
+    private static boolean unterminated(Path p) throws IOException {
+        if (!Files.isRegularFile(p)) {
+            return false;
+        }
+        String all = Files.readString(p, StandardCharsets.ISO_8859_1);
+        return all.indexOf('\\n') < 0 && all.indexOf('\\r') < 0;
     }
 
     /** `idcams`, the job's catalog first holding what `seed` (an IDCAMS deck, no return code kept) defines. */
@@ -3879,6 +3910,7 @@ public class JclSteps {
             }
             Map<String, Object> ddMap = new LinkedHashMap<>();
             Map<String, Path> files = new LinkedHashMap<>();
+            java.util.Set<String> fixed = new java.util.HashSet<>();  // DDs read as records with no line ending
             try {
                 for (Dd dd : dds) {
                     if ("DUMMY".equals(dd.kind()) || "SYSOUT".equals(dd.kind())) {  // no dataset: the model is told
@@ -3894,9 +3926,15 @@ public class JclSteps {
                         ddMap.put(dd.name(), new Idcams.Vsam(dd.dsn()));
                         continue;
                     }
-                    List<String> lines = CARD_DATASETS.contains(dd.dsn()) ? fixedCards(jcl, p)
+                    boolean card = CARD_DATASETS.contains(dd.dsn());
+                    Integer stated = card ? Integer.valueOf(80) : FIXED_LENGTHS.get(dd.dsn());
+                    boolean flat = card || stated != null && unterminated(p);
+                    List<String> lines = flat ? fixedRecords(jcl, p, stated)
                             : Files.exists(p) ? Files.readAllLines(p, StandardCharsets.ISO_8859_1) : List.of();
-                    int lrecl = lines.stream().mapToInt(String::length).max().orElse(80);
+                    if (flat) {
+                        fixed.add(dd.name());
+                    }
+                    int lrecl = lines.stream().mapToInt(String::length).max().orElse(stated != null ? stated : 80);
                     Idcams.Sequential seq = new Idcams.Sequential(Math.max(lrecl, 1), dd.status() == null ? "OLD" : dd.status());
                     for (String ln : lines) {
                         byte[] raw = ln.getBytes(StandardCharsets.ISO_8859_1);
@@ -3925,10 +3963,10 @@ public class JclSteps {
                         out.add(new String(rec, StandardCharsets.ISO_8859_1));
                     }
                     Files.createDirectories(f.getValue().getParent() == null ? Path.of(".") : f.getValue().getParent());
-                    if (dds.stream().anyMatch(d -> d.name().equals(f.getKey()) && CARD_DATASETS.contains(d.dsn()))) {
-                        if (out.stream().anyMatch(rec -> rec.length() != 80)) {
+                    if (fixed.contains(f.getKey())) {
+                        if (out.stream().anyMatch(rec -> rec.length() != before.lrecl)) {
                             throw new UnsupportedOperationException(jcl + " IDCAMS: " + f.getKey()
-                                    + " is a data set of 80-byte records (#10492)");
+                                    + " is a data set of " + before.lrecl + "-byte records (#10492, #12139)");
                         }
                         Files.writeString(f.getValue(), String.join("", out), StandardCharsets.ISO_8859_1);
                     } else {

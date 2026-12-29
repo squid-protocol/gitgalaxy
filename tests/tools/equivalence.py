@@ -491,6 +491,15 @@ def second_case(case: dict[str, Any]) -> dict[str, Any]:
     return {**{k: v for k, v in case.items() if k != "second_run"}, "datasets": datasets}
 
 
+def _cobol_trace_env(work: Path, fault: dict[str, Any] | None) -> str:
+    """The shell prefix that traces the COBOL run. #11193: a fault entry may state `"cobol_trace": false` (a run too
+    long to trace): it then leaves no trace, so it counts no coverage."""
+    if fault is not None and fault.get("cobol_trace") is False:
+        (work / cov.TRACE_NAME).unlink(missing_ok=True)
+        return ""
+    return cov.trace_env("/work/" + cov.TRACE_NAME)
+
+
 def run_cobol(
     case: dict[str, Any],
     corpus: Path,
@@ -670,7 +679,8 @@ def run_cobol(
         if fault is not None and fault.get("sql_plan"):
             (work / "sqlfaults.cfg").write_text("".join(x + "\n" for x in fault["sql_plan"]), encoding="ascii")
             sqlenv += "GGSQL_FAULTS=/work/sqlfaults.cfg "
-    script.append(f"set +e; {cov.trace_env('/work/' + cov.TRACE_NAME)}GG_ABEND=/work/ABEND COB_VARSEQ_FORMAT=0 {inject}{tz}{clock}{env} "
+    trace = _cobol_trace_env(work, fault)
+    script.append(f"set +e; {trace}GG_ABEND=/work/ABEND COB_VARSEQ_FORMAT=0 {inject}{tz}{clock}{env} "
                   f"{sqlenv}./program {'< /work/SYSIN.in ' if sysin is not None else ''}> /work/stdout.txt 2>&1; echo $? > /work/RETURN-CODE; set -e")  # fmt: skip
     # after an abend (or an OPEN a fault refused) an output may not exist: unloaded if it does
     for dd, spec in case["datasets"].items():
@@ -699,8 +709,7 @@ def run_cobol(
             f = saved / f"DB2_{t}"
             outs[f"DB2 {t}"] = f.read_bytes() if f.is_file() else b""
     for name in (ims or {}).get("compare", []):  # #4893: each database as the step left it (ggdli.c GGDLIEND)
-        f = work / "dliout" / f"{name}.out"
-        outs[f"IMS {name}"] = f.read_bytes() if f.is_file() else b""
+        outs[f"IMS {name}"] = equivalence_ims.read_output(work / "dliout" / f"{name}.out")
     if mq:  # #11412 (W11): the queues the step left (ggmq.c's exit dump), as BatchMq writes them
         f = work / "mq" / "mq.out"
         outs["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""

@@ -40,6 +40,12 @@ One <CASE>.json per case in each of:
     program moved is carried (#5862): a mutant keeps its id while its line does, so `refresh` runs the new ones and
     keeps the other verdicts. A move too large to carry marks the entry stale (`port`) until `run`.
 
+  tests/equivalence/det_mutation_outside/ -- kills only data too large for case.json can show (#11193), committed.
+    Written only by `outside CASE MUTANT --test PATH --work DIR`, which runs a test registered in `OUTSIDE_PROOFS`
+    (opt-in: the test needs what it says it needs) and records the kill only when every one of its tests passed, none
+    skipped. It counts while the test, the case, the corpus and the port's bytes are the recorded ones; after that the
+    note on the mutant holds the case down again. Keep that note.
+
   tests/equivalence/det_mutation_auto/ -- the verdicts the nightly settled from the port's text
     (`survivor_attack.py facts-all --auto-state --machine`); published and fetched like the runs.
 
@@ -70,6 +76,7 @@ The cobolrt runtime is never mutated (tests/cobol_mainframe/test_cobolrt.py chec
 from __future__ import annotations
 
 import argparse
+import ast
 import collections
 import concurrent.futures
 import datetime
@@ -84,6 +91,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+from xml.etree import ElementTree
 
 
 TOOLS = Path(__file__).resolve().parent
@@ -98,12 +106,23 @@ def _default_jobs() -> int:
 
 
 CASES = REPO / "tests" / "equivalence"
-LEDGER_DIRS = {"det_mutation", "det_mutation_survivors", "det_mutation_auto"}  # under CASES but not cases
+LEDGER_DIRS = {"det_mutation", "det_mutation_survivors", "det_mutation_auto", "det_mutation_outside"}  # not cases
 LEDGER = CASES / "det_mutation"  # one <CASE>.json per case (like det_sweep_coverage/, #4789: PRs do not collide)
 SURVIVORS = CASES / "det_mutation_survivors"  # one <CASE>.json per case: the notes people write, on main
 # verdicts the nightly settled from the port's text: like LEDGER, git-ignored on main and published to `generated`
 AUTO = CASES / "det_mutation_auto"
 FORMAT = "det-mutation/1"
+# #11193: kills proven outside the case run (data too large for case.json), one <CASE>.json per case, committed, written
+# only by `outside` from a real run of a registered test. Read over the run at report time (`apply_outside`)
+OUTSIDE = CASES / "det_mutation_outside"
+OUTSIDE_FORMAT = "det-mutation-outside/1"
+# the only tests whose pass is a kill: test path -> (case, the env var that opts in, the tests a real run passes). The
+# test names its mutant in module constants DEFAULT (the port's text) and MUTANT (what it puts there)
+OUTSIDE_PROOFS = {
+    "tests/cobol_mainframe/test_cbpaup0c_50m_11193.py": ("carddemo-cbpaup0c", "GITGALAXY_DLI_50M", 2),
+}
+OUTSIDE_FIELDS = ("id", "op", "line", "before", "after", "test", "test_sha", "port", "runtime", "inputs", "passed",
+                  "seconds", "commit", "date")  # fmt: skip
 RECEIPTS = CASES / "det_mutation_receipts.json"  # #8033: published to the `generated` branch; git-ignored on main
 RECEIPTS_FORMAT = "det-mutation-receipts/1"
 
@@ -753,7 +772,8 @@ def entry_from_run(case: str, run: dict[str, Any], port: Path, out_of_scope: int
 def refuted(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str, Any]]] | None = None) -> list[str]:
     """The stated `equivalent` / `unreachable` mutants of `case` the entry's run killed: wrong claims. (A killed
     `case-gap` / `harness-gap` entry is the gap closed: its entry is simply removed.)"""
-    killed = set(entry.get("killed", []))
+    entry = apply_outside(case, entry)
+    killed = {*entry.get("killed", []), *entry.get("outside_killed", [])}
     return sorted(i for i, e in stated(case, survivors).items() if i in killed and e.get("verdict") in ACCOUNTED)
 
 
@@ -770,8 +790,9 @@ def orphaned(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[st
 
     A gap entry whose mutant the entry *killed* is not orphaned: the kill is the evidence that the gap closed. Its
     entry is stale bookkeeping to delete (see `refuted`'s note), and `tests/tools/l5_gap_report.py` lists those."""
+    entry = apply_outside(case, entry)
     live = {s["id"] for s in entry.get("survived", [])}
-    killed = set(entry.get("killed", []))
+    killed = {*entry.get("killed", []), *entry.get("outside_killed", [])}
     return sorted(
         i for i, e in stated(case, survivors).items() if e.get("verdict") in GAPS and i not in live and i not in killed
     )
@@ -783,6 +804,7 @@ def account(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
     `unreachable` entry with its id and the same Java line before / after (a `harness-gap` / `case-gap` entry is
     triaged, not accounted for)."""
     st = stated(case, survivors)
+    entry = apply_outside(case, entry)
     ok, open_ = [], []
     for s in entry.get("survived", []):
         e = st.get(s["id"])
@@ -793,6 +815,9 @@ def account(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
 
 def summary(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str, Any]]] | None = None
             ) -> dict[str, Any]:  # fmt: skip
+    entry = apply_outside(case, entry)
+    by_test = {r.get("id"): r.get("test") for r in outside_records(case)}
+    out_kills = [f"{i} ({by_test.get(i)})" for i in entry.get("outside_killed", [])]
     c = entry["counts"]
     caught = c.get("killed", 0) + c.get("timeout", 0)
     survived = c.get("survived", 0)
@@ -809,6 +834,7 @@ def summary(case: str, entry: dict[str, Any], survivors: dict[str, list[dict[str
             "chosen": entry.get("chosen"), "mutants": entry.get("mutants"), "seed": entry.get("seed"),
             "refuted": refuted(case, entry, survivors), "orphaned_gaps": orph,
             **({"undefined_by_ibm": und} if und else {}), **({"lost_kills": lost} if lost else {}),
+            **({"outside_kills": out_kills} if out_kills else {}),
             "l5": bool(judged) and not open_ and not c.get("pending") and not c.get("error") and not orph
             and not lost}  # fmt: skip
 
@@ -858,6 +884,8 @@ def describe(s: dict[str, Any] | None) -> str:
     if s.get("undefined_by_ibm"):
         acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22; not killed, "
                 f"not equivalent): {'; '.join(s['undefined_by_ibm'])}")  # fmt: skip
+    if s.get("outside_kills"):
+        acc += f"; killed by a proof outside the case run: {'; '.join(s['outside_kills'])}"
     line = (f"raw {score} ({s['killed']}/{s['killed'] + s['survived']} caught; {s['chosen']} of {s['mutants']} "
             f"mutants, seed {s['seed']}); {acc}")  # fmt: skip
     if s.get("current") is False:
@@ -865,6 +893,178 @@ def describe(s: dict[str, Any] | None) -> str:
     elif s.get("drifted"):
         line += f" (recorded {', '.join(s['drifted'])} differ from the tree; the port's bytes are checked by refresh)"
     return line
+
+
+# ---- kills proven outside the case run (#11193) -----------------------------------------------------------------------
+def outside_records(case: str) -> list[dict[str, Any]]:
+    """The case's recorded outside kills; none when the file is missing or unreadable."""
+    try:
+        body = json.loads((OUTSIDE / f"{case}.json").read_text(encoding="utf-8"))
+        if body.get("format") != OUTSIDE_FORMAT or body.get("case") != case:
+            return []
+        return [r for r in body.get("kills", []) if isinstance(r, dict)]
+    except (OSError, ValueError, AttributeError, TypeError):
+        return []
+
+
+def is_the_edit(test: Path, before: str, after: str) -> bool:
+    """The test's mutant is this one: replacing its DEFAULT by its MUTANT turns the line `before` into `after`."""
+    const = {}
+    for node in ast.parse(test.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
+            const.update({t.id: node.value.value for t in node.targets if isinstance(t, ast.Name)})
+    old, new = const.get("DEFAULT"), const.get("MUTANT")
+    if not isinstance(old, str) or not isinstance(new, str) or not old or old == new:
+        return False
+    return before.count(old) == 1 and before.replace(old, new) == after
+
+
+def outside_stale(case: str, record: dict[str, Any], entry: dict[str, Any], now: dict[str, Any]) -> list[str]:
+    """Why the record does not count for the run `entry` against the tree `now` (empty: it counts). It is held to what a
+    kill of the run is (the case, the corpus, the port's bytes) and to the test that showed it."""
+    missing = [f for f in OUTSIDE_FIELDS if record.get(f) in (None, "", [])]
+    if missing:
+        return [f"lacks {', '.join(missing)}"]
+    proof = OUTSIDE_PROOFS.get(record["test"])
+    if proof is None or proof[0] != case:
+        return ["test not registered for the case"]
+    test = REPO / record["test"]
+    if not test.is_file() or _digest(test) != record["test_sha"]:
+        return ["test"]
+    if any(n not in record["inputs"] for n in BLOCKING):
+        return [f"lacks the {' / '.join(BLOCKING)} fingerprints"]
+    out = _moved(record, now, BLOCKING)
+    if entry.get("port_moved") or entry.get("inputs", {}).get("port") != record["port"]:
+        out.append("port")
+    if record["id"] not in str(entry.get("every") or "").split():
+        out.append("no such mutant in the run's port")
+    if not is_the_edit(test, record["before"], record["after"]):
+        out.append("not the test's mutant")
+    return out
+
+
+def apply_outside(case: str, entry: dict[str, Any]) -> dict[str, Any]:
+    """`entry` with the case's current outside kills read as kills (a copy; the run itself is never rewritten): a live
+    survivor moves to `killed`, and `outside_killed` names them all, sampled or not. Anything that cannot be checked
+    counts nothing."""
+    records = outside_records(case)
+    if not records:
+        return entry
+    try:
+        now = fingerprints(case)
+    except (RuntimeError, KeyError, OSError):
+        return entry
+    out = json.loads(json.dumps(entry))  # (a copy)
+    covered = set()
+    for r in records:
+        try:
+            if outside_stale(case, r, entry, now):
+                continue
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, SyntaxError):
+            continue
+        live = [s for s in out.get("survived", []) if s["id"] == r["id"]]
+        if r["id"] in out.get("stillborn", []) or any(
+            (s["before"], s["after"]) != (r["before"], r["after"]) for s in live
+        ):
+            continue
+        covered.add(r["id"])
+        if live:
+            out["survived"] = [s for s in out["survived"] if s["id"] != r["id"]]
+            out["killed"] = sorted({*out.get("killed", []), r["id"]})
+            out["counts"]["survived"] -= 1
+            out["counts"]["killed"] = out["counts"].get("killed", 0) + 1
+    if covered:
+        out["outside_killed"] = sorted(covered)
+    return out
+
+
+def problems_in_outside() -> list[str]:
+    """What is wrong with the committed records' form (a stale one is not wrong: it just does not count)."""
+    out = []
+    for f in sorted(OUTSIDE.glob("*.json")):
+        case = f.stem
+        records = outside_records(case)
+        if not records or not (CASES / case / "case.json").is_file():
+            out.append(f"det mutation outside: {f.name}: not a {OUTSIDE_FORMAT} file of an existing case with kills")
+        for r in records:
+            missing = [k for k in OUTSIDE_FIELDS if r.get(k) in (None, "", [])]
+            if missing:
+                out.append(f"det mutation outside: {case}: {r.get('id')} lacks {', '.join(missing)}")
+            elif OUTSIDE_PROOFS.get(r["test"], ("",))[0] != case:
+                out.append(
+                    f"det mutation outside: {case}: {r['id']}: {r['test']} is not a registered proof of the case"
+                )
+    return out
+
+
+def passed_tests(report: Path, expected: int) -> list[str] | None:
+    """The names of the tests in a junit report when exactly `expected` ran and every one passed, else None (a skip is
+    not a pass)."""
+    try:
+        cases = list(ElementTree.parse(report).getroot().iter("testcase"))  # noqa: S314 -- pytest wrote it, just now
+    except (OSError, ElementTree.ParseError):
+        return None
+    if len(cases) != expected or any(c.find(t) is not None for c in cases for t in ("failure", "error", "skipped")):
+        return None
+    return sorted(c.get("name", "") for c in cases)
+
+
+def outside(case: str, mutant: str, test: str, work: Path) -> int:
+    """Run the registered proof `test` and record that it kills `mutant`; 1, and nothing recorded, unless every check
+    holds."""
+    import evidence as ev
+    import mutation as mu
+
+    def refuse(why: str) -> int:
+        print(f"{case}: {mutant}: not recorded: {why}")
+        return 1
+
+    proof = OUTSIDE_PROOFS.get(test)
+    path = REPO / test
+    if proof is None or proof[0] != case or not path.is_file():
+        return refuse(f"{test} is not a registered proof of this case in the tree")
+    _, variable, expected = proof
+    sha, before = _digest(path), fingerprints(case)
+    port = _run_translate([case], work, 1) / case / "port"
+    if not port.is_dir():
+        return refuse("no det port (the translation failed)")
+    every = scope_filter(case_kind(case), port, case)(mu.all_mutants(port, set(mu.OPERATORS), FILES))
+    found = next((m for m in every if m.id == mutant), None)
+    if found is None:
+        return refuse("no such mutant in today's port")
+    if not is_the_edit(path, found.before, found.after):
+        return refuse(f"the test does not make this edit: {found.before!r} -> {found.after!r}")
+    report = work / "outside.xml"
+    report.unlink(missing_ok=True)
+    env = {**os.environ, variable: "1", "PYTHONPATH": str(REPO)}
+    argv = [sys.executable, "-m", "pytest", "-s", "-q", "-p", "no:cacheprovider", test, f"--junitxml={report}"]
+    start = time.monotonic()
+    rc = subprocess.run(argv, cwd=REPO, env=env, check=False).returncode  # noqa: S603
+    passed = passed_tests(report, expected)
+    if rc or passed is None:
+        return refuse(f"the run did not pass all {expected} tests (exit {rc}; a skipped test is not a pass)")
+    now = fingerprints(case)
+    if _digest(path) != sha or any(now[n]["sha256"] != before[n]["sha256"] for n in BLOCKING):
+        return refuse("the test or the case changed during the run")
+    record = {
+        **{k: getattr(found, k) for k in ("id", "op", "line", "before", "after")},
+        "test": test,
+        "test_sha": sha,
+        "port": port_sha(port),
+        "runtime": runtime_sha(port),
+        "inputs": {n: v["sha256"] for n, v in now.items()},
+        "components": {n: v["components"] for n, v in now.items() if "components" in v},
+        "passed": passed,
+        "seconds": int(time.monotonic() - start),
+        "commit": ev.harness_commit(),
+        "date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+    }
+    kills = sorted([r for r in outside_records(case) if r.get("id") != mutant] + [record], key=lambda r: r["id"])
+    OUTSIDE.mkdir(parents=True, exist_ok=True)
+    body = {"format": OUTSIDE_FORMAT, "issue": "#11193", "case": case, "kills": kills}
+    (OUTSIDE / f"{case}.json").write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8")
+    print(f"{case}: {mutant}: killed by {test}, recorded")
+    return 0
 
 
 # ---- the checks ------------------------------------------------------------------------------------------------------
@@ -912,7 +1112,10 @@ def check(ledger: dict[str, dict[str, Any]] | None = None, survivors: dict[str, 
         files = sorted(SURVIVORS.glob("*.json"))
         problems += [f"det mutation: {f.relative_to(REPO)} is not a committed file (git-ignored?)" for f in files
                      if not _tracked(f)]  # fmt: skip
-    problems += problems_in_survivors(survivors)
+    problems += problems_in_survivors(survivors) + problems_in_outside()
+    if tracked:
+        problems += [f"det mutation: {f.relative_to(REPO)} is not a committed file (git-ignored?)"
+                     for f in sorted(OUTSIDE.glob("*.json")) if not _tracked(f)]  # fmt: skip
     for case in sorted(ledger):
         if not (CASES / case / "case.json").is_file():
             warnings.append(f"det mutation: {case}: measured, but no such case any more")
@@ -925,7 +1128,10 @@ def check(ledger: dict[str, dict[str, Any]] | None = None, survivors: dict[str, 
             warnings.append(f"det mutation survivors: {case}: {i} is stated {stated(case, survivors)[i]['verdict']}, "
                             f"but the run killed it: the claim is wrong -- remove the note")  # fmt: skip
         judged = {s["id"]: s for s in entry.get("survived", [])}
+        covered = set(apply_outside(case, entry).get("outside_killed", []))
         for e in entries:
+            if e["id"] in covered:  # (keep the note: it is what holds the case down if the record goes stale)
+                continue
             s = judged.get(e["id"])
             if s is None and e["id"] in entry.get("killed", []) and e.get("verdict") not in ACCOUNTED:
                 warnings.append(f"det mutation survivors: {case}: {e['id']} ({e['verdict']}) is killed now: drop it")
@@ -933,6 +1139,11 @@ def check(ledger: dict[str, dict[str, Any]] | None = None, survivors: dict[str, 
                 warnings.append(f"det mutation survivors: {case}: {e['id']} not judged by the ledger's run")
             elif s is not None and (s["before"], s["after"]) != (e.get("before"), e.get("after")):
                 warnings.append(f"det mutation survivors: {case}: {e['id']}: the stated line differs from the run's")
+    for case in sorted(f.stem for f in OUTSIDE.glob("*.json")):
+        if case in ledger:
+            covered = set(apply_outside(case, ledger[case]).get("outside_killed", []))
+            warnings += [f"det mutation outside: {case}: {r.get('id')} does not count now: re-run `outside`"
+                         for r in outside_records(case) if r.get("id") not in covered]  # fmt: skip
     return problems, warnings
 
 
@@ -2092,6 +2303,11 @@ def main(argv: list[str] | None = None) -> int:
     rj.add_argument("--drop-refuted", action="store_true", help="remove the stated claims the run proved wrong")
     mr = sub.add_parser("receipts")
     mr.add_argument("files", nargs="*", type=Path, help="receipts files to merge (one per shard)")
+    ou = sub.add_parser("outside")
+    ou.add_argument("case")
+    ou.add_argument("mutant")
+    ou.add_argument("--test", required=True, choices=sorted(OUTSIDE_PROOFS))
+    ou.add_argument("--work", type=Path, required=True)
     sb = sub.add_parser("sibling")
     sb.add_argument("case")
     sb.add_argument("sibling")

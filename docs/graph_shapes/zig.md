@@ -6,24 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 81 | 915,319 | supported 57.6%, partly supported 41.5%, untested 0.9% |
+| calls | 81 | 915,319 | supported 99.1%, untested 0.9% |
 | imports | 27 | 98,157 | supported 39.0%, untested 61.0% |
 
 ![zig](zig.svg)
 
 ## Next in the priority order
 
-- calls: #10710: CALL-ZIG-047 (`call:selector+in-function`) (3.0% of its calls, score 0.009)
-- calls: #10711: CALL-ZIG-031 (`call:selector+in-function+multiline`) (2.9% of its calls, score 0.009)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:chained+in-test`, `call:other+in-function`, `call:self+in-function+multiline` and 2 more) (5.6% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:chained+in-test`, `call:other+in-function`, `call:self+in-function+multiline` and 2 more) (5.6% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import+member+sdk`, `import:import+in-test+member+sdk`, `import:import+in-function+member+sdk` and 2 more) (20.7% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:selector+in-function` | 355,339 | 26 | Partly supported | CALL-ZIG-002, CALL-ZIG-006, CALL-ZIG-007, CALL-ZIG-022, CALL-ZIG-047, CALL-ZIG-048, CALL-ZIG-049, CALL-ZIG-051 |
-| `call:selector+in-function+multiline` | 24,506 | 25 | Partly supported | CALL-ZIG-029, CALL-ZIG-030, CALL-ZIG-031 |
 
 ## Most-written untested shapes (most repositories first)
 

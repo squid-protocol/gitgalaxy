@@ -146,10 +146,8 @@
 <rect x="557.0" y="352.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 181,725 of 181,725 uses (100%), 3 shapes</title></rect>
 <text class="seg" x="561.0" y="362.0">100%</text>
 <text class="small" x="20" y="384">zig</text>
-<rect x="130.0" y="372.0" width="230.1" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 527,096 of 915,319 uses (57.6%), 25 shapes</title></rect>
-<text class="seg" x="134.0" y="382.0">57.6%</text>
-<rect x="362.1" y="372.0" width="165.2" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 379,845 of 915,319 uses (41.5%), 2 shapes</title></rect>
-<text class="seg" x="366.1" y="382.0">41.5%</text>
+<rect x="130.0" y="372.0" width="397.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 906,941 of 915,319 uses (99.1%), 27 shapes</title></rect>
+<text class="seg" x="134.0" y="382.0">99.1%</text>
 <rect x="529.3" y="372.0" width="1.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 8,378 of 915,319 uses (0.9%), 54 shapes</title></rect>
 <rect x="557.0" y="372.0" width="155.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 38,308 of 98,157 uses (39.0%), 9 shapes</title></rect>
 <text class="seg" x="561.0" y="382.0">39.0%</text>

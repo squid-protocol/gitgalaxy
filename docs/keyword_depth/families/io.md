@@ -20,7 +20,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 | 2026-12-27 | first | gemini-4-neon-high | 74/115 (64%) | - | 12316 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 31/50 (62%) | - | 12415 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 7/10 (70%) | - | 12415 |
-| 2026-12-29 | hidden | gemini-4-neon-high | 54/60 (90%) | 36/60 (60%) | - |
+| 2026-12-29 | hidden | gemini-4-neon-high | 54/60 (90%) | 36/60 (60%) | 12473 |
 
 ## Cells
 

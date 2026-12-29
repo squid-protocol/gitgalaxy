@@ -259,4 +259,5 @@ Each ruling reads its row's sentence on a case the sentence leaves to judgment; 
 | `_typed_receivers` | {rule: {regex_group: (type, ...)}} -- with the `typed_receiver` scope filter, a match counts only when the file declares the receiver the named group captured as one of the types (or a subclass in the file) (#9941, Java; #10894) |
 | `_unit_header_hits` | {rule: regex} -- the pattern of a unit's OWN header that the rule also matches (javascript `name = function () {}` / `name: function () {}` for closures, #9835); when a unit's text opens with it, detector.py drops that one hit from the unit's own hit_vector count only (the file-level count and an enclosing unit's count keep it) |
 | `_visibility_export` | per-function export-statement form, for the api orphan census (#2727/#2729) |
+| `_visibility_export_all` | a match means the file exports every function, so each is is_public (erlang -compile(export_all), #11125) |
 | `_visibility_export_list` | capture group(s) = a region holding MANY exported names, same census (#2823) |

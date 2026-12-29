@@ -370,8 +370,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # 40. explicit_casts (Explicit Type Casting): "Trust Me" Tax. Explicit casting and conversions.
         "explicit_casts": re.compile(
-            r"\b(?:CAST|CONV|EXACT)\s*[a-zA-Z0-9_~-]*\s*#?\s*\(|ASSIGNING\s+<[^>]+>\s+CASTING",
-            re.I,
+            r"\b(?:CAST|CONV|EXACT)\s*[a-zA-Z0-9_~-]*\s*#?\s*\(|ASSIGNING\s+<[^>]+>\s+CASTING"
+            r"|^[ \t]*[a-z_<][\w>~=/-]{0,120}[ \t]*\?=[ \t]",  # #12170: the down-cast operator, CAST's older spelling
+            re.I | re.M,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution or error messages.
         "panics_and_aborts": re.compile(

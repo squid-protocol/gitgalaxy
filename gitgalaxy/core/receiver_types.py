@@ -2604,3 +2604,157 @@ def scala_receiver_types(text: str, receivers: set[str], index: ScalaIndex, star
                     out[r] = c.fields[r]
                     break
     return out
+
+
+# ------------------------------------------------------------------------------
+# #11127: Dart. A parameter, local, field or getter written `Repo x`, or a `final x = Repo(..);` construction.
+# The text is comment-stripped and literal-shielded, so offsets match the file's.
+_DART_GENERIC = r"(?:<[^;{}()=]{0,200}>)?"
+_DART_DECLARED = re.compile(
+    r"(?<![\w$.])(?P<t>(?:" + NAME + r"\.){0,2}" + NAME + r")" + _DART_GENERIC + r"\??[ \t\r\n]{1,40}"
+    r"(?:get[ \t]{1,20})?(?P<n>" + NAME + r")(?=[ \t\r\n]{0,40}(?:[;=,)\]}:{]|in\b|when\b))"
+)
+_DART_BOUND = re.compile(
+    r"\b(?:var|final|const)[ \t\r\n]{1,40}(?P<n>" + NAME + r")(?=[ \t\r\n]{0,40}(?P<next>[=;,)]|in\b))"
+)
+_DART_CONSTRUCTED = re.compile(
+    r"[ \t\r\n]{0,40}=[ \t\r\n]{0,40}(?:(?:new|const)[ \t\r\n]{1,40})?(?P<t>" + NAME + r")" + _DART_GENERIC + r"\("
+)
+_DART_CLOSURE = re.compile(r"\((?P<in>[^()]{0,300})\)[ \t\r\n]{0,40}(?:(?:async|sync)\*?[ \t\r\n]{0,40})?(?:=>|\{)")
+_DART_STATEMENT_HEAD = re.compile(r"(?<![\w$])(?:if|while|switch|for)[ \t\r\n]{0,8}\Z")
+_DART_CLASS = re.compile(
+    r"(?<![\w$.])(?:mixin[ \t\r\n]{1,40}class|class|mixin|enum|extension[ \t\r\n]{1,40}type(?:[ \t]{1,8}const)?)"
+    r"[ \t\r\n]{1,40}(?P<n>" + NAME + r")(?P<head>[^;{=]{0,400})\{"
+)
+_DART_EXTENSION = re.compile(r"(?<![\w$.])extension(?![ \t\r\n]{1,40}type\b)\b[^;{=]{0,300}\{")
+_DART_TYPEDEF = re.compile(r"(?<![\w$.])typedef[ \t\r\n]{1,40}(?P<n>" + NAME + r")(?=[ \t\r\n<=])")
+_DART_TYPE_PARAMS = re.compile(r"(?:<|,)[ \t\r\n]{0,40}(?P<n>" + NAME + r")")
+# The core types no repo declares: a value of one is a library object
+_DART_CORE_TYPES = frozenset({"int", "double", "num", "bool"})
+
+
+class DartClass(NamedTuple):
+    name: str
+    start: int
+    end: int
+    fields: dict[str, str]  # member -> its class, "" when the text does not say
+    hidden: frozenset[str]  # type parameters
+
+
+class DartIndex(NamedTuple):
+    classes: list[DartClass]
+    extensions: list[tuple[int, int]]  # `extension .. on T {}` bodies
+    aliases: frozenset[str]  # typedef names
+
+
+def _dart_type(written: str, hidden: frozenset[str]) -> str | None:
+    """The class a written type names; "" when it names none the walk can use; None when it is no type at all."""
+    if "." in written:
+        return ""  # an import prefix: which library's class is not read
+    if written in _DART_CORE_TYPES:
+        return written
+    bare = written.lstrip("_")
+    if not bare[:1].isupper():
+        return None  # `return x;`, `else y = 1;`
+    if len(bare) == 1 or written in hidden or written in ("Object", "Function", "FutureOr"):
+        return ""
+    return written
+
+
+def _dart_constructed(text: str, pos: int, hidden: frozenset[str]) -> str:
+    """The class of `= Repo(..);` after the name ending at `pos`, else ""."""
+    m = _DART_CONSTRUCTED.match(text, pos)
+    if not m:
+        return ""
+    end = _close(text, m.end() - 1)
+    if end < 0 or not text[end : end + 40].lstrip().startswith((";", "..")):
+        return ""  # `Repo().users`: the value is a member's
+    return _dart_type(m.group("t"), hidden) or ""
+
+
+def _dart_bindings(text: str, hidden: frozenset[str], wanted: set[str] | None) -> _Found:
+    found: _Found = {}
+    for m in _DART_DECLARED.finditer(text):
+        name = m.group("n")
+        if wanted is None or name in wanted:
+            cls = _dart_type(m.group("t"), hidden)
+            if cls is not None:
+                _note(found, name, cls)
+    for m in _DART_BOUND.finditer(text):
+        name = m.group("n")
+        if wanted is None or name in wanted:
+            if m.group("next") == "=":
+                _note(found, name, _dart_constructed(text, m.end("n"), hidden))
+            else:
+                found.setdefault(name, "")
+    return found
+
+
+def _dart_members(text: str, start: int, end: int) -> str:
+    """A class body with method bodies and parenthesised text blanked: what is left declares its members."""
+    out: list[str] = []
+    braces = parens = 0
+    for ch in text[start:end]:
+        if ch == "}":
+            braces -= 1
+        elif ch == ")":
+            parens -= 1
+        out.append(ch if braces <= 0 and parens <= 0 else " ")
+        if ch == "{":
+            braces += 1
+        elif ch == "(":
+            parens += 1
+    return "".join(out)
+
+
+def index_dart_file(text: str) -> DartIndex:
+    """Every class of one file with its members, and where its extensions are."""
+    closes = _brace_closes(text)
+    aliases = frozenset(m.group("n") for m in _DART_TYPEDEF.finditer(text))
+    classes: list[DartClass] = []
+    done = 0
+    for m in _DART_CLASS.finditer(text):
+        end = closes.get(m.end() - 1)
+        if end is None or m.start() < done:  # Dart nests no class: skipping one inside keeps the pass linear
+            continue
+        done = end
+        head = m.group("head").lstrip()
+        params = head[: _close(head, 0)] if head.startswith("<") else ""
+        hidden = aliases | frozenset(p.group("n") for p in _DART_TYPE_PARAMS.finditer(params))
+        found = _dart_bindings(_dart_members(text, m.end(), end - 1), hidden, None)
+        classes.append(DartClass(m.group("n"), m.start(), end, {n: t or "" for n, t in found.items()}, hidden))
+    extensions = [(m.start(), closes[m.end() - 1]) for m in _DART_EXTENSION.finditer(text) if m.end() - 1 in closes]
+    return DartIndex(classes, extensions, aliases)
+
+
+def dart_class_field_types(index: DartIndex) -> dict[str, dict[str, str]]:
+    """Class name -> member -> class."""
+    out = {c.name: {n: t for n, t in c.fields.items() if t} for c in index.classes}
+    return {n: f for n, f in out.items() if f}
+
+
+def dart_receiver_types(text: str, receivers: set[str], index: DartIndex, start: int) -> dict[str, str]:
+    """#11127: receiver -> class for the unit `text` (shielded) beginning at `start` of the indexed file.
+
+    The unit's own parameters and locals win, a name it binds with no readable type maps to "", and any other
+    name (or `this.x`) is a member of the class around the unit."""
+    around = next((c for c in index.classes if c.start <= start < c.end), None)
+    hidden = index.aliases | (around.hidden if around else frozenset())
+    local = _dart_bindings(text, hidden, receivers)
+    for m in _DART_CLOSURE.finditer(text):
+        if _DART_STATEMENT_HEAD.search(text, max(0, m.start() - 16), m.start()):
+            continue
+        for part in m.group("in").split(","):
+            name = part.strip()
+            if name in receivers:
+                local.setdefault(name, "")  # an untyped closure parameter or `catch (e)`
+    out: dict[str, str] = {}
+    for r in receivers:
+        if r.startswith("this."):
+            if around and r[5:] in around.fields:
+                out[r] = around.fields[r[5:]]
+        elif r in local:
+            out[r] = local[r] or ""
+        elif around and r in around.fields:
+            out[r] = around.fields[r]
+    return out

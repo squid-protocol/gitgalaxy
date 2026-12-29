@@ -774,3 +774,95 @@ expect = ["lib/main.dart:go -> lib/main.dart:go2"]
 [case.files]
 "lib/main.dart" = "import 'helper.dart';\n\nclass B {\n  int go2() {\n    return 1;\n  }\n}\n\nint go(B? b) {\n  return b!.go2(\n  );\n}\n"
 "lib/helper.dart" = "int run() {\n  return 1;\n}\n\nT first<T>(List<T> xs) {\n  return xs[0];\n}\n\nclass Box {\n  static int make() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-DART-039"
+kind = "call"
+title = "a parameter's declared class picks the method"
+shape = "call:selector+in-function"
+decoy = "name"
+status = "supported"
+expect = ["lib/s.dart:add -> lib/repo.dart:save"]
+[case.files]
+"lib/s.dart" = "import 'repo.dart';\nimport 'other.dart';\n\nclass S {\n  void add(Repo d) {\n    d.save();\n  }\n}\n"
+"lib/repo.dart" = "class Repo {\n  void save() {}\n}\n"
+"lib/other.dart" = "class Other {\n  void save() {}\n}\n"
+
+[[case]]
+id = "CALL-DART-040"
+kind = "call"
+title = "a nullable local behind a null assertion"
+shape = "call:other+in-function"
+decoy = "name"
+status = "supported"
+expect = ["lib/s.dart:add -> lib/repo.dart:save"]
+[case.files]
+"lib/s.dart" = "import 'repo.dart';\nimport 'other.dart';\n\nclass S {\n  void add() {\n    Repo? d = find();\n    d!.save();\n  }\n}\n"
+"lib/repo.dart" = "class Repo {\n  void save() {}\n}\n"
+"lib/other.dart" = "class Other {\n  void save() {}\n}\n"
+
+[[case]]
+id = "CALL-DART-041"
+kind = "call"
+title = "a local constructed with final"
+shape = "call:selector+in-function"
+decoy = "name"
+status = "supported"
+expect = ["lib/s.dart:add -> lib/repo.dart:Repo", "lib/s.dart:add -> lib/repo.dart:save"]
+[case.files]
+"lib/s.dart" = "import 'repo.dart';\nimport 'other.dart';\n\nclass S {\n  void add() {\n    final d = Repo();\n    d.save();\n  }\n}\n"
+"lib/repo.dart" = "class Repo {\n  void save() {}\n}\n"
+"lib/other.dart" = "class Other {\n  void save() {}\n}\n"
+
+[[case]]
+id = "CALL-DART-042"
+kind = "call"
+title = "a chain of typed fields from this"
+shape = "call:selector+in-function"
+decoy = "name"
+status = "supported"
+expect = ["lib/s.dart:add -> lib/repo.dart:save"]
+[case.files]
+"lib/s.dart" = "import 'repo.dart';\nimport 'other.dart';\n\nclass Db {\n  final Repo users = Repo();\n}\n\nclass S {\n  final Db db = Db();\n  void add() {\n    this.db.users.save();\n  }\n}\n"
+"lib/repo.dart" = "class Repo {\n  void save() {}\n}\n"
+"lib/other.dart" = "class Other {\n  void save() {}\n}\n"
+
+[[case]]
+id = "CALL-DART-043"
+kind = "call"
+title = "a library-typed parameter draws no edge"
+shape = "call:selector+in-function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"lib/s.dart" = "import 'repo.dart';\nimport 'other.dart';\n\nclass S {\n  void add(List<int> d) {\n    d.save();\n  }\n}\n"
+"lib/repo.dart" = "class Repo {\n  void save() {}\n}\n"
+"lib/other.dart" = "class Other {\n  void save() {}\n}\n"
+
+[[case]]
+id = "CALL-DART-044"
+kind = "call"
+title = "an extension answers a library-typed receiver"
+shape = "call:selector+in-function"
+decoy = "name"
+status = "supported"
+expect = ["lib/s.dart:add -> lib/x.dart:save"]
+[case.files]
+"lib/s.dart" = "import 'x.dart';\nimport 'repo.dart';\nimport 'other.dart';\n\nclass S {\n  void add(List<int> d) {\n    d.save();\n  }\n}\n"
+"lib/repo.dart" = "class Repo {\n  void save() {}\n}\n"
+"lib/other.dart" = "class Other {\n  void save() {}\n}\n"
+"lib/x.dart" = "extension Saving on List<int> {\n  void save() {}\n}\n"
+
+[[case]]
+id = "CALL-DART-045"
+kind = "call"
+title = "a for-in variable declared with its class"
+shape = "call:selector+in-function"
+decoy = "name"
+status = "supported"
+expect = ["lib/s.dart:add -> lib/repo.dart:save"]
+[case.files]
+"lib/s.dart" = "import 'repo.dart';\nimport 'other.dart';\n\nclass S {\n  void add(List<Repo> all) {\n    for (Repo d in all) {\n      d.save();\n    }\n  }\n}\n"
+"lib/repo.dart" = "class Repo {\n  void save() {}\n}\n"
+"lib/other.dart" = "class Other {\n  void save() {}\n}\n"

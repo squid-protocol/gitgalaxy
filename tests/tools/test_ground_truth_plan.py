@@ -230,6 +230,56 @@ def test_an_unreadable_classifier_list_runs_the_check(monkeypatch):
     assert gp.is_input("docs/ci.md")  # any docs/ path, not only language_status
 
 
+# --- a pull request about another language only ------------------------------------------------------------------
+
+RULES = "gitgalaxy/standards/language_standards/languages/"
+# built, not spelled: a literal docs path would make the classifier list this test as that page's reader
+CONTRACT = "docs/calls_out_rule_contract" + ".md"
+TYPESCRIPT_PR = [
+    RULES + "typescript.py",
+    CONTRACT,
+    "tests/call_graph_accuracy_baseline.json",
+    "tests/core_engine/test_ts_contextual_keyword_calls_10128.py",
+    "tests/golden_master_audit/12_scan_output_snapshots/graph_sqlite.json",
+    "tests/graph_shapes/typescript/catalog.toml",
+]
+
+
+def test_a_pull_request_about_another_language_only_proves_nothing():
+    """#10612 as merged: 13 files about TypeScript ran the whole mainframe proof."""
+    assert gp.plan(TYPESCRIPT_PR, "pull_request")["mode"] == "none"
+    assert gp.deltas_plan(TYPESCRIPT_PR, "pull_request")["deltas"] == "none"
+    assert gp.plan(TYPESCRIPT_PR, "schedule")["mode"] == "full"
+
+
+@pytest.mark.parametrize(
+    "also",
+    [
+        RULES + "cobol.py",
+        RULES + "xml.py",
+        RULES + "__init__.py",
+        "gitgalaxy/standards/language_standards/_shared_patterns.py",
+        "gitgalaxy/core/detector.py",
+        "tests/tools/family_oracle_cobol.py",
+        "some/new/file.txt",
+    ],
+)
+def test_a_mainframe_language_or_shared_code_beside_it_runs_the_check(also):
+    p = gp.plan([*TYPESCRIPT_PR, also], "pull_request")
+    assert p["mode"] == "full" and also in p["inputs"]
+
+
+def test_no_mainframe_test_names_a_language_record():
+    names = {
+        re.split(r"[*]", Path(p).name if "*" not in p else p)[0].strip("/").split("/")[-1] for p in cc.LANGUAGE_RECORDS
+    }
+    names = {n for n in names if n and n != "docs"} | {"_rule_contract"}
+    assert {"graph_shapes", "family_validity_baseline.json", "call_graph_"} <= names
+    for p in (ROOT / "tests" / "cobol_mainframe").glob("*.py"):
+        text = read_source(p).text
+        assert not (hit := [n for n in names if n in text]), f"{p.name} names {hit}: take it out of LANGUAGE_RECORDS"
+
+
 # Smoke's advisory evidence-deltas job (ground_truth_plan.py --deltas): the same input rule, without the docs-only lanes.
 @pytest.mark.parametrize(
     ("files", "deltas"),

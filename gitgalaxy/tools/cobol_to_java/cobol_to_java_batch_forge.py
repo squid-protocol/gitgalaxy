@@ -1273,6 +1273,8 @@ class BatchForge:
             ctl = dfsort.parse(*decks)
         except dfsort.Refused as e:
             return f"uses {e}, which the DFSORT model refuses"
+        if ctl.join:
+            return self._join_refusal(unit, st, ctl, ctl.join)
         merge = ctl.verb == "MERGE"
         n_in = sum(1 for d in st.dds if d.get("dd") == "SORTIN")
         # SORTIN followed by unnamed DDs is a concatenation (unless the job names a SORTIN2 itself): input k is `SORTIN<k>`
@@ -1298,6 +1300,33 @@ class BatchForge:
         st.lowered_note = f"{reclen[0]}-byte fixed records, LRECL from {reclen[1]}"
         st.ice043a = self._short_outrec(st, ctl)
         self._note_unchanged(unit, st, names, ctl, reclen)
+        return None
+
+    def _join_refusal(self, unit: tuple, st: Step, ctl: dfsort.Control, join: dfsort.Join) -> str | None:
+        """#12139: why a JOINKEYS step is not lowered (None: `st.lowered` holds `dfsort.join_program`). Its two input DDs
+        and every OUTFIL DD are one dataset each; an output that states fixed records states the REFORMAT length."""
+        for name in (*join.inputs, *(dd for dd, _ in join.outputs)):
+            rows = [d for d in st.dds if d.get("dd") == name]
+            if len(rows) != 1 or not rows[0].get("dsn"):
+                return f"is a DFSORT JOINKEYS the model lowers, but {name} is not one dataset"
+            fixed = str(rows[0].get("recfm") or "").upper().startswith("F") and rows[0].get("lrecl")
+            if name not in join.inputs and fixed and int(rows[0]["lrecl"]) != join.length:
+                return (
+                    f"is a DFSORT JOINKEYS the model lowers, but {name} states LRECL={rows[0]['lrecl']} and REFORMAT "
+                    f"builds {join.length} bytes (not padded or cut)"
+                )
+        found: list[tuple[int, str]] = []
+        for name in join.inputs:
+            reclen = self._sort_reclen(unit, st, [name], True, join.outputs[0][0])
+            if isinstance(reclen, str):
+                return f"is a DFSORT JOINKEYS the model lowers, but {name}: {reclen}"
+            found.append(reclen)
+        try:
+            st.lowered = dfsort.join_program(ctl, (found[0][0], found[1][0]))
+        except dfsort.Refused as e:
+            return f"is a DFSORT JOINKEYS the model reads, but lowering refuses {e}"
+        st.lowered_note = "; ".join(f"{n}: {size}-byte fixed records, LRECL from {where}"
+                                    for n, (size, where) in zip(join.inputs, found, strict=True))  # fmt: skip
         return None
 
     def _icetool_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
@@ -1490,7 +1519,34 @@ class BatchForge:
         carried = [x for x in seen if x is not None]
         if not reasons and len(seen) == 1 and carried:
             return carried[0]  # #12139: the last resort, ASSUMED
+        if not reasons and (copied := self._genner_reclen(own)):
+            return copied
         return "; ".join(reasons) or "the job facts carry no record length (LRECL) to lower it"
+
+    def _genner_reclen(self, own: list[dict]) -> tuple[int, str] | None:
+        """#12139 (register X95, ASSUMED): the record length of a dataset no DCB, FD or cluster states, from the plain
+        IEBGENER copies of it in the estate (SYSIN DUMMY, SYSUT2 stating fixed records), when they all state one."""
+        dsns = {d.get("dsn") for d in own}
+        dsn = next(iter(dsns)) if len(dsns) == 1 else None
+        if not dsn or _symbol_in(dsn):
+            return None
+        found: set[int] = set()
+        for row in self.estate_dds.get(dsn, []):
+            at = (_unit(row), row["ordinal"], row.get("proc_step"))
+            if row.get("dd") != "SYSUT1" or self.step_programs.get(at) not in COPY:
+                continue
+            step = [d for d in self.file_dds.get(at[0], []) if (d["ordinal"], d.get("proc_step")) == at[1:]]
+            inputs, outputs, cards = ([d for d in step if d.get("dd") == n] for n in ("SYSUT1", "SYSUT2", "SYSIN"))
+            if len(inputs) != 1 or len(outputs) != 1:
+                continue
+            if any(d.get("kind") != "DUMMY" for d in cards) or self.sysin.get((*at, "SYSIN")):
+                continue
+            out = outputs[0]
+            if out.get("lrecl") and str(out.get("recfm") or "").upper().startswith("F"):
+                found.add(int(out["lrecl"]))
+        if len(found) != 1:
+            return None
+        return found.pop(), f"an IEBGENER copy of {dsn} elsewhere in the estate"
 
     def _other_jobs_dds(self, unit: tuple, own: list[dict]) -> list[dict]:
         """#4890: the DD rows of OTHER jobs that name the datasets of the DDs `own` (the generation ignored: any

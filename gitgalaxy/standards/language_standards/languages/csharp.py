@@ -864,7 +864,12 @@ DEFINITION: dict[str, Any] = {
             + _CSHARP_CONVERSION_CALL
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/FailFast/Environment.Exit)
-        "panics_and_aborts": re.compile(r"\b(throw|abort|FailFast|Environment\.Exit)\b"),
+        "panics_and_aborts": re.compile(
+            r"\b(?:throw|abort|FailFast|Environment\.Exit)\b"
+            # #12185: the test and diagnostics fails, the UI process exit, and a captured exception rethrown.
+            r"|\b(?:Assert|Debug|Trace)\.Fail[ \t]*\(|\bApplication\.Exit[ \t]*\("
+            r"|\bExceptionDispatchInfo\b[^;{}\n]{0,120}?\.Throw[ \t]*\("
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # BUG FIX: `Wait\(\)` ends on `)` (non-word), so the shared
         # trailing \b could never fire (`task.Wait();` -- the next

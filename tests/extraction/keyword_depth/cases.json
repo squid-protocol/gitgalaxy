@@ -35788,8 +35788,7 @@
   "group": "fatal",
   "form": "assert.fail unconditional failure",
   "expected": 1,
-  "code": "switch (state) {\n  case \"open\": return handleOpen();\n  default: assert.fail(\"unreachable state\");\n}",
-  "xfail": true
+  "code": "switch (state) {\n  case \"open\": return handleOpen();\n  default: assert.fail(\"unreachable state\");\n}"
  },
  {
   "id": "javascript-panics_and_aborts-first-06",
@@ -36232,8 +36231,7 @@
   "group": "fatal",
   "form": "Assert.Fail test fatal",
   "expected": 1,
-  "code": "if (response is null)\n{\n    Assert.Fail(\"expected non-null response\");\n}",
-  "xfail": true
+  "code": "if (response is null)\n{\n    Assert.Fail(\"expected non-null response\");\n}"
  },
  {
   "id": "csharp-panics_and_aborts-first-07",
@@ -36573,8 +36571,7 @@
   "group": "exit",
   "form": "Kernel exit call",
   "expected": 1,
-  "code": "exit(1) unless config.valid?",
-  "xfail": true
+  "code": "exit(1) unless config.valid?"
  },
  {
   "id": "ruby-panics_and_aborts-first-06",
@@ -36594,8 +36591,7 @@
   "group": "throw",
   "form": "Kernel throw unwind call",
   "expected": 1,
-  "code": "throw(:halt, :unauthorized) unless current_user",
-  "xfail": true
+  "code": "throw(:halt, :unauthorized) unless current_user"
  },
  {
   "id": "ruby-panics_and_aborts-first-08",
@@ -36605,8 +36601,7 @@
   "group": "fatal",
   "form": "Minitest flunk call",
   "expected": 1,
-  "code": "flunk(\"expected webhook to enqueue a job\") if jobs.empty?",
-  "xfail": true
+  "code": "flunk(\"expected webhook to enqueue a job\") if jobs.empty?"
  },
  {
   "id": "ruby-panics_and_aborts-first-09",
@@ -36616,8 +36611,7 @@
   "group": "unreachable",
   "form": "Sorbet T.absurd marker",
   "expected": 1,
-  "code": "T.absurd(order_state)",
-  "xfail": true
+  "code": "T.absurd(order_state)"
  },
  {
   "id": "ruby-panics_and_aborts-first-10",
@@ -36707,8 +36701,7 @@
   "group": "fatal",
   "form": "trigger_error with E_USER_ERROR",
   "expected": 1,
-  "code": "if (!$validHeader) {\n    trigger_error('corrupt archive header', E_USER_ERROR);\n}",
-  "xfail": true
+  "code": "if (!$validHeader) {\n    trigger_error('corrupt archive header', E_USER_ERROR);\n}"
  },
  {
   "id": "php-panics_and_aborts-first-06",
@@ -36718,8 +36711,7 @@
   "group": "fatal",
   "form": "PHPUnit fail call",
   "expected": 1,
-  "code": "if ($events === []) {\n    $this->fail('expected at least one domain event');\n}",
-  "xfail": true
+  "code": "if ($events === []) {\n    $this->fail('expected at least one domain event');\n}"
  },
  {
   "id": "php-panics_and_aborts-first-07",
@@ -36829,8 +36821,7 @@
   "group": "fatal",
   "form": "kotlin.test fail call",
   "expected": 1,
-  "code": "if (records.isEmpty()) {\n    fail(\"expected at least one persisted record\")\n}",
-  "xfail": true
+  "code": "if (records.isEmpty()) {\n    fail(\"expected at least one persisted record\")\n}"
  },
  {
   "id": "kotlin-panics_and_aborts-first-07",

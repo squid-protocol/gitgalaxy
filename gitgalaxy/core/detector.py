@@ -90,6 +90,7 @@ from gitgalaxy.core.receiver_types import (
     file_field_types,
     go_struct_field_types,
     index_dart_file,
+    index_php_file,
     index_scala_file,
     js_call_result_heads,
     js_callback_receivers,
@@ -106,6 +107,7 @@ from gitgalaxy.core.receiver_types import (
     js_type_namespaces,
     member_field_types,
     objc_receiver_types,
+    php_receiver_types,
     rust_receiver,
     scala_class_field_types,
     scala_receiver_types,
@@ -12346,6 +12348,9 @@ class StructuralExtractor:
         self._scala_index = None
         if lang_id == "scala" and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
             self._scala_index = index_scala_file(java_mask_literals(code))  # #11127: receiver and field types
+        self._php_index = None
+        if lang_id == "php" and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
+            self._php_index = index_php_file(self._apply_literal_shield(code, lang_id))  # #11127
         self._dart_index = None
         if lang_id == "dart" and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
             self._dart_index = index_dart_file(
@@ -18420,6 +18425,10 @@ class StructuralExtractor:
             elif receivers and self._scala_index is not None:
                 receiver_types = scala_receiver_types(
                     java_mask_literals(block), receivers, self._scala_index, start_idx
+                )
+            elif receivers and self._php_index is not None:
+                receiver_types = php_receiver_types(
+                    self._apply_literal_shield(block, "php"), receivers, self._php_index, start_idx
                 )
             elif receivers and self._dart_index is not None:
                 receiver_types = dart_receiver_types(

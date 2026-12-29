@@ -1851,6 +1851,28 @@ def _is_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, la
     return bucket is not None and any(d.kind == "class" for d in bucket.defs)
 
 
+def _php_outside_use(
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    receiver_types: dict[str, str],
+    receiver: str,
+    caller: "_File",
+) -> bool:
+    """#11127: the receiver's class is written with a namespace (a `use` line or `\\A\\B`), and no file defining
+    that name is this one, one it imports, or one at the namespace's PSR-4 tail (`Lib\\Pump` -> `lib/Pump.php`)."""
+    name = str(receiver_types.get(receiver) or "")
+    written = str(receiver_types.get(ORIGIN_PREFIX + receiver) or "")
+    if not name or not written:
+        return False
+    tail = "/" + "/".join(written.split("\\")[-2:]).lower() + ".php"
+    bucket = index.get((group, _key(name, "php")))
+    return bucket is not None and not any(
+        d.kind == "class"
+        and (d.path == caller.path or d.path in caller.imported or f"/{d.path}".lower().endswith(tail))
+        for d in bucket.defs
+    )
+
+
 def _is_unique_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
     """True when `name` names exactly one class in the repository (avoids nested same-named
     classes like Kotlin's `AnnotationSpec.Builder` / `FunSpec.Builder` / `TypeSpec.Builder`)."""
@@ -4598,6 +4620,7 @@ def resolve_calls(
                 if c
                 and receiver_types.get(ORIGIN_PREFIX + q) not in outside  # #10711: `threading.Event()`
                 and lang != "zig"  # #10126: a Zig type here is always a `std` one, no repo class
+                and not (lang == "php" and _php_outside_use(index, group, receiver_types, q, caller))
                 # #10711: a type imported from outside is that package's, not a repo class of the same name
                 and not (
                     lang in ("javascript", "typescript")
@@ -5070,6 +5093,11 @@ def resolve_calls(
                             step, dst = "typed", _nearest_of(impls, caller.parts) or min(impls, key=lambda d: d.path)
                     elif lang in ("java", "scala"):
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
+                    elif lang == "php":
+                        external_recv = bool(recv_t) and (
+                            not _is_class(index, group, recv_t, lang)
+                            or _php_outside_use(index, group, receiver_types, used, caller)
+                        )
                     elif lang == "dart":
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
                         covering = (

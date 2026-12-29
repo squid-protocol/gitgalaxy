@@ -4,13 +4,19 @@
  "method": "logistic regression on the family's miss rate in other languages, the number of words in the rule, and how unusual the cell's hit density is in the 2026-12-13 corpus scan",
  "trained_on": "824 cells with a sealed blind score, on the rules before the 2026-12-29 fixes; 48% were bad",
  "backtest": "each language predicted without its own results: AUC 0.80 (family miss rate alone 0.77); worst-ranked quarter 81% bad, best-ranked quarter 12% bad",
+ "protocol": "SOP-007-v1",
+ "backtest_all_bad_pct": 48,
+ "backtest_bands": {
+  "likely bad": {"cells": 278, "bad": 211},
+  "likely good": {"cells": 301, "bad": 63}
+ },
  "bands": {
   "likely_good_max": 0.35,
   "likely_bad_min": 0.65
  },
  "review": {
   "from": "2027-01-05",
-  "question": "are the ratings good enough for an SOP and a soft mark on the chart?",
+  "question": "do the ratings hold up: keep the marks, update them, or take them off the charts?",
   "enough_data": {
    "likely bad": 20,
    "likely good": 15

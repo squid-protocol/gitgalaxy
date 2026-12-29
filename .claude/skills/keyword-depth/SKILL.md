@@ -43,6 +43,10 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - Count the call or keyword form, not a type name, an import or a declaration.
 - Change the twins too, and share a constant where the vocabulary is the same.
 - `python tests/tools/keyword_depth.py real FAMILY --base origin/main` for each family. Read the gained and lost lines. Fix what is wrong.
+- `real` shows a random sample of 10 lines per direction by default: before the rule freeze, run it with a high `--show`
+  so every lost line is read (#12452).
+- A C-family write rule: look in `real` for aliases of stderr (`err`, `errstream`) as `fprintf`'s first argument
+  (#12473).
 - A `debug_prints` change can move `io`: score `python tests/tools/keyword_depth.py real io` too (#12391).
 - A new `io` exclusion needs every arm that can match the line: an `os.write(2, ...)` was still counted through the
   generic `.write` arm (#12391).

@@ -17538,7 +17538,7 @@
         "cob_sys_close_file@5972": "Type Conversions",
         "cob_sys_copy_file@6015": "Many-Argument Workhorses",
         "cob_sys_copyfile@6305": "Compute Cores",
-        "cob_sys_create_dir@6204": "Compute Cores",
+        "cob_sys_create_dir@6204": "Many-Argument Workhorses",
         "cob_sys_create_file@5870": "Type Conversions",
         "cob_sys_delete_dir@6252": "Compute Cores",
         "cob_sys_delete_file@5993": "Compute Cores",

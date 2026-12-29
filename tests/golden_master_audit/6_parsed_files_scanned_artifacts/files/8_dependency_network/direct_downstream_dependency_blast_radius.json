@@ -4697,7 +4697,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 1,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 1,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 0,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 2,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 3,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": 0,

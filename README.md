@@ -381,9 +381,9 @@ GitGalaxy's function list is compared with Tree-sitter's and Universal Ctags' on
 chart header on each language sheet names the exact tool versions and corpus release. The numbers describe that
 setup, not the tools in general.
 
-- **Raw agreement with Tree-sitter** (38 languages, table read 2026-12-24). Function precision is 100% in 18
-  languages and 99% or better in 26. The lowest are Kotlin (79.3%) and Apex (80.5%). Function recall is 100% in 20
-  languages and 99% or better in 25. The lowest are Makefile (42.9%) and Kotlin (79.3%). The full table is in
+- **Raw agreement with Tree-sitter** (38 languages, table read 2026-12-29). Function precision is 100% in 18
+  languages and 99% or better in 26. The lowest are Kotlin (79.3%) and Apex (80.5%). Function recall is 100% in 21
+  languages and 99% or better in 26. The lowest are Kotlin (79.3%) and Apex (90.8%). The full table is in
   [the language registry](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/language_standards/__init__.py).
 - **Disagreements are read against the real source and given a verdict.** A disagreement is not always an engine
   error. Sometimes the parser is the one that is wrong, as in the Roslyn file above. Of 278 disagreement shapes

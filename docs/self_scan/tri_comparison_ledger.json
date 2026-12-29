@@ -13422,8 +13422,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-25T15:03:27Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-29",
+      "investigated_by": "Claude Opus 5.6 (headed session)",
       "language": "makefile",
       "last_reconciled_at": "2026-11-25T18:23:59Z",
       "last_seen_count": 81,
@@ -13520,10 +13520,10 @@
         }
       ],
       "metric": "existence",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "function",
-      "verdict": null
+      "verdict": "Of the 81 first seen, 56 were real rules named through a variable ($(BUILD)/%.o: %.c), missed by GitGalaxy's func_start AND by our tree-sitter reader, which only took a literal `word`; both are fixed and all three tools now agree on 68 rules. The 25 that remain were each read. 22 are target-specific variables (x.o: CFLAGS += -Os, x.o: private V = 1): a setting with no recipe, not a rule, so ctags over-reads. 3 are the later targets of a multi-target rule (py_dynruntime.mk:215 x2, py_mkrules.mk:287), which GitGalaxy and the tree-sitter reader count once under the first target."
     },
     "makefile/function/existence/agree[gitgalaxy,tree_sitter]_vs[ctags]": {
       "agreeing_tools": [
@@ -13536,8 +13536,8 @@
         "ctags"
       ],
       "first_seen_at": "2026-08-18T22:44:35Z",
-      "investigated_at": "2026-08-24T04:14:26Z",
-      "investigated_by": "Antigravity (direct sweep)",
+      "investigated_at": "2026-12-29",
+      "investigated_by": "Claude Opus 5.6 (headed session)",
       "language": "makefile",
       "last_reconciled_at": "2026-11-25T18:23:59Z",
       "last_seen_count": 1,
@@ -13556,7 +13556,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "function",
-      "verdict": "GitGalaxy/tree-sitter correctly extract makefile targets like .PATH"
+      "verdict": "Superseded 2026-12-29: ctags was right. .PATH (freebsd/Makefile:4) is BSD make's search-path declaration, like .PHONY: it has no recipe. GitGalaxy and the tree-sitter reader no longer count it."
     },
     "makefile/function/existence/agree[tree_sitter]_vs[ctags,gitgalaxy]": {
       "agreeing_tools": [

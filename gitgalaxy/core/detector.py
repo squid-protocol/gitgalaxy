@@ -11731,6 +11731,10 @@ class StructuralExtractor:
                     if asm_matches:
                         args_count_override = self._count_assembly_register_args(asm_matches)
 
+            elif self.primary_lang_id == "makefile":
+                # A rule takes no parameters. The `args` rule reads uses (`$(call fn,...)`) in the recipe, not a signature.
+                args_count_override = 0
+
             # #1973/#2483: for the 4 Mode A languages that never get a dedicated
             # args_count_override at all (cobol, fortran, dockerfile, jcl), the
             # generic args-count derivation in _calculate_block_metrics
@@ -19211,6 +19215,11 @@ class StructuralExtractor:
         # #10128: a Scheme identifier may hold `* ? ! = < > ->`, and func_start captures it whole; the tokenizer
         # below recorded `set!` as `set` and `list->vector` as `vector`.
         if self.primary_lang_id == "scheme":
+            return match_strip
+
+        # A make target is the whole captured token: `$(addprefix $(B)/, $(SRC:.c=.o))` holds brackets, commas and
+        # colons, and the tokenizer below cut it at the first `:`.
+        if self.primary_lang_id == "makefile":
             return match_strip
 
         # #9965: an AGC label is the whole column-1 token. The tokenizer below strips the Objective-C

@@ -1771,6 +1771,36 @@ def pli_units(text: str, included: frozenset[str] = frozenset()) -> list[dict[st
     return procs
 
 
+def pli_function_edges(text: str, units: list[dict[str, Any]], procedures: set[str]) -> set[str]:
+    """#10713: `UNIT -> CALL NAME` for each function reference `NAME(..)` in a unit's own statements to a procedure in
+    `procedures`. The key records CALL statements only, so such an edge is neither credit nor a false edge -- but
+    only one this reader finds itself: the name is applied (`NAME (`), follows no CALL, starts no label, and no
+    DECLARE of the source gives it a dimension."""
+    stmts = [s for s in _pli_statements(_pli_token_stream(_pli_source_lines(text))) if s]
+    declared: set[str] = set()
+    for stmt in stmts:
+        _, rest = _pli_unlabelled(stmt)
+        if rest and rest[0][0] == "word" and rest[0][1] in ("DCL", "DECLARE"):
+            for i, tok in enumerate(rest[:-1]):
+                # `NAME(4) FIXED` / `2 NAME(4)`: an array; `NAME ENTRY(..)` is no array
+                if tok[0] == "word" and tok[1] in procedures and rest[i + 1][1] == "(":
+                    declared.add(tok[1])
+    out: set[str] = set()
+    for stmt in stmts:
+        labels, rest = _pli_unlabelled(stmt)
+        if not rest or rest[0][1] in ("DCL", "DECLARE") or (labels and rest[0][1] in ("PROC", "PROCEDURE")):
+            continue
+        for i, tok in enumerate(rest[:-1]):
+            if tok[0] != "word" or tok[1] not in procedures - declared or rest[i + 1][1] != "(":
+                continue
+            if i and rest[i - 1][1] in ("CALL", ".", "->"):
+                continue
+            here = [u for u in units if u["line"] <= tok[2] <= (u.get("block_end") or u["end"])]
+            if here:
+                out.add(f"{max(here, key=lambda u: u['line'])['name']} -> CALL {tok[1]}")
+    return out
+
+
 def stack_proc(stack: list[dict[str, Any]]) -> int | None:
     """The innermost open procedure on a `pli_units` block stack."""
     return next((b["proc"] for b in reversed(stack) if b["proc"] is not None), None)
@@ -7484,6 +7514,8 @@ def score(repo: Path, key: dict[str, Any], db: Path | None) -> tuple[dict[str, A
         )
 
     # #4318: PL/I procedures' own extents and their CALLs of procedures of the same source.
+    pli_sources = _pli_files(repo) if key.get("pli_units") else {}
+    pli_procs = {name for text in pli_sources.values() for name in pli_procedures(text)}
     for rel, k in key.get("pli_units", {}).items():
         ef = ir.files.get(rel) if ir else None
         e_units = engine_graph.get(rel, [])
@@ -7502,7 +7534,12 @@ def score(repo: Path, key: dict[str, Any], db: Path | None) -> tuple[dict[str, A
             rel,
             truth_edges,
             None,
-            {f"{u['name']} -> CALL {t}" for u in e_units for t in u["calls"] if t not in call_names} if ef else None,
+            (
+                {f"{u['name']} -> CALL {t}" for u in e_units for t in u["calls"] if t not in call_names}
+                - (pli_function_edges(read_key_text(repo / rel), k["units"], pli_procs) - truth_edges)
+                if ef
+                else None
+            ),
         )
         if ef:
             code = {line for _, _, line in _pli_token_stream(_pli_source_lines(read_key_text(repo / rel)))}

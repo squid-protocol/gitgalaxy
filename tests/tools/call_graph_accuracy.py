@@ -492,6 +492,12 @@ def _callee(node: Any) -> str | None:
         return head.text.decode("utf-8", "replace").lstrip(".") if head.type == "identifier" else None
     if node.type in ("command", "invokation_expression"):
         return _ps_tcl_callee(node)
+    if (
+        node.type == "subroutine_call" and node.named_children[:1]
+    ):  # fortran `call err%handle(x)` calls `handle` (#10711)
+        chain = node.named_children[0]
+        if chain.type == "derived_type_member_expression":
+            return re.sub(r"\(.*", "", chain.text.decode("utf-8", "replace").rpartition("%")[2], flags=re.S).strip()
     if node.type in ("application_expression", "infix_expression"):  # f# (see ts_functions)
         return _fs_callee(node)
     if node.type in ("apply", "infix"):

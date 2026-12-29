@@ -257,6 +257,9 @@ def cmd_ledger(args: argparse.Namespace) -> int:
         level = None if args.level is None else int(args.level.lstrip("Vv"))
         print(ledger.cells_text(ledger.all_cells(), level, args.family, args.lang, args.wave, args.at_least))
         return 0
+    if args.action == "predictions":
+        print(ledger.predictions_text(ledger.load_predictions(), args.family, args.lang))
+        return 0
     print(ledger.status_text(ledger.all_cells()))
     return 0
 
@@ -285,11 +288,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--set", choices=("first", "holdout"), required=True)
     p.set_defaults(run=cmd_add)
     p = sub.add_parser("ledger", help="the cell ledger: per family x language level, rounds and rendered pages")
-    p.add_argument("action", choices=("init", "status", "cells", "render", "audit"))
+    p.add_argument("action", choices=("init", "status", "cells", "predictions", "render", "audit"))
     p.add_argument("--level", help="cells: only this reached level, e.g. V4")
     p.add_argument("--at-least", action="store_true", help="cells: with --level, that level or higher")
-    p.add_argument("--family", help="cells: only this family")
-    p.add_argument("--lang", help="cells: only this language")
+    p.add_argument("--family", help="cells, predictions: only this family")
+    p.add_argument("--lang", help="cells, predictions: only this language")
     p.add_argument("--wave", type=int, choices=(1, 2, 3), help="cells: only this wave")
     p.set_defaults(run=cmd_ledger)
     args = parser.parse_args(argv)

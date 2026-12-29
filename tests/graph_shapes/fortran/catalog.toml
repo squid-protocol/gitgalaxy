@@ -783,11 +783,8 @@ id = "CALL-FTN-010"
 kind = "call"
 title = "call of a renamed import"
 shape = "call:subroutine+in-subroutine"
-status = "gap"
-issue = 10713
-why = "A `use` rename gives the procedure a local name that nothing resolves back."
+status = "supported"
 expect = ["app.f90:run -> util_mod.f90:log_it"]
-observed = []
 [case.files]
 "app.f90" = '''
 subroutine run()
@@ -933,11 +930,8 @@ id = "CALL-FTN-016"
 kind = "call"
 title = "type-bound subroutine call"
 shape = "call:type-bound+in-subroutine+no-args"
-status = "gap"
-issue = 10711
-why = "`call obj%method` names the type's binding; the engine records no call for it."
+status = "supported"
 expect = ["app.f90:run -> svc_mod.f90:start"]
-observed = []
 [case.files]
 "app.f90" = '''
 subroutine run()
@@ -970,11 +964,8 @@ id = "CALL-FTN-017"
 kind = "call"
 title = "type-bound call through a component"
 shape = "call:type-bound+chained+in-subroutine+no-args"
-status = "gap"
-issue = 10711
-why = "`call obj%method` names the type's binding; the engine records no call for it."
+status = "supported"
 expect = ["app.f90:run -> svc_mod.f90:start"]
-observed = []
 [case.files]
 "app.f90" = '''
 subroutine run()
@@ -1010,11 +1001,8 @@ id = "CALL-FTN-018"
 kind = "call"
 title = "type-bound call on an array element"
 shape = "call:type-bound+element-receiver+in-subroutine+no-args"
-status = "gap"
-issue = 10711
-why = "`call obj%method` names the type's binding; the engine records no call for it."
+status = "supported"
 expect = ["app.f90:run -> svc_mod.f90:start"]
-observed = []
 [case.files]
 "app.f90" = '''
 subroutine run()
@@ -1047,10 +1035,8 @@ id = "CALL-FTN-019"
 kind = "call"
 title = "type-bound function reference"
 shape = "call:member-reference+in-subroutine"
-status = "out-of-contract"
-why = "`a%b(i)` is a component element or a bound function; the text of the site cannot say which, and the engine reads it as a component."
+status = "supported"
 expect = ["app.f90:run -> svc_mod.f90:status"]
-observed = []
 [case.files]
 "app.f90" = '''
 subroutine run()
@@ -1528,4 +1514,1385 @@ contains
     print *, 'flush'
   end subroutine flush_log
 end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-033"
+kind = "call"
+title = "function reference continued onto a second line in a subroutine"
+shape = "call:function+in-subroutine+multiline"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:twice"]
+[case.files]
+"app.f90" = '''
+subroutine run(v)
+  use lib
+  integer :: v
+  v = twice( &
+    2)
+end subroutine run
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-034"
+kind = "call"
+title = "CALL continued onto a second line in the main program"
+shape = "call:subroutine+in-program+multiline"
+status = "supported"
+expect = ["app.f90:main -> lib.f90:log_it"]
+[case.files]
+"app.f90" = '''
+program main
+  use lib
+  call log_it(1, &
+    2)
+end program main
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-035"
+kind = "call"
+title = "CALL with no argument list in the main program"
+shape = "call:subroutine+in-program+no-args"
+status = "supported"
+expect = ["app.f90:main -> lib.f90:flush_it"]
+[case.files]
+"app.f90" = '''
+program main
+  use lib
+  call flush_it
+end program main
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-036"
+kind = "call"
+title = "CALL inside an if block of a function"
+shape = "call:subroutine+in-function+in-if"
+status = "supported"
+expect = ["app.f90:go -> lib.f90:log_it"]
+[case.files]
+"app.f90" = '''
+integer function go(v)
+  use lib
+  integer :: v
+  go = v
+  if (v > 0) then
+    call log_it(v, v)
+  end if
+end function go
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-037"
+kind = "call"
+title = "continued function reference inside an if block of a subroutine"
+shape = "call:function+in-if+in-subroutine+multiline"
+status = "supported"
+expect = ["app.f90:run -> lib.f90:twice"]
+[case.files]
+"app.f90" = '''
+subroutine run(v)
+  use lib
+  integer :: v
+  if (v > 0) then
+    v = twice( &
+      v)
+  end if
+end subroutine run
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-038"
+kind = "call"
+title = "continued CALL inside an if block of the main program"
+shape = "call:subroutine+in-if+in-program+multiline"
+status = "supported"
+expect = ["app.f90:main -> lib.f90:log_it"]
+[case.files]
+"app.f90" = '''
+program main
+  use lib
+  integer :: v
+  v = 1
+  if (v > 0) then
+    call log_it(v, &
+      v)
+  end if
+end program main
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-039"
+kind = "call"
+title = "type-bound CALL with arguments of a binding that renames its procedure"
+shape = "call:type-bound+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> svc_mod.f90:svc_start"]
+[case.files]
+"app.f90" = '''
+subroutine run(s)
+  use svc_mod
+  type(svc) :: s
+  call s%start(1)
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type base
+  contains
+    procedure :: reset => base_reset
+  end type base
+  type, extends(base) :: svc
+    integer :: level(4)
+  contains
+    procedure, public, pass(this) :: start => svc_start
+    procedure :: status
+  end type svc
+  type(svc) :: shared
+contains
+  subroutine base_reset(this)
+    class(base) :: this
+  end subroutine base_reset
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-040"
+kind = "call"
+title = "type-bound CALL inside an if block"
+shape = "call:type-bound+in-if+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> svc_mod.f90:svc_start"]
+[case.files]
+"app.f90" = '''
+subroutine run(s, n)
+  use svc_mod
+  type(svc) :: s
+  integer :: n
+  if (n > 0) call s%start(n)
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type base
+  contains
+    procedure :: reset => base_reset
+  end type base
+  type, extends(base) :: svc
+    integer :: level(4)
+  contains
+    procedure, public, pass(this) :: start => svc_start
+    procedure :: status
+  end type svc
+  type(svc) :: shared
+contains
+  subroutine base_reset(this)
+    class(base) :: this
+  end subroutine base_reset
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-041"
+kind = "call"
+title = "type-bound CALL of a binding of the extended type"
+shape = "call:type-bound+in-subroutine+no-args"
+status = "supported"
+expect = ["app.f90:run -> svc_mod.f90:base_reset"]
+[case.files]
+"app.f90" = '''
+subroutine run(s)
+  use svc_mod
+  type(svc) :: s
+  call s%reset()
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type base
+  contains
+    procedure :: reset => base_reset
+  end type base
+  type, extends(base) :: svc
+    integer :: level(4)
+  contains
+    procedure, public, pass(this) :: start => svc_start
+    procedure :: status
+  end type svc
+  type(svc) :: shared
+contains
+  subroutine base_reset(this)
+    class(base) :: this
+  end subroutine base_reset
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-042"
+kind = "call"
+title = "type-bound function reference in the main program"
+shape = "call:member-reference+in-program"
+status = "supported"
+expect = ["app.f90:main -> svc_mod.f90:status"]
+[case.files]
+"app.f90" = '''
+program main
+  use svc_mod
+  type(svc) :: s
+  integer :: v
+  v = s%status(1)
+end program main
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type base
+  contains
+    procedure :: reset => base_reset
+  end type base
+  type, extends(base) :: svc
+    integer :: level(4)
+  contains
+    procedure, public, pass(this) :: start => svc_start
+    procedure :: status
+  end type svc
+  type(svc) :: shared
+contains
+  subroutine base_reset(this)
+    class(base) :: this
+  end subroutine base_reset
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-043"
+kind = "call"
+title = "type-bound function reference in an if condition of a subroutine"
+shape = "call:member-reference+in-if+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> svc_mod.f90:status"]
+[case.files]
+"app.f90" = '''
+subroutine run(s, v)
+  use svc_mod
+  type(svc) :: s
+  integer :: v
+  if (s%status(1) > 0) then
+    v = 1
+  end if
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type base
+  contains
+    procedure :: reset => base_reset
+  end type base
+  type, extends(base) :: svc
+    integer :: level(4)
+  contains
+    procedure, public, pass(this) :: start => svc_start
+    procedure :: status
+  end type svc
+  type(svc) :: shared
+contains
+  subroutine base_reset(this)
+    class(base) :: this
+  end subroutine base_reset
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-044"
+kind = "call"
+title = "type-bound function reference in an if block of the main program"
+shape = "call:member-reference+in-if+in-program"
+status = "supported"
+expect = ["app.f90:main -> svc_mod.f90:status"]
+[case.files]
+"app.f90" = '''
+program main
+  use svc_mod
+  type(svc) :: s
+  integer :: v
+  v = 0
+  if (v == 0) then
+    v = s%status(1)
+  end if
+end program main
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type base
+  contains
+    procedure :: reset => base_reset
+  end type base
+  type, extends(base) :: svc
+    integer :: level(4)
+  contains
+    procedure, public, pass(this) :: start => svc_start
+    procedure :: status
+  end type svc
+  type(svc) :: shared
+contains
+  subroutine base_reset(this)
+    class(base) :: this
+  end subroutine base_reset
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-045"
+kind = "call"
+title = "type-bound function reference in a function"
+shape = "call:member-reference+in-function"
+status = "supported"
+expect = ["app.f90:go -> svc_mod.f90:status"]
+[case.files]
+"app.f90" = '''
+integer function go(s)
+  use svc_mod
+  type(svc) :: s
+  go = s%status(1)
+end function go
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type base
+  contains
+    procedure :: reset => base_reset
+  end type base
+  type, extends(base) :: svc
+    integer :: level(4)
+  contains
+    procedure, public, pass(this) :: start => svc_start
+    procedure :: status
+  end type svc
+  type(svc) :: shared
+contains
+  subroutine base_reset(this)
+    class(base) :: this
+  end subroutine base_reset
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-046"
+kind = "call"
+title = "a contained procedure calls on an object its host imports under another name"
+shape = "call:type-bound+in-subroutine"
+status = "supported"
+expect = ["app.f90:main -> app.f90:one", "app.f90:one -> svc_mod.f90:svc_start"]
+[case.files]
+"app.f90" = '''
+program main
+  use svc_mod, local => shared
+  call one()
+contains
+  subroutine one()
+    call local%start(1)
+  end subroutine one
+end program main
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type base
+  contains
+    procedure :: reset => base_reset
+  end type base
+  type, extends(base) :: svc
+    integer :: level(4)
+  contains
+    procedure, public, pass(this) :: start => svc_start
+    procedure :: status
+  end type svc
+  type(svc) :: shared
+contains
+  subroutine base_reset(this)
+    class(base) :: this
+  end subroutine base_reset
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-047"
+kind = "call"
+title = "a wrapper named like the procedure it renames"
+shape = "call:subroutine+in-subroutine"
+status = "supported"
+expect = ["app.f90:twice_it -> lib.f90:log_it"]
+[case.files]
+"app.f90" = '''
+subroutine twice_it(v)
+  use lib, only: impl => log_it
+  integer :: v
+  call impl(v, v)
+end subroutine twice_it
+subroutine log_it(a, b)
+  integer :: a, b
+end subroutine log_it
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-048"
+kind = "call"
+title = "an element of an imported module's array named like a function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+subroutine run(v)
+  use tables
+  integer :: v
+  v = twice(2)
+end subroutine run
+'''
+"tables.f90" = '''
+module tables
+  integer :: twice(4)
+end module tables
+'''
+"other.f90" = '''
+integer function twice(n)
+  integer :: n
+  twice = n
+end function twice
+'''
+
+[[case]]
+id = "CALL-FTN-049"
+kind = "call"
+title = "an array component of an object whose type has bound functions"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+subroutine run(s, v)
+  use svc_mod
+  type(svc) :: s
+  integer :: v
+  v = s%level(1)
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type base
+  contains
+    procedure :: reset => base_reset
+  end type base
+  type, extends(base) :: svc
+    integer :: level(4)
+  contains
+    procedure, public, pass(this) :: start => svc_start
+    procedure :: status
+  end type svc
+  type(svc) :: shared
+contains
+  subroutine base_reset(this)
+    class(base) :: this
+  end subroutine base_reset
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+"other.f90" = '''
+integer function level(n)
+  integer :: n
+  level = n
+end function level
+'''
+
+[[case]]
+id = "IMP-FTN-029"
+kind = "import"
+title = "use with an only list in a subroutine"
+shape = "import:use+in-subroutine+only"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use util_mod, only: base
+end subroutine run
+'''
+"util_mod.f90" = '''
+module util_mod
+  integer :: base
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-030"
+kind = "import"
+title = "use with an only list in the main program"
+shape = "import:use+in-program+only"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+program main
+  use util_mod, only: base
+end program main
+'''
+"util_mod.f90" = '''
+module util_mod
+  integer :: base
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-031"
+kind = "import"
+title = "an intrinsic module with an only list beside a project file of its name"
+shape = "import:use+double-colon+in-subroutine+intrinsic+only"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use, intrinsic :: iso_c_binding, only: c_int
+end subroutine run
+'''
+"util_mod.f90" = '''
+module util_mod
+  integer :: base
+end module util_mod
+'''
+"iso_c_binding.f90" = '''
+module iso_c_binding
+end module iso_c_binding
+'''
+
+[[case]]
+id = "IMP-FTN-032"
+kind = "import"
+title = "preprocessor include inside a subroutine"
+shape = "import:#include+in-subroutine"
+status = "supported"
+expect = ["app.F90 -> params.h"]
+[case.files]
+"app.F90" = '''
+subroutine run()
+#include "params.h"
+end subroutine run
+'''
+"util_mod.f90" = '''
+module util_mod
+  integer :: base
+end module util_mod
+'''
+"params.h" = '''
+#define LIMIT 10
+'''
+
+[[case]]
+id = "CALL-FTN-050"
+kind = "call"
+title = "a function the module describes in an interface block"
+shape = "call:function+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> twice.f90:twice"]
+[case.files]
+"app.f90" = '''
+module app
+  interface
+    integer function twice(n)
+      integer :: n
+    end function twice
+  end interface
+contains
+  subroutine run(v)
+    integer :: v
+    v = twice(2)
+  end subroutine run
+end module app
+'''
+"twice.f90" = '''
+integer function twice(n)
+  integer :: n
+  twice = n * 2
+end function twice
+'''
+
+[[case]]
+id = "CALL-FTN-051"
+kind = "call"
+title = "a procedure pointer declaration and a prefixed function header are no calls"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+module app
+contains
+  elemental logical function check(v) result(ok)
+    integer, intent(in) :: v
+    ok = v > 0
+  end function check
+  subroutine run(p)
+    procedure(iface) :: p
+  end subroutine run
+end module app
+'''
+"other.f90" = '''
+subroutine procedure(n)
+  integer :: n
+end subroutine procedure
+integer function result(n)
+  integer :: n
+  result = n
+end function result
+'''
+
+[[case]]
+id = "CALL-FTN-052"
+kind = "call"
+title = "a computed GO TO is no call of a function named to"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.f" = '''
+      SUBROUTINE RUN(I)
+      INTEGER I
+      GO TO ( 20, 90 ) I
+   20 CONTINUE
+   90 CONTINUE
+      END
+'''
+"to.f" = '''
+      INTEGER FUNCTION TO(N)
+      INTEGER N
+      TO = N
+      END
+'''
+
+[[case]]
+id = "CALL-FTN-053"
+kind = "call"
+title = "CALL without arguments inside an if block of a function"
+shape = "call:subroutine+in-function+in-if+no-args"
+status = "supported"
+expect = ["app.f90:go -> lib.f90:flush_it"]
+[case.files]
+"app.f90" = '''
+integer function go(v)
+  use lib
+  integer :: v
+  go = v
+  if (v > 0) then
+    call flush_it
+  end if
+end function go
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-054"
+kind = "call"
+title = "continued CALL inside an if block of a function"
+shape = "call:subroutine+in-function+in-if+multiline"
+status = "supported"
+expect = ["app.f90:go -> lib.f90:log_it"]
+[case.files]
+"app.f90" = '''
+integer function go(v)
+  use lib
+  integer :: v
+  go = v
+  if (v > 0) then
+    call log_it(v, &
+      v)
+  end if
+end function go
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-055"
+kind = "call"
+title = "continued CALL in a function"
+shape = "call:subroutine+in-function+multiline"
+status = "supported"
+expect = ["app.f90:go -> lib.f90:log_it"]
+[case.files]
+"app.f90" = '''
+integer function go(v)
+  use lib
+  integer :: v
+  go = v
+  call log_it(v, &
+    v)
+end function go
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-056"
+kind = "call"
+title = "continued function reference in a function"
+shape = "call:function+in-function+multiline"
+status = "supported"
+expect = ["app.f90:go -> lib.f90:twice"]
+[case.files]
+"app.f90" = '''
+integer function go(v)
+  use lib
+  integer :: v
+  go = v
+  go = twice( &
+    v)
+end function go
+'''
+"lib.f90" = '''
+module lib
+contains
+  integer function twice(n)
+    integer :: n
+    twice = n * 2
+  end function twice
+  subroutine log_it(a, b)
+    integer :: a, b
+    print *, a, b
+  end subroutine log_it
+  subroutine flush_it()
+    print *, 'x'
+  end subroutine flush_it
+end module lib
+'''
+
+[[case]]
+id = "CALL-FTN-057"
+kind = "call"
+title = "type-bound CALL with arguments in the main program"
+shape = "call:type-bound+in-program"
+status = "supported"
+expect = ["app.f90:main -> svc_mod.f90:svc_start"]
+[case.files]
+"app.f90" = '''
+program main
+  use svc_mod
+  type(svc) :: s
+  integer :: v
+  v = 1
+  call s%start(1)
+end program main
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type part
+  contains
+    procedure :: size_of
+  end type part
+  type svc
+    type(part) :: inner
+  contains
+    procedure :: start => svc_start
+    procedure :: status
+  end type svc
+contains
+  integer function size_of(this, n)
+    class(part) :: this
+    integer :: n
+    size_of = n
+  end function size_of
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-058"
+kind = "call"
+title = "continued type-bound CALL in a subroutine"
+shape = "call:type-bound+in-subroutine+multiline"
+status = "supported"
+expect = ["app.f90:run -> svc_mod.f90:svc_start"]
+[case.files]
+"app.f90" = '''
+subroutine run(s)
+  use svc_mod
+  type(svc) :: s
+  call s%start( &
+    1)
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type part
+  contains
+    procedure :: size_of
+  end type part
+  type svc
+    type(part) :: inner
+  contains
+    procedure :: start => svc_start
+    procedure :: status
+  end type svc
+contains
+  integer function size_of(this, n)
+    class(part) :: this
+    integer :: n
+    size_of = n
+  end function size_of
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-059"
+kind = "call"
+title = "type-bound function reference through a component inside an if block"
+shape = "call:member-reference+chained+in-if+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> svc_mod.f90:size_of"]
+[case.files]
+"app.f90" = '''
+subroutine run(s, v)
+  use svc_mod
+  type(svc) :: s
+  integer :: v
+  if (v > 0) then
+    v = s%inner%size_of(2)
+  end if
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type part
+  contains
+    procedure :: size_of
+  end type part
+  type svc
+    type(part) :: inner
+  contains
+    procedure :: start => svc_start
+    procedure :: status
+  end type svc
+contains
+  integer function size_of(this, n)
+    class(part) :: this
+    integer :: n
+    size_of = n
+  end function size_of
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "CALL-FTN-060"
+kind = "call"
+title = "type-bound function reference on an array element inside an if block"
+shape = "call:member-reference+element-receiver+in-if+in-subroutine"
+status = "supported"
+expect = ["app.f90:run -> svc_mod.f90:status"]
+[case.files]
+"app.f90" = '''
+subroutine run(s, v)
+  use svc_mod
+  type(svc) :: s(4)
+  integer :: v
+  if (v > 0) then
+    v = s(2)%status(1)
+  end if
+end subroutine run
+'''
+"svc_mod.f90" = '''
+module svc_mod
+  type part
+  contains
+    procedure :: size_of
+  end type part
+  type svc
+    type(part) :: inner
+  contains
+    procedure :: start => svc_start
+    procedure :: status
+  end type svc
+contains
+  integer function size_of(this, n)
+    class(part) :: this
+    integer :: n
+    size_of = n
+  end function size_of
+  subroutine svc_start(this, n)
+    class(svc) :: this
+    integer :: n
+  end subroutine svc_start
+  integer function status(this, n)
+    class(svc) :: this
+    integer :: n
+    status = n
+  end function status
+end module svc_mod
+'''
+
+[[case]]
+id = "IMP-FTN-033"
+kind = "import"
+title = "preprocessor include inside an if block of the main program"
+shape = "import:#include+in-if+in-program"
+status = "supported"
+expect = ["app.F90 -> params.h"]
+[case.files]
+"app.F90" = '''
+program main
+  integer :: v
+  v = 1
+  if (v > 0) then
+#include "params.h"
+  end if
+end program main
+'''
+"params.h" = '''
+#define LIMIT 10
+'''
+
+[[case]]
+id = "IMP-FTN-034"
+kind = "import"
+title = "preprocessor include inside an if block of a subroutine"
+shape = "import:#include+in-if+in-subroutine"
+status = "supported"
+expect = ["app.F90 -> params.h"]
+[case.files]
+"app.F90" = '''
+subroutine run(v)
+  integer :: v
+  if (v > 0) then
+#include "params.h"
+  end if
+end subroutine run
+'''
+"params.h" = '''
+#define LIMIT 10
+'''
+
+[[case]]
+id = "IMP-FTN-035"
+kind = "import"
+title = "preprocessor include in the main program"
+shape = "import:#include+in-program"
+status = "supported"
+expect = ["app.F90 -> params.h"]
+[case.files]
+"app.F90" = '''
+program main
+#include "params.h"
+end program main
+'''
+"params.h" = '''
+#define LIMIT 10
+'''
+
+[[case]]
+id = "IMP-FTN-036"
+kind = "import"
+title = "use in a function"
+shape = "import:use+in-function"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+integer function go(v)
+  use util_mod
+  integer :: v
+  go = v
+end function go
+'''
+"util_mod.f90" = '''
+module util_mod
+  integer :: base
+contains
+  subroutine op()
+  end subroutine op
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-037"
+kind = "import"
+title = "use with an only list in a function"
+shape = "import:use+in-function+only"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+integer function go(v)
+  use util_mod, only: base
+  integer :: v
+  go = v
+end function go
+'''
+"util_mod.f90" = '''
+module util_mod
+  integer :: base
+contains
+  subroutine op()
+  end subroutine op
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-038"
+kind = "import"
+title = "include line in a function"
+shape = "import:include+in-function"
+status = "supported"
+expect = ["app.f90 -> params.inc"]
+[case.files]
+"app.f90" = '''
+integer function go(v)
+  include 'params.inc'
+  integer :: v
+  go = v
+end function go
+'''
+"params.inc" = '''
+      integer :: k
+'''
+
+[[case]]
+id = "IMP-FTN-039"
+kind = "import"
+title = "use with a renamed only list in a subroutine"
+shape = "import:use+in-subroutine+only+rename"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use util_mod, only: b => base
+end subroutine run
+'''
+"util_mod.f90" = '''
+module util_mod
+  integer :: base
+contains
+  subroutine op()
+  end subroutine op
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-040"
+kind = "import"
+title = "use with a renamed only list in the main program"
+shape = "import:use+in-program+only+rename"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+program main
+  use util_mod, only: b => base
+end program main
+'''
+"util_mod.f90" = '''
+module util_mod
+  integer :: base
+contains
+  subroutine op()
+  end subroutine op
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-041"
+kind = "import"
+title = "use with a rename and no only list in a subroutine"
+shape = "import:use+in-subroutine+rename"
+status = "supported"
+expect = ["app.f90 -> util_mod.f90"]
+[case.files]
+"app.f90" = '''
+subroutine run()
+  use util_mod, b => base
+end subroutine run
+'''
+"util_mod.f90" = '''
+module util_mod
+  integer :: base
+contains
+  subroutine op()
+  end subroutine op
+end module util_mod
+'''
+
+[[case]]
+id = "IMP-FTN-042"
+kind = "import"
+title = "an intrinsic module with an only list in the main program beside a project file of its name"
+shape = "import:use+double-colon+in-program+intrinsic+only"
+status = "supported"
+expect = []
+[case.files]
+"app.f90" = '''
+program main
+  use, intrinsic :: iso_fortran_env, only: int64
+end program main
+'''
+"iso_fortran_env.f90" = '''
+module iso_fortran_env
+end module iso_fortran_env
 '''

@@ -107,3 +107,50 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `rce_funnel` | - | V0 | - | - | - | - | - | - | - | - | - | - |
 | `memory_scraping` | V0 | - | - | - | - | - | - | - | - | - | - | - |
 | `test_skip` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
+
+## Predicted ratings (a triage order, not yet counted as evidence)
+
+Made 2026-12-29 for cells with no blind score, and frozen: a rating is never re-fitted to match a result. Bad means the rules of the prediction date find under half of a cell's blind planted forms. Back-test: each language predicted without its own results: AUC 0.80 (family miss rate alone 0.77); worst-ranked quarter 81% bad, best-ranked quarter 12% bad. These ratings do not change a cell's level. List them with `keyword_depth.py ledger predictions`.
+
+| rating | cells | scored since | of those, bad |
+|---|---:|---:|---:|
+| likely bad | 153 | 0 | 0 |
+| unsure | 83 | 0 | 0 |
+| likely good | 122 | 0 | 0 |
+
+| family | likely bad | unsure | likely good |
+|---|---:|---:|---:|
+| `listeners` | 19 | 0 | 0 |
+| `ui_framework` | 19 | 4 | 0 |
+| `ipc_rpc_bridges` | 18 | 0 | 0 |
+| `test_skip` | 16 | 7 | 0 |
+| `ssr_boundaries` | 15 | 0 | 0 |
+| `auth_middleware` | 11 | 4 | 0 |
+| `memory_alloc` | 9 | 8 | 0 |
+| `system_config_mutation` | 9 | 1 | 0 |
+| `cleanup` | 4 | 0 | 0 |
+| `high_risk_execution` | 4 | 0 | 0 |
+| `reflection_metaprogramming` | 4 | 0 | 0 |
+| `safety_bypasses` | 4 | 0 | 0 |
+| `comprehensions` | 3 | 8 | 17 |
+| `explicit_casts` | 3 | 15 | 0 |
+| `safety` | 3 | 1 | 0 |
+| `thread_sleeps` | 3 | 0 | 0 |
+| `debug_prints` | 2 | 1 | 1 |
+| `events` | 2 | 0 | 0 |
+| `telemetry` | 2 | 1 | 0 |
+| `panics_and_aborts` | 1 | 3 | 0 |
+| `test` | 1 | 2 | 0 |
+| `time_date_logic` | 1 | 8 | 11 |
+| `bitwise_ops` | 0 | 0 | 3 |
+| `branch` | 0 | 0 | 4 |
+| `concurrency` | 0 | 0 | 2 |
+| `inline_asm` | 0 | 0 | 4 |
+| `io` | 0 | 3 | 1 |
+| `pointers` | 0 | 1 | 4 |
+| `regex_execution` | 0 | 4 | 17 |
+| `scientific` | 0 | 1 | 2 |
+| `serialization_parsing` | 0 | 0 | 23 |
+| `short_circuit` | 0 | 0 | 20 |
+| `state_mutation` | 0 | 2 | 2 |
+| `sync_locks` | 0 | 9 | 11 |

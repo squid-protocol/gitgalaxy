@@ -51,6 +51,7 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    INTRINSIC_PREFIX,
     JS_EXPORT_FROM_PREFIX,
     JS_EXPORT_LOCAL_PREFIX,
     JS_IMPORT_NAME_PREFIX,
@@ -1661,6 +1662,22 @@ def _swift_conformances(code: str) -> dict[str, str]:
     }
 
 
+_FORTRAN_USE = re.compile(r"^[ \t]*use\b([^:\r\n!'\"]{0,80}::)?[ \t]*([a-z]\w*)", re.I | re.M)
+
+
+def _fortran_intrinsic_modules(code: str) -> dict[str, str]:
+    """#10715: the modules a Fortran file takes only with `use, intrinsic ::`."""
+    found: dict[str, str] = {}
+    plain: set[str] = set()
+    for m in _FORTRAN_USE.finditer(code):
+        nature = (m.group(1) or "").replace(" ", "").replace("\t", "").casefold()
+        if nature == ",intrinsic::":
+            found[INTRINSIC_PREFIX + m.group(2).casefold()] = m.group(2)
+        else:
+            plain.add(INTRINSIC_PREFIX + m.group(2).casefold())
+    return {k: v for k, v in found.items() if k not in plain}
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
     a Python file's imported names; #10711: and a Zig
@@ -1670,6 +1687,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
     the same map as `{STAR_EXPORT_PREFIX + spec: spec}` (persisted with the aliases).
     """
+    if lang_id == "fortran":
+        return _fortran_intrinsic_modules(code)
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
     if lang_id == "zig":

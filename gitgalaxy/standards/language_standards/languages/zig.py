@@ -159,8 +159,19 @@ DEFINITION: dict[str, Any] = {
             # string literal is not an increment).
             # `var x = v` declares (corollary 1) and `_ = v` discards (the blank identifier
             # is not state); `x = v`, `x += 1`, `p.* = v` write.
-            r"(?:^(?![ \t]*_[ \t]*=)|[;{}])[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\.\*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>|\+%|-%|\*%|\+\||-\||\*\|)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)",
+            # #11125: a write starts a statement after `;`/`{`/`}`, `else`/`defer`/`errdefer`, the
+            # condition of `if`/`while`/`for`/`switch`, a capture `|x|`, a continue expression `: (`
+            # and a switch prong `=>` (whose trailing comma ends the prong, not an enum member). The
+            # target may be `@field(..)`, `@"name"`, `.?`, a member of a call's result, or a list.
+            # "No trailing comma" ends in `(?![^\n])`, not `$`: CodeQL reads a `$` here as unmatchable.
+            r"(?:(?P<prong>=>)|^|[;{}]|:[ \t]*\(|\b(?:else|defer|errdefer)\b"
+            r"|\b(?:if|while|for|switch)[ \t]*\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,60}\)){0,80}\)){0,160}\))"
+            r"(?:[ \t]*\|[^|\n]{0,60}\|)?[ \t]*(?!_[ \t]*=)"
+            r"(?:@field\((?:[^()\n]|\([^()\n]{0,60}\)){1,120}\)|@\"[^\"\n]{1,60}\"|[A-Za-z_]\w*)"
+            r"(?:\.[A-Za-z_]\w*|\.@\"[^\"\n]{1,60}\"|\.[*?]|\[(?:[^\[\]\n]|\[[^\[\]\n]{0,60}\]){0,80}\]"
+            r"|\((?:[^()\n]|\([^()\n]{0,60}\)){0,80}\)(?=[.\[]))*"
+            r"(?:[ \t]*,[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\.\*|\[[^\]\n]{0,80}\])*){0,8}"
+            r"[ \t]*(?:[-+*/%&|^]|<<|>>|\+%|-%|\*%|\+\||-\||\*\|)?=(?![=>])(?(prong)|(?![^\n(]{0,300},[ \t]*(?![^\n])))",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code.

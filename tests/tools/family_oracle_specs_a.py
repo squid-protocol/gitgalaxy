@@ -1676,19 +1676,25 @@ def _fsharp_name(node):
     return held.named_children[-1] if held is not None and held.named_children else None
 
 
-# `pointers` only (#11125): no freeze or mutation reading
+# `pointers` (#11125); crystal also reads `state_mutation` and `def_encapsulation`
 _POINTER_ONLY = {
     "fsharp": focs._FreezeReading(
         "fsharp", (".fs", ".fsx"), ("function_or_value_defn", "method_or_prop_defn"), _fsharp_name, pointers=True
     ),
     "crystal": focs._FreezeReading(
-        "crystal", (".cr",), ("method_def",), lambda node: focs._child(node, "identifier"), pointers=True
+        "crystal",
+        (".cr",),
+        ("method_def",),
+        lambda node: focs._child(node, "identifier"),
+        mutation=focs._crystal_mutation,
+        pointers=True,
+        hidden=focs._crystal_hidden,
     ),
 }
 
 
 def register() -> None:
-    """Add the four languages, and the pointers-only F# and Crystal, to family_oracle_ts (idempotent)."""
+    """Add the four languages, and the partial F# and Crystal readings, to family_oracle_ts (idempotent)."""
     for lang, spec in SPECS.items():
         fots.SPECS[lang] = spec
         fots._ORACLES[lang] = OracleA(spec)

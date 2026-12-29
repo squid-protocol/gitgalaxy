@@ -265,7 +265,13 @@ DEFINITION: dict[str, Any] = {
         # Control flow jumps. Includes modern coroutine jumps (co_yield, co_await).
         # EXCLUDES exceptions (Error Exits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do|break|continue|co_yield|co_await)\b|\?"),
-        "short_circuit": re.compile(r"&&|\|\|"),
+        # #12170: `and` / `or` are the same operators spelled as words (the contract names them). An `&&` that ends a type
+        # (`auto&& x`, `T&& x,`, `(T&&)`, `vector<T> &&x`) declares a reference and joins no operands.
+        "short_circuit": re.compile(
+            r"(?<!\bauto)(?<!\bauto )(?<!>)&&(?!(?<=> &&)\w)(?![ \t]*(?:[),>;{=\]]|\.\.\.))"
+            r"(?!(?<=[\w:]&&)[ \t]{1,4}\w{1,60}[ \t]*(?:[,={:]|\)[ \t]*(?:[{:;]|const\b|noexcept\b|override\b|->)))"
+            r"|\|\||(?<=[\w)\]\"'][ \t])(?:and|or)(?=[ \t]*\n|[ \t]+[\w(!*&~\"'-])"
+        ),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of functions and lambdas. Bounded to prevent ReDoS on massive signatures.
         # OUT-OF-LINE OPERATOR + RULE 11 FIX (epic #813/#821): same gaps as func_start -- no

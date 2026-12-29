@@ -172,7 +172,42 @@ DEBUG_PRINTS = [
     ("swift", "fputs(row, file)", 0),
 ]
 
+POINTERS = [
+    ("python", "size = node_ptr.contents.size", 1),
+    ("python", "text = page.contents", 0),
+    ("java", "var ref = new PointerByReference();", 1),
+    ("java", "long at = directBuf.address();", 1),
+    ("java", "String home = customer.address();", 0),
+    ("csharp", "delegate*<void> stop;", 1),
+    ("rust", "let first = *head_ptr;", 1),
+    ("rust", "let at = &raw const value;", 1),
+    ("rust", "let raw = Arc::into_raw(shared);", 1),
+    ("rust", "let n = *count;", 0),
+    ("rust", "let n = a * ptr_size;", 0),
+    ("php", "$t = FFI::type('int *');", 1),
+    ("php", "$t = FFI::type('int');", 0),
+    ("kotlin", "read(fd, bytes.refTo(0), size)", 1),
+]
+
+SHORT_CIRCUIT = [
+    ("cpp", "if (ready and count > 0) { run(); }", 1),
+    ("cpp", "if (a && b || c) { run(); }", 2),
+    ("cpp", "bool ok = a &&\n    b;", 1),
+    ("cpp", "auto&& row = rows.front();", 0),
+    ("cpp", "auto f = [](Row&& row) { return row; };", 0),
+    ("cpp", 'log("this and that");', 0),
+    ("php", "$ok = $a and $b;", 1),
+    ("php", "connect($db) or exit(1);", 1),
+    ("php", "$ok = $query->or($b);", 0),
+    ("php", "$text = 'this and $that';", 0),
+    ("ruby", "save(row) or raise 'late'", 1),
+    ("ruby", "render :new and return", 1),
+    ("ruby", "rows = first.or(second)", 0),
+]
+
 CASES = {
+    "pointers": POINTERS,
+    "short_circuit": SHORT_CIRCUIT,
     "debug_prints": DEBUG_PRINTS,
     "comprehensions": COMPREHENSIONS,
     "ui_framework": UI_FRAMEWORK,

@@ -751,6 +751,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bc_(?:void|char|wchar)_p\b|\bctypes\.(?:POINTER|pointer|memmove|memset)\b"
             r"|\.from_address[ \t]*\(|\.ctypes\.data(?:_as)?\b"
             r"|\b\w{0,30}ffi\.(?:from_buffer|memmove|string|unpack|buffer)\b"
+            # #12170: a ctypes pointer followed
+            r"|(?:\b|_)(?:ptr|pointer|p)\.contents\b|\.contents\.contents\b"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170 (ruling 2026-12-27): a buffer or capacity-sized request is a site even under a garbage collector: bytearray(n), mmap,
@@ -966,7 +968,7 @@ DEFINITION: dict[str, Any] = {
             # typespattern4implicit); the short ones (re, rx, rgx, pat) need a `_` or camelCase
             # boundary, so `store.match(x)` / `self.index.search(k)` do not count.
             r"|(?i:\b(?:[a-z0-9_]{0,60}?(?:patt|regexp?)[a-z0-9_]{0,60}"
-            r"|_*(?:[a-z0-9]+_+)*(?:re|rx|rgx|pat)s?(?:_[a-z0-9_]+)?))"
+            r"|_{0,4}(?:[a-z0-9]{1,60}_{1,4}){0,12}(?:re|rx|rgx|pat)s?(?:_[a-z0-9_]{1,80})?))"
             r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
             r"|\b[A-Za-z0-9]*[a-z0-9](?:Re|Rx|Pat)s?"
             r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("

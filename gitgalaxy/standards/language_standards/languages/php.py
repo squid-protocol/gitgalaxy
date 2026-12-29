@@ -145,7 +145,11 @@ DEFINITION: dict[str, Any] = {
             # A lone `?` is a ternary. `?->`, `?Type $x`, `): ?Type` and `const ?Type X` choose no path (#12183).
             r"(?<!<)(?<!:)(?<!:\s)(?<!\bconst )\?(?!>|->|\\?[A-Za-z_][\w\\]{0,200}\s{0,20}(?:&\s{0,5}|\.\.\.\s{0,5})?\$)"
         ),
-        "short_circuit": re.compile(r"&&|\|\|"),
+        # #12170: the word forms, before a value, a call or an exit: `fopen(..) or die(..)`, `$a and $b`
+        "short_circuit": re.compile(
+            r"&&|\|\||(?<=[\w)\]'\"\s])(?<![$>:])\b(?i:and|or)\b(?=\s{1,40}(?:[$!(]|\\?[A-Za-z_]\w{0,60}(?:::\w{1,60})?\(|(?i:die|exit|throw|return"
+            r"|print|echo|continue|break)\b))"
+        ),
         # 2. args (Calls & Signatures With Arguments)
         # Signatures for functions and arrow functions. Bounded to prevent ReDoS.
         # #1209: parameter-list span wrapped in its own capture group (was
@@ -405,7 +409,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w>:$])(?<!function )(?:wp_add_dashboard_widget|add_meta_box|add_menu_page|add_submenu_page|add_options_page"
             r"|add_settings_field|add_settings_section|register_widget|register_sidebar|dynamic_sidebar|register_block_type"
             r"|get_template_part)\s*\("
-            r'|@(?:if|foreach|yield|section|extends)\b|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%\s*[^%]*\s*%\}'
+            r'|@(?:if|foreach|yield|section|extends)\b|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%[^%]{0,2000}%\}'
         ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(r"\b(?:function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{|fn\s*\([^)]*\)[ \t]*=>)"),
@@ -577,6 +581,8 @@ DEFINITION: dict[str, Any] = {
         # #11125: `FFI::new` is memory_alloc's and `FFI::scope` loads bindings: neither takes or follows an address.
         "pointers": re.compile(
             r"\bFFI::(?:cast|addr|string|memcpy|memset|memcmp)\b|\$(?:this->)?ffi->(?:cast|addr)[ \t]*\("
+            # #12170: a pointer type named, `$ffi->type('struct node *')`
+            r"|(?:\bFFI::|\$(?:this->)?ffi->)type[ \t]*\([ \t]*['\"][^'\"\n]{1,80}\*"
         ),
         # 36. memory_alloc
         # #12170 (ruling 2026-12-27): `new Foo` is an ordinary object, not a site. Sized requests: SplFixedArray, FFI native memory,

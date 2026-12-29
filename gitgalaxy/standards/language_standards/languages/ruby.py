@@ -178,7 +178,8 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. EXCLUDES raise/throw (Error Exits).
         "branch": re.compile(r"\b(if|unless|elsif|else|case|when|in|for|while|until)\b|(?<![" + ID_CONTINUE + r"])\?"),
-        "short_circuit": re.compile(r"&&|\|\|"),
+        # #12170: the word forms (the contract names them): not a method (`x.or(y)`), a symbol or a hash key
+        "short_circuit": re.compile(r"&&|\|\||(?<=[\w)\]}\"'?!/][ \t])(?:and|or)\b(?=\s)(?!\s+[=,])"),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of methods, lambdas, and blocks. Bounded to prevent ReDoS.
         # #1209: parameter-list span wrapped in its own capture group in
@@ -428,7 +429,7 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Tk::Tile::|Tk)(?:Root|Toplevel|Frame|Label|Button|Entry|Text|Canvas|Checkbutton|CheckButton|Radiobutton"
             r"|RadioButton|Scale|Scrollbar|Listbox|Menu|Menubutton|Spinbox|Combobox|Notebook|Treeview|Progressbar)\.new\b"
             r"|\bTk\.(?:messageBox|mainloop|getOpenFile|getSaveFile|chooseColor)\b"
-            r"|\.(?:pack|grid|place)[ \t]*\(?[ \t]*\{?[ \t]*['\":]?(?:side|fill|expand|anchor|padx|pady|row|column|sticky|relx"
+            r"|\.(?:pack|grid|place)[ \t]*(?:\([ \t]*)?(?:\{[ \t]*)?['\":]?(?:side|fill|expand|anchor|padx|pady|row|column|sticky|relx"
             r"|rely)\b['\"]?[ \t]*(?::|=>)"
             r"|\bGtk::(?!TreeIter|TreePath)[A-Z]\w{1,40}\.new\b|\.(?:pack_start|pack_end|show_all|set_child)\b"
         ),
@@ -710,7 +711,7 @@ DEFINITION: dict[str, Any] = {
         "regex_execution": re.compile(
             # #12170: `gsub` / `sub` / `scan` with a plain string pattern search for that text: no expression is evaluated
             # (`match` turns a string into one, so it stays).
-            r"\bRegexp\.(?:new|compile|union)\b|\.match\b|\.(?:scan|g?sub)\b(?!!?[ \t]*\(?[ \t]*['\"])|[=!]~"
+            r"\bRegexp\.(?:new|compile|union)\b|\.match\b|\.(?:scan|g?sub)\b(?!!?[ \t]*(?:\([ \t]*)?['\"])|[=!]~"
             r"|(?:[(\[,=~]|\b(?:when|if|unless|return))[ \t]*/(?![ \t=*/])[^/\n]+/[imxounse]*"
             r"|%r(?=[{(\[<|!/])"
         ),

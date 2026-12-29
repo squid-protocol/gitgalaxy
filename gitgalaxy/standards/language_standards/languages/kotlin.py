@@ -607,6 +607,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bValueLayout\.(?:ADDRESS(?:_UNALIGNED)?|OfAddress)\b"
             r"|\b\w{0,30}(?:[Uu]nsafe|UNSAFE)(?:\(\))?\.(?:getAddress|putAddress)[ \t]*\("
             r"|\.(?:ptr|pointed)\b|\.addressOf[ \t]*\("
+            # #12170: an address lent or taken: `array.refTo(0)`, `ref.asCPointer()`
+            r"|\.(?:refTo|asCPointer|asStableRef|reinterpret<[^()\n]{1,60}>)[ \t]*[(<]"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170: the Java requests plus Kotlin's sized array constructors (`ByteArray(n)`, `Array(n) { }`, `arrayOfNulls`), sized

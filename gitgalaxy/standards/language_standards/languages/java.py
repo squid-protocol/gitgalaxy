@@ -875,6 +875,10 @@ DEFINITION: dict[str, Any] = {
         "pointers": re.compile(
             r"\b(?:MemorySegment|MemoryAddress|AddressLayout|SymbolLookup)\b"
             r"|\bValueLayout\.(?:ADDRESS(?:_UNALIGNED)?|OfAddress)\b"
+            # #12170: a buffer's or segment's native address read out, and JNA's pointer types, declared or built
+            r"|(?:[bB]uf(?:fer)?|[sS]egment|[sS]eg|[pP]tr|[pP]ointer|[mM]emory)\.address\(\)"
+            r"|\bnew[ \t]+(?:com\.sun\.jna\.(?:ptr\.)?)?(?:Pointer|PointerByReference)[ \t]*\("
+            r"|(?<![\w.] )(?<![\w.])(?:Pointer|PointerByReference)[ \t]+[a-z]\w{0,60}[ \t]*[=;]"
             r"|\b\w{0,30}(?:[Uu]nsafe|UNSAFE)(?:\(\))?\.(?:getAddress|putAddress)[ \t]*\("
         ),
         # 36. memory_alloc

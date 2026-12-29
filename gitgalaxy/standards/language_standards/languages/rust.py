@@ -784,7 +784,14 @@ DEFINITION: dict[str, Any] = {
         "macros": re.compile(r"macro_rules!|\b(?:proc_macro|proc_macro_derive|proc_macro_attribute)\b"),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Raw memory addressing. Shielded from standard multiplication by explicitly mapping to native Rust unsafe pointer primitives and dereferencing.
-        "pointers": re.compile(r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b"),
+        "pointers": re.compile(
+            r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b"
+            # #12170: a raw address taken (`as_ptr()`, `into_raw`, `addr_of!`, `&raw const`), and a dereference of a name that
+            # says it is a pointer (`*x` alone usually follows a safe reference)
+            r"|\.as_(?:mut_)?ptr(?:_range)?\(\)|\b(?:Box|Rc|Arc|CString|Weak)::(?:into|from)_raw\b"
+            r"|\baddr_of(?:_mut)?!|&raw[ \t]+(?:const|mut)\b|(?<!std::)(?<!core::)\bptr::[a-z_]{2,30}[ \t]*(?:::<[^()\n]{1,60}>)?\("
+            r"|\bcore::ptr\b|(?<![\w)\]*])(?<![\w)\]] )\*{1,3}(?:self\.)?(?:\w{0,60}_)?ptr\b(?!\.get\(&)"
+        ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170: Rust is not garbage-collected, so `Box::new` and friends count. Capacity requests of any collection
         # (`with_capacity`, `reserve`, `resize`), `vec![x; n]`, and the allocator calls. `dealloc` is a free (`cleanup`'s).

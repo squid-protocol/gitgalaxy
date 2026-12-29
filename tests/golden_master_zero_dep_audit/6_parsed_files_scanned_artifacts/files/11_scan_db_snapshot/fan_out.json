@@ -51024,7 +51024,7 @@
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": {
         "create@135": 0,
-        "foreach@146": 1,
+        "foreach@146": 0,
         "toSeq@142": 0
       },
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": {
@@ -51111,7 +51111,7 @@
         "createResponseCallback@1526": 0,
         "describeShareGroupAllOffsetsForGroup@3791": 1,
         "describeShareGroupOffsetsForGroup@3817": 1,
-        "eligible@2345": 1,
+        "eligible@2345": 0,
         "fetchAllOffsetsForGroup@1055": 1,
         "fetchOffsetsForGroup@1108": 2,
         "forwardToController@132": 0,
@@ -51258,7 +51258,7 @@
         "checkpointLogStartOffsetsInDir@868": 1,
         "checkpointRecoveryOffsetsInDir@835": 1,
         "checkpointRecoveryOffsetsInDir@845": 1,
-        "cleaner@163": 1,
+        "cleaner@163": 0,
         "cleanupLogs@1410": 2,
         "cordonedLogDirs@136": 0,
         "createAndValidateLogDirs@185": 0,

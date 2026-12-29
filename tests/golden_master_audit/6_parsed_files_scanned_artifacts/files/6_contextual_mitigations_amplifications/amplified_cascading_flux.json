@@ -1639,10 +1639,10 @@
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": "1 instances"
     },
     "scala/kafka": {
-      "scala/kafka/KafkaApis.scala": "104 instances",
+      "scala/kafka/KafkaApis.scala": "103 instances",
       "scala/kafka/LogManager.scala": "26 instances",
       "scala/kafka/Partition.scala": "23 instances",
-      "scala/kafka/ReplicaManager.scala": "38 instances",
+      "scala/kafka/ReplicaManager.scala": "36 instances",
       "scala/kafka/SocketServer.scala": "35 instances"
     },
     "scheme/racket": {

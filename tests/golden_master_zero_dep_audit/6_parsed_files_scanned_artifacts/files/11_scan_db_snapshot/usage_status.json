@@ -51111,7 +51111,7 @@
         "createResponseCallback@1526": 0,
         "describeShareGroupAllOffsetsForGroup@3791": 0,
         "describeShareGroupOffsetsForGroup@3817": 0,
-        "eligible@2345": 1,
+        "eligible@2345": 0,
         "fetchAllOffsetsForGroup@1055": 0,
         "fetchOffsetsForGroup@1108": 0,
         "forwardToController@132": 0,

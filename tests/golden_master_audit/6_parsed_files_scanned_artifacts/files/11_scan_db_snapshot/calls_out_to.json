@@ -131208,9 +131208,7 @@
         "runningCalls@282": [
           "unmodifiable"
         ],
-        "runningCallsCount@288": [
-          "ReplaceWith"
-        ]
+        "runningCallsCount@288": []
       },
       "kotlin/okhttp/OkHttp.android.kt": {
         "initialize@33": []
@@ -131258,9 +131256,7 @@
           "decodeFromByteArray"
         ],
         "serializer@22": [
-          "serializer",
-          "FromString",
-          "Serializer"
+          "serializer"
         ],
         "toRequestBody@18": [],
         "toRequestBody@30": [
@@ -131364,10 +131360,7 @@
         "serialize@50": [
           "encodeSerializableValue",
           "serializer",
-          "UserResponse",
-          "Json",
-          "SerializersModule",
-          "contextual"
+          "UserResponse"
         ],
         "serialize@80": [
           "serialize",
@@ -131412,10 +131405,7 @@
         "serialize@50": [
           "encodeSerializableValue",
           "serializer",
-          "UserResponse",
-          "Json",
-          "SerializersModule",
-          "contextual"
+          "UserResponse"
         ],
         "serialize@80": [
           "serialize",
@@ -131449,8 +131439,7 @@
           "baseUrl",
           "build",
           "networkBehavior",
-          "create",
-          "response"
+          "create"
         ],
         "body@31": [],
         "body@52": [
@@ -206803,15 +206792,7 @@
           "map"
         ],
         "foreach@146": [
-          "foreach",
-          "test",
-          "ObjectMapper",
-          "registerModule",
-          "StructHandler",
-          "extractRecord",
-          "create",
-          "writeValueAsString",
-          "assert"
+          "foreach"
         ],
         "toSeq@142": []
       },
@@ -206988,10 +206969,7 @@
           "Person",
           "List"
         ],
-        "personCreationShouldSuccessfullyCreatePerson@6": [
-          "Person",
-          "List"
-        ]
+        "personCreationShouldSuccessfullyCreatePerson@6": []
       },
       "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_mixedJavaAndScala_groovy_src_main_scala_org_gradle_sample_Person.scala": {
         "getName@4": []
@@ -207229,9 +207207,7 @@
           "setLag"
         ],
         "eligible@2345": [
-          "filterToken",
-          "getTokens",
-          "sendResponseCallback"
+          "filterToken"
         ],
         "fetchAllOffsetsForGroup@1055": [
           "useTopicIds",
@@ -207788,7 +207764,6 @@
           "map",
           "KafkaPrincipal",
           "principalType",
-          "filterToken",
           "getTokens"
         ],
         "handleDescribeTopicPartitionsRequest@1005": [
@@ -208971,12 +208946,7 @@
           "error",
           "maybeAddOfflineLogDir"
         ],
-        "cleaner@163": [
-          "newGauge",
-          "cordonedLogDirs",
-          "contains",
-          "Map"
-        ],
+        "cleaner@163": [],
         "cleanupLogs@1410": [
           "debug",
           "pauseCleaningForNonCompactedPartitions",
@@ -209442,7 +209412,6 @@
         ],
         "apply@96": [
           "AlterPartitionListener",
-          "mark",
           "DelayedOperations",
           "Partition"
         ],
@@ -209714,9 +209683,7 @@
           "tryCompleteDelayedRequests"
         ],
         "markFailed@110": [
-          "mark",
-          "DelayedOperations",
-          "Partition"
+          "mark"
         ],
         "markIsrExpand@102": [
           "mark"
@@ -209799,24 +209766,13 @@
           "getOutOfSyncReplicas"
         ],
         "numDelayedDelete@78": [
-          "numDelayed",
-          "KafkaMetricsGroup"
+          "numDelayed"
         ],
         "onHighWatermarkUpdated@210": [
           "onHighWatermarkUpdated",
           "forEach"
         ],
-        "partitionId@178": [
-          "StateChangeLogger",
-          "ConcurrentHashMap",
-          "ReentrantReadWriteLock",
-          "Object",
-          "CommittedPartitionState",
-          "of",
-          "SimpleAssignmentState",
-          "CopyOnWriteArrayList",
-          "LogOffsetsListener"
-        ],
+        "partitionId@178": [],
         "prepareIsrExpand@1609": [
           "map",
           "addBrokerEpochToIsr",
@@ -210690,8 +210646,7 @@
           "tryCompleteElseWatch"
         ],
         "producerIdCount@255": [
-          "map",
-          "newMeter"
+          "map"
         ],
         "putHw@2117": [
           "getOrElseUpdate",

@@ -1197,7 +1197,7 @@
       "cobol/zopeneditor-sample/TRANREC.cpy": -7894.8
     },
     "cpp": {
-      "cpp/SOURCES.md": 13361.29
+      "cpp/SOURCES.md": 13360.86
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 5494.62,
@@ -1247,7 +1247,7 @@
       "cpp/powertoys/centralized_kb_hook.cpp": -2457.35,
       "cpp/powertoys/logger.cpp": -1658.01,
       "cpp/powertoys/main.cpp": -1759.77,
-      "cpp/powertoys/powertoy_module.h": -1223.05
+      "cpp/powertoys/powertoy_module.h": -1223.04
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": -6460.84,
@@ -1414,7 +1414,7 @@
       "css/threejs_app_ui/threejs-lessons.css": 6334.41
     },
     "css/wordpress": {
-      "css/wordpress/LICENSE.txt": -10502.35
+      "css/wordpress/LICENSE.txt": -10502.26
     },
     "dart": {
       "dart/SOURCES.md": -4929.45
@@ -1768,7 +1768,7 @@
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11990.8
     },
     "groovy": {
-      "groovy/SOURCES.md": -9810.55
+      "groovy/SOURCES.md": -9810.5
     },
     "groovy/fineract_gradle_plugin": {
       "groovy/fineract_gradle_plugin/LICENSE_RELEASE": -9947.75,
@@ -2270,7 +2270,7 @@
       "html/baseline/control_standard.html": -11059.06
     },
     "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": -1619.25,
+      "html/cesium_sandcastle/CesiumViewer_index.html": -1619.24,
       "html/cesium_sandcastle/HelloWorld.html": -1257.51,
       "html/cesium_sandcastle/LICENSE.md": -1503.07,
       "html/cesium_sandcastle/bucket.html": -1129.01,
@@ -2363,8 +2363,8 @@
       "java/jenkins_cli/SetBuildDescriptionCommand.java": 1003.32
     },
     "java/selenium_grid_session_queue": {
-      "java/selenium_grid_session_queue/NOTICE": -9429.52,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -9655.43
+      "java/selenium_grid_session_queue/NOTICE": -9429.46,
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -9655.36
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": -5466.09,
@@ -2429,9 +2429,9 @@
       "jcl/SOURCES.md": -10912.16
     },
     "jcl/cash-account-cobol": {
-      "jcl/cash-account-cobol/DB2BIND.jcl": 13089.19,
-      "jcl/cash-account-cobol/DB2DDL.jcl": 12854.39,
-      "jcl/cash-account-cobol/DEFKSDS.jcl": 12428.79
+      "jcl/cash-account-cobol/DB2BIND.jcl": 13088.75,
+      "jcl/cash-account-cobol/DB2DDL.jcl": 12853.94,
+      "jcl/cash-account-cobol/DEFKSDS.jcl": 12428.34
     },
     "jcl/cics-banking-sample-application-cbsa": {
       "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": -2610.97,
@@ -2678,31 +2678,31 @@
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Call.kt": 11944.07,
-      "kotlin/okhttp/Dispatcher.kt": 12094.07,
-      "kotlin/okhttp/LICENSE.txt": 12682.89,
-      "kotlin/okhttp/OkHttp.android.kt": 11813.93,
-      "kotlin/okhttp/OkHttp.jvm.kt": 12671.71,
-      "kotlin/okhttp/OkHttp.kt": 12205.41,
-      "kotlin/okhttp/build.gradle.kts": 12581.91
+      "kotlin/okhttp/Dispatcher.kt": 12093.96,
+      "kotlin/okhttp/LICENSE.txt": 12682.66,
+      "kotlin/okhttp/OkHttp.android.kt": 11813.88,
+      "kotlin/okhttp/OkHttp.jvm.kt": 12671.5,
+      "kotlin/okhttp/OkHttp.kt": 12205.31,
+      "kotlin/okhttp/build.gradle.kts": 12581.72
     },
     "kotlin/retrofit_kotlin": {
-      "kotlin/retrofit_kotlin/LICENSE.txt": -1998.88,
+      "kotlin/retrofit_kotlin/LICENSE.txt": -1998.87,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": -921.69,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": -1470.45,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": -1649.12,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": -1508.77,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": -2147.16,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": -1142.92,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": -1966.7,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": -916.7,
-      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": -941.83,
-      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": -2047.42,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": -1130.31,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": -1508.75,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": -2147.15,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": -1142.93,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": -1966.52,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": -917.01,
+      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": -941.84,
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": -2047.41,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": -1130.32,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": -1214.37,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": -2337.65,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": -2337.64,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": -1494.55,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": -1443.68,
-      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": -1915.79
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": -1915.78
     },
     "kotlin/spring_boot_kotlin": {
       "kotlin/spring_boot_kotlin/LICENSE.txt": -1737.14,
@@ -2714,7 +2714,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": -2366.52,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": -2055.96,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": -1194.38,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": -2454.86,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": -2454.33,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": -1946.22,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": -2027.87,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": -1735.87,
@@ -4136,13 +4136,13 @@
       "scala/SOURCES.md": -7871.01
     },
     "scala/cobrix_scala": {
-      "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": 2641.3,
+      "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": 2640.88,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": 2112.31,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala": 2476.76,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": 2614.2,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_reader_parameters_VariableLengthParameters.scala": 2433.69,
       "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_parser_decoders_BinaryNumbersSpec.scala": 1751.54,
-      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala": 2793.43,
+      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala": 2791.63,
       "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": 2165.4,
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": 1585.37,
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_writer_WriterAst.scala": 2450.04,
@@ -4162,13 +4162,13 @@
       "scala/gradle_scala/testing_performance_src_templates_project-with-source_Production.scala": 10881.98
     },
     "scala/kafka": {
-      "scala/kafka/Kafka.scala": -8676.12,
-      "scala/kafka/KafkaApis.scala": -9354.23,
-      "scala/kafka/KafkaRaftManager.scala": -9426.23,
-      "scala/kafka/LogManager.scala": -8809.98,
-      "scala/kafka/Partition.scala": -9750.03,
-      "scala/kafka/ReplicaManager.scala": -9215.3,
-      "scala/kafka/SocketServer.scala": -9266.17
+      "scala/kafka/Kafka.scala": -8676.13,
+      "scala/kafka/KafkaApis.scala": -9354.2,
+      "scala/kafka/KafkaRaftManager.scala": -9426.19,
+      "scala/kafka/LogManager.scala": -8810.11,
+      "scala/kafka/Partition.scala": -9749.81,
+      "scala/kafka/ReplicaManager.scala": -9215.35,
+      "scala/kafka/SocketServer.scala": -9266.13
     },
     "scheme": {
       "scheme/SOURCES.md": -10969.69
@@ -4553,10 +4553,10 @@
       "sql/spamassassin_mysql/neural_mysql.sql": 7990.36
     },
     "sql/sqlite": {
-      "sql/sqlite/000-mandelbrot.sql": -10578.27,
-      "sql/sqlite/001-sudoku.sql": -9886.63,
-      "sql/sqlite/LICENSE.md": -10006.45,
-      "sql/sqlite/dotcmd01.sql": -10082.92
+      "sql/sqlite/000-mandelbrot.sql": -10578.19,
+      "sql/sqlite/001-sudoku.sql": -9886.54,
+      "sql/sqlite/LICENSE.md": -10006.37,
+      "sql/sqlite/dotcmd01.sql": -10082.83
     },
     "sql/sqlmap_postgresql": {
       "sql/sqlmap_postgresql/dns_request.sql": 8932.55
@@ -4868,12 +4868,12 @@
     },
     "typescript/playwright": {
       "typescript/playwright/NOTICE": -1767.44,
-      "typescript/playwright/README.md": -1838.46,
-      "typescript/playwright/SECURITY.md": -1083.46,
+      "typescript/playwright/README.md": -1838.45,
+      "typescript/playwright/SECURITY.md": -1083.45,
       "typescript/playwright/SUPPORT.md": -992.94,
-      "typescript/playwright/api.ts": -1649.1,
-      "typescript/playwright/bidiConnection.ts": -814.23,
-      "typescript/playwright/connection.ts": -1110.09,
+      "typescript/playwright/api.ts": -1649.09,
+      "typescript/playwright/bidiConnection.ts": -814.22,
+      "typescript/playwright/connection.ts": -1110.08,
       "typescript/playwright/crConnection.ts": -1346.88,
       "typescript/playwright/dispatcher.ts": -1855.78,
       "typescript/playwright/frames.ts": -1213.26,
@@ -4902,8 +4902,8 @@
       "typescript/vscode/vscode.d.ts": -9636.15
     },
     "typescript/zod": {
-      "typescript/zod/package.json": 13104.69,
-      "typescript/zod/tsconfig.json": 13041.58
+      "typescript/zod/package.json": 13104.44,
+      "typescript/zod/tsconfig.json": 13041.32
     },
     "xml": {
       "xml/SOURCES.md": 5765.51

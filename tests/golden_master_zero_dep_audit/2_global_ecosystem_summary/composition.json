@@ -191,7 +191,7 @@
     },
     "kotlin": {
       "files": 36,
-      "impact": 747.68,
+      "impact": 743.18,
       "loc": 2659
     },
     "livecode": {
@@ -311,7 +311,7 @@
     },
     "scala": {
       "files": 29,
-      "impact": 6793.72,
+      "impact": 6757.42,
       "loc": 10576
     },
     "scheme": {

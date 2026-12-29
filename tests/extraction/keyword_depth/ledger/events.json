@@ -39,6 +39,33 @@
    "old_total": 29,
    "set_sha256": "7bd7c95cc815c39ac7932bd6c29ba158238292a352034b9303c4e757e2e10d89",
    "note": "First look, after the rules were committed. Lookalikes 19/20 (origin/main 18/20): C# `int Publish(string topic)` still counts."
+  },
+  {
+   "date": "2026-12-29",
+   "writer": "gemini-4-neon-high",
+   "pr": "#12452",
+   "rules_sha": "f336bc0a08",
+   "id": "events-first-2026-12-29",
+   "kind": "first",
+   "found": 34,
+   "total": 34,
+   "old_found": 8,
+   "old_total": 34,
+   "set_sha256": "7437af3b79f6a191f621e3cea610210e9c9212e5c9dafde5b70abd65671a8d72"
+  },
+  {
+   "date": "2026-12-29",
+   "writer": "gemini-4-neon-high",
+   "pr": "#12452",
+   "rules_sha": "f336bc0a08",
+   "id": "events-hidden-2026-12-29",
+   "kind": "hidden",
+   "found": 33,
+   "total": 37,
+   "old_found": 6,
+   "old_total": 37,
+   "set_sha256": "cdbc75fdd3c7642718426afbbb27949ca19910119017bed22df33ce19ab9770f",
+   "note": "First look, after the rules were committed. Lookalikes 20/20 (origin/main 19/20). Misses: AWT EventQueue postEvent (java, kotlin), JMX sendNotification (java), pcntl_signal_dispatch (php)."
   }
  ],
  "cells": {}

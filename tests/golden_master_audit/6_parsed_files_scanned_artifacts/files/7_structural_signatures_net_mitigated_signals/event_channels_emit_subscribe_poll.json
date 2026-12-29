@@ -1217,14 +1217,14 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 0,
+      "cpp/godot/editor_node.cpp": 79,
       "cpp/godot/editor_node.h": 0,
       "cpp/godot/gdscript_vm.cpp": 1,
       "cpp/godot/main.cpp": 0,
       "cpp/godot/main.h": 0,
       "cpp/godot/node.cpp": 0,
       "cpp/godot/node.h": 0,
-      "cpp/godot/object.cpp": 28,
+      "cpp/godot/object.cpp": 0,
       "cpp/godot/object.h": 0,
       "cpp/godot/rendering_server_default.cpp": 0,
       "cpp/godot/rendering_server_default.h": 0,
@@ -2372,7 +2372,7 @@
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 0,
-      "java/springboot/ServletWebServerApplicationContext.java": 0,
+      "java/springboot/ServletWebServerApplicationContext.java": 1,
       "java/springboot/SpringApplication.java": 2,
       "java/springboot/WebMvcAutoConfiguration.java": 0
     },
@@ -3276,21 +3276,21 @@
     "php/guzzle": {
       "php/guzzle/Client.php": 0,
       "php/guzzle/CurlFactory.php": 0,
-      "php/guzzle/CurlMultiHandler.php": 0,
+      "php/guzzle/CurlMultiHandler.php": 3,
       "php/guzzle/Middleware.php": 0,
       "php/guzzle/Pool.php": 0,
       "php/guzzle/RequestException.php": 0,
-      "php/guzzle/StreamHandler.php": 3
+      "php/guzzle/StreamHandler.php": 0
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 7,
+      "php/laravel_core/Application.php": 3,
       "php/laravel_core/BladeCompiler.php": 0,
       "php/laravel_core/Collection.php": 0,
       "php/laravel_core/Container.php": 0,
-      "php/laravel_core/Facade.php": 1,
+      "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 0,
-      "php/laravel_core/Router.php": 6
+      "php/laravel_core/Router.php": 4
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 0,
@@ -3307,10 +3307,10 @@
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
-      "php/symfony/Application.php": 9,
+      "php/symfony/Application.php": 8,
       "php/symfony/ContainerBuilder.php": 0,
-      "php/symfony/EventDispatcher.php": 5,
-      "php/symfony/HttpKernel.php": 9,
+      "php/symfony/EventDispatcher.php": 0,
+      "php/symfony/HttpKernel.php": 8,
       "php/symfony/Parser.php": 0,
       "php/symfony/Request.php": 0,
       "php/symfony/Router.php": 0

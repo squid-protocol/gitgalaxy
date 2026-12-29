@@ -525,7 +525,17 @@ DEFINITION: dict[str, Any] = {
             r"\b(Response|JsonResponse|HtmlResponse|RedirectResponse|Symfony\\Component\\HttpFoundation|Illuminate\\Http\\Response)\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(EventDispatcher|dispatchEvent|Listener|dispatch|broadcast|notify|Event::|listen)\b"),
+        # #12196: dispatch / publish / emit calls, not the bare names `Listener` / `EventDispatcher`; dispatcher and broker
+        # client construction; readiness waits (ruling 2026-12-26). `function dispatch(` declares; `listen` binds a handler (listeners).
+        "events": re.compile(
+            r"(?<![\w$])(?<!function )(?:dispatch|dispatchEvent|dispatchSync|dispatchNow|dispatchIf|dispatchUnless"
+            r"|dispatchAfterResponse|broadcast)[ \t]*\("
+            r"|(?:->|::)(?:notify|notifyNow|emit|publish|basic_publish|produce)[ \t]*\("
+            r"|(?<![\w>:$])(?<!function )event[ \t]*\(|\bEvent::(?:fire|subscribe|until)[ \t]*\("
+            r"|\bnew[ \t]+\\?(?:\w{1,60}\\){0,8}(?:\w{0,60}EventDispatcher|AMQPStreamConnection|AMQPConnection)\b"
+            r"|\bnew[ \t]+\\?(?:RdKafka\\(?:Producer|KafkaConsumer)|Mosquitto\\Client)\b"
+            r"|\b(?:stream_select|socket_select|curl_multi_select)[ \t]*\(|->(?:addReadStream|addWriteStream)[ \t]*\("
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         # BUG FIX: `app\(`/`make\(` both end on `(` (non-word), so the
         # shared trailing \b only fired when a word char immediately

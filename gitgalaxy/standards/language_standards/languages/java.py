@@ -806,6 +806,19 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew[ \t]+(?:[a-z]\w*\.)*(?:\w*EventBus|\w*MessageBus|KafkaProducer|KafkaTemplate|RabbitTemplate|JmsTemplate|AmqpTemplate|ActiveMQConnectionFactory"
             r"|MqttClient|MqttAsyncClient)\b"
             r"|@EventListener|@KafkaListener|@RabbitListener|@JmsListener"
+            # #12196: the other publish verbs (RabbitMQ, Redis / NATS `publish`, Reactor sinks, Android, Observable), a subject or sink fed by name.
+            r"|\.[ \t]*(?:publish|basicPublish|sendBroadcast|sendOrderedBroadcast|postValue|notifyObservers|tryEmit\w{0,20}|emitNext|emitComplete|emitError)[ \t]*\("
+            r"|\b(?:\w{0,40}(?:Subject|Processor|Emitter)|subject|processor|emitter)\.[ \t]*(?:onNext|emit|next)[ \t]*\("
+            r"|\b(?:\w{0,40}Publisher|publisher)\.[ \t]*(?:submit|offer)[ \t]*\("
+            r"|\bEventBus\.getDefault\(\)\.post(?:Sticky)?[ \t]*\("
+            # in-process bus / pub-sub channel construction
+            r"|\bnew[ \t]+(?:[a-z]\w*\.)*(?:SubmissionPublisher|PropertyChangeSupport|VetoableChangeSupport|KafkaConsumer)\b"
+            r"|\bSinks\.(?:many|one|empty)[ \t]*\(|\b(?:Publish|Behavior|Replay|Async)(?:Subject|Processor)\.create\w{0,20}[ \t]*\("
+            # broker clients
+            r"|\bNats\.connect[ \t]*\(|\bPulsarClient\.builder[ \t]*\(|\bnew[ \t]+ConnectionFactory[ \t]*\("
+            # readiness wait / registration (ruling 2026-12-26): a java.nio selector
+            r"|\b(?:[a-z]\w{0,40}Selector|selector)\.[ \t]*select(?:Now)?[ \t]*\((?![ \t]*\")"
+            r"|\.[ \t]*register[ \t]*\([^;{}()]{0,80}?(?:\bSelectionKey\.OP_|\b\w{0,40}[sS]elector[ \t]*,)"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         # BUG FIX: 10 of the 12 alternatives are `@`-prefixed Spring/

@@ -490,10 +490,8 @@ id = "CALL-ZIG-031"
 kind = "call"
 title = "multiline method call on a parameter typed as an imported file-struct"
 shape = "call:selector+in-function+multiline"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["src/main.zig:go -> src/Parser.zig:emit"]
-observed = []
 [case.files]
 "src/main.zig" = "const Parser = @import(\"Parser.zig\");\n\npub fn go(p: *Parser) void {\n    p.emit(\n        1,\n    );\n}\n"
 "src/Parser.zig" = "const Parser = @This();\n\npub fn emit(self: *Parser, a: i32) void {\n    _ = self;\n    _ = a;\n}\n"
@@ -661,10 +659,8 @@ id = "CALL-ZIG-047"
 kind = "call"
 title = "method on a const bound to a type function's result"
 shape = "call:selector+in-function"
-status = "gap"
-issue = 10710
+status = "supported"
 expect = ["src/main.zig:<module> -> src/main.zig:Box", "src/main.zig:go -> src/main.zig:make"]
-observed = ["src/main.zig:<module> -> src/main.zig:Box"]
 [case.files]
 "src/main.zig" = "fn Box(comptime T: type) type {\n    return struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n\nconst IntBox = Box(i32);\n\npub fn go() i32 {\n    return IntBox.make();\n}\n"
 
@@ -823,3 +819,38 @@ expect = ["src/main.zig:go -> src/a.zig:run", "src/main.zig:go2 -> src/b.zig:run
 "src/main.zig" = "const note = \"@import(\\\"b.zig\\\").run()\";\n\npub fn go() i32 {\n    return @import(\"a.zig\")\n        .run();\n}\n\npub fn go2() i32 {\n    return @import(\"b.zig\").run();\n}\n"
 "src/a.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
 "src/b.zig" = "pub fn run() i32 {\n    return 2;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-062"
+kind = "call"
+title = "method on a struct field typed as an imported file-struct"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/Parser.zig:emit"]
+[case.files]
+"src/main.zig" = "const Parser = @import(\"Parser.zig\");\n\nconst Job = struct {\n    parser: *Parser,\n\n    pub fn go(self: *Job) void {\n        self.parser.emit();\n    }\n};\n"
+"src/Parser.zig" = "const Parser = @This();\n\npub fn init() Parser {\n    return .{};\n}\n\npub fn emit(self: *Parser) void {\n    _ = self;\n}\n"
+"src/A.zig" = "pub fn emit() void {}\n"
+
+[[case]]
+id = "CALL-ZIG-063"
+kind = "call"
+title = "method on a local built by the imported file-struct's init"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/Parser.zig:init", "src/main.zig:go -> src/Parser.zig:emit"]
+[case.files]
+"src/main.zig" = "const Parser = @import(\"Parser.zig\");\n\npub fn go() void {\n    var p = Parser.init();\n    p.emit();\n}\n"
+"src/Parser.zig" = "const Parser = @This();\n\npub fn init() Parser {\n    return .{};\n}\n\npub fn emit(self: *Parser) void {\n    _ = self;\n}\n"
+"src/A.zig" = "pub fn emit() void {}\n"
+
+[[case]]
+id = "CALL-ZIG-064"
+kind = "call"
+title = "method on a value declared as a const bound to a type function's result"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["src/main.zig:<module> -> src/main.zig:Box", "src/main.zig:go -> src/main.zig:get"]
+[case.files]
+"src/main.zig" = "fn Box(comptime T: type) type {\n    return struct {\n        pub fn get(self: @This()) T {\n            _ = self;\n            return 1;\n        }\n    };\n}\n\nconst IntBox = Box(i32);\n\npub fn go(b: IntBox) i32 {\n    return b.get();\n}\n"
+"src/A.zig" = "pub fn get() void {}\n"

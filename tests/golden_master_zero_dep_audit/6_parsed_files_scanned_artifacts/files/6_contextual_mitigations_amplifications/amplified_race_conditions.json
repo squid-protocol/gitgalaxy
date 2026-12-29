@@ -315,12 +315,14 @@
       "zig/mach/module.zig": "1 instances"
     },
     "zig/zig": {
-      "zig/zig/InternPool.zig": "36 instances",
+      "zig/zig/Compilation.zig": "1 instances",
+      "zig/zig/InternPool.zig": "37 instances",
       "zig/zig/Zcu.zig": "1 instances"
     },
     "zig/zls": {
-      "zig/zls/DocumentStore.zig": "1 instances",
-      "zig/zls/Server.zig": "1 instances"
+      "zig/zls/DocumentStore.zig": "2 instances",
+      "zig/zls/Server.zig": "1 instances",
+      "zig/zls/ast.zig": "2 instances"
     }
   },
   "path": [

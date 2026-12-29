@@ -58,3 +58,14 @@ jdk_maven). Retiring a test that can no longer run (step 3 of the issue) is stil
 None: the two tests that failed on their first CI run (#5954) are fixed and no shard carries a `--deselect`. The last,
 `test_sql_unit_of_work.py::test_uowdemo_det_port_proves_on_db2_against_the_hand_trace`, copied `cobolrt/cics/*.java` (`DetMq` imports
 `CicsTask`) into an estate with no `cics` package; the test now leaves the whole `cobolrt/cics/` directory out (`DetCics`, `DetMq`, `DetJustify`).
+
+## Manual opt-in runs (no workflow sets them)
+
+| Variable | File | Cost | Why no workflow |
+|---|---|---|---|
+| `GITGALAXY_DLI_50M=1` (and Docker, JDK 17, the CardDemo corpus) | `tests/cobol_mainframe/test_cbpaup0c_50m_11193.py` (#11193) | two runs of CardDemo CBPAUP0C over 50,000,000 IMS summaries: about 15 minutes and 16 GB of disk a run, 15 GB of Java memory | too big for a runner |
+
+```sh
+eval "$(python tests/tools/equivalence_env.py --shell)"
+GITGALAXY_DLI_50M=1 tests/tools/box/heavy-run.sh python -m pytest -s tests/cobol_mainframe/test_cbpaup0c_50m_11193.py
+```

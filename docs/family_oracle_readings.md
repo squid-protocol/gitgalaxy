@@ -658,6 +658,30 @@ claimed correct.
 The class sweep for #11122's first two checklist lines is finished: every other rule-bearing language has a cell. The remaining
 line, `structural_boundaries`, waits for the owner's ruling in `docs/structural_boundaries_decision.md`.
 
+## `state_mutation`: Crystal, Zig and Haskell; `encapsulation`: Crystal (#11125)
+
+The readings follow the two rule contracts. Numbers are functions on language-crucible v1.9.0.
+
+| Cell | Read as | Precision / recall |
+|---|---|---|
+| crystal `state_mutation` | assignment, operator and multiple assignment (not `_ =`), `<<`, a mutator method on a receiver | 1.0 / 1.0 |
+| crystal `encapsulation` | a `private` or `protected` marker | 1.0 / 1.0 |
+| zig `state_mutation` | an assignment statement; not a `var`/`const` declaration, `_ =` or a struct-literal field | 0.999 / 0.992 |
+| haskell `state_mutation` | a cell operation (`writeIORef`, `modifyTVar'`, ...) used as a value; not a type, import or bind | 1.0 / 1.0 |
+
+The first run had recall 0.903 (crystal) and 0.893 (zig): both rules saw a write only at the start of a line.
+They now also read the other places a statement or a condition starts, and member, item and list targets.
+
+Still open in the rules:
+
+- zig: a target whose index spans lines.
+- crystal: a mutator call without parentheses on an implicit receiver; an assignment inside a call's arguments
+  (`f(x = v)`), which the text cannot tell from a default parameter.
+- haskell: the rule also matches an operation name in a comment, a string or a binder name. Not changed here.
+
+Reader limit: after a `{% if %}` macro the Crystal grammar can lose a method's `end` and read the next methods as
+its body. A method that holds another method or type is left unmatched.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

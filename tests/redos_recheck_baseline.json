@@ -131,7 +131,6 @@
     "2:(?:^|/)test/test_.*\\.m$",
     "2:(?i)(?:byte|word|dword|qword)[ \\t]+ptr[ \\t]*\\[[^\\]]*\\]|\\[[^\\]]+\\]",
     "2:(?i)[ \\t]*(?:[A-Za-z_.!?$#@][\\w.!?$#@]*:[ \\t]*)?(?:ADDRESS[ \\t]+[A-Za-z_$#@][\\w$#@]*[ \\t]+)?$",
-    "2:(?i)\\b(?:int|real|cmplx|dble|achar|char|iachar|ichar)[ \\t]*\\([^)]*\\)",
     "2:(?i)\\s*ALTER\\b",
     "2::root\\b|@property\\b|--[a-zA-Z0-9_-]+\\s*:|::part\\s*\\([^)]*\\)",
     "2:@(?:scroll-timeline|view-timeline)|animation-timeline:\\s*(?:scroll|view)\\([^)]*\\)",

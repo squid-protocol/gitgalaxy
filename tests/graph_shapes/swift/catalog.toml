@@ -764,3 +764,16 @@ expect = ["Sources/Main.swift:go -> Sources/Text.swift:shout"]
 "Sources/Main.swift" = "class Main {\n    func go(s: String) { _ = s.shout() }\n}\n"
 "Sources/Text.swift" = "extension String {\n    func shout() -> String { self }\n}\n"
 "Sources/Engine.swift" = "class Engine {\n    func shout() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-061"
+kind = "call"
+title = "a bare call from a subclass of one library type of a method an extension adds to another"
+shape = "call:name+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/List.swift:setup -> Sources/Toast.swift:toast"]
+[case.files]
+"Sources/List.swift" = "class List: UITableViewController {\n    func setup() { toast() }\n}\n"
+"Sources/Toast.swift" = "extension UIViewController {\n    func toast() {}\n}\n"
+"Sources/Engine.swift" = "class Engine {\n    func toast() {}\n}\n"

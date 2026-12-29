@@ -51,7 +51,7 @@ catalog, a path over anything but an alternate index, BLDINDEX by DD / of an emp
 over duplicate keys / whose busiest key's record overflows RECORDSIZE, reading a path whose index is not built, REPRO
 onto a path or a base cluster that has an alternate index, DELETE of an alternate index, a path or a base that has an
 index; every other command (VERIFY, EXPORT, ...), ALTER other than NEWNAME of a cluster, LISTCAT other than
-ENTRIES(name), PRINT other than INDATASET, DEFINE of anything but
+ENTRIES(name), PRINT other than INDATASET of a cluster that holds records, DEFINE of anything but
 a CLUSTER, ALTERNATEINDEX, PATH or generation data group, every other generation data group operand (EXTENDED, FIFO,
 LIFO, PURGE, FOR / TO, OWNER, a component, allocation), DELETE or REPRO of a generation data group base, a component other than DATA / INDEX with NAME(...) (and CISZ), a LINEAR /
 SPANNED cluster, NUMBERED with KEYS or with average != maximum (a variable-length RRDS), REPRO onto a non-empty RRDS,
@@ -508,10 +508,15 @@ class _Step:
                 raise Refused(f"the IDCAMS PRINT {op.name} parameter")
         if name is None:
             raise Refused("an IDCAMS PRINT without INDATASET (a PRINT INFILE is not modelled)")
-        if name not in self.catalog:
+        ent = self.catalog.get(name)
+        if ent is None:
             self._not_found(12, f"PRINT {name}")
-        else:
-            self.end(0, f"PRINT {name} (the listing is not written)")
+            return
+        if not isinstance(ent, Cluster):
+            raise Refused(f"the IDCAMS PRINT of {name}, not a cluster")
+        if not ent.records:  # like REPRO of zero records: an OPEN of a never-loaded cluster has its own code
+            raise Refused(f"the IDCAMS PRINT of {name}, an empty cluster (its condition code is not modelled)")
+        self.end(0, f"PRINT {name} (the listing is not written)")
 
     # -- DEFINE CLUSTER / ALTERNATEINDEX / PATH ----------------------------------------------------------------
     def _components(self, ops: list[_Op], kind: str) -> tuple[list[str], dict[str, list[_Op]]]:

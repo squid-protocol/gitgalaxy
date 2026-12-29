@@ -735,11 +735,18 @@ public final class Idcams {
             if (name == null) {
                 throw new Refused("an IDCAMS PRINT without INDATASET (a PRINT INFILE is not modelled)");
             }
-            if (!catalog.containsKey(name)) {
+            Entry ent = catalog.get(name);
+            if (ent == null) {
                 notFound(12, "PRINT " + name);
-            } else {
-                end(0, "PRINT " + name + " (the listing is not written)");
+                return;
             }
+            if (!(ent instanceof Cluster cluster)) {
+                throw new Refused("the IDCAMS PRINT of " + name + ", not a cluster");
+            }
+            if (cluster.records.isEmpty()) {
+                throw new Refused("the IDCAMS PRINT of " + name + ", an empty cluster (its condition code is not modelled)");
+            }
+            end(0, "PRINT " + name + " (the listing is not written)");
         }
 
         // [rule RT-IDC-DELETE]

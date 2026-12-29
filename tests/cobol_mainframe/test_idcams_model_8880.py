@@ -177,9 +177,15 @@ CAT = {"APP.TRAN.VSAM": ksds(rec("0001")), "V": M.Cluster("V", True, 4, 0, 4, 12
     ("deck", "why"),
     [
         ("", "no IDCAMS command"),
-        (" LISTCAT ENTRIES(A.B)\n", "the IDCAMS LISTCAT command"),
-        (" PRINT INFILE(IN)\n", "the IDCAMS PRINT command"),
-        (" ALTER A.B NEWNAME(C.D)\n", "the IDCAMS ALTER command"),
+        (" VERIFY DATASET(A.B)\n", "the IDCAMS VERIFY command"),
+        (" LISTCAT ALL\n", "an IDCAMS LISTCAT other than"),
+        (" LISTCAT ENTRIES(A.B C.D)\n", "without one name"),
+        (" LISTCAT ENTRIES(A.B) OUTFILE(OUT)\n", "an IDCAMS LISTCAT other than"),
+        (" PRINT INFILE(IN)\n", "the IDCAMS PRINT INFILE parameter"),
+        (" PRINT COUNT(1)\n", "without INDATASET"),
+        (" PRINT INDATASET(A.B) OUTFILE(OUT)\n", "the IDCAMS PRINT OUTFILE parameter"),
+        (" ALTER A.B FREESPACE(10 10)\n", "an IDCAMS ALTER other than"),
+        (" ALTER A.B NEWNAME(C.D E.F)\n", "without one name"),
         (" SET LASTCC = 0\n", "only SET MAXCC is modelled"),
         (" SET MAXCC = 17\n", "the model covers 0 to 16"),
         (" SET MAXCC = 0 ELSE\n", "SET"),
@@ -234,6 +240,36 @@ def test_what_the_model_does_not_cover_is_refused_by_name(deck, why):
     dds = {**SEQ8, "SHORT": M.Sequential(4, [b"abcd"]), "EMPTY": M.Sequential(8), "MOD": M.Sequential(8, [], "MOD")}
     with pytest.raises(Refused, match=why):
         M.run(deck, CAT, dds)
+
+
+# #12139: estate-crucible BDLDUT2 step IDC010
+IDC010 = (
+    " LISTCAT ENTRIES(APP.TRAN.VSAM) ALL\n ALTER APP.TRAN.VSAM -\n       NEWNAME(APP.TRAN.VSAM2)\n"
+    " PRINT INDATASET(APP.TRAN.VSAM2) COUNT(10)\n"
+)
+
+
+def test_listcat_alter_and_print_find_the_cluster_and_rename_it():
+    r = M.run(IDC010, {"APP.TRAN.VSAM": ksds(rec("0001"))}, {})
+    assert r.rc == 0 and not r.assumed
+    assert list(r.catalog) == ["APP.TRAN.VSAM2"] and r.catalog["APP.TRAN.VSAM2"].name == "APP.TRAN.VSAM2"
+    assert r.catalog["APP.TRAN.VSAM2"].records == [rec("0001")]
+
+
+def test_an_entry_that_is_not_cataloged_gives_an_assumed_code_per_command():
+    r = M.run(IDC010, {}, {})
+    assert [line.rsplit(" ", 1)[1] for line in r.log] == ["4", "8", "12"] and r.rc == 12
+    assert len(r.assumed) == 3 and all("(ASSUMED)" in a for a in r.assumed)
+
+
+def test_alter_onto_a_cataloged_name_is_an_assumed_code_and_renames_nothing():
+    r = M.run(" ALTER APP.TRAN.VSAM NEWNAME(V)\n", CAT, {})
+    assert r.rc == 8 and r.assumed and set(r.catalog) == set(CAT)
+
+
+def test_print_of_an_empty_cluster_is_refused():
+    with pytest.raises(Refused, match="an empty cluster"):
+        M.run(" PRINT INDATASET(APP.TRAN.VSAM)\n", {"APP.TRAN.VSAM": ksds()}, {})
 
 
 def test_a_dd_naming_a_cluster_that_is_not_cataloged_is_refused():

@@ -460,12 +460,7 @@ class _Step:
         self.end(cc, f"{note}: entry not found")
 
     def alter(self, ops: list[_Op]) -> None:
-        if len(ops) != 2 or ops[0].args is not None or ops[1].name not in ("NEWNAME", "NEWNM"):
-            raise Refused("an IDCAMS ALTER other than 'ALTER name NEWNAME(name)'")
-        args = ops[1].args
-        if args is None or len(args) != 1 or args[0].args is not None:
-            raise Refused("an IDCAMS ALTER NEWNAME without one name")
-        name, new = _entry(ops[0].name, "ALTER"), _entry(args[0].name, "ALTER NEWNAME")
+        name, new = _alter_names(ops)
         ent = self.catalog.get(name)
         if ent is None:
             self._not_found(8, f"ALTER {name}")
@@ -483,31 +478,14 @@ class _Step:
         self.end(0, f"ALTER {name} NEWNAME {new}")
 
     def listcat(self, ops: list[_Op]) -> None:
-        names = [op for op in ops if op.name in ("ENTRIES", "ENT")]
-        rest = [op for op in ops if op.name not in ("ENTRIES", "ENT")]
-        if len(names) != 1 or any(op.name not in _LIST_WORDS or op.args is not None for op in rest):
-            raise Refused("an IDCAMS LISTCAT other than 'LISTCAT ENTRIES(name) [ALL]'")
-        args = names[0].args
-        if args is None or len(args) != 1 or args[0].args is not None:
-            raise Refused("an IDCAMS LISTCAT ENTRIES without one name")
-        name = _entry(args[0].name, "LISTCAT")
+        name = _listcat_name(ops)
         if name not in self.catalog:
             self._not_found(4, f"LISTCAT {name}")
         else:
             self.end(0, f"LISTCAT {name} (the listing is not written)")
 
     def print_data(self, ops: list[_Op]) -> None:
-        name = None
-        for op in ops:
-            one = op.args is not None and len(op.args) == 1 and op.args[0].args is None
-            if op.name in ("INDATASET", "IDS") and one and name is None:
-                name = _entry(cast(list[_Op], op.args)[0].name, "PRINT INDATASET")
-            elif op.name in ("COUNT", "SKIP") and one:
-                _num(cast(list[_Op], op.args)[0].name, f"the IDCAMS PRINT {op.name}")
-            elif op.name not in _PRINT_FORMS or op.args is not None:
-                raise Refused(f"the IDCAMS PRINT {op.name} parameter")
-        if name is None:
-            raise Refused("an IDCAMS PRINT without INDATASET (a PRINT INFILE is not modelled)")
+        name = _print_name(ops)
         ent = self.catalog.get(name)
         if ent is None:
             self._not_found(12, f"PRINT {name}")
@@ -900,6 +878,53 @@ def _pair(args: list[_Op], what: str) -> tuple[int, int]:
     return _num(args[0].name, what), _num(args[1].name, what)
 
 
+def _alter_names(ops: list[_Op]) -> tuple[str, str]:
+    if len(ops) != 2 or ops[0].args is not None or ops[1].name not in ("NEWNAME", "NEWNM"):
+        raise Refused("an IDCAMS ALTER other than 'ALTER name NEWNAME(name)'")
+    args = ops[1].args
+    if args is None or len(args) != 1 or args[0].args is not None:
+        raise Refused("an IDCAMS ALTER NEWNAME without one name")
+    return _entry(ops[0].name, "ALTER"), _entry(args[0].name, "ALTER NEWNAME")
+
+
+def _listcat_name(ops: list[_Op]) -> str:
+    names = [op for op in ops if op.name in ("ENTRIES", "ENT")]
+    rest = [op for op in ops if op.name not in ("ENTRIES", "ENT")]
+    if len(names) != 1 or any(op.name not in _LIST_WORDS or op.args is not None for op in rest):
+        raise Refused("an IDCAMS LISTCAT other than 'LISTCAT ENTRIES(name) [ALL]'")
+    args = names[0].args
+    if args is None or len(args) != 1 or args[0].args is not None:
+        raise Refused("an IDCAMS LISTCAT ENTRIES without one name")
+    return _entry(args[0].name, "LISTCAT")
+
+
+def _print_name(ops: list[_Op]) -> str:
+    name = None
+    for op in ops:
+        one = op.args is not None and len(op.args) == 1 and op.args[0].args is None
+        if op.name in ("INDATASET", "IDS") and one and name is None:
+            name = _entry(cast(list[_Op], op.args)[0].name, "PRINT INDATASET")
+        elif op.name in ("COUNT", "SKIP") and one:
+            _num(cast(list[_Op], op.args)[0].name, f"the IDCAMS PRINT {op.name}")
+        elif op.name not in _PRINT_FORMS or op.args is not None:
+            raise Refused(f"the IDCAMS PRINT {op.name} parameter")
+    if name is None:
+        raise Refused("an IDCAMS PRINT without INDATASET (a PRINT INFILE is not modelled)")
+    return name
+
+
+_FORMS = {"ALTER": _alter_names, "LISTCAT": _listcat_name, "PRINT": _print_name}
+
+
+def _check_forms(stmts: list[object]) -> None:
+    for s in stmts:
+        if isinstance(s, _If):
+            _check_forms(s.then)
+            _check_forms(s.els)
+        elif isinstance(s, _Cmd) and s.verb in _FORMS:
+            _FORMS[s.verb](s.ops)
+
+
 def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
     """The records read through a path: the base cluster's records in alternate-key order, records sharing a key in the
     order the base holds them (key order for a KSDS, arrival order for an ESDS), as BLDINDEX orders them. An alternate
@@ -925,9 +950,10 @@ def path_records(catalog: dict[str, Entry], path_name: str) -> list[bytes]:
 
 
 def parse_check(sysin: str) -> None:
-    """Raise `Refused` (by name) when the model cannot parse the deck; a deck that parses may still be refused when it
-    runs (a DD or catalog entry it needs is missing). The batch forge asks this before lowering a step (#8886)."""
-    _parse(sysin)
+    """Raise `Refused` (by name) when the model cannot parse the deck, or an ALTER / LISTCAT / PRINT has a form it does
+    not model; a deck that passes may still be refused when it runs (a DD or catalog entry it needs is missing). The
+    batch forge asks this before lowering a step (#8886)."""
+    _check_forms(_parse(sysin))
 
 
 def run(

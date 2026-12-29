@@ -48,7 +48,15 @@ OMIT control statements", "OPTION control statement", "Using symbols for fields 
   the sort and before OUTREC. A sum that does not fit its field stops the run by name (what DFSORT does then is its
   OVFLO option's choice, which the model does not read).
 
-Everything else is refused by name (Refused): OUTFIL / RECORD / ALTSEQ and the other
+* JOINKEYS F1=ddn,FIELDS=(p,m,A,...), JOINKEYS F2=..., REFORMAT FIELDS=(F1:p,m,...,F2:p,m,...), SORT FIELDS=COPY and
+  OUTFIL FNAMES=ddn with INCLUDE=(...) or SAVE ("Joining records"): the two files are sorted by their keys (unsigned
+  bytes of equal total length, here compared as CH), only paired records are joined (no JOIN statement), every F1 record
+  with every F2 record of its key, into the REFORMAT record. Each OUTFIL with INCLUDE takes the records its condition
+  keeps; SAVE takes those no INCLUDE took. As without EQUALS above, two records of one file with equal keys whose bytes
+  differ stop the run by name, so a key's records are copies and their pairs' order cannot show. The F2 records are held
+  in a table (`join_program`); more than F2_LIMIT stops the run by name.
+
+Everything else is refused by name (Refused): JOIN, OUTFIL without JOINKEYS, RECORD / ALTSEQ and the other
 statements, the other formats (FI, AQ, AC, ...), OPTION operands other than EQUALS / NOEQUALS, a ZD key over 18 digits,
 a field outside the record, and comparisons DFSORT pads or converts across formats.
 """
@@ -118,6 +126,21 @@ class Logic:
 
 
 @dataclass(frozen=True)
+class Join:
+    """JOINKEYS / REFORMAT / OUTFIL: the two input DD names and their keys, the joined record's fields (file 1 or 2), and
+    the output DDs with the records each takes (None: SAVE, those no other output takes)."""
+
+    inputs: tuple[str, str]
+    keys: tuple[tuple[Field, ...], tuple[Field, ...]]
+    fields: tuple[tuple[int, Field], ...]
+    outputs: tuple[tuple[str, Cmp | Logic | None], ...]
+
+    @property
+    def length(self) -> int:
+        return sum(f.length for _, f in self.fields)
+
+
+@dataclass(frozen=True)
 class Control:
     verb: str  # SORT, MERGE or COPY
     keys: tuple[Key, ...]
@@ -127,11 +150,12 @@ class Control:
     outrec: tuple[Field | Const | Fill | Edit, ...] = ()  # the output record's items; empty: the record as it is
     sum_fields: tuple[Field, ...] | None = None  # SUM FIELDS: None no SUM statement, () FIELDS=NONE
     inrec: tuple[Field | Const | Fill | Edit, ...] = ()  # the record the sort works on, built before it; empty: as read
+    join: Join | None = None  # JOINKEYS: the step joins two files (`join_program`), and the fields above are unused
 
     @property
     def rebuilt(self) -> bool:
         """Whether the output record is not the input record (an INREC or OUTREC builds it)."""
-        return bool(self.inrec or self.outrec)
+        return bool(self.inrec or self.outrec or self.join)
 
     def built_len(self, reclen: int) -> int:
         """The length of an output record for input records of `reclen` bytes."""
@@ -492,7 +516,10 @@ def parse(sysin: str, symnames: str = "") -> Control:
     outrec: tuple[Field | Const | Fill | Edit, ...] = ()
     sum_fields: tuple[Field, ...] | None = None
     inrec: tuple[Field | Const | Fill | Edit, ...] = ()
-    for name, operands in _statements(sysin):
+    statements = _statements(sysin)
+    if any(name == "JOINKEYS" for name, _ in statements):
+        return _parse_join(statements)
+    for name, operands in statements:
         ops = {}
         for op in _split_top(operands):
             k, eq, v = op.partition("=")
@@ -548,6 +575,84 @@ def parse(sysin: str, symnames: str = "") -> Control:
     if verb is None:
         raise Refused("no SORT or MERGE statement")
     return Control(verb, keys, cond, omit, bool(equals), outrec, sum_fields, inrec)
+
+
+def _positions(items: list[str], where: str) -> Field:
+    """A `p,m` pair as a CH field."""
+    if len(items) != 2 or not all(i.isdigit() and int(i) > 0 for i in items):
+        raise Refused(f"{where} {','.join(items)} (positions p,m)")
+    return Field(int(items[0]), int(items[1]), "CH")
+
+
+def _inner(value: str, where: str) -> list[str]:
+    if not (value.startswith("(") and value.endswith(")")):
+        raise Refused(f"{where}={value}")
+    return [t.strip() for t in _split_top(value[1:-1])]
+
+
+def _parse_join(statements: list[tuple[str, str]]) -> Control:
+    """The statements of a JOINKEYS step (the module docstring's model)."""
+    keys: dict[str, tuple[str, tuple[Field, ...]]] = {}
+    fields: list[tuple[int, Field]] = []
+    outputs: list[tuple[str, Cmp | Logic | None]] = []
+    copy = False
+    for name, operands in statements:
+        ops = {}
+        for op in _split_top(operands):
+            k, eq, v = op.partition("=")
+            ops[k.strip().upper()] = v.strip() if eq else ""
+        if name == "JOINKEYS":
+            side = [k for k in ("F1", "F2") if k in ops]
+            if len(side) != 1 or set(ops) != {side[0], "FIELDS"} or side[0] in keys:
+                raise Refused(f"JOINKEYS {operands}")
+            items = _inner(ops["FIELDS"], "JOINKEYS FIELDS")
+            if len(items) % 3 or not items or any(o.upper() != "A" for o in items[2::3]):
+                raise Refused(f"JOINKEYS FIELDS={ops['FIELDS']} (ascending p,m,A)")
+            found = tuple(_positions(items[i : i + 2], "JOINKEYS FIELDS") for i in range(0, len(items), 3))
+            keys[side[0]] = (ops[side[0]].upper(), found)
+        elif name == "REFORMAT":
+            if set(ops) != {"FIELDS"} or fields:
+                raise Refused(f"REFORMAT {operands}")
+            items, i, side_n = _inner(ops["FIELDS"], "REFORMAT FIELDS"), 0, 0
+            while i < len(items):
+                head, colon, rest = items[i].partition(":")
+                if colon:
+                    if head.upper() not in ("F1", "F2"):
+                        raise Refused(f"REFORMAT {items[i]}")
+                    side_n, items[i] = int(head[1]), rest
+                if not side_n:
+                    raise Refused("REFORMAT a field with no F1: or F2:")
+                fields.append((side_n, _positions(items[i : i + 2], "REFORMAT FIELDS")))
+                i += 2
+        elif (
+            name in ("SORT", "OPTION")
+            and ops.get("FIELDS", "").upper() in ("COPY", "")
+            and set(ops)
+            <= {
+                "FIELDS",
+                "COPY",
+            }
+        ):
+            copy = copy or "COPY" in ops or ops.get("FIELDS", "").upper() == "COPY"
+        elif name == "OUTFIL":
+            kind = set(ops) - {"FNAMES"}
+            dd = ops.get("FNAMES", "").upper()
+            if not re.fullmatch(r"[A-Z$#@][A-Z0-9$#@]{0,7}", dd) or kind not in ({"INCLUDE"}, {"SAVE"}):
+                raise Refused(f"OUTFIL {operands} (FNAMES= one DD with INCLUDE= or SAVE)")
+            outputs.append((dd, _cond(ops["INCLUDE"], "", {}) if kind == {"INCLUDE"} else None))
+        elif name == "END":
+            break
+        else:
+            raise Refused(f"the {name} statement {operands}" if name in ("SORT", "OPTION") else f"the {name} statement")
+    if set(keys) != {"F1", "F2"} or not fields or not outputs or not copy:
+        raise Refused("JOINKEYS without its F1 and F2, a REFORMAT, SORT FIELDS=COPY and an OUTFIL")
+    one, two = keys["F1"], keys["F2"]
+    if [k.length for k in one[1]] != [k.length for k in two[1]]:
+        raise Refused("JOINKEYS keys of different lengths")
+    if len({dd for dd, _ in outputs} | {one[0], two[0]}) != len(outputs) + 2:
+        raise Refused("JOINKEYS / OUTFIL with a DD name used twice")
+    join = Join((one[0], two[0]), (one[1], two[1]), tuple(fields), tuple(outputs))
+    return Control("COPY", (), None, False, False, join=join)
 
 
 def iebgener(sysin: str = "") -> Control:
@@ -655,6 +760,8 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
                   program_id: str = "DFSORTST") -> str:  # fmt: skip
     """The step as a COBOL program: `inputs` are the input DD names (SORTIN's concatenation for a SORT or COPY; the
     SORTINnn files of a MERGE), each and the output fixed-length records of `reclen` bytes."""
+    if ctl.join:
+        raise Refused("JOINKEYS as one record stream (`join_program` lowers it)")
     if not inputs:
         raise Refused("a step without input")
     if ctl.verb == "MERGE" and not ctl.equals:
@@ -859,6 +966,120 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
     lines = ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {program_id}.", "ENVIRONMENT DIVISION.",
              *(["CONFIGURATION SECTION.", "OBJECT-COMPUTER. GG", "    PROGRAM COLLATING SEQUENCE IS EB.",
                 "SPECIAL-NAMES.", "    ALPHABET EB IS EBCDIC."] if ebcdic else []),
+             "INPUT-OUTPUT SECTION.", "FILE-CONTROL.", *[f"    {s}" for s in selects], "DATA DIVISION.",
+             "FILE SECTION.", *files, "WORKING-STORAGE SECTION.", *data, "PROCEDURE DIVISION.", *proc]  # fmt: skip
+    return "\n".join(_fixed(x) for x in lines) + "\n"
+
+
+F2_LIMIT = 50000  # the F2 records `join_program` holds; past it the run stops by name
+
+
+def join_program(ctl: Control, reclens: tuple[int, int], program_id: str = "DFSORTST") -> str:
+    """A JOINKEYS step as a COBOL program: F2 sorted into a table, F1 sorted and each of its records paired with the
+    table's records of its key, each pair built (REFORMAT) and written to the OUTFIL datasets that take it."""
+    join = ctl.join
+    if join is None:
+        raise Refused("a step without JOINKEYS")
+    for n, (keys, size) in enumerate(zip(join.keys, reclens, strict=True), 1):
+        for f in (*keys, *(f for s, f in join.fields if s == n)):
+            if f.pos + f.length - 1 > size:
+                raise Refused(f"a field at {f.pos} of {f.length} bytes, outside the {size}-byte F{n} record")
+    length, klen = join.length, sum(k.length for k in join.keys[0])
+    outs = [(f"O{n}", dd, cond) for n, (dd, cond) in enumerate(join.outputs, 1)]
+    selects = [f"SELECT I{n}-FILE ASSIGN TO {dd}." for n, dd in enumerate(join.inputs, 1)]
+    selects += [f"SELECT {o}-FILE ASSIGN TO {dd}." for o, dd, _ in outs]
+    selects += [f"SELECT S{n}-FILE ASSIGN TO SORTWK0{n}." for n in (1, 2)]
+    files = [x for n, size in enumerate(reclens, 1) for x in (f"FD  I{n}-FILE.", f"01  I{n}-REC PIC X({size}).")]
+    files += [x for o, _, _ in outs for x in (f"FD  {o}-FILE.", f"01  {o}-REC PIC X({length}).")]
+    for n, (keys, size) in enumerate(zip(join.keys, reclens, strict=True), 1):
+        files += [f"SD  S{n}-FILE.", f"01  S{n}-REC PIC X({size})."]
+        for k, f in enumerate(keys, 1):
+            files += _overlay(f"K{n}-{k}", f, size, None)
+    data = [
+        "01  W-EOF PIC X.", "01  W-DONE PIC X.", "01  W-ANY PIC X.",
+        "01  N2 PIC 9(7).", "01  P2 PIC 9(7).", "01  J2 PIC 9(7).",
+        f"01  W-A PIC X({reclens[0]}).", f"01  W-B PIC X({reclens[1]}).",
+        f"01  W-KEY1 PIC X({klen}).", f"01  W-KEY2 PIC X({klen}).",
+        "01  W-TAB.", f"    05 T-REC PIC X({reclens[1]}) OCCURS {F2_LIMIT} TIMES.",
+        f"01  W-J PIC X({length}).",  # last: the conditions' REDEFINES follow it
+    ]  # fmt: skip
+    names: dict[Field, str] = {}
+
+    def operand(f: Field) -> str:
+        if f not in names:
+            names[f] = f"C{len(names) + 1}"
+            data.extend(_overlay(names[f], f, length, "W-J"))
+        return names[f]
+
+    def text(c: Cmp | Logic) -> str:
+        if isinstance(c, Logic):
+            return f"({text(c.left)} {c.op} {text(c.right)})"
+        if "BI" in (c.left.fmt, c.right.fmt if isinstance(c.right, Field) else ""):
+            raise Refused("a BI field compared beside the CH join keys")
+        right = operand(c.right) if isinstance(c.right, Field) else _literal(c.right, c.left)
+        return f"({operand(c.left)} {OPS[c.op]} {right})"
+
+    def key_of(n: int) -> list[str]:
+        out, at = [], 1
+        for f in join.keys[n - 1]:
+            out.append(f"MOVE W-{'AB'[n - 1]}({f.pos}:{f.length}) TO W-KEY{n}({at}:{f.length})")
+            at += f.length
+        return out
+
+    build, at = [], 1
+    for side, f in join.fields:
+        build.append(f"    MOVE W-{'AB'[side - 1]}({f.pos}:{f.length}) TO W-J({at}:{f.length})")
+        at += f.length
+    emit = ["EMIT-PAIR.", *build, "    MOVE 'N' TO W-ANY"]
+    for o, _, cond in outs:
+        if cond is not None:
+            emit += [
+                f"    IF {text(cond)}",
+                f"        WRITE {o}-REC FROM W-J",
+                "        MOVE 'Y' TO W-ANY",
+                "    END-IF",
+            ]
+    for o, _, cond in outs:
+        if cond is None:
+            emit += ["    IF W-ANY = 'N'", f"        WRITE {o}-REC FROM W-J", "    END-IF"]
+    emit[-1] += "."
+
+    def sort(n: int, procedure: str) -> list[str]:
+        keys = [f"    ON ASCENDING KEY K{n}-{k}" for k in range(1, len(join.keys[n - 1]) + 1)]
+        return [f"    SORT S{n}-FILE", *[f"    {k}" for k in keys], f"        USING I{n}-FILE",
+                f"        OUTPUT PROCEDURE {procedure}"]  # fmt: skip
+
+    def drain(n: int, para: str) -> list[str]:
+        return ["    MOVE 'N' TO W-EOF", "    PERFORM UNTIL W-EOF = 'Y'", f"        RETURN S{n}-FILE INTO W-{'AB'[n - 1]}",
+                "            AT END MOVE 'Y' TO W-EOF", f"            NOT AT END PERFORM {para}", "        END-RETURN",
+                "    END-PERFORM."]  # fmt: skip
+
+    load_b = ["MOVE T-REC({i}) TO W-B", *key_of(2)]
+    proc = [
+        "MAIN-PARA.", "    MOVE 0 TO N2", *sort(2, "LOAD-F2"),
+        *[f"    OPEN OUTPUT {o}-FILE" for o, _, _ in outs], "    MOVE 1 TO P2", *sort(1, "JOIN-F1"),
+        *[f"    CLOSE {o}-FILE" for o, _, _ in outs], "    GOBACK.",
+        "LOAD-F2.", *drain(2, "KEEP-F2"),
+        "KEEP-F2.", f"    IF N2 = {F2_LIMIT}", "        DISPLAY 'DFSORT JOINKEYS: F2 is over the model''s table'",
+        "            UPON SYSERR", "        MOVE 16 TO RETURN-CODE", "        STOP RUN", "    END-IF",
+        "    ADD 1 TO N2", "    MOVE W-B TO T-REC(N2).",
+        "JOIN-F1.", *drain(1, "JOIN-REC"),
+        "JOIN-REC.", *[f"    {x}" for x in key_of(1)], "    MOVE 'N' TO W-DONE", "    PERFORM UNTIL W-DONE = 'Y'",
+        "        IF P2 > N2", "            MOVE 'Y' TO W-DONE", "        ELSE",
+        *[f"            {x.format(i='P2')}" for x in load_b],
+        "            IF W-KEY2 < W-KEY1", "                ADD 1 TO P2", "            ELSE",
+        "                MOVE 'Y' TO W-DONE", "            END-IF", "        END-IF", "    END-PERFORM",
+        "    MOVE P2 TO J2", "    MOVE 'N' TO W-DONE", "    PERFORM UNTIL W-DONE = 'Y'",
+        "        IF J2 > N2", "            MOVE 'Y' TO W-DONE", "        ELSE",
+        *[f"            {x.format(i='J2')}" for x in load_b],
+        "            IF W-KEY2 = W-KEY1", "                PERFORM EMIT-PAIR", "                ADD 1 TO J2",
+        "            ELSE", "                MOVE 'Y' TO W-DONE", "            END-IF", "        END-IF",
+        "    END-PERFORM.",
+        *emit,
+    ]  # fmt: skip
+    lines = ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {program_id}.", "ENVIRONMENT DIVISION.",
+             "CONFIGURATION SECTION.", "OBJECT-COMPUTER. GG", "    PROGRAM COLLATING SEQUENCE IS EB.",
+             "SPECIAL-NAMES.", "    ALPHABET EB IS EBCDIC.",
              "INPUT-OUTPUT SECTION.", "FILE-CONTROL.", *[f"    {s}" for s in selects], "DATA DIVISION.",
              "FILE SECTION.", *files, "WORKING-STORAGE SECTION.", *data, "PROCEDURE DIVISION.", *proc]  # fmt: skip
     return "\n".join(_fixed(x) for x in lines) + "\n"

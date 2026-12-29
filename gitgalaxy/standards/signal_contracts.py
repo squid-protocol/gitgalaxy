@@ -210,6 +210,7 @@ _ROWS = [
         planted=True,
         rulings=(
             "2026-12-29 (#12170): JCL COND= decides whether a step runs and is a site, beside safety or safety_bypasses.",
+            "2026-12-29 (#12170): a loop jump (break, continue, next, last, ITERATE) chooses no path itself and is not a site; the condition that guards it is.",
         ),
     ),
     _c(
@@ -273,6 +274,7 @@ _ROWS = [
         rulings=(
             "2026-12-28 (#12170, PR #12413): the language's built-in runtime assertion is safety's in every language (C1): Rust `assert!` / `assert_eq!` / `assert_ne!`, Kotlin `assert(`, Swift `assert` / `precondition`; see test's ruling of the same day.",
             "2026-12-29 (#12170): a COBOL statement's failure phrase (ON SIZE ERROR, INVALID KEY, AT END, ON OVERFLOW, ON EXCEPTION) handles that failure and is a site, beside branch; this overturns #2822's branch-only reading. The NOT forms are branch's alone.",
+            "2026-12-29 (#12170): SQL COALESCE / IFNULL / NULLIF is a fallback form and a site, beside branch, in every SQL dialect.",
         ),
     ),
     _c(
@@ -289,6 +291,7 @@ _ROWS = [
             "2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.",
             "2026-12-28 (#12170, PR #12413): every reinterpretation, whatever its spelling, is a site here and an explicit_casts site too (`transmute`, `unsafeBitCast`, `Unsafe.As`, `ctypes.cast`, `reinterpret_cast`, a C pointer cast); Kotlin `as` counts here only when its target is a generic type or a type parameter, as Java's `(T)x`.",
             "2026-12-29 (#12170): COBOL REDEFINES is an explicit_casts site but not a safety_bypasses site, an exception to the 2026-12-28 reinterpretation ruling: it is an ordinary record-layout clause.",
+            "2026-12-29 (#12170): reading past locks (WITH UR, SKIP LOCKED) and silencing errors (REXX MSG('OFF'), CLIST CONTROL NOMSG, LiveCode `lock errorDialogs`, make `-include`) are sites.",
         ),
     ),
     _c(
@@ -302,6 +305,7 @@ _ROWS = [
         planted=True,
         rulings=(
             "2026-12-29 (#12170): an abend (EXEC CICS ABEND, CALL 'CEE3ABD') ends the task or process and is a site, beside panics_and_aborts; this overturns #2485.",
+            "2026-12-29 (#12170): a shell `exit` is a site; so are a recursive tree delete (rm -rf, shutil.rmtree, os.RemoveAll) and setting a setuid or setgid bit (chmod u+s), in every language.",
         ),
     ),
     _c(
@@ -339,6 +343,7 @@ _ROWS = [
         planted=True,
         rulings=(
             "2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS ALTER.",
+            "2026-12-29 (#12170): SQL SELECT INTO, DELETE and TRUNCATE write state and are sites, as INSERT and UPDATE are.",
         ),
     ),
     _c(
@@ -456,6 +461,7 @@ _ROWS = [
         issue=2897,
         rulings=(
             "2026-12-28 (#12170, PR #12413): a collection aggregate (`.average()`, LINQ `Average` / `Sum`) is a site here, not a scientific one.",
+            "2026-12-29 (#12170): sorting is not a site in any language.",
         ),
     ),
     _c(
@@ -551,17 +557,21 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-29 (#12170): a type name, import or annotation alone (http.ResponseWriter, HttpServletResponse) is not a site; the hook or render call is.",
+        ),
     ),
     _c(
         "events",
         "subsystems",
         "site",
-        "A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction, a signal connect -- in call form",
+        "A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction -- in call form",
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
         rulings=(
             "2026-12-27 (#12170): Ruby ActiveSupport::Notifications.instrument is an events site (in-process publish/subscribe), not telemetry.",
+            "2026-12-29 (#12170): hooking up a handler (C# `button.Click += OnClick`, Qt connect, g_signal_connect, `.on(..)`, addObserver) is listeners' alone; events keeps the publish or raise and the channel or client construction.",
         ),
     ),
     _c(
@@ -592,6 +602,7 @@ _ROWS = [
         issue=2897,
         rulings=(
             "2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.",
+            "2026-12-29 (#12170): a null-pointer constant or a null test (NULL, nullptr, IntPtr.Zero, ptr::null()) is not a site.",
         ),
     ),
     _c(
@@ -661,6 +672,7 @@ _ROWS = [
             "2026-12-28 (#12170, PR #12413): a type test (`is`, `instanceof`, `isinstance`, a type switch), with or without a pattern binding, converts nothing and is not a site.",
             "2026-12-28 (#12170, PR #12413): Owner Q1 (2026-12-02), recorded here: a conversion call is an explicit cast. Value-to-text (`toString()`, `to_string()`, `to_s`, `ToString()`, `strconv.Itoa`), collection conversion (`toList()`, `ToList()`, `Array(xs)`, `list(x)`, `toTypedArray()`) and text to a boolean, enum or date (`Boolean.parseBoolean`, `Enum.Parse`, `LocalDate.parse`) are sites in every language; a date parse is also a time_date_logic site.",
             "2026-12-28 (#12170, PR #12413): `String(format:)` and other formatting calls are not casts.",
+            "2026-12-29 (#12170): turning text into bytes or bytes into text (str.encode / decode, getBytes, TextEncoder, []byte(s)) is a site.",
         ),
     ),
     _c(
@@ -678,6 +690,7 @@ _ROWS = [
                 "ruling on checks stands)."
             ),
             "2026-12-27 (#12170): a forced unwrap on an optional or result value (Rust unwrap() and expect(), Kotlin !!, Swift !) is safety_bypasses' site, not panics_and_aborts'; an explicit panic!, throw, raise, unreachable! or fatal-error call stays a panics_and_aborts site.",
+            "2026-12-29 (#12170): a script's or batch program's plain exit statement (shell `exit`, REXX / CLIST EXIT, PL/I STOP) ends it as STOP RUN does: high_risk_execution's, not a panic. A process-exit call (sys.exit, System.exit) stays a site, as the contract names it.",
         ),
     ),
     _c(
@@ -773,6 +786,7 @@ _ROWS = [
             "2026-12-26 (#12170): installing a shutdown or crash hook (addShutdownHook, panic::set_hook) is a site, like a signal handler.",
             "2026-12-26 (#12170): assigning a handler property (el.onclick = fn) is a site, as C#'s += is; assigning null is not.",
             "2026-12-29 (#12170): CICS HANDLE ABEND / HANDLE CONDITION and LE CEEHDLR install a failure handler: safety's, not listeners'.",
+            "2026-12-29 (#12170): hooking up a handler is a site here and not an events site, in every language (C# `+=`, Qt connect, g_signal_connect, `.on(..)`).",
         ),
     ),
     _c(
@@ -847,6 +861,7 @@ _ROWS = [
         issue=2897,
         rulings=(
             "2026-12-29 (#12170): a COBOL CALL of a local program and ordinary EXEC SQL / EXEC DLI are not sites; a CALL of an MQ, socket or HTTP service, SQL CONNECT and a stored-procedure CALL are.",
+            '2026-12-29 (#12170): a TCP socket opened and a foreign-function declaration ([DllImport], extern "C", JNI native, ctypes.CDLL) are sites; a plain HTTP client call (Net::HTTP, URLSession, curl_exec) is io\'s.',
         ),
     ),
     _c(
@@ -949,6 +964,7 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=("2026-12-29 (#12170): each site counts once; the former extra 50 a hit is gone.",),
     ),
     _c(
         "exfiltration_camouflage",

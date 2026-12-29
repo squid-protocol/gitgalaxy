@@ -156,10 +156,12 @@ _HLASM_SIMPLE_CASES = [
     ("explicit_casts", "         CVB   6,DOUBLE", None),
     ("explicit_casts", "         PACK  DOUBLE,WSBAL", None),
     ("panics_and_aborts", "         ABEND 777", None),
-    ("thread_sleeps", "         STIMER WAIT,BINTVL=INTERVAL", "         STIMER REAL,EXIT,BINTVL=I"),
+    ("thread_sleeps", "         STIMER WAIT,BINTVL=INTERVAL", "         TTIMER CANCEL"),
+    # Ruling 2026-12-11 (#8863): a timer call is thread_sleeps AND concurrency.
+    ("thread_sleeps", "         STIMER REAL,EXIT,BINTVL=I", "         STIMERM CANCEL,ID=TMRID"),
     ("thread_sleeps", "         EXEC CICS DELAY INTERVAL(100)", None),
     ("bitwise_ops", "         SLL   6,2", None),
-    ("bitwise_ops", "         NR    6,7", "         OI    FLAGS,X'80'"),
+    ("bitwise_ops", "         NR    6,7", "         MVI   FLAGS,X'80'"),
     ("sync_locks", "         CS    8,9,LOCKWORD", None),
     ("sync_locks", "         ENQ   (QNAME,RNAME,E)", None),
     ("immutability_locks", "MAXLEN   EQU   256", "         EQU   256"),
@@ -506,16 +508,13 @@ def test_hlasm_abend_dual_is_deliberate():
     assert HLASM_RULES["panics_and_aborts"].search(stmt)
 
 
-def test_hlasm_state_mutation_vs_bitwise_single_owner():
-    # Storage RMW forms are state_mutation's; register forms are bitwise_ops'.
-    for op, owner, other in (
-        ("         OI    FLAGS,X'80'", "state_mutation", "bitwise_ops"),
-        ("         XC    WSBAL,WSBAL", "state_mutation", "bitwise_ops"),
-        ("         XR    6,7", "bitwise_ops", "state_mutation"),
-        ("         OR    6,7", "bitwise_ops", "state_mutation"),
-    ):
-        assert HLASM_RULES[owner].search(op), f"{owner} must own {op.strip()!r}"
-        assert not HLASM_RULES[other].search(op), f"{other} must not also match {op.strip()!r}"
+def test_hlasm_storage_bit_updates_are_both_state_mutation_and_bitwise():
+    # Ruling 2026-12-28 (#12170): a compound bitwise assignment (`flags |= 0x80`) is a bitwise_ops site AND a
+    # state_mutation site; the storage forms are exactly that. A register form writes no storage: bitwise_ops alone.
+    for op in ("         OI    FLAGS,X'80'", "         XC    WSBAL,WSBAL"):
+        assert HLASM_RULES["state_mutation"].search(op) and HLASM_RULES["bitwise_ops"].search(op), op
+    for op in ("         XR    6,7", "         OR    6,7"):
+        assert HLASM_RULES["bitwise_ops"].search(op) and not HLASM_RULES["state_mutation"].search(op), op
 
 
 def test_hlasm_unconditional_transfers_are_structural_not_branch():
@@ -524,11 +523,11 @@ def test_hlasm_unconditional_transfers_are_structural_not_branch():
         assert HLASM_RULES["structural_boundaries"].search(stmt)
 
 
-def test_hlasm_freemain_dual_and_close_ownership():
-    # FREEMAIN is memory_alloc AND cleanup (pli's ALLOCATE/FREE dual);
+def test_hlasm_freemain_and_close_ownership():
+    # Ruling 2026-12-29 (#12170): releasing storage is cleanup's alone, memory_alloc counts requests.
     # CLOSE is cleanup's alone (#2841 C2).
     stmt = "         FREEMAIN RU,LV=4096\n"
-    assert HLASM_RULES["memory_alloc"].search(stmt)
+    assert not HLASM_RULES["memory_alloc"].search(stmt)
     assert HLASM_RULES["cleanup"].search(stmt)
     close = "         CLOSE (ACCTDCB)\n"
     assert HLASM_RULES["cleanup"].search(close)

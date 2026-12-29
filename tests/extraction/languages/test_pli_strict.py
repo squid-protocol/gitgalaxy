@@ -105,7 +105,8 @@ _PLI_SIMPLE_CASES = [
     ("panics_and_aborts", "EXEC CICS ABEND ABCODE(FEIL);", "THEN GOTO EXIT;"),
     ("thread_sleeps", "DELAY(500);", "DCL DELAY_MS FIXED;"),
     ("bitwise_ops", "FLAGS = IAND(FLAGS, MASK);", "X = A & B;"),
-    ("sync_locks", "EXEC CICS ENQ RESOURCE(ACCT);", "EXEC CICS DEQ RESOURCE(ACCT);"),
+    ("sync_locks", "EXEC CICS ENQ RESOURCE(ACCT);", "EXEC CICS DELAY INTERVAL(5);"),
+    ("sync_locks", "EXEC CICS DEQ RESOURCE(ACCT);", "X = CS(I);"),  # ruling 2026-12-29 (#12170)
     ("immutability_locks", "DCL PI FLOAT VALUE(3.14159);", "DCL X FIXED INIT(5);"),
     ("immutability_locks", "DCL P POINTER NONASSIGNABLE;", "X = 5;"),
     ("cleanup", "CLOSE FILE(TRANFILE);", "CALL CLOSE_ALL;"),
@@ -269,7 +270,8 @@ _CICS_PARITY = [
     ("ssr_boundaries", "EXEC CICS DOCUMENT CREATE DOCTOKEN(D)"),
     ("events", "EXEC CICS SIGNAL EVENT(E)"),
     ("pointers", "EXEC CICS ADDRESS EIB(P)"),
-    ("memory_alloc", "EXEC CICS FREEMAIN64 DATAPOINTER(P)"),
+    ("memory_alloc", "EXEC CICS GETMAIN64 SET(P) FLENGTH(L)"),
+    ("cleanup", "EXEC CICS FREEMAIN64 DATAPOINTER(P)"),  # cleanup's alone, ruling 2026-12-29 (#12170)
     ("telemetry", "EXEC CICS WRITEQ TD QUEUE('CSMT') FROM(MSG)"),
     ("panics_and_aborts", "EXEC CICS ABEND ABCODE('X')"),
     ("thread_sleeps", "EXEC CICS SUSPEND"),
@@ -320,10 +322,8 @@ def test_pli_deliberate_divergences_from_cobol():
 def test_pli_intentional_double_classifications():
     duals = [
         ("STOP;", "high_risk_execution", "panics_and_aborts"),  # #2878's termination dual
-        ("FREE B01;", "memory_alloc", "cleanup"),  # #1142's pair; cobol counts FREE in both
         ("DELETE FILE(MASTER) KEY(K);", "io", "cleanup"),  # cobol's DELETE dual
         ("CALL PLITDLI(PARM, PCB, AREA);", "io", "ipc_rpc_bridges"),  # the IMS bridge
-        ("EXEC CICS ENQ RESOURCE(R);", "concurrency", "sync_locks"),
         ("EXEC CICS DELAY INTERVAL(5);", "concurrency", "thread_sleeps"),
         ("MAIN: PROC OPTIONS(MAIN);", "api", "decorators"),
         ("EXEC CICS WRITEQ TD QUEUE('CSMT') FROM(M);", "io", "telemetry"),
@@ -334,6 +334,10 @@ def test_pli_intentional_double_classifications():
 
 
 def test_pli_enforced_separations():
+    # Rulings 2026-12-29 (#12170): a release is cleanup's alone, ENQ / DEQ are sync_locks' alone.
+    assert PLI_RULES["cleanup"].search("FREE B01;") and not PLI_RULES["memory_alloc"].search("FREE B01;")
+    enq = "EXEC CICS ENQ RESOURCE(R);"
+    assert PLI_RULES["sync_locks"].search(enq) and not PLI_RULES["concurrency"].search(enq)
     # A WHENEVER ... GO TO installs a handler; it is not also a bypass.
     stmt = "EXEC SQL WHENEVER SQLERROR GO TO ERR;"
     assert PLI_RULES["safety"].search(stmt) and not PLI_RULES["safety_bypasses"].search(stmt)

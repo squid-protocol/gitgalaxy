@@ -185,3 +185,15 @@ def test_fingerprint_only_moves_travel_as_receipts_not_in_the_bot_pr(jobs):
 
     publish = steps_text(jobs["publish-report"])
     assert "--stamp detmut-receipts" in publish and receipts in publish
+
+
+def test_stating_the_survivors_ends_inside_its_step_and_still_writes_the_summary(jobs):
+    """#12392: the step was killed at its limit, so its summary was lost. facts-all's budget < `timeout` < the step."""
+    step = next(s for s in jobs["refresh"]["steps"] if s.get("name", "").startswith("State the renewed ledgers"))
+    run = step["run"]
+    budget = int(run.split("--budget-min")[1].split()[0])
+    grace, limit = (int(x) for x in re.search(r"--kill-after=(\d+) (\d+)m", run).groups())
+    assert 0 < budget < limit and limit * 60 + grace < step["timeout-minutes"] * 60
+    assert '"$rc" -eq 124' in run and '"$rc" -eq 137' in run and "::warning" in run
+    assert run.index("-eq 124") < run.index("GITHUB_STEP_SUMMARY") < run.index('exit "$rc"')
+    assert "budget of" in run.split("grep -E")[1].split("\n")[0]

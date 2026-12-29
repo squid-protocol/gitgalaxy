@@ -10,89 +10,91 @@ Owner rulings:
 
 - 2026-12-11 (#8863): closing a file, socket or connection is cleanup, never io.
 
-Group taxonomy: not yet fixed (V1).
+Group taxonomy: fixed 2026-12-28 by churn worker for #12188.
 
 ## Rounds
 
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-26 | hidden | gemini-4-neon-high | 124/143 (86%) | 54/143 (37%) | #12175 |
+| 2026-12-28 | first | gemini-4-neon-high | 44/49 (89%) | - | #12442 |
+| 2026-12-28 | hidden | gemini-4-neon-high | 49/49 (100%) | 47/49 (95%) | #12442 |
 
 ## Cells
 
 | language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|
-| abap | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| acs | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| agc_assembly | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| apex | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| assembly | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| abap | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| acs | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| ada | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4~ | 13 | 17 | 22 | 8 | 0 |
-| clist | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| cobol | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
+| clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cpp | 1 | V4~ | 13 | 17 | 21 | 9 | 0 |
-| crystal | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4~ | 13 | 17 | 21 | 9 | 0 |
-| dart | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| db2_sql | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| dockerfile | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| elixir | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| fortran | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4~ | 13 | 17 | 19 | 11 | 0 |
-| groovy | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| haskell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| hlasm | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| html | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V4~ | 13 | 17 | 20 | 10 | 1 |
+| crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| csharp | 1 | V4~ | 27 | 31 | 41 | 17 | 0 |
+| dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| elixir | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| embedded_python | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| go | 1 | V4~ | 27 | 31 | 39 | 19 | 0 |
+| groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| java | 1 | V4~ | 27 | 31 | 40 | 18 | 1 |
 | javascript | 1 | V4~ | 13 | 17 | 21 | 9 | 0 |
-| jcl | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| julia | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V4~ | 13 | 17 | 21 | 9 | 0 |
-| livecode | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| lua | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| m4 | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| makefile | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| matlab | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| nim | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| objective-c | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| ocaml | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| makefile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| matlab | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| nim | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | php | 1 | V4~ | 13 | 17 | 23 | 7 | 0 |
-| pli | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
-| postgresql | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| powershell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V4~ | 13 | 17 | 21 | 9 | 1 |
-| r | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| rexx | 2 | V0 | 0 | 0 | 0 | 0 | 0 |
+| pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
+| postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| python | 1 | V4~ | 27 | 31 | 41 | 17 | 0 |
+| r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V4~ | 13 | 17 | 23 | 7 | 0 |
-| rust | 1 | V4~ | 13 | 16 | 19 | 10 | 0 |
-| scala | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| scheme | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| shell | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| solidity | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| rust | 1 | V4~ | 26 | 29 | 37 | 18 | 0 |
+| scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4~ | 13 | 17 | 21 | 9 | 1 |
-| tcl | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| yacc | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| yaml | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| zig | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
-| zscript | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+| tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| yacc | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| yaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| zscript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| close | 11 | 4 | 5 | 8 | 7 | 7 | 6 | 12 | 6 | 8 | 2 | 2 |
-| deallocate | 7 | 11 | 8 | 4 | 4 | 4 | 2 | 4 | 4 | 2 | 13 | 6 |
-| delete_external | 6 | 4 | 6 | 7 | 6 | 8 | 8 | 6 | 9 | 9 | 7 | 7 |
-| finalize_or_cancel | 6 | 9 | 4 | 9 | 9 | 7 | 8 | 6 | 5 | 3 | 5 | 11 |
-| teardown_region | . | 2 | 7 | 2 | 4 | 4 | 6 | 2 | 6 | 8 | 2 | 4 |
+| close | 11 | 4 | 11 | 15 | 13 | 7 | 6 | 12 | 13 | 8 | 6 | 2 |
+| deallocate | 7 | 11 | 15 | 9 | 9 | 4 | 2 | 4 | 9 | 2 | 17 | 6 |
+| delete_external | 6 | 4 | 11 | 13 | 12 | 8 | 8 | 6 | 13 | 9 | 13 | 7 |
+| finalize_or_cancel | 6 | 9 | 10 | 17 | 18 | 7 | 8 | 6 | 13 | 3 | 15 | 11 |
+| teardown_region | . | 2 | 11 | 4 | 6 | 4 | 6 | 2 | 10 | 8 | 4 | 4 |
 
 ## Forms
 
@@ -202,6 +204,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-cleanup-holdout-15` | holdout | delete_external | Dictionary.Remove entry | left alone |
 | `csharp-cleanup-holdout-16` | holdout | finalize_or_cancel | CancellationTokenSource.Cancel | left alone |
 | `csharp-cleanup-holdout-17` | holdout | deallocate | GCSettings.LatencyMode configuration | left alone |
+| `csharp-cleanup-first-14` | first | close | Stream.Close call | counted |
+| `csharp-cleanup-first-15` | first | close | Socket.Shutdown | counted |
+| `csharp-cleanup-first-16` | first | deallocate | Marshal.FreeHGlobal | counted |
+| `csharp-cleanup-first-17` | first | deallocate | GCHandle.Free | counted |
+| `csharp-cleanup-first-18` | first | delete_external | File.Delete | counted |
+| `csharp-cleanup-first-19` | first | delete_external | Directory.Delete recursive | counted |
+| `csharp-cleanup-first-20` | first | finalize_or_cancel | IDisposable.Dispose call | counted |
+| `csharp-cleanup-first-21` | first | finalize_or_cancel | event unsubscribe operator | counted |
+| `csharp-cleanup-first-22` | first | teardown_region | using statement block | counted |
+| `csharp-cleanup-first-23` | first | teardown_region | await using declaration | counted |
+| `csharp-cleanup-first-24` | first | finalize_or_cancel | CancellationTokenSource.Cancel | left alone |
+| `csharp-cleanup-first-25` | first | delete_external | Dictionary.Remove entry | left alone |
+| `csharp-cleanup-first-26` | first | deallocate | GC.GetTotalMemory query | left alone |
+| `csharp-cleanup-first-27` | first | close | ReaderWriterLockSlim.ExitWriteLock | left alone |
+| `csharp-cleanup-holdout-18` | holdout | teardown_region | using block statement | counted |
+| `csharp-cleanup-holdout-19` | holdout | teardown_region | await using declaration | counted |
+| `csharp-cleanup-holdout-20` | holdout | close | TcpClient.Close method call | counted |
+| `csharp-cleanup-holdout-21` | holdout | close | Socket.Shutdown connection close | counted |
+| `csharp-cleanup-holdout-22` | holdout | finalize_or_cancel | IDisposable.Dispose method call | counted |
+| `csharp-cleanup-holdout-23` | holdout | finalize_or_cancel | IAsyncDisposable.DisposeAsync call | counted |
+| `csharp-cleanup-holdout-24` | holdout | deallocate | Marshal.FreeHGlobal unmanaged free | counted |
+| `csharp-cleanup-holdout-25` | holdout | deallocate | GCHandle.Free pin handle release | counted |
+| `csharp-cleanup-holdout-26` | holdout | delete_external | File.Delete file removal | counted |
+| `csharp-cleanup-holdout-27` | holdout | delete_external | Directory.Delete recursive removal | counted |
+| `csharp-cleanup-holdout-28` | holdout | finalize_or_cancel | CancellationTokenSource.Cancel call | left alone |
+| `csharp-cleanup-holdout-29` | holdout | close | SemaphoreSlim.Release lock release | left alone |
+| `csharp-cleanup-holdout-30` | holdout | deallocate | List.Clear container clearing | left alone |
+| `csharp-cleanup-holdout-31` | holdout | deallocate | GC.GetTotalMemory GC query | left alone |
 
 ### go
 
@@ -237,6 +267,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-cleanup-holdout-15` | holdout | delete_external | builtin delete map entry | left alone |
 | `go-cleanup-holdout-16` | holdout | finalize_or_cancel | Process.Kill work termination | left alone |
 | `go-cleanup-holdout-17` | holdout | deallocate | debug.SetGCPercent configuration | left alone |
+| `go-cleanup-first-14` | first | close | io.Closer Close call | counted |
+| `go-cleanup-first-15` | first | close | syscall.Close file descriptor | counted |
+| `go-cleanup-first-16` | first | close | http.Transport.CloseIdleConnections | counted |
+| `go-cleanup-first-17` | first | deallocate | syscall.Munmap unmap | counted |
+| `go-cleanup-first-18` | first | deallocate | cgo C.free | counted |
+| `go-cleanup-first-19` | first | delete_external | os.Remove file | counted |
+| `go-cleanup-first-20` | first | delete_external | os.RemoveAll directory tree | counted |
+| `go-cleanup-first-21` | first | finalize_or_cancel | time.Ticker.Stop | counted |
+| `go-cleanup-first-22` | first | finalize_or_cancel | http.Server.Shutdown | counted |
+| `go-cleanup-first-23` | first | teardown_region | defer statement | counted |
+| `go-cleanup-first-24` | first | delete_external | builtin delete map entry | left alone |
+| `go-cleanup-first-25` | first | finalize_or_cancel | runtime.SetFinalizer registration | left alone |
+| `go-cleanup-first-26` | first | close | sync.Mutex.Unlock | left alone |
+| `go-cleanup-first-27` | first | finalize_or_cancel | os.Process.Kill | left alone |
+| `go-cleanup-holdout-18` | holdout | teardown_region | defer resource close statement | counted |
+| `go-cleanup-holdout-19` | holdout | close | io.Closer Close method call | counted |
+| `go-cleanup-holdout-20` | holdout | close | builtin channel close call | counted |
+| `go-cleanup-holdout-21` | holdout | close | syscall.Close file descriptor call | counted |
+| `go-cleanup-holdout-22` | holdout | deallocate | syscall.Munmap memory unmap call | counted |
+| `go-cleanup-holdout-23` | holdout | deallocate | C.free cgo memory deallocation | counted |
+| `go-cleanup-holdout-24` | holdout | delete_external | os.Remove file deletion call | counted |
+| `go-cleanup-holdout-25` | holdout | delete_external | os.RemoveAll recursive delete call | counted |
+| `go-cleanup-holdout-26` | holdout | finalize_or_cancel | time.Ticker.Stop timer cancellation | counted |
+| `go-cleanup-holdout-27` | holdout | finalize_or_cancel | signal.Stop signal unsubscribe call | counted |
+| `go-cleanup-holdout-28` | holdout | finalize_or_cancel | runtime.SetFinalizer registration | left alone |
+| `go-cleanup-holdout-29` | holdout | delete_external | builtin map delete call | left alone |
+| `go-cleanup-holdout-30` | holdout | finalize_or_cancel | Process.Kill subprocess termination | left alone |
+| `go-cleanup-holdout-31` | holdout | deallocate | debug.SetGCPercent GC configuration | left alone |
 
 ### java
 
@@ -261,7 +319,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-cleanup-holdout-04` | holdout | close | HttpURLConnection.disconnect | counted |
 | `java-cleanup-holdout-05` | holdout | close | Socket.shutdownOutput | counted |
 | `java-cleanup-holdout-06` | holdout | delete_external | Files.deleteIfExists | counted |
-| `java-cleanup-holdout-07` | holdout | delete_external | Preferences.removeNode | missed |
+| `java-cleanup-holdout-07` | holdout | delete_external | Preferences.removeNode | counted |
 | `java-cleanup-holdout-08` | holdout | delete_external | Commons IO FileUtils.deleteDirectory | counted |
 | `java-cleanup-holdout-09` | holdout | finalize_or_cancel | Cleaner.Cleanable.clean | counted |
 | `java-cleanup-holdout-10` | holdout | deallocate | Graphics.dispose | counted |
@@ -272,6 +330,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-cleanup-holdout-15` | holdout | delete_external | Map.remove entry removal | left alone |
 | `java-cleanup-holdout-16` | holdout | finalize_or_cancel | Future.cancel task cancellation | left alone |
 | `java-cleanup-holdout-17` | holdout | finalize_or_cancel | Process.destroyForcibly work kill | left alone |
+| `java-cleanup-first-14` | first | close | AutoCloseable close call | counted |
+| `java-cleanup-first-15` | first | close | HttpURLConnection.disconnect | counted |
+| `java-cleanup-first-16` | first | deallocate | Deflater.end native release | counted |
+| `java-cleanup-first-17` | first | deallocate | Netty ReferenceCountUtil.release | counted |
+| `java-cleanup-first-18` | first | delete_external | Files.deleteIfExists | counted |
+| `java-cleanup-first-19` | first | delete_external | File.delete | counted |
+| `java-cleanup-first-20` | first | finalize_or_cancel | Timer.cancel | counted |
+| `java-cleanup-first-21` | first | finalize_or_cancel | SSLSession.invalidate | counted |
+| `java-cleanup-first-22` | first | finalize_or_cancel | removePropertyChangeListener | counted |
+| `java-cleanup-first-23` | first | teardown_region | try-with-resources statement | counted |
+| `java-cleanup-first-24` | first | finalize_or_cancel | Future.cancel | left alone |
+| `java-cleanup-first-25` | first | finalize_or_cancel | Cleaner.register | left alone |
+| `java-cleanup-first-26` | first | delete_external | Map.remove entry | left alone |
+| `java-cleanup-first-27` | first | deallocate | Semaphore.release | left alone |
+| `java-cleanup-holdout-18` | holdout | teardown_region | try-with-resources statement | counted |
+| `java-cleanup-holdout-19` | holdout | close | Closeable close method call | counted |
+| `java-cleanup-holdout-20` | holdout | close | SocketChannel shutdownOutput call | counted |
+| `java-cleanup-holdout-21` | holdout | close | HttpURLConnection disconnect call | counted |
+| `java-cleanup-holdout-22` | holdout | deallocate | Inflater.end native buffer release | counted |
+| `java-cleanup-holdout-23` | holdout | deallocate | Graphics2D.dispose resource release | counted |
+| `java-cleanup-holdout-24` | holdout | delete_external | Files.deleteIfExists file removal | counted |
+| `java-cleanup-holdout-25` | holdout | delete_external | FileUtils.deleteDirectory call | counted |
+| `java-cleanup-holdout-26` | holdout | finalize_or_cancel | SSLSession.invalidate session teardown | counted |
+| `java-cleanup-holdout-27` | holdout | finalize_or_cancel | Timer.cancel timer teardown | counted |
+| `java-cleanup-holdout-28` | holdout | close | AutoCloseable close implementation | left alone |
+| `java-cleanup-holdout-29` | holdout | finalize_or_cancel | Future.cancel work cancellation | left alone |
+| `java-cleanup-holdout-30` | holdout | finalize_or_cancel | Cleaner.register finalizer registration | false hit |
+| `java-cleanup-holdout-31` | holdout | delete_external | Map.remove entry removal | left alone |
 
 ### javascript
 
@@ -405,13 +491,41 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-cleanup-holdout-08` | holdout | delete_external | shutil.rmtree directory removal | counted |
 | `python-cleanup-holdout-09` | holdout | delete_external | SharedMemory.unlink call | counted |
 | `python-cleanup-holdout-10` | holdout | delete_external | TemporaryDirectory.cleanup call | counted |
-| `python-cleanup-holdout-11` | holdout | deallocate | memoryview.release call | missed |
+| `python-cleanup-holdout-11` | holdout | deallocate | memoryview.release call | counted |
 | `python-cleanup-holdout-12` | holdout | close | SQLAlchemy Engine.dispose | counted |
 | `python-cleanup-holdout-13` | holdout | deallocate | __del__ method declaration | left alone |
 | `python-cleanup-holdout-14` | holdout | finalize_or_cancel | sys.exit process exit | left alone |
 | `python-cleanup-holdout-15` | holdout | delete_external | del dictionary entry | left alone |
 | `python-cleanup-holdout-16` | holdout | finalize_or_cancel | asyncio Task.cancel | left alone |
 | `python-cleanup-holdout-17` | holdout | deallocate | gc.set_threshold configuration | left alone |
+| `python-cleanup-first-14` | first | close | file stream close | counted |
+| `python-cleanup-first-15` | first | close | os.close file descriptor | counted |
+| `python-cleanup-first-16` | first | deallocate | del variable binding | counted |
+| `python-cleanup-first-17` | first | deallocate | memoryview.release buffer | counted |
+| `python-cleanup-first-18` | first | delete_external | pathlib Path.unlink | counted |
+| `python-cleanup-first-19` | first | delete_external | shutil.rmtree directory tree | counted |
+| `python-cleanup-first-20` | first | finalize_or_cancel | threading.Timer cancel | counted |
+| `python-cleanup-first-21` | first | finalize_or_cancel | logging.shutdown finalization | counted |
+| `python-cleanup-first-22` | first | teardown_region | with statement | counted |
+| `python-cleanup-first-23` | first | teardown_region | async with statement | counted |
+| `python-cleanup-first-24` | first | deallocate | del dict entry | left alone |
+| `python-cleanup-first-25` | first | finalize_or_cancel | asyncio task cancel | left alone |
+| `python-cleanup-first-26` | first | finalize_or_cancel | weakref.finalize registration | left alone |
+| `python-cleanup-first-27` | first | close | close method definition | left alone |
+| `python-cleanup-holdout-18` | holdout | teardown_region | with context manager statement | counted |
+| `python-cleanup-holdout-19` | holdout | teardown_region | async with context manager statement | counted |
+| `python-cleanup-holdout-20` | holdout | close | socket close method call | counted |
+| `python-cleanup-holdout-21` | holdout | close | os.close file descriptor call | counted |
+| `python-cleanup-holdout-22` | holdout | close | socket shutdown call | counted |
+| `python-cleanup-holdout-23` | holdout | deallocate | del variable statement | counted |
+| `python-cleanup-holdout-24` | holdout | delete_external | Path.unlink file removal call | counted |
+| `python-cleanup-holdout-25` | holdout | delete_external | shutil.rmtree recursive delete call | counted |
+| `python-cleanup-holdout-26` | holdout | finalize_or_cancel | threading.Timer cancel call | counted |
+| `python-cleanup-holdout-27` | holdout | finalize_or_cancel | logging.shutdown handler teardown | counted |
+| `python-cleanup-holdout-28` | holdout | close | close method definition | left alone |
+| `python-cleanup-holdout-29` | holdout | deallocate | del dict item statement | left alone |
+| `python-cleanup-holdout-30` | holdout | finalize_or_cancel | asyncio task cancel call | left alone |
+| `python-cleanup-holdout-31` | holdout | finalize_or_cancel | weakref.finalize registration | left alone |
 
 ### ruby
 
@@ -481,6 +595,32 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-cleanup-holdout-14` | holdout | delete_external | HashMap::remove entry | left alone |
 | `rust-cleanup-holdout-15` | holdout | finalize_or_cancel | Child::kill process termination | left alone |
 | `rust-cleanup-holdout-16` | holdout | deallocate | std::mem::forget leak | left alone |
+| `rust-cleanup-first-14` | first | close | TcpStream::shutdown | counted |
+| `rust-cleanup-first-15` | first | close | libc::close file descriptor | counted |
+| `rust-cleanup-first-16` | first | deallocate | std::mem::drop | counted |
+| `rust-cleanup-first-17` | first | deallocate | std::alloc::dealloc | counted |
+| `rust-cleanup-first-18` | first | delete_external | fs::remove_file | counted |
+| `rust-cleanup-first-19` | first | delete_external | fs::remove_dir_all | counted |
+| `rust-cleanup-first-20` | first | finalize_or_cancel | ptr::drop_in_place | counted |
+| `rust-cleanup-first-21` | first | finalize_or_cancel | ManuallyDrop::drop | counted |
+| `rust-cleanup-first-22` | first | teardown_region | scopeguard::defer macro | counted |
+| `rust-cleanup-first-23` | first | finalize_or_cancel | impl Drop definition | left alone |
+| `rust-cleanup-first-24` | first | delete_external | HashMap::remove entry | left alone |
+| `rust-cleanup-first-25` | first | finalize_or_cancel | Child::kill process | left alone |
+| `rust-cleanup-first-26` | first | finalize_or_cancel | std::process::exit | left alone |
+| `rust-cleanup-holdout-17` | holdout | teardown_region | scopeguard::defer macro region | counted |
+| `rust-cleanup-holdout-18` | holdout | close | TcpStream::shutdown socket close | counted |
+| `rust-cleanup-holdout-19` | holdout | close | libc::close file descriptor call | counted |
+| `rust-cleanup-holdout-20` | holdout | deallocate | std::mem::drop explicit drop call | counted |
+| `rust-cleanup-holdout-21` | holdout | deallocate | std::alloc::dealloc heap free | counted |
+| `rust-cleanup-holdout-22` | holdout | delete_external | std::fs::remove_file call | counted |
+| `rust-cleanup-holdout-23` | holdout | delete_external | std::fs::remove_dir_all call | counted |
+| `rust-cleanup-holdout-24` | holdout | finalize_or_cancel | std::ptr::drop_in_place call | counted |
+| `rust-cleanup-holdout-25` | holdout | finalize_or_cancel | ManuallyDrop::drop destructor call | counted |
+| `rust-cleanup-holdout-26` | holdout | finalize_or_cancel | Drop trait implementation | left alone |
+| `rust-cleanup-holdout-27` | holdout | finalize_or_cancel | Child::kill process termination | left alone |
+| `rust-cleanup-holdout-28` | holdout | delete_external | HashMap::remove entry removal | left alone |
+| `rust-cleanup-holdout-29` | holdout | finalize_or_cancel | std::process::exit process exit | left alone |
 
 ### swift
 

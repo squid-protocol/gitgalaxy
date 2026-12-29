@@ -923,11 +923,19 @@ DEFINITION: dict[str, Any] = {
             # #9785 (owner ruling): the opener of a guaranteed-teardown region -- the `try (` of a try-with-resources and `finally`.
             # #9788: removal of external state (`Files.delete`, `Files.deleteIfExists`, `file.delete()`, `deleteOnExit`).
             # #12170: taking an entry out of a live collection (`m.remove(k)`, `l.clear()`) is state_mutation's (contract C5b, owner 2026-12-02).
-            r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("
+            r"\b(?<!void )(close|dispose|shutdown|free|(?<![sS]emaphore\.)(?<![sS]em\.)(?<![lL]ock\.)release|cleaner\.register)\b\s*\("
             r"|\btry[ \t\n]*\(|\bfinally\b"
             r"|\.[ \t]*(?:shutdownNow|shutdownInput|shutdownOutput|disconnect)[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\.[ \t]*deleteOnExit[ \t]*\("
             r"|[cC]leanable\w{0,40}\.clean[ \t]*\(|(?:[iI]n|[dD]e)flater\w{0,40}\.end[ \t]*\(|\bFileUtils\.(?:deleteDirectory|deleteQuietly|forceDelete)[ \t]*\("
+            # #12188: the collector, the Commons / Netty / Guava release helpers, C6 session invalidation and observer
+            # removal; `destroy` / `recycle` only on a receiver that holds a resource (`process.destroy()` only kills)
+            r"|\bSystem\.gc[ \t]*\(|\bPathUtils\.delete\w{0,30}[ \t]*\("
+            r"|\b(?<!void )(?:closeQuietly|releaseConnection|freeMemory|closeEntry|safeRelease|cleanDirectory|deleteRecursively)[ \t]*\("
+            r"|[sS]ession\w{0,40}(?:\(\))?\.[ \t]*invalidate[ \t]*\(|[pP]ref\w{0,40}\.[ \t]*removeNode[ \t]*\("
+            r"|\.[ \t]*(?:remove\w{0,40}Listener|removeObserver|deleteObservers?)[ \t]*\("
+            r"|(?:[cC]ontext|\bctx|[sS]ource|[cC]ipher|[kK]ey|[pP]ool|[fF]actory|[aA]pplet)\w{0,40}\.[ \t]*destroy[ \t]*\("
+            r"|[bB]itmap\w{0,40}\.[ \t]*recycle[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a java keyword (matched prose/identifiers).

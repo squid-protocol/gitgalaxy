@@ -3876,8 +3876,11 @@ def cmd_auto_state(case: str, work: Path, dry_run: bool = False, machine: bool =
 
 
 def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit: int | None = None,
-                  machine: bool = False) -> int:  # fmt: skip
-    """Batch `facts` (and optionally `auto-state`) grouped by corpus so each corpus is translated once."""
+                  machine: bool = False, budget_min: float | None = None) -> int:  # fmt: skip
+    """Batch `facts` (and optionally `auto-state`) grouped by corpus so each corpus is translated once.
+
+    With `budget_min`, no corpus translation and no case starts once that many minutes have passed; the cases left are
+    named and do not change the exit status (#12392: the nightly's step was killed at its limit and lost its summary)."""
     import collections  # noqa: PLC0415
     import subprocess  # noqa: PLC0415
 
@@ -3895,10 +3898,20 @@ def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit:
         by_corpus[spec["corpus"]].append(case)
     ran = 0
     rc = 0
+    deadline = None if budget_min is None else time.monotonic() + budget_min * 60
+
+    def out_of_budget() -> bool:
+        return deadline is not None and time.monotonic() >= deadline
+
+    left: list[str] = []
     for corpus, corpus_cases in sorted(by_corpus.items()):
         batch = corpus_cases[: limit - ran] if limit is not None else corpus_cases
         if not batch:
             break
+        if out_of_budget():
+            left += batch
+            ran += len(batch)
+            continue
         cwork = work / corpus
         try:
             dm.translate(batch, cwork)
@@ -3908,8 +3921,13 @@ def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit:
             ran += len(batch)
             continue
         for case in batch:
-            rc |= cmd_auto_state(case, cwork, machine=machine) if auto_state else cmd_facts(case, cwork)
             ran += 1
+            if out_of_budget():
+                left.append(case)
+                continue
+            rc |= cmd_auto_state(case, cwork, machine=machine) if auto_state else cmd_facts(case, cwork)
+    if left:
+        print(f"facts-all: budget of {budget_min:g} min reached, {len(left)} case(s) not settled: {', '.join(left)}")
     return rc
 
 
@@ -4027,6 +4045,7 @@ def main(argv: list[str] | None = None) -> int:
     fa.add_argument("--auto-state", action="store_true")
     fa.add_argument("--limit", type=int, default=None)
     fa.add_argument("--machine", action="store_true", help="write the verdicts to det_mutation_auto/, not the notes")
+    fa.add_argument("--budget-min", type=float, default=None, help="start no corpus or case after this many minutes")
     li = sub.add_parser("lint")
     li.add_argument("cases", nargs="*")
     cl = sub.add_parser("clusters")
@@ -4052,7 +4071,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "auto-state":
         return cmd_auto_state(args.case, args.work.resolve(), args.dry_run)
     if args.cmd == "facts-all":
-        return cmd_facts_all(args.cases, args.work.resolve(), args.auto_state, args.limit, args.machine)
+        return cmd_facts_all(
+            args.cases, args.work.resolve(), args.auto_state, args.limit, args.machine, args.budget_min
+        )
     if args.cmd == "screen":
         results = screen(
             args.case,

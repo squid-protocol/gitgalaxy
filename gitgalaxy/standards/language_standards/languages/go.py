@@ -414,7 +414,17 @@ DEFINITION: dict[str, Any] = {
             # #9927 / #9928: the calls on a testing.T / B / F / TB / M value (`t.Errorf`, `t.Fatal`, `t.Run`, `f.Fuzz`, a
             # fixture such as `t.Cleanup`) are read by core/go_bound_calls.py from the receiver's declared type, so
             # `contest.Run()` (any name ending in `t`) is not a test site; a testify call is `assert.X(` / `require.X(` / `mock.X(`
-            r"|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\(",
+            r"|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\("
+            # #12198: a function literal taking a testing value (a table's `check := func(t *testing.T) {`), as a named helper
+            # does (#9829); testify's suite runner and mock verifiers; gomock named (an import path is a string, which the
+            # engine blanks before the rules run). A subtest `t.Run("x", func(t *testing.T) {` is one site (C2): the `.Run`
+            # arm takes the literal with the call, and go_bound_calls' own `t.Run` hit overlaps it. Runner controls
+            # (`t.Parallel`, `t.Helper`, `t.Log`, `b.ResetTimer`) are not sites (owner ruling 2026-12-28): go_bound_calls'
+            # testing vocabulary leaves them out.
+            r"|\.Run[ \t]*\([^\n]{0,300}?\bfunc\([^()\n]{0,200}?\btesting\.(?:TB|T|B|F)\b"
+            r"|\bfunc\((?=[^()\n]{0,200}?\btesting\.(?:TB|T|B|F)\b)"
+            r"|\bsuite\.Run[ \t]*\(|\.(?:AssertExpectations|AssertCalled|AssertNotCalled|AssertNumberOfCalls)[ \t]*\("
+            r"|\bgomock\.[" + ID_CONTINUE + r"]+",
             re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---

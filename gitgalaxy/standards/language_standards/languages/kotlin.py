@@ -255,12 +255,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
-        # #11123: the region openers and `?.` (it matched only at a line end). `assert(` is `test`'s.
+        # #11123: the region openers and `?.` (it matched only at a line end).
+        # Owner ruling 2026-12-28 (#12170, C1 in every language, overturning #11123): the stdlib's runtime `assert(` is
+        # this family's, as `require` / `check`; kotlin.test's `assertEquals` / `assertTrue` stay `test`'s.
         # A declaration is not the handled-absence call: `fun onFailure(`, or (extension and generic forms) a name whose
         # first parameter is typed (`fun <T> X.onFailure(action: ...`), which a call never writes.
         # C2: error() raises. C1: sealed/Result type-level. C4: bare fold is an ordinary fold.
         "safety": re.compile(
-            r"\?\.|\btry(?=[ \t\n]{0,40}\{)|\bcatch(?=[ \t\n]{0,40}\()|\bfinally(?=[ \t\n]{0,40}\{)|as\?|(?:(?<!\bfun )\b(?:require|requireNotNull|check|checkNotNull|onSuccess|onFailure|runCatching)\b(?![ \t]{0,20}\([ \t\r\n]{0,40}"
+            r"\?\.|\btry(?=[ \t\n]{0,40}\{)|\bcatch(?=[ \t\n]{0,40}\()|\bfinally(?=[ \t\n]{0,40}\{)|as\?|(?:(?<!\bfun )\b(?:require|requireNotNull|check|checkNotNull|assert|onSuccess|onFailure|runCatching)\b(?![ \t]{0,20}\([ \t\r\n]{0,40}"
             r"(?:(?:@\w{1,40}(?:\([^()\n]{0,60}\))?|crossinline|noinline|vararg)[ \t\r\n]{1,40}){0,3}\w{1,60}[ \t]{0,10}:(?!:))"
             r"|\bis|(?<![\w-])!is)\b|\?:"
         ),
@@ -383,9 +385,14 @@ DEFINITION: dict[str, Any] = {
             r"|Mock|InjectMocks|Spy|Captor|MockK|RelaxedMockK|SpyK|InjectMockKs|MockkBean|SpykBean"
             r"|Nested|DisplayName|ExtendWith|RunWith|TestInstance)\b"
             r"|\bMockito\b"
-            r"|\b(?:assert[A-Za-z0-9_]{0,40}|mockk|spyk|test)[ \t]*\("
+            # Owner ruling 2026-12-28 (#12170): the bare `assert(` is the stdlib's runtime assertion, safety's (C1); a framework
+            # assertion has a longer name (`assertEquals(`, `assertFailsWith<E> {`, `assertIs<T>(`). kotlin.test's `fail(` is a
+            # site (not a member `.fail(`), as MockK's `mockk<T>(`, `verify(exactly = 1) {`, mockito-kotlin's bare `verify(mock)`
+            # and coroutines-test's `runTest {`.
+            r"|\b(?:assert[A-Za-z0-9_]{1,40}|mockk|spyk|mockkObject|mockkStatic)[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?[({]|\btest[ \t]*\("
+            r"|(?<![\w.])(?:fail|verify)[ \t]*\("
             r"|\b(?:shouldBe|shouldNotBe)\b"
-            r"|\b(?:every|coEvery|verify|coVerify)[ \t]*\{"
+            r"|\b(?:every|coEvery|verify|coVerify|runTest)[ \t]*(?:\([^()\n]{0,200}\)[ \t]*)?\{"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

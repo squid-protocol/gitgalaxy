@@ -38985,8 +38985,7 @@
   "group": "assertion",
   "form": "assert! runtime invariant",
   "expected": 1,
-  "code": "assert!(batch_size > 0, \"batch_size must be positive\");",
-  "xfail": true
+  "code": "assert!(batch_size > 0, \"batch_size must be positive\");"
  },
  {
   "id": "rust-safety-first-05",
@@ -48028,8 +48027,7 @@
   "group": "subtest",
   "form": "unittest subTest context",
   "expected": 1,
-  "code": "with self.subTest(region=region):\n    verify_rate(region)",
-  "xfail": true
+  "code": "with self.subTest(region=region):\n    verify_rate(region)"
  },
  {
   "id": "python-test-first-05",
@@ -48039,8 +48037,7 @@
   "group": "fixture",
   "form": "unittest addCleanup registration",
   "expected": 1,
-  "code": "self.addCleanup(temp_dir.cleanup)",
-  "xfail": true
+  "code": "self.addCleanup(temp_dir.cleanup)"
  },
  {
   "id": "python-test-first-06",
@@ -48070,8 +48067,7 @@
   "group": "doctest",
   "form": "doctest testmod runner",
   "expected": 1,
-  "code": "doctest.testmod(pricing)",
-  "xfail": true
+  "code": "doctest.testmod(pricing)"
  },
  {
   "id": "python-test-first-09",
@@ -48192,8 +48188,7 @@
   "group": "import",
   "form": "CommonJS require of node:test",
   "expected": 1,
-  "code": "const runner = require(\"node:test\");",
-  "xfail": true
+  "code": "const runner = require(\"node:test\");"
  },
  {
   "id": "javascript-test-first-07",
@@ -48324,8 +48319,7 @@
   "group": "declaration",
   "form": "function literal taking *testing.T",
   "expected": 1,
-  "code": "check := func(t *testing.T) {\n\tcomputeTotal(items)\n}",
-  "xfail": true
+  "code": "check := func(t *testing.T) {\n\tcomputeTotal(items)\n}"
  },
  {
   "id": "go-test-first-02",
@@ -48422,8 +48416,7 @@
   "group": "suite",
   "form": "testify suite.Run invocation",
   "expected": 1,
-  "code": "suite.Run(t, new(OrderSuite))",
-  "xfail": true
+  "code": "suite.Run(t, new(OrderSuite))"
  },
  {
   "id": "go-test-first-11",
@@ -48536,8 +48529,7 @@
   "form": "plain assert! macro in non-test code",
   "expected": 0,
   "code": "assert!(capacity > 0, \"capacity must be positive\");",
-  "ruling": "owner ruling 2026-12-28 (#12170): the built-in runtime assertion (assert!) is safety's under C1, not test; overturns #11123",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): the built-in runtime assertion (assert!) is safety's under C1, not test; overturns #11123"
  },
  {
   "id": "rust-test-first-08",
@@ -48788,8 +48780,7 @@
   "group": "failure",
   "form": "Minitest flunk failure call",
   "expected": 1,
-  "code": "flunk \"expected webhook delivery after settlement\"",
-  "xfail": true
+  "code": "flunk \"expected webhook delivery after settlement\""
  },
  {
   "id": "ruby-test-first-06",
@@ -48799,8 +48790,7 @@
   "group": "mock",
   "form": "Minitest::Mock instantiation",
   "expected": 1,
-  "code": "gateway = Minitest::Mock.new",
-  "xfail": true
+  "code": "gateway = Minitest::Mock.new"
  },
  {
   "id": "ruby-test-first-07",
@@ -48810,8 +48800,7 @@
   "group": "lifecycle",
   "form": "Minitest.after_run hook",
   "expected": 1,
-  "code": "Minitest.after_run { FileUtils.rm_rf(scratch_dir) }",
-  "xfail": true
+  "code": "Minitest.after_run { FileUtils.rm_rf(scratch_dir) }"
  },
  {
   "id": "ruby-test-first-08",
@@ -48831,8 +48820,7 @@
   "group": "stub",
   "form": "RSpec allow receive stub",
   "expected": 1,
-  "code": "allow(mailer).to receive(:deliver_now).and_return(true)",
-  "xfail": true
+  "code": "allow(mailer).to receive(:deliver_now).and_return(true)"
  },
  {
   "id": "ruby-test-first-10",
@@ -48952,8 +48940,7 @@
   "group": "exception",
   "form": "kotlin.test assertFailsWith block",
   "expected": 1,
-  "code": "assertFailsWith<IllegalStateException> { ledger.closeTwice() }",
-  "xfail": true
+  "code": "assertFailsWith<IllegalStateException> { ledger.closeTwice() }"
  },
  {
   "id": "kotlin-test-first-03",
@@ -48973,8 +48960,7 @@
   "group": "typecheck",
   "form": "kotlin.test assertIs type check",
   "expected": 1,
-  "code": "assertIs<PaymentResult.Approved>(outcome)",
-  "xfail": true
+  "code": "assertIs<PaymentResult.Approved>(outcome)"
  },
  {
   "id": "kotlin-test-first-05",
@@ -49004,8 +48990,7 @@
   "group": "failure",
   "form": "kotlin.test fail call",
   "expected": 1,
-  "code": "fail(\"expected retry backoff to trip circuit breaker\")",
-  "xfail": true
+  "code": "fail(\"expected retry backoff to trip circuit breaker\")"
  },
  {
   "id": "kotlin-test-first-08",
@@ -49015,8 +49000,7 @@
   "group": "mock",
   "form": "MockK mock object creation",
   "expected": 1,
-  "code": "val gateway = mockk<PaymentGateway>(relaxed = true)",
-  "xfail": true
+  "code": "val gateway = mockk<PaymentGateway>(relaxed = true)"
  },
  {
   "id": "kotlin-test-first-09",
@@ -49026,8 +49010,7 @@
   "group": "verification",
   "form": "MockK verify invocation block",
   "expected": 1,
-  "code": "verify(exactly = 1) { gateway.capture(invoiceId) }",
-  "xfail": true
+  "code": "verify(exactly = 1) { gateway.capture(invoiceId) }"
  },
  {
   "id": "kotlin-test-first-10",
@@ -49037,8 +49020,7 @@
   "group": "assertion",
   "form": "plain Kotlin assert in app code",
   "expected": 0,
-  "code": "assert(remainingCredits >= 0) { \"Negative credit balance\" }",
-  "xfail": true
+  "code": "assert(remainingCredits >= 0) { \"Negative credit balance\" }"
  },
  {
   "id": "kotlin-test-first-11",
@@ -49158,8 +49140,7 @@
   "group": "matcher",
   "form": "Nimble expect matcher",
   "expected": 1,
-  "code": "expect(order.totalCents).to(equal(4950))",
-  "xfail": true
+  "code": "expect(order.totalCents).to(equal(4950))"
  },
  {
   "id": "swift-test-first-10",
@@ -55209,5 +55190,1195 @@
   "form": "String number formatting",
   "expected": 0,
   "code": "let text = String(format: \"%.2f\", totalCost)"
+ },
+ {
+  "id": "python-test-holdout-01",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "unittest TestCase subclass",
+  "expected": 1,
+  "code": "class InvoiceChecks(unittest.TestCase):\n    maxDiff = None"
+ },
+ {
+  "id": "python-test-holdout-02",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "unittest equality assertion",
+  "expected": 1,
+  "code": "self.assertEqual(invoice.total, 1250)"
+ },
+ {
+  "id": "python-test-holdout-03",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "exception",
+  "form": "unittest raises context",
+  "expected": 1,
+  "code": "with self.assertRaises(ValueError):\n    parse_currency(\"NaN\")"
+ },
+ {
+  "id": "python-test-holdout-04",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "membership",
+  "form": "unittest membership assertion",
+  "expected": 1,
+  "code": "self.assertIn(\"session_id\", cookies)"
+ },
+ {
+  "id": "python-test-holdout-05",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "identity",
+  "form": "unittest None assertion",
+  "expected": 1,
+  "code": "self.assertIsNone(cache.get(\"expired\"))"
+ },
+ {
+  "id": "python-test-holdout-06",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "subtest",
+  "form": "unittest subTest context",
+  "expected": 1,
+  "code": "with self.subTest(locale=locale):\n    format_price(99, locale)"
+ },
+ {
+  "id": "python-test-holdout-07",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "mock",
+  "form": "unittest mock patch context",
+  "expected": 1,
+  "code": "with unittest.mock.patch(\"billing.gateway.charge\") as patched:\n    patched.return_value = True"
+ },
+ {
+  "id": "python-test-holdout-08",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "runner",
+  "form": "doctest module runner",
+  "expected": 1,
+  "code": "doctest.testmod(price_parser)"
+ },
+ {
+  "id": "python-test-holdout-09",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "fixture",
+  "form": "pytest fixture decorator",
+  "expected": 1,
+  "code": "@pytest.fixture\ndef billing_client():\n    return BillingClient(\"memory://\")"
+ },
+ {
+  "id": "python-test-holdout-10",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "pytest raises context",
+  "expected": 1,
+  "code": "with pytest.raises(TimeoutError):\n    fetch_exchange_rate(\"EUR\")"
+ },
+ {
+  "id": "python-test-holdout-11",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "assert",
+  "form": "plain assert in application code",
+  "expected": 0,
+  "code": "assert amount > 0, \"amount must be positive\""
+ },
+ {
+  "id": "python-test-holdout-12",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "class",
+  "form": "plain class named Test",
+  "expected": 0,
+  "code": "class Test:\n    def __init__(self, label):\n        self.label = label"
+ },
+ {
+  "id": "python-test-holdout-13",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable containing word test",
+  "expected": 0,
+  "code": "test_mode = config.get(\"environment\") == \"staging\""
+ },
+ {
+  "id": "python-test-holdout-14",
+  "lang": "python",
+  "family": "test",
+  "set": "holdout",
+  "group": "import",
+  "form": "unrelated stdlib import",
+  "expected": 0,
+  "code": "from pathlib import Path"
+ },
+ {
+  "id": "javascript-test-holdout-01",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "suite",
+  "form": "describe test suite block",
+  "expected": 1,
+  "code": "describe(\"invoice calculation\", () => {\n  resetLedger();\n});"
+ },
+ {
+  "id": "javascript-test-holdout-02",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "case",
+  "form": "it test-case declaration",
+  "expected": 1,
+  "code": "it(\"applies member discount\", () => {\n  applyDiscount(cart, 0.15);\n});"
+ },
+ {
+  "id": "javascript-test-holdout-03",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "hook",
+  "form": "beforeEach lifecycle hook",
+  "expected": 1,
+  "code": "beforeEach(() => {\n  ledger.reset();\n});"
+ },
+ {
+  "id": "javascript-test-holdout-04",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "teardown",
+  "form": "afterAll teardown hook",
+  "expected": 1,
+  "code": "afterAll(() => {\n  dbPool.close();\n});"
+ },
+ {
+  "id": "javascript-test-holdout-05",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "equality",
+  "form": "Node assert strictEqual check",
+  "expected": 1,
+  "code": "assert.strictEqual(response.status, 200);"
+ },
+ {
+  "id": "javascript-test-holdout-06",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "structural",
+  "form": "Node assert deepStrictEqual check",
+  "expected": 1,
+  "code": "assert.deepStrictEqual(parsed, { currency: \"USD\", cents: 500 });"
+ },
+ {
+  "id": "javascript-test-holdout-07",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "exception",
+  "form": "Node assert throws check",
+  "expected": 1,
+  "code": "assert.throws(() => parsePort(\"invalid\"), RangeError);"
+ },
+ {
+  "id": "javascript-test-holdout-08",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "pattern",
+  "form": "Node assert regex match check",
+  "expected": 1,
+  "code": "assert.match(headerValue, /^Bearer [A-Za-z0-9._-]+$/);"
+ },
+ {
+  "id": "javascript-test-holdout-09",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "expectation",
+  "form": "Jest expect equality matcher",
+  "expected": 1,
+  "code": "expect(cart.subtotal).toBe(4995);"
+ },
+ {
+  "id": "javascript-test-holdout-10",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "spy",
+  "form": "Jest spyOn instrumentation",
+  "expected": 1,
+  "code": "jest.spyOn(emailService, \"dispatch\");"
+ },
+ {
+  "id": "javascript-test-holdout-11",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable containing word test",
+  "expected": 0,
+  "code": "const testEmail = user.email.trim().toLowerCase();"
+ },
+ {
+  "id": "javascript-test-holdout-12",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "class",
+  "form": "plain class named Test",
+  "expected": 0,
+  "code": "class Test {\n  constructor(score) {\n    this.score = score;\n  }\n}"
+ },
+ {
+  "id": "javascript-test-holdout-13",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "console",
+  "form": "console assert in runtime code",
+  "expected": 0,
+  "code": "console.assert(items.length > 0, \"empty batch\");"
+ },
+ {
+  "id": "javascript-test-holdout-14",
+  "lang": "javascript",
+  "family": "test",
+  "set": "holdout",
+  "group": "regex",
+  "form": "RegExp test method call",
+  "expected": 0,
+  "code": "const isValid = /^[0-9]{5}$/.test(postalCode);"
+ },
+ {
+  "id": "java-test-holdout-01",
+  "lang": "java",
+  "family": "test",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "JUnit Test method annotation",
+  "expected": 1,
+  "code": "class BillingChecks {\n    @Test void rejectsNegativeAmount() {\n        ledger.record(-1);\n    }\n}"
+ },
+ {
+  "id": "java-test-holdout-02",
+  "lang": "java",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "JUnit Assertions assertEquals call",
+  "expected": 1,
+  "code": "Assertions.assertEquals(expectedTotal, invoice.getTotal());"
+ },
+ {
+  "id": "java-test-holdout-03",
+  "lang": "java",
+  "family": "test",
+  "set": "holdout",
+  "group": "assert",
+  "form": "plain Java assert statement",
+  "expected": 0,
+  "code": "assert quantity > 0 : \"quantity must be positive\";"
+ },
+ {
+  "id": "java-test-holdout-04",
+  "lang": "java",
+  "family": "test",
+  "set": "holdout",
+  "group": "class",
+  "form": "plain local class named Test",
+  "expected": 0,
+  "code": "class Test {\n    int score;\n}"
+ },
+ {
+  "id": "java-test-holdout-05",
+  "lang": "java",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable containing word test",
+  "expected": 0,
+  "code": "String testRegion = config.getOrDefault(\"region\", \"us-east\");"
+ },
+ {
+  "id": "java-test-holdout-06",
+  "lang": "java",
+  "family": "test",
+  "set": "holdout",
+  "group": "predicate",
+  "form": "Predicate test method call",
+  "expected": 0,
+  "code": "boolean allowed = ageFilter.test(applicant.getAge());"
+ },
+ {
+  "id": "go-test-holdout-01",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "testing.T function parameter",
+  "expected": 1,
+  "code": "check := func(t *testing.T) {\n\tverifyChecksum(payload)\n}"
+ },
+ {
+  "id": "go-test-holdout-02",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "subtest",
+  "form": "testing.T Run subtest call",
+  "expected": 1,
+  "code": "t.Run(\"empty payload\", verifyEmptyPayload)",
+  "xfail": true
+ },
+ {
+  "id": "go-test-holdout-03",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "failure",
+  "form": "testing.T Errorf failure report",
+  "expected": 1,
+  "code": "t.Errorf(\"got status %d, want %d\", got, want)",
+  "xfail": true
+ },
+ {
+  "id": "go-test-holdout-04",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "fatal",
+  "form": "testing.T Fatalf abort call",
+  "expected": 1,
+  "code": "t.Fatalf(\"failed to open fixture: %v\", err)",
+  "xfail": true
+ },
+ {
+  "id": "go-test-holdout-05",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "helper",
+  "form": "testing.T Helper marker",
+  "expected": 0,
+  "code": "t.Helper()",
+  "ruling": "owner ruling 2026-12-28 (#12170): runner controls (t.Parallel, t.Helper, ...) are not test sites"
+ },
+ {
+  "id": "go-test-holdout-06",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "parallel",
+  "form": "testing.T Parallel directive",
+  "expected": 0,
+  "code": "t.Parallel()",
+  "ruling": "owner ruling 2026-12-28 (#12170): runner controls (t.Parallel, t.Helper, ...) are not test sites"
+ },
+ {
+  "id": "go-test-holdout-07",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "fixture",
+  "form": "testing.T Cleanup teardown hook",
+  "expected": 1,
+  "code": "t.Cleanup(func() {\n\tstore.Close()\n})",
+  "xfail": true
+ },
+ {
+  "id": "go-test-holdout-08",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "mode",
+  "form": "testing.Short mode check",
+  "expected": 1,
+  "code": "if testing.Short() {\n\treturn\n}",
+  "xfail": true
+ },
+ {
+  "id": "go-test-holdout-09",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "testify assert Equal check",
+  "expected": 1,
+  "code": "assert.Equal(t, expectedTotal, invoice.Total)"
+ },
+ {
+  "id": "go-test-holdout-10",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "requirement",
+  "form": "testify require NoError check",
+  "expected": 1,
+  "code": "require.NoError(t, err)"
+ },
+ {
+  "id": "go-test-holdout-11",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable containing word test",
+  "expected": 0,
+  "code": "testBucket := os.Getenv(\"STAGING_BUCKET\")"
+ },
+ {
+  "id": "go-test-holdout-12",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "struct",
+  "form": "plain struct named Test",
+  "expected": 0,
+  "code": "type Test struct {\n\tID   string\n\tPass bool\n}"
+ },
+ {
+  "id": "go-test-holdout-13",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "error",
+  "form": "plain error check in runtime code",
+  "expected": 0,
+  "code": "if got != want {\n\treturn fmt.Errorf(\"mismatch: %d != %d\", got, want)\n}"
+ },
+ {
+  "id": "go-test-holdout-14",
+  "lang": "go",
+  "family": "test",
+  "set": "holdout",
+  "group": "string",
+  "form": "status string mentioning test",
+  "expected": 0,
+  "code": "status := \"self-test complete\""
+ },
+ {
+  "id": "rust-test-holdout-01",
+  "lang": "rust",
+  "family": "test",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "Rust test function attribute",
+  "expected": 1,
+  "code": "#[test]\nfn parses_valid_port() {\n    let _ = parse_port(\"8080\");\n}"
+ },
+ {
+  "id": "rust-test-holdout-02",
+  "lang": "rust",
+  "family": "test",
+  "set": "holdout",
+  "group": "module",
+  "form": "Rust cfg(test) module gate",
+  "expected": 1,
+  "code": "#[cfg(test)]\nmod checks {\n    const PORT: u16 = 8080;\n}"
+ },
+ {
+  "id": "rust-test-holdout-03",
+  "lang": "rust",
+  "family": "test",
+  "set": "holdout",
+  "group": "condition",
+  "form": "Rust cfg!(test) macro check",
+  "expected": 1,
+  "code": "if cfg!(test) {\n    use_in_memory_cache();\n}",
+  "xfail": true
+ },
+ {
+  "id": "rust-test-holdout-04",
+  "lang": "rust",
+  "family": "test",
+  "set": "holdout",
+  "group": "async",
+  "form": "tokio async test attribute",
+  "expected": 1,
+  "code": "#[tokio::test]\nasync fn fetches_invoice() {\n    let _ = fetch_invoice(42).await;\n}"
+ },
+ {
+  "id": "rust-test-holdout-05",
+  "lang": "rust",
+  "family": "test",
+  "set": "holdout",
+  "group": "assert",
+  "form": "plain assert macro in runtime code",
+  "expected": 0,
+  "code": "assert!(buffer.len() >= header_size);"
+ },
+ {
+  "id": "rust-test-holdout-06",
+  "lang": "rust",
+  "family": "test",
+  "set": "holdout",
+  "group": "struct",
+  "form": "plain struct named Test",
+  "expected": 0,
+  "code": "struct Test {\n    score: u32,\n}"
+ },
+ {
+  "id": "rust-test-holdout-07",
+  "lang": "rust",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable containing word test",
+  "expected": 0,
+  "code": "let test_endpoint = \"https://sandbox.internal/v1\";"
+ },
+ {
+  "id": "rust-test-holdout-08",
+  "lang": "rust",
+  "family": "test",
+  "set": "holdout",
+  "group": "import",
+  "form": "unrelated stdlib use import",
+  "expected": 0,
+  "code": "use std::collections::HashMap;"
+ },
+ {
+  "id": "csharp-test-holdout-01",
+  "lang": "csharp",
+  "family": "test",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "xUnit Fact attribute declaration",
+  "expected": 1,
+  "code": "[Fact]\nvoid RejectsExpiredCoupon()\n{\n    cart.ApplyCoupon(\"EXPIRED\");\n}"
+ },
+ {
+  "id": "csharp-test-holdout-02",
+  "lang": "csharp",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "xUnit Assert Equal check",
+  "expected": 1,
+  "code": "Assert.Equal(expectedTotal, invoice.Total);"
+ },
+ {
+  "id": "csharp-test-holdout-03",
+  "lang": "csharp",
+  "family": "test",
+  "set": "holdout",
+  "group": "assert",
+  "form": "Debug.Assert in runtime code",
+  "expected": 0,
+  "code": "System.Diagnostics.Debug.Assert(items.Count > 0);"
+ },
+ {
+  "id": "csharp-test-holdout-04",
+  "lang": "csharp",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable containing word test",
+  "expected": 0,
+  "code": "var testAccount = settings[\"StagingAccount\"];"
+ },
+ {
+  "id": "csharp-test-holdout-05",
+  "lang": "csharp",
+  "family": "test",
+  "set": "holdout",
+  "group": "string",
+  "form": "status string mentioning test",
+  "expected": 0,
+  "code": "var message = \"smoke test complete\";"
+ },
+ {
+  "id": "csharp-test-holdout-06",
+  "lang": "csharp",
+  "family": "test",
+  "set": "holdout",
+  "group": "condition",
+  "form": "environment check against test string",
+  "expected": 0,
+  "code": "if (envName == \"test\")\n{\n    useSandbox = true;\n}"
+ },
+ {
+  "id": "cpp-test-holdout-01",
+  "lang": "cpp",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "GoogleTest non-fatal expectation",
+  "expected": 1,
+  "code": "EXPECT_EQ(compute_sum(2, 3), 5);"
+ },
+ {
+  "id": "cpp-test-holdout-02",
+  "lang": "cpp",
+  "family": "test",
+  "set": "holdout",
+  "group": "runner",
+  "form": "GoogleTest framework initialization",
+  "expected": 1,
+  "code": "::testing::InitGoogleTest(&argc, argv);",
+  "xfail": true
+ },
+ {
+  "id": "cpp-test-holdout-03",
+  "lang": "cpp",
+  "family": "test",
+  "set": "holdout",
+  "group": "guard",
+  "form": "plain assert in non-test code",
+  "expected": 0,
+  "code": "assert(records.size() > 0);"
+ },
+ {
+  "id": "cpp-test-holdout-04",
+  "lang": "cpp",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable with test in name",
+  "expected": 0,
+  "code": "bool is_test_account = (user.flags & 0x1) != 0;"
+ },
+ {
+  "id": "cpp-test-holdout-05",
+  "lang": "cpp",
+  "family": "test",
+  "set": "holdout",
+  "group": "literal",
+  "form": "string literal containing test",
+  "expected": 0,
+  "code": "std::string bucket = \"test-uploads\";"
+ },
+ {
+  "id": "cpp-test-holdout-06",
+  "lang": "cpp",
+  "family": "test",
+  "set": "holdout",
+  "group": "class",
+  "form": "plain class named Test",
+  "expected": 0,
+  "code": "class Test { public: int score = 0; };"
+ },
+ {
+  "id": "c-test-holdout-01",
+  "lang": "c",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "Unity integer equality assertion",
+  "expected": 1,
+  "code": "TEST_ASSERT_EQUAL_INT(expected, actual);"
+ },
+ {
+  "id": "c-test-holdout-02",
+  "lang": "c",
+  "family": "test",
+  "set": "holdout",
+  "group": "runner",
+  "form": "Unity test framework begin macro",
+  "expected": 1,
+  "code": "UNITY_BEGIN();"
+ },
+ {
+  "id": "c-test-holdout-03",
+  "lang": "c",
+  "family": "test",
+  "set": "holdout",
+  "group": "guard",
+  "form": "plain assert in non-test code",
+  "expected": 0,
+  "code": "assert(buffer != NULL);"
+ },
+ {
+  "id": "c-test-holdout-04",
+  "lang": "c",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable with test in name",
+  "expected": 0,
+  "code": "int test_timeout_ms = config->timeout_ms;"
+ },
+ {
+  "id": "c-test-holdout-05",
+  "lang": "c",
+  "family": "test",
+  "set": "holdout",
+  "group": "literal",
+  "form": "string literal containing test",
+  "expected": 0,
+  "code": "const char *mode = \"test_mode\";"
+ },
+ {
+  "id": "c-test-holdout-06",
+  "lang": "c",
+  "family": "test",
+  "set": "holdout",
+  "group": "struct",
+  "form": "plain struct named Test",
+  "expected": 0,
+  "code": "struct Test { int score; int passed; };"
+ },
+ {
+  "id": "ruby-test-holdout-01",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "Minitest equality assertion",
+  "expected": 1,
+  "code": "assert_equal 42, compute_total(cart)"
+ },
+ {
+  "id": "ruby-test-holdout-02",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "exception",
+  "form": "Minitest exception block assertion",
+  "expected": 1,
+  "code": "assert_raises(ArgumentError) { parse_amount(-5) }"
+ },
+ {
+  "id": "ruby-test-holdout-03",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "refutation",
+  "form": "Minitest negative nil assertion",
+  "expected": 1,
+  "code": "refute_nil session.current_user"
+ },
+ {
+  "id": "ruby-test-holdout-04",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "io",
+  "form": "Minitest stdout capture assertion",
+  "expected": 1,
+  "code": "assert_output(\"done\\n\") { emit_status }"
+ },
+ {
+  "id": "ruby-test-holdout-05",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "failure",
+  "form": "Minitest explicit failure call",
+  "expected": 1,
+  "code": "flunk \"Unexpected branch reached\""
+ },
+ {
+  "id": "ruby-test-holdout-06",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "spec",
+  "form": "Minitest spec expectation syntax",
+  "expected": 1,
+  "code": "_(total).must_equal 42"
+ },
+ {
+  "id": "ruby-test-holdout-07",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "hook",
+  "form": "Minitest framework lifecycle hook",
+  "expected": 1,
+  "code": "Minitest.after_run { cleanup_temp_files }"
+ },
+ {
+  "id": "ruby-test-holdout-08",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "expectation",
+  "form": "RSpec expectation matcher",
+  "expected": 1,
+  "code": "expect(order.total).to eq(120)"
+ },
+ {
+  "id": "ruby-test-holdout-09",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "testcase",
+  "form": "RSpec example block declaration",
+  "expected": 1,
+  "code": "it \"calculates subtotal\" do\n  subtotal = cart.sum_items\nend"
+ },
+ {
+  "id": "ruby-test-holdout-10",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable with test in name",
+  "expected": 0,
+  "code": "test_mode = config[:environment] == \"staging\""
+ },
+ {
+  "id": "ruby-test-holdout-11",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "literal",
+  "form": "string literal containing test",
+  "expected": 0,
+  "code": "queue_name = \"billing_test_jobs\""
+ },
+ {
+  "id": "ruby-test-holdout-12",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "import",
+  "form": "require of unrelated stdlib module",
+  "expected": 0,
+  "code": "require \"json\""
+ },
+ {
+  "id": "ruby-test-holdout-13",
+  "lang": "ruby",
+  "family": "test",
+  "set": "holdout",
+  "group": "domain",
+  "form": "ordinary header lookup named expect",
+  "expected": 0,
+  "code": "expected_bytes = headers.fetch(\"Content-Length\").to_i"
+ },
+ {
+  "id": "php-test-holdout-01",
+  "lang": "php",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "PHPUnit strict equality assertion",
+  "expected": 1,
+  "code": "$this->assertSame(42, $invoice->total());"
+ },
+ {
+  "id": "php-test-holdout-02",
+  "lang": "php",
+  "family": "test",
+  "set": "holdout",
+  "group": "exception",
+  "form": "PHPUnit exception expectation",
+  "expected": 1,
+  "code": "$this->expectException(\\InvalidArgumentException::class);"
+ },
+ {
+  "id": "php-test-holdout-03",
+  "lang": "php",
+  "family": "test",
+  "set": "holdout",
+  "group": "guard",
+  "form": "plain assert in non-test code",
+  "expected": 0,
+  "code": "assert($quantity > 0);"
+ },
+ {
+  "id": "php-test-holdout-04",
+  "lang": "php",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable with test in name",
+  "expected": 0,
+  "code": "$testAccount = $user->isSandbox();"
+ },
+ {
+  "id": "php-test-holdout-05",
+  "lang": "php",
+  "family": "test",
+  "set": "holdout",
+  "group": "literal",
+  "form": "string literal containing test",
+  "expected": 0,
+  "code": "$channel = 'test-notifications';"
+ },
+ {
+  "id": "php-test-holdout-06",
+  "lang": "php",
+  "family": "test",
+  "set": "holdout",
+  "group": "domain",
+  "form": "HTTP header lookup named expect",
+  "expected": 0,
+  "code": "$expectHeader = $request->getHeaderLine('Expect');"
+ },
+ {
+  "id": "kotlin-test-holdout-01",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "kotlin.test equality assertion",
+  "expected": 1,
+  "code": "assertEquals(42, computeTotal(cart))"
+ },
+ {
+  "id": "kotlin-test-holdout-02",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "exception",
+  "form": "kotlin.test exception block assertion",
+  "expected": 1,
+  "code": "assertFailsWith<IllegalArgumentException> { parsePort(-1) }"
+ },
+ {
+  "id": "kotlin-test-holdout-03",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "nullability",
+  "form": "kotlin.test non-null assertion",
+  "expected": 1,
+  "code": "assertNotNull(session.currentUser)"
+ },
+ {
+  "id": "kotlin-test-holdout-04",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "typecheck",
+  "form": "kotlin.test reified type assertion",
+  "expected": 1,
+  "code": "assertIs<SuccessResponse>(response)"
+ },
+ {
+  "id": "kotlin-test-holdout-05",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "expectation",
+  "form": "kotlin.test expect block",
+  "expected": 1,
+  "code": "expect(200) { client.fetchStatus() }",
+  "xfail": true
+ },
+ {
+  "id": "kotlin-test-holdout-06",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "failure",
+  "form": "kotlin.test explicit failure call",
+  "expected": 1,
+  "code": "fail(\"Unreachable state in state machine\")"
+ },
+ {
+  "id": "kotlin-test-holdout-07",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "grouped",
+  "form": "JUnit 5 grouped assertions call",
+  "expected": 1,
+  "code": "Assertions.assertAll({ verifyHeader(msg) }, { verifyPayload(msg) })"
+ },
+ {
+  "id": "kotlin-test-holdout-08",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "timeout",
+  "form": "JUnit 5 timeout assertion",
+  "expected": 1,
+  "code": "Assertions.assertTimeout(Duration.ofSeconds(2)) { runBatchJob() }"
+ },
+ {
+  "id": "kotlin-test-holdout-09",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "guard",
+  "form": "plain assert in non-test code",
+  "expected": 0,
+  "code": "assert(items.isNotEmpty())"
+ },
+ {
+  "id": "kotlin-test-holdout-10",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable with test in name",
+  "expected": 0,
+  "code": "val testEndpoint = config.stagingUrl"
+ },
+ {
+  "id": "kotlin-test-holdout-11",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "literal",
+  "form": "string literal containing test",
+  "expected": 0,
+  "code": "val topic = \"orders-test\""
+ },
+ {
+  "id": "kotlin-test-holdout-12",
+  "lang": "kotlin",
+  "family": "test",
+  "set": "holdout",
+  "group": "class",
+  "form": "plain local class named Test",
+  "expected": 0,
+  "code": "class Test(val score: Int, val name: String)"
+ },
+ {
+  "id": "swift-test-holdout-01",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "XCTest equality assertion",
+  "expected": 1,
+  "code": "XCTAssertEqual(total, 42)"
+ },
+ {
+  "id": "swift-test-holdout-02",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "exception",
+  "form": "XCTest error-throwing assertion",
+  "expected": 1,
+  "code": "XCTAssertThrowsError(try parsePort(-1))"
+ },
+ {
+  "id": "swift-test-holdout-03",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "XCTest optional unwrap assertion",
+  "expected": 1,
+  "code": "let user = try XCTUnwrap(session.currentUser)"
+ },
+ {
+  "id": "swift-test-holdout-04",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "failure",
+  "form": "XCTest explicit failure call",
+  "expected": 1,
+  "code": "XCTFail(\"Unexpected parser state\")"
+ },
+ {
+  "id": "swift-test-holdout-05",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "async",
+  "form": "XCTest async expectation declaration",
+  "expected": 1,
+  "code": "let ready = XCTestExpectation(description: \"sync completes\")"
+ },
+ {
+  "id": "swift-test-holdout-06",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "wait",
+  "form": "XCTest wait for expectations call",
+  "expected": 1,
+  "code": "waitForExpectations(timeout: 5.0)"
+ },
+ {
+  "id": "swift-test-holdout-07",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "expectation",
+  "form": "Swift Testing expect macro",
+  "expected": 1,
+  "code": "#expect(order.total == 120)"
+ },
+ {
+  "id": "swift-test-holdout-08",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "requirement",
+  "form": "Swift Testing require macro",
+  "expected": 1,
+  "code": "let token = try #require(response.token)"
+ },
+ {
+  "id": "swift-test-holdout-09",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "matcher",
+  "form": "Nimble expectation matcher",
+  "expected": 1,
+  "code": "expect(order.total).to(equal(120))"
+ },
+ {
+  "id": "swift-test-holdout-10",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "guard",
+  "form": "plain assert in non-test code",
+  "expected": 0,
+  "code": "assert(index < items.count)"
+ },
+ {
+  "id": "swift-test-holdout-11",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "identifier",
+  "form": "variable with test in name",
+  "expected": 0,
+  "code": "let testVariant = experiment.bucket"
+ },
+ {
+  "id": "swift-test-holdout-12",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "literal",
+  "form": "string literal containing test",
+  "expected": 0,
+  "code": "let envName = \"test\""
+ },
+ {
+  "id": "swift-test-holdout-13",
+  "lang": "swift",
+  "family": "test",
+  "set": "holdout",
+  "group": "struct",
+  "form": "plain struct named Test",
+  "expected": 0,
+  "code": "struct Test { let score: Int }"
  }
 ]

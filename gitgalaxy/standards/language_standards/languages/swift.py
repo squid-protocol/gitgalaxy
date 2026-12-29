@@ -363,6 +363,10 @@ DEFINITION: dict[str, Any] = {
             r"|\bXCT(?:Fail|Unwrap|ExpectFailure|Context|Waiter|Attachment|MeasureOptions|Issue)\b|\bXCTest(?:Suite|Expectation|Observation|ObservationCenter)\b"
             r"|\b(?:setUpWithError|tearDownWithError|waitForExpectations|addTeardownBlock|withKnownIssue)\b"
             r"|\bwait\(for:|\bfulfillment\(of:|\bexpectation\(description:|\bIssue\.record\("
+            # #12198: Swift Testing, Quick and Nimble imported, Quick's spec class, and Nimble's matcher chain `expect(x).to(`
+            # (the bare `expect(` is an everyday word, C3). `assert` / `precondition` are the language's guard, safety's (C1).
+            r"|(?m:^[ \t]*import[ \t]+(?:Testing|Quick|Nimble)\b)|\bQuickSpec\b"
+            r"|\bexpect[ \t]*\([^\n]{0,300}?\)[ \t]*\.(?:to|toNot|notTo|toEventually|toEventuallyNot|toNever|toAlways)[ \t]*\("
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

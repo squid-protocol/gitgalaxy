@@ -7480,6 +7480,8 @@ def _java_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match
 
 _KOTLIN_IMPORT_LINE = re.compile(r"(?m)^[ \t]*import\b")
 
+# #12198: the name a `test` call or brace form starts with
+_KOTLIN_CALL_WORD = re.compile(r"[A-Za-z_]\w{0,100}")
 # #11121: a Kotlin declaration `fun [<T>] [Receiver.]name(`; Kotlin has no `;`, so only the `fun` keyword proves a declaration
 _KOTLIN_FUN_DECL = re.compile(r"\bfun\s+(?:<[^>\n]{0,100}>\s*)?(?:[\w.<>?, ]{0,100}\.)?([A-Za-z_]\w{0,100})\s*\(")
 
@@ -7488,7 +7490,8 @@ def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Mat
     """Drop the Kotlin `test` calls of a name the file declares with `fun` (the file's own helper).
 
     The declaration, extension forms (`fun Foo.assertX(`) and generic forms (`fun <T> verify(`) included, and every
-    bare call of the name are dropped; a qualified call (`mock.verify(`), a brace form and `@Test` are untouched.
+    bare call of the name are dropped, with a type argument or a trailing lambda (`assertIs<T>(`, `verify {`, #12198);
+    a qualified call (`mock.verify(`) and `@Test` are untouched.
     """
     decls = list(_KOTLIN_FUN_DECL.finditer(code))
     if not decls:
@@ -7500,10 +7503,62 @@ def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Mat
     kept: list[re.Match[str]] = []
     for m in matches:
         text = m.group(0)
-        if text.endswith("("):
-            name = text[:-1].rstrip()
+        # #12198: a type argument or a trailing lambda follows the name too (`assertIs<T>(`, `assertSoftly {`)
+        word = _KOTLIN_CALL_WORD.match(text) if text.endswith(("(", "{")) else None
+        if word:
+            name = word.group(0)
             if name in declared and (m.start() in decl_starts or code[max(0, m.start() - 1) : m.start()] != "."):
                 continue
+        kept.append(m)
+    return kept
+
+
+# #12198 (owner ruling 2026-12-28): a call of an assertion helper the file itself declares is the file's own helper, not a
+# test site, in every language (Java and Kotlin above). Python: `def assertValid(` makes `self.assertValid(` the file's own;
+# Ruby: `def assert_valid(` makes its declaration and its calls the file's own; C / C++: a `#define` of an assertion-shaped
+# macro (`ASSERT_OK`, `EXPECT_SOME`, `CHECK`) makes its uses the file's own. A helper inherited from another file still counts.
+_PY_ASSERT_DECL = re.compile(r"\bdef[ \t]+(assert[A-Z_]\w{0,100})[ \t]*\(")
+_PY_ASSERT_CALL = re.compile(r"(?:self|cls)\.(assert\w{0,100})")
+_RUBY_ASSERT_DECL = re.compile(r"\bdef[ \t]+(?:self\.)?((?:assert|refute)_\w{1,100}[?!]?)")
+_RUBY_ASSERT_WORD = re.compile(r"(?:assert|refute)_\w{1,100}[?!]?")
+_C_ASSERT_DEFINE = re.compile(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w{1,100})")
+_C_ASSERT_SHAPED = re.compile(r"ASSERT|EXPECT|CHECK|REQUIRE|VERIFY", re.I)
+_C_LEADING_WORD = re.compile(r"\w{1,100}")
+
+
+def _own_helper_test_matches(lang: str, code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
+    """Drop the `test` matches that call (or declare) an assertion helper the file declares itself (#12198)."""
+    if lang == "python":
+        declared = set(_PY_ASSERT_DECL.findall(code))
+        if not declared:
+            return matches
+        kept = []
+        for m in matches:
+            call = _PY_ASSERT_CALL.match(m.group(0))
+            if call and call.group(1) in declared:
+                continue
+            kept.append(m)
+        return kept
+    if lang == "ruby":
+        declared = set(_RUBY_ASSERT_DECL.findall(code))
+        if not declared:
+            return matches
+        kept = []
+        for m in matches:
+            word = _RUBY_ASSERT_WORD.match(m.group(0))
+            if word and word.group(0) in declared and code[max(0, m.start() - 1) : m.start()] != ".":
+                continue
+            kept.append(m)
+        return kept
+    # c / cpp
+    declared = {name for name in _C_ASSERT_DEFINE.findall(code) if _C_ASSERT_SHAPED.search(name)}
+    if not declared:
+        return matches
+    kept = []
+    for m in matches:
+        word = _C_LEADING_WORD.match(m.group(0))
+        if word and word.group(0) in declared:
+            continue
         kept.append(m)
     return kept
 
@@ -7743,6 +7798,10 @@ class StructuralExtractor:
                 default = default_scope_filter(seg_lang, rule_name, mapped_key)
                 if default:
                     filters[rule_name] = default
+        if seg_lang in ("c", "cpp") and filters.get("test") == "outside_literals":
+            # #12198: a `#define`d assertion macro is the file's own helper. Added to the default rather than declared in
+            # the language's `_scope_filters`, which would switch the rule to the stream that blanks `#define` bodies.
+            filters["test"] += "+own_test_helper"
         if seg_lang in ("python", "embedded_python") and "state_mutation" in filters:
             # #11125: python's first binding is a declaration, not a write; both dialects share the syntax
             filters["state_mutation"] += "+python_first_binding"
@@ -16228,6 +16287,8 @@ class StructuralExtractor:
             return [m for m in matches if not _KOTLIN_IMPORT_LINE.match(code, code.rfind("\n", 0, m.start()) + 1)]
         if filter_name == "kotlin_test_declared":
             return _kotlin_test_matches(code, matches)
+        if filter_name == "own_test_helper":
+            return _own_helper_test_matches(seg_lang, code, matches)
         if filter_name == "shell_test_framework":
             return _shell_test_matches(code, matches)
         if filter_name == "perl_literals":

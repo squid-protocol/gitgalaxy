@@ -512,6 +512,14 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:unittest|pytest|TestCase|fixture|patch)(?!\w)(?:\.\w{1,60}){0,6}"
             r"|def[ \t]+test_|\bMock\b"
             r"|\b(?:self|cls)\.assert[A-Z]\w*[ \t]*\("
+            # #12198: the rest of unittest's case and fixture forms (`self.subTest(`, `self.addCleanup(` -- owner ruling
+            # 2026-12-28 --, `def setUp`, `IsolatedAsyncioTestCase`), its `self.fail(`, the doctest framework named, and the
+            # test doubles (`MagicMock`, `create_autospec`, `monkeypatch.setattr`, a mock's `.assert_called_once_with(`).
+            r"|\b(?:self|cls)\.(?:subTest|addCleanup|addClassCleanup|enterContext|enterClassContext|fail)[ \t]*\("
+            r"|\bdef[ \t]+(?:(?:setUp|tearDown)(?:Class|Module)?|async(?:SetUp|TearDown))[ \t]*\("
+            r"|\bIsolatedAsyncioTestCase\b|\bdoctest(?!\w)(?:\.\w{1,60}){0,6}"
+            r"|\b(?:Magic|Async|NonCallable(?:Magic)?|Property)Mock\b|\bcreate_autospec\b|\bmonkeypatch\.\w{1,40}"
+            r"|(?<!\bself)(?<!\bcls)\.assert_(?:called(?:_once)?(?:_with)?|any_call|has_calls|not_called|awaited\w{0,20})[ \t]*\("
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)
@@ -836,6 +844,8 @@ DEFINITION: dict[str, Any] = {
         # #9585: `bitwise_ops` matches once per accepted line; `python_bitwise_per_operator` then adds that line's further
         # operators. Only the line-start match can see that a line is a type annotation, so the regex cannot do both.
         "_scope_filters": {
+            # #12198 (owner ruling 2026-12-28): `self.assertX(` of a `def assertX(` in the same file is the file's own helper
+            "test": "outside_literals+own_test_helper",
             "vectorized_math": "outside_literals",
             "bitwise_ops": "outside_literals+python_bitwise_per_operator",
         },

@@ -8,8 +8,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 800 | 689 | 36 | 102 | 166 | 0 | 0 |
-| wave 1: core languages | 407 | 131 | 8 | 0 | 102 | 166 | 0 | 0 |
+| all waves | 1793 | 800 | 689 | 36 | 90 | 178 | 0 | 0 |
+| wave 1: core languages | 407 | 131 | 8 | 0 | 90 | 178 | 0 | 0 |
 | wave 2: CICS-estate languages | 169 | 74 | 94 | 1 | 0 | 0 | 0 | 0 |
 | wave 3: the rest | 1217 | 595 | 587 | 35 | 0 | 0 | 0 | 0 |
 
@@ -32,7 +32,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 13 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 45 | 0 | 0 | 12 | 0 | 0 | 73/84 (was 35) |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
-| 16 | [`test`](families/test.md) | #12198 | 55 | 0 | 43 | 0 | 12 | 0 | 0 | 0 | - |
+| 16 | [`test`](families/test.md) | #12198 | 55 | 0 | 43 | 0 | 0 | 12 | 0 | 0 | 60/70 (was 50) |
 | 17 | [`concurrency`](families/concurrency.md) | #12199 | 54 | 42 | 0 | 0 | 0 | 12 | 0 | 0 | 104/116 (was 66) |
 | 18 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 41 | 0 | 12 | 0 | 0 | 0 | - |
 | 19 | [`listeners`](families/listeners.md) | #12201 | 53 | 41 | 0 | 0 | 0 | 12 | 0 | 0 | 95/99 (was 40) |
@@ -82,7 +82,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `scientific` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `events` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `thread_sleeps` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
-| `test` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `test` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `concurrency` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `bitwise_ops` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `listeners` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |

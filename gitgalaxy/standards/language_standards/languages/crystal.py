@@ -188,7 +188,7 @@ DEFINITION: dict[str, Any] = {
         "state_mutation": re.compile(
             # #11125: an assignment starts a statement, a condition (`if x = v`, `&& (x = v)`) or a
             # brace block; its target is a name, a list of names, or a member / item (a constant's too).
-            r"(?:(?:^|;|\b(?:if|elsif|unless|while|until|case)\b)[ \t]*\(?|(?:&&|\|\||\?)[ \t]*\(|\{[ \t]*\|[^|\n]{0,60}\|)"
+            r"(?:(?:^|;|\b(?:if|elsif|unless|while|until|case)\b)(?:[ \t]*\()?|(?:&&|\|\||\?)[ \t]*\(|\{[ \t]*\|[^|\n]{0,60}\|)"
             r"[ \t]*(?:@{0,2}[a-z_]["
             + ID_CONTINUE
             + r"]*|[A-Z]["

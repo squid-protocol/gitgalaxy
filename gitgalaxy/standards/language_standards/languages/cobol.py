@@ -613,7 +613,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![-\w])(?:SORT|MERGE)\s++(?!INTO\b|FIELDS\b)[\w-]++(?:(?!\.|\bCALL\b|\bEXEC\b)[\s\S]){0,400}?"
             r"(?<![-\w])(?:USING|GIVING)(?![-\w])"
             # The sort procedures' record transfers: RELEASE writes the sort file, RETURN reads it.
-            r"|(?<![-\w])RELEASE\s++(?!(?:PROGRAM|SAVEPOINT|CONNECTION|TO|ALL|CURRENT)\b)(?=[\d-]*+[^\W\d])[\w-]++(?=\s++FROM\b|[ \t]*+(?:\.|$))"
+            r"|(?<![-\w])RELEASE\s++(?!(?:PROGRAM|SAVEPOINT|CONNECTION|TO|ALL|CURRENT)\b)(?=[\d-]*+[^\W\d])[\w-]++(?=\s++FROM\b|[ \t]*+(?:\.|(?![^\n])))"
             r"|(?<![-\w])RETURN\s++[\w-]++(?:\s++RECORD)?\s++(?:INTO|AT\s++END)(?![-\w])"
             r"|CALL\s+'(?:CBLTDLI|AIBTDLI|CEETDLI)'"
             # #12170: MQ queues and TCP sockets are outside systems; ACCEPT reads standard input unless it names a clock or environment source.

@@ -278,7 +278,7 @@ DEFINITION: dict[str, Any] = {
             r"^//(?!\*)[^ \t\n]*[ \t]+DD[ \t]++"
             r"(?=[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=|PATH=)"
             r"|(?:[^\n]*,\n//[ \t]++){1,12}[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=|PATH=))"
-            r"|^[ \t]*(?P<verb>REPRO|EXPORT|IMPORT|M?GET|M?PUT|LOAD(?=[ \t]+DATA\b)|UNLOAD)[ \t]+[^ \t\n]",
+            r"|(?<![^\n])[ \t]*(?P<verb>REPRO|EXPORT|IMPORT|M?GET|M?PUT|LOAD(?=[ \t]+DATA\b)|UNLOAD)[ \t]+[^ \t\n]",
             re.I | re.M,
         ),
         # #2610: JCL's error handling is the COND= operand -- a return-code

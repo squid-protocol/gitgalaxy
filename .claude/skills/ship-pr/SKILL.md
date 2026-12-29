@@ -53,9 +53,9 @@ versions. `pr_ship.py` refuses to push an engine change without its pass. #12484
 - **Open the PR early.** Once the first slice works, mark it ready and let the full CI run. #12484 had about 60 commits on
   its branch before CI first saw it.
 - **Freeze before the bless.** Decide what is in, then add nothing. Later work goes in the next PR.
-- **Pause churn late and briefly.** Other PRs re-bless the same files, so pause it, but only when the branch is frozen and
-  the bless is the next step: `churn stop --hours 1`, lifted when the PR merges. If the hour runs out, let churn restart
-  and tell the owner why.
+- **Do not pause churn**, unless a conflict in the blessed files has already hit this PR. Then merge `main`, run
+  `churn stop --hours 1` right before the new bless, and lift it when the PR merges. If the hour runs out, let churn
+  restart and tell the owner why.
 - **Never wait on load average.** Processes stuck on disk raise it while the CPU is idle. Read `/proc/pressure/cpu`: under
   about 10 for `avg60` is quiet. Give every wait a time limit, and report when it runs out.
 

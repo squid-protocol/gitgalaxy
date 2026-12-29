@@ -1,5 +1,5 @@
 {
- "commit": "362617398",
+ "commit": "dd128c163",
  "components": {
   "capabilities": {
    "groups": [
@@ -1375,15 +1375,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T06:18:38Z",
+  "as_of": "2026-12-29T07:18:41Z",
   "core": {
    "closed": 307,
    "open": 58,
    "total": 365
   },
   "core_last_window": {
-   "closed": 13,
-   "net_closed": -35,
+   "closed": 12,
+   "net_closed": -36,
    "opened": 48
   },
   "core_milestone": {

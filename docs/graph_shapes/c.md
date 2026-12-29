@@ -6,15 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 20 | 15,779,801 | supported 82.4%, partly supported 14.4%, out of contract 3.0%, untested 0.2% |
+| calls | 20 | 15,779,801 | supported 82.5%, partly supported 14.4%, out of contract 3.0%, untested 0.0% |
 | imports | 3 | 1,357,604 | supported 100% |
 
 ![c](c.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-C-013, CALL-C-014, CALL-C-015 (`call:name`, `call:name+multiline`) (8.8% of its calls, score 0.744)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:chained`, `call:selector+dot+multiline` and 2 more) (10.5% of its calls, score 0.132)
+- calls: #11127: CALL-C-013, CALL-C-014, CALL-C-015, CALL-C-026 (`call:name`, `call:name+multiline`, `call:other`) (11.2% of its calls, score 0.949)
+- calls: probe: write catalog cases for the 1 most-written untested shapes (`call:other+multiline`) (0.3% of its calls, score 0.004)
 
 ## Known gaps by uses
 
@@ -22,16 +22,12 @@
 |---|---:|---:|---|---|
 | `call:name` | 2,087,900 | 124 | Partly supported | CALL-C-011, CALL-C-013, CALL-C-015, CALL-C-016 |
 | `call:name+multiline` | 179,103 | 93 | Partly supported | CALL-C-012, CALL-C-014 |
+| `call:other` | 11,998 | 72 | Partly supported | CALL-C-026, CALL-C-027, CALL-C-028 |
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:other` | 11,998 | 72 | bare-name-call |
-| `call:chained` | 9,079 | 59 | bare-name-call |
 | `call:other+multiline` | 654 | 35 | bare-name-call |
-| `call:chained+multiline` | 1,243 | 33 | bare-name-call |
-| `call:selector+dot+multiline` | 2,583 | 31 | chained-call |
-| `call:selector+arrow+multiline` | 1,132 | 28 | receiver-qualified-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

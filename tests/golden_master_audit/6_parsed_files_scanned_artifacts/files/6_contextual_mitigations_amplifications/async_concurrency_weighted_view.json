@@ -83,7 +83,8 @@
     },
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Core.fs": 17,
-      "fsharp/giraffe_web/Csrf.fs": 16
+      "fsharp/giraffe_web/Csrf.fs": 16,
+      "fsharp/giraffe_web/Routing.fs": 6
     },
     "go/core": {
       "go/core/mgc.go": 18,

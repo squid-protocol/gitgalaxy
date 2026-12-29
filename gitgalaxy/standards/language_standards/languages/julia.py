@@ -329,7 +329,9 @@ DEFINITION: dict[str, Any] = {
         # `struct` is julia's default (C4) and `NamedTuple` is a type name (C3). `@const` and `:const` are not the keyword.
         "immutability_locks": re.compile(r"(?<![\w.:@$!])const[ \t]+(?=[^\s=,)\]])"),
         "cleanup": re.compile(r"\bfinally\b|\b(?:close|finalizer|atexit|unlock)\("),
-        "encapsulation": re.compile(r"^[ \t]*(?:export|private|public)[ \t]+[A-Za-z_]", re.M),
+        # #11125 C3 / C5: `export` and `public` mark the PUBLIC side, and julia has no hiding marker (`private` is not a
+        # keyword). Stated absence. Not `hidden_by_default`: a module's export list sits apart from its included files.
+        "encapsulation": None,
         "listeners": re.compile(r"\b(?:listen|accept|serve|take!|wait_readable)\(|@async[ \t]+while\b"),
         "test_skip": re.compile(r"^[ \t]*@(?:test_skip|test_broken)\b", re.M),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Julia specifics) ---

@@ -1633,7 +1633,7 @@
       "erlang/cowboy_http_server/cowboy_loop.erl": "Spiky Guard/Const-Heavy Files",
       "erlang/cowboy_http_server/cowboy_metrics_h.erl": "Const/Pointer-Heavy Modules",
       "erlang/cowboy_http_server/cowboy_middleware.erl": "Mixed Snippets",
-      "erlang/cowboy_http_server/cowboy_quicer.erl": "Spiky Guard/Const-Heavy Files",
+      "erlang/cowboy_http_server/cowboy_quicer.erl": "Annotation/Test-Heavy Files",
       "erlang/cowboy_http_server/cowboy_req.erl": "Spiky Guard/Const-Heavy Files",
       "erlang/cowboy_http_server/cowboy_router.erl": "Spiky Guard/Const-Heavy Files"
     },
@@ -3523,7 +3523,7 @@
       "powershell/runtime/Build-Local.ps1": "Macro-Heavy Files",
       "powershell/runtime/ClearReuseUnicastPort.ps1": "Macro-Heavy Files",
       "powershell/runtime/CommonLibrary.psm1": "Const/Guard-Heavy Files",
-      "powershell/runtime/GenClrDebugResource.ps1": "State Mutators-Led Files",
+      "powershell/runtime/GenClrDebugResource.ps1": "Closure/Test-Heavy Files",
       "powershell/runtime/GenerateLibrariesSln.ps1": "Macro-Heavy Files",
       "powershell/runtime/HttpStress__build-local.ps1": "Macro-Heavy Files",
       "powershell/runtime/LICENSE.TXT": "Static: Literature & Documentation",

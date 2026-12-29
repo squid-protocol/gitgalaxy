@@ -15680,17 +15680,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "encapsulation": {
-    "block_comment": "leak",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "export x",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "events": {
     "block_comment": "leak",
     "comment": "pass",

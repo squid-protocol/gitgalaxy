@@ -545,6 +545,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b"
             # #12170: a failure phrase whose only action is CONTINUE swallows the error (AT END CONTINUE is a normal loop end).
             r"|(?<!NOT\s)(?<!NOT\sON\s)(?<![-\w])(?:SIZE\s+ERROR|OVERFLOW|EXCEPTION|INVALID\s+KEY)\s+CONTINUE(?![-\w])"
+            # ruling 2026-12-29: a read past other tasks' locks
+            r"|(?<![-\w])(?:WITH\s+UR|SKIP\s+LOCKED\s+DATA)(?![-\w])"
             # #12170: a CBL / PROCESS card that turns a run-time check or the compiler's diagnostics off.
             r"|^[ \t0-9]{0,12}(?:CBL|PROCESS)[ \t][^\n]{0,60}?(?<![\w-])(?:NOSSRANGE|NOSSR|NONUMCHECK|NONC|NOPARMCHECK|NOPC|NOINITCHECK|NOIC|NOFLAG)(?![\w-])",
             re.I | re.M,

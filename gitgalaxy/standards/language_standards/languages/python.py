@@ -1032,6 +1032,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<!class )\b(?:Simple|DocCGI|Doc|CGI)XMLRPC(?:Server|RequestHandler)[ \t]*\(|(?<!class )\bServerProxy[ \t]*\("
             r"|\bgrpc\.(?:aio\.)?(?:insecure_channel|secure_channel|server)[ \t]*\("
             r"|\bctypes\.(?:C|Win|Ole|Py)DLL[ \t]*\(|\b(?:cdll|windll|oledll)\.LoadLibrary[ \t]*\(|\bffi\.dlopen[ \t]*\("
+            r"|\bsocket\.create_(?:connection|server)[ \t]*\("  # ruling 2026-12-29: a TCP socket opened
             r"|\bos\.(?:fork|pipe2?|mkfifo)[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg

@@ -239,7 +239,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bBEGIN[ \t]+ATOMIC\b"
             r"|\bPRIMARY[ \t]+KEY\b|\bFOREIGN[ \t]+KEY\b|\bREFERENCES\b"
             r"|\bCHECK[ \t]*\(|\bWITH[ \t]+CHECK[ \t]+OPTION\b|\bNOT[ \t]+NULL\b"
-            r"|\bIF(?:[ \t]*\()?[ \t]*(?:SQLCODE|SQLSTATE)\b",  # #12170: cobol's and pli's response test
+            r"|\bIF(?:[ \t]*\()?[ \t]*(?:SQLCODE|SQLSTATE)\b"  # #12170: cobol's and pli's response test
+            r"|\b(?:COALESCE|IFNULL|NULLIF|NVL)[ \t]*\(",  # ruling 2026-12-29: the null fallback
             re.I,
         ),
         # safety_bypasses (Unsafe Constructs: logging off, unchecked integrity, drops): logging switched off (NOT LOGGED [INITIALLY]), integrity
@@ -251,6 +252,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bIMMEDIATE[ \t]+UNCHECKED\b"
             r"|\bNOT[ \t]+ENFORCED\b"  # #12170: a constraint declared but never checked
             r"|\bDROP[ \t]+(?:TABLE|VIEW|INDEX|TRIGGER|PROCEDURE|FUNCTION|ALIAS|SEQUENCE)\b"
+            r"|\bWITH[ \t]+UR\b|\bSKIP[ \t]+LOCKED[ \t]+DATA\b"  # ruling 2026-12-29: a read past other tasks' locks
             r"|\bGOTO[ \t]+" + _ID,
             re.I,
         ),
@@ -305,11 +307,13 @@ DEFINITION: dict[str, Any] = {
         "state_mutation": re.compile(
             r"^[ \t]*(?:INSERT[ \t\n]+INTO\b"
             r"|UPDATE(?![ \t\n]+SET\b)[ \t\n]+[\w#$@\"]"
-            r"|MERGE[ \t\n]+INTO\b)"
+            r"|MERGE[ \t\n]+INTO\b"
+            r"|DELETE[ \t\n]+FROM\b|TRUNCATE(?:[ \t]+TABLE\b|[ \t]+[\w\"]))"  # ruling 2026-12-29, as SELECT .. INTO below
             # #12170: also the file's first statement, an array element, and `VALUES expr INTO var`, SQL's other assignment.
             r"|(?:\A|;|\bBEGIN\b|\bTHEN\b|\bELSE\b|\bDO\b)[ \t\r\n]{0,80}"
             r"SET[ \t]+(?!CURRENT\b)[\w#$@\"]{1,130}(?:[ \t]*\[[^\]\n]{1,80}\])?[ \t]*="
-            r"|^[ \t]*VALUES[ \t(][^;]{1,300}?\bINTO[ \t]+[:\w]",
+            r"|^[ \t]*VALUES[ \t(][^;]{1,300}?\bINTO[ \t]+[:\w]"
+            r"|(?<!INSERT)(?<!MERGE)[ \t\r\n]INTO[ \t\r\n]{1,40}(?::\w|[\w.]{1,80}(?:[ \t]*,[ \t\r\n]{0,40}[\w.]{1,80}){0,40}[ \t\r\n]{1,40}FROM\b)",
             re.I | re.M,
         ),
         # dead_code: a comment whose text is a SQL statement, wired to BOTH comment

@@ -51,7 +51,7 @@ YAML_FAMILIES: dict[str, str] = {
     "import": "uses: actions/checkout@v4",
     "io": "run: pip install pytest",
     "listeners": "webhook: https://example.com/hook",
-    "panics_and_aborts": "run: exit 1",
+    "panics_and_aborts": "run: kill -9 $PID",
     "reflection_metaprogramming": "cfg: ${{ fromJson(vars.CFG) }}",
     "safety": "continue-on-error: false",
     "safety_bypasses": "continue-on-error: true",

@@ -1,6 +1,6 @@
 """#9338: Shell keyword-family validity on the pinned crucible. Five families used to match a bare word anywhere (an argument,
 a prose line, `read`, `return N`, `kill`, a pipe, a comparison); each now counts the construct its contract names, at command
-position: `exit` (panics_and_aborts), a clock read (time_date_logic), a console `echo` (debug_prints), arithmetic bit
+position: `exit` (high_risk_execution since the ruling of 2026-12-29, #12170), a clock read (time_date_logic), a console `echo` (debug_prints), arithmetic bit
 operators (bitwise_ops), and a file or network move (io)."""
 
 import pytest
@@ -18,7 +18,7 @@ def _fires(family: str, src: str) -> bool:
 
 
 POSITIVE = {
-    "panics_and_aborts": [
+    "high_risk_execution": [
         "exit 1",
         "  exit",
         "cmd || exit 2",
@@ -64,7 +64,8 @@ POSITIVE = {
 }
 
 NEGATIVE = {
-    "panics_and_aborts": ["return 1", "kill $pid", "abort", "echo exit now", "exit_code=1", "# exit", "cmd --exit"],
+    "panics_and_aborts": ["exit 1", "return 1", "kill $pid", "abort"],
+    "high_risk_execution": ["return 1", "echo exit now", "exit_code=1", "# exit", "cmd --exit"],
     "time_date_logic": ["sleep 1", "echo date", "update=1", "date=1", "foo --date x", "times=3", "time.sleep(1)"],
     "debug_prints": [
         "read x",

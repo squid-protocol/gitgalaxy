@@ -107,7 +107,11 @@ _DOCKERFILE_SIMPLE_CASES = [
     # --- PHASE 5 ---
     ("telemetry", "ENV LOG_LEVEL=info", "ENV APP_ENV=production"),
     ("debug_prints", "RUN echo Building...", "RUN true"),
-    ("panics_and_aborts", "RUN test -f file || exit 1", "RUN exit 0"),
+    (
+        "panics_and_aborts",
+        "RUN kill -9 1",
+        "RUN test -f file || exit 1",
+    ),  # ruling 2026-12-29 (#12170): exit is high_risk_execution's
     ("thread_sleeps", "RUN sleep 5", "RUN date"),
     ("sync_locks", "RUN flock /var/lock/mylock.lock echo done", "RUN echo done"),
     ("immutability_locks", "FROM alpine@sha256:" + "a" * 64, "FROM node:latest"),

@@ -722,7 +722,7 @@ DEFINITION: dict[str, Any] = {
         # 31. ssr_boundaries (Server-Side Rendering)
         # #12170: a template's Execute with its writer and data (cobra's `cmd.Execute()` takes neither) and Gin's `c.HTML`.
         "ssr_boundaries": re.compile(
-            r"\b(html/template|ExecuteTemplate|http\.ResponseWriter|Render|gin\.Context)\b"
+            r"\b(?:ExecuteTemplate|Render)[ \t]*\("
             r"|\b(?:\w{0,40}(?:[tT]mpl|[tT]pl|[tT]emplate)|t)\.Execute[ \t]*\([^,\n]{1,80},"
             r"|\btemplate\.Must[ \t]*\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)){0,200}\)\.Execute[ \t]*\("
             r"|\.HTML[ \t]*\([ \t]*(?:http\.Status\w{1,40}|\d{3})[ \t]*,"
@@ -731,7 +731,7 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             # #10698: `Publish`/`Emit` only called on a bus or broker receiver (`expvar.Publish`, `enc.Emit` are not events);
             # kafka./rabbitmq. only as a client constructor or type, not any identifier of the package.
-            r"\b(?:EventBus|Subscribe|OnEvent)\b"
+            r"\b(?:EventBus|OnEvent)\b"
             # #12196: waiting or registering for descriptor readiness is `events` (#12170).
             r"|\b(?:syscall|unix)\.(?:EpollCtl|EpollWait|EpollPwait|Select|Pselect|Poll|Ppoll|Kevent)\s*\("
             # #12196: broker clients and publish calls of the AMQP, NATS, Kafka and MQTT libraries.

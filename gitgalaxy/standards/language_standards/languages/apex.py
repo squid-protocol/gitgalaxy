@@ -75,7 +75,7 @@ DEFINITION: dict[str, Any] = {
         # count it either). Already tracked under `structural_boundaries` below, so this is
         # a pure de-duplication. Corpus impact: apex branch 19 (planted 3, +280%) -> exact.
         "branch": re.compile(
-            r"\b(if|else|switch\s+on|when|for|while|do|break|continue)\b|\?\?|\?(?!\.)",  # #12170: `?.` is safety's, not a ternary
+            r"\b(if|else|switch\s+on|when|for|while|do)\b|\?\?|\?(?!\.)",  # #12170: `?.` is safety's, not a ternary
             re.I,
         ),
         "short_circuit": re.compile(r"&&|\|\|"),
@@ -146,7 +146,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 3. structural_boundaries (Structural Keywords): structural boundaries. EXCLUDES access modifiers and sharing keywords.
         "structural_boundaries": re.compile(
-            r"\b(class|interface|trigger|enum|final|transient|implements|extends|virtual|abstract|return)\b",
+            r"\b(class|interface|trigger|enum|final|transient|implements|extends|virtual|abstract|return|break|continue)\b",
             re.I,
         ),
         # 4. func_start (Executable Logic Anchors)

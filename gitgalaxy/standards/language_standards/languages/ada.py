@@ -323,7 +323,7 @@ DEFINITION: dict[str, Any] = {
         # "or else" (no && / || symbols exist in Ada).
         "branch": re.compile(
             # #12170: a `select` statement chooses between its alternatives at run time, as Go's does.
-            r"\b(?:(?<!end[ \t])(?:if|case|loop|select)|elsif|else|when|for|while|exit)\b",
+            r"\b(?:(?<!end[ \t])(?:if|case|loop|select)|elsif|else|when|for|while)\b",
             re.I,
         ),
         "short_circuit": re.compile(r"\b(?:and[ \t]+then|or[ \t]+else)\b", re.I),
@@ -340,7 +340,7 @@ DEFINITION: dict[str, Any] = {
         # explicit checklist) plus package (Ada's module/namespace
         # boundary keyword) and return (statement form, distinct from
         # func_start's own "return TYPE" clause).
-        "structural_boundaries": re.compile(r"\b(?:procedure|function|package|begin|end|return)\b", re.I),
+        "structural_boundaries": re.compile(r"\b(?:procedure|function|package|begin|end|return|exit)\b", re.I),
         # func_start: STRICT EXECUTION ANCHORING (Rule 7) -- only a real
         # subprogram BODY, not a bare spec-only declaration. Ada's spec
         # declaration ends `;` right after the profile/return type with

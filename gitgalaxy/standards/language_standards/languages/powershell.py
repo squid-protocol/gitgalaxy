@@ -302,7 +302,7 @@ DEFINITION: dict[str, Any] = {
         "branch": re.compile(
             # #8903: `[switch]` is a parameter TYPE (preceded by `[`), and `ForEach-Object` is an
             # iteration cmdlet (the `comprehensions` rule owns it), not a statement.
-            r"(?<![-$.\[])\b(if|else|elseif|switch|for|foreach(?!-)|while|do|until|break|continue)\b|\?\?|(?<=\s)\?(?=\s|\{)",
+            r"(?<![-$.\[])\b(if|else|elseif|switch|for|foreach(?!-)|while|do|until)\b|\?\?|(?<=\s)\?(?=\s|\{)",
             re.I,
         ),
         "short_circuit": re.compile(r"(?<![-$.\w])-(?:and|or|xor)\b"),
@@ -354,7 +354,7 @@ DEFINITION: dict[str, Any] = {
         "structural_boundaries": re.compile(
             r"(?<![-$.])\b(?:(?:function|filter|workflow|configuration|class|enum)\s+[" + ID_START + r"]"
             r"|(?:process|begin|end|clean)\s*\{"
-            r"|(?:return|exit|throw)\b(?![-])"
+            r"|(?:return|exit|throw|break|continue)\b(?![-])"
             r"|using\s+(?:namespace|module)\b)",
             re.I,
         ),
@@ -676,7 +676,7 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         "events": re.compile(
-            r"\b(Register-ObjectEvent|Register-EngineEvent|Register-WmiEvent|Unregister-Event|Wait-Event)\b"
+            r"\bWait-Event\b"
             # #12170: raising an engine event; publishing to, or constructing the client of, a broker
             r"|(?<![\w$-])New-Event(?![\w-])|\.(?:GenerateEvent|BasicPublish(?:Async)?)[ \t]*\("
             r"|\b(?:ServiceBusClient|EventHubProducerClient|RabbitMQ\.Client\.ConnectionFactory)(?:\]::new[ \t]*\(|(?<=\w)(?=[ \t]*(?:\(|$)))",
@@ -728,8 +728,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: throw/Exit/-ErrorAction Stop)
         "panics_and_aborts": re.compile(
-            r"\b(throw|Exit)\b|-ErrorAction\s+Stop"
-            r"|\.ThrowTerminatingError[ \t]*\(|\bEnvironment\]::FailFast[ \t]*\(",  # #12170
+            # ruling 2026-12-29 (#12170): a script's plain `exit` is high_risk_execution's alone, as in shell
+            r"\bthrow\b|-ErrorAction\s+Stop"
+            r"|\.ThrowTerminatingError[ \t]*\(|\bEnvironment\]::(?:FailFast|Exit)[ \t]*\(",  # #12170
             re.I,
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
@@ -767,7 +768,7 @@ DEFINITION: dict[str, Any] = {
         # private: is the scope qualifier on variables and function names.
         "encapsulation": re.compile(r"^[ \t]*hidden[ \t]+|\$private:|\b(?:function|filter)[ \t]+private:", re.I | re.M),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(Register-ObjectEvent|on_|Connect-)\b", re.I),
+        "listeners": re.compile(r"\b(Register-(?:Object|Engine|Wmi|CimIndication)Event|on_|Connect-)\b", re.I),
         # 49. test_skip (Bypassed Tests / Ignored Specs) Safety Theater.
         "test_skip": re.compile(r"\b(pending|skip|Ignore)\b", re.I),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (PowerShell Specifics) ---

@@ -151,7 +151,7 @@ DEFINITION: dict[str, Any] = {
         # safety_bypasses (Unsafe Constructs: waved-through constraints, drops): constraints waved through (NOT VALID), logging off
         # (UNLOGGED), triggers and row security switched off, and structural removals.
         "safety_bypasses": re.compile(
-            r"\bUNLOGGED\b|\bNOT[ \t]+VALID\b"
+            r"\bUNLOGGED\b|\bNOT[ \t]+VALID\b|\bSKIP[ \t]+LOCKED\b"
             r"|\b(?:DISABLE|NO[ \t]+FORCE)[ \t]+(?:TRIGGER|ROW[ \t]+LEVEL[ \t]+SECURITY)\b"
             r"|\bDROP[ \t]+(?:TABLE|VIEW|MATERIALIZED[ \t]+VIEW|INDEX|TRIGGER|PROCEDURE|FUNCTION|SEQUENCE|TYPE|DOMAIN)\b"
             # #12170: constraint triggers, row security or body checks switched off for the session; a swallowed error
@@ -196,7 +196,7 @@ DEFINITION: dict[str, Any] = {
         # state_mutation: one statement is one hit -- INSERT INTO / MERGE INTO /
         # UPDATE at a statement start, and PL/pgSQL's `var := expr` assignment.
         "state_mutation": re.compile(
-            r"^[ \t]*(?:INSERT[ \t\n]+INTO\b|UPDATE(?![ \t\n]+SET\b)[ \t\n]+[\w\"]|MERGE[ \t\n]+INTO\b)"
+            r"^[ \t]*(?:INSERT[ \t\n]+INTO\b|UPDATE(?![ \t\n]+SET\b)[ \t\n]+[\w\"]|MERGE[ \t\n]+INTO\b|DELETE[ \t\n]+FROM\b|TRUNCATE[ \t]+[\w\"])"
             # #12170: the target at a statement start: `n integer := 3;` in DECLARE brings the variable into being and
             # `f(a := 1)` names an argument (contract corollary 1). Also a query result stored in existing variables, a
             # sequence's value and a session setting.

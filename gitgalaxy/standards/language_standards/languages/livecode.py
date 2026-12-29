@@ -112,7 +112,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: decisions that split flow. Includes English-like loops and try-catch.
         "branch": re.compile(
-            r"\b((?<!end )if|else|(?<!end )switch|case|default|(?<!end )repeat|next\s+repeat)\b",
+            r"\b((?<!end )if|else|(?<!end )switch|case|default|(?<!end )(?<!next )(?<!exit )repeat)\b",
             re.I,
         ),
         "short_circuit": re.compile(r"\b(?:and|or)\b"),
@@ -149,7 +149,7 @@ DEFINITION: dict[str, Any] = {
         # immutability_locks and violating this key's own documented EXCLUDES
         # rule (immutability keywords belong in immutability_locks, not here).
         "structural_boundaries": re.compile(
-            r"\b(put|get|set|go|send|dispatch|pass|return|add|subtract|multiply|divide|visual\s+effect|play|sort|find|replace|then|while|until|times)\b",
+            r"\b(next\s+repeat|exit\s+repeat|put|get|set|go|send|dispatch|pass|return|add|subtract|multiply|divide|visual\s+effect|play|sort|find|replace|then|while|until|times)\b",
             re.I,
         ),
         # 4. func_start: Executable Logic Anchors. Anchors executable logic blocks (handlers).
@@ -238,7 +238,7 @@ DEFINITION: dict[str, Any] = {
         # probe_globals plants two `global` declarations in a.lc that this
         # rule was double-counting, the entire +2 over the planted value.
         "safety_bypasses": re.compile(
-            r"\b(disable\s+messages|unlock\s+(?:screen|messages))\b|\bdo\s+(?![a-zA-Z_]\w*\b)"
+            r"\b(disable\s+messages|unlock\s+(?:screen|messages)|lock\s+error\s?dialogs?)\b|\bdo\s+(?![a-zA-Z_]\w*\b)"
             # #12170: a handler that swallows the error, certificate checks off, undeclared variables allowed
             r"|\bcatch\b(?:[ \t]{1,8}\w{1,60})?[ \t]{0,8}\r?\n\s{0,200}(?:end[ \t]+try|finally)\b|\blibURLSetSSLVerification[ \t(]+false\b"
             r"|\bset[ \t]+(?:the[ \t]+)?explicitVariables[ \t]+to[ \t]+false\b",

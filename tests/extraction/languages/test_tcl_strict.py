@@ -55,7 +55,11 @@ _TCL_SIMPLE_CASES = [
     ("planned_debt", "# TODO: refactor this", "# done"),
     ("fragile_debt", "# HACK: workaround", "# clean"),
     ("spec_exposure", "# [SPEC-123] compliance tag", "# just a note"),
-    ("events", "bind .b <Button-1> callback", "set x 5"),
+    (
+        "events",
+        "event generate .b <<Save>>",
+        "bind .b <Button-1> callback",
+    ),  # ruling 2026-12-29 (#12170): a hookup is listeners'
     # Setup records nothing (ruling 2026-12-27, #12194), so `logger::init` left (#12170).
     ("telemetry", "log::log info started", "logger::init myapp"),
     ("debug_prints", "puts hello", "logger::init myapp"),

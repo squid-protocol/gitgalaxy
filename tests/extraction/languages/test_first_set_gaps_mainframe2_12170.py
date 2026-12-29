@@ -65,7 +65,7 @@ FOUND = [
     ("clist", "cleanup", "DELETE 'MY.WORK.DATA'"),
     ("clist", "high_risk_execution", "SUBMIT 'MY.JCL(RUN1)'"),
     ("clist", "io", "ISPEXEC LMOPEN DATAID(&D1)"),
-    ("clist", "panics_and_aborts", "IF &RC > 4 THEN EXIT CODE(8)"),
+    ("clist", "high_risk_execution", "IF &RC > 4 THEN EXIT CODE(8)"),
     ("clist", "safety", "IF &DATATYPE(&N) = NUM THEN GOTO OK"),
     ("clist", "safety_bypasses", "ERROR RETURN"),
     ("clist", "state_mutation", "SET &&ROW&I = 5"),

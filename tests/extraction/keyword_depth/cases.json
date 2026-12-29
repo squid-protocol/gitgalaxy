@@ -49704,8 +49704,9 @@
   "set": "first",
   "group": "signal",
   "form": "Qt QObject::connect",
-  "expected": 1,
-  "code": "QObject::connect(worker, &Worker::finished, dialog, &ProgressDialog::close);"
+  "expected": 0,
+  "code": "QObject::connect(worker, &Worker::finished, dialog, &ProgressDialog::close);",
+  "ruling": "owner ruling 2026-12-29: hooking up a handler is listeners' alone"
  },
  {
   "id": "cpp-events-first-07",
@@ -50256,8 +50257,9 @@
   "set": "holdout",
   "group": "signal",
   "form": "Qt QObject::connect signal wiring",
-  "expected": 1,
-  "code": "QObject::connect(worker, &Worker::finished, progress_dialog, &QDialog::accept);"
+  "expected": 0,
+  "code": "QObject::connect(worker, &Worker::finished, progress_dialog, &QDialog::accept);",
+  "ruling": "owner ruling 2026-12-29: hooking up a handler is listeners' alone"
  },
  {
   "id": "cpp-events-holdout-07",

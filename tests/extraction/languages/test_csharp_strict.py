@@ -104,8 +104,9 @@ def test_csharp_events_plus_minus_equals_operators():
     whitespace (e.g. "x+=y") -- never idiomatic C# like "MyEvent += handler".
     """
     pattern = LANGUAGE_DEFINITIONS["csharp"]["rules"]["events"]
-    assert pattern.search("MyEvent += handler;"), "Failed to match the idiomatic spaced += form"
-    assert pattern.search("MyEvent -= handler;"), "Failed to match the idiomatic spaced -= form"
+    # ruling 2026-12-29 (#12170): hooking up a handler is listeners' alone.
+    assert not pattern.search("MyEvent += handler;")
+    assert LANGUAGE_DEFINITIONS["csharp"]["rules"]["listeners"].search("MyEvent += handler;")
     assert pattern.search("public event EventHandler Clicked;")
 
 
@@ -194,7 +195,7 @@ _CSHARP_SIMPLE_CASES = [
     ("fragile_debt", "// HACK: workaround", "// clean"),
     ("spec_exposure", "[SPEC-123]", "// just a note"),
     ("ssr_boundaries", '@page "/counter"', "x = 1;"),
-    ("events", "MyEvent += Handler;", "x = 1;"),
+    ("events", "MyEvent?.Invoke(this, args);", "MyEvent += Handler;"),
     ("dependency_injection", "services.AddScoped<IFoo, Foo>();", "x = 1;"),
     ("macros", "#define FOO", "int x = 1;"),
     ("pointers", "IntPtr ptr = IntPtr.Zero;", "int x = 1;"),
@@ -487,8 +488,9 @@ def test_csharp_events_plus_minus_equals_operators_folded():
     operators), folded into this suite unchanged.
     """
     pattern = CSHARP_RULES["events"]
-    assert pattern.search("MyEvent += handler;"), "Failed to match the idiomatic spaced += form"
-    assert pattern.search("MyEvent -= handler;"), "Failed to match the idiomatic spaced -= form"
+    # ruling 2026-12-29 (#12170): hooking up a handler is listeners' alone.
+    assert not pattern.search("MyEvent += handler;")
+    assert LANGUAGE_DEFINITIONS["csharp"]["rules"]["listeners"].search("MyEvent += handler;")
     assert pattern.search("public event EventHandler Clicked;")
 
 
@@ -544,12 +546,12 @@ def test_csharp_intentional_double_classification_sweep():
     assert CSHARP_RULES["immutability_locks"].search(readonly_field)
 
     event_sub = "MyEvent += Handler;"
-    assert CSHARP_RULES["events"].search(event_sub)
+    assert not CSHARP_RULES["events"].search(event_sub)  # ruling 2026-12-29 (#12170)
     assert CSHARP_RULES["listeners"].search(event_sub)
 
     blazor_component = "public class Home : ComponentBase {}"
     assert CSHARP_RULES["ui_framework"].search(blazor_component)
-    assert CSHARP_RULES["ssr_boundaries"].search(blazor_component)
+    assert not CSHARP_RULES["ssr_boundaries"].search(blazor_component)  # ruling 2026-12-29 (#12170): a type name alone
 
     process_start = 'Process.Start("foo");'
     assert CSHARP_RULES["ipc_rpc_bridges"].search(process_start)

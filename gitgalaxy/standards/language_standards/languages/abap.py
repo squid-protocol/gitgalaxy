@@ -62,7 +62,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: decisions that split flow. Includes modern COND/SWITCH expressions.
         "branch": re.compile(
-            r"^[ \t]*(IF|ELSE|ELSEIF|CASE|WHEN|WHILE|DO|LOOP\s+AT|CHECK|EXIT|CONTINUE|COND|SWITCH)\b"
+            r"^[ \t]*(IF|ELSE|ELSEIF|CASE|WHEN|WHILE|DO|LOOP\s+AT|CHECK|COND|SWITCH)\b"
             # #12170: the expression sits on the right of an assignment or in an argument, not at the line start
             r"|(?<![\w-])(?:COND|SWITCH)\s+(?:#|[\w/~=>-]{1,80})\(\s",
             re.I | re.M,
@@ -100,7 +100,7 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {"args": "abap_declaration_statement"},
         # 3. structural_boundaries (Structural Keywords): structural boundaries. EXCLUDES access modifiers and constants.
         "structural_boundaries": re.compile(
-            r"^[ \t]*(DATA|TYPES|FIELD-SYMBOLS|CLASS|INTERFACE|METHOD|FORM|FUNCTION|MODULE|REPORT|PROGRAM|IMPORT|EXPORT|RETURN)(?![(-])\b",
+            r"^[ \t]*(DATA|TYPES|FIELD-SYMBOLS|CLASS|INTERFACE|METHOD|FORM|FUNCTION|MODULE|REPORT|PROGRAM|IMPORT|EXPORT|RETURN|EXIT|CONTINUE)(?![(-])\b",
             re.I | re.M,
         ),
         # 4. func_start: Executable Logic Anchors. Anchors executable logic. EXCLUDES structural headers.

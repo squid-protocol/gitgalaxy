@@ -770,7 +770,7 @@ DEFINITION: dict[str, Any] = {
         ),
         "ssr_boundaries": re.compile(r"\b(WOComponent|WOResponse|WOContext|WOApplication|WODirectAction|WebObjects)\b"),
         "events": re.compile(
-            r"\b(NSNotificationCenter|addObserver|postNotification|NXApp\s+run|sendEvent)\b"
+            r"\b(NSNotificationCenter(?![ \t]+defaultCenter\][ \t\n]{0,40}(?:addObserver|removeObserver))|postNotification|NXApp\s+run|sendEvent)\b"
             # #12170: the other ways to post: by name, through a queue, Darwin's center, a control's own event
             r"|\bpostNotificationName:|\benqueueNotification:|\bsendActionsForControlEvents:|\bCFNotificationCenter(?:Post\w{1,30}|Get\w{1,30}Center)[ \t]*\(|\bnotify_post[ \t]*\("
         ),

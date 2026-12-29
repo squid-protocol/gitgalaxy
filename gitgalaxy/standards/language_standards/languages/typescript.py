@@ -1205,7 +1205,7 @@ DEFINITION: dict[str, Any] = {
         # #12170: a construction or a call, not the class named in an import or a type; the broker, channel and producer forms
         # are javascript's (#12196).
         "events": re.compile(
-            r"\.(?:emit|on|once|off)\s*\(|\b(?:dispatchEvent|dispatch|publish|postMessage)[ \t]*\("
+            r"\.emit\s*\(|\b(?:dispatchEvent|dispatch|publish|postMessage)[ \t]*\("
             + _TS_NOT_DECL
             + r"|\bnew\s+(?:[\w$]+\.)*(?:EventEmitter|EventTarget|BroadcastChannel|MessageChannel)\b"
             r"|\bnew\s+(?:[\w$]+\.)*(?:Kafka|PubSub|SQSClient|SNSClient|EventBridgeClient)[ \t]*\("

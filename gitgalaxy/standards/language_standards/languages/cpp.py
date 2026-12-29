@@ -264,7 +264,7 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Control flow jumps. Includes modern coroutine jumps (co_yield, co_await).
         # EXCLUDES exceptions (Error Exits).
-        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do|break|continue|co_yield|co_await)\b|\?"),
+        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do|co_yield|co_await)\b|\?"),
         # #12170: `and` / `or` are the same operators spelled as words (the contract names them). An `&&` that ends a type
         # (`auto&& x`, `T&& x,`, `(T&&)`, `vector<T> &&x`) declares a reference and joins no operands.
         "short_circuit": re.compile(
@@ -325,7 +325,7 @@ DEFINITION: dict[str, Any] = {
         # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
-            r"\b(namespace|using|class|struct|enum|union|template|typename|concept|requires|auto|return|void|inline|virtual|explicit|friend|module|export|import|typedef|goto)\b"
+            r"\b(namespace|using|class|struct|enum|union|template|typename|concept|requires|auto|return|void|inline|virtual|explicit|friend|module|export|import|typedef|goto|break|continue)\b"
         ),
         "func_start": re.compile(
             # #5630: a line that follows a line ending in `,` is a base-class-list entry
@@ -918,12 +918,11 @@ DEFINITION: dict[str, Any] = {
         # is not one, nor is `signal(` (handler binding: listeners).
         "events": re.compile(
             r"(?<![\w.>])(?:emit|Q_EMIT)[ \t]+(?=[A-Za-z_])|(?:\.|->)emit[ \t]*\(|\bboost::signals2\b"
-            r"|(?:\.|->)(?:publish|Publish|subscribe|Subscribe|notify|notifyObservers|notifyListeners|notifySubscribers"
+            r"|(?:\.|->)(?:publish|Publish|notify|notifyObservers|notifyListeners|notifySubscribers"
             r"|postEvent|sendEvent|dispatchEvent|publishEvent)[ \t]*\("
             r"|\b(?:QCoreApplication|QApplication|QGuiApplication)::(?:postEvent|sendEvent)[ \t]*\("
-            r"|\bconnect[ \t]{0,20}\((?:(?!connect\b)[^;{}]){0,200}?(?:\bSIGNAL[ \t]{0,20}\(|\bSLOT[ \t]{0,20}\(|&[ \t]{0,5}[A-Za-z_]\w{0,60}::)"
-            r"|\.connect[ \t]{0,20}\([ \t]{0,20}(?:\[|(?:boost|std)::bind\b)"
-            r"|\b(?:create_publisher|create_subscription|advertise)[ \t]{0,4}<"
+            # ruling 2026-12-29 (#12170): a signal connected to its handler and a subscription are listeners' alone
+            r"|\b(?:create_publisher|advertise)[ \t]{0,4}<"
             r"|\b(?:rd_kafka_new|rd_kafka_produce|mosquitto_new|mosquitto_connect|mosquitto_publish)[ \t]*\("
             r"|\bRdKafka::(?:Producer|KafkaConsumer)::create[ \t]*\(|\bzmq::socket_t\b"
             r"|\b(?:epoll_wait|epoll_pwait|epoll_ctl|kevent|WSAPoll|zmq_poll)[ \t]*\("
@@ -1165,7 +1164,7 @@ DEFINITION: dict[str, Any] = {
         # #2899: `on` and `callback` anchored to their call form -- bare, they matched
         # prose in strings and ordinary identifiers.
         "listeners": re.compile(  # #12170: a registration call. A bare `handler` / `callback` / `connect` is a name, and `connect(fd, addr, len)` opens a socket.
-            r"(?:\.|->)(?:on|once|addEventListener|[sS]ubscribe|installEventFilter|async_wait)\s{0,20}\("
+            r"(?:\.|->)(?:on|once|addEventListener|[sS]ubscribe|installEventFilter|async_wait)\s{0,20}\(|\bcreate_subscription\s{0,4}<"
             r"|\bconnect\s{0,20}\((?:(?!connect\b)[^;{}]){0,200}?(?:\bSIGNAL\s{0,20}\(|\bSLOT\s{0,20}\(|&\s{0,5}[A-Za-z_]\w{0,60}::)"
             r"|\.connect\s{0,20}\(\s{0,20}(?:\[|&|(?:boost|std)::bind)|" + _C_LISTENER_CALLS
         ),

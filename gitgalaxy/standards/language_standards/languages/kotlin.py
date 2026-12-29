@@ -581,7 +581,7 @@ DEFINITION: dict[str, Any] = {
         # (`LiveData<T>`, `: Observer`) is no site. `.send(` is read only on a producer / template name: a coroutine
         # channel send is a queue.
         "events": re.compile(
-            r"\.(?:collect|collectLatest|observe|subscribe|onNext)\s*[\(\{]"
+            r"\.onNext\s*[\(\{]"
             r"|\.[ \t]*(?:publish|publishEvent|basicPublish|convertAndSend|dispatchEvent|sendBroadcast|sendOrderedBroadcast|postValue"
             r"|notifyObservers|emit|tryEmit\w{0,20}|emitNext|emitComplete|emitError|fire(?!And)[A-Z]\w{0,60})[ \t]*\("
             r"|(?<![\w.])(?<!\bfun )emit[ \t]*\("

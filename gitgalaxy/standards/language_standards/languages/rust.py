@@ -388,9 +388,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. EXCLUDES panic!/throw (Error Exits).
-        "branch": re.compile(
-            r"(?<!r#)(?<!')\b(if|else|match|for|while|loop|break|continue)\b|(?<=[a-zA-Z0-9_)\]}])\?(?!Sized\b)"
-        ),
+        "branch": re.compile(r"(?<!r#)(?<!')\b(if|else|match|for|while|loop)\b|(?<=[a-zA-Z0-9_)\]}])\?(?!Sized\b)"),
         # #8868: `||` after `(`, `,`, `=` or `move` is a no-argument closure and `&&T` / `|&&x|` are reference forms, not
         # booleans: an operator counts when an operand ends right before it.
         "short_circuit": re.compile(r"(?:\b(?!move\b)\w+|[)\]?\"'])\s*(?:&&|\|\|)"),
@@ -429,7 +427,7 @@ DEFINITION: dict[str, Any] = {
         # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (pub) and Immutability (const/static).
         "structural_boundaries": re.compile(
-            r"(?<!r#)(?<!')\b(let|struct|enum|union|trait|impl|use|mod|type|yield|await|where|mut|ref|move|return)\b"
+            r"(?<!r#)(?<!')\b(let|struct|enum|union|trait|impl|use|mod|type|yield|await|where|mut|ref|move|return|break|continue)\b"
         ),
         # 4. func_start (Executable Logic Anchors)
         # ONLY executable logic blocks. EXCLUDES structs/traits to prevent False Positives.
@@ -761,7 +759,7 @@ DEFINITION: dict[str, Any] = {
         # #12170: the render calls: Tera's `one_off` and engine, Rocket's `Template::render`, a loaded MiniJinja template, a framework's
         # `render_to_string`, a named template file. `use tera::Tera;` imports and renders nothing.
         "ssr_boundaries": re.compile(
-            r"\b(actix_web|axum|rocket|HttpResponse|Responder|IntoResponse|Html)\b|(?<!use )\b(?:askama|tera)::"
+            r"\bHttpResponse::\w{1,40}[ \t]*\(|(?<!struct )\bHtml[ \t]*\(|(?<!use )\b(?:askama|tera)::"
             r"|\bTera::one_off[ \t]*\(|\bTemplate::render[ \t]*\(|(?<![.\w])(?<!fn )render_to_string(?:::<[^>\n]{1,40}>)?[ \t]*\("
             r"|\.get_template[ \t]*\([^\n;]{0,120}?\.render[ \t]*\("
             r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
@@ -790,12 +788,12 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Raw memory addressing. Shielded from standard multiplication by explicitly mapping to native Rust unsafe pointer primitives and dereferencing.
         "pointers": re.compile(
-            r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b"
+            r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b(?!::null)"
             # #12170: a raw address taken (`as_ptr()`, `into_raw`, `addr_of!`, `&raw const`), and a dereference of a name that
             # says it is a pointer (`*x` alone usually follows a safe reference)
             r"|\.as_(?:mut_)?ptr(?:_range)?\(\)|\b(?:Box|Rc|Arc|CString|Weak)::(?:into|from)_raw\b"
-            r"|\baddr_of(?:_mut)?!|&raw[ \t]+(?:const|mut)\b|(?<!std::)(?<!core::)\bptr::[a-z_]{2,30}[ \t]*(?:::<[^()\n]{1,60}>)?\("
-            r"|\bcore::ptr\b|(?<![\w)\]*])(?<![\w)\]] )\*{1,3}(?:self\.)?(?:\w{0,60}_)?ptr\b(?!\.get\(&)"
+            r"|\baddr_of(?:_mut)?!|&raw[ \t]+(?:const|mut)\b|(?<!std::)(?<!core::)\bptr::(?!null)[a-z_]{2,30}[ \t]*(?:::<[^()\n]{1,60}>)?\("
+            r"|\bcore::ptr\b(?!::null)|(?<![\w)\]*])(?<![\w)\]] )\*{1,3}(?:self\.)?(?:\w{0,60}_)?ptr\b(?!\.get\(&)"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170: Rust is not garbage-collected, so `Box::new` and friends count. Capacity requests of any collection
@@ -998,6 +996,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bUnix(?:Stream::(?:connect|pair)|Listener::bind|Datagram::(?:bind|unbound|pair|connect))[ \t]*\("
             r"|\b(?:UdpSocket::bind|TcpListener::bind|TcpStream::connect(?:_timeout)?)[ \t]*\(|\.send_to[ \t]*\("
             r"|\b(?:Channel::from_(?:static|shared)|Endpoint::from_(?:static|shared))[ \t]*\("
+            r"|\bextern[ \t]+(?:\"[^\"\n]{0,20}\"[ \t]*)?\{"  # ruling 2026-12-29: a foreign-function declaration
             r"|\blibc::[a-z]\w{0,60}[ \t]*\(|\blibloading::Library::new[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated

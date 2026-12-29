@@ -822,7 +822,7 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `@ResponseBody`/`@ResponseStatus` both start with `@`
         # (non-word) -- same leading-\b bug as ui_framework above.
         "ssr_boundaries": re.compile(
-            r"\b(?:ModelAndView|FacesServlet|HttpServletRequest|HttpServletResponse|JspWriter|ThymeleafViewResolver)\b(?![ \t]*(?:;|\.class\b))"
+            r"\bnew[ \t]+(?:ModelAndView|FacesServlet|ThymeleafViewResolver)[ \t]*\("
             # #12170: not an import or a class literal, which render nothing; a JSP forward, Thymeleaf, FreeMarker, a named template file.
             r"|\.getRequestDispatcher[ \t]*\(|\b\w{0,40}[tT]emplateEngine\.process[ \t]*\(|\.getTemplate[ \t]*\([^()\n]{0,120}\)\.process[ \t]*\("
             r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
@@ -1092,6 +1092,7 @@ DEFINITION: dict[str, Any] = {
             r"|\btask\.(?:link|xctl|returnTransid)\("
             # #12170: the socket opens and sends, RMI, the native bridges (FFM, JNA, `System.loadLibrary`) and gRPC channels and servers.
             r"|\bnew[ \t]+(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+            r"|\bnative[ \t]+[\w.<>\[\]]{1,80}[ \t]+\w{1,80}[ \t]*\([^()\n]{0,200}\)[^;{}\n]{0,80};"  # ruling 2026-12-29: a JNI declaration
             r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
             r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
             r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("

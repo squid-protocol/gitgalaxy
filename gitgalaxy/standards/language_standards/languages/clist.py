@@ -123,7 +123,7 @@ DEFINITION: dict[str, Any] = {
             + _R
             + r"|"
             + _L
-            + r"CONTROL[ \t]+[^\n]{0,60}?NOFLUSH"
+            + r"CONTROL[ \t]+[^\n]{0,60}?(?:NOFLUSH|NOMSG)"
             + _R
             + r"|"
             + _L
@@ -237,7 +237,7 @@ DEFINITION: dict[str, Any] = {
         # debug_prints: WRITE / WRITENR print to the terminal.
         "debug_prints": re.compile(_STMT_START + r"WRITE(?:NR)?" + _R, re.I | re.M),
         "explicit_casts": None,
-        "panics_and_aborts": re.compile(_EXIT, re.I | re.M),
+        "panics_and_aborts": None,  # ruling 2026-12-29: EXIT ends the CLIST as STOP RUN does, high_risk_execution's alone
         "thread_sleeps": None,
         "bitwise_ops": None,
         "sync_locks": None,

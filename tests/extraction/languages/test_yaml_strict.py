@@ -90,7 +90,11 @@ _YAML_SIMPLE_CASES = [
     ("dependency_injection", "env:\n  TOKEN: ${{ secrets.GITHUB_TOKEN }}\n", "env:\n  TOKEN: ${{ github.token }}\n"),
     ("telemetry", "run: echo '::warning::Something looks off'", "run: echo hello"),
     ("debug_prints", "run: echo 'debug info'", "run: npm install"),
-    ("panics_and_aborts", "run: exit 1", "run: exit 0"),
+    (
+        "panics_and_aborts",
+        "run: kill -9 $PID",
+        "run: exit 1",
+    ),  # ruling 2026-12-29 (#12170): exit is high_risk_execution's
     ("thread_sleeps", "run: sleep 5", "run: sleep"),
     (
         "immutability_locks",

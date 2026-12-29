@@ -132,7 +132,7 @@ DEFINITION: dict[str, Any] = {
         # `f(for: x)`); `case` is a switch arm only when a depth-0 `:` ends its
         # pattern (an enum `case a, b(x: Int)` has none); `default` only before `:`.
         "branch": re.compile(
-            r"\b(if|guard|switch|while|repeat|break|continue)\b"
+            r"\b(if|guard|switch|while|repeat)\b"
             r"|\bcase\b(?=(?:[^\n:()]|\([^\n()]*\))*:)"
             r"|(?<![(,])(?<![(,][ \t])(?<![(,]\n)\bfor\b(?![ \t]*:)"
             r"|(?<!\.)\bdefault\b(?=[ \t]*:)|\}\s*else\b|\?\?|(?<=\s)\?(?=\s)"
@@ -180,7 +180,7 @@ DEFINITION: dict[str, Any] = {
         # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and let (Immutability).
         "structural_boundaries": re.compile(
-            r"\b(func|init|subscript|var|struct|class|enum|protocol|extension|actor|macro|import|typealias|associatedtype|mutating|nonmutating|isolated|nonisolated|return|yield|await|inout|try|throws|defer|do)\b|(?<!\blet )(?<!\bvar )(?<!\bfunc )(?<!\bclass )(?<!\bstruct )\b(some|any|consume|borrow|discard)\b|~Copyable"
+            r"\b(break|continue|func|init|subscript|var|struct|class|enum|protocol|extension|actor|macro|import|typealias|associatedtype|mutating|nonmutating|isolated|nonisolated|return|yield|await|inout|try|throws|defer|do)\b|(?<!\blet )(?<!\bvar )(?<!\bfunc )(?<!\bclass )(?<!\bstruct )\b(some|any|consume|borrow|discard)\b|~Copyable"
         ),
         # 4. func_start (Executable Logic Anchors)
         # ONLY executable logic blocks. EXCLUDES types/classes. Steps over Concurrency modifiers.
@@ -537,8 +537,8 @@ DEFINITION: dict[str, Any] = {
         # by an identifier in real method-chain usage, e.g.
         # `publisher.sink { ... }`, so that leading \b fires correctly.)
         "events": re.compile(
-            r"\b(?:NotificationCenter|Combine|Publisher|Subscriber|CurrentValueSubject|PassthroughSubject|AnyCancellable|ObservableObject|Observation)\b"
-            r"|\.sink|\.assign|@Published"
+            r"\b(?:NotificationCenter(?!\.default\.(?:addObserver|removeObserver|publisher|notifications)\b)|Combine|Publisher|Subscriber|CurrentValueSubject|PassthroughSubject|AnyCancellable|ObservableObject|Observation)\b"
+            r"|@Published"
             # #12170: the other notification channels, a send into a Combine subject, a connected publisher, an MQTT client;
             # waiting for a descriptor to be ready is events' (ruling 2026-12-26)
             r"|\b(?:DistributedNotificationCenter|NotificationQueue)\b|[sS]ubject\??\.send\(|[pP]ublisher\??\.connect\(\)"
@@ -663,7 +663,7 @@ DEFINITION: dict[str, Any] = {
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(
-            r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"
+            r"\.onAppear\(|\.onChange\(|\.sink\(|\.assign[ \t]*\([ \t]*to:|addObserver|subscribe"
             + r"|\.sink[ \t]*\{|\.(?:addTarget|observe|addGestureRecognizer|setEventHandler)[ \t]*[({]"
             r"|\.on(?:Receive|TapGesture|LongPressGesture)[ \t]*[({]|(?<![\w.])signal[ \t]*\([ \t]*SIG(?![^()\n]{0,60}\bSIG_(?:IGN|DFL)\b)"
             r"|\bNSSetUncaughtExceptionHandler\b|(?<![\w.])atexit[ \t]*[({]"
@@ -724,11 +724,12 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             # #2898: DispatchQueue removed -- in-process dispatch is concurrency's
             # (its rule already counts it); a bridge crosses a process boundary.
-            r"\b(?:URLSession|NSXPCConnection|NotificationCenter)\b|\bProcess\(\)"
+            r"\b(?:NSXPCConnection|NotificationCenter)\b|\bProcess\(\)"
             # #12170: the XPC listener and C messages, a CFMessagePort, a Network.framework or BSD socket, a pipe, gRPC and Flutter's channel.
             r"|(?<!class )\bNSXPCListener[ \t]*[(.]|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
             r"|\bCFMessagePort(?:SendRequest|Create(?:Local|Remote))[ \t]*\(|\bNW(?:Connection|Listener)[ \t]*\(|\.send[ \t]*\([ \t]*content:"
             r"|(?<![\w])(?<!func )send(?:to|msg)[ \t]*\(|(?<![.\w])Pipe\(\)"
+            r"|@_silgen_name\b"  # ruling 2026-12-29: a foreign-function declaration
             r"|\bGRPCChannelPool\.with[ \t]*\(|(?<!class )\bFlutterMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. app layer;

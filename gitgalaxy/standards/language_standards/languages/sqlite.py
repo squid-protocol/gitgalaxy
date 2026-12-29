@@ -215,7 +215,7 @@ DEFINITION: dict[str, Any] = {
             # write is anchored to the statement that performs it: `UPDATE t SET ...` and
             # `ALTER TABLE t RENAME TO ...` count once each, not once per clause. A
             # constraint's `ON UPDATE CASCADE` is a declaration, not a write.
-            r"^[ \t]*(?:UPDATE(?:[ \t]+OR[ \t]+\w+)?[ \t]+[\w\"\[`]|ALTER[ \t]+TABLE\b|REPLACE[ \t]+INTO\b|INSERT[ \t]+OR[ \t]+REPLACE\b)"
+            r"^[ \t]*(?:UPDATE(?:[ \t]+OR[ \t]+\w+)?[ \t]+[\w\"\[`]|ALTER[ \t]+TABLE\b|REPLACE[ \t]+INTO\b|INSERT[ \t]+OR[ \t]+REPLACE\b|DELETE[ \t]+FROM\b)"
             r"|\bON[ \t]+CONFLICT[ \t]+DO[ \t]+UPDATE\b|\bjsonb?_(?:insert|replace|set|remove|patch)\s*\("
             # #12170: the two header fields a script writes
             r"|\bPRAGMA\s+(?:[\w\"]{1,60}\.)?(?:user_version|application_id)\s*=",

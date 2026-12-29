@@ -234,7 +234,7 @@ DEFINITION: dict[str, Any] = {
         # Decisions and logical jumps. EXCLUDES throw (Error Exits).
         # Includes pattern matching (and, or, not) and null-coalescing.
         "branch": re.compile(
-            r"\b(if|else|switch|case|default|for|foreach|while|do|continue|break|yield\s+return|yield\s+break)\b|\?\?|(?<=\s)\?(?=\s)"
+            r"\b(if|else|switch|case|default|for|foreach|while|do|yield\s+return)\b|\?\?|(?<=\s)\?(?=\s)"
         ),
         "short_circuit": re.compile(r"&&|\|\||\b(?:and|or)\b"),
         # 2. args (Calls & Signatures With Arguments)
@@ -283,7 +283,7 @@ DEFINITION: dict[str, Any] = {
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (Immutability).
         # #8010: `=>` is closures' alone (a lambda arrow is not a declaration keyword).
         "structural_boundaries": re.compile(
-            r"\b(var|return|class|interface|struct|record|enum|using|namespace|yield|await|delegate|event|init|required|field|implements|extends|declare)\b"
+            r"\b(var|return|break|continue|class|interface|struct|record|enum|using|namespace|yield|await|delegate|event|init|required|field|implements|extends|declare)\b"
         ),
         # 4. func_start (Executable Logic Anchors)
         # ONLY executable logic blocks. EXCLUDES types/classes.
@@ -721,11 +721,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
-            r"\.(?:Select|Where|OrderBy|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|(?:^|[=(,]|\breturn\b)[ \t]*from\s+["
+            r"\.(?:Select|Where|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|(?:^|[=(,]|\breturn\b)[ \t]*from\s+["
             + ID_CONTINUE
             + r"]+\s+in\s+"
             # #12170: LINQ's aggregates (ruling 2026-12-28) and its other transforms, `List.ForEach` and `ConvertAll`
-            r"|\.(?:Sum|Average|ConvertAll|OrderByDescending|ThenBy|ToDictionary|ToHashSet|ToLookup|TakeWhile|SkipWhile)\("
+            r"|\.(?:Sum|Average|ConvertAll|ToDictionary|ToHashSet|ToLookup|TakeWhile|SkipWhile)\("
             r"|(?<!Parallel)\.ForEach\(",
             re.M,
         ),
@@ -800,7 +800,7 @@ DEFINITION: dict[str, Any] = {
         # #12170: ASP.NET's own render forms: an MVC action's view result, a Razor page or component result, Blazor's HtmlRenderer and the
         # render-mode hooks.
         "ssr_boundaries": re.compile(
-            r"@(?:page|rendermode|code|layout)|\[(?:Route|CascadingParameter)\]|\b(RenderFragment|ComponentBase|IViewComponentResult)\b"
+            r"@(?:page|rendermode|code|layout)|\[(?:Route|CascadingParameter)\]"
             r"|(?:\breturn|=>)[ \t]+(?:this\.)?(?:(?:Partial)?View|ViewComponent|Page)[ \t]*\("
             r"|\bnew[ \t]+(?:PageResult|ViewResult|PartialViewResult|RazorComponentResult)\b"
             r"|\.RenderComponentAsync\b|\.(?:Add|Map)?(?:Add)?Interactive(?:Server|WebAssembly|Auto)RenderMode[ \t]*\("
@@ -823,9 +823,7 @@ DEFINITION: dict[str, Any] = {
             r"|\.Invoke[ \t]*\(\s{0,40}(?:this|sender)\b"
             r"|\b(?:On[A-Z]\w{0,80}|[A-Z]\w{0,80}(?:ed|ing|Click|Tick|Event))"
             r"[ \t]*!?\??\.Invoke[ \t]*\("
-            # #12196: `+=` / `-=` of a handler only (a lambda, a delegate, a handler-named method); `total += n` is arithmetic.
-            r"|[+-]=\s{0,40}(?=new\s{1,8}[\w.]{0,80}Handler\b|delegate\b|async\b|\w{1,80}\s{0,8}=>|\([\w \t,.<>\[\]?]{0,120}\)\s{0,8}=>"
-            r"|(?:[\w.]{0,80}\.)?(?:On[A-Z]\w{0,80}|Handle\w{0,80}|\w{0,80}(?:[Hh]andler|[Cc]allback|[Ll]istener))\s{0,8};)"
+            # ruling 2026-12-29 (#12170): `+=` of a handler is listeners' alone
             # #12196: publish and send calls of the bus and broker libraries, client and channel construction, readiness waits
             r"|\.(?:PublishAsync|BasicPublish|BasicPublishAsync|ProduceAsync|Produce|DispatchAsync|Dispatch|RaiseEvent)"
             r"(?:[ \t]{0,8}<[^<>()\n]{0,80}>)?[ \t]{0,8}\("
@@ -849,7 +847,7 @@ DEFINITION: dict[str, Any] = {
         # Native pointers and modern memory structures (Span/Memory).
         "pointers": re.compile(
             # #12170: a function pointer type, `delegate*<int, void>`
-            r"\bdelegate[ \t]*\*|(?<!@)\b(?:fixed|stackalloc)\b|\b(?:Unsafe\.AsPointer|IntPtr|UIntPtr|nint|nuint)\b|->"
+            r"\bdelegate[ \t]*\*|(?<!@)\b(?:fixed|stackalloc)\b|\b(?:Unsafe\.AsPointer|U?IntPtr(?!\.Zero\b)|nint|nuint)\b|->"
             # Pointer types, one hit per level (#11125): a cast `(byte*)`, or a declarator `int* p`.
             r"|(?<=[\w?*\]])\*(?=\*{0,8}(?:[)>\[]|[ \t]{1,8}@?[A-Za-z_]\w{0,128}[ \t]{0,8}[=;,)]))"
             r"|(?:(?<=\bint )|(?<=\bbyte )|(?<=\bchar )|(?<=\bvoid ))\*(?=\*{0,8}[ \t]{0,8}[\w)])"
@@ -1071,6 +1069,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Process\.Start|NamedPipe(?:Server|Client)Stream|ChannelFactory|GrpcChannel)\b"
             r"|\bnew[ \t]+(?:AnonymousPipe(?:Server|Client)Stream|UnixDomainSocketEndPoint|Socket|TcpClient|TcpListener|UdpClient|ClientWebSocket)[ \t]*\("
             r"|(?:\b(?:socket|udp)|[a-z0-9_]Socket|\b(?:udp|_udp)Client)\.Send(?:To)?(?:Async)?[ \t]*\("
+            r"|\[(?:DllImport|LibraryImport)\b"  # ruling 2026-12-29: a foreign-function declaration
             r"|\bNativeLibrary\.(?:Try)?(?:Load|GetExport)[ \t]*\("
             r"|\bMarshal\.Get(?:DelegateForFunctionPointer|FunctionPointerForDelegate)\b"
             r"|\.(?:MapGrpcService|AddGrpcClient)[ \t]*<"

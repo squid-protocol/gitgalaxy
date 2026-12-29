@@ -275,5 +275,4 @@ def test_first_set_gap(family: str, lang: str, code: str, sites: int) -> None:
     head, tail, indent = WRAP[lang]
     body = "\n".join(indent + line for line in code.split("\n"))
     found = run_snippet(lang, family, head + body + tail) - run_snippet(lang, family, head + tail)
-    # The pipeline adds 50 to every `rce_funnel` hit (the RCE funnel amplifier), so there only found / not found is compared.
-    assert (min(found, 1) if family == "rce_funnel" else found) == sites
+    assert found == sites

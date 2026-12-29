@@ -316,7 +316,7 @@ DEFINITION: dict[str, Any] = {
             r"|HTTP::Server::Context)\b"
         ),
         "events": re.compile(
-            r"\b(?:subscribe|publish|broadcast|EventHandler|EventEmitter)\b|\bSignal::[A-Z]+\.trap\b"
+            r"\b(?:publish|broadcast|EventHandler|EventEmitter)\b"
             # #12170: broker clients, an AMQP publish, an event dispatcher's dispatch.
             r"|\b(?:AMQP|NATS|MQTT)::Client\.(?:new|start)\b|\bbasic_publish\b|[dD]ispatcher\.dispatch\b"
         ),

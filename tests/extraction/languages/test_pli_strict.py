@@ -321,7 +321,6 @@ def test_pli_deliberate_divergences_from_cobol():
 # ==============================================================================
 def test_pli_intentional_double_classifications():
     duals = [
-        ("STOP;", "high_risk_execution", "panics_and_aborts"),  # #2878's termination dual
         ("DELETE FILE(MASTER) KEY(K);", "io", "cleanup"),  # cobol's DELETE dual
         ("CALL PLITDLI(PARM, PCB, AREA);", "io", "ipc_rpc_bridges"),  # the IMS bridge
         ("EXEC CICS DELAY INTERVAL(5);", "concurrency", "thread_sleeps"),
@@ -334,6 +333,8 @@ def test_pli_intentional_double_classifications():
 
 
 def test_pli_enforced_separations():
+    # ruling 2026-12-29 (#12170): a plain STOP is high_risk_execution's alone.
+    assert PLI_RULES["high_risk_execution"].search("STOP;") and not PLI_RULES["panics_and_aborts"].search("STOP;")
     # Rulings 2026-12-29 (#12170): a release is cleanup's alone, ENQ / DEQ are sync_locks' alone.
     assert PLI_RULES["cleanup"].search("FREE B01;") and not PLI_RULES["memory_alloc"].search("FREE B01;")
     enq = "EXEC CICS ENQ RESOURCE(R);"

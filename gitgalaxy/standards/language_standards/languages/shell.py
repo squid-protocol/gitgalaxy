@@ -517,6 +517,8 @@ DEFINITION: dict[str, Any] = {
             # `bash -c "$text"` runs text as code
             r"|(?m:^|[;&|({])[ \t]*exec[ \t]+(?:-[acl]+[ \t]+){0,3}(?![0-9]*[<>]|\{\w+\}[<>]|-)[^\s;&|]"
             r"|(?<![\w.-])(?:ba|z|k|da)?sh[ \t]+(?:-[a-zA-Z]{1,8}[ \t]+){0,3}-[a-zA-Z]{0,6}c[ \t]"
+            # ruling 2026-12-29: `exit` ends the script, as STOP RUN does
+            r"|(?m:" + _CMDPOS + r"exit" + _ENDW + r")"
         ),
         # 9. io (I/O & Network Boundaries)
         # Redirections, pipes, and network clients.
@@ -806,7 +808,7 @@ DEFINITION: dict[str, Any] = {
         # #9338: a process exit only -- `return N` is an error return, `kill` signals another process (high_risk_execution's).
         # #12170: `kill ... $$` signals this shell itself.
         "panics_and_aborts": re.compile(
-            _CMDPOS + r"(?:exit" + _ENDW + r"|kill[ \t]+(?:-[^\s]{1,12}[ \t]+){0,2}\"?\$(?:\$|\{?BASHPID\b))", re.M
+            _CMDPOS + r"kill[ \t]+(?:-[^\s]{1,12}[ \t]+){0,2}\"?\$(?:\$|\{?BASHPID\b)", re.M
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #12170: `sleep() {` declares a function

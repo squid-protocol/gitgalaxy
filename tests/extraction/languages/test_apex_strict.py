@@ -97,7 +97,11 @@ _APEX_SIMPLE_CASES = [
     # 2822 corollary 1: the try/catch/finally construct is safety's, not a decision
     ("branch", "while (x > 0) {", "try {"),
     ("branch", "for (Integer i : items) {", "catch (Exception e) {"),
-    ("branch", "break;", "finally {"),
+    (
+        "branch",
+        "for (Integer i = 0; i < n; i++) {",
+        "break;",
+    ),  # ruling 2026-12-29 (#12170): a loop jump chooses no path
     ("branch", "do {", "doMethod();"),
     # args
     ("args", "public static List<Id> getIds(Map<Id, Account> accMap, Boolean flag) {", "System.debug(map, true);"),

@@ -261,17 +261,11 @@ DEFINITION: dict[str, Any] = {
             + r"NOHANDLE"
             + _R
             + r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b"
+            # ruling 2026-12-29: a read past other tasks' locks
+            r"|\bWITH\s+UR\b|\bSKIP\s+LOCKED\s+DATA\b"
             # #12170: UNSPEC reinterprets a value's bits (ruling 2026-12-28: a site here and of explicit_casts);
             # the SUPPRESS attribute silences the compiler's messages for one declared name.
-            + r"|"
-            + _L
-            + r"UNSPEC[ \t]*\("
-            + r"|"
-            + _L
-            + r"(?:DCL|DECLARE)[ \t]+[^;]{0,300}?"
-            + _L
-            + r"SUPPRESS"
-            + _R,
+             + r"|" + _L + r"UNSPEC[ \t]*\(" + r"|" + _L + r"(?:DCL|DECLARE)[ \t]+[^;]{0,300}?" + _L + r"SUPPRESS" + _R,
             re.I,
         ),
         # high_risk_execution (#2878): STOP ends the program (raising FINISH) and EXIT ends
@@ -641,10 +635,8 @@ DEFINITION: dict[str, Any] = {
             + r"RESIGNAL"
             + _R
             + r"|"
-            + _NOT_A_TARGET
-            + _L
-            + r"(?:STOP|EXIT)[ \t]*;"
-            + r"|\bEXEC\s+CICS\s+ABEND\b|\bCALL[ \t]+(?:CEE3ABD|ILBOABN0|CEESGL|BPX[14]EXI)"
+            # ruling 2026-12-29: a plain STOP or EXIT is high_risk_execution's alone
+            + r"\bEXEC\s+CICS\s+ABEND\b|\bCALL[ \t]+(?:CEE3ABD|ILBOABN0|CEESGL|BPX[14]EXI)"
             + _R
             # #12170: the statement form of an unreachable marker.
             + r"|"

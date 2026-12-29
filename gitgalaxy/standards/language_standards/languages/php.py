@@ -141,7 +141,7 @@ DEFINITION: dict[str, Any] = {
         # null-coalescing `??`/`??=` are unaffected: no valid PHP operator
         # use of `?` sits immediately after `<` or immediately before `>`.
         "branch": re.compile(
-            r"(?<!\$)(?<!->)(?<!::)\b(if|else|elseif|switch|case|default|foreach|for|while|do|break|continue|match)\b|(?<!<)\?\?|"
+            r"(?<!\$)(?<!->)(?<!::)\b(if|else|elseif|switch|case|default|foreach|for|while|do|match)\b|(?<!<)\?\?|"
             # A lone `?` is a ternary. `?->`, `?Type $x`, `): ?Type` and `const ?Type X` choose no path (#12183).
             r"(?<!<)(?<!:)(?<!:\s)(?<!\bconst )\?(?!>|->|\\?[A-Za-z_][\w\\]{0,200}\s{0,20}(?:&\s{0,5}|\.\.\.\s{0,5})?\$)"
         ),
@@ -166,7 +166,7 @@ DEFINITION: dict[str, Any] = {
         # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (Immutability).
         "structural_boundaries": re.compile(
-            r"(?<!\$)(?<!->)(?<!::)\b(namespace|use|class|interface|trait|enum|function|return|yield|declare|require|require_once|include|include_once|as|implements|extends|clone|new|goto)\b"
+            r"(?<!\$)(?<!->)(?<!::)\b(namespace|use|class|interface|trait|enum|function|return|yield|declare|require|require_once|include|include_once|as|implements|extends|clone|new|goto|break|continue)\b"
         ),
         "func_start": re.compile(
             r"(?:^|(?<!->)(?<!::)[^a-zA-Z0-9_$])(?:#\[(?:[^\]\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")*\][ \t\n]*){0,10}"
@@ -553,7 +553,7 @@ DEFINITION: dict[str, Any] = {
         # 31. ssr_boundaries (Server-Side Rendering)
         # #12170: Laravel's `view()` helper and Blade, and a Twig render: Symfony's controller helpers, an engine's, or a named `.twig` file.
         "ssr_boundaries": re.compile(
-            r"\b(Response|JsonResponse|HtmlResponse|RedirectResponse|Symfony\\Component\\HttpFoundation|Illuminate\\Http\\Response)\b"
+            r"\bnew[ \t]+\\?(?:\w{1,40}\\){0,6}(?:Json|Html|Redirect)?Response[ \t]*\("
             r"|(?<![\w$>:])(?<!function )view[ \t]*\([ \t]*['\"$]|\b(?:View::make|Blade::render)[ \t]*\(|->(?:renderView|renderForm)[ \t]*\("
             r"|(?:\$|->)twig->(?:render|display)[ \t]*\(|->(?:render|display)[ \t]*\([ \t]*(?:'[^'\n]{1,120}\.twig'|\"[^\"\n]{1,120}\.twig\")"
         ),
@@ -694,7 +694,7 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             r"\.on\(|(?<![\w$])(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"
             + r"|(?<![\w>:$])(?<!function )(?:pcntl_signal|register_shutdown_function|set_(?:error|exception)_handler|add_(?:action|filter))[ \t]*\("
-            r"|->(?:addListener|addSubscriber|basic_consume)[ \t]*\(|\bEvent::listen[ \t]*\(|\$\w{0,40}(?:[eE]vents|[dD]ispatcher)->listen[ \t]*\("
+            r"|->on[ \t]*\([ \t]*['\"$]|->(?:addListener|addSubscriber|basic_consume)[ \t]*\(|\bEvent::listen[ \t]*\(|\$\w{0,40}(?:[eE]vents|[dD]ispatcher)->listen[ \t]*\("
             r"|->attach[ \t]*\([ \t]*(?:new[ \t]+|\$)\w{0,40}(?:[oO]bserver|[lL]istener|[sS]ubscriber)|\b[A-Z]\w{0,60}::observe[ \t]*\("
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
@@ -750,7 +750,7 @@ DEFINITION: dict[str, Any] = {
         # #12170: call form (`$pdo->exec(` runs SQL and is no process call), the socket and stream-socket functions, System V queues and shared
         # memory, a named pipe, FFI, SOAP and a gRPC channel's credentials (the argument every generated client is constructed with).
         "ipc_rpc_bridges": re.compile(
-            r"(?<![\w$>:])(?<!function )(?:shell_exec|exec|system|passthru|proc_open|popen|curl_exec|p?fsockopen"
+            r"(?<![\w$>:])(?<!function )(?:shell_exec|exec|system|passthru|proc_open|popen|p?fsockopen"
             r"|socket_(?:create|create_listen|create_pair|connect|send|sendto|sendmsg|write)"
             r"|stream_socket_(?:client|server|pair|sendto)|msg_(?:get_queue|send)|shm_attach|shmop_open|posix_mkfifo)[ \t]*\("
             r"|\bFFI::(?:cdef|load)[ \t]*\(|\bnew[ \t]+\\?Soap(?:Client|Server)\b|\bChannelCredentials::create\w{1,20}[ \t]*\("

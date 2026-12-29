@@ -555,7 +555,7 @@ DEFINITION: dict[str, Any] = {
         # 31. ssr_boundaries (Server-Side Rendering)
         # #12170: a Rails render of a template, partial, action or view name (`render json:` renders none), Sinatra's template helpers and ERB.
         "ssr_boundaries": re.compile(
-            r"\b(ActionController::Base|ActionController::API|Sinatra::Base|Hanami::Action|respond_to|format\.html|format\.json)\b"
+            r"\b(?:respond_to(?![?\w])|format\.(?:html|json)\b)"
             r"|(?<![\w.:@$])(?<!def )render(?:_to_string)?(?:[ \t]+|[ \t]*\([ \t]*)(?:(?:template|partial|action|layout|inline|file|html)[ \t]*:|[\"'@]|:\w)"
             r"|(?<![\w.:@$])(?<!def )(?:erb|haml|slim)(?:[ \t]+|[ \t]*\([ \t]*):\w"
             r"|\bERB\.new\((?:[^()\n]|\([^()\n]{0,80}\)){1,200}\)\.(?:result|run)|\.result_with_hash[ \t]*\(|\.result[ \t]*\([ \t]*binding\b"
@@ -564,7 +564,7 @@ DEFINITION: dict[str, Any] = {
         # #12196: a publish / broadcast / emit call with arguments (`cond.broadcast` wakes threads, `post.publish` flips a
         # flag), Turbo broadcasts, broker clients and readiness waits (ruling 2026-12-26). `def publish` declares.
         "events": re.compile(
-            r"(?<!def )(?<!def self\.)\b(?:broadcast|publish|subscribe|emit)(?:\(|[ \t]{1,4}(?=[:\"'@\[]))"
+            r"(?<!def )(?<!def self\.)\b(?:broadcast|publish|emit)(?:\(|[ \t]{1,4}(?=[:\"'@\[]))"
             r"|(?<!def )(?<!def self\.)\bbroadcast_(?:\w{1,40}_to|to|append|prepend|replace|update|remove|render|refresh|action)(?:_later)?\b"
             r"|\bActiveSupport::Notifications\.instrument\b|(?<!def )\bnotify_observers\b"
             r"|\b(?:Bunny|Kafka|NIO::Selector)\.new\b|\b(?:NATS|MQTT::Client)\.(?:connect|new)\b|\bRdkafka::Config\.new\b"
@@ -742,7 +742,7 @@ DEFINITION: dict[str, Any] = {
         # ends on non-word characters (`%` / `{`) -- the shared \b
         # boundaries could never fire for either. Neither ever matched.
         "ipc_rpc_bridges": re.compile(
-            r"\b(?:Open3|IO\.popen|Net::HTTP|TCPSocket)\b|\bsystem\s*\(|%x\{"
+            r"\b(?:Open3|IO\.popen|TCPSocket)\b|\bsystem\s*\(|%x\{"
             # #12170: pipes, the other socket classes and their sends, DRb, a Fiddle foreign function, XML-RPC and a gRPC stub.
             r"|\bIO\.pipe\b|\b(?:UNIXSocket|UNIXServer|UDPSocket|TCPServer)\.(?:new|open|pair)\b|(?<!::)\bSocket\.(?:new|tcp|unix|pair)\b"
             r"|\.sendmsg(?:_nonblock)?[ \t(]|\b(?:sock|socket|\w{1,30}_sock(?:et)?)\.send[ \t(]"

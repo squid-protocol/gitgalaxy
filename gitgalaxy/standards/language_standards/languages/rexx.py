@@ -309,7 +309,11 @@ DEFINITION: dict[str, Any] = {
             + _R
             + r")(?:VALUE[ \t]+)?"
             + _NAME
-            + r"{1,250}",
+            + r"{1,250}"
+            # ruling 2026-12-29: TSO messages silenced
+            + r"|"
+            + _L
+            + r"MSG\([ \t]*['\"]OFF['\"]",
             re.I,
         ),
         # high_risk_execution (#2878): INTERPRET runs text as code (the eval
@@ -584,13 +588,8 @@ DEFINITION: dict[str, Any] = {
         # raises a condition (REXX's throw), anchored to its condition word so
         # an everyday identifier `raise` stays invisible.
         "panics_and_aborts": re.compile(
-            _NOT_A_TARGET
-            + _L
-            + r"EXIT"
-            + _R
-            + r"(?![ \t]*:)"
-            + r"|"
-            + _L
+            # ruling 2026-12-29: a plain EXIT is high_risk_execution's alone
+            _L
             + r"RAISE[ \t]+(?:ERROR|FAILURE|SYNTAX|HALT|NOVALUE|NOTREADY|LOSTDIGITS|PROPAGATE|USER"
             + _R
             + r")"

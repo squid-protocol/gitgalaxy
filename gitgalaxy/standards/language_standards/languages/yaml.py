@@ -398,7 +398,7 @@ DEFINITION: dict[str, Any] = {
         # GitHub action specific bailout outputs
         "panics_and_aborts": re.compile(
             # #12170: Ansible's `fail` module ends the play for the host.
-            r"\b(?:exit[ \t]+[1-9]|kill[ \t]+-[0-9]+)\b|^[ \t]*::error::|"
+            r"\bkill[ \t]+-[0-9]+\b|^[ \t]*::error::|"
             + _KEY
             + r"(?:"
             + _ANSIBLE

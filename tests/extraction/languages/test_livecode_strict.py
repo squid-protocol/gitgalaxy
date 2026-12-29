@@ -118,7 +118,7 @@ _LIVECODE_SIMPLE_CASES = [
     ("branch", "next   repeat", "put the next_repeat into x"),
     ("branch", "repeat for each item tItem in tList", "put 1 into switcharoo"),
     ("branch", "repeat with i = 1 to 3", "try\n  put 1\ncatch tError"),  # 2822 corollary 1
-    ("branch", "next repeat", "finally"),  # 2822 corollary 1
+    ("branch", "repeat 3 times", "next repeat"),  # ruling 2026-12-29 (#12170): a loop jump chooses no path
     ("branch", "if (x = 1) and (y = 2) then", "put 1 into if_func"),
     # --- DEEP ADVERSARIAL CASES: args ---
     ("args", "on myHandler p1, p2, p3", "on myHandler"),

@@ -575,12 +575,11 @@ def test_db2_sql_close_is_cleanups_not_ios():
     assert not DB2_RULES["io"].search("CLOSE C1;")
 
 
-def test_db2_sql_delete_is_cleanups_not_state_mutations():
-    # #2843/#2888 and sqlite parity: DELETE FROM removes entries from a live store
-    # (cleanup); the issue's state_mutation list said INSERT/UPDATE/DELETE/SET/MERGE.
+def test_db2_sql_delete_is_cleanups_and_state_mutations():
+    # ruling 2026-12-29 (#12170): a DELETE writes state and is a site beside cleanup (it was cleanup's alone, #2843 / #2888).
     stmt = "DELETE FROM DSN8C10.EMP WHERE EMPNO = '000010';"
     assert DB2_RULES["cleanup"].search(stmt)
-    assert not DB2_RULES["state_mutation"].search(stmt)
+    assert DB2_RULES["state_mutation"].search(stmt)
 
 
 def test_db2_sql_calls_out_strict():

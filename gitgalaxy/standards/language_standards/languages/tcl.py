@@ -677,7 +677,7 @@ DEFINITION: dict[str, Any] = {
         # Tcl event bindings and file event handlers.
         "events": re.compile(
             # #12170: Tk and tcllib events generated, a NATS client, `chan event` (fileevent's new name).
-            r"\b(?:bind|fileevent|vwait|trace[ \t]+add)\b|\bevent[ \t]+generate\b|\buevent::generate\b|\bchan[ \t]+event\b"
+            r"\b(?:fileevent|vwait)\b|\bevent[ \t]+generate\b|\buevent::generate\b|\bchan[ \t]+event\b"
             r"|\bnats::connection[ \t]+new\b"
         ),
         "macros": None,
@@ -756,7 +756,7 @@ DEFINITION: dict[str, Any] = {
         # reachable via qualified paths.
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(?:bind|fileevent)\b"),
+        "listeners": re.compile(r"\b(?:bind|fileevent|trace[ \t]+add)\b"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # Using TclTest constraints to silently skip tests on certain OS environments.
         "test_skip": re.compile(

@@ -730,7 +730,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 32. events: Pub/Sub Network. Stream subscriptions and broadcast observables.
         "events": re.compile(
-            r"\b(StreamController|EventBus|Subject|BehaviorSubject|PublishSubject|EventEmitter|BlocProvider|notifyListeners)\b|\.listen\s*\("
+            r"\b(StreamController|EventBus|Subject|BehaviorSubject|PublishSubject|EventEmitter|BlocProvider|notifyListeners)\b"
             # #12170: a DOM event dispatched, a broadcast channel opened, an event fired on a bus or put on a sink
             r"|\.dispatchEvent[ \t]*\(|\bBroadcastChannel[ \t]*\(|\b\w{0,20}bus\.fire[ \t]*\(|\.sink\.add[ \t]*\(",
             re.I,

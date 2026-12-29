@@ -178,7 +178,8 @@ DEFINITION: dict[str, Any] = {
         # valid, equally common ignore-errors forms.
         # #12170: `.IGNORE:` is the `-` prefix for whole targets; a download piped to a shell and certificate checks turned off, as shell.py.
         "safety_bypasses": re.compile(
-            r"^\t[ \t]*-[ \t]*[a-zA-Z0-9_./$]|\|\|[ \t]*(?:true|exit[ \t]+0)\b|^[ ]*\.IGNORE[ \t]*:|" + sh.UNCHECKED,
+            r"^\t[ \t]*-[ \t]*[a-zA-Z0-9_./$]|\|\|[ \t]*(?:true|exit[ \t]+0)\b|^[ ]*\.IGNORE[ \t]*:|^[ ]*(?:-include|sinclude)[ \t]|"
+            + sh.UNCHECKED,
             re.M,
         ),
         # Heavily destructive sequence patterns or overriding permissions. (Eval is categorized under reflection_metaprogramming).
@@ -381,8 +382,7 @@ DEFINITION: dict[str, Any] = {
         # #3641: the blank run and the argument loop are possessive (the loop is deterministic): linear, same matches
         "panics_and_aborts": re.compile(
             # #12170: `false` as the command that fails the recipe, not a value (`ABORT_ON_LINT := false`)
-            r"\$\(error[ \t]++(?:[^()\n]|\([^()\n]*\))*+\)|\bexit[ \t]+[1-9][0-9]*\b|"
-            + sh.at_command(_LINE, r"false" + sh.END),
+            r"\$\(error[ \t]++(?:[^()\n]|\([^()\n]*\))*+\)|" + sh.at_command(_LINE, r"false" + sh.END),
             re.M,
         ),
         # Temporal duct tape strictly applying forced pausing.

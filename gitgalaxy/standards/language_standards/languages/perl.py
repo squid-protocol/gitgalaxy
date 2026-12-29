@@ -378,9 +378,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Decisions that split the flow. Includes modern try/catch/finally and defer.
-        "branch": re.compile(
-            r"\b(if|unless|elsif|else|while|until|for|foreach|given|when|next|last|redo|continue|default)\b|//|\?"
-        ),
+        "branch": re.compile(r"\b(if|unless|elsif|else|while|until|for|foreach|given|when|default)\b|//|\?"),
         # #8908: a ternary is one decision, counted at its `?` (as java/ruby, #2833); its `:` and a statement
         # label's `:` are not decisions (the label's loop keyword counts). Literal text never counts.
         "short_circuit": re.compile(r"&&|\|\|"),
@@ -457,7 +455,7 @@ DEFINITION: dict[str, Any] = {
         "_args_prototype_groups": {2},
         # 3. structural_boundaries (Structural Keywords). Structural boundaries. EXCLUDES access modifiers and immutability.
         "structural_boundaries": re.compile(
-            r"\b(my|our|state|local|field|class|role|package|sub|method|return|yield|use|require|undef|do|true|false|await|goto)\b"
+            r"\b(my|our|state|local|field|class|role|package|sub|method|return|yield|use|require|undef|do|true|false|await|goto|next|last|redo)\b"
         ),
         # 4. func_start (Executable Logic Anchors)
         # Anchors executable logic blocks. MUST HAVE EXACTLY ONE CAPTURE GROUP for the name.

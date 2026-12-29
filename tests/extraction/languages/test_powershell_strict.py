@@ -83,7 +83,11 @@ _POWERSHELL_SIMPLE_CASES = [
     ("fragile_debt", "# HACK: workaround", "# This code is hacky in places"),
     ("spec_exposure", "[SPEC-123]", "[specification]"),
     ("ssr_boundaries", "New-PodeServer", "New-Object System.Net.WebClient"),
-    ("events", "Register-ObjectEvent $obj EventName", "Register-ArgumentCompleter -CommandName Foo"),
+    (
+        "events",
+        "New-Event -SourceIdentifier Foo",
+        "Register-ObjectEvent $obj EventName",
+    ),  # ruling 2026-12-29 (#12170): a hookup is listeners'
     ("dependency_injection", "Get-Service Foo", "Get-Process Foo"),
     ("pointers", "[IntPtr]::Zero", "[int]$x"),
     (
@@ -102,7 +106,7 @@ _POWERSHELL_SIMPLE_CASES = [
     ("immutability_locks", "New-Variable Foo -Option Constant", "New-Variable Foo -Value 5"),
     ("cleanup", "Remove-Item $path", "$items.Remove($x)"),
     ("encapsulation", "hidden [int] $x", "$isHiddenFlag = $true"),
-    ("listeners", "Register-ObjectEvent $obj EventName", "Register-EngineEvent -SourceIdentifier Foo"),
+    ("listeners", "Register-ObjectEvent $obj EventName", "New-Event -SourceIdentifier Foo"),
     ("test_skip", "It 'test' -Skip", "$skippedTests = 0"),
     ("serialization_parsing", "ConvertFrom-Json $str", "Export-Clixml -Path out.xml -InputObject $obj"),
     ("regex_execution", "$x -match $pattern", "$x -eq $y"),

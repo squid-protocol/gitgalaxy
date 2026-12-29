@@ -351,8 +351,8 @@ DEFINITION: dict[str, Any] = {
         # 32. events: Pub/Sub Network. Signal handlers and event brokers.
         "events": re.compile(
             # #12170: `on` / `emit` / `Connect` count as calls, not as a declared function or a name
-            r"\b(?:addEventListener|removeEventListener|dispatchEvent|EventEmitter|FireServer|FireClient)\b"
-            r"|(?<!function )\b(?:on|emit|Connect)\b[ \t]*[({\"']"
+            r"\b(?:dispatchEvent|EventEmitter|FireServer|FireClient)\b"
+            r"|(?<!function )\bemit\b[ \t]*[({\"']"
             r"|\blove\.event\.push\b|\bworker_events\.post(?:_local)?\b|:publish[ \t]*\(|\b\w{0,30}producer:new[ \t]*\("
         ),
         # 33. dependency_injection: Inversion of Control. Service locator patterns.

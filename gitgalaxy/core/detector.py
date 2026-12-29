@@ -10249,10 +10249,7 @@ class StructuralExtractor:
             # so it kept running flat/unscoped after everything else had moved
             # to same-function scoping.
 
-            # 0b. The RCE Funnel Amplifier
-            if "rce_funnel" in spatial_map:
-                # RCE funnels inside JS/TS/Python are fatal structural anomalies. Multiply the mass.
-                counts["rce_funnel"] += len(spatial_map["rce_funnel"]) * 50
+            # 0b. The RCE Funnel Amplifier (50 extra a hit) is gone: each site counts once (ruling 2026-12-29, #12170).
             # ==============================================================================
 
             # galaxyscope:ignore sec_high_risk_execution

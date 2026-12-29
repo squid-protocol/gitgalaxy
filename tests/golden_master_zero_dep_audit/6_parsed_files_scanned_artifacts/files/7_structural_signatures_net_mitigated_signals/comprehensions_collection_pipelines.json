@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 2,
-      "cpp/NVDA/braille.py": 11,
+      "cpp/NVDA/__init__.py": 4,
+      "cpp/NVDA/braille.py": 14,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 0,
+      "cpp/NVDA/core.py": 1,
       "cpp/NVDA/ensureuv.ps1": 0,
-      "cpp/NVDA/espeak.py": 2,
+      "cpp/NVDA/espeak.py": 3,
       "cpp/NVDA/inProcess.cpp": 0,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 0,
@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 0
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 0,
+      "cpp/mlir/flatbuffer_export.cc": 2,
       "cpp/mlir/glob_lit_test.bzl": 1,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 0,
@@ -1347,7 +1347,7 @@
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
       "csharp/roslyn/LanguageParser.cs": 45,
       "csharp/roslyn/License.txt": 0,
-      "csharp/roslyn/MethodCompiler.cs": 10,
+      "csharp/roslyn/MethodCompiler.cs": 9,
       "csharp/roslyn/Workspace.cs": 25
     },
     "csharp/runtime_linq": {
@@ -1448,12 +1448,12 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 7,
+      "dart/flutter/editable_text.dart": 8,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 11,
-      "dart/flutter/navigator.dart": 8,
-      "dart/flutter/object.dart": 6,
-      "dart/flutter/semantics.dart": 8,
+      "dart/flutter/framework.dart": 18,
+      "dart/flutter/navigator.dart": 20,
+      "dart/flutter/object.dart": 26,
+      "dart/flutter/semantics.dart": 20,
       "dart/flutter/theme_data.dart": 2
     },
     "db2_sql": {
@@ -1468,7 +1468,7 @@
       "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": 0
     },
     "db2_sql/db2unit": {
-      "db2_sql/db2unit/00-Prereqs.sql": 0,
+      "db2_sql/db2unit/00-Prereqs.sql": 4,
       "db2_sql/db2unit/01-ObjectsAdmin.sql": 0,
       "db2_sql/db2unit/02-Objects.sql": 0,
       "db2_sql/db2unit/03-Headers.sql": 0,
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 0,
       "fortran/wrf/cleanCMake.sh": 0,
-      "fortran/wrf/configure_reader.py": 5,
+      "fortran/wrf/configure_reader.py": 6,
       "fortran/wrf/gen_be_wrapper.ksh": 0,
       "fortran/wrf/module_configure.F": 5,
       "fortran/wrf/module_domain.F": 0,
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
-      "go/core/server.go": 1,
+      "go/core/server.go": 2,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
@@ -1775,7 +1775,7 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": 0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": 0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 0,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 0,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 1,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 2,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": 0,
@@ -1827,7 +1827,7 @@
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 4,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 3,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": 2,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": 0,
@@ -1837,14 +1837,14 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_BridgeForBytecodeUpgradeAdapterClassFilter.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInternalFilter.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInvokeDefaultBridgeFilter.groovy": 0,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": 1,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": 2,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": 4,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": 3,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": 0,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": 2,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": 4,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": 0,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": 2,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": 4,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": 0,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": 1,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": 2,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": 1,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": 3,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": 0,
@@ -1859,7 +1859,7 @@
       "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": 1,
       "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": 0,
-      "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": 0,
+      "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": 1,
       "groovy/gradle_dsl_snippets/developingPlugins_capabilitiesVsConventions_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/ear_earWithWar_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/files_archiveNaming_groovy_build.gradle": 0,
@@ -1891,11 +1891,11 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCircularReferenceIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": 0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": 2,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": 3,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": 0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": 3,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": 6,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirectoryPluginIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": 0,
@@ -1940,7 +1940,7 @@
       "groovy/jenkins_view_groovy/hudson_model_UpdateCenter_DownloadJob_SuccessButRequiresRestart_status.groovy": 0,
       "groovy/jenkins_view_groovy/hudson_model_UsageStatistics_global.groovy": 0,
       "groovy/jenkins_view_groovy/hudson_security_GlobalSecurityConfiguration_index.groovy": 1,
-      "groovy/jenkins_view_groovy/hudson_security_LegacySecurityRealm_config.groovy": 0,
+      "groovy/jenkins_view_groovy/hudson_security_LegacySecurityRealm_config.groovy": 1,
       "groovy/jenkins_view_groovy/hudson_security_csrf_GlobalCrumbIssuerConfiguration_config.groovy": 0,
       "groovy/jenkins_view_groovy/hudson_tasks_ArtifactArchiver_help-defaultExcludes.groovy": 0,
       "groovy/jenkins_view_groovy/hudson_tasks_Fingerprinter_help-defaultExcludes.groovy": 0,
@@ -1971,7 +1971,7 @@
       "groovy/kotlin_build_gradle/kotlin-native_backend.native_tests_build.gradle": 0,
       "groovy/kotlin_build_gradle/kotlin-native_gradle_kotlinGradlePlugin.gradle": 0,
       "groovy/kotlin_build_gradle/kotlin-native_gradle_loadRootProperties.gradle": 1,
-      "groovy/kotlin_build_gradle/libraries_examples_kotlin-gradle-subplugin-example_build.gradle": 0,
+      "groovy/kotlin_build_gradle/libraries_examples_kotlin-gradle-subplugin-example_build.gradle": 2,
       "groovy/kotlin_build_gradle/libraries_stdlib_common_build.gradle": 0,
       "groovy/kotlin_build_gradle/libraries_stdlib_jdk7_build.gradle": 0,
       "groovy/kotlin_build_gradle/libraries_stdlib_jdk8_build.gradle": 1,
@@ -1992,7 +1992,7 @@
     },
     "groovy/retrofit_gradle": {
       "groovy/retrofit_gradle/LICENSE.txt": 0,
-      "groovy/retrofit_gradle/build.gradle": 1,
+      "groovy/retrofit_gradle/build.gradle": 2,
       "groovy/retrofit_gradle/retrofit-adapters_guava_build.gradle": 0,
       "groovy/retrofit_gradle/retrofit-adapters_java8_build.gradle": 0,
       "groovy/retrofit_gradle/retrofit-adapters_rxjava2_build.gradle": 0,
@@ -2014,17 +2014,17 @@
       "groovy/spock/SpockTransform.java": 0
     },
     "groovy/spock_core_groovy": {
-      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 20,
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 23,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": 0,
-      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": 2,
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": 3,
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": 0,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": 0,
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": 7,
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": 9,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": 2,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": 0,
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": 2,
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": 4,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": 1,
-      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": 1,
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": 2,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": 8,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": 0,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": 0,
@@ -2033,7 +2033,7 @@
       "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_jacoco_JacocoAstDumpTrigger.groovy": 0
     },
     "groovy/spock_smoke_specs": {
-      "groovy/spock_smoke_specs/AccessingOldValues.groovy": 0,
+      "groovy/spock_smoke_specs/AccessingOldValues.groovy": 1,
       "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": 0,
       "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": 0,
       "groovy/spock_smoke_specs/Blocks.groovy": 0,
@@ -2043,7 +2043,7 @@
       "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": 0,
       "groovy/spock_smoke_specs/ExpectBlocks.groovy": 0,
       "groovy/spock_smoke_specs/FeatureFiltering.groovy": 1,
-      "groovy/spock_smoke_specs/FeatureMethods.groovy": 0,
+      "groovy/spock_smoke_specs/FeatureMethods.groovy": 1,
       "groovy/spock_smoke_specs/FinalFields.groovy": 0,
       "groovy/spock_smoke_specs/FixtureMethods.groovy": 0,
       "groovy/spock_smoke_specs/GroovyCallChain.groovy": 0,
@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": 1,
       "javascript/react/ReactFlightServer.js": 6,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 8
+      "javascript/react/build.js": 9
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 0
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 1,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 8,
@@ -3153,11 +3152,11 @@
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 0,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 0,
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 0,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 1,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 6,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 0,
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 1,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 0,
@@ -3283,14 +3282,14 @@
       "php/guzzle/StreamHandler.php": 1
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 2,
-      "php/laravel_core/BladeCompiler.php": 0,
-      "php/laravel_core/Collection.php": 7,
+      "php/laravel_core/Application.php": 3,
+      "php/laravel_core/BladeCompiler.php": 1,
+      "php/laravel_core/Collection.php": 13,
       "php/laravel_core/Container.php": 1,
       "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
-      "php/laravel_core/Model.php": 4,
-      "php/laravel_core/Router.php": 1
+      "php/laravel_core/Model.php": 6,
+      "php/laravel_core/Router.php": 5
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 1,
@@ -3320,7 +3319,7 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
-      "php/wordpress/class-wp-query.php": 43,
+      "php/wordpress/class-wp-query.php": 44,
       "php/wordpress/formatting.php": 17,
       "php/wordpress/functions.php": 8,
       "php/wordpress/license.txt": 0,
@@ -3566,8 +3565,8 @@
     "python/airflow": {
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 6,
-      "python/airflow/s3.py": 7,
-      "python/airflow/scheduler_job_runner.py": 32
+      "python/airflow/s3.py": 11,
+      "python/airflow/scheduler_job_runner.py": 34
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3586,7 +3585,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 4,
-      "python/cython/Nodes.py": 44
+      "python/cython/Nodes.py": 46
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3697,8 +3696,8 @@
       "python/fastapi/tests/test_invalid_path_param.py": 0,
       "python/fastapi/tests/test_invalid_sequence_param.py": 0,
       "python/fastapi/tests/test_json_type.py": 0,
-      "python/fastapi/tests/test_jsonable_encoder.py": 0,
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 0,
+      "python/fastapi/tests/test_jsonable_encoder.py": 2,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 1,
       "python/fastapi/tests/test_local_docs.py": 0,
       "python/fastapi/tests/test_multi_body_errors.py": 0,
       "python/fastapi/tests/test_multi_query_errors.py": 0,
@@ -3852,20 +3851,20 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0,
       "python/numpy/__init__.py": 0,
-      "python/numpy/_linalg.py": 3,
+      "python/numpy/_linalg.py": 5,
       "python/numpy/cfuncs.py": 1,
-      "python/numpy/core.py": 22,
+      "python/numpy/core.py": 23,
       "python/numpy/crackfortran.py": 33,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 3,
-      "python/numpy/genapi.py": 7,
+      "python/numpy/genapi.py": 8,
       "python/numpy/generate_numpy_api.py": 0,
       "python/numpy/generate_ufunc_api.py": 0,
       "python/numpy/generate_umath.py": 3,
       "python/numpy/generate_umath_doc.py": 0,
       "python/numpy/lapack_litemodule.c": 0,
       "python/numpy/numpy_api.py": 0,
-      "python/numpy/symbolic.py": 19,
+      "python/numpy/symbolic.py": 31,
       "python/numpy/testutils.py": 0,
       "python/numpy/ufunc_docstrings.py": 0,
       "python/numpy/verify_c_api_version.py": 0
@@ -3896,8 +3895,8 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 2
     },
     "python/twisted": {
-      "python/twisted/defer.py": 1,
-      "python/twisted/http.py": 9,
+      "python/twisted/defer.py": 2,
+      "python/twisted/http.py": 10,
       "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 4
     },
@@ -4017,37 +4016,37 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 1,
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 1,
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 3,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 3,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 0
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 1
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0,
-      "ruby/rails/Rakefile": 4,
+      "ruby/rails/Rakefile": 8,
       "ruby/rails/base.rb": 0,
-      "ruby/rails/blob.rb": 0,
-      "ruby/rails/generator.rb": 3,
+      "ruby/rails/blob.rb": 3,
+      "ruby/rails/generator.rb": 8,
       "ruby/rails/inbound_emails_controller.rb": 0,
-      "ruby/rails/metal.rb": 1,
+      "ruby/rails/metal.rb": 3,
       "ruby/rails/routing.rb": 0
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 1
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 3
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 0,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 1,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 3,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": 0,
@@ -4064,13 +4063,13 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 31,
-      "rust/bevy/bevy_ecs_query.rs": 27,
+      "rust/bevy/bevy_ecs_macros.rs": 35,
+      "rust/bevy/bevy_ecs_query.rs": 46,
       "rust/bevy/bevy_ecs_table.rs": 13,
-      "rust/bevy/bevy_ecs_world.rs": 32,
+      "rust/bevy/bevy_ecs_world.rs": 42,
       "rust/bevy/bevy_reflect_path.rs": 1,
       "rust/bevy/bevy_render_phase.rs": 0,
-      "rust/bevy/bevy_schedule_graph.rs": 2
+      "rust/bevy/bevy_schedule_graph.rs": 3
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
@@ -4128,7 +4127,7 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
-      "rust/wasmtime/wasmtime_instance.rs": 4,
+      "rust/wasmtime/wasmtime_instance.rs": 5,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 6,
       "rust/wasmtime/wasmtime_isle_parser.rs": 6,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 206
@@ -4137,7 +4136,7 @@
       "scala/SOURCES.md": 0
     },
     "scala/cobrix_scala": {
-      "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": 1,
+      "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": 2,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": 0,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala": 0,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": 0,
@@ -4164,12 +4163,12 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 0,
-      "scala/kafka/KafkaApis.scala": 72,
-      "scala/kafka/KafkaRaftManager.scala": 1,
-      "scala/kafka/LogManager.scala": 34,
-      "scala/kafka/Partition.scala": 41,
-      "scala/kafka/ReplicaManager.scala": 61,
-      "scala/kafka/SocketServer.scala": 16
+      "scala/kafka/KafkaApis.scala": 110,
+      "scala/kafka/KafkaRaftManager.scala": 2,
+      "scala/kafka/LogManager.scala": 71,
+      "scala/kafka/Partition.scala": 62,
+      "scala/kafka/ReplicaManager.scala": 116,
+      "scala/kafka/SocketServer.scala": 50
     },
     "scheme": {
       "scheme/SOURCES.md": 0
@@ -4226,10 +4225,10 @@
       "shell/brew/Dockerfile": 0,
       "shell/brew/LICENSE.txt": 0,
       "shell/brew/brew": 0,
-      "shell/brew/brew.rb": 12,
-      "shell/brew/cask.rb": 0,
-      "shell/brew/download_strategy.rb": 13,
-      "shell/brew/formula.rb": 0,
+      "shell/brew/brew.rb": 25,
+      "shell/brew/cask.rb": 2,
+      "shell/brew/download_strategy.rb": 24,
+      "shell/brew/formula.rb": 3,
       "shell/brew/formula_installer.rb": 0,
       "shell/brew/sandbox.rb": 0
     },
@@ -4677,7 +4676,7 @@
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 0,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 0,
-      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 7,
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 10,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 0,
       "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 0,
       "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 0,
@@ -4692,14 +4691,14 @@
       "swift/swift_argument_parser/LICENSE.txt": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 9,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 6,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 10,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 13,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 3,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 10,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 2,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 3,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 1,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 5,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 7,
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": 4,
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": 5
     },
@@ -4858,7 +4857,7 @@
       "typescript/fp-ts/HKT.ts": 0,
       "typescript/fp-ts/TaskEither.ts": 6,
       "typescript/fp-ts/package.json": 0,
-      "typescript/fp-ts/pipeable.ts": 3
+      "typescript/fp-ts/pipeable.ts": 4
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 0,
@@ -4934,7 +4933,7 @@
     },
     "xml/powertoys": {
       "xml/powertoys/App.xaml.cs": 0,
-      "xml/powertoys/MainWindow.xaml.cs": 1
+      "xml/powertoys/MainWindow.xaml.cs": 0
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 0

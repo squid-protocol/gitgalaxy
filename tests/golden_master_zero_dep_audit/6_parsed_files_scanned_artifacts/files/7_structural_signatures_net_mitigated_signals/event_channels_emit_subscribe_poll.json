@@ -1217,7 +1217,7 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 79,
+      "cpp/godot/editor_node.cpp": 0,
       "cpp/godot/editor_node.h": 0,
       "cpp/godot/gdscript_vm.cpp": 1,
       "cpp/godot/main.cpp": 0,
@@ -1345,10 +1345,10 @@
       "csharp/roslyn/CSharpCompilation.cs": 0,
       "csharp/roslyn/CSharpSyntaxTree.cs": 0,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
-      "csharp/roslyn/LanguageParser.cs": 1,
+      "csharp/roslyn/LanguageParser.cs": 0,
       "csharp/roslyn/License.txt": 0,
       "csharp/roslyn/MethodCompiler.cs": 0,
-      "csharp/roslyn/Workspace.cs": 5
+      "csharp/roslyn/Workspace.cs": 1
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
@@ -2747,7 +2747,7 @@
       "livecode/livecode/bitwise.lcb": 0,
       "livecode/livecode/bom.livecodescript": 0,
       "livecode/livecode/builder_tool.livecodescript": 0,
-      "livecode/livecode/builder_utilities.livecodescript": 0,
+      "livecode/livecode/builder_utilities.livecodescript": 12,
       "livecode/livecode/button.livecodescript": 0,
       "livecode/livecode/byte.lcb": 0,
       "livecode/livecode/bytecode.lcb": 0,
@@ -2760,7 +2760,7 @@
       "livecode/livecode/codeunit.lcb": 0,
       "livecode/livecode/combine.livecodescript": 0,
       "livecode/livecode/compound.livecodescript": 0,
-      "livecode/livecode/connect.livecodescript": 0,
+      "livecode/livecode/connect.livecodescript": 1,
       "livecode/livecode/constants.livecodescript": 0,
       "livecode/livecode/dashes.livecodescript": 0,
       "livecode/livecode/date.lcb": 0,
@@ -2773,7 +2773,7 @@
       "livecode/livecode/edition_utilities.livecodescript": 0,
       "livecode/livecode/encoding.lcb": 0,
       "livecode/livecode/encrypt.livecodescript": 0,
-      "livecode/livecode/engine.livecodescript": 0,
+      "livecode/livecode/engine.livecodescript": 1,
       "livecode/livecode/engine_builder.livecodescript": 0,
       "livecode/livecode/ext-urls.livecodescript": 0,
       "livecode/livecode/file.lcb": 0,
@@ -2783,7 +2783,7 @@
       "livecode/livecode/foreign.lcb": 0,
       "livecode/livecode/getstartedgetstartedstatusgroupbehavior.livecodescript": 0,
       "livecode/livecode/infinity.livecodescript": 0,
-      "livecode/livecode/installer_utilities.livecodescript": 0,
+      "livecode/livecode/installer_utilities.livecodescript": 5,
       "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": 1,
       "livecode/livecode/installeruicustomizecardbehavior.livecodescript": 1,
       "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": 2,
@@ -2801,20 +2801,19 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
       "livecode/livecode/printing.livecodescript": 0,
       "livecode/livecode/recursion.livecodescript": 0,
       "livecode/livecode/repeat.livecodescript": 0,
-      "livecode/livecode/revdeploylibraryandroid.livecodescript": 0,
-      "livecode/livecode/revdeploylibraryemscripten.livecodescript": 0,
-      "livecode/livecode/revdeploylibraryios.livecodescript": 0,
+      "livecode/livecode/revdeploylibraryandroid.livecodescript": 1,
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": 1,
+      "livecode/livecode/revdeploylibraryios.livecodescript": 1,
       "livecode/livecode/revdocsparser.livecodescript": 0,
       "livecode/livecode/revhtml5urllibrary.livecodescript": 0,
-      "livecode/livecode/revliburl.livecodescript": 0,
-      "livecode/livecode/revsaveasandroidstandalone.livecodescript": 0,
+      "livecode/livecode/revliburl.livecodescript": 3,
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": 16,
       "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": 0,
       "livecode/livecode/stdlib__arithmetic.lcb": 0,
       "livecode/livecode/stdlib__array.lcb": 0,
@@ -2844,7 +2843,7 @@
       "lua/cosmopolitan/coroutine.lua": 0,
       "lua/cosmopolitan/crashreport.lua": 0,
       "lua/cosmopolitan/cstack.lua": 0,
-      "lua/cosmopolitan/db.lua": 9,
+      "lua/cosmopolitan/db.lua": 0,
       "lua/cosmopolitan/errors.lua": 0,
       "lua/cosmopolitan/events.lua": 0,
       "lua/cosmopolitan/fetch.lua": 0,
@@ -2858,7 +2857,7 @@
       "lua/cosmopolitan/hitcounter.lua": 0,
       "lua/cosmopolitan/literals.lua": 0,
       "lua/cosmopolitan/locals.lua": 0,
-      "lua/cosmopolitan/main.lua": 1,
+      "lua/cosmopolitan/main.lua": 0,
       "lua/cosmopolitan/math.lua": 0,
       "lua/cosmopolitan/maxmind.lua": 0,
       "lua/cosmopolitan/mymodule.lua": 0,
@@ -3151,19 +3150,19 @@
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 0,
-      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 2,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 3,
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 0,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 1,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 0,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 0,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 19,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 3,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 22,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 7,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 7,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 4,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 4,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 7,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 0,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 4,
       "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 0
     },
     "objective-c/godot_ios": {
@@ -3254,9 +3253,9 @@
       "perl/exiftool/exiftool": 0
     },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": 3,
+      "perl/mojo/IOLoop.pm": 2,
       "perl/mojo/Makefile.PL": 0,
-      "perl/mojo/Promise.pm": 4,
+      "perl/mojo/Promise.pm": 0,
       "perl/mojo/Template.pm": 0,
       "perl/mojo/WebSocket.pm": 9
     },
@@ -3411,7 +3410,7 @@
       "powershell/SOURCES.md": 0
     },
     "powershell/PowerToys": {
-      "powershell/PowerToys/Build-Awake.ps1": 4,
+      "powershell/PowerToys/Build-Awake.ps1": 0,
       "powershell/PowerToys/BuildSDKHelper.ps1": 0,
       "powershell/PowerToys/BuildSparsePackage.ps1": 0,
       "powershell/PowerToys/Capture-MonitorLayout.ps1": 0,
@@ -4502,8 +4501,8 @@
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 3,
-      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 2,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 2,
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 1,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 1,
       "solidity/openzeppelin/Governor.sol": 6,
       "solidity/openzeppelin/Proxy.sol": 0,
       "solidity/openzeppelin/ReentrancyGuard.sol": 0,
@@ -4525,10 +4524,10 @@
       "solidity/solady_utils/LICENSE.txt": 0,
       "solidity/solady_utils/src_Milady.sol": 0,
       "solidity/solady_utils/src_accounts_LibEIP7702.sol": 0,
-      "solidity/solady_utils/src_auth_OwnableRoles.sol": 1,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 2,
       "solidity/solady_utils/src_utils_Base58.sol": 0,
       "solidity/solady_utils/src_utils_ECDSA.sol": 0,
-      "solidity/solady_utils/src_utils_Initializable.sol": 1,
+      "solidity/solady_utils/src_utils_Initializable.sol": 3,
       "solidity/solady_utils/src_utils_LibRLP.sol": 0,
       "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 0,
       "solidity/solady_utils/src_utils_SafeCastLib.sol": 0,
@@ -4783,7 +4782,7 @@
       "tcl/macports_registry/receipt_flat.tcl": 0,
       "tcl/macports_registry/receipt_sqlite.tcl": 0,
       "tcl/macports_registry/registry.tcl": 0,
-      "tcl/macports_registry/registry_util.tcl": 1
+      "tcl/macports_registry/registry_util.tcl": 0
     },
     "tcl/sqlite": {
       "tcl/sqlite/LICENSE.md": 0,
@@ -4832,7 +4831,7 @@
       "typescript/SOURCES.md": 0
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": 2
+      "typescript/angular_zonejs_mocha/mocha.ts": 0
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
@@ -4865,7 +4864,7 @@
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 0
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 5
+      "typescript/pixijs_examples/events_dragging.ts": 0
     },
     "typescript/playwright": {
       "typescript/playwright/NOTICE": 0,
@@ -4873,11 +4872,11 @@
       "typescript/playwright/SECURITY.md": 0,
       "typescript/playwright/SUPPORT.md": 0,
       "typescript/playwright/api.ts": 0,
-      "typescript/playwright/bidiConnection.ts": 3,
-      "typescript/playwright/connection.ts": 4,
+      "typescript/playwright/bidiConnection.ts": 1,
+      "typescript/playwright/connection.ts": 2,
       "typescript/playwright/crConnection.ts": 3,
-      "typescript/playwright/dispatcher.ts": 3,
-      "typescript/playwright/frames.ts": 12,
+      "typescript/playwright/dispatcher.ts": 0,
+      "typescript/playwright/frames.ts": 9,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
@@ -4891,16 +4890,16 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 1,
+      "typescript/vscode/async.ts": 0,
       "typescript/vscode/codeEditorWidget.ts": 0,
       "typescript/vscode/eslint.config.js": 0,
-      "typescript/vscode/extHost.api.impl.ts": 1,
-      "typescript/vscode/gulpfile.vscode.ts": 8,
+      "typescript/vscode/extHost.api.impl.ts": 0,
+      "typescript/vscode/gulpfile.vscode.ts": 2,
       "typescript/vscode/instantiationService.ts": 0,
-      "typescript/vscode/ipc.ts": 1,
+      "typescript/vscode/ipc.ts": 0,
       "typescript/vscode/lifecycle.ts": 0,
       "typescript/vscode/package.json": 0,
-      "typescript/vscode/vscode.d.ts": 1
+      "typescript/vscode/vscode.d.ts": 0
     },
     "typescript/zod": {
       "typescript/zod/package.json": 0,

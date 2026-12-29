@@ -1241,12 +1241,12 @@
       "cpp/mlir/tf_tfl_translate.cc": 0
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 0,
+      "cpp/powertoys/FancyZones.cpp": 2,
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 0,
-      "cpp/powertoys/logger.cpp": 0,
-      "cpp/powertoys/main.cpp": 0,
+      "cpp/powertoys/logger.cpp": 1,
+      "cpp/powertoys/main.cpp": 4,
       "cpp/powertoys/powertoy_module.h": 0
     },
     "cpp/serenity_ak_siphash_cpu": {
@@ -1448,10 +1448,10 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 37,
+      "dart/flutter/editable_text.dart": 48,
       "dart/flutter/events.dart": 0,
       "dart/flutter/framework.dart": 87,
-      "dart/flutter/navigator.dart": 36,
+      "dart/flutter/navigator.dart": 62,
       "dart/flutter/object.dart": 0,
       "dart/flutter/semantics.dart": 0,
       "dart/flutter/theme_data.dart": 1
@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 0
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 5,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 17,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0,
@@ -2295,7 +2295,7 @@
       "html/jquery_test_fixtures/iframe.html": 0,
       "html/jquery_test_fixtures/name.html": 0,
       "html/jquery_test_fixtures/qunit-fixture.html": 8,
-      "html/jquery_test_fixtures/table.html": 1,
+      "html/jquery_test_fixtures/table.html": 4,
       "html/jquery_test_fixtures/trusted-html.html": 0
     },
     "html/odoo_mako": {
@@ -2306,10 +2306,10 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 0,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 2,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 4,
       "html/playwright_dom_fixtures/headings.html": 0,
       "html/playwright_dom_fixtures/historyapi.html": 0,
-      "html/playwright_dom_fixtures/overflow-large.html": 0,
+      "html/playwright_dom_fixtures/overflow-large.html": 3,
       "html/playwright_dom_fixtures/window-stop.html": 0
     },
     "html/polyglot_emscripten": {
@@ -2332,16 +2332,16 @@
       "html/revealjs_decks/math.html": 0
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 3,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 2,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 3,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 5,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 3
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 5,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 6,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 5,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 8,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 5
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0,
       "html/vscode_webviews/build_builtin_index.html": 0,
-      "html/vscode_webviews/github_auth_media_index.html": 10,
+      "html/vscode_webviews/github_auth_media_index.html": 20,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 0,
       "html/vscode_webviews/webview_pre_index.html": 0,
       "html/vscode_webviews/workbench.html": 0
@@ -2389,7 +2389,7 @@
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
       "javascript/jquery/ajax.js": 0,
-      "javascript/jquery/buildFragment.js": 0,
+      "javascript/jquery/buildFragment.js": 6,
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
       "javascript/jquery/deferred.js": 0,
@@ -2418,12 +2418,12 @@
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
-      "javascript/threejs/Editor.js": 0,
+      "javascript/threejs/Editor.js": 1,
       "javascript/threejs/GLTFLoader.js": 0,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 0,
-      "javascript/threejs/WebGLRenderer.js": 3
+      "javascript/threejs/WebGLRenderer.js": 6
     },
     "jcl": {
       "jcl/SOURCES.md": 0
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
@@ -3160,8 +3159,8 @@
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 0,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 2,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 2,
       "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 0
@@ -3284,7 +3283,7 @@
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 0,
-      "php/laravel_core/BladeCompiler.php": 5,
+      "php/laravel_core/BladeCompiler.php": 3,
       "php/laravel_core/Collection.php": 0,
       "php/laravel_core/Container.php": 0,
       "php/laravel_core/Facade.php": 1,
@@ -3953,29 +3952,29 @@
       "rexx/SOURCES.md": 0
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 1,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 3,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 2,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 5,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 2,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 0,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 2,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 1,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 0,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": 16,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 6,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 0,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 0,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 0,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 0,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 4,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 0
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 3,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 23,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 1,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 30
     },
     "rexx/genapp_rexx": {
-      "rexx/genapp_rexx/base_exec_cust1.rexx": 0,
+      "rexx/genapp_rexx/base_exec_cust1.rexx": 2,
       "rexx/genapp_rexx/base_exec_mac1.rexx": 0
     },
     "rexx/hercules_390_hyperion": {
@@ -3993,14 +3992,14 @@
     },
     "rexx/ibm_z_zos": {
       "rexx/ibm_z_zos/LICENSE.md": 0,
-      "rexx/ibm_z_zos/bpxget.rexx": 1,
-      "rexx/ibm_z_zos/bpxput.rexx": 1,
+      "rexx/ibm_z_zos/bpxget.rexx": 4,
+      "rexx/ibm_z_zos/bpxput.rexx": 10,
       "rexx/ibm_z_zos/bpxwtabs.rexx": 1,
       "rexx/ibm_z_zos/colonies.rexx": 0,
       "rexx/ibm_z_zos/devinfo.rexx": 0,
       "rexx/ibm_z_zos/domchk.rexx": 0,
       "rexx/ibm_z_zos/ftpget.rexx": 0,
-      "rexx/ibm_z_zos/i.rexx": 0,
+      "rexx/ibm_z_zos/i.rexx": 1,
       "rexx/ibm_z_zos/jobwait.rexx": 0,
       "rexx/ibm_z_zos/rangelks.rexx": 0,
       "rexx/ibm_z_zos/rangelks2.rexx": 0,
@@ -4008,8 +4007,8 @@
       "rexx/ibm_z_zos/wjsacl.rexx": 0,
       "rexx/ibm_z_zos/wjscrck.rexx": 0,
       "rexx/ibm_z_zos/wjsdvino.rexx": 0,
-      "rexx/ibm_z_zos/wjssh.rexx": 0,
-      "rexx/ibm_z_zos/wjssmfr.rexx": 1,
+      "rexx/ibm_z_zos/wjssh.rexx": 1,
+      "rexx/ibm_z_zos/wjssmfr.rexx": 2,
       "rexx/ibm_z_zos/wjsst92.rexx": 0
     },
     "ruby": {
@@ -4675,12 +4674,12 @@
       "swift/alamofire/Session.swift": 0
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 13,
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 16,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 1,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 3,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 4,
-      "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 9,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 9,
+      "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 11,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 17,
       "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 0,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 0,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 0,
@@ -4865,7 +4864,7 @@
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 0
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 0
+      "typescript/pixijs_examples/events_dragging.ts": 1
     },
     "typescript/playwright": {
       "typescript/playwright/NOTICE": 0,
@@ -4877,7 +4876,7 @@
       "typescript/playwright/connection.ts": 0,
       "typescript/playwright/crConnection.ts": 0,
       "typescript/playwright/dispatcher.ts": 0,
-      "typescript/playwright/frames.ts": 0,
+      "typescript/playwright/frames.ts": 10,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
@@ -4892,7 +4891,7 @@
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 0,
-      "typescript/vscode/codeEditorWidget.ts": 0,
+      "typescript/vscode/codeEditorWidget.ts": 5,
       "typescript/vscode/eslint.config.js": 4,
       "typescript/vscode/extHost.api.impl.ts": 0,
       "typescript/vscode/gulpfile.vscode.ts": 0,
@@ -4934,7 +4933,7 @@
     },
     "xml/powertoys": {
       "xml/powertoys/App.xaml.cs": 0,
-      "xml/powertoys/MainWindow.xaml.cs": 0
+      "xml/powertoys/MainWindow.xaml.cs": 3
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 0

@@ -141,8 +141,8 @@ _ASSUMED_NOTE = {
 }
 _IEBCOPY_NOTE = "IEBCOPY library copy not run (ASSUMED, X93): no member of {out} is written"
 # the utility control statements an assumed IEBCOPY step may hold (z/OS DFSMSdfp Utilities, IEBCOPY)
-_IEBCOPY_COPY = re.compile(r"\s*COPY\s+OUTDD=([A-Z0-9#@$]+),INDD=([A-Z0-9#@$]+)\s*\Z")
-_IEBCOPY_MEMBERS = re.compile(r"\s*(?:SELECT|EXCLUDE)\s+MEMBER=(?:\([A-Z0-9#@$,]+\)|[A-Z0-9#@$]+)\s*\Z")
+_IEBCOPY_COPY = re.compile(r"\A\s*COPY\s+OUTDD=([A-Z0-9#@$]+),INDD=([A-Z0-9#@$]+)\s*\Z")
+_IEBCOPY_MEMBERS = re.compile(r"\A\s*(?:SELECT|EXCLUDE)\s+MEMBER=(?:\([A-Z0-9#@$,]+\)|[A-Z0-9#@$]+)\s*\Z")
 _SYSIN = "SYSIN"  # a DD name of the step, not a config key
 _DSNTIAD_NOTE = "DSNTIAD SQL not run (ASSUMED, Q12): no Db2 storage groups, databases or table spaces here"
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})

@@ -172,6 +172,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   the freshly translated port (`--work`'s `det/<case>/port`) by its Java line (#12345).
 - An IMS checkpoint drops the database position (CBPAUP0C): an input that checkpoints inside the loop needs a fault on
   GN to end the run (#12345).
+- CBPAUP0C: a summary DLET after a failed GNP abends with status DJ, so a fault planned for a later GNP or CHKP never
+  fires unless the seeded data uses expiry 99 or leaves approval counts above 0 (#12389).
 - Build a `commarea_hex` in the case's data page, with `equivalence_cics.commarea_record(fields, values, enc)` and
   `enc` from `equivalence_common.data_encoding(case)` (Latin-1 by default): bytes built in cp037 for such a case
   make the COBOL run refuse the whole batch (#12351).
@@ -225,6 +227,10 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   `apply_sibling` if timeouts hit dead code (#9523).
 - `refresh` can also record a stall as a `timeout` kill, which disproves a sound claim: check `killed_by` in
   `<work>/<case>/rerun/mutation.json` names a scenario before dropping a note (#11730).
+- A full `run` on a loaded box can score an inert mutant as `timeout` too, which counts as a kill and refutes a correct
+  `equivalent` note: re-run that mutant alone before removing the note (#12410).
+- A note can leave the sample when the port moves: check `tests/tools/l5_gap_report.py` as well as the table's
+  unaccounted count (#12402).
 - **Published counts run high.** The run on `generated` can predate the newest scenarios and notes: compare its `commit` with
   main, and `try` the scenarios added since, before planning work from it (#11684, #12026, #12117).
 - A translator change redraws the sample and brings new, unjudged survivors: `refresh --run-moved` (keeps verdicts), not

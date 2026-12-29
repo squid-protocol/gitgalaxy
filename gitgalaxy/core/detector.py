@@ -109,6 +109,8 @@ from gitgalaxy.core.receiver_types import (
     rust_receiver,
     scala_class_field_types,
     scala_receiver_types,
+    swift_member_field_types,
+    swift_receiver_types,
     ts_fields_and_namespaces,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
@@ -8644,6 +8646,10 @@ class StructuralExtractor:
                     span = class_body_spans[id(cls)]  # #11127: the same, for Java fields and C# properties
                     if known := member_field_types(class_safe_stream[span[0] : span[1]]):
                         cls["field_types"] = known
+                if self.primary_lang_id == "swift" and id(cls) in class_body_spans:
+                    span = class_body_spans[id(cls)]  # #11127: `h.inst()` reads `h`'s declared type
+                    if known := swift_member_field_types(class_safe_stream[span[0] : span[1]]):
+                        cls["field_types"] = known
                 if self.primary_lang_id == "cpp" and id(cls) in class_body_spans:
                     # #8161 (P5): member declarations with defaults / variadics, for out-of-line definitions
                     span = class_body_spans[id(cls)]
@@ -13909,6 +13915,10 @@ class StructuralExtractor:
                 # file, or a file that #includes it) can call it. A class's `static` method is unaffected: the
                 # resolver reads the mark on free functions only.
                 sat["def_shape"] = C_STATIC_SHAPE
+            elif lang_id == "swift" and {"static", "class"} & set(match.group(0)[: match.group(0).rfind(name)].split()):
+                # #11127: a Swift type method: no instance receiver reaches it (`encoder.encode(x)` on Foundation's
+                # `JSONEncoder` is not the repo `enum JSONEncoder`'s `static func encode`)
+                sat["def_shape"] = C_STATIC_SHAPE
             elif lang_id == "kotlin" and match.group(0)[: match.group(0).rfind(name)].rstrip().endswith("."):
                 # #8161 (PR 5): a Kotlin extension function (`fun KClass<*>.asClassName()`): a call through a receiver
                 # (`x.asClassName()`, `a().b().c()`) reaches it, as it reaches a method
@@ -18405,6 +18415,8 @@ class StructuralExtractor:
                     self.primary_lang_id,
                     kt_field_text=kt_scope_text,
                 )
+            elif receivers and self.primary_lang_id == "swift":
+                receiver_types = swift_receiver_types(self._apply_literal_shield(block, "swift"), receivers)
             elif receivers and self._scala_index is not None:
                 receiver_types = scala_receiver_types(
                     java_mask_literals(block), receivers, self._scala_index, start_idx

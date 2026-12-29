@@ -122,6 +122,9 @@ Properties worth knowing before extending either:
 ### 5g. `deadline_propagation.py` (Call-Graph Deadline Propagation, #11523)
 **Role:** Measures whether a deadline-bearing parameter (`context.Context`, `timeout`, `deadline`, `CancellationToken`, `AbortSignal`, `Duration`, `Instant`, CICS `USING`/`INTERVAL`, or AGC Waitlist delay) travels down the resolved function call graph from each production entry point and computes the propagation frontier depth (`carried`, `dropped`, `absent`, `re-created`, with `unknown_beyond_external` / `unknown_ambiguous` boundary reporting). Covers Go, Python, Java, C#, JavaScript, TypeScript, Rust, Kotlin, COBOL, PL/I, HLASM, and AGC Assembly, and feeds the time-blindness grade (#11524). Contract: `docs/deadline_propagation_contract.md`.
 
+### 5h. `time_blindness.py` (Time-Blindness Grade, #11524)
+**Role:** Grades temporal exposure without temporal control per file and per repo (`unexposed`, `blind`, `blind (runtime defaults unread)`, `edge-aware`, `partial`, `bounded`) by joining IO/IPC/concurrency/queue exposure against scarcity bounds (#11519), temporal verbs (#11521), deadline propagation (#11523), and a named list of recognised default-deadline runtimes (`RECOGNIZED_DEFAULT_DEADLINE_RUNTIMES`, reusing `dispatch_role.py` #11520 and file imports). Explicitly an architectural description, never a risk or quality score.
+
 ### 6. `spatial_mapper.py` (The Positioning Engine)
 **Role:** 3D Geometric Resolution.
 Transforms the import graph into a deterministic 3D Cartesian coordinate map for the WebGPU visualizer. It groups files into directory clusters relative to high-impact central nodes.

@@ -204,10 +204,10 @@ DEFINITION: dict[str, Any] = {
             r"|[\"']?checkov\.io/skip\d{0,4}[\"']?[ \t]*:)|(?-i:" + sh.UNCHECKED + r")",
             re.M | re.I,
         ),
-        # #2878 contract C4: root-only recursive delete, the same form in shell/makefile/dockerfile
-        # (the non-root form is cleanup's, below).
+        # Owner ruling 2026-12-29 (#12170), over #2878 C4: a recursive delete of any target, the same form in shell/makefile/dockerfile
+        # (on a path it is cleanup's too, below).
         "high_risk_execution": re.compile(
-            r"\brm[ \t]+(?:-[rR][fF]|-[fF][rR])[ \t]+[\"']?/(?![A-Za-z])|\beval\b|\bexec\b|(?-i:"
+            r"\beval\b|\bexec\b|(?-i:"
             # #12170: C1 (b): the Ansible modules that run a command, by full name (a bare `command:` is also a container's
             # key), a bare `shell:` whose value is a command line (`shell: bash` picks an interpreter); `sh -c` in both forms.
             + _KEY
@@ -216,8 +216,14 @@ DEFINITION: dict[str, Any] = {
             + r"(?:shell|command|raw|script|expect|win_shell|win_command|psexec)[ \t]*:"
             r"|shell[ \t]*:[ \t]+(?![^\n]{0,100}\{0\})(?:[|>][-+]?[ \t]*$|[\"']?[^\s#|>]{1,200}[ \t]+[^\s#])"
             r"|(?:command|entrypoint)[ \t]*:[ \t]*\[[ \t]*[\"'](?:/[\w.-]{1,40}){0,5}/?(?:ba|da)?sh[\"'][ \t]*,[ \t]*[\"']-[a-z]{0,5}c[\"'])|"
-            + sh.at_command(_LINE, r"|".join((sh.SUDO, sh.RUNS_TEXT, sh.PRIVILEGED)))
-            + r")",
+            + sh.at_command(_LINE, r"|".join((sh.SUDO, sh.RUNS_TEXT, sh.PRIVILEGED, sh.EXIT)))
+            + r")"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|"
+            + sh.TREE_DELETE
+            + r"|"
+            + sh.SETID
+            + r"|^[ \t]*(?:-[ \t]+)?mode[ \t]*:[ \t]*[\"']?(?:0?[2-7][0-7]{3}\b|(?:[ugoa]{0,3}[-+=][rwxXst]{0,6},){0,3}[uga]{0,3}[+=][rwxXt]{0,5}s)",
             re.M | re.I,
         ),
         # #12170: the Ansible modules that move files, HTTP bodies or rows (a bare `copy:` / `template:` only over a `src:` /
@@ -421,7 +427,7 @@ DEFINITION: dict[str, Any] = {
         # `script:` content -- `rm -rf <non-root-path>`, `docker rm`/`stop`/`down`
         # (hyphenated `docker-compose` and modern space-separated `docker compose`
         # both), bare `kill <pid>` -- matched no existing rule. `high_risk_execution`'s
-        # `rm -rf` stays deliberately root-only; `panics_and_aborts`'s `kill` stays
+        # `rm -rf` was root-only until 2026-12-29 (#12170: both count a path); `panics_and_aborts`'s `kill` stays
         # deliberately numbered-signal-only (`kill -9 ...`) -- this rule is the
         # non-root/non-numbered-signal complement, not a re-claim of either.
         # BOUNDARY FIX vs. the issue's illustrative regex: its root-path exclusion

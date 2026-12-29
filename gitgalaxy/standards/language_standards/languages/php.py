@@ -20,6 +20,7 @@ from .._shared_patterns import (
     bare_math_call,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, SETID_CALL
 
 # #12190: static-analyser suppressions are comments, counted from the raw text; the string arms consume quoted text
 # (one line each).
@@ -213,7 +214,12 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:exec|shell_exec|system|passthru|proc_open|popen|pcntl_exec|eval|die|exit)\s*\(|(?<![\$"
             + ID_CONTINUE
             + r"])(?:exit|die)\s*;|(?:^|[=(,;{]|\breturn|\becho)[ \t]*`[^`\n]+`"
-            r"|\bFFI::(?:cdef|load|scope)[ \t]*\(|(?<![\w>:$])(?<!function )(?:dl|posix_kill|proc_terminate|pcntl_fork|create_function)[ \t]*\(|->[ \t]*(?:flush(?:All|DB|all|db)|dropDatabase)[ \t]*\(",
+            r"|\bFFI::(?:cdef|load|scope)[ \t]*\(|(?<![\w>:$])(?<!function )(?:dl|posix_kill|proc_terminate|pcntl_fork|create_function)[ \t]*\(|->[ \t]*(?:flush(?:All|DB|all|db)|dropDatabase)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?:->|::)[ \t]*(?:deleteDirectory|deleteDir|cleanDirectory)[ \t]*\(|\$wp_filesystem->(?:delete|rmdir)[ \t]*\("
+            + ARGS
+            + r",[ \t]*true\b"
+            r"|" + SETID_CALL,
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -633,6 +639,9 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             r"\((?:int|integer|bool|boolean|float|double|string|array|object|unset)\)\s*|\bsettype\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w>:$])(?<!function )(?:un)?pack[ \t]*\([ \t]*[\"'](?:[cC]|[aA])\*[\"']"
+            r"|(?<![\w>:$])(?<!function )(?:mb_convert_encoding|iconv|utf8_encode|utf8_decode)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #12185: a fatal user error (only with E_USER_ERROR; a quoted argument may hold a `;`) and PHPUnit's fail.

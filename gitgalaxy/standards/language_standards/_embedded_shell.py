@@ -113,8 +113,32 @@ RUNS_TEXT = (
     r"|(?:perl|ruby)[ \t]+(?:-\w{1,8}[ \t]+){0,3}-[a-z]{0,5}e(?=[ \t])|node[ \t]+(?:-e|--eval)(?=[ \t=])|php[ \t]+-r(?=[ \t])"
 )
 PRIVILEGED = r"chown[ \t]+(?:-R[ \t]+)?root\b|mkfs(?:\.\w{1,10})?[ \t]|dd[ \t]+(?:if|of|bs)="
+# Owner ruling 2026-12-29 (#12170), over #2878 C4: a recursive delete is a site whatever its target (`rm -r build`, make's `$(RM) -r`), and
+# so is setting a setuid or setgid bit (`chmod u+s`, `chmod 4755`, `install -m 2755`). `rm -f x`, `git rm -r` and `chmod g-s` are not.
+_OPTIONS = r"(?:--?[\w-]{1,30}(?:=[^\s;&|]{1,80})?[ \t]+){0,4}?"
+TREE_DELETE = (
+    r"(?:(?<![\w.$-])(?<!git )(?<!svn )rm|\$[({]RM[)}])[ \t]+"
+    + _OPTIONS
+    + r"-(?:-recursive|(?=[a-zA-Z]{0,8}[rR])[a-zA-Z]{1,9})(?=[ \t]|\\?\r?\n)"
+    r"|\baws[ \t]+s3[ \t]+rm[ \t][^\n;&|]{0,200}?[ \t]--recursive\b|\b(?:hdfs[ \t]+dfs|hadoop[ \t]+fs)[ \t]+-rm[ \t]+-[rR]\b"
+)
+_SETID_OCTAL = r"0?[2-7][0-7]{3}(?![\w.])"
+_SETID_MODE = (
+    r"[\"']?(?:"
+    + _SETID_OCTAL
+    + r"|(?:[ugoa]{0,4}[-+=][rwxXst]{0,6},){0,3}[uga]{0,4}[+=][rwxXt]{0,5}s[rwxXst]{0,5}(?!\w))"
+)
+SETID = (
+    r"\bchmod[ \t]+"
+    + _OPTIONS
+    + _SETID_MODE
+    + r"|\b(?:install|mkdir)[ \t](?:[^\n;&|]{0,160}?[ \t])?(?:-[a-zA-Z]{0,5}m[ \t]{0,4}|--mode[= ])"
+    + _SETID_MODE
+)
 # `sudo` is a prefix elsewhere, so it is matched at its own position; an operand keeps a package list (`sudo \`) out.
 SUDO = r"sudo[ \t]+[\w$./-]"
+# ruling 2026-12-29 (#12170): a plain exit ends the script as STOP RUN does: high_risk_execution's, not a panic
+EXIT = r"exit(?![\w=.:/-])"
 
 # test: the framework's runner named as the command.
 TEST_RUNNERS = (

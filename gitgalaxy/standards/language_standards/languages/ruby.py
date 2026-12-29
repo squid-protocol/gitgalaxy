@@ -21,6 +21,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
     ruby_open_writers,
 )
+from .._tree_and_bytes import CHARSET_NAME
 
 # #3641: the Ruby static loads. `require` and friends, bare or on `Kernel.` (any other receiver
 # is a different method), not a local being assigned.
@@ -266,6 +267,9 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(abort|exit|system|exec|spawn|fork|Process\.kill)\b|(?<!\$)`[^`\n]+`|IO\.popen|%x[\[({]"
             r"|\bOpen3\.\w+|\bPTY\.spawn\b|(?:(?<![\w.:])|\bKernel\.)syscall\b(?=[ \t]*[(\d])|\bFiddle(?:\.dlopen\b|::Handle\.new\b|::dlopen\b)|\.(?:drop_database|flushall|flushdb)\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?:(?<![:\w@$])(?<!def )|(?<=::))(?:rm_rf|rm_r|rmtree|remove_entry_secure)\b(?![ \t]*[=:,)\]?])|\bFileUtils(?:\.|::)remove_(?:dir|entry)\b"
+            r"|(?<![:\w@$])(?<!def )chmod(?:_R)?\b[ \t]{0,8}\(?[ \t]{0,8}(?:0o?[2-7][0-7]{3}\b|[\"'](?:[ugoa]{0,4}[-+=][rwxXst]{0,6},){0,3}[uga]{0,4}[+=][rwxXt]{0,5}s)"
         ),
         # 9. io (I/O & Network Boundaries)
         # #9331 (family validity, cause: the rule counts another construct): the bare words `find|where|create|update|destroy`
@@ -622,7 +626,15 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\$std(?:out|err)|\bSTD(?:OUT|ERR))(?:[ \t]*<<(?![~-])|\.(?:p|pp|putc|syswrite|write_nonblock)\b)"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("),
+        "explicit_casts": re.compile(
+            r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<=[\w)\]\"'?!])(?<!\d)(?<!SecureRandom)(?<!Random)(?<!\bresp)(?<!response)(?<!request)\.bytes\b(?![ \t]*(?:\(|=))|\.each_byte\b"
+            r"|\.force_encoding\b(?=[ \t]*\(|[ \t]+[\w\"'])|\.encode[ \t]{0,8}\(?[ \t]{0,8}(?:"
+            + CHARSET_NAME
+            + r"|(?:::)?Encoding\b)"
+            r"|\.(?:unpack1?|pack)[ \t]{0,8}\(?[ \t]{0,8}[\"'][CcUaA]\*[\"']"
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # BUG FIX: `exit!` ends on `!` (non-word), so a shared trailing \b could never fire: it has its own alternative.
         # #12185: Kernel `exit`, `flunk` and `throw :tag` are counted with no receiver (`Kernel.` / `Process.` also end the

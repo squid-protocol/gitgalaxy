@@ -13,6 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._tree_and_bytes import ARGS
 
 # MATLAB separator between `import` and/or space-separated import arguments, with optional `...` line continuations.
 # Disjoint leading characters (`[ \t]` vs `.`) keep scaling strictly linear on long whitespace/token runs.
@@ -193,7 +194,9 @@ DEFINITION: dict[str, Any] = {
             # text and running a script file by name are families (b) and (c).
             r"(?<!@)\b(?:system|dos|unix|exit|quit|keyboard)\b|^[ \t]*![ \t]*[a-zA-Z_]"
             r"|(?<![.\w@])(?:loadlibrary|pyrun|pyrunfile)[ \t]*\("
-            r"|(?<![.\w@])run[ \t]*\([ \t]*(?:['\"]|\w{0,40}(?:script|file|path)\w{0,40}[ \t]*[,)])",
+            r"|(?<![.\w@])run[ \t]*\([ \t]*(?:['\"]|\w{0,40}(?:script|file|path)\w{0,40}[ \t]*[,)])"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![.\w@])rmdir[ \t]*\(" + ARGS + r",[ \t]*['\"]s['\"]|^[ \t]*rmdir[ \t]+[^\s(=,;]{1,120}[ \t]+s\b",
             re.M | re.I,
         ),
         # io: Interactions with disk, hardware, or web.
@@ -414,6 +417,8 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             r"\b(?:cast|typecast|int8|uint8|int16|uint16|int32|uint32|int64|uint64|single|double|logical)\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![.\w@])(?:unicode2native|native2unicode|char(?=[ \t]*\([ \t]*(?:\w{0,20}(?:[bB]yte|[rR]aw|[bB]uf)|uint8\(|fread\()))[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # BUG FIX (Rule 3, Annotation & Execution Isolation): the bare `error`

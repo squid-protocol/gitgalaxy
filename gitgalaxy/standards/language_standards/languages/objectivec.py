@@ -25,6 +25,7 @@ from .c import (
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
     _C_DEBUG_PRINTS,
+    _C_ENCODING_CALLS,
     _C_FATAL_CALLS,
     _C_LISTENER_CALLS,
     _C_MATH_FUNCS,
@@ -836,7 +837,12 @@ DEFINITION: dict[str, Any] = {
             # conversion calls: c's, NSNumber boxing, text to number and back, dates, encodings, collections
             r"|(?=[abcmsw])" + _C_CONVERSION_GUARD + r"(?:" + _C_CONVERSIONS + r")[ \t]*\("
             r"|\bnumberWith(?:Int|Integer|UnsignedInteger|UnsignedInt|Long|LongLong|UnsignedLongLong|Float|Double|Bool|Char|Short):|\b(?:dateFromString|numberFromString|stringFromNumber):"
-            r"|(?<=[\w\]])[ \t]+(?:intValue|integerValue|longLongValue|floatValue|doubleValue|boolValue|stringValue|allObjects)(?=[ \t]*\])",
+            r"|(?<=[\w\]])[ \t]+(?:intValue|integerValue|longLongValue|floatValue|doubleValue|boolValue|stringValue|allObjects)(?=[ \t]*\])"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|"
+            + _C_ENCODING_CALLS
+            + r"|\b(?:dataUsingEncoding|cStringUsingEncoding|stringWithUTF8String|initWithUTF8String|stringWithCString|initWithCString):"
+            r"|(?<=[\w\]])(?:[ \t]+UTF8String(?=[ \t]*\])|\.UTF8String\b)|\binitWith(?:Data|Bytes):[^\n;]{0,200}?\bencoding:",
             re.M,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution context.

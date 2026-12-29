@@ -9,6 +9,7 @@ Child issue #12207 (epic #12170). Contract status `declared`; doc `docs/domain_s
 Owner rulings:
 
 - 2026-12-28 (#12170, PR #12413): a collection aggregate (`.average()`, LINQ `Average` / `Sum`) is a site here, not a scientific one.
+- 2026-12-29 (#12170): sorting is not a site in any language.
 
 Group taxonomy: not yet fixed (V1).
 

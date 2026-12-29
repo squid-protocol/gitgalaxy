@@ -21,6 +21,7 @@ from .._shared_patterns import (
     ruby_blank_lambda_params,
     ruby_blank_loop_do,
 )
+from .._tree_and_bytes import CHARSET_NAME, SETID_CALL
 
 _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*"
 _PATH = _NAME + r"(?:::" + _NAME + r")*"
@@ -203,6 +204,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:abort|exit|system|Process\.(?:run|exec|fork|kill|new))\b|(?<!\$)`[^`\n]+`|%x[\[({]"
             # #12170: the string mask drops a match that starts at the backtick, so this one starts before it.
             r"|(?:[=(,]|\b(?:return|if|unless|puts))[ \t]*`[^`\n]+`"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?:(?<=FileUtils\.)|(?<![\w.:@]))(?<!def )(?:rm_rf|rm_r)\b(?=[ \t]*\(|[ \t]+[\w\"@\[])|" + SETID_CALL
         ),
         "io": re.compile(
             # #12170: path arithmetic on a name, an in-memory buffer and an error class move no data, and a console write is
@@ -353,6 +356,9 @@ DEFINITION: dict[str, Any] = {
         ),
         "explicit_casts": re.compile(
             r"\.as\??\(|\.unsafe_as\(|\.to_(?:i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|[ifusc])\b[!?]?"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\bString\.new[ \t]*\([ \t]*(?![ \t)])|(?<=\")\.to_slice\b|(?<![\d.)])(?<=\w)\.bytes\b(?![ \t]*(?:\(|=))|\.encode[ \t]{0,8}\(?[ \t]{0,8}"
+            + CHARSET_NAME
         ),
         "panics_and_aborts": re.compile(
             r"\b(?:raise|abort|exit)\b|\bunreachable!"

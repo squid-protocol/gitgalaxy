@@ -13,6 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._tree_and_bytes import SETID_CALL
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -152,6 +153,8 @@ DEFINITION: dict[str, Any] = {
             # #12170: a program run or replaced, a process killed, native code loaded, a raw syscall, memory made executable (c's arms)
             r"|\bstd\.process\.(?:Child\.(?:run|init|exec)|execv|execve)[ \t]*\(|\bstd\.(?:posix|os\.linux|c)\.(?:kill|fork|execve\w{0,3}|ptrace)[ \t]*\("
             r"|\b(?:std\.)?DynLib\.open(?:Z)?[ \t]*\(|\bstd\.os\.linux\.syscall\d[ \t]*\(|\.(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?\bPROT\.EXEC\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<=\w)\.deleteTree(?:MinStackSize|Absolute)?[ \t]*\(|" + SETID_CALL
         ),
         # 9. io: I/O & Network Boundaries. Standard library IO, Network, and Filesystem interactions.
         "io": re.compile(

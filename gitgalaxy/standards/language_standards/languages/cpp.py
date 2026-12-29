@@ -24,12 +24,14 @@ from .._shared_patterns import (
     bare_math_call,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS
 from .c import (
     _C_CHECK_OFF,
     _C_CONCURRENCY_CALLS,
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
     _C_DEBUG_PRINTS,
+    _C_ENCODING_CALLS,
     _C_FATAL_CALLS,
     _C_LISTENER_CALLS,
     _C_MATH_FUNCS,
@@ -664,6 +666,9 @@ DEFINITION: dict[str, Any] = {
             _C_RISK_CALLS
             + r"|\bstd::terminate[ \t]*\(|\b(?:boost::process|bp)::(?:system|child|spawn)\b|(?:\.|->)(?:flushdb|flushall)[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
             r"|(?<!\w)(?:[pP]roc|[pP]rocess|m_process)(?:\.|->)(?:start|startDetached|startCommand|kill|terminate)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![\w.>])(?:\w{1,30}::){0,3}remove_all[ \t]*\((?![ \t]*(?:const\b|\)))|(?:\.|->)removeRecursively[ \t]*\("
+            r"|\bpermissions[ \t]*\(" + ARGS + r"\bperms::set_[ug]id\b"
         ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
@@ -1068,6 +1073,11 @@ DEFINITION: dict[str, Any] = {
             # #11123: a conversion call is a cast too: C's (`std::atoi`, `strtol`) and `std::stoi` / `to_string` / `from_chars`.
             # `Parser::atoi(s)` is that class's own.
             r"(?=[:abcmsw])" + _C_CONVERSION_GUARD + r"(?<!\w::)" + _CPP_CONVERSIONS + r"[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|"
+            + _C_ENCODING_CALLS
+            + r"|(?:\.|->)to(?:Utf8|Latin1|Local8Bit)[ \t]*\([ \t]*\)|\bQString::from(?:Utf8|Latin1|Local8Bit|Utf16)[ \t]*\("
+            r"|(?:\.|->)(?:to|from)_bytes[ \t]*\([ \t]*[^\s)]"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9335: process-exit names count in call form (`exit(1)`, `std::abort()`), never as a bare identifier or a

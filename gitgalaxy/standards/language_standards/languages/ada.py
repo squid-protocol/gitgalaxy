@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._tree_and_bytes import ARGS
 
 # #10128: Ada writes a parameterless procedure or entry call with no parentheses (`Report;`, `Set.Clear;`,
 # RM 6.4), so `name(` never saw it. A name or dotted name that is a whole statement can be nothing else.
@@ -433,7 +434,14 @@ DEFINITION: dict[str, Any] = {
             r"\bOS_Exit\b|\bGNAT\.OS_Lib\.OS_Exit\b|(?<!procedure )\bOS_Abort\b"
             r"|\bGNAT\.(?:OS_Lib|Expect(?:\.TTY)?)\.(?:Non_Blocking_)?Spawn\b"
             r"|" + _ada_call(r"(?:Non_Blocking_)?Spawn") + r""
-            r"|\bPOSIX\.Unsafe_Process_Primitives\.Exec(?:_Search)?\b",
+            r"|\bPOSIX\.Unsafe_Process_Primitives\.Exec(?:_Search)?\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|" + _ada_call(r"(?:Ada\.Directories\.)?Delete_Tree") + r""
+            r"|"
+            + _ada_call(r"(?:GNAT\.Directory_Operations\.)?Remove_Dir")
+            + r"\("
+            + ARGS
+            + r",[ \t\n]*(?:Recursive[ \t]*=>[ \t]*)?True\b",
             re.I,
         ),
         # io: disk/network/external-system boundaries. EXCLUDES
@@ -726,9 +734,12 @@ DEFINITION: dict[str, Any] = {
         # conversion `T(Expr)`, which is syntactically identical to a
         # function call and can't be told apart without semantic info).
         "explicit_casts": re.compile(
-            r"\b(?<![" + ID_CONTINUE + r"])[" + ID_START + r"][" + ID_CONTINUE + r".]*'\("
+            r"\b(?<![" + ID_CONTINUE + r"])[" + ID_START + r"][" + ID_CONTINUE + r".]{0,200}'\("
             # #12170: a reinterpretation is a site here and of safety_bypasses (ruling 2026-12-28).
-            r"|" + _ADA_OVERLAY,
+            r"|"
+            + _ADA_OVERLAY
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            + r"|\bUTF_Encoding\.(?:\w{1,30}\.)?(?:Encode|Decode|Convert)[ \t]*\(",
             re.I,
         ),
         # panics_and_aborts (Error Exits): `raise` (exception propagation) and

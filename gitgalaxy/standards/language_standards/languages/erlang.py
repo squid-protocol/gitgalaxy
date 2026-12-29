@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE
 
 from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._tree_and_bytes import ARGS
 
 # An Erlang atom: lowercase start, then word characters or `@`; or a quoted atom.
 _ATOM = r"(?:[a-z][" + ID_CONTINUE + r"@]*|'[^'\n]+')"
@@ -176,6 +177,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:os:cmd|erl_eval:\w+|erlang:apply|apply|open_port|code:load_\w+|compile:(?:file|forms)|erl_scan:string"
             r"|erlang:(?:halt|load_nif)|init:stop|file:(?:script|path_script|eval|path_eval)|erl_ddll:(?:load|load_driver|try_load))\("
             r"|(?<![\w:])halt\(|(?<![\w:])(?:erlang:)?exit\((?![^(),{\[\n]{1,60},)"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![\w:])(?:file:del_dir_r|rebar_file_utils:rm_rf)\(|\bfile:change_mode\(" + ARGS + r"8#[2-7][0-7]{3}\b"
         ),
         "io": re.compile(
             # #12170: console writes are debug_prints' (ruling 2026-12-27) and a close is cleanup's (2026-12-11): `io:format(Fd, ..)` stays.

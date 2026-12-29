@@ -9,6 +9,7 @@ Child issue #12189 (epic #12170). Contract status `stated`; doc `docs/high_risk_
 Owner rulings:
 
 - 2026-12-29 (#12170): an abend (EXEC CICS ABEND, CALL 'CEE3ABD') ends the task or process and is a site, beside panics_and_aborts; this overturns #2485.
+- 2026-12-29 (#12170): a shell `exit` is a site; so are a recursive tree delete (rm -rf, shutil.rmtree, os.RemoveAll) and setting a setuid or setgid bit (chmod u+s), in every language.
 
 Group taxonomy: fixed 2026-12-28 by churn worker for #12189.
 

@@ -38,11 +38,11 @@ audit found the old rules disagreeing on:
      c/go/perl/php); non-local abandonment (`longjmp`, `RETURN n`, `exit to
      top`) and control rewriting (`ALTER`, `ASSIGN`) stay.
   C4 deletion below the store is cleanup's question (#2843): one file, record
-     or table (`os.remove`, `delete file`, `file delete -force`, `DELETE FROM`,
-     `rm -rf <path>`) is not this signal; the root, a filesystem, a database,
+     or table (`os.remove`, `delete file`, `DELETE FROM`) is not this signal; a
+     recursive tree delete (`rm -rf <path>`, `file delete -force`) is, by the
+     owner ruling of 2026-12-29 (#12170), over the root-only reading here before; the root, a filesystem, a database,
      a table's contents or a contract is (`rm -rf /`, `mkfs`, `DROP DATABASE`,
-     `TRUNCATE`, `emptyRecycleBin`, `selfdestruct`). The four shell-carrying
-     languages agree on root-only.
+     `TRUNCATE`, `emptyRecycleBin`, `selfdestruct`).
   C5 not danger: debug or dialog output (`trace`, `alert`, `answer`), memory
      primitives (`memcpy`), workspace resets (`clear all`), a property that
      records an exit code, a compatibility pragma, a hard-coded ID, `undelete`.
@@ -126,7 +126,7 @@ CASES = {
     ),
     "tcl": (
         ["exec $cmd", "exit 1", "exit"],
-        ["ports_deactivate_no-exec", "file delete -force $tmp"],
+        ["ports_deactivate_no-exec", "file delete $tmp"],
     ),
     "css": (
         ["x: expression(1);", "behavior: url(a.htc);", "-ms-filter: 'x';"],
@@ -236,27 +236,35 @@ CASES = {
             "kill $pid",
             "kill -9 $pid",
             "chmod 777 x",
-        ],
-        [
             "rm -rf /tmp/build",
             'rm -rf "${dir}"',
             "rm -rf /usr/local/x",
+        ],
+        [
+            "rm -f /tmp/build.log",
             "kill -0 $pid",
             "kill -l",
             "--sudo-service-user",
         ],
     ),
     "makefile": (
-        ["\trm -rf /", "\tsudo make install", "\tkill -9 $$PID", "\tkill $$PID"],
-        ["\trm -rf $(BUILD)", "\trm -rf build/", "\tkill -0 $$PID"],
+        [
+            "\trm -rf /",
+            "\tsudo make install",
+            "\tkill -9 $$PID",
+            "\tkill $$PID",
+            "\trm -rf $(BUILD)",
+            "\trm -rf build/",
+        ],
+        ["\trm -f $(OBJ)", "\tkill -0 $$PID"],
     ),
     "dockerfile": (
-        ["RUN rm -rf /", "RUN eval $x", "RUN exec $x"],
-        ["RUN rm -rf /var/lib/apt/lists/*", "RUN rm -rf $TMP"],
+        ["RUN rm -rf /", "RUN eval $x", "RUN exec $x", "RUN rm -rf /var/lib/apt/lists/*", "RUN rm -rf $TMP"],
+        ["RUN rm -f /var/log/x.log"],
     ),
     "yaml": (
-        ["run: rm -rf /", "eval :"],
-        ["run: rm -rf build/", "run: rm -rf /home/runner/work"],
+        ["run: rm -rf /", "eval :", "run: rm -rf build/", "run: rm -rf /home/runner/work"],
+        ["run: rm -f build.log"],
     ),
     "lua": (
         ["os.execute(cmd)", "os.exit(1)", "load(code)", "dofile(path)", "io.popen(cmd)"],
@@ -289,7 +297,7 @@ COUNTS = [
     ("cobol", "ALTER-TEST-INIT.\n    ALTER A TO PROCEED TO B.", 1),
     ("php", "'`cnt` FROM `%s`'; $x = `ls`;", 1),
     ("ruby", "return if %w[x].include?($`)\n  a\n  b `ls`", 1),
-    ("shell", "rm -rf / && rm -rf /tmp/x", 1),
+    ("shell", "rm -rf / && rm -rf /tmp/x", 2),
     ("zig", 'pub fn panic(x: u8) void {}\npanic("x");', 1),
     ("groovy", 'api.get().execute().body(); "ls".execute()', 1),
 ]
@@ -301,7 +309,6 @@ DUALS = [
     ("matlab", "clear all", "cleanup"),
     ("sqlite", "DROP TABLE t;", "cleanup"),
     ("sqlite", "DELETE FROM t;", "cleanup"),
-    ("yaml", "run: rm -rf build/", "cleanup"),
     ("csharp", "goto done;", None),
     ("fortran", "GOTO 100", None),
     ("haskell", 'trace "x" y', None),

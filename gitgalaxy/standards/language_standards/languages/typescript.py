@@ -29,6 +29,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .javascript import (
+    _JS_BYTES_TEXT,
     _JS_CHAIN_REST,
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
@@ -1248,7 +1249,9 @@ DEFINITION: dict[str, Any] = {
             r"|"
             + _JS_CONVERSION_CALL
             # #12170 (ruling 2026-12-28): value to text, a collection to an array, and text to a date
-            + r"|\.to(?:String|Array)[ \t]*\((?![^()\n]*\)[ \t]*(?::|\{))|(?<![\w$.])Date\.parse[ \t]*\(",
+            + r"|\.to(?:String|Array)[ \t]*\((?![^()\n]*\)[ \t]*(?::|\{))|(?<![\w$.])Date\.parse[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _JS_BYTES_TEXT,
             re.M,
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)

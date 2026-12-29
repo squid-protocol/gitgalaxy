@@ -8,9 +8,9 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1790 | 645 | 829 | 36 | 90 | 190 | 0 | 0 |
+| all waves | 1789 | 645 | 828 | 36 | 90 | 190 | 0 | 0 |
 | wave 1: core languages | 407 | 119 | 10 | 0 | 90 | 188 | 0 | 0 |
-| wave 2: CICS-estate languages | 169 | 55 | 113 | 1 | 0 | 0 | 0 | 0 |
+| wave 2: CICS-estate languages | 168 | 55 | 112 | 1 | 0 | 0 | 0 | 0 |
 | wave 3: the rest | 1214 | 471 | 706 | 35 | 0 | 2 | 0 | 0 |
 
 ## By family, in rank order
@@ -23,10 +23,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 4 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
 | 5 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 49/49 (was 47) |
 | 6 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 57/58 (was 46) |
-| 7 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
-| 8 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 47 | 0 | 0 | 14 | 0 | 0 | 14/16 (was 6) |
-| 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
-| 10 | [`debug_prints`](families/debug_prints.md) | #12193 | 60 | 0 | 56 | 0 | 0 | 4 | 0 | 0 | 27/27 (was 21) |
+| 7 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 47 | 0 | 0 | 14 | 0 | 0 | 14/16 (was 6) |
+| 8 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
+| 9 | [`debug_prints`](families/debug_prints.md) | #12193 | 60 | 0 | 56 | 0 | 0 | 4 | 0 | 0 | 27/27 (was 21) |
+| 10 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 60 | 0 | 48 | 0 | 12 | 0 | 0 | 0 | - |
 | 11 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
 | 12 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 45 | 0 | 0 | 12 | 0 | 0 | 73/84 (was 35) |
 | 13 | [`telemetry`](families/telemetry.md) | #12194 | 57 | 0 | 45 | 0 | 0 | 12 | 0 | 0 | 21/41 (was 20) |
@@ -73,10 +73,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `calls_out` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `cleanup` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `high_risk_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `panics_and_aborts` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `safety_bypasses` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `state_mutation` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `debug_prints` | V4 | V4 | V1 | V1 | V1 | V1 | V4 | V1 | V1 | V1 | V1 | V4 |
+| `panics_and_aborts` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `scientific` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |

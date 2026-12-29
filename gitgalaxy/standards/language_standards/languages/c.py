@@ -23,6 +23,7 @@ from .._shared_patterns import (
     bare_math_call,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import SETID_CALL
 
 # scientific (#12195, owner rulings 2026-12-28): the libm functions that are power, root, exponential, logarithm,
 # trigonometric, hyperbolic or special functions, with their float / long double and complex spellings, the floating-point
@@ -127,6 +128,11 @@ _C_CONVERSIONS = (
 _C_CONVERSION_GUARD = (
     r"(?:(?<![\w.])(?<!->)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
 )
+# Owner ruling 2026-12-29 (#12170): text to bytes and back, beside `wcstombs` above. Shared with cpp and objective-c.
+_C_ENCODING_CALLS = _C_CONVERSION_GUARD + (
+    r"(?:MultiByteToWideChar|WideCharToMultiByte|iconv|g_convert|g_(?:locale|filename)_(?:to|from)_utf8"
+    r"|g_utf8_to_utf16|g_utf16_to_utf8)[ \t]*\("
+)
 # #12190 safety_bypasses, shared with cpp. A pointer cast: qualifiers, one type name, stars, then an operand (so a
 # prototype `f(char *);` is not one, and `sizeof(T *)` is left out).
 _C_POINTER_CAST = (
@@ -201,6 +207,8 @@ _C_RISK_CALLS = (
     r"|popen|_popen|fork|vfork|exec[lv][pe]{0,2}|execvpe|fexecve|posix_spawnp?|syscall|ptrace|dlopen|dlmopen"
     r"|LoadLibrary(?:Ex)?[AW]?|CreateProcess[AW]?|ShellExecute(?:Ex)?[AW]?|WinExec|TerminateProcess|ExitProcess)[ \t]*\("
     r"|\bmemcached_flush[ \t]*\(|\b(?:mprotect|mmap|VirtualProtect|VirtualAlloc)[ \t]*\([^;{}]{0,200}?(?:PROT_EXEC|PAGE_EXECUTE)"
+    # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+    r"|" + SETID_CALL
 )
 
 # #12170: looks a symbol, a type name or a property up at run time.
@@ -814,6 +822,8 @@ DEFINITION: dict[str, Any] = {
             + r"]))|"
             # #11123: a conversion call is a cast too (`atoi(s)`, `strtoul(s, &end, 10)`)
             r"(?=[abcmsw])" + _C_CONVERSION_GUARD + r"(?:" + _C_CONVERSIONS + r")[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _C_ENCODING_CALLS
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #8868: `return -1` is an error return, not an abort (contract: abort, fatal error, unreachable, process exit);

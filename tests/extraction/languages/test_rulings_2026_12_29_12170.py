@@ -83,6 +83,16 @@ PLAIN_EXIT = [
         "high_risk_execution",
         True,
         [
+            ("dockerfile", "RUN test -f x || exit 1"),
+            ("makefile", "all:\n\tif [ -z x ]; then exit 1; fi"),
+            ("yaml", "run: |\n  exit 1"),
+        ],
+    ),
+    ("panics_and_aborts", False, [("dockerfile", "RUN test -f x || exit 1"), ("yaml", "run: |\n  exit 1")]),
+    (
+        "high_risk_execution",
+        True,
+        [
             ("shell", "exit 1"),
             ("rexx", "EXIT 8"),
             ("clist", "EXIT CODE(8)"),

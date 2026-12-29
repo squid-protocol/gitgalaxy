@@ -165,15 +165,21 @@ DEFINITION: dict[str, Any] = {
         # word chars, so the old pattern could never match the single most catastrophic
         # command a Dockerfile could contain. Pulled out of the shared group, same as the
         # Rule 9 playbook's canonical fix.
-        # #2878 contract C4: root-only recursive delete, the same form in shell/makefile/yaml.
+        # Owner ruling 2026-12-29 (#12170), over #2878 C4: a recursive delete of any target, the same form in shell/makefile/yaml.
         # #12170: C1's other named families, as shell.py: text handed to an interpreter (`sh -c`, `python3 -c`), `sudo`,
         # `chown root`, `mkfs`, `dd`. A download piped to a shell stays safety_bypasses'.
         "high_risk_execution": re.compile(
-            r"\brm[ \t]+(?:-[rR][fF]|-[fF][rR])[ \t]+[\"']?/(?![A-Za-z])|\beval\b|\bexec\b|(?-i:"
-            + sh.at_command(_LINE, r"|".join((sh.SUDO, sh.RUNS_TEXT, sh.PRIVILEGED)))
+            r"\beval\b|\bexec\b|(?-i:"
+            + sh.at_command(_LINE, r"|".join((sh.SUDO, sh.RUNS_TEXT, sh.PRIVILEGED, sh.EXIT)))
             + r"|"
             + _EXEC
-            + r"(?:(?:ba|da|z|k)?sh\"[ \t]*,[ \t]*\"-[a-z]{0,5}c|python[0-9.]{0,5}\"[ \t]*,[ \t]*\"-c)\")",
+            + r"(?:(?:ba|da|z|k)?sh\"[ \t]*,[ \t]*\"-[a-z]{0,5}c|python[0-9.]{0,5}\"[ \t]*,[ \t]*\"-c)\")"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|"
+            + sh.TREE_DELETE
+            + r"|"
+            + sh.SETID
+            + r"|^[ \t]*(?:COPY|ADD)[ \t][^\n]{0,120}?--chmod=0?[2-7][0-7]{3}\b",
             re.M | re.I,
         ),
         # 9. io (I/O & Network Boundaries)

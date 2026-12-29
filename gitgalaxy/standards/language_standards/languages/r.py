@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE
 
 from .._shared_patterns import CALLS_OUT_R, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._tree_and_bytes import ARGS
 
 # An R name: a letter, or a `.` not followed by a digit, then word characters and `.`.
 _NAME = r"(?:[^\W\d_]|\.(?![0-9]))[" + ID_CONTINUE + r".]*"
@@ -109,6 +110,11 @@ DEFINITION: dict[str, Any] = {
             r"(?<![\w.$@])(?:eval|evalq|system|system2|shell|shell\.exec|source|sys\.source|do\.call"
             r"|pipe|q|quit|dyn\.load)\("  # #12170, contract C1: a command pipe, the end of the process, a native library
             r"|\bprocessx::(?:run\(|process\$new\()"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![\w.$@])unlink[ \t]*\("
+            + ARGS
+            + r"\brecursive[ \t]*=[ \t]*T(?:RUE)?\b|(?<![\w.$@])dir_delete[ \t]*\("
+            r"|\bSys\.chmod[ \t]*\(" + ARGS + r"[\"']0?[2-7][0-7]{3}[\"']"
         ),
         "io": re.compile(
             r"(?<![\w.$@])(?:read\.(?:csv|csv2|table|delim|fwf)|write\.(?:csv|csv2|table)|readRDS|saveRDS|readLines"
@@ -238,6 +244,8 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"(?<![\w$@])as\.[A-Za-z]\w*\(|(?<![\w.$@])(?:as_(?:tibble|date|datetime|integer|numeric|character)"
             r"|storage\.mode|type\.convert|parse_number|parse_integer)\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w.$@])(?:charToRaw|rawToChar|utf8ToInt|intToUtf8|iconv|enc2utf8|enc2native|stri_encode)[ \t]*\("
         ),
         # `stopifnot` checks; a check is safety's, not an abort (owner ruling 2026-11-24, #8863).
         "panics_and_aborts": re.compile(r"(?<![\w.$@])(?:stop|q|quit|abort|cli_abort|stop_custom)\("),

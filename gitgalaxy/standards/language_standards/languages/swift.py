@@ -20,6 +20,7 @@ from .._shared_patterns import (
     bare_math_call,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import SETID_CALL, SETID_OCTAL
 from .c import _C_MATH_FUNCS, _C_SYNC_CALLS
 
 # Switch `case` patterns (`case .doNotRetryWithError(let err):`, `case let .resumeData(d):`)
@@ -259,6 +260,8 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(?:fatalError|preconditionFailure|assertionFailure|abort|exit)\b|\bProcess\(\)|\bProcess\.run[ \t]*\(|\bNSTask\(\)|\.evaluateScript[ \t]*\("
             r"|(?<![\w.])(?<!func )(?:_exit|dlopen|posix_spawnp?|kill|raise|syscall|system|popen)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|(?<!\w)(?:\w{0,30}[bB]undle)\.(?:load|loadAndReturnError)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|" + SETID_CALL + r"|\.posixPermissions[ \t]*:[ \t]*" + SETID_OCTAL
         ),
         # 9. io (I/O & Network Boundaries)
         # BUG FIX: `Data\(contentsOf:`/`write\(to:` both end on `:`
@@ -621,6 +624,8 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*|\b(?:Int|Double|Float|Float16|CGFloat|String|Bool)\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\.(?:data|cString)[ \t]*\([ \t]*using[ \t]*:|\b(?:Data|Array|ContiguousArray)[ \t]*\([ \t]*[^()\n]{1,80}(?:\([^()\n]{0,80}\))?\.utf8[ \t]*\)|\[UInt8\]\([ \t]*[^()\n]{1,80}\.utf8[ \t]*\)|\.utf8CString\b"
         ),
         # 41. panics_and_aborts (Error Exits: throw/fatalError/abort/exit/preconditionFailure)
         "panics_and_aborts": re.compile(r"\b(throw|fatalError|abort|exit|preconditionFailure)\b"),

@@ -183,10 +183,10 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # Heavily destructive sequence patterns or overriding permissions. (Eval is categorized under reflection_metaprogramming).
-        # #2878 contract C4: root-only recursive delete (a `$(VAR)` target is cleanup's form,
-        # as yaml already reads it); any kill except the -0 probe / -l listing (C1a).
+        # Owner ruling 2026-12-29 (#12170), over #2878 C4: a recursive delete of any target (on a path it is cleanup's too);
+        # any kill except the -0 probe / -l listing (C1a).
         "high_risk_execution": re.compile(
-            r"\bsudo[ \t]+|\brm[ \t]+(?:-[rR][fF]|-[fF][rR])[ \t]+[\"']?/(?![A-Za-z])|\bkill[ \t]+(?!-[0l]\b)"
+            r"\bsudo[ \t]+|\bkill[ \t]+(?!-[0l]\b)"
             # #12170: C1 (b) `$(shell ...)` runs a program, as a backtick command does; recipe `eval` / `exec` as dockerfile;
             # text handed to an interpreter; (c) `load` of a shared object; (e) `chmod 777`, `chown root`; (d) `mkfs`, `dd`.
             r"|\$[({]shell[ \t]+|^[ ]*-?load[ \t]+[^\s#]{1,200}\.(?:so|dll|dylib)\b|"
@@ -198,9 +198,15 @@ DEFINITION: dict[str, Any] = {
                         r"chmod[ \t]+(?:-R[ \t]+)?0?777\b",
                         sh.RUNS_TEXT,
                         sh.PRIVILEGED,
+                        sh.EXIT,
                     )
                 ),
-            ),
+            )
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            + r"|"
+            + sh.TREE_DELETE
+            + r"|"
+            + sh.SETID,
             re.M,
         ),
         # Interacting directly with outputs, networks, or the disk filesystem.

@@ -18,6 +18,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS
 
 # #9450: the skip arms of the raw-text EmmyLua scan (see `raw_directive_rules`): long comment, long string, quoted
 # strings. Built from parts, not one dense literal (X-Ray entropy).
@@ -178,6 +179,12 @@ DEFINITION: dict[str, Any] = {
         # #12170: `package.loadlib` and `ffi.load` load a native library (C2b).
         "high_risk_execution": re.compile(
             r"\b(os\.execute|os\.exit|io\.popen|load|loadstring|loadfile|dofile|package\.loadlib)\b|\bffi\.load[ \t]*[(\"']"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|\bdir\.rmtree[ \t]*\(|\bvim\.fn\.delete[ \t]*\("
+            + ARGS
+            + r",[ \t]*[\"']r?f?r[\"'f]|\bvim\.fs\.rm[ \t]*\("
+            + ARGS
+            + r"\brecursive[ \t]*=[ \t]*true\b"
         ),
         # 9. io: I/O & Network Boundaries. Standard IO library and environment inquiries.
         # #9339: file-handle methods (f:read / f:write / f:lines / f:seek) and io.tmpfile are streams too; io.stdout/io.stderr
@@ -378,7 +385,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(print|warn|io\.write)\b|\bio\.std(?:out|err):write\b|\bpretty\.dump[ \t]*\("  # #12170
         ),
         # 40. explicit_casts (Explicit Type Casting): "Trust Me" Tax.
-        "explicit_casts": re.compile(r"\b(ffi\.cast|tonumber|tostring)\b"),
+        "explicit_casts": re.compile(
+            r"\b(ffi\.cast|tonumber|tostring)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?:\bstring\.byte[ \t]*\([^(),\n]{1,60},|:byte[ \t]*\()[ \t]*1[ \t]*,[ \t]*(?:-1|#[\w.]{1,40})[ \t]*\)|\bstring\.char[ \t]*\([ \t]*(?:table\.)?unpack[ \t]*\("
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #2898: `assert` removed -- safety's token (its rule already counts it).
         # #12170: LuaUnit's fatal call stops the test (ruling 2026-12-11)

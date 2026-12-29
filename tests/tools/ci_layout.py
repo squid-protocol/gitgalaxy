@@ -3,7 +3,7 @@
 mainframe-ground-truth.yml, #5543).
 
     python3 tests/tools/ci_layout.py --event pull_request --mode full --cache-hit false \
-        [--waiting N] [--busy-above 8] [--github-output PATH] [--summary PATH]     # env: GH_TOKEN, GITHUB_REPOSITORY
+        [--waiting N] [--busy-above 16] [--github-output PATH] [--summary PATH]     # env: GH_TOKEN, GITHUB_REPOSITORY
 
   calm   4 parts; a push, the nightly and a manual run also run a warm job (fetch, parallel scans, the ledger gate) whose
          scans the parts unpack and main saves. A pull request has no warm job: on a cache miss its parts warm for
@@ -27,10 +27,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ci_shard_plan import BUSY_ABOVE  # noqa: E402
 
 CALM_PARTS = 4
 BUSY_PARTS = 2
-BUSY_ABOVE = 8  # queued PR jobs; the box-wide pool is about 20 concurrent jobs and a calm run needs 5 runners
 
 
 def choose(event: str, mode: str, cache_hit: bool, waiting: int | None, busy_above: int = BUSY_ABOVE) -> dict:

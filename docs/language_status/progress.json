@@ -1,5 +1,5 @@
 {
- "commit": "745922165",
+ "commit": "17ac874b7",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 181,
+    "entries": 182,
     "refused": 75
    },
    "rows": [
@@ -664,8 +664,8 @@
         },
         "flow_matches": 17,
         "holes_by_kind": {
-         "build": 3,
-         "utility": 1
+         "build": 2,
+         "utility": 2
         },
         "jobs": 17,
         "no_hole": 13,
@@ -920,7 +920,7 @@
      "closed": 13,
      "closed_caught": 3328,
      "closed_survived": 2522,
-     "equivalent": 6672,
+     "equivalent": 6912,
      "l5": 13,
      "measured": 42,
      "mutants": 89181,
@@ -1059,7 +1059,7 @@
     "closed": 21,
     "closed_caught": 4279,
     "closed_survived": 3675,
-    "equivalent": 14433,
+    "equivalent": 14673,
     "l5": 21,
     "measured": 92,
     "mutants": 155179,
@@ -1385,7 +1385,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T18:46:04Z",
+  "as_of": "2026-12-29T19:32:57Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -2683,8 +2683,8 @@
       },
       "flow_matches": 17,
       "holes_by_kind": {
-       "build": 3,
-       "utility": 1
+       "build": 2,
+       "utility": 2
       },
       "jobs": 17,
       "no_hole": 13,

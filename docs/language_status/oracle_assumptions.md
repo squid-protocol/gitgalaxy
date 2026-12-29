@@ -207,6 +207,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X90 | JCL | SUM FIELDS over ZD writes a positive sum of two or more records as printable digits; without EQUALS the step stops by name when the kept record would matter | ASSUMED | yes, BDLD BDLDUTIL (estate-crucible level app, JCL steps only) |
 | X91 | JCL | when a later lowered sort states no length for its input, the length an earlier copy or sort step of the job used for that data set is taken | ASSUMED | yes, BDLD BDLDUTIL (estate-crucible level app, JCL steps only) |
 | X92 | JCL | a JOB RESTART=(step,checkid) is forged as a restart at the start of that step, only when its program is a sort | ASSUMED | yes, BDLD BDLDCHK (estate-crucible level app, JCL only) |
+| X93 | JCL | an IEBCOPY COPY / SELECT step no later step reads ends RC 0 with no member written | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_iebcopy_12139.py) |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
@@ -6973,6 +6974,15 @@ that the health estate's own `CUSTOMER` table behaves the same.
   `SYSCKEOV` DD with no `CHKPT=` takes no checkpoint.
 - **To verify on z/OS:** restart the job from its checkpoint and compare the sort output with a run from the step's start.
 
+### X93. A generated IEBCOPY step copies no member — ASSUMED
+- **What.** In a generated JCL job, an IEBCOPY step whose SYSIN is only `COPY OUTDD=,INDD=` and `SELECT` /
+  `EXCLUDE MEMBER=` statements ends RC 0, logs "not run", and writes no member (#12139, BDLDUT2). It stays unmodelled
+  when a later step of the same job names the output library, and with a PARM or any other statement. A job whose
+  IEBCOPY steps are all assumed this way is generated; before, IEBCOPY marked it as a build job.
+- **Not proven.** No oracle runs it. A later job that reads the output library finds no member.
+- **IBM (document).** z/OS DFSMSdfp Utilities (SC23-6864), IEBCOPY.
+- **Declared difference.** z/OS copies the load modules; the generated job does not.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -9832,4 +9842,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 181 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 182 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

@@ -16,7 +16,7 @@
   {
    "date": "2026-12-28",
    "writer": "gemini-4-neon-high",
-   "pr": "#TBD",
+   "pr": "#12445",
    "rules_sha": "a8b17260d6",
    "id": "events-first-2026-12-28",
    "kind": "first",
@@ -29,7 +29,7 @@
   {
    "date": "2026-12-28",
    "writer": "gemini-4-neon-high",
-   "pr": "#TBD",
+   "pr": "#12445",
    "rules_sha": "a8b17260d6",
    "id": "events-hidden-2026-12-28",
    "kind": "hidden",

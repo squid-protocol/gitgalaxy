@@ -2779,9 +2779,7 @@ _PHP_LOOPED = re.compile(
 _PHP_DESTRUCTURED = re.compile(r"(?:\blist\s{0,8}\(|(?<![\w\])>])\[)(?P<in>[^\[\]();]{0,300})[\])]\s{0,8}=(?![=>])")
 _PHP_CLASS = re.compile(r"(?<![:>$\w])(?:class|trait|interface|enum)\b(?:\s{1,8}(?P<n>\w+))?[^{};]{0,500}\{")
 _PHP_PROPERTY = re.compile(
-    r"\b(?:public|protected|private|readonly|static|final|var)\b(?:\(set\))?\s{1,8}"
-    r"(?:(?:public|protected|private|readonly|static|final)\b(?:\(set\))?\s{1,8}){0,3}"
-    r"(?P<t>[?\\\w|&]{1,200}\s{1,8})?\$(?P<n>\w+)"
+    r"\b(?:public|protected|private|readonly|static|final|var)\b(?P<t>[^;=(){}$,]{0,200})\$(?P<n>\w+)"
 )
 _PHP_NO_CLASS = frozenset(
     "array bool callable false float int iterable mixed never null object parent resource string true void".split()  # noqa: SIM905
@@ -2887,7 +2885,10 @@ def index_php_file(text: str) -> PhpIndex:
         name = m.group("n") or ""
         body = text[m.end() : end - 1]
         members = _dart_members(text, m.end(), end - 1)
-        declared = {p.group("n"): _php_type(p.group("t") or "", name, uses) for p in _PHP_PROPERTY.finditer(members)}
+        declared = {
+            p.group("n"): _php_type(_PHP_MODIFIERS.sub(" ", p.group("t")), name, uses)
+            for p in _PHP_PROPERTY.finditer(members)
+        }
         ctor, ctor_span = {}, range(0)
         for s in _PHP_SIGNATURE.finditer(body):
             if "__construct" in s.group(0):

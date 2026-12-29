@@ -43,7 +43,7 @@ COBOL_FAMILIES: dict[str, str] = {
     "bitwise_ops": "       COMPUTE X = FUNCTION BIT-AND(A B).",
     "branch": "       IF WS-X > 0",
     "cleanup": "       CLOSE IN-FILE.",
-    "concurrency": "       EXEC CICS ENQ RESOURCE(WS-RES) END-EXEC.",
+    "concurrency": "       EXEC CICS START TRANSID('T001') END-EXEC.",  # ENQ is sync_locks' alone (ruling 2026-12-29)
     "debug_prints": "       DISPLAY 'HELLO'.",
     "decorators": "       >>IF DEBUG-MODE = 1",
     "encapsulation": "       01 WS-LOCAL PIC X(10) PRIVATE.",
@@ -55,17 +55,17 @@ COBOL_FAMILIES: dict[str, str] = {
     "immutability_locks": "       01 WS-C CONSTANT AS 42.",
     "import": "       COPY MYCOPY.",
     "io": "       READ IN-FILE.",
-    "ipc_rpc_bridges": "       CALL 'SUBPROG'.",
+    "ipc_rpc_bridges": "       CALL 'MQPUT'.",  # a local CALL is no bridge (ruling 2026-12-29)
     "listeners": "       CALL 'MQGET' USING H O M.",
     "macros": "       >>DEFINE DEBUG-MODE AS 1",
     "memory_alloc": "       ALLOCATE WS-BUF.",
-    "panics_and_aborts": "       STOP RUN.",
+    "panics_and_aborts": "       CALL 'CEE3ABD'.",  # STOP RUN is a normal end (ruling 2026-12-25)
     "pointers": "       01 WS-PTR USAGE POINTER.",
     "reflection_metaprogramming": "       01 WS-B REDEFINES WS-A PIC 9(4).",
     "safety": "       DECLARATIVES.",
     "safety_bypasses": "       NEXT SENTENCE.",
     "scientific": "       COMPUTE X = FUNCTION SQRT(Y).",
-    "serialization_parsing": "       UNSTRING WS-IN DELIMITED BY ',' INTO WS-A.",
+    "serialization_parsing": "       JSON PARSE WS-IN INTO WS-A.",  # UNSTRING is not (ruling 2026-12-29)
     "ssr_boundaries": "       EXEC CICS WEB SEND END-EXEC.",
     "state_mutation": "       MOVE 1 TO WS-X.",
     "sync_locks": "       EXEC CICS ENQ RESOURCE(WS-RES) END-EXEC.",

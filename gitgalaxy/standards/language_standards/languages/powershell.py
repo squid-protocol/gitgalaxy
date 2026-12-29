@@ -548,7 +548,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<=[ \t])-AsJob\b|(?<=[^\s&>][ \t])&[ \t]*$"
             r"|\bTask(?:\]::Factory\.StartNew|\]::(?:Run|WaitAll|WaitAny|WhenAll|WhenAny|Delay))[ \t]*\("
             r"|\[powershell\]::Create[ \t]*\(|\.BeginInvoke[ \t]*\("
-            r"|(?:\[(?:System\.)?|\bNew-Object[ \t]+(?:System\.)?)(?:Threading\.(?:Timer|Thread)|Timers\.Timer)(?:\]::new[ \t]*\(|\b(?!\]|\.))",
+            r"|(?:\[(?:System\.)?|\bNew-Object[ \t]+(?:System\.)?)(?:Threading\.(?:Timer|Thread)|Timers\.Timer)(?:\]::new[ \t]*\(|(?!\w|\]|\.))",
             re.I | re.M,
         ),
         # ui_framework: UI / View Components. WinForms/WPF bridges (Includes TBL WWW rendering emulation triggers).
@@ -738,7 +738,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(Start-Sleep|sleep)\b|\bTask\]::Delay[ \t]*\(|\.Wait(?:One)?[ \t]*\([ \t]*(?:\d|\$\w{0,40}(?:ms|sec|seconds|timeout|delay|interval)\w{0,20}\b)"
             r"|\bMonitor\]::Wait[ \t]*\([^(),\n]{1,80},"
             r"|\bWait-(?:Event|Job|Process)\b[^\n;|]{0,160}[ \t]-Timeout\b"
-            r"|(?:\[(?:System\.)?|\bNew-Object[ \t]+(?:System\.)?)(?:Threading\.Timer|Timers\.Timer)(?:\]::new[ \t]*\(|\b(?!\]|\.))",
+            r"|(?:\[(?:System\.)?|\bNew-Object[ \t]+(?:System\.)?)(?:Threading\.Timer|Timers\.Timer)(?:\]::new[ \t]*\(|(?!\w|\]|\.))",
             re.I,
         ),
         # 43. bitwise_ops (Bitwise Operations)

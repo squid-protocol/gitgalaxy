@@ -877,7 +877,7 @@ DEFINITION: dict[str, Any] = {
             r"(?<!sub )\bDESTROY\b|\b(?:close|closedir)\b|\bundef\b(?=[ \t]*\(|[ \t]+[\$@%*])|->[ \t]*finish\b|\bfinish[ \t]*\(|^[ \t]*END[ \t]*\{"
             # #12170: removed files and directories, a socket shut down, a tie or a connection released, a teardown block
             r"|(?<![$@%&>\w:-])(?:unlink|rmdir|untie|shutdown)\b(?=[ \t]*[($@%\"'])"
-            r"|(?<![$@%&>\w])(?:File::Path::)?(?:remove_tree|rmtree)\b(?=[ \t]*[($@\"'])|->disconnect\b"
+            r"|(?<![$@%&>\w])(?:File::Path::)?(?:remove_tree|rmtree)(?=[ \t]*[($@\"'])|->disconnect\b"
             r"|(?<!sub )\b(?:finally|defer)[ \t]*\{",
             re.M,
         ),  # #2888 C3: `return undef` yields a value, only `undef $x` destroys one; C1/C3: `sub finish {` declares and `=head2 finish` documents; call or arrow form only

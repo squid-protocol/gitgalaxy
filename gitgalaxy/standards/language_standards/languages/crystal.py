@@ -335,7 +335,7 @@ DEFINITION: dict[str, Any] = {
         ),
         "debug_prints": re.compile(
             # #12170: ruby's form: `file.puts` writes a file, `p` is often a name, `STDERR.puts` is the console.
-            r"(?<![\w.:@$|&])(?<!def )(?:puts|print|printf|pp|p)\b"
+            r"(?<![\w.:@$|&])(?<!def )(?:puts|print|printf|pp|p)(?!\w)"
             r"(?=\(|[ \t]*$|[ \t]+(?![=.,;)\]}|&?+*/<>%-]|:[ \t]|(?:if|unless|and|or|then|do|end|rescue|while|until)\b)\S)"
             r"|\bSTD(?:OUT|ERR)\.(?:puts|print|printf|write|<<)|\bSTD(?:OUT|ERR)[ \t]+<<|\bp!|\bpp!",
             re.M,

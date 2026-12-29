@@ -77,4 +77,6 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
   Read the hits themselves: a wrong form can pass both blind sets and show only there (a bare `::verb(` arm in a Rust
   rule also matches module functions, such as proc-macro code generators, #12295).
 - Record the round in `tests/extraction/keyword_depth/ledger/<family>.json` (`rounds`: writer model id, first-look score, the frozen-rules commit and the hidden file's sha256, PR), attest any V1/V2/V5/V6 step done, then `python tests/tools/keyword_depth.py ledger render` (a new hidden round needs `old_total`, or render fails with KeyError). The family's child issue and `docs/keyword_depth/matrix.md` are the tracker; #12170 no longer is.
+- If the cell has a predicted rating (`keyword_depth.py ledger predictions`), record its score on the old rules under `outcomes` in
+  `ledger/predictions.json`, before rendering.
 - Say which model wrote the cases. A hidden set from a different writer than the first set is an extra independence check, not a replacement.

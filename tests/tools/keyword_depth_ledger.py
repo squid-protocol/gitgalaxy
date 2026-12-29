@@ -3,6 +3,7 @@
     python tests/tools/keyword_depth.py ledger init      # create a ledger file for each family that lacks one
     python tests/tools/keyword_depth.py ledger status    # counts per level; the next cells to work on
     python tests/tools/keyword_depth.py ledger render    # rewrite docs/keyword_depth/*.md
+    python tests/tools/keyword_depth.py ledger predictions  # predicted ratings of unscored cells, and how they are doing
     python tests/tools/keyword_depth.py ledger audit     # what CI runs: problems in the ledger or stale pages
 
 What is stored and what is derived
@@ -24,7 +25,8 @@ The levels (never "proven"; report the count at each):
 
 A cell's *reached* level is the highest rung with evidence; its *unbroken* level is the highest rung with every lower
 rung evidenced. They differ when a rung was skipped, which the pages mark with `~` (round 1 and 2 cells have V3 and V4
-but no V1 or V2). Plan: `docs/keyword_depth/plan.md`; method: `docs/agents/keyword-depth-method.md`.
+but no V1 or V2). `predictions.json` holds predicted ratings for cells nobody has scored: a triage order, not yet counted as evidence,
+and they never change a level. Plan: `docs/keyword_depth/plan.md`; method: `docs/agents/keyword-depth-method.md`.
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ CASES = ROOT / "tests" / "extraction" / "keyword_depth" / "cases.json"
 LEDGER = ROOT / "tests" / "extraction" / "keyword_depth" / "ledger"
 DOCS = ROOT / "docs" / "keyword_depth"
 WAVES = LEDGER / "waves.json"
+PREDICTIONS = LEDGER / "predictions.json"
 LEVELS = range(7)
 ATTESTS = {"inventory", "review", "locked"}
 ROUND_FIELDS = ("id", "date", "kind", "writer", "found", "total")
@@ -67,6 +70,62 @@ def load_cases() -> list[dict[str, Any]]:
 
 def load_waves() -> dict[str, list[str]]:
     return json.loads(WAVES.read_text(encoding="utf-8"))
+
+
+def load_predictions() -> dict[str, Any]:
+    return json.loads(PREDICTIONS.read_text(encoding="utf-8"))
+
+
+def band(chance: float, predictions: dict[str, Any]) -> str:
+    """The rating for a predicted chance that the cell is bad."""
+    if chance >= predictions["bands"]["likely_bad_min"]:
+        return "likely bad"
+    return "likely good" if chance <= predictions["bands"]["likely_good_max"] else "unsure"
+
+
+def prediction_tally(predictions: dict[str, Any]) -> dict[str, dict[str, int]]:
+    """Per rating: the cells rated, how many have an outcome, and how many of those were bad (under half found)."""
+    counts = {name: {"cells": 0, "scored": 0, "bad": 0} for name in ("likely bad", "unsure", "likely good")}
+    for family, langs in predictions["cells"].items():
+        for lang, chance in langs.items():
+            row = counts[band(chance, predictions)]
+            row["cells"] += 1
+            outcome = predictions["outcomes"].get(f"{family}/{lang}")
+            if outcome:
+                row["scored"] += 1
+                row["bad"] += 2 * outcome["found"] < outcome["total"]
+    return counts
+
+
+def predictions_text(predictions: dict[str, Any], family: str | None = None, lang: str | None = None) -> str:
+    """The rated cells, most likely bad first, then how each rating has done so far."""
+    lines = []
+    rated = [(c, f, code) for f, langs in predictions["cells"].items() for code, c in langs.items()]
+    for chance, name, code in sorted(rated, key=lambda row: (-row[0], row[1], row[2])):
+        if (family and name != family) or (lang and code != lang):
+            continue
+        key = f"{name}/{code}"
+        outcome = predictions["outcomes"].get(key)
+        seen = f"  scored {outcome['found']}/{outcome['total']}" if outcome else ""
+        flag = "  high count: read real matches" if key in predictions["high_count"] else ""
+        lines.append(f"{name:<28} {code:<14} {band(chance, predictions):<12} {chance:.0%}{seen}{flag}")
+    lines.append(f"{len(lines)} cell(s)")
+    for name, row in prediction_tally(predictions).items():
+        lines.append(f"{name}: {row['cells']} cells, {row['scored']} scored since, {row['bad']} of those bad")
+    return "\n".join(lines)
+
+
+def prediction_problems(predictions: dict[str, Any]) -> list[str]:
+    problems = []
+    for family, langs in predictions["cells"].items():
+        problems += [f"predictions: {family}/{lang} is not a chance" for lang, c in langs.items() if not 0 <= c <= 1]
+    for key, row in predictions["outcomes"].items():
+        family, _, lang = key.partition("/")
+        if lang not in predictions["cells"].get(family, {}):
+            problems.append(f"predictions: outcome for {key}, which was never rated")
+        if not row.get("date") or not row.get("total") or not 0 <= row.get("found", -1) <= row["total"]:
+            problems.append(f"predictions: outcome for {key} needs a date, and found out of total")
+    return problems
 
 
 def wave_of(lang: str, waves: dict[str, list[str]]) -> int:
@@ -164,7 +223,7 @@ def all_cells() -> dict[str, Any]:
     ledgers = {family: load_ledger(family) for family in order if (LEDGER / f"{family}.json").exists()}
     return {
         "order": order, "cells": cells, "contracts": contracts, "facts": facts, "ledgers": ledgers,
-        "cases": cases, "waves": load_waves(),
+        "cases": cases, "waves": load_waves(), "predictions": load_predictions(),
     }  # fmt: skip
 
 
@@ -190,7 +249,7 @@ def cell_label(data: dict[str, Any], family: str, lang: str) -> str:
 def audit(data: dict[str, Any] | None = None) -> list[str]:
     """Problems with the ledger; an empty list passes. Stale rendered pages are reported too."""
     data = data or all_cells()
-    problems: list[str] = []
+    problems: list[str] = prediction_problems(data["predictions"])
     for family in data["order"]:
         ledger = data["ledgers"].get(family)
         if ledger is None:
@@ -356,7 +415,26 @@ def render_matrix(data: dict[str, Any]) -> str:
         row = [cell_label(data, family, lang) if lang in data["cells"][family] else "-" for lang in core]
         if any(cell != "-" for cell in row):
             out.append(f"| `{family}` | " + " | ".join(row) + " |")
-    return "\n".join(out) + "\n"
+    return "\n".join([*out, *render_predictions(data["predictions"])]) + "\n"
+
+
+def render_predictions(predictions: dict[str, Any]) -> list[str]:
+    """The predicted-rating section of the matrix page. Reads only predictions.json, so a rule change never makes it stale."""
+    by_family = {
+        family: collections.Counter(band(chance, predictions) for chance in langs.values())
+        for family, langs in predictions["cells"].items()
+    }
+    out = ["", "## Predicted ratings (a triage order, not yet counted as evidence)\n",
+           (f"Made {predictions['date']} for cells with no blind score, and frozen: a rating is never re-fitted to match a result. "
+            f"Bad means {predictions['bad_means']}. Back-test: {predictions['backtest']}. "
+            "These ratings do not change a cell's level. List them with `keyword_depth.py ledger predictions`.\n"),
+           "| rating | cells | scored since | of those, bad |", "|---|---:|---:|---:|"]  # fmt: skip
+    for name, row in prediction_tally(predictions).items():
+        out.append(f"| {name} | {row['cells']} | {row['scored']} | {row['bad']} |")
+    out += ["", "| family | likely bad | unsure | likely good |", "|---|---:|---:|---:|"]
+    for family, row in sorted(by_family.items(), key=lambda item: (-item[1]["likely bad"], item[0])):
+        out.append(f"| `{family}` | {row['likely bad']} | {row['unsure']} | {row['likely good']} |")
+    return out
 
 
 def render_log(data: dict[str, Any]) -> str:

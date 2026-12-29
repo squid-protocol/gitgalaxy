@@ -73,6 +73,22 @@ The same twelve languages and the same author. Hidden set, first look, rules fro
 Lookalikes counted: 9 of 132 before (all `concurrency`), none after. Of the 36 cells, 18 found under half before and none does now.
 Three of the 18 misses are timed waits, which `thread_sleeps` owns.
 
+## Predicted ratings: which cells to work first
+
+`tests/extraction/keyword_depth/ledger/predictions.json` rates 358 unscored cells by the chance that their rule is bad.
+`python tests/tools/keyword_depth.py ledger predictions` lists them, worst first. The file says how the ratings were made and tested.
+
+- A rating is a triage order. It is not yet counted as evidence (see the review below), and it never changes a cell's V level.
+- Work the "likely bad" cells first. Also score some "likely good" cells, or nobody learns whether that rating can be trusted.
+- When a rated cell gets its first blind score, add `"family/lang": {"date", "found", "total"}` under `outcomes`, using the
+  score of the rules **before** you changed them. Then run `ledger render`. Never edit a rating to match its result.
+- For a cell marked "high count", read real matches. That flag looks for rules that match the wrong thing, which blind sets mostly miss.
+
+**Review, from 2027-01-05.** Compare the ratings with the outcomes. With at least 20 likely bad and 15 likely good cells scored,
+they pass if at least 65% of the likely bad cells were bad and at most 25% of the likely good ones were. If they pass, propose to
+the owner an SOP, and a soft x or check mark on the chart for the likely bad and likely good cells only, as the lowest rung of
+evidence. With fewer cells scored, wait. If they fail, drop the ratings.
+
 ## Mistakes the method caught
 
 | Mistake | Caught by |

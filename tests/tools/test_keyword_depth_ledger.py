@@ -178,3 +178,46 @@ def test_cells_without_a_rule_are_drawn_as_na_and_counted():
     page = svg.render(data)
     assert f"N/A: the language has no rule for the family: {na:,}" in page
     assert page.count('fill="url(#na)"') == na + 1  # every N/A cell, and the legend swatch
+
+
+def _predictions(**outcomes):
+    return {
+        "bands": {"likely_good_max": 0.35, "likely_bad_min": 0.65},
+        "high_count": ["io/r"],
+        "cells": {"io": {"r": 0.9, "lua": 0.5, "perl": 0.1}},
+        "outcomes": outcomes,
+    }
+
+
+def test_predictions_are_tallied_against_their_outcomes():
+    row = {"date": "2027-01-02", "found": 1, "total": 5}
+    predictions = _predictions(**{"io/r": row, "io/perl": {**row, "found": 3, "total": 6}})
+    assert kdl.prediction_problems(predictions) == []
+    # half found is not bad: bad is under half
+    assert kdl.prediction_tally(predictions) == {
+        "likely bad": {"cells": 1, "scored": 1, "bad": 1},
+        "unsure": {"cells": 1, "scored": 0, "bad": 0},
+        "likely good": {"cells": 1, "scored": 1, "bad": 0},
+    }
+    text = kdl.predictions_text(predictions).splitlines()
+    assert text[0].startswith("io") and "scored 1/5" in text[0] and "high count" in text[0]
+
+
+@pytest.mark.parametrize(
+    ("key", "row"),
+    [
+        ("io/go", {"date": "d", "found": 1, "total": 5}),
+        ("io/r", {"found": 1, "total": 5}),
+        ("io/r", {"date": "d", "found": 6, "total": 5}),
+        ("io/r", {"date": "d", "found": 0, "total": 0}),
+    ],
+)
+def test_a_bad_prediction_outcome_is_reported(key, row):
+    assert kdl.prediction_problems(_predictions(**{key: row}))
+
+
+def test_a_prediction_never_changes_a_level():
+    data = kdl.all_cells()
+    before = kdl.tally(data)
+    data["predictions"] = _predictions()
+    assert kdl.tally(data) == before

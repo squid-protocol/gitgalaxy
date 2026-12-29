@@ -815,11 +815,20 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\bdefer\b(?![ \t]+[\w.]*\.R?Unlock\b)"
             r"(?![ \t]+func[ \t]*\([^()\n]{0,100}\)[ \t]*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\}){0,3000}?"
-            r"(?<![\w])(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t\n]*\()"
-            r"(?:[ \t]+[\w.]*\.(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t]*\()?"
+            r"(?<![\w])(?:Close(?:Write|Read|Send|IdleConnections|WithError)?|Stop|GracefulStop|Cleanup|Shutdown|Munmap|Destroy|Free|Unmap|Unsubscribe|Disconnect)[ \t\n]*\()"
+            r"(?:[ \t]+[\w.]*\.(?:Close(?:Write|Read|Send|IdleConnections|WithError)?|Stop|GracefulStop|Cleanup|Shutdown|Munmap"
+            r"|Destroy|Free|Unmap|Unsubscribe|Disconnect|Release|Put|Delete)[ \t]*\()?"
             r"|(?<!func )(?<!\) )\b(?:Close|Stop|Cleanup)\b[ \t\n]*\("
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
             r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b|\bC\.free[ \t]*\(|\.(?:Shutdown|Close(?:Write|Read|Send|IdleConnections))[ \t]*\(|\b(?:syscall|unix)\.Munmap[ \t]*\("
+            # #12188: the collector, raw and Windows release calls, wrapper Destroy / Free / Unmap, C6 unsubscribe and
+            # disconnect; `Release` / `Put` / `Delete` only on a named resource, pool or handle (a semaphore's is sync_locks')
+            r"|\bruntime\.GC[ \t]*\(|\bdebug\.FreeOSMemory[ \t]*\(|\bunix\.(?:Unlink|Unlinkat|Rmdir)\b"
+            r"|\bC\.\w{0,40}(?:close|destroy|finalize)\w{0,20}[ \t]*\("
+            r"|\b(?:syscall|windows|mmap)\.(?:CloseHandle|FreeLibrary|LocalFree|VirtualFree|UnmapViewOfFile)\b"
+            r"|\.(?:Destroy|Free|Unmap|CloseWithError|GracefulStop|Unsubscribe|Disconnect)[ \t]*\("
+            r"|(?:[cC]onn|\bdll|DLL|\bproc|Proc|[rR]esource)\w{0,20}\.Release[ \t]*\(|[pP]ool\w{0,20}\.Put[ \t]*\("
+            r"|[hH]andle\w{0,20}\)?\.Delete[ \t]*\([ \t]*\)"
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Unexported identifiers (lowercase) in Go are private/internal.

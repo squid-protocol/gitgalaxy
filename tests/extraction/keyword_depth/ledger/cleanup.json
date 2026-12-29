@@ -1,7 +1,17 @@
 {
  "family": "cleanup",
  "child_issue": 12188,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "churn worker for #12188",
+  "groups": {
+   "close": "a call that closes a handle, stream, connection or pool the program holds",
+   "deallocate": "a call or statement that frees memory or a native resource, or runs the collector",
+   "delete_external": "a call that removes a file, directory, key or other external state the program owns",
+   "finalize_or_cancel": "a finalization or shutdown call, or cancelling a timer or subscription, detaching an observer, invalidating a session",
+   "teardown_region": "the opener of a region whose teardown is guaranteed (with, defer, finally, using)"
+  }
+ },
  "rounds": [
   {
    "id": "cleanup-hidden-2026-12-26",
@@ -16,6 +26,32 @@
    "rules_sha": null,
    "set_sha256": null,
    "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+  },
+  {
+   "id": "cleanup-first-2026-12-28",
+   "kind": "first",
+   "date": "2026-12-28",
+   "writer": "gemini-4-neon-high",
+   "rules_sha": "2b6642755b",
+   "found": 44,
+   "total": 49,
+   "set_sha256": "3fb54f9e879fb336338c900a1f9528d3c34edac8abd48140e035a7febfc254c8",
+   "note": "#12188 slice 1 (python, java, go, rust, csharp), scored on the rules of main before any change; 19 of 20 lookalikes left alone. rules_sha is the freeze that followed.",
+   "pr": "#12442"
+  },
+  {
+   "id": "cleanup-hidden-2026-12-28",
+   "kind": "hidden",
+   "date": "2026-12-28",
+   "writer": "gemini-4-neon-high",
+   "rules_sha": "2b6642755b",
+   "found": 49,
+   "total": 49,
+   "old_found": 47,
+   "old_total": 49,
+   "set_sha256": "ec504a8d3e4e5504fe6044c4b6866755e47f410ffe70353d7a4e475fca150d2b",
+   "note": "One look after the freeze. Lookalikes left alone 19 of 20, new and old; the one counted is cleaner.register, which the committed case java-cleanup-first-09 expects to count.",
+   "pr": "#12442"
   }
  ],
  "cells": {}

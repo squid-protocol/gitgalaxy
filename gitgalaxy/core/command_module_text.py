@@ -1,4 +1,4 @@
-"""The code a Tcl or Scheme file runs outside every function (#10708).
+"""The code a Tcl, Scheme or PowerShell file runs outside every function (#10708).
 
 Both write data with the same brackets as code, so only what is known to be evaluated is kept (C8: a call dropped is
 better than one given a wrong caller). Units are already blanked by the caller; newlines are kept.
@@ -11,14 +11,17 @@ better than one given a wrong caller). Units are already blanked by the caller; 
 * Scheme: every form, minus strings, quoted data, syntax and record definitions, `import` / `export` clauses, a function
   `define` no slicer took, and a `define`d `lambda`.
 
-Both walks are iterative (an explicit stack), so deep nesting costs no recursion.
+* PowerShell: the script's statements, minus any `function` / `filter` / `workflow` / `configuration` / `class` block no
+  slicer took: its body runs when it is invoked or constructed, not when the file runs.
+
+The walks are iterative (an explicit stack), so deep nesting costs no recursion.
 """
 
 from __future__ import annotations
 
 import re
 
-COMMAND_MODULE_LANGS = ("tcl", "scheme")
+COMMAND_MODULE_LANGS = ("tcl", "scheme", "powershell")
 
 _NON_NEWLINE = re.compile(r"[^\n]")
 _TCL_BLANKS = " \t\r"
@@ -295,6 +298,36 @@ def _scheme_text(text: str) -> str:
     return "".join(out)
 
 
-def module_text(text: str, lang_id: str) -> str:
-    """`text` with what a Tcl or Scheme file does not evaluate at load blanked (newlines kept)."""
+_PS_DEFINITION = re.compile(r"(?im)^[ \t]*(?:function|filter|workflow|configuration|class)(?![\w-])")
+_PS_BRACKETS = re.compile(r"[(){}]")
+
+
+def _powershell_text(text: str, safe: str) -> str:
+    out = list(text)
+    done = 0
+    for header in _PS_DEFINITION.finditer(safe):
+        if header.start() < done:
+            continue
+        parens = braces = 0
+        done = len(safe)  # an unclosed block is dropped to the end of the file
+        for m in _PS_BRACKETS.finditer(safe, header.end()):
+            ch = m.group()
+            if ch in "()":
+                parens += 1 if ch == "(" else -1
+            elif parens <= 0:  # a `@{}` default in the parameter list does not open the body
+                braces += 1 if ch == "{" else -1
+                if braces <= 0:
+                    done = m.end()
+                    break
+        _blank(out, header.start(), done)
+    return "".join(out)
+
+
+def module_text(text: str, lang_id: str, safe: str) -> str:
+    """`text` with what a Tcl, Scheme or PowerShell file does not evaluate at load blanked (newlines kept).
+
+    `safe` is `text` with its literals shielded, index for index.
+    """
+    if lang_id == "powershell":
+        return _powershell_text(text, safe)
     return _tcl_text(text) if lang_id == "tcl" else _scheme_text(text)

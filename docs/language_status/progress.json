@@ -1,5 +1,5 @@
 {
- "commit": "fa094ae72",
+ "commit": "c3c9a15d3",
  "components": {
   "capabilities": {
    "groups": [
@@ -252,7 +252,7 @@
      "group": "Batch",
      "have": "SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats",
      "name": "DFSORT",
-     "note": "10 sort equivalence cases",
+     "note": "12 sort equivalence cases",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -907,11 +907,11 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 8426,
-     "closed": 9,
-     "closed_caught": 1008,
-     "closed_survived": 473,
+     "closed": 10,
+     "closed_caught": 1104,
+     "closed_survived": 521,
      "equivalent": 6678,
-     "l5": 9,
+     "l5": 10,
      "measured": 42,
      "mutants": 88028,
      "programs": 44,
@@ -1046,11 +1046,11 @@
    },
    "total": {
     "caught": 19475,
-    "closed": 17,
-    "closed_caught": 1959,
-    "closed_survived": 1626,
+    "closed": 18,
+    "closed_caught": 2055,
+    "closed_survived": 1674,
     "equivalent": 14399,
-    "l5": 17,
+    "l5": 18,
     "measured": 92,
     "mutants": 153675,
     "programs": 158,
@@ -1375,7 +1375,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T10:43:57Z",
+  "as_of": "2026-12-29T11:23:29Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1801,14 +1801,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 9,
+    "l5": 10,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 33,
-     "L5": 9
+     "L4": 32,
+     "L5": 10
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2721,14 +2721,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 17,
+   "l5": 18,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 136,
-    "L5": 17
+    "L4": 135,
+    "L5": 18
    },
    "netted": {
     "infeasible_netted": 503,

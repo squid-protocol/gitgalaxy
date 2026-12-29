@@ -8,7 +8,7 @@
 The golden (``tests/golden_doom_rosetta/<port>.json.gz``) holds MEASUREMENTS ONLY, never third-party code
 (``docs/research/third-party-material-policy.md``): the scorer's six-check row, SARIF counts by rule and level, per
 first-party file its language, LOC, function and class counts and a hash of its sorted
-``(name, start_line, loc, complexity)`` tuples (no names are committed), and the exclusion path + reason table.
+``(name, start_line, loc, complexity)`` tuples and one of its call edges (``calls_out_to``; no names are committed), and the exclusion path + reason table.
 It is gzip with a zeroed mtime so a re-bless of unchanged output is byte-identical (``*.json`` is git-ignored).
 
 Clones are fetched at run time at the manifest SHA under ``--work`` (outside the repo) and never committed. Every
@@ -34,6 +34,7 @@ import shutil
 import sqlite3
 import sys
 from collections import Counter, defaultdict
+from itertools import zip_longest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -90,9 +91,15 @@ def func_hash(tuples):
     return hashlib.sha256(body.encode("utf-8", "replace")).hexdigest()[:16]
 
 
+def calls_hash(calls):
+    """Short digest of a file's call edges, sorted (name, start_line, calls_out_to): any edge gained or lost moves it."""
+    rows = sorted((s or 0, n or "", sorted(json.loads(c) if c else [])) for n, s, c in calls)
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()[:16]
+
+
 def read_scan(name, repo, scan):
-    """Per first-party file rows ``{path: [language, loc, functions, classes, hash]}``, the raw tuples (for diagnose),
-    and the exclusion table, read from one scan DB."""
+    """Per first-party file rows ``{path: [language, loc, functions, classes, func hash, calls hash]}``, the raw
+    tuples with their callees (for diagnose), and the exclusion table, read from one scan DB."""
     vendored = doom_scorer._engine_vendor_test(repo)
     con = sqlite3.connect(f"file:{scan / (name + '_galaxy_master.db')}?mode=ro", uri=True)
     try:
@@ -100,11 +107,12 @@ def read_scan(name, repo, scan):
             fid: (p, lang, loc)
             for fid, p, lang, loc in con.execute("select id, file_path, language, total_loc from file_data")
         }
-        tuples = defaultdict(list)
-        for fid, fname, start, loc, cx in con.execute(
-            "select file_id, func_name, start_line, loc, complexity from function_data"
+        tuples, calls = defaultdict(list), defaultdict(list)
+        for fid, fname, start, loc, cx, out in con.execute(
+            "select file_id, func_name, start_line, loc, complexity, calls_out_to from function_data"
         ):
             tuples[fid].append((fname, start, loc, cx))
+            calls[fid].append((fname, start, out))
         classes = dict(con.execute("select file_id, count(*) from class_data group by file_id"))
         excluded = {
             p: reason for p, reason in con.execute("select file_path, exclusion_reason from excluded_artifacts")
@@ -115,8 +123,9 @@ def read_scan(name, repo, scan):
     for fid, (path, lang, loc) in files.items():
         if vendored(path):
             continue
-        rows[path] = [lang, loc, len(tuples[fid]), classes.get(fid, 0), func_hash(tuples[fid])]
-        raw[path] = sorted(tuples[fid], key=lambda t: (t[1], t[0]))
+        rows[path] = [lang, loc, len(tuples[fid]), classes.get(fid, 0), func_hash(tuples[fid]), calls_hash(calls[fid])]
+        pairs = zip(tuples[fid], calls[fid], strict=True)
+        raw[path] = sorted(((*t, c[2]) for t, c in pairs), key=lambda t: (t[1], t[0]))
     return rows, raw, excluded
 
 
@@ -155,7 +164,7 @@ def scan_and_build(row, work, fetch=True):
     return golden, raw
 
 
-FILE_FIELDS = ("language", "loc", "functions", "classes", "func_hash")
+FILE_FIELDS = ("language", "loc", "functions", "classes", "func_hash", "calls_hash")
 
 
 def diff_golden(old, new):
@@ -181,7 +190,7 @@ def _diff_table(kind, old, new, fields):
         if fields is None:
             out.append(f"{kind} {p}: reason {old[p]!r} -> {new[p]!r}")
             continue
-        moved = ", ".join(f"{f} {a!r} -> {b!r}" for f, a, b in zip(fields, old[p], new[p], strict=True) if a != b)
+        moved = ", ".join(f"{f} {a!r} -> {b!r}" for f, a, b in zip_longest(fields, old[p], new[p]) if a != b)
         out.append(f"{kind} {p}: {moved}")
     return out
 
@@ -214,8 +223,8 @@ def diagnose(row, work, only_file=None):
         print(line)
     for path in sorted(p for p in drifted if not only_file or p == only_file):
         print(f"\n{path}: now {golden['files'][path]}  golden {old['files'].get(path) if old else None}")
-        for fname, start, loc, cx in raw[path]:
-            print(f"  {start:>6} loc={loc} cx={cx}  {fname}")
+        for fname, start, loc, cx, out in raw[path]:
+            print(f"  {start:>6} loc={loc} cx={cx}  {fname} -> {', '.join(sorted(json.loads(out) if out else []))}")
     return 0
 
 

@@ -108,9 +108,9 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `memory_scraping` | V0 | - | - | - | - | - | - | - | - | - | - | - |
 | `test_skip` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 
-## Predicted ratings (a triage order, not yet counted as evidence)
+## Predicted ratings (SOP-007: made to rank work)
 
-Made 2026-12-29 for cells with no blind score, and frozen: a rating is never re-fitted to match a result. Bad means the rules of the prediction date find under half of a cell's blind planted forms. Back-test: each language predicted without its own results: AUC 0.80 (family miss rate alone 0.77); worst-ranked quarter 81% bad, best-ranked quarter 12% bad. These ratings do not change a cell's level. List them with `keyword_depth.py ledger predictions`.
+Made 2026-12-29 for cells with no blind score, and frozen: a rating is never re-fitted to match a result. Bad means the rules of the prediction date find under half of a cell's blind planted forms. Back-test: each language predicted without its own results: AUC 0.80 (family miss rate alone 0.77); worst-ranked quarter 81% bad, best-ranked quarter 12% bad. These ratings do not change a cell's level. Caveats: `docs/agents/predicted-rating-protocol.md`. List them with `keyword_depth.py ledger predictions`.
 
 | rating | cells | scored since | of those, bad |
 |---|---:|---:|---:|

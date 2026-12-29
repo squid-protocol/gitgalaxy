@@ -37,7 +37,7 @@
    "total": 58,
    "old_found": 46,
    "old_total": 58,
-   "pr": "#12189",
+   "pr": "#12440",
    "rules_sha": "297adc361e",
    "set_sha256": "5e0f335c991de3ae0653a08cb23cbe244a26c4ac860d1419637a72639e4249f4",
    "note": "python, javascript, java, go, rust, csharp. One look after the freeze; 24 of 24 lookalikes left alone (origin/main 20 of 24). First set before the rules: 43 of 58, 21 of 24."

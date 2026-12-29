@@ -233,7 +233,8 @@ DEFINITION: dict[str, Any] = {
         # is no hiding marker to count. Stated absence, read through `hidden_by_default`.
         "encapsulation": None,
         # The functions `-export([f/1, g/2])` names (`-export_type` names types). `export_all` makes every one public.
-        "_visibility_export_list": re.compile(r"^-export[ \t]*\(\s{0,80}\[([^\]]{0,20000})\]", re.M),
+        # The list never runs into the next `-` line, which keeps a file of unclosed lists linear.
+        "_visibility_export_list": re.compile(r"^-export[ \t]*\(\s{0,80}\[((?:[^\]\n]|\n(?!-)){0,20000})\]", re.M),
         "_visibility_export_all": re.compile(r"^-compile[ \t]*\([^)\n]{0,300}\bexport_all\b", re.M),
         "listeners": re.compile(r"\b(?:gen_tcp:(?:listen|accept)|ranch:start_\w+|cowboy:start_\w+|gen_udp:open)\("),
         "test_skip": re.compile(r"\{skip,|\bct:(?:skip|comment)\(|_skip_|^-ifdef\(TEST", re.M),

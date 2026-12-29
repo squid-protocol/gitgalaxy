@@ -4454,7 +4454,7 @@
     },
     "erlang/cowboy_http_server": {
       "Average Risk Exposures": {
-        "API Exposure": "1.77%",
+        "API Exposure": "2.54%",
         "Cognitive Load Exposure": "14.52%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "17.0%",
@@ -4470,10 +4470,11 @@
       },
       "Directory Group Magnitude": 3081.62,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Annotation/Test-Heavy Files": "6.2%",
         "Const/Guard-Heavy Files": "6.2%",
         "Const/Pointer-Heavy Modules": "12.5%",
         "Mixed Snippets": "12.5%",
-        "Spiky Guard/Const-Heavy Files": "68.8%"
+        "Spiky Guard/Const-Heavy Files": "62.5%"
       },
       "File Count": 16,
       "Files": [

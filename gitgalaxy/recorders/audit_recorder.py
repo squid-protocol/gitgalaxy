@@ -735,16 +735,35 @@ class AuditRecorder:
                 "Caveats": _yt.get("caveats", []),
             }
 
-        # #11523: Call-graph deadline propagation (carried/dropped/absent/re-created + frontier depth).
+        # #11523: Call-graph deadline propagation (carried/partial/dropped/absent/re-created + frontier depth).
         _dp = summary.pop("deadline_propagation", None)
         if isinstance(_dp, dict):
             summary["Deadline Propagation"] = {
                 "Counts": _dp.get("counts", {}),
                 "By Language": _dp.get("by_language", {}),
+                "Unsupported Languages": _dp.get("unsupported_languages", {}),
                 "Frontier Depth Histogram": _dp.get("frontier_depth_histogram", {}),
                 "Entry Points": _dp.get("entry_points", []),
                 "Matching Rules": _dp.get("matching_rules", {}),
                 "Caveats": _dp.get("caveats", []),
+            }
+
+        # #11524: Time-blindness grade (exposure to waiting with no bound, deadline, or cancellation).
+        _tb = summary.pop("time_blindness", None)
+        if isinstance(_tb, dict):
+            summary["Time-Blindness Grade"] = {
+                "Grade": _tb.get("grade", "unexposed"),
+                "Exposed Files": _tb.get("exposed_files_count", 0),
+                "Production Files Evaluated": _tb.get("production_files_evaluated", 0),
+                "Bounded File Ratio": _tb.get("bounded_file_ratio", 1.0),
+                "File Grade Counts": _tb.get("file_grade_counts", {}),
+                "All Code File Grade Counts": _tb.get("all_code_file_grade_counts", {}),
+                "Recognized Runtimes": _tb.get("recognized_runtimes", []),
+                "Exposure File Counts": _tb.get("exposure_file_counts", {}),
+                "Control Totals": _tb.get("control_totals", {}),
+                "Unbounded Files": _tb.get("unbounded_files", []),
+                "Unbounded Entry Points": _tb.get("unbounded_entry_points", []),
+                "Caveats": _tb.get("caveats", []),
             }
 
         # #11520: Guest / Host / Mixed dispatch-role classification with auditable evidence sites.

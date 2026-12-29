@@ -4,19 +4,19 @@
     "Function Archetype Distribution"
   ],
   "value": {
-    "Annotated / Decorated Methods": "3.3% (2067)",
+    "Annotated / Decorated Methods": "3.4% (2074)",
     "Branch-Dense Kernels": "5.1% (3168)",
     "C Struct Operations": "0.2% (94)",
-    "Callbacks & Closures": "3.7% (2297)",
-    "Compute Cores": "9.5% (5891)",
-    "Defensive Guards": "10.7% (6612)",
+    "Callbacks & Closures": "3.7% (2307)",
+    "Compute Cores": "9.5% (5892)",
+    "Defensive Guards": "10.7% (6632)",
     "Encapsulated Accessors": "4.0% (2459)",
-    "Generic / Templated Code": "6.1% (3739)",
-    "Interface Declarations": "15.1% (9334)",
-    "Many-Argument Workhorses": "10.6% (6517)",
-    "Parameter Forwarders": "11.8% (7262)",
-    "State Mutators": "13.9% (8604)",
-    "Test Methods": "1.7% (1067)",
-    "Type Conversions": "4.3% (2656)"
+    "Generic / Templated Code": "6.1% (3750)",
+    "Interface Declarations": "15.1% (9333)",
+    "Many-Argument Workhorses": "10.6% (6521)",
+    "Parameter Forwarders": "11.8% (7263)",
+    "State Mutators": "13.9% (8605)",
+    "Test Methods": "1.6% (1015)",
+    "Type Conversions": "4.3% (2654)"
   }
 }

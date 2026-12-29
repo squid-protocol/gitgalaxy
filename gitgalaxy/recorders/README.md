@@ -125,6 +125,10 @@ One row per extracted dispatch-role evidence site on a code file (`role`: `host`
 
 Repo-level temporal profile synthesized by `core/clock_card.py` and persisted onto `repo_data`: `clock_card_rung` (`time-blind` | `time-aware` | `time-arbitrating`), `clock_card_stance` (`owns_executive` | `mixed_executive_and_delegated` | `mixed_executive` | `delegates_to_runtime` | `neither`), `clock_card_dominant_shape` (`linear` | `reactive` | `queued` | `clockwork` | `preemptive` | `none`), and `clock_card_summary` (full JSON payload including normalized `shape_mixture`, `budget`, and unscored `preference_ordering`). Also rendered in Section 4.7 of the architecture brief (`llm_recorder.py`) and emitted under `2. Global Ecosystem Summary -> Clock Card` in the Audit JSON (`audit_recorder.py`).
 
+### Time-blindness grade columns (`#11524`)
+
+Per-file grades (`unexposed` / `blind` / `blind (runtime defaults unread)` / `edge-aware` / `partial` / `bounded`) are persisted on `file_data.time_blindness_grade`; repo-level grade and auditable JSON summary (naming unbounded files, unbounded entry points, recognized default-deadline runtimes, and caveats) are persisted on `repo_data.time_blindness_grade` and `repo_data.time_blindness_summary`.
+
 ### `job_submit_data` — internal-reader job submission (#3448)
 
 One row per COBOL literal `//NAME JOB` / `//STEP EXEC` card or JCL DD routed to `SYSOUT=(x,INTRDR)`: `kind` (`JOB` / `EXEC` / `INTRDR`), `step_name`, `submit_name` (the `name` payload key), `target_kind` (`PROC` / `PGM` / `DSN`), `target` and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.

@@ -12752,6 +12752,13 @@
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": [
         {
+          "Construct": "monotonic",
+          "Kind": "timeout",
+          "Line": 460,
+          "Literal": "start + timeout",
+          "Symbolic": true
+        },
+        {
           "Construct": "time.sleep",
           "Kind": "timeout",
           "Line": 466,

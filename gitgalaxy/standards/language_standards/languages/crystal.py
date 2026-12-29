@@ -186,14 +186,21 @@ DEFINITION: dict[str, Any] = {
         # api: a column-0 `fun` (a C-callable export) and the web frameworks' route macros.
         "api": re.compile(r"^fun[ \t]+[a-z_]|^[ \t]*(?:get|post|put|patch|delete)[ \t]+[\"']", re.M),
         "state_mutation": re.compile(
-            r"(?:^|;)[ \t]*[a-z_]["
+            # #11125: an assignment starts a statement, a condition (`if x = v`, `&& (x = v)`) or a
+            # brace block; its target is a name, a list of names, or a member / item (a constant's too).
+            r"(?:(?:^|;|\b(?:if|elsif|unless|while|until|case)\b)(?:[ \t]*\()?|(?:&&|\|\||\?)[ \t]*\(|\{[ \t]*\|[^|\n]{0,60}\|)"
+            r"[ \t]*(?:@{0,2}[a-z_]["
             + ID_CONTINUE
-            + r"]*(?:\.["
+            + r"]*|[A-Z]["
+            + ID_CONTINUE
+            + r"]*(?=[.\[]))(?:\.@{0,2}["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*[ \t]+(?:[-+*/|&^]|\|\||&&|<<|>>)?=(?![=~>])"
-            r"|@@?[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t]*(?:\+|-|\*|/|\|\||&&)?=(?![=~>])"
+            + r"]*|\[[^\]\n]{0,80}\]|[ \t]*,[ \t]*[a-z_]["
+            + ID_CONTINUE
+            + r"]*)*[ \t]+(?:&[-+*]|[-+*/|&^]|\|\||&&|<<|>>)?=(?![=~>])"
+            r"|@@?[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t]*(?:&[-+*]|\+|-|\*|/|\|\||&&)?=(?![=~>])"
             r"|\.(?:push|pop|shift|unshift|delete|delete_at|delete_if|clear|concat|insert|replace|add|<<)\b(?![?!])"
             r"|[ \t]<<[ \t]"
             r"|\b(?:map!|select!|reject!|sort!|sort_by!|uniq!|compact!|flatten!|reverse!|shuffle!|rotate!|reject!)",

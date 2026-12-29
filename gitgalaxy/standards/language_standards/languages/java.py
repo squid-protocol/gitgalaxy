@@ -22,6 +22,14 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# scientific (#12195): Apache Commons Math (linear algebra, decompositions, statistics) and ND4J (n-dimensional arrays), the two
+# dominant JVM numeric libraries (owner ruling 2026-12-28: up to two per job). Shared with kotlin.
+_JVM_SCIENTIFIC_LIBS = (
+    r"\b(?:MatrixUtils|RealMatrix|RealVector|Array2DRowRealMatrix|BlockRealMatrix|ArrayRealVector|OpenMapRealMatrix"
+    r"|(?:LU|QR|Cholesky|Eigen|SingularValue)Decomposition|DescriptiveStatistics|SummaryStatistics|SimpleRegression"
+    r"|OLSMultipleLinearRegression|PearsonsCorrelation|NormalDistribution|Nd4j|INDArray)\b|\borg\.apache\.commons\.math3?\."
+)
+
 
 def _not_after_keywords(*keywords: str) -> str:
     """#9424: negative lookbehinds so a `(` right after a control keyword (0-2 blanks) opens a condition, never a cast."""
@@ -109,7 +117,14 @@ _JVM_SYNC_CALLS = (
 _JVM_RISK_CALLS = (
     r"\b(?:Runtime\.getRuntime\(\)\.(?:exec|halt|exit|load|loadLibrary)|System\.(?:exit|load|loadLibrary)|URLClassLoader\.newInstance|DefaultExecutor\(\)\.execute)[ \t]*\("
     r"|\bThread\.stop\b|\.[ \t]*(?:destroyForcibly|redefineClasses|retransformClasses|flushAll|flushDB|flushDb)[ \t]*\("
-    r"|\.[ \t]*(?:downcallHandle|parseExpression)[ \t]*\(|\bSymbolLookup\.libraryLookup[ \t]*\("
+    r"|\.[ \t]*(?:downcallHandle|parseExpression|defineClass|defineHiddenClass|dropDatabase)[ \t]*\(|\bSymbolLookup\.libraryLookup[ \t]*\("
+    # #12189: a forced thread stop (by the receiver's declared type or name), a world-writable mode, a runtime held in a variable
+    r"|\bThread[ \t]+(?P<thread>\w{1,40})\b[^{}]{0,200}?(?<![\w.])(?P=thread)\.[ \t]*(?:stop|suspend)[ \t]*\([ \t]*\)"
+    r"|(?<![\w.])(?:\w{1,30}Thread|thread)\.[ \t]*(?:stop|suspend)[ \t]*\([ \t]*\)|\bThread\.currentThread\(\)\.[ \t]*(?:stop|suspend)[ \t]*\("
+    r"|\bPosixFilePermissions\.fromString[ \t]*\([ \t]*\"[r-][w-][xsS-][r-][w-][xsS-][r-]w[xtT-]\"|\.[ \t]*add[ \t]*\([ \t]*PosixFilePermission\.OTHERS_WRITE\b"
+    r"|\.[ \t]*setWritable[ \t]*\([ \t]*true[ \t]*,[ \t]*false[ \t]*\)|(?<![\w.])[rR]untime\.[ \t]*(?:exec|halt|exit|load|loadLibrary)[ \t]*\("
+    r"|\bgetSystemJavaCompiler[ \t]*\(|\bnew[ \t]+GroovyShell\b|\bSystem\.setSecurityManager[ \t]*\([ \t]*null\b"
+    r"|\bdeleteDirectory[ \t]*\([ \t]*new[ \t]+File[ \t]*\([ \t]*\"/\""
     r"|(?:[eE]ngine|[cC]ompiledScript|[sS]hell)\w{0,20}(?:\([^()\n]{0,60}\))?\.[ \t]*eval(?:uate)?[ \t]*\(|(?<![\w.])(?:[pP]roc|[pP]rocess|\w{1,30}Process)\.[ \t]*destroy[ \t]*\("
 )
 
@@ -716,8 +731,13 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:stream|parallelStream|map|filter|reduce|collect|flatMap|forEach|anyMatch|noneMatch|gather)\("
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): `Math` / `StrictMath` members but the utilities (abs, round, rint, min, max,
+        # floor, ceil: sites in no language), the library number, random and Vector API types, and two dominant libraries:
+        # Apache Commons Math (linear algebra, statistics) and ND4J (arrays). `_JVM_SCIENTIFIC_LIBS` is kotlin's too.
         "scientific": re.compile(
-            r"\b(Math\.|BigDecimal|BigInteger|Random|SecureRandom|StrictMath|VectorSpecies|FloatVector|IntVector)\b"
+            r"(?:\bjava\.lang\.|(?<![\w.$]))(?:Math|StrictMath|FastMath)\.(?!(?:abs|absExact|round|rint|min|max|floor|ceil)\b)[A-Za-z_]"
+            r"|\b(?:BigDecimal|BigInteger|Random|SecureRandom|ThreadLocalRandom|SplittableRandom|VectorSpecies"
+            r"|(?:Float|Double|Int|Long|Short|Byte)Vector)\b|" + _JVM_SCIENTIFIC_LIBS
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic proxies. A bare `ClassLoader` type name is not a call (#8862).
@@ -799,6 +819,19 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew[ \t]+(?:[a-z]\w*\.)*(?:\w*EventBus|\w*MessageBus|KafkaProducer|KafkaTemplate|RabbitTemplate|JmsTemplate|AmqpTemplate|ActiveMQConnectionFactory"
             r"|MqttClient|MqttAsyncClient)\b"
             r"|@EventListener|@KafkaListener|@RabbitListener|@JmsListener"
+            # #12196: the other publish verbs (RabbitMQ, Redis / NATS `publish`, Reactor sinks, Android, Observable), a subject or sink fed by name.
+            r"|\.[ \t]*(?:publish|basicPublish|sendBroadcast|sendOrderedBroadcast|postValue|notifyObservers|tryEmit\w{0,20}|emitNext|emitComplete|emitError)[ \t]*\("
+            r"|\b(?:\w{0,40}(?:Subject|Processor|Emitter)|subject|processor|emitter)\.[ \t]*(?:onNext|emit|next)[ \t]*\("
+            r"|\b(?:\w{0,40}Publisher|publisher)\.[ \t]*(?:submit|offer)[ \t]*\("
+            r"|\bEventBus\.getDefault\(\)\.post(?:Sticky)?[ \t]*\("
+            # in-process bus / pub-sub channel construction
+            r"|\bnew[ \t]+(?:[a-z]\w*\.)*(?:SubmissionPublisher|PropertyChangeSupport|VetoableChangeSupport|KafkaConsumer)\b"
+            r"|\bSinks\.(?:many|one|empty)[ \t]*\(|\b(?:Publish|Behavior|Replay|Async)(?:Subject|Processor)\.create\w{0,20}[ \t]*\("
+            # broker clients
+            r"|\bNats\.connect[ \t]*\(|\bPulsarClient\.builder[ \t]*\(|\bnew[ \t]+ConnectionFactory[ \t]*\("
+            # readiness wait / registration (ruling 2026-12-26): a java.nio selector
+            r"|\b(?:[a-z]\w{0,40}Selector|selector)\.[ \t]*select(?:Now)?[ \t]*\((?![ \t]*\")"
+            r"|\.[ \t]*register[ \t]*\([^;{}()]{0,80}?(?:\bSelectionKey\.OP_|\b\w{0,40}[sS]elector[ \t]*,)"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         # BUG FIX: 10 of the 12 alternatives are `@`-prefixed Spring/
@@ -923,11 +956,19 @@ DEFINITION: dict[str, Any] = {
             # #9785 (owner ruling): the opener of a guaranteed-teardown region -- the `try (` of a try-with-resources and `finally`.
             # #9788: removal of external state (`Files.delete`, `Files.deleteIfExists`, `file.delete()`, `deleteOnExit`).
             # #12170: taking an entry out of a live collection (`m.remove(k)`, `l.clear()`) is state_mutation's (contract C5b, owner 2026-12-02).
-            r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("
+            r"\b(?<!void )(close|dispose|shutdown|free|(?<![sS]emaphore\.)(?<![sS]em\.)(?<![lL]ock\.)release|cleaner\.register)\b\s*\("
             r"|\btry[ \t\n]*\(|\bfinally\b"
             r"|\.[ \t]*(?:shutdownNow|shutdownInput|shutdownOutput|disconnect)[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\.[ \t]*deleteOnExit[ \t]*\("
             r"|[cC]leanable\w{0,40}\.clean[ \t]*\(|(?:[iI]n|[dD]e)flater\w{0,40}\.end[ \t]*\(|\bFileUtils\.(?:deleteDirectory|deleteQuietly|forceDelete)[ \t]*\("
+            # #12188: the collector, the Commons / Netty / Guava release helpers, C6 session invalidation and observer
+            # removal; `destroy` / `recycle` only on a receiver that holds a resource (`process.destroy()` only kills)
+            r"|\bSystem\.gc[ \t]*\(|\bPathUtils\.delete\w{0,30}[ \t]*\("
+            r"|\b(?<!void )(?:closeQuietly|releaseConnection|freeMemory|closeEntry|safeRelease|cleanDirectory|deleteRecursively)[ \t]*\("
+            r"|[sS]ession\w{0,40}(?:\(\))?\.[ \t]*invalidate[ \t]*\(|[pP]ref\w{0,40}\.[ \t]*removeNode[ \t]*\("
+            r"|\.[ \t]*(?:remove\w{0,40}Listener|removeObserver|deleteObservers?)[ \t]*\("
+            r"|(?:[cC]ontext|\bctx|[sS]ource|[cC]ipher|[kK]ey|[pP]ool|[fF]actory|[aA]pplet)\w{0,40}\.[ \t]*destroy[ \t]*\("
+            r"|[bB]itmap\w{0,40}\.[ \t]*recycle[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a java keyword (matched prose/identifiers).

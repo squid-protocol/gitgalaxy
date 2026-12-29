@@ -520,32 +520,33 @@
       "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "27 instances"
     },
     "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/client.cr": "29 instances",
-      "crystal/crystal_stdlib_http/client_response.cr": "22 instances",
-      "crystal/crystal_stdlib_http/common.cr": "61 instances",
-      "crystal/crystal_stdlib_http/content.cr": "50 instances",
-      "crystal/crystal_stdlib_http/cookie.cr": "25 instances",
-      "crystal/crystal_stdlib_http/cookies.cr": "7 instances",
-      "crystal/crystal_stdlib_http/formdata.cr": "15 instances",
-      "crystal/crystal_stdlib_http/formdata_builder.cr": "22 instances",
-      "crystal/crystal_stdlib_http/formdata_part.cr": "1 instances",
-      "crystal/crystal_stdlib_http/headers.cr": "35 instances",
-      "crystal/crystal_stdlib_http/request.cr": "51 instances",
-      "crystal/crystal_stdlib_http/server.cr": "10 instances",
-      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": "5 instances"
+      "crystal/crystal_stdlib_http/client.cr": "30 instances",
+      "crystal/crystal_stdlib_http/client_response.cr": "25 instances",
+      "crystal/crystal_stdlib_http/common.cr": "69 instances",
+      "crystal/crystal_stdlib_http/content.cr": "61 instances",
+      "crystal/crystal_stdlib_http/cookie.cr": "27 instances",
+      "crystal/crystal_stdlib_http/cookies.cr": "9 instances",
+      "crystal/crystal_stdlib_http/formdata.cr": "16 instances",
+      "crystal/crystal_stdlib_http/formdata_builder.cr": "27 instances",
+      "crystal/crystal_stdlib_http/formdata_part.cr": "2 instances",
+      "crystal/crystal_stdlib_http/headers.cr": "42 instances",
+      "crystal/crystal_stdlib_http/request.cr": "56 instances",
+      "crystal/crystal_stdlib_http/server.cr": "11 instances",
+      "crystal/crystal_stdlib_http/server_handler.cr": "1 instances",
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": "7 instances"
     },
     "crystal/kemal_framework": {
-      "crystal/kemal_framework/kemal.cr": "7 instances",
-      "crystal/kemal_framework/kemal_cli.cr": "8 instances",
+      "crystal/kemal_framework/kemal.cr": "10 instances",
+      "crystal/kemal_framework/kemal_cli.cr": "9 instances",
       "crystal/kemal_framework/kemal_config.cr": "17 instances",
       "crystal/kemal_framework/kemal_dsl.cr": "1 instances",
-      "crystal/kemal_framework/kemal_event_stream.cr": "3 instances",
+      "crystal/kemal_framework/kemal_event_stream.cr": "6 instances",
       "crystal/kemal_framework/kemal_exception_handler.cr": "10 instances",
-      "crystal/kemal_framework/kemal_ext_context.cr": "9 instances",
-      "crystal/kemal_framework/kemal_ext_response.cr": "1 instances",
+      "crystal/kemal_framework/kemal_ext_context.cr": "11 instances",
+      "crystal/kemal_framework/kemal_ext_response.cr": "2 instances",
       "crystal/kemal_framework/kemal_file_upload.cr": "1 instances",
-      "crystal/kemal_framework/kemal_filter_handler.cr": "19 instances",
-      "crystal/kemal_framework/kemal_handler.cr": "5 instances"
+      "crystal/kemal_framework/kemal_filter_handler.cr": "27 instances",
+      "crystal/kemal_framework/kemal_handler.cr": "6 instances"
     },
     "csharp/powershell_commands_utility": {
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": "22 instances",
@@ -713,7 +714,9 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/FormatExpressions.fs": "7 instances",
       "fsharp/giraffe_web/Negotiation.fs": "3 instances",
-      "fsharp/giraffe_web/ResponseCaching.fs": "4 instances"
+      "fsharp/giraffe_web/Preconditional.fs": "2 instances",
+      "fsharp/giraffe_web/ResponseCaching.fs": "7 instances",
+      "fsharp/giraffe_web/Routing.fs": "2 instances"
     },
     "go/core": {
       "go/core/main.go": "30 instances",
@@ -2011,46 +2014,49 @@
       "yaml/vscode_workflows/pr-win32-test.yml": "2 instances"
     },
     "zig/bun": {
-      "zig/bun/MimallocArena.zig": "2 instances",
-      "zig/bun/Parser.zig": "70 instances",
-      "zig/bun/comptime_string_map.zig": "7 instances",
-      "zig/bun/napi.zig": "34 instances"
+      "zig/bun/MimallocArena.zig": "3 instances",
+      "zig/bun/Parser.zig": "72 instances",
+      "zig/bun/comptime_string_map.zig": "18 instances",
+      "zig/bun/napi.zig": "35 instances"
     },
     "zig/mach": {
       "zig/mach/Core.zig": "8 instances",
       "zig/mach/StringTable.zig": "1 instances",
       "zig/mach/collision.zig": "49 instances",
-      "zig/mach/graph.zig": "15 instances",
-      "zig/mach/module.zig": "15 instances",
+      "zig/mach/graph.zig": "20 instances",
+      "zig/mach/module.zig": "20 instances",
+      "zig/mach/testing.zig": "2 instances",
       "zig/mach/win32.zig": "1 instances"
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": "14 instances",
-      "zig/tigerbeetle/build.zig": "12 instances",
+      "zig/tigerbeetle/build.zig": "17 instances",
       "zig/tigerbeetle/build_multiversion.zig": "2 instances",
-      "zig/tigerbeetle/cluster.zig": "18 instances",
-      "zig/tigerbeetle/copyhound.zig": "7 instances",
+      "zig/tigerbeetle/cluster.zig": "26 instances",
+      "zig/tigerbeetle/config.zig": "1 instances",
+      "zig/tigerbeetle/constants.zig": "2 instances",
+      "zig/tigerbeetle/copyhound.zig": "11 instances",
       "zig/tigerbeetle/counting_allocator.zig": "4 instances",
       "zig/tigerbeetle/download.sh": "12 instances",
       "zig/tigerbeetle/download.win.ps1": "5 instances",
-      "zig/tigerbeetle/state_machine.zig": "47 instances"
+      "zig/tigerbeetle/state_machine.zig": "51 instances"
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": "126 instances",
-      "zig/zig/InternPool.zig": "178 instances",
-      "zig/zig/Sema.zig": "630 instances",
-      "zig/zig/Type.zig": "31 instances",
-      "zig/zig/Zcu.zig": "54 instances",
-      "zig/zig/main.zig": "561 instances"
+      "zig/zig/Compilation.zig": "138 instances",
+      "zig/zig/InternPool.zig": "231 instances",
+      "zig/zig/Sema.zig": "733 instances",
+      "zig/zig/Type.zig": "35 instances",
+      "zig/zig/Zcu.zig": "67 instances",
+      "zig/zig/main.zig": "595 instances"
     },
     "zig/zls": {
-      "zig/zls/DocumentScope.zig": "8 instances",
-      "zig/zls/DocumentStore.zig": "24 instances",
-      "zig/zls/Server.zig": "39 instances",
-      "zig/zls/analysis.zig": "150 instances",
-      "zig/zls/ast.zig": "83 instances",
-      "zig/zls/config_gen.zig": "50 instances",
-      "zig/zls/print_ast.zig": "11 instances"
+      "zig/zls/DocumentScope.zig": "10 instances",
+      "zig/zls/DocumentStore.zig": "31 instances",
+      "zig/zls/Server.zig": "41 instances",
+      "zig/zls/analysis.zig": "181 instances",
+      "zig/zls/ast.zig": "99 instances",
+      "zig/zls/config_gen.zig": "55 instances",
+      "zig/zls/print_ast.zig": "12 instances"
     }
   },
   "path": [

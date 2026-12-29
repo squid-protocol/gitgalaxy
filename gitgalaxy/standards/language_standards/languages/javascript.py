@@ -24,6 +24,7 @@ from .._shared_patterns import (
     JS_LLM_API,
     JS_LLM_ORCHESTRATOR,
     JS_LLM_VECTOR_STORE,
+    JS_MATH_CALL,
     SIZED_ARG,
     commented_keyword_statement,
 )
@@ -103,6 +104,22 @@ _JS_CONVERSION_CALL = (
     r"(?:(?<![\w$.])|(?<=\.\.\.))(?<!\bfunction )(?!(?<=\bnew )Symbol\b)(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))"
     r"[ \t]*\((?![ \t]*[\w$]+\??[ \t]*:)(?![^()\n]{0,80}\)[ \t]*\{)"
 )
+# #12198 (owner ruling 2026-12-28): a runner control on the jest / vitest object (`jest.setTimeout`, `jest.useFakeTimers` and
+# the rest of the timer and config calls) is not a test site; the object's other members (`jest.fn`, `vi.mock`) are.
+# Shared with TypeScript.
+_JS_RUNNER_CONTROL = (
+    r"(?:setTimeout|useFakeTimers|useRealTimers|isFakeTimers|advanceTimers\w{0,30}|runAllTimers\w{0,10}|runOnlyPendingTimers\w{0,10}"
+    r"|runAllTicks|runAllImmediates|runToLastTimer|clearAllTimers|getTimerCount|setSystemTime|getRealSystemTime|getMockedSystemTime"
+    r"|now|retryTimes|setConfig|resetConfig|getConfig)\b"
+)
+_JS_CHAIN_REST = r"(?:\.[\w$]{1,40}[ \t]*\([^;{}\n]{0,300})?"
+# #12198: programming or resetting a test double (`.mockReturnValue(`, node:test's `mock.fn(`), and node:test named in its
+# require or import (`node:assert` is also a production guard's module, so it is not framework evidence by itself)
+_JS_TEST_DOUBLES = (
+    r"\.mock(?:ReturnValue|ResolvedValue|RejectedValue|Implementation)(?:Once)?[ \t]*\("
+    r"|\.mock(?:Clear|Reset|Restore)[ \t]*\([ \t]*\)|\bmock\.(?:fn|method|getter|setter|module)[ \t]*\("
+    r"|\b(?:require[ \t]*\([ \t]*|from[ \t]*|import[ \t]*(?:\([ \t]*)?)[\"']node:test[\"']"
+)
 # A name behind a member modifier is a declaration whatever its parameters look like.
 _JS_NOT_MEMBER = "".join(rf"(?<!\b{m} )" for m in ("static", "async"))
 # #9838: a regex literal's closing `/` plus up to three flags: a `.replace(` / `.split(` / `.match(` after it is not a
@@ -176,6 +193,13 @@ _JS_RISK = (
     r"|\bvm\.(?:runIn\w{1,20}|compileFunction)[ \t]*\(|\bnew[ \t]+vm\.(?:Script|SourceTextModule)\b"
     r"|\bWebAssembly\.(?:instantiate|compile)(?:Streaming)?[ \t]*\(|\bnew[ \t]+WebAssembly\.(?:Module|Instance)\b"
     r"|\.(?:flushall|flushAll|flushdb|flushDb|flushDB|dropDatabase)[ \t]*\("
+    # #12189: privilege change, a world-writable mode, the root directory, text run by a timer or `Function`, other runtimes
+    r"|\bprocess\.(?:set(?:e)?[ug]id|setgroups|initgroups)[ \t]*\(|\bprocess\.umask[ \t]*\([ \t]*0[ \t]*\)"
+    r"|(?<![\w$])[fl]?chmod(?:Sync)?[ \t]*\([^()\n]{0,120}?\b0o?[0-7]{0,3}[2367]\b"
+    r"|\b(?:rm|rmSync|rmdir|rmdirSync|rimraf|rimrafSync|emptyDir|emptyDirSync)[ \t]*\([ \t]*[\"'`]/[\"'`]"
+    r"|(?<![\w$.])(?:Function|set(?:Timeout|Interval))[ \t]*\([ \t]*[\"'`]"
+    r"|(?:[cC]hild|[pP]roc(?:ess)?)\d{0,3}\.kill[ \t]*\("
+    r"|\b(?:Deno\.(?:exit|kill|run|dlopen)|Bun\.spawn(?:Sync)?)[ \t]*\(|\bnew[ \t]+Deno\.Command\b"
 )
 
 # #12170: shared with typescript.
@@ -622,7 +646,20 @@ DEFINITION: dict[str, Any] = {
             # #11125: QUnit is a framework name too, and `QUnit.assert.x(` is that one site, not a second `assert.`. A method
             # header spelled like a call (`static test(a) {}`, `async it(cb) {`) declares, and `this.expect(` is a parser's
             # own method. The hooks stay bare: `beforeEach() {` in a module's hooks object is a fixture declaration.
-            r"\b(?:jest|mocha|vitest|QUnit|beforeEach|afterEach|beforeAll|afterAll)\b|\bcy\."
+            # #12198: `jest` / `vi` named, but not for a runner control (`jest.setTimeout(`, owner ruling 2026-12-28); a member
+            # call takes the rest of its statement, so `jest.fn().mockReturnValue(1)` is one site (C2)
+            r"\b(?:jest\b(?!\."
+            + _JS_RUNNER_CONTROL
+            + r")"
+            + _JS_CHAIN_REST
+            + r"|(?:mocha|vitest|QUnit|beforeEach|afterEach|beforeAll|afterAll)\b)|\bcy\."
+            r"|(?<![.\w$])vi(?=\.[\w$])(?!\."
+            + _JS_RUNNER_CONTROL
+            + r")"
+            + _JS_CHAIN_REST
+            + r"|"
+            + _JS_TEST_DOUBLES
+            + r""
             r"|(?<![.\w$])"
             + _JS_NOT_MEMBER
             + r"(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
@@ -664,8 +701,15 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
         # #9453: the library name needs a left boundary (`my_numpy`, `./my-numpy` are not the library) and the
         # match stays inside one statement (`const from = 1; const c = cv2;` is not an import).
+        # #12195 (owner rulings 2026-12-28): the `Math` object (not its utilities abs, round, min, max, floor, ceil, trunc),
+        # the floating typed arrays, WebGL / WebGPU, and two dominant libraries: three.js (3D, linear algebra) and d3 plus
+        # Chart.js (plotting), called or imported. Plotly is neither.
         "scientific": re.compile(
             r"\b(?:import|require|from)\b[^;\n]*?(?<![\w-])" + r"(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"
+            r"|" + JS_MATH_CALL + r"|(?<![\w.$])Float(?:16|32|64)Array\b"
+            r"|\bgetContext[ \t]*\([ \t]*[\"'`](?:webgl2?|experimental-webgl|webgpu)[\"'`]|\bnavigator\.gpu\b"
+            r"|(?<![\w.$])(?:THREE\.[A-Z]|d3\.[a-z])|\bnew[ \t]+Chart[ \t]*\("
+            r"|\b(?:from|import|require)[ \t]*(?:\([ \t]*)?['\"`](?:three|d3(?:-[\w-]{1,30})?|chart\.js)(?=['\"`/])"
         ),
         # hardware_bridge / cryptography (#4238): anchored on the package specifier, see
         # _shared_patterns.py. #2898 removed webgl (a renderer, not a peripheral).
@@ -769,6 +813,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:emit|dispatchEvent|dispatch|publish|postMessage)[ \t]*\("
             + _NOT_DECL_OPENED
             + r"|\bnew\s+(?:[\w$]+\.)*(?:EventEmitter|EventTarget|BroadcastChannel|MessageChannel)\b"
+            # #12196: broker clients, a diagnostics channel, AMQP topology wiring and a producer's send.
+            r"|\bnew\s+(?:[\w$]+\.)*(?:Kafka|PubSub|SQSClient|SNSClient|EventBridgeClient)[ \t]*\("
+            r"|\b(?:amqp|amqplib|mqtt|nats)\.connect[ \t]*\(|\b(?:diagnostics_channel|dc)\.channel[ \t]*\("
+            r"|\.(?:bindQueue|bindExchange|sendToQueue|emitAsync)[ \t]*\("
+            r"|\b\w{0,30}[pP]roducer\w{0,30}\.(?:send|sendBatch)[ \t]*\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -811,6 +860,8 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\bprocess\.(?:exit|abort)\b"
             + _NOT_DECL
+            # #12185: an assertion library's unconditional fail and Deno's process exit. A bare `fail(` stays uncounted.
+            + r"|(?<![.$])\b(?:(?:chai\.)?(?:assert(?:\.strict)?|expect)\.fail|Deno\.exit)[ \t]*\("
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9841: `delay` counts as a call (`await delay(100)`), not as a name. #9834: `sleep(ms) {` declares a method.

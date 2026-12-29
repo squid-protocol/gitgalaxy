@@ -134,19 +134,57 @@ def test_a_utility_data_dd_inside_a_procedure_is_a_row_of_that_procedure():
 @pytest.mark.parametrize(
     ("program", "dd", "statement"),
     [
-        ("SORT", "SORTIN", "//SORTIN DD *,SYMBOLS=JCLONLY\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,SYMBOLS=JCLONLY\n&B\n/*\n"),
         ("SORT", "SORTIN", "//SORTIN DD *,LRECL=100\nB\n/*\n"),
         ("SORT", "SORTIN", "//SORTIN DD *,DCB=LRECL=100\nB\n/*\n"),
         ("SORT", "SORTIN", "//SORTIN DD DATA,LRECL=100\n//B\n/*\n"),
-        ("SORT", "SORTIN", "//SORTIN DD *,DLM=ZZ,\n//             SYMBOLS=JCLONLY\n//B\nZZ\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,DLM=ZZ,\n//             SYMBOLS=JCLONLY\n//&&B\nZZ\n"),
         ("IEBGENER", "SYSUT1", "//SYSUT1 DD *,LRECL=100\nB\n/*\n"),
-        ("MYPGM", "INFILE", "//INFILE DD *,SYMBOLS=EXECSYS\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,LRECL=40\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,RECFM=VB\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,DCB=(LRECL=80,RECFM=V)\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,DCB=(BLKSIZE=80,DSORG=PS)\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,DCB=*.IN\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,DCB=(A.B,LRECL=80)\nB\n/*\n"),
+        ("SORT", "SORTIN", "//SORTIN DD *,BLKSIZE=80,CCSID=500\nB\n/*\n"),
+        ("MYPGM", "INFILE", "//INFILE DD *,SYMBOLS=EXECSYS\n&HLQ..B\n/*\n"),
         ("MYPGM", "INFILE", "//INFILE DD DSN=A.B,DISP=SHR\n// DD *,LRECL=100\nB\n/*\n"),
     ],
 )
-def test_a_data_dd_with_an_operand_besides_dlm_is_a_row_with_no_body(program, dd, statement):
+def test_a_data_dd_with_an_operand_that_may_change_its_cards_is_a_row_with_no_body(program, dd, statement):
     (row,) = [r for r in jcl_job_flow(f"//J JOB\n//S EXEC PGM={program}\n{statement}") if r["kind"] == "INSTREAM"]
     assert (row["dd_name"], row.get("instream")) == (dd, None)
+
+
+@pytest.mark.parametrize(
+    "operands",
+    [
+        "BLKSIZE=80",
+        "BUFNO=5",
+        "LRECL=80",
+        "RECFM=F",
+        "RECFM=FB",
+        "DCB=BLKSIZE=800",
+        "DCB=(LRECL=80,RECFM=FB,BLKSIZE=800,BUFNO=2)",
+        "SYMBOLS=JCLONLY",
+        "SYMBOLS=(JCLONLY,SYSLOG)",
+        "LRECL=80,\n//             RECFM=F",
+    ],
+)
+@pytest.mark.parametrize("kind", ["*", "DATA"])
+def test_an_operand_that_cannot_change_a_card_keeps_the_content(kind, operands):
+    jcl = f"//J JOB\n//S EXEC PGM=SORT\n//SORTIN DD {kind},{operands}\nB  C\nD\n/*\n"
+    (row,) = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
+    assert row["instream"] == "B  C\nD\n"
+
+
+def test_such_an_operand_keeps_a_delimited_member_and_a_call_override():
+    jcl = "//J JOB\n//S EXEC PGM=X\n//IN DD DSN=A.B,DISP=SHR\n// DD *,DLM=',)',BLKSIZE=80\n//B\n,)\n"
+    (row,) = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
+    assert (row["dd_name"], row["instream"]) == ("IN", "//B\n")
+    jcl = "//J JOB\n//S EXEC P\n//R.INFILE DD *,DCB=BLKSIZE=80\nB\n/*\n"
+    (row,) = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
+    assert row["instream"] == "B\n"
 
 
 def test_a_data_dd_with_such_an_operand_inside_a_procedure_is_a_row_too():

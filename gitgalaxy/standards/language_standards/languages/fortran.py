@@ -10,6 +10,7 @@
 
 from typing import Any
 
+from gitgalaxy.core.fortran_calls import fortran_call_pass
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import (
@@ -133,6 +134,7 @@ DEFINITION: dict[str, Any] = {
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_CALL_VERB,
+        "_calls_out_file_pass": fortran_call_pass,
         # #5638: intrinsics and statement words that read `NAME(` but are not a user routine, lowercase
         "_calls_out_ignore": frozenset(_CALLS_OUT_IGNORE_WORDS.split()),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

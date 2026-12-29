@@ -30,10 +30,16 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * The box's local `keyword-rosetta` checkout (the `pr_gates` default) can be months old and report false regressions:
   audit against a git worktree of its `origin/main` via `KEYWORD_ROSETTA_PATH` (#10068), not a `git archive` export:
   the fidelity-table freshness test fails on corpus sha "unknown" (#10999).
+  `/srv/storage_16tb/projects/keyword-rosetta-main-wt` on the owner's box is not that worktree: its gitdir is missing, and
+  a unicode-gauntlet test can fail in `pr_gates` against it. Make a fresh one (#12440).
 * `crucible_check.py` from a worktree needs `LANGUAGE_CRUCIBLE_PATH`, `CICS_CRUCIBLE_PATH` and `ESTATE_CRUCIBLE_PATH` set
   to the sibling checkouts (`/srv/storage_16tb/projects/gitgalaxy/<name>` on the owner's box; run `sync-pins.sh` first).
   A background shell loses them: pass them explicitly (#5426, #5435, #5471).
 * Before blessing a golden after a pack or callgraph-oracle change, diff the engine-only edge list between the old and new pack (#8938).
+* The golden scan reads all repos together: after a call-graph change, diff the combined scan for cross-repo edges, not
+  only each repo alone (#12404).
+* Never run `rebless_batch.py` or any bless under `heavy-run.sh` (`golden-lock.sh` alone): its `doom_rosetta_check.py`
+  step takes a heavy slot itself, and on a one-slot box waits on yours forever (#12399).
 * An aperture change can move a pinned corpus's ground truth with the pin unchanged: check the language baseline when an
   aperture PR merges (#5481, #5504).
 * A fast lane that skips the detector on an ambiguous-extension `.h` file gets the file banished by

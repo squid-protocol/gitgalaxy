@@ -24,9 +24,11 @@ from .._shared_patterns import (
     JS_LLM_API,
     JS_LLM_ORCHESTRATOR,
     JS_LLM_VECTOR_STORE,
+    JS_MATH_CALL,
     commented_keyword_statement,
 )
 from .javascript import (
+    _JS_CHAIN_REST,
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
     _JS_LISTENERS,
@@ -36,9 +38,11 @@ from .javascript import (
     _JS_REFLECTION,
     _JS_RELEASE_CALLS,
     _JS_RISK,
+    _JS_RUNNER_CONTROL,
     _JS_SERIALIZATION,
     _JS_SYNC_CALLS,
     _JS_TELEMETRY,
+    _JS_TEST_DOUBLES,
     _JS_TEST_SKIPS,
     _LVALUE,
     _NAME,
@@ -953,8 +957,14 @@ DEFINITION: dict[str, Any] = {
         # (`async expect(p: P): Promise<R> {`) are none of them. `vi.` is vitest's object.
         "test": re.compile(
             r"\b(?=[abcdeijptvx])(?:"  # every form opens a word with one of these: skip other positions cheaply
-            r"(?:jest|vitest)\b|(?<![.\w$])(?:cy|vi)\."
-            r"|(?<![.\w$])"
+            # #12198: a runner control (`jest.setTimeout(`, `vi.useFakeTimers(`) is not a site; a member call of `jest` / `vi` is one
+            # site with the rest of its statement (javascript's forms)
+            r"jest\b(?!\." + _JS_RUNNER_CONTROL + r")" + _JS_CHAIN_REST + r"|vitest\b|(?<![.\w$])cy\."
+            r"|(?<![.\w$])vi(?=\.[\w$])(?!\."
+            + _JS_RUNNER_CONTROL
+            + r")"
+            + _JS_CHAIN_REST
+            + r"|(?<![.\w$])"
             + _TS_NOT_MEMBER
             + r"(?:beforeEach|afterEach|beforeAll|afterAll|expect|playwright)[ \t]*\("
             + _TS_NOT_DECL
@@ -962,7 +972,7 @@ DEFINITION: dict[str, Any] = {
             + _TS_NOT_MEMBER
             + r"(?:x?describe|x?it|x?test)(?:\.(?:only|skip|todo|each|concurrent|sequential|shuffle|failing|fails"
             r"|(?:runIf|skipIf|todoIf)\([^()\n]*\)))*[ \t]*(?:`|\(" + _TS_NOT_DECL + r")"
-            r"|(?<![.\w$])expect\.|(?<![.\w$])assert[ \t]*\.)"
+            r"|(?<![.\w$])expect\.|(?<![.\w$])assert[ \t]*\.)|" + _JS_TEST_DOUBLES
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)
@@ -1016,7 +1026,8 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(Math\.|tf\.|THREE\.|d3\.|gl-matrix|random)\b"),
+        # #12195: `Math.` shares javascript's `JS_MATH_CALL` (its utilities are sites in no language, ruling 2026-12-28).
+        "scientific": re.compile(JS_MATH_CALL + r"|\b(tf\.|THREE\.|d3\.|gl-matrix|random)\b"),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # BUG FIX: `.bind(`, `.call(`, `.apply(` shared a trailing `\b`
         # with word-ending siblings, but end in a literal `(` -- broke

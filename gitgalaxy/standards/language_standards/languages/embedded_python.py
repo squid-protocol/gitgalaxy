@@ -311,9 +311,10 @@ DEFINITION: dict[str, Any] = {
             r"\[[^\]]{0,500}\bfor\b[^\]]{0,500}\]|\{[^}]{0,500}\bfor\b[^}]{0,500}\}|\([^)]{0,500}\bfor\b[^)]{0,500}\)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
-        # Math, complex arrays, and ulab (MicroPython's NumPy).
+        # Math, complex arrays, and ulab (MicroPython's NumPy). #12195: `abs` is a utility, a site in no language (owner
+        # ruling 2026-12-28).
         "scientific": re.compile(
-            r"\b(math|cmath|ulab|numpy|ndarray|struct\.pack|struct\.unpack|bin|hex|oct|abs|sin|cos|tan)\b"
+            r"\b(math|cmath|ulab|numpy|ndarray|struct\.pack|struct\.unpack|bin|hex|oct|sin|cos|tan)\b"
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto).
         # High Cognitive Load: Dunder methods and Viper/Native emitters.
@@ -408,7 +409,7 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             # #12170: the python twin; creating a lock (`_thread.allocate_lock()`) is not a site (owner ruling 2026-12-26).
-            r"(?<![pP]ool)\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)|\bfcntl\.(?:flock|lockf)[ \t]*\(|\bfcntl\.fcntl[ \t]*\([^()\n]{0,120}\bF_(?:OFD_)?SETLK|\bmsvcrt\.locking[ \t]*\(|\.notify_all[ \t]*\("
+            r"(?<![pP]ool)\.acquire[ \t]*\(|(?<![vV]iew)\.release[ \t]*\([ \t]*\)|\bfcntl\.(?:flock|lockf)[ \t]*\(|\bfcntl\.fcntl[ \t]*\([^()\n]{0,120}\bF_(?:OFD_)?SETLK|\bmsvcrt\.locking[ \t]*\(|\.notify_all[ \t]*\("
             r"|\bwith[ \t]+(?:[\w.]{0,100}[._])?(?:r?lock|mutex|sem|semaphore|cond|condition|\w{0,60}(?:Lock|Mutex|Semaphore|Condition))\d{0,3}(?:_\w{1,40})?(?:\[[^\]\n]{0,80}\]|\([^()\n]{0,120}\))?[ \t]*(?:[:,]|as\b)"
             r"|(?:[eE]vent|[cC]ond(?:ition)?|[bB]arrier|[lL]atch|\bcv|_cv|not_empty|not_full)\w{0,20}\.(?:wait|wait_for|notify)[ \t]*\(|[eE]vent\w{0,20}\.set[ \t]*\([ \t]*\)"
         ),
@@ -424,6 +425,9 @@ DEFINITION: dict[str, Any] = {
             # #12170: the twin's `with` region and file removal, and MicroPython's own peripheral release `.deinit()`
             r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bos\.(?:remove|unlink|rmdir)[ \t]*\(|\.deinit[ \t]*\("
             r"|\bdel\s+(?![\w.]{1,100}[ \t]*\[)[\w.]"  # #12170: `del x`; `del d[k]` is a write (C5b)
+            # #12188 python twin: MicroPython's `uos` removal, async close, a radio's disconnect, C6 timer cancel
+            r"|\buos\.(?:remove|unlink|rmdir)[ \t]*\(|(?<!def )\baclose[ \t]*\(|\.disconnect[ \t]*\("
+            r"|(?:[tT]imer|[sS]ubscription)\w{0,40}\.cancel[ \t]*\("
         ),  # #2888 C1: `def close(self):` declares (python twin)
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: declaration-position only (python twin parity) -- the bare-word form

@@ -10,6 +10,7 @@
 
 from typing import Any
 
+from gitgalaxy.core.cobol_sections import cobol_section_pass
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import NATIONAL, WIDE_DIGITS, WIDE_HYPHENS
 
@@ -1076,6 +1077,7 @@ DEFINITION: dict[str, Any] = {
         # #3362: GO TO <paragraph|section> -- an unconditional transfer of control. A scanner, not a
         # regex: TO is optional and DEPENDING ON names a list of targets (#10731).
         "_transfers_out": _scan_transfers,
+        "_calls_out_file_pass": cobol_section_pass,
         # #3197: a paragraph/section header begins a SENTENCE. `func_start`
         # alone cannot see that -- the deciding context is the PREVIOUS line,
         # and a lookbehind cannot span one -- so the last line of a multi-line

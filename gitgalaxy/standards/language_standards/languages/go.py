@@ -265,7 +265,11 @@ DEFINITION: dict[str, Any] = {
         # runs a program (C1b); both were invisible.
         # #12170: raw system calls, plugins, process kills and whole-store wipes.
         "high_risk_execution": re.compile(
-            r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.Goexit)\b|(?<!func )\bpanic\s*\("
+            # #12189: the call, not the name: `exitFn := os.Exit` ends nothing (C2). A lookahead: the span stays
+            # the name, shared with panics_and_aborts / ipc_rpc_bridges (#8010)
+            r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.(?:Goexit|Breakpoint))(?=[ \t]*\()|(?<!func )\bpanic\s*\("
+            r"|\b(?:syscall|unix)\.(?:Set(?:e|re|res)?[ug]id|Setgroups|Chroot)[ \t]*\(|\b(?:syscall|unix)\.Umask[ \t]*\([ \t]*0[ \t]*\)"
+            r"|\.(?:F|L)?[cC]hmod[ \t]*\([^()\n]{0,120}?(?:\b0o?[0-7]{0,3}[2367]\b|\bModePerm\b)|\bos\.RemoveAll[ \t]*\([ \t]*\"/\""
             r"|\b(?:syscall|unix|windows)\.(?:Kill|RawSyscall\w{0,10}|Syscall\w{0,4}|Exec|ForkExec|StartProcess|Reboot|LoadLibrary|LoadDLL|NewLazyDLL|TerminateProcess)[ \t]*\("
             r"|\b(?:syscall|unix)\.(?:Mprotect|Mmap)[ \t]*\([^;{}\n]{0,120}PROT_EXEC|\.Process\.(?:Kill|Signal)[ \t]*\(|\.Flush(?:All|DB)(?:Async)?[ \t]*\("
         ),
@@ -414,7 +418,17 @@ DEFINITION: dict[str, Any] = {
             # #9927 / #9928: the calls on a testing.T / B / F / TB / M value (`t.Errorf`, `t.Fatal`, `t.Run`, `f.Fuzz`, a
             # fixture such as `t.Cleanup`) are read by core/go_bound_calls.py from the receiver's declared type, so
             # `contest.Run()` (any name ending in `t`) is not a test site; a testify call is `assert.X(` / `require.X(` / `mock.X(`
-            r"|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\(",
+            r"|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\("
+            # #12198: a function literal taking a testing value (a table's `check := func(t *testing.T) {`), as a named helper
+            # does (#9829); testify's suite runner and mock verifiers; gomock named (an import path is a string, which the
+            # engine blanks before the rules run). A subtest `t.Run("x", func(t *testing.T) {` is one site (C2): the `.Run`
+            # arm takes the literal with the call, and go_bound_calls' own `t.Run` hit overlaps it. Runner controls
+            # (`t.Parallel`, `t.Helper`, `t.Log`, `b.ResetTimer`) are not sites (owner ruling 2026-12-28): go_bound_calls'
+            # testing vocabulary leaves them out.
+            r"|\.Run[ \t]*\([^\n]{0,300}?\bfunc\([^()\n]{0,200}?\btesting\.(?:TB|T|B|F)\b"
+            r"|\bfunc\((?=[^()\n]{0,200}?\btesting\.(?:TB|T|B|F)\b)"
+            r"|\bsuite\.Run[ \t]*\(|\.(?:AssertExpectations|AssertCalled|AssertNotCalled|AssertNumberOfCalls)[ \t]*\("
+            r"|\bgomock\.[" + ID_CONTINUE + r"]+",
             re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
@@ -575,7 +589,23 @@ DEFINITION: dict[str, Any] = {
         # Functional iteration helpers from the slices/maps packages.
         "comprehensions": re.compile(r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"(?<![\w/.])(math\.|cmplx\.|rand\.|gonum\.)\b"),
+        # #12195 (owner rulings 2026-12-28): a `math` member but the utilities (Abs, Floor, Ceil, Round, RoundToEven, Trunc,
+        # Max, Min: sites in no language; `math.MaxInt64` stays), `cmplx`, `rand`, the `math/big` types and gonum (mat,
+        # stat, floats, blas / lapack, plot); and the import of `math`, `math/cmplx`, `math/big`, `math/rand` or gonum
+        # (not `math/bits`: bit manipulation is not scientific). `stat` and `big` are common variable names, so only
+        # their own functions count.
+        "scientific": re.compile(
+            r"(?<![\w/.])(?:(?:math\.(?!(?:Abs|Floor|Ceil|Round|RoundToEven|Trunc|Max|Min)\b)|cmplx\.|rand\.|gonum\.|floats\."
+            r"|blas(?:32|64)?\.|lapack(?:64)?\.|plotter\.)[A-Za-z_]|plot\.(?:New|Align)\b"
+            r"|big\.(?:NewInt|NewFloat|NewRat|ParseFloat|Int|Float|Rat|Jacobi)\b"
+            r"|mat\.(?:New[A-Z]|(?:[A-Z]\w{0,12})?Dense\b|Matrix\b|Vector\b|LU\b|QR\b|SVD\b|Cholesky\b|Eigen(?:Sym)?\b"
+            r"|Formatted\b|Det\b|Inverse\b|Dot\b|Norm\b|Trace\b|Sum\b)"
+            r"|stat\.(?:Mean|StdDev|StdErr|Variance|MeanVariance|MeanStdDev|LinearRegression|Correlation|Covariance|Quantile"
+            r"|Mode|Entropy|Histogram|CDF|ChiSquare|GeometricMean|HarmonicMean|Moment|Skew|ExKurtosis|RSquared)\b)"
+            r"|^[ \t]*(?:import[ \t]+)?(?:[\w.]{1,30}[ \t]+)?\"(?:math(?:/(?:cmplx|big|rand(?:/v2)?))?"
+            r"|gonum\.org/v1/(?:gonum|plot)(?:/[\w.-]{1,40}){0,4})\"",
+            re.M,
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection, CGO, and Unsafe triggers.
         # #9820: a reflect.* CALL (`reflect.TypeOf(x)`, `reflect.MakeSlice(..)`, `reflect.TypeFor[T]()`) is the site; the type
@@ -680,6 +710,12 @@ DEFINITION: dict[str, Any] = {
             # #10698: `Publish`/`Emit` only called on a bus or broker receiver (`expvar.Publish`, `enc.Emit` are not events);
             # kafka./rabbitmq. only as a client constructor or type, not any identifier of the package.
             r"\b(?:EventBus|Subscribe|OnEvent)\b"
+            # #12196: waiting or registering for descriptor readiness is `events` (#12170).
+            r"|\b(?:syscall|unix)\.(?:EpollCtl|EpollWait|EpollPwait|Select|Pselect|Poll|Ppoll|Kevent)\s*\("
+            # #12196: broker clients and publish calls of the AMQP, NATS, Kafka and MQTT libraries.
+            r"|\b(?:nats|amqp)\.(?:Connect|Dial\w{0,10})\s*\(|\b(?:mqtt\.NewClient|sarama\.New\w{0,30})\s*\("
+            r"|\b(?:ch|channel|amqpChannel)\s*\.\s*Publish(?:WithContext)?\s*\(|\.WriteMessages\s*\("
+            r"|(?i:producer)\w{0,30}\s*\.\s*(?:Produce|SendMessages?)\s*\("
             r"|(?i:bus|broker|event|emitter|dispatcher|pubsub|topic|publisher|hub|nats|stream)\w{0,30}\s*\.\s*(?:Publish|Emit)\w{0,10}\s*\("
             r"|\b(?:nc|js|ps)\s*\.\s*Publish\w{0,10}\s*\("
             r"|\b(?:kafka|rabbitmq)\.(?:New\w{0,30}|Dial\w{0,10}|Writer|Reader|Producer|Consumer|Connection|Channel)\b"
@@ -815,11 +851,20 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\bdefer\b(?![ \t]+[\w.]*\.R?Unlock\b)"
             r"(?![ \t]+func[ \t]*\([^()\n]{0,100}\)[ \t]*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\}){0,3000}?"
-            r"(?<![\w])(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t\n]*\()"
-            r"(?:[ \t]+[\w.]*\.(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t]*\()?"
+            r"(?<![\w])(?:Close(?:Write|Read|Send|IdleConnections|WithError)?|Stop|GracefulStop|Cleanup|Shutdown|Munmap|Destroy|Free|Unmap|Unsubscribe|Disconnect)[ \t\n]*\()"
+            r"(?:[ \t]+[\w.]*\.(?:Close(?:Write|Read|Send|IdleConnections|WithError)?|Stop|GracefulStop|Cleanup|Shutdown|Munmap"
+            r"|Destroy|Free|Unmap|Unsubscribe|Disconnect|Release|Put|Delete)[ \t]*\()?"
             r"|(?<!func )(?<!\) )\b(?:Close|Stop|Cleanup)\b[ \t\n]*\("
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
             r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b|\bC\.free[ \t]*\(|\.(?:Shutdown|Close(?:Write|Read|Send|IdleConnections))[ \t]*\(|\b(?:syscall|unix)\.Munmap[ \t]*\("
+            # #12188: the collector, raw and Windows release calls, wrapper Destroy / Free / Unmap, C6 unsubscribe and
+            # disconnect; `Release` / `Put` / `Delete` only on a named resource, pool or handle (a semaphore's is sync_locks')
+            r"|\bruntime\.GC[ \t]*\(|\bdebug\.FreeOSMemory[ \t]*\(|\bunix\.(?:Unlink|Unlinkat|Rmdir)\b"
+            r"|\bC\.\w{0,40}(?:close|destroy|finalize)\w{0,20}[ \t]*\("
+            r"|\b(?:syscall|windows|mmap)\.(?:CloseHandle|FreeLibrary|LocalFree|VirtualFree|UnmapViewOfFile)\b"
+            r"|\.(?:Destroy|Free|Unmap|CloseWithError|GracefulStop|Unsubscribe|Disconnect)[ \t]*\("
+            r"|(?:[cC]onn|\bdll|DLL|\bproc|Proc|[rR]esource)\w{0,20}\.Release[ \t]*\(|[pP]ool\w{0,20}\.Put[ \t]*\("
+            r"|[hH]andle\w{0,20}\)?\.Delete[ \t]*\([ \t]*\)"
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Unexported identifiers (lowercase) in Go are private/internal.

@@ -10,6 +10,7 @@
 
 from typing import Any
 
+from gitgalaxy.core.ada_calls import ada_call_pass
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
@@ -30,7 +31,7 @@ _ADA_RESERVED = frozenset(
 # A candidate: a whole (dotted) name just before `;`. A name after `.`, `'` or a closing quote starts no match.
 _ADA_BARE_STATEMENT = re.compile(
     r"(?<![" + ID_CONTINUE + r".'\"])[" + ID_START + r"][" + ID_CONTINUE + r"]*"
-    r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*)*(?=\s*;)"
+    r"(?:\s*\.\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*){0,8}(?=\s*;)"
 )
 # The words that open a sequence of statements. Not `or`: `A or B;` is an expression.
 _ADA_STATEMENT_OPENERS = frozenset({"begin", "then", "else", "loop", "do", "select"})
@@ -107,7 +108,7 @@ def _ada_applied_name_start(text: str, i: int) -> int | None:
 def _ada_open_bare_calls(text: str, out: list[str]) -> None:
     """The `;` in `out` ending a bare call statement of `text` becomes `(`, so `calls_out` reads the name."""
     for m in _ADA_BARE_STATEMENT.finditer(text):
-        if any(part.lower() in _ADA_RESERVED for part in m.group(0).split(".")):
+        if any(part.strip().lower() in _ADA_RESERVED for part in m.group(0).split(".")):
             continue  # `null;`, `return;`, `Handler.all;`
         end = m.start()
         while end > 0 and text[end - 1].isspace():
@@ -280,6 +281,7 @@ DEFINITION: dict[str, Any] = {
         "calls_out": CALLS_OUT_C_STYLE,
         "_calls_out_pre_shield": _ada_calls_out_pre_shield,
         "_calls_out_rewrite": _ada_calls_out_rewrite,
+        "_calls_out_file_pass": ada_call_pass,
         # #3359 (contract C2) / #10128: a reserved word is never a callee (`access procedure (`,
         # `A'Range (1)`); `Volatile` and `Suppress` are pragma names.
         "_calls_out_ignore": _ADA_RESERVED | {"volatile", "suppress"},

@@ -508,8 +508,8 @@ _RUST_TEST_CASES = [
     ("", "#[rstest]\n#[case(1)]\n#[case(2)]\nfn f(#[case] x: u8) {}", 3),
     ("", '#[inline]\n#[cfg(feature = "test")]\nfn f() {}', 0),
     ("", "fn f() { #[test] fn inner() {} }", 1),
-    # std assertion macros, and the runtime guard that is safety's
-    ("", "fn f() { assert!(a); assert_eq!(a, b); assert_ne!(a, b); std::assert_eq!(a, b); }", 4),
+    # std assertion macros, debug_assert too, are the runtime guard: safety's (owner ruling 2026-12-28, #12170, overturning #11123)
+    ("", "fn f() { assert!(a); assert_eq!(a, b); assert_ne!(a, b); std::assert_eq!(a, b); }", 0),
     ("", "fn f() { debug_assert!(a); debug_assert_eq!(a, b); panic!(); unreachable!(); }", 0),
     # framework macros and calls: by crate path or by what a `use` binds
     (
@@ -524,7 +524,7 @@ _RUST_TEST_CASES = [
     ("use serde_test::{\n    assert_tokens,\n    Token,\n};", 'fn f() { assert_tokens(&v, &[Token::Str("a")]); }', 1),
     ("use mockall::{predicate::eq, Sequence};", "fn f() { let s = Sequence::new(); m.expect_get().with(eq(1)); }", 1),
     # a macro inside another macro's token tree
-    ("use tokio_test::assert_ok;", "fn f() { select! { _ = g() => { assert!(true); assert_ok!(r) } } }", 2),
+    ("use tokio_test::assert_ok;", "fn f() { select! { _ = g() => { assert!(true); assert_ok!(r) } } }", 1),
     # not the framework's
     ("", "fn f() { assert_pending!(a); task::spawn(x); tokio::task::spawn(x); }", 0),
     ("use crate::util::assert_ok;", "fn f() { assert_ok!(a); }", 0),
@@ -594,8 +594,10 @@ def test_every_spec_lists_families_the_tool_can_score():
             extra |= {"state_pointers"} if lang in ("ada", "fortran", "julia", "nim", "powershell", "r") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
-        if lang in ("crystal", "fsharp", "haskell", "ocaml", "zig"):  # pointers only (#11125)
-            assert columns == {"state_pointers"}, lang
+        if lang in ("crystal", "fsharp", "haskell", "ocaml", "zig"):  # pointers, plus what #11125 has added
+            extra = {"state_flux"}
+            extra |= {"def_encapsulation"} if lang in ("crystal", "fsharp") else set()
+            assert columns == {"state_pointers"} | extra, lang
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 

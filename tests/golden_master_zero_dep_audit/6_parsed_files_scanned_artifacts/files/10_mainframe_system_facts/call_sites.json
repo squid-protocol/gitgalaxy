@@ -5995,10 +5995,24 @@
           "Verb": "EXEC PGM"
         },
         {
+          "Form": "symbolic",
+          "Line": 20,
+          "Operand": "&ASMBLR",
+          "Target": "ASMA90",
+          "Verb": "EXEC PGM"
+        },
+        {
           "Form": "literal",
           "Line": 33,
           "Operand": "IEWL",
           "Target": "IEWL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "symbolic",
+          "Line": 40,
+          "Operand": "&ASMBLR",
+          "Target": "ASMA90",
           "Verb": "EXEC PGM"
         }
       ],

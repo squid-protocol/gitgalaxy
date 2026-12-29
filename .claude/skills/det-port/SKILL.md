@@ -542,3 +542,5 @@ A translator fix is never a hand edit of a port.
   `calls-mqctl-control-callbacks`): check a fetch agent's summary of a reason code against the page (#11804).
 - A new register entry needs `tests/tools/change_classifier.py --write` (`docs_read_by_tests.txt`), or the `derived`
   gate fails (#11804).
+- An equivalence harness step runs under `ulimit -f` (4 GiB by default, `STEP_FILE_LIMIT_KB` in
+  `tests/tools/equivalence_common.py`): a very large output is silently truncated and shows as exit 153 (#12417).

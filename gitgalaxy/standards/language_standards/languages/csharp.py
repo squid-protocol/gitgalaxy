@@ -507,10 +507,16 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C3: `goto` is a jump inside the unit and nobody's signal (as in c/go/perl).
         # #12170: assemblies and native libraries loaded, scripts run, processes killed, stores wiped.
         "high_risk_execution": re.compile(
-            r"\b(?:Thread\.Abort|Process\.Start|Environment\.FailFast|Environment\.Exit|Application\.Exit)\b|(?:[pP]roc|[pP]rocess)\.(?:Start|Kill|CloseMainWindow)[ \t]*\(|Process\.Kill[ \t]*\("
+            r"\b(?:Thread\.Abort|Process\.Start|Environment\.FailFast|Environment\.Exit|Application\.Exit|Debugger\.(?:Break|Launch))[ \t]*\(|(?:[pP]roc|[pP]rocess)\.(?:Start|Kill|CloseMainWindow)[ \t]*\(|Process\.Kill[ \t]*\("
             r"|\bAssembly\.(?:Load|LoadFrom|LoadFile|UnsafeLoadFrom)[ \t]*\(|\.(?:LoadFromAssembly(?:Path|Name)|LoadFromStream)[ \t]*\(|\bMarshal\.GetDelegateForFunctionPointer\b|\bNativeLibrary\.(?:Load|TryLoad)[ \t]*\("
             r"|(?<!extern IntPtr )\bLoadLibrary(?:Ex)?[AW]?[ \t]*\(|\bCSharpScript\.\w{1,20}[ \t]*(?:<[^<>()\n]{0,60}>)?[ \t]*\(|\.CompileAssemblyFrom\w{1,12}[ \t]*\("
-            r"|\.Flush(?:AllDatabases|Database)(?:Async)?[ \t]*\("
+            r"|\.(?:Flush(?:AllDatabases|Database)|EnsureDeleted)(?:Async)?[ \t]*\("
+            # #12189: a forced thread stop (by declared type or name), a world-writable mode, a drive root, emitted code
+            r"|\bThread[ \t]+(?P<thread>\w{1,40})\b[^{}]{0,200}?(?<![\w.])(?P=thread)\.(?:Abort|Suspend)[ \t]*\("
+            r"|(?<![\w.])(?:\w{1,30}Thread|thread)\.(?:Abort|Suspend)[ \t]*\(|\bThread\.CurrentThread\.(?:Abort|Suspend)[ \t]*\("
+            r"|\bSetUnixFileMode[ \t]*\([^;{}]{0,300}?\bUnixFileMode\.OtherWrite\b|\bFileSystemAccessRule[ \t]*\([ \t]*\"Everyone\""
+            r"|\bDirectory\.Delete[ \t]*\([ \t]*@?\"(?:/|[A-Za-z]:\\{1,2})\""
+            r"|\bDefineDynamicAssembly[ \t]*\(|\bnew[ \t]+DynamicMethod\b"
         ),
         # 9. io (I/O & Network Boundaries)
         # #8863: `Path.` (GetFileName / Combine / GetExtension) is string arithmetic on a path, not data crossing the runtime
@@ -700,7 +706,15 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(Math\.|MathF\.|Vector[234]|Matrix4x4|Random|Complex|Tensor|TensorPrimitives)\b"),
+        # #12195 (owner rulings 2026-12-28): `Math` / `MathF` members but the utilities (Abs, Round, Min, Max, Floor,
+        # Ceiling, Truncate: sites in no language); the System.Numerics vector, matrix, quaternion, complex and big-integer
+        # types, tensors and `Random`; and two dominant libraries: Math.NET Numerics (linear algebra) and TorchSharp (tensors).
+        "scientific": re.compile(
+            r"\b(?:Math|MathF)\.(?!(?:Abs|Round|Min|Max|Floor|Ceiling|Truncate)\b)[A-Za-z_]"
+            r"|\b(?:Vector[234]|Matrix3x2|Matrix4x4|Quaternion|Random|Complex|BigInteger|Tensor|TensorPrimitives|DenseMatrix"
+            r"|SparseMatrix|DenseVector|SparseVector)\b|\b(?:System|MathNet)\.Numerics\b"
+            r"|\b(?:Matrix|Vector)<(?:double|float|Complex|Complex32)>\.Build\b|(?<![\w.])torch\.[a-z]"
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic Emit. A `using` import and a bare `Emit` name are not a call (#8862).
         # #12170: calls, not a type name; `Marshal.` moved to `safety_bypasses` (owner ruling 2026-12-26).
@@ -775,7 +789,18 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"<>]+\s+["
             + ID_CONTINUE
-            + r"]+|EventHandler|Invoke|Raise|MediatR|INotification|IRequest|Publish)\b|\+=\s*|-=\s*"
+            + r"]+|EventHandler|Invoke|Raise|MediatR|INotification|IRequest|Publish)\b"
+            # #12196: `+=` / `-=` of a handler only (a lambda, a delegate, a handler-named method); `total += n` is arithmetic.
+            r"|[+-]=\s{0,40}(?=new\s{1,8}[\w.]{0,80}Handler\b|delegate\b|async\b|\w{1,80}\s{0,8}=>|\([\w \t,.<>\[\]?]{0,120}\)\s{0,8}=>"
+            r"|(?:[\w.]{0,80}\.)?(?:On[A-Z]\w{0,80}|Handle\w{0,80}|\w{0,80}(?:[Hh]andler|[Cc]allback|[Ll]istener))\s{0,8};)"
+            # #12196: publish and send calls of the bus and broker libraries, client and channel construction, readiness waits
+            r"|\.(?:PublishAsync|BasicPublish|BasicPublishAsync|ProduceAsync|Produce|DispatchAsync|Dispatch|RaiseEvent)"
+            r"(?:[ \t]{0,8}<[^<>()\n]{0,80}>)?[ \t]{0,8}\("
+            r"|(?i:mediator|bus|sender)\w{0,30}\.(?:Send|SendAsync|SendMessageAsync|SendMessagesAsync)[ \t]*\("
+            r"|\bnew\s+(?:\w{1,40}\.){0,6}(?:ServiceBusClient|ConnectionFactory|ProducerBuilder|ConsumerBuilder"
+            r"|EventHubProducerClient|EventGridPublisherClient|MqttFactory|NatsConnection|EventAggregator|EventBus|MessageBus)\b"
+            r"|\bChannel\.Create(?:Bounded|Unbounded)(?:Prioritized)?\b"
+            r"|\bSocket\.Select[ \t]*\(|\.Poll[ \t]*\([^;\n]{0,80}\bSelectMode\."
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -864,7 +889,12 @@ DEFINITION: dict[str, Any] = {
             + _CSHARP_CONVERSION_CALL
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/FailFast/Environment.Exit)
-        "panics_and_aborts": re.compile(r"\b(throw|abort|FailFast|Environment\.Exit)\b"),
+        "panics_and_aborts": re.compile(
+            r"\b(?:throw|abort|FailFast|Environment\.Exit)\b"
+            # #12185: the test and diagnostics fails, the UI process exit, and a captured exception rethrown.
+            r"|\b(?:Assert|Debug|Trace)\.Fail[ \t]*\(|\bApplication\.Exit[ \t]*\("
+            r"|\bExceptionDispatchInfo\b[^;{}\n]{0,120}?\.Throw[ \t]*\("
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # BUG FIX: `Wait\(\)` ends on `)` (non-word), so the shared
         # trailing \b could never fire (`task.Wait();` -- the next
@@ -904,6 +934,16 @@ DEFINITION: dict[str, Any] = {
             r"(?i:(?<!void )(?<!task )\b(?:dispose|disposeasync|close|closeasync|free|delete|shutdown|GC\.Collect|GC\.SuppressFinalize)\b\s*\()"
             r"|\busing[ \t]*\(|\busing[ \t]+[\w.]{1,80}(?:<[^;=\n]{0,120}>)?\??[ \t]+\w+[ \t]*=|\bfinally[ \t\r\n]*\{"
             r"|\bMarshal\.(?:Free\w+|Release\w*)[ \t]*\(|\.Shared\.Return[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\.Unsubscribe[ \t]*\("
+            # #12188: pools, safe handles, secrets, registry / store removal, C6 disconnect, timer and listener stop, and
+            # the `-=` that detaches an event handler (never arithmetic `-=`)
+            r"|\bNativeMemory\.AlignedFree[ \t]*\(|(?<!bool )\bCloseHandle[ \t]*\("
+            r"|\.(?:ClearPool|ClearAllPools|DangerousRelease|ZeroFreeBSTR|ZeroFree(?:CoTaskMem|GlobalAlloc)\w{0,10}"
+            r"|DeleteSubKey|DeleteSubKeyTree|DeleteValue|DeleteFile|ZeroMemory|Disconnect)[ \t]*\("
+            r"|[rR]egistration\w{0,40}\.Unregister[ \t]*\(|(?:[tT]imer|[lL]istener|[wW]atcher)\w{0,40}\??\.Stop[ \t]*\("
+            r"|(?:AppDomain|[cC]ontext|\balc)\w{0,20}\.Unload[ \t]*\("
+            r"|-=[ \t]*(?:[\w]{1,60}\.)?(?:On[A-Z]\w{0,60}|Handle\w{0,60}|\w{0,60}(?:Handler|Callback|Listener))[ \t]*;"
+            r"|\.[A-Z]\w{0,60}(?:Changed|Changing|Closed|Opened|Loaded|Event|Completed|Received|Raised|Exited|Tick|Updated"
+            r"|Connected|Disconnected|Click)[ \t]*-=[ \t]*(?:this\.)?[A-Z]\w{0,60}[ \t]*;"
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal|file)\b"),
@@ -918,8 +958,8 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             r"\b(?:addEventListener|[Ss]ubscribe|EventHandler)\b"
             r"|\.On\s*(?:<[^<>()]*>)?\("
-            r"|\+=\s*(?:new\s+[\w.]*Handler\b|delegate\b|async\b|\w+\s*=>"
-            r"|\(\s*[\w\s,.<>\[\]?]*\)\s*=>"
+            r"|\+=\s*(?:new\s{1,8}[\w.]{0,80}Handler\b|delegate\b|async\b|\w+\s*=>"
+            r"|\([\w \t,.<>\[\]?]{0,120}\)\s{0,8}=>"
             r"|(?:[\w.]*\.)?(?:On[A-Z]\w*|Handle\w*|\w*(?:Handler|Callback|Listener))\s*;)"
             r"|\b\w*(?:Click|Changed|Changing|Closed|Closing|Opened|Opening|Loaded|Unloaded|Event|Events|Completed"
             r"|Received|Raised|Exited|Started|Stopped|Failed|Tick|Pressed|Released|Updated|Created|Deleted"

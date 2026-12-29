@@ -103,6 +103,68 @@ def test_settle_skips_a_survivor_whose_own_line_moved_onto_an_identical_one_1166
     assert list(sa.settle("c1", tmp_path, survivors)[0]) == [own[3]]
 
 
+_SOLVER_FIELD = "f1_A = Field.alphanumeric(s_REC, 0, 1);"
+_SOLVER_GLUE = "Cobol.putText(Field.alphanumeric(s_REC, 0, 1), f1_A, CS);"
+_SOLVER_LINES = {"unread": _SOLVER_FIELD, "unobservable": _SOLVER_FIELD, "glue": _SOLVER_GLUE}
+
+
+def _solver_case(tmp_path, monkeypatch, path, body):
+    """A `call` case whose port has `body` in one method, with the solver's answers faked. Returns the port's text and
+    the list of the solver passes settle() asked for."""
+    text = "public class X {\n    private void pack_REC() {\n" + body + "    }\n}\n"
+    port = tmp_path / "det" / "c1" / "port"
+    port.mkdir(parents=True)
+    (port / "A.java").write_text(text, encoding="utf-8")
+    (tmp_path / "c1").mkdir()
+    (tmp_path / "c1" / "case.json").write_text('{"kind": "cics"}', encoding="utf-8")
+    asked = []
+
+    class Obs:
+        def judge(self, before, after):
+            return "dead window"
+
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path)
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {})
+    monkeypatch.setattr(sa, "det_port", lambda c, w: port)
+    monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: None)
+    unread = set() if path == "unobservable" else {("REC", "A"), ("REC", "REC")}
+    monkeypatch.setattr(sa, "solver_unread", lambda c, w: asked.append("unread") or unread)
+    monkeypatch.setattr(sa, "solver_observability", lambda c, w: asked.append("obs") or Obs())
+    return text, asked
+
+
+@pytest.mark.parametrize("path", sorted(_SOLVER_LINES))
+@pytest.mark.parametrize("line, before, holds", [
+    (3, "  {0}", True),  # indentation alone does not move a line
+    (2, "{0}", False),  # the port moved the line down
+    (4, "{0}", False),  # and up
+    (3, "{0} // was", False),  # edited in place
+    (99, "{0}", False),
+    (0, "{0}", False),
+])  # fmt: skip
+def test_the_solver_settles_only_a_line_the_port_still_has_11660(tmp_path, monkeypatch, path, line, before, holds):
+    code = _SOLVER_LINES[path]
+    _, asked = _solver_case(tmp_path, monkeypatch, path, f"        {code}\n")
+    survivor = {"id": "m1", "file": "A.java", "line": line, "before": before.format(code), "after": "x"}
+    settled = sa.settle("c1", tmp_path, [survivor])[0]
+    assert list(settled) == (["m1"] if holds else [])
+    assert bool(asked) is holds  # an all-stale case builds no solver walk
+    if holds:
+        assert settled["m1"]["result"] == ("solver-unobservable" if path == "unobservable" else "solver-unread")
+
+
+@pytest.mark.parametrize("path", sorted(_SOLVER_LINES))
+def test_the_solver_skips_a_survivor_whose_own_line_moved_onto_an_identical_one_11660(tmp_path, monkeypatch, path):
+    code = _SOLVER_LINES[path]
+    text, _ = _solver_case(tmp_path, monkeypatch, path, f"        {code}\n" * 2)
+    own = {line: mid for mid, line in sa.moved_lines("A.java", text).items() if line in (3, 4)}
+    survivors = [
+        {"id": own[3], "file": "A.java", "line": 3, "before": code, "after": "x"},
+        {"id": own[4], "file": "A.java", "line": 3, "before": code, "after": "x"},  # its line is 4 now: 3 is its twin
+    ]
+    assert list(sa.settle("c1", tmp_path, survivors)[0]) == [own[3]]
+
+
 @pytest.mark.parametrize("reason", [
     "handleLink(request, byte[] area) overload is never called by the equivalence test runner",
     "ca instanceof byte[] branch is unreachable because the harness passes a DTO, never raw byte[]",
@@ -3209,3 +3271,36 @@ def test_a_longer_unpack_read_is_left_to_a_run_when_anything_else_can_see_it(cha
     text = CARRIED.replace(*change) if change[0] else CARRIED
     m = _packed(_UNFROM, _UNFROM.replace("s_C2, 0, 4", after), text)
     assert sa.unpack_longer_unread(text, sa.methods(text), m) is None
+
+
+@pytest.mark.parametrize("budget, minutes_per_step, settled, left", [
+    (None, 100, ["a1", "a2", "b1"], []),
+    (0, 1, [], ["a1", "a2", "b1"]),  # spent before the first corpus: nothing is translated
+    (5, 6, ["a1"], ["a2", "b1"]),  # spent between two cases of one corpus
+    (10, 7, ["a1", "a2"], ["b1"]),  # spent between corpora: the second is not translated
+])  # fmt: skip
+def test_facts_all_starts_nothing_past_its_budget_and_names_what_is_left(
+    tmp_path, monkeypatch, capsys, budget, minutes_per_step, settled, left
+):
+    """#12392: the nightly's state step was killed at its limit, losing the list of what it had not reached."""
+    now, ran, translated = [0.0], [], []
+
+    def spend():
+        now[0] += minutes_per_step * 60
+
+    for case in ("a1", "a2", "b1"):
+        (tmp_path / case).mkdir()
+        (tmp_path / case / "case.json").write_text(json.dumps({"corpus": case[0]}), encoding="utf-8")
+    monkeypatch.setattr(sa.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path)
+    monkeypatch.setattr(sa.dm, "load", lambda: {c: {"survived": [{"id": "x"}]} for c in ("a1", "a2", "b1")})
+    monkeypatch.setattr(sa.dm, "load_survivors", dict)
+    monkeypatch.setattr(sa.dm, "translate", lambda batch, work: translated.append(batch[0][0]))
+    monkeypatch.setattr(sa, "cmd_facts", lambda case, work: ran.append(case) or spend() or 0)
+
+    assert sa.cmd_facts_all([], tmp_path / "work", budget_min=budget) == 0
+
+    out = capsys.readouterr().out
+    assert ran == settled
+    assert translated == sorted({c[0] for c in settled})
+    assert (f"{len(left)} case(s) not settled: {', '.join(left)}" in out) if left else ("budget" not in out)

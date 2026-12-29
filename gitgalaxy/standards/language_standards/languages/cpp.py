@@ -21,6 +21,7 @@ from .._shared_patterns import (
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    bare_math_call,
     commented_keyword_statement,
 )
 from .c import (
@@ -31,6 +32,7 @@ from .c import (
     _C_DEBUG_PRINTS,
     _C_FATAL_CALLS,
     _C_LISTENER_CALLS,
+    _C_MATH_FUNCS,
     _C_NOT_CONSOLE,
     _C_POINTER_CAST,
     _C_RAW_SUPPRESSIONS,
@@ -42,6 +44,15 @@ from .c import (
     _C_SYNC_CALLS,
     _C_TELEMETRY,
     _C_TEST_SKIPS,
+)
+
+# scientific (#12195): the `<cmath>` functions that are power, root, exponential, logarithm, trigonometric, hyperbolic or
+# special functions, the `<complex>` ones and `std::rand`, as `std::` members.
+_CPP_STD_MATH = (
+    r"(?:sqrt|cbrt|pow|exp|exp2|expm1|log|log2|log10|log1p|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh"
+    r"|hypot|erf|erfc|tgamma|lgamma|fmod|remainder|fma)[fl]?|isnan|isinf|isfinite|norm|arg|polar|conj|real|imag|s?rand|beta"
+    r"|expint|riemann_zeta|cyl_bessel_[ijk]|cyl_neumann|sph_bessel|sph_neumann|sph_legendre|(?:assoc_)?(?:legendre|laguerre)"
+    r"|hermite|(?:comp_)?ellint_[123]"
 )
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
@@ -208,6 +219,8 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
+        # #12198: `test` also drops a `#define`d assertion macro's uses (the file's own helper); detector.py adds that filter
+        # to the default `outside_literals`, so a test macro in a `#define` body keeps counting
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
@@ -790,8 +803,17 @@ DEFINITION: dict[str, Any] = {
             r"\b(std::ranges::|std::views::|views::|std::transform|std::accumulate|std::reduce|std::for_each|std::filter)\b|\|\s*std::views::"
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): a `<cmath>` / special function in its call form, qualified (`std::sqrt(`) or
+        # bare (c's `_C_MATH_FUNCS`, not `obj.log(` or a declaration), never the utilities (abs, floor, ceil, round, trunc,
+        # min, max); the library numeric, array, SIMD and random-engine types; Eigen, Blaze and GLM; CUDA runtime and OpenGL
+        # calls; and the include of a numeric header.
         "scientific": re.compile(
-            r"\b(std::cmath|std::complex|std::linalg|std::mdspan|Eigen::|blaze::|std::simd|__m128|__m256|__m512|std::numbers::)\b"
+            r"\b(?:Eigen|blaze|glm)::|\b(?:cblas|LAPACKE|gsl)_|\bdgemm\b|\b__m(?:64|128|256|512)\b"
+            r"|\bstd::(?:complex|valarray|mdspan|simd|linalg|numbers|mt19937(?:_64)?|random_device|default_random_engine"
+            r"|minstd_rand0?|ranlux(?:24|48)(?:_base)?|knuth_b|\w{1,30}_distribution)\b"
+            r"|\bstd::(?:" + _CPP_STD_MATH + r")[ \t]*[(<]|\b(?:cuda|gl)[A-Z][A-Za-z0-9]{1,40}[ \t]*\("
+            r"|#[ \t]*include[ \t]*<(?:cmath|complex|random|valarray|numbers|linalg|math\.h|Eigen/\w{1,30}|glm/[\w/.]{1,60})>"
+            r"|" + bare_math_call(_C_MATH_FUNCS)
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # SFINAE, compile-time reflection, and macros.
@@ -851,7 +873,22 @@ DEFINITION: dict[str, Any] = {
         # 32. events (Event Emitters / Pub-Sub)
         # #2899: `signal` anchored to its call form so the word inside prose strings
         # no longer counts.
-        "events": re.compile(r"\b(emit|slot|notify|publish|subscribe|boost::signals2)\b|\bsignal\s*\("),
+        # #12196: call forms, not the bare words `slot` / `notify` / `publish`. Qt emit / connect / postEvent, publish and
+        # observer calls, broker clients, and readiness waits (ruling 2026-12-26). A condition variable's `notify_one`
+        # is not one, nor is `signal(` (handler binding: listeners).
+        "events": re.compile(
+            r"(?<![\w.>])(?:emit|Q_EMIT)[ \t]+(?=[A-Za-z_])|(?:\.|->)emit[ \t]*\(|\bboost::signals2\b"
+            r"|(?:\.|->)(?:publish|Publish|subscribe|Subscribe|notify|notifyObservers|notifyListeners|notifySubscribers"
+            r"|postEvent|sendEvent|dispatchEvent|publishEvent)[ \t]*\("
+            r"|\b(?:QCoreApplication|QApplication|QGuiApplication)::(?:postEvent|sendEvent)[ \t]*\("
+            r"|\bconnect[ \t]{0,20}\((?:(?!connect\b)[^;{}]){0,200}?(?:\bSIGNAL[ \t]{0,20}\(|\bSLOT[ \t]{0,20}\(|&[ \t]{0,5}[A-Za-z_]\w{0,60}::)"
+            r"|\.connect[ \t]{0,20}\([ \t]{0,20}(?:\[|(?:boost|std)::bind\b)"
+            r"|\b(?:create_publisher|create_subscription|advertise)[ \t]{0,4}<"
+            r"|\b(?:rd_kafka_new|rd_kafka_produce|mosquitto_new|mosquitto_connect|mosquitto_publish)[ \t]*\("
+            r"|\bRdKafka::(?:Producer|KafkaConsumer)::create[ \t]*\(|\bzmq::socket_t\b"
+            r"|\b(?:epoll_wait|epoll_pwait|epoll_ctl|kevent|WSAPoll|zmq_poll)[ \t]*\("
+            r"|(?<![\w.>])(?<![\w>]::)(?<!\bint )(?<!\bvoid )(?<!\bbool )(?<!\bauto )(?:select|pselect|poll|ppoll)[ \t]*\("
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(r"\b(boost\.di|fruit::|[I]nject|IServiceCollection)\b"),
         # 34. macros (Preprocessor Directives / Macros)
@@ -1080,7 +1117,7 @@ DEFINITION: dict[str, Any] = {
         # prose in strings and ordinary identifiers.
         "listeners": re.compile(  # #12170: a registration call. A bare `handler` / `callback` / `connect` is a name, and `connect(fd, addr, len)` opens a socket.
             r"(?:\.|->)(?:on|once|addEventListener|[sS]ubscribe|installEventFilter|async_wait)\s{0,20}\("
-            r"|\bconnect\s{0,20}\([^;{}]{0,300}?(?:\bSIGNAL\s{0,20}\(|\bSLOT\s{0,20}\(|&\s{0,5}[A-Za-z_]\w{0,60}::)"
+            r"|\bconnect\s{0,20}\((?:(?!connect\b)[^;{}]){0,200}?(?:\bSIGNAL\s{0,20}\(|\bSLOT\s{0,20}\(|&\s{0,5}[A-Za-z_]\w{0,60}::)"
             r"|\.connect\s{0,20}\(\s{0,20}(?:\[|&|(?:boost|std)::bind)|" + _C_LISTENER_CALLS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)

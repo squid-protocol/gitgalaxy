@@ -143,6 +143,7 @@
 /cics-crucible	tests/tools/equivalence_env.py,tests/tools/test_equivalence_env.py
 /classes	tests/cobol_mainframe,tests/tools/cultural_gauntlet.py
 /clean.txt	tests/security_auditing
+/client.py	tests/core_engine
 /cobol	tests/cobol_mainframe
 /cobol_copy	tests/cobol_mainframe
 /cobol_src	tests/cobol_mainframe
@@ -170,6 +171,7 @@
 /estate	tests/cobol_mainframe
 /f*.py	tests/security_auditing
 /foo	tests/core_engine
+/galaxyscope.py	tests/core_engine
 /gitgalaxy	tests/cobol_mainframe,tests/core_engine,tests/dead_key_audit.py,tests/mypy_audit.py,tests/ruff_audit.py,tests/test_source_reads.py,tests/tools/equivalence_cache.py,tests/tools/equivalence_env.py,tests/tools/test_det_unmask.py
 /gnucobol-db2.Dockerfile	tests/cobol_mainframe
 /gnucobol.Dockerfile	tests/cobol_mainframe
@@ -232,6 +234,7 @@
 /seed	tests/tools/unicode_gauntlet.py
 /server.js	tests/security_auditing
 /service	tests/cobol_mainframe
+/service.go	tests/core_engine
 /service.py	tests/core_engine
 /shared	tests/cobol_mainframe
 /site	tests/core_engine
@@ -246,6 +249,7 @@
 /unreadable.dat	tests/security_auditing
 /unrelated.h	tests/core_engine
 /untracked.py	tests/tools/test_graph_shapes.py
+/util.c	tests/core_engine
 /vmops.h	tests/core_engine
 /worker.go	tests/tools_recorders
 /worker.js	tests/tools_recorders
@@ -569,6 +573,8 @@ docs/report/a/	tests/tools/test_generated_branch.py
 docs/report/a/report.md	tests/tools/test_generated_branch.py
 docs/research/doom-port-study.md	tests/tools/doom_speedrun
 docs/research/fix_ripple_manifest.json	tests/tools/test_fix_ripple_study.py
+docs/research/time_architecture_separation_corpus_11526.json	tests/core_engine
+docs/research/time_architecture_separation_corpus_11526.md	tests/core_engine
 docs/resource_family_contracts.md	gitgalaxy,tests/test_signal_contract_sheet.py
 docs/risk_documentation_contract.md	gitgalaxy
 docs/safety_rule_contract.md	gitgalaxy
@@ -773,6 +779,8 @@ tests/graph_shapes/README.md	tests/tools/test_call_kind.py,tests/tools/test_grap
 tests/tools/referees/README.md	tests/tools/referees
 third_party/expat/README.md	tests/core_engine
 tilde.md	tests/core_engine
+time_architecture_separation_corpus_11526.json	tests/core_engine
+time_architecture_separation_corpus_11526.md	tests/core_engine
 transferability.md	tests/tools/test_status_page_snapshots.py
 translation_fidelity.md	tests/tools/publish_examples.py
 tree_sitter_accuracy_chart.svg	tests/tools/tree_sitter_accuracy_audit.py

@@ -659,3 +659,104 @@ expect = []
  SUB: PROC;
  END SUB;
 '''
+
+[[case]]
+id = "CALL-PLI-025"
+kind = "call"
+title = "function of a sibling member of the same program"
+shape = "call:function+undeclared"
+status = "supported"
+expect = ["PART.pli:PART -> SUB.pli:SUB"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   %INCLUDE PART;
+   %INCLUDE SUB;
+ END MAIN;
+'''
+"PART.pli" = '''
+ PART: PROC;
+   DCL N FIXED BIN;
+   N = SUB(2);
+ END PART;
+'''
+"SUB.pli" = '''
+ SUB: PROC(I) RETURNS(FIXED BIN);
+   DCL I FIXED BIN;
+   RETURN(I);
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-026"
+kind = "call"
+title = "an element of an included member's array named like a procedure outside the program"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   %INCLUDE DATA1;
+   DCL N FIXED BIN;
+   N = SUB(2);
+ END MAIN;
+'''
+"DATA1.pli" = '''
+ DCL SUB(4) FIXED BIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC(I) RETURNS(FIXED BIN);
+   DCL I FIXED BIN;
+   RETURN(I);
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-027"
+kind = "call"
+title = "an entry declared after an array in one DECLARE"
+shape = "call:function+external"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL TAB(4) FIXED BIN, SUB ENTRY(FIXED BIN) RETURNS(FIXED BIN);
+   DCL N FIXED BIN;
+   N = TAB(1) + SUB(2);
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC(I) RETURNS(FIXED BIN);
+   DCL I FIXED BIN;
+   RETURN(I);
+ END SUB;
+'''
+"TAB.pli" = '''
+ TAB: PROC(I) RETURNS(FIXED BIN);
+   DCL I FIXED BIN;
+   RETURN(I);
+ END TAB;
+'''
+
+[[case]]
+id = "CALL-PLI-028"
+kind = "call"
+title = "EXEC CICS XCTL with a program name in a variable"
+shape = "call:cics-xctl+identifier"
+status = "out-of-contract"
+why = "the program name is data at run time"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL PGM CHAR(8) INIT('SUB');
+   EXEC CICS XCTL PROGRAM(PGM);
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''

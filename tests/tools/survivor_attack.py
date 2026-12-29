@@ -126,13 +126,19 @@ def live_methods(text: str) -> set[str]:
     return live
 
 
+def line_holds(text: str, mutant: dict[str, Any]) -> bool:
+    """Whether the port still has the mutant's `before` on its line. A fact read about a line it no longer has would be
+    about other code, so it settles nothing (#11660)."""
+    lines, at = text.splitlines(), int(mutant.get("line") or 0) - 1
+    before = str(mutant.get("before") or "").strip()
+    return bool(before) and 0 <= at < len(lines) and lines[at].strip() == before
+
+
 def port_fact(text: str, mutant: dict[str, Any], kind: str | None = None) -> dict[str, str] | None:
     """What the port's text alone settles about a mutant, or None. `result` is one of `dm.ATTACK_SETTLED`. `kind` is the
     case's kind (case.json): a few facts hold only for one kind of entry point (#11612). A port that no longer has
-    the mutant's `before` on its line settles nothing: a fact read there would be about other code (#11660)."""
-    lines, at = text.splitlines(), int(mutant["line"]) - 1
-    before = str(mutant.get("before") or "").strip()
-    if not before or not 0 <= at < len(lines) or lines[at].strip() != before:
+    the mutant's line (`line_holds`) settles nothing."""
+    if not line_holds(text, mutant):
         return None
     spans = methods(text)
     if kind == "cics" and (rc := return_code_unread(text, spans, mutant)):
@@ -3507,11 +3513,10 @@ def glue_item(text: str, mutant: dict[str, Any]) -> tuple[str, str, str | None] 
     """(item, record, group) a group-typing glue line is about (#10822): a `pack_<group>()` write of a typed field into
     the record's bytes, an `unpack_<group>()` read back, or the typed field's starting value in `initialState()`.
     `group` is the helper's own item (None for a starting value). None for any other line, or a moved one."""
-    before = str(mutant.get("before") or "").strip()
-    lines, at = text.splitlines(), int(mutant.get("line") or 0) - 1
-    if not before or not 0 <= at < len(lines) or lines[at].strip() != before:
+    if not line_holds(text, mutant):
         return None
-    owner = enclosing(methods(text), at + 1) or ""
+    before, lines = str(mutant["before"]).strip(), text.splitlines()
+    owner = enclosing(methods(text), int(mutant["line"])) or ""
     if owner.startswith("pack_") and (m := _GLUE_SET.match(before)):
         return _cobol(m.group(2)), _cobol(m.group(1)), _cobol(owner[len("pack_") :])
     if owner.startswith("unpack_") and (m := _GLUE_GET.match(before)):
@@ -3607,20 +3612,26 @@ def settle(
     settled: dict[str, dict[str, Any]] = {}
     texts: dict[str, str] = {}
     now: dict[str, dict[str, int]] = {}
-    for s in entry.get("survived", []):
-        text = texts.setdefault(s["file"], (port / s["file"]).read_text(encoding="utf-8"))
-        fact = port_fact(text, s, kind)
-        if fact:
-            if s["file"] not in now:
-                now[s["file"]] = moved_lines(s["file"], text)
-            if now[s["file"]].get(s["id"], s.get("line")) != s.get("line"):
-                continue  # the fact is about an identical line, not this mutant's
-            settled[s["id"]] = {**fact, "date": time.strftime("%Y-%m-%d")}
+
     def _text(s: dict[str, Any]) -> str:
         return texts.setdefault(s["file"], (port / s["file"]).read_text(encoding="utf-8"))
 
+    def _twin(s: dict[str, Any]) -> bool:
+        """The line a fact was read from is an identical one, not this mutant's."""
+        if s["file"] not in now:
+            now[s["file"]] = moved_lines(s["file"], _text(s))
+        return now[s["file"]].get(s["id"], s.get("line")) != s.get("line")
+
+    for s in entry.get("survived", []):
+        fact = port_fact(_text(s), s, kind)
+        if fact and not _twin(s):
+            settled[s["id"]] = {**fact, "date": time.strftime("%Y-%m-%d")}
     glue = {s["id"] for s in entry.get("survived", []) if s["id"] not in settled and glue_item(_text(s), s)}
-    fields = [s for s in entry.get("survived", []) if field_of(s.get("before") or "") or s["id"] in glue]
+    fields = [
+        s
+        for s in entry.get("survived", [])
+        if (s["id"] in glue or field_of(s.get("before") or "")) and line_holds(_text(s), s) and not _twin(s)
+    ]
     unread = solver_unread(case, work) if fields else None
     obs = solver_observability(case, work) if fields else None
     for s in fields:
@@ -3876,8 +3887,11 @@ def cmd_auto_state(case: str, work: Path, dry_run: bool = False, machine: bool =
 
 
 def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit: int | None = None,
-                  machine: bool = False) -> int:  # fmt: skip
-    """Batch `facts` (and optionally `auto-state`) grouped by corpus so each corpus is translated once."""
+                  machine: bool = False, budget_min: float | None = None) -> int:  # fmt: skip
+    """Batch `facts` (and optionally `auto-state`) grouped by corpus so each corpus is translated once.
+
+    With `budget_min`, no corpus translation and no case starts once that many minutes have passed; the cases left are
+    named and do not change the exit status (#12392: the nightly's step was killed at its limit and lost its summary)."""
     import collections  # noqa: PLC0415
     import subprocess  # noqa: PLC0415
 
@@ -3895,10 +3909,20 @@ def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit:
         by_corpus[spec["corpus"]].append(case)
     ran = 0
     rc = 0
+    deadline = None if budget_min is None else time.monotonic() + budget_min * 60
+
+    def out_of_budget() -> bool:
+        return deadline is not None and time.monotonic() >= deadline
+
+    left: list[str] = []
     for corpus, corpus_cases in sorted(by_corpus.items()):
         batch = corpus_cases[: limit - ran] if limit is not None else corpus_cases
         if not batch:
             break
+        if out_of_budget():
+            left += batch
+            ran += len(batch)
+            continue
         cwork = work / corpus
         try:
             dm.translate(batch, cwork)
@@ -3908,8 +3932,13 @@ def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit:
             ran += len(batch)
             continue
         for case in batch:
-            rc |= cmd_auto_state(case, cwork, machine=machine) if auto_state else cmd_facts(case, cwork)
             ran += 1
+            if out_of_budget():
+                left.append(case)
+                continue
+            rc |= cmd_auto_state(case, cwork, machine=machine) if auto_state else cmd_facts(case, cwork)
+    if left:
+        print(f"facts-all: budget of {budget_min:g} min reached, {len(left)} case(s) not settled: {', '.join(left)}")
     return rc
 
 
@@ -4027,6 +4056,7 @@ def main(argv: list[str] | None = None) -> int:
     fa.add_argument("--auto-state", action="store_true")
     fa.add_argument("--limit", type=int, default=None)
     fa.add_argument("--machine", action="store_true", help="write the verdicts to det_mutation_auto/, not the notes")
+    fa.add_argument("--budget-min", type=float, default=None, help="start no corpus or case after this many minutes")
     li = sub.add_parser("lint")
     li.add_argument("cases", nargs="*")
     cl = sub.add_parser("clusters")
@@ -4052,7 +4082,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "auto-state":
         return cmd_auto_state(args.case, args.work.resolve(), args.dry_run)
     if args.cmd == "facts-all":
-        return cmd_facts_all(args.cases, args.work.resolve(), args.auto_state, args.limit, args.machine)
+        return cmd_facts_all(
+            args.cases, args.work.resolve(), args.auto_state, args.limit, args.machine, args.budget_min
+        )
     if args.cmd == "screen":
         results = screen(
             args.case,

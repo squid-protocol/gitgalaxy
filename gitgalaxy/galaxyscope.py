@@ -52,6 +52,7 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    INTRINSIC_PREFIX,
     JS_EXPORT_FROM_PREFIX,
     JS_EXPORT_LOCAL_PREFIX,
     JS_IMPORT_NAME_PREFIX,
@@ -62,6 +63,7 @@ from gitgalaxy.core.network_risk_sensor import (
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
+    SWIFT_CONFORMANCE_PREFIX,
     NetworkRiskSensor,
 )
 from gitgalaxy.core.prefetch import start_prefetch
@@ -79,6 +81,7 @@ from gitgalaxy.core.temporal_verbs import (
     map_cics_tasks_to_temporal_verbs,
     map_job_flow_to_temporal_verbs,
 )
+from gitgalaxy.core.time_blindness import attach_time_blindness
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
@@ -780,6 +783,48 @@ def unlit_haskell(content: str) -> str:
         else:
             lines.append("")
     return "\n".join(lines) if marked else content
+
+
+# #10715: PowerShell `#Requires -Modules`. The other alternatives consume the text a `#requires` may sit in
+# without being a directive: a block comment, a here-string, a string, a trailing comment, an escaped character.
+_PS_REQUIRES_SCAN = re.compile(
+    r"<#(?s:.*?)(?:#>|\Z)"
+    r"""|@(?P<here>["'])[ \t\r]*\n(?s:.*?)(?:^(?P=here)@|\Z)"""
+    r"""|"(?:[^"`]|`(?s:.))*+"?|'[^']*+'?|`(?s:.)"""
+    r"|^[ \t]*#requires[ \t]+(?P<directive>[^\n]*)"
+    r"|#[^\n]*",
+    re.I | re.M,
+)
+_PS_REQUIRED_LIST = re.compile(r"(?:^|[ \t])-modules?[ \t]+", re.I)
+# one list entry (a `@{...}` specification, a quoted name or a bare one) and the comma before the next one
+_PS_REQUIRED_MODULE = re.compile(
+    r"""(?:@\{([^{}]*)\}|'([^'\n]+)'|"([^"\n]+)"|([^\s,'"@{}-][^\s,'"{}]*))(?:[ \t]*(,)[ \t]*)?"""
+)
+_PS_SPECIFICATION_NAME = re.compile(r"""\bModuleName[ \t]*=[ \t]*(?:'([^'\n]+)'|"([^"\n]+)")""", re.I)
+
+
+def requires_directive_tokens(content: str) -> set[str]:
+    """#10715: the modules the `#Requires -Modules` directives of a PowerShell file name."""
+    tokens: set[str] = set()
+    for found in _PS_REQUIRES_SCAN.finditer(content):
+        directive = found.group("directive")
+        listed = _PS_REQUIRED_LIST.search(directive) if directive else None
+        if not directive or not listed:
+            continue
+        position = listed.end()
+        while entry := _PS_REQUIRED_MODULE.match(directive, position):
+            table, single, double, bare, comma = entry.groups()
+            if table is not None:
+                named = _PS_SPECIFICATION_NAME.search(table)
+                name = (named.group(1) or named.group(2)) if named else None
+            else:
+                name = single or double or bare
+            if name and "$" not in name:
+                tokens.add(name.replace("\\", "/"))
+            if not comma:
+                break
+            position = entry.end()
+    return tokens
 
 
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
@@ -1607,6 +1652,33 @@ def _zig_namespace_imports(code: str) -> dict[str, str]:
     return found
 
 
+def _swift_conformances(code: str) -> dict[str, str]:
+    """#11127: each `extension X: P` of a file, empty ones included, carried (and persisted) with the aliases."""
+    from gitgalaxy.core.detector import swift_extensions
+
+    return {
+        f"{SWIFT_CONFORMANCE_PREFIX}{extended} {parent}": parent
+        for *_, extended, conforms in swift_extensions(code)
+        for parent in conforms
+    }
+
+
+_FORTRAN_USE = re.compile(r"^[ \t]*use\b([^:\r\n!'\"]{0,80}::)?[ \t]*([a-z]\w*)", re.I | re.M)
+
+
+def _fortran_intrinsic_modules(code: str) -> dict[str, str]:
+    """#10715: the modules a Fortran file takes only with `use, intrinsic ::`."""
+    found: dict[str, str] = {}
+    plain: set[str] = set()
+    for m in _FORTRAN_USE.finditer(code):
+        nature = (m.group(1) or "").replace(" ", "").replace("\t", "").casefold()
+        if nature == ",intrinsic::":
+            found[INTRINSIC_PREFIX + m.group(2).casefold()] = m.group(2)
+        else:
+            plain.add(INTRINSIC_PREFIX + m.group(2).casefold())
+    return {k: v for k, v in found.items() if k not in plain}
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
     a Python file's imported names; #10711: and a Zig
@@ -1616,6 +1688,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
     the same map as `{STAR_EXPORT_PREFIX + spec: spec}` (persisted with the aliases).
     """
+    if lang_id == "fortran":
+        return _fortran_intrinsic_modules(code)
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
     if lang_id == "zig":
@@ -1626,6 +1700,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         return _groovy_loaded_scripts(code) if "load" in code else {}
     if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
+    if lang_id == "swift":
+        return _swift_conformances(code) if "extension" in code else {}
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
     code = blank_import_text(code)  # #10124: an alias spelled in a string binds nothing
@@ -2322,6 +2398,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     )
                     if lang_defs.get(lang_id, {}).get("imports_follow_reference_directives"):
                         raw_imports.update(reference_directive_tokens(content_buffer))
+                    if lang_defs.get(lang_id, {}).get("imports_follow_requires_directives"):
+                        raw_imports.update(requires_directive_tokens(content_buffer))
                     if lang_defs.get(lang_id, {}).get("imports_follow_rexx_include"):
                         raw_imports.update(
                             m.group(1)
@@ -3283,6 +3361,8 @@ class Orchestrator:
                 summary["yield_topology"] = self.yield_topology_summary
             if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
                 summary["deadline_propagation"] = self.deadline_propagation_summary
+            if getattr(self, "time_blindness_summary", None) is not None:  # #11524: time-blindness grade
+                summary["time_blindness"] = self.time_blindness_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
             # #11525: the clock card — per-repo temporal profile (rung, stance, shape mixture, budget, preference ordering).
@@ -4245,6 +4325,10 @@ class Orchestrator:
         t_deadline = time.time()
         self.deadline_propagation_summary = attach_deadline_propagation(self.parsed_files, self.fcall_sites)
         logger.debug(f"⏱️ EXECUTION_TIME [Deadline Propagation]: {time.time() - t_deadline:.2f}s")
+        # #11524: per-file and per-repo time-blindness grade (exposure without temporal control).
+        t_blind = time.time()
+        self.time_blindness_summary = attach_time_blindness(self.parsed_files, self.deadline_propagation_summary)
+        logger.debug(f"⏱️ EXECUTION_TIME [Time-Blindness Grade]: {time.time() - t_blind:.2f}s")
 
     def _dockerfile_stage_names(self) -> set[str]:
         """Lowercased `FROM <image> AS <stage>` names across every Dockerfile in the scan (#4982).
@@ -5547,6 +5631,8 @@ class Orchestrator:
                 summary["yield_topology"] = self.yield_topology_summary
             if getattr(self, "deadline_propagation_summary", None) is not None:  # #11523: deadline propagation
                 summary["deadline_propagation"] = self.deadline_propagation_summary
+            if getattr(self, "time_blindness_summary", None) is not None:  # #11524: time-blindness grade
+                summary["time_blindness"] = self.time_blindness_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
             # #11525: the clock card — per-repo temporal profile (rung, stance, shape mixture, budget, preference ordering).

@@ -269,6 +269,12 @@ _CALL_TARGET = (
     + r")*"
 )
 
+# scientific (#12195): the float methods that are power, root, exponential, logarithm, trigonometric or hyperbolic functions.
+_RUST_FLOAT_MATH = (
+    r"sqrt|cbrt|powi|powf|exp|exp2|exp_m1|ln|ln_1p|log2|log10|sin|cos|tan|asin|acos|atan|atan2|sin_cos|sinh|cosh|tanh"
+    r"|asinh|acosh|atanh|hypot|gamma|ln_gamma"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Rust 1.93.1 / Edition 2024 / Modern Async & Macro Stacks",
@@ -465,10 +471,13 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
-        # #11123: let-else is `let PAT = expr else {`, never the words `let else`. `assert!` is `test`'s.
+        # #11123: let-else is `let PAT = expr else {`, never the words `let else`.
+        # Owner ruling 2026-12-28 (#12170, C1 in every language, overturning #11123): the built-in runtime assertion
+        # macros `assert!` / `assert_eq!` / `assert_ne!` are this family's, and their `debug_assert*!` twins with them.
         # C1: type names/constructors invisible; fallback family + handled None arm are the forms. C3: bare match is branch's; Mutex/Arc concurrency-adjacent. (if let keeps its pre-existing branch dual — doc-noted.)
         "safety": re.compile(
             r"\b(if\s+let|while\s+let)\b|\blet\b(?=[^;=]{1,120}=(?!=)[^;{}]{1,200}?\belse[ \t\n]{0,40}\{)|\b(?:catch_unwind|set_hook)\b|\b(?:unwrap_or|unwrap_or_else|unwrap_or_default|ok_or|ok_or_else|map_or|map_or_else)\b|None\s*=>"
+            r"|\b(?:debug_)?assert(?:_eq|_ne)?!"
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Actively bypasses type safety (unwraps and forced expectations).
@@ -493,7 +502,10 @@ DEFINITION: dict[str, Any] = {
         # file -- ever matched. Pulled out of the shared boundary group.
         # #2878 contract C1: unreachable! aborts like panic!; Command::new spawns (C1b).
         "high_risk_execution": re.compile(
-            r"panic!|todo!|unimplemented!|unreachable!|\b(?:process::(?:exit|abort)|abort|Command::new)\b"
+            # #12189: the call, not the name: a function pointer to `process::exit` ends nothing (C2)
+            r"panic!|todo!|unimplemented!|unreachable!|\b(?:process::(?:exit|abort)|abort(?:::<[^<>()\n]{0,60}>)?|Command::new)[ \t]*\("
+            r"|\b(?:libc|nix::unistd|unistd)::(?:set(?:e|re|res)?[ug]id|setgroups|chroot|execv\w{0,3})[ \t]*\(|\bcmd!\("
+            r"|\b(?:from_mode|set_mode)[ \t]*\([ \t]*0o[0-7]{0,3}[2367]\b|\bremove_dir_all[ \t]*\([ \t]*\"/\""
             r"|\blibc::(?:kill|raise|_?exit|abort|fork|exec[lv][pe]{0,2}|system|dlopen|syscall|ptrace)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|\bCommandExt::exec\b|\.exec\(\)"
             r"|\b(?:libloading::)?Library::(?:new|open)[ \t]*\(|\b(?:signal|nix::sys::signal)::(?:kill|raise)[ \t]*\(|(?:[cC]hild|[pP]roc(?:ess)?)\w{0,20}\.(?:start_)?kill[ \t]*\("
         ),
@@ -552,17 +564,16 @@ DEFINITION: dict[str, Any] = {
         "doc": re.compile(r"///|//!|#!?\[doc\b[^\]]*\]"),
         # 14. test (Testing & Assertions)
         # Triggers indicating internal verification. Anchors standard testing macros and prevents prose collisions for BDD frameworks (rstest/spec).
-        # BUG FIX: `assert!`/`assert_eq!`/`assert_ne!` shared a trailing
-        # `\b` with the word-ending `describe`/`it`/`test` group -- all
-        # three end in `!`, always followed by `(` in real usage (never a
-        # word char), so none of these extremely common assertion macros
-        # ever matched.
+        # Owner ruling 2026-12-28 (#12170): `assert!` / `assert_eq!` / `assert_ne!` (and `debug_assert*!`) are std's runtime
+        # assertion, safety's (C1); a test crate's own assertion (`assert_matches!`, proptest's `prop_assert*!`) stays here.
         "test": re.compile(
-            r"#\[(?:tokio::)?test\]|#\[cfg\(test\)\]|assert!|assert_eq!|assert_ne!|\b(?:describe|it|test)\s*\("
+            r"#\[(?:tokio::)?test\]|#\[cfg\(test\)\]|\b(?:describe|it|test)\s*\("
             # #11121: the whole attribute vocabulary (`#[tokio::test(flavor = ...)]`, `#[should_panic]`, `#[bench]`, rstest, test_case, wasm),
             # the test-support crates named (`tokio_test`, `serde_test`), `proptest!` and `assert_matches!`
-            r"|#\[(?:\w{1,40}::){1,2}test[\](]|#\[(?:test|should_panic|bench|rstest|test_case|wasm_bindgen_test)(?:\]|[ \t]{0,20}\()"
-            r"|\b(?:tokio_test|serde_test)\b|\bproptest!|\bassert_matches!"
+            # #12198: rstest's `#[fixture]` and a `#[case(..)]` row (not the bare `#[case]` on each parameter), proptest and
+            # rstest named (a path `rstest::rstest` is one site, C2) and `prop_assert*!`
+            r"|#\[(?:\w{1,40}::){1,2}test[\](]|#\[(?:test|should_panic|bench|rstest|test_case|wasm_bindgen_test|fixture)(?:\]|[ \t]{0,20}\()|#\[case(?:::\w{1,60})?[ \t]{0,20}\("
+            r"|\b(?:tokio_test|serde_test|proptest|rstest)(?!\w)(?:::\w{1,60}){0,6}|\bassert_matches!|\bprop_assert(?:_eq|_ne)?!"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -621,7 +632,16 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|fold|collect|flat_map|any|all|reduce|for_each|find|zip)\s*\("),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(ndarray::|nalgebra::|num::|f32|f64|std::simd)\b"),
+        # #12195 (owner rulings 2026-12-28): the primitive type names `f32` / `f64` are not sites; the float methods are
+        # (power, root, exponential, logarithm, trigonometric, hyperbolic: `x.sqrt()`, `dy.hypot(dx)`, `f64::atan2(y, x)`;
+        # not the utilities abs, floor, ceil, round, trunc, min, max), as are `f64::consts`, `std::simd` and the ndarray /
+        # nalgebra / num / rand crates (`crate::util::rand::` and `core::num::` are not them). `.log(` is the `log` crate's
+        # `Log::log` too, so only `ln`, `log2` and `log10` count.
+        "scientific": re.compile(
+            r"(?<![\w:])(?:ndarray|nalgebra|num|rand)::|\bstd::simd\b|\bSimd::"
+            r"|\bf(?:32|64)::(?:consts\b|(?:" + _RUST_FLOAT_MATH + r")\b)"
+            r"|\.(?:" + _RUST_FLOAT_MATH + r"|pow|gen_range|random_range|gen_bool|random_bool)[ \t]*\("
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Metaprogramming and memory transmutation. `PhantomData` is a type marker, not a site (#8862).
         # BUG FIX: `macro_rules!` shared a trailing `\b` with word-ending
@@ -717,7 +737,18 @@ DEFINITION: dict[str, Any] = {
             r"\b(actix_web|axum|rocket|HttpResponse|Responder|IntoResponse|Html|askama::|tera::)\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(tokio::sync::broadcast|std::sync::mpsc|crossbeam_channel|Sender|Receiver)\b"),
+        # #12196: the channel constructions, publish calls, broker clients and readiness waits, beside the older type and
+        # module names (first arm). A plain `tx.send(..)` / `recv()` is not a site (#12170).
+        "events": re.compile(
+            r"\b(tokio::sync::broadcast|std::sync::mpsc|crossbeam_channel|Sender|Receiver)\b"
+            r"|\b(?:broadcast|watch|mpsc)::(?:channel|sync_channel|unbounded_channel)(?:[ \t]{0,8}::<[^;\n]{0,80}>)?[ \t]{0,8}\("
+            r"|\b(?:crossbeam_channel|crossbeam::channel)::(?:bounded|unbounded)(?:[ \t]{0,8}::<[^;\n]{0,80}>)?[ \t]{0,8}\("
+            r"|\.(?:publish|emit|emit_all|dispatch|basic_publish)[ \t]*\("
+            r"|\b(?:async_nats|nats)::connect[ \t]*\(|\blapin::Connection::connect[ \t]*\("
+            # waiting or registering for descriptor readiness (mio, libc)
+            r"|\bpoll\.poll[ \t]*\(|\.registry\(\)[ \t]{0,8}\.(?:re|de)?register[ \t]*\("
+            r"|\blibc::(?:epoll_ctl|epoll_wait|epoll_pwait|poll|ppoll|select|pselect|kevent)[ \t]*\("
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
             r"\b(axum::extract::State|actix_web::web::Data|Extension|Provider|shaku::)\b"
@@ -835,6 +866,11 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             # #12170: file removal, raw deallocation and the scope guards. `fn drop(&mut self)` declares the Drop impl; drop(x) invokes it (#2888 C1).
             r"\b(?<!fn )(drop|free|delete|close|shutdown|dealloc|drop_in_place|assume_init_drop|remove_file|remove_dir|remove_dir_all)\b\s*\(|\bdefer(?:_on_unwind)?!|\bscopeguard::guard\b"
+            # #12188: the FFI release calls (`libc::munmap`, Win32, sqlite / OpenSSL / curl), allocator and secret teardown
+            r"|\b(?:libc|ffi|sys)::\w{0,40}?(?:free|destroy|unlink|rmdir|close|cleanup|finalize|unmap|umount)\w{0,20}[ \t]*\("
+            r"|\b(?<!fn )(?:CloseHandle|FreeLibrary|LocalFree|VirtualFree|CoTaskMemFree|RegCloseKey|closesocket|DeleteObject"
+            r"|sqlite3_(?:free|finalize|close)|curl_easy_cleanup|EVP_\w{1,40}_free|SSL_(?:free|shutdown)|pthread_\w{1,30}_destroy)[ \t]*\("
+            r"|\.deallocate[ \t]*\(|\.zeroize[ \t]*\([ \t]*\)"
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility variant tracking.

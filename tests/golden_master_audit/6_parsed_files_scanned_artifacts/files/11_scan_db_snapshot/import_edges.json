@@ -23,6 +23,7 @@
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/alire/alire-publish.adb": [
+        "fcall:ada/alire/alire-releases.adb",
         "import:ada/alire/alire-index_on_disk-loading.adb",
         "import:ada/alire/alire-releases.ads",
         "import:ada/alire/alire-toml_index.adb",
@@ -30,7 +31,6 @@
       ],
       "ada/alire/alire-releases.adb": [
         "fcall:ada/alire/alire-conditional_trees.adb",
-        "fcall:ada/alire/alire-origins.adb",
         "fcall:ada/alire/alire-releases.ads",
         "fcall:ada/alire/alire-solutions.adb",
         "fcall:ada/functional/functional-option.adb",
@@ -42,11 +42,15 @@
       ],
       "ada/alire/alire-roots-editable.adb": [
         "fcall:ada/alire/alire-roots.adb",
+        "fcall:ada/alire/alire-solver.adb",
         "import:ada/alire/alire-directories.adb",
         "import:ada/alire/alire-user_pins.adb",
         "import:ada/alire/alire-vcss-git.adb"
       ],
       "ada/alire/alire-roots.adb": [
+        "fcall:ada/alire/alire-crate_configuration.adb",
+        "fcall:ada/alire/alire-directories.adb",
+        "fcall:ada/alire/alire-solver.adb",
         "fcall:ada/functional/test_try_map_to_result.adb",
         "import:ada/alire/alire-origins.adb",
         "import:ada/alire/alire-solutions-diffs.adb"
@@ -140,6 +144,8 @@
         "import:ada/functional/functional-result.ads"
       ],
       "ada/functional/test_try_map_to_result.adb": [
+        "fcall:ada/functional/functional-try-map_to_result.adb",
+        "fcall:ada/functional/test_framework.adb",
         "import:ada/functional/functional-try-map_to_result.ads",
         "import:ada/functional/test_framework.ads"
       ]
@@ -1507,7 +1513,11 @@
     },
     "dart/flutter": {
       "dart/flutter/editable_text.dart": [
+        "fcall:dart/flutter/object.dart",
         "import:dart/flutter/framework.dart"
+      ],
+      "dart/flutter/framework.dart": [
+        "fcall:dart/flutter/object.dart"
       ],
       "dart/flutter/navigator.dart": [
         "import:dart/flutter/framework.dart"
@@ -5554,6 +5564,9 @@
     "swift/alamofire": {
       "swift/alamofire/ParameterEncoder.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
+      ],
+      "swift/alamofire/Session.swift": [
+        "fcall:swift/alamofire/Request.swift"
       ]
     },
     "swift/swift_argument_parser": {
@@ -5570,7 +5583,13 @@
       ],
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
-        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift"
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift",
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
+      ]
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": [
+        "fcall:swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift"
       ]
     },
     "tcl/macports_port_api": {

@@ -10,6 +10,7 @@ Owner rulings:
 
 - 2026-12-27 (#12170): a forced unwrap on an optional or result value (Rust unwrap() and expect(), Kotlin !!, Swift !) is safety_bypasses' alone; an explicit panic!, throw or raise is panics_and_aborts'.
 - 2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.
+- 2026-12-28 (#12170, PR #12413): every reinterpretation, whatever its spelling, is a site here and an explicit_casts site too (`transmute`, `unsafeBitCast`, `Unsafe.As`, `ctypes.cast`, `reinterpret_cast`, a C pointer cast); Kotlin `as` counts here only when its target is a generic type or a type parameter, as Java's `(T)x`.
 
 Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 
@@ -21,6 +22,8 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | 2026-12-27 | hidden | gemini-4-neon-high | 33/41 (80%) | 17/41 (41%) | 12314 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 24/27 (88%) | 11/27 (40%) | 12347 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 24/27 (88%) | 15/27 (55%) | 12387 |
+| 2026-12-28 | first | gemini-4-neon-high | 6/16 (37%) | - | 12412 |
+| 2026-12-28 | hidden | gemini-4-neon-high | 14/16 (87%) | 6/16 (37%) | 12412 |
 
 ## Cells
 
@@ -47,7 +50,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | go | 1 | V4 | 11 | 12 | 15 | 8 | 0 |
-| groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| groovy | 3 | V4~ | 10 | 10 | 12 | 8 | 1 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +78,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V4 | 8 | 8 | 8 | 8 | 0 |
 | rust | 1 | V4 | 13 | 14 | 19 | 8 | 1 |
-| scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+| scala | 3 | V4~ | 14 | 14 | 20 | 8 | 1 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -90,40 +93,42 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12190.
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
-| group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| assert | . | . | 1 | . | 1 | . | . | 1 | 2 | . | 1 | . |
-| assertion | 2 | 1 | . | . | . | . | . | 1 | . | . | . | 2 |
-| bounds | . | . | . | . | . | . | . | . | . | . | 1 | . |
-| cast | 4 | 7 | 3 | 3 | 2 | . | 3 | . | 2 | . | 2 | 6 |
-| catch | . | 1 | . | . | . | . | 2 | 3 | 1 | 2 | . | 1 |
-| check | . | . | . | . | . | . | . | . | . | 1 | . | . |
-| checked | . | . | 1 | 2 | 1 | 1 | . | . | 1 | . | . | . |
-| concurrency | . | . | . | . | . | . | . | . | . | . | . | 1 |
-| constness | 1 | 2 | . | . | . | . | . | . | . | . | . | . |
-| conversion | . | . | . | . | . | . | . | 1 | . | . | . | . |
-| declaration | 1 | 1 | . | 1 | . | 1 | 1 | . | 1 | . | . | . |
-| error | 2 | 3 | 2 | . | . | 5 | . | . | . | . | . | 2 |
-| escape | . | 1 | 2 | . | 1 | . | 1 | . | 2 | 2 | . | 2 |
-| guard | . | . | . | . | . | . | 1 | . | 2 | . | . | . |
-| handling | . | . | 1 | 1 | 1 | 2 | . | . | 1 | . | 2 | . |
-| memory | . | . | 2 | 4 | 3 | . | 1 | 1 | 1 | . | 2 | 2 |
-| navigation | . | . | 1 | . | . | 1 | 1 | 1 | . | 1 | . | 1 |
-| negation | 1 | . | 1 | . | . | 1 | . | . | . | 1 | . | 1 |
-| overflow | . | . | 1 | . | . | . | . | . | . | . | . | . |
-| pointer | 1 | 1 | . | . | . | . | . | . | . | . | . | . |
-| reflection | . | . | . | 1 | 1 | . | . | . | . | . | . | . |
-| reinterpretation | 5 | 4 | 3 | 3 | 1 | 1 | . | . | 2 | . | 1 | 4 |
-| rescue | . | . | . | . | . | . | . | . | . | 2 | . | . |
-| safe | . | . | 1 | . | 1 | . | . | . | . | . | 1 | . |
-| safecast | . | . | . | . | . | . | 1 | . | . | . | . | . |
-| safenav | . | . | . | . | . | . | 1 | 1 | . | 1 | . | . |
-| suppress | . | . | . | . | . | . | 1 | 4 | 3 | 1 | . | . |
-| suppression | 2 | 2 | 2 | 1 | 2 | 3 | 1 | 2 | 3 | . | 2 | . |
-| swallow | . | 1 | 1 | 5 | 3 | 2 | 2 | 4 | 4 | 4 | 2 | 1 |
-| unchecked | . | . | 1 | . | . | . | . | . | . | . | . | . |
-| unsafe | . | . | 1 | 1 | 1 | . | . | . | . | . | 4 | . |
-| unwrap | . | . | 3 | 1 | 4 | . | 3 | . | . | 1 | 9 | 5 |
+| group | c | cpp | csharp | go | groovy | java | javascript | kotlin | php | python | ruby | rust | scala | swift |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| access | . | . | . | . | 1 | . | . | . | . | . | . | . | 1 | . |
+| assert | . | . | 1 | . | . | 1 | . | . | 1 | 2 | . | 1 | . | . |
+| assertion | 2 | 1 | . | . | . | . | . | . | 1 | . | . | . | . | 2 |
+| bounds | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| cast | 4 | 7 | 3 | 3 | 4 | 2 | . | 3 | . | 2 | . | 2 | 5 | 6 |
+| catch | . | 1 | . | . | 1 | . | . | 2 | 3 | 1 | 2 | . | 1 | 1 |
+| check | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| checked | . | . | 1 | 2 | . | 1 | 1 | . | . | 1 | . | . | . | . |
+| concurrency | . | . | . | . | . | . | . | . | . | . | . | . | . | 1 |
+| constness | 1 | 2 | . | . | . | . | . | . | . | . | . | . | . | . |
+| conversion | . | . | . | . | . | . | . | . | 1 | . | . | . | . | . |
+| declaration | 1 | 1 | . | 1 | . | . | 1 | 1 | . | 1 | . | . | . | . |
+| error | 2 | 3 | 2 | . | . | . | 5 | . | . | . | . | . | . | 2 |
+| escape | . | 1 | 2 | . | . | 1 | . | 1 | . | 2 | 2 | . | . | 2 |
+| guard | . | . | . | . | 1 | . | . | 1 | . | 2 | . | . | 2 | . |
+| handling | . | . | 1 | 1 | . | 1 | 2 | . | . | 1 | . | 2 | . | . |
+| memory | . | . | 2 | 4 | . | 3 | . | 1 | 1 | 1 | . | 2 | . | 2 |
+| navigation | . | . | 1 | . | . | . | 1 | 1 | 1 | . | 1 | . | . | 1 |
+| negation | 1 | . | 1 | . | 1 | . | 1 | . | . | . | 1 | . | . | 1 |
+| overflow | . | . | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| pointer | 1 | 1 | . | . | . | . | . | . | . | . | . | . | . | . |
+| precondition | . | . | . | . | . | . | . | . | . | . | . | . | 1 | . |
+| reflection | . | . | . | 1 | . | 1 | . | . | . | . | . | . | . | . |
+| reinterpretation | 5 | 4 | 3 | 3 | . | 1 | 1 | . | . | 2 | . | 1 | . | 4 |
+| rescue | . | . | . | . | . | . | . | . | . | . | 2 | . | . | . |
+| safe | . | . | 1 | . | . | 1 | . | . | . | . | . | 1 | . | . |
+| safecast | . | . | . | . | . | . | . | 1 | . | . | . | . | . | . |
+| safenav | . | . | . | . | . | . | . | 1 | 1 | . | 1 | . | . | . |
+| suppress | . | . | . | . | 2 | . | . | 1 | 4 | 3 | 1 | . | 3 | . |
+| suppression | 2 | 2 | 2 | 1 | 2 | 2 | 3 | 1 | 2 | 3 | . | 2 | 3 | . |
+| swallow | . | 1 | 1 | 5 | 4 | 3 | 2 | 2 | 4 | 4 | 4 | 2 | 4 | 1 |
+| unchecked | . | . | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| unsafe | . | . | 1 | 1 | . | 1 | . | . | . | . | . | 4 | 1 | . |
+| unwrap | . | . | 3 | 1 | 4 | 4 | . | 3 | . | . | 1 | 9 | 7 | 5 |
 
 ## Forms
 
@@ -241,6 +246,31 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-safety_bypasses-holdout-10` | holdout | swallow | range loop blank index | left alone |
 | `go-safety_bypasses-holdout-11` | holdout | swallow | recover with logging | left alone |
 | `go-safety_bypasses-holdout-12` | holdout | cast | numeric widening conversion | left alone |
+
+### groovy
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `groovy-safety_bypasses-first-01` | first | unwrap | Optional.get forced unwrap | counted |
+| `groovy-safety_bypasses-first-02` | first | cast | unchecked generic cast | counted |
+| `groovy-safety_bypasses-first-03` | first | swallow | empty catch block | counted |
+| `groovy-safety_bypasses-first-04` | first | suppression | SuppressWarnings annotation | counted |
+| `groovy-safety_bypasses-first-05` | first | suppression | CompileDynamic type-checker opt-out | counted |
+| `groovy-safety_bypasses-first-06` | first | access | reflection setAccessible bypass | counted |
+| `groovy-safety_bypasses-first-07` | first | negation | double logical negation | left alone |
+| `groovy-safety_bypasses-first-08` | first | guard | safe navigation with Elvis default | left alone |
+| `groovy-safety_bypasses-first-09` | first | cast | guarded runtime-checked cast | left alone |
+| `groovy-safety_bypasses-first-10` | first | catch | catch block logging and returning | false hit |
+| `groovy-safety_bypasses-holdout-01` | holdout | unwrap | Optional.get forced unwrap | counted |
+| `groovy-safety_bypasses-holdout-02` | holdout | cast | unchecked generic cast | counted |
+| `groovy-safety_bypasses-holdout-03` | holdout | swallow | empty catch block | counted |
+| `groovy-safety_bypasses-holdout-04` | holdout | swallow | IOUtils.closeQuietly swallowed error | counted |
+| `groovy-safety_bypasses-holdout-05` | holdout | suppress | @SuppressWarnings compiler suppression | counted |
+| `groovy-safety_bypasses-holdout-06` | holdout | suppress | @CompileDynamic type-checker opt-out | counted |
+| `groovy-safety_bypasses-holdout-07` | holdout | unwrap | safe navigation with Elvis default | left alone |
+| `groovy-safety_bypasses-holdout-08` | holdout | unwrap | Map.get with Optional.orElse default | left alone |
+| `groovy-safety_bypasses-holdout-09` | holdout | cast | instanceof-guarded runtime-checked cast | left alone |
+| `groovy-safety_bypasses-holdout-10` | holdout | swallow | catch block that logs error | left alone |
 
 ### java
 
@@ -421,6 +451,39 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-safety_bypasses-holdout-12` | holdout | unwrap | explicit panic macro | left alone |
 | `rust-safety_bypasses-holdout-13` | holdout | cast | numeric widening cast | left alone |
 | `rust-safety_bypasses-holdout-14` | holdout | unwrap | if let optional binding | left alone |
+
+### scala
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `scala-safety_bypasses-first-01` | first | unwrap | Option.get forced unwrap | counted |
+| `scala-safety_bypasses-first-02` | first | unwrap | refutable val pattern destructuring | counted |
+| `scala-safety_bypasses-first-03` | first | unwrap | explicit-nulls .nn assertion | counted |
+| `scala-safety_bypasses-first-04` | first | cast | unchecked generic asInstanceOf cast | counted |
+| `scala-safety_bypasses-first-05` | first | suppression | unchecked match exhaustiveness suppression | counted |
+| `scala-safety_bypasses-first-06` | first | cast | unchecked erased type pattern | counted |
+| `scala-safety_bypasses-first-07` | first | suppression | nowarn compiler warning suppression | counted |
+| `scala-safety_bypasses-first-08` | first | suppression | SuppressWarnings linter suppression | counted |
+| `scala-safety_bypasses-first-09` | first | swallow | empty catch case | counted |
+| `scala-safety_bypasses-first-10` | first | access | reflection setAccessible bypass | counted |
+| `scala-safety_bypasses-first-11` | first | guard | Option.getOrElse default value | left alone |
+| `scala-safety_bypasses-first-12` | first | cast | guarded runtime-checked cast | false hit |
+| `scala-safety_bypasses-first-13` | first | catch | catch case logging and returning | left alone |
+| `scala-safety_bypasses-first-14` | first | precondition | require precondition check | left alone |
+| `scala-safety_bypasses-holdout-01` | holdout | unwrap | Option.get forced unwrap | counted |
+| `scala-safety_bypasses-holdout-02` | holdout | unwrap | Try.get forced unwrap | counted |
+| `scala-safety_bypasses-holdout-03` | holdout | unwrap | Predef.nn non-null unwrap | counted |
+| `scala-safety_bypasses-holdout-04` | holdout | cast | asInstanceOf unchecked generic cast | counted |
+| `scala-safety_bypasses-holdout-05` | holdout | suppress | @unchecked exhaustiveness suppression | counted |
+| `scala-safety_bypasses-holdout-06` | holdout | suppress | @nowarn compiler warning suppression | counted |
+| `scala-safety_bypasses-holdout-07` | holdout | suppress | @SuppressWarnings WartRemover suppression | counted |
+| `scala-safety_bypasses-holdout-08` | holdout | unsafe | unsafeNulls language feature import | counted |
+| `scala-safety_bypasses-holdout-09` | holdout | swallow | empty catch block | counted |
+| `scala-safety_bypasses-holdout-10` | holdout | swallow | Exception.ignoring swallowed error | counted |
+| `scala-safety_bypasses-holdout-11` | holdout | unwrap | Map.get with getOrElse default | left alone |
+| `scala-safety_bypasses-holdout-12` | holdout | swallow | catch returning fallback value | left alone |
+| `scala-safety_bypasses-holdout-13` | holdout | cast | pattern match type check with fallback | left alone |
+| `scala-safety_bypasses-holdout-14` | holdout | guard | logical negation with explicit throw | left alone |
 
 ### swift
 

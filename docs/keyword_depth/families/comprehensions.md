@@ -6,6 +6,10 @@ Child issue #12207 (epic #12170). Contract status `declared`; doc `docs/domain_s
 
 > A collection-transform expression -- a comprehension, a map/filter/fold/for-each call, or an inline iteration form -- at its invocation
 
+Owner rulings:
+
+- 2026-12-28 (#12170, PR #12413): a collection aggregate (`.average()`, LINQ `Average` / `Sum`) is a site here, not a scientific one.
+
 Group taxonomy: not yet fixed (V1).
 
 ## Rounds

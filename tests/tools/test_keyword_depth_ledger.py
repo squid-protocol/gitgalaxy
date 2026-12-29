@@ -56,11 +56,15 @@ def test_the_committed_ledger_audits_clean():
 def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     data = kdl.all_cells()
     measured = [(family, lang) for family, lang in data["facts"] if lang in data["cells"][family]]
-    first_sets = {"serialization_parsing", "telemetry", "memory_alloc", "branch"}
+    first_sets = {"serialization_parsing", "telemetry", "memory_alloc", "branch", "scientific", "test"}
     sliced = {"safety_bypasses"}  # looked at in language slices
-    partial = {"debug_prints"}  # #12193: sliced by language, only the looked-at languages have cases yet
+    # #12193 debug_prints, #12196 events: sliced by language, only the looked-at languages have cases yet
+    partial = {"debug_prints", "events"}
     # V3: the blind first set is scored, no hidden set has been opened
-    unlooked = {"panics_and_aborts", "safety", "state_mutation"}
+    unlooked = {
+        "panics_and_aborts", "safety", "state_mutation",
+        "calls_out", "bitwise_ops", "explicit_casts", "time_date_logic",
+    }  # fmt: skip
     assert sum(1 for family, _ in measured if family not in first_sets | sliced | partial | unlooked | {"io"}) == 84
     assert kdl.tally(data)[4] >= 84
     core = set("python javascript java go rust csharp cpp ruby php kotlin swift c".split())
@@ -69,10 +73,10 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
         assert first == core
         # V4: the hidden set's first look is recorded for each (#12293, branch #12183); the rest of the family stays at its measured level
         assert {kdl.level_of(data, first_set, lang)[0] for lang in first} == {4}
-    # #12190 V4 slices 1-3: the hidden looks cover the twelve
+    # #12190 V4 slices 1-4: the hidden looks cover the twelve, then groovy and scala
     for family in sliced:
         first = {lang for f, lang in measured if f == family}
-        assert first == core
+        assert first == core | {"groovy", "scala"}
         assert {kdl.level_of(data, family, lang)[0] for lang in first} == {4}
     for family in partial:
         first = {lang for f, lang in measured if f == family}
@@ -174,3 +178,46 @@ def test_cells_without_a_rule_are_drawn_as_na_and_counted():
     page = svg.render(data)
     assert f"N/A: the language has no rule for the family: {na:,}" in page
     assert page.count('fill="url(#na)"') == na + 1  # every N/A cell, and the legend swatch
+
+
+def _predictions(**outcomes):
+    return {
+        "bands": {"likely_good_max": 0.35, "likely_bad_min": 0.65},
+        "high_count": ["io/r"],
+        "cells": {"io": {"r": 0.9, "lua": 0.5, "perl": 0.1}},
+        "outcomes": outcomes,
+    }
+
+
+def test_predictions_are_tallied_against_their_outcomes():
+    row = {"date": "2027-01-02", "found": 1, "total": 5}
+    predictions = _predictions(**{"io/r": row, "io/perl": {**row, "found": 3, "total": 6}})
+    assert kdl.prediction_problems(predictions) == []
+    # half found is not bad: bad is under half
+    assert kdl.prediction_tally(predictions) == {
+        "likely bad": {"cells": 1, "scored": 1, "bad": 1},
+        "unsure": {"cells": 1, "scored": 0, "bad": 0},
+        "likely good": {"cells": 1, "scored": 1, "bad": 0},
+    }
+    text = kdl.predictions_text(predictions).splitlines()
+    assert text[0].startswith("io") and "scored 1/5" in text[0] and "high count" in text[0]
+
+
+@pytest.mark.parametrize(
+    ("key", "row"),
+    [
+        ("io/go", {"date": "d", "found": 1, "total": 5}),
+        ("io/r", {"found": 1, "total": 5}),
+        ("io/r", {"date": "d", "found": 6, "total": 5}),
+        ("io/r", {"date": "d", "found": 0, "total": 0}),
+    ],
+)
+def test_a_bad_prediction_outcome_is_reported(key, row):
+    assert kdl.prediction_problems(_predictions(**{key: row}))
+
+
+def test_a_prediction_never_changes_a_level():
+    data = kdl.all_cells()
+    before = kdl.tally(data)
+    data["predictions"] = _predictions()
+    assert kdl.tally(data) == before

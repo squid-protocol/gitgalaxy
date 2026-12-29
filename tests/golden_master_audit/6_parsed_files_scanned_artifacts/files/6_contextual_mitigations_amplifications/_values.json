@@ -820,8 +820,7 @@
       "crystal/crystal_stdlib_http/formdata_parser.cr": "None Detected",
       "crystal/crystal_stdlib_http/log.cr": "None Detected",
       "crystal/crystal_stdlib_http/params.cr": "None Detected",
-      "crystal/crystal_stdlib_http/server_context.cr": "None Detected",
-      "crystal/crystal_stdlib_http/server_handler.cr": "None Detected"
+      "crystal/crystal_stdlib_http/server_context.cr": "None Detected"
     },
     "crystal/kemal_framework": {
       "crystal/kemal_framework/kemal_base_log_handler.cr": "None Detected"
@@ -1132,9 +1131,7 @@
       "fsharp/giraffe_web/Middleware.fs": "None Detected",
       "fsharp/giraffe_web/ModelParser.fs": "None Detected",
       "fsharp/giraffe_web/ModelValidation.fs": "None Detected",
-      "fsharp/giraffe_web/Preconditional.fs": "None Detected",
       "fsharp/giraffe_web/RequestLimitation.fs": "None Detected",
-      "fsharp/giraffe_web/Routing.fs": "None Detected",
       "fsharp/giraffe_web/ShortGuid.fs": "None Detected",
       "fsharp/giraffe_web/Streaming.fs": "None Detected",
       "fsharp/giraffe_web/Xml.fs": "None Detected"
@@ -3420,12 +3417,9 @@
       "zig/bun/LICENSE.md": "None Detected"
     },
     "zig/mach": {
-      "zig/mach/main.zig": "None Detected",
-      "zig/mach/testing.zig": "None Detected"
+      "zig/mach/main.zig": "None Detected"
     },
     "zig/tigerbeetle": {
-      "zig/tigerbeetle/config.zig": "None Detected",
-      "zig/tigerbeetle/constants.zig": "None Detected",
       "zig/tigerbeetle/direction.zig": "None Detected"
     },
     "zig/zig_std_linux_mips": {

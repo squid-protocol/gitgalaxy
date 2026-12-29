@@ -18,6 +18,7 @@ from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     SIZED_ARG,
+    bare_math_call,
     commented_keyword_statement,
     kotlin_calls_out_rewrite,
 )
@@ -25,6 +26,7 @@ from .java import (
     _JVM_LISTENER_CALLS,
     _JVM_MEMORY_ALLOC,
     _JVM_RISK_CALLS,
+    _JVM_SCIENTIFIC_LIBS,
     _JVM_SERIALIZATION,
     _JVM_SYNC_CALLS,
     _JVM_TELEMETRY,
@@ -253,12 +255,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
-        # #11123: the region openers and `?.` (it matched only at a line end). `assert(` is `test`'s.
+        # #11123: the region openers and `?.` (it matched only at a line end).
+        # Owner ruling 2026-12-28 (#12170, C1 in every language, overturning #11123): the stdlib's runtime `assert(` is
+        # this family's, as `require` / `check`; kotlin.test's `assertEquals` / `assertTrue` stay `test`'s.
         # A declaration is not the handled-absence call: `fun onFailure(`, or (extension and generic forms) a name whose
         # first parameter is typed (`fun <T> X.onFailure(action: ...`), which a call never writes.
         # C2: error() raises. C1: sealed/Result type-level. C4: bare fold is an ordinary fold.
         "safety": re.compile(
-            r"\?\.|\btry(?=[ \t\n]{0,40}\{)|\bcatch(?=[ \t\n]{0,40}\()|\bfinally(?=[ \t\n]{0,40}\{)|as\?|(?:(?<!\bfun )\b(?:require|requireNotNull|check|checkNotNull|onSuccess|onFailure|runCatching)\b(?![ \t]{0,20}\([ \t\r\n]{0,40}"
+            r"\?\.|\btry(?=[ \t\n]{0,40}\{)|\bcatch(?=[ \t\n]{0,40}\()|\bfinally(?=[ \t\n]{0,40}\{)|as\?|(?:(?<!\bfun )\b(?:require|requireNotNull|check|checkNotNull|assert|onSuccess|onFailure|runCatching)\b(?![ \t]{0,20}\([ \t\r\n]{0,40}"
             r"(?:(?:@\w{1,40}(?:\([^()\n]{0,60}\))?|crossinline|noinline|vararg)[ \t\r\n]{1,40}){0,3}\w{1,60}[ \t]{0,10}:(?!:))"
             r"|\bis|(?<![\w-])!is)\b|\?:"
         ),
@@ -381,9 +385,14 @@ DEFINITION: dict[str, Any] = {
             r"|Mock|InjectMocks|Spy|Captor|MockK|RelaxedMockK|SpyK|InjectMockKs|MockkBean|SpykBean"
             r"|Nested|DisplayName|ExtendWith|RunWith|TestInstance)\b"
             r"|\bMockito\b"
-            r"|\b(?:assert[A-Za-z0-9_]{0,40}|mockk|spyk|test)[ \t]*\("
+            # Owner ruling 2026-12-28 (#12170): the bare `assert(` is the stdlib's runtime assertion, safety's (C1); a framework
+            # assertion has a longer name (`assertEquals(`, `assertFailsWith<E> {`, `assertIs<T>(`). kotlin.test's `fail(` is a
+            # site (not a member `.fail(`), as MockK's `mockk<T>(`, `verify(exactly = 1) {`, mockito-kotlin's bare `verify(mock)`
+            # and coroutines-test's `runTest {`.
+            r"|\b(?:assert[A-Za-z0-9_]{1,40}|mockk|spyk|mockkObject|mockkStatic)[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?[({]|\btest[ \t]*\("
+            r"|(?<![\w.])(?:fail|verify)[ \t]*\("
             r"|\b(?:shouldBe|shouldNotBe)\b"
-            r"|\b(?:every|coEvery|verify|coVerify)[ \t]*\{"
+            r"|\b(?:every|coEvery|verify|coVerify|runTest)[ \t]*(?:\([^()\n]{0,200}\)[ \t]*)?\{"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -467,8 +476,19 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:map|mapNotNull|filter|filterNot|reduce|fold|flatMap|zip|associate|groupBy|forEach|any|all|none|find)\b"
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): a `kotlin.math` / `Math` / `StrictMath` member but the utilities (abs, round,
+        # floor, ceil, truncate, min, max: sites in no language), a bare kotlin.math function in its call form (not `fun log(`,
+        # not `logger.log(`), the `.pow(` extension, the number and random types, multik (`mk.`) and the JVM libraries.
         "scientific": re.compile(
-            r"\b(kotlin\.math\.|java\.lang\.Math\.|StrictMath\.|Random\.|sin|cos|tan|sqrt|exp|log|abs|BigDecimal|BigInteger)\b"
+            r"(?:\bkotlin\.math\.|\bjava\.lang\.Math\.|(?<![\w.$])(?:Math|StrictMath|FastMath)\.)"
+            r"(?!(?:abs|absExact|absoluteValue|round|rint|roundToInt|roundToLong|floor|ceil|truncate|min|max)\b)[A-Za-z_]"
+            r"|"
+            + bare_math_call(
+                r"sqrt|cbrt|exp|expm1|ln|ln1p|log|log2|log10|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|hypot"
+            )
+            + r"|\.pow[ \t]*\(|\b(?:BigDecimal|BigInteger|Random\.|SecureRandom)\b"
+            r"|\bmk\.(?:ndarray|zeros|ones|identity|linalg|math|stat|d[1-4n]array|arange|linspace|rand)\b|"
+            + _JVM_SCIENTIFIC_LIBS
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and optimization hooks.
@@ -533,8 +553,23 @@ DEFINITION: dict[str, Any] = {
         # ... }`, omitting the parens entirely) is the dominant
         # real-world style for Flow collectors -- more common than the
         # parenthesized form. Widened to accept either `(` or `{`.
+        # #12196: publish / emit calls, bus and flow construction, broker clients, readiness waits. A bare type name
+        # (`LiveData<T>`, `: Observer`) is no site. `.send(` is read only on a producer / template name: a coroutine
+        # channel send is a queue.
         "events": re.compile(
-            r"\.(?:collect|collectLatest|observe|subscribe|onNext)\s*[\(\{]|\b(LiveData|Observer|Observable|FlowCollector)\b"
+            r"\.(?:collect|collectLatest|observe|subscribe|onNext)\s*[\(\{]"
+            r"|\.[ \t]*(?:publish|publishEvent|basicPublish|convertAndSend|dispatchEvent|sendBroadcast|sendOrderedBroadcast|postValue"
+            r"|notifyObservers|emit|tryEmit\w{0,20}|emitNext|emitComplete|emitError|fire(?!And)[A-Z]\w{0,60})[ \t]*\("
+            r"|(?<![\w.])(?<!\bfun )emit[ \t]*\("
+            r"|\b\w{0,40}[Bb]us\.[ \t]*post[ \t]*\(|\bEventBus\.getDefault\(\)\.post(?:Sticky)?[ \t]*\("
+            r"|\b(?:\w{0,40}Publisher|publisher)\.[ \t]*(?:submit|offer)[ \t]*\("
+            r"|\b(?:\w{0,40}(?:Producer|Template)|producer)\.[ \t]*send[ \t]*\("
+            r"|(?<!class )\b(?:SubmissionPublisher|PropertyChangeSupport|VetoableChangeSupport|MutableSharedFlow|BroadcastChannel"
+            r"|MutableLiveData|KafkaProducer|KafkaConsumer|MqttClient|MqttAsyncClient|(?:[A-Z]\w{0,60})?(?:EventBus|MessageBus))"
+            r"[ \t]*(?:<[^()\n]{0,80}>)?[ \t]{0,4}\("
+            r"|\bSinks\.(?:many|one|empty)[ \t]*\(|\bNats\.connect[ \t]*\(|\bPulsarClient\.builder[ \t]*\("
+            r"|\b(?:[a-z]\w{0,40}Selector|selector)\.[ \t]*select(?:Now)?[ \t]*\((?![ \t]*\")"
+            r"|\.[ \t]*register[ \t]*\([^;{}()\n]{0,80}?(?:\bSelectionKey\.OP_|\b\w{0,40}[sS]elector[ \t]*,)"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -591,6 +626,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bRuntime\.getRuntime\(\)\.halt\("
             # #10894 (2026-12-11 ruling): a test framework's unconditional fail (JUnit `Assertions.fail`, `Assert.fail`, `kotlin.test.fail`)
             r"|\b(?:Assert|Assertions)\.fail\b|\bkotlin\.test\.fail\b"
+            # #12185: an imported `fail("..")` (a string message: `fail(msg)` may be a local function), the qualified
+            # stdlib spellings, and the JVM / Android process exits.
+            r"|(?<![\w.])fail[ \t]*\([ \t\n]{0,40}\""
+            r"|\bkotlin\.(?:system\.exitProcess|error)[ \t]*\("
+            r"|\bRuntime\.getRuntime\(\)\.exit\("
+            r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(delay|Thread\.sleep|yield)\b"),

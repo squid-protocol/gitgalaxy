@@ -83,7 +83,8 @@
     },
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Core.fs": 17,
-      "fsharp/giraffe_web/Csrf.fs": 16
+      "fsharp/giraffe_web/Csrf.fs": 16,
+      "fsharp/giraffe_web/Routing.fs": 6
     },
     "go/core": {
       "go/core/mgc.go": 18,
@@ -315,12 +316,14 @@
       "zig/mach/module.zig": 7
     },
     "zig/zig": {
-      "zig/zig/InternPool.zig": 269,
+      "zig/zig/Compilation.zig": 11,
+      "zig/zig/InternPool.zig": 274,
       "zig/zig/Zcu.zig": 7
     },
     "zig/zls": {
-      "zig/zls/DocumentStore.zig": 19,
-      "zig/zls/Server.zig": 6
+      "zig/zls/DocumentStore.zig": 24,
+      "zig/zls/Server.zig": 6,
+      "zig/zls/ast.zig": 14
     }
   },
   "path": [

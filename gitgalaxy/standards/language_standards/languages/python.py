@@ -397,7 +397,16 @@ DEFINITION: dict[str, Any] = {
         # parity); os.exec*/os.spawn* replace or spawn one (C1b).
         # #8865: subprocess.check_call/check_output/getoutput/getstatusoutput spawn a process like call/run.
         "high_risk_execution": re.compile(
-            r"\b(eval|exec|subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|shell=True|sys\.exit|os\._exit|os\.abort)\b"
+            r"\b(eval|exec|shell=True)\b"
+            # #12189: the call, not the name: `runner = subprocess.run` hands nothing over (C2)
+            r"|\b(?:subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|sys\.exit|os\._exit|os\.abort)[ \t]*\("
+            r"|(?<![.\w])(?<!def )breakpoint[ \t]*\(|\bi?pdb\.set_trace[ \t]*\(|\bsignal\.(?:raise_signal|pthread_kill)[ \t]*\("
+            r"|(?:[pP]roc(?:ess)?|[cC]hild)\d{0,3}\.(?:kill|terminate|send_signal)[ \t]*\("
+            r"|\bimportlib\.reload[ \t]*\(|\.loader\.exec_module[ \t]*\("
+            # privilege change, a world-writable mode, and the root directory as a store
+            r"|\bos\.(?:set(?:e|re|res)?[ug]id|setgroups|initgroups|chroot)[ \t]*\(|\bos\.umask[ \t]*\([ \t]*0[ \t]*\)"
+            r"|\bchmod[ \t]*\([^()\n]{0,120}?(?:\b0o[0-7]{0,3}[2367]\b|\bS_IWOTH\b|\bS_IRWXO\b)"
+            r"|\bshutil\.rmtree[ \t]*\([ \t]*(?:\"/\"|'/')"
             # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
             r"|(?<![.\w])(?<!def )exit(?=[ \t]*\()"
             r"|(?<![.\w])(?<!def )(?:Popen|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
@@ -512,6 +521,14 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:unittest|pytest|TestCase|fixture|patch)(?!\w)(?:\.\w{1,60}){0,6}"
             r"|def[ \t]+test_|\bMock\b"
             r"|\b(?:self|cls)\.assert[A-Z]\w*[ \t]*\("
+            # #12198: the rest of unittest's case and fixture forms (`self.subTest(`, `self.addCleanup(` -- owner ruling
+            # 2026-12-28 --, `def setUp`, `IsolatedAsyncioTestCase`), its `self.fail(`, the doctest framework named, and the
+            # test doubles (`MagicMock`, `create_autospec`, `monkeypatch.setattr`, a mock's `.assert_called_once_with(`).
+            r"|\b(?:self|cls)\.(?:subTest|addCleanup|addClassCleanup|enterContext|enterClassContext|fail)[ \t]*\("
+            r"|\bdef[ \t]+(?:(?:setUp|tearDown)(?:Class|Module)?|async(?:SetUp|TearDown))[ \t]*\("
+            r"|\bIsolatedAsyncioTestCase\b|\bdoctest(?!\w)(?:\.\w{1,60}){0,6}"
+            r"|\b(?:Magic|Async|NonCallable(?:Magic)?|Property)Mock\b|\bcreate_autospec\b|\bmonkeypatch\.\w{1,40}"
+            r"|(?<!\bself)(?<!\bcls)\.assert_(?:called(?:_once)?(?:_with)?|any_call|has_calls|not_called|awaited\w{0,20})[ \t]*\("
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)
@@ -641,6 +658,16 @@ DEFINITION: dict[str, Any] = {
             # #9603: a signal name directly followed by `.send`/`.emit` is one publish site; the verb owns the hit.
             r"\b(?:Signal|receiver|post_save|pre_save|blinker)\b(?!\s*\.\s*(?:send|emit)\b)"
             r"|\b(?:asyncio\.Event|EventDispatcher)\b"
+            # #12196: a bus or signal constructed, or an emitter.
+            r"|\b(?:EventEmitter|AsyncIOEventEmitter|EventBus|NamedSignal)\s*\("
+            # #12196: waiting or registering for descriptor readiness (`select`, `selectors`, an asyncio loop) is `events` (#12170).
+            r"|\bselect\s*\.\s*(?:select|pselect)\s*\("
+            r"|(?i:selector|sel|epoll|poller|kq|kqueue)\b\s*\.\s*(?:register|modify|poll|control|select)\s*\("
+            r"|\.\s*(?:add_reader|add_writer)\s*\("
+            # #12196: publish calls of Tk, Django, AMQP and Kafka producers; a redis pub/sub and an MQTT client.
+            r"|\.\s*(?:event_generate|send_robust|basic_publish|send_and_wait)\s*\("
+            r"|(?i:producer)\w{0,30}\s*\.\s*(?:send|produce)\s*\("
+            r"|\.\s*pubsub\s*\(\s*\)|\bmqtt\s*\.\s*Client\s*\("
             # #10698: bare `.send(` counts on an event receiver only (a signal, bus, emitter, dispatcher or hub name, bounded);
             # a socket, transport, process or generator `.send(` is I/O. `emit` stays: Qt/pyee/logging emitters. #9594: `def emit(` declares.
             r"|(?i:signal|event|emitter|bus|dispatcher|hub|pubsub|sio|socketio|post_save|pre_save|post_delete|pre_delete|receiver|blinker)"
@@ -749,7 +776,7 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12170: acquire / release, `with <lock>:`, a file lock, and waiting on or signalling a condition, event or barrier. Creating a lock is
             # not a site (owner ruling 2026-12-26). `.wait(` is also a process's, so it needs the primitive's name; `with block:` is not a lock.
-            r"(?<![pP]ool)\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)|\bfcntl\.(?:flock|lockf)[ \t]*\(|\bfcntl\.fcntl[ \t]*\([^()\n]{0,120}\bF_(?:OFD_)?SETLK|\bmsvcrt\.locking[ \t]*\(|\.notify_all[ \t]*\("
+            r"(?<![pP]ool)\.acquire[ \t]*\(|(?<![vV]iew)\.release[ \t]*\([ \t]*\)|\bfcntl\.(?:flock|lockf)[ \t]*\(|\bfcntl\.fcntl[ \t]*\([^()\n]{0,120}\bF_(?:OFD_)?SETLK|\bmsvcrt\.locking[ \t]*\(|\.notify_all[ \t]*\("
             r"|\bwith[ \t]+(?:[\w.]{0,100}[._])?(?:r?lock|mutex|sem|semaphore|cond|condition|\w{0,60}(?:Lock|Mutex|Semaphore|Condition))\d{0,3}(?:_\w{1,40})?(?:\[[^\]\n]{0,80}\]|\([^()\n]{0,120}\))?[ \t]*(?:[:,]|as\b)"
             r"|(?:[eE]vent|[cC]ond(?:ition)?|[bB]arrier|[lL]atch|\bcv|_cv|not_empty|not_full)\w{0,20}\.(?:wait|wait_for|notify)[ \t]*\(|[eE]vent\w{0,20}\.set[ \t]*\([ \t]*\)"
         ),
@@ -765,6 +792,13 @@ DEFINITION: dict[str, Any] = {
             # #8862 cleanup contract: also the openers of a guaranteed-teardown region (`with x:` / `with f(..)`,
             # `finally:`) and the `del` statement, not only the call forms
             r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bfinally\s*:|\bdel\s+(?![\w.]{1,100}[ \t]*\[)[\w.\[(]"
+            # #12188: the other release calls of the stdlib: async and server closes, fds, ctypes handles, the collector,
+            # disconnect / destroy, a named view's `.release()` (a lock's is sync_locks'), C6 timer / subscription cancel
+            # and observer removal
+            r"|(?<!def )\b(?:aclose|__aexit__|closerange|server_close|release_conn|CloseHandle|dlclose)[ \t]*\("
+            r"|\bgc\.collect[ \t]*\(|\blibc\.(?:free|munmap|fclose)[ \t]*\(|\.(?:disconnect|destroy)[ \t]*\("
+            r"|(?<![rR]e)(?:[vV]iew|\bmv)\w{0,20}\.release[ \t]*\([ \t]*\)|(?:[tT]imer|[sS]ubscription)\w{0,40}\.cancel[ \t]*\("
+            r"|\.remove_(?:listener|signal_handler|done_callback|event_handler|reader|writer)[ \t]*\("
         ),  # #2888 C1: `def close(self):` declares (embedded_python twin)
         # 47. encapsulation (Private Scope: private/static/_name)
         # Captures protected/private members via underscore convention.
@@ -836,6 +870,8 @@ DEFINITION: dict[str, Any] = {
         # #9585: `bitwise_ops` matches once per accepted line; `python_bitwise_per_operator` then adds that line's further
         # operators. Only the line-start match can see that a line is a type annotation, so the regex cannot do both.
         "_scope_filters": {
+            # #12198 (owner ruling 2026-12-28): `self.assertX(` of a `def assertX(` in the same file is the file's own helper
+            "test": "outside_literals+own_test_helper",
             "vectorized_math": "outside_literals",
             "bitwise_ops": "outside_literals+python_bitwise_per_operator",
         },

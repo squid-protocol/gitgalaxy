@@ -305,6 +305,14 @@ paths:
   zero-width (#11808).
 * **A per-line keyword-rule arm anchored with `^` needs `(?m:^)` when the rule has no `re.M`:** a single-statement test
   hides the miss (#12268).
+* **`test_leading_boundary_all_languages_4108.py` reads every `\b(` as a leading alternation group,** lookaheads included:
+  in `\b(?!a|\.b)` or `\b(?!\w|:)` the later branch is flagged as an alternative that can never match, and an unescaped
+  `(` in a character class can make the group swallow what follows it. Drop the `\b` (`(?!\w|:)`) or split the
+  lookaheads (`(?!a)(?!\.b)`); escape the `(` (#12412, #12441).
+* **`redos_recheck.py` fails on Python 3.11.2,** which has no `tarfile` `extractall(filter=)`: run it with 3.11.4 or
+  later (#12449).
+* **Blanking a name in text that is later scanned for calls can glue the word before it to the `(`:** leave a `;` in its
+  place. Only the golden unreferenced count showed it (#12449).
 * **A family rule that matches the raw text can still score 0 in the engine:** check one function with a scan, not only
   the regex (#12268).
 * **A line-anchored regex over Python statements also matches argument lines inside an open bracket:** check a golden edge
@@ -337,3 +345,6 @@ paths:
   from the match); `tree-sitter-language-pack` 1.21.0 cannot parse a PowerShell `-Option A, B` (write `A,B`; 1.24.0 can)
   (#12088). Solidity splits an assembly `let a, b := g()` into a `yul_variable_declaration` (`let a,`) and a
   `yul_assignment` (`b := g()`): a parser oracle skips the second (#12251).
+* **`det_mutation.py fetch` leaves ignored runs that change `evidence_report.py --deltas`,** so
+  `test_deltas_are_advisory_and_name_the_level_changes` fails locally: move `tests/equivalence/det_mutation/` and
+  `det_mutation_auto/` aside before `pr_gates --fast`, never the committed `det_mutation_survivors/` (#12389).

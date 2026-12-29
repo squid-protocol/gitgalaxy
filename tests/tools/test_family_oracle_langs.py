@@ -828,14 +828,15 @@ _SAFETY_COUNTS = [
         0,
     ),
     ("kotlin", "fun f(a: Any?) { try { a?.toString() ?: require(true) } catch (e: E) {} finally {} }", "f", 6),
-    ("kotlin", 'fun f(a: Any?) { if (a == null) error("x"); assert(a != null) }', "f", 0),
+    # owner ruling 2026-12-28 (#12170, overturning #11123): Kotlin `assert(` and Rust's assert macros are safety's
+    ("kotlin", 'fun f(a: Any?) { if (a == null) error("x"); assert(a != null) }', "f", 1),
     (
         "rust",
         "fn f() { if let Some(a) = b {} let Some(x) = y else { return }; z.unwrap_or(0); assert!(a.map_or(0, g) > 0); }",
         "f",
-        4,
+        5,
     ),
-    ("rust", "fn f() -> R { assert_eq!(a, b); let v = g()?; match q { Some(x) => x, _ => 2 } }", "f", 0),
+    ("rust", "fn f() -> R { assert_eq!(a, b); let v = g()?; match q { Some(x) => x, _ => 2 } }", "f", 1),
     ("go", "func f() { if err != nil {}; errors.Is(err, E); recover(); v, ok := x.(T) }", "f", 4),
     ("go", "func f() { if p == nil {}; a, b := g(); errors.New(`x`) }", "f", 0),
 ]
@@ -859,6 +860,10 @@ _SAFETY_RULE_HITS = [
     ("rust", "let Point { x, .. } = p.get()\n    else {\n        return;\n    };"),
     ("rust", "std::panic::catch_unwind(f)"),
     ("rust", "panic::set_hook(h);"),
+    # owner ruling 2026-12-28 (#12170, overturning #11123): the built-in runtime assertion is safety's in every language
+    ("rust", "assert!(a);"),
+    ("rust", "debug_assert_eq!(a, b);"),
+    ("kotlin", "assert(a != null)"),
 ]
 _SAFETY_RULE_MISSES = [
     ("csharp", "Assert.Equal(1, x);"),
@@ -868,7 +873,7 @@ _SAFETY_RULE_MISSES = [
     ("rust", "let v = if a { b } else { c };"),
     ("rust", "let v = a; if b { c } else { d }"),
     ("rust", "// let else"),
-    ("rust", "assert!(a);"),
+    ("kotlin", "assertEquals(1, x)"),
 ]
 
 

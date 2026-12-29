@@ -19,9 +19,18 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
-from .java import _JVM_SYNC_CALLS
+from .java import _JVM_SYNC_CALLS, _JVM_UNSAFE_CALLS
+
+# #12190: IDE, Sonar and CodeNarc suppressions are comments, counted from the raw text; the other arms consume strings
+# and comments.
+_GROOVY_RAW_SUPPRESSIONS = (
+    r"(?P<hit>(?://|/\*)[ \t]*+(?:noinspection\b|NOSONAR\b|(?i:codenarc)-disable\b|CodeNarc[ \t]{1,4}disable\b))[^\n]*"
+    r"|\"\"\"(?s:.*?)(?:\"\"\"|\Z)|'''(?s:.*?)(?:'''|\Z)"
+    r"|\"(?:\\.|[^\"\\\n])*+\"?|'(?:\\.|[^'\\\n])*+'?|/\*(?s:.*?)(?:\*/|\Z)|//[^\n]*"
+)
 
 DEFINITION: dict[str, Any] = {
+    "raw_directive_rules": {"safety_bypasses": re.compile(_GROOVY_RAW_SUPPRESSIONS)},
     "_meta": {
         "target_version": "Groovy 4.0 / Gradle 8+",
         "last_updated": "2026-03-12",
@@ -331,9 +340,16 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards)
         # C1: Optional is a type name; @Immutable is not runtime validation (twin of java.py).
         "safety": re.compile(r"\b(try|catch|finally|assert|instanceof)\b|@(?:Valid|Validated|NotNull|NonNull)"),
-        # 7. safety_bypasses (Unsafe Constructs: null, broad catches, warning suppression)
+        # 7. safety_bypasses (Unsafe Constructs: null, broad or empty catches, unchecked casts, suppressions)
+        # #12190: a null comparison (== null, != null, case null) is the guard, not the bypass (#10796's Java ruling).
         "safety_bypasses": re.compile(
-            r"\b(null)\b|return\s+null|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
+            r"\bcatch\s*\([^()]{1,160}\)\s*\{\s*\}"
+            r"|\([A-Z][\w.]{0,80}<(?![ \t]*\?[ \t]*>)(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>(?:\[\])*\)\s*(?!->)(?=[A-Za-z_$(])"
+            r"|(?<![=!]=)(?<![=!]= )(?<!\bcase )\bnull\b(?![ \t]*[=!]=)"
+            r"|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|@SafeVarargs\b|\.get\(\)|\bIOUtils\.closeQuietly[ \t]*\("
+            r"|\bTypeCheckingMode\.SKIP\b|@(?:groovy\.transform\.)?CompileDynamic\b"
+            r"|\.orElseThrow\s*\(\s*\)|\.setAccessible\s*\(\s*true\b|\.accessible[ \t]*=[ \t]*true\b|\.reinterpret\s*\("
+            r"|" + _JVM_UNSAFE_CALLS
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # #2878 contract C2: bare `execute` was retrofit's `.execute().body()` and `void execute()`;

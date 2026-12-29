@@ -72,6 +72,10 @@ visibility), dockerfile (`FROM ... AS` is a stage alias), tcl (`namespace eval` 
 structural boundary) — all `None`, the established contract-level-absence pattern.
 For zig and nim the score layer reads the unmarked functions instead (`hidden_by_default`, #12095): the
 absence of a mark is not a hit here, but it does hide the function.
+erlang and julia are `None` too (#11125): their only visibility words (`-export`, `export`, `public`) mark the PUBLIC
+side (C3), and julia's `private` is not a keyword. erlang hides what `-export` leaves off, so it is
+`hidden_by_default` with `is_public` read from the list (`-compile(export_all)` publishes every function). julia is
+not: a module's export list sits apart from its included files.
 cobol's `LOCAL-STORAGE SECTION` (per-invocation memory, recursion support) left the rule
 for the same reason; OO COBOL's `PRIVATE` stays. makefile's `.SILENT:` (command-echo
 suppression) left; `unexport` and the target-specific `private` modifier stay (#2872
@@ -83,6 +87,8 @@ tracks the wider m4/makefile visibility questions).
 crucible presence; verdicts from the four-group audit pass (2026-09-09), each verified
 against the probe before editing.
 
+| erlang | None | #11125: `-export` is the public side (C3); hiding is the unmarked default (C5) |
+| julia | None | #11125: `export` / `public` mark the public side (C3); `private` is not a keyword (C5) |
 | language | crucible | what changed |
 |---|---|---|
 | abap | — | agrees (PRIVATE/PROTECTED SECTION) |

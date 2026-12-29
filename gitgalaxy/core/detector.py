@@ -6892,6 +6892,7 @@ _INDEXABLE_NAME_RE = re.compile(r"[\w-]+")
 # Haskell `pattern` keyword) costs nothing while an under-wide one would move
 # the offset and stop discounting the export.
 _EXPORT_LIST_NAME = re.compile(r"[^\s,()\[\]{}]+")
+_EXPORT_ARITY = re.compile(r"(?<=[^/])/[0-9]{1,3}$")
 
 
 # #2692: a colon with whitespace on either side marks a type annotation
@@ -7969,6 +7970,9 @@ class StructuralExtractor:
             export_declared_names = {
                 (n.casefold() if _fold_names else n) for n in self._export_declared_names(code_stream)
             }
+            # #11125: a file-wide switch that exports every function (erlang `-compile(export_all)`).
+            _export_all_rule = self.primary_rules.get("_visibility_export_all")
+            export_all = _export_all_rule is not None and _export_all_rule.search(code_stream) is not None
 
             # #2908 Phase 2, D3: the positional `doc`-rule pass. Built from
             # `positional_comment_stream` (prism.py's line-number-aligned
@@ -8921,7 +8925,7 @@ class StructuralExtractor:
                     (func_name.casefold() if _fold_names else func_name) in export_declared_names
                 )
 
-                func["is_public"] = is_public_a or is_public_b
+                func["is_public"] = is_public_a or is_public_b or (export_all and bool(func_name))
 
                 # --- #2908 Phase 2, D3: is_documented ---
                 # A `doc`-rule match whose END line lands in the unit's
@@ -18850,7 +18854,8 @@ class StructuralExtractor:
                     region = m.group(group)
                     if not region:
                         continue
-                    names.update(t.group(0) for t in _EXPORT_LIST_NAME.finditer(region))
+                    # #11125: erlang lists `name/arity`; a unit is named without it.
+                    names.update(_EXPORT_ARITY.sub("", t.group(0)) for t in _EXPORT_LIST_NAME.finditer(region))
 
         return names
 

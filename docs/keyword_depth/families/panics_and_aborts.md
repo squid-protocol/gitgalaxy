@@ -34,7 +34,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cpp | 1 | V3 | 13 | 0 | 9 | 4 | 0 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V3 | 10 | 0 | 6 | 4 | 1 |
+| csharp | 1 | V3 | 10 | 0 | 6 | 4 | 0 |
 | css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -52,9 +52,9 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V3 | 9 | 0 | 5 | 4 | 0 |
-| javascript | 1 | V3 | 9 | 0 | 5 | 4 | 1 |
+| javascript | 1 | V3 | 9 | 0 | 5 | 4 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V3 | 10 | 0 | 6 | 4 | 1 |
+| kotlin | 1 | V3 | 10 | 0 | 6 | 4 | 0 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -64,14 +64,14 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V3 | 11 | 0 | 7 | 4 | 2 |
+| php | 1 | V3 | 11 | 0 | 7 | 4 | 0 |
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | python | 1 | V3 | 12 | 0 | 8 | 4 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V3 | 13 | 0 | 9 | 4 | 4 |
+| ruby | 1 | V3 | 13 | 0 | 9 | 4 | 0 |
 | rust | 1 | V3 | 12 | 0 | 8 | 4 | 0 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -159,7 +159,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-panics_and_aborts-first-03` | first | throw | null-coalescing throw expression | counted |
 | `csharp-panics_and_aborts-first-04` | first | exit | Environment.Exit process exit | counted |
 | `csharp-panics_and_aborts-first-05` | first | abort | Environment.FailFast immediate abort | counted |
-| `csharp-panics_and_aborts-first-06` | first | fatal | Assert.Fail test fatal | missed |
+| `csharp-panics_and_aborts-first-06` | first | fatal | Assert.Fail test fatal | counted |
 | `csharp-panics_and_aborts-first-07` | first | assert | Debug.Assert conditional check | left alone |
 | `csharp-panics_and_aborts-first-08` | first | check | Assert.NotNull conditional test check | left alone |
 | `csharp-panics_and_aborts-first-09` | first | logging | logger.Fatal without ending execution | left alone |
@@ -205,7 +205,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-panics_and_aborts-first-02` | first | reraise | rethrow in catch block | counted |
 | `javascript-panics_and_aborts-first-03` | first | exit | process.exit process exit | counted |
 | `javascript-panics_and_aborts-first-04` | first | abort | process.abort immediate abort | counted |
-| `javascript-panics_and_aborts-first-05` | first | fatal | assert.fail unconditional failure | missed |
+| `javascript-panics_and_aborts-first-05` | first | fatal | assert.fail unconditional failure | counted |
 | `javascript-panics_and_aborts-first-06` | first | assert | assert.strictEqual conditional check | left alone |
 | `javascript-panics_and_aborts-first-07` | first | logging | logger.fatal without ending execution | left alone |
 | `javascript-panics_and_aborts-first-08` | first | return | returning error object | left alone |
@@ -220,7 +220,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-panics_and_aborts-first-03` | first | unreachable | TODO stdlib call | counted |
 | `kotlin-panics_and_aborts-first-04` | first | exit | exitProcess stdlib call | counted |
 | `kotlin-panics_and_aborts-first-05` | first | abort | Runtime halt call | counted |
-| `kotlin-panics_and_aborts-first-06` | first | fatal | kotlin.test fail call | missed |
+| `kotlin-panics_and_aborts-first-06` | first | fatal | kotlin.test fail call | counted |
 | `kotlin-panics_and_aborts-first-07` | first | precondition | require precondition check | left alone |
 | `kotlin-panics_and_aborts-first-08` | first | precondition | check state assertion | left alone |
 | `kotlin-panics_and_aborts-first-09` | first | catch | try-catch exception handler | left alone |
@@ -234,8 +234,8 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-panics_and_aborts-first-02` | first | throw | PHP 8 throw expression | counted |
 | `php-panics_and_aborts-first-03` | first | exit | exit language construct | counted |
 | `php-panics_and_aborts-first-04` | first | abort | die language construct | counted |
-| `php-panics_and_aborts-first-05` | first | fatal | trigger_error with E_USER_ERROR | missed |
-| `php-panics_and_aborts-first-06` | first | fatal | PHPUnit fail call | missed |
+| `php-panics_and_aborts-first-05` | first | fatal | trigger_error with E_USER_ERROR | counted |
+| `php-panics_and_aborts-first-06` | first | fatal | PHPUnit fail call | counted |
 | `php-panics_and_aborts-first-07` | first | abort | Laravel abort helper | counted |
 | `php-panics_and_aborts-first-08` | first | assertion | conditional assert check | left alone |
 | `php-panics_and_aborts-first-09` | first | catch | exception catch handler | left alone |
@@ -267,11 +267,11 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-panics_and_aborts-first-02` | first | reraise | bare raise in rescue | counted |
 | `ruby-panics_and_aborts-first-03` | first | raise | Kernel fail call | counted |
 | `ruby-panics_and_aborts-first-04` | first | abort | Kernel abort call | counted |
-| `ruby-panics_and_aborts-first-05` | first | exit | Kernel exit call | missed |
+| `ruby-panics_and_aborts-first-05` | first | exit | Kernel exit call | counted |
 | `ruby-panics_and_aborts-first-06` | first | exit | Kernel exit! immediate exit | counted |
-| `ruby-panics_and_aborts-first-07` | first | throw | Kernel throw unwind call | missed |
-| `ruby-panics_and_aborts-first-08` | first | fatal | Minitest flunk call | missed |
-| `ruby-panics_and_aborts-first-09` | first | unreachable | Sorbet T.absurd marker | missed |
+| `ruby-panics_and_aborts-first-07` | first | throw | Kernel throw unwind call | counted |
+| `ruby-panics_and_aborts-first-08` | first | fatal | Minitest flunk call | counted |
+| `ruby-panics_and_aborts-first-09` | first | unreachable | Sorbet T.absurd marker | counted |
 | `ruby-panics_and_aborts-first-10` | first | rescue | exception rescue handler | left alone |
 | `ruby-panics_and_aborts-first-11` | first | return | returning error tuple | left alone |
 | `ruby-panics_and_aborts-first-12` | first | logging | logger.fatal log call | left alone |

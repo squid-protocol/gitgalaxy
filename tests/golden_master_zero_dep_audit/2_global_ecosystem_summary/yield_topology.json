@@ -15,7 +15,7 @@
       "in_critical_section_functions": 678,
       "in_critical_section_scoped": 181,
       "in_critical_section_unresolved_only": 497,
-      "interruptible_functions": 13975,
+      "interruptible_functions": 14100,
       "lock_holder_functions": 327,
       "lock_holders_by_confidence": {
         "non_acquiring_excluded": 373,
@@ -25,19 +25,19 @@
       },
       "surrender_by_kind": {
         "concurrency": 1964,
-        "io": 2687,
+        "io": 2725,
         "lazy_evaluation": 192,
         "sync_locks": 327,
         "thread_sleeps": 161,
         "yield_call": 135
       },
-      "surrender_site_functions": 4952,
+      "surrender_site_functions": 4988,
       "total_functions": 61767,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 6853,
-      "yield_free_clean_regions": 29519,
-      "yield_free_functions": 47792,
-      "yield_free_region_count": 36372
+      "yield_free_ambiguous_regions": 6825,
+      "yield_free_clean_regions": 29491,
+      "yield_free_functions": 47667,
+      "yield_free_region_count": 36316
     },
     "Critical-Section Hazards": [
       {

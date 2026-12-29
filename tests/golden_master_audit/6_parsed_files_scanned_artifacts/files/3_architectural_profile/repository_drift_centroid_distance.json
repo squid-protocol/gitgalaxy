@@ -534,13 +534,13 @@
       "c/cpython/dictobject.c": 9.87,
       "c/cpython/frameobject.c": 6.59,
       "c/cpython/gc.c": 6.339,
-      "c/cpython/object.c": 6.673,
+      "c/cpython/object.c": 6.672,
       "c/cpython/typeobject.c": 8.39
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
       "c/doom/README.TXT": 0.0,
-      "c/doom/d_main.c": 5.861,
+      "c/doom/d_main.c": 5.872,
       "c/doom/doomdef.h": 3.786,
       "c/doom/i_system.c": 6.015,
       "c/doom/m_fixed.c": 6.396,
@@ -549,8 +549,8 @@
       "c/doom/p_mobj.h": 3.336,
       "c/doom/r_bsp.c": 8.152,
       "c/doom/r_defs.h": 3.795,
-      "c/doom/w_wad.c": 6.181,
-      "c/doom/z_zone.c": 6.475
+      "c/doom/w_wad.c": 6.241,
+      "c/doom/z_zone.c": 6.537
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": 4.962
@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 8.087,
+      "c/sqlite/lemon.c": 8.252,
       "c/sqlite/parse.y": 8.968
     },
     "cobol": {
@@ -1172,8 +1172,8 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
       "cobol/gnucobol_internals/codegen.c": 8.436,
-      "cobol/gnucobol_internals/fileio.c": 8.21,
-      "cobol/gnucobol_internals/numeric.c": 6.199,
+      "cobol/gnucobol_internals/fileio.c": 8.238,
+      "cobol/gnucobol_internals/numeric.c": 6.2,
       "cobol/gnucobol_internals/parser.y": 8.849,
       "cobol/gnucobol_internals/scanner.l": 8.936,
       "cobol/gnucobol_internals/syn_misc.at": 3.843
@@ -3276,7 +3276,7 @@
     "php/guzzle": {
       "php/guzzle/Client.php": 6.136,
       "php/guzzle/CurlFactory.php": 7.02,
-      "php/guzzle/CurlMultiHandler.php": 5.555,
+      "php/guzzle/CurlMultiHandler.php": 5.585,
       "php/guzzle/Middleware.php": 5.58,
       "php/guzzle/Pool.php": 5.486,
       "php/guzzle/RequestException.php": 4.961,
@@ -4539,7 +4539,7 @@
       "sql/SOURCES.md": 0.0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 8.804
+      "sql/baseline/schema.php": 8.805
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0.0,
@@ -4710,7 +4710,7 @@
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 6.305,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 5.284,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 5.446,
-      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 6.936,
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 6.956,
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 6.414,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 2.911,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 5.643,

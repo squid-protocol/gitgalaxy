@@ -534,13 +534,13 @@
       "c/cpython/dictobject.c": 0,
       "c/cpython/frameobject.c": 0,
       "c/cpython/gc.c": 0,
-      "c/cpython/object.c": 1,
+      "c/cpython/object.c": 8,
       "c/cpython/typeobject.c": 0
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
       "c/doom/README.TXT": 0,
-      "c/doom/d_main.c": 5,
+      "c/doom/d_main.c": 7,
       "c/doom/doomdef.h": 0,
       "c/doom/i_system.c": 0,
       "c/doom/m_fixed.c": 0,
@@ -549,8 +549,8 @@
       "c/doom/p_mobj.h": 0,
       "c/doom/r_bsp.c": 0,
       "c/doom/r_defs.h": 0,
-      "c/doom/w_wad.c": 9,
-      "c/doom/z_zone.c": 0
+      "c/doom/w_wad.c": 13,
+      "c/doom/z_zone.c": 5
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": 0
@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 11,
+      "c/sqlite/lemon.c": 244,
       "c/sqlite/parse.y": 0
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 7,
-      "cobol/gnucobol_internals/fileio.c": 67,
-      "cobol/gnucobol_internals/numeric.c": 0,
+      "cobol/gnucobol_internals/codegen.c": 12,
+      "cobol/gnucobol_internals/fileio.c": 135,
+      "cobol/gnucobol_internals/numeric.c": 8,
       "cobol/gnucobol_internals/parser.y": 2,
       "cobol/gnucobol_internals/scanner.l": 1,
       "cobol/gnucobol_internals/syn_misc.at": 0
@@ -3276,7 +3276,7 @@
     "php/guzzle": {
       "php/guzzle/Client.php": 0,
       "php/guzzle/CurlFactory.php": 0,
-      "php/guzzle/CurlMultiHandler.php": 0,
+      "php/guzzle/CurlMultiHandler.php": 2,
       "php/guzzle/Middleware.php": 0,
       "php/guzzle/Pool.php": 0,
       "php/guzzle/RequestException.php": 0,
@@ -3303,7 +3303,7 @@
       "php/magento2/Http.php": 0,
       "php/magento2/Interceptor.php": 0,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 1,
+      "php/magento2/Mysql.php": 2,
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
@@ -4539,7 +4539,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 0
+      "sql/baseline/schema.php": 4
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,
@@ -4710,7 +4710,7 @@
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 0,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0,
-      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 0,
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 1,
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 0,

@@ -1717,7 +1717,7 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
-_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala", "dart")
+_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala", "dart", "php")
 # `T`, `E2`: a type parameter by convention, whose bound the walk does not read
 _TYPE_PARAMETER = re.compile(r"[A-Z][0-9]?\Z")
 _ClassFields = dict[str, tuple[str, dict[str, str], tuple[str, ...]]]
@@ -1843,6 +1843,21 @@ def _field_walk(
             return None
         owner_path, fields, raw = class_fields[owner]
         ft = fields[hop]
+        if lang == "php":
+            # `Class|use\Path`: the declaring file's `use` line, which may name a class outside the repo
+            ft, _, written = ft.partition("|")
+            bucket = index.get((group, _key(ft, lang)))
+            if not ft:
+                return None
+            if bucket is None or (
+                written and _php_elsewhere(bucket, written, owner_path, imports.get(owner_path, set()))
+            ):
+                return f"{ft}|{written}" if written else ft
+            php_homes = {d.path for d in bucket.defs if d.kind == "class"}
+            if len(php_homes) != 1:
+                return None
+            classes, home = _lineage(ft, group, lang, parents), php_homes.pop()
+            continue
         qualifier, _, leaf = ft.rpartition(".")
         if lang == "go" and qualifier:
             # `pkg.T` is read through the import names of the file that declares the field
@@ -1913,11 +1928,14 @@ def _php_outside_use(
     written = str(receiver_types.get(ORIGIN_PREFIX + receiver) or "")
     if not name or not written:
         return False
-    tail = "/" + "/".join(written.split("\\")[-2:]).lower() + ".php"
     bucket = index.get((group, _key(name, "php")))
-    return bucket is not None and not any(
-        d.kind == "class"
-        and (d.path == caller.path or d.path in caller.imported or f"/{d.path}".lower().endswith(tail))
+    return bucket is not None and _php_elsewhere(bucket, written, caller.path, caller.imported)
+
+
+def _php_elsewhere(bucket: "_Bucket", written: str, path: str, imported: Iterable[str]) -> bool:
+    tail = "/" + "/".join(written.split("\\")[-2:]).lower() + ".php"
+    return not any(
+        d.kind == "class" and (d.path == path or d.path in imported or f"/{d.path}".lower().endswith(tail))
         for d in bucket.defs
     )
 
@@ -4099,6 +4117,8 @@ def _resolve_call_return_type(
         if RESOLUTION_OF_STEP.get(st) not in CONFIDENT_RESOLUTIONS or d is None or not d.return_type:
             return None
         ret_raw = d.return_type
+        if lang == "php" and ret_raw == "self":
+            ret_raw = d.owner_key or ""  # `): self`, `): static`, `return new static`
         if "." in ret_raw:
             outer, _, inner = ret_raw.rpartition(".")
             outer_files = caller.class_files.get(_key(outer, lang), set())
@@ -4768,9 +4788,10 @@ def resolve_calls(
                     # `db.users` starts at the type of `db`; `this.db.users` at the caller's own class
                     base_q, *hops = dq.split(".")
                     # a qualifier is at most four names, so a four-name one not rooted at `this` may be cut off
-                    if dq in typed or (len(hops) > 2 and base_q != own_head):
+                    own = base_q == own_head or (lang == "php" and base_q in ("self", "static"))
+                    if dq in typed or (len(hops) > 2 and not own):
                         continue
-                    start = lineage if base_q == own_head else typed.get(base_q)
+                    start = lineage if own else typed.get(base_q)
                     hit = _field_walk(
                         chain_fields[lang],
                         start,
@@ -4784,7 +4805,10 @@ def resolve_calls(
                         go_packages,
                     )
                     if isinstance(hit, str):
-                        if lang in ("java", "csharp"):  # no repo method that shares the name answers it
+                        if lang == "php":
+                            hit, _, use_path = hit.partition("|")
+                            receiver_types = {**receiver_types, dq: hit, ORIGIN_PREFIX + dq: use_path}
+                        elif lang in ("java", "csharp"):  # no repo method that shares the name answers it
                             receiver_types = {**receiver_types, dq: hit}
                         elif lang in ("go", "kotlin", "scala", "dart"):
                             library_fields[dq] = hit

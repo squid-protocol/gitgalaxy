@@ -1676,10 +1676,55 @@ def _fsharp_name(node):
     return held.named_children[-1] if held is not None and held.named_children else None
 
 
-# `pointers` (#11125); crystal also reads `state_mutation` and `def_encapsulation`
+# `pointers` (#11125); crystal and fsharp also read `state_mutation` and `def_encapsulation`
+# the in-place methods of the .NET mutable collections; F#'s own `Map` / `Set` return a new value under the same names
+_FSHARP_MUTATORS = frozenset(
+    "Add AddRange Remove RemoveAt RemoveAll Insert Clear Push Pop Enqueue Dequeue TryAdd TryRemove Sort".split()
+)
+
+
+def _fsharp_mutation(node):
+    """A `<-` store, a `:=` cell write, `incr` / `decr`, or a mutator method whose result is thrown away."""
+    if node.type == "mutate_expression":
+        return "<-"
+    if node.type == "infix_op":
+        return ":=" if focs._text(node) == ":=" else None
+    if node.type != "application_expression" or not node.named_children:
+        return None
+    words = focs._text(node.named_children[0]).split(".")
+    if len(words) == 1:
+        return words[0] if words[0] in ("incr", "decr") else None
+    return words[-1] if words[-1] in _FSHARP_MUTATORS and _discarded(node) else None
+
+
+def _discarded(node) -> bool:
+    """A statement followed by another, or `... |> ignore`: a call that returns a new value is kept instead."""
+    parent = node.parent
+    if parent.type == "sequential_expression":
+        return parent.named_children[-1] != node
+    last = parent.named_children[-1]
+    return parent.type == "infix_expression" and last != node and focs._text(last) == "ignore"
+
+
+def _fsharp_hidden(node):
+    """A `private` / `internal` access modifier; a member's stands beside the definition, not inside it."""
+    if node.type == "method_or_prop_defn":
+        node = focs._child(node.parent, "access_modifier")
+    if node is None or node.type != "access_modifier":
+        return None
+    word = focs._text(node)
+    return word if word in ("private", "internal") else None
+
+
 _POINTER_ONLY = {
     "fsharp": focs._FreezeReading(
-        "fsharp", (".fs", ".fsx"), ("function_or_value_defn", "method_or_prop_defn"), _fsharp_name, pointers=True
+        "fsharp",
+        (".fs", ".fsx"),
+        ("function_or_value_defn", "method_or_prop_defn"),
+        _fsharp_name,
+        mutation=_fsharp_mutation,
+        pointers=True,
+        hidden=_fsharp_hidden,
     ),
     "crystal": focs._FreezeReading(
         "crystal",

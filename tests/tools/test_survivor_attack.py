@@ -103,6 +103,68 @@ def test_settle_skips_a_survivor_whose_own_line_moved_onto_an_identical_one_1166
     assert list(sa.settle("c1", tmp_path, survivors)[0]) == [own[3]]
 
 
+_SOLVER_FIELD = "f1_A = Field.alphanumeric(s_REC, 0, 1);"
+_SOLVER_GLUE = "Cobol.putText(Field.alphanumeric(s_REC, 0, 1), f1_A, CS);"
+_SOLVER_LINES = {"unread": _SOLVER_FIELD, "unobservable": _SOLVER_FIELD, "glue": _SOLVER_GLUE}
+
+
+def _solver_case(tmp_path, monkeypatch, path, body):
+    """A `call` case whose port has `body` in one method, with the solver's answers faked. Returns the port's text and
+    the list of the solver passes settle() asked for."""
+    text = "public class X {\n    private void pack_REC() {\n" + body + "    }\n}\n"
+    port = tmp_path / "det" / "c1" / "port"
+    port.mkdir(parents=True)
+    (port / "A.java").write_text(text, encoding="utf-8")
+    (tmp_path / "c1").mkdir()
+    (tmp_path / "c1" / "case.json").write_text('{"kind": "cics"}', encoding="utf-8")
+    asked = []
+
+    class Obs:
+        def judge(self, before, after):
+            return "dead window"
+
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path)
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {})
+    monkeypatch.setattr(sa, "det_port", lambda c, w: port)
+    monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: None)
+    unread = set() if path == "unobservable" else {("REC", "A"), ("REC", "REC")}
+    monkeypatch.setattr(sa, "solver_unread", lambda c, w: asked.append("unread") or unread)
+    monkeypatch.setattr(sa, "solver_observability", lambda c, w: asked.append("obs") or Obs())
+    return text, asked
+
+
+@pytest.mark.parametrize("path", sorted(_SOLVER_LINES))
+@pytest.mark.parametrize("line, before, holds", [
+    (3, "  {0}", True),  # indentation alone does not move a line
+    (2, "{0}", False),  # the port moved the line down
+    (4, "{0}", False),  # and up
+    (3, "{0} // was", False),  # edited in place
+    (99, "{0}", False),
+    (0, "{0}", False),
+])  # fmt: skip
+def test_the_solver_settles_only_a_line_the_port_still_has_11660(tmp_path, monkeypatch, path, line, before, holds):
+    code = _SOLVER_LINES[path]
+    _, asked = _solver_case(tmp_path, monkeypatch, path, f"        {code}\n")
+    survivor = {"id": "m1", "file": "A.java", "line": line, "before": before.format(code), "after": "x"}
+    settled = sa.settle("c1", tmp_path, [survivor])[0]
+    assert list(settled) == (["m1"] if holds else [])
+    assert bool(asked) is holds  # an all-stale case builds no solver walk
+    if holds:
+        assert settled["m1"]["result"] == ("solver-unobservable" if path == "unobservable" else "solver-unread")
+
+
+@pytest.mark.parametrize("path", sorted(_SOLVER_LINES))
+def test_the_solver_skips_a_survivor_whose_own_line_moved_onto_an_identical_one_11660(tmp_path, monkeypatch, path):
+    code = _SOLVER_LINES[path]
+    text, _ = _solver_case(tmp_path, monkeypatch, path, f"        {code}\n" * 2)
+    own = {line: mid for mid, line in sa.moved_lines("A.java", text).items() if line in (3, 4)}
+    survivors = [
+        {"id": own[3], "file": "A.java", "line": 3, "before": code, "after": "x"},
+        {"id": own[4], "file": "A.java", "line": 3, "before": code, "after": "x"},  # its line is 4 now: 3 is its twin
+    ]
+    assert list(sa.settle("c1", tmp_path, survivors)[0]) == [own[3]]
+
+
 @pytest.mark.parametrize("reason", [
     "handleLink(request, byte[] area) overload is never called by the equivalence test runner",
     "ca instanceof byte[] branch is unreachable because the harness passes a DTO, never raw byte[]",

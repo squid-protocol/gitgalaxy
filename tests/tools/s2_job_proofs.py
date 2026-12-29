@@ -80,6 +80,7 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "TRANEXTR"): {"register": "F7", "issue": "#10497"},
     ("aws-mainframe-modernization-carddemo", "TRANIDX"): {"register": "F4", "issue": "#10496"},
     ("aws-mainframe-modernization-carddemo", "TXT2PDF1"): {"register": "X88", "issue": "#11320"},
+    ("estate-crucible", "BDLDCHK"): {"register": "X92", "issue": "#12139"},
     ("cics-banking-sample-application-cbsa", "BTCHSQL"): {"register": "Q11", "issue": "#11322"},
     ("cics-genapp", "GENADB2"): {"register": "Q12", "issue": "#11322"},
     ("example-health-apis", "HCZMDB2"): {"register": "Q12", "issue": "#11322"},  # two members of that JOB name
@@ -188,7 +189,10 @@ def _step_status(info: dict[str, Any], report: dict[str, Any]) -> tuple[list[str
             st = ran[k]
             k += 1
             good = bool(st.get("ok")) and not st.get("model_only") and not st.get("cobol_only")
-            status.append("bad" if not good else "assumed" if st.get("assumed") else "ok")
+            if good and st.get("restart_skipped"):
+                status.append("none")  # before RESTART=: not run, so neither proven nor failed
+            else:
+                status.append("bad" if not good else "assumed" if st.get("assumed") else "ok")
         else:
             status.append("none")
     return jobs, status

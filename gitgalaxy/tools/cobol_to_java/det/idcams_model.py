@@ -16,6 +16,8 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
 * DELETE entryname [CLUSTER | ALTERNATEINDEX (absent entry only)] [PURGE | NOPURGE] [ERASE | NOERASE]: removes the cluster and its records (code 0); an
   entry not in the catalog is code 8 (entry not found). The model has no retention period, so PURGE / NOPURGE change
   nothing, and ERASE overwrites data nothing can read afterwards.
+* ALTER name NEWNAME(new) renames a cluster; LISTCAT ENTRIES(name) and PRINT INDATASET(name) test only that the entry
+  is cataloged (no listing is written). Their not-found condition codes are ASSUMED (register X94, `Result.assumed`).
 * DEFINE CLUSTER (NAME(n) RECORDSIZE(avg max) [KEYS(length offset)] [INDEXED | NONINDEXED | NUMBERED] ...): INDEXED
   (the default) is a KSDS, NONINDEXED an ESDS, NUMBERED a fixed-length relative record data set (RRDS; no KEYS, and
   average = maximum), which the log line says (`DEFINE CLUSTER n NUMBERED`). A name already in the catalog is code 12 (duplicate data set name) and the
@@ -48,7 +50,8 @@ Everything else is refused by name (Refused): NOUPGRADE, an alternate index whos
 catalog, a path over anything but an alternate index, BLDINDEX by DD / of an empty base / of a built index / of UNIQUEKEY
 over duplicate keys / whose busiest key's record overflows RECORDSIZE, reading a path whose index is not built, REPRO
 onto a path or a base cluster that has an alternate index, DELETE of an alternate index, a path or a base that has an
-index; every other command (ALTER, LISTCAT, PRINT, ...), DEFINE of anything but
+index; every other command (VERIFY, EXPORT, ...), ALTER other than NEWNAME of a cluster, LISTCAT other than
+ENTRIES(name), PRINT other than INDATASET, DEFINE of anything but
 a CLUSTER, ALTERNATEINDEX, PATH or generation data group, every other generation data group operand (EXTENDED, FIFO,
 LIFO, PURGE, FOR / TO, OWNER, a component, allocation), DELETE or REPRO of a generation data group base, a component other than DATA / INDEX with NAME(...) (and CISZ), a LINEAR /
 SPANNED cluster, NUMBERED with KEYS or with average != maximum (a variable-length RRDS), REPRO onto a non-empty RRDS,
@@ -78,7 +81,7 @@ import copy
 import itertools
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import cast
 
 from .dfsort import Refused
@@ -92,7 +95,10 @@ _COMPARE = {"=": "=", "EQ": "=", "^=": "!", "NE": "!", ">": ">", "GT": ">", ">="
             "<=": "L", "LE": "L"}  # fmt: skip
 _COMPARE[chr(0xAC) + "="] = "!"
 _MAX_SET = 16
-_HANDLED = ("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX")
+_HANDLED = ("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX", "ALTER", "LISTCAT", "PRINT")
+# LISTCAT and PRINT write only SYSPRINT, whose text is not modelled; these words choose what it shows
+_LIST_WORDS = ("ALL", "NAME", "HISTORY", "VOLUME", "ALLOCATION")
+_PRINT_FORMS = ("CHARACTER", "CHAR", "HEX", "DUMP")
 _KIND = {"AIX": "ALTERNATEINDEX", "GDG": "GENERATIONDATAGROUP"}
 # DEFINE operands by entry kind: the ones that carry a value, and the flag groups (flag -> (group, canonical flag))
 _VALUED = {"CLUSTER": ("NAME", "KEYS", "RECORDSIZE", "LOG"), "ALTERNATEINDEX": ("NAME", "RELATE", "KEYS", "RECORDSIZE"),
@@ -407,9 +413,15 @@ class _Step:
                        "<": have < s.num, "L": have <= s.num}[s.cmp]  # fmt: skip
                 self.run(s.then if hit else s.els)
             elif isinstance(s, _Cmd):
-                {"DELETE": self.delete, "DEFINE": self.define, "REPRO": self.repro, "BLDINDEX": self.bldindex}[s.verb](
-                    s.ops
-                )
+                {
+                    "DELETE": self.delete,
+                    "DEFINE": self.define,
+                    "REPRO": self.repro,
+                    "BLDINDEX": self.bldindex,
+                    "ALTER": self.alter,
+                    "LISTCAT": self.listcat,
+                    "PRINT": self.print_data,
+                }[s.verb](s.ops)
 
     # -- DELETE ------------------------------------------------------------------------------------------------
     def delete(self, ops: list[_Op]) -> None:
@@ -440,6 +452,66 @@ class _Step:
             self.end(8, f"DELETE {name}: entry not found")
         else:
             self.end(0, f"DELETE {name}")
+
+    # -- ALTER NEWNAME / LISTCAT / PRINT (#12139) ---------------------------------------------------------------
+    def _not_found(self, cc: int, note: str) -> None:
+        """A command that does not find its entry: the condition code is ASSUMED (register X94), never proven."""
+        self.assumed.append(f"{note}: entry not found, condition code {cc} (ASSUMED)")
+        self.end(cc, f"{note}: entry not found")
+
+    def alter(self, ops: list[_Op]) -> None:
+        if len(ops) != 2 or ops[0].args is not None or ops[1].name not in ("NEWNAME", "NEWNM"):
+            raise Refused("an IDCAMS ALTER other than 'ALTER name NEWNAME(name)'")
+        args = ops[1].args
+        if args is None or len(args) != 1 or args[0].args is not None:
+            raise Refused("an IDCAMS ALTER NEWNAME without one name")
+        name, new = _entry(ops[0].name, "ALTER"), _entry(args[0].name, "ALTER NEWNAME")
+        ent = self.catalog.get(name)
+        if ent is None:
+            self._not_found(8, f"ALTER {name}")
+            return
+        if not isinstance(ent, Cluster):
+            raise Refused(f"the IDCAMS ALTER of {name}, not a cluster")
+        if any(isinstance(e, Aix) and e.relate == name for e in self.catalog.values()):
+            raise Refused(f"the IDCAMS ALTER of {name}, a cluster with an alternate index related to it")
+        if new in self.catalog:
+            self.assumed.append(f"ALTER {name}: {new} is already cataloged, condition code 8 (ASSUMED)")
+            self.end(8, f"ALTER {name}: {new} already in the catalog")
+            return
+        del self.catalog[name]
+        self.catalog[new] = replace(ent, name=new)
+        self.end(0, f"ALTER {name} NEWNAME {new}")
+
+    def listcat(self, ops: list[_Op]) -> None:
+        names = [op for op in ops if op.name in ("ENTRIES", "ENT")]
+        rest = [op for op in ops if op.name not in ("ENTRIES", "ENT")]
+        if len(names) != 1 or any(op.name not in _LIST_WORDS or op.args is not None for op in rest):
+            raise Refused("an IDCAMS LISTCAT other than 'LISTCAT ENTRIES(name) [ALL]'")
+        args = names[0].args
+        if args is None or len(args) != 1 or args[0].args is not None:
+            raise Refused("an IDCAMS LISTCAT ENTRIES without one name")
+        name = _entry(args[0].name, "LISTCAT")
+        if name not in self.catalog:
+            self._not_found(4, f"LISTCAT {name}")
+        else:
+            self.end(0, f"LISTCAT {name} (the listing is not written)")
+
+    def print_data(self, ops: list[_Op]) -> None:
+        name = None
+        for op in ops:
+            one = op.args is not None and len(op.args) == 1 and op.args[0].args is None
+            if op.name in ("INDATASET", "IDS") and one and name is None:
+                name = _entry(cast(list[_Op], op.args)[0].name, "PRINT INDATASET")
+            elif op.name in ("COUNT", "SKIP") and one:
+                _num(cast(list[_Op], op.args)[0].name, f"the IDCAMS PRINT {op.name}")
+            elif op.name not in _PRINT_FORMS or op.args is not None:
+                raise Refused(f"the IDCAMS PRINT {op.name} parameter")
+        if name is None:
+            raise Refused("an IDCAMS PRINT without INDATASET (a PRINT INFILE is not modelled)")
+        if name not in self.catalog:
+            self._not_found(12, f"PRINT {name}")
+        else:
+            self.end(0, f"PRINT {name} (the listing is not written)")
 
     # -- DEFINE CLUSTER / ALTERNATEINDEX / PATH ----------------------------------------------------------------
     def _components(self, ops: list[_Op], kind: str) -> tuple[list[str], dict[str, list[_Op]]]:

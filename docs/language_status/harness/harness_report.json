@@ -153,7 +153,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 25
+   "tests": 30
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -189,7 +189,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 35
+   "tests": 36
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -234,7 +234,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 28
+   "tests": 29
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -243,7 +243,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 36
+   "tests": 42
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -252,7 +252,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 37
+   "tests": 40
   },
   {
    "corpus": "cics-async-api-credit-card-application-example",
@@ -1698,7 +1698,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 25
+   "tests": 30
   },
   "carddemo-coacct01": {
    "generated": [],
@@ -1813,7 +1813,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 35
+   "tests": 36
   },
   "carddemo-tranadd": {
    "generated": [],
@@ -1850,7 +1850,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 28
+   "tests": 29
   },
   "carddemo-userdel": {
    "generated": [],
@@ -1859,7 +1859,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 37
+   "tests": 40
   },
   "carddemo-userlist": {
    "generated": [],
@@ -1877,7 +1877,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 36
+   "tests": 42
   },
   "cbsa-abndproc": {
    "generated": [],

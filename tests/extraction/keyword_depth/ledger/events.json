@@ -43,7 +43,7 @@
   {
    "date": "2026-12-29",
    "writer": "gemini-4-neon-high",
-   "pr": "#PRNUM",
+   "pr": "#12452",
    "rules_sha": "f336bc0a08",
    "id": "events-first-2026-12-29",
    "kind": "first",
@@ -56,7 +56,7 @@
   {
    "date": "2026-12-29",
    "writer": "gemini-4-neon-high",
-   "pr": "#PRNUM",
+   "pr": "#12452",
    "rules_sha": "f336bc0a08",
    "id": "events-hidden-2026-12-29",
    "kind": "hidden",

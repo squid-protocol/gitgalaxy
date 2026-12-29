@@ -18,8 +18,8 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 |---|---|---|---|---|---|
 | 2026-12-28 | first | gemini-4-neon-high | 29/29 (100%) | 11/29 (37%) | #12445 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 29/29 (100%) | 13/29 (44%) | #12445 |
-| 2026-12-29 | first | gemini-4-neon-high | 34/34 (100%) | 8/34 (23%) | #PRNUM |
-| 2026-12-29 | hidden | gemini-4-neon-high | 33/37 (89%) | 6/37 (16%) | #PRNUM |
+| 2026-12-29 | first | gemini-4-neon-high | 34/34 (100%) | 8/34 (23%) | #12452 |
+| 2026-12-29 | hidden | gemini-4-neon-high | 33/37 (89%) | 6/37 (16%) | #12452 |
 
 ## Cells
 

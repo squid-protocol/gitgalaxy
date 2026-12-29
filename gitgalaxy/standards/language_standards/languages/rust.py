@@ -717,7 +717,18 @@ DEFINITION: dict[str, Any] = {
             r"\b(actix_web|axum|rocket|HttpResponse|Responder|IntoResponse|Html|askama::|tera::)\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(tokio::sync::broadcast|std::sync::mpsc|crossbeam_channel|Sender|Receiver)\b"),
+        # #12196: the channel constructions, publish calls, broker clients and readiness waits, beside the older type and
+        # module names (first arm). A plain `tx.send(..)` / `recv()` is not a site (#12170).
+        "events": re.compile(
+            r"\b(tokio::sync::broadcast|std::sync::mpsc|crossbeam_channel|Sender|Receiver)\b"
+            r"|\b(?:broadcast|watch|mpsc)::(?:channel|sync_channel|unbounded_channel)(?:[ \t]{0,8}::<[^;\n]{0,80}>)?[ \t]{0,8}\("
+            r"|\b(?:crossbeam_channel|crossbeam::channel)::(?:bounded|unbounded)(?:[ \t]{0,8}::<[^;\n]{0,80}>)?[ \t]{0,8}\("
+            r"|\.(?:publish|emit|emit_all|dispatch|basic_publish)[ \t]*\("
+            r"|\b(?:async_nats|nats)::connect[ \t]*\(|\blapin::Connection::connect[ \t]*\("
+            # waiting or registering for descriptor readiness (mio, libc)
+            r"|\bpoll\.poll[ \t]*\(|\.registry\(\)[ \t]{0,8}\.(?:re|de)?register[ \t]*\("
+            r"|\blibc::(?:epoll_ctl|epoll_wait|epoll_pwait|poll|ppoll|select|pselect|kevent)[ \t]*\("
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
             r"\b(axum::extract::State|actix_web::web::Data|Extension|Provider|shaku::)\b"

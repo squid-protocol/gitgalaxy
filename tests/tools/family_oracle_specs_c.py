@@ -1541,6 +1541,70 @@ def _powershell_mutation(node) -> str | None:
     return None
 
 
+# `state_mutation` (#11125): zig, haskell and crystal
+def _zig_mutation(node):
+    """The operator of a write. The grammar reads a statement's `x = v` as a `variable_declaration` with no `var` /
+    `const`; a struct literal's `.x = v` is a field's value, and `_ = v` discards."""
+    if node.type == "variable_declaration":
+        if any(c.type in ("var", "const") for c in node.children):
+            return None
+    elif node.type != "assignment_expression" or node.parent.type == "initializer_list":
+        return None
+    if not node.named_children or _text(node.named_children[0]) == "_":
+        return None
+    kinds = [_text(c) for c in node.children]
+    return next((k for k in kinds if k.endswith("=") and k not in ("==", "!=", "<=", ">=")), None)
+
+
+# the cell operations docs/state_mutation_rule_contract.md names for haskell
+_HASKELL_CELL_WRITES = frozenset(
+    "modifyIORef modifyIORef' writeIORef atomicModifyIORef atomicModifyIORef' atomicWriteIORef modifySTRef "
+    "modifySTRef' writeSTRef writeTVar modifyTVar modifyTVar' putMVar modifyMVar modifyMVar_ swapMVar writeArray "
+    "writeSTArray unsafeWrite modify modify' put".split()
+)
+
+
+def _haskell_mutation(node):
+    """A cell operation used in an expression: not a signature, an import, a pattern or the name a binding gives."""
+    if node.type != "variable" or _text(node) not in _HASKELL_CELL_WRITES:
+        return None
+    used, parent = node, node.parent
+    if parent.type == "qualified":
+        used, parent = parent, parent.parent
+    if parent.type in ("apply", "infix", "infix_id", "parens", "left_section", "right_section", "exp"):
+        return _text(node)
+    held = parent.child_by_field_name("expression")  # `flip = put`, `x <- modify`
+    return _text(node) if held is not None and held.start_byte == used.start_byte else None
+
+
+_CRYSTAL_MUTATORS = frozenset(
+    "push pop shift unshift delete delete_at delete_if clear concat insert replace add map! select! reject! sort! "
+    "sort_by! uniq! compact! flatten! reverse! shuffle! rotate!".split()
+)
+
+
+def _crystal_mutation(node):
+    """An assignment to a local, an instance or class variable, an attribute or an item, `<<`, or an in-place method.
+    A constant and a typed declaration are not writes, and `_ = v` discards. A first binding counts, as ruby's."""
+    if node.type in ("assign", "op_assign"):
+        target = node.child_by_field_name("lhs")
+        return "=" if target is not None and _text(target) != "_" else None
+    if node.type == "multi_assign":
+        return "="
+    if node.type == "op_call":
+        op = node.child_by_field_name("operator")
+        return "<<" if op is not None and _text(op) == "<<" else None
+    if node.type == "call" and node.child_by_field_name("receiver") is not None:
+        method = node.child_by_field_name("method")
+        return _text(method) if method is not None and _text(method) in _CRYSTAL_MUTATORS else None
+    return None
+
+
+def _crystal_hidden(node):
+    """`private def` / `protected def`: the keyword is a token of the method."""
+    return node.type if not node.is_named and node.type in ("private", "protected") else None
+
+
 class _FreezeReading(NamedTuple):
     ts_name: str
     exts: tuple[str, ...]
@@ -1549,6 +1613,7 @@ class _FreezeReading(NamedTuple):
     site: Any = None  # node -> the token of the lock it is, or None; no `def_freeze_hits` reading without one
     mutation: Any = None  # node -> the token of the `state_mutation` write it is, or None
     pointers: bool = False  # `state_pointers`, read by `family_oracle_ts._pointer_sites`
+    hidden: Any = None  # node -> the marker of the `def_encapsulation` site it is, or None
 
 
 def _ocaml_name(node):
@@ -1589,7 +1654,9 @@ def _haskell_run(node) -> list:
 
 
 _FREEZE_ONLY = {
-    "haskell": _FreezeReading("haskell", (".hs",), ("function", "bind"), _haskell_name, pointers=True),
+    "haskell": _FreezeReading(
+        "haskell", (".hs",), ("function", "bind"), _haskell_name, mutation=_haskell_mutation, pointers=True
+    ),
     "ocaml": _FreezeReading("ocaml", (".ml",), ("let_binding",), _ocaml_name, pointers=True),
     "ada": _FreezeReading(
         "ada",
@@ -1646,7 +1713,12 @@ _FREEZE_ONLY = {
         "nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze, _nim_mutation, pointers=True
     ),
     "zig": _FreezeReading(
-        "zig", (".zig",), ("function_declaration",), lambda node: node.child_by_field_name("name"), pointers=True
+        "zig",
+        (".zig",),
+        ("function_declaration",),
+        lambda node: node.child_by_field_name("name"),
+        mutation=_zig_mutation,
+        pointers=True,
     ),
     "julia": _FreezeReading(
         "julia",
@@ -1695,6 +1767,8 @@ class FreezeOracle(TreeSitterOracle):
             self.families += (fts.Family(*fts._MUTATION_FAMILY),)
         if reading.pointers:
             self.families += (fts.Family(*fts._POINTER_FAMILY),)
+        if reading.hidden:
+            self.families += (fts.Family(*fts._ENCAPSULATION_FAMILY),)
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -1737,7 +1811,8 @@ class FreezeOracle(TreeSitterOracle):
             for address in fts._pointer_sites(self.reading.ts_name, node) if self.reading.pointers else ():
                 n["pointer"] += 1
                 tokens["pointer"][address] += 1
-            for hidden in fts._encapsulation_sites(self.reading.ts_name, node):
+            marker = self.reading.hidden(node) if self.reading.hidden else None
+            for hidden in [marker] if marker else fts._encapsulation_sites(self.reading.ts_name, node):
                 n["encapsulation"] += 1
                 tokens["encapsulation"][hidden] += 1
         return n, tokens

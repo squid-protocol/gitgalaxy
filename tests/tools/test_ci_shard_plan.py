@@ -124,8 +124,8 @@ def test_the_pole_is_placed_alone_first_so_it_does_not_share_with_an_even_load()
 
 
 def test_pool_cap_shrinks_under_queue_pressure():
-    assert sp.pool_cap(6, None) == 6 and sp.pool_cap(6, 8) == 6
-    assert sp.pool_cap(6, 9) == 3 and sp.pool_cap(1, 99) == 1
+    assert sp.pool_cap(6, None) == 6 and sp.pool_cap(6, sp.BUSY_ABOVE) == 6
+    assert sp.pool_cap(6, sp.BUSY_ABOVE + 1) == 3 and sp.pool_cap(1, 99) == 1
 
 
 def _db2_plan(n: int) -> tuple[dict, dict[str, float]]:

@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `0a0371322` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `d30819b7d` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -129,7 +129,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Data and messaging | IBM MQ | Partial | 24 of 25 calls modelled | CICS and batch calls (19 stand-in copybooks); 0 of 18 rules match IBM |
 | Data and messaging | IMS DL/I & TM | Partial | 3 of 18 rules match IBM | batch CBLTDLI / CEETDLI, CICS EXEC DLI, IMS TM slice 1 (I/O & TP PCBs) |
 | Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats (12 sort equivalence cases) |
-| Batch | IDCAMS | Works | 6 of 6 rules match IBM | REPRO, DELETE, DEFINE, SET, IF, BLDINDEX (KSDS/ESDS/RRDS/AIX/PATH/GDG); other commands refused |
+| Batch | IDCAMS | Partial | 6 of 7 rules match IBM | REPRO, DELETE, DEFINE, SET, IF, BLDINDEX, ALTER, LISTCAT, PRINT (KSDS/ESDS/RRDS/AIX/PATH/GDG); other commands refused |
 | Batch | IEBGENER, IEFBR14 | Partial | no denominator | plain copies (IEBGENER / ICEGENER, in-stream DD *) and DISP create / delete (IEFBR14) |
 | Batch | TSO batch (IKJEFT01) | Partial | no denominator | DSN SYSTEM / RUN PROGRAM / PARMS / END; other subcommands refused by name |
 | Batch | Db2 unload (DSNTIAUL) | Partial | 3 of 6 rules match IBM | PARMS('SQL') SELECT unload to SYSRECnn; other modes refused by name |
@@ -142,7 +142,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 236 rules measured. Register of named limits: 183 entries, 75 refuse by name.
+z/OS: 0 of 237 rules measured. Register of named limits: 184 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -150,7 +150,7 @@ z/OS: 0 of 236 rules measured. Register of named limits: 183 entries, 75 refuse 
 |---|---|---|---|
 | Translator | 156 programs translated whole | 158 burned programs | docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch) |
 | CICS commands | 60 modelled on both runtimes | 68 commands a burned program uses (7 unlisted or unparsed forms, counted as not modelled) | docs/language_status/cics_spec_status.json (cics_spec_status.py) |
-| COBOL runtime rules | 107 MATCHED, 29 DIFFERS, 86 ASSUMED, 14 REFUSED; 0 measured on z/OS | 236 rules | docs/language_status/cobolrt_rules.json |
+| COBOL runtime rules | 107 MATCHED, 29 DIFFERS, 87 ASSUMED, 14 REFUSED; 0 measured on z/OS | 237 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3564 killed = 86.8% adjusted (68.1% raw) | 4105 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 132 programs, 315 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
 | Estate crucible | 174 of 176 horrors pass | pinned at `v0.12.0` | tests/estate_crucible/baseline.json |
@@ -174,11 +174,11 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-29T21:54:06Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-29T23:20:42Z.
 
 - `scope:core`: 58 open, 307 closed.
 - Milestone 28: 0 open, 57 closed.
-- Last 7 days: 48 opened, 10 closed, net -38 closed.
+- Last 7 days: 48 opened, 9 closed, net -39 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas

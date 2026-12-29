@@ -23,12 +23,12 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | FILE: batch files | `batch/DetFiles.java` | 5 | yes |
 | SYS: standalone SYSOUT and abends | `standalone/CobolAbend.java`, `standalone/Sysout.java` | 2 | yes |
 | MVS: z/OS control blocks a batch program reads | `DetMvs.java` | 2 | yes |
-| IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
+| IDC: IDCAMS step (job harness) | `job/Idcams.java` | 7 | yes |
 | DSNT: DSNTIAUL unload, DSNTEP2 and DSNTIAD SQL steps (job harness) | `job/Dsntiaul.java`, `job/Dsntep2.java`, `job/Dsntiad.java` | 6 | yes |
 | PDF: TXT2PDF step (job harness) | `job/Txt2pdf.java` | 2 | yes |
 | FTP: Batch FTP step (job harness) | `job/FtpSend.java` | 2 | yes |
 
-236 rules: 107 MATCHED, 29 DIFFERS, 14 REFUSED, 86 ASSUMED; 0 measured on z/OS (#4702).
+237 rules: 107 MATCHED, 29 DIFFERS, 14 REFUSED, 87 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -399,6 +399,7 @@ The IDCAMS step (REPRO, DELETE, DEFINE CLUSTER/AIX/PATH, BLDINDEX, SET MAXCC, IF
 |---|---|---|---|---|---|---|
 | RT-IDC-COMMAND-STREAM | A SYSIN deck read as commands (continuation, comments, SET MAXCC, IF/THEN/ELSE condition codes); a verb or operand the step does not model is refused by name | `idcams` Modal commands; Command syntax | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
 | RT-IDC-RUN | The command sequence run against the catalog: condition codes, the log, and IF tests of the last or maximum code | `idcams` IF-THEN-ELSE command sequence | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
+| RT-IDC-ALTER-LIST-PRINT | ALTER NEWNAME of a cluster renames its catalog entry; LISTCAT ENTRIES and PRINT INDATASET only test that the entry exists (no listing is written); not-found condition codes are ASSUMED | `idcams` ALTER; LISTCAT; PRINT | - | X94 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-IDC-DELETE | DELETE of a cluster, alternate index or path: a base takes its alternate indexes and paths with it only with CLUSTER named, otherwise refused | `idcams` DELETE | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
 | RT-IDC-DEFINE | DEFINE CLUSTER, ALTERNATEINDEX, PATH and GENERATIONDATAGROUP: the entry, its keys, record sizes or limit; a name already cataloged or an unmodelled attribute is refused | `idcams` DEFINE CLUSTER; DEFINE ALTERNATEINDEX; DEFINE PATH; DEFINE GENERATIONDATAGROUP | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
 | RT-IDC-BLDINDEX | BLDINDEX builds an alternate index from its base: records ordered by alternate key, ties in primary-key order (checked against GnuCOBOL BDB alternate keys) | `idcams` BLDINDEX | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |

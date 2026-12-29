@@ -1,0 +1,76 @@
+{
+ "date": "2026-12-29",
+ "bad_means": "the rules of the prediction date find under half of a cell's blind planted forms",
+ "method": "logistic regression on the family's miss rate in other languages, the number of words in the rule, and how unusual the cell's hit density is in the 2026-12-13 corpus scan",
+ "trained_on": "824 cells with a sealed blind score, on the rules before the 2026-12-29 fixes; 48% were bad",
+ "backtest": "each language predicted without its own results: AUC 0.80 (family miss rate alone 0.77); worst-ranked quarter 81% bad, best-ranked quarter 12% bad",
+ "bands": {
+  "likely_good_max": 0.35,
+  "likely_bad_min": 0.65
+ },
+ "review": {
+  "from": "2027-01-05",
+  "question": "are the ratings good enough for an SOP and a soft mark on the chart?",
+  "enough_data": {
+   "likely bad": 20,
+   "likely good": 15
+  },
+  "pass": {
+   "likely bad": "at least 65% are bad",
+   "likely good": "at most 25% are bad"
+  }
+ },
+ "high_count": [
+  "explicit_casts/postgresql",
+  "serialization_parsing/ocaml",
+  "telemetry/m4",
+  "short_circuit/dockerfile",
+  "cleanup/m4",
+  "comprehensions/fsharp",
+  "comprehensions/haskell",
+  "ui_framework/css",
+  "short_circuit/scheme",
+  "listeners/livecode",
+  "ui_framework/html",
+  "ssr_boundaries/fsharp",
+  "serialization_parsing/fsharp",
+  "bitwise_ops/assembly"
+ ],
+ "cells": {
+  "auth_middleware": {"crystal": 0.551, "elixir": 0.682, "erlang": 0.759, "fsharp": 0.526, "haskell": 0.737, "hcl": 0.485, "julia": 0.768, "nim": 0.678, "ocaml": 0.669, "perl": 0.842, "postgresql": 0.654, "powershell": 0.673, "r": 0.673, "shell": 0.744, "solidity": 0.597},
+  "bitwise_ops": {"agc_assembly": 0.08, "assembly": 0.028, "yacc": 0.105},
+  "branch": {"agc_assembly": 0.091, "assembly": 0.034, "m4": 0.092, "yacc": 0.05},
+  "cleanup": {"agc_assembly": 0.716, "assembly": 0.961, "m4": 0.693, "yacc": 0.682},
+  "comprehensions": {"abap": 0.703, "ada": 0.421, "apex": 0.609, "assembly": 0.242, "crystal": 0.241, "elixir": 0.244, "erlang": 0.172, "fortran": 0.408, "fsharp": 0.194, "haskell": 0.351, "hcl": 0.467, "html": 0.319, "julia": 0.275, "livecode": 0.271, "lua": 0.175, "m4": 0.448, "makefile": 0.186, "matlab": 0.319, "nim": 0.328, "ocaml": 0.126, "perl": 0.187, "postgresql": 0.428, "powershell": 0.339, "r": 0.169, "scheme": 0.224, "shell": 0.783, "sqlite": 0.464, "tcl": 0.807},
+  "concurrency": {"agc_assembly": 0.214, "assembly": 0.228},
+  "debug_prints": {"agc_assembly": 0.651, "assembly": 0.722, "m4": 0.644, "yacc": 0.344},
+  "events": {"agc_assembly": 0.698, "assembly": 0.683},
+  "explicit_casts": {"assembly": 0.555, "crystal": 0.513, "elixir": 0.629, "erlang": 0.467, "julia": 0.39, "livecode": 0.721, "lua": 0.583, "matlab": 0.567, "nim": 0.39, "ocaml": 0.371, "perl": 0.584, "postgresql": 0.556, "powershell": 0.438, "r": 0.485, "solidity": 0.457, "sqlite": 0.872, "tcl": 0.938, "yacc": 0.529},
+  "high_risk_execution": {"agc_assembly": 0.726, "assembly": 0.69, "m4": 0.859, "yacc": 0.82},
+  "inline_asm": {"ada": 0.153, "crystal": 0.175, "fsharp": 0.314, "julia": 0.237},
+  "io": {"agc_assembly": 0.405, "assembly": 0.349, "m4": 0.5, "yacc": 0.455},
+  "ipc_rpc_bridges": {"ada": 0.963, "assembly": 0.916, "crystal": 0.784, "elixir": 0.859, "erlang": 0.965, "fortran": 0.914, "fsharp": 0.958, "julia": 0.896, "livecode": 0.883, "lua": 0.949, "matlab": 0.876, "nim": 0.896, "ocaml": 0.937, "postgresql": 0.911, "powershell": 0.847, "shell": 0.839, "solidity": 0.891, "sqlite": 0.905},
+  "listeners": {"abap": 0.91, "agc_assembly": 0.803, "apex": 0.928, "erlang": 0.698, "fsharp": 0.926, "haskell": 0.919, "julia": 0.816, "livecode": 0.891, "lua": 0.931, "matlab": 0.941, "nim": 0.859, "ocaml": 0.836, "perl": 0.921, "postgresql": 0.805, "powershell": 0.913, "r": 0.904, "shell": 0.813, "sqlite": 0.885, "tcl": 0.876},
+  "memory_alloc": {"ada": 0.631, "agc_assembly": 0.613, "assembly": 0.801, "crystal": 0.738, "dockerfile": 0.719, "erlang": 0.618, "hcl": 0.764, "lua": 0.816, "matlab": 0.509, "nim": 0.668, "ocaml": 0.604, "perl": 0.518, "postgresql": 0.72, "powershell": 0.84, "r": 0.604, "solidity": 0.761, "yacc": 0.621},
+  "panics_and_aborts": {"agc_assembly": 0.616, "assembly": 0.617, "m4": 0.51, "yacc": 0.676},
+  "pointers": {"abap": 0.148, "agc_assembly": 0.129, "assembly": 0.102, "matlab": 0.391, "yacc": 0.178},
+  "reflection_metaprogramming": {"agc_assembly": 0.653, "assembly": 0.881, "m4": 0.76, "yacc": 0.84},
+  "regex_execution": {"ada": 0.311, "assembly": 0.462, "crystal": 0.146, "dockerfile": 0.228, "elixir": 0.23, "erlang": 0.371, "fsharp": 0.356, "haskell": 0.357, "hcl": 0.214, "julia": 0.3, "livecode": 0.266, "lua": 0.18, "makefile": 0.177, "matlab": 0.254, "nim": 0.154, "ocaml": 0.248, "postgresql": 0.219, "powershell": 0.148, "r": 0.122, "shell": 0.15, "sqlite": 0.21},
+  "safety": {"agc_assembly": 0.658, "assembly": 0.882, "m4": 0.633, "yacc": 0.739},
+  "safety_bypasses": {"agc_assembly": 0.738, "assembly": 0.711, "m4": 0.838, "yacc": 0.807},
+  "scientific": {"agc_assembly": 0.143, "assembly": 0.266, "m4": 0.535},
+  "serialization_parsing": {"ada": 0.189, "crystal": 0.083, "dockerfile": 0.196, "elixir": 0.291, "erlang": 0.133, "fortran": 0.178, "fsharp": 0.085, "haskell": 0.129, "hcl": 0.141, "julia": 0.281, "livecode": 0.253, "lua": 0.172, "makefile": 0.174, "matlab": 0.107, "nim": 0.151, "ocaml": 0.09, "perl": 0.282, "postgresql": 0.181, "powershell": 0.158, "r": 0.179, "shell": 0.279, "solidity": 0.143, "sqlite": 0.235},
+  "short_circuit": {"ada": 0.049, "apex": 0.181, "crystal": 0.118, "dockerfile": 0.063, "elixir": 0.093, "erlang": 0.113, "fortran": 0.134, "haskell": 0.102, "julia": 0.1, "livecode": 0.105, "lua": 0.106, "makefile": 0.116, "matlab": 0.101, "perl": 0.099, "powershell": 0.126, "r": 0.126, "scheme": 0.104, "shell": 0.095, "solidity": 0.194, "yaml": 0.089},
+  "ssr_boundaries": {"abap": 0.903, "apex": 0.886, "crystal": 0.813, "elixir": 0.881, "fsharp": 0.851, "haskell": 0.822, "html": 0.801, "julia": 0.937, "livecode": 0.926, "lua": 0.925, "matlab": 0.959, "perl": 0.883, "powershell": 0.925, "r": 0.939, "shell": 0.931},
+  "state_mutation": {"agc_assembly": 0.155, "assembly": 0.223, "m4": 0.539, "yacc": 0.391},
+  "sync_locks": {"abap": 0.326, "agc_assembly": 0.197, "apex": 0.532, "assembly": 0.169, "dockerfile": 0.593, "elixir": 0.306, "erlang": 0.233, "fsharp": 0.391, "haskell": 0.241, "julia": 0.307, "lua": 0.362, "makefile": 0.439, "nim": 0.255, "ocaml": 0.291, "perl": 0.361, "postgresql": 0.297, "powershell": 0.389, "r": 0.432, "shell": 0.189, "sqlite": 0.386},
+  "system_config_mutation": {"crystal": 0.745, "elixir": 0.694, "erlang": 0.636, "fsharp": 0.901, "hcl": 0.746, "julia": 0.866, "nim": 0.697, "ocaml": 0.714, "postgresql": 0.782, "r": 0.651},
+  "telemetry": {"agc_assembly": 0.684, "assembly": 0.829, "m4": 0.615},
+  "test": {"agc_assembly": 0.55, "assembly": 0.733, "m4": 0.459},
+  "test_skip": {"abap": 0.745, "ada": 0.796, "crystal": 0.721, "css": 0.74, "dockerfile": 0.592, "elixir": 0.803, "erlang": 0.553, "fsharp": 0.759, "haskell": 0.57, "hcl": 0.628, "livecode": 0.747, "lua": 0.705, "m4": 0.78, "makefile": 0.693, "matlab": 0.801, "nim": 0.769, "ocaml": 0.673, "perl": 0.687, "powershell": 0.649, "r": 0.533, "sqlite": 0.727, "tcl": 0.805, "yaml": 0.598},
+  "thread_sleeps": {"agc_assembly": 0.807, "assembly": 0.786, "m4": 0.92},
+  "time_date_logic": {"ada": 0.383, "assembly": 0.551, "dockerfile": 0.429, "fortran": 0.627, "fsharp": 0.251, "hcl": 0.321, "julia": 0.417, "livecode": 0.375, "lua": 0.471, "makefile": 0.653, "matlab": 0.28, "nim": 0.289, "ocaml": 0.467, "perl": 0.26, "postgresql": 0.134, "powershell": 0.306, "r": 0.251, "shell": 0.263, "solidity": 0.334, "sqlite": 0.205},
+  "ui_framework": {"abap": 0.715, "agc_assembly": 0.813, "apex": 0.877, "crystal": 0.848, "css": 0.522, "dockerfile": 0.824, "elixir": 0.867, "erlang": 0.933, "fsharp": 0.815, "haskell": 0.748, "hcl": 0.875, "html": 0.483, "julia": 0.883, "livecode": 0.596, "lua": 0.905, "matlab": 0.616, "nim": 0.828, "ocaml": 0.843, "perl": 0.742, "powershell": 0.891, "r": 0.706, "shell": 0.816, "tcl": 0.75}
+ },
+ "outcomes": {}
+}

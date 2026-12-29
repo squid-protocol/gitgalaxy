@@ -18,6 +18,8 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 |---|---|---|---|---|---|
 | 2026-12-28 | first | gemini-4-neon-high | 29/29 (100%) | 11/29 (37%) | #12445 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 29/29 (100%) | 13/29 (44%) | #12445 |
+| 2026-12-29 | first | gemini-4-neon-high | 34/34 (100%) | 8/34 (23%) | #12452 |
+| 2026-12-29 | hidden | gemini-4-neon-high | 33/37 (89%) | 6/37 (16%) | #12452 |
 
 ## Cells
 
@@ -31,7 +33,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
+| cpp | 1 | V4~ | 11 | 11 | 14 | 8 | 0 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | csharp | 1 | V4~ | 9 | 9 | 10 | 8 | 1 |
 | css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -49,10 +51,10 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
+| java | 1 | V4~ | 13 | 14 | 19 | 8 | 2 |
 | javascript | 1 | V4~ | 14 | 13 | 19 | 8 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
+| kotlin | 1 | V4~ | 12 | 13 | 17 | 8 | 1 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | matlab | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -60,13 +62,13 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 | objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
+| php | 1 | V4~ | 9 | 10 | 11 | 8 | 1 |
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | python | 1 | V4~ | 10 | 11 | 13 | 8 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
+| ruby | 1 | V4~ | 9 | 9 | 10 | 8 | 0 |
 | rust | 1 | V4~ | 6 | 6 | 4 | 8 | 0 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -82,17 +84,69 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
-| group | csharp | go | javascript | python | rust |
-|---|---:|---:|---:|---:|---:|
-| broker_client | 2 | 2 | 2 | 2 | . |
-| channel_construction | . | 1 | 8 | . | 2 |
-| publish_call | 10 | 9 | 14 | 11 | 9 |
-| readiness_wait | 4 | 8 | . | 7 | 1 |
-| signal_wiring | 2 | . | 3 | 1 | . |
+| group | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| broadcast | . | . | . | 1 | . | 1 | . | . | 2 | . |
+| broker | . | . | . | 2 | . | . | 1 | . | . | . |
+| broker_client | . | 2 | 2 | . | 2 | . | . | 2 | . | . |
+| bus | . | . | . | 2 | . | 3 | 1 | . | . | . |
+| channel | . | . | . | . | . | 1 | . | . | . | . |
+| channel_construction | . | . | 1 | . | 8 | . | . | . | . | 2 |
+| decl | . | . | . | . | . | 1 | 1 | . | . | . |
+| declaration | . | . | . | . | . | 1 | . | . | . | . |
+| dispatch | 2 | . | . | 2 | . | 1 | 3 | . | 1 | . |
+| emit | . | . | . | 2 | . | 4 | . | . | 1 | . |
+| emitter | . | . | . | 1 | . | 1 | . | . | . | . |
+| epoll | 2 | . | . | . | . | . | . | . | . | . |
+| handler | 1 | . | . | 2 | . | 2 | 2 | . | 1 | . |
+| instrument | . | . | . | . | . | . | . | . | 1 | . |
+| io | 1 | . | . | . | . | . | 1 | . | 1 | . |
+| kqueue | 1 | . | . | . | . | . | . | . | . | . |
+| log | 2 | . | . | 2 | . | . | 2 | . | 1 | . |
+| notify | 2 | . | . | 2 | . | 2 | . | . | 2 | . |
+| poll | 6 | . | . | 2 | . | 2 | 3 | . | 2 | . |
+| publish | . | . | . | 4 | . | 2 | . | . | 2 | . |
+| publish_call | . | 10 | 9 | . | 14 | . | . | 11 | . | 9 |
+| pubsub | . | . | . | 1 | . | 1 | . | . | . | . |
+| queue | 1 | . | . | 2 | . | 1 | 1 | . | 2 | . |
+| readiness_wait | . | 4 | 8 | . | . | . | . | 7 | . | 1 |
+| register | . | . | . | 1 | . | 1 | . | . | . | . |
+| select | 1 | . | . | 1 | . | 1 | 3 | . | 1 | . |
+| signal | 2 | . | . | . | . | . | . | . | . | . |
+| signal_wiring | . | 2 | . | . | 3 | . | . | 1 | . | . |
+| wait | . | . | . | . | . | . | . | . | 1 | . |
+| write | 1 | . | . | . | . | . | 1 | . | . | . |
 
 ## Forms
 
 Status is read from the committed case: a plant is `counted` unless it is an open xfail (`missed`); a lookalike is `left alone` unless it is an open xfail (`false hit`). The test suite makes each xfail strict.
+
+### cpp
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `cpp-events-first-01` | first | poll | POSIX select wait | counted |
+| `cpp-events-first-02` | first | poll | POSIX poll wait | counted |
+| `cpp-events-first-03` | first | poll | Linux epoll_wait | counted |
+| `cpp-events-first-04` | first | poll | Linux epoll_ctl registration | counted |
+| `cpp-events-first-05` | first | poll | BSD kevent poll | counted |
+| `cpp-events-first-06` | first | signal | Qt QObject::connect | counted |
+| `cpp-events-first-07` | first | dispatch | Qt QCoreApplication::postEvent | counted |
+| `cpp-events-first-08` | first | notify | condition_variable notify_one | left alone |
+| `cpp-events-first-09` | first | io | POSIX socket send | left alone |
+| `cpp-events-first-10` | first | queue | std::queue push | left alone |
+| `cpp-events-first-11` | first | log | stderr output mentioning event | left alone |
+| `cpp-events-holdout-01` | holdout | select | POSIX select fd wait | counted |
+| `cpp-events-holdout-02` | holdout | poll | POSIX poll fd wait | counted |
+| `cpp-events-holdout-03` | holdout | epoll | Linux epoll_ctl registration | counted |
+| `cpp-events-holdout-04` | holdout | epoll | Linux epoll_wait readiness wait | counted |
+| `cpp-events-holdout-05` | holdout | kqueue | BSD kevent readiness wait | counted |
+| `cpp-events-holdout-06` | holdout | signal | Qt QObject::connect signal wiring | counted |
+| `cpp-events-holdout-07` | holdout | dispatch | Qt QCoreApplication::postEvent dispatch | counted |
+| `cpp-events-holdout-08` | holdout | notify | std::condition_variable notify_one | left alone |
+| `cpp-events-holdout-09` | holdout | handler | std::signal handler registration | left alone |
+| `cpp-events-holdout-10` | holdout | write | POSIX socket send write | left alone |
+| `cpp-events-holdout-11` | holdout | log | std::cerr output mentioning event | left alone |
 
 ### csharp
 
@@ -142,6 +196,38 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-events-holdout-09` | holdout | channel_construction | struct declaration with event field | left alone |
 | `go-events-holdout-10` | holdout | publish_call | slog logging call with event text | left alone |
 
+### java
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `java-events-first-01` | first | poll | Selector.select wait | counted |
+| `java-events-first-02` | first | poll | SelectableChannel.register | counted |
+| `java-events-first-03` | first | bus | SubmissionPublisher construction | counted |
+| `java-events-first-04` | first | publish | SubmissionPublisher.submit | counted |
+| `java-events-first-05` | first | bus | PropertyChangeSupport construction | counted |
+| `java-events-first-06` | first | emit | PropertyChangeSupport.firePropertyChange | counted |
+| `java-events-first-07` | first | dispatch | Component.dispatchEvent | counted |
+| `java-events-first-08` | first | publish | Spring publishEvent | counted |
+| `java-events-first-09` | first | broker | KafkaProducer construction | counted |
+| `java-events-first-10` | first | handler | ActionListener registration | left alone |
+| `java-events-first-11` | first | notify | Object.notifyAll monitor signal | left alone |
+| `java-events-first-12` | first | queue | BlockingQueue.put | left alone |
+| `java-events-first-13` | first | log | Logger.info mentioning event | left alone |
+| `java-events-holdout-01` | holdout | select | NIO Selector select | counted |
+| `java-events-holdout-02` | holdout | register | NIO channel selector registration | counted |
+| `java-events-holdout-03` | holdout | pubsub | SubmissionPublisher construction | counted |
+| `java-events-holdout-04` | holdout | publish | SubmissionPublisher submit | counted |
+| `java-events-holdout-05` | holdout | emitter | PropertyChangeSupport construction | counted |
+| `java-events-holdout-06` | holdout | emit | PropertyChangeSupport firePropertyChange | counted |
+| `java-events-holdout-07` | holdout | dispatch | AWT EventQueue postEvent | missed |
+| `java-events-holdout-08` | holdout | broadcast | JMX NotificationBroadcasterSupport sendNotification | missed |
+| `java-events-holdout-09` | holdout | publish | Spring ApplicationEventPublisher publishEvent | counted |
+| `java-events-holdout-10` | holdout | broker | KafkaProducer client construction | counted |
+| `java-events-holdout-11` | holdout | notify | Object monitor notifyAll | left alone |
+| `java-events-holdout-12` | holdout | handler | Swing ActionListener registration | left alone |
+| `java-events-holdout-13` | holdout | queue | BlockingQueue put | left alone |
+| `java-events-holdout-14` | holdout | log | Logger message mentioning event | left alone |
+
 ### javascript
 
 | case | set | group | form | status |
@@ -174,6 +260,60 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-events-holdout-12` | holdout | publish_call | console info log with event text | left alone |
 | `javascript-events-holdout-13` | holdout | signal_wiring | arithmetic compound addition | left alone |
 
+### kotlin
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `kotlin-events-first-01` | first | poll | Selector.select wait | counted |
+| `kotlin-events-first-02` | first | poll | SelectableChannel.register | counted |
+| `kotlin-events-first-03` | first | bus | SubmissionPublisher construction | counted |
+| `kotlin-events-first-04` | first | publish | SubmissionPublisher.submit | counted |
+| `kotlin-events-first-05` | first | bus | PropertyChangeSupport construction | counted |
+| `kotlin-events-first-06` | first | emit | PropertyChangeSupport.firePropertyChange | counted |
+| `kotlin-events-first-07` | first | bus | MutableSharedFlow construction | counted |
+| `kotlin-events-first-08` | first | emit | MutableSharedFlow.tryEmit | counted |
+| `kotlin-events-first-09` | first | queue | Channel.trySend | left alone |
+| `kotlin-events-first-10` | first | handler | ActionListener registration | left alone |
+| `kotlin-events-first-11` | first | notify | monitor notifyAll | left alone |
+| `kotlin-events-first-12` | first | decl | local function named emit | left alone |
+| `kotlin-events-holdout-01` | holdout | select | NIO Selector select | counted |
+| `kotlin-events-holdout-02` | holdout | register | NIO channel selector registration | counted |
+| `kotlin-events-holdout-03` | holdout | pubsub | SubmissionPublisher construction | counted |
+| `kotlin-events-holdout-04` | holdout | publish | SubmissionPublisher submit | counted |
+| `kotlin-events-holdout-05` | holdout | emitter | PropertyChangeSupport construction | counted |
+| `kotlin-events-holdout-06` | holdout | emit | PropertyChangeSupport firePropertyChange | counted |
+| `kotlin-events-holdout-07` | holdout | dispatch | AWT EventQueue postEvent | missed |
+| `kotlin-events-holdout-08` | holdout | broadcast | MutableSharedFlow construction | counted |
+| `kotlin-events-holdout-09` | holdout | emit | MutableSharedFlow emit | counted |
+| `kotlin-events-holdout-10` | holdout | notify | Object monitor notify | left alone |
+| `kotlin-events-holdout-11` | holdout | handler | Delegates.observable callback binding | left alone |
+| `kotlin-events-holdout-12` | holdout | channel | Coroutine Channel send | left alone |
+| `kotlin-events-holdout-13` | holdout | declaration | Local function named emit | left alone |
+
+### php
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `php-events-first-01` | first | poll | stream_select wait | counted |
+| `php-events-first-02` | first | poll | socket_select wait | counted |
+| `php-events-first-03` | first | poll | curl_multi_select wait | counted |
+| `php-events-first-04` | first | dispatch | Laravel Event::dispatch | counted |
+| `php-events-first-05` | first | bus | Symfony EventDispatcher construction | counted |
+| `php-events-first-06` | first | handler | EventDispatcher addListener | left alone |
+| `php-events-first-07` | first | io | fwrite stream write | left alone |
+| `php-events-first-08` | first | log | error_log mentioning event | left alone |
+| `php-events-first-09` | first | decl | closure assigned to emit | left alone |
+| `php-events-holdout-01` | holdout | select | stream_select readiness wait | counted |
+| `php-events-holdout-02` | holdout | select | socket_select readiness wait | counted |
+| `php-events-holdout-03` | holdout | select | curl_multi_select readiness wait | counted |
+| `php-events-holdout-04` | holdout | dispatch | pcntl_signal_dispatch call | missed |
+| `php-events-holdout-05` | holdout | dispatch | Laravel Event::dispatch call | counted |
+| `php-events-holdout-06` | holdout | broker | AMQPStreamConnection broker client construction | counted |
+| `php-events-holdout-07` | holdout | handler | pcntl_signal handler binding | left alone |
+| `php-events-holdout-08` | holdout | write | Stream fwrite call | left alone |
+| `php-events-holdout-09` | holdout | queue | SplQueue enqueue | left alone |
+| `php-events-holdout-10` | holdout | log | error_log message mentioning event | left alone |
+
 ### python
 
 | case | set | group | form | status |
@@ -199,6 +339,29 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-events-holdout-09` | holdout | publish_call | function declaration named publish | left alone |
 | `python-events-holdout-10` | holdout | publish_call | logging call with event text | left alone |
 | `python-events-holdout-11` | holdout | publish_call | plain socket sendall | left alone |
+
+### ruby
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `ruby-events-first-01` | first | poll | IO.select wait | counted |
+| `ruby-events-first-02` | first | poll | IO#wait_readable | counted |
+| `ruby-events-first-03` | first | emit | Observable#notify_observers | counted |
+| `ruby-events-first-04` | first | publish | ActiveSupport::Notifications.instrument | counted |
+| `ruby-events-first-05` | first | broadcast | ActionCable.server.broadcast | counted |
+| `ruby-events-first-06` | first | notify | ConditionVariable#broadcast | left alone |
+| `ruby-events-first-07` | first | queue | Thread::Queue#push | left alone |
+| `ruby-events-first-08` | first | io | IO#write socket write | left alone |
+| `ruby-events-first-09` | first | log | Logger#info mentioning event | left alone |
+| `ruby-events-holdout-01` | holdout | select | IO.select socket readiness wait | counted |
+| `ruby-events-holdout-02` | holdout | wait | IO#wait_readable readiness wait | counted |
+| `ruby-events-holdout-03` | holdout | publish | Observable notify_observers broadcast | counted |
+| `ruby-events-holdout-04` | holdout | instrument | ActiveSupport::Notifications.instrument publish | counted |
+| `ruby-events-holdout-05` | holdout | broadcast | ActionCable server broadcast | counted |
+| `ruby-events-holdout-06` | holdout | notify | ConditionVariable signal | left alone |
+| `ruby-events-holdout-07` | holdout | handler | Signal.trap handler binding | left alone |
+| `ruby-events-holdout-08` | holdout | queue | Thread Queue push | left alone |
+| `ruby-events-holdout-09` | holdout | dispatch | Plain command router dispatch | left alone |
 
 ### rust
 

@@ -851,7 +851,22 @@ DEFINITION: dict[str, Any] = {
         # 32. events (Event Emitters / Pub-Sub)
         # #2899: `signal` anchored to its call form so the word inside prose strings
         # no longer counts.
-        "events": re.compile(r"\b(emit|slot|notify|publish|subscribe|boost::signals2)\b|\bsignal\s*\("),
+        # #12196: call forms, not the bare words `slot` / `notify` / `publish`. Qt emit / connect / postEvent, publish and
+        # observer calls, broker clients, and readiness waits (ruling 2026-12-26). A condition variable's `notify_one`
+        # is not one, nor is `signal(` (handler binding: listeners).
+        "events": re.compile(
+            r"(?<![\w.>])(?:emit|Q_EMIT)[ \t]+(?=[A-Za-z_])|(?:\.|->)emit[ \t]*\(|\bboost::signals2\b"
+            r"|(?:\.|->)(?:publish|Publish|subscribe|Subscribe|notify|notifyObservers|notifyListeners|notifySubscribers"
+            r"|postEvent|sendEvent|dispatchEvent|publishEvent)[ \t]*\("
+            r"|\b(?:QCoreApplication|QApplication|QGuiApplication)::(?:postEvent|sendEvent)[ \t]*\("
+            r"|\bconnect[ \t]{0,20}\((?:(?!connect\b)[^;{}]){0,200}?(?:\bSIGNAL[ \t]{0,20}\(|\bSLOT[ \t]{0,20}\(|&[ \t]{0,5}[A-Za-z_]\w{0,60}::)"
+            r"|\.connect[ \t]{0,20}\([ \t]{0,20}(?:\[|(?:boost|std)::bind\b)"
+            r"|\b(?:create_publisher|create_subscription|advertise)[ \t]{0,4}<"
+            r"|\b(?:rd_kafka_new|rd_kafka_produce|mosquitto_new|mosquitto_connect|mosquitto_publish)[ \t]*\("
+            r"|\bRdKafka::(?:Producer|KafkaConsumer)::create[ \t]*\(|\bzmq::socket_t\b"
+            r"|\b(?:epoll_wait|epoll_pwait|epoll_ctl|kevent|WSAPoll|zmq_poll)[ \t]*\("
+            r"|(?<![\w.>])(?<![\w>]::)(?<!\bint )(?<!\bvoid )(?<!\bbool )(?<!\bauto )(?:select|pselect|poll|ppoll)[ \t]*\("
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(r"\b(boost\.di|fruit::|[I]nject|IServiceCollection)\b"),
         # 34. macros (Preprocessor Directives / Macros)
@@ -1080,7 +1095,7 @@ DEFINITION: dict[str, Any] = {
         # prose in strings and ordinary identifiers.
         "listeners": re.compile(  # #12170: a registration call. A bare `handler` / `callback` / `connect` is a name, and `connect(fd, addr, len)` opens a socket.
             r"(?:\.|->)(?:on|once|addEventListener|[sS]ubscribe|installEventFilter|async_wait)\s{0,20}\("
-            r"|\bconnect\s{0,20}\([^;{}]{0,300}?(?:\bSIGNAL\s{0,20}\(|\bSLOT\s{0,20}\(|&\s{0,5}[A-Za-z_]\w{0,60}::)"
+            r"|\bconnect\s{0,20}\((?:(?!connect\b)[^;{}]){0,200}?(?:\bSIGNAL\s{0,20}\(|\bSLOT\s{0,20}\(|&\s{0,5}[A-Za-z_]\w{0,60}::)"
             r"|\.connect\s{0,20}\(\s{0,20}(?:\[|&|(?:boost|std)::bind)|" + _C_LISTENER_CALLS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)

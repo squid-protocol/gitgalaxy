@@ -49517,5 +49517,1119 @@
   "form": "uninvoked delegate alias",
   "expected": 0,
   "code": "Action<int> terminateApp = Environment.Exit;"
+ },
+ {
+  "id": "java-events-first-01",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "Selector.select wait",
+  "expected": 1,
+  "code": "int ready = selector.select(500L);"
+ },
+ {
+  "id": "java-events-first-02",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "SelectableChannel.register",
+  "expected": 1,
+  "code": "SelectionKey key = clientChannel.register(selector, SelectionKey.OP_READ);"
+ },
+ {
+  "id": "java-events-first-03",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "SubmissionPublisher construction",
+  "expected": 1,
+  "code": "SubmissionPublisher<OrderEvent> publisher = new SubmissionPublisher<>();"
+ },
+ {
+  "id": "java-events-first-04",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "publish",
+  "form": "SubmissionPublisher.submit",
+  "expected": 1,
+  "code": "if (order.isPaid()) {\n    orderPublisher.submit(paymentEvent);\n}"
+ },
+ {
+  "id": "java-events-first-05",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "PropertyChangeSupport construction",
+  "expected": 1,
+  "code": "PropertyChangeSupport changes = new PropertyChangeSupport(this);"
+ },
+ {
+  "id": "java-events-first-06",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "emit",
+  "form": "PropertyChangeSupport.firePropertyChange",
+  "expected": 1,
+  "code": "pcs.firePropertyChange(\"status\", previousStatus, currentStatus);"
+ },
+ {
+  "id": "java-events-first-07",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "dispatch",
+  "form": "Component.dispatchEvent",
+  "expected": 1,
+  "code": "mainWindow.dispatchEvent(closingEvent);"
+ },
+ {
+  "id": "java-events-first-08",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "publish",
+  "form": "Spring publishEvent",
+  "expected": 1,
+  "code": "applicationEventPublisher.publishEvent(userRegisteredEvent);"
+ },
+ {
+  "id": "java-events-first-09",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "broker",
+  "form": "KafkaProducer construction",
+  "expected": 1,
+  "code": "KafkaProducer<String, byte[]> producer = new KafkaProducer<>(brokerConfig);"
+ },
+ {
+  "id": "java-events-first-10",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "handler",
+  "form": "ActionListener registration",
+  "expected": 0,
+  "code": "submitButton.addActionListener(ev -> handleSubmit(ev));"
+ },
+ {
+  "id": "java-events-first-11",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "notify",
+  "form": "Object.notifyAll monitor signal",
+  "expected": 0,
+  "code": "synchronized (gate) {\n    ready = true;\n    gate.notifyAll();\n}"
+ },
+ {
+  "id": "java-events-first-12",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "queue",
+  "form": "BlockingQueue.put",
+  "expected": 0,
+  "code": "workQueue.put(nextJob);"
+ },
+ {
+  "id": "java-events-first-13",
+  "lang": "java",
+  "family": "events",
+  "set": "first",
+  "group": "log",
+  "form": "Logger.info mentioning event",
+  "expected": 0,
+  "code": "auditLog.info(\"Published billing event for account \" + accountId);"
+ },
+ {
+  "id": "cpp-events-first-01",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "POSIX select wait",
+  "expected": 1,
+  "code": "int ready = select(max_fd + 1, &read_fds, nullptr, nullptr, &timeout);"
+ },
+ {
+  "id": "cpp-events-first-02",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "POSIX poll wait",
+  "expected": 1,
+  "code": "int count = poll(poll_fds.data(), poll_fds.size(), timeout_ms);"
+ },
+ {
+  "id": "cpp-events-first-03",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "Linux epoll_wait",
+  "expected": 1,
+  "code": "int ready = epoll_wait(epfd, ready_events.data(), max_events, 250);"
+ },
+ {
+  "id": "cpp-events-first-04",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "Linux epoll_ctl registration",
+  "expected": 1,
+  "code": "if (epoll_ctl(epfd, EPOLL_CTL_ADD, client_fd, &ev) < 0) {\n    return -1;\n}"
+ },
+ {
+  "id": "cpp-events-first-05",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "BSD kevent poll",
+  "expected": 1,
+  "code": "int nev = kevent(kq, &change_ev, 1, triggered, 16, &ts);"
+ },
+ {
+  "id": "cpp-events-first-06",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "signal",
+  "form": "Qt QObject::connect",
+  "expected": 1,
+  "code": "QObject::connect(worker, &Worker::finished, dialog, &ProgressDialog::close);"
+ },
+ {
+  "id": "cpp-events-first-07",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "dispatch",
+  "form": "Qt QCoreApplication::postEvent",
+  "expected": 1,
+  "code": "QCoreApplication::postEvent(viewport, redraw_event);"
+ },
+ {
+  "id": "cpp-events-first-08",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "notify",
+  "form": "condition_variable notify_one",
+  "expected": 0,
+  "code": "work_cv.notify_one();"
+ },
+ {
+  "id": "cpp-events-first-09",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "io",
+  "form": "POSIX socket send",
+  "expected": 0,
+  "code": "ssize_t sent = send(client_fd, payload.data(), payload.size(), 0);"
+ },
+ {
+  "id": "cpp-events-first-10",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "queue",
+  "form": "std::queue push",
+  "expected": 0,
+  "code": "task_queue.push(std::move(next_job));"
+ },
+ {
+  "id": "cpp-events-first-11",
+  "lang": "cpp",
+  "family": "events",
+  "set": "first",
+  "group": "log",
+  "form": "stderr output mentioning event",
+  "expected": 0,
+  "code": "std::cerr << \"Dispatched payment event: \" << tx_id << std::endl;"
+ },
+ {
+  "id": "ruby-events-first-01",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "IO.select wait",
+  "expected": 1,
+  "code": "readable, _, _ = IO.select(client_sockets, nil, nil, 5.0)"
+ },
+ {
+  "id": "ruby-events-first-02",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "IO#wait_readable",
+  "expected": 1,
+  "code": "if sock.wait_readable(timeout)\n  chunk = sock.read_nonblock(4096)\nend"
+ },
+ {
+  "id": "ruby-events-first-03",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "emit",
+  "form": "Observable#notify_observers",
+  "expected": 1,
+  "code": "notify_observers(order.id, :shipped)"
+ },
+ {
+  "id": "ruby-events-first-04",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "publish",
+  "form": "ActiveSupport::Notifications.instrument",
+  "expected": 1,
+  "code": "ActiveSupport::Notifications.instrument(\"order.created\", order_id: order.id) do\n  fulfill_order(order)\nend"
+ },
+ {
+  "id": "ruby-events-first-05",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "broadcast",
+  "form": "ActionCable.server.broadcast",
+  "expected": 1,
+  "code": "ActionCable.server.broadcast(\"room_#{room_id}\", body: text, author: user.name)"
+ },
+ {
+  "id": "ruby-events-first-06",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "notify",
+  "form": "ConditionVariable#broadcast",
+  "expected": 0,
+  "code": "ready_cond.broadcast"
+ },
+ {
+  "id": "ruby-events-first-07",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "queue",
+  "form": "Thread::Queue#push",
+  "expected": 0,
+  "code": "work_queue.push(job_payload)"
+ },
+ {
+  "id": "ruby-events-first-08",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "io",
+  "form": "IO#write socket write",
+  "expected": 0,
+  "code": "client_sock.write(response_body)"
+ },
+ {
+  "id": "ruby-events-first-09",
+  "lang": "ruby",
+  "family": "events",
+  "set": "first",
+  "group": "log",
+  "form": "Logger#info mentioning event",
+  "expected": 0,
+  "code": "logger.info(\"Published checkout event for order #{order.id}\")"
+ },
+ {
+  "id": "php-events-first-01",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "stream_select wait",
+  "expected": 1,
+  "code": "$ready = stream_select($readStreams, $writeStreams, $exceptStreams, 0, 200000);"
+ },
+ {
+  "id": "php-events-first-02",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "socket_select wait",
+  "expected": 1,
+  "code": "$changed = socket_select($clients, $write, $except, 5);"
+ },
+ {
+  "id": "php-events-first-03",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "curl_multi_select wait",
+  "expected": 1,
+  "code": "if (curl_multi_select($multiHandle, 1.0) === -1) {\n    usleep(1000);\n}"
+ },
+ {
+  "id": "php-events-first-04",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "dispatch",
+  "form": "Laravel Event::dispatch",
+  "expected": 1,
+  "code": "Event::dispatch($orderShipped);"
+ },
+ {
+  "id": "php-events-first-05",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "Symfony EventDispatcher construction",
+  "expected": 1,
+  "code": "$dispatcher = new EventDispatcher();"
+ },
+ {
+  "id": "php-events-first-06",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "handler",
+  "form": "EventDispatcher addListener",
+  "expected": 0,
+  "code": "$dispatcher->addListener('order.paid', [$notifier, 'onOrderPaid']);"
+ },
+ {
+  "id": "php-events-first-07",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "io",
+  "form": "fwrite stream write",
+  "expected": 0,
+  "code": "fwrite($clientStream, $encodedFrame);"
+ },
+ {
+  "id": "php-events-first-08",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "log",
+  "form": "error_log mentioning event",
+  "expected": 0,
+  "code": "error_log(\"Emitted webhook event for tenant \" . $tenantId);"
+ },
+ {
+  "id": "php-events-first-09",
+  "lang": "php",
+  "family": "events",
+  "set": "first",
+  "group": "decl",
+  "form": "closure assigned to emit",
+  "expected": 0,
+  "code": "$emit = function (string $line): void {\n    echo $line;\n};"
+ },
+ {
+  "id": "kotlin-events-first-01",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "Selector.select wait",
+  "expected": 1,
+  "code": "val ready = selector.select(250L)"
+ },
+ {
+  "id": "kotlin-events-first-02",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "poll",
+  "form": "SelectableChannel.register",
+  "expected": 1,
+  "code": "val key = clientChannel.register(selector, SelectionKey.OP_READ)"
+ },
+ {
+  "id": "kotlin-events-first-03",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "SubmissionPublisher construction",
+  "expected": 1,
+  "code": "val publisher = SubmissionPublisher<OrderEvent>()"
+ },
+ {
+  "id": "kotlin-events-first-04",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "publish",
+  "form": "SubmissionPublisher.submit",
+  "expected": 1,
+  "code": "if (order.isPaid) {\n    orderPublisher.submit(paymentEvent)\n}"
+ },
+ {
+  "id": "kotlin-events-first-05",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "PropertyChangeSupport construction",
+  "expected": 1,
+  "code": "val support = PropertyChangeSupport(this)"
+ },
+ {
+  "id": "kotlin-events-first-06",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "emit",
+  "form": "PropertyChangeSupport.firePropertyChange",
+  "expected": 1,
+  "code": "changeSupport.firePropertyChange(\"theme\", oldTheme, newTheme)"
+ },
+ {
+  "id": "kotlin-events-first-07",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "bus",
+  "form": "MutableSharedFlow construction",
+  "expected": 1,
+  "code": "val uiEvents = MutableSharedFlow<UiEvent>(extraBufferCapacity = 16)"
+ },
+ {
+  "id": "kotlin-events-first-08",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "emit",
+  "form": "MutableSharedFlow.tryEmit",
+  "expected": 1,
+  "code": "orderEvents.tryEmit(orderPaidEvent)"
+ },
+ {
+  "id": "kotlin-events-first-09",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "queue",
+  "form": "Channel.trySend",
+  "expected": 0,
+  "code": "workChannel.trySend(pendingJob)"
+ },
+ {
+  "id": "kotlin-events-first-10",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "handler",
+  "form": "ActionListener registration",
+  "expected": 0,
+  "code": "saveButton.addActionListener { handleSave() }"
+ },
+ {
+  "id": "kotlin-events-first-11",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "notify",
+  "form": "monitor notifyAll",
+  "expected": 0,
+  "code": "synchronized(gate) {\n    gate.notifyAll()\n}"
+ },
+ {
+  "id": "kotlin-events-first-12",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "first",
+  "group": "decl",
+  "form": "local function named emit",
+  "expected": 0,
+  "code": "fun emitMetricKey(code: Int): String = \"err_$code\""
+ },
+ {
+  "id": "java-events-holdout-01",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "NIO Selector select",
+  "expected": 1,
+  "code": "int readyKeys = selector.select(250L);"
+ },
+ {
+  "id": "java-events-holdout-02",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "register",
+  "form": "NIO channel selector registration",
+  "expected": 1,
+  "code": "SelectionKey key = clientChannel.register(ioSelector, SelectionKey.OP_READ);"
+ },
+ {
+  "id": "java-events-holdout-03",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "pubsub",
+  "form": "SubmissionPublisher construction",
+  "expected": 1,
+  "code": "SubmissionPublisher<OrderEvent> orderBus = new SubmissionPublisher<>();"
+ },
+ {
+  "id": "java-events-holdout-04",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish",
+  "form": "SubmissionPublisher submit",
+  "expected": 1,
+  "code": "if (orderPublisher.hasSubscribers()) {\n    orderPublisher.submit(orderEvent);\n}"
+ },
+ {
+  "id": "java-events-holdout-05",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "emitter",
+  "form": "PropertyChangeSupport construction",
+  "expected": 1,
+  "code": "PropertyChangeSupport changeEmitter = new PropertyChangeSupport(this);"
+ },
+ {
+  "id": "java-events-holdout-06",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "emit",
+  "form": "PropertyChangeSupport firePropertyChange",
+  "expected": 1,
+  "code": "changeSupport.firePropertyChange(\"status\", previousStatus, currentStatus);"
+ },
+ {
+  "id": "java-events-holdout-07",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "AWT EventQueue postEvent",
+  "expected": 1,
+  "code": "eventQueue.postEvent(windowClosingEvent);",
+  "xfail": true
+ },
+ {
+  "id": "java-events-holdout-08",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "broadcast",
+  "form": "JMX NotificationBroadcasterSupport sendNotification",
+  "expected": 1,
+  "code": "jmxBroadcaster.sendNotification(thresholdAlert);",
+  "xfail": true
+ },
+ {
+  "id": "java-events-holdout-09",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish",
+  "form": "Spring ApplicationEventPublisher publishEvent",
+  "expected": 1,
+  "code": "applicationEventPublisher.publishEvent(invoicePaidEvent);"
+ },
+ {
+  "id": "java-events-holdout-10",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker",
+  "form": "KafkaProducer client construction",
+  "expected": 1,
+  "code": "KafkaProducer<String, String> producer = new KafkaProducer<>(brokerConfig);"
+ },
+ {
+  "id": "java-events-holdout-11",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "notify",
+  "form": "Object monitor notifyAll",
+  "expected": 0,
+  "code": "synchronized (monitorLock) {\n    monitorLock.notifyAll();\n}"
+ },
+ {
+  "id": "java-events-holdout-12",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "Swing ActionListener registration",
+  "expected": 0,
+  "code": "saveButton.addActionListener(evt -> persistDocument());"
+ },
+ {
+  "id": "java-events-holdout-13",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "queue",
+  "form": "BlockingQueue put",
+  "expected": 0,
+  "code": "BlockingQueue<Runnable> workQueue = new ArrayBlockingQueue<>(32);\nworkQueue.put(nextTask);"
+ },
+ {
+  "id": "java-events-holdout-14",
+  "lang": "java",
+  "family": "events",
+  "set": "holdout",
+  "group": "log",
+  "form": "Logger message mentioning event",
+  "expected": 0,
+  "code": "logger.log(Level.INFO, \"Published order event {0} to bus\", orderId);"
+ },
+ {
+  "id": "cpp-events-holdout-01",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "POSIX select fd wait",
+  "expected": 1,
+  "code": "int ready = select(max_fd + 1, &read_fds, nullptr, nullptr, &timeout);"
+ },
+ {
+  "id": "cpp-events-holdout-02",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "poll",
+  "form": "POSIX poll fd wait",
+  "expected": 1,
+  "code": "int nready = poll(poll_fds.data(), poll_fds.size(), 250);"
+ },
+ {
+  "id": "cpp-events-holdout-03",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "epoll",
+  "form": "Linux epoll_ctl registration",
+  "expected": 1,
+  "code": "if (epoll_ctl(epfd, EPOLL_CTL_ADD, client_fd, &ev) == -1) {\n    close(client_fd);\n}"
+ },
+ {
+  "id": "cpp-events-holdout-04",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "epoll",
+  "form": "Linux epoll_wait readiness wait",
+  "expected": 1,
+  "code": "int count = epoll_wait(epfd, ready_events.data(), static_cast<int>(ready_events.size()), 100);"
+ },
+ {
+  "id": "cpp-events-holdout-05",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "kqueue",
+  "form": "BSD kevent readiness wait",
+  "expected": 1,
+  "code": "int triggered = kevent(kq_fd, &change, 1, out_events.data(), 32, &timeout);"
+ },
+ {
+  "id": "cpp-events-holdout-06",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "signal",
+  "form": "Qt QObject::connect signal wiring",
+  "expected": 1,
+  "code": "QObject::connect(worker, &Worker::finished, progress_dialog, &QDialog::accept);"
+ },
+ {
+  "id": "cpp-events-holdout-07",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "Qt QCoreApplication::postEvent dispatch",
+  "expected": 1,
+  "code": "QCoreApplication::postEvent(main_window, refresh_event);"
+ },
+ {
+  "id": "cpp-events-holdout-08",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "notify",
+  "form": "std::condition_variable notify_one",
+  "expected": 0,
+  "code": "queue_cv.notify_one();"
+ },
+ {
+  "id": "cpp-events-holdout-09",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "std::signal handler registration",
+  "expected": 0,
+  "code": "std::signal(SIGTERM, handle_shutdown);"
+ },
+ {
+  "id": "cpp-events-holdout-10",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "write",
+  "form": "POSIX socket send write",
+  "expected": 0,
+  "code": "ssize_t sent = send(client_fd, payload.data(), payload.size(), 0);"
+ },
+ {
+  "id": "cpp-events-holdout-11",
+  "lang": "cpp",
+  "family": "events",
+  "set": "holdout",
+  "group": "log",
+  "form": "std::cerr output mentioning event",
+  "expected": 0,
+  "code": "std::cerr << \"Dispatched event \" << event_id << \" to broker\\n\";"
+ },
+ {
+  "id": "ruby-events-holdout-01",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "IO.select socket readiness wait",
+  "expected": 1,
+  "code": "readable, = IO.select(client_sockets, nil, nil, 0.5)"
+ },
+ {
+  "id": "ruby-events-holdout-02",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "wait",
+  "form": "IO#wait_readable readiness wait",
+  "expected": 1,
+  "code": "if socket.wait_readable(2.0)\n  chunk = socket.read_nonblock(4096)\nend"
+ },
+ {
+  "id": "ruby-events-holdout-03",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish",
+  "form": "Observable notify_observers broadcast",
+  "expected": 1,
+  "code": "changed\nnotify_observers(order.id, :fulfilled)"
+ },
+ {
+  "id": "ruby-events-holdout-04",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "instrument",
+  "form": "ActiveSupport::Notifications.instrument publish",
+  "expected": 1,
+  "code": "ActiveSupport::Notifications.instrument(\"order.created\", order_id: order.id) do\n  finalize_order(order)\nend"
+ },
+ {
+  "id": "ruby-events-holdout-05",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "broadcast",
+  "form": "ActionCable server broadcast",
+  "expected": 1,
+  "code": "ActionCable.server.broadcast(\"room_#{room_id}\", body: message_text)"
+ },
+ {
+  "id": "ruby-events-holdout-06",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "notify",
+  "form": "ConditionVariable signal",
+  "expected": 0,
+  "code": "mutex.synchronize { ready_cv.signal }"
+ },
+ {
+  "id": "ruby-events-holdout-07",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "Signal.trap handler binding",
+  "expected": 0,
+  "code": "Signal.trap(\"INT\") { stop_workers }"
+ },
+ {
+  "id": "ruby-events-holdout-08",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "queue",
+  "form": "Thread Queue push",
+  "expected": 0,
+  "code": "work_queue = Queue.new\nwork_queue.push(next_job)"
+ },
+ {
+  "id": "ruby-events-holdout-09",
+  "lang": "ruby",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "Plain command router dispatch",
+  "expected": 0,
+  "code": "cli_router.dispatch(argv)"
+ },
+ {
+  "id": "php-events-holdout-01",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "stream_select readiness wait",
+  "expected": 1,
+  "code": "$ready = stream_select($readStreams, $writeStreams, $exceptStreams, 0, 200000);"
+ },
+ {
+  "id": "php-events-holdout-02",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "socket_select readiness wait",
+  "expected": 1,
+  "code": "if (socket_select($readSocks, $writeSocks, $exceptSocks, 1) > 0) {\n    handleReadySockets($readSocks);\n}"
+ },
+ {
+  "id": "php-events-holdout-03",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "curl_multi_select readiness wait",
+  "expected": 1,
+  "code": "$active = curl_multi_select($multiHandle, 0.5);"
+ },
+ {
+  "id": "php-events-holdout-04",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "pcntl_signal_dispatch call",
+  "expected": 1,
+  "code": "pcntl_signal_dispatch();",
+  "xfail": true
+ },
+ {
+  "id": "php-events-holdout-05",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "Laravel Event::dispatch call",
+  "expected": 1,
+  "code": "Event::dispatch($orderShipped);"
+ },
+ {
+  "id": "php-events-holdout-06",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker",
+  "form": "AMQPStreamConnection broker client construction",
+  "expected": 1,
+  "code": "$amqp = new AMQPStreamConnection($brokerHost, 5672, $brokerUser, $brokerPass);"
+ },
+ {
+  "id": "php-events-holdout-07",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "pcntl_signal handler binding",
+  "expected": 0,
+  "code": "pcntl_signal(SIGTERM, $shutdownHandler);"
+ },
+ {
+  "id": "php-events-holdout-08",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "write",
+  "form": "Stream fwrite call",
+  "expected": 0,
+  "code": "fwrite($clientStream, $encodedFrame);"
+ },
+ {
+  "id": "php-events-holdout-09",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "queue",
+  "form": "SplQueue enqueue",
+  "expected": 0,
+  "code": "$pendingJobs = new SplQueue();\n$pendingJobs->enqueue($nextJob);"
+ },
+ {
+  "id": "php-events-holdout-10",
+  "lang": "php",
+  "family": "events",
+  "set": "holdout",
+  "group": "log",
+  "form": "error_log message mentioning event",
+  "expected": 0,
+  "code": "error_log(\"Published event {$eventName} to topic\");"
+ },
+ {
+  "id": "kotlin-events-holdout-01",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "select",
+  "form": "NIO Selector select",
+  "expected": 1,
+  "code": "if (ioSelector.select(250L) > 0) {\n    processSelectedKeys(ioSelector.selectedKeys())\n}"
+ },
+ {
+  "id": "kotlin-events-holdout-02",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "register",
+  "form": "NIO channel selector registration",
+  "expected": 1,
+  "code": "val key = serverChannel.register(ioSelector, SelectionKey.OP_ACCEPT)"
+ },
+ {
+  "id": "kotlin-events-holdout-03",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "pubsub",
+  "form": "SubmissionPublisher construction",
+  "expected": 1,
+  "code": "val metricBus = SubmissionPublisher<MetricSample>()"
+ },
+ {
+  "id": "kotlin-events-holdout-04",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish",
+  "form": "SubmissionPublisher submit",
+  "expected": 1,
+  "code": "if (metricPublisher.hasSubscribers()) {\n    metricPublisher.submit(sample)\n}"
+ },
+ {
+  "id": "kotlin-events-holdout-05",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "emitter",
+  "form": "PropertyChangeSupport construction",
+  "expected": 1,
+  "code": "val stateEmitter = PropertyChangeSupport(this)"
+ },
+ {
+  "id": "kotlin-events-holdout-06",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "emit",
+  "form": "PropertyChangeSupport firePropertyChange",
+  "expected": 1,
+  "code": "stateChanges.firePropertyChange(\"connected\", wasConnected, isConnected)"
+ },
+ {
+  "id": "kotlin-events-holdout-07",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "dispatch",
+  "form": "AWT EventQueue postEvent",
+  "expected": 1,
+  "code": "uiEventQueue.postEvent(windowEvent)",
+  "xfail": true
+ },
+ {
+  "id": "kotlin-events-holdout-08",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "broadcast",
+  "form": "MutableSharedFlow construction",
+  "expected": 1,
+  "code": "val orderEvents = MutableSharedFlow<OrderEvent>(extraBufferCapacity = 64)"
+ },
+ {
+  "id": "kotlin-events-holdout-09",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "emit",
+  "form": "MutableSharedFlow emit",
+  "expected": 1,
+  "code": "orderEvents.emit(orderPlaced)"
+ },
+ {
+  "id": "kotlin-events-holdout-10",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "notify",
+  "form": "Object monitor notify",
+  "expected": 0,
+  "code": "synchronized(queueLock) {\n    queueLock.notify()\n}"
+ },
+ {
+  "id": "kotlin-events-holdout-11",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "handler",
+  "form": "Delegates.observable callback binding",
+  "expected": 0,
+  "code": "var theme by Delegates.observable(\"light\") { _, _, updated -> applyTheme(updated) }"
+ },
+ {
+  "id": "kotlin-events-holdout-12",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel",
+  "form": "Coroutine Channel send",
+  "expected": 0,
+  "code": "val taskChannel = Channel<WorkItem>(Channel.BUFFERED)\ntaskChannel.send(nextItem)"
+ },
+ {
+  "id": "kotlin-events-holdout-13",
+  "lang": "kotlin",
+  "family": "events",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "Local function named emit",
+  "expected": 0,
+  "code": "fun emitAuditLine(id: Long): String = \"audit:$id\""
  }
 ]

@@ -593,10 +593,9 @@ id = "CALL-SW-047"
 kind = "call"
 title = "a method called on a field from an extension in another file"
 shape = "call:selector+in-method"
-status = "gap"
+status = "supported"
 issue = 11127
 expect = ["Sources/Main.swift:<module> -> Sources/Motor.swift:Motor", "Sources/Main+Go.swift:go -> Sources/Motor.swift:inst"]
-observed = ["Sources/Main.swift:<module> -> Sources/Motor.swift:Motor"]
 [case.files]
 "Sources/Main.swift" = "class Main {\n    var h: Motor = Motor()\n}\n"
 "Sources/Engine.swift" = "class Engine {\n    func inst() {}\n}\n"
@@ -650,10 +649,9 @@ id = "CALL-SW-052"
 kind = "call"
 title = "a typed receiver's method declared in an extension of its class, with a namesake elsewhere"
 shape = "call:selector+in-method"
-status = "gap"
+status = "supported"
 issue = 11127
 expect = ["Sources/Main.swift:go -> Sources/Motor+Run.swift:inst"]
-observed = ["Sources/Main.swift:go -> Sources/Engine.swift:inst"]
 [case.files]
 "Sources/Main.swift" = "class Main {\n    func go(with m: Motor) { m.inst() }\n}\n"
 "Sources/Motor.swift" = "class Motor {}\n"
@@ -671,3 +669,98 @@ expect = []
 [case.files]
 "Sources/Json.swift" = "enum JSONEncoder {\n    static func encode(_ v: Int) -> String { \"\" }\n}\n"
 "Sources/Param.swift" = "class Param {\n    let encoder: JSONEncoder\n    func send() { let _ = encoder.encode(1) }\n}\n"
+
+[[case]]
+id = "CALL-SW-054"
+kind = "call"
+title = "a bare sibling call inside an extension of a library type"
+shape = "call:name+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Text.swift:shout -> Sources/Text.swift:louder"]
+[case.files]
+"Sources/Text.swift" = "extension String {\n    func shout() -> String { louder() }\n    func louder() -> String { self }\n}\n"
+"Sources/Engine.swift" = "class Engine {\n    func louder() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-055"
+kind = "call"
+title = "a type nested in an extension owns its own method, not the extended type"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Main.swift:go -> Sources/Ext.swift:spin"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(g: Gear) { g.spin() }\n}\n"
+"Sources/Ext.swift" = "extension Motor {\n    struct Gear {\n        func spin() {}\n    }\n}\n"
+"Sources/Motor.swift" = "class Motor {}\n"
+"Sources/Engine.swift" = "class Engine {\n    func spin() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-056"
+kind = "call"
+title = "a typed receiver reaches a protocol extension through a conformance declared in another file"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Main.swift:go -> Sources/Shape.swift:describe"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(c: Circle) { c.describe() }\n}\n"
+"Sources/Circle.swift" = "struct Circle {}\n"
+"Sources/Circle+Shape.swift" = "extension Circle: @unchecked Sendable, Shape {}\n"
+"Sources/Shape.swift" = "protocol Shape {}\nextension Shape {\n    func describe() {}\n}\n"
+"Sources/Engine.swift" = "class Engine {\n    func describe() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-057"
+kind = "call"
+title = "a method declared in an extension of a dotted type name"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Main.swift:go -> Sources/Run.swift:inst"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(m: Motor) { m.inst() }\n}\n"
+"Sources/Outer.swift" = "enum Outer {\n    class Motor {}\n}\n"
+"Sources/Run.swift" = "public extension Outer.Motor where Self: AnyObject {\n    func inst() {}\n}\n"
+"Sources/Engine.swift" = "class Engine {\n    func inst() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-058"
+kind = "call"
+title = "a bare call of a method an extension in another file adds to the superclass"
+shape = "call:name+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Sub.swift:go -> Sources/Base+Help.swift:help"]
+[case.files]
+"Sources/Sub.swift" = "class Sub: Base {\n    func go() { help() }\n}\n"
+"Sources/Base.swift" = "class Base {}\n"
+"Sources/Base+Help.swift" = "extension Base {\n    func help() {}\n}\n"
+"Sources/Engine.swift" = "class Engine {\n    func help() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-059"
+kind = "call"
+title = "a bare call of a method an extension adds to a library superclass"
+shape = "call:name+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Card.swift:setup -> Sources/View+Round.swift:round"]
+[case.files]
+"Sources/Card.swift" = "class Card: UIView {\n    func setup() { round() }\n}\n"
+"Sources/View+Round.swift" = "extension UIView {\n    func round() {}\n}\n"
+"Sources/Engine.swift" = "class Engine {\n    func round() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-060"
+kind = "call"
+title = "a library-type receiver's method declared in an extension of that type"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Main.swift:go -> Sources/Text.swift:shout"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(s: String) { _ = s.shout() }\n}\n"
+"Sources/Text.swift" = "extension String {\n    func shout() -> String { self }\n}\n"
+"Sources/Engine.swift" = "class Engine {\n    func shout() {}\n}\n"

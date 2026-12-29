@@ -2558,6 +2558,25 @@ def _swift_class_parents(stream: str, name_end: int, body_end: int, is_enum: boo
     return [n for n in names if n and not (is_enum and _SWIFT_RAW_VALUE_TYPE.match(n))]
 
 
+# #11127: `[attributes / modifiers] extension Outer.Name`: no class row (#11122 C5), but its members belong to Name
+_SWIFT_NAME = "`?[" + ID_START + "][" + ID_CONTINUE + "]{0,200}`?"
+_SWIFT_EXTENSION_HEADER = re.compile(
+    "(?m)^[ \\t]*(?:@?" + _SWIFT_NAME + r"(?:\([^()\n]{0,200}\))?[ \t]+){0,4}extension[ \t]+"
+    r"((?:" + _SWIFT_NAME + r"\.){0,8}" + _SWIFT_NAME + ")"
+)
+
+
+def swift_extensions(stream: str) -> Iterator[tuple[int, int, int, str, list[str]]]:
+    """#11127: each Swift extension as (header start, name end, body `{`, extended type, conformances it declares)."""
+    for m in _SWIFT_EXTENSION_HEADER.finditer(stream):
+        open_at = stream.find("{", m.end(), m.end() + 3000)
+        if open_at < 0:
+            continue
+        written = _swift_class_parents(stream, m.end(), open_at + 1, False)
+        conforms = [p.split()[-1] for p in written]  # `@retroactive P`, `@unchecked Sendable` -> the protocol
+        yield m.start(), m.end(), open_at, m.group(1).rsplit(".", 1)[-1].strip("`"), conforms
+
+
 def _kotlin_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
     """Extract Kotlin supertype names from a class/interface/object header after the name,
     stepping over `<...>` type parameters and `(...)` primary constructors (`class ClassName(...) : TypeName(...), Comparable<ClassName> {`)."""
@@ -8476,6 +8495,10 @@ class StructuralExtractor:
                     end_m = _OBJC_END.search(class_safe_stream, m.end())
                     end_idx = end_m.end() if end_m else len(class_safe_stream)
                     impl_spans.append((_line_at(m.start(1)), _line_at(end_idx), m.group(1)))
+            elif self.primary_lang_id == "swift":
+                for start_at, _, open_at, extended, _ in swift_extensions(class_safe_stream):
+                    end_idx = self._find_balanced_end(class_safe_stream, open_at, "{", "}")
+                    impl_spans.append((_line_at(start_at), _line_at(max(open_at, end_idx - 1)), extended))
 
             # ---> LINK FUNCTIONS TO CLASSES & CALCULATE CLASS PHYSICS <---
             # Assign each function to its innermost (most specific) enclosing

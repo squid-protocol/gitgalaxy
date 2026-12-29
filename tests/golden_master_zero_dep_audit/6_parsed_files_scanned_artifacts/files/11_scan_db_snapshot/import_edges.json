@@ -5577,8 +5577,7 @@
       ],
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
-        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift",
-        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift"
       ]
     },
     "swift/vapor_sources": {

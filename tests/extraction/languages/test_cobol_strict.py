@@ -128,7 +128,7 @@ _COBOL_SIMPLE_CASES = [
     ("test_skip", "IGNORE.", "MOVE X TO Y."),
     ("serialization_parsing", "JSON GENERATE A FROM B.", "STRING A B INTO C."),
     ("time_date_logic", "ACCEPT WS-DATE FROM DATE.", "MOVE X TO Y."),
-    ("ipc_rpc_bridges", "CALL 'SUBPROG' USING X.", "MOVE X TO Y."),
+    ("ipc_rpc_bridges", "CALL 'MQPUT' USING X.", "CALL 'SUBPROG' USING X."),
     # --- DEEP ADVERSARIAL CASES ---
     # args: multiline parsing and commas
     ("args", "USING \n BY REFERENCE WS-A \n BY CONTENT WS-B", "MOVE X TO Y."),
@@ -350,10 +350,13 @@ def test_cobol_ipc_rpc_bridges_call_whitespace_boundary_regression():
     assert not old_pattern.search(realistic), "sanity check: bug must reproduce against the old pattern"
 
     ipc = COBOL_RULES["ipc_rpc_bridges"]
-    assert ipc.search(realistic)
-    assert ipc.search("CALL WS-PROGRAM-NAME USING x."), "the already-working unquoted form must still work"
+    # owner ruling 2026-12-29 (#12170): a local CALL and ordinary SQL cross no process boundary; an MQ call does
+    assert not ipc.search(realistic)
+    assert not ipc.search("CALL WS-PROGRAM-NAME USING x.")
+    assert ipc.search("CALL 'MQPUT' USING x.")
     assert ipc.search("EXEC CICS LINK PROGRAM('X') END-EXEC")
-    assert ipc.search("EXEC SQL SELECT 1 END-EXEC")
+    assert not ipc.search("EXEC SQL SELECT 1 END-EXEC")
+    assert ipc.search("EXEC SQL CONNECT TO DB2B END-EXEC")
 
 
 def test_cobol_time_date_logic_severe_redos_regression():
@@ -527,18 +530,14 @@ def test_cobol_cics_queue_verbs_need_their_own_alternative_2485():
     assert COBOL_RULES["io"].search("EXEC CICS REWRITE DATASET('FILE') END-EXEC")
 
 
-def test_cobol_cics_abend_is_an_abort_not_an_execution_2485():
-    """#2485: `EXEC CICS ABEND` terminates the task; it executes nothing.
-
-    Engine rule 3 keeps `high_risk_execution` for things that execute, so the
-    abend is routed to `panics_and_aborts` only. `STOP RUN` is the reverse (owner
-    ruling 2026-12-25: a normal end, not an abort). If a later change
-    widens `high_risk_execution` to cover abends, it should be a deliberate
-    decision with its own justification, not this rule drifting into it.
+def test_cobol_cics_abend_is_an_abort_and_high_risk_2485():
+    """#2485 routed `EXEC CICS ABEND` to `panics_and_aborts` only. Owner ruling 2026-12-29 (#12170) overturns that:
+    `high_risk_execution`'s contract names what ends the process, and lists this form. `STOP RUN` is high-risk but no
+    abort (owner ruling 2026-12-25: a normal end).
     """
     abend = "EXEC CICS ABEND ABCODE('X999') END-EXEC"
     assert COBOL_RULES["panics_and_aborts"].search(abend)
-    assert not COBOL_RULES["high_risk_execution"].search(abend)
+    assert COBOL_RULES["high_risk_execution"].search(abend)
 
     assert not COBOL_RULES["panics_and_aborts"].search("STOP RUN.")
     assert COBOL_RULES["high_risk_execution"].search("STOP RUN.")
@@ -551,7 +550,8 @@ def test_cobol_high_risk_execution_cancel_option_vs_verb_2990():
     execution for terminating abnormally, not for unloading a program. The
     real COBOL CANCEL verb always takes a program-name operand.
     """
-    assert not COBOL_RULES["high_risk_execution"].search("EXEC CICS ABEND ABCODE('X999') CANCEL END-EXEC")
+    # the ABEND itself counts once since 2026-12-29; its CANCEL option still adds nothing
+    assert len(COBOL_RULES["high_risk_execution"].findall("EXEC CICS ABEND ABCODE('X999') CANCEL END-EXEC")) == 1
     assert not COBOL_RULES["high_risk_execution"].search("EXEC CICS HANDLE ABEND CANCEL\n           END-EXEC")
     assert not COBOL_RULES["high_risk_execution"].search("EXEC CICS CANCEL REQID('REQ1') END-EXEC")
     assert COBOL_RULES["concurrency"].search("EXEC CICS CANCEL REQID('REQ1') END-EXEC")
@@ -804,6 +804,7 @@ def test_cobol_calls_out_strict():
     assert calls_out.findall("PERFORM 310-CRUNCH-LOOP") == ["310-CRUNCH-LOOP"]
     assert calls_out.findall("CALL 'SUBPROG' USING ARGV") == ["SUBPROG"]
     assert calls_out.findall('CALL "SUBPROG"') == ["SUBPROG"]
+    assert calls_out.findall("INVOKE WS-ACCT 'debit' USING X") == ["debit"]  # owner ruling 2026-12-29
     # #3362: GO TO is a transfer, not a call (contract C4) -- it has its own rule.
     assert calls_out.findall("GO TO ERROR-ROUTINE") == []
     transfers = cobol["rules"]["_transfers_out"]

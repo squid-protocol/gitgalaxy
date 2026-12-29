@@ -176,12 +176,15 @@ Each ruling reads its row's sentence on a case the sentence leaves to judgment; 
   - 2026-12-28 (#12170, PR #12413): a bit-manipulation library call (popcount, rotate, leading zeros) is no site: the contract is operator position only, and the call is not scientific either.
   - 2026-12-28 (#12170, PR #12413): Rust `!x` is a complement site only where an operand is visibly an integer (a literal, a cast or a typed constant); on a bool it is logical not.
   - 2026-12-28 (#12170, PR #12413): a site needs integer or flag operands: set, dict or array union and intersection (Python `s1 | s2`, Ruby `a & b` on arrays), stream `<<` / `>>`, Ruby `list << x`, type unions and closure pipes are not sites. Where text cannot tell an integer operation from an overload, the counted overload is a known false hit, not a rule target; C++ `a | b` and `a & b` between names count.
+- `branch`:
+  - 2026-12-29 (#12170): JCL COND= decides whether a step runs and is a site, beside safety or safety_bypasses.
 - `calls_out`:
   - 2026-12-28 (#12170, PR #12413): a named infix call (Kotlin `key to value`, `0 until n`, `n downTo 0`) is a call of that name; Kotlin's bitwise operator functions written infix (`shl`, `shr`, `ushr`, `and`, `or`, `xor`) are operators, bitwise_ops' alone.
   - 2026-12-28 (#12170, PR #12413): the C++ named casts (`static_cast`, `dynamic_cast`, `reinterpret_cast`, `const_cast`) are keywords (C2), not calls, and their target type is no callee.
   - 2026-12-28 (#12170, PR #12413): a composite or struct literal (Go `T{..}`, Rust `Foo { .. }`) runs no callable and is not a call; a Rust tuple-struct `Point(1, 2)` stays one (C3).
   - 2026-12-28 (#12170, PR #12413): constructor chaining is a call wherever it reaches a real constructor: Java `this(..)` / `super(..)`, C# `: this(..)` / `: base(..)`, Kotlin `: this(..)` / `: super(..)`, JavaScript and TypeScript `super(..)`, Swift `super.init`, PHP `parent::__construct`; the entry name follows #3772. This overturns #3361 (a constructor's `super(x)` is not a call).
   - 2026-12-28 (#12170, PR #12413): Ruby `super` calls the parent's method of the same name, as Python `super().m()` does (#8161), and is a call.
+  - 2026-12-29 (#12170): COBOL INVOKE is a call of the method it names; an intrinsic FUNCTION is not recorded. CICS LINK / XCTL reach the graph through the invocation resolver (XCTL as a transfer, C4), not through this list.
 - `cleanup`:
   - 2026-12-11 (#8863): closing a file, socket or connection is cleanup, never io.
   - 2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS DELETE, IEHPROGM SCRATCH / UNCATLG, TSO DELETE / FREE.
@@ -204,14 +207,19 @@ Each ruling reads its row's sentence on a case the sentence leaves to judgment; 
   - 2026-12-28 (#12170, PR #12413): a type test (`is`, `instanceof`, `isinstance`, a type switch), with or without a pattern binding, converts nothing and is not a site.
   - 2026-12-28 (#12170, PR #12413): Owner Q1 (2026-12-02), recorded here: a conversion call is an explicit cast. Value-to-text (`toString()`, `to_string()`, `to_s`, `ToString()`, `strconv.Itoa`), collection conversion (`toList()`, `ToList()`, `Array(xs)`, `list(x)`, `toTypedArray()`) and text to a boolean, enum or date (`Boolean.parseBoolean`, `Enum.Parse`, `LocalDate.parse`) are sites in every language; a date parse is also a time_date_logic site.
   - 2026-12-28 (#12170, PR #12413): `String(format:)` and other formatting calls are not casts.
+- `high_risk_execution`:
+  - 2026-12-29 (#12170): an abend (EXEC CICS ABEND, CALL 'CEE3ABD') ends the task or process and is a site, beside panics_and_aborts; this overturns #2485.
 - `io`:
   - 2026-12-11 (#8863): closing a file, socket or connection is not io -- it moves no data; it is cleanup's hit.
   - 2026-12-27 (#12170): writing text to the console or a diagnostic stream for a developer is debug_prints' site, not io; reading standard input and reading or writing files, sockets and other outside systems stay io.
   - 2026-12-29 (#12170): a control statement in a JCL in-stream payload is a site when the step runs the utility that owns it and the DD is one that utility reads commands from; this overturns #3002's exclusion. Here: IDCAMS REPRO / EXPORT / IMPORT, FTP GET / PUT, Db2 LOAD / UNLOAD.
+- `ipc_rpc_bridges`:
+  - 2026-12-29 (#12170): a COBOL CALL of a local program and ordinary EXEC SQL / EXEC DLI are not sites; a CALL of an MQ, socket or HTTP service, SQL CONNECT and a stored-procedure CALL are.
 - `listeners`:
   - 2026-12-26 (#12170): waiting for a file descriptor or socket to be ready (epoll_ctl, kevent, selectors.register, NIO register) is events', not listeners'.
   - 2026-12-26 (#12170): installing a shutdown or crash hook (addShutdownHook, panic::set_hook) is a site, like a signal handler.
   - 2026-12-26 (#12170): assigning a handler property (el.onclick = fn) is a site, as C#'s += is; assigning null is not.
+  - 2026-12-29 (#12170): CICS HANDLE ABEND / HANDLE CONDITION and LE CEEHDLR install a failure handler: safety's, not listeners'.
 - `memory_alloc`:
   - 2026-12-27 (#12170): in garbage-collected languages only a buffer or capacity-sized request counts (new byte[n], make([]T, n), Vec::with_capacity, ByteBuffer.allocate); constructing an ordinary object (new Foo() in Java or C#, a Python class call) is not a site. malloc-family calls and C++ new always count.
   - 2026-12-27 (#12170): raw object allocation without a size is not a site (Python object.__new__, Ruby Class#allocate, PHP newInstanceWithoutConstructor, Go reflect.New, Python array.array built from values), by the garbage-collected-language ruling above. C++ std::make_unique and std::make_shared are sites: C++ is not garbage-collected and they wrap new.

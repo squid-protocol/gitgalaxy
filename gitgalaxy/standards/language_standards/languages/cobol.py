@@ -569,7 +569,9 @@ DEFINITION: dict[str, Any] = {
             r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b"
             # #12170: LOAD brings an executable module into storage at run time (contract family c).
             r"|\bEXEC\s+CICS\s+LOAD\s+PROGRAM\b"
-            # #12170: PERFORM SHUTDOWN ends the region and SET TASK PURGE ends another task (ABEND stays panics_and_aborts' alone, #2485).
+            # #12170: PERFORM SHUTDOWN ends the region and SET TASK PURGE ends another task.
+            # Owner ruling 2026-12-29, over #2485: an abend ends the task or process, so it is high-risk as well as an abort.
+            r"|\bEXEC\s+CICS\s+ABEND\b|\bCALL\s+['\"](?:CEE3ABD|CEE3AB2|ILBOABN0)['\"]"
             r"|\bEXEC\s+CICS\s+PERFORM\s+SHUTDOWN\b|\bEXEC\s+CICS\s+SET\s+TASK\s*\([^()\n]{1,40}\)\s*(?:FORCE)?PURGE\b",
             re.I,
         ),
@@ -1053,13 +1055,16 @@ DEFINITION: dict[str, Any] = {
         # before this. MOVE CONTAINER is included for completeness; the
         # crucible carries none today.
         "ipc_rpc_bridges": re.compile(
-            r"(?i)\bCALL\s+"
+            # Owner ruling 2026-12-29 (#12170): a local CALL and ordinary embedded SQL / DL/I cross no process boundary. The
+            # CALLs that do are the MQ, socket and z/OS HTTP services; so do SQL CONNECT and a stored-procedure CALL.
+            r"(?i)\bCALL\s+['\"](?:MQ(?:CONNX?|OPEN|PUT1?|GET|CB|CTL|SUB)|EZASOKET|EZACICSO|HWTH(?:INIT|SET|RQST)"
+            r"|BPX[14](?:SOC|CON|SND|RCV|STO|RFM|QSN|QRC|PIP))['\"]"
+            r"|\bEXEC\s+SQL\s+(?:CONNECT|CALL)\b"
             # #2990: RUN TRANSID hands work to another transaction (START's shape: also
             # concurrency); INVOKE APPLICATION / SERVICE / WEBSERVICE cross to another
-            # application context; EXEC DLI is the IMS database bridge beside EXEC SQL.
+            # application context.
             r"|\bEXEC\s+CICS\s+(?:LINK|XCTL|START|RETURN|RUN\s+TRANSID|INVOKE\s+(?:APPLICATION|SERVICE|WEBSERVICE))\b"
             r"|\bEXEC\s+CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
-            r"|\bEXEC\s+(?:SQL|DLI)\b"
             # #12170: ALLOCATE opens a session to a remote system and CONVERSE CONVID talks over one.
             r"|\bEXEC\s+CICS\s+ALLOCATE\s+(?:SYSID|SESSION|PARTNER)\b|\bEXEC\s+CICS\s+(?:CONVERSE|SEND)\s+(?:CONVID|SESSION)\b|\bEXEC\s+CICS\s+CONNECT\s+PROCESS\b"
         ),
@@ -1083,7 +1088,8 @@ DEFINITION: dict[str, Any] = {
         # name followed by TIMES is the count, while `PERFORM PARA-X 3 TIMES` keeps PARA-X. The name
         # must end at a word end, so backtracking can never shorten `WS-N` to `WS-` to dodge TIMES.
         "calls_out": re.compile(
-            r"(?i)(?<![\w-])(?:EXIT\s+PERFORM(?:\s+CYCLE)?(?![\w-])|(?:PERFORM|CALL"
+            # Owner ruling 2026-12-29 (#12170): INVOKE runs a method; the entry is its quoted bare name (contract C6).
+            r"(?i)(?<![\w-])(?:EXIT\s+PERFORM(?:\s+CYCLE)?(?![\w-])|(?:PERFORM|CALL|INVOKE\s+[\w-]{1,30}(?=\s+['\"])"
             r"|(?:INPUT|OUTPUT)\s+PROCEDURE(?:\s+IS(?![\w-]))?)\s+['\"]?([A-Z"
             + NATIONAL
             + WIDE_DIGITS
@@ -1107,7 +1113,7 @@ DEFINITION: dict[str, Any] = {
         # is), but the literal shield blanked it before calls_out ran, so only
         # `CALL WS-PGM` and PERFORM reached calls_out_to. A literal right after
         # this verb is kept (detector._blank_literals_except_callee).
-        "_calls_out_literal_callee": re.compile(r"(?i)(?<![\w-])CALL\s+$"),
+        "_calls_out_literal_callee": re.compile(r"(?i)(?<![\w-])(?:CALL|INVOKE\s+[\w-]{1,30})\s+$"),
         # #4304: an `EXEC SQL CALL MYSCHEMA.GETCUST (...)` / `EXEC SQL CALL UPDPROC END-EXEC` is a DB2
         # stored-procedure call, not a COBOL CALL -- read as one, the schema qualifier became a callee.
         # Every EXEC ... END-EXEC block (SQL, CICS, DLI, ...) is blanked before calls_out scans the unit.

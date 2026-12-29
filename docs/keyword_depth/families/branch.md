@@ -6,6 +6,10 @@ Child issue #12183 (epic #12170). Contract status `stated`; doc `docs/branch_rul
 
 > A keyword or operator that opens a runtime choice between control-flow paths: the choosing construct or one of its alternative arms
 
+Owner rulings:
+
+- 2026-12-29 (#12170): JCL COND= decides whether a step runs and is a site, beside safety or safety_bypasses.
+
 Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 
 ## Rounds

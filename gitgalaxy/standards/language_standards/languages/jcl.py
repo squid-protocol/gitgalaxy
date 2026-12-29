@@ -88,7 +88,7 @@ DEFINITION: dict[str, Any] = {
         "branch": re.compile(
             r"^[ \t]*//[A-Z"
             + NATIONAL
-            + r"a-z0-9_#$@]*[ \t]+(?:IF|ELSE)\b|^[ \t]*(?P<verb>IF(?=[ \t]+(?:LASTCC|MAXCC)\b)|ELSE\b)",
+            + r"a-z0-9_#$@]*[ \t]+(?:IF|ELSE)\b|\bCOND=|^[ \t]*(?P<verb>IF(?=[ \t]+(?:LASTCC|MAXCC)\b)|ELSE\b)",
             re.M | re.I,
         ),
         # Extract arguments from EXEC PARM= strings or PROC symbolics definitions.

@@ -196,6 +196,7 @@ _ROWS = [
             "2026-12-28 (#12170, PR #12413): a composite or struct literal (Go `T{..}`, Rust `Foo { .. }`) runs no callable and is not a call; a Rust tuple-struct `Point(1, 2)` stays one (C3).",
             "2026-12-28 (#12170, PR #12413): constructor chaining is a call wherever it reaches a real constructor: Java `this(..)` / `super(..)`, C# `: this(..)` / `: base(..)`, Kotlin `: this(..)` / `: super(..)`, JavaScript and TypeScript `super(..)`, Swift `super.init`, PHP `parent::__construct`; the entry name follows #3772. This overturns #3361 (a constructor's `super(x)` is not a call).",
             "2026-12-28 (#12170, PR #12413): Ruby `super` calls the parent's method of the same name, as Python `super().m()` does (#8161), and is a call.",
+            "2026-12-29 (#12170): COBOL INVOKE is a call of the method it names; an intrinsic FUNCTION is not recorded. CICS LINK / XCTL reach the graph through the invocation resolver (XCTL as a transfer, C4), not through this list.",
         ),
     ),
     _c(
@@ -207,6 +208,9 @@ _ROWS = [
         doc="docs/branch_rule_contract.md",
         issue=2822,
         planted=True,
+        rulings=(
+            "2026-12-29 (#12170): JCL COND= decides whether a step runs and is a site, beside safety or safety_bypasses.",
+        ),
     ),
     _c(
         "short_circuit",
@@ -296,6 +300,9 @@ _ROWS = [
         doc="docs/high_risk_execution_rule_contract.md",
         issue=2878,
         planted=True,
+        rulings=(
+            "2026-12-29 (#12170): an abend (EXEC CICS ABEND, CALL 'CEE3ABD') ends the task or process and is a site, beside panics_and_aborts; this overturns #2485.",
+        ),
     ),
     _c(
         "io",
@@ -765,6 +772,7 @@ _ROWS = [
             ),
             "2026-12-26 (#12170): installing a shutdown or crash hook (addShutdownHook, panic::set_hook) is a site, like a signal handler.",
             "2026-12-26 (#12170): assigning a handler property (el.onclick = fn) is a site, as C#'s += is; assigning null is not.",
+            "2026-12-29 (#12170): CICS HANDLE ABEND / HANDLE CONDITION and LE CEEHDLR install a failure handler: safety's, not listeners'.",
         ),
     ),
     _c(
@@ -837,6 +845,9 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-29 (#12170): a COBOL CALL of a local program and ordinary EXEC SQL / EXEC DLI are not sites; a CALL of an MQ, socket or HTTP service, SQL CONNECT and a stored-procedure CALL are.",
+        ),
     ),
     _c(
         "system_config_mutation",

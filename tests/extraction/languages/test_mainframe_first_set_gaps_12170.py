@@ -150,3 +150,24 @@ def test_jcl_sql_delete_in_a_db2_step_is_not_a_dataset_delete():
 def test_jcl_command_under_a_procedure_step_is_not_guessed():
     src = "//A        JOB 1\n//S1       EXEC PGM=IDCAMS\n//S2       EXEC MYPROC\n//SYSIN    DD *\n  DELETE A.B\n/*\n"
     assert run_snippet("jcl", "cleanup", src) == 0
+
+
+@pytest.mark.parametrize(
+    "rule,stmt,n",
+    [
+        ("ipc_rpc_bridges", "CALL 'LOCALPGM' USING WS-A.", 0),
+        ("ipc_rpc_bridges", "EXEC SQL SELECT A INTO :B FROM C END-EXEC.", 0),
+        ("ipc_rpc_bridges", "EXEC SQL CALL PAY.PROC1(:A) END-EXEC.", 1),
+        ("ipc_rpc_bridges", "CALL 'EZASOKET' USING WS-FN.", 1),
+        ("high_risk_execution", "CALL 'CEE3ABD' USING WS-C WS-T.", 1),
+        ("listeners", "EXEC CICS HANDLE ABEND LABEL(X-99) END-EXEC.", 0),
+        ("calls_out", 'INVOKE WS-ACCT "debit" USING WS-A.', 1),
+        ("calls_out", "MOVE FUNCTION TRIM(WS-A) TO WS-B.", 0),
+    ],
+)
+def test_cobol_owner_rulings_2026_12_29(rule, stmt, n):
+    assert run_snippet("cobol", rule, HEAD + "           " + stmt + "\n") - run_snippet("cobol", rule, HEAD) == n
+
+
+def test_jcl_cond_is_a_branch():
+    assert run_snippet("jcl", "branch", "//A        JOB 1\n//S1       EXEC PGM=P1,COND=(4,LT)\n") == 1

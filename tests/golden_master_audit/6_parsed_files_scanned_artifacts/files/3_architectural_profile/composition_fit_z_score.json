@@ -4166,10 +4166,10 @@
       "scala/kafka/Kafka.scala": 0.571,
       "scala/kafka/KafkaApis.scala": 0.427,
       "scala/kafka/KafkaRaftManager.scala": 0.167,
-      "scala/kafka/LogManager.scala": 0.561,
+      "scala/kafka/LogManager.scala": 0.592,
       "scala/kafka/Partition.scala": 0.303,
-      "scala/kafka/ReplicaManager.scala": 0.21,
-      "scala/kafka/SocketServer.scala": 0.032
+      "scala/kafka/ReplicaManager.scala": 0.156,
+      "scala/kafka/SocketServer.scala": 0.029
     },
     "scheme": {
       "scheme/SOURCES.md": 0.0

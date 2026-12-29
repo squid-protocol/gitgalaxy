@@ -184,7 +184,7 @@ _PS_STATIC_NEW = re.compile(
 )
 _PS_NEW_OBJECT = re.compile(
     r"(?<![" + ID_CONTINUE + r"-])(New-Object)([ \t]{1,20}(?:-TypeName(?:[ \t]{1,20}|:))?)"
-    r"([" + ID_START + r"][" + ID_CONTINUE + r"]{0,200})(?![" + ID_CONTINUE + r".\[(-])([ \t]?)",
+    r"([" + ID_START + r"][" + ID_CONTINUE + r"]{0,200})(?![" + ID_CONTINUE + r".+\[(-])([ \t]?)",
     re.I,
 )
 _PS_TYPE_ACCELERATORS = frozenset(

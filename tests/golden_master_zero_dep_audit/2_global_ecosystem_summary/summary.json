@@ -25,11 +25,11 @@
       "Type Conversions Files": 54
     },
     "repo_composition_archetype": "Config-Heavy Hub-Coupled Monorepo",
-    "repo_composition_z": -0.265,
+    "repo_composition_z": -0.282,
     "total_files": 4650,
     "total_loc": 1189976,
-    "unreferenced_functions_count": 16516,
-    "unreferenced_functions_ratio": 0.2674,
+    "unreferenced_functions_count": 16410,
+    "unreferenced_functions_ratio": 0.2657,
     "verified_files": 4214,
     "volatility_index": 0.0
   }

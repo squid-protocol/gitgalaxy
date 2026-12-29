@@ -69,6 +69,7 @@ def test_a_construction_names_its_class(line):
         "$t = New-Object $type",
         "$b = [Box]::Make",
         "$b = Get-New-Object Box",
+        "$p = New-Object Box+POINT",
     ],
 )
 def test_no_repository_class_is_named(line):

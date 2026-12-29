@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `1a6d7264142605c55895d09316cea704b36e25bd` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `5b7668957242`).
+The translation survey matches the translator in the tree (translator fingerprint `8042aeecc113`).
 
 ## How to read this report
 
@@ -52,7 +52,7 @@ The translation survey matches the translator in the tree (translator fingerprin
 
 - programs: 31 (with an EXEC CICS command: 31; source not read: 0)
 - translated whole: 31; refused whole: 0; holes left: 0
-- with an equivalence case: 31; det port equal on its case: 31; with an evidence record: 6; record current at build: 6
+- with an equivalence case: 31; det port equal on its case: 31; with an evidence record: 6; record current at build: 3
 
 ## Options the estate compiles and runs under
 
@@ -94,7 +94,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 | base/src/lgacvs01.cbl | L4 | 25/25 | 0 | genapp-lgacvs01 | equal | 9 | none | 3/3 (100.0%) | 5/6 (83.3%) | 5/5 (100.0%) | 24% | raw 24% (206/873 caught; 889 of 889 mutants, seed 0); 518 of 667 survivors unaccounted | 3/6 |
 | base/src/lgapdb01.cbl | L4 | 124/124 | 0 | genapp-lgapdb01 | equal | 16 | shown equal, unapproved | 7/7 (100.0%) | 29/31 (93.5%) | 29/29 (100.0%) | — | not measured (no det_mutation/ entry) | 3/5 |
 | base/src/lgapol01.cbl | L4 | 30/30 | 0 | genapp-lgapol01 | equal | 6 | none | 2/2 (100.0%) | 5/8 (62.5%) | 5/5 (100.0%) | — | not measured (no det_mutation/ entry) | 3/5 |
-| base/src/lgapvs01.cbl | L4 | 47/47 | 0 | genapp-lgapvs01 | equal | 14 | shown equal, unapproved | 3/3 (100.0%) | 10/11 (90.9%) | 10/10 (100.0%) | 29% | raw 29% (305/1056 caught; 1072 of 1072 mutants, seed 0); 602 of 751 survivors unaccounted | 2/5 |
+| base/src/lgapvs01.cbl | L4 | 47/47 | 0 | genapp-lgapvs01 | equal | 14 | stale | 3/3 (100.0%) | 10/11 (90.9%) | 10/10 (100.0%) | 29% | raw 29% (305/1056 caught; 1072 of 1072 mutants, seed 0); 602 of 751 survivors unaccounted | 2/5 |
 | base/src/lgastat1.cbl | L4 | 30/30 | 0 | genapp-lgastat1 | equal | 8 | none | 1/1 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) | 22% | raw 22% (118/535 caught; 541 of 541 mutants, seed 0); 346 of 417 survivors unaccounted | 3/7 |
 | base/src/lgdpdb01.cbl | L4 | 45/45 | 0 | genapp-lgdpdb01 | equal | 11 | none | 3/3 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) | — | not measured (no det_mutation/ entry) | 3/5 |
 | base/src/lgdpol01.cbl | L4 | 36/36 | 0 | genapp-lgdpol01 | equal | 11 | none | 3/3 (100.0%) | 9/12 (75.0%) | 9/9 (100.0%) | — | not measured (no det_mutation/ entry) | 3/5 |
@@ -106,7 +106,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 | base/src/lgipol01.cbl | L4 | 26/26 | 0 | genapp-lgipol01 | equal | 10 | none | 2/2 (100.0%) | 3/6 (50.0%) | 3/3 (100.0%) | — | not measured (no det_mutation/ entry) | 3/5 |
 | base/src/lgipvs01.cbl | L4 | 31/31 | 0 | genapp-lgipvs01 | equal | 7 | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | 28% | raw 28% (149/528 caught; 537 of 537 mutants, seed 0); 300 of 379 survivors unaccounted | 4/5 |
 | base/src/lgsetup.cbl | L4 | 91/91 | 0 | genapp-lgsetup | equal | 2 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 15% | raw 15% (161/1060 caught; 1103 of 1103 mutants, seed 0); 582 of 899 survivors unaccounted | 4/7 |
-| base/src/lgstsq.cbl | L4 | 26/26 | 0 | genapp-lgstsq | equal | 8 | shown equal, unapproved | 1/1 (100.0%) | 4/6 (66.7%) | 4/4 (100.0%) | 24% | raw 24% (89/376 caught; 382 of 382 mutants, seed 0); 206 of 287 survivors unaccounted | 5/6 |
+| base/src/lgstsq.cbl | L4 | 26/26 | 0 | genapp-lgstsq | equal | 8 | stale | 1/1 (100.0%) | 4/6 (66.7%) | 4/4 (100.0%) | 24% | raw 24% (89/376 caught; 382 of 382 mutants, seed 0); 206 of 287 survivors unaccounted | 5/6 |
 | base/src/lgtestc1.cbl | L4 | 130/130 | 0 | genapp-lgtestc1 | equal | 14 | none | 10/10 (100.0%) | 20/20 (100.0%) | 20/20 (100.0%) | — | not measured (no det_mutation/ entry) | 9/12 |
 | base/src/lgtestp1.cbl | L4 | 152/152 | 0 | genapp-lgtestp1 | equal | 15 | none | 10/10 (100.0%) | 19/19 (100.0%) | 19/19 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
 | base/src/lgtestp2.cbl | L4 | 140/140 | 0 | genapp-lgtestp2 | equal | 15 | none | 10/10 (100.0%) | 19/19 (100.0%) | 19/19 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
@@ -117,7 +117,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 | base/src/lgucvs01.cbl | L4 | 32/32 | 0 | genapp-lgucvs01 | equal | 11 | none | 3/3 (100.0%) | 7/8 (87.5%) | 7/7 (100.0%) | 25% | raw 25% (227/922 caught; 938 of 938 mutants, seed 0); 546 of 695 survivors unaccounted | 3/7 |
 | base/src/lgupdb01.cbl | L4 | 116/116 | 0 | genapp-lgupdb01 | equal | 22 | shown equal, unapproved | 9/9 (100.0%) | 38/38 (100.0%) | 38/38 (100.0%) | — | not measured (no det_mutation/ entry) | 3/6 |
 | base/src/lgupol01.cbl | L4 | 45/45 | 0 | genapp-lgupol01 | equal | 10 | none | 4/4 (100.0%) | 13/16 (81.2%) | 13/13 (100.0%) | — | not measured (no det_mutation/ entry) | 3/5 |
-| base/src/lgupvs01.cbl | L4 | 55/55 | 0 | genapp-lgupvs01 | equal | 13 | shown equal, unapproved | 3/3 (100.0%) | 12/13 (92.3%) | 12/12 (100.0%) | 30% | raw 30% (333/1109 caught; 1125 of 1125 mutants, seed 0); 628 of 776 survivors unaccounted | 3/7 |
+| base/src/lgupvs01.cbl | L4 | 55/55 | 0 | genapp-lgupvs01 | equal | 13 | stale | 3/3 (100.0%) | 12/13 (92.3%) | 12/12 (100.0%) | 30% | raw 30% (333/1109 caught; 1125 of 1125 mutants, seed 0); 628 of 776 survivors unaccounted | 3/7 |
 | base/src/lgwebst5.cbl | L4 | 278/278 | 0 | genapp-lgwebst5 | equal | 4 | none | 3/3 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | 32% | raw 32% (649/2040 caught; 2048 of 2048 mutants, seed 0); 1080 of 1391 survivors unaccounted | 5/9 |
 
 ## Per program
@@ -369,7 +369,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgapol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (6 scenarios in case.json)
 - **Executed equivalence** (genapp-lgapvs01, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): shown equal, unapproved; its proof: all equal, 14/14 scenarios equal, 68/68 records equal, 14 runs (4 fault runs); through its deployed entry points 14/14
+  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 14/14 scenarios equal, 68/68 records equal, 14 runs (4 fault runs); through its deployed entry points 14/14
 - **Executed equivalence** (genapp-lgtestp1, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (15 scenarios in case.json)
 - **Executed equivalence** (genapp-lgtestp2, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -811,7 +811,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgapol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (6 scenarios in case.json)
 - **Executed equivalence** (genapp-lgapvs01, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): shown equal, unapproved; its proof: all equal, 14/14 scenarios equal, 68/68 records equal, 14 runs (4 fault runs); through its deployed entry points 14/14
+  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 14/14 scenarios equal, 68/68 records equal, 14 runs (4 fault runs); through its deployed entry points 14/14
 - **Executed equivalence** (genapp-lgdpdb01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (11 scenarios in case.json)
 - **Executed equivalence** (genapp-lgdpdb01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -839,7 +839,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgipol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (1 scenarios in case.json)
 - **Executed equivalence** (genapp-lgstsq, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): shown equal, unapproved; its proof: all equal, 8/8 scenarios equal, 47/47 records equal, 8 runs (0 fault runs); through its deployed entry points 8/8
+  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 8/8 scenarios equal, 47/47 records equal, 8 runs (0 fault runs); through its deployed entry points 8/8
 - **Executed equivalence** (genapp-lgtestc1, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (14 scenarios in case.json)
 - **Executed equivalence** (genapp-lgtestp1, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -869,7 +869,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgupol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (24 scenarios in case.json)
 - **Executed equivalence** (genapp-lgupvs01, linked): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): shown equal, unapproved; its proof: all equal, 13/13 scenarios equal, 68/68 records equal, 13 runs (5 fault runs); through its deployed entry points 13/13
+  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 13/13 scenarios equal, 68/68 records equal, 13 runs (5 fault runs); through its deployed entry points 13/13
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 1/1 (100.0%), branch outcomes 4/6 (66.7%) raw, 4/4 (100.0%) net of 2 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -1252,7 +1252,7 @@ From `tests/equivalence/estate_options/cics-genapp.json`: 15 values found in the
 - **Executed equivalence** (genapp-lgupol01-generated, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (24 scenarios in case.json)
 - **Executed equivalence** (genapp-lgupvs01, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
-  - evidence record (the case's committed port): shown equal, unapproved; its proof: all equal, 13/13 scenarios equal, 68/68 records equal, 13 runs (5 fault runs); through its deployed entry points 13/13
+  - evidence record (the case's committed port): stale (stale on harness, generator); its proof: all equal, 13/13 scenarios equal, 68/68 records equal, 13 runs (5 fault runs); through its deployed entry points 13/13
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 3/3 (100.0%), branch outcomes 12/13 (92.3%) raw, 12/12 (100.0%) net of 1 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -1333,18 +1333,18 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa`
+- translator commit (the survey's): `1a6d7264142605c55895d09316cea704b36e25bd`
 - corpus pin: `cics-genapp` at `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`
 - crucible pins: cics `v0.19.0`, estate `v0.12.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
 - oracle base image: `debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251`
-- oracle images the evidence records ran on: `sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a`, `sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb`
+- oracle images the evidence records ran on: `sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a`, `sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4`
 
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa
-python tests/tools/evidence_report.py cics-genapp --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa
+python tests/tools/cics_census.py survey --baseline --sha 1a6d7264142605c55895d09316cea704b36e25bd
+python tests/tools/evidence_report.py cics-genapp --baseline --sha 1a6d7264142605c55895d09316cea704b36e25bd
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases genapp-lgacdb01,genapp-lgacdb01-generated,genapp-lgacdb02,genapp-lgacdb02-generated,genapp-lgacus01,genapp-lgacus01-generated,genapp-lgacvs01,genapp-lgapdb01,genapp-lgapdb01-generated,genapp-lgapol01,genapp-lgapol01-generated,genapp-lgapvs01,genapp-lgastat1,genapp-lgdpdb01,genapp-lgdpdb01-generated,genapp-lgdpol01,genapp-lgdpol01-generated,genapp-lgdpvs01,genapp-lgicdb01,genapp-lgicdb01-generated,genapp-lgicus01,genapp-lgicus01-generated,genapp-lgicvs01,genapp-lgicvs01-linked,genapp-lgipdb01,genapp-lgipdb01-generated,genapp-lgipol01,genapp-lgipol01-generated,genapp-lgipvs01,genapp-lgipvs01-linked,genapp-lgsetup,genapp-lgstsq,genapp-lgtestc1,genapp-lgtestp1,genapp-lgtestp2,genapp-lgtestp3,genapp-lgtestp4,genapp-lgucdb01,genapp-lgucdb01-generated,genapp-lgucus01,genapp-lgucus01-generated,genapp-lgucvs01,genapp-lgupdb01,genapp-lgupdb01-generated,genapp-lgupol01,genapp-lgupol01-generated,genapp-lgupvs01,genapp-lgwebst5  # Db2 cases (35) need the Db2 container
 python tests/tools/evidence.py prove genapp-lgapdb01 genapp-lgapvs01 genapp-lgicdb01 genapp-lgstsq genapp-lgupdb01 genapp-lgupvs01

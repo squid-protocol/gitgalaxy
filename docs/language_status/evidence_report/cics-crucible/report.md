@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `1a6d7264142605c55895d09316cea704b36e25bd` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `5b7668957242`).
+The translation survey matches the translator in the tree (translator fingerprint `8042aeecc113`).
 
 ## How to read this report
 
@@ -197,7 +197,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 | cases/ghost-tasks/gt-web-extract-scheme-type/src/GTWEXT.cbl | L4 | 26/26 | 0 | cruc-gt-web-extract-scheme-type | equal | 5 | none | 1/1 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 1/3 |
 | cases/ghost-tasks/gt-web-header-browse/src/GTWHBR.cbl | L4 | 44/44 | 0 | cruc-gt-web-header-browse | equal | 6 | none | 3/3 (100.0%) | 7/7 (100.0%) | 7/7 (100.0%) | — | not measured (no det_mutation/ entry) | 1/6 |
 | cases/ghost-tasks/gt-web-open-port/src/GTWPRT.cbl | L4 | 13/13 | 0 | cruc-gt-web-open-port | equal | 2 | none | 1/1 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 3/6 |
-| cases/ghost-tasks/gt-web-parse-url/src/GTWPARS.cbl | L4 | 72/72 | 0 | cruc-gt-web-parse-url | equal | 8 | none | 5/5 (100.0%) | 8/10 (80.0%) | 8/8 (100.0%) | 46% (stale) | stale (port moved), last measured: raw 46% (232/502 caught; 510 of 510 mutants, seed 0); 92 of 270 survivors unaccounted | 4/5 |
+| cases/ghost-tasks/gt-web-parse-url/src/GTWPARS.cbl | L4 | 72/72 | 0 | cruc-gt-web-parse-url | equal | 8 | none | 5/5 (100.0%) | 8/10 (80.0%) | 8/8 (100.0%) | 45% | raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh) | 4/5 |
 | cases/ghost-tasks/gt-web-query-form/src/GTWFRM.cbl | L4 | 44/44 | 0 | cruc-gt-web-formfield | equal | 7 | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 1/6 |
 | cases/ghost-tasks/gt-web-query-form/src/GTWQRY.cbl | L4 | 44/44 | 0 | cruc-gt-web-query-form | equal | 5 | none | 2/2 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 1/6 |
 | cases/ghost-tasks/gt-web-receive-set/src/GTWRSET.cbl | L4 | 11/11 | 0 | cruc-gt-web-receive-set | equal | 3 | none | 1/1 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) | — | not measured (no det_mutation/ entry) | 1/3 |
@@ -3198,7 +3198,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
 ### cases/ghost-tasks/gt-web-parse-url/src/GTWPARS.cbl -- L4
 
 - **Executed equivalent** on the 8 scenarios of cruc-gt-web-parse-url against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
-- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (port moved), last measured: raw 46% (232/502 caught; 510 of 510 mutants, seed 0); 92 of 270 survivors unaccounted)
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))
 - **Translation:** 72/72 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
@@ -3219,7 +3219,7 @@ From `tests/equivalence/estate_options/cics-crucible.json`: 0 values found in th
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
   - stated infeasible branch outcome (reviewed claim, family C): DO-PARSE:139:false (IF) -- Every URL the program parses is a constant in PARSE-PARA / LENGTH-PARA (each has a path) and the only scenario input is the mode letter; the parsed PATH keeps its leading '/' (register X36, ASSUMED: IBM does not say; a URL with no path is REFUSED by the model), so 'IF WS-PATH(1:1) = '/'' is false only for a URL the program never holds.
   - stated infeasible branch outcome (reviewed claim, family C): DO-PARSE:144:true (IF) -- QUERYSTRING is returned without its question mark (register X36, ASSUMED, as IBM's WEB CONVERSE takes it), and the URLs are the program's constants, so the first byte of WS-QRY is never '?' on a successful parse: the true arm ('MOVE WS-QRY(2:10)') runs for no input.
-- **Det-port mutation:** stale (port moved), last measured: raw 46% (232/502 caught; 510 of 510 mutants, seed 0); 92 of 270 survivors unaccounted
+- **Det-port mutation:** raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)
 - **Residual risk:** 2 branch outcomes unrun; ASSUMED / DIFFERS entries named: X15, X27, X36, X42; commands without oracle backing: WEB PARSE URL; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### cases/ghost-tasks/gt-web-query-form/src/GTWFRM.cbl -- L4
@@ -3871,7 +3871,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa`
+- translator commit (the survey's): `1a6d7264142605c55895d09316cea704b36e25bd`
 - corpus pin: `cics-crucible` at `—`
 - crucible pins: cics `v0.19.0`, estate `v0.12.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -3881,8 +3881,8 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa
-python tests/tools/evidence_report.py cics-crucible --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa
+python tests/tools/cics_census.py survey --baseline --sha 1a6d7264142605c55895d09316cea704b36e25bd
+python tests/tools/evidence_report.py cics-crucible --baseline --sha 1a6d7264142605c55895d09316cea704b36e25bd
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases cruc-ca-address-commarea,cruc-ca-address-commarea-callee,cruc-ca-address-cwa,cruc-ca-address-cwa-callee,cruc-ca-address-eib-commarea,cruc-ca-address-eib-commarea-callee,cruc-ca-address-twa-callee,cruc-ca-address-twa-tctua,cruc-ca-bll-cells,cruc-ca-bll-cells-linked,cruc-ca-channel-browse,cruc-ca-channel-browse-err,cruc-ca-channel-containers,cruc-ca-channel-containers-callee,cruc-ca-channel-errors,cruc-ca-channel-xctl-target,cruc-ca-container-bit,cruc-ca-container-byteoffset,cruc-ca-container-byteoffset-past-end,cruc-ca-container-ccsid,cruc-ca-get-container-set,cruc-ca-get-container-set-errors,cruc-ca-getmain-pointer,cruc-ca-getmain-pointer-zero,cruc-ca-link-lengths,cruc-ca-link-lengths-callee,cruc-ca-load-set,cruc-ca-load-set-caldtg,cruc-ca-load-set-pgmiderr,cruc-ca-receive-retrieve-callee,cruc-ca-receive-retrieve-set,cruc-ca-xctl-versions,cruc-ca-xctl-versions-front,cruc-gt-asab,cruc-gt-asnt,cruc-gt-assign-startcode,cruc-gt-chld,cruc-gt-http-inbound,cruc-gt-post-wait-event,cruc-gt-read,cruc-gt-rtrn,cruc-gt-send-text-terminal,cruc-gt-show,cruc-gt-start-options,cruc-gt-start-retrieve,cruc-gt-stxs,cruc-gt-terminal-coalesce,cruc-gt-unext,cruc-gt-urimap-browse,cruc-gt-web-client,cruc-gt-web-converse-status,cruc-gt-web-extract-scheme-type,cruc-gt-web-formfield,cruc-gt-web-header-browse,cruc-gt-web-open-port,cruc-gt-web-parse-url,cruc-gt-web-query-form,cruc-gt-web-receive-set,cruc-gt-web-send-doctoken,cruc-gt-web-send-notfnd,cruc-gt-web-server-receive,cruc-gt-web-server-send,cruc-gt-web-write-header,cruc-gt-work,cruc-hc-abend-cancel,cruc-hc-abend-link,cruc-hc-abend-link-sub,cruc-hc-assign-identity,cruc-hc-assign-identity-sub,cruc-hc-assign-prinsysid,cruc-hc-assign-prinsysid-sub,cruc-hc-assign-region,cruc-hc-assign-region-sub,cruc-hc-counter-increment-wrap,cruc-hc-counter-rewind-update,cruc-hc-counter-shared-namespace,cruc-hc-dcounters,cruc-hc-deedit-uctranst,cruc-hc-delay,cruc-hc-delay-range,cruc-hc-document,cruc-hc-document-dataonly,cruc-hc-enq-deq,cruc-hc-enq-scope,cruc-hc-eoc-error,cruc-hc-fetch-child,cruc-hc-fetch-child-cha,cruc-hc-fetch-child-chd,cruc-hc-fetch-nosuspend,cruc-hc-fetch-nosuspend-sch,cruc-hc-file-dataset-synonym,cruc-hc-file-delete,cruc-hc-file-into-browse,cruc-hc-file-read-gteq,cruc-hc-file-read-set,cruc-hc-file-token,cruc-hc-file-unlock,cruc-hc-file-write,cruc-hc-file-write-keylength,cruc-hc-formattime-forms,cruc-hc-freemain-datapointer,cruc-hc-freemain-datapointer-invreq,cruc-hc-handle-aid,cruc-hc-handle-aid-pf-keys,cruc-hc-handle-mapfail,cruc-hc-handle-pgmiderr,cruc-hc-handle-pgmiderr-callee,cruc-hc-ignore-error,cruc-hc-inquire-deleteq,cruc-hc-inquire-program,cruc-hc-map-not-in-mapset,cruc-hc-named-counters,cruc-hc-perform-range,cruc-hc-readq-td,cruc-hc-resp-options,cruc-hc-run-channel,cruc-hc-run-channel-chd,cruc-hc-send-map-freekb,cruc-hc-syncpoint-rollback,cruc-hc-syncpoint-rollback-callee,cruc-hc-tdqueue-enable,cruc-hc-terminal-eoc,cruc-hc-terminal-receive,cruc-hc-writeq-ts-forms,cruc-hx-attr-bytes,cruc-hx-attr-linked,cruc-hx-cursor-offset,cruc-hx-ext-precedence,cruc-hx-extended-cursor,cruc-hx-extended-linked,cruc-hx-mdt-reset,cruc-pc-aid-menu,cruc-pc-confirm,cruc-pc-detl,cruc-pc-detl-top,cruc-pc-immediate-a,cruc-pc-immediate-l,cruc-pc-immediate-s,cruc-pc-return-channel,cruc-pc-return-channel-b,cruc-pc-return-channel-l,cruc-pc-return-immediate-b,cruc-pc-wizard
 python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin

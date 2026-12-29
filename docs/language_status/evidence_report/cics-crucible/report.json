@@ -661,34 +661,34 @@
     0
    ],
    "carddemo-sort-creastmt": [
-    1,
-    1,
+    3,
+    3,
     0,
     0
    ],
    "carddemo-sort-creastmt-padded": [
-    1,
-    1,
+    3,
+    3,
     0,
     0
    ],
    "carddemo-sort-prtcatbl": [
-    1,
-    1,
+    4,
+    4,
     0,
     0
    ],
    "carddemo-sort-sorttest": [
-    1,
-    1,
-    0,
-    0
+    3,
+    3,
+    2,
+    2
    ],
    "carddemo-sort-tranrept": [
-    1,
-    1,
-    0,
-    0
+    3,
+    3,
+    2,
+    2
    ],
    "carddemo-tranadd": [
     18,
@@ -2100,6 +2100,30 @@
     0,
     0
    ],
+   "est-bdld-gener-bdldutil": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "est-bdld-icetool-bdldutil": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "est-bdld-sort-bdldchk-chk010": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "est-bdld-sort-bdldchk-chk020": [
+    1,
+    1,
+    0,
+    0
+   ],
    "est-bdld-sort-bdldgdg": [
     1,
     1,
@@ -2107,16 +2131,22 @@
     0
    ],
    "est-bdld-sort-bdldnite": [
-    1,
-    1,
-    0,
-    0
+    2,
+    2,
+    2,
+    2
    ],
    "est-bdld-sort-bdldset": [
     1,
     1,
     0,
     0
+   ],
+   "est-bdld-sort-bdldutil": [
+    8,
+    9,
+    6,
+    10
    ],
    "est-hkep-hkepadd": [
     3,
@@ -6141,140 +6171,241 @@
   ],
   "record_status": {
    "carddemo-acctview": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-adminmenu": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-billpay": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-cardlist": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-cardview": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-cbpaup0c": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "oracle",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-cbstm03a": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-copaua0c": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "oracle",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-copaus0c": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "oracle",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-copaus1c": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "carddemo-dailyval": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-dateutil": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-intcalc": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-menu": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-posttran": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-readcard": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-readcust": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-readxref": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-report": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-signon": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-combtran": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-creastmt": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-creastmt-padded": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-prtcatbl": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-sorttest": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-tranrept": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-tranadd": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-tranlist": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-tranview": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-trnrpt": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-useradd": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-userdel": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-userlist": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-userupd": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "cbsa-inqacc": {
     "stale": [],
@@ -6289,33 +6420,42 @@
     "status": "shown equal, unapproved"
    },
    "genapp-lgapvs01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgicdb01": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgstsq": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgupdb01": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgupvs01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    }
   },
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+   "sha": "1a6d7264142605c55895d09316cea704b36e25bd",
    "translator": {
     "files": 243,
-    "sha256": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
+    "sha256": "8042aeecc1130b6c41c5f9c1579b936259f481595729b7e31891094692e5e1ae"
    }
   },
   "sweeps": {}
@@ -67042,27 +67182,24 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 178,
+    "accounted": 169,
     "chosen": 510,
-    "current": false,
-    "det_port": "stale (port moved), last measured: raw 46% (232/502 caught; 510 of 510 mutants, seed 0); 92 of 270 survivors unaccounted",
+    "current": true,
+    "det_port": "raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
     "drifted": [
-     "generator",
-     "harness"
+     "survivors"
     ],
-    "killed": 232,
+    "killed": 227,
     "l5": false,
-    "mutants": 510,
+    "mutants": 578,
     "orphaned_gaps": [],
-    "score": 0.4622,
-    "stale_inputs": [
-     "port"
-    ],
-    "survived": 270,
-    "unaccounted": 92
+    "score": 0.4504,
+    "stale_inputs": [],
+    "survived": 277,
+    "unaccounted": 108
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (port moved), last measured: raw 46% (232/502 caught; 510 of 510 mutants, seed 0); 92 of 270 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (227/504 caught; 510 of 578 mutants, seed 0); 108 of 277 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -78584,8 +78721,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
-   "python tests/tools/evidence_report.py cics-crucible --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+   "python tests/tools/cics_census.py survey --baseline --sha 1a6d7264142605c55895d09316cea704b36e25bd",
+   "python tests/tools/evidence_report.py cics-crucible --baseline --sha 1a6d7264142605c55895d09316cea704b36e25bd",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cruc-ca-address-commarea,cruc-ca-address-commarea-callee,cruc-ca-address-cwa,cruc-ca-address-cwa-callee,cruc-ca-address-eib-commarea,cruc-ca-address-eib-commarea-callee,cruc-ca-address-twa-callee,cruc-ca-address-twa-tctua,cruc-ca-bll-cells,cruc-ca-bll-cells-linked,cruc-ca-channel-browse,cruc-ca-channel-browse-err,cruc-ca-channel-containers,cruc-ca-channel-containers-callee,cruc-ca-channel-errors,cruc-ca-channel-xctl-target,cruc-ca-container-bit,cruc-ca-container-byteoffset,cruc-ca-container-byteoffset-past-end,cruc-ca-container-ccsid,cruc-ca-get-container-set,cruc-ca-get-container-set-errors,cruc-ca-getmain-pointer,cruc-ca-getmain-pointer-zero,cruc-ca-link-lengths,cruc-ca-link-lengths-callee,cruc-ca-load-set,cruc-ca-load-set-caldtg,cruc-ca-load-set-pgmiderr,cruc-ca-receive-retrieve-callee,cruc-ca-receive-retrieve-set,cruc-ca-xctl-versions,cruc-ca-xctl-versions-front,cruc-gt-asab,cruc-gt-asnt,cruc-gt-assign-startcode,cruc-gt-chld,cruc-gt-http-inbound,cruc-gt-post-wait-event,cruc-gt-read,cruc-gt-rtrn,cruc-gt-send-text-terminal,cruc-gt-show,cruc-gt-start-options,cruc-gt-start-retrieve,cruc-gt-stxs,cruc-gt-terminal-coalesce,cruc-gt-unext,cruc-gt-urimap-browse,cruc-gt-web-client,cruc-gt-web-converse-status,cruc-gt-web-extract-scheme-type,cruc-gt-web-formfield,cruc-gt-web-header-browse,cruc-gt-web-open-port,cruc-gt-web-parse-url,cruc-gt-web-query-form,cruc-gt-web-receive-set,cruc-gt-web-send-doctoken,cruc-gt-web-send-notfnd,cruc-gt-web-server-receive,cruc-gt-web-server-send,cruc-gt-web-write-header,cruc-gt-work,cruc-hc-abend-cancel,cruc-hc-abend-link,cruc-hc-abend-link-sub,cruc-hc-assign-identity,cruc-hc-assign-identity-sub,cruc-hc-assign-prinsysid,cruc-hc-assign-prinsysid-sub,cruc-hc-assign-region,cruc-hc-assign-region-sub,cruc-hc-counter-increment-wrap,cruc-hc-counter-rewind-update,cruc-hc-counter-shared-namespace,cruc-hc-dcounters,cruc-hc-deedit-uctranst,cruc-hc-delay,cruc-hc-delay-range,cruc-hc-document,cruc-hc-document-dataonly,cruc-hc-enq-deq,cruc-hc-enq-scope,cruc-hc-eoc-error,cruc-hc-fetch-child,cruc-hc-fetch-child-cha,cruc-hc-fetch-child-chd,cruc-hc-fetch-nosuspend,cruc-hc-fetch-nosuspend-sch,cruc-hc-file-dataset-synonym,cruc-hc-file-delete,cruc-hc-file-into-browse,cruc-hc-file-read-gteq,cruc-hc-file-read-set,cruc-hc-file-token,cruc-hc-file-unlock,cruc-hc-file-write,cruc-hc-file-write-keylength,cruc-hc-formattime-forms,cruc-hc-freemain-datapointer,cruc-hc-freemain-datapointer-invreq,cruc-hc-handle-aid,cruc-hc-handle-aid-pf-keys,cruc-hc-handle-mapfail,cruc-hc-handle-pgmiderr,cruc-hc-handle-pgmiderr-callee,cruc-hc-ignore-error,cruc-hc-inquire-deleteq,cruc-hc-inquire-program,cruc-hc-map-not-in-mapset,cruc-hc-named-counters,cruc-hc-perform-range,cruc-hc-readq-td,cruc-hc-resp-options,cruc-hc-run-channel,cruc-hc-run-channel-chd,cruc-hc-send-map-freekb,cruc-hc-syncpoint-rollback,cruc-hc-syncpoint-rollback-callee,cruc-hc-tdqueue-enable,cruc-hc-terminal-eoc,cruc-hc-terminal-receive,cruc-hc-writeq-ts-forms,cruc-hx-attr-bytes,cruc-hx-attr-linked,cruc-hx-cursor-offset,cruc-hx-ext-precedence,cruc-hx-extended-cursor,cruc-hx-extended-linked,cruc-hx-mdt-reset,cruc-pc-aid-menu,cruc-pc-confirm,cruc-pc-detl,cruc-pc-detl-top,cruc-pc-immediate-a,cruc-pc-immediate-l,cruc-pc-immediate-s,cruc-pc-return-channel,cruc-pc-return-channel-b,cruc-pc-return-channel-l,cruc-pc-return-immediate-b,cruc-pc-wizard",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -78606,13 +78743,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+   "sha": "1a6d7264142605c55895d09316cea704b36e25bd",
    "translator": {
     "files": 243,
-    "sha256": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
+    "sha256": "8042aeecc1130b6c41c5f9c1579b936259f481595729b7e31891094692e5e1ae"
    }
   },
-  "translator_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+  "translator_commit": "1a6d7264142605c55895d09316cea704b36e25bd",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -78655,6 +78792,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
+  "fingerprint": "8042aeecc1130b6c41c5f9c1579b936259f481595729b7e31891094692e5e1ae"
  }
 }

@@ -559,34 +559,34 @@
     0
    ],
    "carddemo-sort-creastmt": [
-    1,
-    1,
+    3,
+    3,
     0,
     0
    ],
    "carddemo-sort-creastmt-padded": [
-    1,
-    1,
+    3,
+    3,
     0,
     0
    ],
    "carddemo-sort-prtcatbl": [
-    1,
-    1,
+    4,
+    4,
     0,
     0
    ],
    "carddemo-sort-sorttest": [
-    1,
-    1,
-    0,
-    0
+    3,
+    3,
+    2,
+    2
    ],
    "carddemo-sort-tranrept": [
-    1,
-    1,
-    0,
-    0
+    3,
+    3,
+    2,
+    2
    ],
    "carddemo-tranadd": [
     18,
@@ -1998,6 +1998,30 @@
     0,
     0
    ],
+   "est-bdld-gener-bdldutil": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "est-bdld-icetool-bdldutil": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "est-bdld-sort-bdldchk-chk010": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "est-bdld-sort-bdldchk-chk020": [
+    1,
+    1,
+    0,
+    0
+   ],
    "est-bdld-sort-bdldgdg": [
     1,
     1,
@@ -2005,16 +2029,22 @@
     0
    ],
    "est-bdld-sort-bdldnite": [
-    1,
-    1,
-    0,
-    0
+    2,
+    2,
+    2,
+    2
    ],
    "est-bdld-sort-bdldset": [
     1,
     1,
     0,
     0
+   ],
+   "est-bdld-sort-bdldutil": [
+    8,
+    9,
+    6,
+    10
    ],
    "est-hkep-hkepadd": [
     3,
@@ -3687,140 +3717,241 @@
   ],
   "record_status": {
    "carddemo-acctview": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-adminmenu": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-billpay": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-cardlist": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-cardview": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-cbpaup0c": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "oracle",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-cbstm03a": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-copaua0c": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "oracle",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-copaus0c": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "oracle",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-copaus1c": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "carddemo-dailyval": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-dateutil": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-intcalc": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-menu": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-posttran": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-readcard": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-readcust": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-readxref": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-report": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-signon": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-combtran": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-creastmt": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-creastmt-padded": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-prtcatbl": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-sorttest": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-sort-tranrept": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-tranadd": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-tranlist": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-tranview": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-trnrpt": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-useradd": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-userdel": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-userlist": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "carddemo-userupd": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "cbsa-inqacc": {
     "stale": [],
@@ -3835,33 +3966,42 @@
     "status": "shown equal, unapproved"
    },
    "genapp-lgapvs01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgicdb01": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgstsq": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    },
    "genapp-lgupdb01": {
     "stale": [],
     "status": "shown equal, unapproved"
    },
    "genapp-lgupvs01": {
-    "stale": [],
-    "status": "shown equal, unapproved"
+    "stale": [
+     "harness",
+     "generator"
+    ],
+    "status": "stale"
    }
   },
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+   "sha": "1a6d7264142605c55895d09316cea704b36e25bd",
    "translator": {
     "files": 243,
-    "sha256": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
+    "sha256": "8042aeecc1130b6c41c5f9c1579b936259f481595729b7e31891094692e5e1ae"
    }
   },
   "sweeps": {}
@@ -6343,7 +6483,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+       "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
        "oracle_matches_pin": true,
        "records_compared": 98,
        "records_equal": 98,
@@ -6552,7 +6692,7 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+      "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
       "oracle_matches_pin": true,
       "records_compared": 98,
       "records_equal": 98,
@@ -7769,7 +7909,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+       "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
        "oracle_matches_pin": true,
        "records_compared": 98,
        "records_equal": 98,
@@ -7938,8 +8078,11 @@
        "runs": 14,
        "scenarios": 14,
        "scenarios_equal": 14,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -8047,8 +8190,11 @@
       "runs": 14,
       "scenarios": 14,
       "scenarios_equal": 14,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -10772,7 +10918,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+       "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
        "oracle_matches_pin": true,
        "records_compared": 55,
        "records_equal": 55,
@@ -10937,7 +11083,7 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+      "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
       "oracle_matches_pin": true,
       "records_compared": 55,
       "records_equal": 55,
@@ -15323,7 +15469,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+       "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
        "oracle_matches_pin": true,
        "records_compared": 98,
        "records_equal": 98,
@@ -15492,8 +15638,11 @@
        "runs": 14,
        "scenarios": 14,
        "scenarios_equal": 14,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -15605,7 +15754,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+       "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
        "oracle_matches_pin": true,
        "records_compared": 55,
        "records_equal": 55,
@@ -15810,8 +15959,11 @@
        "runs": 8,
        "scenarios": 8,
        "scenarios_equal": 8,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -15979,7 +16131,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+       "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
        "oracle_matches_pin": true,
        "records_compared": 158,
        "records_equal": 158,
@@ -16172,8 +16324,11 @@
        "runs": 13,
        "scenarios": 13,
        "scenarios_equal": 13,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "linked"
@@ -16239,8 +16394,11 @@
       "runs": 8,
       "scenarios": 8,
       "scenarios_equal": 8,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -22021,7 +22179,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+       "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
        "oracle_matches_pin": true,
        "records_compared": 158,
        "records_equal": 158,
@@ -22207,7 +22365,7 @@
         "option": "db2.ccsid.EBCDIC_CCSID"
        }
       ],
-      "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+      "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
       "oracle_matches_pin": true,
       "records_compared": 158,
       "records_equal": 158,
@@ -23545,7 +23703,7 @@
          "option": "db2.ccsid.EBCDIC_CCSID"
         }
        ],
-       "oracle_image": "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb",
+       "oracle_image": "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4",
        "oracle_matches_pin": true,
        "records_compared": 158,
        "records_equal": 158,
@@ -23738,8 +23896,11 @@
        "runs": 13,
        "scenarios": 13,
        "scenarios_equal": 13,
-       "stale_inputs": [],
-       "status_at_build": "shown equal, unapproved",
+       "stale_inputs": [
+        "harness",
+        "generator"
+       ],
+       "status_at_build": "stale",
        "verdict": "all equal"
       },
       "role": "program"
@@ -23806,8 +23967,11 @@
       "runs": 13,
       "scenarios": 13,
       "scenarios_equal": 13,
-      "stale_inputs": [],
-      "status_at_build": "shown equal, unapproved",
+      "stale_inputs": [
+       "harness",
+       "generator"
+      ],
+      "status_at_build": "stale",
       "verdict": "all equal"
      },
      "role": "program"
@@ -24863,8 +25027,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
-   "python tests/tools/evidence_report.py cics-genapp --baseline --sha b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+   "python tests/tools/cics_census.py survey --baseline --sha 1a6d7264142605c55895d09316cea704b36e25bd",
+   "python tests/tools/evidence_report.py cics-genapp --baseline --sha 1a6d7264142605c55895d09316cea704b36e25bd",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases genapp-lgacdb01,genapp-lgacdb01-generated,genapp-lgacdb02,genapp-lgacdb02-generated,genapp-lgacus01,genapp-lgacus01-generated,genapp-lgacvs01,genapp-lgapdb01,genapp-lgapdb01-generated,genapp-lgapol01,genapp-lgapol01-generated,genapp-lgapvs01,genapp-lgastat1,genapp-lgdpdb01,genapp-lgdpdb01-generated,genapp-lgdpol01,genapp-lgdpol01-generated,genapp-lgdpvs01,genapp-lgicdb01,genapp-lgicdb01-generated,genapp-lgicus01,genapp-lgicus01-generated,genapp-lgicvs01,genapp-lgicvs01-linked,genapp-lgipdb01,genapp-lgipdb01-generated,genapp-lgipol01,genapp-lgipol01-generated,genapp-lgipvs01,genapp-lgipvs01-linked,genapp-lgsetup,genapp-lgstsq,genapp-lgtestc1,genapp-lgtestp1,genapp-lgtestp2,genapp-lgtestp3,genapp-lgtestp4,genapp-lgucdb01,genapp-lgucdb01-generated,genapp-lgucus01,genapp-lgucus01-generated,genapp-lgucvs01,genapp-lgupdb01,genapp-lgupdb01-generated,genapp-lgupol01,genapp-lgupol01-generated,genapp-lgupvs01,genapp-lgwebst5  # Db2 cases (35) need the Db2 container",
    "python tests/tools/evidence.py prove genapp-lgapdb01 genapp-lgapvs01 genapp-lgicdb01 genapp-lgstsq genapp-lgupdb01 genapp-lgupvs01",
@@ -24882,20 +25046,20 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:d9adace6418d34f318ebfaf7af7f77e17c094091844c31e666968d39b1c5a4eb"
+   "sha256:695eef8ce5300a6cc6d64374d9ae30d28cc465f335140ca8903ffbb7e15afdf4"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
   "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+   "sha": "1a6d7264142605c55895d09316cea704b36e25bd",
    "translator": {
     "files": 243,
-    "sha256": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
+    "sha256": "8042aeecc1130b6c41c5f9c1579b936259f481595729b7e31891094692e5e1ae"
    }
   },
-  "translator_commit": "b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa",
+  "translator_commit": "1a6d7264142605c55895d09316cea704b36e25bd",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -24929,7 +25093,7 @@
   "levels_stale": 0,
   "levels_stale_survey": 0,
   "programs": 31,
-  "records_current": 6,
+  "records_current": 3,
   "refused_whole": 0,
   "source_unread": 0,
   "translated_whole": 31,
@@ -24938,6 +25102,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "5b7668957242ce33bce257d8d451d575663ae98b4d1b109159134d0b54a1d928"
+  "fingerprint": "8042aeecc1130b6c41c5f9c1579b936259f481595729b7e31891094692e5e1ae"
  }
 }

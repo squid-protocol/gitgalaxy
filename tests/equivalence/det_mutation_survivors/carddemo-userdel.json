@@ -4698,6 +4698,18 @@
    ]
   },
   {
+   "id": "808769e8fc",
+   "op": "CON",
+   "line": 394,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 4, false), f12_CDEMO_FROM_TRANID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 5, false), f12_CDEMO_FROM_TRANID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 4-4 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "95d50d15c9",
    "op": "LIT",
    "line": 394,
@@ -4737,6 +4749,18 @@
    ]
   },
   {
+   "id": "5e9a9cb29d",
+   "op": "CON",
+   "line": 395,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 8, false), f13_CDEMO_FROM_PROGRAM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 4, 9, false), f13_CDEMO_FROM_PROGRAM, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 12-12 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "f99fc272a2",
    "op": "LIT",
    "line": 395,
@@ -4747,6 +4771,30 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "20356ed5f0",
+   "op": "CON",
+   "line": 396,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 4, false), f14_CDEMO_TO_TRANID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 5, false), f14_CDEMO_TO_TRANID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 16-16 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "2733e3d14c",
+   "op": "DEL",
+   "line": 396,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 4, false), f14_CDEMO_TO_TRANID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 4, false), f14_CDEMO_TO_TRANID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f14_CDEMO_TO_TRANID is set only from its own bytes (s_CARDDEMO_COMMAREA 12-15), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -4802,6 +4850,30 @@
    ]
   },
   {
+   "id": "4863807045",
+   "op": "CON",
+   "line": 397,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 8, false), f15_CDEMO_TO_PROGRAM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 9, false), f15_CDEMO_TO_PROGRAM, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 24-24 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0b16997f01",
+   "op": "CON",
+   "line": 398,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 8, false), f16_CDEMO_USER_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 9, false), f16_CDEMO_USER_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 32-32 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "2286c1f256",
    "op": "CON",
    "line": 398,
@@ -4812,6 +4884,18 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "b42a39d9be",
+   "op": "DEL",
+   "line": 398,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 8, false), f16_CDEMO_USER_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 8, false), f16_CDEMO_USER_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f16_CDEMO_USER_ID is set only from its own bytes (s_CARDDEMO_COMMAREA 24-31), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -4854,6 +4938,126 @@
    ]
   },
   {
+   "id": "a3bedd1103",
+   "op": "CON",
+   "line": 399,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 32, 1, false), f17_CDEMO_USER_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 32, 2, false), f17_CDEMO_USER_TYPE, CS);",
+   "verdict": "equivalent",
+   "reason": "f17_CDEMO_USER_TYPE always holds exactly 1 characters and putText pads nothing: the 2-byte write copies the same 1 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ad8dda2f68",
+   "op": "DEL",
+   "line": 399,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 32, 1, false), f17_CDEMO_USER_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 32, 1, false), f17_CDEMO_USER_TYPE, CS); */",
+   "verdict": "equivalent",
+   "reason": "f17_CDEMO_USER_TYPE is set only from its own bytes (s_CARDDEMO_COMMAREA 32-32), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "66503e71fc",
+   "op": "DEL",
+   "line": 400,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 25, false), f21_CDEMO_CUST_FNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 25, false), f21_CDEMO_CUST_FNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "f21_CDEMO_CUST_FNAME is set only from its own bytes (s_CARDDEMO_COMMAREA 43-67), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b6b724bf63",
+   "op": "CON",
+   "line": 400,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 25, false), f21_CDEMO_CUST_FNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 26, false), f21_CDEMO_CUST_FNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 68-68 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "03be2960ca",
+   "op": "CON",
+   "line": 401,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 25, false), f22_CDEMO_CUST_MNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 26, false), f22_CDEMO_CUST_MNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 93-93 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9c7fca05b0",
+   "op": "DEL",
+   "line": 401,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 25, false), f22_CDEMO_CUST_MNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 25, false), f22_CDEMO_CUST_MNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "f22_CDEMO_CUST_MNAME is set only from its own bytes (s_CARDDEMO_COMMAREA 68-92), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "1695ccc85a",
+   "op": "DEL",
+   "line": 402,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 25, false), f23_CDEMO_CUST_LNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 25, false), f23_CDEMO_CUST_LNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "f23_CDEMO_CUST_LNAME is set only from its own bytes (s_CARDDEMO_COMMAREA 93-117), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3af24e4fef",
+   "op": "CON",
+   "line": 402,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 25, false), f23_CDEMO_CUST_LNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 26, false), f23_CDEMO_CUST_LNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "f23_CDEMO_CUST_LNAME always holds exactly 25 characters and putText pads nothing: the 26-byte write copies the same 25 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "53a7da0f5f",
+   "op": "CON",
+   "line": 403,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 129, 1, false), f26_CDEMO_ACCT_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 129, 2, false), f26_CDEMO_ACCT_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "f26_CDEMO_ACCT_STATUS always holds exactly 1 characters and putText pads nothing: the 2-byte write copies the same 1 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "616a096b2c",
+   "op": "DEL",
+   "line": 403,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 129, 1, false), f26_CDEMO_ACCT_STATUS, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 129, 1, false), f26_CDEMO_ACCT_STATUS, CS); */",
+   "verdict": "equivalent",
+   "reason": "f26_CDEMO_ACCT_STATUS is set only from its own bytes (s_CARDDEMO_COMMAREA 129-129), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "6440555aa7",
    "op": "ROR",
    "line": 404,
@@ -4864,6 +5068,18 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "76b5f019ba",
+   "op": "CON",
+   "line": 404,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 7, false), f30_CDEMO_LAST_MAP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 8, false), f30_CDEMO_LAST_MAP, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 153-153 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -4880,6 +5096,18 @@
    ]
   },
   {
+   "id": "a3d3183acf",
+   "op": "DEL",
+   "line": 404,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 7, false), f30_CDEMO_LAST_MAP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 7, false), f30_CDEMO_LAST_MAP, CS); */",
+   "verdict": "equivalent",
+   "reason": "f30_CDEMO_LAST_MAP is set only from its own bytes (s_CARDDEMO_COMMAREA 146-152), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "067ddef824",
    "op": "LIT",
    "line": 405,
@@ -4890,6 +5118,282 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "d16fb2dc29",
+   "op": "DEL",
+   "line": 405,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 7, false), f31_CDEMO_LAST_MAPSET, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 7, false), f31_CDEMO_LAST_MAPSET, CS); */",
+   "verdict": "equivalent",
+   "reason": "f31_CDEMO_LAST_MAPSET is set only from its own bytes (s_CARDDEMO_COMMAREA 153-159), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ed4a670023",
+   "op": "CON",
+   "line": 405,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 7, false), f31_CDEMO_LAST_MAPSET, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 8, false), f31_CDEMO_LAST_MAPSET, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 160-160 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d230d9dac4",
+   "op": "CON",
+   "line": 406,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 8, false), f33_CDEMO_CU03_USRID_FIRST, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 9, false), f33_CDEMO_CU03_USRID_FIRST, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 168-168 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d79b6b8b41",
+   "op": "DEL",
+   "line": 406,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 8, false), f33_CDEMO_CU03_USRID_FIRST, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 8, false), f33_CDEMO_CU03_USRID_FIRST, CS); */",
+   "verdict": "equivalent",
+   "reason": "f33_CDEMO_CU03_USRID_FIRST is set only from its own bytes (s_CARDDEMO_COMMAREA 160-167), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "59b7369ff7",
+   "op": "DEL",
+   "line": 407,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 168, 8, false), f34_CDEMO_CU03_USRID_LAST, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 168, 8, false), f34_CDEMO_CU03_USRID_LAST, CS); */",
+   "verdict": "equivalent",
+   "reason": "f34_CDEMO_CU03_USRID_LAST is set only from its own bytes (s_CARDDEMO_COMMAREA 168-175), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e6a0521f59",
+   "op": "CON",
+   "line": 407,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 168, 8, false), f34_CDEMO_CU03_USRID_LAST, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 168, 9, false), f34_CDEMO_CU03_USRID_LAST, CS);",
+   "verdict": "equivalent",
+   "reason": "f34_CDEMO_CU03_USRID_LAST always holds exactly 8 characters and putText pads nothing: the 9-byte write copies the same 8 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "2f28c939a2",
+   "op": "CON",
+   "line": 408,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 184, 1, false), f36_CDEMO_CU03_NEXT_PAGE_FLG, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 184, 2, false), f36_CDEMO_CU03_NEXT_PAGE_FLG, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 185-185 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "aab08710ec",
+   "op": "DEL",
+   "line": 408,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 184, 1, false), f36_CDEMO_CU03_NEXT_PAGE_FLG, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 184, 1, false), f36_CDEMO_CU03_NEXT_PAGE_FLG, CS); */",
+   "verdict": "equivalent",
+   "reason": "f36_CDEMO_CU03_NEXT_PAGE_FLG is set only from its own bytes (s_CARDDEMO_COMMAREA 184-184), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "bec421ec5d",
+   "op": "CON",
+   "line": 408,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 184, 1, false), f36_CDEMO_CU03_NEXT_PAGE_FLG, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 185, 1, false), f36_CDEMO_CU03_NEXT_PAGE_FLG, CS);",
+   "verdict": "equivalent",
+   "reason": "NEXT-PAGE-FLG: no statement of COUSR03C sets it, so the shifted byte at 185 keeps the incoming value and the next pack overwrites 185",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "053db41ed3",
+   "op": "CON",
+   "line": 409,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 185, 1, false), f37_CDEMO_CU03_USR_SEL_FLG, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 186, 1, false), f37_CDEMO_CU03_USR_SEL_FLG, CS);",
+   "verdict": "equivalent",
+   "reason": "USR-SEL-FLG: COUSR03C never assigns it, so byte 185 keeps what the caller passed and the USR-SELECTED pack rewrites byte 186",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "23f9ca3de8",
+   "op": "CON",
+   "line": 409,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 185, 1, false), f37_CDEMO_CU03_USR_SEL_FLG, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 185, 2, false), f37_CDEMO_CU03_USR_SEL_FLG, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_CARDDEMO_COMMAREA: bytes 186-186 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "37da806b5f",
+   "op": "DEL",
+   "line": 409,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 185, 1, false), f37_CDEMO_CU03_USR_SEL_FLG, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 185, 1, false), f37_CDEMO_CU03_USR_SEL_FLG, CS); */",
+   "verdict": "equivalent",
+   "reason": "f37_CDEMO_CU03_USR_SEL_FLG is set only from its own bytes (s_CARDDEMO_COMMAREA 185-185), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "048e65470b",
+   "op": "DEL",
+   "line": 410,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 186, 8, false), f38_CDEMO_CU03_USR_SELECTED, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 186, 8, false), f38_CDEMO_CU03_USR_SELECTED, CS); */",
+   "verdict": "equivalent",
+   "reason": "f38_CDEMO_CU03_USR_SELECTED is set only from its own bytes (s_CARDDEMO_COMMAREA 186-193), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5090f2b702",
+   "op": "CON",
+   "line": 410,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 186, 8, false), f38_CDEMO_CU03_USR_SELECTED, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 186, 9, false), f38_CDEMO_CU03_USR_SELECTED, CS);",
+   "verdict": "equivalent",
+   "reason": "USR-SELECTED packed 9 wide: the extra byte is offset 194, beyond the 194-byte COMMAREA that is returned or passed",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "85be7924af",
+   "op": "CON",
+   "line": 416,
+   "before": "f12_CDEMO_FROM_TRANID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 4, false), CS);",
+   "after": "f12_CDEMO_FROM_TRANID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f12_CDEMO_FROM_TRANID is read only by putText into 4-byte items, which copy its first 4 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "b98014c4ef",
+   "op": "CON",
+   "line": 418,
+   "before": "f14_CDEMO_TO_TRANID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 4, false), CS);",
+   "after": "f14_CDEMO_TO_TRANID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f14_CDEMO_TO_TRANID is read only by putText into 4-byte items, which copy its first 4 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c8ac32c293",
+   "op": "CON",
+   "line": 419,
+   "before": "f15_CDEMO_TO_PROGRAM = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 8, false), CS);",
+   "after": "f15_CDEMO_TO_PROGRAM = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR03C reads TO-PROGRAM 9 wide from the COMMAREA, but the pack writes only 8 bytes back and every XCTL path assigns TO-PROGRAM before using it",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "a3b48102ee",
+   "op": "CON",
+   "line": 420,
+   "before": "f16_CDEMO_USER_ID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 8, false), CS);",
+   "after": "f16_CDEMO_USER_ID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f16_CDEMO_USER_ID is read only by putText into 8-byte items, which copy its first 8 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4720383a1b",
+   "op": "CON",
+   "line": 421,
+   "before": "f17_CDEMO_USER_TYPE = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 32, 1, false), CS);",
+   "after": "f17_CDEMO_USER_TYPE = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 32, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f17_CDEMO_USER_TYPE is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -4906,6 +5410,30 @@
    ]
   },
   {
+   "id": "828fc30e5a",
+   "op": "CON",
+   "line": 422,
+   "before": "f21_CDEMO_CUST_FNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 25, false), CS);",
+   "after": "f21_CDEMO_CUST_FNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f21_CDEMO_CUST_FNAME is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "66bbf8ae83",
+   "op": "CON",
+   "line": 423,
+   "before": "f22_CDEMO_CUST_MNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 25, false), CS);",
+   "after": "f22_CDEMO_CUST_MNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 68, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f22_CDEMO_CUST_MNAME is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "a7ab85c0be",
    "op": "LIT",
    "line": 423,
@@ -4919,6 +5447,282 @@
    ]
   },
   {
+   "id": "e68cb427f6",
+   "op": "CON",
+   "line": 424,
+   "before": "f23_CDEMO_CUST_LNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 25, false), CS);",
+   "after": "f23_CDEMO_CUST_LNAME = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 93, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f23_CDEMO_CUST_LNAME is read only by putText into 25-byte items, which copy its first 25 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "79146ef538",
+   "op": "CON",
+   "line": 425,
+   "before": "f26_CDEMO_ACCT_STATUS = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 129, 1, false), CS);",
+   "after": "f26_CDEMO_ACCT_STATUS = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 129, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f26_CDEMO_ACCT_STATUS is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "cbb2008977",
+   "op": "CON",
+   "line": 426,
+   "before": "f30_CDEMO_LAST_MAP = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 7, false), CS);",
+   "after": "f30_CDEMO_LAST_MAP = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f30_CDEMO_LAST_MAP is read only by putText into 7-byte items, which copy its first 7 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "588fb7baff",
+   "op": "CON",
+   "line": 427,
+   "before": "f31_CDEMO_LAST_MAPSET = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 7, false), CS);",
+   "after": "f31_CDEMO_LAST_MAPSET = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f31_CDEMO_LAST_MAPSET is read only by putText into 7-byte items, which copy its first 7 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "29de87ac8e",
+   "op": "CON",
+   "line": 428,
+   "before": "f33_CDEMO_CU03_USRID_FIRST = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 8, false), CS);",
+   "after": "f33_CDEMO_CU03_USRID_FIRST = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f33_CDEMO_CU03_USRID_FIRST is read only by putText into 8-byte items, which copy its first 8 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7ba82530ab",
+   "op": "CON",
+   "line": 429,
+   "before": "f34_CDEMO_CU03_USRID_LAST = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 168, 8, false), CS);",
+   "after": "f34_CDEMO_CU03_USRID_LAST = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 168, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f34_CDEMO_CU03_USRID_LAST is read only by putText into 8-byte items, which copy its first 8 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5c35002852",
+   "op": "CON",
+   "line": 430,
+   "before": "f36_CDEMO_CU03_NEXT_PAGE_FLG = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 184, 1, false), CS);",
+   "after": "f36_CDEMO_CU03_NEXT_PAGE_FLG = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 184, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f36_CDEMO_CU03_NEXT_PAGE_FLG is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7cb94157a7",
+   "op": "CON",
+   "line": 431,
+   "before": "f37_CDEMO_CU03_USR_SEL_FLG = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 185, 1, false), CS);",
+   "after": "f37_CDEMO_CU03_USR_SEL_FLG = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 185, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f37_CDEMO_CU03_USR_SEL_FLG is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "1ebd71c76f",
+   "op": "CON",
+   "line": 437,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f182_WS_CURDATE_YEAR, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 1, 4, 0, false, false, false), f182_WS_CURDATE_YEAR, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "285b655901",
+   "op": "DEL",
+   "line": 437,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f182_WS_CURDATE_YEAR, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f182_WS_CURDATE_YEAR, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3938460bc6",
+   "op": "CON",
+   "line": 437,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f182_WS_CURDATE_YEAR, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 1, false, false, false), f182_WS_CURDATE_YEAR, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5759363723",
+   "op": "CON",
+   "line": 437,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f182_WS_CURDATE_YEAR, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 5, 0, false, false, false), f182_WS_CURDATE_YEAR, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "234ba1c96d",
+   "op": "CON",
+   "line": 438,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 0, false, false, false), f183_WS_CURDATE_MONTH, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 3, 0, false, false, false), f183_WS_CURDATE_MONTH, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9aac34c5d1",
+   "op": "DEL",
+   "line": 438,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 0, false, false, false), f183_WS_CURDATE_MONTH, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 0, false, false, false), f183_WS_CURDATE_MONTH, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a9ae43ed2a",
+   "op": "CON",
+   "line": 438,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 0, false, false, false), f183_WS_CURDATE_MONTH, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 5, 2, 0, false, false, false), f183_WS_CURDATE_MONTH, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f757ed5bc4",
+   "op": "CON",
+   "line": 438,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 0, false, false, false), f183_WS_CURDATE_MONTH, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 1, false, false, false), f183_WS_CURDATE_MONTH, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3c45e0075f",
+   "op": "CON",
+   "line": 439,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 0, false, false, false), f184_WS_CURDATE_DAY, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 1, false, false, false), f184_WS_CURDATE_DAY, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8c298bdda3",
+   "op": "DEL",
+   "line": 439,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 0, false, false, false), f184_WS_CURDATE_DAY, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 0, false, false, false), f184_WS_CURDATE_DAY, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "aff21fa024",
+   "op": "CON",
+   "line": 439,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 0, false, false, false), f184_WS_CURDATE_DAY, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 3, 0, false, false, false), f184_WS_CURDATE_DAY, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c8c49c0564",
+   "op": "CON",
+   "line": 439,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 6, 2, 0, false, false, false), f184_WS_CURDATE_DAY, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 7, 2, 0, false, false, false), f184_WS_CURDATE_DAY, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "48fc0cfa89",
+   "op": "CON",
+   "line": 440,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f187_WS_CURTIME_HOURS, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 1, false, false, false), f187_WS_CURTIME_HOURS, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "854087c979",
+   "op": "DEL",
+   "line": 440,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f187_WS_CURTIME_HOURS, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f187_WS_CURTIME_HOURS, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d6f507c2cf",
+   "op": "CON",
+   "line": 440,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f187_WS_CURTIME_HOURS, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 3, 0, false, false, false), f187_WS_CURTIME_HOURS, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "e6f6e1e78d",
    "op": "DEL",
    "line": 440,
@@ -4929,6 +5733,114 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "ebf6303f9c",
+   "op": "CON",
+   "line": 440,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f187_WS_CURTIME_HOURS, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 9, 2, 0, false, false, false), f187_WS_CURTIME_HOURS, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "045e6717c2",
+   "op": "DEL",
+   "line": 441,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 10, 2, 0, false, false, false), f188_WS_CURTIME_MINUTE, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 10, 2, 0, false, false, false), f188_WS_CURTIME_MINUTE, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "28db33be44",
+   "op": "CON",
+   "line": 441,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 10, 2, 0, false, false, false), f188_WS_CURTIME_MINUTE, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 11, 2, 0, false, false, false), f188_WS_CURTIME_MINUTE, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a3276bc6a1",
+   "op": "CON",
+   "line": 441,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 10, 2, 0, false, false, false), f188_WS_CURTIME_MINUTE, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 10, 2, 1, false, false, false), f188_WS_CURTIME_MINUTE, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a3d8dd50c5",
+   "op": "CON",
+   "line": 441,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 10, 2, 0, false, false, false), f188_WS_CURTIME_MINUTE, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 10, 3, 0, false, false, false), f188_WS_CURTIME_MINUTE, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4036469139",
+   "op": "CON",
+   "line": 442,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 2, 0, false, false, false), f189_WS_CURTIME_SECOND, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 2, 1, false, false, false), f189_WS_CURTIME_SECOND, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7e418efc51",
+   "op": "DEL",
+   "line": 442,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 2, 0, false, false, false), f189_WS_CURTIME_SECOND, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 2, 0, false, false, false), f189_WS_CURTIME_SECOND, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "884e95b32a",
+   "op": "CON",
+   "line": 442,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 2, 0, false, false, false), f189_WS_CURTIME_SECOND, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 13, 2, 0, false, false, false), f189_WS_CURTIME_SECOND, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a21552495e",
+   "op": "CON",
+   "line": 442,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 2, 0, false, false, false), f189_WS_CURTIME_SECOND, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 12, 3, 0, false, false, false), f189_WS_CURTIME_SECOND, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -4958,6 +5870,54 @@
    ]
   },
   {
+   "id": "5b130b47ab",
+   "op": "CON",
+   "line": 443,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f190_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 3, 0, false, false, false), f190_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "pack width 3 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "5d1c0fa2ca",
+   "op": "CON",
+   "line": 443,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f190_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 15, 2, 0, false, false, false), f190_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "pack offset 15 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "6c9f74c112",
    "op": "CON",
    "line": 443,
@@ -4968,6 +5928,30 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "74e1ae8482",
+   "op": "DEL",
+   "line": 443,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f190_WS_CURTIME_MILSEC, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f190_WS_CURTIME_MILSEC, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f45e2a6e20",
+   "op": "CON",
+   "line": 443,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f190_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 1, false, false, false), f190_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -5075,6 +6059,102 @@
    ]
   },
   {
+   "id": "3f87628309",
+   "op": "CON",
+   "line": 455,
+   "before": "f190_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f190_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 1, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack scale 1 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "725e2cd178",
+   "op": "DEL",
+   "line": 455,
+   "before": "f190_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "/* f190_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "unpack removed on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "b818fd9e67",
+   "op": "CON",
+   "line": 455,
+   "before": "f190_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f190_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 15, 2, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack offset 15 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "e502d1cae7",
+   "op": "CON",
+   "line": 455,
+   "before": "f190_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), CS);",
+   "after": "f190_WS_CURTIME_MILSEC = Cobol.num(Field.zoned(s_WS_DATE_TIME, 14, 3, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack width 3 on CURTIME-MILSEC: MOVE FUNCTION CURRENT-DATE overwrites bytes 0-15 of WS-DATE-TIME after the pack and no map field shows hundredths",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "150a5f6eb9",
    "op": "CON",
    "line": 456,
@@ -5179,6 +6259,594 @@
    ]
   },
   {
+   "id": "453fe2a81e",
+   "op": "DEL",
+   "line": 476,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f222_SEC_USR_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f222_SEC_USR_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-ID pack removed before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "7abf31de96",
+   "op": "CON",
+   "line": 476,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f222_SEC_USR_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 9, false), f222_SEC_USR_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f221_SEC_USER_DATA: bytes 8-8 of s_SEC_USER_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7c3a803514",
+   "op": "CON",
+   "line": 476,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f222_SEC_USR_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 1, 8, false), f222_SEC_USR_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-ID pack shifted one byte before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "5594e4be04",
+   "op": "DEL",
+   "line": 477,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), f223_SEC_USR_FNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), f223_SEC_USR_FNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FNAME pack removed before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "68b2fc0ab3",
+   "op": "CON",
+   "line": 477,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), f223_SEC_USR_FNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 8, 21, false), f223_SEC_USR_FNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f221_SEC_USER_DATA: bytes 28-28 of s_SEC_USER_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c5480201b2",
+   "op": "CON",
+   "line": 477,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), f223_SEC_USR_FNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 9, 20, false), f223_SEC_USR_FNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FNAME pack shifted one byte before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "1373190f23",
+   "op": "DEL",
+   "line": 478,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), f224_SEC_USR_LNAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), f224_SEC_USR_LNAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-LNAME pack removed before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "1e6d88ea27",
+   "op": "CON",
+   "line": 478,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), f224_SEC_USR_LNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 29, 20, false), f224_SEC_USR_LNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-LNAME pack shifted one byte before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "c5a24f7c4b",
+   "op": "CON",
+   "line": 478,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), f224_SEC_USR_LNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 28, 21, false), f224_SEC_USR_LNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f221_SEC_USER_DATA: bytes 48-48 of s_SEC_USER_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9a1356fcb8",
+   "op": "DEL",
+   "line": 479,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), f225_SEC_USR_PWD, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), f225_SEC_USR_PWD, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-PWD pack removed before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "f05e5c30ee",
+   "op": "CON",
+   "line": 479,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), f225_SEC_USR_PWD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 49, 8, false), f225_SEC_USR_PWD, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-PWD pack shifted one byte before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "ff568673a4",
+   "op": "CON",
+   "line": 479,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), f225_SEC_USR_PWD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 48, 9, false), f225_SEC_USR_PWD, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f221_SEC_USER_DATA: bytes 56-56 of s_SEC_USER_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "35e7cd2b61",
+   "op": "CON",
+   "line": 480,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false), f226_SEC_USR_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 1, false), f226_SEC_USR_TYPE, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-TYPE pack shifted one byte before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "89c7ada5df",
+   "op": "CON",
+   "line": 480,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false), f226_SEC_USR_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 56, 2, false), f226_SEC_USR_TYPE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f221_SEC_USER_DATA: bytes 57-57 of s_SEC_USER_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ed4350360b",
+   "op": "DEL",
+   "line": 480,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false), f226_SEC_USR_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false), f226_SEC_USR_TYPE, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-TYPE pack removed before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "693f30c60c",
+   "op": "CON",
+   "line": 481,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), f227_SEC_USR_FILLER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 24, false), f227_SEC_USR_FILLER, CS);",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FILLER pack one byte longer before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "f9341b615f",
+   "op": "DEL",
+   "line": 481,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), f227_SEC_USR_FILLER, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), f227_SEC_USR_FILLER, CS); */",
+   "verdict": "equivalent",
+   "reason": "SEC-USR-FILLER pack removed before READ: a found record replaces all 80 bytes, the key is re-packed by the ID pack, and after NOTFND the delete program shows no record field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "d85281cd4b",
+   "op": "DEL",
+   "line": 487,
+   "before": "f222_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), CS);",
+   "after": "/* f222_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ID unpack removed: a found record carries the key already held in the ID field, and on NOTFND the buffer holds that same packed key",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "c2ab0243fc",
+   "op": "CON",
+   "line": 488,
+   "before": "f223_SEC_USR_FNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 8, 20, false), CS);",
+   "after": "f223_SEC_USR_FNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 8, 21, false), CS);",
+   "verdict": "equivalent",
+   "reason": "FNAME unpacked 21 wide is moved to the 20-wide map field, which truncates the extra byte",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "090a88473e",
+   "op": "CON",
+   "line": 489,
+   "before": "f224_SEC_USR_LNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 28, 20, false), CS);",
+   "after": "f224_SEC_USR_LNAME = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 28, 21, false), CS);",
+   "verdict": "equivalent",
+   "reason": "LNAME unpacked 21 wide is moved to the 20-wide LNAMEI, so the extra character is dropped",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "65313217dd",
+   "op": "CON",
+   "line": 490,
+   "before": "f225_SEC_USR_PWD = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), CS);",
+   "after": "f225_SEC_USR_PWD = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 49, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PWD unpacked from offset 49: COUSR03C never reads SEC-USR-PWD after the READ",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "80870a9253",
+   "op": "DEL",
+   "line": 490,
+   "before": "f225_SEC_USR_PWD = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), CS);",
+   "after": "/* f225_SEC_USR_PWD = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "PWD unpack removed: the delete screen has no password field and no statement of COUSR03C uses the item",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "d935e4bba1",
+   "op": "CON",
+   "line": 490,
+   "before": "f225_SEC_USR_PWD = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 48, 8, false), CS);",
+   "after": "f225_SEC_USR_PWD = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 48, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f225_SEC_USR_PWD is read only by putText into 8-byte items, which copy its first 8 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "55360d0314",
+   "op": "CON",
+   "line": 491,
+   "before": "f226_SEC_USR_TYPE = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 56, 1, false), CS);",
+   "after": "f226_SEC_USR_TYPE = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 56, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TYPE unpacked 2 wide is moved to the 1-wide USRTYPEI, keeping only the first character",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "e77b99a48d",
+   "op": "DEL",
+   "line": 492,
+   "before": "f227_SEC_USR_FILLER = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), CS);",
+   "after": "/* f227_SEC_USR_FILLER = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 57, 23, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "FILLER unpack removed: COUSR03C never refers to SEC-USR-FILLER and DELETE sends no record",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "0a11e2813f",
+   "op": "DEL",
+   "line": 497,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f222_SEC_USR_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f222_SEC_USR_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "second ID pack before the key is taken: the record pack just before it already put the same ID at offset 0",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "195ffeabeb",
+   "op": "CON",
+   "line": 497,
+   "before": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), f222_SEC_USR_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SEC_USER_DATA, 0, 9, false), f222_SEC_USR_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "f222_SEC_USR_ID always holds exactly 8 characters and putText pads nothing: the 9-byte write copies the same 8 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "2ed34f10d7",
+   "op": "CON",
+   "line": 498,
+   "before": "return Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false);",
+   "after": "return Field.alphanumeric(s_SEC_USER_DATA, 0, 9, false);",
+   "verdict": "equivalent",
+   "reason": "key area 9 wide: the USRSEC key length is 8, so the ninth byte is not part of the key",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "dfa0283938",
    "op": "NEG",
    "line": 499,
@@ -5254,6 +6922,42 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "9187a7e704",
+   "op": "DEL",
+   "line": 503,
+   "before": "f222_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), CS);",
+   "after": "/* f222_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f222_SEC_USR_ID() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "9e939776ea",
+   "op": "CON",
+   "line": 503,
+   "before": "f222_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), CS);",
+   "after": "f222_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f222_SEC_USR_ID() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "f7bd7cda06",
+   "op": "CON",
+   "line": 503,
+   "before": "f222_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 8, false), CS);",
+   "after": "f222_SEC_USR_ID = Cobol.text(Field.alphanumeric(s_SEC_USER_DATA, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f222_SEC_USR_ID() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -6336,6 +8040,54 @@
    ]
   },
   {
+   "id": "d1386b7504",
+   "op": "LIT",
+   "line": 661,
+   "before": "f12_CDEMO_FROM_TRANID = \"    \";",
+   "after": "f12_CDEMO_FROM_TRANID = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "COUSR03C FROM-TRANID initial value: with EIBCALEN 0 the program assigns the routing fields before use, otherwise the DFHCOMMAREA move space-pads the area and unpacks over it",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "55b12cc2e4",
+   "op": "LIT",
+   "line": 662,
+   "before": "f13_CDEMO_FROM_PROGRAM = \"        \";",
+   "after": "f13_CDEMO_FROM_PROGRAM = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "COUSR03C FROM-PROGRAM initial value: replaced by the COMMAREA unpack on a normal entry, and set before the XCTL on the cold-start path",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "79120880fd",
    "op": "LIT",
    "line": 662,
@@ -6362,6 +8114,30 @@
    ]
   },
   {
+   "id": "ad1c2fc695",
+   "op": "LIT",
+   "line": 664,
+   "before": "f15_CDEMO_TO_PROGRAM = \"        \";",
+   "after": "f15_CDEMO_TO_PROGRAM = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "COUSR03C TO-PROGRAM initial value: assigned COSGN00C on cold start and re-unpacked from the padded COMMAREA otherwise",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "b4dc4ba105",
    "op": "DEL",
    "line": 665,
@@ -6384,6 +8160,150 @@
    "reason": "`next == 11` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 10 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ead0b7bd30",
+   "op": "LIT",
+   "line": 703,
+   "before": "f222_SEC_USR_ID = \"        \";",
+   "after": "f222_SEC_USR_ID = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "COUSR03C initial SEC-USR-ID: the ID is moved from the map before the READ and the found record unpacks over the rest; none is shown after NOTFND",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "c05f34cd42",
+   "op": "LIT",
+   "line": 704,
+   "before": "f223_SEC_USR_FNAME = \"                    \";",
+   "after": "f223_SEC_USR_FNAME = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "COUSR03C initial SEC-USR-FNAME: the ID is moved from the map before the READ and the found record unpacks over the rest; none is shown after NOTFND",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "c08327ff1c",
+   "op": "LIT",
+   "line": 705,
+   "before": "f224_SEC_USR_LNAME = \"                    \";",
+   "after": "f224_SEC_USR_LNAME = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "COUSR03C initial SEC-USR-LNAME: the ID is moved from the map before the READ and the found record unpacks over the rest; none is shown after NOTFND",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "455a14a127",
+   "op": "LIT",
+   "line": 706,
+   "before": "f225_SEC_USR_PWD = \"        \";",
+   "after": "f225_SEC_USR_PWD = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "COUSR03C initial SEC-USR-PWD: the ID is moved from the map before the READ and the found record unpacks over the rest; none is shown after NOTFND",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "27ce24cb3f",
+   "op": "LIT",
+   "line": 707,
+   "before": "f226_SEC_USR_TYPE = \" \";",
+   "after": "f226_SEC_USR_TYPE = \"X\";",
+   "verdict": "equivalent",
+   "reason": "COUSR03C initial SEC-USR-TYPE: the ID is moved from the map before the READ and the found record unpacks over the rest; none is shown after NOTFND",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "60df8684de",
+   "op": "LIT",
+   "line": 708,
+   "before": "f227_SEC_USR_FILLER = \"                       \";",
+   "after": "f227_SEC_USR_FILLER = \"X                      \";",
+   "verdict": "equivalent",
+   "reason": "COUSR03C initial SEC-USR-FILLER: the ID is moved from the map before the READ and the found record unpacks over the rest; none is shown after NOTFND",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -6881,6 +8801,18 @@
    ]
   },
   {
+   "id": "8dc7b496ee",
+   "op": "DEL",
+   "line": 907,
+   "before": "pack_f10_CARDDEMO_COMMAREA();",
+   "after": "/* pack_f10_CARDDEMO_COMMAREA(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f10_CARDDEMO_COMMAREA() is followed at once by a MOVE that writes all 194 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "d7ff2de876",
    "op": "CON",
    "line": 908,
@@ -6920,6 +8852,30 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "beb2acbe75",
+   "op": "DEL",
+   "line": 967,
+   "before": "pack_f10_CARDDEMO_COMMAREA();",
+   "after": "/* pack_f10_CARDDEMO_COMMAREA(); */",
+   "verdict": "equivalent",
+   "reason": "COUSR03C pre-RETURN COMMAREA pack: the entry pack and the DFHCOMMAREA move already stored these bytes, and the only later change (PGM-CONTEXT) is a storage-backed field",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -7073,6 +9029,30 @@
    ]
   },
   {
+   "id": "bc51e47eda",
+   "op": "CON",
+   "line": 999,
+   "before": "f222_SEC_USR_ID = Cobol.moveText(f82_USRIDINI, 8, CS);",
+   "after": "f222_SEC_USR_ID = Cobol.moveText(f82_USRIDINI, 9, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR03C ENTER move of the typed ID one byte wider than the item: the record pack writes only the item width, and the appended pad is outside it",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "470545637e",
    "op": "CON",
    "line": 1000,
@@ -7182,6 +9162,30 @@
     "resp-code-receive-invreq-bad-key",
     "resp-code-receive-invreq-then-enter-ioerr",
     "resp-code-receive-invreq-then-pf4"
+   ]
+  },
+  {
+   "id": "70cfec930b",
+   "op": "CON",
+   "line": 1038,
+   "before": "f222_SEC_USR_ID = Cobol.moveText(f82_USRIDINI, 8, CS);",
+   "after": "f222_SEC_USR_ID = Cobol.moveText(f82_USRIDINI, 9, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR03C delete move of the typed ID one byte wider than the item: the record pack writes only the item width, and the appended pad is outside it",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -7354,6 +9358,54 @@
    ]
   },
   {
+   "id": "d3f18e9ccd",
+   "op": "COR",
+   "line": 1051,
+   "before": "if ((f15_CDEMO_TO_PROGRAM.equals(\"\\000\\000\\000\\000\\000\\000\\000\\000\") || f15_CDEMO_TO_PROGRAM.equals(\"        \"))) {",
+   "after": "if ((f15_CDEMO_TO_PROGRAM.equals(\"\\000\\000\\000\\000\\000\\000\\000\\000\") && f15_CDEMO_TO_PROGRAM.equals(\"        \"))) {",
+   "verdict": "equivalent",
+   "reason": "COUSR03C RETURN-TO-PREV-SCREEN guard (or turned into and): TO-PROGRAM is already a program name on every path that performs it, so the test stays false",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "e98d94f02e",
+   "op": "LIT",
+   "line": 1051,
+   "before": "if ((f15_CDEMO_TO_PROGRAM.equals(\"\\000\\000\\000\\000\\000\\000\\000\\000\") || f15_CDEMO_TO_PROGRAM.equals(\"        \"))) {",
+   "after": "if ((f15_CDEMO_TO_PROGRAM.equals(\"X00\\000\\000\\000\\000\\000\\000\\000\") || f15_CDEMO_TO_PROGRAM.equals(\"        \"))) {",
+   "verdict": "equivalent",
+   "reason": "COUSR03C RETURN-TO-PREV-SCREEN guard (changed low-values literal): TO-PROGRAM is already a program name on every path that performs it, so the test stays false",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "2d3d17add6",
    "op": "LIT",
    "line": 1053,
@@ -7377,6 +9429,30 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "cf5782c112",
+   "op": "LIT",
+   "line": 1053,
+   "before": "f15_CDEMO_TO_PROGRAM = \"COSGN00C\";",
+   "after": "f15_CDEMO_TO_PROGRAM = \"XOSGN00C\";",
+   "verdict": "unreachable",
+   "reason": "COUSR03C default COSGN00C inside the guard never runs: every PERFORM of RETURN-TO-PREV-SCREEN follows a MOVE of a non-blank program name to TO-PROGRAM",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -7792,6 +9868,18 @@
    ]
   },
   {
+   "id": "6ce89115d4",
+   "op": "DEL",
+   "line": 1174,
+   "before": "pack_f180_WS_CURDATE_DATA();",
+   "after": "/* pack_f180_WS_CURDATE_DATA(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f180_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "0d1ff60a06",
    "op": "DEL",
    "line": 1182,
@@ -7818,6 +9906,78 @@
    ]
   },
   {
+   "id": "db194e6f75",
+   "op": "CON",
+   "line": 1186,
+   "before": "f193_WS_CURDATE_MM = Cobol.zoned(f183_WS_CURDATE_MONTH, 2, 0, false, false, CS);",
+   "after": "f193_WS_CURDATE_MM = Cobol.zoned(f183_WS_CURDATE_MONTH, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR03C header month: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "80628c89d3",
+   "op": "CON",
+   "line": 1188,
+   "before": "f195_WS_CURDATE_DD = Cobol.zoned(f184_WS_CURDATE_DAY, 2, 0, false, false, CS);",
+   "after": "f195_WS_CURDATE_DD = Cobol.zoned(f184_WS_CURDATE_DAY, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR03C header day: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "33c5c6b13a",
+   "op": "CON",
+   "line": 1190,
+   "before": "f197_WS_CURDATE_YY = Cobol.zoned(new BigDecimal(Cobol.displayNumber(f182_WS_CURDATE_YEAR, 4, 0, false, CS).substring(2, 4)), 2, 0, false, false, CS);",
+   "after": "f197_WS_CURDATE_YY = Cobol.zoned(new BigDecimal(Cobol.displayNumber(f182_WS_CURDATE_YEAR, 4, 0, false, CS).substring(2, 4)), 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR03C header two-digit year: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "035e8a065a",
    "op": "DEL",
    "line": 1191,
@@ -7831,6 +9991,30 @@
    ]
   },
   {
+   "id": "1ddfbeac32",
+   "op": "CON",
+   "line": 1195,
+   "before": "f199_WS_CURTIME_HH = Cobol.zoned(f187_WS_CURTIME_HOURS, 2, 0, false, false, CS);",
+   "after": "f199_WS_CURTIME_HH = Cobol.zoned(f187_WS_CURTIME_HOURS, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR03C header hour: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
    "id": "e7c3da0d82",
    "op": "LIT",
    "line": 1195,
@@ -7841,6 +10025,54 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "f7a4996a84",
+   "op": "CON",
+   "line": 1197,
+   "before": "f201_WS_CURTIME_MM = Cobol.zoned(f188_WS_CURTIME_MINUTE, 2, 0, false, false, CS);",
+   "after": "f201_WS_CURTIME_MM = Cobol.zoned(f188_WS_CURTIME_MINUTE, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR03C header minute: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
+   ]
+  },
+  {
+   "id": "4fb048b86a",
+   "op": "CON",
+   "line": 1199,
+   "before": "f203_WS_CURTIME_SS = Cobol.zoned(f189_WS_CURTIME_SECOND, 2, 0, false, false, CS);",
+   "after": "f203_WS_CURTIME_SS = Cobol.zoned(f189_WS_CURTIME_SECOND, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COUSR03C header second: the value never has more than two integer digits and the receiving item is 2 bytes, so formatting it 3 wide stores the same characters",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {
@@ -7867,6 +10099,30 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "d94057a1e1",
+   "op": "DEL",
+   "line": 1210,
+   "before": "pack_f221_SEC_USER_DATA();",
+   "after": "/* pack_f221_SEC_USER_DATA(); */",
+   "verdict": "equivalent",
+   "reason": "COUSR03C record pack removed before READ: the ID pack on the next statement builds the key and a found record fills the buffer",
+   "tried": [
+    "action-blank-missed",
+    "action-read-ioerr",
+    "action-read-notfnd",
+    "first-selected-full",
+    "first-selected-low",
+    "first-selected-x-low",
+    "late-action-found",
+    "late-action-missed",
+    "late-enter-found",
+    "pf3-from-low",
+    "pf3-from-x-blank",
+    "pf3-from-x-low",
+    "pf3-wide-to"
    ]
   },
   {

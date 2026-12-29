@@ -1707,7 +1707,7 @@ def _expand_super_ctor(
     func["calls_out_to"] = calls
 
 
-_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala")
+_FIELD_CHAIN_LANGS = ("javascript", "typescript", "java", "csharp", "kotlin", "go", "scala", "dart")
 # `T`, `E2`: a type parameter by convention, whose bound the walk does not read
 _TYPE_PARAMETER = re.compile(r"[A-Z][0-9]?\Z")
 _ClassFields = dict[str, tuple[str, dict[str, str], tuple[str, ...]]]
@@ -4660,7 +4660,7 @@ def resolve_calls(
                     if isinstance(hit, str):
                         if lang in ("java", "csharp"):  # no repo method that shares the name answers it
                             receiver_types = {**receiver_types, dq: hit}
-                        elif lang in ("go", "kotlin", "scala"):
+                        elif lang in ("go", "kotlin", "scala", "dart"):
                             library_fields[dq] = hit
                     elif hit is not None:
                         # the caller sees the class through the fields, not through its own imports
@@ -5070,6 +5070,16 @@ def resolve_calls(
                             step, dst = "typed", _nearest_of(impls, caller.parts) or min(impls, key=lambda d: d.path)
                     elif lang in ("java", "scala"):
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
+                    elif lang == "dart":
+                        external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
+                        covering = (
+                            [x for x in bucket.all.defs if x.shape == EXTENSION_SHAPE]
+                            if (external_recv or used in library_fields) and bucket
+                            else []
+                        )
+                        if len(covering) == 1:  # #11127: the repo's one extension of that name answers it
+                            external_recv, step, dst = False, "typed", covering[0]
+                            library_fields.pop(used, None)
                     elif lang in ("python", "embedded_python"):
                         # #10711/#10712: `sys.exit()`, or `done = threading.Event(); done.set()`
                         own = func.get("calls_out_receiver_types") or {}

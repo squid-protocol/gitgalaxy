@@ -1536,12 +1536,12 @@ class BatchForge:
             if row.get("dd") != "SYSUT1" or self.step_programs.get(at) not in COPY:
                 continue
             step = [d for d in self.file_dds.get(at[0], []) if (d["ordinal"], d.get("proc_step")) == at[1:]]
-            by_dd = {name: [d for d in step if d.get("dd") == name] for name in ("SYSUT1", "SYSUT2", "SYSIN")}
-            if len(by_dd["SYSUT1"]) != 1 or len(by_dd["SYSUT2"]) != 1:
+            inputs, outputs, cards = ([d for d in step if d.get("dd") == n] for n in ("SYSUT1", "SYSUT2", "SYSIN"))
+            if len(inputs) != 1 or len(outputs) != 1:
                 continue
-            if any(d.get("kind") != "DUMMY" for d in by_dd["SYSIN"]) or self.sysin.get((*at, "SYSIN")):
+            if any(d.get("kind") != "DUMMY" for d in cards) or self.sysin.get((*at, "SYSIN")):
                 continue
-            out = by_dd["SYSUT2"][0]
+            out = outputs[0]
             if out.get("lrecl") and str(out.get("recfm") or "").upper().startswith("F"):
                 found.add(int(out["lrecl"]))
         if len(found) != 1:

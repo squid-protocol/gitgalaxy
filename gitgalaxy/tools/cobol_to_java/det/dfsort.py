@@ -636,17 +636,18 @@ def _parse_join(statements: list[tuple[str, str]]) -> Control:
             copy = copy or "COPY" in ops or ops.get("FIELDS", "").upper() == "COPY"
         elif name == "OUTFIL":
             kind = set(ops) - {"FNAMES"}
-            dd = ops.get("FNAMES", "").upper()
+            dd = next((v.upper() for k, v in ops.items() if k == "FNAMES"), "")
             if not re.fullmatch(r"[A-Z$#@][A-Z0-9$#@]{0,7}", dd) or kind not in ({"INCLUDE"}, {"SAVE"}):
                 raise Refused(f"OUTFIL {operands} (FNAMES= one DD with INCLUDE= or SAVE)")
-            outputs.append((dd, _cond(ops["INCLUDE"], "", {}) if kind == {"INCLUDE"} else None))
+            include = next((v for k, v in ops.items() if k == "INCLUDE"), None)
+            outputs.append((dd, None if include is None else _cond(include, "", {})))
         elif name == "END":
             break
         else:
             raise Refused(f"the {name} statement {operands}" if name in ("SORT", "OPTION") else f"the {name} statement")
     if set(keys) != {"F1", "F2"} or not fields or not outputs or not copy:
         raise Refused("JOINKEYS without its F1 and F2, a REFORMAT, SORT FIELDS=COPY and an OUTFIL")
-    one, two = keys["F1"], keys["F2"]
+    one, two = (keys[side] for side in ("F1", "F2"))
     if [k.length for k in one[1]] != [k.length for k in two[1]]:
         raise Refused("JOINKEYS keys of different lengths")
     if len({dd for dd, _ in outputs} | {one[0], two[0]}) != len(outputs) + 2:

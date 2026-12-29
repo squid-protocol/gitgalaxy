@@ -288,6 +288,23 @@
    ]
   },
   {
+   "id": "fd611c1a12",
+   "op": "CON",
+   "line": 93,
+   "before": "private final Field f26_FEEDBACK_CODE = Field.group(s_FEEDBACK_CODE, 0, 12);",
+   "after": "private final Field f26_FEEDBACK_CODE = Field.group(s_FEEDBACK_CODE, 0, 13);",
+   "verdict": "equivalent",
+   "reason": "The FEEDBACK-CODE group length is never read: CEEDAYS writes its 12 bytes at the group's offset and the port compares the separate 8-byte token.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
    "id": "9047fbcf83",
    "op": "CON",
    "line": 95,
@@ -416,6 +433,24 @@
    ]
   },
   {
+   "id": "72513ae30a",
+   "op": "CON",
+   "line": 113,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 20, 15, false), f17_WS_RESULT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_MESSAGE, 20, 16, false), f17_WS_RESULT, CS);",
+   "verdict": "equivalent",
+   "reason": "The one extra byte written after WS-RESULT is the FILLER VALUE SPACE, and the 15-character value pads to a space, so the byte is unchanged.",
+   "tried": [
+    "solver-unobservable",
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
    "id": "d4e4af86f6",
    "op": "DEL",
    "line": 120,
@@ -469,6 +504,23 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "e829e07e29",
+   "op": "DEL",
+   "line": 123,
+   "before": "f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), CS);",
+   "after": "/* f23_WS_DATE_FMT = Cobol.text(Field.alphanumeric(s_WS_MESSAGE, 66, 10, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-DATE-FMT is assigned again in A000-MAIN from LS-DATE-FORMAT before anything packs or reads it.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
    ]
   },
   {
@@ -584,6 +636,75 @@
    ]
   },
   {
+   "id": "ed9d596a00",
+   "op": "CON",
+   "line": 139,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 0, 4, 0, true, false), f29_SEVERITY);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 1, 4, 0, true, false), f29_SEVERITY);",
+   "verdict": "equivalent",
+   "reason": "This pack of FEEDBACK-CODE runs before CALL CEEDAYS, which clears and rewrites all 12 bytes, so what the pack wrote is never observed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "594a95f42f",
+   "op": "CON",
+   "line": 140,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+   "after": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 1, true, false), f30_MSG_NO);",
+   "verdict": "equivalent",
+   "reason": "This pack of FEEDBACK-CODE runs before CALL CEEDAYS, which clears and rewrites all 12 bytes, so what the pack wrote is never observed.",
+   "tried": [
+    "runtime-identical",
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "63a2868719",
+   "op": "CON",
+   "line": 141,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 5, 1, false), f34_CASE_SEV_CTL, CS);",
+   "verdict": "equivalent",
+   "reason": "This pack of FEEDBACK-CODE runs before CALL CEEDAYS, which clears and rewrites all 12 bytes, so what the pack wrote is never observed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "bf91405717",
+   "op": "DEL",
+   "line": 141,
+   "before": "Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), f34_CASE_SEV_CTL, CS); */",
+   "verdict": "equivalent",
+   "reason": "This pack of FEEDBACK-CODE runs before CALL CEEDAYS, which clears and rewrites all 12 bytes, so what the pack wrote is never observed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
    "id": "c2ca50f7df",
    "op": "DEL",
    "line": 150,
@@ -609,6 +730,57 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "35a3034d1c",
+   "op": "DEL",
+   "line": 153,
+   "before": "f36_I_S_INFO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 8, 9, 0, true, false), CS).longValue();",
+   "after": "/* f36_I_S_INFO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 8, 9, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "I-S-INFO is only used by the pack before CALL CEEDAYS, which clears and rewrites all 12 bytes of the feedback code.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "7f0d509606",
+   "op": "CON",
+   "line": 153,
+   "before": "f36_I_S_INFO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 8, 9, 0, true, false), CS).longValue();",
+   "after": "f36_I_S_INFO = Cobol.num(Field.binary(s_FEEDBACK_CODE, 8, 9, 1, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "I-S-INFO is only used by the pack before CALL CEEDAYS, which clears and rewrites all 12 bytes of the feedback code.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "bc8994ea58",
+   "op": "DEL",
+   "line": 159,
+   "before": "Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO);",
+   "after": "/* Cobol.putBinary(Field.binary(s_FEEDBACK_CODE, 2, 4, 0, true, false), f30_MSG_NO); */",
+   "verdict": "equivalent",
+   "reason": "MSG-NO was unpacked from these same bytes after CEEDAYS wrote them, so the pack of the token rewrites bytes it already holds.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
    ]
   },
   {
@@ -752,6 +924,24 @@
    ]
   },
   {
+   "id": "472783a87e",
+   "op": "DEL",
+   "line": 169,
+   "before": "f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS);",
+   "after": "/* f34_CASE_SEV_CTL = Cobol.text(Field.alphanumeric(s_FEEDBACK_CODE, 4, 1, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_FEEDBACK_TOKEN_VALUE has no caller, so this assignment is never executed.",
+   "tried": [
+    "no-entry-path",
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
    "id": "99375a2850",
    "op": "CON",
    "line": 175,
@@ -889,6 +1079,178 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "06062379f6",
+   "op": "DEL",
+   "line": 193,
+   "before": "System.arraycopy(IMAGE_s_LS_DATE, 0, s_LS_DATE.bytes, 0, IMAGE_s_LS_DATE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_LS_DATE, 0, s_LS_DATE.bytes, 0, IMAGE_s_LS_DATE.length); */",
+   "verdict": "equivalent",
+   "reason": "Every handleCall moves its argument over the whole 10-byte USING item, so the initial image of LS-DATE or LS-DATE-FORMAT is never read.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "c28f68f890",
+   "op": "DEL",
+   "line": 194,
+   "before": "System.arraycopy(IMAGE_s_LS_DATE_FORMAT, 0, s_LS_DATE_FORMAT.bytes, 0, IMAGE_s_LS_DATE_FORMAT.length);",
+   "after": "/* System.arraycopy(IMAGE_s_LS_DATE_FORMAT, 0, s_LS_DATE_FORMAT.bytes, 0, IMAGE_s_LS_DATE_FORMAT.length); */",
+   "verdict": "equivalent",
+   "reason": "Every handleCall moves its argument over the whole 10-byte USING item, so the initial image of LS-DATE or LS-DATE-FORMAT is never read.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "ecc2913ecf",
+   "op": "DEL",
+   "line": 197,
+   "before": "f9_OUTPUT_LILLIAN = 0L;",
+   "after": "/* f9_OUTPUT_LILLIAN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "OUTPUT-LILLIAN is assigned 0 again at line 343 before CALL CEEDAYS, with no read in between, so the initialState value is never observed.",
+   "tried": [
+    "solver-unobservable",
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "56de928de0",
+   "op": "LIT",
+   "line": 198,
+   "before": "f17_WS_RESULT = \"               \";",
+   "after": "f17_WS_RESULT = \"X              \";",
+   "verdict": "equivalent",
+   "reason": "WS-RESULT's initial field is written into WS-MESSAGE and then blanked by INITIALIZE, and the EVALUATE assigns it before any read.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "5353b1e2fe",
+   "op": "LIT",
+   "line": 199,
+   "before": "f20_WS_DATE = \"          \";",
+   "after": "f20_WS_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "WS-DATE is assigned again in A000-MAIN from LS-DATE before anything reads or packs this value.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "b98ebdaa58",
+   "op": "LIT",
+   "line": 200,
+   "before": "f23_WS_DATE_FMT = \"          \";",
+   "after": "f23_WS_DATE_FMT = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "WS-DATE-FMT is assigned again in A000-MAIN from LS-DATE-FORMAT before anything reads this initial value.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "e620327044",
+   "op": "DEL",
+   "line": 202,
+   "before": "f30_MSG_NO = 0L;",
+   "after": "/* f30_MSG_NO = 0L; */",
+   "verdict": "equivalent",
+   "reason": "This initial feedback-code field is only packed before CALL CEEDAYS, which clears and rewrites all 12 bytes (the long fields also default to 0 in Java).",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "c3a3e266a7",
+   "op": "LIT",
+   "line": 204,
+   "before": "f35_FACILITY_ID = \"   \";",
+   "after": "f35_FACILITY_ID = \"X  \";",
+   "verdict": "equivalent",
+   "reason": "This initial feedback-code field is only packed before CALL CEEDAYS, which clears and rewrites all 12 bytes (the long fields also default to 0 in Java).",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "ff76f0314e",
+   "op": "DEL",
+   "line": 205,
+   "before": "f36_I_S_INFO = 0L;",
+   "after": "/* f36_I_S_INFO = 0L; */",
+   "verdict": "equivalent",
+   "reason": "This initial feedback-code field is only packed before CALL CEEDAYS, which clears and rewrites all 12 bytes (the long fields also default to 0 in Java).",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "6f0f91109b",
+   "op": "DEL",
+   "line": 214,
+   "before": "perform(0, 2);",
+   "after": "/* perform(0, 2); */",
+   "verdict": "unreachable",
+   "reason": "CSUTLDTC has USING parameters and is only CALLed: its callers enter through handleCall, and nothing runs it as a main program through runProgram.",
+   "tried": [
+    "standalone-entry",
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
    ]
   },
   {
@@ -1156,6 +1518,23 @@
    ]
   },
   {
+   "id": "845eef6a5b",
+   "op": "DEL",
+   "line": 235,
+   "before": "callAreas = null;",
+   "after": "/* callAreas = null; */",
+   "verdict": "unreachable",
+   "reason": "CSUTLDTC's three USING items are elementary PIC X passed as strings through handleCall; no caller (COTRN02C, CORPT00C, CSUTLDPY) supplies call areas through withCallAreas, so `areas` is null and clearing it changes nothing.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
    "id": "44211f50f5",
    "op": "DEL",
    "line": 237,
@@ -1184,6 +1563,40 @@
    ]
   },
   {
+   "id": "a152be4c23",
+   "op": "CON",
+   "line": 238,
+   "before": "System.arraycopy(areas[1], 0, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
+   "after": "System.arraycopy(areas[2], 0, f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
+   "verdict": "unreachable",
+   "reason": "CSUTLDTC's three USING items are elementary PIC X passed as strings through handleCall; no caller (COTRN02C, CORPT00C, CSUTLDPY) supplies call areas through withCallAreas, so `areas` is null and this copy in is never executed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "ca00f9b65d",
+   "op": "CON",
+   "line": 239,
+   "before": "System.arraycopy(areas[2], 0, f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), Math.min(areas[2].length, f39_LS_RESULT.length()));",
+   "after": "System.arraycopy(areas[2], 0, f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), Math.min(areas[3].length, f39_LS_RESULT.length()));",
+   "verdict": "unreachable",
+   "reason": "CSUTLDTC's three USING items are elementary PIC X passed as strings through handleCall; no caller (COTRN02C, CORPT00C, CSUTLDPY) supplies call areas through withCallAreas, so `areas` is null and this copy in is never executed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
    "id": "1bf3764398",
    "op": "NEG",
    "line": 246,
@@ -1209,6 +1622,74 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "5c2e489fa2",
+   "op": "CON",
+   "line": 251,
+   "before": "System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[0], 0, Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "after": "System.arraycopy(f37_LS_DATE.storage().bytes, f37_LS_DATE.offset(), areas[1], 0, Math.min(areas[0].length, f37_LS_DATE.length()));",
+   "verdict": "unreachable",
+   "reason": "CSUTLDTC's three USING items are elementary PIC X passed as strings through handleCall; no caller (COTRN02C, CORPT00C, CSUTLDPY) supplies call areas through withCallAreas, so `areas` is null and this copy back is never executed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "cf7b2f650b",
+   "op": "DEL",
+   "line": 252,
+   "before": "System.arraycopy(f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), areas[1], 0, Math.min(areas[1].length, f38_LS_DATE_FORMAT.length()));",
+   "after": "/* System.arraycopy(f38_LS_DATE_FORMAT.storage().bytes, f38_LS_DATE_FORMAT.offset(), areas[1], 0, Math.min(areas[1].length, f38_LS_DATE_FORMAT.length())); */",
+   "verdict": "unreachable",
+   "reason": "CSUTLDTC's three USING items are elementary PIC X passed as strings through handleCall; no caller (COTRN02C, CORPT00C, CSUTLDPY) supplies call areas through withCallAreas, so `areas` is null and this copy back is never executed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "8946797e8b",
+   "op": "CON",
+   "line": 253,
+   "before": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 0, Math.min(areas[2].length, f39_LS_RESULT.length()));",
+   "after": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 0, Math.min(areas[3].length, f39_LS_RESULT.length()));",
+   "verdict": "unreachable",
+   "reason": "CSUTLDTC's three USING items are elementary PIC X passed as strings through handleCall; no caller (COTRN02C, CORPT00C, CSUTLDPY) supplies call areas through withCallAreas, so `areas` is null and this copy back is never executed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "bd60944015",
+   "op": "CON",
+   "line": 253,
+   "before": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 0, Math.min(areas[2].length, f39_LS_RESULT.length()));",
+   "after": "System.arraycopy(f39_LS_RESULT.storage().bytes, f39_LS_RESULT.offset(), areas[2], 1, Math.min(areas[2].length, f39_LS_RESULT.length()));",
+   "verdict": "unreachable",
+   "reason": "CSUTLDTC's three USING items are elementary PIC X passed as strings through handleCall; no caller (COTRN02C, CORPT00C, CSUTLDPY) supplies call areas through withCallAreas, so `areas` is null and this copy back is never executed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
    ]
   },
   {
@@ -1351,6 +1832,57 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "a09ad3b94f",
+   "op": "DEL",
+   "line": 313,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 10, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f10_WS_MESSAGE.storage(), f10_WS_MESSAGE.offset() + 66, 10, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE blanks WS-DATE-FMT here, and A000-MAIN assigns the field again from LS-DATE-FORMAT before it is packed or read.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "ebdc6e07e2",
+   "op": "DEL",
+   "line": 314,
+   "before": "unpack_f10_WS_MESSAGE();",
+   "after": "/* unpack_f10_WS_MESSAGE(); */",
+   "verdict": "equivalent",
+   "reason": "The unpack after INITIALIZE only refreshes WS-RESULT, WS-DATE and WS-DATE-FMT, and all three are assigned again before they are read.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
+   "id": "b968d4ac57",
+   "op": "LIT",
+   "line": 316,
+   "before": "f20_WS_DATE = \"          \";",
+   "after": "f20_WS_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "WS-DATE is assigned again in A000-MAIN from LS-DATE before anything reads or packs this value.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
    ]
   },
   {
@@ -1514,6 +2046,23 @@
    ]
   },
   {
+   "id": "484da80307",
+   "op": "CON",
+   "line": 336,
+   "before": "f20_WS_DATE = Cobol.moveText(f37_LS_DATE, 10, CS);",
+   "after": "f20_WS_DATE = Cobol.moveText(f37_LS_DATE, 11, CS);",
+   "verdict": "equivalent",
+   "reason": "This WS-DATE value is overwritten by MOVE WS-DATE-TO-TEST TO WS-DATE after CALL CEEDAYS before anything reads it.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
+   ]
+  },
+  {
    "id": "40551fbb99",
    "op": "LIT",
    "line": 338,
@@ -1579,6 +2128,23 @@
     "ten-after-eight",
     "two-character-picture",
     "valid-after-letters"
+   ]
+  },
+  {
+   "id": "42ecfb7cd3",
+   "op": "DEL",
+   "line": 345,
+   "before": "pack_f26_FEEDBACK_CODE();",
+   "after": "/* pack_f26_FEEDBACK_CODE(); */",
+   "verdict": "equivalent",
+   "reason": "This pack of FEEDBACK-CODE runs before CALL CEEDAYS, which clears and rewrites all 12 bytes, so what the pack wrote is never observed.",
+   "tried": [
+    "t-bad-month",
+    "t-lilian",
+    "t-nonnum",
+    "t-result-filled",
+    "t-result-filled-bad",
+    "t-valid"
    ]
   }
  ]

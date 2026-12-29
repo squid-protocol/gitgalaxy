@@ -2780,3 +2780,198 @@ def dart_receiver_types(text: str, receivers: set[str], index: DartIndex, start:
         elif around and r in around.fields:
             out[r] = around.fields[r]
     return out
+
+
+# #11127: PHP. A variable has no declared type, so a receiver is what its unit's parameters, `new` expressions and
+# `catch` clauses say; `$this->x` / `self::$x` is what the class around the unit declares, promotes or constructs.
+_PHP_USE = re.compile(r"^[ \t]{0,40}use[ \t]{1,8}(?!function\b|const\b)(?P<body>[^;(\s][^;(]{0,600});", re.M)
+_PHP_SIGNATURE = re.compile(r"\b(?:function\b[^(){};$]{0,200}|fn[ \t]{0,8}&?[ \t]{0,8})\(")
+_PHP_MODIFIERS = re.compile(r"\b(?:public|protected|private|readonly|static|final|var)\b(?:\(set\))?")
+_PHP_VARIABLE = re.compile(r"\$(?P<n>\w+)")
+_PHP_CATCH = re.compile(r"\bcatch[ \t]{0,8}\((?P<t>[^()$]{1,300})\$(?P<n>\w+)")
+_PHP_ASSIGNED = re.compile(r"(?<![\w>:$])\$(?P<n>\w+)\s{0,40}(?:\?\?|[-+*/.%|&^])?=(?![=>])")
+_PHP_FIELD_ASSIGNED = re.compile(r"\$this\s{0,8}->\s{0,8}(?P<n>\w+)\s{0,40}(?:\?\?|[-+*/.%|&^])?=(?![=>])")
+_PHP_CONSTRUCTED = re.compile(r"\s{0,40}new\s{1,8}(?P<t>\\?[A-Za-z_][\w\\]{0,200})\s{0,8}(?P<open>\()?")
+_PHP_NULL = re.compile(r"\s{0,40}null\s{0,8}[;,)]", re.I)
+_PHP_FORWARDED = re.compile(r"\s{0,40}\$(?P<n>\w+)\s{0,8};")
+# names bound with no readable type: `foreach (.. as $k => $v)`, `global $x`, `static $x`, `[$a, $b] = ..`
+_PHP_LOOPED = re.compile(
+    r"\bas\s{1,8}(?:&?\$\w+\s{0,8}=>\s{0,8})?&?\$(?P<n>\w+)|\b(?:global|static)\s{1,8}\$(?P<m>\w+)"
+)
+_PHP_DESTRUCTURED = re.compile(r"(?:\blist\s{0,8}\(|(?<![\w\])>])\[)(?P<in>[^\[\]();]{0,300})[\])]\s{0,8}=(?![=>])")
+_PHP_CLASS = re.compile(r"(?<![:>$\w])(?:class|trait|interface|enum)\b(?:\s{1,8}(?P<n>\w+))?[^{};]{0,500}\{")
+_PHP_PROPERTY = re.compile(
+    r"\b(?:public|protected|private|readonly|static|final|var)\b(?P<t>[^;=(){}$,]{0,200})\$(?P<n>\w+)"
+)
+_PHP_NO_CLASS = frozenset(
+    "array bool callable false float int iterable mixed never null object parent resource string true void".split()  # noqa: SIM905
+)
+
+
+class PhpClass(NamedTuple):
+    name: str
+    start: int
+    end: int
+    fields: dict[str, str]  # property -> `Class` / `Class|use\Path`, "" when the text does not say
+
+
+class PhpIndex(NamedTuple):
+    classes: list[PhpClass]
+    uses: dict[str, str]  # local class name -> the path its `use` line writes
+
+
+def _php_uses(text: str) -> dict[str, str]:
+    uses: dict[str, str] = {}
+    for m in _PHP_USE.finditer(text):
+        body = m.group("body")
+        prefix, brace, inside = body.partition("{")
+        if not brace:
+            prefix, inside = "", body
+        for item in inside.rstrip(" \t\r\n}").split(","):
+            words = item.split()
+            if not words or words[0] in ("function", "const"):
+                continue
+            path = (prefix.strip() + words[0]).lstrip("\\")
+            if "\\" in path:  # a one-part `use T;` in a class body is a trait, not an import
+                uses[words[-1] if len(words) == 3 else path.rsplit("\\", 1)[-1]] = path
+    return uses
+
+
+def _php_type(written: str, owner: str, uses: dict[str, str]) -> str:
+    """`Class` (or `Class|use\\Path`) a written type names, else "" (a union, a scalar, a qualified path)."""
+    parts = [p.strip() for p in written.strip().lstrip("?").split("|") if p.strip().lower() != "null"]
+    if len(parts) != 1 or not parts[0]:
+        return ""
+    name = parts[0]
+    if name.lower() in ("self", "static"):
+        return owner
+    if name.lower() in _PHP_NO_CLASS or "&" in name or "(" in name:
+        return ""
+    if "\\" in name:
+        # `\A\B` is written in full, `\DateTime` is the global class; a relative `Sub\Name` is not read
+        if not name.startswith("\\"):
+            return ""
+        path = name[1:]
+        return f"{path.rsplit(chr(92), 1)[-1]}|{path}" if "\\" in path else path
+    used = uses.get(name)
+    return f"{used.rsplit(chr(92), 1)[-1]}|{used}" if used else name
+
+
+def _php_params(text: str, opened: int, owner: str, uses: dict[str, str]) -> Iterator[tuple[str, str, bool]]:
+    """(name, class, promoted) for each parameter of the list opening at `opened`."""
+    end = _close(text, opened)
+    if end < 0:
+        return
+    depth, last = 0, opened + 1
+    for i in range(opened + 1, end):
+        ch = text[i]
+        depth += 1 if ch in "([{" else -1 if ch in ")]}" else 0
+        if (ch == "," and depth == 0) or i == end - 1:
+            part = text[last : i + 1].rstrip(",)")
+            last = i + 1
+            v = _PHP_VARIABLE.search(part)
+            if v:
+                head = part[: v.start()]
+                written = _PHP_MODIFIERS.sub(" ", head).strip()
+                variadic = written.endswith("...")
+                written = written.rstrip(".& \t\r\n")
+                yield (
+                    v.group("n"),
+                    "" if variadic else _php_type(written, owner, uses),
+                    bool(_PHP_MODIFIERS.search(head)),
+                )
+
+
+def _php_value(text: str, pos: int, owner: str, uses: dict[str, str]) -> str | None:
+    """The class of the value assigned at `pos`: `new T(..)` alone, else "". None for `null`, which names none."""
+    if _PHP_NULL.match(text, pos):
+        return None
+    m = _PHP_CONSTRUCTED.match(text, pos)
+    if not m:
+        return ""
+    end = _close(text, m.start("open")) if m.group("open") else m.end("t")
+    if end < 0 or not text[end : end + 40].lstrip().startswith((";", ")", ",")):
+        return ""  # `new Repo()->users`: the value is a member's
+    return _php_type(m.group("t"), owner, uses)
+
+
+def index_php_file(text: str) -> PhpIndex:
+    """Every class of one file with its properties, and the file's `use` names."""
+    uses = _php_uses(text)
+    closes = _brace_closes(text)
+    classes: list[PhpClass] = []
+    for m in _PHP_CLASS.finditer(text):
+        end = closes.get(m.end() - 1)
+        if end is None:
+            continue
+        name = m.group("n") or ""
+        body = text[m.end() : end - 1]
+        members = _dart_members(text, m.end(), end - 1)
+        declared = {
+            p.group("n"): _php_type(_PHP_MODIFIERS.sub(" ", p.group("t")), name, uses)
+            for p in _PHP_PROPERTY.finditer(members)
+        }
+        ctor, ctor_span = {}, range(0)
+        for s in _PHP_SIGNATURE.finditer(body):
+            if "__construct" in s.group(0):
+                for param, cls, promoted in _php_params(body, s.end() - 1, name, uses):
+                    ctor[param] = cls
+                    if promoted:
+                        declared[param] = cls
+                opened = body.find("{", s.end())
+                ctor_span = range(opened, closes.get(m.end() + opened, 0) - m.end())
+                break
+        assigned: _Found = {}
+        value: str | None
+        for a in _PHP_FIELD_ASSIGNED.finditer(body):
+            forwarded = _PHP_FORWARDED.match(body, a.end())
+            if forwarded and a.start() in ctor_span and forwarded.group("n") in ctor:
+                value = ctor[forwarded.group("n")]
+            else:
+                value = _php_value(body, a.end(), name, uses)
+            if value is not None:
+                _note(assigned, a.group("n"), value)
+        fields = {n: t or "" for n, t in assigned.items()}
+        fields.update({n: t for n, t in declared.items() if t or n not in fields})  # a declared type wins
+        classes.append(PhpClass(name, m.start(), end, fields))
+    return PhpIndex(classes, uses)
+
+
+def php_receiver_types(text: str, receivers: set[str], index: PhpIndex, start: int) -> dict[str, str]:
+    """#11127: receiver -> class for the unit `text` (shielded) beginning at `start` of the indexed file.
+
+    A name the unit binds with no single readable class maps to "". A class a `use` line names also gets
+    `@from:<receiver>` (the written path), so the resolver can tell an outside class from a repo namesake."""
+    around = next((c for c in reversed(index.classes) if c.start <= start < c.end), None)
+    owner = around.name if around else ""
+    local: _Found = {}
+    for s in _PHP_SIGNATURE.finditer(text):
+        for name, cls, _ in _php_params(text, s.end() - 1, owner, index.uses):
+            _note(local, name, cls)
+    for m in _PHP_CATCH.finditer(text):
+        _note(local, m.group("n"), _php_type(m.group("t"), owner, index.uses))
+    for m in _PHP_ASSIGNED.finditer(text):
+        value = _php_value(text, m.end(), owner, index.uses)
+        if value is not None:
+            _note(local, m.group("n"), value)
+    for m in _PHP_LOOPED.finditer(text):
+        _note(local, m.group("n") or m.group("m"), "")
+    for m in _PHP_DESTRUCTURED.finditer(text):
+        for v in _PHP_VARIABLE.finditer(m.group("in")):
+            _note(local, v.group("n"), "")
+    out: dict[str, str] = {}
+    for r in receivers:
+        head, _, prop = r.partition(".")
+        if prop and head in ("this", "self", "static"):
+            if not around or prop not in around.fields:
+                continue
+            value = around.fields[prop]
+        elif r in local:
+            value = local[r]
+        else:
+            continue
+        cls, _, path = (value or "").partition("|")
+        out[r] = cls
+        if path:
+            out[f"@from:{r}"] = path
+    return out

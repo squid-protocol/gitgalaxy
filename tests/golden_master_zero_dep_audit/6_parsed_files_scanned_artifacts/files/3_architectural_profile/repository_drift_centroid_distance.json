@@ -1217,14 +1217,14 @@
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": 8.614,
+      "cpp/godot/editor_node.cpp": 8.64,
       "cpp/godot/editor_node.h": 6.405,
       "cpp/godot/gdscript_vm.cpp": 9.653,
       "cpp/godot/main.cpp": 5.887,
       "cpp/godot/main.h": 3.87,
       "cpp/godot/node.cpp": 9.759,
       "cpp/godot/node.h": 7.536,
-      "cpp/godot/object.cpp": 8.09,
+      "cpp/godot/object.cpp": 8.047,
       "cpp/godot/object.h": 7.265,
       "cpp/godot/rendering_server_default.cpp": 8.408,
       "cpp/godot/rendering_server_default.h": 7.026,
@@ -2372,7 +2372,7 @@
       "java/springboot/JarLauncher.java": 5.04,
       "java/springboot/LICENSE.txt": 0.0,
       "java/springboot/OnClassCondition.java": 7.074,
-      "java/springboot/ServletWebServerApplicationContext.java": 7.058,
+      "java/springboot/ServletWebServerApplicationContext.java": 7.067,
       "java/springboot/SpringApplication.java": 6.643,
       "java/springboot/WebMvcAutoConfiguration.java": 7.122
     },
@@ -3276,21 +3276,21 @@
     "php/guzzle": {
       "php/guzzle/Client.php": 6.136,
       "php/guzzle/CurlFactory.php": 7.02,
-      "php/guzzle/CurlMultiHandler.php": 5.47,
+      "php/guzzle/CurlMultiHandler.php": 5.555,
       "php/guzzle/Middleware.php": 5.58,
       "php/guzzle/Pool.php": 5.486,
       "php/guzzle/RequestException.php": 4.961,
-      "php/guzzle/StreamHandler.php": 7.616
+      "php/guzzle/StreamHandler.php": 7.602
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 6.088,
+      "php/laravel_core/Application.php": 6.066,
       "php/laravel_core/BladeCompiler.php": 4.863,
       "php/laravel_core/Collection.php": 5.204,
       "php/laravel_core/Container.php": 5.12,
-      "php/laravel_core/Facade.php": 5.782,
+      "php/laravel_core/Facade.php": 5.77,
       "php/laravel_core/LICENSE.md": 0.0,
       "php/laravel_core/Model.php": 5.304,
-      "php/laravel_core/Router.php": 6.017
+      "php/laravel_core/Router.php": 6.003
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 4.027,
@@ -3307,10 +3307,10 @@
       "php/magento2/ObjectManager.php": 4.088
     },
     "php/symfony": {
-      "php/symfony/Application.php": 6.028,
+      "php/symfony/Application.php": 6.022,
       "php/symfony/ContainerBuilder.php": 6.184,
-      "php/symfony/EventDispatcher.php": 9.961,
-      "php/symfony/HttpKernel.php": 6.893,
+      "php/symfony/EventDispatcher.php": 9.877,
+      "php/symfony/HttpKernel.php": 6.871,
       "php/symfony/Parser.php": 5.163,
       "php/symfony/Request.php": 6.874,
       "php/symfony/Router.php": 5.02

@@ -52,6 +52,18 @@ _C_DEBUG_PRINTS = (
     + r"|(?<!\w::)(?<![.>\w])write"
     + _C_CONSOLE_FD
 )
+# #12170 ui_framework: the Win32 calls that build, find or change a window (cpp.py reads the same list).
+_WIN32_UI_CALLS = (
+    r"\b(?:CreateWindow(?:Ex)?[AW]?|MessageBox(?:Ex)?[AW]?|SetWindowText[AW]?|SetDlgItemText[AW]?|DialogBox(?:Param)?[AW]?"
+    r"|CreateDialog(?:Param)?[AW]?|InvalidateRect|RedrawWindow|ShowWindow|UpdateWindow|SetWindowPos|MoveWindow"
+    r"|DestroyWindow|GetDlgItem|BeginPaint|EndPaint|FindWindow(?:Ex)?[AW]?|TrackPopupMenu(?:Ex)?|AppendMenu[AW]?)"
+)
+# #12170 regex_execution: GNU regex, PCRE / PCRE2 and GLib, at the compile, match, substitute and split calls. Shared with cpp.
+_C_REGEX_CALLS = (
+    r"(?<![\w\n])(?:re_(?:compile_pattern|search(?:_2)?|match(?:_2)?)"
+    r"|pcre2?_(?:compile2?|exec|match|dfa_exec|dfa_match|jit_exec|jit_match|substitute)(?:_(?:8|16|32))?"
+    r"|g_regex_(?:new|match(?:_simple|_full|_all)?|replace(?:_literal|_eval)?|split(?:_simple|_full)?))[ \t]*\((?![ \t]*\))"
+)
 _C_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
 
 # #11125 state_mutation: the places a statement can start, `else x = 1`, `do x = 1`, `if (a) x = 1`,
@@ -612,6 +624,10 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(GtkWidget|CreateWindow|MessageBox|XOpenDisplay|gtk_window_new|Fl_Window|initscr|wprintw)\b"
+            # #12170: a call into GTK (a name at the start of a line is GTK's own definition; `gtk_x_get_type` is the
+            # type system's), the Win32 window calls in their A / W spellings, and the curses window calls.
+            r"|(?<![\w\n])gtk_(?!\w{0,60}_get_type\b)\w{1,80}[ \t]*\(|" + _WIN32_UI_CALLS + r"[ \t]*\("
+            r"|\b(?:mvw?printw|mvw?addstr|waddstr|wrefresh|newwin|subwin|wborder|wattron)[ \t]*\("
         ),
         # 17. closures
         "closures": None,  # Strict C23 lacks native closures (blocks are non-standard).
@@ -703,6 +719,9 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             # #10698: `select`/`poll` only as a call, never a struct field (`events.poll`) or a property name (`select-gpios`).
             r"\b(?:epoll_wait|epoll_ctl|kqueue|kevent|libev|libuv)\b|(?<![.>\w-])(?:select|poll|pselect|ppoll)\s*\("
+            # #12170: a signal emitted, and a broker client built or published to
+            r"|(?<![\w\n])(?:g_signal_emit(?:v|_by_name|_valist)?|rd_kafka_(?:new|producev?)|mosquitto_(?:new|publish(?:_v5)?)"
+            r"|amqp_(?:new_connection|basic_publish))[ \t]*\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -854,7 +873,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bPQexec(?:Params)?[ \t]*\([^,;\n]{1,60},[ \t]*\"[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_C_SERIALIZATION),
-        "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b"),
+        "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b|" + _C_REGEX_CALLS),
         "time_date_logic": re.compile(
             # #9334: call-anchored (contract: "at its invocation"). A bare `time_t` declaration or cast is a type, not
             # a clock computation (28 of redis's 30 over-counted functions); the call that fills it (`time(`) counts

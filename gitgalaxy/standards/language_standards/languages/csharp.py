@@ -22,6 +22,15 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #12170 ui_framework: the WinForms and WPF control and panel classes.
+_WIN_CONTROLS = (
+    r"(?:Form|Button|Label|TextBox|RichTextBox|CheckBox|RadioButton|ComboBox|ListBox|ListView|TreeView|DataGridView"
+    r"|DataGrid|PictureBox|ProgressBar|NumericUpDown|DateTimePicker|TabControl|TabPage|TabItem|GroupBox|FlowLayoutPanel"
+    r"|TableLayoutPanel|SplitContainer|MenuStrip|ToolStrip|StatusStrip|ContextMenuStrip|ToolStripMenuItem|MenuItem|ToolTip"
+    r"|OpenFileDialog|SaveFileDialog|FolderBrowserDialog|ColorDialog|FontDialog|StackPanel|WrapPanel|DockPanel|Grid"
+    r"|TextBlock|ScrollViewer|UserControl|Window)"
+)
+
 # #12194: a call's arguments, one level of nesting deep
 _CSHARP_LOG_ARGS = r"\((?:[^()]|\([^()]{0,60}\)){0,200}\)"
 
@@ -651,6 +660,18 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(ControllerBase|IActionResult|Binding|ObservableCollection|DependencyProperty|ComponentBase|RenderFragment|MonoBehaviour)\b"
+            # #12170: WinForms and WPF -- a control built, a window class, the control tree, layout and repaint calls.
+            r"|\bnew[ \t]+(?:System\.Windows\.(?:Forms|Controls)\.)?" + _WIN_CONTROLS + r"[ \t]*[({]"
+            r"|\bclass[ \t]+\w{1,80}[ \t]*:[ \t]*(?:System\.Windows\.(?:Forms\.)?)?(?:Form|Window|UserControl|ContentPage)\b"
+            r"|\.(?:Controls|Children)\.(?:Add|AddRange|Remove|Clear)[ \t]*\(|\bMessageBox\.Show(?:Async)?[ \t]*\("
+            r"|(?<!void )(?<![\w.])InitializeComponent[ \t]*\(|\.ShowDialog[ \t]*\(|\.FindName[ \t]*\("
+            r"|\b(?:Grid|Canvas|DockPanel|Panel)\.Set(?:Row|Column|RowSpan|ColumnSpan|Left|Top|Right|Bottom|Dock|ZIndex)[ \t]*\("
+            r"|(?:[lL]abel|[bB]utton|[bB]tn|[lL]bl|[tT]ext[bB]ox|[tT]xt\w{0,40}|[tT]ext[bB]lock)\.(?:Text|Content)[ \t]*\+?=(?![=>])"
+            r"|(?:[pP]anel|[cC]ontrol|[cC]anvas|[fF]orm|[cC]hart|[vV]iew|[gG]rid|[bB]ox|[wW]indow|\bthis)\.(?:Invalidate(?:Visual"
+            r"|Arrange|Measure)?|PerformLayout|SuspendLayout|ResumeLayout)[ \t]*\("
+            # #12170: Blazor's refresh call and render-tree builder.
+            r"|\bStateHasChanged\b|\.(?:Open|Close)(?:Element|Component)(?:<\w{1,60}>)?[ \t]*\("
+            r"|\.Add(?:MarkupContent|ComponentParameter)[ \t]*\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: an anonymous callable only -- a lambda `x =>` / `(a, b) =>` (optionally `async` / `static`) or an anonymous method
@@ -702,7 +723,10 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": re.compile(
             r"\.(?:Select|Where|OrderBy|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|(?:^|[=(,]|\breturn\b)[ \t]*from\s+["
             + ID_CONTINUE
-            + r"]+\s+in\s+",
+            + r"]+\s+in\s+"
+            # #12170: LINQ's aggregates (ruling 2026-12-28) and its other transforms, `List.ForEach` and `ConvertAll`
+            r"|\.(?:Sum|Average|ConvertAll|OrderByDescending|ThenBy|ToDictionary|ToHashSet|ToLookup|TakeWhile|SkipWhile)\("
+            r"|(?<!Parallel)\.ForEach\(",
             re.M,
         ),
         # 22. scientific (Numerical / Compute Libraries)
@@ -820,7 +844,8 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Native pointers and modern memory structures (Span/Memory).
         "pointers": re.compile(
-            r"(?<!@)\b(?:fixed|stackalloc)\b|\b(?:Unsafe\.AsPointer|IntPtr|UIntPtr|nint|nuint)\b|->"
+            # #12170: a function pointer type, `delegate*<int, void>`
+            r"\bdelegate[ \t]*\*|(?<!@)\b(?:fixed|stackalloc)\b|\b(?:Unsafe\.AsPointer|IntPtr|UIntPtr|nint|nuint)\b|->"
             # Pointer types, one hit per level (#11125): a cast `(byte*)`, or a declarator `int* p`.
             r"|(?<=[\w?*\]])\*(?=\*{0,8}(?:[)>\[]|[ \t]{1,8}@?[A-Za-z_]\w{0,128}[ \t]{0,8}[=;,)]))"
             r"|(?:(?<=\bint )|(?<=\bbyte )|(?<=\bchar )|(?<=\bvoid ))\*(?=\*{0,8}[ \t]{0,8}[\w)])"
@@ -862,7 +887,13 @@ DEFINITION: dict[str, Any] = {
             r"|\b\w{0,30}[Ee]ventSource\.Write\w{0,8}[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
-        "debug_prints": re.compile(r"\b(Console\.(?:Write|WriteLine|Error)|Debug\.(?:Write|WriteLine|Print))\b"),
+        "debug_prints": re.compile(
+            r"\b(Console\.(?:Write|WriteLine|Error)|Debug\.(?:Write|WriteLine|Print))\b"
+            # #12170: the console's writer by name, the conditional forms, and System.Diagnostics.Trace (the telemetry ruling
+            # of 2026-12-27 does not take it)
+            r"|\bConsole\.Out\.Write(?:Line)?(?:Async)?[ \t]*\(|\bDebug\.Write(?:Line)?If[ \t]*\("
+            r"|\bTrace\.(?:Write(?:Line)?(?:If)?|TraceInformation|TraceWarning|TraceError)[ \t]*\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # #11123: `as T`, or `(T)` with an operand after it. The operand is a lookahead, so `(A)(object)x` counts both casts.
         # A `(` glued to a name (`typeof(T)`, `M(A)(b)`) or after a control keyword is no cast. `-` follows a built-in type only:
@@ -1022,6 +1053,8 @@ DEFINITION: dict[str, Any] = {
         # #8863: the split / count / enumerate forms, and an instance `regex.IsMatch(` / `.EnumerateMatches(` call.
         "regex_execution": re.compile(
             r"\bRegex\.(?:Match(?:es)?|Replace|IsMatch|Split|Count|EnumerateMatches)\b|\bnew\s+Regex\b|\.(?:IsMatch|EnumerateMatches)\("
+            # #12170: the instance calls whose names other types share, on a receiver named like a regex
+            r"|\b\w{0,60}(?:(?<=\w)Regex|regex|REGEX|RegEx)\w{0,20}(?:\(\))?\??\.(?:Match(?:es)?|Replace|Split|Count)\("
         ),
         # #8863: any `DateTime.` / `Stopwatch.` / `TimeZoneInfo.` / `DateOnly.` / `TimeOnly.` static member (Today, Parse, MinValue,
         # GetTimestamp ...), `new DateTime(` / `new Stopwatch(`, and the tick counters -- not a bare type name in a signature.

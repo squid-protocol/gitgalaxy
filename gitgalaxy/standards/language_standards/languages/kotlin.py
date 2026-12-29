@@ -32,6 +32,7 @@ from .java import (
     _JVM_TELEMETRY,
     _JVM_TEST_SKIPS,
     _JVM_UNSAFE_CALLS,
+    _SWING_WIDGETS,
 )
 
 # An extension function's receiver type and its dot, shared by `args` and
@@ -410,6 +411,20 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"@Composable|\bModifier\b|\b(Column|Row|Box|Text|Image|Button|Scaffold|LazyColumn|LazyRow|Surface|remember|mutableStateOf|findViewById|View|Activity|Fragment)\b"
+            # #12170: Compose's effects and the rest of its common components, as calls.
+            r"|(?<!fun )(?<![\w.])(?:LaunchedEffect|DisposableEffect|SideEffect|rememberSaveable|rememberCoroutineScope"
+            r"|TextField|OutlinedTextField|BasicTextField|Card|Icon|IconButton|TextButton|OutlinedButton|FloatingActionButton"
+            r"|Spacer|HorizontalDivider|Divider|TopAppBar|AlertDialog|Checkbox|RadioButton|LinearProgressIndicator"
+            r"|CircularProgressIndicator|LazyVerticalGrid|NavHost)[ \t]*[({]"
+            # #12170: Android views.
+            r"|(?<!fun )(?<![\w.])setContent(?:View[ \t]*\(|[ \t]*\{)|\.inflate[ \t]*\([ \t]*(?:R\.layout\.|layoutInflater\b)"
+            r"|\bLayoutInflater\.from[ \t]*\(|\b(?:Toast\.makeText|Snackbar\.make)[ \t]*\("
+            r"|(?:\b[bB]inding\.\w{1,60}|[lL]abel|[bB]utton|[bB]tn|[tT]extView|[tT]itleView|[eE]ditText|\btv\w{0,40})"
+            r"\.(?:text|visibility|isVisible|isEnabled|hint)[ \t]*=(?!=)"
+            # #12170: Swing on the JVM (no `new` in Kotlin), and the DOM through kotlinx.browser.
+            r"|(?<![\w.])(?:JFrame|JPanel|JOptionPane\.show\w{1,40}|" + _SWING_WIDGETS + r")[ \t]*\("
+            r"|\bdocument\.(?:getElementById|getElementsBy\w{1,20}|querySelector(?:All)?|createElement)[ \t]*\("
+            r"|\.(?:appendChild|insertBefore|removeChild|querySelector(?:All)?)[ \t]*\(|\.(?:innerHTML|textContent)[ \t]*=(?!=)"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # OPTIMIZED: Removed overlapping whitespace quantifiers to fix ReDoS.
@@ -474,6 +489,12 @@ DEFINITION: dict[str, Any] = {
         # Functional collection transformations.
         "comprehensions": re.compile(
             r"\.(?:map|mapNotNull|filter|filterNot|reduce|fold|flatMap|zip|associate|groupBy|forEach|any|all|none|find)\b"
+            # #12170: their indexed, keyed and accumulating siblings and the aggregates (ruling 2026-12-28), as calls
+            r"|\.(?:mapIndexed|mapIndexedNotNull|mapValues|mapKeys|mapTo|mapNotNullTo|filterIndexed|filterNotNull|filterIsInstance"
+            r"|filterKeys|filterValues|filterTo|flatMapIndexed|flatMapTo|forEachIndexed|onEach|foldIndexed|foldRight"
+            r"|reduceOrNull|reduceIndexed|runningFold|runningReduce|scan|associateBy|associateWith|associateTo|groupingBy|partition"
+            r"|sumOf|maxOf|minOf|maxByOrNull|minByOrNull|firstNotNullOf|takeWhile|dropWhile)"
+            r"(?:<[^<>\n]{1,60}>)?[ \t]*[({]|\.(?:average|sum)\(\)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a `kotlin.math` / `Math` / `StrictMath` member but the utilities (abs, round,
@@ -589,6 +610,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bValueLayout\.(?:ADDRESS(?:_UNALIGNED)?|OfAddress)\b"
             r"|\b\w{0,30}(?:[Uu]nsafe|UNSAFE)(?:\(\))?\.(?:getAddress|putAddress)[ \t]*\("
             r"|\.(?:ptr|pointed)\b|\.addressOf[ \t]*\("
+            # #12170: an address lent or taken: `array.refTo(0)`, `ref.asCPointer()`
+            r"|\.(?:refTo|asCPointer|asStableRef|reinterpret<[^()\n]{1,60}>)[ \t]*[(<]"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170: the Java requests plus Kotlin's sized array constructors (`ByteArray(n)`, `Array(n) { }`, `arrayOfNulls`), sized
@@ -610,7 +633,12 @@ DEFINITION: dict[str, Any] = {
             + r"|\b(?:Timber|Log|Logger|LoggerFactory)\.(?:i|e|w|d|v|info|error|warn|warning|debug|trace|verbose)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(println|print)\b\s*\("),
+        "debug_prints": re.compile(
+            r"\b(?:System\.(?:out|err)\.)?(println|print)\b\s*\("
+            # #12170 (ruling 2026-12-27): the console streams' other writers, and the stack dumps, as java
+            r"|\bSystem\.(?:out|err)\.(?:printf|format|write|append)\s*\(|\.printStackTrace\((?=[ \t]*(?:\)|System\.))"
+            r"|\bThread\.dumpStack\s*\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             # #11123: the match starts at `as`, so a cast written inside a string is dropped by the literal filter (a line-start
@@ -745,6 +773,10 @@ DEFINITION: dict[str, Any] = {
         # #9330: `.matches(` / `.find(` are collection and string members, not regex sites.
         "regex_execution": re.compile(
             r"\bRegex[.(]|\.toRegex\(|\bPattern\.(?:compile|matches|quote)\(|\.(?:matcher|matchEntire|containsMatchIn)\("
+            # #12170: the members collections and strings share, on a receiver named like a regex, and the infix call
+            r"|(?:\b[rR]egex|\bregexp|\bpattern|\bREGEX|\bPATTERN|\w(?:Regex|Regexp|Pattern|_REGEX|_PATTERN|_RE))"
+            r"\??\.(?:find|findAll|matches|matchAt|matchesAt|split|splitToSequence|replace(?:First)?(?!\([\"']))\("
+            r"|[\w)\"][ \t]{1,4}matches[ \t]{1,4}(?:\w{0,60}[rR]egex\b|\w{0,60}REGEX\b)"
         ),
         "time_date_logic": re.compile(
             r"\b(?:System\.(?:currentTimeMillis|nanoTime)|measureTime(?:Millis|Nanos)?|measureNanoTime)\b"

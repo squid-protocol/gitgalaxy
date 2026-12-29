@@ -145,7 +145,11 @@ DEFINITION: dict[str, Any] = {
             # A lone `?` is a ternary. `?->`, `?Type $x`, `): ?Type` and `const ?Type X` choose no path (#12183).
             r"(?<!<)(?<!:)(?<!:\s)(?<!\bconst )\?(?!>|->|\\?[A-Za-z_][\w\\]{0,200}\s{0,20}(?:&\s{0,5}|\.\.\.\s{0,5})?\$)"
         ),
-        "short_circuit": re.compile(r"&&|\|\|"),
+        # #12170: the word forms, before a value, a call or an exit: `fopen(..) or die(..)`, `$a and $b`
+        "short_circuit": re.compile(
+            r"&&|\|\||(?<=[\w)\]'\"\s])(?<![$>:])\b(?i:and|or)\b(?=\s{1,40}(?:[$!(]|\\?[A-Za-z_]\w{0,60}(?:::\w{1,60})?\(|(?i:die|exit|throw|return"
+            r"|print|echo|continue|break)\b))"
+        ),
         # 2. args (Calls & Signatures With Arguments)
         # Signatures for functions and arrow functions. Bounded to prevent ReDoS.
         # #1209: parameter-list span wrapped in its own capture group (was
@@ -394,8 +398,18 @@ DEFINITION: dict[str, Any] = {
         # real call shape `view("index")`, where a quote follows.
         "ui_framework": re.compile(
             r"\b(?:renderView|extends\s+Controller|Blade::|Twig\\Environment)\b"
-            r"|\bview\s*\(|\brender\s*\("
-            r'|@(?:if|foreach|yield|section|extends)\b|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%\s*[^%]*\s*%\}'
+            # #12170: `$formatter->render($invoice)` fills in text: a `render` call counts bare or on `$this`, on a
+            # receiver named like a view, or with a template name; a method's definition still counts.
+            r"|\bview\s*\(|(?<!->)(?<!::)\brender\s*\("
+            r"|(?i:\$this->|parent::|getView\(\)->|(?:\$|->)\w{0,40}(?:twig|view|template|tpl|page|layout|widget|block|form|blade"
+            r"|component|controller|breadcrumbs|select|input|button|menu|modal)->)render\s*\(|(?:->|::)render\s*\(\s*['\"]"
+            # #12170: Livewire and Blade components by their full name (Yii's plain `extends Component` is any service),
+            # and the WordPress screens, boxes and widgets.
+            r"|\bextends\s+\\?(?:Livewire|Illuminate\\View)\\Component\b|\bextends\s+\\?WP_Widget\b"
+            r"|(?<![\w>:$])(?<!function )(?:wp_add_dashboard_widget|add_meta_box|add_menu_page|add_submenu_page|add_options_page"
+            r"|add_settings_field|add_settings_section|register_widget|register_sidebar|dynamic_sidebar|register_block_type"
+            r"|get_template_part)\s*\("
+            r'|@(?:if|foreach|yield|section|extends)\b|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%[^%]{0,2000}%\}'
         ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(r"\b(?:function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{|fn\s*\([^)]*\)[ \t]*=>)"),
@@ -429,6 +443,10 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\b(array_map|array_filter|array_reduce|array_walk|array_column|array_find|array_any|array_all)\b"
+            # #12170: the aggregates (ruling 2026-12-28), and a collection's method given a function (Laravel, Doctrine)
+            r"|(?<![\w>:$])(?<!function )(?:array_sum|array_product|array_walk_recursive|array_find_key)[ \t]*\("
+            r"|->(?:map|each|filter|reduce|flatMap|mapWithKeys|reject|transform|contains|every|some|first|partition|groupBy"
+            r"|sum|keyBy)\(\s*(?:static[ \t]+)?(?:fn|function)[ \t]*&?\("
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a math, random, BCMath or GMP function in its call form (not `$logger->log(`,
@@ -566,6 +584,8 @@ DEFINITION: dict[str, Any] = {
         # #11125: `FFI::new` is memory_alloc's and `FFI::scope` loads bindings: neither takes or follows an address.
         "pointers": re.compile(
             r"\bFFI::(?:cast|addr|string|memcpy|memset|memcmp)\b|\$(?:this->)?ffi->(?:cast|addr)[ \t]*\("
+            # #12170: a pointer type named, `$ffi->type('struct node *')`
+            r"|(?:\bFFI::|\$(?:this->)?ffi->)type[ \t]*\([ \t]*['\"][^'\"\n]{1,80}\*"
         ),
         # 36. memory_alloc
         # #12170 (ruling 2026-12-27): `new Foo` is an ordinary object, not a site. Sized requests: SplFixedArray, FFI native memory,
@@ -603,7 +623,12 @@ DEFINITION: dict[str, Any] = {
         # #8863: `echo` / `print` as statements and the dump functions as CALLS. `->dump()` (a dumper object's method), a bare `dd`
         # inside a regex alternation (`dl|dd|dt`) and a `$print` variable are not console output.
         "debug_prints": re.compile(
-            r"(?<![\w$>:'\"|])(?:echo|print)\b|(?<![\w$>:|])(?:var_dump|print_r|printf|vprintf|var_export|dd|dump)[ \t]*\("
+            r"(?<![\w$>:'\"|])(?:echo|print)\b|(?<![\w$>:|])(?:var_dump|printf|vprintf|dd|dump)[ \t]*\("
+            # #12170: `print_r($x, true)` / `var_export($x, true)` hand the text back and print nothing
+            r"|(?<![\w$>:|])(?:print_r|var_export)[ \t]*\((?!(?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)){1,200},[ \t]*(?i:true|1)[ \t]*,?[ \t]*\))"
+            # (ruling 2026-12-27) a write to PHP's console streams, and the backtrace dump; `error_log` is telemetry's
+            r"|(?<![\w$>:|])(?:(?:fwrite|fputs|fprintf|vfprintf)[ \t]*\([ \t]*\\?STD(?:OUT|ERR)\b|debug_print_backtrace[ \t]*\("
+            r"|debug_zval_refcount[ \t]*\(|file_put_contents[ \t]*\([ \t]*['\"]php://(?:stdout|stderr|output)['\"])"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
@@ -706,7 +731,11 @@ DEFINITION: dict[str, Any] = {
             r"|->[ \t]*(?:loadXML|loadHTML|loadHTMLFile|saveXML|asXML)[ \t]*\("
             r"|\bYaml::(?:parse|parseFile|dump)\b"
         ),
-        "regex_execution": re.compile(r"\b(preg_match(?:_all)?|preg_replace(?:_callback)?|preg_split|preg_filter)\b"),
+        "regex_execution": re.compile(
+            r"\b(preg_match(?:_all)?|preg_replace(?:_callback(?:_array)?)?|preg_split|preg_filter|preg_grep)\b"
+            # #12170: the multibyte regex functions
+            r"|(?<![\w>:$])(?<!function )mb_(?:eregi?(?:_match|_replace(?:_callback)?|_search(?:_pos|_regs|_init)?)?|split)[ \t]*\("
+        ),
         # BUG FIX: `time\s*\(`/`date\s*\(` both end on `(` (non-word),
         # so the shared trailing \b only fired when a word char
         # immediately followed the paren -- never true for the

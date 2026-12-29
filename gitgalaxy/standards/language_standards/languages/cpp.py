@@ -37,6 +37,7 @@ from .c import (
     _C_POINTER_CAST,
     _C_RAW_SUPPRESSIONS,
     _C_REFLECTION_CALLS,
+    _C_REGEX_CALLS,
     _C_RELEASE_CALLS,
     _C_RISK_CALLS,
     _C_SERIALIZATION,
@@ -44,6 +45,7 @@ from .c import (
     _C_SYNC_CALLS,
     _C_TELEMETRY,
     _C_TEST_SKIPS,
+    _WIN32_UI_CALLS,
 )
 
 # scientific (#12195): the `<cmath>` functions that are power, root, exponential, logarithm, trigonometric, hyperbolic or
@@ -112,6 +114,15 @@ _ANNOT_MACRO = (
 # (`std::map<int, int>`, `join_view<decltype(a), decltype(b)>`). Excludes `{};` to stay bounded.
 _RET_TPL = r"(?:<(?:[^<>{};]|<(?:[^<>{};]|<[^<>{};]*>)*>)*>)?"
 _RET_TOKEN = r"[a-zA-Z_:" + ID_CONTINUE + r"*]+" + _RET_TPL
+
+# #12170 ui_framework: the Qt widget and layout classes.
+_QT_WIDGETS = (
+    r"Q(?:Application|MainWindow|Dialog|DialogButtonBox|MessageBox|PushButton|ToolButton|RadioButton|CheckBox|ComboBox"
+    r"|Label|LineEdit|TextEdit|PlainTextEdit|SpinBox|DoubleSpinBox|Slider|ProgressBar|ProgressDialog|TabWidget"
+    r"|TableWidget|TableView|TreeWidget|TreeView|ListWidget|ListView|GroupBox|Frame|ScrollArea|Splitter|StackedWidget"
+    r"|StackedLayout|VBoxLayout|HBoxLayout|GridLayout|FormLayout|Menu|MenuBar|ToolBar|StatusBar|DockWidget"
+    r"|SystemTrayIcon|GraphicsView|GraphicsScene|SplashScreen)"
+)
 
 # #12193: C's console calls plus the stream objects, `std::print` / `fmt::print` (not addressed to another stream) and Qt.
 _CPP_DEBUG_PRINTS = (
@@ -254,7 +265,13 @@ DEFINITION: dict[str, Any] = {
         # Control flow jumps. Includes modern coroutine jumps (co_yield, co_await).
         # EXCLUDES exceptions (Error Exits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do|break|continue|co_yield|co_await)\b|\?"),
-        "short_circuit": re.compile(r"&&|\|\|"),
+        # #12170: `and` / `or` are the same operators spelled as words (the contract names them). An `&&` that ends a type
+        # (`auto&& x`, `T&& x,`, `(T&&)`, `vector<T> &&x`) declares a reference and joins no operands.
+        "short_circuit": re.compile(
+            r"(?<!\bauto)(?<!\bauto )(?<!>)&&(?!(?<=> &&)\w)(?![ \t]*(?:[),>;{=\]]|\.\.\.))"
+            r"(?!(?<=[\w:]&&)[ \t]{1,4}\w{1,60}[ \t]*(?:[,={:]|\)[ \t]*(?:[{:;]|const\b|noexcept\b|override\b|->)))"
+            r"|\|\||(?<=[\w)\]\"'][ \t])(?:and|or)(?=[ \t]*\n|[ \t]+[\w(!*&~\"'-])"
+        ),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of functions and lambdas. Bounded to prevent ReDoS on massive signatures.
         # OUT-OF-LINE OPERATOR + RULE 11 FIX (epic #813/#821): same gaps as func_start -- no
@@ -761,7 +778,22 @@ DEFINITION: dict[str, Any] = {
         # a word character). `ImGui::` also ends in non-word (`::`) but
         # verified self-healing: real usage is always immediately
         # followed by an identifier (`ImGui::Begin(...)`), so left as-is.
-        "ui_framework": re.compile(r"\b(?:Q_OBJECT|QWidget|wxFrame|ImGui::|Fl_Window)\b|\bslots:|\bsignals:"),
+        "ui_framework": re.compile(
+            r"\b(?:Q_OBJECT|QWidget|wxFrame|ImGui::|Fl_Window)\b|\bslots:|\bsignals:"
+            # #12170: Qt widgets and layouts -- built on the heap, in a smart pointer or as a value, or subclassed --
+            # their static dialogs, and the setters only a widget has.
+            r"|\bnew[ \t]+" + _QT_WIDGETS + r"\b|\bmake_(?:unique|shared)<[ \t]*" + _QT_WIDGETS + r"[ \t]*>"
+            r"|\b(?:public|protected|private)[ \t]+" + _QT_WIDGETS + r"\b"
+            r"|(?<!class )(?<!new )\b" + _QT_WIDGETS + r"[ \t]+\w{1,60}[ \t]*[({;]"
+            r"|\b(?:QMessageBox|QFileDialog|QInputDialog|QColorDialog|QFontDialog)::\w{1,40}[ \t]*\("
+            r"|(?<!uilder)(?:\.|->)(?:addWidget|addLayout|setLayout|setText|setStyleSheet|setWindowTitle|setCentralWidget|setPixmap"
+            r"|setPlaceholderText|setToolTip)[ \t]*\(|(?:\.|->)findChild(?:ren)?[ \t]*<"
+            # #12170: wxWidgets controls and sizers, and Win32.
+            r"|\b(?:new|public)[ \t]+wx(?:Panel|Dialog|Button|BitmapButton|StaticText|TextCtrl|CheckBox|RadioButton|Choice"
+            r"|ComboBox|ListBox|ListCtrl|TreeCtrl|Notebook|Slider|Gauge|SpinCtrl|Menu|MenuBar|ToolBar|StatusBar|App"
+            r"|BoxSizer|StaticBoxSizer|GridSizer|FlexGridSizer|GridBagSizer)\b|\bwxMessageBox[ \t]*\("
+            r"|" + _WIN32_UI_CALLS + r"[ \t]*\("
+        ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(
             # #9441: a lambda introducer `[` never directly follows an identifier character or `]`; an array
@@ -801,6 +833,9 @@ DEFINITION: dict[str, Any] = {
         # Range pipelines acting as functional mappers.
         "comprehensions": re.compile(
             r"\b(std::ranges::|std::views::|views::|std::transform|std::accumulate|std::reduce|std::for_each|std::filter)\b|\|\s*std::views::"
+            # #12170: the filtering, folding and testing algorithms beside them
+            r"|\bstd::(?:copy_if|remove_copy_if|remove_if|erase_if|partition_copy|transform_reduce|inner_product|for_each_n"
+            r"|any_of|all_of|none_of|count_if|find_if(?:_not)?)\b"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a `<cmath>` / special function in its call form, qualified (`std::sqrt(`) or
@@ -1174,7 +1209,15 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:pugi::xml_document|property_tree::(?:read|write)_(?:json|xml|ini|info))\b"
             r"|\bXMLDocument(?:::|[ \t]*\.)?(?:Parse|LoadFile|SaveFile)\b|\.[ \t]*(?:load_string|load_file)[ \t]*\("
         ),
-        "regex_execution": re.compile(r"\b(std::regex|std::regex_match|std::regex_search|std::regex_replace)\b"),
+        "regex_execution": re.compile(
+            r"\b(std::regex|std::regex_match|std::regex_search|std::regex_replace)\b"
+            # #12170: the wide regex and the iterators, where one is built (`std::sregex_iterator()` is only the end mark),
+            # RE2's and Boost's calls, and C's libraries.
+            r"|\bstd::(?:wregex|[csw]s?regex_(?:token_)?iterator)[ \t]*(?:\w{1,60}[ \t]*)?[({](?=[ \t\n]*[^\s)}])"
+            r"|(?<!bool )(?<!int )\bRE2::(?:FullMatch|PartialMatch|Consume|FindAndConsume|Replace|GlobalReplace|Extract)N?[ \t]*\("
+            r"|(?<!class )(?<!struct )\bRE2[ \t]+\w{1,60}[ \t]*[({]"
+            r"|\bboost::(?:u32)?regex_(?:match|search|replace|split)\b|\b(?:regcomp|regexec)[ \t]*\(|" + _C_REGEX_CALLS
+        ),
         "time_date_logic": re.compile(
             r"\b(std::chrono::(?:system_clock|steady_clock|duration)|std::time_t|std::localtime)\b"
         ),

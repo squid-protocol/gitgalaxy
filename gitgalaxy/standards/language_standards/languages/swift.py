@@ -383,7 +383,26 @@ DEFINITION: dict[str, Any] = {
         # same leading-\b bug as api above.
         "ui_framework": re.compile(
             r"\b(?:View|Body|ZStack|VStack|HStack|Text|Image|Button|SwiftUI|UIKit|AppKit|UIView|UIViewController|NSView|NSWindow)\b"
-            r"|@State|@Binding|@Environment"
+            r"|@State|@Binding|@Environment|@ObservedObject|@FocusState"
+            # #12170: UIKit and AppKit -- a view or control built or subclassed, the view tree, layout, and navigation.
+            r"|(?<![\w.])(?:UI|NS)(?:Label|Button|TextField|TextView|ImageView|ScrollView|StackView|TableView|TableViewCell"
+            r"|CollectionView|CollectionViewCell|Switch|Slider|Stepper|SegmentedControl|ProgressView|PickerView|DatePicker"
+            r"|SearchBar|NavigationController|TabBarController|TableViewController|CollectionViewController|AlertController"
+            r"|AlertAction|HostingController|Window|WindowController|Alert|Menu|MenuItem|Panel|OpenPanel|SavePanel)[ \t]*\("
+            r"|:[ \t]*(?:UI|NS)(?:TableView|CollectionView|TabBar|Navigation|Window)(?:Cell|Controller)\b(?=[^\n=]{0,120}\{)"
+            r"|\.(?:addSubview|insertSubview|addArrangedSubview|removeFromSuperview|setNeedsLayout|setNeedsDisplay"
+            r"|setNeedsUpdateConstraints|layoutIfNeeded|layoutSubviews|reloadData|reloadRows|dequeueReusableCell"
+            r"|pushViewController|popViewController|performSegue)[ \t]*\("
+            r"|(?<!func )\b(?:present|dismiss)\([^()\n]{0,120}\banimated:|\bNSLayoutConstraint\.activate[ \t]*\("
+            r"|(?:[lL]abel|[bB]utton|[tT]extField|[tT]extView|[tT]itleView)\??\.(?:text|attributedText|isHidden|stringValue)"
+            r"[ \t]*=(?!=)"
+            # #12170: the rest of SwiftUI's common views, and its modifiers.
+            r"|(?<![\w.])(?:List|Form|ScrollView|LazyVStack|LazyHStack|LazyVGrid|LazyHGrid|NavigationStack|NavigationView"
+            r"|NavigationSplitView|NavigationLink|TabView|TextField|SecureField|TextEditor|Toggle|Picker|Slider|Stepper|Spacer"
+            r"|Divider|ProgressView|GeometryReader|WindowGroup|ForEach)[ \t]*[({]"
+            r"|\.(?:padding(?!\(toLength)|frame|foregroundColor|foregroundStyle|cornerRadius|clipShape|navigationTitle"
+            r"|navigationBarTitle|toolbar|overlay|sheet|fullScreenCover|listStyle|buttonStyle|textFieldStyle|onAppear"
+            r"|onDisappear|fixedSize|lineLimit)[ \t]*[({]"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8863: also a capture list with no parameters (`{ [self] in`), a declared return type
@@ -435,6 +454,9 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:map|compactMap|flatMap|filter|reduce|forEach|allSatisfy|contains)\s*(?:\(|\{)"
+            # #12170: a dictionary's transforms, and the calls that take a predicate
+            r"|\.(?:mapValues|compactMapValues|mapKeys)\s*[({]"
+            r"|\.(?:first|last|firstIndex|lastIndex|removeAll|count|prefix|drop)\((?:where|while):"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): `Double` / `Float` / `Float16` / `CGFloat` are machine primitives, not sites.
@@ -517,6 +539,10 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             r"\b(?:NotificationCenter|Combine|Publisher|Subscriber|CurrentValueSubject|PassthroughSubject|AnyCancellable|ObservableObject|Observation)\b"
             r"|\.sink|\.assign|@Published"
+            # #12170: the other notification channels, a send into a Combine subject, a connected publisher, an MQTT client;
+            # waiting for a descriptor to be ready is events' (ruling 2026-12-26)
+            r"|\b(?:DistributedNotificationCenter|NotificationQueue)\b|[sS]ubject\??\.send\(|[pP]ublisher\??\.connect\(\)"
+            r"|\bDispatchSource\.make(?:Read|Write)Source\(|\bCocoaMQTT5?\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         # BUG FIX: `@Environment`/`@EnvironmentObject`/`@Inject`/
@@ -576,7 +602,14 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(print|debugPrint|dump)\b"),
+        "debug_prints": re.compile(
+            # #12170: `print(x, to: &text)` writes to that stream, not to the console (unless it is named for stderr)
+            r"\b(?:print|debugPrint|dump)\b(?!\([^\n]{1,300}?\bto:[ \t]*&(?![\w.]{0,40}(?:[eE]rr|[sS]td[oO]ut|[sS]tandardOut)))"
+            # the Foundation log and C's console calls (ruling 2026-12-27)
+            r"|\bNSLog\(|(?<![\w.])(?<!func )perror\(|(?<![\w.])(?:fputs|fputc|putc|fwrite)\([^\n]{1,200},[ \t]*(?:stderr|stdout)\)"
+            r"|(?<![\w.])v?fprintf\((?:stderr|stdout)\b|(?<![\w.])(?:puts|printf)\("
+            r"|\bFileHandle\.standard(?:Error|Output)\.write\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             r"\bas[!?]?\s+["
@@ -670,6 +703,12 @@ DEFINITION: dict[str, Any] = {
         "regex_execution": re.compile(
             r"\b(?:NSRegularExpression|Regex|try\s+Regex)\b"
             r"|\.(?:range|replacingOccurrences)\(of:.*\.regularExpression\b"
+            # #12170: NSRegularExpression's evaluating calls (`in:` is their first label), Swift Regex's `of:` / `in:` matches
+            r"|\.(?:firstMatch|matches|numberOfMatches|enumerateMatches|stringByReplacingMatches|replaceMatches"
+            r"|rangeOfFirstMatch|wholeMatch|prefixMatch)\(in:|\.(?:wholeMatch|prefixMatch|firstMatch|matches)\(of:"
+            # and a regex literal, bound to a name or handed to a string call
+            r"|\.(?:replacing|replace|split|trimmingPrefix|contains|starts|ranges|firstRange)\((?:\w{1,20}:[ \t]*)?#?/(?![/*])"
+            r"|=[ \t]{1,4}#?/(?![ \t/*=])(?:[^/\n\\]|\\.){1,300}/"
         ),
         # BUG FIX: `Date\(\)` ends on `)` (non-word), so the shared
         # trailing \b could never fire. Never matched.

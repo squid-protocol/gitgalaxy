@@ -454,6 +454,14 @@ DEFINITION: dict[str, Any] = {
         # Go is primarily backend; targets templates and web handlers.
         "ui_framework": re.compile(
             r"\b(html/template|text/template|http\.HandleFunc|ServeHTTP|gin\.|echo\.|fiber\.)\b"
+            # #12170: the document tree through syscall/js, and Fyne's widgets, containers and dialogs.
+            r"|\.Call\([ \t]*\"(?:getElementById|getElementsBy\w{1,20}|querySelector(?:All)?|createElement(?:NS)?|createTextNode"
+            r"|appendChild|removeChild|replaceChild(?:ren)?|insertBefore|insertAdjacentHTML|setAttribute|removeAttribute)\""
+            r"|\.Set\([ \t]*\"(?:innerHTML|outerHTML|innerText|textContent|className)\""
+            r"|\bwidget\.New[A-Z]\w{0,60}\(|\bcontainer\.New(?:VBox|HBox|Border|GridWith\w{1,20}|GridWrap|AdaptiveGrid|Stack|Max"
+            r"|Center|Padded|AppTabs|DocTabs|TabItem\w{0,20}|(?:[VH])?Scroll|[VH]Split|WithoutLayout)\("
+            r"|\bcanvas\.New(?:Text|Rectangle|Circle|Line|Image\w{1,30}|Raster\w{0,30})\("
+            r"|\bdialog\.(?:Show|New)(?:Information|Error|Confirm|Custom\w{0,20}|Form|File\w{1,20}|Folder\w{1,20})\("
         ),
         # 17. closures (Closures / Anonymous Functions)
         # BUG FIX (ReDoS): confirmed genuine O(n^2) scaling (0.32s/
@@ -587,7 +595,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Functional iteration helpers from the slices/maps packages.
-        "comprehensions": re.compile(r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"),
+        "comprehensions": re.compile(
+            r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"
+            # #12170: the calls that take the function to apply, `sync.Map`'s and `ring.Ring`'s for-each, and samber/lo
+            r"|\b(?:slices\.(?:DeleteFunc|CompactFunc|SortFunc|SortStableFunc|ContainsFunc|IndexFunc)|maps\.DeleteFunc"
+            r"|(?:strings|bytes)\.Map)\("
+            r"|\.Range\(func\(|\.Do\(func\(\w{0,30}[ \t]*(?:any|interface[ \t]*\{\})\)"
+            r"|\blo\.(?:Map|Filter|FilterMap|FlatMap|Reduce|ForEach|GroupBy|KeyBy|Uniq|UniqBy|Reject|Times|MapValues|MapKeys"
+            r"|MapToSlice|Associate|PartitionBy|SumBy)(?:\[[^\[\]\n]{1,60}\])?\("
+        ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a `math` member but the utilities (Abs, Floor, Ceil, Round, RoundToEven, Trunc,
         # Max, Min: sites in no language; `math.MaxInt64` stays), `cmplx`, `rand`, the `math/big` types and gonum (mat,
@@ -786,7 +802,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9811: `func println(...)` declares a function named like the builtin; it prints nothing
-        "debug_prints": re.compile(r"(?<!func )\b(fmt\.Print|fmt\.Println|fmt\.Printf|println|print)\b"),
+        "debug_prints": re.compile(
+            r"(?<!func )\b(fmt\.Print|fmt\.Println|fmt\.Printf|println|print)\b"
+            # #12170 (ruling 2026-12-27): a writer that names the console, a stack dump, and go-spew
+            r"|\bfmt\.Fprint(?:ln|f)?\([ \t]*os\.Std(?:out|err)\b|\bio\.WriteString\([ \t]*os\.Std(?:out|err)\b"
+            r"|\bos\.Std(?:out|err)\.Write(?:String)?\(|\bdebug\.PrintStack\(|\bspew\.(?:Dump|Print(?:ln|f)?)\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # Type assertions and conversions.
         "explicit_casts": re.compile(

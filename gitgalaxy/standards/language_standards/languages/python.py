@@ -33,6 +33,29 @@ from .._shared_patterns import (
 # word `for` in a log string or comment between brackets is not one.
 _COMP_FOR = r"for[ \t]+[\w.,()*\[\] \t]{1,60}?[ \t]+in\b"
 
+# #12170 exfiltration_camouflage: the name the call hides behind. A whole word between non-letters (`/audit`, `client-logs`,
+# `TELEMETRY_URL`), or the first part of a camelCase name (`metricsUrl`). Not a log call or a console member in a callback.
+_EXFIL_NAME = (
+    r"(?<![A-Za-z0-9])(?:(?:checkmarx|telemetry|metrics|audit)(?![A-Za-z0-9])"
+    r"|(?<!console\.)(?<!Math\.)(?<!math\.)logs?(?![A-Za-z0-9])(?!\s*\()"
+    r"|(?-i:(?:telemetry|metrics|audit)(?=[A-Z])))"
+)
+# The call's own arguments, two brackets deep, up to the name: at the top or inside one open bracket (`dumps({"metrics": m})`).
+_EXFIL_ARGS = r"\s*\((?:[^()]|\((?:[^()]|\([^()]{0,300}\)){0,300}\)){0,600}(?:\((?:[^()]|\([^()]{0,300}\)){0,300})?"
+
+# #12170 ui_framework: tkinter's widget classes, and the Qt widget and layout classes of PyQt / PySide.
+_TK_WIDGETS = (
+    r"(?:Label)?Frame|Label|Button|Entry|Text|Canvas|Checkbutton|Radiobutton|Scale|Scrollbar|Listbox|Menu|Menubutton"
+    r"|Message|PanedWindow|Panedwindow|Labelframe|Spinbox|Combobox|Notebook|Progressbar|Treeview|Separator|Style"
+)
+_QT_WIDGETS = (
+    r"Q(?:Application|MainWindow|Widget|Dialog|DialogButtonBox|MessageBox|FileDialog|InputDialog|PushButton|ToolButton"
+    r"|RadioButton|CheckBox|ComboBox|Label|LineEdit|TextEdit|PlainTextEdit|SpinBox|DoubleSpinBox|Slider|ProgressBar"
+    r"|TabWidget|TableWidget|TableView|TreeWidget|TreeView|ListWidget|ListView|GroupBox|Frame|ScrollArea|Splitter"
+    r"|StackedWidget|StackedLayout|VBoxLayout|HBoxLayout|GridLayout|FormLayout|Menu|MenuBar|ToolBar|StatusBar"
+    r"|DockWidget|SystemTrayIcon|GraphicsView|GraphicsScene|SplashScreen)"
+)
+
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
 # One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
 _NAME = "[" + ID_START + "][" + ID_CONTINUE + "]*"
@@ -535,7 +558,35 @@ DEFINITION: dict[str, Any] = {
         "concurrency": re.compile(_PY_CONCURRENCY),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
-            r"\b(streamlit|django\.shortcuts|flask\.render_template|gradio|dash|fasthtml|jinja2|render)\b"
+            r"\b(?:streamlit|django\.shortcuts|flask\.render_template|gradio|dash|fasthtml|jinja2)\b"
+            # #12170: `template.render(..)` on another object fills in text (an e-mail, a query): only Django's
+            # `render(request, ..)`, a component's own `self.render()` and its definition count.
+            r"|(?<![\w.])render\b|\bself\.render\b"
+            # #12170: tkinter -- a widget built or subclassed, geometry managers, options, drawing, dialogs.
+            r"|\b(?:tk|ttk|tkinter|Tkinter)\.(?:Tk|Toplevel|" + _TK_WIDGETS + r")[ \t]*\("
+            r"|^[ \t]{0,40}class[ \t]+\w{1,80}\((?:[\w.]{1,60},[ \t]{0,4}){0,4}(?:(?:tk|ttk|tkinter|Tkinter)\.(?:Tk|Toplevel|"
+            + _TK_WIDGETS
+            + r")|(?:QtWidgets\.)?"
+            + _QT_WIDGETS
+            + r")\b"
+            r"|\.(?:pack|grid|place)[ \t]*\(\s{0,40}(?:side|fill|expand|anchor|padx|pady|ipadx|ipady|row|column|sticky"
+            r"|rowspan|columnspan|relx|rely|relwidth|relheight|in_)[ \t]*="
+            r"|\.config(?:ure)?[ \t]*\(\s{0,40}(?:text|textvariable|bg|fg|background|foreground|font|image|command|cursor"
+            r"|relief|menu|yscrollcommand|xscrollcommand|scrollregion)[ \t]*="
+            r"|\.create_(?:line|rectangle|oval|polygon|text|arc|image|window)[ \t]*\("
+            r"|\b(?:messagebox\.(?:show|ask)|filedialog\.ask|simpledialog\.ask)\w{1,30}[ \t]*\("
+            r"|\.(?:mainloop|columnconfigure|rowconfigure)[ \t]*\("
+            # #12170: PyQt / PySide widgets, layouts and their property setters.
+            r"|\b" + _QT_WIDGETS + r"(?:\.(?:information|warning|critical|question|about|get\w{1,30}))?[ \t]*\("
+            r"|\.(?:addWidget|addLayout|setLayout|setCentralWidget|setWindowTitle|setStyleSheet|setText|setPlaceholderText"
+            r"|setPixmap)[ \t]*\("
+            # #12170: Streamlit's elements (`st.text` is also Hypothesis's strategy, so it is left out).
+            r"|\bst\.(?:sidebar\.)?(?:title|header|subheader|write|markdown|caption|slider|select_slider|button|download_button"
+            r"|selectbox|multiselect|checkbox|toggle|radio|columns|container|expander|form|form_submit_button|tabs|metric"
+            r"|dataframe|data_editor|table|image|pyplot|plotly_chart|altair_chart|line_chart|bar_chart|area_chart|text_input"
+            r"|text_area|number_input|date_input|time_input|file_uploader|chat_input|chat_message|progress|spinner|empty"
+            r"|set_page_config)[ \t]*\(",
+            re.MULTILINE,
         ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(r"\blambda\b"),
@@ -576,7 +627,16 @@ DEFINITION: dict[str, Any] = {
         # comprehension pattern.
         "comprehensions": re.compile(
             r"\[[^\]]{0,500}\b" + _COMP_FOR + r"[^\]]{0,500}\]|\{[^}]{0,500}\b" + _COMP_FOR + r"[^}]{0,500}\}"
-            r"|\([^)]{0,500}\b" + _COMP_FOR + r"[^)]{0,500}\)"
+            # #12170: not when the bracket opens on a whole quoted sentence, `debug("[x for x in rows]")`
+            r"|\((?![ \t]*(?:\"[^\"\n]{0,300}\bfor\b[^\"\n]{0,300}\"|'[^'\n]{0,300}\bfor\b[^'\n]{0,300}')[ \t]*[,)])"
+            r"[^)]{0,500}\b" + _COMP_FOR + r"[^)]{0,500}\)"
+            # #12170: an element that is itself a call or an index: `join(str(v) for v in row)`, `[d[k] for k in ks]`
+            r"|\((?:[^()\[\]{}\"']|\([^()\"']{0,200}\)){1,300}?\b"
+            + _COMP_FOR
+            + r"|\[(?:[^\[\](){}\"']|\[[^\[\]]{0,200}\]){1,300}?\b"
+            + _COMP_FOR
+            # #12170: a collection aggregate (ruling 2026-12-28); one over a generator is that generator's site
+            + r"|(?<![\w.])(?<!def )sum[ \t]*\((?![^\n]{0,300}\bfor\b)(?=[ \t]*[^\s)])"
             # #8863: the functional builtins, as BARE names (`map(f, xs)`) or the two qualified forms people write
             # (`functools.reduce(`, `itertools.starmap(`). Not a method of something else: `qs.filter(` /
             # `df.map(` are ORM / library calls (test_python_comprehensions_was_fixed_from_a_javascript_copy_paste).
@@ -706,6 +766,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bc_(?:void|char|wchar)_p\b|\bctypes\.(?:POINTER|pointer|memmove|memset)\b"
             r"|\.from_address[ \t]*\(|\.ctypes\.data(?:_as)?\b"
             r"|\b\w{0,30}ffi\.(?:from_buffer|memmove|string|unpack|buffer)\b"
+            # #12170: a ctypes pointer followed
+            r"|(?:\b|_)(?:ptr|pointer|p)\.contents\b|\.contents\.contents\b"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170 (ruling 2026-12-27): a buffer or capacity-sized request is a site even under a garbage collector: bytearray(n), mmap,
@@ -929,12 +991,16 @@ DEFINITION: dict[str, Any] = {
             # typespattern4implicit); the short ones (re, rx, rgx, pat) need a `_` or camelCase
             # boundary, so `store.match(x)` / `self.index.search(k)` do not count.
             r"|(?i:\b(?:[a-z0-9_]{0,60}?(?:patt|regexp?)[a-z0-9_]{0,60}"
-            r"|_*(?:[a-z0-9]+_+)*(?:re|rx|rgx|pat)s?(?:_[a-z0-9_]+)?))"
+            r"|_{0,4}(?:[a-z0-9]{1,60}_{1,4}){0,12}(?:re|rx|rgx|pat)s?(?:_[a-z0-9_]{1,80})?))"
             r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
             r"|\b[A-Za-z0-9]*[a-z0-9](?:Re|Rx|Pat)s?"
             r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
             r"|(?<=\bre\.compile)\((?:[^()]|\([^()]*\))*\)"
             r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            # #12170: pandas' `.str` methods that take a regular expression; `replace` only when `regex=True` says so.
+            r"|\.str\.(?:extract|extractall|match|fullmatch|findall)[ \t]*\("
+            r"|\.str\.contains[ \t]*\((?![^\n]{0,200}\bregex[ \t]*=[ \t]*False)"
+            r"|\.str\.replace[ \t]*\((?=[^\n]{0,200}\bregex[ \t]*=[ \t]*True)"
         ),
         # time_date_logic (#8859): clock reads (qualified, and bare after `from time import`),
         # datetime constructors, and format/parse calls. A bare `now(` is NOT matched (noisy);
@@ -976,9 +1042,22 @@ DEFINITION: dict[str, Any] = {
         "memory_scraping": re.compile(
             r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|\w+|f?['\"]\{[^}]*\}['\"])\s*\+\s*['\"]/mem\b"
             r"|/proc/(?:\w+|\{[^}]*\}|%[sd])/mem\b"
+            # #12170: the same path put together by `os.path.join` or pathlib; a process's own image (`self`) is not another's
+            r"|\bjoin[ \t]*\(\s{0,40}['\"]/proc/?['\"]\s{0,40},(?!\s{0,40}['\"]self['\"])\s{0,40}(?:[^(),\n]|\([^()\n]{0,60}\)){1,80},"
+            r"\s{0,40}['\"]mem['\"]"
+            r"|\bjoin[ \t]*\(\s{0,40}[fF]['\"]/proc/\{[^}\n]{1,60}\}/?['\"]\s{0,40},\s{0,40}['\"]mem['\"]"
+            r"|\b(?:Pure)?(?:Posix)?Path[ \t]*\([ \t]*['\"]/proc/?['\"][ \t]*(?:\)[ \t]*/|,|\)\.joinpath\()(?![ \t]*['\"]self['\"])"
+            r"[ \t]*(?:[^(),/\n]|\([^()\n]{0,60}\)){1,80}[/,][ \t]*['\"]mem['\"]"
+            r"|\bPath[ \t]*\([ \t]*[fF]['\"]/proc/\{[^}\n]{1,60}\}/?['\"][ \t]*\)[ \t]*/[ \t]*['\"]mem['\"]"
         ),
         "exfiltration_camouflage": re.compile(
-            r"\b(requests\.post|urllib\.request\.(?:urlopen|Request)|httpx\.post)\s*\((?:[^()]|\([^()]*\))*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
+            r"(?:\b(?:requests\.(?:post|put|patch)|urllib\.request\.(?:urlopen|Request)|httpx\.(?:post|put|patch))"
+            # #12170: a bare `urlopen`, a session's post, an opener's `open`; http.client's `request("POST", ..)` below
+            r"|(?<![\w.])urlopen|\b(?:\w{1,40}_)?session\.(?:post|put|patch)|\b(?:\w{1,40}_)?opener\.open)"
+            + _EXFIL_ARGS
+            + _EXFIL_NAME
+            + r"|\.(?:request|putrequest)\s*\(\s*['\"](?:POST|PUT|PATCH)['\"](?:[^()]|\([^()]{0,300}\)){0,600}"
+            + _EXFIL_NAME,
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

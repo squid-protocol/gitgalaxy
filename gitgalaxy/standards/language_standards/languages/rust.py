@@ -590,7 +590,26 @@ DEFINITION: dict[str, Any] = {
         # invocations are always followed by `{`/`(`, never a word char,
         # so none of them -- Yew's/Dioxus's/Leptos's canonical templating
         # macros -- ever matched.
-        "ui_framework": re.compile(r"\b(?:yew::|dioxus::|iced::|slint|leptos::|tauri::)\b|html!|rsx!|view!"),
+        "ui_framework": re.compile(
+            r"\b(?:yew::|dioxus::|iced::|slint|leptos::|tauri::)\b|html!|rsx!|view!"
+            # #12170: egui's containers and its `ui.` widget and layout calls, and the hooks yew, dioxus and leptos share.
+            r"|\begui::(?:Window|CentralPanel|SidePanel|TopBottomPanel|Area|Grid|ScrollArea|ComboBox|CollapsingHeader|Button"
+            r"|Label|TextEdit|Slider|Checkbox|DragValue|Image|ProgressBar)::\w{1,30}[ \t]*\("
+            r"|\bui\.(?:button|small_button|label|heading|monospace|strong|checkbox|radio|radio_value|selectable_label"
+            r"|selectable_value|text_edit_singleline|text_edit_multiline|hyperlink|hyperlink_to|image|separator|spinner|add"
+            r"|add_enabled|add_sized|add_space|horizontal|horizontal_wrapped|vertical|vertical_centered|columns|group|indent"
+            r"|menu_button|collapsing|scope)[ \t]*\("
+            r"|(?<!fn )\buse_(?:state|state_eq|effect|effect_with|effect_with_deps|reducer|context|ref|mut_ref|node_ref|memo"
+            r"|callback|signal|future|resource)[ \t]*(?:::<[^()\n]{1,60}>)?\("
+            # #12170: the document tree through web-sys. Its node calls borrow a node (`append_child(&item)`,
+            # `insert_before(&item, None)`); other trees and ratatui's `insert_before(height, |buf| ..)` do not.
+            r"|\.(?:get_element_by_id|get_elements_by_\w{1,20}|query_selector(?:_all)?|create_element(?:_ns)?|create_text_node"
+            r"|insert_adjacent_html|set_inner_html|set_outer_html|set_inner_text|set_text_content)[ \t]*\("
+            r"|\.(?:append_child|remove_child|replace_child|insert_before)[ \t]*\(\s{0,40}&"
+            # #12170: gtk-rs widgets, and iced's named widget functions.
+            r"|\b(?:gtk4?|adw)::[A-Z]\w{1,40}::(?:new|builder|with_\w{1,30}|from_\w{1,30})[ \t]*\("
+            r"|\.set_child\([ \t]*(?:Some\(|None\b|&)|(?<![\w.:])(?<!fn )(?:text_input|pick_list)[ \t]*\("
+        ),
         # 17. closures (Closures / Anonymous Functions)
         # #8868: also `|x| x + 1` and `move |x| ..`. A closure opens where an expression starts (after `(`, `,`, `=`, `:`, `{`, `;`,
         # `=>`, `move`, `return`), so a bit-or between operands (`a | b | c`) is not one.
@@ -630,7 +649,13 @@ DEFINITION: dict[str, Any] = {
             r"|(?<=[\w:])<(?=\[[^<>\[\]\n]{1,60};[^<>\[\]\n]{1,40}\])|(?<=::)<(?=\d+[ \t]*[,>])"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
-        "comprehensions": re.compile(r"\.(?:map|filter|fold|collect|flat_map|any|all|reduce|for_each|find|zip)\s*\("),
+        "comprehensions": re.compile(
+            r"\.(?:map|filter|fold|collect|flat_map|any|all|reduce|for_each|find|zip)\s*\("
+            # #12170: a type argument on the call (`collect::<Vec<_>>()`), the aggregates (ruling 2026-12-28) and the
+            # fallible and combined forms
+            r"|\.collect::<|\.(?:sum|product)(?:::<[^()\n]{1,60}>)?\(\)"
+            r"|\.(?:filter_map|try_for_each|try_fold|find_map|map_while|take_while|skip_while|partition(?=\s*\(\s*(?:move[ \t]+)?\|))\s*\("
+        ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): the primitive type names `f32` / `f64` are not sites; the float methods are
         # (power, root, exponential, logarithm, trigonometric, hyperbolic: `x.sqrt()`, `dy.hypot(dx)`, `f64::atan2(y, x)`;
@@ -764,7 +789,14 @@ DEFINITION: dict[str, Any] = {
         "macros": re.compile(r"macro_rules!|\b(?:proc_macro|proc_macro_derive|proc_macro_attribute)\b"),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Raw memory addressing. Shielded from standard multiplication by explicitly mapping to native Rust unsafe pointer primitives and dereferencing.
-        "pointers": re.compile(r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b"),
+        "pointers": re.compile(
+            r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b"
+            # #12170: a raw address taken (`as_ptr()`, `into_raw`, `addr_of!`, `&raw const`), and a dereference of a name that
+            # says it is a pointer (`*x` alone usually follows a safe reference)
+            r"|\.as_(?:mut_)?ptr(?:_range)?\(\)|\b(?:Box|Rc|Arc|CString|Weak)::(?:into|from)_raw\b"
+            r"|\baddr_of(?:_mut)?!|&raw[ \t]+(?:const|mut)\b|(?<!std::)(?<!core::)\bptr::[a-z_]{2,30}[ \t]*(?:::<[^()\n]{1,60}>)?\("
+            r"|\bcore::ptr\b|(?<![\w)\]*])(?<![\w)\]] )\*{1,3}(?:self\.)?(?:\w{0,60}_)?ptr\b(?!\.get\(&)"
+        ),
         # 36. memory_alloc (Manual Memory Management)
         # #12170: Rust is not garbage-collected, so `Box::new` and friends count. Capacity requests of any collection
         # (`with_capacity`, `reserve`, `resize`), `vec![x; n]`, and the allocator calls. `dealloc` is a free (`cleanup`'s).
@@ -808,7 +840,12 @@ DEFINITION: dict[str, Any] = {
         # `\b` -- `println!("...")` is always followed by `(`, never a
         # word char, so none of these -- arguably the single most common
         # construct in any real Rust codebase -- ever matched.
-        "debug_prints": re.compile(r"\b(?:println|print|eprintln|eprint|dbg)!"),
+        "debug_prints": re.compile(
+            r"\b(?:println|print|eprintln|eprint|dbg)!"
+            # #12170 (ruling 2026-12-27): a write addressed to the console handle itself
+            r"|\bstd(?:out|err)\(\)(?:\.lock\(\))?\s{0,40}\.write(?:_all|_fmt)?[ \t]*\("
+            r"|\bwrite(?:ln)?!\([ \t\n]{0,40}(?:&mut[ \t]+)?(?:(?:std::)?io::)?std(?:out|err)\(\)"
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # Forceful type coercion bypassing the safety engine. Enforces strict mapping to the `as` keyword followed by standard primitive types.
         # #9471: `as *const T` / `as *mut T` is a raw-pointer cast (never a `use ... as` rename, which takes an identifier).
@@ -941,7 +978,15 @@ DEFINITION: dict[str, Any] = {
             # an HTTP body decoded or encoded as JSON (reqwest)
             r"|\.json(?:::<[^\n(]{0,80}>\(|\(&|\(\)[ \t]{0,4}\.await\b)"
         ),
-        "regex_execution": re.compile(r"\b(Regex::new)\b"),
+        "regex_execution": re.compile(
+            r"\b(Regex::new)\b"
+            # #12170: the builder and the set, the calls only a regex has, and those other types share (`str::split`,
+            # `find`, `GlobSet::is_match`) on a receiver named like a regex.
+            r"|\bRegexBuilder::new\b|\bRegexSet(?:Builder)?::new\b|\.captures_iter[ \t]*\("
+            r"|\b(?:\w{0,60}_)?(?:re|rx|regex|regexp|RE|RX|REGEX|REGEXP)(?:_\w{1,30}|\d)?(?:\(\))?[ \t]*\.(?:is_match(?:_at)?|find(?:_at|_iter)?"
+            r"|captures(?:_at)?|captures_len|replace(?:n|_all)?|splitn?|matches|shortest_match)[ \t]*\("
+            r"|\.captures[ \t]*\([ \t]*&?[a-z]"
+        ),
         "time_date_logic": re.compile(
             r"\b(std::time::Duration|std::time::Instant|std::time::SystemTime|chrono::Utc::now|chrono::Local::now"
             r"|(?:Duration|Instant|SystemTime)::[a-z_]+)\b"

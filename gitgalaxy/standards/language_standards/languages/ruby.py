@@ -178,7 +178,8 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. EXCLUDES raise/throw (Error Exits).
         "branch": re.compile(r"\b(if|unless|elsif|else|case|when|in|for|while|until)\b|(?<![" + ID_CONTINUE + r"])\?"),
-        "short_circuit": re.compile(r"&&|\|\|"),
+        # #12170: the word forms (the contract names them): not a method (`x.or(y)`), a symbol or a hash key
+        "short_circuit": re.compile(r"&&|\|\||(?<=[\w)\]}\"'?!/][ \t])(?:and|or)\b(?=\s)(?!\s+[=,])"),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of methods, lambdas, and blocks. Bounded to prevent ReDoS.
         # #1209: parameter-list span wrapped in its own capture group in
@@ -422,6 +423,15 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(ActionView|render|render_to_string|ViewComponent::Base|Phlex::HTML|form_with|form_for|link_to|stylesheet_link_tag|Turbo|Stimulus|Hotwire)\b|<%|%>"
+            # #12170: the other Action View tag helpers, and Ruby's Tk and GTK bindings.
+            r"|(?<![\w.:])(?<!def )(?:button_to|content_tag|image_tag|javascript_include_tag|fields_for|form_tag|submit_tag"
+            r"|text_field_tag|turbo_frame_tag|turbo_stream_from)(?=[ \t]|\()"
+            r"|\b(?:Tk::Tile::|Tk)(?:Root|Toplevel|Frame|Label|Button|Entry|Text|Canvas|Checkbutton|CheckButton|Radiobutton"
+            r"|RadioButton|Scale|Scrollbar|Listbox|Menu|Menubutton|Spinbox|Combobox|Notebook|Treeview|Progressbar)\.new\b"
+            r"|\bTk\.(?:messageBox|mainloop|getOpenFile|getSaveFile|chooseColor)\b"
+            r"|\.(?:pack|grid|place)[ \t]*(?:\([ \t]*)?(?:\{[ \t]*)?['\":]?(?:side|fill|expand|anchor|padx|pady|row|column|sticky|relx"
+            r"|rely)\b['\"]?[ \t]*(?::|=>)"
+            r"|\bGtk::(?!TreeIter|TreePath)[A-Z]\w{1,40}\.new\b|\.(?:pack_start|pack_end|show_all|set_child)\b"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # BUG FIX: all 4 alternatives shared one leading \b, but the
@@ -448,6 +458,16 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b"
             # an argument list may sit between the method and its block: `.inject(0) {`, `.each_with_object([]) {` (#9442)
             r"(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?(?:[ \t]*\{|\s*do)"
+            # #12170: the for-each calls, the aggregates (ruling 2026-12-28) and the testing calls with a block
+            r"|\.(?:each|each_with_index|each_slice|each_cons|each_pair|each_key|each_value|reverse_each|map!|select!|reject!"
+            r"|collect_concat|sum|min_by|max_by|detect|find|find_all|find_index|any\?|all\?|none\?|count|to_h"
+            r"|each_entry|zip|tally_by|chunk_while|slice_when|take_while|drop_while|delete_if|keep_if|transform_values"
+            r"|transform_keys)(?:[ \t]*\([^()\n]{0,120}\))?(?:[ \t]*\{|[ \t]+do\b)"
+            # #12170: the function handed over by name, `map(&:id)`, `inject(:+)`
+            r"|\.(?:map|collect|select|reject|reduce|inject|filter|filter_map|flat_map|partition|group_by|each|sum|min_by|max_by"
+            r"|detect|find|any\?|all\?|none\?|count|index_by|transform_values|transform_keys)"
+            r"[ \t]*\((?:[^()\n]{0,60},[ \t]*)?&"
+            r"|\.(?:reduce|inject)[ \t]*\((?:[^()\n]{0,60},[ \t]*)?:(?=[-+*/%&|^\w])"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner ruling 2026-12-28): Numo's array types (`Numo::DFloat`), `Random`, and the require of the matrix,
@@ -598,6 +618,8 @@ DEFINITION: dict[str, Any] = {
             r"(?<![\w.:@$|&])(?<!def )(?:puts|print|printf|putc|pp|p|warn)\b"
             r"(?=\(|[ \t]+(?![=.,;)\]}|&?+*/<>%-]|:[ \t]|(?:if|unless|and|or|then|do|end|rescue|while|until)\b)\S)"
             r"|\$std(?:out|err)\.(?:puts|print|printf|write)\b|\bSTD(?:OUT|ERR)\.(?:puts|print|printf|write)\b"
+            # #12170: appended to the console, `$stderr << text`, and the rest of the console object's writers
+            r"|(?:\$std(?:out|err)|\bSTD(?:OUT|ERR))(?:[ \t]*<<(?![~-])|\.(?:p|pp|putc|syswrite|write_nonblock)\b)"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("),
@@ -703,7 +725,9 @@ DEFINITION: dict[str, Any] = {
         # #9331: add the regex LITERAL (`/re/` after `(`, `[`, `,`, `=`, `~` or `when`/`if`/`unless`/`return`, where a `/` can only open a
         # literal, never divide; `%r{}`), `!~`, and the `Regexp.compile` / `Regexp.union` constructors the contract names.
         "regex_execution": re.compile(
-            r"\bRegexp\.(?:new|compile|union)\b|\.(?:match|scan|gsub|sub)\b|[=!]~"
+            # #12170: `gsub` / `sub` / `scan` with a plain string pattern search for that text: no expression is evaluated
+            # (`match` turns a string into one, so it stays).
+            r"\bRegexp\.(?:new|compile|union)\b|\.match\b|\.(?:scan|g?sub)\b(?!!?[ \t]*(?:\([ \t]*)?['\"])|[=!]~"
             r"|(?:[(\[,=~]|\b(?:when|if|unless|return))[ \t]*/(?![ \t=*/])[^/\n]+/[imxounse]*"
             r"|%r(?=[{(\[<|!/])"
         ),

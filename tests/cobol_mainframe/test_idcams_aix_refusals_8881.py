@@ -55,6 +55,7 @@ def _aix(extra: str = "", keys: str = "KEYS(4 4)", relate: str = BASE, name: str
 # (deck, catalog state, the words the refusal carries): one row per shape the oracle does not model
 CASES = [
     # DEFINE ALTERNATEINDEX
+    (f" ALTER {BASE} NEWNAME(APP.NEW.KSDS)\n", "defined", "an alternate index related to it"),
     (_aix("NOUPGRADE"), "base", "NOUPGRADE"),
     (_aix("UNIQUEKEY NONUNIQUEKEY"), "base", "stated twice"),
     (_aix("REUSE"), "base", "ALTERNATEINDEX REUSE parameter"),

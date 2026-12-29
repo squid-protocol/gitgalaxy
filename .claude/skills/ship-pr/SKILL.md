@@ -28,7 +28,9 @@ not run the two audits below it, or anything in step 2. It can take over ten min
 | Changed | Also run | Seen red |
 |---|---|---|
 | A regex under `gitgalaxy/` | `npm ci --ignore-scripts --prefix ci/recheck`, then `$PY tests/tools/redos_recheck.py --base origin/main` | #11692, #11840 |
-| Language rules, `detector.py`, `prism.py`, resolver, imports | `$PY -m pytest -q tests/planted/ tests/extraction/languages/test_<lang>*`, `$PY tests/tools/doom_rosetta_check.py`, then the `ci-push-checklist` skill | #11840 |
+| Language rules, `detector.py`, `prism.py`, resolver, imports | `$PY tests/tools/engine_ship_check.py --bless` (section "Engine changes" below), `$PY -m pytest -q tests/planted/ tests/extraction/languages/test_<lang>*` | #11840, #12484 |
+| A new or changed script in `tests/tools/` | `$PY -m pytest -q tests/tools/test_posix_only_imports_4934.py tests/test_source_reads.py`: no unguarded `fcntl` (CI also runs on Windows), no lossy text reads. `pr_gates.py --only affected` does not pick these two | #12493 |
+| A new `^` or `$` arm inside a joined regex | write `(?<![^\n])` for `^`, `(?m:$)` for `$`: the `CodeQL` check blocks on its false alarm | #12347, #12484 |
 | Call or import graph, or its corpus | `$PY tests/tools/call_graph_resolution.py <lang> --ci` | #11682 |
 | `cobolrt` or `det/copy/` | the checklist in the `cobolrt` skill | #11779 |
 | A port, case or evidence input | `$PY -m pytest -q tests/cobol_mainframe/test_evidence.py` | #11743 |
@@ -37,6 +39,26 @@ not run the two audits below it, or anything in step 2. It can take over ten min
 | A test that starts Java | pass `-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8` | #11692 |
 | `galaxyscope.py`, the CLI or anything a scan imports | read the `scan-cost` result in CI first: it has no quick local run | #11838 |
 | A `SKILL.md` | read the Muninn comment once the PR is ready: it skips drafts, and can flag a line you did not write | #11770 |
+
+### Engine changes
+
+`engine_ship_check.py` runs both golden sets, call names, call links, parsers and signal coverage in one go, with CI's package
+versions. `pr_ship.py` refuses to push an engine change without its pass. #12484 was pushed five times to find those one by one.
+
+1. Merge `origin/main` and commit the engine files first: the pass belongs to that engine.
+2. Run it with `--bless`. Fix every failure, then rerun only those with `--only`. A changed rule drops the pass.
+3. Read the golden movement and each "newly excluded" note, commit the goldens, push once.
+
+### Large changes
+
+- **Open the PR early.** Once the first slice works, mark it ready and let the full CI run. #12484 had about 60 commits on
+  its branch before CI first saw it.
+- **Freeze before the bless.** Decide what is in, then add nothing. Later work goes in the next PR.
+- **Do not pause churn**, unless a conflict in the blessed files has already hit this PR. Then merge `main`, run
+  `churn stop --hours 1` right before the new bless, and lift it when the PR merges. If the hour runs out, let churn
+  restart and tell the owner why.
+- **Never wait on load average.** Processes stuck on disk raise it while the CPU is idle. Read `/proc/pressure/cpu`: under
+  about 10 for `avg60` is quiet. Give every wait a time limit, and report when it runs out.
 
 A failure you think is not yours: `pr_gates.py --vs-main` labels it "caused by branch" or "pre-existing on main".
 
@@ -48,7 +70,8 @@ A failure you think is not yours: `pr_gates.py --vs-main` labels it "caused by b
    push and mark ready by hand: the draft's runs cancel the real ones (#11779). Exit 0 is green, 1 a failed check, 3 cancelled
    checks nothing replaced.
 3. Merging is the owner's decision. When they approve it, add the `shepherd:merge` label and nothing else. Any later push
-   drops that approval, so finish the fixes first.
+   drops that approval, so finish the fixes first. If you must push, take the label off first and put it back
+   after: a push under the label makes the PR a draft and cancels its runs.
 
 ## 4. If it goes red
 

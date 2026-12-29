@@ -1452,7 +1452,7 @@ function Get-Other {
 id = "CALL-PS-039"
 kind = "call"
 title = "A script-level command inside an if block"
-shape = "call:verb-noun"
+shape = "call:verb-noun+assigned"
 status = "supported"
 expect = ["main.ps1:<module> -> main.ps1:Get-Thing"]
 [case.files]

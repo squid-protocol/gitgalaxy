@@ -1029,7 +1029,7 @@ DEFINITION: dict[str, Any] = {
             + _EXEC
             + r"CICS\s+(?:LINK|XCTL|START|RETURN|RUN\s+TRANSID|INVOKE\s+(?:APPLICATION|SERVICE|WEBSERVICE))\b"
             r"|" + _EXEC + r"CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
-            r"|" + _EXEC + r"(?:SQL|DLI)\b"
+            r"|" + _EXEC + r"SQL\s+(?:CONNECT|CALL)\b"  # owner ruling 2026-12-29 (#12170): ordinary SQL / DL/I is io's
             r"|" + _STMT + r"CALL[ \t]+(?:ASMTDLI|AIBTDLI|CEETDLI)\b"
             # #12170: sockets, z/OS UNIX pipes and message queues, XCF messaging, the cross-memory Program Call, the EXCI
             # call and the CPI-C / APPC conversation verbs.

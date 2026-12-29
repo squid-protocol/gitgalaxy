@@ -766,7 +766,8 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"\bEXEC\s+CICS\s+(?:LINK|XCTL|START|RETURN|RUN\s+TRANSID|INVOKE\s+(?:APPLICATION|SERVICE|WEBSERVICE))\b"
             r"|\bEXEC\s+CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
-            r"|\bEXEC\s+(?:SQL|DLI)\b"
+            # Owner ruling 2026-12-29 (#12170): ordinary embedded SQL / DL/I is io's, not a bridge.
+            r"|\bEXEC\s+SQL\s+(?:CONNECT|CALL)\b"
             r"|\bCALL[ \t]+(?:PLITDLI|AIBTDLI|CEETDLI)"
             + _R
             # #12170: a remote CICS session, sockets, z/OS UNIX pipes and message queues, the EXCI call and the CPI-C /

@@ -264,7 +264,7 @@ DEFINITION: dict[str, Any] = {
         # a `//` continuation line (the #2482 shape).
         # #12170: the same intent test admits the coupling-facility policy, Db2 bootstrap data set and SMP/E inventory utilities.
         "system_config_mutation": re.compile(
-            r"\bPGM=(?:DFHCSDUP|IXCMIAPU|DSNJU003|GIMSMP)\b|^[ \t]*(?P<verb>SETROPTS(?=[ \t]+(?!LIST\b)[A-Z])|(?:DEFINE|ALTER)(?=[ \t]+(?:QLOCAL|QREMOTE|QALIAS|QMODEL|CHANNEL|QMGR|TOPIC|PROCESS|SUB)\b))",
+            r"\bPGM=(?:DFHCSDUP|IXCMIAPU|DSNJU003|GIMSMP)\b|^[ \t]*(?P<verb>SETROPTS(?=[ \t]+(?!LIST\b)\w)|(?:DEFINE|ALTER)(?=[ \t]+(?:QLOCAL|QREMOTE|QALIAS|QMODEL|CHANNEL|QMGR|TOPIC|PROCESS|SUB)\b))",
             re.I | re.M,
         ),
         # I/O (Data Set Names and Sysouts)

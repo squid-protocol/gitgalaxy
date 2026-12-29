@@ -301,8 +301,8 @@ def test_pli_deliberate_divergences_from_cobol():
     PL/I construct means something else.
     """
     # A PL/I CALL invokes a procedure -- usually an internal one in the same program.
-    # cobol's CALL invokes a separately compiled program and stays a bridge.
-    assert COBOL_RULES["ipc_rpc_bridges"].search("CALL 'SUBPROG' USING A.")
+    # cobol's CALL is the same since the owner's ruling of 2026-12-29 (#12170).
+    assert not COBOL_RULES["ipc_rpc_bridges"].search("CALL 'SUBPROG' USING A.")
     assert not PLI_RULES["ipc_rpc_bridges"].search("CALL SKRIV_FEIL(X);")
     # EXEC SQL INCLUDE binds a structure (import's), and DECLARE / WHENEVER move no data.
     for stmt in (

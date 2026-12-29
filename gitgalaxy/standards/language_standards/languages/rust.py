@@ -573,7 +573,7 @@ DEFINITION: dict[str, Any] = {
             # #12198: rstest's `#[fixture]` and a `#[case(..)]` row (not the bare `#[case]` on each parameter), proptest and
             # rstest named (a path `rstest::rstest` is one site, C2) and `prop_assert*!`
             r"|#\[(?:\w{1,40}::){1,2}test[\](]|#\[(?:test|should_panic|bench|rstest|test_case|wasm_bindgen_test|fixture)(?:\]|[ \t]{0,20}\()|#\[case(?:::\w{1,60})?[ \t]{0,20}\("
-            r"|\b(?:tokio_test|serde_test|proptest|rstest)\b(?:::\w{1,60}){0,6}|\bassert_matches!|\bprop_assert(?:_eq|_ne)?!"
+            r"|\b(?:tokio_test|serde_test|proptest|rstest)(?!\w)(?:::\w{1,60}){0,6}|\bassert_matches!|\bprop_assert(?:_eq|_ne)?!"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

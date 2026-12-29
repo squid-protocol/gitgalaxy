@@ -1,5 +1,5 @@
 {
- "commit": "003c6246b",
+ "commit": "377ce4a0e",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 182,
+    "entries": 183,
     "refused": 75
    },
    "rows": [
@@ -1385,7 +1385,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T21:05:55Z",
+  "as_of": "2026-12-29T21:43:45Z",
   "core": {
    "closed": 307,
    "open": 58,

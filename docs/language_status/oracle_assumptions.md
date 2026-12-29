@@ -208,6 +208,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X91 | JCL | when a later lowered sort states no length for its input, the length an earlier copy or sort step of the job used for that data set is taken | ASSUMED | yes, BDLD BDLDUTIL (estate-crucible level app, JCL steps only) |
 | X92 | JCL | a JOB RESTART=(step,checkid) is forged as a restart at the start of that step, only when its program is a sort | ASSUMED | yes, BDLD BDLDCHK (estate-crucible level app, JCL only) |
 | X93 | JCL | an IEBCOPY COPY / SELECT step no later step reads ends RC 0 with no member written | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_iebcopy_12139.py) |
+| X95 | JCL | a dataset no DCB, FD or cluster gives a length takes the LRECL of an IEBGENER copy of it in the estate | ASSUMED | yes (estate-crucible BDLDUT2 JNK030, PROD.BDLD.XREFIN); no oracle run of the job |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
@@ -6983,6 +6984,15 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **IBM (document).** z/OS DFSMSdfp Utilities (SC23-6864), IEBCOPY.
 - **Declared difference.** z/OS copies the load modules; the generated job does not.
 
+### X95. A JOINKEYS input's LRECL is the one a plain IEBGENER copy of it writes — ASSUMED
+- **What.** When the job facts and the rest of the estate state no record length for a DFSORT input, but IEBGENER /
+  ICEGENER steps with no control statements copy that dataset (SYSUT1) to a SYSUT2 that states RECFM=F* and LRECL=n,
+  and all such copies state one n, the input is read as fixed n-byte records (#12139). A symbolic data set name, or two
+  lengths, leaves the step unlowered.
+- **Not proven.** The dataset's catalog attributes are in no member of the estate. BDLDUT2 is not run against an oracle.
+- **IBM (document).** z/OS DFSMSdfp Utilities (SC23-6864), IEBGENER (DCB attributes of SYSUT1 and SYSUT2).
+- **Declared difference.** z/OS takes the length from the dataset's label; the generated job takes it from the copy.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -9842,4 +9852,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 182 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 183 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

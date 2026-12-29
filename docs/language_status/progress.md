@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `003c6246b` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `377ce4a0e` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -142,7 +142,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 236 rules measured. Register of named limits: 182 entries, 75 refuse by name.
+z/OS: 0 of 236 rules measured. Register of named limits: 183 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-29T21:05:55Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-29T21:43:45Z.
 
 - `scope:core`: 58 open, 307 closed.
 - Milestone 28: 0 open, 57 closed.

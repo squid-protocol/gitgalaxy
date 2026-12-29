@@ -94,6 +94,12 @@ _SQL_CALLS_OUT = re.compile(
 )
 
 
+# #12170: `DECIMAL(9,2)`, `VARCHAR(20)`, `CLOB(1M)` give a column type its size; the same names with any other first
+# argument (`DECIMAL(AMT_TEXT, 9, 2)`, `DATE(V_ISO)`) are conversion function calls. This refuses the size form.
+_NOT_A_SIZE = (
+    r"[ \t]*\((?![ \t]{0,10}[0-9]{1,10}(?:[ \t]{0,10}[KMG])?[ \t]{0,10}(?:[,)]|OCTETS|CODEUNITS))(?![ \t]{0,10}\))"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "IBM Db2 13 for z/OS SQL / SQL PL (also Db2 12 FL 510 and LUW 11.5)",
@@ -232,7 +238,9 @@ DEFINITION: dict[str, Any] = {
             r"|\bCOMMIT\b|\bROLLBACK\b|\bSAVEPOINT\b"
             r"|\bBEGIN[ \t]+ATOMIC\b"
             r"|\bPRIMARY[ \t]+KEY\b|\bFOREIGN[ \t]+KEY\b|\bREFERENCES\b"
-            r"|\bCHECK[ \t]*\(|\bWITH[ \t]+CHECK[ \t]+OPTION\b|\bNOT[ \t]+NULL\b",
+            r"|\bCHECK[ \t]*\(|\bWITH[ \t]+CHECK[ \t]+OPTION\b|\bNOT[ \t]+NULL\b"
+            r"|\bIF(?:[ \t]*\()?[ \t]*(?:SQLCODE|SQLSTATE)\b"  # #12170: cobol's and pli's response test
+            r"|\b(?:COALESCE|IFNULL|NULLIF|NVL)[ \t]*\(",  # ruling 2026-12-29: the null fallback
             re.I,
         ),
         # safety_bypasses (Unsafe Constructs: logging off, unchecked integrity, drops): logging switched off (NOT LOGGED [INITIALLY]), integrity
@@ -242,7 +250,9 @@ DEFINITION: dict[str, Any] = {
         "safety_bypasses": re.compile(
             r"\bNOT[ \t]+LOGGED(?:[ \t]+INITIALLY)?\b"
             r"|\bIMMEDIATE[ \t]+UNCHECKED\b"
+            r"|\bNOT[ \t]+ENFORCED\b"  # #12170: a constraint declared but never checked
             r"|\bDROP[ \t]+(?:TABLE|VIEW|INDEX|TRIGGER|PROCEDURE|FUNCTION|ALIAS|SEQUENCE)\b"
+            r"|\bWITH[ \t]+UR\b|\bSKIP[ \t]+LOCKED[ \t]+DATA\b"  # ruling 2026-12-29: a read past other tasks' locks
             r"|\bGOTO[ \t]+" + _ID,
             re.I,
         ),
@@ -257,7 +267,9 @@ DEFINITION: dict[str, Any] = {
             r"\bEXECUTE[ \t]+IMMEDIATE\b"
             r"|\bPREPARE[ \t]+" + _ID + r"{1,128}[ \t]+FROM\b"
             r"|(?<!GRANT )(?<!REVOKE )\bEXECUTE[ \t]+" + _ID + r"{1,128}[ \t]*(?:;|USING\b)"
-            r"|\bCALL[ \t]+SYSPROC[ \t]*\.[ \t]*(?:ADMIN_CMD|DSNUTILU|DSNUTILV|ADMIN_TASK_ADD)[ \t]*\("
+            r"|\bCALL[ \t]+SYSPROC[ \t]*\.[ \t]*(?:ADMIN_CMD|DSNUTIL[SUV]|ADMIN_TASK_ADD"
+            # #12170: a UNIX, Db2 or DSN command and a JCL job handed over as text.
+            r"|ADMIN_COMMAND_(?:UNIX|DB2|DSN|MVS)|ADMIN_JOB_SUBMIT)[ \t]*\("
             r"|\bDROP[ \t]+(?:DATABASE|TABLESPACE|STOGROUP)\b"
             r"|\bTRUNCATE[ \t]+(?:TABLE[ \t]+)?" + _NAME + r"|\bSET[ \t]+CURRENT[ \t]+SQLID\b",
             re.I,
@@ -270,7 +282,10 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\bFETCH\b(?![ \t]+FIRST\b)"
             r"|\bOPEN[ \t]+" + _ID + r"{1,128}[ \t]*(?:;|USING\b|$)"
-            r"|\b(?:IMPORT[ \t]+FROM|EXPORT[ \t]+TO|LOAD[ \t]+FROM)\b",
+            r"|\b(?:IMPORT[ \t]+FROM|EXPORT[ \t]+TO|LOAD[ \t]+FROM)\b"
+            # #12170: the functions that leave the engine -- HTTP requests and MQ queues.
+            r"|\b(?:SYSTOOLS|DB2XML)[ \t]*\.[ \t]*HTTP[A-Z]{3,20}[ \t]*\("
+            r"|\bDB2MQ\.MQ(?:SEND|PUBLISH|READ|RECEIVE)[A-Z]{0,8}[ \t]*\(",
             re.I | re.M,
         ),
         # api (Public / Exported Surface; #2730): the declarations that publish a surface -- views, aliases and
@@ -292,9 +307,13 @@ DEFINITION: dict[str, Any] = {
         "state_mutation": re.compile(
             r"^[ \t]*(?:INSERT[ \t\n]+INTO\b"
             r"|UPDATE(?![ \t\n]+SET\b)[ \t\n]+[\w#$@\"]"
-            r"|MERGE[ \t\n]+INTO\b)"
-            r"|(?:;|\bBEGIN\b|\bTHEN\b|\bELSE\b|\bDO\b)[ \t\r\n]{0,80}"
-            r"SET[ \t]+(?!CURRENT\b)[\w#$@\"]{1,130}[ \t]*=",
+            r"|MERGE[ \t\n]+INTO\b"
+            r"|DELETE[ \t\n]+FROM\b|TRUNCATE(?:[ \t]+TABLE\b|[ \t]+[\w\"]))"  # ruling 2026-12-29, as SELECT .. INTO below
+            # #12170: also the file's first statement, an array element, and `VALUES expr INTO var`, SQL's other assignment.
+            r"|(?:\A|;|\bBEGIN\b|\bTHEN\b|\bELSE\b|\bDO\b)[ \t\r\n]{0,80}"
+            r"SET[ \t]+(?!CURRENT\b)[\w#$@\"]{1,130}(?:[ \t]*\[[^\]\n]{1,80}\])?[ \t]*="
+            r"|^[ \t]*VALUES[ \t(][^;]{1,300}?\bINTO[ \t]+[:\w]"
+            r"|(?<!INSERT)(?<!MERGE)[ \t\r\n]INTO[ \t\r\n]{1,40}(?::\w|[\w.]{1,80}(?:[ \t]*,[ \t\r\n]{0,40}[\w.]{1,80}){0,40}[ \t\r\n]{1,40}FROM\b)",
             re.I | re.M,
         ),
         # dead_code: a comment whose text is a SQL statement, wired to BOTH comment
@@ -334,7 +353,9 @@ DEFINITION: dict[str, Any] = {
         # parallelism).
         "concurrency": re.compile(
             r"\bWITH[ \t]+(?:UR|CS|RS|RR)\b|\bSKIP[ \t]+LOCKED[ \t]+DATA\b"
-            r"|\bCURRENTLY[ \t]+COMMITTED\b|\bSET[ \t]+CURRENT[ \t]+DEGREE\b",
+            r"|\bCURRENTLY[ \t]+COMMITTED\b|\bSET[ \t]+CURRENT[ \t]+DEGREE\b"
+            # #12170: work handed to a scheduler (also high_risk_execution's).
+            r"|\bCALL[ \t]+SYSPROC[ \t]*\.[ \t]*ADMIN_TASK_ADD[ \t]*\(|\bDBMS_JOB[ \t]*\.[ \t]*SUBMIT[ \t]*\(",
             re.I,
         ),
         # ui_framework: SQL builds no user-interface surface.
@@ -360,16 +381,22 @@ DEFINITION: dict[str, Any] = {
         "generics": None,
         # comprehensions: the inline iteration forms -- a window OVER(...) clause
         # (sqlite parity) and UNNEST( over an array. JSON_TABLE / XMLTABLE are
-        # serialization_parsing's alone (one owner).
+        # serialization_parsing's alone (one owner). #12170: an aggregate folds a collection (ruling 2026-12-28);
+        # MIN / MAX of one argument, since two make the scalar form; an aggregate under OVER(...) is that window's hit.
         "comprehensions": re.compile(
-            r"\bOVER[ \t]*\((?:[^()]|\([^()]{0,200}\)){0,500}\)|\bUNNEST[ \t]*\(",
+            r"\bOVER[ \t]*\((?:[^()]|\([^()]{0,200}\)){0,500}\)|\bUNNEST[ \t]*\("
+            r"|\b(?:SUM|AVG|COUNT|COUNT_BIG|LISTAGG|ARRAY_AGG)[ \t]*\((?![^()]{0,200}\)[ \t]{0,20}OVER\b)"
+            r"|\b(?:MIN|MAX)[ \t]*\([^(),]{1,200}\)(?![ \t]{0,20}OVER\b)",
             re.I,
         ),
         # scientific: the math built-ins, in call form only (bare ABS/MOD/MAX/MIN
-        # are everyday column expressions).
+        # are everyday column expressions). CEILING / FLOOR are utilities, no site (ruling 2026-12-28); the
+        # statistics functions are (#12170).
         "scientific": re.compile(
             r"\b(?:SQRT|LN|LOG10|EXP|POWER|SIN|COS|TAN|ASIN|ACOS|ATAN|ATAN2|SINH|COSH|TANH"
-            r"|RAND|RADIANS|DEGREES|CEILING|CEIL|FLOOR)[ \t]*\(",
+            r"|LOG|COT|ATANH|RAND|RADIANS|DEGREES|(?:STDDEV|VARIANCE|VAR)(?:_POP|_SAMP)?|CORRELATION|CORR"
+            r"|COVARIANCE(?:_SAMP)?|COVAR(?:_POP|_SAMP)?|MEDIAN|PERCENTILE_(?:CONT|DISC)"
+            r"|REGR_(?:SLOPE|INTERCEPT|R2|COUNT|AVGX|AVGY|SXX|SYY|SXY))[ \t]*\(",
             re.I,
         ),
         # reflection_metaprogramming: the statement-introspection forms -- DESCRIBE
@@ -417,7 +444,8 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             r"\bCREATE[ \t\n]+(?:OR[ \t\n]+REPLACE[ \t\n]+)?TRIGGER\b"
             r"|\b(?:AFTER|BEFORE)[ \t]+(?:INSERT|UPDATE|DELETE)\b"
-            r"|\bINSTEAD[ \t]+OF\b",
+            r"|\bINSTEAD[ \t]+OF\b"
+            r"|\bDB2MQ\.MQ(?:SEND|PUBLISH)[A-Z]{0,8}[ \t]*\(",  # #12170: a message put to a queue or topic
             re.I,
         ),
         # dependency_injection: no IoC convention. EXTERNAL NAME binds an
@@ -467,10 +495,16 @@ DEFINITION: dict[str, Any] = {
         # detonation payload `CAST( + 'A'*200000` confirmed it hangs. The
         # linear form below alternates one flat run with bounded paren
         # groups, so no two quantifiers ever compete for the same text.
+        # #12170: the conversion functions named after a type, told from a column's type by their argument
+        # (`_NOT_A_SIZE`), and the text-to-date parses (ruling 2026-12-28).
         "explicit_casts": re.compile(
             r"\bCAST[ \t]*\([^()]{0,500}(?:\([^()]{0,300}\)[^()]{0,300}){0,10}"
             r"[ \t]+AS[ \t]+[a-zA-Z_]\w{0,30}"
-            r"|\bXMLCAST[ \t]*\(",
+            r"|\bXMLCAST[ \t]*\("
+            r"|\b(?:INTEGER|INT|BIGINT|SMALLINT|DOUBLE|DOUBLE_PRECISION|FLOAT|REAL|DECFLOAT|DECIMAL|DEC|CHAR|VARCHAR|GRAPHIC"
+            r"|VARGRAPHIC|BINARY|VARBINARY|CLOB|BLOB|DBCLOB|DATE|TIME|TIMESTAMP)"
+            + _NOT_A_SIZE
+            + r"|\b(?:HEX|DIGITS|TO_NUMBER|TO_DATE|TO_TIMESTAMP|TIMESTAMP_FORMAT)[ \t]*\(",
             re.I,
         ),
         # panics_and_aborts (Error Exits): SIGNAL SQLSTATE / RESIGNAL raise a condition (SQL PL's
@@ -488,7 +522,8 @@ DEFINITION: dict[str, Any] = {
         # modes, FOR UPDATE row-lock intent, and WITH HOLD cursors surviving COMMIT.
         "sync_locks": re.compile(
             r"\bLOCK[ \t]+TABLE\b|\bIN[ \t]+(?:SHARE|EXCLUSIVE)[ \t]+MODE\b"
-            r"|\bFOR[ \t]+UPDATE\b|\bWITH[ \t]+HOLD\b",
+            r"|\bFOR[ \t]+UPDATE\b|\bWITH[ \t]+HOLD\b"
+            r"|\bUSE[ \t]+AND[ \t]+KEEP[ \t]+(?:SHARE|UPDATE|EXCLUSIVE)[ \t]+LOCKS\b",  # #12170
             re.I,
         ),
         # immutability_locks (Immutability; #2772): the read-only cursor clauses -- FOR READ ONLY
@@ -502,8 +537,10 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\bCLOSE[ \t]+" + _ID + r"{1,128}"
             r"|\bDELETE[ \t]+FROM\b|\bFREE[ \t]+LOCATOR\b"
-            r"|\bDROP[ \t]+(?:TABLE|VIEW|INDEX|TRIGGER|PROCEDURE|FUNCTION|SEQUENCE|ALIAS|VARIABLE)\b",
-            re.I,
+            r"|\bDROP[ \t]+(?:TABLE|VIEW|INDEX|TRIGGER|PROCEDURE|FUNCTION|SEQUENCE|ALIAS|VARIABLE)\b"
+            # #12170: a connection ended or released (never RELEASE SAVEPOINT or the bind option RELEASE(...)).
+            r"|^[ \t]*(?:CONNECT[ \t]+RESET\b|DISCONNECT[ \t]+\w|RELEASE[ \t]+(?!SAVEPOINT\b|TO\b)\w)",
+            re.I | re.M,
         ),
         # encapsulation (Private Scope; #2766, #2511): DECLARE GLOBAL TEMPORARY TABLE, a
         # session-private (non-public) store. GRANT / REVOKE lived here until #3004
@@ -518,7 +555,10 @@ DEFINITION: dict[str, Any] = {
         # listeners: the receiving-side wiring of a trigger -- its timing clause
         # bound to the table it watches (sqlite's dual with events, kept).
         "listeners": re.compile(
-            r"\b(?:BEFORE|AFTER)[ \t]+(?:INSERT|UPDATE|DELETE)[ \t]+ON\b|\bINSTEAD[ \t]+OF\b",
+            # #12170: `BEFORE UPDATE OF col, col ON t`, and an MQ topic subscription.
+            r"\b(?:BEFORE|AFTER)[ \t]+(?:(?:INSERT|UPDATE|DELETE)[ \t]+ON\b"
+            r"|UPDATE[ \t]+OF[ \t]+[\w#$@\"][\w#$@\", \t]{0,200}?[ \t]ON\b)"
+            r"|\bINSTEAD[ \t]+OF\b|\bDB2MQ\.MQSUBSCRIBE[ \t]*\(",
             re.I,
         ),
         # test_skip: no framework form marks a DB2 test skipped.
@@ -529,38 +569,55 @@ DEFINITION: dict[str, Any] = {
         # on one dimension across languages. The statement anchor is kept verbatim:
         # the words only count where they gate access, never license-text "granted"
         # or a comment. SET CURRENT SQLID stays high_risk_execution's (the
-        # authorization-context *switch*, not a privilege statement).
+        # authorization-context *switch*, not a privilege statement). #12170: the membership checks, the row and
+        # column access filters, a trusted context, and a CONNECT that presents a user ID.
         "auth_middleware": re.compile(
-            r"^[ \t]*(?:GRANT|REVOKE)[ \t]+[A-Z]",
+            r"^[ \t]*(?:GRANT|REVOKE)[ \t]+[A-Z]"
+            r"|\bVERIFY_(?:GROUP|ROLE|TRUSTED_CONTEXT_ROLE)_FOR_USER[ \t]*\("
+            r"|\bCREATE[ \t]+(?:OR[ \t]+REPLACE[ \t]+)?(?:PERMISSION|MASK|TRUSTED[ \t]+CONTEXT)\b"
+            r"|\bACTIVATE[ \t]+(?:ROW|COLUMN)[ \t]+ACCESS[ \t]+CONTROL\b"
+            r"|^[ \t]*CONNECT[ \t]+TO[ \t]+[:\w#$@.\-]{1,128}[ \t]+USER\b|\bSET[ \t]+SESSION[ \t]+AUTHORIZATION\b",
             re.I | re.M,
         ),
         # serialization_parsing: the JSON and XML publishing/shredding built-ins, in
         # call form. XMLCAST is explicit_casts' alone.
         "serialization_parsing": re.compile(
-            r"\b(?:JSON_(?:VALUE|QUERY|TABLE|OBJECT|ARRAY|EXISTS)"
+            r"\b(?:JSON_(?:VALUE|QUERY|TABLE|OBJECT|ARRAY|EXISTS|VAL|OBJECTAGG|ARRAYAGG)|JSON2BSON|BSON2JSON"  # #12170
             r"|XML(?:PARSE|SERIALIZE|QUERY|TABLE|ELEMENT|DOCUMENT|AGG))[ \t]*\(",
             re.I,
         ),
         # regex_execution: the REGEXP_ family evaluates real regular expressions;
-        # LIKE evaluates a pattern (sqlite parity).
+        # LIKE evaluates a pattern (sqlite parity). #12170: XQuery's fn:matches / fn:replace / fn:tokenize, inside
+        # the expression string of an XML function.
         "regex_execution": re.compile(
-            r"\bREGEXP_(?:LIKE|COUNT|INSTR|SUBSTR|REPLACE)[ \t]*\(|\bLIKE\b",
+            r"\bREGEXP_(?:LIKE|COUNT|INSTR|SUBSTR|REPLACE)[ \t]*\(|\bLIKE\b"
+            r"|\bXML(?:EXISTS|QUERY|TABLE)[ \t]*\([ \t\r\n]*'[^']{0,300}?\bfn:(?:matches|replace|tokenize)[ \t]*\(",
             re.I,
         ),
         # time_date_logic: the special registers and the date/time built-ins in
-        # call form. Bare DATE( / TIME( / TIMESTAMP( are left out: `TIMESTAMP(6)`
-        # is a column type's precision, not a clock call.
+        # call form. `TIMESTAMP(6)` is a column type's precision, not a clock call, so
+        # DATE( / TIME( / TIMESTAMP( count only with another argument (#12170, `_NOT_A_SIZE`).
+        # EXTRACT reads a field of an existing date and is no site (ruling 2026-12-28).
         "time_date_logic": re.compile(
-            r"\bCURRENT[ \t]+(?:DATE|TIME(?:STAMP)?)\b|\bCURRENT_(?:DATE|TIME|TIMESTAMP)\b"
+            r"\bCURRENT[ \t]+(?:DATE|TIME(?:STAMP|ZONE)?)\b|\bCURRENT_(?:DATE|TIME|TIMESTAMP|TIMEZONE)\b"
+            r"|\b(?:DATE|TIME|TIMESTAMP)"
+            + _NOT_A_SIZE
+            # #12170: a labeled duration added or subtracted (`V_RUN_DATE - 30 DAYS`).
+            + r"|[-+][ \t]*[:\w#$@.]{1,64}[ \t]+(?:YEAR|MONTH|DAY|HOUR|MINUTE|SECOND|MICROSECOND)S?\b"
             r"|\b(?:TIMESTAMPDIFF|TIMESTAMP_FORMAT|VARCHAR_FORMAT|MONTHS_BETWEEN|TO_DATE|TO_CHAR"
-            r"|EXTRACT|DAYS|MIDNIGHT_SECONDS)[ \t]*\(",
+            r"|ADD_(?:YEARS|MONTHS|DAYS|HOURS|MINUTES|SECONDS)|LAST_DAY|NEXT_DAY|DAYS|MIDNIGHT_SECONDS)[ \t]*\(",
             re.I,
         ),
         # ipc_rpc_bridges: federation's bridges to external systems (CREATE SERVER /
         # WRAPPER / NICKNAME) and the compatibility modules' cross-session channels.
         "ipc_rpc_bridges": re.compile(
             r"\bCREATE[ \t]+(?:OR[ \t]+REPLACE[ \t]+)?(?:SERVER|WRAPPER|NICKNAME)\b"
-            r"|\bDBMS_(?:ALERT|PIPE)[ \t]*\.[ \t]*" + _ID + r"{1,64}",
+            r"|\bDBMS_(?:ALERT|PIPE)[ \t]*\.[ \t]*" + _ID + r"{1,64}"
+            # #12170: a three-part CALL names the remote location; DSNACICS / DSNAIMS run a CICS program or an IMS
+            # transaction; SOAPHTTP* is the SOAP client.
+            r"|\bCALL[ \t]+" + _ID + r"{1,128}\." + _ID + r"{1,128}\." + _ID + r"{1,128}[ \t]*\("
+            r"|\bCALL[ \t]+SYSPROC[ \t]*\.[ \t]*(?:DSNACICS|DSNAIMS2?)[ \t]*\("
+            r"|\bDB2XML[ \t]*\.[ \t]*SOAPHTTP[A-Z]{1,3}[ \t]*\(",
             re.I,
         ),
         # system_config_mutation (#3084): contract-level absence. deferred, see

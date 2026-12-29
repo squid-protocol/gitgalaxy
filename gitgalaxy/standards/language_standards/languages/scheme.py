@@ -18,6 +18,28 @@ from .._shared_patterns import CALLS_OUT_LISP_FAMILY, GLOBAL_FRAGILE_DEBT, GLOBA
 # #6097: the two datum shapes a `case` clause head `[(d ...) body]` holds (see "branch" below).
 _SYMBOL_DATUM = r"[A-Za-z_*<>/+-][^\s()\[\]?=;]*"
 _LITERAL_DATUM = r"(?:[+-]?[0-9][0-9a-zA-Z.#/+-]*|#\\[^\s()\[\]]+|#[tf]|\"[^\"\n]*\")"
+# #12170: head (operator) position, and not the head of the definition `(define (name ..`: an argument, a parameter or
+# a variable of the same name is no call.
+_HEAD = r"(?<=[(\[])(?<!define \()(?<!define\* \()(?<!define/who \()"
+_END = r"(?![^ \t)\]\n\r])"
+# One datum on a call's own line: a string, a character, an atom, or a group two levels deep.
+_ONE_DATUM = (
+    r"(?:\"(?:[^\"\\]|\\.){0,300}\"|#\\[^\s][^\s()\[\]]{0,20}|['`,]?[^\s()\[\]\"';`,#][^\s()\[\]\"';]{0,80}|#[^\s()\[\]\"'\\;]{1,80}"
+    r"|['`]?[(\[][^()\[\]\n]{0,120}(?:[(\[][^()\[\]\n]{0,120}[)\]][^()\[\]\n]{0,120}){0,6}[)\]])"
+)
+_BLANK = r"[ \t\n\r]{1,40}"
+# The console's own ports, and any other port (ruling 2026-12-27: a console write is debug_prints', a file write is io's).
+_NOT_CONSOLE = r"(?!\(?current-(?:output|error)-port\b|\(?console-(?:output|error)-port\b|#t\b|\*)"
+_PORT_OPERAND = (
+    r"(?:newline"
+    + _BLANK
+    + r"|(?:display|displayln|write|write-string|write-char|print|pretty-print)"
+    + _BLANK
+    + _ONE_DATUM
+    + _BLANK
+    + r")"
+)
+_TO_PORT = _PORT_OPERAND + _NOT_CONSOLE + r"(?=[^\s)\];])"
 
 # #5909: a binder is a name, not a call. Every `let`-family form binds with `((name init) ...)`, which a
 # fixed-width lookbehind reaches only for the first binding of a plain `let`. Walked with balanced parens.
@@ -220,8 +242,24 @@ def _scan_quotes(text: str, out: list[str], i: int, n: int) -> None:
         i = max(end, i + 1)
 
 
+_DEPENDENCY_FORM = re.compile(r"\((?:import|use-modules|require)[ \t\r\n]+(?=[(\[])")
+
+
+def _blank_dependency_forms(text: str) -> str:
+    """`text` with every `(import (scheme base) ..)` blanked (same length): a library name is no call (#12170)."""
+    out, done = list(text), 0
+    for m in _DEPENDENCY_FORM.finditer(text):
+        if m.start() < done:
+            continue
+        done = _skip_group(text, m.start())
+        for q in range(m.start(), done):
+            if out[q] != "\n":
+                out[q] = " "
+    return "".join(out)
+
+
 def _blank_call_noise(text: str) -> str:
-    return _blank_let_binders(_blank_quoted_data(text))
+    return _blank_let_binders(_blank_dependency_forms(_blank_quoted_data(text)))
 
 
 DEFINITION: dict[str, Any] = {
@@ -297,6 +335,10 @@ DEFINITION: dict[str, Any] = {
                 "define-syntax",
                 "syntax-rules",
                 "set!",
+                # #12170: a dependency form, import's, never a call (`_blank_dependency_forms` takes its library names)
+                "import",
+                "use-modules",
+                "require",
                 # #3359 (contract C2): keywords and special forms, never calls
                 "let*",
                 "letrec",
@@ -344,6 +386,10 @@ DEFINITION: dict[str, Any] = {
             + "|"
             + _SYMBOL_DATUM
             + r")(?=[ \t)])))*)\)"
+            # #12170: pattern dispatch and the loops, as `while` and `for` count in every language
+            + r"|"
+            + _HEAD
+            + r"(?:match\*?|do|while|until|for\*?)(?=[ \t\n\r]+[(\[\w])"
         ),
         "short_circuit": re.compile(r"(?<![^ \t\n\r(\[])(?:and|or)(?![^ \t)\]\n\r])"),
         # 2. args (Calls & Signatures With Arguments)
@@ -426,20 +472,85 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards)
         # Continuations, exception guards, and dynamic-wind state protectors.
         "safety": re.compile(
-            r"(?<![^ \t\n\r(\[])(guard|dynamic-wind|with-exception-handler|call-with-current-continuation|call/cc|assert|check)(?![^ \t)\]\n\r])"
+            r"(?<![^ \t\n\r(\[])(guard|with-exception-handler|call-with-current-continuation|call/cc|assert|check)(?![^ \t)\]\n\r])"
+            # #12170: `dynamic-wind` opens a teardown region, cleanup's. Racket's handlers; a lookup with a fallback.
+            r"|"
+            + _HEAD
+            + r"(?:with-handlers\*?|call-with-exception-handler)"
+            + _END
+            + r"|"
+            + _HEAD
+            + r"hash(?:-table|table)?-ref"
+            + _BLANK
+            + _ONE_DATUM
+            + _BLANK
+            + _ONE_DATUM
+            + _BLANK
+            + r"[^\s)\];]"
         ),
         # 7. safety_bypasses (Unsafe Constructs: cons mutation and interaction-environment)
         # Explicit, raw manipulation of cons cells or unrestricted environments.
         "safety_bypasses": re.compile(
             r"(?<![^ \t\n\r(\[])(set-car!|set-cdr!|interaction-environment)(?![^ \t)\]\n\r])"
+            # #12170: Racket's unchecked operations, a raw pointer reread, a handler that throws the failure away
+            r"|"
+            + _HEAD
+            + r"unsafe-[a-z][\w!?*+/<>=:-]{0,60}"
+            + _END
+            + r"|"
+            + _HEAD
+            + r"cast[ \t\n]+"
+            + _ONE_DATUM
+            + r"[ \t\n]+_\w"
+            + r"|"
+            + _HEAD
+            + r"(?:pointer->bytevector|bytevector->pointer|make-pointer)"
+            + _END
+            + r"|"
+            + _HEAD
+            + r"guard[ \t\n]+[(\[][^\s()\[\]]{1,60}[ \t\n]+[(\[](?:else|#t)[ \t\n]+(?:#f|#t|'\(\)|\(void\)|\(values\))[ \t]*[)\]]"
+            + r"|"
+            + _HEAD
+            + r"with-handlers\*?[ \t\n]+[(\[][(\[][^\s()\[\]]{1,60}[ \t\n]+\((?:lambda|"
+            + chr(0x3BB)
+            + r")[ \t]+\([^()\n]{0,60}\)[ \t\n]+(?:#f|'\(\)|\(void\))[ \t]*\)"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Dynamic code execution and emergency system exits.
-        "high_risk_execution": re.compile(r"(?<![^ \t\n\r(\[])(eval|exit|emergency-exit|quit)(?![^ \t)\]\n\r])"),
+        "high_risk_execution": re.compile(
+            r"(?<![^ \t\n\r(\[])(eval|exit|emergency-exit|quit)(?![^ \t)\]\n\r])"
+            # #12170: a file run as code, another program run, a native library loaded or called
+            r"|"
+            + _HEAD
+            + r"(?:load|load/use-compiled|system\*?(?:/exit-code)?|process\*?|subprocess|open-process|execlp?|execle|primitive-load"
+            r"|dynamic-link|dynamic-call|ffi-lib|load-shared-object|load-foreign-library)(?=[ \t\n]+[^\s)])"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|"
+            + _HEAD
+            + r"(?:delete-directory/files|delete-file-recursively)(?=[ \t\n]+[^\s)])|"
+            + _HEAD
+            + r"delete-directory[ \t\n]+"
+            + _ONE_DATUM
+            + r"[ \t]+(?:#t|'recursively)(?![\w])"
+        ),
         # 9. io (I/O & Network Boundaries)
         # File operations and output ports.
         "io": re.compile(
-            r"(?<![^ \t\n\r(\[])(open-input-file|open-output-file|read|read-char|write|display|newline|call-with-input-file|call-with-output-file|load|format)(?![^ \t)\]\n\r])"
+            # #12170: `display`, `write` and `newline` are io when they name a port, and debug_prints' on the console
+            # (ruling 2026-12-27); `format` builds a string or writes the console.
+            r"(?<![^ \t\n\r(\[])(open-input-file|open-output-file|read|read-char|call-with-input-file|call-with-output-file|load)(?![^ \t)\]\n\r])"
+            r"|"
+            + _HEAD
+            + _TO_PORT
+            + r"|"
+            + _HEAD
+            + r"(?:read-(?:line|string|u8|bytes?|bytevector!?|bytes-line)|write-(?:u8|bytes?|bytevector)|peek-(?:char|u8|byte)|fprintf"
+            r"|get-(?:u8|char|line|string-n|string-all|bytevector-n|bytevector-some|bytevector-all|datum)|put-(?:u8|char|string|bytevector|datum)"
+            r"|open-(?:binary-)?(?:input|output|input/output|file)(?:-file)?|open-file-(?:input|output|input/output)-port"
+            r"|with-(?:input-from|output-to)-file|call-with-(?:input|output)-file\*|file->(?:string|lines|bytes|list|value)|port->(?:string|lines|bytes|list)"
+            r"|file-exists\?|directory-exists\?|directory-list|directory-files|delete-file|delete-directory(?:/files)?|rename-file|rename-file-or-directory"
+            r"|copy-file|make-directory\*?|mkdir|tcp-(?:connect|listen|accept)|udp-(?:send|send-to|receive!)|pipe(?=\))"
+            r"|query-(?:rows?|exec|list|value|maybe-row|maybe-value))" + _END
         ),
         # 10. api (Public / Exported Surface)
         # Module exports defining the public surface.
@@ -470,6 +581,16 @@ DEFINITION: dict[str, Any] = {
         "state_mutation": re.compile(
             # #2765 contract: a `set!`-family form in operator position writes.
             r"(?<![^ \t\n\r(\[])(set!|vector-set!|string-set!|hash-table-set!|hashtable-set!|bytevector-u8-set!|set-box!|list-set!|vector-fill!)(?![^ \t)\]\n\r])"
+            # #12170: a record field's or any container's `..-set!` (`set-car!` stays safety_bypasses'), an entry removed, a block copied in
+            r"|"
+            + _HEAD
+            + r"[^\s()\[\]\"';]{1,60}(?<!vector)(?<!string)(?<!hash-table)(?<!hashtable)(?<!bytevector-u8)(?<!list)-set!"
+            + _END
+            + r"|"
+            + _HEAD
+            + r"(?:hash-(?:remove|update|clear|table-delete|table-update|table-update!/default)!?(?<=!)"
+            r"|hashtable-(?:delete|update|clear)!|(?:string|bytevector|bytes|vector)-(?:copy|fill)!|assq-set!|assoc-set!|hashq-set!|hashv-set!)(?<!vector-fill!)"
+            + _END
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
         # Commented out S-expressions.
@@ -484,12 +605,27 @@ DEFINITION: dict[str, Any] = {
         # SRFI-64 and Guile testing frameworks (essential for mapping gpgscm tests).
         "test": re.compile(
             r"(?<=\()(test-begin|test-end|test-assert|test-eqv|test-equal|test-eq|check-equal\?|check-true|test)(?![^ \t)\]\n\r])"
+            # #12170: the rest of SRFI 64 and RackUnit; `test-expect-fail` still runs its test (ruling 2026-12-28); the framework imported
+            r"|"
+            + _HEAD
+            + r"(?:test-(?:group|group-with-cleanup|error|approximate|expect-fail|case|suite|exn|check|pred|true|false|not-false)"
+            r"|check-(?:eqv?\?|not-eqv?\?|not-equal\?|false|not-false|pred|exn|not-exn|=|within|match|regexp-match))"
+            + _END
+            + r"|\(srfi[ \t]+:?64\)|\(srfi[ \t]+srfi-64\)|\brequire[ \t\n]+rackunit\b"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         # SRFI-18 Multithreading primitives.
         "concurrency": re.compile(
-            r"(?<![^ \t\n\r(\[])(make-thread|thread-start!|thread-yield!|mutex-lock!|mutex-unlock!|condition-variable-signal!)(?![^ \t)\]\n\r])"
+            r"(?<![^ \t\n\r(\[])(make-thread|thread-start!|thread-yield!)(?![^ \t)\]\n\r])"
+            # #12170: locks and conditions are sync_locks' alone (rulings 2026-12-26 and 2026-12-29); threads, futures and
+            # parallel maps of Guile, Racket and Chez, and the calls that wait for them
+            r"|"
+            + _HEAD
+            + r"(?:thread-join!|join-thread|thread-terminate!|call-with-new-thread|begin-thread|fork-thread|thread-wait|touch"
+            r"|n?-?par-(?:map|for-each)|parallel|letpar|sync(?:/timeout|/enable-break)?|place|dynamic-place|place-wait|new[ \t]+timer%)(?=[ \t\n]+[^\s)])"
+            # `thread` and `future` are common names, so only `(thread <a procedure>)`: not a binding, a field or a keyword
+            r"|(?<=\()(?:thread|future)[ \t\n]+(?=[(\w])"
         ),
         # 16. ui_framework
         "ui_framework": None,
@@ -532,12 +668,26 @@ DEFINITION: dict[str, Any] = {
         # #2899: anchored to head (operator) position -- directly after `(`/`[` -- so
         # `exp` as a field/variable name in operand position no longer counts.
         "scientific": re.compile(
-            r"(?<=[(\[])(sin|cos|tan|asin|acos|atan|exp|log|sqrt|expt|abs|gcd|lcm|numerator|denominator|floor|ceiling|truncate|round|exact->inexact)(?![^ \t)\]\n\r])"
+            r"(?<=[(\[])(sin|cos|tan|asin|acos|atan|exp|log|sqrt|expt|gcd|lcm|numerator|denominator)(?![^ \t)\]\n\r])"
+            # #12170: judged by function (ruling 2026-12-28): not abs, floor, ceiling, truncate or round, and `exact->inexact`
+            # is a conversion. Flonum and Racket spellings, complex and random numbers, numeric vectors, matrices, plots.
+            r"|"
+            + _HEAD
+            + r"(?:fl(?:sin|cos|tan|asin|acos|atan|exp|log|sqrt|expt)|sinh|cosh|tanh|exact-integer-sqrt|integer-sqrt"
+            r"|make-(?:rectangular|polar)|random(?:-real|-integer)?|(?:make-)?f(?:32|64)vector|make-flvector|flvector"
+            r"|matrix-(?:solve|inverse|determinant|transpose)|matrix\*|plot(?:3d)?(?:-file)?)(?=[ \t\n)][^)]|\))"
+            r"|\(scheme[ \t]+(?:inexact|complex)\)|\brequire[ \t\n]+(?:math(?:/[\w-]+)?|plot)(?=[\s)])"
         ),
         # reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Metaprogramming and syntactic abstractions.
         "reflection_metaprogramming": re.compile(
             r"(?<![^ \t\n\r(\[])(define-macro|define-syntax|syntax-rules|syntax-case|let-syntax|letrec-syntax)(?![^ \t)\]\n\r])"
+            # #12170: the contract's quote form, spelled out or as a template (a bare `'x` is the plain literal), syntax objects
+            # taken apart and built, and a procedure inspected
+            r"|"
+            + _HEAD
+            + r"(?:quote|quasiquote|datum->syntax(?:-object)?|syntax->datum|syntax-object->datum|procedure-arity|procedure-arity-includes\?"
+            r"|procedure-name|object-name|expand|macroexpand|expand-once)(?=[ \t\n]+[^\s)])|(?<![\w`'])`(?=[(\[])"
         ),
         # 24. import (Dependency Inclusions)
         # Scheme module resolution dependencies.
@@ -599,28 +749,70 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(r"(?<![^ \t\n\r(\[])(log-info|log-error|log-warn|log-debug|syslog)(?![^ \t)\]\n\r])"),
+        "telemetry": re.compile(
+            r"(?<![^ \t\n\r(\[])(log-info|log-error|log-warn|log-warning|log-fatal|log-debug|log-message|syslog)(?![^ \t)\]\n\r])"
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"(?<![^ \t\n\r(\[])(display|write|newline|format\s+#t)(?![^ \t)\]\n\r])"),
+        "debug_prints": re.compile(
+            # #12170: with no port, or the console's; Racket's and Guile's printers
+            _HEAD
+            + r"(?!"
+            + _TO_PORT
+            + r")(?:display|displayln|write|write-string|write-char|newline|pretty-print|pp)"
+            + _END
+            + r"|"
+            + _HEAD
+            + r"(?:e?printf|display-backtrace|format[ \t\n]+#t)"
+            + _END
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # Type coercions crossing memory boundaries.
         "explicit_casts": re.compile(
-            r"(?<![^ \t\n\r(\[])(number->string|string->number|symbol->string|string->symbol|list->vector|vector->list|char->integer|integer->char)(?![^ \t)\]\n\r])"
+            r"(?<![^ \t\n\r(\[])(number->string|string->number|symbol->string|string->symbol|list->vector|vector->list|char->integer|integer->char|exact->inexact|inexact->exact)(?![^ \t)\]\n\r])"
+            r"|" + _HEAD + r"cast[ \t\n]+" + _ONE_DATUM + r"[ \t\n]+_\w"  # #12170: a reinterpretation is a cast too
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![^ \t\n\r(\[])(?<!set-who! )(?<!define \()(?:string->(?:utf-?8|utf-?16|bytes/(?:utf-8|latin-1|locale)|bytevector)|(?:utf-?8|utf-?16|bytes|bytevector)->string(?:/(?:utf-8|latin-1|locale))?)(?![^ \t)\]\n\r])"
         ),
         # 41. panics_and_aborts (Error Exits: error/abort/exit/emergency-exit)
         # Racket/R6RS/Guile raise forms count too (#8927).
         "panics_and_aborts": re.compile(
-            r"(?<![^ \t\n\r(\[])(error|abort|exit|emergency-exit|raise|raise-exception|throw"
+            r"(?<![^ \t\n\r(\[])(error|abort|exit|emergency-exit|raise|raise-continuable|raise-exception|throw|errorf|assertion-violationf?"
             r"|raise-(?:user|argument|arguments|result|range|type|syntax)-error)(?![^ \t)\]\n\r])"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"(?<![^ \t\n\r(\[])(sleep|usleep|thread-sleep!)(?![^ \t)\]\n\r])"),
+        "thread_sleeps": re.compile(
+            r"(?<![^ \t\n\r(\[])(sleep|usleep|thread-sleep!)(?![^ \t)\]\n\r])"
+            # #12170: a wait with its time limit, and Racket's timer
+            r"|" + _HEAD + r"(?:sync/timeout|alarm-evt)(?=[ \t\n])|" + _HEAD + r"new[ \t]+timer%"
+            r"|"
+            + _HEAD
+            + r"(?:mutex-unlock!|wait-condition-variable|condition-wait)"
+            + _BLANK
+            + _ONE_DATUM
+            + _BLANK
+            + _ONE_DATUM
+            + _BLANK
+            + r"[^\s)\];]"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(
             r"(?<![^ \t\n\r(\[])(bitwise-and|bitwise-ior|bitwise-xor|bitwise-not|arithmetic-shift|ash)(?![^ \t)\]\n\r])"
+            # #12170: Guile's and Chez's `log..` names, the fixnum forms, and R6RS / SRFI 151 shifts and tests
+            r"|"
+            + _HEAD
+            + r"(?:(?:fx)?log(?:and|ior|or|xor|not|test|bit\?|bit[01])|fx(?:and|ior|xor|not|sll|srl|sra|lshift|rshift)"
+            r"|(?:bitwise-|fx)arithmetic-shift(?:-left|-right)?|bitwise-(?:nand|nor|bit-set\?|bit-field|if)|bit-(?:and|or|xor))"
+            + _END
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"(?<![^ \t\n\r(\[])(mutex-lock!|make-mutex)(?![^ \t)\]\n\r])"),
+        "sync_locks": re.compile(
+            # #12170: creating a lock is no site (ruling 2026-12-26), so `make-mutex` left; the unlock and the conditions join
+            r"(?<![^ \t\n\r(\[])(mutex-lock!|mutex-unlock!|condition-variable-(?:signal|broadcast)!)(?![^ \t)\]\n\r])"
+            r"|"
+            + _HEAD
+            + r"(?:(?:try-)?lock-mutex|unlock-mutex|with-mutex|mutex-(?:acquire|release)|(?:wait|signal|broadcast)-condition-variable"
+            r"|condition-(?:wait|signal|broadcast)|semaphore-(?:wait|post|try-wait\?)|call-with-semaphore|box-cas!)(?=[ \t\n]+[^\s)])"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # Immutable strings and explicit quotations (meaning the list cannot be mutated safely).
         "immutability_locks": re.compile(
@@ -629,13 +821,19 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"(?<=[(\[])[ \t]*(close-input-port|close-output-port|close-port)(?![^ \t)\]\n\r])"
+            # #12170: other releases, external state removed, and the openers of a guaranteed teardown
+            r"|"
+            + _HEAD
+            + r"(?:tcp-close|delete-file|delete-directory(?:/files)?|custodian-shutdown-all|dynamic-wind|call-with-port)(?=[ \t\n]+[^\s)])"
         ),  # #2888 C3: head position only; `(call-port-handler close-port ...)` passes the name
         # 47. encapsulation (Private Scope: private/static/_name)
         # Module-internal definitions.
         "encapsulation": re.compile(r"^[ \t]*\([ \t]*define-private(?![^ \t)\]\n\r])", re.M),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"(?<![^ \t\n\r(\[])(add-hook!)(?![^ \t)\]\n\r])"),
+        "listeners": re.compile(r"(?<![^ \t\n\r(\[])(add-hook!|sigaction)(?![^ \t)\]\n\r])"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"(?<![^ \t\n\r(\[])(test-skip|test-expect-fail)(?![^ \t)\]\n\r])"),
+        "test_skip": re.compile(
+            r"(?<![^ \t\n\r(\[])(test-skip)(?![^ \t)\]\n\r])"
+        ),  # #12170: `test-expect-fail` is test's,
     },
 }

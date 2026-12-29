@@ -1260,7 +1260,7 @@
       "crystal/crystal_stdlib_http/client.cr": 0,
       "crystal/crystal_stdlib_http/client_response.cr": 0,
       "crystal/crystal_stdlib_http/common.cr": 0,
-      "crystal/crystal_stdlib_http/content.cr": 0,
+      "crystal/crystal_stdlib_http/content.cr": 6,
       "crystal/crystal_stdlib_http/cookie.cr": 0,
       "crystal/crystal_stdlib_http/cookies.cr": 0,
       "crystal/crystal_stdlib_http/formdata.cr": 0,
@@ -1777,7 +1777,7 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 0,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 0,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 2,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": 0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": 0
     },
@@ -1827,7 +1827,7 @@
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 1,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": 0,
@@ -2033,7 +2033,7 @@
       "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_jacoco_JacocoAstDumpTrigger.groovy": 0
     },
     "groovy/spock_smoke_specs": {
-      "groovy/spock_smoke_specs/AccessingOldValues.groovy": 0,
+      "groovy/spock_smoke_specs/AccessingOldValues.groovy": 8,
       "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": 0,
       "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": 0,
       "groovy/spock_smoke_specs/Blocks.groovy": 0,
@@ -2049,10 +2049,10 @@
       "groovy/spock_smoke_specs/GroovyCallChain.groovy": 0,
       "groovy/spock_smoke_specs/InteractionsAndExceptionConditions.groovy": 0,
       "groovy/spock_smoke_specs/MethodAccessibility.groovy": 0,
-      "groovy/spock_smoke_specs/MethodExecutionOrder.groovy": 0,
+      "groovy/spock_smoke_specs/MethodExecutionOrder.groovy": 5,
       "groovy/spock_smoke_specs/MisspelledFixtureMethods.groovy": 0,
       "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": 0,
-      "groovy/spock_smoke_specs/NameClashes.groovy": 0,
+      "groovy/spock_smoke_specs/NameClashes.groovy": 1,
       "groovy/spock_smoke_specs/RecorderScope.groovy": 0,
       "groovy/spock_smoke_specs/SetupBlocks.groovy": 0,
       "groovy/spock_smoke_specs/SharedFields.groovy": 0,
@@ -2240,11 +2240,11 @@
       "hlasm/che4z_hlasm/virtual_file.hlasm": 0
     },
     "hlasm/zecs": {
-      "hlasm/zecs/ZECS002.asm": 10,
-      "hlasm/zecs/ZECSNC.asm": 0
+      "hlasm/zecs/ZECS002.asm": 12,
+      "hlasm/zecs/ZECSNC.asm": 1
     },
     "hlasm/zopeneditor_sample": {
-      "hlasm/zopeneditor_sample/ASAM1.asm": 0,
+      "hlasm/zopeneditor_sample/ASAM1.asm": 1,
       "hlasm/zopeneditor_sample/REGISTRS.asm": 0
     },
     "hlo": {
@@ -2664,8 +2664,8 @@
       "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 0,
       "julia/dataframes_jl/groupeddataframe_show.jl": 0,
       "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 0,
-      "julia/dataframes_jl/groupeddataframe_utils.jl": 7,
-      "julia/dataframes_jl/join_core.jl": 3,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 10,
+      "julia/dataframes_jl/join_core.jl": 4,
       "julia/dataframes_jl/join_inplace.jl": 0,
       "julia/dataframes_jl/other_broadcasting.jl": 0,
       "julia/dataframes_jl/other_index.jl": 0,
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
@@ -3093,14 +3092,14 @@
     "nim/nim_stdlib": {
       "nim/nim_stdlib/algorithm.nim": 6,
       "nim/nim_stdlib/async.nim": 0,
-      "nim/nim_stdlib/asyncfile.nim": 6,
+      "nim/nim_stdlib/asyncfile.nim": 11,
       "nim/nim_stdlib/asyncfutures.nim": 0,
       "nim/nim_stdlib/asynchttpserver.nim": 0,
       "nim/nim_stdlib/asyncmacro.nim": 0,
       "nim/nim_stdlib/asyncnet.nim": 0,
       "nim/nim_stdlib/asyncstreams.nim": 0,
-      "nim/nim_stdlib/base64.nim": 27,
-      "nim/nim_stdlib/bitops.nim": 73,
+      "nim/nim_stdlib/base64.nim": 29,
+      "nim/nim_stdlib/bitops.nim": 62,
       "nim/nim_stdlib/browsers.nim": 0,
       "nim/nim_stdlib/cgi.nim": 1,
       "nim/nim_stdlib/collections_chains.nim": 0,
@@ -3117,7 +3116,7 @@
       "nim/nim_stdlib/collections_sharedlist.nim": 0,
       "nim/nim_stdlib/collections_sharedtables.nim": 0,
       "nim/nim_stdlib/collections_tableimpl.nim": 0,
-      "nim/nim_stdlib/colors.nim": 8,
+      "nim/nim_stdlib/colors.nim": 17,
       "nim/nim_stdlib/complex.nim": 0,
       "nim/nim_stdlib/concurrency_atomics.nim": 0,
       "nim/nim_stdlib/concurrency_cpuinfo.nim": 0,
@@ -3242,33 +3241,33 @@
       "perl/bugzilla/Auth.pm": 0,
       "perl/bugzilla/Bug.pm": 39,
       "perl/bugzilla/CGI.pm": 12,
-      "perl/bugzilla/DB.pm": 4,
+      "perl/bugzilla/DB.pm": 2,
       "perl/bugzilla/Requirements.pm": 4
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 135,
+      "perl/exiftool/ExifTool.pm": 138,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 2,
-      "perl/exiftool/exiftool": 283
+      "perl/exiftool/exiftool": 284
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0,
       "perl/mojo/Makefile.PL": 0,
       "perl/mojo/Promise.pm": 0,
-      "perl/mojo/Template.pm": 5,
+      "perl/mojo/Template.pm": 2,
       "perl/mojo/WebSocket.pm": 0
     },
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 5,
       "perl/spamassassin/Bayes.pm": 0,
-      "perl/spamassassin/HTML.pm": 19,
-      "perl/spamassassin/Makefile.PL": 6,
+      "perl/spamassassin/HTML.pm": 20,
+      "perl/spamassassin/Makefile.PL": 5,
       "perl/spamassassin/Message.pm": 2,
       "perl/spamassassin/Parser.pm": 16,
-      "perl/spamassassin/PerMsgStatus.pm": 16,
-      "perl/spamassassin/SpamAssassin.pm": 15
+      "perl/spamassassin/PerMsgStatus.pm": 14,
+      "perl/spamassassin/SpamAssassin.pm": 19
     },
     "php": {
       "php/SOURCES.md": 0
@@ -4176,11 +4175,11 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
-      "scheme/racket/cpnanopass.ss": 6,
+      "scheme/racket/cpnanopass.ss": 68,
       "scheme/racket/eval.c": 43,
       "scheme/racket/fun.c": 95,
-      "scheme/racket/io.ss": 0,
-      "scheme/racket/schemify.rkt": 0,
+      "scheme/racket/io.ss": 74,
+      "scheme/racket/schemify.rkt": 1,
       "scheme/racket/thread.rkt": 0
     },
     "scheme/racket_scheme": {
@@ -4754,44 +4753,44 @@
       "tcl/SOURCES.md": 0
     },
     "tcl/macports_port_api": {
-      "tcl/macports_port_api/fetch_common.tcl": 2,
+      "tcl/macports_port_api/fetch_common.tcl": 0,
       "tcl/macports_port_api/library.tcl": 0,
       "tcl/macports_port_api/portactivate.tcl": 0,
       "tcl/macports_port_api/portbuild.tcl": 0,
-      "tcl/macports_port_api/portbump.tcl": 2,
-      "tcl/macports_port_api/portchecksum.tcl": 5,
+      "tcl/macports_port_api/portbump.tcl": 0,
+      "tcl/macports_port_api/portchecksum.tcl": 0,
       "tcl/macports_port_api/portclean.tcl": 0,
       "tcl/macports_port_api/portdeactivate.tcl": 0,
-      "tcl/macports_port_api/portdepends.tcl": 6,
-      "tcl/macports_port_api/portdestroot.tcl": 2,
+      "tcl/macports_port_api/portdepends.tcl": 2,
+      "tcl/macports_port_api/portdestroot.tcl": 1,
       "tcl/macports_port_api/portdistcheck.tcl": 0,
       "tcl/macports_port_api/portdistfiles.tcl": 0,
       "tcl/macports_port_api/portextract.tcl": 0,
-      "tcl/macports_port_api/portfetch.tcl": 1,
+      "tcl/macports_port_api/portfetch.tcl": 0,
       "tcl/macports_port_api/portinstall.tcl": 0,
-      "tcl/macports_port_api/portlint.tcl": 40,
-      "tcl/macports_port_api/portlivecheck.tcl": 5,
+      "tcl/macports_port_api/portlint.tcl": 14,
+      "tcl/macports_port_api/portlivecheck.tcl": 0,
       "tcl/macports_port_api/portload.tcl": 0,
       "tcl/macports_port_api/portmain.tcl": 0
     },
     "tcl/macports_registry": {
       "tcl/macports_registry/common.tcl": 0,
       "tcl/macports_registry/depends.tcl": 0,
-      "tcl/macports_registry/entry.tcl": 1,
-      "tcl/macports_registry/portimage.tcl": 5,
+      "tcl/macports_registry/entry.tcl": 0,
+      "tcl/macports_registry/portimage.tcl": 0,
       "tcl/macports_registry/portuninstall.tcl": 0,
       "tcl/macports_registry/receipt_flat.tcl": 2,
       "tcl/macports_registry/receipt_sqlite.tcl": 0,
       "tcl/macports_registry/registry.tcl": 0,
-      "tcl/macports_registry/registry_util.tcl": 5
+      "tcl/macports_registry/registry_util.tcl": 1
     },
     "tcl/sqlite": {
       "tcl/sqlite/LICENSE.md": 0,
       "tcl/sqlite/README.md": 0,
       "tcl/sqlite/malloc_common.tcl": 0,
-      "tcl/sqlite/speedtest.tcl": 20,
-      "tcl/sqlite/tester.tcl": 30,
-      "tcl/sqlite/testrunner.tcl": 6
+      "tcl/sqlite/speedtest.tcl": 1,
+      "tcl/sqlite/tester.tcl": 4,
+      "tcl/sqlite/testrunner.tcl": 0
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0
@@ -5089,8 +5088,8 @@
     },
     "zig/zig": {
       "zig/zig/Compilation.zig": 1,
-      "zig/zig/InternPool.zig": 122,
-      "zig/zig/Sema.zig": 33,
+      "zig/zig/InternPool.zig": 146,
+      "zig/zig/Sema.zig": 37,
       "zig/zig/Type.zig": 3,
       "zig/zig/Zcu.zig": 0,
       "zig/zig/main.zig": 1

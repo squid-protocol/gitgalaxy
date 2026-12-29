@@ -49,14 +49,19 @@ _OBJC_SIMPLE_CASES = [
         "[arr enumerateObjectsUsingBlock:^(id obj, NSUInteger idx, BOOL *stop) {}];",
         "[arr objectAtIndex:0];",
     ),
-    ("scientific", "double r = sqrt(4.0);", "double r = pow(x, 2.0);"),
+    # `pow` is a site and `abs` is none in every language (ruling 2026-12-28, #12170)
+    ("scientific", "double r = pow(x, 2.0);", "int r = abs(x);"),
     ("reflection_metaprogramming", "objc_msgSend(obj, sel);", "id obj = [MyClass new];"),
     ("ownership", "// @author Jane Doe", "// Reviewed by: Jane Doe"),
     ("planned_debt", "// TODO: refactor this", "// DONE: refactored, no further action"),
     ("fragile_debt", "// HACK: temporary workaround", "// NOTE: applied a clean, permanent fix"),
     ("spec_exposure", "// [SPEC-123] implements the contract", "// [TICKET-456] fix later"),
     ("ssr_boundaries", "WOResponse *r = [context response];", "NSHTTPURLResponse *r = [context response];"),
-    ("events", "[center addObserver:self selector:@selector(x) name:nil object:nil];", "[center removeObserver:self];"),
+    (
+        "events",
+        "[center postNotificationName:n object:nil];",
+        "[center addObserver:self selector:@selector(x) name:nil object:nil];",
+    ),  # ruling 2026-12-29 (#12170)
     ("dependency_injection", "[factory initWithDependency:dep];", "[factory create:dep];"),
     ("macros", "#define MAX_SIZE 100", "#import <Foundation/Foundation.h>"),
     ("pointers", "SEL selector = @selector(foo);", "NSInteger total = a + b;"),

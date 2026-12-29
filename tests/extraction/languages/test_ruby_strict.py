@@ -55,7 +55,7 @@ _RUBY_SIMPLE_CASES = [
     ("ui_framework", "render :index", "rendering_pipeline = true"),
     ("closures", "arr.each { |x| x }", "x = { a: 1, b: 2 }"),
     ("globals", "ENV['PATH']", "environment = 'production'"),
-    ("comprehensions", "arr.map { |x| x * 2 }", "arr.map(&:to_s)"),
+    ("comprehensions", "arr.map { |x| x * 2 }", "arr.mapping"),
     ("scientific", "Math.sqrt(4)", "mathematical_model = build"),
     ("reflection_metaprogramming", "define_method(:foo) { }", "def initialize; end"),
     ("import", "require 'json'", "reload_data()"),

@@ -151,11 +151,6 @@
     "dead_code": {
       "highest": [
         {
-          "name": "src_not_cloud_zcl_excel_converter_result_wd.clas.abap",
-          "path": "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap",
-          "value": 100.0
-        },
-        {
           "name": "src_not_cloud_zcl_excel_ole.clas.locals_imp.abap",
           "path": "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap",
           "value": 100.0
@@ -163,6 +158,11 @@
         {
           "name": "src_zcl_excel_graph_line.clas.abap",
           "path": "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap",
+          "value": 100.0
+        },
+        {
+          "name": "zcl_abapgit_xml_output.clas.abap",
+          "path": "abap/abapGit/zcl_abapgit_xml_output.clas.abap",
           "value": 100.0
         }
       ],
@@ -225,17 +225,17 @@
         {
           "name": "config3270.sh",
           "path": "shell/linux/config3270.sh",
-          "value": 99.6642
+          "value": 99.9096
+        },
+        {
+          "name": "diff3.sh",
+          "path": "shell/illumos-gate/diff3.sh",
+          "value": 99.4976
         },
         {
           "name": "generate_ids_from_drivers.sh",
           "path": "shell/haiku/generate_ids_from_drivers.sh",
-          "value": 99.3264
-        },
-        {
-          "name": "join_inplace.jl",
-          "path": "julia/dataframes_jl/join_inplace.jl",
-          "value": 99.1908
+          "value": 99.3928
         }
       ],
       "lowest": [

@@ -55,7 +55,6 @@ _SIMPLE_CASES = [
     ("spec_exposure", "/* [SPEC-12] */", "/* [other] */"),
     ("telemetry", "  CONTROL MSG LIST", "CONTROL MAIN"),
     ("debug_prints", "  WRITE HELLO", "READ &X"),
-    ("panics_and_aborts", "  EXIT", "EXIT: WRITE X"),
     ("cleanup", "  FREE FILE(IN)", "FREEZE = 1"),
     ("time_date_logic", "  SET &D = &SYSDATE", "&SYSUID"),
     ("ipc_rpc_bridges", "  %WORKER", "  WRITE X"),

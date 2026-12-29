@@ -67,6 +67,9 @@ _STMT_START = (
     r"|\bWHEN[ \t]*\((?:[^()\n]|\([^()\n]*\)){0,120}\)[ \t]{1,80})"
 )
 
+# #12170: a bit-string literal longer than one bit (`'00001111'B`, `'F0'B4`, `'FF'BX`): the operand is flags or a mask.
+_MASK_LITERAL = r"[ \t]*'(?:[01 ]{2,64}'B(?![\w@#$])|[0-9A-F]{1,32}'(?:B[34X]|XN?)(?![\w@#$]))"
+
 # `STOP;` / `EXIT;` are statements only when nothing names them as an operand: the
 # Zowe samples jump to a label called EXIT (`GO TO EXIT;`, `THEN GOTO EXIT;`), and a
 # procedure may be named STOP (`CALL STOP;`). One fixed-width lookbehind per spacing.
@@ -225,7 +228,16 @@ DEFINITION: dict[str, Any] = {
             r"|\bEXEC\s+SQL\s+(?:COMMIT|ROLLBACK|WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+GO\s*TO)\b"
             r"|\bEXEC\s+DLI\s+(?:CHKP|SYMCHKP|ROLB|ROLL|ROLS)\b"
             r"|\bDFHRESP[ \t]*\("
-            r"|" + _L + r"(?:IF|SELECT)[ \t]*\(?[ \t]*(?:SQLCODE|SQLSTATE)" + _R,
+            r"|"
+            + _L
+            + r"(?:IF|SELECT)[ \t]*\(?[ \t]*(?:SQLCODE|SQLSTATE|ONCODE)"
+            + _R
+            # #12170: the ASSERT statement, the validity built-ins, and the LE handler service (cobol's).
+            + r"|"
+            + _L
+            + r"ASSERT[ \t]+(?:TRUE|FALSE|COMPARE)[ \t]*\("
+            r"|" + _L + r"(?:VALID|CHECKSTG)[ \t]*\("
+            r"|\bCALL[ \t]+CEEHDLR" + _R,
             re.I,
         ),
         # safety_bypasses (Unsafe Constructs: disabled checks, null on-units, GO TO): a disabling condition prefix `(NOSIZE):` switches a runtime
@@ -248,7 +260,12 @@ DEFINITION: dict[str, Any] = {
             + _L
             + r"NOHANDLE"
             + _R
-            + r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b",
+            + r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b"
+            # ruling 2026-12-29: a read past other tasks' locks
+            r"|\bWITH\s+UR\b|\bSKIP\s+LOCKED\s+DATA\b"
+            # #12170: UNSPEC reinterprets a value's bits (ruling 2026-12-28: a site here and of explicit_casts);
+            # the SUPPRESS attribute silences the compiler's messages for one declared name.
+             + r"|" + _L + r"UNSPEC[ \t]*\(" + r"|" + _L + r"(?:DCL|DECLARE)[ \t]+[^;]{0,300}?" + _L + r"SUPPRESS" + _R,
             re.I,
         ),
         # high_risk_execution (#2878): STOP ends the program (raising FINISH) and EXIT ends
@@ -266,7 +283,9 @@ DEFINITION: dict[str, Any] = {
             + r"(?:FETCH|RELEASE)[ \t]+"
             + _ID
             + r"{1,31}[ \t]*(?:TITLE[ \t]*\([^()\n]{0,64}\)[ \t]*)?;"
-            + r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b",
+            + r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b"
+            # #12170: EXEC CICS LOAD PROGRAM brings a module into storage, FETCH's CICS form.
+            + r"|\bEXEC\s+CICS\s+LOAD\b",
             re.I,
         ),
         # io (#2841): PL/I's record I/O statements name their file in a FILE( option --
@@ -307,7 +326,10 @@ DEFINITION: dict[str, Any] = {
             + r")"
             + r"|"
             + _L
-            + r"PUT(?=[^;]{0,300}?\bFILE[ \t]*\((?![ \t]*SYSPRINT[ \t]*\)))",
+            + r"PUT(?=[^;]{0,300}?\bFILE[ \t]*\((?![ \t]*SYSPRINT[ \t]*\)))"
+            # #12170: MQ queues, TCP sockets and z/OS UNIX files are outside systems (cobol's).
+            + r"|\bCALL[ \t]+(?:MQPUT1?|MQGET|EZASOKET|BPX[14](?:OPN|RED|WRT|RDV|WRV))"
+            + _R,
             re.I,
         ),
         # api (#2730): the explicit publishing markers PL/I has. An external procedure is
@@ -354,7 +376,9 @@ DEFINITION: dict[str, Any] = {
             + r"{1,64}){0,6}"
             r"(?:[ \t]*\((?:[^()\n]|\([^()\n]*\)){0,120}\)(?:\." + _ID + r"{1,64}){0,4})?"
             r"(?:[ \t]*,[ \t]*" + _ID + r"{1,64}(?:\." + _ID + r"{1,64}){0,4}){0,8}"
-            r"[ \t]*(?:\|\||[-+*/|&])?=(?!=)",
+            r"[ \t]*(?:\|\||[-+*/|&])?=(?!=)"
+            # #12170: `PUT STRING(X) ...` writes the character variable X, cobol's STRING.
+            r"|" + _L + r"PUT[ \t]+STRING[ \t]*\(",
             re.I,
         ),
         # dead_code: a comment whose text is a PL/I statement -- a CALL, an IF ... THEN, a
@@ -379,18 +403,28 @@ DEFINITION: dict[str, Any] = {
         # test (#2852): IBM zUnit and Test4z are the frameworks that execute PL/I test
         # cases; both are unambiguous framework names and fire bare (the contract's
         # "the framework named as such"). No per-case keyword of PL/I's own exists.
-        "test": re.compile(_L + r"(?:ZUNIT|TEST4Z)" + _R, re.I),
+        # #12170: the zUnit services (AZUASTFM, AZUTCADD ...) are cobol's.
+        "test": re.compile(_L + r"(?:ZUNIT|TEST4Z)" + _R + r"|\bCALL[ \t]+AZU[A-Z0-9]{3,5}" + _R, re.I),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # concurrency: PL/I's own multitasking (ATTACH a thread, DETACH it, WAIT on an
-        # EVENT) plus cobol's CICS task-coordination vocabulary verbatim (#2990).
+        # EVENT) plus cobol's CICS task-coordination vocabulary verbatim (#2990). #12170: a
+        # CALL with a TASK / EVENT option starts a task, WAIT THREAD joins one, BPX1PTC / BPX1PTJ
+        # create and join a UNIX thread; ENQ / DEQ are sync_locks' alone (ruling 2026-12-29).
         "concurrency": re.compile(
             _L
             + r"(?:ATTACH|DETACH)"
             + _R
             + r"|"
             + _L
-            + r"WAIT[ \t]*\("
-            + r"|\bEXEC\s+CICS\s+(?:ENQ|DEQ|WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
+            + r"WAIT(?:[ \t]+THREAD)?[ \t]*\("
+            + r"|\bCALL[ \t]+BPX[14]PT[CJ]"
+            + _R
+            + r"|\bCALL[ \t]+"
+            + _ID
+            + r"{1,64}"
+            + _R
+            + r"[^;]{0,300}?\)[ \t\r\n]{1,80}(?:TASK|EVENT)[ \t]*\("
+            + r"|\bEXEC\s+CICS\s+(?:WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
             r"|RUN\s+(?:TRANSID|ACTIVITY|ACQPROCESS)|FETCH\s+(?:CHILD|ANY)|FREE\s+CHILD)\b",
             re.I,
         ),
@@ -403,7 +437,10 @@ DEFINITION: dict[str, Any] = {
             + r"|"
             + _L
             + r"(?:DFHMDF|DFHMDI|DFHMSD)"
-            + _R,
+            + _R
+            # #12170: ISPF dialog calls that show, change or remove a panel, popup or message.
+            + r"|\bCALL[ \t]+ISP(?:LINK|EXEC)[ \t]*\([^;]{0,80}?"
+            + r"\b(?:DISPLAY|TBDISPL|ADDPOP|REMPOP|SETMSG|SELECT[ \t]+PANEL)\b",
             re.I,
         ),
         # closures: PL/I has no anonymous procedure; every procedure carries a label.
@@ -442,7 +479,10 @@ DEFINITION: dict[str, Any] = {
         # parentheses too, so `SUM(I)` is as often an array element as a call.
         "scientific": re.compile(
             _L + r"(?:SQRT|SIN|COS|TAN|SIND|COSD|TAND|ASIN|ACOS|ATAN|ATAND|ATANH|SINH|COSH|TANH"
-            r"|LOG|LOG2|LOG10|EXP|ERF|ERFC|GAMMA|LOGGAMMA|POLY|PROD|RANDOM)[ \t]*\(",
+            r"|LOG|LOG2|LOG10|EXP|ERF|ERFC|GAMMA|LOGGAMMA|POLY|PROD|RANDOM)[ \t]*\("
+            # #12170: the LE math services (cobol's) and the BLAS / ESSL vector and matrix kernels.
+            r"|\bCALL[ \t]+(?:CEE(?:RAN0|S[SDQTER](?:ACS|ASN|ATH|ATN|AT2|COS|CSH|CTN|ERC|ERF|EXP|GMA|LGM|LG1|LG2|LOG"
+            r"|SIN|SNH|SQT|TAN|TNH|XP[DEIQRS]))|[SD](?:DOT|AXPY|SCAL|NRM2|ASUM|GEMV|GEMM|TRSM|GETRF|GESV))" + _R,
             re.I,
         ),
         # reflection_metaprogramming: storage overlay -- the DEFINED attribute aliases one
@@ -499,7 +539,8 @@ DEFINITION: dict[str, Any] = {
         # events: CICS event processing's SIGNAL EVENT and an MQ put. The receiving side
         # (MQGET) is listeners' alone -- the declared events row excludes it.
         "events": re.compile(
-            r"\bEXEC\s+CICS\s+SIGNAL\s+EVENT\b|\bCALL[ \t]+MQPUT1?[ \t]*\(",
+            # #12170: the MQ connect is the bus client's construction; DB2MQ.* publishes through SQL.
+            r"\bEXEC\s+CICS\s+SIGNAL\s+EVENT\b|\bCALL[ \t]+(?:MQPUT1?|MQCONNX?)[ \t]*\(|\bDB2MQ\.MQ(?:SEND|PUBLISH)",
             re.I,
         ),
         "dependency_injection": None,
@@ -526,26 +567,23 @@ DEFINITION: dict[str, Any] = {
             + _R
             + r"|"
             + _L
-            + r"(?:ADDR|NULL|SYSNULL)[ \t]*\("
-            + r"|->"
+            # #12170: ADDRDATA / ENTRYADDR take an address, POINTERDIFF subtracts two, `=>` dereferences a typed handle.
+            + r"(?:ADDR|ADDRDATA|ENTRYADDR|POINTERDIFF|PTRDIFF|NULL|SYSNULL)[ \t]*\("
+            + r"|->|=>"
             + r"|\bEXEC\s+CICS\s+ADDRESS\b",
             re.I,
         ),
-        # memory_alloc: ALLOCATE (ALLOC) a BASED or CONTROLLED variable, and FREE it --
-        # #1142's explicit ask, and the same ALLOCATE/FREE pair cobol's rule counts (the
-        # declared row's FREE-is-also-cleanup dual). CICS GETMAIN / FREEMAIN are cobol's.
-        # FREE is the statement form; CICS `FREE CHILD` discards an async token and the
-        # bare CICS FREE releases a terminal, so neither counts.
+        # memory_alloc: ALLOCATE (ALLOC) a BASED or CONTROLLED variable -- #1142's ask -- and the
+        # ALLOCATE( built-in; CICS GETMAIN is cobol's. FREE and FREEMAIN are cleanup's alone
+        # (ruling 2026-12-29). #12170: the LE heap services. EXEC CICS ALLOCATE gets a session and
+        # EXEC SQL ALLOCATE a cursor, not storage.
         "memory_alloc": re.compile(
-            _L
-            + r"ALLOC(?:ATE)?[ \t]+[\w@#$(]"
-            + r"|(?<!CICS\s)"
+            r"(?<!CICS\s)(?<!SQL\s)"
             + _L
-            + r"FREE[ \t]+(?!CHILD"
+            + r"ALLOC(?:ATE|31)?(?:[ \t]+[\w@#$(]|\()"
+            + r"|\bCALL[ \t]+(?:CEEGTST|CEECZST|CEECRHP)"
             + _R
-            + r")"
-            + _ID
-            + r"|\bEXEC\s+CICS\s+(?:GETMAIN|FREEMAIN)(?:64)?\b",
+            + r"|\bEXEC\s+CICS\s+GETMAIN(?:64)?\b",
             re.I,
         ),
         # inline_asm: no embedding form. OPTIONS(ASSEMBLER) is the linkage convention of a
@@ -555,7 +593,7 @@ DEFINITION: dict[str, Any] = {
         # telemetry: cobol's CICS diagnostic emissions verbatim (#2990) plus the Language
         # Environment dump and message services and DSNTIAR, in PL/I's unquoted CALL form.
         "telemetry": re.compile(
-            r"\bEXEC\s+CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM)\b"
+            r"\bEXEC\s+CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM|MONITOR)\b"
             r"|\bEXEC\s+DLI\s+LOG\b"
             r"|\bCALL[ \t]+(?:PLIDUMP|CEE3DMP|CEEMOUT|CEEDUMP|DSNTIAR)" + _R,
             re.I,
@@ -572,6 +610,7 @@ DEFINITION: dict[str, Any] = {
             + r"DISPLAY[ \t]*\(",
             re.I,
         ),
+        # #12170: CAST( (typed), PTRVALUE( / POINTERVALUE( (integer to pointer) and RANK( (character to code point) join.
         # explicit_casts: the conversion built-ins (UNSPEC reinterprets a value's bits;
         # HEX / HEXIMAGE / BINVALUE / CHARVAL / UCHAR / WCHAR / UTF8 convert encodings),
         # and the type-named built-ins FIXED( / FLOAT( / DECIMAL( / BINARY( / CHAR( / BIT(
@@ -579,8 +618,9 @@ DEFINITION: dict[str, Any] = {
         # are declaration attributes (`DCL X CHAR(8)`), which follow a space, not an
         # operator, and never match.
         "explicit_casts": re.compile(
-            _L + r"(?:UNSPEC|HEX|HEXIMAGE|BINVALUE|CHARVAL|UCHAR|WCHAR|UTF8|UTF8TOCHAR|CHARGRAPHIC|GRAPHICCHAR)[ \t]*\("
-            r"|(?<=[=|&+*/])[ \t]*(?:FIXED|FLOAT|DEC(?:IMAL)?|BIN(?:ARY)?|CHAR(?:ACTER)?|BIT)[ \t]*\(",
+            _L + r"(?:UNSPEC|HEX|HEXIMAGE|BINVALUE|CHARVAL|UCHAR|WCHAR|UTF8|UTF8TOCHAR|CHARGRAPHIC|GRAPHICCHAR"
+            r"|PTRVALUE|POINTERVALUE)[ \t]*\("
+            r"|(?<=[=|&+*/])[ \t]*(?:CAST|RANK|FIXED|FLOAT|DEC(?:IMAL)?|BIN(?:ARY)?|CHAR(?:ACTER)?|BIT)[ \t]*\(",
             re.I,
         ),
         # panics_and_aborts: SIGNAL / RESIGNAL raise a condition (PL/I's throw), STOP and
@@ -595,24 +635,50 @@ DEFINITION: dict[str, Any] = {
             + r"RESIGNAL"
             + _R
             + r"|"
-            + _NOT_A_TARGET
+            # ruling 2026-12-29: a plain STOP or EXIT is high_risk_execution's alone
+            + r"\bEXEC\s+CICS\s+ABEND\b|\bCALL[ \t]+(?:CEE3ABD|ILBOABN0|CEESGL|BPX[14]EXI)"
+            + _R
+            # #12170: the statement form of an unreachable marker.
+            + r"|"
             + _L
-            + r"(?:STOP|EXIT)[ \t]*;"
-            + r"|\bEXEC\s+CICS\s+ABEND\b|\bCALL[ \t]+CEE3ABD"
+            + r"ASSERT[ \t]+UNREACHABLE"
             + _R,
             re.I,
         ),
-        # thread_sleeps: the DELAY(milliseconds) statement and cobol's CICS DELAY / SUSPEND.
-        "thread_sleeps": re.compile(_L + r"DELAY[ \t]*\(|\bEXEC\s+CICS\s+(?:DELAY|SUSPEND)\b", re.I),
-        # bitwise_ops: the integer bit built-ins. `&` / `|` / `^` are PL/I's logical
-        # operators on BIT(1) values (and `||` is concatenation), so the operator forms
-        # say nothing about bit manipulation.
-        "bitwise_ops": re.compile(
-            _L + r"(?:IAND|IOR|IEOR|INOT|ISLL|ISRL|ISRA|RAISE2|BOOL)[ \t]*\(",
+        # thread_sleeps: the DELAY(milliseconds) statement and cobol's CICS DELAY / SUSPEND. #12170: cobol's LE and
+        # z/OS UNIX sleeps, and a CICS START / POST that names an interval.
+        "thread_sleeps": re.compile(
+            _L + r"DELAY[ \t]*\(|\bEXEC\s+CICS\s+(?:DELAY|SUSPEND)\b"
+            r"|\bEXEC\s+CICS\s+(?:START|POST)\b[^;]{0,200}?\b(?:AFTER|INTERVAL)\b"
+            r"|\bCALL[ \t]+(?:CEE3DLY|CEEDLYM|BPX[14](?:SLP|CTW))" + _R,
             re.I,
         ),
-        # sync_locks: cobol's CICS ENQ.
-        "sync_locks": re.compile(r"\bEXEC\s+CICS\s+ENQ\b", re.I),
+        # bitwise_ops: the integer bit built-ins. `&` / `|` / `^` are PL/I's logical
+        # operators on BIT(1) values (and `||` is concatenation), so the operator forms
+        # say nothing about bit manipulation. #12170: they do when the right operand is a mask literal of more
+        # than one bit (`FLAGS & '00001111'B`), and a compound `&=` / `|=` is a site (ruling 2026-12-28). `^=` is
+        # PL/I's not-equal and `||=` appends.
+        "bitwise_ops": re.compile(
+            _L + r"(?:IAND|IOR|IEOR|INOT|ISLL|ISRL|ISRA|RAISE2|BOOL)[ \t]*\("
+            r"|(?<![|&])[&|]=(?!=)"
+            r"|(?<![|&\^])[&|\^]" + _MASK_LITERAL,
+            re.I,
+        ),
+        # sync_locks: cobol's CICS ENQ and, #12170, DEQ (ruling 2026-12-29), SQL LOCK TABLE, latches, UNIX semaphores and
+        # pthread mutexes; plus the compare-and-swap built-ins CS( / CDS(, told from an array element by three arguments.
+        "sync_locks": re.compile(
+            r"\bEXEC\s+CICS\s+(?:ENQ|DEQ)\b|\bEXEC\s+SQL\s+LOCK\s+TABLE\b"
+            r"|\bCALL[ \t]+(?:ISGLOBT|ISGLREL|BPX[14]SOP)"
+            + _R
+            + r"|"
+            + _L
+            + r"PTHREAD_MUTEX_(?:LOCK|TRYLOCK|UNLOCK)"
+            + _R
+            + r"|"
+            + _L
+            + r"CD?S[ \t]*\((?:[^;(),]|\([^;()]{0,60}\)){1,80},(?:[^;(),]|\([^;()]{0,60}\)){1,80},",
+            re.I,
+        ),
         # immutability_locks (#2772): the VALUE attribute declares a named constant -- the
         # contract's "restricted constant-declaration form distinct from the general-
         # purpose binding" (INIT is the mutable initial value) -- and NONASSIGNABLE
@@ -622,7 +688,7 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # cleanup (#2888): CLOSE FILE(...), DELETE FILE(...) (removes a record -- cobol's
-        # DELETE, also io), FREE of an allocated variable (also memory_alloc's, above),
+        # DELETE, also io), FREE of an allocated variable (this family's alone, ruling 2026-12-29),
         # SQL CLOSE of a cursor, and cobol's CICS ENDBR / SPOOLCLOSE / DELETE / FREE CHILD
         # (discarding an async child's token is a release of state, #2990).
         "cleanup": re.compile(
@@ -635,7 +701,10 @@ DEFINITION: dict[str, Any] = {
             + r")"
             + _ID
             + r"|\bEXEC\s+SQL\s+CLOSE\b"
-            r"|\bEXEC\s+CICS\s+(?:ENDBR|SPOOLCLOSE|DELETE|FREE\s+CHILD)\b",
+            r"|\bEXEC\s+CICS\s+(?:ENDBR|SPOOLCLOSE|DELETE|FREE\s+CHILD|FREEMAIN(?:64)?|DELETEQ|RELEASE)\b"
+            # #12170: RELEASE drops a fetched module (also high_risk_execution's); the storage and handle releases.
+            r"|(?<!SQL\s)(?<!PAGE\s)(?<!CICS\s)" + _L + r"RELEASE[ \t]+" + _ID + r"{1,31}[ \t]*;"
+            r"|\bCALL[ \t]+(?:PLIFREE|CEEFRST|CEEDSHP|MQCLOSE|MQDISC|BPX[14]CLO)" + _R,
             re.I,
         ),
         # encapsulation (#2766): the INTERNAL attribute keeps a name inside its block. It is
@@ -645,7 +714,8 @@ DEFINITION: dict[str, Any] = {
         # listeners: the receiving side -- an MQ get and cobol's CICS RECEIVE / CONVERSE /
         # HANDLE AID.
         "listeners": re.compile(
-            r"\bCALL[ \t]+MQGET[ \t]*\(|\bEXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID)\b",
+            # #12170: MQ subscribe / callback and a UNIX signal handler. ON units and CEEHDLR stay safety's.
+            r"\bCALL[ \t]+(?:MQGET|MQSUB|MQCB|BPX[14]SIA)[ \t]*\(|\bEXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID)\b",
             re.I,
         ),
         # test_skip: no framework form marks a PL/I test skipped.
@@ -656,7 +726,7 @@ DEFINITION: dict[str, Any] = {
         # (the DCL privilege boundary; one owner across languages). EXEC-anchored so a bare
         # word in a label, comment or string never counts (cobol's carddemo lesson).
         "auth_middleware": re.compile(
-            r"\bEXEC\s+CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|QUERY\s+SECURITY)\b"
+            r"\bEXEC\s+CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|VERIFY\s+TOKEN|QUERY\s+SECURITY)\b"
             r"|\bEXEC\s+SQL\s+(?:GRANT|REVOKE)\b",
             re.I,
         ),
@@ -664,7 +734,8 @@ DEFINITION: dict[str, Any] = {
         # JSONGETMEMBER, JSONVALID ...), its XML generation (XMLCHAR) and SAX parsers
         # (PLISAXA-D), and cobol's CICS TRANSFORM.
         "serialization_parsing": re.compile(
-            _L + r"(?:JSON[A-Z]{3,24}|XMLCHAR|XMLCLEAN|PLISAX[A-D])[ \t]*\(|\bEXEC\s+CICS\s+TRANSFORM\b",
+            _L + r"(?:JSON[A-Z]{3,24}|XMLCHAR|XMLCLEAN|PLISAX[A-D])[ \t]*\(|\bEXEC\s+CICS\s+TRANSFORM\b"
+            r"|\bCALL[ \t]+(?:HWTJ(?:PARS|SERI)|GXL[14]PRS)" + _R,  # #12170: the z/OS JSON and XML parsers
             re.I,
         ),
         # regex_execution: no regular-expression facility. INDEX / VERIFY / SEARCH / TALLY
@@ -676,7 +747,7 @@ DEFINITION: dict[str, Any] = {
             _L + r"(?:DATETIME|DATE|TIME|DAYS|DAYSTODATE|DAYSTOSECS|SECS|SECSTODATE|SECSTODAYS|VALIDDATE"
             r"|WEEKDAY|Y4DATE|Y4JULIAN|Y4YEAR|REPATTERN|TIMESTAMP)[ \t]*\("
             r"|\bEXEC\s+CICS\s+(?:ASKTIME|FORMATTIME|CONVERTTIME)\b"
-            r"|\bCALL[ \t]+CEE(?:GMT|DATM|DATE|LOCT|SECS|DAYS|UTC)" + _R,
+            r"|\bCALL[ \t]+CEE(?:GMTO?|DATM|DATE|LOCT|SECS|SECI|ISEC|DAYS|DYWK|UTC)" + _R,
             re.I,
         ),
         # ipc_rpc_bridges: cobol's CICS program-control and channel vocabulary verbatim
@@ -687,8 +758,15 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"\bEXEC\s+CICS\s+(?:LINK|XCTL|START|RETURN|RUN\s+TRANSID|INVOKE\s+(?:APPLICATION|SERVICE|WEBSERVICE))\b"
             r"|\bEXEC\s+CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
-            r"|\bEXEC\s+(?:SQL|DLI)\b"
-            r"|\bCALL[ \t]+(?:PLITDLI|AIBTDLI|CEETDLI)" + _R,
+            # Owner ruling 2026-12-29 (#12170): ordinary embedded SQL / DL/I is io's, not a bridge.
+            r"|\bEXEC\s+SQL\s+(?:CONNECT|CALL)\b"
+            r"|\bCALL[ \t]+(?:PLITDLI|AIBTDLI|CEETDLI)"
+            + _R
+            # #12170: a remote CICS session, sockets, z/OS UNIX pipes and message queues, the EXCI call and the CPI-C /
+            # APPC conversation verbs.
+            + r"|\bEXEC\s+CICS\s+(?:ALLOCATE|CONNECT\s+PROCESS|CONVERSE\s+(?:CONVID|SESSION)\b)"
+            r"|\bCALL[ \t]+(?:EZASOKET|DFHXCIS|BPX[14](?:PIP|SOC|CON|ACP|BND|LSN|SND|RCV|STO|RFM|SMS|RMS|QSN|QRC)"
+            r"|CM(?:INIT|ALLC|ACCP|SEND|RCV)|ATB(?:ALLOC|ALC[256]|SEND|RCVW|RCVI|GETC))" + _R,
             re.I,
         ),
         # system_config_mutation (#3084): contract-level absence. mainframe

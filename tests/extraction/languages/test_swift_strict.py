@@ -115,7 +115,7 @@ _SWIFT_SIMPLE_CASES = [
     ("globals", "UserDefaults.standard", "defaultValue = 5"),
     ("decorators", "@available(iOS 15, *)", "// see RFC @ https://example.com"),
     ("generics", "func foo<T: Equatable>(x: T) {}", "a < b"),
-    ("comprehensions", "arr.map { $0 * 2 }", "dict.mapValues { $0 * 2 }"),
+    ("comprehensions", "arr.map { $0 * 2 }", "dict.mappedValues"),
     ("scientific", "let x = sqrt(4.0)", "single = true"),
     ("reflection_metaprogramming", "let m = Mirror(reflecting: obj)", "dynamically_typed = true"),
     ("import", "import Foundation", "// import legacy, unused"),
@@ -145,7 +145,11 @@ _SWIFT_SIMPLE_CASES = [
     ("serialization_parsing", "JSONDecoder().decode(Foo.self, from: data)", "jsonString = String(data: data)"),
     ("regex_execution", "let re = try Regex(pattern)", "regexPattern = String"),
     ("time_date_logic", "let d = Date()", "dateString = formatter.string(from: date)"),
-    ("ipc_rpc_bridges", "URLSession.shared.dataTask(with: url)", "processedCount += 1"),
+    (
+        "ipc_rpc_bridges",
+        "let c = NSXPCConnection(serviceName: n)",
+        "URLSession.shared.dataTask(with: url)",
+    ),  # ruling 2026-12-29 (#12170): HTTP is io's
     # DEEP ADVERSARIAL CASES
     ("branch", "repeat { x += 1 } while x < 3", "throws(Error)"),  # 2822 corollary 1
     ("branch", "let v = a ? b : c", "try? perform()"),  # #8895: try? is an optional, the ternary is the decision
@@ -237,10 +241,9 @@ def test_swift_ambiguity_sweep_shared_literals_are_not_bugs():
     non-bugs: api/class_start correctly co-firing as BOTH true on the
     same `public class Foo {` line is intentional (public is a visibility
     marker, class Foo is a declaration -- not a collision); dead_code's
-    `//` prefix disambiguates it from class_start; NotificationCenter and
-    URLSession are genuinely dual-classified (a pub/sub bridge is also an
-    IPC-like mechanism, and a network client is also treated as an IPC
-    bridge in this schema) -- intentional, not a false collision; and
+    `//` prefix disambiguates it from class_start; NotificationCenter is
+    genuinely dual-classified (a pub/sub bridge is also an IPC-like
+    mechanism) -- intentional, not a false collision; and
     macros's `#error`/`#warning` (compile-time directives) never collide
     with telemetry's `.error`/`.warning` (log-level method calls) since
     they're structurally distinct tokens, confirmed empirically.
@@ -267,7 +270,7 @@ def test_swift_ambiguity_sweep_shared_literals_are_not_bugs():
     assert events.search(nc) and ipc.search(nc)
 
     us = "URLSession.shared.dataTask(with: url)"
-    assert io.search(us) and ipc.search(us)
+    assert io.search(us) and not ipc.search(us)  # ruling 2026-12-29 (#12170): HTTP is io's
 
     assert macros.search('#error("compile time error")')
     assert not telemetry.search('#error("compile time error")')
@@ -497,7 +500,10 @@ def test_swift_regex_execution_range_of_needs_regular_expression():
         ("g(a, for: x)", 0),
         ("for x in xs { }", 1),
         ("for await x in s { }", 1),
-        ("switch x {\ncase .a: break\ncase let (p, q) where p > q:\n    break\ndefault: break\n}", 7),
+        (
+            "switch x {\ncase .a: break\ncase let (p, q) where p > q:\n    break\ndefault: break\n}",
+            4,
+        ),  # ruling 2026-12-29 (#12170): not the three breaks
         ("case 1: return x", 1),
         ("enum E {\n    case a, b\n    case c(x: Int)\n    case d = 1\n}", 0),
         ("let d = FileManager.default; let default1 = 2", 0),

@@ -1224,7 +1224,8 @@ def test_hcl_a_block_label_counts_and_the_same_name_in_a_value_does_not(family: 
     ("lang", "family", "code", "message"),
     [
         ("rexx", "cleanup", 'If RC = 0 Then "FREE DD(X)"\n', "say 'free the file'\n"),
-        ("abap", "concurrency", "CALL FUNCTION 'ENQUEUE_EZTAB'.\n", "lv = 'ENQUEUE_EZTAB'.\n"),
+        # #12170: ENQUEUE_ is sync_locks' alone (ruling 2026-12-29)
+        ("abap", "concurrency", "CALL FUNCTION 'JOB_SUBMIT'.\n", "lv = 'JOB_SUBMIT'.\n"),
         ("abap", "sync_locks", "CALL FUNCTION 'DEQUEUE_EZTAB'.\n", "lv = 'DEQUEUE_EZTAB'.\n"),
     ],
 )

@@ -7,14 +7,18 @@
       }
     },
     "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": {
+        "Literal Sites": 12,
+        "Wrapped Sites": 1
+      },
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
-        "Literal Sites": 43,
+        "Literal Sites": 44,
         "Wrapped Sites": 2
       }
     },
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": {
-        "Literal Sites": 8,
+        "Literal Sites": 9,
         "Wrapped Sites": 1
       }
     }

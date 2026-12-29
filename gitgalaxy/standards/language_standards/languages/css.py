@@ -44,6 +44,12 @@ DEFINITION: dict[str, Any] = {
     # #10126: load rules are read whole (galaxyscope.css_import_tokens); outside Sass a target is a URL,
     # never a name to search for. Read by galaxyscope and network_risk_sensor.
     "imports_follow_css_rules": True,
+    # #12170: a linter's suppression is a comment, so it is counted on the raw text.
+    "raw_directive_rules": {
+        "safety_bypasses": re.compile(
+            r"/\*[ \t]*(?P<hit>(?:stylelint|csslint)-disable|csslint[ \t]+(?:ignore|allow):|biome-ignore\b)"
+        ),
+    },
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,
@@ -148,8 +154,9 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
         # Defensive fallbacks and mathematical clamps.
+        # #12170: `env(x, fallback)` as `var(x, fallback)`.
         "safety": re.compile(
-            r"@supports\b|\bvar\([^,]+,\s*(?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)|\b(?:minmax|clamp)\s*\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)|\bcontain\s*:\s*(?:strict|content|paint|layout)\b",
+            r"@supports\b|\benv\(\s*[\w-]{1,80}(?:\s+\d{1,4}){0,4}\s*,|\bvar\([^,]+,\s*(?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)|\b(?:minmax|clamp)\s*\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)|\bcontain\s*:\s*(?:strict|content|paint|layout)\b",
             re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: universal selectors and ID overrides)
@@ -159,7 +166,10 @@ DEFINITION: dict[str, Any] = {
         # Extreme tech debt and legacy engine thrashing.
         # #2878 contract C2: the IE forms -- `expression(` as a value, `behavior:`/`-ms-filter:` as
         # the property; `scroll-behavior:`/`overscroll-behavior:` are ordinary properties.
-        "high_risk_execution": re.compile(r"\bexpression\s*\(|(?<![-\w])(?:behavior|-ms-filter)\s*:"),
+        # #12170: Gecko's twin of `behavior:`, `-moz-binding` (loads XBL code), and a `javascript:` URL as a value.
+        "high_risk_execution": re.compile(
+            r"\bexpression\s*\(|(?<![-\w])(?:behavior|-ms-filter|-moz-binding)\s*:|\burl\(\s*[\"']?(?i:javascript):"
+        ),
         # 9. io (I/O & Network Boundaries)
         # =====================================================================
         # A DECLARATION WHOSE VALUE FETCHES AN EXTERNAL RESOURCE (#2752).
@@ -262,8 +272,9 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions
         "comprehensions": None,
         # 22. scientific (Numerical / Compute Libraries)
+        # #12170: `abs` and `round` are out (ruling 2026-12-28: utilities are sites in no language).
         "scientific": re.compile(
-            r"\b(?:sin|cos|tan|asin|acos|atan|atan2|hypot|abs|sign|mod|rem|round|pow|sqrt|exp|log)"
+            r"\b(?:sin|cos|tan|asin|acos|atan|atan2|hypot|sign|mod|rem|pow|sqrt|exp|log)"
             r"\s*\((?:[^()]|\([^()]*\))*\)",
             re.I,
         ),

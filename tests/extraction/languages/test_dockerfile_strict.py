@@ -73,7 +73,7 @@ _DOCKERFILE_SIMPLE_CASES = [
     # --- PHASE 2 ---
     ("safety", "USER appuser", "USER root"),
     ("safety_bypasses", "FROM node:latest", "FROM node:18-alpine"),
-    ("high_risk_execution", "RUN rm -rf /", "RUN rm -rf /app/tmp"),
+    ("high_risk_execution", "RUN rm -rf /app/tmp", "RUN rm -f /app/tmp.log"),
     ("io", "COPY . .", "WORKDIR /app"),
     ("api", "EXPOSE 8080", "WORKDIR /app"),
     ("state_mutation", "RUN export NODE_ENV=production", "ENV NODE_ENV production"),  # #2765: ENV is `globals`
@@ -107,7 +107,11 @@ _DOCKERFILE_SIMPLE_CASES = [
     # --- PHASE 5 ---
     ("telemetry", "ENV LOG_LEVEL=info", "ENV APP_ENV=production"),
     ("debug_prints", "RUN echo Building...", "RUN true"),
-    ("panics_and_aborts", "RUN test -f file || exit 1", "RUN exit 0"),
+    (
+        "panics_and_aborts",
+        "RUN kill -9 1",
+        "RUN test -f file || exit 1",
+    ),  # ruling 2026-12-29 (#12170): exit is high_risk_execution's
     ("thread_sleeps", "RUN sleep 5", "RUN date"),
     ("sync_locks", "RUN flock /var/lock/mylock.lock echo done", "RUN echo done"),
     ("immutability_locks", "FROM alpine@sha256:" + "a" * 64, "FROM node:latest"),
@@ -397,7 +401,9 @@ def test_dockerfile_high_risk_execution_rm_rf_root_regression():
     pattern = DOCKERFILE_RULES["high_risk_execution"]
     assert pattern.search("RUN rm -rf /"), "end-of-instruction 'rm -rf /' still didn't match"
     assert pattern.search("RUN rm -rf / && echo done"), "'rm -rf /' followed by && still didn't match"
-    assert not pattern.search("RUN rm -rf /app/tmp"), "scoped rm -rf of a real subdirectory incorrectly matched"
+    # owner ruling 2026-12-29 (#12170): a recursive delete of any target is a site
+    assert pattern.search("RUN rm -rf /app/tmp")
+    assert not pattern.search("RUN rm -f /app/tmp.log"), "a delete of one file incorrectly matched"
     assert pattern.search("RUN eval $CMD"), "eval regressed"
     assert pattern.search("RUN exec myapp"), "exec regressed"
 
@@ -557,8 +563,9 @@ def test_dockerfile_env_is_globals_not_state_mutation_2765():
 
 def test_dockerfile_listeners_and_api_identical_pattern_intentional():
     """
-    Ambiguity sweep: `listeners` and `api` are compiled from the literal
-    same pattern (`^[ \\t]*EXPOSE[ \\t]+[0-9]+`). Confirmed intentional per
+    Ambiguity sweep: `listeners` holds the whole `api` pattern
+    (`^[ \\t]*EXPOSE[ \\t]+[0-9]+`) beside the signal-handler arms that the
+    2026-12-26 listeners ruling (#12170) added. Confirmed intentional per
     the source comments: `EXPOSE` is simultaneously part of the container's
     public network surface area (api) AND a declaration that the container
     listens for external network consumption (listeners) -- the same single
@@ -566,7 +573,7 @@ def test_dockerfile_listeners_and_api_identical_pattern_intentional():
     """
     listeners = DOCKERFILE_RULES["listeners"]
     api = DOCKERFILE_RULES["api"]
-    assert listeners.pattern == api.pattern
+    assert listeners.pattern.startswith(api.pattern)
 
     expose_line = "EXPOSE 8080"
     assert listeners.search(expose_line)

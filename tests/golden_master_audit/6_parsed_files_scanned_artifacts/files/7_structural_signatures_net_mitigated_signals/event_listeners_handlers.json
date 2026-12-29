@@ -1448,11 +1448,11 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 0,
+      "dart/flutter/editable_text.dart": 13,
       "dart/flutter/events.dart": 0,
       "dart/flutter/framework.dart": 0,
-      "dart/flutter/navigator.dart": 0,
-      "dart/flutter/object.dart": 0,
+      "dart/flutter/navigator.dart": 4,
+      "dart/flutter/object.dart": 3,
       "dart/flutter/semantics.dart": 0,
       "dart/flutter/theme_data.dart": 0
     },
@@ -1584,7 +1584,7 @@
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0,
       "elixir/phoenix_framework/channel.ex": 0,
-      "elixir/phoenix_framework/channel_server.ex": 16,
+      "elixir/phoenix_framework/channel_server.ex": 17,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 3,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 3,
       "elixir/phoenix_framework/code_reloader_server.ex": 6,
@@ -1594,7 +1594,7 @@
       "elixir/phoenix_framework/digester.ex": 0,
       "elixir/phoenix_framework/digester_compressor.ex": 0,
       "elixir/phoenix_framework/digester_gzip.ex": 0,
-      "elixir/phoenix_framework/endpoint.ex": 0,
+      "elixir/phoenix_framework/endpoint.ex": 1,
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 0
     },
     "embedded_python": {
@@ -2071,7 +2071,7 @@
       "groovy/spock_specs/org_spockframework_docs_datadriven_v6_MathSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_datadriven_v7_MathSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": 0,
-      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": 0,
+      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": 1,
       "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": 0,
       "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": 0,
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 4,
       "livecode/livecode/log.livecodescript": 1,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 16,
@@ -4163,7 +4162,7 @@
       "scala/gradle_scala/testing_performance_src_templates_project-with-source_Production.scala": 0
     },
     "scala/kafka": {
-      "scala/kafka/Kafka.scala": 0,
+      "scala/kafka/Kafka.scala": 1,
       "scala/kafka/KafkaApis.scala": 0,
       "scala/kafka/KafkaRaftManager.scala": 0,
       "scala/kafka/LogManager.scala": 0,
@@ -4783,7 +4782,7 @@
       "tcl/macports_registry/receipt_flat.tcl": 0,
       "tcl/macports_registry/receipt_sqlite.tcl": 0,
       "tcl/macports_registry/registry.tcl": 0,
-      "tcl/macports_registry/registry_util.tcl": 0
+      "tcl/macports_registry/registry_util.tcl": 1
     },
     "tcl/sqlite": {
       "tcl/sqlite/LICENSE.md": 0,

@@ -231,7 +231,7 @@
       "Diagnostic Reason": "Unsupported Format (.undeterminable)",
       "Discovery Proof": "Radar Scan",
       "Forensic Category": "Excluded Artifact",
-      "Identity Confidence": "2.2%",
+      "Identity Confidence": "1.7%",
       "Path": "bms/cbsa/NOTICES",
       "Size": "113521 bytes"
     },
@@ -455,7 +455,7 @@
       "Diagnostic Reason": "Unsupported Format (.undeterminable)",
       "Discovery Proof": "Radar Scan",
       "Forensic Category": "Excluded Artifact",
-      "Identity Confidence": "8.0%",
+      "Identity Confidence": "12.0%",
       "Path": "cpp/NVDA/sconstruct",
       "Size": "24536 bytes"
     },
@@ -527,7 +527,7 @@
       "Diagnostic Reason": "Unsupported Format (.undeterminable)",
       "Discovery Proof": "Radar Scan",
       "Forensic Category": "Excluded Artifact",
-      "Identity Confidence": "2.2%",
+      "Identity Confidence": "1.7%",
       "Path": "csd/cbsa/NOTICES",
       "Size": "113521 bytes"
     },
@@ -1455,7 +1455,7 @@
       "Diagnostic Reason": "Unsupported Format (.undeterminable)",
       "Discovery Proof": "Radar Scan",
       "Forensic Category": "Excluded Artifact",
-      "Identity Confidence": "3.1%",
+      "Identity Confidence": "7.7%",
       "Path": "makefile/micropython_make/ports_stm32_Makefile",
       "Size": "21686 bytes"
     },
@@ -1463,7 +1463,7 @@
       "Diagnostic Reason": "Unsupported Format (.undeterminable)",
       "Discovery Proof": "Radar Scan",
       "Forensic Category": "Excluded Artifact",
-      "Identity Confidence": "3.5%",
+      "Identity Confidence": "7.8%",
       "Path": "makefile/micropython_make/ports_unix_Makefile",
       "Size": "10312 bytes"
     },
@@ -3490,6 +3490,14 @@
       "Identity Confidence": "91.0%",
       "Path": "jcl/cics-banking-sample-application-cbsa/DFH$SIP1.jcl",
       "Size": "4298 bytes"
+    },
+    {
+      "Diagnostic Reason": "Zero-Density Threshold (LOC: 56, Signals: 0)",
+      "Discovery Proof": "Single Indicator (Ext: .lcb)",
+      "Forensic Category": "Excluded Artifact",
+      "Identity Confidence": "91.0%",
+      "Path": "livecode/livecode/map.lcb",
+      "Size": "6865 bytes"
     }
   ]
 }

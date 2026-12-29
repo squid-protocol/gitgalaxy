@@ -50,7 +50,6 @@ _SQLITE_SIMPLE_CASES = [
     ("dead_code", "-- SELECT * FROM old_table", "-- This is just a comment"),
     ("doc", "-- @param id The user id", "-- just a note"),
     ("test", "EXPLAIN QUERY PLAN SELECT * FROM users;", "SELECT * FROM users;"),
-    ("concurrency", "BEGIN EXCLUSIVE;", "BEGIN;"),
     ("globals", "SELECT * FROM sqlite_master;", "SELECT * FROM users;"),
     (
         "comprehensions",
@@ -75,7 +74,7 @@ _SQLITE_SIMPLE_CASES = [
     ("debug_prints", ".print 'debug'", "SELECT 1;"),
     ("explicit_casts", "SELECT CAST(x AS INTEGER);", "SELECT x;"),
     ("panics_and_aborts", "SELECT RAISE(ABORT, 'blocked');", "SELECT 1;"),
-    ("thread_sleeps", "PRAGMA busy_timeout = 5000;", "PRAGMA foreign_keys = ON;"),
+    ("thread_sleeps", ".pause", "PRAGMA busy_timeout = 5000;"),  # #12170: a setting waits for nothing
     ("bitwise_ops", "SELECT x >> 2;", "SELECT x + 2;"),
     ("sync_locks", "BEGIN EXCLUSIVE;", "BEGIN;"),
     ("cleanup", "VACUUM;", "SELECT 1;"),
@@ -259,7 +258,6 @@ def test_sqlite_unanchored_dot_command_false_positive_regression():
     assert not sleeps.search("SELECT s.pause_time FROM sessions s;"), (
         "thread_sleeps incorrectly matched a qualified column reference"
     )
-    assert sleeps.search("PRAGMA busy_timeout = 5000;"), "PRAGMA form regressed"
 
     skip = SQLITE_RULES["test_skip"]
     assert skip.search(".testcase skip"), "real .testcase skip dot-command regressed"
@@ -440,8 +438,8 @@ def test_sqlite_ambiguity_sweep_shared_literals_are_not_bugs():
       analytical operation) and generic virtual-table pattern matching --
       both classifications are correct for the same operator.
     - `ipc_rpc_bridges`'s bare `PRAGMA` deliberately overlaps nearly every
-      other PRAGMA-based rule (concurrency, safety, thread_sleeps,
-      memory_alloc, macros, test) -- it is intentionally a broad
+      other PRAGMA-based rule (safety, sync_locks,
+      memory_alloc) -- it is intentionally a broad
       catch-all for engine-control statements, not a bug to narrow.
     """
     structural_boundaries = SQLITE_RULES["structural_boundaries"]
@@ -454,7 +452,6 @@ def test_sqlite_ambiguity_sweep_shared_literals_are_not_bugs():
     scientific = SQLITE_RULES["scientific"]
     regex_execution = SQLITE_RULES["regex_execution"]
     ipc_rpc_bridges = SQLITE_RULES["ipc_rpc_bridges"]
-    concurrency = SQLITE_RULES["concurrency"]
 
     strict_table = "CREATE TABLE t (id INTEGER) STRICT;"
     assert structural_boundaries.search(strict_table)
@@ -479,7 +476,7 @@ def test_sqlite_ambiguity_sweep_shared_literals_are_not_bugs():
 
     pragma_wal = "PRAGMA journal_mode = WAL;"
     assert ipc_rpc_bridges.search(pragma_wal)
-    assert concurrency.search(pragma_wal)
+    assert SQLITE_RULES["concurrency"] is None  # #12170: locks are sync_locks' alone (2026-12-29)
 
 
 def test_sqlite_test_and_regex_execution_no_collision():

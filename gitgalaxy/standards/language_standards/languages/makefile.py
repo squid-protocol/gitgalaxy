@@ -12,7 +12,12 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
+from .. import _embedded_shell as sh
 from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+
+# #12170: where a recipe's shell command starts -- a tab-initial line that continues no line, behind Make's `@ - +` modifiers.
+_RECIPE = r"(?<!\\\n)^\t(?:[ \t]*[@+-]){0,3}[ \t]*|(?<=;)(?:[ \t]*[@+-]){1,3}[ \t]*"
+_LINE = _RECIPE + r"|\$[({]shell[ \t]+"
 
 # #2851: the pieces of the `dead_code` target alternatives (see the rule for the reasoning).
 # One Make prerequisite token: bare name / path / pattern chars, or a `$(...)` / `${...}` ref.
@@ -157,8 +162,13 @@ DEFINITION: dict[str, Any] = {
         # 2. STRUCTURAL INTEGRITY & TECH DEBT (Structural Integrity & Tech Debt)
         # --------------------------------------------------------------------------
         # safety (Defensive Checks: .POSIX-style special targets, command -v, $(if/or/and)): executing internal logic checks, asserting tool paths, or using safety system states.
+        # #12170: strict mode set for every recipe (`.SHELLFLAGS`, `MAKEFLAGS`) or in one; the `$${X:-y}` fallback, a checksum
+        # check and an installed trap, as shell.py. `?=` stays out: it defines a variable (state_mutation contract).
         "safety": re.compile(
-            r"^[ \t]*\.(?:POSIX|SECONDARY|PRECIOUS|DELETE_ON_ERROR|KEEP_STATE)\b|\bcommand[ \t]+-v\b|\$\((?:if|or|and)[ \t]+",
+            r"^[ \t]*\.(?:POSIX|SECONDARY|PRECIOUS|DELETE_ON_ERROR|KEEP_STATE)\b|\$\((?:if|or|and)[ \t]+"
+            r"|^[ ]*\.SHELLFLAGS[ \t]*:{0,2}=[^\n]{0,80}?(?:[ \t=]-[a-z]{0,5}[eu]|pipefail|errexit|nounset)"
+            r"|^[ ]*MAKEFLAGS[ \t]*[:+?]{0,2}=[^\n]{0,200}?--warn-undefined-variables|"
+            + r"|".join((sh.STRICT_MODE, sh.CHECKS, r"\$" + sh.FALLBACK, sh.at_command(_LINE, sh.TRAP_SAFETY))),
             re.M,
         ),
         # Bypassing safety: Prefixing recipes with `-` to swallow errors, or forcefully exiting true via shell logic.
@@ -166,16 +176,51 @@ DEFINITION: dict[str, Any] = {
         # whitespace (e.g. "\t- rm -f build/"); GNU Make strips the modifier and any
         # following whitespace before invoking the shell, so both "-rm" and "- rm" are
         # valid, equally common ignore-errors forms.
-        "safety_bypasses": re.compile(r"^\t[ \t]*-[ \t]*[a-zA-Z0-9_./$]|\|\|[ \t]*(?:true|exit[ \t]+0)\b", re.M),
+        # #12170: `.IGNORE:` is the `-` prefix for whole targets; a download piped to a shell and certificate checks turned off, as shell.py.
+        "safety_bypasses": re.compile(
+            r"^\t[ \t]*-[ \t]*[a-zA-Z0-9_./$]|\|\|[ \t]*(?:true|exit[ \t]+0)\b|^[ ]*\.IGNORE[ \t]*:|^[ ]*(?:-include|sinclude)[ \t]|"
+            + sh.UNCHECKED,
+            re.M,
+        ),
         # Heavily destructive sequence patterns or overriding permissions. (Eval is categorized under reflection_metaprogramming).
-        # #2878 contract C4: root-only recursive delete (a `$(VAR)` target is cleanup's form,
-        # as yaml already reads it); any kill except the -0 probe / -l listing (C1a).
+        # Owner ruling 2026-12-29 (#12170), over #2878 C4: a recursive delete of any target (on a path it is cleanup's too);
+        # any kill except the -0 probe / -l listing (C1a).
         "high_risk_execution": re.compile(
-            r"\bsudo[ \t]+|\brm[ \t]+(?:-[rR][fF]|-[fF][rR])[ \t]+[\"']?/(?![A-Za-z])|\bkill[ \t]+(?!-[0l]\b)"
+            r"\bsudo[ \t]+|\bkill[ \t]+(?!-[0l]\b)"
+            # #12170: C1 (b) `$(shell ...)` runs a program, as a backtick command does; recipe `eval` / `exec` as dockerfile;
+            # text handed to an interpreter; (c) `load` of a shared object; (e) `chmod 777`, `chown root`; (d) `mkfs`, `dd`.
+            r"|\$[({]shell[ \t]+|^[ ]*-?load[ \t]+[^\s#]{1,200}\.(?:so|dll|dylib)\b|"
+            + sh.at_command(
+                _LINE,
+                r"|".join(
+                    (
+                        r"(?:eval|exec)[ \t]+[\w\"'$./-]",
+                        r"chmod[ \t]+(?:-R[ \t]+)?0?777\b",
+                        sh.RUNS_TEXT,
+                        sh.PRIVILEGED,
+                        sh.EXIT,
+                    )
+                ),
+            )
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            + r"|"
+            + sh.TREE_DELETE
+            + r"|"
+            + sh.SETID,
+            re.M,
         ),
         # Interacting directly with outputs, networks, or the disk filesystem.
         "io": re.compile(
-            r"\$\((?:file|wildcard)[ \t]+|\b(?:curl|wget|scp|rsync|tar|unzip|mkdir|cp|mv)\b|>>?[ \t]*[^ \t\n/]+"
+            # #12170: file and network commands and redirects as shell.py: `2>&1` and `>&2` name no file. `install` copies.
+            r"\$\((?:file|wildcard)[ \t]+|"
+            + r"|".join(
+                (
+                    sh.FETCHES,
+                    sh.at_command(_LINE, sh.FILE_IO + r"|install[ \t]+[-\w\"'$./]"),
+                    sh.REDIRECT,
+                )
+            ),
+            re.M,
         ),
         # Exposed architecture limits (Exporting variables globally or explicit lifecycle public endpoints).
         "api": re.compile(
@@ -198,7 +243,12 @@ DEFINITION: dict[str, Any] = {
         # the counts schema, the same way `_scope_filters` does.
         "_visibility_export_list": re.compile(r"^[ \t]*\.PHONY[ \t]*:[ \t]*(.*)$", re.M),
         # Mutating variable state by appending (+=) or shell assignment (!=). .
-        "state_mutation": re.compile(r"^[ \t]*(?:[a-zA-Z0-9_.-]|\+(?!=))+[ \t]*(?:\+|!)=", re.M),
+        # #12170: the same append behind `override` / `export` / `private` or a target (`debug: CFLAGS += -g`).
+        "state_mutation": re.compile(
+            r"^[ \t]*(?:(?:[\w.%/-]{1,80}[ \t]*:[ \t]*)?(?:(?:override|export|private)[ \t]+){1,3}|[\w.%/-]{1,80}[ \t]*:[ \t]*)?"
+            r"(?:[a-zA-Z0-9_.-]|\+(?!=))+[ \t]*(?:\+|!)=",
+            re.M,
+        ),
         # Commented-out targets, assignments, or conditional / include directives.
         # BUG FIX #2851: the target alternative was `<identifier>[ \t]*::?` -- a bare shape
         # that every `Label: text` prose comment satisfies (`# TODO:`, `# NOTE:`, `# Author:`,
@@ -242,16 +292,15 @@ DEFINITION: dict[str, Any] = {
         # Structured self-documenting makefile comments typically utilizing a double hash block.
         "doc": re.compile(r"^[ \t]*##[ \t]+[^ \t\n]+", re.M),
         # Testing endpoints natively executing verifications or launching language-specific test suites.
-        "test": re.compile(
-            r"\b(?:npm[ \t]+test|yarn[ \t]+test|pytest|go[ \t]+test|cargo[ \t]+test|make[ \t]+test)\b",
-            re.M | re.I,
-        ),
+        # #12170: the other runners named as the command (`npx jest`, `vendor/bin/phpunit`).
+        "test": re.compile(sh.TEST_SCRIPTS + r"|" + sh.at_command(_LINE, sh.TEST_RUNNERS), re.M),
         # --------------------------------------------------------------------------
         # 3. DOMAIN & ARCHITECTURE (Architectural Style and Abstractions)
         # --------------------------------------------------------------------------
         # Setting explicitly threaded job pipelines, detaching processes to background, or asserting waits.
         "concurrency": re.compile(
-            r"\b(?:make[ \t]+-j|xargs[ \t]+-P|wait)\b|&[ \t]*$|\$\(MAKE\)[ \t]+-j",
+            # #12170: `wait` as a command, not in a target's name (`wait-db:`); `a & b` mid-line; `make -C x -j4`, `xargs -0 -P 4`.
+            r"|".join((sh.BACKGROUND, sh.PARALLEL, sh.at_command(_LINE, r"(?:wait|parallel|nohup)" + sh.END))),
             re.M,
         ),
         "ui_framework": None,
@@ -268,8 +317,11 @@ DEFINITION: dict[str, Any] = {
         "scientific": re.compile(r"\b(?:bc|expr|awk)\b|\$\(shell[ \t]+expr[ \t]+"),
         # reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Extremely dense meta-programming
         # manipulations drastically raising cognitive load during debugging.
+        # #12170: `$(shell ...)` runs a program and yields data, not code (#2722, shell.py), so it is not here; a computed
+        # variable name (`$(HOST_$(ENV))`) is, as shell's `${!x}`.
         "reflection_metaprogramming": re.compile(
-            r"\$\((?:eval|call|value|origin|flavor|shell)[ \t]+|\.SECONDEXPANSION:"
+            r"\$\((?:eval|call|value|origin|flavor)[ \t]+|\.SECONDEXPANSION:"
+            r"|(?<!\$)\$[({][\w.-]{0,80}\$[({][\w.@%*-]{1,80}[)}][\w.-]{0,80}[)}]"
         ),
         # Linking isolated segments of the graph execution via modular file resolution.
         # #2875 contract C5 (statement position): a tab-initial line is a recipe command in
@@ -314,26 +366,30 @@ DEFINITION: dict[str, Any] = {
         # --------------------------------------------------------------------------
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # --------------------------------------------------------------------------
-        # Emitting pure, safe structural observability that does not risk halting or crashing the graph execution.
+        # #12170: `$(info ...)` prints to the console, so the 2026-12-27 rulings make it debug_prints' alone (telemetry counts only a
+        # call that records through a logging facility). What a recipe has of those is syslog's `logger`, as shell.py.
+        "telemetry": re.compile(sh.at_command(_LINE, r"logger[ \t]+[-\w\"'$]"), re.M),
+        # Standard output commands echoing transient debris to the shell execution log.
         # NOTE: bounded to one level of nested $(...) (e.g. "$(info Building $(call name))")
         # instead of a flat [^)\n]* class, which truncated at the first inner ")" and
         # under-captured the real $(info ...) span on realistic nested-call messages.
-        # #3641: the blank run and the argument loop are possessive (the loop is deterministic): linear, same matches
-        "telemetry": re.compile(r"\$\(info[ \t]++(?:[^()\n]|\([^()\n]*\))*+\)"),
-        # Standard output commands echoing transient debris to the shell execution log.
         # NOTE: also matches echo/printf immediately after a `;` (the common one-liner
         # recipe form "target: deps; echo hi"), not just at true line start -- recipes are
         # frequently written on the same physical line as the target when short.
         # #3641: the blank run and the argument loop are possessive (the loop is deterministic): linear, same matches
+        # #12170: an `echo` piped on or written to a file is no print (contract, #9338); `printenv` dumps the environment.
         "debug_prints": re.compile(
-            r"^[ \t]*@?(?:echo|printf)[ \t]+|;[ \t]*@?(?:echo|printf)[ \t]+|\$\(warning[ \t]++(?:[^()\n]|\([^()\n]*\))*+\)",
+            sh.at_command(_RECIPE, sh.PRINTS, capture=False)
+            + r"|\$\((?:info|warning)[ \t]++(?:[^()\n]|\([^()\n]*\))*+\)",
             re.M,
         ),
         "explicit_casts": None,
         # System detonators specifically intended to abort the build flow if preconditions are failed natively or via shell.
         # #3641: the blank run and the argument loop are possessive (the loop is deterministic): linear, same matches
         "panics_and_aborts": re.compile(
-            r"\$\(error[ \t]++(?:[^()\n]|\([^()\n]*\))*+\)|\bexit[ \t]+[1-9][0-9]*\b|\bfalse\b"
+            # #12170: `false` as the command that fails the recipe, not a value (`ABORT_ON_LINT := false`)
+            r"\$\(error[ \t]++(?:[^()\n]|\([^()\n]*\))*+\)|" + sh.at_command(_LINE, r"false" + sh.END),
+            re.M,
         ),
         # Temporal duct tape strictly applying forced pausing.
         "thread_sleeps": re.compile(r"\bsleep[ \t]+[0-9]+"),
@@ -345,8 +401,18 @@ DEFINITION: dict[str, Any] = {
         # Janitor routines ripping apart build artifacts and cleanly tearing down output paths. .
         # #3641: the flag letters are checked for an `f` by a lookahead, then read once possessively: linear, same
         # matches
+        # #12170: `$(RM)` is Make's own `rm -f`; the root itself is high_risk_execution's (C5); the other removals as shell commands.
         "cleanup": re.compile(
-            r"\brm[ \t]+-(?=[a-zA-Z]*?f)[a-zA-Z]*+\b", re.M
+            r"|".join(
+                (
+                    sh.RM_FORCED,
+                    r"\$[({]RM[)}](?=[ \t]+[^\s;&|])",
+                    sh.PACKAGE_CLEANUPS,
+                    sh.DOCKER_TEARDOWNS,
+                    sh.at_command(_LINE, sh.REMOVES + r"|" + sh.TRAP_EXIT),
+                )
+            ),
+            re.M,
         ),  # #2888 C1: a clean: target header names the routine (func_start\'s unit); its recipe carries the sites
         # The Vault explicitly hiding scope logic away from external API leakage boundaries. .
         # #2766: `.SILENT:` dropped -- it suppresses command echo (output quieting),
@@ -358,7 +424,8 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # Subscribing the file system to continuous native observation hooks.
-        "listeners": re.compile(r"\b(?:inotifywait|watch)[ \t]+"),
+        # #12170: an installed signal handler is a site (ruling 2026-12-26).
+        "listeners": re.compile(r"\b(?:inotifywait|watch)[ \t]+|" + sh.at_command(_LINE, sh.TRAP_LISTENER), re.M),
         # Safety theater actively bypassing execution verifications during a test endpoint invocation.
         "test_skip": re.compile(
             r"\b(?:SKIP(?:_TESTS?)?|XFAIL)[ \t]*=[ \t]*[1TtYy]|\bpytest[ \t]+-k[ \t]+not\b|--skip",
@@ -377,7 +444,10 @@ DEFINITION: dict[str, Any] = {
         "serialization_parsing": re.compile(r"(?m)^[ \t]*(?:@|-)?(?:tar|unzip|gunzip|jq|sed|awk)\b"),
         "regex_execution": re.compile(r"(?m)\$\((?:filter|filter-out|patsubst)\b|^[ \t]*(?:@|-)?(?:grep|egrep|sed)\b"),
         "time_date_logic": re.compile(r"(?m)\$\(shell[ \t]+date\b|^[ \t]*(?:@|-)?(?:sleep|date)\b"),
-        "ipc_rpc_bridges": re.compile(r"(?m)\$\(shell\b|^[ \t]*(?:@|-)?(?:curl|wget|ssh|scp|docker|kubectl)\b"),
+        "ipc_rpc_bridges": re.compile(
+            r"(?m)\$\(shell\b|^[ \t]*(?:@|-)?(?:curl|wget|ssh|scp|docker|kubectl)\b|"
+            + sh.at_command(_LINE, sh.IPC_CLIENTS)
+        ),
         # system_config_mutation (#3084): contract-level absence. recipe lines
         # are shell's morphology -- a config-mutating command there is the shell
         # rule's question (deferred there, see #3084).

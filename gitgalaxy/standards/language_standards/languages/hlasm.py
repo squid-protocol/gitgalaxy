@@ -46,6 +46,19 @@ _OPEND = r"(?=[ \t]|$)"
 _OPERANDS = r"^" + _ID + r"{0,63}[ \t]+[^ \t\n]+[ \t]+(?:[^ \t\n']|'[^'\n]*')*?"
 # `EXEC` as an operation; one hit per statement.
 _EXEC = r"^" + _ID + r"{0,63}[ \t]+EXEC\s+"
+
+
+# #12170: the z/OS callable services an assembler program reaches through the CALL macro (`CALL CEEGTST,(HEAP,LEN),VL`),
+# the same names cobol.py and pli.py count; `names` is an alternation of service names.
+def _call(names: str) -> str:
+    return _STMT + r"CALL[ \t]+(?:" + names + r")(?=[ \t,]|$)"
+
+
+# A system macro whose keyword operand `key=` holds one of `values`, on the statement's first line.
+def _macro_with(macro: str, key: str, values: str) -> str:
+    return _STMT + macro + r"[ \t]+(?:[^ \t\n]{0,200}?,)?" + key + r"=(?:" + values + r")(?=[ \t,]|$)"
+
+
 # #7063: a macro definition's prototype statement (the line after `MACRO`, any `*`/`.*` comment lines between skipped):
 # `[&LAB] NAME [&PARMS]`. The macro is a unit another member reaches by writing its name, so it opens a func_start unit
 # named for the prototype's operation field (the `.mac` member, or a macro defined in-file).
@@ -350,7 +363,8 @@ DEFINITION: dict[str, Any] = {
         # condition and its extended mnemonics (BE/BNE/BH/BNL/... and register
         # forms), the relative J* family, branch-on-count and branch-on-index
         # loops (BCT/BCTR/BXH/BXLE and 64-bit forms), and the compare-and-
-        # branch family (CIJ/CRJ/CLIJ/...). EXCLUDES unconditional transfers
+        # branch family (CIJ/CRJ/CLIJ/... and, #12170, their extended mnemonics
+        # CIJNE/CGRJE, the long relative JLxx / BRxxL and the BRXH / JXH loops). EXCLUDES unconditional transfers
         # (B/BR/J/BAL/BALR/BAS/BASR -- #2764 relocated assembly's identical
         # tokens to structural_boundaries; a call is not a decision) and
         # conditional ASSEMBLY (AIF is compile-time, macros' -- the pli %IF
@@ -360,7 +374,16 @@ DEFINITION: dict[str, Any] = {
             r"|BCR?|BRCT?G?"
             r"|J(?:E|NE|H|NH|L|NL|Z|NZ|P|NP|M|NM|O|NO)"
             r"|BCTG?R?|BXLEG?|BXHG?"
-            r"|C(?:L?G?)(?:IJ|RJ|IB|RB))" + _OPEND,
+            r"|C(?:L?G?)(?:IJ|RJ|IB|RB)(?:N?[EHL])?"
+            r"|JL?C|BRCL|(?:JL|BR)(?:E|NE|H|NH|L|NL|Z|NZ|P|NP|M|NM|O|NO)|BR(?:E|NE|H|NH|L|NL|Z|NZ|P|NP|M|NM|O|NO)L"
+            r"|BRX(?:HG?|LE|LG)|JX(?:H|LE)G?|JCTG?)"
+            + _OPEND
+            # #12170: the High Level Assembler Toolkit's structured-programming macros.
+            + r"|"
+            + _STMT
+            + r"(?:(?:IF|ELSEIF)[ \t]+\(|WHEN[ \t]+(?:\(|[^ \t\n(,']{1,64}[(,'])|OTHRWISE"
+            + _OPEND
+            + r"|DO[ \t]+(?:WHILE|UNTIL|FROM)=)",
             re.M | re.I,
         ),
         # args (#2773 fallback family): HLASM has no formal parameter list on
@@ -440,8 +463,15 @@ DEFINITION: dict[str, Any] = {
         # handler and is safety_bypasses' -- the operand guard excludes it.
         "safety": re.compile(
             _STMT
-            + r"(?:ESTAEX?(?![ \t]+0(?:[ \t,]|$))|ESPIE|SPIE|SETRP)"
+            # #12170: compare-and-trap (CIT / CRT / CLFIT ...) is a runtime assertion in one instruction, TP tests packed
+            # data before use, TPROT tests access to storage.
+            + r"(?:ESTAEX?(?![ \t]+0(?:[ \t,]|$))|ESPIE|SPIE|SETRP|TP|TPROT|(?:CL?G?[RI]T|CLFIT|CLG?T)(?:N?[EHL])?)"
             + _OPEND
+            + r"|"
+            + _STMT
+            + r"SETFRR[ \t]+[AR](?=[ \t,]|$)"
+            + r"|"
+            + _call("CEEHDLR")
             + r"|"
             + _EXEC
             + r"CICS\s+(?:HANDLE\s+(?:CONDITION|ABEND)|PUSH\s+HANDLE|POP\s+HANDLE|SYNCPOINT|RESYNC)\b"
@@ -457,7 +487,19 @@ DEFINITION: dict[str, Any] = {
         # every loop and exit path, the language's standard paradigm (Rule 2),
         # unlike cobol/pli's GO TO inside structured code.
         "safety_bypasses": re.compile(
-            _STMT + r"ESTAEX?[ \t]+0(?=[ \t,]|$)" + r"|" + _EXEC + r"CICS\s+IGNORE\s+CONDITION\b"
+            _STMT
+            + r"ESTAEX?[ \t]+0(?=[ \t,]|$)"
+            # #12170: ACONTROL switches assembler checks and messages off; LDGR / LGDR reinterpret bits (ruling 2026-12-28).
+            + r"|"
+            + _STMT
+            + r"ACONTROL[ \t]+[^ \t\n]{0,80}?(?:\bNOTYPECHECK\b|\bFLAG\((?:[^()\n]{0,60},)?(?:NO[^\W\d_]|[1-9]))"
+            + r"|"
+            + _STMT
+            + r"(?:LDGR|LGDR)"
+            + _OPEND
+            + r"|"
+            + _EXEC
+            + r"CICS\s+IGNORE\s+CONDITION\b"
             r"|\bNOHANDLE\b"
             r"|" + _EXEC + r"SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b",
             re.M | re.I,
@@ -480,8 +522,15 @@ DEFINITION: dict[str, Any] = {
             + r"(?:LOAD|DELETE)[ \t]+(?:EP|EPLOC|DE)="
             + r"|"
             + _STMT
-            + r"MODESET"
+            # #12170: SPKA sets the PSW storage key (MODESET's key switch); SVC 13 and CALLRTM ABTERM are ABEND's own path.
+            + r"(?:MODESET|SPKA)"
             + _OPEND
+            + r"|"
+            + _STMT
+            + r"SVC[ \t]+(?:13|X'0D')"
+            + _OPEND
+            + r"|"
+            + _macro_with("CALLRTM", "TYPE", "ABTERM|MEMTERM")
             + r"|"
             + _EXEC
             + r"CICS\s+ABEND\b"
@@ -505,7 +554,15 @@ DEFINITION: dict[str, Any] = {
             r"|" + _EXEC + r"DLI\b"
             r"|" + _STMT + r"CALL[ \t]+(?:ASMTDLI|AIBTDLI|CEETDLI)\b"
             r"|" + _STMT + r"OPEN[ \t]+\("
-            r"|" + _STMT + r"(?:GET|PUT|READ|WRITE|CHECK|POINT)[ \t]+[A-Z" + NATIONAL + r"a-z@#$(]",
+            r"|" + _STMT + r"(?:GET|PUT|READ|WRITE|CHECK|POINT)[ \t]+[A-Z" + NATIONAL + r"a-z@#$(]"
+            # #12170: channel programs, dataset services, VSAM ERASE, terminal input, sockets, MQ queues, z/OS UNIX files.
+            r"|" + _STMT + r"(?:EXCP(?:VR)?|RENAME|TGET|GETLINE)[ \t]+[A-Z" + NATIONAL + r"a-z@#$(]"
+            r"|" + _STMT + r"OBTAIN[ \t]+[\w@#$]{1,63}(?:[ \t]{2}|[ \t]?$)"
+            r"|" + _STMT + r"ERASE[ \t]+RPL="
+            r"|"
+            + _macro_with("EZASMI", "TYPE", r"(?:READ|WRITE)V?|RECV(?:FROM|MSG)?|SEND(?:TO|MSG)?")
+            + r"|"
+            + _call(r"MQPUT1?|MQGET|EZASOKET|BPX[14](?:OPN|RED|WRT|RDV|WRV)"),
             re.M | re.I,
         ),
         # api (#2730 fallback family): a control section's name IS an external
@@ -542,13 +599,13 @@ DEFINITION: dict[str, Any] = {
         # READ-MODIFY-WRITE mnemonic in instruction position -- the immediate
         # bit-twiddles OI/NI/XI (the flag-byte idiom) and their long-displacement
         # forms OIY/NIY/XIY, their storage-to-
-        # storage forms OC/NC/XC, and packed-decimal arithmetic into storage
-        # (AP/SP/MP/DP). A plain store (ST/MVC/MVI) is assembler's every
+        # storage forms OC/NC/XC, packed-decimal arithmetic into storage
+        # (AP/SP/MP/DP) and, #12170, the other in-place storage updates (TR, ED/EDMK, SRP, ASI/AGSI/ALSI/ALGSI). A plain store (ST/MVC/MVI) is assembler's every
         # second statement -- the language's declaration-and-assignment
         # baseline, not a re-assignment signal (the assembly.py precedent:
         # mov is structural, xchg/inc count).
         "state_mutation": re.compile(
-            _STMT + r"(?:OIY?|NIY?|XIY?|OC|NC|XC|AP|SP|MP|DP)" + _OPEND,
+            _STMT + r"(?:OIY?|NIY?|XIY?|OC|NC|XC|AP|SP|MP|DP|TR|EDMK|ED|SRP|AL?G?SI)" + _OPEND,
             re.M | re.I,
         ),
         # dead_code: a `*` (or `.*`) comment line whose text is a real
@@ -583,14 +640,21 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # concurrency: z/OS multitasking -- ATTACH/ATTACHX creates a subtask,
         # DETACH ends one, WAIT/POST coordinate through ECBs -- plus the CICS
-        # task-coordination vocabulary shared with cobol/pli (#2990).
+        # task-coordination vocabulary shared with cobol/pli (#2990). #12170: a timer exit
+        # (STIMER REAL/TASK, STIMERM SET) is a timer call, also thread_sleeps' (ruling 2026-12-11); IEAMSCHD / SCHEDULE
+        # dispatch an SRB; EXEC CICS ENQ / DEQ are sync_locks' alone (ruling 2026-12-29).
         "concurrency": re.compile(
             _STMT
-            + r"(?:ATTACHX?|DETACH|WAIT|POST)"
+            + r"(?:ATTACHX?|DETACH|WAIT|POST|IEAMSCHD)"
             + _OPEND
             + r"|"
+            + _STMT
+            + r"(?:SCHEDULE[ \t]+SRB=|STIMER[ \t]+(?:REAL|TASK)\b|STIMERM[ \t]+SET\b)"
+            + r"|"
+            + _call("BPX[14]PT[CJ]")
+            + r"|"
             + _EXEC
-            + r"CICS\s+(?:ENQ|DEQ|WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
+            + r"CICS\s+(?:WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
             r"|RUN\s+(?:TRANSID|ACTIVITY|ACQPROCESS)|FETCH\s+(?:CHILD|ANY)|FREE\s+CHILD)\b",
             re.M | re.I,
         ),
@@ -599,7 +663,15 @@ DEFINITION: dict[str, Any] = {
         # sometimes kept in `.asm` members rather than `.bms` ones.
         "ui_framework": re.compile(
             r"" + _EXEC + r"CICS\s+(?:SEND|CONVERSE|ROUTE|PURGE\s+MESSAGE|ISSUE\s+ERASEAUP)\b"
-            r"|" + _STMT + r"DFH(?:MSD|MDI|MDF)" + _OPEND,
+            r"|"
+            + _STMT
+            + r"DFH(?:MSD|MDI|MDF)"
+            + _OPEND
+            # #12170: ISPF dialog calls that show, change or remove a panel, popup or message.
+            + r"|"
+            + _STMT
+            + r"(?:CALL[ \t]+|LINKX?[ \t]+EP=)ISP(?:LINK|EXEC),[^\n]{0,80}?"
+            r"\b(?:DISPLAY|TBDISPL|ADDPOP|REMPOP|SETMSG|SELECT[ \t]+PANEL)\b",
             re.M | re.I,
         ),
         # closures: no anonymous callable exists; every unit carries a name.
@@ -630,9 +702,17 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": None,
         # scientific: the floating-point instruction families in operation-
         # field position -- HFP (AE/AD/ME/MD/...), BFP (AEB/ADB/MDB/...),
-        # their register forms, and square root.
+        # their register forms, and square root. #12170: the LE math services (CEES + type letter + function,
+        # CEERAN0) and the BLAS / ESSL vector and matrix kernels.
         "scientific": re.compile(
-            _STMT + r"(?:[ASMD](?:E|D|X)B?R?|SQ(?:E|D)B?R?|LDEB?R?|LEDB?R?)" + _OPEND,
+            _STMT
+            + r"(?:[ASMD](?:E|D|X)B?R?|SQ(?:E|D)B?R?|LDEB?R?|LEDB?R?)"
+            + _OPEND
+            + r"|"
+            + _call(
+                r"CEE(?:RAN0|S[SDQTER](?:ACS|ASN|ATH|ATN|AT2|COS|CSH|CTN|ERC|ERF|EXP|GMA|LGM|LG1|LG2|LOG|SIN|SNH|SQT|TAN|TNH|XP[DEIQRS]))"
+                r"|[SD](?:DOT|AXPY|SCAL|NRM2|ASUM|GEMV|GEMM|TRSM|GETRF|GESV)"
+            ),
             re.M | re.I,
         ),
         # reflection_metaprogramming: EX/EXRL execute a target instruction
@@ -688,8 +768,12 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # events: CICS event processing's SIGNAL EVENT (pli verbatim). The
-        # receiving side (WAIT/HANDLE AID) is concurrency's/listeners'.
-        "events": re.compile(r"" + _EXEC + r"CICS\s+SIGNAL\s+EVENT\b", re.M | re.I),
+        # receiving side (WAIT/HANDLE AID) is concurrency's/listeners'. #12170: an ENF signal, an MQ connect and put.
+        "events": re.compile(
+            r"" + _EXEC + r"CICS\s+SIGNAL\s+EVENT\b"
+            r"|" + _macro_with("ENFREQ", "ACTION", "SIGNAL") + r"|" + _call(r"MQPUT1?|MQCONNX?"),
+            re.M | re.I,
+        ),
         "dependency_injection": None,
         # macros (#2503's z ask): the macro-definition and conditional-
         # assembly directives -- MACRO/MEND/MEXIT, AIF/AGO/ANOP/ACTR, the SET
@@ -707,18 +791,41 @@ DEFINITION: dict[str, Any] = {
         # address (the address-of family). LA is EXCLUDED: load-address is
         # also assembler's everyday unsigned add (`LA R1,4(,R1)`), so counting
         # it would count increments (Rule 2's paradigm-alignment exclusion).
+        # #12170: LARL only ever forms an address; AD / VD are the 64-bit constants; EXEC CICS ADDRESS is pli's.
         # The `=A(` literal arm walks the operands (`_OPERANDS`), so an `=A(` inside a quoted operand never counts.
         "pointers": re.compile(
-            _STMT + r"DC[ \t]+[0-9]{0,4}[AV]L?[0-9]{0,2}\(" + r"|" + _OPERANDS + r"=[0-9]{0,4}[AV]L?[0-9]{0,2}\(",
+            _STMT
+            + r"DC[ \t]+[0-9]{0,4}[AV]D?L?[0-9]{0,2}\("
+            + r"|"
+            + _OPERANDS
+            + r"=[0-9]{0,4}[AV]D?L?[0-9]{0,2}\("
+            + r"|"
+            + _STMT
+            + r"LARL"
+            + _OPEND
+            + r"|"
+            + _EXEC
+            + r"CICS\s+ADDRESS\b",
             re.M | re.I,
         ),
-        # memory_alloc: GETMAIN/FREEMAIN and their modern STORAGE
-        # OBTAIN/RELEASE forms, CPOOL cell pools, and the CICS
-        # GETMAIN/FREEMAIN commands (cobol/pli verbatim). FREEMAIN/RELEASE
-        # are also cleanup's (pli's ALLOCATE/FREE dual).
+        # memory_alloc: GETMAIN, its modern STORAGE OBTAIN form, CPOOL cell
+        # pools, and the CICS GETMAIN command (cobol/pli verbatim). FREEMAIN /
+        # STORAGE RELEASE are cleanup's alone (ruling 2026-12-29). #12170: 64-bit
+        # storage (IARV64 / IARCP64 / IARST64), data spaces and the LE heap.
         "memory_alloc": re.compile(
-            _STMT + r"(?:GETMAIN|FREEMAIN|CPOOL)" + _OPEND + r"|" + _STMT + r"STORAGE[ \t]+(?:OBTAIN|RELEASE)\b"
-            r"|" + _EXEC + r"CICS\s+(?:GETMAIN|FREEMAIN)(?:64)?\b",
+            _STMT
+            + r"(?:GETMAIN|GETPOOL)"
+            + _OPEND
+            + r"|"
+            + _STMT
+            + r"(?:STORAGE[ \t]+OBTAIN|CPOOL[ \t]+(?:BUILD|GET)|DSPSERV[ \t]+CREATE)\b"
+            r"|"
+            + _macro_with(r"IAR(?:V|CP|ST)64", "REQUEST", "GET(?:STOR|SHARED|COMMON)?|BUILD")
+            + r"|"
+            + _call("CEEGTST|CEECZST|CEECRHP")
+            + r"|"
+            + _EXEC
+            + r"CICS\s+GETMAIN(?:64)?\b",
             re.M | re.I,
         ),
         # inline_asm: this IS assembly; nothing is inline in anything
@@ -727,55 +834,86 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # telemetry: SNAP/SNAPX dump a formatted storage snapshot to a data
         # set, WTL writes to the system log, and the CICS diagnostic
-        # emissions are cobol/pli verbatim (#2990).
+        # emissions are cobol/pli verbatim (#2990). #12170: SMF records, the
+        # system logger, the GTF trace and the CICS monitoring point.
         "telemetry": re.compile(
             _STMT
-            + r"(?:SNAPX?|WTL)"
+            + r"(?:SNAPX?|WTL|SMFE?WTM|IXGWRITE|GTRACE)"
             + _OPEND
             + r"|"
             + _EXEC
-            + r"CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM)\b",
+            + r"CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM|MONITOR)\b",
             re.M | re.I,
         ),
         # debug_prints: WTO/WTOR write a message to the operator console --
         # the operator-dialog family (#2878 routes dialog output here; pli's
-        # DISPLAY precedent).
-        "debug_prints": re.compile(_STMT + r"(?:WTO|WTOR)" + _OPEND, re.M | re.I),
+        # DISPLAY precedent). #12170: TPUT / PUTLINE write to the TSO terminal.
+        "debug_prints": re.compile(_STMT + r"(?:WTO|WTOR|TPUT|PUTLINE)" + _OPEND, re.M | re.I),
         # explicit_casts: the format-conversion instructions -- CVB/CVD
         # (binary <-> packed decimal, with Y/G forms) and PACK/UNPK
-        # (zoned <-> packed).
+        # (zoned <-> packed). #12170: integer <-> floating point (CDGBR, CFEBR ...), decimal floating point <-> packed /
+        # zoned, the bit move LDGR / LGDR (ruling 2026-12-28), the widening register loads (LGFR ...), the Unicode
+        # converters (CU12 ...) and PKA / UNPKU.
         "explicit_casts": re.compile(
-            _STMT + r"(?:CVB[YG]?|CVD[YG]?|PACK|UNPK)" + _OPEND,
+            _STMT + r"(?:CVB[YG]?|CVD[YG]?|PACK|UNPK[AU]?|PK[AU]"
+            r"|C(?:[EDX]L?[FG]|L?[FG][EDX])[BT]?RA?|C[DX][SU]TR|C[SU][DX]TR|C[DX][ZP]T|C[ZP][DX]T"
+            r"|LDGR|LGDR|LL?(?:G[FHB]|H)R|L(?:B|LC|LGC|LGT)R|CU(?:12|14|21|24|41|42|TFU|UTF))" + _OPEND,
             re.M | re.I,
         ),
         # panics_and_aborts: ABEND ends the task abnormally (the deliberate
         # high_risk_execution dual, #2878) and EXEC CICS ABEND is cobol's.
         "panics_and_aborts": re.compile(
-            _STMT + r"ABEND" + _OPEND + r"|" + _EXEC + r"CICS\s+ABEND\b",
+            _STMT + r"ABEND" + _OPEND + r"|" + _EXEC + r"CICS\s+ABEND\b"
+            # #12170: SVC 13 is the ABEND SVC itself; CALLRTM ends another task; the LE abend and condition-signal services.
+            r"|"
+            + _STMT
+            + r"SVC[ \t]+(?:13|X'0D')"
+            + _OPEND
+            + r"|"
+            + _macro_with("CALLRTM", "TYPE", "ABTERM|MEMTERM")
+            + r"|"
+            + _call("CEE3ABD|ILBOABN0|CEESGL|BPX[14]EXI"),
             re.M | re.I,
         ),
         # thread_sleeps: `STIMER WAIT,...` blocks the task for the interval
-        # (WAIT is the first positional operand of the blocking form; SET and
-        # REAL/TASK without WAIT schedule an exit and do not block), and the
-        # CICS DELAY/SUSPEND commands (cobol/pli verbatim).
+        # (WAIT is the first positional operand of the blocking form), and the
+        # CICS DELAY/SUSPEND commands (cobol/pli verbatim). #12170: SET and REAL/TASK
+        # schedule an exit after the interval: a timer call is a site of this family and
+        # of concurrency (ruling 2026-12-11). The LE and z/OS UNIX sleeps and the timed CICS START / POST are cobol's.
         "thread_sleeps": re.compile(
-            _STMT + r"STIMERM?[ \t]+WAIT\b"
+            _STMT + r"STIMERM?[ \t]+(?:WAIT|REAL|TASK|SET)\b"
+            r"|"
+            + _call("CEE3DLY|CEEDLYM|BPX[14](?:SLP|CTW)")
+            + r"|"
+            + _EXEC
+            + r"CICS\s+(?:START|POST)\b[^\n]{0,200}?\b(?:AFTER|INTERVAL)\b"
             r"|" + _EXEC + r"CICS\s+(?:DELAY|SUSPEND)\b",
             re.M | re.I,
         ),
-        # bitwise_ops: the REGISTER logical instructions (N/O/X families --
-        # the storage RMW forms OI/NI/XI/OC/NC/XC are state_mutation's; one
-        # owner per construct) and the shifts.
+        # bitwise_ops: the REGISTER logical instructions (N/O/X families) and the shifts. The storage forms
+        # OI/NI/XI/OC/NC/XC are `field |= mask`: a compound bitwise assignment is a site here and of
+        # state_mutation (ruling 2026-12-28, which ends the one-owner split of #2503). #12170: the register
+        # immediates (NILL, OILF, XIHF ...) and the three-operand forms (NRK, SLLK ...).
         "bitwise_ops": re.compile(
             _STMT + r"(?:N|NR|NG|NGR|O|OR|OG|OGR|X|XR|XG|XGR"
-            r"|SLL|SRL|SLA|SRA|SLDL|SRDL|SLDA|SRDA|SLLG|SRLG|SLAG|SRAG)" + _OPEND,
+            r"|SLL|SRL|SLA|SRA|SLDL|SRDL|SLDA|SRDA|SLLG|SRLG|SLAG|SRAG"
+            r"|[NOX]Y|[NOX]IY?|[NOX]C|[NO]I[LH][LHF]|XI[LH]F|[NOX]G?RK|S[LR][LA]K)" + _OPEND,
             re.M | re.I,
         ),
         # sync_locks: the serialization primitives -- compare-and-swap
         # (CS/CDS and 64-bit forms), TEST AND SET, the ENQ/DEQ/RESERVE
         # resource-serialization macros, and CICS ENQ (pli verbatim).
         "sync_locks": re.compile(
-            _STMT + r"(?:CS|CDS|CSG|CDSG|TS|ENQ|DEQ|RESERVE)" + _OPEND + r"|" + _EXEC + r"CICS\s+ENQ\b",
+            # #12170: PLO, the interlocked-update loads (LAA, LAOG ...), ISGENQ, SETLOCK, latches, UNIX semaphores, and
+            # the release side of the CICS ENQ (ruling 2026-12-29).
+            _STMT
+            + r"(?:CD?S[GY]?|CSST|TS|PLO|LAAL?G?|LA[NOX]G?|ENQ|DEQ|RESERVE|ISGENQ|SETLOCK)"
+            + _OPEND
+            + r"|"
+            + _call("ISGLOBT|ISGLREL|BPX[14]SOP")
+            + r"|"
+            + _EXEC
+            + r"(?:CICS\s+(?:ENQ|DEQ)|SQL\s+LOCK\s+TABLE)\b",
             re.M | re.I,
         ),
         # immutability_locks (#2772): `name EQU value` declares a named
@@ -788,14 +926,22 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # cleanup (#2888): CLOSE releases the open data set (`CLOSE (DCB)`),
-        # FREEMAIN/STORAGE RELEASE return storage (the memory_alloc dual,
-        # pli's FREE), FREEPOOL releases buffer pools, and the SQL cursor
+        # FREEMAIN/STORAGE RELEASE return storage, FREEPOOL releases buffer pools, and the SQL cursor
         # CLOSE and CICS browse/spool teardown are cobol/pli verbatim.
         "cleanup": re.compile(
             _STMT + r"CLOSE[ \t]+[(A-Z" + NATIONAL + r"a-z@#$]"
             r"|" + _STMT + r"(?:FREEMAIN|FREEPOOL)" + _OPEND + r"|" + _STMT + r"STORAGE[ \t]+RELEASE\b"
             r"|" + _EXEC + r"SQL\s+CLOSE\b"
-            r"|" + _EXEC + r"CICS\s+(?:ENDBR|SPOOLCLOSE|DELETE|FREE\s+CHILD)\b",
+            r"|" + _EXEC + r"CICS\s+(?:ENDBR|SPOOLCLOSE|DELETE|FREE\s+CHILD|FREEMAIN(?:64)?|DELETEQ|RELEASE)\b"
+            # #12170: discarding a load module, cell pool, data space, 64-bit storage, dataset, VSAM record or handle.
+            r"|" + _STMT + r"(?:DELETE[ \t]+(?:EP|EPLOC|DE)=|CPOOL[ \t]+(?:DELETE|FREE)\b|DSPSERV[ \t]+DELETE\b"
+            r"|ERASE[ \t]+RPL=|SCRATCH[ \t]+[\w(])"
+            r"|"
+            + _macro_with(r"IAR(?:V|CP|ST)64", "REQUEST", "DETACH|FREE|DELETE")
+            + r"|"
+            + _macro_with("EZASMI", "TYPE", "CLOSE|SHUTDOWN|TERMAPI")
+            + r"|"
+            + _call("CEEFRST|CEEDSHP|MQCLOSE|MQDISC|BPX[14]CLO"),
             re.M | re.I,
         ),
         # encapsulation (#2766): no declaration-position marker excludes a
@@ -805,9 +951,20 @@ DEFINITION: dict[str, Any] = {
         # precedent). Stated absence.
         "encapsulation": None,
         # listeners: the receiving side of the terminal/session -- CICS
-        # RECEIVE/CONVERSE/HANDLE AID (cobol/pli verbatim).
+        # RECEIVE/CONVERSE/HANDLE AID (cobol/pli verbatim). #12170: an ENF listener, the attention, termination and
+        # dynamic exits, an XCF message / group exit, a UNIX signal handler, and MQ get / subscribe / callback.
+        # ESTAE / ESPIE / SETFRR stay safety's.
         "listeners": re.compile(
-            r"" + _EXEC + r"CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID)\b",
+            r"" + _EXEC + r"CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID)\b"
+            r"|" + _STMT + r"(?:STAX[ \t]+[\w@#$(]|RESMGR[ \t]+ADD\b)"
+            r"|"
+            + _macro_with("ENFREQ", "ACTION", "LISTEN")
+            + r"|"
+            + _macro_with("CSVDYNEX", "REQUEST", "ADD")
+            + r"|"
+            + _STMT
+            + r"IXCJOIN[ \t]+[^ \t\n]{0,200}?,(?:MSG|GRP)EXIT="
+            r"|" + _call("BPX[14]SIA|MQGET|MQSUB|MQCB"),
             re.M | re.I,
         ),
         # test_skip: no test framework, so no skip marker.
@@ -818,19 +975,22 @@ DEFINITION: dict[str, Any] = {
         # the caller may touch a resource -- and RACHECK/RACINIT/RACDEF/FRACHECK are
         # its pre-SAF ancestors, same statement shape. The CICS command-level auth
         # vocabulary and embedded EXEC SQL GRANT/REVOKE are cobol/pli verbatim.
+        # #12170: TESTAUTH asks whether the caller is authorized; VERIFY TOKEN is cobol's.
         "auth_middleware": re.compile(
             _STMT
-            + r"(?:RACROUTE|RACHECK|FRACHECK|RACINIT|RACDEF)"
+            + r"(?:RACROUTE|RACHECK|FRACHECK|RACINIT|RACDEF|TESTAUTH)"
             + _OPEND
             + r"|"
             + _EXEC
-            + r"CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|QUERY\s+SECURITY)\b"
+            + r"CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|VERIFY\s+TOKEN|QUERY\s+SECURITY)\b"
             r"|" + _EXEC + r"SQL\s+(?:GRANT|REVOKE)\b",
             re.M | re.I,
         ),
         # serialization_parsing: the CICS TRANSFORM command (pli verbatim);
-        # HLASM itself has no format codec.
-        "serialization_parsing": re.compile(r"" + _EXEC + r"CICS\s+TRANSFORM\b", re.M | re.I),
+        # HLASM itself has no format codec. #12170: the z/OS JSON and XML System Services parsers.
+        "serialization_parsing": re.compile(
+            r"" + _EXEC + r"CICS\s+TRANSFORM\b|" + _call("HWTJ(?:PARS|SERI)|GXL[14]PRS"), re.M | re.I
+        ),
         # regex_execution: no regular-expression facility -- TR/TRT are table
         # translate/scan operations that take no pattern (pli's INDEX/VERIFY
         # exclusion verbatim).
@@ -840,8 +1000,11 @@ DEFINITION: dict[str, Any] = {
         # ASKTIME/FORMATTIME/CONVERTTIME (cobol/pli verbatim).
         "time_date_logic": re.compile(
             _STMT
-            + r"(?:TIME|STCK[FE]?|CONVTOD)"
+            # #12170: TIMEUSED reads the task's CPU clock; STCKCONV / STCKSYNC; the LE date services are cobol's.
+            + r"(?:TIME|STCK[FE]?|CONVTOD|TIMEUSED|STCKCONV|STCKSYNC)"
             + _OPEND
+            + r"|"
+            + _call("CEE(?:GMTO?|DATM|DATE|LOCT|SECS|SECI|ISEC|DAYS|DYWK|UTC)")
             + r"|"
             + _EXEC
             + r"CICS\s+(?:ASKTIME|FORMATTIME|CONVERTTIME)\b",
@@ -866,8 +1029,25 @@ DEFINITION: dict[str, Any] = {
             + _EXEC
             + r"CICS\s+(?:LINK|XCTL|START|RETURN|RUN\s+TRANSID|INVOKE\s+(?:APPLICATION|SERVICE|WEBSERVICE))\b"
             r"|" + _EXEC + r"CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
-            r"|" + _EXEC + r"(?:SQL|DLI)\b"
-            r"|" + _STMT + r"CALL[ \t]+(?:ASMTDLI|AIBTDLI|CEETDLI)\b",
+            r"|" + _EXEC + r"SQL\s+(?:CONNECT|CALL)\b"  # owner ruling 2026-12-29 (#12170): ordinary SQL / DL/I is io's
+            r"|" + _STMT + r"CALL[ \t]+(?:ASMTDLI|AIBTDLI|CEETDLI)\b"
+            # #12170: sockets, z/OS UNIX pipes and message queues, XCF messaging, the cross-memory Program Call, the EXCI
+            # call and the CPI-C / APPC conversation verbs.
+            r"|"
+            + _macro_with("EZASMI", "TYPE", r"SOCKET|CONNECT|ACCEPT|BIND|LISTEN|SEND(?:TO|MSG)?|RECV(?:FROM|MSG)?")
+            + r"|"
+            + _STMT
+            + r"(?:(?:IXCJOIN|IXCMSG[IO]X?)"
+            + _OPEND
+            + r"|PC[ \t]+\w{0,8}\()"
+            r"|"
+            + _call(
+                r"EZASOKET|DFHXCIS|BPX[14](?:PIP|SOC|CON|ACP|BND|LSN|SND|RCV|STO|RFM|SMS|RMS|QSN|QRC)"
+                r"|CM(?:INIT|ALLC|ACCP|SEND|RCV)|ATB(?:ALLOC|ALC[256]|SEND|RCVW|RCVI|GETC)"
+            )
+            + r"|"
+            + _EXEC
+            + r"CICS\s+(?:ALLOCATE|CONNECT\s+PROCESS)\b",
             re.M | re.I,
         ),
         # system_config_mutation (#3084): contract-level absence. deferred, see

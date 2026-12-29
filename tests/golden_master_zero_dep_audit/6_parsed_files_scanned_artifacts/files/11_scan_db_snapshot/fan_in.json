@@ -54832,7 +54832,7 @@
         "handleActivateWindow@178": 0,
         "handleCloseWindow@194": 0,
         "init@32": 0,
-        "stableID@239": 2,
+        "stableID@239": 1,
         "stableID@252": 0,
         "stableID@257": 0,
         "tabIndex@112": 0,
@@ -55014,7 +55014,7 @@
         "runWithoutCoWs@99": 1,
         "setUp@68": 0,
         "tearDown@78": 0,
-        "write@138": 2
+        "write@138": 0
       },
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": {
         "asyncDo@31": 0

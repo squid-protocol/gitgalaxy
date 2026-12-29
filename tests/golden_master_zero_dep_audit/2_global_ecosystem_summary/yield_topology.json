@@ -10,7 +10,7 @@
       "AGC assembly: a critical section is code run with interrupts masked (INHINT to RELINT), read in source order. Its reach stops at the first routine that lifts the mask or yields. A task the Waitlist starts also runs with interrupts masked; that is not counted here."
     ],
     "Counts": {
-      "ambiguous_call_sites_total": 13184,
+      "ambiguous_call_sites_total": 13130,
       "critical_section_hazard_count": 16,
       "in_critical_section_functions": 678,
       "in_critical_section_scoped": 181,
@@ -34,10 +34,10 @@
       "surrender_site_functions": 4952,
       "total_functions": 61767,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 6841,
-      "yield_free_clean_regions": 29536,
+      "yield_free_ambiguous_regions": 6813,
+      "yield_free_clean_regions": 29565,
       "yield_free_functions": 47776,
-      "yield_free_region_count": 36377
+      "yield_free_region_count": 36378
     },
     "Critical-Section Hazards": [
       {

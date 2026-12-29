@@ -71,3 +71,30 @@ def test_the_wrapper_is_no_site(lang: str) -> None:
     head, tail, _ = WRAP[lang]
     families = {case["family"] for case in CASES} | {"concurrency", "listeners", "test_skip"}
     assert {family: run_snippet(lang, family, head + tail) for family in families} == dict.fromkeys(families, 0)
+
+
+# #12184: mainframe io forms read by construct. No blind set wrote them, so they are pinned here.
+_IO_FORMS = [
+    ("cobol", 1, "SORT S-F ON ASCENDING KEY K USING IN-F GIVING OUT-F."),
+    ("cobol", 1, "MERGE M-F ON ASCENDING KEY K USING A-F B-F GIVING C-F."),
+    ("cobol", 0, "SORT WS-TAB ON ASCENDING KEY K.\n           CALL 'X' USING A."),
+    ("cobol", 1, "RELEASE SORT-REC FROM WS-REC."),
+    ("cobol", 0, "EXEC CICS RELEASE PROGRAM('X') END-EXEC."),
+    ("cobol", 1, "RETURN SORT-F INTO WS-REC AT END SET E TO TRUE END-RETURN."),
+    ("cobol", 0, "EXEC CICS RETURN TRANSID('A') END-EXEC."),
+    ("cobol", 1, "CALL 'MQOPEN' USING H D."),
+    ("cobol", 1, "CALL 'BPX1WRT' USING X."),
+    ("cobol", 1, "EXEC CICS JOURNAL JFILEID(1) FROM(A) END-EXEC."),
+    ("pli", 1, "DISPLAY(MSG) REPLY(ANS);"),
+    ("pli", 0, "DISPLAY('HI');"),
+    ("pli", 1, "CALL PLISRTA(A,B,C,D);"),
+    ("pli", 1, "CALL MQOPEN(H);"),
+    ("jcl", 1, "//A DD SPACE=(1,1),\n//  VOL=SER=X,\n//  UNIT=X,\n//  DSN=A.B"),
+    ("jcl", 0, "//A DD DSN=&&T,\n//  UNIT=X\n//B DD DUMMY"),
+]
+
+
+@pytest.mark.parametrize(("lang", "expected", "code"), _IO_FORMS)
+def test_mainframe_io_forms_12184(lang, expected, code):
+    head, tail, indent = WRAP[lang]
+    assert run_snippet(lang, "io", head + indent + code + tail) == expected

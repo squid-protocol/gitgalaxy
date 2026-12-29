@@ -8,9 +8,9 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1789 | 645 | 828 | 36 | 84 | 196 | 0 | 0 |
+| all waves | 1789 | 645 | 825 | 36 | 84 | 199 | 0 | 0 |
 | wave 1: core languages | 407 | 119 | 10 | 0 | 84 | 194 | 0 | 0 |
-| wave 2: CICS-estate languages | 168 | 55 | 112 | 1 | 0 | 0 | 0 | 0 |
+| wave 2: CICS-estate languages | 168 | 55 | 109 | 1 | 0 | 3 | 0 | 0 |
 | wave 3: the rest | 1214 | 471 | 706 | 35 | 0 | 2 | 0 | 0 |
 
 ## By family, in rank order
@@ -18,7 +18,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | rank | family | issue | languages | V0 | V1 | V2 | V3 | V4 | V5 | V6 | latest hidden first look |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 51 | 0 | 0 | 12 | 0 | 0 | 95/95 (was 95) |
-| 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 50 | 0 | 0 | 12 | 0 | 0 | 54/60 (was 36) |
+| 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 47 | 0 | 0 | 15 | 0 | 0 | 26/26 (was 26) |
 | 3 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
 | 4 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
 | 5 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 49/49 (was 47) |

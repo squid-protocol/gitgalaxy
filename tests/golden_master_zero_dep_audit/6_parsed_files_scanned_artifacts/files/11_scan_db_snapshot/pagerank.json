@@ -1009,7 +1009,7 @@
         "Print_Nested_Crates@1233": 1.3e-05,
         "Project_Paths@1311": 9e-06,
         "Release@1478": 9e-06,
-        "Release@1485": 9.8e-05,
+        "Release@1485": 9.9e-05,
         "Release_Base@1533": 9e-06,
         "Release_Manifest@1570": 9e-06,
         "Release_Parent@1508": 9e-06,
@@ -6344,7 +6344,7 @@
         "emit_native_yield@2949": 9e-06,
         "emit_post@988": 5.2e-05,
         "emit_post_push_imm@1006": 2.3e-05,
-        "emit_post_push_reg@997": 9.7e-05,
+        "emit_post_push_reg@997": 9.8e-05,
         "emit_post_push_reg_reg@1015": 1.8e-05,
         "emit_post_push_reg_reg_reg@1020": 1.3e-05,
         "emit_post_push_reg_reg_reg_reg@1026": 1.3e-05,
@@ -10253,8 +10253,8 @@
         "F-MEAN-WRITE-16@618": 1.5e-05,
         "F-MEAN-WRITE-17@639": 1.5e-05,
         "F-MEAN-WRITE-18@654": 1.5e-05,
-        "FAIL-ROUTINE-EX@330": 5.5e-05,
-        "FAIL-ROUTINE-WRITE@319": 5.5e-05,
+        "FAIL-ROUTINE-EX@330": 5.6e-05,
+        "FAIL-ROUTINE-WRITE@319": 5.6e-05,
         "FAIL-ROUTINE@310": 4.5e-05,
         "FAIL@233": 5e-05,
         "HEAD-ROUTINE@248": 1.1e-05,
@@ -10351,8 +10351,8 @@
         "F-MEDIAN-WRITE-16@614": 1.5e-05,
         "F-MEDIAN-WRITE-17@636": 1.5e-05,
         "F-MEDIAN-WRITE-18@650": 1.5e-05,
-        "FAIL-ROUTINE-EX@330": 5.5e-05,
-        "FAIL-ROUTINE-WRITE@319": 5.5e-05,
+        "FAIL-ROUTINE-EX@330": 5.6e-05,
+        "FAIL-ROUTINE-WRITE@319": 5.6e-05,
         "FAIL-ROUTINE@310": 4.5e-05,
         "FAIL@233": 5e-05,
         "HEAD-ROUTINE@248": 1.1e-05,
@@ -10449,8 +10449,8 @@
         "F-MIDRANGE-WRITE-16@615": 1.5e-05,
         "F-MIDRANGE-WRITE-17@637": 1.5e-05,
         "F-MIDRANGE-WRITE-18@650": 1.5e-05,
-        "FAIL-ROUTINE-EX@329": 5.5e-05,
-        "FAIL-ROUTINE-WRITE@318": 5.5e-05,
+        "FAIL-ROUTINE-EX@329": 5.6e-05,
+        "FAIL-ROUTINE-WRITE@318": 5.6e-05,
         "FAIL-ROUTINE@309": 4.5e-05,
         "FAIL@232": 5e-05,
         "HEAD-ROUTINE@247": 1.1e-05,
@@ -11100,7 +11100,7 @@
         "SECT-IF132A@345": 9e-06,
         "TERMINATE-CCVS@228": 9e-06,
         "WRITE-LINE@288": 0.000188,
-        "WRT-LN@304": 0.000134
+        "WRT-LN@304": 0.000135
       },
       "cobol/che-che4z_nist_ccvs85/IF1334.2.cbl": {
         "BAIL-OUT-EX@328": 6.1e-05,
@@ -11186,8 +11186,8 @@
         "F-REM-WRITE-15@613": 1.5e-05,
         "F-REM-WRITE-16@635": 1.5e-05,
         "F-REM-WRITE-17@648": 1.5e-05,
-        "FAIL-ROUTINE-EX@318": 5.5e-05,
-        "FAIL-ROUTINE-WRITE@307": 5.5e-05,
+        "FAIL-ROUTINE-EX@318": 5.6e-05,
+        "FAIL-ROUTINE-WRITE@307": 5.6e-05,
         "FAIL-ROUTINE@298": 4.5e-05,
         "FAIL@221": 5e-05,
         "HEAD-ROUTINE@236": 1.1e-05,
@@ -11369,8 +11369,8 @@
         "F-STD-DEV-WRITE-15@660": 1.5e-05,
         "F-STD-DEV-WRITE-16@682": 1.5e-05,
         "F-STD-DEV-WRITE-17@695": 1.5e-05,
-        "FAIL-ROUTINE-EX@327": 5.5e-05,
-        "FAIL-ROUTINE-WRITE@316": 5.5e-05,
+        "FAIL-ROUTINE-EX@327": 5.6e-05,
+        "FAIL-ROUTINE-WRITE@316": 5.6e-05,
         "FAIL-ROUTINE@307": 4.5e-05,
         "FAIL@230": 5e-05,
         "HEAD-ROUTINE@245": 1.1e-05,
@@ -20212,7 +20212,7 @@
         "Object::property_get_revert@571": 9e-06,
         "Object::remove_meta@1044": 1.8e-05,
         "Object::reset_internal_extension@2262": 9e-06,
-        "Object::set@219": 6.4e-05,
+        "Object::set@219": 6.5e-05,
         "Object::set_block_signals@1992": 9e-06,
         "Object::set_deferred@1988": 9e-06,
         "Object::set_edited@2074": 1.7e-05,
@@ -20934,7 +20934,7 @@
         "build@215": 3.2e-05,
         "parse@118": 3.6e-05,
         "parse@95": 9e-06,
-        "parse_content_disposition@133": 2.1e-05
+        "parse_content_disposition@133": 2.2e-05
       },
       "crystal/crystal_stdlib_http/formdata_builder.cr": {
         "content_type@38": 1.8e-05,
@@ -21114,7 +21114,7 @@
         "configure_ssl@62": 9e-06,
         "initialize@9": 1.1e-05,
         "parse@20": 1.4e-05,
-        "parse_port@56": 2.1e-05
+        "parse_port@56": 2.2e-05
       },
       "crystal/kemal_framework/kemal_config.cr": {
         "add_error_handler@195": 9e-06,
@@ -21555,7 +21555,7 @@
         "GetPreprocessorSymbols@5012": 1.3e-05,
         "GetPreviousSubmissionImports@1716": 1.7e-05,
         "GetRuntimeMetadataVersion@3984": 1.4e-05,
-        "GetRuntimeMetadataVersion@4002": 2.1e-05,
+        "GetRuntimeMetadataVersion@4002": 2.2e-05,
         "GetSemanticModel@2608": 9e-06,
         "GetSemanticModel@2616": 1.7e-05,
         "GetSourceDeclarationDiagnostics@3395": 1.5e-05,
@@ -36585,7 +36585,7 @@
         "printlocks@768": 9e-06,
         "tcheck@17": 1.7e-05,
         "testalloc@1239": 6.7e-05,
-        "testamem@1259": 0.000131,
+        "testamem@1259": 0.000132,
         "testbytes@1214": 6.7e-05,
         "to@350": 1e-05
       },
@@ -38785,7 +38785,7 @@
         "AFMultipartFormEncapsulationBoundary@603": 1.3e-05,
         "AFMultipartFormFinalBoundary@607": 1.3e-05,
         "AFMultipartFormInitialBoundary@599": 1.3e-05,
-        "AFPercentEscapedStringFromString@47": 2.1e-05,
+        "AFPercentEscapedStringFromString@47": 2.2e-05,
         "AFQueryStringFromParameters@119": 1.3e-05,
         "AFQueryStringPairsFromDictionary@128": 1.7e-05,
         "AFQueryStringPairsFromKeyAndValue@132": 2.3e-05,
@@ -41889,7 +41889,7 @@
         "setName@520": 9e-06,
         "setSignalsToDispatchEvent@150": 9e-06,
         "setVersion@536": 9e-06,
-        "splitStringByWidth@1313": 2.1e-05
+        "splitStringByWidth@1313": 2.2e-05
       },
       "php/symfony/ContainerBuilder.php": {
         "__construct@160": 1.2e-05,
@@ -51532,7 +51532,7 @@
         "updateLeaderAndFollowerMetrics@2052": 1e-05
       },
       "scala/kafka/SocketServer.scala": {
-        "accept@1144": 2.1e-05,
+        "accept@1144": 2.2e-05,
         "accept@663": 1.4e-05,
         "acceptNewConnections@623": 1.1e-05,
         "addListener@1388": 1.6e-05,
@@ -54832,7 +54832,7 @@
         "handleActivateWindow@178": 9e-06,
         "handleCloseWindow@194": 9e-06,
         "init@32": 9e-06,
-        "stableID@239": 3.1e-05,
+        "stableID@239": 1.7e-05,
         "stableID@252": 9e-06,
         "stableID@257": 9e-06,
         "tabIndex@112": 9e-06,
@@ -55007,14 +55007,14 @@
         "write@45": 9e-06
       },
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": {
-        "buffer@112": 2.2e-05,
+        "buffer@112": 2.8e-05,
         "init@28": 9e-06,
         "run@82": 9e-06,
         "runWithCoWs@92": 1.3e-05,
         "runWithoutCoWs@99": 1.3e-05,
         "setUp@68": 9e-06,
         "tearDown@78": 9e-06,
-        "write@138": 2.5e-05
+        "write@138": 9e-06
       },
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": {
         "asyncDo@31": 9e-06
@@ -55538,7 +55538,7 @@
         "test_restore_config_pagecache@2514": 9e-06,
         "test_set_config_pagecache@2496": 9e-06,
         "vdbe_coverage_report@1384": 1e-05,
-        "verbose@637": 4.7e-05,
+        "verbose@637": 4.8e-05,
         "verify_ex_errcode@1682": 9e-06,
         "wal_check_journal_mode@2316": 9e-06,
         "wal_is_capable@2323": 9e-06,
@@ -60124,7 +60124,7 @@
         "useCaseSensitiveFileNames@54266": 9e-06,
         "visibilityToString@11214": 1.7e-05,
         "visit@45442": 9e-06,
-        "visit@46942": 2.1e-05,
+        "visit@46942": 2.2e-05,
         "visit@5249": 2.3e-05,
         "visitAndTransformType@7272": 1.3e-05,
         "visitSymbolTable@9577": 1.6e-05,
@@ -60816,7 +60816,7 @@
         "isFileProbablyExternalModule@469": 1.7e-05,
         "isHeritageClause@8231": 1.6e-05,
         "isHeritageClauseExtendsOrImplementsKeyword@2978": 1e-05,
-        "isIdentifier@2318": 7.2e-05,
+        "isIdentifier@2318": 7.3e-05,
         "isImplementsClause@8192": 1.2e-05,
         "isImportAttributeName@2710": 1e-05,
         "isImportMeta@499": 2.1e-05,
@@ -62728,7 +62728,7 @@
         "getDotDotDotSVGData@2529": 1e-05,
         "getEditorType@422": 6.8e-05,
         "getFontSizeAtPosition@1358": 9e-06,
-        "getId@418": 6.5e-05,
+        "getId@418": 6.6e-05,
         "getLayoutInfo@1472": 9e-06,
         "getLineDecorations@1342": 9e-06,
         "getLineHeightForPosition@623": 1e-05,

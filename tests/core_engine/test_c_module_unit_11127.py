@@ -33,6 +33,11 @@ def test_directives_declarators_and_unsliced_bodies_are_blanked() -> None:
     assert _names("void frob(void)\n{\n    helper(1);\n}\n") == []
 
 
+def test_type_words_and_pointer_declarators_are_no_calls() -> None:
+    assert _names("void (*handler)(int);\nlong (*L_fp)(void);\nDW_Proc (*proc)(void);\n") == []
+    assert _names("fixnum (*table[])(void) = { FN(a) };\n") == ["FN"]
+
+
 def test_extern_block_and_struct_body_are_read() -> None:
     assert _names('extern "C" {\nEXPORT(a)\n}\n') == ["EXPORT"]
     assert _names("struct s {\n    FIELD(x);\n};\n") == ["FIELD"]

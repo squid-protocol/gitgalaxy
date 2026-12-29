@@ -6,7 +6,8 @@ C runs nothing at file scope, but a macro invocation there is still a use of the
 * preprocessor lines, continuations included (a `#define` body is the macro's, not the file's);
 * a brace block that is no initializer, aggregate body or `extern "C"` block (a function no slicer took);
 * a name in declarator position (`int util(int x);`): after a type word or `*`, unless it is written as a
-  macro (no lower-case letter, `static DEFINE_MUTEX(x);`). C8: a call dropped is better than one invented.
+  macro (no lower-case letter, `static DEFINE_MUTEX(x);`). C8: a call dropped is better than one invented;
+* a type word before `(`, and a name before `(*` (`void (*handler)(int);`): neither calls anything.
 
 The resolver keeps only the calls of this unit that reach a macro. `safe` is the literal-shielded copy of
 `text`, index for index; newlines are kept. Each file is walked a fixed number of times.
@@ -27,6 +28,8 @@ _EXTERN_BLOCK = re.compile(r"\bextern[ \t\r\n]{0,16}\"[^\"\n]{0,8}\"[ \t\r\n]{0,
 _CALL_HEAD = re.compile(
     r"(?<![" + ID_CONTINUE + r"])([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})(?=[ \t\r\n]{0,64}\()"
 )
+_POINTER_HEAD = re.compile(r"[ \t\r\n]{0,64}\([ \t\r\n]{0,64}\*")
+_TYPE_WORDS = frozenset("void char short int long float double unsigned signed typedef _Bool".split())
 _HEADER_LIMIT = 400
 
 
@@ -75,16 +78,19 @@ def _unkept_blocks(safe: str) -> list[tuple[int, int]]:
 
 
 def _declarator_spans(safe: str) -> list[tuple[int, int]]:
-    """The names written after a type word or `*` and not spelled as a macro: each declares a function."""
+    """The names that declare rather than invoke: a type word, or one not spelled as a macro that follows a
+    type word or `*`, or opens a pointer declarator."""
     spans: list[tuple[int, int]] = []
     for m in _CALL_HEAD.finditer(safe):
         name = m.group(1)
-        if name == name.upper():
-            continue
+        if name not in _TYPE_WORDS:
+            if name == name.upper():
+                continue
         i = m.start() - 1
         while i >= 0 and safe[i] in " \t\r\n":
             i -= 1
-        if i >= 0 and (safe[i] == "*" or safe[i].isalnum() or safe[i] == "_"):
+        after_type = i >= 0 and (safe[i] == "*" or safe[i].isalnum() or safe[i] == "_")
+        if name in _TYPE_WORDS or after_type or _POINTER_HEAD.match(safe, m.end()):
             spans.append((m.start(1), m.end(1)))
     return spans
 

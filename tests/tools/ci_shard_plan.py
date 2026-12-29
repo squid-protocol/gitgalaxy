@@ -8,7 +8,7 @@ workflow. Stdlib only: a plan job runs before anything is installed.
              part of the model: more shards are not free.
     timeout  the slowest planned shard x a margin, rounded up to whole minutes, between a floor and a ceiling: emitted by
              the plan, never typed into the YAML.
-    cap      the workflow's share of the 20-job pool; `pool_cap` halves it while PR jobs queue (as the ground-truth layout does).
+    cap      the workflow's share of the 40-job pool (set when it was 20); `pool_cap` halves it while PR jobs queue (as the ground-truth layout does).
 
 A case with no measured seconds takes the median of the measured ones (it only unbalances the shards). When more than
 MAX_UNMEASURED of the cases have none the plan WARNS (a `::warning::` on stderr: the durations are going stale); when more
@@ -32,7 +32,7 @@ MAX_UNMEASURED = 0.25  # fraction of the cases that may lack a measurement befor
 FAIL_UNMEASURED = 0.5  # ... and before it fails: past this the durations are not being fed at all
 GRACE_CASES = 2  # ... and this many always may (a PR adding a couple of cases is no failure)
 HEADROOM = 0.8  # the share of a target a noise-sensitive plan (the Db2 shards) aims at: case seconds move 30-50% run to run (#5882)
-BUSY_ABOVE = 8  # queued PR jobs; the ground-truth layout's busy threshold
+BUSY_ABOVE = 16  # queued PR jobs, about 0.4 of the 40-job pool (8 when it was 20). Every planner reads this one
 
 
 class PlanError(RuntimeError):

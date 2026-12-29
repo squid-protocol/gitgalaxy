@@ -10,12 +10,12 @@
       "AGC assembly: a critical section is code run with interrupts masked (INHINT to RELINT), read in source order. Its reach stops at the first routine that lifts the mask or yields. A task the Waitlist starts also runs with interrupts masked; that is not counted here."
     ],
     "Counts": {
-      "ambiguous_call_sites_total": 13232,
-      "critical_section_hazard_count": 14,
-      "in_critical_section_functions": 637,
+      "ambiguous_call_sites_total": 13151,
+      "critical_section_hazard_count": 16,
+      "in_critical_section_functions": 677,
       "in_critical_section_scoped": 181,
-      "in_critical_section_unresolved_only": 456,
-      "interruptible_functions": 13863,
+      "in_critical_section_unresolved_only": 496,
+      "interruptible_functions": 13975,
       "lock_holder_functions": 327,
       "lock_holders_by_confidence": {
         "non_acquiring_excluded": 373,
@@ -34,10 +34,10 @@
       "surrender_site_functions": 4952,
       "total_functions": 61767,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 6924,
-      "yield_free_clean_regions": 29563,
-      "yield_free_functions": 47904,
-      "yield_free_region_count": 36487
+      "yield_free_ambiguous_regions": 6830,
+      "yield_free_clean_regions": 29556,
+      "yield_free_functions": 47792,
+      "yield_free_region_count": 36386
     },
     "Critical-Section Hazards": [
       {
@@ -287,9 +287,45 @@
         },
         "mechanism": "unresolved_acquire",
         "target": {
+          "name": "hotCodeSwap",
+          "path": "zig/zig/Compilation.zig",
+          "start_line": 2780
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 1,
+        "lock_holder": {
+          "name": "serve",
+          "path": "zig/zig/main.zig",
+          "start_line": 4068
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
           "name": "runOrTestHotSwap",
           "path": "zig/zig/main.zig",
           "start_line": 4431
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "network_io"
+        ],
+        "hop_depth": 4,
+        "lock_holder": {
+          "name": "serve",
+          "path": "zig/zig/main.zig",
+          "start_line": 4068
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
+          "name": "jitCmd",
+          "path": "zig/zig/main.zig",
+          "start_line": 5432
         }
       }
     ],
@@ -480,6 +516,38 @@
         "start_line": 383
       },
       {
+        "ambiguous_outgoing_calls": 2,
+        "anchor_site": {
+          "name": "setCapacity",
+          "path": "zig/zig/InternPool.zig",
+          "start_line": 1298,
+          "surrender_kinds": [
+            "sync_locks"
+          ]
+        },
+        "depth": 21,
+        "is_direct_surrender": true,
+        "name": "main",
+        "path": "zig/zig/main.zig",
+        "start_line": 166
+      },
+      {
+        "ambiguous_outgoing_calls": 5,
+        "anchor_site": {
+          "name": "setCapacity",
+          "path": "zig/zig/InternPool.zig",
+          "start_line": 1298,
+          "surrender_kinds": [
+            "sync_locks"
+          ]
+        },
+        "depth": 20,
+        "is_direct_surrender": true,
+        "name": "mainArgs",
+        "path": "zig/zig/main.zig",
+        "start_line": 206
+      },
+      {
         "ambiguous_outgoing_calls": 1,
         "anchor_site": {
           "name": "PRIOENT",
@@ -597,39 +665,6 @@
         "name": "DPINSF4",
         "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
         "start_line": 2156
-      },
-      {
-        "ambiguous_outgoing_calls": 0,
-        "anchor_site": {
-          "name": "PRIOENT",
-          "path": "agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
-          "start_line": 61,
-          "surrender_kinds": [
-            "sync_locks",
-            "io"
-          ]
-        },
-        "depth": 20,
-        "is_direct_surrender": false,
-        "name": "ARTIN1SF",
-        "path": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
-        "start_line": 2108
-      },
-      {
-        "ambiguous_outgoing_calls": 0,
-        "anchor_site": {
-          "name": "hasContextSensitiveYieldExpression",
-          "path": "typescript/typescript_compiler/checker.ts",
-          "start_line": 21234,
-          "surrender_kinds": [
-            "lazy_evaluation"
-          ]
-        },
-        "depth": 20,
-        "is_direct_surrender": false,
-        "name": "symbolTableToDeclarationStatements",
-        "path": "typescript/typescript_compiler/checker.ts",
-        "start_line": 6493
       }
     ],
     "Largest Yield-Free Regions": [
@@ -880,6 +915,18 @@
         "reach_count": 117
       },
       {
+        "ambiguous_call_sites": 74,
+        "anchor_site": {
+          "name": "serve",
+          "path": "zig/zig/main.zig",
+          "start_line": 4068
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_acquire",
+        "reach_count": 108
+      },
+      {
         "ambiguous_call_sites": 22,
         "anchor_site": {
           "name": "updateMaxProcsGoroutine",
@@ -940,18 +987,6 @@
         "reach_count": 50
       },
       {
-        "ambiguous_call_sites": 9,
-        "anchor_site": {
-          "name": "retake",
-          "path": "go/core/proc.go",
-          "start_line": 6660
-        },
-        "confidence": "unresolved",
-        "max_depth": 7,
-        "mechanism": "unresolved_lock_block",
-        "reach_count": 42
-      },
-      {
         "ambiguous_call_sites": 23,
         "anchor_site": {
           "name": "updateCObject",
@@ -961,6 +996,18 @@
         "confidence": "unresolved",
         "max_depth": 6,
         "mechanism": "unresolved_acquire",
+        "reach_count": 44
+      },
+      {
+        "ambiguous_call_sites": 9,
+        "anchor_site": {
+          "name": "retake",
+          "path": "go/core/proc.go",
+          "start_line": 6660
+        },
+        "confidence": "unresolved",
+        "max_depth": 7,
+        "mechanism": "unresolved_lock_block",
         "reach_count": 42
       },
       {
@@ -1072,19 +1119,7 @@
         "reach_count": 28
       },
       {
-        "ambiguous_call_sites": 9,
-        "anchor_site": {
-          "name": "acceptNewConnections",
-          "path": "scala/kafka/SocketServer.scala",
-          "start_line": 623
-        },
-        "confidence": "unresolved",
-        "max_depth": 5,
-        "mechanism": "unresolved_lock_block",
-        "reach_count": 22
-      },
-      {
-        "ambiguous_call_sites": 19,
+        "ambiguous_call_sites": 22,
         "anchor_site": {
           "name": "update",
           "path": "zig/zig/Compilation.zig",
@@ -1093,7 +1128,7 @@
         "confidence": "unresolved",
         "max_depth": 4,
         "mechanism": "unresolved_acquire",
-        "reach_count": 22
+        "reach_count": 24
       }
     ]
   }

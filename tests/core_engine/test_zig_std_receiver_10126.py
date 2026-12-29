@@ -6,7 +6,7 @@ from _timing import assert_scales_linearly
 
 from gitgalaxy.core.call_resolver import resolve_calls
 from gitgalaxy.core.detector import StructuralExtractor
-from gitgalaxy.core.receiver_types import file_field_types, receiver_types
+from gitgalaxy.core.receiver_types import ZIG_TYPE_PREFIX, file_field_types, receiver_types
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 HEAD = 'const std = @import("std");\n'
@@ -84,7 +84,8 @@ def test_a_std_receiver_does_not_hide_another_receiver_of_the_same_name(calls):
 def test_only_std_types_are_answered():
     code = "pub fn run(a: *std.Io.Group, b: *Future, c: []std.X, d: std.meta.Child(T)) void {}\n"
     got = receiver_types("zig", code, {"a", "b", "c", "d", "std.mem"}, file_field_types("zig", HEAD))
-    assert got == {"a": "std.Io.Group"}
+    # #11127: a repo type is never the receiver's own answer, only the resolver's separate `ZIG_TYPE_PREFIX` key
+    assert got == {"a": "std.Io.Group", ZIG_TYPE_PREFIX + "b": "Future"}
 
 
 @pytest.mark.parametrize(

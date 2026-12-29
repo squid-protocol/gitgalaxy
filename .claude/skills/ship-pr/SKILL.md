@@ -29,6 +29,7 @@ not run the two audits below it, or anything in step 2. It can take over ten min
 |---|---|---|
 | A regex under `gitgalaxy/` | `npm ci --ignore-scripts --prefix ci/recheck`, then `$PY tests/tools/redos_recheck.py --base origin/main` | #11692, #11840 |
 | Language rules, `detector.py`, `prism.py`, resolver, imports | `$PY tests/tools/engine_ship_check.py --bless` (section "Engine changes" below), `$PY -m pytest -q tests/planted/ tests/extraction/languages/test_<lang>*` | #11840, #12484 |
+| A new or changed script in `tests/tools/` | `$PY -m pytest -q tests/tools/test_posix_only_imports_4934.py`: the full suite also runs on Windows, without `fcntl` | #12493 |
 | A new `^` or `$` arm inside a joined regex | write `(?<![^\n])` for `^`, `(?m:$)` for `$`: the `CodeQL` check blocks on its false alarm | #12347, #12484 |
 | Call or import graph, or its corpus | `$PY tests/tools/call_graph_resolution.py <lang> --ci` | #11682 |
 | `cobolrt` or `det/copy/` | the checklist in the `cobolrt` skill | #11779 |

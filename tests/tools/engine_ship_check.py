@@ -30,7 +30,6 @@ import argparse
 import contextlib
 import csv
 import dataclasses
-import fcntl
 import hashlib
 import json
 import os
@@ -41,6 +40,11 @@ import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows: pr_ship.py imports this file there, and one user needs no lock
+    fcntl = None  # type: ignore[assignment]
 
 REPO = Path(__file__).resolve().parents[2]
 # what the DOOM-rosetta workflow watches: a change here can move a scan's output
@@ -247,7 +251,8 @@ def golden_lock() -> Iterator[None]:
     folder = Path(os.environ.get("GG_LOCK_DIR", "/tmp/gitgalaxy-scratch/locks"))  # noqa: S108
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "golden.lock").open("w") as fh:
-        fcntl.flock(fh, fcntl.LOCK_EX)
+        if fcntl is not None:
+            fcntl.flock(fh, fcntl.LOCK_EX)
         yield
 
 

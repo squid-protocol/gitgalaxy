@@ -3371,6 +3371,7 @@ class Orchestrator:
                 dispatch_role=summary["dispatch_role"],
                 yield_topology=summary.get("yield_topology"),
                 deadline_propagation=summary.get("deadline_propagation"),
+                time_blindness_grade=(summary.get("time_blindness") or {}).get("grade"),
             )
 
             # #371/#1159: the repo baseline is repo-wide (only knowable once summary
@@ -5641,6 +5642,7 @@ class Orchestrator:
                 dispatch_role=summary["dispatch_role"],
                 yield_topology=summary.get("yield_topology"),
                 deadline_propagation=summary.get("deadline_propagation"),
+                time_blindness_grade=(summary.get("time_blindness") or {}).get("grade"),
             )
 
             # #371/#1159: see the identical backfill in the main pipeline above.

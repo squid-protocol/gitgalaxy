@@ -15,6 +15,9 @@ from gitgalaxy.core.clock_card import (
     compute_clock_card,
     render_clock_card_markdown,
 )
+from gitgalaxy.core.deadline_propagation import attach_deadline_propagation
+from gitgalaxy.core.time_blindness import attach_time_blindness
+from gitgalaxy.core.yield_topology import attach_yield_topology
 from gitgalaxy.recorders.record_keeper import RecordKeeper
 
 
@@ -113,7 +116,11 @@ def test_preemptive_arbitrating_executive_profile() -> None:
     }
     yt = {
         "widest_critical_section_reaches": [
-            {"file": "Luminary099/EXECUTIVE.agc", "function": "FINDVAC", "line": 52, "reach_size": 3}
+            {
+                "anchor_site": {"path": "Luminary099/EXECUTIVE.agc", "name": "FINDVAC", "start_line": 52},
+                "mechanism": "interrupts_masked",
+                "reach_count": 3,
+            }
         ]
     }
     card = compute_clock_card(files, dispatch_role=dr, yield_topology=yt)
@@ -239,12 +246,11 @@ def test_queued_plus_clockwork_mixture_and_preference_ordering() -> None:
             ],
         ),
     ]
-    dp = {
-        "counts": {"entry_points": 2, "carried": 1, "absent_io_exposed": 1},
-        "entry_points": [
-            {"file": "worker.go", "name": "flushMetrics", "start_line": 90, "status": "absent", "io_exposed": True},
-        ],
-    }
+    files[0]["functions"] = [
+        {"name": "flushMetrics", "start_line": 90, "deadline_status": "absent", "deadline_io_exposed": True},
+        {"name": "pureHelper", "start_line": 99, "deadline_status": "absent", "deadline_io_exposed": False},
+    ]
+    dp = {"counts": {"entry_points_total": 2, "carried": 1, "absent_io_exposed": 1}}
     card = compute_clock_card(
         files, dispatch_role={"classification": "guest", "runtime_stance": "reactive"}, deadline_propagation=dp
     )
@@ -413,3 +419,57 @@ def test_record_keeper_persists_clock_card_columns(tmp_path: Path) -> None:
     assert row[2] == "clockwork"
     decoded = json.loads(row[3])
     assert decoded["shape_mixture"]["clockwork"] == 1.0
+
+
+def test_card_reads_what_the_real_producers_emit() -> None:
+    """The three lists and the grade come from the producers' own output, not from a hand-written copy of its shape."""
+    lock_scope = {
+        "confidence": "scoped",
+        "mechanism": "defer_unlock",
+        "locked_calls": ["save"],
+        "direct_hazards": ["sleep"],
+    }
+    funcs = [
+        {"name": "hold", "start_line": 5, "hit_vector": {"sync_locks": 1, "io": 1}, "lock_scope_info": lock_scope},
+        {"name": "save", "start_line": 20, "hit_vector": {"io": 1}},
+    ]
+    # More bounded entry points than the summary's list holds: they sort first and push every unbounded one out of it.
+    bounded = [
+        {
+            "name": f"bounded{i}",
+            "start_line": 100 + i,
+            "hit_vector": {"io": 1},
+            "deadline_info": {"accepts_deadline": True, "deadline_params": ["ctx"]},
+        }
+        for i in range(60)
+    ]
+    files = [_file("store.go", "go"), _file("bounded.go", "go")]
+    files[0].update(lang_id="go", functions=funcs)
+    files[1].update(lang_id="go", functions=bounded)
+    sites = [
+        {
+            "src_path": "store.go",
+            "src_name": "hold",
+            "src_line": 5,
+            "dst_path": "store.go",
+            "dst_name": "save",
+            "dst_line": 20,
+            "dst_kind": "function",
+            "resolution": "file",
+            "callee": "save",
+        }
+    ]
+    yt = attach_yield_topology(files, sites)
+    dp = attach_deadline_propagation(files, sites)
+    tb = attach_time_blindness(files, dp)
+    assert "hold" not in {e["name"] for e in dp["entry_points"]}
+
+    card = compute_clock_card(files, yield_topology=yt, deadline_propagation=dp, time_blindness_grade=tb["grade"])
+
+    prefs = card["preference_ordering"]
+    assert [(r["file"], r["function"], r["line"], r["lock_kind"]) for r in prefs["inside_locks"]] == [
+        ("store.go", "hold", 5, "defer_unlock")
+    ]
+    assert ("store.go", "hold") in {(r["file"], r["function"]) for r in prefs["no_timeout"]}
+    assert not any(r["function"].startswith("bounded") for r in prefs["no_timeout"])
+    assert card["time_blindness_grade"] == tb["grade"]

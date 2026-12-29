@@ -118,6 +118,11 @@ _QUEUE_CONSTRUCT_HINTS = re.compile(
 _MAIN_ENTRY_NAMES: frozenset[str] = frozenset({"main", "__main__", "run", "cli"})
 
 _TOP_PREF_ITEMS = 15
+# yield_topology list -> the field of its rows that names the lock holder.
+_LOCK_REF_KEYS: dict[str, str] = {
+    "critical_section_hazards": "lock_holder",
+    "widest_critical_section_reaches": "anchor_site",
+}
 _TOP_BUDGET_LITERALS = 12
 
 
@@ -384,32 +389,27 @@ def _build_budget(scope_files: list[dict[str, Any]]) -> dict[str, Any]:
 def _build_preference_ordering(
     scope_files: list[dict[str, Any]],
     yield_topology: dict[str, Any] | None,
-    deadline_propagation: dict[str, Any] | None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Three unscored lists: inside_locks, carries_retries, no_timeout."""
-    # 1. Inside locks (treated as precious) — from #11522 yield_topology.
-    inside_locks: list[dict[str, Any]] = []
-    seen_locks: set[tuple[str, str]] = set()
+    # 1. Inside locks (treated as precious): the lock holders #11522 yield_topology names. A holder can be in both lists.
+    by_holder: dict[tuple[str, str, int], dict[str, Any]] = {}
     if isinstance(yield_topology, dict):
-        for key in ("critical_section_hazards", "widest_critical_section_reaches"):
+        for key, ref_key in _LOCK_REF_KEYS.items():
             for item in yield_topology.get(key) or ():
-                fp = str(item.get("file") or item.get("path") or "")
-                fn = str(item.get("function") or item.get("name") or item.get("caller") or "")
-                if not fp and not fn:
+                ref = item.get(ref_key) or {}
+                fp, fn, line = (
+                    str(ref.get("path") or ""),
+                    str(ref.get("name") or ""),
+                    int(ref.get("start_line", 0) or 0),
+                )
+                if not fp:
                     continue
-                k = (fp, fn)
-                if k in seen_locks:
-                    continue
-                seen_locks.add(k)
-                entry: dict[str, Any] = {"file": fp, "function": fn}
-                if item.get("line"):
-                    entry["line"] = int(item["line"])
-                if item.get("lock_kind"):
-                    entry["lock_kind"] = str(item["lock_kind"])
-                if item.get("reach_size") is not None:
-                    entry["reach_size"] = int(item["reach_size"])
-                inside_locks.append(entry)
-    inside_locks.sort(key=lambda r: (r["file"], r["function"]))
+                entry = by_holder.setdefault((fp, fn, line), {"file": fp, "function": fn, "line": line})
+                if item.get("mechanism"):
+                    entry["lock_kind"] = str(item["mechanism"])
+                if item.get("reach_count") is not None:
+                    entry["reach_size"] = int(item["reach_count"])
+    inside_locks = [by_holder[k] for k in sorted(by_holder)]
 
     # 2. Carries retries (expected to fail) — from #11519 scarcity_bounds.
     carries_retries: list[dict[str, Any]] = []
@@ -436,26 +436,20 @@ def _build_preference_ordering(
             )
     carries_retries.sort(key=lambda r: (r["file"], r["line"], r["construct"]))
 
-    # 3. No timeout (never imagined hanging) — from #11523 deadline_propagation.
-    no_timeout: list[dict[str, Any]] = []
-    seen_nt: set[tuple[str, str]] = set()
-    if isinstance(deadline_propagation, dict):
-        for ep in deadline_propagation.get("entry_points") or ():
-            if str(ep.get("status") or "") == "absent" and ep.get("io_exposed"):
-                fp = str(ep.get("file") or ep.get("path") or "")
-                fn = str(ep.get("name") or ep.get("function") or "")
-                k = (fp, fn)
-                if k not in seen_nt:
-                    seen_nt.add(k)
-                    no_timeout.append(
-                        {
-                            "file": fp,
-                            "function": fn,
-                            "line": int(ep.get("start_line", 0) or 0),
-                            "source": "deadline_propagation",
-                        }
-                    )
-    no_timeout.sort(key=lambda r: (r["file"], r["function"]))
+    # 3. No timeout (never imagined hanging): entry points #11523 found reaching IO with no deadline. Read per function,
+    # because the summary's `entry_points` list is capped and sorts these last.
+    no_timeout: list[dict[str, Any]] = [
+        {
+            "file": str(f.get("path") or ""),
+            "function": str(fn.get("name") or ""),
+            "line": int(fn.get("start_line", 0) or 0),
+            "source": "deadline_propagation",
+        }
+        for f in scope_files
+        for fn in f.get("functions") or ()
+        if isinstance(fn, dict) and fn.get("deadline_status") == "absent" and fn.get("deadline_io_exposed")
+    ]
+    no_timeout.sort(key=lambda r: (r["file"], r["line"], r["function"]))
 
     return {
         "inside_locks": inside_locks[:_TOP_PREF_ITEMS],
@@ -483,11 +477,11 @@ def compute_clock_card(
     yield_surrender_files: set[str] = set()
     if isinstance(yield_topology, dict):
         for item in yield_topology.get("widest_critical_section_reaches") or ():
-            fp = str(item.get("file") or item.get("path") or "")
+            fp = str((item.get("anchor_site") or {}).get("path") or "")
             if fp:
                 yield_lock_files.add(fp)
         for item in yield_topology.get("deepest_interruptible_subtrees") or ():
-            fp = str(item.get("file") or item.get("path") or "")
+            fp = str(item.get("path") or "")
             if fp:
                 yield_surrender_files.add(fp)
 
@@ -513,7 +507,7 @@ def compute_clock_card(
         dominant_shape = "none"
 
     budget = _build_budget(scope_files)
-    preference_ordering = _build_preference_ordering(scope_files, yield_topology, deadline_propagation)
+    preference_ordering = _build_preference_ordering(scope_files, yield_topology)
 
     # --- Rung classification (0 = time-blind, 1 = time-aware, 2 = time-arbitrating) ---
     host_site_count = int(dr.get("host_site_count", 0) or 0)

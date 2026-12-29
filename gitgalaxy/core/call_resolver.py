@@ -5064,7 +5064,7 @@ def resolve_calls(
                         st, d = _resolve_one(ops, _caller, _lineage, None, cache)
                         return (st, d, q) if st in ("class", "receiver") else ("none", None, q)
                     if _lang == "zig" and _kind == "call" and q:
-                        hit = _zig_typed_member(
+                        zig_hit = _zig_typed_member(
                             _receiver_types,
                             q,
                             _bucket,
@@ -5078,8 +5078,8 @@ def resolve_calls(
                             static_memo,
                             unit_ends,
                         )
-                        if hit is not None:
-                            return "typed", hit, q
+                        if zig_hit is not None:
+                            return "typed", zig_hit, q
                     external_base = (
                         _lang == "java"
                         and q == "this"

@@ -17,7 +17,7 @@ const Job = struct {
 
 
 def _typed(unit, *receivers):
-    return receiver_types(unit, "zig", receivers, file_field_types("zig", FILE))
+    return receiver_types("zig", unit, receivers, file_field_types("zig", FILE))
 
 
 def test_a_value_is_answered_with_its_written_type_name():

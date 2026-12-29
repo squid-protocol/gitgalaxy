@@ -909,6 +909,16 @@ DEFINITION: dict[str, Any] = {
             r"(?i:(?<!void )(?<!task )\b(?:dispose|disposeasync|close|closeasync|free|delete|shutdown|GC\.Collect|GC\.SuppressFinalize)\b\s*\()"
             r"|\busing[ \t]*\(|\busing[ \t]+[\w.]{1,80}(?:<[^;=\n]{0,120}>)?\??[ \t]+\w+[ \t]*=|\bfinally[ \t\r\n]*\{"
             r"|\bMarshal\.(?:Free\w+|Release\w*)[ \t]*\(|\.Shared\.Return[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\.Unsubscribe[ \t]*\("
+            # #12188: pools, safe handles, secrets, registry / store removal, C6 disconnect, timer and listener stop, and
+            # the `-=` that detaches an event handler (never arithmetic `-=`)
+            r"|\bNativeMemory\.AlignedFree[ \t]*\(|(?<!bool )\bCloseHandle[ \t]*\("
+            r"|\.(?:ClearPool|ClearAllPools|DangerousRelease|ZeroFreeBSTR|ZeroFree(?:CoTaskMem|GlobalAlloc)\w{0,10}"
+            r"|DeleteSubKey|DeleteSubKeyTree|DeleteValue|DeleteFile|ZeroMemory|Disconnect)[ \t]*\("
+            r"|[rR]egistration\w{0,40}\.Unregister[ \t]*\(|(?:[tT]imer|[lL]istener|[wW]atcher)\w{0,40}\??\.Stop[ \t]*\("
+            r"|(?:AppDomain|[cC]ontext|\balc)\w{0,20}\.Unload[ \t]*\("
+            r"|-=[ \t]*(?:[\w]{1,60}\.)?(?:On[A-Z]\w{0,60}|Handle\w{0,60}|\w{0,60}(?:Handler|Callback|Listener))[ \t]*;"
+            r"|\.[A-Z]\w{0,60}(?:Changed|Changing|Closed|Opened|Loaded|Event|Completed|Received|Raised|Exited|Tick|Updated"
+            r"|Connected|Disconnected|Click)[ \t]*-=[ \t]*(?:this\.)?[A-Z]\w{0,60}[ \t]*;"
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal|file)\b"),

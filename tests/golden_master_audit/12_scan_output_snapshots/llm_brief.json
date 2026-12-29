@@ -213,7 +213,7 @@
     "| Family | Repo Total | Files w/ Signal | P90 File Value | Top File |",
     "|---|---|---|---|---|",
     "| memory | 20899 | 1108 | 8 | `typescript/typescript_compiler/checker.ts` |",
-    "| cleanup | 5258 | 792 | 2 | `zig/zig/Sema.zig` |",
+    "| cleanup | 5269 | 793 | 2 | `zig/zig/Sema.zig` |",
     "| guards | 68592 | 1874 | 20 | `zig/zig/Sema.zig` |",
     "| danger | 30004 | 1770 | 15 | `zig/zig/Sema.zig` |",
     "| concurrency | 5757 | 596 | 2 | `typescript/playwright/frames.ts` |",

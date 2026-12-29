@@ -3219,8 +3219,7 @@
   "group": "deallocate",
   "form": "memoryview.release call",
   "expected": 1,
-  "code": "buffer_memoryview.release()",
-  "xfail": true
+  "code": "buffer_memoryview.release()"
  },
  {
   "id": "python-cleanup-holdout-12",
@@ -3831,8 +3830,7 @@
   "group": "delete_external",
   "form": "Preferences.removeNode",
   "expected": 1,
-  "code": "userPreferences.removeNode();",
-  "xfail": true
+  "code": "userPreferences.removeNode();"
  },
  {
   "id": "java-cleanup-holdout-08",
@@ -45516,5 +45514,1386 @@
   "form": "logical negation with explicit throw",
   "expected": 0,
   "code": "if (!session.isValid && session.role != \"admin\") {\n  throw new IllegalStateException(\"expired session\")\n}"
+ },
+ {
+  "id": "python-cleanup-first-14",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "file stream close",
+  "expected": 1,
+  "code": "if not report_file.closed:\n    report_file.close()"
+ },
+ {
+  "id": "python-cleanup-first-15",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "os.close file descriptor",
+  "expected": 1,
+  "code": "os.close(pipe_read_fd)"
+ },
+ {
+  "id": "python-cleanup-first-16",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "del variable binding",
+  "expected": 1,
+  "code": "del raw_payload_bytes"
+ },
+ {
+  "id": "python-cleanup-first-17",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "memoryview.release buffer",
+  "expected": 1,
+  "code": "frame_view = memoryview(chunk_bytes)\nframe_view.release()"
+ },
+ {
+  "id": "python-cleanup-first-18",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "pathlib Path.unlink",
+  "expected": 1,
+  "code": "Path(staged_report).unlink(missing_ok=True)"
+ },
+ {
+  "id": "python-cleanup-first-19",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "shutil.rmtree directory tree",
+  "expected": 1,
+  "code": "shutil.rmtree(scratch_work_dir, ignore_errors=True)"
+ },
+ {
+  "id": "python-cleanup-first-20",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "threading.Timer cancel",
+  "expected": 1,
+  "code": "if idle_timer.is_alive():\n    idle_timer.cancel()"
+ },
+ {
+  "id": "python-cleanup-first-21",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "logging.shutdown finalization",
+  "expected": 1,
+  "code": "logging.shutdown()"
+ },
+ {
+  "id": "python-cleanup-first-22",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "with statement",
+  "expected": 1,
+  "code": "with open(manifest_path, \"r\", encoding=\"utf-8\") as manifest_fh:\n    manifest_text = manifest_fh.read()"
+ },
+ {
+  "id": "python-cleanup-first-23",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "async with statement",
+  "expected": 1,
+  "code": "async with db_pool.acquire() as conn:\n    total = await conn.fetchval(\"SELECT count(*) FROM jobs\")"
+ },
+ {
+  "id": "python-cleanup-first-24",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "del dict entry",
+  "expected": 0,
+  "code": "del session_cache[expired_token]"
+ },
+ {
+  "id": "python-cleanup-first-25",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "asyncio task cancel",
+  "expected": 0,
+  "code": "if not fetch_task.done():\n    fetch_task.cancel()"
+ },
+ {
+  "id": "python-cleanup-first-26",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "weakref.finalize registration",
+  "expected": 0,
+  "code": "weakref.finalize(buffer_obj, record_eviction, buffer_obj.id)"
+ },
+ {
+  "id": "python-cleanup-first-27",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "close method definition",
+  "expected": 0,
+  "code": "class NullSink:\n    def close(self):\n        self.closed = True"
+ },
+ {
+  "id": "java-cleanup-first-14",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "AutoCloseable close call",
+  "expected": 1,
+  "code": "if (socketChannel.isOpen()) {\n    socketChannel.close();\n}"
+ },
+ {
+  "id": "java-cleanup-first-15",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "HttpURLConnection.disconnect",
+  "expected": 1,
+  "code": "httpConn.disconnect();"
+ },
+ {
+  "id": "java-cleanup-first-16",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "Deflater.end native release",
+  "expected": 1,
+  "code": "deflater.end();"
+ },
+ {
+  "id": "java-cleanup-first-17",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "Netty ReferenceCountUtil.release",
+  "expected": 1,
+  "code": "ReferenceCountUtil.release(responseBuf);"
+ },
+ {
+  "id": "java-cleanup-first-18",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "Files.deleteIfExists",
+  "expected": 1,
+  "code": "Files.deleteIfExists(stagedReportPath);"
+ },
+ {
+  "id": "java-cleanup-first-19",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "File.delete",
+  "expected": 1,
+  "code": "if (tempUploadFile.exists()) {\n    tempUploadFile.delete();\n}"
+ },
+ {
+  "id": "java-cleanup-first-20",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "Timer.cancel",
+  "expected": 1,
+  "code": "heartbeatTimer.cancel();"
+ },
+ {
+  "id": "java-cleanup-first-21",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "SSLSession.invalidate",
+  "expected": 1,
+  "code": "sslSession.invalidate();"
+ },
+ {
+  "id": "java-cleanup-first-22",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "removePropertyChangeListener",
+  "expected": 1,
+  "code": "configModel.removePropertyChangeListener(auditListener);"
+ },
+ {
+  "id": "java-cleanup-first-23",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "try-with-resources statement",
+  "expected": 1,
+  "code": "try (BufferedReader reader = Files.newBufferedReader(configPath)) {\n    headerLine = reader.readLine();\n}"
+ },
+ {
+  "id": "java-cleanup-first-24",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "Future.cancel",
+  "expected": 0,
+  "code": "pendingFuture.cancel(true);"
+ },
+ {
+  "id": "java-cleanup-first-25",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "Cleaner.register",
+  "expected": 0,
+  "code": "resourceCleaner.register(handleObj, () -> counter.incrementAndGet());"
+ },
+ {
+  "id": "java-cleanup-first-26",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "Map.remove entry",
+  "expected": 0,
+  "code": "sessionMap.remove(expiredSessionId);"
+ },
+ {
+  "id": "java-cleanup-first-27",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "Semaphore.release",
+  "expected": 0,
+  "code": "concurrencySemaphore.release();"
+ },
+ {
+  "id": "go-cleanup-first-14",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "io.Closer Close call",
+  "expected": 1,
+  "code": "if err := resp.Body.Close(); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-cleanup-first-15",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "syscall.Close file descriptor",
+  "expected": 1,
+  "code": "syscall.Close(rawFD)"
+ },
+ {
+  "id": "go-cleanup-first-16",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "http.Transport.CloseIdleConnections",
+  "expected": 1,
+  "code": "httpTransport.CloseIdleConnections()"
+ },
+ {
+  "id": "go-cleanup-first-17",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "syscall.Munmap unmap",
+  "expected": 1,
+  "code": "if err := syscall.Munmap(mappedBytes); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-cleanup-first-18",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "cgo C.free",
+  "expected": 1,
+  "code": "C.free(unsafe.Pointer(cHostName))"
+ },
+ {
+  "id": "go-cleanup-first-19",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "os.Remove file",
+  "expected": 1,
+  "code": "if err := os.Remove(tempZipPath); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-cleanup-first-20",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "os.RemoveAll directory tree",
+  "expected": 1,
+  "code": "os.RemoveAll(stagingDir)"
+ },
+ {
+  "id": "go-cleanup-first-21",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "time.Ticker.Stop",
+  "expected": 1,
+  "code": "heartbeatTicker.Stop()"
+ },
+ {
+  "id": "go-cleanup-first-22",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "http.Server.Shutdown",
+  "expected": 1,
+  "code": "if err := httpServer.Shutdown(shutdownCtx); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-cleanup-first-23",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "defer statement",
+  "expected": 1,
+  "code": "defer func() {\n\t_ = os.Chdir(origWorkDir)\n}()"
+ },
+ {
+  "id": "go-cleanup-first-24",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "builtin delete map entry",
+  "expected": 0,
+  "code": "delete(sessionCache, expiredToken)"
+ },
+ {
+  "id": "go-cleanup-first-25",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "runtime.SetFinalizer registration",
+  "expected": 0,
+  "code": "runtime.SetFinalizer(handleObj, func(h *ClientHandle) {\n\tmetrics.IncReclaimed()\n})"
+ },
+ {
+  "id": "go-cleanup-first-26",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "sync.Mutex.Unlock",
+  "expected": 0,
+  "code": "cacheMu.Unlock()"
+ },
+ {
+  "id": "go-cleanup-first-27",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "os.Process.Kill",
+  "expected": 0,
+  "code": "if err := workerCmd.Process.Kill(); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "rust-cleanup-first-14",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "TcpStream::shutdown",
+  "expected": 1,
+  "code": "tcp_stream.shutdown(Shutdown::Both)?;"
+ },
+ {
+  "id": "rust-cleanup-first-15",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "libc::close file descriptor",
+  "expected": 1,
+  "code": "unsafe { libc::close(pipe_fd); }"
+ },
+ {
+  "id": "rust-cleanup-first-16",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "std::mem::drop",
+  "expected": 1,
+  "code": "drop(staged_buffer);"
+ },
+ {
+  "id": "rust-cleanup-first-17",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "std::alloc::dealloc",
+  "expected": 1,
+  "code": "unsafe { std::alloc::dealloc(block_ptr, block_layout); }"
+ },
+ {
+  "id": "rust-cleanup-first-18",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "fs::remove_file",
+  "expected": 1,
+  "code": "std::fs::remove_file(&temp_archive_path)?;"
+ },
+ {
+  "id": "rust-cleanup-first-19",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "fs::remove_dir_all",
+  "expected": 1,
+  "code": "std::fs::remove_dir_all(&build_scratch_dir)?;"
+ },
+ {
+  "id": "rust-cleanup-first-20",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "ptr::drop_in_place",
+  "expected": 1,
+  "code": "unsafe { std::ptr::drop_in_place(raw_node_ptr); }"
+ },
+ {
+  "id": "rust-cleanup-first-21",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "ManuallyDrop::drop",
+  "expected": 1,
+  "code": "unsafe { ManuallyDrop::drop(&mut native_ctx); }"
+ },
+ {
+  "id": "rust-cleanup-first-22",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "scopeguard::defer macro",
+  "expected": 1,
+  "code": "scopeguard::defer! {\n    let _ = std::env::set_current_dir(&orig_dir);\n}"
+ },
+ {
+  "id": "rust-cleanup-first-23",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "impl Drop definition",
+  "expected": 0,
+  "code": "impl Drop for TempLease {\n    fn drop(&mut self) {\n        self.released = true;\n    }\n}"
+ },
+ {
+  "id": "rust-cleanup-first-24",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "HashMap::remove entry",
+  "expected": 0,
+  "code": "session_table.remove(&expired_id);"
+ },
+ {
+  "id": "rust-cleanup-first-25",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "Child::kill process",
+  "expected": 0,
+  "code": "worker_child.kill()?;"
+ },
+ {
+  "id": "rust-cleanup-first-26",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "std::process::exit",
+  "expected": 0,
+  "code": "std::process::exit(1);"
+ },
+ {
+  "id": "csharp-cleanup-first-14",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "Stream.Close call",
+  "expected": 1,
+  "code": "if (responseStream.CanRead)\n{\n    responseStream.Close();\n}"
+ },
+ {
+  "id": "csharp-cleanup-first-15",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "Socket.Shutdown",
+  "expected": 1,
+  "code": "clientSocket.Shutdown(SocketShutdown.Both);"
+ },
+ {
+  "id": "csharp-cleanup-first-16",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "Marshal.FreeHGlobal",
+  "expected": 1,
+  "code": "Marshal.FreeHGlobal(nativeBufferPtr);"
+ },
+ {
+  "id": "csharp-cleanup-first-17",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "GCHandle.Free",
+  "expected": 1,
+  "code": "if (pinnedHandle.IsAllocated)\n{\n    pinnedHandle.Free();\n}"
+ },
+ {
+  "id": "csharp-cleanup-first-18",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "File.Delete",
+  "expected": 1,
+  "code": "File.Delete(tempExportPath);"
+ },
+ {
+  "id": "csharp-cleanup-first-19",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "Directory.Delete recursive",
+  "expected": 1,
+  "code": "if (Directory.Exists(stagingDir))\n{\n    Directory.Delete(stagingDir, recursive: true);\n}"
+ },
+ {
+  "id": "csharp-cleanup-first-20",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "IDisposable.Dispose call",
+  "expected": 1,
+  "code": "reportClient.Dispose();"
+ },
+ {
+  "id": "csharp-cleanup-first-21",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "event unsubscribe operator",
+  "expected": 1,
+  "code": "orderFeed.PriceUpdated -= HandlePriceUpdated;"
+ },
+ {
+  "id": "csharp-cleanup-first-22",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "using statement block",
+  "expected": 1,
+  "code": "using (var reader = File.OpenText(manifestPath))\n{\n    header = reader.ReadLine();\n}"
+ },
+ {
+  "id": "csharp-cleanup-first-23",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "teardown_region",
+  "form": "await using declaration",
+  "expected": 1,
+  "code": "await using var dbConn = await dataSource.OpenConnectionAsync();"
+ },
+ {
+  "id": "csharp-cleanup-first-24",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "finalize_or_cancel",
+  "form": "CancellationTokenSource.Cancel",
+  "expected": 0,
+  "code": "requestCts.Cancel();"
+ },
+ {
+  "id": "csharp-cleanup-first-25",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "delete_external",
+  "form": "Dictionary.Remove entry",
+  "expected": 0,
+  "code": "activeSessions.Remove(expiredUserId);"
+ },
+ {
+  "id": "csharp-cleanup-first-26",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "deallocate",
+  "form": "GC.GetTotalMemory query",
+  "expected": 0,
+  "code": "long managedBytes = GC.GetTotalMemory(forceFullCollection: false);"
+ },
+ {
+  "id": "csharp-cleanup-first-27",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "first",
+  "group": "close",
+  "form": "ReaderWriterLockSlim.ExitWriteLock",
+  "expected": 0,
+  "code": "rwLock.ExitWriteLock();"
+ },
+ {
+  "id": "python-cleanup-holdout-18",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "with context manager statement",
+  "expected": 1,
+  "code": "with open(report_path, \"r\", encoding=\"utf-8\") as stream:\n    header = stream.readline()"
+ },
+ {
+  "id": "python-cleanup-holdout-19",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "async with context manager statement",
+  "expected": 1,
+  "code": "async with db_pool.acquire() as conn:\n    rows = await conn.fetch(query)"
+ },
+ {
+  "id": "python-cleanup-holdout-20",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "socket close method call",
+  "expected": 1,
+  "code": "if client_sock is not None:\n    client_sock.close()"
+ },
+ {
+  "id": "python-cleanup-holdout-21",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "os.close file descriptor call",
+  "expected": 1,
+  "code": "os.close(pipe_fd)"
+ },
+ {
+  "id": "python-cleanup-holdout-22",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "socket shutdown call",
+  "expected": 1,
+  "code": "peer_sock.shutdown(socket.SHUT_RDWR)"
+ },
+ {
+  "id": "python-cleanup-holdout-23",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "del variable statement",
+  "expected": 1,
+  "code": "del large_buffer"
+ },
+ {
+  "id": "python-cleanup-holdout-24",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "Path.unlink file removal call",
+  "expected": 1,
+  "code": "Path(pid_file).unlink(missing_ok=True)"
+ },
+ {
+  "id": "python-cleanup-holdout-25",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "shutil.rmtree recursive delete call",
+  "expected": 1,
+  "code": "shutil.rmtree(staging_dir, ignore_errors=True)"
+ },
+ {
+  "id": "python-cleanup-holdout-26",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "threading.Timer cancel call",
+  "expected": 1,
+  "code": "if retry_timer.is_alive():\n    retry_timer.cancel()"
+ },
+ {
+  "id": "python-cleanup-holdout-27",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "logging.shutdown handler teardown",
+  "expected": 1,
+  "code": "logging.shutdown()"
+ },
+ {
+  "id": "python-cleanup-holdout-28",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "close method definition",
+  "expected": 0,
+  "code": "class BufferedSink:\n    def close(self):\n        self._closed = True"
+ },
+ {
+  "id": "python-cleanup-holdout-29",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "del dict item statement",
+  "expected": 0,
+  "code": "if session_id in active_sessions:\n    del active_sessions[session_id]"
+ },
+ {
+  "id": "python-cleanup-holdout-30",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "asyncio task cancel call",
+  "expected": 0,
+  "code": "if not fetch_task.done():\n    fetch_task.cancel()"
+ },
+ {
+  "id": "python-cleanup-holdout-31",
+  "lang": "python",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "weakref.finalize registration",
+  "expected": 0,
+  "code": "weakref.finalize(resource_obj, on_reclaim, resource_id)"
+ },
+ {
+  "id": "java-cleanup-holdout-18",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "try-with-resources statement",
+  "expected": 1,
+  "code": "try (BufferedReader reader = Files.newBufferedReader(configPath)) {\n    firstLine = reader.readLine();\n}"
+ },
+ {
+  "id": "java-cleanup-holdout-19",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "Closeable close method call",
+  "expected": 1,
+  "code": "if (socket != null && !socket.isClosed()) {\n    socket.close();\n}"
+ },
+ {
+  "id": "java-cleanup-holdout-20",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "SocketChannel shutdownOutput call",
+  "expected": 1,
+  "code": "clientChannel.shutdownOutput();"
+ },
+ {
+  "id": "java-cleanup-holdout-21",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "HttpURLConnection disconnect call",
+  "expected": 1,
+  "code": "httpConn.disconnect();"
+ },
+ {
+  "id": "java-cleanup-holdout-22",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "Inflater.end native buffer release",
+  "expected": 1,
+  "code": "inflater.end();"
+ },
+ {
+  "id": "java-cleanup-holdout-23",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "Graphics2D.dispose resource release",
+  "expected": 1,
+  "code": "graphics.dispose();"
+ },
+ {
+  "id": "java-cleanup-holdout-24",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "Files.deleteIfExists file removal",
+  "expected": 1,
+  "code": "Files.deleteIfExists(Paths.get(lockFilePath));"
+ },
+ {
+  "id": "java-cleanup-holdout-25",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "FileUtils.deleteDirectory call",
+  "expected": 1,
+  "code": "FileUtils.deleteDirectory(stagingDir);"
+ },
+ {
+  "id": "java-cleanup-holdout-26",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "SSLSession.invalidate session teardown",
+  "expected": 1,
+  "code": "sslSocket.getSession().invalidate();"
+ },
+ {
+  "id": "java-cleanup-holdout-27",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Timer.cancel timer teardown",
+  "expected": 1,
+  "code": "heartbeatTimer.cancel();"
+ },
+ {
+  "id": "java-cleanup-holdout-28",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "AutoCloseable close implementation",
+  "expected": 0,
+  "code": "AutoCloseable stub = new AutoCloseable() {\n    public void close() {\n        closed = true;\n    }\n};"
+ },
+ {
+  "id": "java-cleanup-holdout-29",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Future.cancel work cancellation",
+  "expected": 0,
+  "code": "if (!pendingFuture.isDone()) {\n    pendingFuture.cancel(true);\n}"
+ },
+ {
+  "id": "java-cleanup-holdout-30",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Cleaner.register finalizer registration",
+  "expected": 0,
+  "code": "cleaner.register(buffer, releaseAction);",
+  "xfail": true
+ },
+ {
+  "id": "java-cleanup-holdout-31",
+  "lang": "java",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "Map.remove entry removal",
+  "expected": 0,
+  "code": "String previous = sessionMap.remove(tokenKey);"
+ },
+ {
+  "id": "go-cleanup-holdout-18",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "defer resource close statement",
+  "expected": 1,
+  "code": "defer resp.Body.Close()"
+ },
+ {
+  "id": "go-cleanup-holdout-19",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "io.Closer Close method call",
+  "expected": 1,
+  "code": "if err := outFile.Close(); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-20",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "builtin channel close call",
+  "expected": 1,
+  "code": "close(jobs)"
+ },
+ {
+  "id": "go-cleanup-holdout-21",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "syscall.Close file descriptor call",
+  "expected": 1,
+  "code": "if err := syscall.Close(sockFD); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-22",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "syscall.Munmap memory unmap call",
+  "expected": 1,
+  "code": "if err := syscall.Munmap(mappedBuf); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-23",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "C.free cgo memory deallocation",
+  "expected": 1,
+  "code": "C.free(unsafe.Pointer(cPath))"
+ },
+ {
+  "id": "go-cleanup-holdout-24",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "os.Remove file deletion call",
+  "expected": 1,
+  "code": "if err := os.Remove(pidPath); err != nil && !os.IsNotExist(err) {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-25",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "os.RemoveAll recursive delete call",
+  "expected": 1,
+  "code": "err = os.RemoveAll(stagingDir)"
+ },
+ {
+  "id": "go-cleanup-holdout-26",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "time.Ticker.Stop timer cancellation",
+  "expected": 1,
+  "code": "pollTicker.Stop()"
+ },
+ {
+  "id": "go-cleanup-holdout-27",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "signal.Stop signal unsubscribe call",
+  "expected": 1,
+  "code": "signal.Stop(sigCh)"
+ },
+ {
+  "id": "go-cleanup-holdout-28",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "runtime.SetFinalizer registration",
+  "expected": 0,
+  "code": "runtime.SetFinalizer(handle, reclaimHandle)"
+ },
+ {
+  "id": "go-cleanup-holdout-29",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "builtin map delete call",
+  "expected": 0,
+  "code": "delete(activeSessions, sessionID)"
+ },
+ {
+  "id": "go-cleanup-holdout-30",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Process.Kill subprocess termination",
+  "expected": 0,
+  "code": "if err := cmd.Process.Kill(); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-cleanup-holdout-31",
+  "lang": "go",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "debug.SetGCPercent GC configuration",
+  "expected": 0,
+  "code": "prevPercent := debug.SetGCPercent(200)"
+ },
+ {
+  "id": "rust-cleanup-holdout-17",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "scopeguard::defer macro region",
+  "expected": 1,
+  "code": "scopeguard::defer! {\n    release_session(session_id);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-18",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "TcpStream::shutdown socket close",
+  "expected": 1,
+  "code": "client_stream.shutdown(Shutdown::Both)?;"
+ },
+ {
+  "id": "rust-cleanup-holdout-19",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "libc::close file descriptor call",
+  "expected": 1,
+  "code": "unsafe {\n    libc::close(raw_fd);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-20",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "std::mem::drop explicit drop call",
+  "expected": 1,
+  "code": "drop(db_conn);"
+ },
+ {
+  "id": "rust-cleanup-holdout-21",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "std::alloc::dealloc heap free",
+  "expected": 1,
+  "code": "unsafe {\n    std::alloc::dealloc(raw_buf, buf_layout);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-22",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "std::fs::remove_file call",
+  "expected": 1,
+  "code": "std::fs::remove_file(&lock_path)?;"
+ },
+ {
+  "id": "rust-cleanup-holdout-23",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "std::fs::remove_dir_all call",
+  "expected": 1,
+  "code": "if staging_dir.exists() {\n    std::fs::remove_dir_all(&staging_dir)?;\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-24",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "std::ptr::drop_in_place call",
+  "expected": 1,
+  "code": "unsafe {\n    std::ptr::drop_in_place(slot_ptr);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-25",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "ManuallyDrop::drop destructor call",
+  "expected": 1,
+  "code": "unsafe {\n    ManuallyDrop::drop(&mut inner_state);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-26",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Drop trait implementation",
+  "expected": 0,
+  "code": "struct LeaseGuard;\nimpl Drop for LeaseGuard {\n    fn drop(&mut self) {}\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-27",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "Child::kill process termination",
+  "expected": 0,
+  "code": "if let Err(err) = worker_child.kill() {\n    return Err(err);\n}"
+ },
+ {
+  "id": "rust-cleanup-holdout-28",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "HashMap::remove entry removal",
+  "expected": 0,
+  "code": "let evicted = session_cache.remove(&session_id);"
+ },
+ {
+  "id": "rust-cleanup-holdout-29",
+  "lang": "rust",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "std::process::exit process exit",
+  "expected": 0,
+  "code": "if fatal_error {\n    std::process::exit(1);\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-18",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "using block statement",
+  "expected": 1,
+  "code": "using (var reader = new StreamReader(reportPath))\n{\n    header = reader.ReadLine();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-19",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "teardown_region",
+  "form": "await using declaration",
+  "expected": 1,
+  "code": "await using var connection = await dataSource.OpenConnectionAsync(ct);"
+ },
+ {
+  "id": "csharp-cleanup-holdout-20",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "TcpClient.Close method call",
+  "expected": 1,
+  "code": "if (tcpClient.Connected)\n{\n    tcpClient.Close();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-21",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "Socket.Shutdown connection close",
+  "expected": 1,
+  "code": "clientSocket.Shutdown(SocketShutdown.Both);"
+ },
+ {
+  "id": "csharp-cleanup-holdout-22",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "IDisposable.Dispose method call",
+  "expected": 1,
+  "code": "if (httpClient != null)\n{\n    httpClient.Dispose();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-23",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "IAsyncDisposable.DisposeAsync call",
+  "expected": 1,
+  "code": "await blobStream.DisposeAsync();"
+ },
+ {
+  "id": "csharp-cleanup-holdout-24",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "Marshal.FreeHGlobal unmanaged free",
+  "expected": 1,
+  "code": "if (nativePtr != IntPtr.Zero)\n{\n    Marshal.FreeHGlobal(nativePtr);\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-25",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "GCHandle.Free pin handle release",
+  "expected": 1,
+  "code": "if (pinnedHandle.IsAllocated)\n{\n    pinnedHandle.Free();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-26",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "File.Delete file removal",
+  "expected": 1,
+  "code": "if (File.Exists(tempFilePath))\n{\n    File.Delete(tempFilePath);\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-27",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "delete_external",
+  "form": "Directory.Delete recursive removal",
+  "expected": 1,
+  "code": "Directory.Delete(stagingFolder, recursive: true);"
+ },
+ {
+  "id": "csharp-cleanup-holdout-28",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "finalize_or_cancel",
+  "form": "CancellationTokenSource.Cancel call",
+  "expected": 0,
+  "code": "if (!cts.IsCancellationRequested)\n{\n    cts.Cancel();\n}"
+ },
+ {
+  "id": "csharp-cleanup-holdout-29",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "close",
+  "form": "SemaphoreSlim.Release lock release",
+  "expected": 0,
+  "code": "rateSemaphore.Release();"
+ },
+ {
+  "id": "csharp-cleanup-holdout-30",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "List.Clear container clearing",
+  "expected": 0,
+  "code": "pendingItems.Clear();"
+ },
+ {
+  "id": "csharp-cleanup-holdout-31",
+  "lang": "csharp",
+  "family": "cleanup",
+  "set": "holdout",
+  "group": "deallocate",
+  "form": "GC.GetTotalMemory GC query",
+  "expected": 0,
+  "code": "long allocatedBytes = GC.GetTotalMemory(false);"
  }
 ]

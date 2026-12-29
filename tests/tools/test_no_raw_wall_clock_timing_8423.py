@@ -44,6 +44,14 @@ WALL_CLOCK_OFFENDERS: frozenset[str] = frozenset()
 # Tests where a wall clock is the right instrument, each with the reason. Not a backlog: a new entry needs a
 # reason that CPU time of the calling thread cannot measure the thing.
 WALL_CLOCK_ALLOWED: dict[str, str] = {
+    "tests/core_engine/test_clock_limits_12430.py": (
+        "the inputs of the clock-limit reader (#12430) are source snippets held as string data that contain the text "
+        "`time.time()` / `time.monotonic()`; they are parsed, never executed, and the file takes no timestamp of its own"
+    ),
+    "tests/core_engine/test_deadline_local_use_12431.py": (
+        "one source snippet held as string data loops on the text `time.monotonic()` so that the deadline analysis (#12431) "
+        "can read it; it is parsed, never executed, and the file takes no timestamp of its own"
+    ),
     "tests/planted/test_planted_python.py": (
         "SOP-004 case sets: the file holds snippets of Python source for the `time_date_logic` and `thread_sleeps` families as "
         "string data, and those snippets contain the text `time.time()` / `time.perf_counter()`; they are parsed and counted, "

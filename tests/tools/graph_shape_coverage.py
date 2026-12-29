@@ -150,6 +150,20 @@ def _file_limit() -> Iterator[None]:
         signal.signal(signal.SIGALRM, old)
 
 
+def _source_files(
+    lang: str, roots: list[tuple[Path, str]], suffixes: tuple[str, ...], skip: frozenset[str]
+) -> Iterator[tuple[Path, str]]:
+    """(file, repository label) in order. While a repository's files are read, the extractor knows the names all of
+    them declare (`graph_shape_miner.project_names`), so an array of another file is no call."""
+    import graph_shape_miner as miner
+
+    for root, label in roots:
+        paths = [p for p in _files(root, suffixes, miner.SKIP_DIRS) if str(p) not in skip]
+        with miner.project_names(lang, (p for p in paths if p.stat().st_size <= MAX_BYTES)):
+            for path in paths:
+                yield path, label
+
+
 def mine_language(
     lang: str, roots: list[tuple[Path, str]], skip: frozenset[str] = frozenset(), marker: Path | None = None
 ) -> dict[str, Any]:
@@ -164,32 +178,29 @@ def mine_language(
     repos: dict[str, set[str]] = defaultdict(set)
     files = errors = skipped = slow = 0
     mark = marker.open("w", encoding="utf-8") if marker else None
-    for root, label in roots:
-        for path in _files(root, suffixes, miner.SKIP_DIRS):
-            if str(path) in skip:
+    for path, label in _source_files(lang, roots, suffixes, skip):
+        try:
+            if path.stat().st_size > MAX_BYTES:
+                skipped += 1
                 continue
-            try:
-                if path.stat().st_size > MAX_BYTES:
-                    skipped += 1
-                    continue
-                if mark:
-                    mark.seek(0)
-                    mark.write(str(path))
-                    mark.truncate()
-                    mark.flush()
-                with _file_limit():
-                    shapes = extract(path.read_bytes())
-            except _SlowFileError:  # 2026-12-09: one bundled Next.js file held JavaScript for over half an hour
-                slow += 1
-                continue
-            except Exception:  # one unreadable or unparsable file must not end an hours-long run
-                errors += 1
-                continue
-            files += 1
-            for shape in shapes:
-                counts[shape.key] += 1
-                families[shape.key][shape.family] += 1
-                repos[shape.key].add(label)
+            if mark:
+                mark.seek(0)
+                mark.write(str(path))
+                mark.truncate()
+                mark.flush()
+            with _file_limit():
+                shapes = extract(path.read_bytes())
+        except _SlowFileError:  # 2026-12-09: one bundled Next.js file held JavaScript for over half an hour
+            slow += 1
+            continue
+        except Exception:  # one unreadable or unparsable file must not end an hours-long run
+            errors += 1
+            continue
+        files += 1
+        for shape in shapes:
+            counts[shape.key] += 1
+            families[shape.key][shape.family] += 1
+            repos[shape.key].add(label)
     if mark:
         mark.close()
     writers = set().union(*repos.values()) if repos else set()

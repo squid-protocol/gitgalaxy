@@ -761,3 +761,61 @@ def test_abap_and_livecode_text_that_calls_nothing_gets_no_key(lang, text):
 def test_the_miner_registers_abap_and_livecode(lang, suffix):
     assert suffix in miner.EXTRACTORS[lang][0]
     assert lang in miner.GRAMMARLESS
+
+
+# ------------------------------------------------------------------------------------------------ project names
+
+
+def test_fortran_text_the_grammar_cannot_parse_keeps_its_unit_and_its_keywords_are_no_calls():
+    units = miner._ftn_units(
+        b"module m\ncontains\nreal function f(x)\nend function\nsubroutine s\nif (a) then\nendif\nend\n"
+    )
+    assert [u for _, u in units] == [None, None, "in-function", None, "in-subroutine", None]
+    assert miner._ftn_unit_at(units, 60, {"in-if"}) == {"in-if", "in-subroutine"}
+    assert miner._ftn_unit_at(units, 60, {"in-program"}) == {"in-program"}
+    broken = b"subroutine s(n)\n@@ ((\nx = IF (n)\ny = INTENT(n) + f(n)\nend subroutine s\n"
+    assert {k for k in _keys(miner.fortran_shapes(broken)) if k.startswith("call:")} <= {"call:function+in-subroutine"}
+
+
+@pytest.mark.parametrize(
+    ("lang", "suffix", "caller", "array", "function"),
+    [
+        (
+            "ada",
+            ".adb",
+            "with P; use P;\nprocedure App is\n   N : Integer;\nbegin\n   N := Rate (2);\nend App;\n",
+            "package P is\n   Rate : Table;\nend P;\n",
+            "function Rate (X : Integer) return Integer is\nbegin\n   return X;\nend Rate;\n",
+        ),
+        (
+            "fortran",
+            ".f90",
+            "subroutine app(n)\n  use p\n  integer :: n\n  n = rate(2)\nend subroutine app\n",
+            "module p\n  integer :: rate(4)\nend module p\n",
+            "integer function rate(x)\n  integer :: x\n  rate = x\nend function rate\n",
+        ),
+        (
+            "pli",
+            ".pli",
+            " APP: PROC;\n   DCL N FIXED BIN;\n   N = RATE(2);\n END APP;\n",
+            " P: PROC;\n   DCL RATE(4) FIXED BIN;\n END P;\n",
+            " RATE: PROC(X) RETURNS(FIXED BIN);\n   RETURN(X);\n END RATE;\n",
+        ),
+    ],
+)
+def test_an_array_of_another_file_is_no_call_unless_the_repository_has_a_procedure_of_that_name(
+    tmp_path, lang, suffix, caller, array, function
+):
+    def calls(**files) -> list[str]:
+        paths = []
+        for name, text in files.items():
+            paths.append(tmp_path / (name + suffix))
+            paths[-1].write_text(text)
+        extract = miner.EXTRACTORS[lang][1]
+        with miner.project_names(lang, paths):
+            return [k for k in _keys(extract(caller.encode())) if k.startswith("call:")]
+
+    alone = [k for k in _keys(miner.EXTRACTORS[lang][1](caller.encode())) if k.startswith("call:")]
+    assert len(alone) == 1
+    assert calls(app=caller, p=array) == []
+    assert calls(app=caller, p=array, rate=function) == alone

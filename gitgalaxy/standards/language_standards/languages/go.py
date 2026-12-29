@@ -418,7 +418,17 @@ DEFINITION: dict[str, Any] = {
             # #9927 / #9928: the calls on a testing.T / B / F / TB / M value (`t.Errorf`, `t.Fatal`, `t.Run`, `f.Fuzz`, a
             # fixture such as `t.Cleanup`) are read by core/go_bound_calls.py from the receiver's declared type, so
             # `contest.Run()` (any name ending in `t`) is not a test site; a testify call is `assert.X(` / `require.X(` / `mock.X(`
-            r"|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\(",
+            r"|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\("
+            # #12198: a function literal taking a testing value (a table's `check := func(t *testing.T) {`), as a named helper
+            # does (#9829); testify's suite runner and mock verifiers; gomock named (an import path is a string, which the
+            # engine blanks before the rules run). A subtest `t.Run("x", func(t *testing.T) {` is one site (C2): the `.Run`
+            # arm takes the literal with the call, and go_bound_calls' own `t.Run` hit overlaps it. Runner controls
+            # (`t.Parallel`, `t.Helper`, `t.Log`, `b.ResetTimer`) are not sites (owner ruling 2026-12-28): go_bound_calls'
+            # testing vocabulary leaves them out.
+            r"|\.Run[ \t]*\([^\n]{0,300}?\bfunc\([^()\n]{0,200}?\btesting\.(?:TB|T|B|F)\b"
+            r"|\bfunc\((?=[^()\n]{0,200}?\btesting\.(?:TB|T|B|F)\b)"
+            r"|\bsuite\.Run[ \t]*\(|\.(?:AssertExpectations|AssertCalled|AssertNotCalled|AssertNumberOfCalls)[ \t]*\("
+            r"|\bgomock\.[" + ID_CONTINUE + r"]+",
             re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
@@ -579,7 +589,23 @@ DEFINITION: dict[str, Any] = {
         # Functional iteration helpers from the slices/maps packages.
         "comprehensions": re.compile(r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"(?<![\w/.])(math\.|cmplx\.|rand\.|gonum\.)\b"),
+        # #12195 (owner rulings 2026-12-28): a `math` member but the utilities (Abs, Floor, Ceil, Round, RoundToEven, Trunc,
+        # Max, Min: sites in no language; `math.MaxInt64` stays), `cmplx`, `rand`, the `math/big` types and gonum (mat,
+        # stat, floats, blas / lapack, plot); and the import of `math`, `math/cmplx`, `math/big`, `math/rand` or gonum
+        # (not `math/bits`: bit manipulation is not scientific). `stat` and `big` are common variable names, so only
+        # their own functions count.
+        "scientific": re.compile(
+            r"(?<![\w/.])(?:(?:math\.(?!(?:Abs|Floor|Ceil|Round|RoundToEven|Trunc|Max|Min)\b)|cmplx\.|rand\.|gonum\.|floats\."
+            r"|blas(?:32|64)?\.|lapack(?:64)?\.|plotter\.)[A-Za-z_]|plot\.(?:New|Align)\b"
+            r"|big\.(?:NewInt|NewFloat|NewRat|ParseFloat|Int|Float|Rat|Jacobi)\b"
+            r"|mat\.(?:New[A-Z]|(?:[A-Z]\w{0,12})?Dense\b|Matrix\b|Vector\b|LU\b|QR\b|SVD\b|Cholesky\b|Eigen(?:Sym)?\b"
+            r"|Formatted\b|Det\b|Inverse\b|Dot\b|Norm\b|Trace\b|Sum\b)"
+            r"|stat\.(?:Mean|StdDev|StdErr|Variance|MeanVariance|MeanStdDev|LinearRegression|Correlation|Covariance|Quantile"
+            r"|Mode|Entropy|Histogram|CDF|ChiSquare|GeometricMean|HarmonicMean|Moment|Skew|ExKurtosis|RSquared)\b)"
+            r"|^[ \t]*(?:import[ \t]+)?(?:[\w.]{1,30}[ \t]+)?\"(?:math(?:/(?:cmplx|big|rand(?:/v2)?))?"
+            r"|gonum\.org/v1/(?:gonum|plot)(?:/[\w.-]{1,40}){0,4})\"",
+            re.M,
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection, CGO, and Unsafe triggers.
         # #9820: a reflect.* CALL (`reflect.TypeOf(x)`, `reflect.MakeSlice(..)`, `reflect.TypeFor[T]()`) is the site; the type

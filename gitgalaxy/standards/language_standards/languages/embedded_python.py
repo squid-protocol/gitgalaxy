@@ -311,9 +311,10 @@ DEFINITION: dict[str, Any] = {
             r"\[[^\]]{0,500}\bfor\b[^\]]{0,500}\]|\{[^}]{0,500}\bfor\b[^}]{0,500}\}|\([^)]{0,500}\bfor\b[^)]{0,500}\)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
-        # Math, complex arrays, and ulab (MicroPython's NumPy).
+        # Math, complex arrays, and ulab (MicroPython's NumPy). #12195: `abs` is a utility, a site in no language (owner
+        # ruling 2026-12-28).
         "scientific": re.compile(
-            r"\b(math|cmath|ulab|numpy|ndarray|struct\.pack|struct\.unpack|bin|hex|oct|abs|sin|cos|tan)\b"
+            r"\b(math|cmath|ulab|numpy|ndarray|struct\.pack|struct\.unpack|bin|hex|oct|sin|cos|tan)\b"
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto).
         # High Cognitive Load: Dunder methods and Viper/Native emitters.

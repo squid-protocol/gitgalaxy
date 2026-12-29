@@ -20,7 +20,18 @@ from .._shared_patterns import (
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    bare_math_call,
     commented_keyword_statement,
+)
+
+# scientific (#12195, owner rulings 2026-12-28): the libm functions that are power, root, exponential, logarithm,
+# trigonometric, hyperbolic or special functions, with their float / long double and complex spellings, the floating-point
+# classification macros and the C library's random generator. Not the utilities (fabs, floor, ceil, round, trunc, fmin,
+# fmax) and not the representation helpers (frexp, ldexp, modf, copysign). Shared with cpp and swift.
+_C_MATH_FUNCS = (
+    r"c?(?:sqrt|cbrt|pow|exp|exp2|expm1|log|log2|log10|log1p|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh"
+    r"|atanh|hypot|erf|erfc|tgamma|lgamma|fmod|remainder|fma)[fl]?|c(?:abs|arg|real|imag|proj)[fl]?|conj[fl]?"
+    r"|isnan|isinf|isfinite|isnormal|signbit|s?rand|drand48"
 )
 
 # up to three GNU attributes between a `struct` / `union` / `enum` keyword and its tag (`struct __attribute__((packed)) hdr {`)
@@ -273,6 +284,8 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
+        # #12198: `test` also drops a `#define`d assertion macro's uses (the file's own helper); detector.py adds that filter
+        # to the default `outside_literals`, so a test macro in a `#define` body keeps counting
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
@@ -641,8 +654,14 @@ DEFINITION: dict[str, Any] = {
         # more word characters right after (`cblas_dgemm`), so the
         # boundary could never fire (both sides word chars). Pulled out
         # of the shared group with only a leading `\b`.
+        # #12195 (owner rulings 2026-12-28): `complex`, a bare `I` and `_Float16` are machine primitives, not sites; a libm
+        # function counts in its call form (`_C_MATH_FUNCS`, not `logger->log(`, not a prototype), never the utilities
+        # (fabs, floor, ceil, round, trunc, fmin, fmax); also the math constants, the BLAS / LAPACKE / GSL prefixes, the
+        # SIMD vector types and OpenGL calls (`glDrawArrays(`).
         "scientific": re.compile(
-            r"\b(?:math\.h|tgmath\.h|complex\.h|dgemm|sin|cos|tan|exp|log|sqrt|complex|I|_Float\d+|__m\d+)\b|\bcblas_"
+            r"\b(?:(?:math|tgmath|complex|cblas|lapacke)\.h|dgemm|__m(?:64|128|256|512)"
+            r"|M_(?:PI(?:_2|_4)?|1_PI|2_PI|2_SQRTPI|E|LOG2E|LOG10E|LN2|LN10|SQRT2|SQRT1_2))\b|\b(?:cblas|LAPACKE|gsl)_"
+            r"|\bgl[A-Z][A-Za-z0-9]{1,40}[ \t]*\(|" + bare_math_call(_C_MATH_FUNCS)
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Macros with args and unstructured jumps.

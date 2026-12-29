@@ -233,3 +233,108 @@ expect = ["MYPROC.prc -> MAINPGM.cbl [exec]"]
 "RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//MYPROC   PROC\n//S1       EXEC PGM=IEFBR14\n//         PEND\n//STEP1    EXEC MYPROC\n"
 "MYPROC.prc" = "//MYPROC   PROC\n//S1       EXEC PGM=MAINPGM\n//         PEND\n"
 "MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-015"
+kind = "call"
+title = "RUN PROGRAM of a TSO batch step, continued over lines"
+shape = "call:tso-run"
+status = "supported"
+expect = ["RUNJOB.jcl -> MAINPGM.cbl [exec]"]
+[case.files]
+"RUNJOB.jcl" = '''
+//RUNJOB   JOB (ACCT),'TEST',CLASS=A
+//STEP1    EXEC PGM=IKJEFT01
+//SYSTSPRT DD SYSOUT=*
+//SYSTSIN  DD *
+  DSN SYSTEM(DB2P)
+  RUN PROGRAM(MAINPGM) -
+  PLAN(MAINPGM) -
+  PARMS('SQL')
+/*
+'''
+"MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY 'MAIN'.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-JCL-016"
+kind = "call"
+title = "EXEC PGM= of a symbolic the PROC statement gives a default"
+shape = "call:exec-pgm+in-proc+symbolic"
+status = "supported"
+expect = ["MYPROC.prc -> MAINPGM.cbl [exec]"]
+[case.files]
+"MYPROC.prc" = '''
+//MYPROC   PROC MOD=MAINPGM
+//S1       EXEC PGM=&MOD
+//         PEND
+'''
+"MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY 'MAIN'.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-JCL-017"
+kind = "call"
+title = "EXEC PGM=*.step.ddname runs the member an earlier step wrote"
+shape = "call:exec-pgm+backref"
+status = "supported"
+expect = ["RUNJOB.jcl -> MAINPGM.cbl [exec]"]
+[case.files]
+"RUNJOB.jcl" = '''
+//RUNJOB   JOB (ACCT),'TEST',CLASS=A
+//LKED     EXEC PGM=IEWL
+//SYSLMOD  DD DSN=MY.LOAD(MAINPGM),DISP=SHR
+//GO       EXEC PGM=*.LKED.SYSLMOD
+'''
+"MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY 'MAIN'.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-JCL-018"
+kind = "call"
+title = "EXEC PGM=*.step.ddname in a procedure, of a temporary load module"
+shape = "call:exec-pgm+backref+in-proc"
+status = "supported"
+expect = []
+[case.files]
+"MYPROC.prc" = '''
+//MYPROC   PROC
+//LKED     EXEC PGM=IEWL
+//SYSLMOD  DD DSN=&&GOSET(GO),DISP=(,PASS)
+//GO       EXEC PGM=*.LKED.SYSLMOD
+//         PEND
+'''
+"MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY 'MAIN'.
+           GOBACK.
+'''

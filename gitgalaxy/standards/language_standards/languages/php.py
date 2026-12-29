@@ -17,6 +17,7 @@ from .._shared_patterns import (
     CALLS_OUT_PHP,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    bare_math_call,
     commented_keyword_statement,
 )
 
@@ -430,7 +431,18 @@ DEFINITION: dict[str, Any] = {
             r"\b(array_map|array_filter|array_reduce|array_walk|array_column|array_find|array_any|array_all)\b"
         ),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(bcadd|bcsub|bcmul|bcdiv|gmp_add|gmp_mul|abs|cos|sin|tan|sqrt|log|exp|pow)\b"),
+        # #12195 (owner rulings 2026-12-28): a math, random, BCMath or GMP function in its call form (not `$logger->log(`,
+        # `Foo::log(`, `function log(`), never the utilities abs, round, floor, ceil, min, max; the math constants; and two
+        # dominant libraries: MathPHP (linear algebra, statistics) and Rubix Tensor (arrays).
+        "scientific": re.compile(
+            bare_math_call(
+                r"sqrt|pow|exp|expm1|log|log10|log1p|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|hypot"
+                r"|fmod|fdiv|pi|deg2rad|rad2deg|is_nan|is_infinite|is_finite|s?rand|mt_s?rand|random_int|lcg_value"
+                r"|(?:mt_)?getrandmax|bc(?:add|sub|mul|div|mod|pow|powmod|sqrt|comp|scale)|gmp_[a-z_]{2,20}"
+            )
+            + r"|\bM_(?:PI(?:_2|_4)?|1_PI|2_PI|2_SQRTPI|SQRTPI|E|EULER|LOG2E|LOG10E|LN2|LN10|LNPI|SQRT2|SQRT3|SQRT1_2)\b"
+            r"|\bRandom\\Randomizer\b|\bBcMath\\Number\b|\bMathPHP\\|\bRubix\\Tensor\\"
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Magic methods, reflection, and variable variables.
         "reflection_metaprogramming": re.compile(

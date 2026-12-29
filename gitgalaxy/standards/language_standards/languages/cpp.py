@@ -21,6 +21,7 @@ from .._shared_patterns import (
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    bare_math_call,
     commented_keyword_statement,
 )
 from .c import (
@@ -31,6 +32,7 @@ from .c import (
     _C_DEBUG_PRINTS,
     _C_FATAL_CALLS,
     _C_LISTENER_CALLS,
+    _C_MATH_FUNCS,
     _C_NOT_CONSOLE,
     _C_POINTER_CAST,
     _C_RAW_SUPPRESSIONS,
@@ -42,6 +44,15 @@ from .c import (
     _C_SYNC_CALLS,
     _C_TELEMETRY,
     _C_TEST_SKIPS,
+)
+
+# scientific (#12195): the `<cmath>` functions that are power, root, exponential, logarithm, trigonometric, hyperbolic or
+# special functions, the `<complex>` ones and `std::rand`, as `std::` members.
+_CPP_STD_MATH = (
+    r"(?:sqrt|cbrt|pow|exp|exp2|expm1|log|log2|log10|log1p|sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh"
+    r"|hypot|erf|erfc|tgamma|lgamma|fmod|remainder|fma)[fl]?|isnan|isinf|isfinite|norm|arg|polar|conj|real|imag|s?rand|beta"
+    r"|expint|riemann_zeta|cyl_bessel_[ijk]|cyl_neumann|sph_bessel|sph_neumann|sph_legendre|(?:assoc_)?(?:legendre|laguerre)"
+    r"|hermite|(?:comp_)?ellint_[123]"
 )
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
@@ -208,6 +219,8 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
+        # #12198: `test` also drops a `#define`d assertion macro's uses (the file's own helper); detector.py adds that filter
+        # to the default `outside_literals`, so a test macro in a `#define` body keeps counting
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
@@ -790,8 +803,17 @@ DEFINITION: dict[str, Any] = {
             r"\b(std::ranges::|std::views::|views::|std::transform|std::accumulate|std::reduce|std::for_each|std::filter)\b|\|\s*std::views::"
         ),
         # 22. scientific (Numerical / Compute Libraries)
+        # #12195 (owner rulings 2026-12-28): a `<cmath>` / special function in its call form, qualified (`std::sqrt(`) or
+        # bare (c's `_C_MATH_FUNCS`, not `obj.log(` or a declaration), never the utilities (abs, floor, ceil, round, trunc,
+        # min, max); the library numeric, array, SIMD and random-engine types; Eigen, Blaze and GLM; CUDA runtime and OpenGL
+        # calls; and the include of a numeric header.
         "scientific": re.compile(
-            r"\b(std::cmath|std::complex|std::linalg|std::mdspan|Eigen::|blaze::|std::simd|__m128|__m256|__m512|std::numbers::)\b"
+            r"\b(?:Eigen|blaze|glm)::|\b(?:cblas|LAPACKE|gsl)_|\bdgemm\b|\b__m(?:64|128|256|512)\b"
+            r"|\bstd::(?:complex|valarray|mdspan|simd|linalg|numbers|mt19937(?:_64)?|random_device|default_random_engine"
+            r"|minstd_rand0?|ranlux(?:24|48)(?:_base)?|knuth_b|\w{1,30}_distribution)\b"
+            r"|\bstd::(?:" + _CPP_STD_MATH + r")[ \t]*[(<]|\b(?:cuda|gl)[A-Z][A-Za-z0-9]{1,40}[ \t]*\("
+            r"|#[ \t]*include[ \t]*<(?:cmath|complex|random|valarray|numbers|linalg|math\.h|Eigen/\w{1,30}|glm/[\w/.]{1,60})>"
+            r"|" + bare_math_call(_C_MATH_FUNCS)
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # SFINAE, compile-time reflection, and macros.

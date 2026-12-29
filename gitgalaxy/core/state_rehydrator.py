@@ -30,18 +30,20 @@ from gitgalaxy.core.unicode_paths import nfc
 # receiver facts); add a language the first time that happens to it. Nothing detects a missed bump.
 FACT_VERSIONS: dict[str, int] = {
     "agc_assembly": 1,
+    "c": 1,
     "cobol": 1,
-    "csharp": 1,
-    "embedded_python": 2,
-    "go": 2,
+    "cpp": 1,
+    "csharp": 2,
+    "embedded_python": 3,
+    "go": 3,
     "hlasm": 1,
-    "java": 1,
-    "javascript": 4,
-    "kotlin": 1,
+    "java": 2,
+    "javascript": 5,
+    "kotlin": 2,
     "pli": 1,
-    "python": 2,
-    "rust": 1,
-    "typescript": 4,
+    "python": 3,
+    "rust": 2,
+    "typescript": 5,
 }
 
 

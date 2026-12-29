@@ -34781,7 +34781,9 @@
     "call": {
       "ada": {
         "fn:attribute-prefix-read-as-call": 11,
+        "fn:bare-name-call": 20,
         "fn:engine-attributes-loop-element-indexed": 1,
+        "fn:engine-attributes-to-another-function": 2,
         "fn:own-bounds-indexing": 8,
         "fn:receiver-qualified-call": 2,
         "fp:not-a-call-in-ts": 53
@@ -34846,16 +34848,14 @@
       "fortran": {
         "fn:bare-name-call": 7,
         "fn:engine-attributes-past-unit-end": 107,
-        "fn:engine-attributes-to-another-function": 2,
         "fp:array-the-file-sizes": 7,
         "fp:empty-argument-call": 2,
         "fp:function-of-this-file": 25,
-        "fp:indexed-assignment-target": 8,
+        "fp:indexed-assignment-target": 6,
         "fp:intrinsic-function": 10,
         "fp:keyword-argument-call": 3,
         "fp:non-integer-argument-call": 4,
-        "fp:not-a-call-in-ts": 93,
-        "fp:outside-ts-function": 2,
+        "fp:not-a-call-in-ts": 84,
         "fp:use-only-imported-name": 2
       },
       "fsharp": {

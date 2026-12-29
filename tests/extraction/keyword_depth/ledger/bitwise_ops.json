@@ -1,7 +1,427 @@
 {
  "family": "bitwise_ops",
  "child_issue": 12200,
- "taxonomy": null,
- "rounds": [],
- "cells": {}
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "Claude (claude-sonnet) for #12200, headed session",
+  "groups": {
+   "mask": "a binary and, or, xor or and-not operator between two integer or flag operands (a set, dict or array union or intersection and a type union are not sites)",
+   "complement": "a unary operator that inverts the bits of one integer value (a logical not of a bool is not a site)",
+   "shift": "an operator that shifts an integer's bits left or right, the unsigned and overflow shifts included (stream <<, >>, a list append << and a closure pipe are not sites)",
+   "compound": "a compound assignment whose operator is a bitwise or shift operator, on integer or flag operands (a state_mutation site too)"
+  }
+ },
+ "rounds": [
+  {
+   "id": "bitwise_ops-first-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 110,
+   "total": 117,
+   "pr": 12413,
+   "rules_sha": "1a1d1e5486",
+   "set_sha256": "27d10c99724afae4bf338f3317459bcdd7ffd893e8990688c510ba79f5940d3c",
+   "note": "Rules as on main, no rule change. Plants only; 48 of 48 lookalikes left alone. Sets t4-a-first and t4-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened."
+  }
+ ],
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.python.org/3/reference/expressions.html",
+      "https://docs.python.org/3/reference/simple_stmts.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a >>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       ">>>="
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a >>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       ">>>="
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://go.dev/ref/spec"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b",
+       "a &^ b"
+      ],
+      "complement": [
+       "^a (unary)"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       "&^="
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://doc.rust-lang.org/reference/expressions/operator-expr.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "!a on a visibly integer operand (a literal, a cast or a typed constant)"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/bitwise-and-shift-operators"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a >>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       ">>>="
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/operator_arithmetic",
+      "https://en.cppreference.com/w/cpp/language/operator_assignment",
+      "https://en.cppreference.com/w/cpp/language/operator_alternative"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b",
+       "a bitand b",
+       "a bitor b",
+       "a xor b"
+      ],
+      "complement": [
+       "~a",
+       "compl a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       "and_eq",
+       "or_eq",
+       "xor_eq"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/operator_arithmetic",
+      "https://en.cppreference.com/w/c/language/operator_assignment",
+      "https://en.cppreference.com/w/c/language/operator_alternative"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b",
+       "a bitand b, a bitor b, a xor b (<iso646.h>)"
+      ],
+      "complement": [
+       "~a",
+       "compl a (<iso646.h>)"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       "and_eq, or_eq, xor_eq (<iso646.h>)"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/syntax/operators_rdoc.html",
+      "https://docs.ruby-lang.org/en/master/Integer.html"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.php.net/manual/en/language.operators.bitwise.php",
+      "https://www.php.net/manual/en/language.operators.assignment.php"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>="
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://kotlinlang.org/docs/numbers.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/"
+     ],
+     "forms": {
+      "mask": [
+       "a and b",
+       "a or b",
+       "a xor b",
+       "a.and(b) / a.or(b) / a.xor(b)"
+      ],
+      "complement": [
+       "a.inv()"
+      ],
+      "shift": [
+       "a shl n",
+       "a shr n",
+       "a ushr n"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/advancedoperators/"
+     ],
+     "forms": {
+      "mask": [
+       "a & b",
+       "a | b",
+       "a ^ b"
+      ],
+      "complement": [
+       "~a"
+      ],
+      "shift": [
+       "a << n",
+       "a >> n",
+       "a &<< n",
+       "a &>> n"
+      ],
+      "compound": [
+       "&=",
+       "|=",
+       "^=",
+       "<<=",
+       ">>=",
+       "&<<=",
+       "&>>="
+      ]
+     }
+    }
+   }
+  }
+ }
 }

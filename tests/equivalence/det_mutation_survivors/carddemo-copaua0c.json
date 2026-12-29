@@ -1788,8 +1788,15 @@
    "line": 1511,
    "before": "f284_PA_RQ_MERCHANT_CATAGORY_CODE = \"    \";",
    "after": "f284_PA_RQ_MERCHANT_CATAGORY_CODE = \"X   \";",
-   "verdict": "case-gap",
-   "reason": "PA-RQ-MERCHANT-CATAGORY-CODE is WORKING-STORAGE with no VALUE clause (CCPAURQY), so its first content shows only when the task's first request ends before it. A request cut after the amount separates port and mutant (survivor_attack try, 2026-12-29: killed), but that kill rests on GnuCOBOL's initial spaces, which register L3 leaves ASSUMED, so no scenario is added (#12308). Open until the owner rules whether it is undefined-by-ibm."
+   "verdict": "undefined-by-ibm",
+   "reason": "Owner ruling 2026-12-29 (#11193), this mutant only: PA-RQ-MERCHANT-CATAGORY-CODE is WORKING-STORAGE with no VALUE clause (CCPAURQY), so its first content shows only when the task's first request ends before the field. A request cut after the amount kills the mutant on the oracle (the unmutated port equals the COBOL there), but only against GnuCOBOL's initial spaces: IBM leaves that content undefined, decided by LE's STORAGE option (register L3). The input stays out of the case (#12308).",
+   "undefined": {
+    "item": "PA-RQ-MERCHANT-CATAGORY-CODE PIC X(04), no VALUE clause (CCPAURQY)",
+    "input": "the task's first request message cut after the amount, so the item is read before anything sets it"
+   },
+   "tried": [
+    "first-request-cut-after-amount"
+   ]
   },
   {
    "id": "ea5f12cdad",

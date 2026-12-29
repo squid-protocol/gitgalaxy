@@ -1,7 +1,445 @@
 {
  "family": "calls_out",
  "child_issue": 12187,
- "taxonomy": null,
- "rounds": [],
- "cells": {}
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "Claude (claude-sonnet) for #12187, headed session",
+  "groups": {
+   "function_call": "a function or built-in called by its name, bare or behind a namespace or module path, with a parenthesized argument list, a decorator factory included",
+   "method_call": "a member called by name through a receiver, a type or a scope (static, safe-navigation and chained calls included); the entry is the member's name",
+   "construction": "a constructor, variant or type conversion written by name, constructor chaining (this, super, base) included wherever it reaches a real constructor; a keyword cast or a composite or struct literal is not one",
+   "macro": "a macro invoked by name",
+   "generic_call": "a call or construction with explicit type or template arguments between the name and the argument list",
+   "parenless": "an invocation by name with no parenthesized argument list: a command form, a block or closure argument, a template tag, a component element or a named infix function (not a bitwise operator function)"
+  }
+ },
+ "rounds": [
+  {
+   "id": "calls_out-first-2026-12-28",
+   "date": "2026-12-28",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 97,
+   "total": 99,
+   "pr": 12413,
+   "rules_sha": "1a1d1e5486",
+   "set_sha256": "eae3f30516fdecaca3e500462bd337cb7674f2fa0a1333bb81630817fa0dead5",
+   "note": "Rules as on main, no rule change. Plants only; 46 of 48 lookalikes left alone. Sets t6-a-first and t6-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened. Scored through functions[].calls_out_to: calls_out is no `equations` entry, so the depth runner gained a calls_out counter in this PR (before it, every case scored 0)."
+  }
+ ],
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.python.org/3/reference/expressions.html#calls",
+      "https://docs.python.org/3/reference/compound_stmts.html#function-definitions",
+      "https://docs.python.org/3/library/functions.html"
+     ],
+     "forms": {
+      "function_call": [
+       "f(x), f(*a, **k), f(x for x in y)",
+       "built-in: print(x), len(x), getattr(o, n)",
+       "decorator factory @retry(3) (a bare @cache is a reference)",
+       "(f)(x) parenthesized callee (ruling R3)"
+      ],
+      "method_call": [
+       "obj.method(x)",
+       "module.func(x), pkg.mod.func(x)",
+       "super().method()",
+       "chain a.b().c()"
+      ],
+      "construction": [
+       "Name(x) class instantiation",
+       "conversion int(x), str(x), list(x)",
+       "super() built-in call"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/new",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects",
+      "https://react.dev/learn/writing-markup-with-jsx"
+     ],
+     "forms": {
+      "function_call": [
+       "f(x), f(...args)",
+       "built-in global: parseInt(x), setTimeout(f, 0)",
+       "optional call f?.(x)",
+       "decorator factory @dec(x)"
+      ],
+      "method_call": [
+       "obj.method(x), console.log(x)",
+       "obj?.method(x), obj.method?.(x)",
+       "Type.staticMethod(x)",
+       "this.#priv(x), super.method(x)",
+       "keyword-named member p.catch(f)"
+      ],
+      "construction": [
+       "new Foo(a), new ns.Foo(a)",
+       "new Foo without an argument list",
+       "constructor chaining super(a)",
+       "conversion String(x), Number(x), BigInt(x)"
+      ],
+      "parenless": [
+       "tagged template tag`a ${b}`, obj.tag`a`",
+       "JSX component element <Foo />, <UI.Button /> (ruling 2026-12-04)"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12",
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.9",
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8.7",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/"
+     ],
+     "forms": {
+      "function_call": [
+       "unqualified method invocation m(x), static-imported included"
+      ],
+      "method_call": [
+       "obj.m(x), this.m(x), super.m(x)",
+       "Type.staticM(x), pkg.Type.m(x)",
+       "chain a.b().c()"
+      ],
+      "construction": [
+       "new Foo(a), new pkg.Foo(a), outer.new Inner()",
+       "anonymous class new Iface() { }",
+       "constructor chaining super(a) and this(a) (entry name follows #3772)"
+      ],
+      "generic_call": [
+       "obj.<T>m(x), Type.<T>m(x)",
+       "new Foo<T>(a), new Foo<>(a)"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://go.dev/ref/spec#Calls",
+      "https://go.dev/ref/spec#Conversions",
+      "https://go.dev/ref/spec#Built-in_functions",
+      "https://go.dev/ref/spec#Instantiations",
+      "https://pkg.go.dev/std"
+     ],
+     "forms": {
+      "function_call": [
+       "f(x), f(s...)",
+       "built-in: len(s), append(s, x), make([]T, n), new(T), panic(v)",
+       "go f() / defer f()"
+      ],
+      "method_call": [
+       "x.M(a), pkg.F(a)",
+       "method expression T.M(recv, a), (*T).M(recv)",
+       "chain a.B().C()"
+      ],
+      "construction": [
+       "conversion T(x), uint32(x), []byte(s)",
+       "conversion to parenthesized type (*T)(x), (*pkg.T)(p)"
+      ],
+      "generic_call": [
+       "F[int](x), pkg.F[K, V](x)",
+       "generic conversion List[int](x)"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://doc.rust-lang.org/reference/expressions/call-expr.html",
+      "https://doc.rust-lang.org/reference/expressions/method-call-expr.html",
+      "https://doc.rust-lang.org/reference/macros.html",
+      "https://doc.rust-lang.org/reference/paths.html",
+      "https://doc.rust-lang.org/std/#macros"
+     ],
+     "forms": {
+      "function_call": [
+       "f(x), mod_a::f(x), crate::m::f(x)"
+      ],
+      "method_call": [
+       "x.method(a), chain a.b().c()",
+       "associated function Type::func(a), Self::func(a)",
+       "qualified path <T as Trait>::f(a)"
+      ],
+      "construction": [
+       "tuple struct or variant by name: Some(x), Ok(v), Wrapper(x), Enum::Variant(x) (a pattern is not a call)"
+      ],
+      "macro": [
+       "name!(..), name![..], name!{..}",
+       "path form std::println!(..)"
+      ],
+      "generic_call": [
+       "turbofish f::<T>(x), x.collect::<Vec<_>>()",
+       "Vec::<u8>::new()"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/member-access-operators",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/new-operator",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-methods",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions"
+     ],
+     "forms": {
+      "function_call": [
+       "M(x), local function call, using-static call"
+      ],
+      "method_call": [
+       "obj.M(x), Type.M(x), base.M(x)",
+       "obj?.M(x), obj!.M(x)",
+       "Ns.Type.M(x), global::Ns.M(x)",
+       "chain a.B().C()"
+      ],
+      "construction": [
+       "new Foo(a), new Ns.Foo(a)",
+       "object or collection initializer new Foo { X = 1 }",
+       "target-typed new(a) names no type",
+       "constructor chaining : base(a) and : this(a)"
+      ],
+      "generic_call": [
+       "M<T>(x), obj.M<T>(x)",
+       "new List<int>(), new Dictionary<string, List<int>>()"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/operator_other",
+      "https://en.cppreference.com/w/cpp/language/new",
+      "https://en.cppreference.com/w/cpp/language/explicit_cast",
+      "https://en.cppreference.com/w/cpp/language/template_argument_deduction",
+      "https://en.cppreference.com/w/cpp/preprocessor/replace",
+      "https://en.cppreference.com/w/cpp/standard_library"
+     ],
+     "forms": {
+      "function_call": [
+       "f(x), ns::f(x), ::f(x)",
+       "call through a pointer (*fp)(x)"
+      ],
+      "method_call": [
+       "obj.m(x), ptr->m(x)",
+       "Class::staticM(x), Base::m(x), this->m(x)",
+       "obj.template m<T>(x)",
+       "chain a.b().c()"
+      ],
+      "construction": [
+       "temporary or functional cast T(x), int(x)",
+       "braced functional cast T{x}",
+       "new T(a), new T{a}"
+      ],
+      "macro": [
+       "function-like macro NAME(x)"
+      ],
+      "generic_call": [
+       "f<T>(x), ns::f<T>(x), obj.m<T>(x)",
+       "std::make_unique<T>(a)"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/operator_other",
+      "https://en.cppreference.com/w/c/preprocessor/replace",
+      "https://en.cppreference.com/w/c/header"
+     ],
+     "forms": {
+      "function_call": [
+       "f(x), printf(\"..\")",
+       "call through a pointer fp(x), (*fp)(x)"
+      ],
+      "method_call": [
+       "function-pointer member s.fn(x), p->fn(x)"
+      ],
+      "macro": [
+       "function-like macro NAME(x), assert(x), va_arg(ap, int), offsetof(T, m)"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/syntax/calling_methods_rdoc.html",
+      "https://docs.ruby-lang.org/en/master/syntax/assignment_rdoc.html",
+      "https://docs.ruby-lang.org/en/master/Kernel.html"
+     ],
+     "forms": {
+      "function_call": [
+       "f(x), puts(x)",
+       "predicate or bang name bare: valid?, save!"
+      ],
+      "method_call": [
+       "obj.m(x), obj.m, obj&.m",
+       "Mod::m(x), Mod.m",
+       "attribute write obj.x = v calls x=",
+       "&.name or .name leading a continuation line",
+       "super(x) calls the parent's method of the same name"
+      ],
+      "construction": [
+       "Foo.new(a), Foo::Bar.new (entry is new, resolved to the class)",
+       "conversion methods Integer(x), Array(x), String(x)"
+      ],
+      "parenless": [
+       "command form puts x, attr a, b",
+       "command inside a line x = f y",
+       "bare name given a block run do .. end, wrap { }",
+       "obj.m arg without parentheses",
+       "bare super and super arg call the parent's method of the same name"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://www.php.net/manual/en/functions.user-defined.php",
+      "https://www.php.net/manual/en/language.oop5.basic.php",
+      "https://www.php.net/manual/en/language.oop5.paamayim-nekudotayim.php",
+      "https://www.php.net/manual/en/language.namespaces.basics.php",
+      "https://www.php.net/manual/en/funcref.php"
+     ],
+     "forms": {
+      "function_call": [
+       "f($x), strlen($s)",
+       "namespaced \\Ns\\f($x), Ns\\f($x), namespace\\f($x)",
+       "dynamic dispatcher call_user_func($f) records the dispatcher"
+      ],
+      "method_call": [
+       "$obj->m($x), $obj?->m($x)",
+       "static Foo::m(), self::m(), static::m(), parent::__construct()",
+       "chain $a->b()->c()"
+      ],
+      "construction": [
+       "new Foo($a), new \\Ns\\Foo($a)",
+       "new Foo without parentheses",
+       "conversion functions intval($x), strval($x)"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://kotlinlang.org/docs/functions.html",
+      "https://kotlinlang.org/docs/lambdas.html",
+      "https://kotlinlang.org/docs/classes.html",
+      "https://kotlinlang.org/spec/expressions.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/"
+     ],
+     "forms": {
+      "function_call": [
+       "f(x), println(x), listOf(a)"
+      ],
+      "method_call": [
+       "obj.m(x), obj?.m(x), obj!!.m(x)",
+       "companion or object call Type.m(x)",
+       "chain a.b().c()"
+      ],
+      "construction": [
+       "Foo(a) constructor call without new",
+       "constructor chaining : this(a) and : super(a)",
+       "conversion method x.toInt()"
+      ],
+      "generic_call": [
+       "f<T>(x), listOf<String>()",
+       "Foo<Int>(a)"
+      ],
+      "parenless": [
+       "trailing lambda run { }, xs.map { }",
+       "named infix call key to value, 0 until n, n downTo 0"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-28",
+     "authority": [
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/functions/",
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/closures/",
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/initialization/",
+      "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/generics/",
+      "https://developer.apple.com/documentation/swift"
+     ],
+     "forms": {
+      "function_call": [
+       "f(x), f(label: x), print(x)",
+       "try f(x), await f(x)"
+      ],
+      "method_call": [
+       "obj.m(x), obj?.m(x), obj!.m(x)",
+       "Type.m(x), self.m(x), super.m(x)",
+       "self.init(..), super.init(..)",
+       "implicit member .make(x)"
+      ],
+      "construction": [
+       "Foo(a) initializer call",
+       "conversion Int(x), String(x)"
+      ],
+      "macro": [
+       "freestanding macro #name(..)"
+      ],
+      "generic_call": [
+       "Array<Int>(), Foo<T>(a)"
+      ],
+      "parenless": [
+       "trailing closure run { }, xs.map { $0 }",
+       "multiple trailing closures animate { } completion: { }"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

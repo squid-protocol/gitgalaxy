@@ -148,7 +148,8 @@ def test_ada_schema_completeness():
     assert not missing, f"ada rules dict is missing baseline keys entirely (not even None): {missing}"
     # _declaration_capture (#3641): the library unit a file declares, which a `with` names.
     # _calls_out_pre_shield (#10128): hides attribute ticks from the call shield.
-    helpers = {"_line_gates", "_declaration_capture", "_calls_out_pre_shield"}
+    # _calls_out_file_pass (#10713): array elements, conversions and package aliases, read with the whole file.
+    helpers = {"_line_gates", "_declaration_capture", "_calls_out_pre_shield", "_calls_out_file_pass"}
     extra = set(ADA_RULES.keys()) - set(_BASELINE_KEYS) - helpers
     assert not extra, f"ada rules dict has unexpected keys not in the baseline schema: {extra}"
 

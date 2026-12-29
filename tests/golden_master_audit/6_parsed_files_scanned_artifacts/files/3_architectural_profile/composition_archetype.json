@@ -4065,7 +4065,7 @@
       "rust/bevy/LICENSE-APACHE": "Data / Markup / Trivial",
       "rust/bevy/LICENSE-MIT": "Data / Markup / Trivial",
       "rust/bevy/bevy_ecs_macros.rs": "Large Core Modules",
-      "rust/bevy/bevy_ecs_query.rs": "Test Methods Files",
+      "rust/bevy/bevy_ecs_query.rs": "Generic / Templated Code Files",
       "rust/bevy/bevy_ecs_table.rs": "Callbacks & Closures Files",
       "rust/bevy/bevy_ecs_world.rs": "Generic / Templated Code Files",
       "rust/bevy/bevy_reflect_path.rs": "Large Core Modules",
@@ -4118,7 +4118,7 @@
       "rust/tokio/interval.rs": "Large Core Modules",
       "rust/tokio/lib.rs": "Annotated / Decorated Methods Files",
       "rust/tokio/maybe_done.rs": "Generic / Templated Code Files",
-      "rust/tokio/tests.rs": "Test Methods Files",
+      "rust/tokio/tests.rs": "Large Core Modules",
       "rust/tokio/tokio_mpsc_bounded.rs": "Generic / Templated Code Files",
       "rust/tokio/tokio_named_pipe.rs": "Generic / Templated Code Files",
       "rust/tokio/tokio_udp.rs": "Generic / Templated Code Files"

@@ -6,6 +6,10 @@ Child issue #12186 (epic #12170). Contract status `stated`; doc `docs/safety_rul
 
 > A site that handles or forestalls a runtime failure at the value level -- a guarded region's opener or its typed handler, a runtime assertion or validation call, a fallback or handled-absence form, an installed failure handler or watchdog, or a hardening instruction -- in a form an ordinary identifier, type annotation or constructor cannot match
 
+Owner rulings:
+
+- 2026-12-28 (#12170, PR #12413): the language's built-in runtime assertion is safety's in every language (C1): Rust `assert!` / `assert_eq!` / `assert_ne!`, Kotlin `assert(`, Swift `assert` / `precondition`; see test's ruling of the same day.
+
 Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 
 ## Rounds
@@ -67,7 +71,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12186.
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V3 | 14 | 0 | 10 | 4 | 6 |
-| rust | 1 | V3 | 14 | 0 | 10 | 4 | 6 |
+| rust | 1 | V3 | 14 | 0 | 10 | 4 | 5 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -311,7 +315,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-safety-first-01` | first | fallback | unwrap_or fallback | counted |
 | `rust-safety-first-02` | first | absence | if let Some presence guard | counted |
 | `rust-safety-first-03` | first | handler | match Ok and Err handler | missed |
-| `rust-safety-first-04` | first | assertion | assert! runtime invariant | missed |
+| `rust-safety-first-04` | first | assertion | assert! runtime invariant | counted |
 | `rust-safety-first-05` | first | guard | panic::catch_unwind boundary | counted |
 | `rust-safety-first-06` | first | handler | panic::set_hook failure handler | counted |
 | `rust-safety-first-07` | first | hardening | checked_add overflow guard | missed |

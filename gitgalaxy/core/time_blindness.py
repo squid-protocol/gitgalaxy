@@ -391,6 +391,7 @@ def grade_file_time_blindness(
                 "deadline_carried": 0,
                 "deadline_dropped": 0,
                 "deadline_dropped_depth_1": 0,
+                "deadline_partial": 0,
                 "deadline_recreated": 0,
                 "deadline_accepting_helpers": 0,
             },
@@ -446,6 +447,7 @@ def grade_file_time_blindness(
     ep_carried = 0
     ep_dropped = 0
     ep_dropped_d1 = 0
+    ep_partial = 0
     ep_recreated = 0
     ep_absent_exposed = 0
     deadline_accepting_helpers = 0
@@ -478,6 +480,9 @@ def grade_file_time_blindness(
             if d_depth == 1:
                 ep_dropped_d1 += 1
             unbounded_functions.append(fname)
+        elif d_status == "partial":
+            ep_partial += 1
+            unbounded_functions.append(fname)
         elif d_status == "re-created":
             ep_recreated += 1
         elif d_status == "absent":
@@ -489,7 +494,7 @@ def grade_file_time_blindness(
 
         if func_has_io or ep_io_exposed:
             exposed_funcs_total += 1
-            if d_status in ("carried", "re-created") or accepts:
+            if d_status in ("carried", "partial", "re-created") or accepts:
                 exposed_funcs_with_deadline += 1
 
     recognized_runtimes = detect_file_recognized_runtimes(file_data)
@@ -502,6 +507,7 @@ def grade_file_time_blindness(
         "deadline_carried": ep_carried,
         "deadline_dropped": ep_dropped,
         "deadline_dropped_depth_1": ep_dropped_d1,
+        "deadline_partial": ep_partial,
         "deadline_recreated": ep_recreated,
         "deadline_accepting_helpers": deadline_accepting_helpers,
     }
@@ -513,6 +519,7 @@ def grade_file_time_blindness(
         has_local_bounds_or_cancel
         or ep_carried > 0
         or ep_dropped > 0
+        or ep_partial > 0
         or ep_recreated > 0
         or deadline_accepting_helpers > 0
     )
@@ -525,6 +532,7 @@ def grade_file_time_blindness(
     elif (
         ep_dropped_d1 > 0
         and ep_carried == 0
+        and ep_partial == 0
         and ep_recreated == 0
         and not has_local_bounds_or_cancel
         and deadline_accepting_helpers == 0
@@ -533,6 +541,7 @@ def grade_file_time_blindness(
     elif (
         ep_absent_exposed > 0
         or ep_dropped > 0
+        or ep_partial > 0
         or (not has_local_bounds_or_cancel and exposed_funcs_total > exposed_funcs_with_deadline > 0)
     ):
         grade = GRADE_PARTIAL
@@ -571,7 +580,7 @@ def compute_time_blindness(
             ep_io = bool(ep.get("io_exposed", False))
             ep_exposed_by_key[(ep_path, ep_name, ep_line)] = ep_io
             ep_status = str(ep.get("status") or "")
-            if ep_io and ep_status in ("absent", "dropped"):
+            if ep_io and ep_status in ("absent", "dropped", "partial"):
                 unbounded_entry_points.append(
                     {
                         "path": ep_path,
@@ -653,6 +662,7 @@ def compute_time_blindness(
     dp_absent_io = int(dp_counts.get("absent_io_exposed", 0) or 0)
     dp_dropped = int(dp_counts.get("dropped", 0) or 0)
     dp_dropped_d1 = int(dp_counts.get("dropped_at_depth_1", 0) or 0)
+    dp_partial = int(dp_counts.get("partial", 0) or 0)
     dp_carried = int(dp_counts.get("carried", 0) or 0)
 
     # --- Repo-level grade ---
@@ -660,7 +670,9 @@ def compute_time_blindness(
         repo_grade = GRADE_UNEXPOSED
     elif not has_any_repo_control:
         repo_grade = GRADE_BLIND_RUNTIME_DEFAULTS if sorted_runtimes else GRADE_BLIND
-    elif not has_non_edge_control and (has_edge_aware_file or (dp_dropped_d1 > 0 and dp_carried == 0)):
+    elif not has_non_edge_control and (
+        has_edge_aware_file or (dp_dropped_d1 > 0 and dp_carried == 0 and dp_partial == 0)
+    ):
         repo_grade = GRADE_EDGE_AWARE
     elif (
         grade_counts[GRADE_BLIND] == 0
@@ -669,6 +681,7 @@ def compute_time_blindness(
         and grade_counts[GRADE_PARTIAL] == 0
         and dp_absent_io == 0
         and dp_dropped == 0
+        and dp_partial == 0
     ):
         repo_grade = GRADE_BOUNDED
     else:

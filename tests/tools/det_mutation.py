@@ -882,7 +882,7 @@ def describe(s: dict[str, Any] | None) -> str:
            + (f", {len(s['lost_kills'])} sibling kills no longer die (re-run the case)"
               if s.get("lost_kills") else ""))  # fmt: skip
     if s.get("undefined_by_ibm"):
-        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22; not killed, "
+        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15, 2026-12-17, 2026-12-21, 2026-12-22, 2026-12-29; not killed, "
                 f"not equivalent): {'; '.join(s['undefined_by_ibm'])}")  # fmt: skip
     if s.get("outside_kills"):
         acc += f"; killed by a proof outside the case run: {'; '.join(s['outside_kills'])}"

@@ -1781,8 +1781,11 @@ def _swift_self_fields(
 
 # #11127: member names the Swift standard library gives its collections, optionals and results
 _SWIFT_LIBRARY_MEMBERS = frozenset(
-    "map flatMap compactMap mapError flatMapError filter reduce forEach first last append insert remove "
-    "removeAll contains joined sorted split min max index count get enumerated reversed prefix suffix".split()
+    {
+        *("map", "flatMap", "compactMap", "mapError", "flatMapError", "filter", "reduce", "forEach", "get"),
+        *("first", "last", "append", "insert", "remove", "removeAll", "contains", "joined", "sorted", "split"),
+        *("min", "max", "index", "count", "enumerated", "reversed", "prefix", "suffix"),
+    }
 )
 
 

@@ -1564,7 +1564,9 @@ _SW_COLLECTION = re.compile(r"[ \t\r\n]{0,80}+\[")
 # the type parameters of `func f<T: P, U>` / `struct S<T>`: what they stand for is not in the name
 # `var copy = self`
 _SW_SELF_VALUE = re.compile(r"[ \t]{0,80}+self(?![\w.(\[?!])")
-_SW_GENERICS = re.compile(r"\b(?:func|init|subscript|class|struct|enum|actor)\b[^<({\n]{0,128}+<(?P<g>[^(){}]{1,300}?)>")
+_SW_GENERICS = re.compile(
+    r"\b(?:func|init|subscript|class|struct|enum|actor)\b[^<({\n]{0,128}+<(?P<g>[^(){}]{1,300}?)>"
+)
 _SW_GENERIC_NAME = re.compile(r"(?:\A|,)[ \t\r\n]{0,80}+(?P<n>[A-Z]\w{0,127})")
 _SW_BUILT = re.compile(r"[ \t\r\n]{0,80}+(?P<t>[A-Z]\w{0,127})(?:<[^<>=(){}\n]{0,200}>)?(?:\.init)?\(")
 # `if let h`, `guard let h = self.h`: the unwrapped name keeps the type it had

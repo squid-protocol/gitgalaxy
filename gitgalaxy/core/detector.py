@@ -8682,9 +8682,9 @@ class StructuralExtractor:
                         cls["field_types"] = known
                     if generics := swift_type_parameters(body):
                         for func in class_methods:  # a `<Decoder: P>` receiver is not a library type
-                            if held := func.get("calls_out_receiver_types"):
+                            if written := func.get("calls_out_receiver_types"):
                                 func["calls_out_receiver_types"] = {
-                                    k: "" if v in generics else v for k, v in held.items()
+                                    k: "" if v in generics else v for k, v in written.items()
                                 }
                 if self.primary_lang_id == "cpp" and id(cls) in class_body_spans:
                     # #8161 (P5): member declarations with defaults / variadics, for out-of-line definitions

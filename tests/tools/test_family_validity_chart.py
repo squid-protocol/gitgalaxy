@@ -118,7 +118,7 @@ def test_summary_figure_says_how_much_and_how_well_in_numbers():
         in svg
     )
     assert (
-        "In a comment: ignored" not in svg and "Test rigor, lowest to highest:" in svg
+        "In a comment: ignored" not in svg and "What a cell shows, lowest to highest" in svg
     )  # decoy rates left the README figure (2026-11-27)
     assert "In a string literal: counted" not in svg and "Grey, SOP-002 decoy test" in svg
     assert "family_validity_matrix.svg" in svg  # points at the maintainer matrix

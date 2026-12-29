@@ -45525,5 +45525,1646 @@
   "form": "logical negation with explicit throw",
   "expected": 0,
   "code": "if (!session.isValid && session.role != \"admin\") {\n  throw new IllegalStateException(\"expired session\")\n}"
+ },
+ {
+  "id": "python-high_risk_execution-first-15",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "sys.exit process termination",
+  "expected": 1,
+  "code": "if not config_path.exists():\n    sys.exit(1)"
+ },
+ {
+  "id": "python-high_risk_execution-first-16",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "os.kill process signal",
+  "expected": 1,
+  "code": "os.kill(worker_pid, signal.SIGKILL)"
+ },
+ {
+  "id": "python-high_risk_execution-first-17",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "breakpoint debugger trap",
+  "expected": 1,
+  "code": "if invoice.total < 0:\n    breakpoint()"
+ },
+ {
+  "id": "python-high_risk_execution-first-18",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "eval code string",
+  "expected": 1,
+  "code": "value = eval(formula_str, {\"__builtins__\": {}}, row_vars)"
+ },
+ {
+  "id": "python-high_risk_execution-first-19",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "subprocess.run external program",
+  "expected": 1,
+  "code": "proc = subprocess.run([\"git\", \"rev-parse\", \"HEAD\"], capture_output=True, check=True)"
+ },
+ {
+  "id": "python-high_risk_execution-first-20",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "os.system shell command",
+  "expected": 1,
+  "code": "status = os.system(f\"pg_dump {db_name} > {backup_file}\")"
+ },
+ {
+  "id": "python-high_risk_execution-first-21",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "ctypes.CDLL native library load",
+  "expected": 1,
+  "code": "native_lib = ctypes.CDLL(\"/usr/lib/x86_64-linux-gnu/libssl.so.3\")"
+ },
+ {
+  "id": "python-high_risk_execution-first-22",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "redis flushall wipe cache",
+  "expected": 1,
+  "code": "cache_client.flushall()"
+ },
+ {
+  "id": "python-high_risk_execution-first-23",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "os.setuid privilege change",
+  "expected": 1,
+  "code": "os.setuid(service_uid)"
+ },
+ {
+  "id": "python-high_risk_execution-first-24",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "os.chmod world-writable mode",
+  "expected": 1,
+  "code": "os.chmod(shared_socket, 0o777)"
+ },
+ {
+  "id": "python-high_risk_execution-first-25",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "uninvoked function alias",
+  "expected": 0,
+  "code": "runner = subprocess.run"
+ },
+ {
+  "id": "python-high_risk_execution-first-26",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "dynamic module import by name",
+  "expected": 0,
+  "code": "plugin_mod = importlib.import_module(f\"myapp.plugins.{plugin_name}\")"
+ },
+ {
+  "id": "python-high_risk_execution-first-27",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "delete single file",
+  "expected": 0,
+  "code": "os.remove(temp_report_path)"
+ },
+ {
+  "id": "python-high_risk_execution-first-28",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "raise ordinary exception",
+  "expected": 0,
+  "code": "if user is None:\n    raise ValueError(\"missing user record\")"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-15",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "process.exit termination",
+  "expected": 1,
+  "code": "if (!config.apiKey) {\n  process.exit(1);\n}"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-16",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "debugger statement trap",
+  "expected": 1,
+  "code": "if (balance < 0) {\n  debugger;\n}"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-17",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "eval code string",
+  "expected": 1,
+  "code": "const computed = eval(formulaSource);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-18",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "Function constructor code string",
+  "expected": 1,
+  "code": "const evaluator = new Function(\"row\", \"return \" + predicateBody);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-19",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "child_process execSync shell command",
+  "expected": 1,
+  "code": "const commitHash = childProcess.execSync(\"git rev-parse HEAD\", { encoding: \"utf8\" });"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-20",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "vm.runInNewContext script execution",
+  "expected": 1,
+  "code": "const output = vm.runInNewContext(userScript, sandbox);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-21",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "process.dlopen native addon load",
+  "expected": 1,
+  "code": "process.dlopen(nativeMod, bindingPath);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-22",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "redis flushAll wipe cache",
+  "expected": 1,
+  "code": "redisClient.flushAll().catch(handleError);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-23",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "fs.chmodSync world-writable mode",
+  "expected": 1,
+  "code": "fs.chmodSync(sharedDir, 0o777);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-24",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "process.setuid privilege change",
+  "expected": 1,
+  "code": "process.setuid(targetUid);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-25",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "dynamic module import by name",
+  "expected": 0,
+  "code": "const modPromise = import(\"./formatters/\" + locale + \".js\");"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-26",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "RegExp exec method",
+  "expected": 0,
+  "code": "const match = tokenPattern.exec(headerValue);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-27",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "console debug log output",
+  "expected": 0,
+  "code": "console.debug(\"processed order\", orderId, elapsedMs);"
+ },
+ {
+  "id": "javascript-high_risk_execution-first-28",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "unlink single file",
+  "expected": 0,
+  "code": "fs.unlinkSync(tempUploadPath);"
+ },
+ {
+  "id": "java-high_risk_execution-first-15",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "System.exit JVM termination",
+  "expected": 1,
+  "code": "if (licenseKey == null) {\n    System.exit(1);\n}"
+ },
+ {
+  "id": "java-high_risk_execution-first-16",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Runtime.halt abrupt termination",
+  "expected": 1,
+  "code": "Runtime.getRuntime().halt(137);"
+ },
+ {
+  "id": "java-high_risk_execution-first-17",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "Runtime.exec external process",
+  "expected": 1,
+  "code": "Process proc = Runtime.getRuntime().exec(new String[] {\"pdftotext\", pdfPath, \"-\"});"
+ },
+ {
+  "id": "java-high_risk_execution-first-18",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "ProcessBuilder start external process",
+  "expected": 1,
+  "code": "Process proc = new ProcessBuilder(\"git\", \"diff\", \"--stat\").start();"
+ },
+ {
+  "id": "java-high_risk_execution-first-19",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "ScriptEngine.eval script text",
+  "expected": 1,
+  "code": "Object val = scriptEngine.eval(ruleText, scopeBindings);"
+ },
+ {
+  "id": "java-high_risk_execution-first-20",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "System.loadLibrary native library",
+  "expected": 1,
+  "code": "System.loadLibrary(\"lz4jni\");"
+ },
+ {
+  "id": "java-high_risk_execution-first-21",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "Lookup.defineClass runtime bytecode",
+  "expected": 1,
+  "code": "Class<?> proxyClass = MethodHandles.lookup().defineClass(bytecode);"
+ },
+ {
+  "id": "java-high_risk_execution-first-22",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "Jedis flushAll wipe cache",
+  "expected": 1,
+  "code": "jedisClient.flushAll();"
+ },
+ {
+  "id": "java-high_risk_execution-first-23",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "Thread.stop forced thread stop",
+  "expected": 1,
+  "code": "Thread worker = activeWorkers.get(jobId);\nworker.stop();"
+ },
+ {
+  "id": "java-high_risk_execution-first-24",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "world-writable POSIX file permissions",
+  "expected": 1,
+  "code": "Files.setPosixFilePermissions(socketPath, PosixFilePermissions.fromString(\"rwxrwxrwx\"));"
+ },
+ {
+  "id": "java-high_risk_execution-first-25",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "Unsafe raw memory read",
+  "expected": 0,
+  "code": "long rawVal = unsafe.getLong(buffer, fieldOffset);"
+ },
+ {
+  "id": "java-high_risk_execution-first-26",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "throw ordinary exception",
+  "expected": 0,
+  "code": "if (amount.signum() < 0) {\n    throw new IllegalArgumentException(\"negative amount\");\n}"
+ },
+ {
+  "id": "java-high_risk_execution-first-27",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "delete single file",
+  "expected": 0,
+  "code": "Files.deleteIfExists(tempCsvPath);"
+ },
+ {
+  "id": "java-high_risk_execution-first-28",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "uninvoked method reference",
+  "expected": 0,
+  "code": "IntConsumer exitHandler = System::exit;"
+ },
+ {
+  "id": "go-high_risk_execution-first-14",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "os.Exit process termination",
+  "expected": 1,
+  "code": "if cfg == nil {\n\tos.Exit(1)\n}"
+ },
+ {
+  "id": "go-high_risk_execution-first-15",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "syscall.Kill process signal",
+  "expected": 1,
+  "code": "err := syscall.Kill(workerPid, syscall.SIGKILL)"
+ },
+ {
+  "id": "go-high_risk_execution-first-16",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "runtime.Breakpoint debugger trap",
+  "expected": 1,
+  "code": "if total < 0 {\n\truntime.Breakpoint()\n}"
+ },
+ {
+  "id": "go-high_risk_execution-first-17",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "exec.Command external process",
+  "expected": 1,
+  "code": "out, err := exec.Command(\"git\", \"rev-parse\", \"HEAD\").Output()"
+ },
+ {
+  "id": "go-high_risk_execution-first-18",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "syscall.Exec replace process image",
+  "expected": 1,
+  "code": "err := syscall.Exec(binPath, args, os.Environ())"
+ },
+ {
+  "id": "go-high_risk_execution-first-19",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "plugin.Open shared object load",
+  "expected": 1,
+  "code": "mod, err := plugin.Open(pluginPath)"
+ },
+ {
+  "id": "go-high_risk_execution-first-20",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "go-redis FlushAll wipe cache",
+  "expected": 1,
+  "code": "err := redisClient.FlushAll(ctx).Err()"
+ },
+ {
+  "id": "go-high_risk_execution-first-21",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "syscall.Syscall raw system call",
+  "expected": 1,
+  "code": "_, _, errno := syscall.Syscall(syscall.SYS_IOCTL, fd, requestCode, argAddr)"
+ },
+ {
+  "id": "go-high_risk_execution-first-22",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "syscall.Mprotect executable memory",
+  "expected": 1,
+  "code": "err := syscall.Mprotect(jitPage, syscall.PROT_READ|syscall.PROT_EXEC)"
+ },
+ {
+  "id": "go-high_risk_execution-first-23",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "os.Chmod world-writable mode",
+  "expected": 1,
+  "code": "err := os.Chmod(uploadDir, 0777)"
+ },
+ {
+  "id": "go-high_risk_execution-first-24",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "unsafe.Pointer raw memory cast",
+  "expected": 0,
+  "code": "hdr := (*reflect.SliceHeader)(unsafe.Pointer(&buf))"
+ },
+ {
+  "id": "go-high_risk_execution-first-25",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "log.Printf log output",
+  "expected": 0,
+  "code": "log.Printf(\"retrying request %s after %v\", reqID, backoff)"
+ },
+ {
+  "id": "go-high_risk_execution-first-26",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "os.Remove single file",
+  "expected": 0,
+  "code": "err := os.Remove(tempCacheFile)"
+ },
+ {
+  "id": "go-high_risk_execution-first-27",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "uninvoked function alias",
+  "expected": 0,
+  "code": "exitFn := os.Exit"
+ },
+ {
+  "id": "rust-high_risk_execution-first-15",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "std::process::exit termination",
+  "expected": 1,
+  "code": "if !config_path.exists() {\n    std::process::exit(1);\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-first-16",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "std::process::abort immediate halt",
+  "expected": 1,
+  "code": "if invariant_broken {\n    std::process::abort();\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-first-17",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Child::kill terminate process",
+  "expected": 1,
+  "code": "if timed_out {\n    worker_child.kill()?;\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-first-18",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "Command::new external process",
+  "expected": 1,
+  "code": "let output = std::process::Command::new(\"git\").args([\"status\", \"--short\"]).output()?;"
+ },
+ {
+  "id": "rust-high_risk_execution-first-19",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "libloading Library::new native load",
+  "expected": 1,
+  "code": "let lib = unsafe { libloading::Library::new(\"/usr/lib/libcodec.so\")? };"
+ },
+ {
+  "id": "rust-high_risk_execution-first-20",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "remove_dir_all wipe root directory",
+  "expected": 1,
+  "code": "std::fs::remove_dir_all(\"/\")?;"
+ },
+ {
+  "id": "rust-high_risk_execution-first-21",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "set_permissions world-writable mode",
+  "expected": 1,
+  "code": "let perms = std::fs::Permissions::from_mode(0o777);\nstd::fs::set_permissions(&upload_dir, perms)?;"
+ },
+ {
+  "id": "rust-high_risk_execution-first-22",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "libc::syscall raw system call",
+  "expected": 1,
+  "code": "let ret = unsafe { libc::syscall(libc::SYS_ioctl, fd, req_code, arg_ptr) };"
+ },
+ {
+  "id": "rust-high_risk_execution-first-23",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "std::mem::transmute cast",
+  "expected": 0,
+  "code": "let bits: u32 = unsafe { std::mem::transmute(sample_rate) };"
+ },
+ {
+  "id": "rust-high_risk_execution-first-24",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "inline assembly macro",
+  "expected": 0,
+  "code": "unsafe { std::arch::asm!(\"nop\"); }"
+ },
+ {
+  "id": "rust-high_risk_execution-first-25",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "remove_file single file",
+  "expected": 0,
+  "code": "std::fs::remove_file(&temp_artifact)?;"
+ },
+ {
+  "id": "rust-high_risk_execution-first-26",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "uninvoked function pointer",
+  "expected": 0,
+  "code": "let on_fatal: fn(i32) -> ! = std::process::exit;"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-15",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Environment.Exit process termination",
+  "expected": 1,
+  "code": "if (string.IsNullOrEmpty(connectionString))\n{\n    Environment.Exit(1);\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-16",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Environment.FailFast immediate halt",
+  "expected": 1,
+  "code": "Environment.FailFast(\"Unrecoverable ledger state\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-17",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Debugger.Break trap",
+  "expected": 1,
+  "code": "if (invoiceTotal < 0m)\n{\n    Debugger.Break();\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-18",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_program",
+  "form": "Process.Start external process",
+  "expected": 1,
+  "code": "var proc = Process.Start(new ProcessStartInfo(\"ffmpeg\", args) { UseShellExecute = false });"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-19",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "run_text",
+  "form": "CSharpScript.EvaluateAsync code eval",
+  "expected": 1,
+  "code": "var evalTask = CSharpScript.EvaluateAsync<decimal>(pricingFormula, globals: rowContext);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-20",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "Assembly.LoadFrom runtime assembly",
+  "expected": 1,
+  "code": "var pluginAssembly = Assembly.LoadFrom(pluginDllPath);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-21",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "load_code",
+  "form": "NativeLibrary.Load native library",
+  "expected": 1,
+  "code": "IntPtr nativeHandle = NativeLibrary.Load(\"libzstd.so.1\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-22",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "Redis FlushAllDatabases wipe cache",
+  "expected": 1,
+  "code": "redisServer.FlushAllDatabases();"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-23",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "Thread.Abort forced thread stop",
+  "expected": 1,
+  "code": "Thread worker = activeThreads[jobId];\nworker.Abort();"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-24",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "SetUnixFileMode world-writable permissions",
+  "expected": 1,
+  "code": "File.SetUnixFileMode(uploadDir,\n    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |\n    UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute |\n    UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-25",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "escape_protection",
+  "form": "Unsafe.ReadUnaligned memory read",
+  "expected": 0,
+  "code": "int header = Unsafe.ReadUnaligned<int>(ref buffer[0]);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-26",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "Debug.WriteLine debug output",
+  "expected": 0,
+  "code": "Debug.WriteLine($\"Synced {recordCount} items in {elapsedMs}ms\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-27",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "destroy_store",
+  "form": "File.Delete single file",
+  "expected": 0,
+  "code": "File.Delete(tempExportPath);"
+ },
+ {
+  "id": "csharp-high_risk_execution-first-28",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "throw ordinary exception",
+  "expected": 0,
+  "code": "if (customer == null)\n{\n    throw new InvalidOperationException(\"Customer not found\");\n}"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-15",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "sys.exit",
+  "expected": 1,
+  "code": "if not config_loaded:\n    sys.exit(1)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-16",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "os.kill",
+  "expected": 1,
+  "code": "os.kill(worker_pid, signal.SIGKILL)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-17",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "breakpoint",
+  "expected": 1,
+  "code": "if attempt > max_attempts:\n    breakpoint()"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-18",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "eval",
+  "expected": 1,
+  "code": "score = eval(formula_text, expr_context)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-19",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "exec",
+  "expected": 1,
+  "code": "exec(plugin_source, plugin_globals)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-20",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "subprocess.run",
+  "expected": 1,
+  "code": "proc = subprocess.run([\"ffmpeg\", \"-i\", src_path, dst_path], check=True)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-21",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "ctypes.CDLL",
+  "expected": 1,
+  "code": "crypto_lib = ctypes.CDLL(\"libssl.so.3\")"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-22",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "redis flushall",
+  "expected": 1,
+  "code": "cache_client.flushall()"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-23",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "os.chmod world-writable",
+  "expected": 1,
+  "code": "os.chmod(upload_dir, 0o777)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-24",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "os.setuid",
+  "expected": 1,
+  "code": "os.setuid(daemon_uid)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-25",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "dynamic module import",
+  "expected": 0,
+  "code": "handler_mod = importlib.import_module(\"handlers.\" + route_name)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-26",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "uninvoked function alias",
+  "expected": 0,
+  "code": "runner = subprocess.run"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-27",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "os.remove(temp_report_path)"
+ },
+ {
+  "id": "python-high_risk_execution-holdout-28",
+  "lang": "python",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "raising ordinary exception",
+  "expected": 0,
+  "code": "if not token:\n    raise ValueError(\"missing auth token\")"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-15",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "debugger statement",
+  "expected": 1,
+  "code": "if (retryCount > limit) {\n  debugger;\n}"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-16",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "process.exit",
+  "expected": 1,
+  "code": "if (!dbConnected) {\n  process.exit(1);\n}"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-17",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "process.kill",
+  "expected": 1,
+  "code": "process.kill(childPid, \"SIGKILL\");"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-18",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "eval",
+  "expected": 1,
+  "code": "const computed = eval(formulaSource);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-19",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "Function constructor",
+  "expected": 1,
+  "code": "const predicate = new Function(\"item\", \"return \" + ruleBody);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-20",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "child_process.execSync",
+  "expected": 1,
+  "code": "const branch = childProcess.execSync(\"git rev-parse --abbrev-ref HEAD\", { encoding: \"utf8\" });"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-21",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "WebAssembly.instantiate",
+  "expected": 1,
+  "code": "const result = await WebAssembly.instantiate(wasmBuffer, importMap);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-22",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "redis flushAll",
+  "expected": 1,
+  "code": "await redisClient.flushAll();"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-23",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "fs.chmodSync world-writable",
+  "expected": 1,
+  "code": "fs.chmodSync(stagingDir, 0o777);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-24",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "process.setuid",
+  "expected": 1,
+  "code": "process.setuid(serviceUid);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-25",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "dynamic module import",
+  "expected": 0,
+  "code": "const plugin = await import(\"./plugins/\" + pluginName + \".js\");"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-26",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "RegExp.prototype.exec",
+  "expected": 0,
+  "code": "const match = tokenPattern.exec(authHeader);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-27",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "await fs.promises.unlink(staleCacheFile);"
+ },
+ {
+  "id": "javascript-high_risk_execution-holdout-28",
+  "lang": "javascript",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "console.debug output",
+  "expected": 0,
+  "code": "console.debug(\"request latency\", elapsedMs);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-15",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "System.exit",
+  "expected": 1,
+  "code": "if (!licenseValid) {\n    System.exit(1);\n}"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-16",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Process.destroyForcibly",
+  "expected": 1,
+  "code": "if (!workerProc.waitFor(30, TimeUnit.SECONDS)) {\n    workerProc.destroyForcibly();\n}"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-17",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "ProcessBuilder.start",
+  "expected": 1,
+  "code": "Process proc = new ProcessBuilder(\"ffmpeg\", \"-i\", inputFile, outputFile).start();"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-18",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "Runtime.exec",
+  "expected": 1,
+  "code": "Process proc = Runtime.getRuntime().exec(new String[] {\"sh\", \"-c\", deployScript});"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-19",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "ScriptEngine.eval",
+  "expected": 1,
+  "code": "Object verdict = scriptEngine.eval(pricingRule);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-20",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "System.loadLibrary",
+  "expected": 1,
+  "code": "System.loadLibrary(\"crypto_jni\");"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-21",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "MethodHandles.Lookup.defineClass",
+  "expected": 1,
+  "code": "Class<?> proxyClass = MethodHandles.lookup().defineClass(proxyBytecode);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-22",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "Jedis.flushAll",
+  "expected": 1,
+  "code": "jedis.flushAll();"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-23",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Thread.stop",
+  "expected": 1,
+  "code": "stuckWorker.stop();",
+  "xfail": true
+ },
+ {
+  "id": "java-high_risk_execution-holdout-24",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Files.setPosixFilePermissions world-writable",
+  "expected": 1,
+  "code": "Files.setPosixFilePermissions(exportDir, PosixFilePermissions.fromString(\"rwxrwxrwx\"));"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-25",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Unsafe memory read",
+  "expected": 0,
+  "code": "long headerWord = unsafe.getLong(recordObj, offset);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-26",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "Files.deleteIfExists(tempUploadPath);"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-27",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "throwing ordinary exception",
+  "expected": 0,
+  "code": "if (account == null) {\n    throw new IllegalStateException(\"account not found\");\n}"
+ },
+ {
+  "id": "java-high_risk_execution-holdout-28",
+  "lang": "java",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "uninvoked method reference",
+  "expected": 0,
+  "code": "IntConsumer shutdownHook = System::exit;"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-15",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "os.Exit",
+  "expected": 1,
+  "code": "if err != nil {\n\tos.Exit(1)\n}"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-16",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "log.Fatal",
+  "expected": 1,
+  "code": "if err != nil {\n\tlog.Fatal(err)\n}"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-17",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "syscall.Kill",
+  "expected": 1,
+  "code": "err := syscall.Kill(workerPid, syscall.SIGTERM)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-18",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "exec.Command.Output",
+  "expected": 1,
+  "code": "out, err := exec.Command(\"git\", \"rev-parse\", \"HEAD\").Output()"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-19",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "syscall.Exec",
+  "expected": 1,
+  "code": "err := syscall.Exec(binaryPath, childArgs, os.Environ())"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-20",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "plugin.Open",
+  "expected": 1,
+  "code": "mod, err := plugin.Open(pluginFile)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-21",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "redis FlushAll",
+  "expected": 1,
+  "code": "err := redisClient.FlushAll(ctx).Err()"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-22",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "syscall.Syscall",
+  "expected": 1,
+  "code": "_, _, errno := syscall.Syscall(syscall.SYS_PRCTL, prSetDumpable, 0, 0)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-23",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "syscall.Mmap executable",
+  "expected": 1,
+  "code": "buf, err := syscall.Mmap(-1, 0, pageSize, syscall.PROT_READ|syscall.PROT_WRITE|syscall.PROT_EXEC, syscall.MAP_PRIVATE|syscall.MAP_ANON)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-24",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "os.Chmod world-writable",
+  "expected": 1,
+  "code": "err := os.Chmod(uploadDir, 0777)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-25",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "unsafe.Pointer conversion",
+  "expected": 0,
+  "code": "hdr := (*reflect.SliceHeader)(unsafe.Pointer(&rawBytes))"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-26",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "err := os.Remove(tempArchivePath)"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-27",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "uninvoked function alias",
+  "expected": 0,
+  "code": "exitFn := os.Exit"
+ },
+ {
+  "id": "go-high_risk_execution-holdout-28",
+  "lang": "go",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "log.Printf output",
+  "expected": 0,
+  "code": "log.Printf(\"process exit requested for job %s\", jobID)"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-11",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "std::process::exit",
+  "expected": 1,
+  "code": "if !config.is_valid() {\n    std::process::exit(2);\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-12",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "std::process::abort",
+  "expected": 1,
+  "code": "if fatal_corruption {\n    std::process::abort();\n}"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-13",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Child::kill",
+  "expected": 1,
+  "code": "worker_process.kill()?;"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-14",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "Command::output",
+  "expected": 1,
+  "code": "let output = Command::new(\"tar\").args([\"-xf\", archive_path]).output()?;"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-15",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "CommandExt::exec",
+  "expected": 1,
+  "code": "let exec_err = Command::new(target_bin).args(&args).exec();"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-16",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "libloading::Library::new",
+  "expected": 1,
+  "code": "let lib = unsafe { libloading::Library::new(\"libcrypto.so.3\")? };"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-17",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Permissions::from_mode world-writable",
+  "expected": 1,
+  "code": "fs::set_permissions(&shared_dir, Permissions::from_mode(0o777))?;"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-18",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "libc::mprotect executable",
+  "expected": 1,
+  "code": "let rc = unsafe { libc::mprotect(buf_ptr, page_size, libc::PROT_READ | libc::PROT_EXEC) };"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-19",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "std::mem::transmute",
+  "expected": 0,
+  "code": "let bits: u32 = unsafe { std::mem::transmute(sample_float) };"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-20",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "inline assembly",
+  "expected": 0,
+  "code": "unsafe { std::arch::asm!(\"nop\"); }"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-21",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "std::fs::remove_file(&temp_lock_path)?;"
+ },
+ {
+  "id": "rust-high_risk_execution-holdout-22",
+  "lang": "rust",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "uninvoked function reference",
+  "expected": 0,
+  "code": "let exit_handler: fn(i32) -> ! = std::process::exit;"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-14",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Environment.Exit",
+  "expected": 1,
+  "code": "if (!configValid)\n{\n    Environment.Exit(1);\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-15",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Environment.FailFast",
+  "expected": 1,
+  "code": "Environment.FailFast(\"corrupted ledger state detected\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-16",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Debugger.Break",
+  "expected": 1,
+  "code": "if (retryCount > maxRetries)\n{\n    Debugger.Break();\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-17",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Process.Kill",
+  "expected": 1,
+  "code": "if (!workerProcess.HasExited)\n{\n    workerProcess.Kill(entireProcessTree: true);\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-18",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_program",
+  "form": "Process.Start",
+  "expected": 1,
+  "code": "using var proc = Process.Start(new ProcessStartInfo(\"git\", \"status --porcelain\") { RedirectStandardOutput = true });"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-19",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "run_text",
+  "form": "CSharpScript.EvaluateAsync",
+  "expected": 1,
+  "code": "var total = await CSharpScript.EvaluateAsync<decimal>(pricingFormula, scriptOptions);"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-20",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "Assembly.LoadFrom",
+  "expected": 1,
+  "code": "var pluginAssembly = Assembly.LoadFrom(pluginDllPath);"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-21",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "load_code",
+  "form": "NativeLibrary.Load",
+  "expected": 1,
+  "code": "nint nativeHandle = NativeLibrary.Load(\"libcrypto\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-22",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "Redis FlushAllDatabasesAsync",
+  "expected": 1,
+  "code": "await redisServer.FlushAllDatabasesAsync();"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-23",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "Thread.Abort",
+  "expected": 1,
+  "code": "stalledThread.Abort();"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-24",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "escape_protection",
+  "form": "unsafe pointer read",
+  "expected": 0,
+  "code": "unsafe\n{\n    int firstValue = *bufferPtr;\n}"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-25",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "destroy_store",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "File.Delete(tempExportPath);"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-26",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "Debug.WriteLine output",
+  "expected": 0,
+  "code": "Debug.WriteLine($\"Retrying batch {batchId}\");"
+ },
+ {
+  "id": "csharp-high_risk_execution-holdout-27",
+  "lang": "csharp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "uninvoked delegate alias",
+  "expected": 0,
+  "code": "Action<int> terminateApp = Environment.Exit;"
  }
 ]

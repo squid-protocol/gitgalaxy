@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 1127 | 432 | 36 | 42 | 156 | 0 | 0 |
+| all waves | 1793 | 1078 | 481 | 36 | 42 | 156 | 0 | 0 |
 | wave 1: core languages | 407 | 203 | 8 | 0 | 42 | 154 | 0 | 0 |
-| wave 2: CICS-estate languages | 169 | 106 | 62 | 1 | 0 | 0 | 0 | 0 |
-| wave 3: the rest | 1217 | 818 | 362 | 35 | 0 | 2 | 0 | 0 |
+| wave 2: CICS-estate languages | 169 | 98 | 70 | 1 | 0 | 0 | 0 | 0 |
+| wave 3: the rest | 1217 | 777 | 403 | 35 | 0 | 2 | 0 | 0 |
 
 ## By family, in rank order
 
@@ -23,7 +23,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 4 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
 | 5 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 6 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 49 | 0 | 0 | 0 | 12 | 0 | 0 | 124/143 (was 54) |
-| 7 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 49 | 0 | 0 | 0 | 12 | 0 | 0 | 97/115 (was 54) |
+| 7 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 57/58 (was 46) |
 | 8 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 47 | 0 | 0 | 14 | 0 | 0 | 14/16 (was 6) |
 | 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
 | 10 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |

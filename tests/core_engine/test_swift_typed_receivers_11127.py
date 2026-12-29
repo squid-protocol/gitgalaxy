@@ -2,7 +2,7 @@
 
 import pytest
 
-from gitgalaxy.core.receiver_types import swift_member_field_types, swift_receiver_types
+from gitgalaxy.core.receiver_types import swift_member_field_types, swift_receiver_types, swift_type_parameters
 
 
 @pytest.mark.parametrize(
@@ -19,7 +19,7 @@ from gitgalaxy.core.receiver_types import swift_member_field_types, swift_receiv
         ("func go() { let m = make() }", ""),
         ("func go() { let m = Motor().spare }", ""),
         ("func go() { let m = Motor() ?? other }", ""),
-        ("func go(m: [Motor]) { m.run() }", ""),
+        ("func go(m: [Motor]) { m.run() }", "Array"),
         ("func go(m: Outer.Inner) { m.run() }", ""),
         ("func go(m: (Int) -> Motor) { m.run() }", ""),
         ("func go() { items.forEach { m in m.run() } }", ""),
@@ -46,4 +46,22 @@ def test_member_properties_only():
     func go(p: Motor) { let local = Motor() }
     class Nested { let deep: Motor }
 }"""
-    assert swift_member_field_types(body) == {"h": "Motor", "built": "Engine", "computed": "Gear"}
+    assert swift_member_field_types(body) == {"h": "Motor", "built": "Engine", "computed": "Gear", "list": "Array"}
+
+
+def test_collections_self_copies_and_generics():
+    body = "func run<T: Sink>(xs: [Int], d: [String: Int], t: T) {\n    var copy = self\n    let n = [1, 2]\n    let f = [1, 2].first\n}"
+    assert swift_receiver_types(body, ["xs", "d", "t", "copy", "n", "f"]) == {
+        "xs": "Array",
+        "d": "Array",
+        "t": "",
+        "copy": "Self",
+        "n": "Array",
+        "f": "",
+    }
+
+
+def test_a_type_parameter_types_no_field():
+    body = "Pump<Store: Sink> {\n    var store: Store\n    var log: Journal\n}"
+    assert swift_type_parameters(body) == {"Store"}
+    assert swift_member_field_types(body) == {"log": "Journal"}

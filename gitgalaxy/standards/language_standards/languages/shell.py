@@ -12,6 +12,7 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
+from .. import _embedded_shell as sh
 from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
 # #5640: a prefix word that runs the command after it (`time foo`, `exec foo`, `nohup foo`), with up to
@@ -509,14 +510,16 @@ DEFINITION: dict[str, Any] = {
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Destructive commands and privilege elevation. EXCLUDES echo (Phase 5).
-        # #2878 contract C4: `rm -rf` counts on the root only (makefile/dockerfile/yaml agree; a
-        # path target is cleanup's question, #2843); C1a `kill -0` probes and `kill -l` lists.
+        # Owner ruling 2026-12-29 (#12170), over #2878 C4: a recursive delete counts whatever its target (makefile/dockerfile/yaml
+        # agree; on a path it is cleanup's too); C1a `kill -0` probes and `kill -l` lists.
         "high_risk_execution": re.compile(
-            r"\brm[ \t]+(?:-[rR][fF]|-[fF][rR])[ \t]+[\"']?/(?![A-Za-z])|(?<![-\w])sudo(?![-\w])|\b(?:chmod\s+(?:-R[ \t]+)?777|chown\s+(?:-R[ \t]+)?root|mkfs(?:\.\w+)?|dd)\b|\bkill(?:all)?\b(?![ \t]+-[0l]\b)"
+            r"(?<![-\w])sudo(?![-\w])|\b(?:chmod\s+(?:-R[ \t]+)?777|chown\s+(?:-R[ \t]+)?root|mkfs(?:\.\w+)?|dd)\b|\bkill(?:all)?\b(?![ \t]+-[0l]\b)"
             # #12170, contract C1b: `exec cmd` replaces the process with a program (`exec >log`, `exec 3<f` only redirect),
             # `bash -c "$text"` runs text as code
             r"|(?m:^|[;&|({])[ \t]*exec[ \t]+(?:-[acl]+[ \t]+){0,3}(?![0-9]*[<>]|\{\w+\}[<>]|-)[^\s;&|]"
             r"|(?<![\w.-])(?:ba|z|k|da)?sh[ \t]+(?:-[a-zA-Z]{1,8}[ \t]+){0,3}-[a-zA-Z]{0,6}c[ \t]"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|" + sh.TREE_DELETE + r"|" + sh.SETID
         ),
         # 9. io (I/O & Network Boundaries)
         # Redirections, pipes, and network clients.

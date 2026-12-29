@@ -13,11 +13,13 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
+from .. import _embedded_shell as sh
 from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS
 
 # #3303: a parenthesised parameter list, three paren levels deep, with quoted strings stepped over whole
 # so a paren inside a string (`[ValidatePattern("^v(\\d+)$")]`) neither unbalances nor deepens the match.
@@ -433,7 +435,13 @@ DEFINITION: dict[str, Any] = {
             r"\b(Invoke-Expression|iex|Stop-Process|Start-Process|kill|Exit)\b"
             r"|\[(?:[\w.]{1,60}\.)?ScriptBlock\]::Create[ \t]*\("
             r"|\bAdd-Type\b(?=[ \t]+[-$@'\"])(?![^\n;|]{0,200}-Assembly(?:Name)?\b)"
-            r"|\bAssembly\]::(?:Load|LoadFrom|LoadFile|UnsafeLoadFrom)[ \t]*\(|\bEnvironment\]::FailFast[ \t]*\(",
+            r"|\bAssembly\]::(?:Load|LoadFrom|LoadFile|UnsafeLoadFrom)[ \t]*\(|\bEnvironment\]::FailFast[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![-\w$.\\/])(?<!docker )(?<!git )(?:Remove-Item|ri|rm|del|erase|rd|rmdir)(?=[ \t])(?:[^\n;|`]|`\r?\n|`[^\r\n]){0,240}?[ \t]-r[a-z]{0,6}\b(?!:[ \t]*\$false)"
+            r"|\bDirectory\]::Delete[ \t]*\("
+            + ARGS
+            + r",[ \t]*\$true\b|\.Delete[ \t]*\([ \t]*\$true[ \t]*\)|"
+            + sh.SETID,
             re.I,
         ),
         # io: I/O & Network Boundaries. Disk, Network, and URL fetching (Includes CERN/TBL legacy emulation triggers).
@@ -723,7 +731,10 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         # Forceful type coercion. PHP has a strict, built-in casting syntax which prevents false positives naturally.
         "explicit_casts": re.compile(
-            r"\[(?:int|long|string|char|byte|bool|double|float|decimal|array|hashtable)\]\s*[\$\(]",
+            r"\[(?:int|long|string|char|byte|bool|double|float|decimal|array|hashtable)\]\s*[\$\(]"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|Encoding\]::\w{1,20}(?:\([^()\n]{0,60}\))?\.Get(?:Bytes|String|Chars)[ \t]*\(|(?:enc|encoding|utf8|utf8NoBom|ascii)\)?\.Get(?:Bytes|String|Chars)[ \t]*\("
+            r"|Encoding(?:\([^()\n]{0,40}\))?\)\.Get(?:Bytes|String|Chars)[ \t]*\(|\[byte\[\]\][ \t]*\[char\[\]\]|\[char\[\]\][ \t]*\[byte\[\]\]",
             re.I,
         ),
         # 41. panics_and_aborts (Error Exits: throw/Exit/-ErrorAction Stop)

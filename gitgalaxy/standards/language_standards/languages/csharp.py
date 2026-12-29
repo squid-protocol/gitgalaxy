@@ -21,6 +21,7 @@ from .._shared_patterns import (
     SIZED_ARG,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import DOTNET_BYTES_TEXT, DOTNET_TREE_DELETE
 
 # #12170 ui_framework: the WinForms and WPF control and panel classes.
 _WIN_CONTROLS = (
@@ -526,6 +527,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bSetUnixFileMode[ \t]*\([^;{}]{0,300}?\bUnixFileMode\.OtherWrite\b|\bFileSystemAccessRule[ \t]*\([ \t]*\"Everyone\""
             r"|\bDirectory\.Delete[ \t]*\([ \t]*@?\"(?:/|[A-Za-z]:\\{1,2})\""
             r"|\bDefineDynamicAssembly[ \t]*\(|\bnew[ \t]+DynamicMethod\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|" + DOTNET_TREE_DELETE + r"|\bSetUnixFileMode[ \t]*\([^;{}]{0,300}?\bUnixFileMode\.Set(?:User|Group)\b"
         ),
         # 9. io (I/O & Network Boundaries)
         # #8863: `Path.` (GetFileName / Combine / GetExtension) is string arithmetic on a path, not data crossing the runtime
@@ -927,6 +930,9 @@ DEFINITION: dict[str, Any] = {
             + rf"|(?:{_CSHARP_NAMED_TYPE}|{_CSHARP_TUPLE_TYPE}){_CSHARP_TYPE_SUFFIX}\s*\)(?=\s*(?:{_CSHARP_OPERAND}))"
             + rf"|{_CSHARP_FUNCTION_POINTER}\s*\)(?=\s*(?:&|{_CSHARP_OPERAND})))|"
             + _CSHARP_CONVERSION_CALL
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            + r"|"
+            + DOTNET_BYTES_TEXT
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/FailFast/Environment.Exit)
         "panics_and_aborts": re.compile(

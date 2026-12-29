@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import CALLS_OUT_GO, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._tree_and_bytes import ARGS, SETID_BITS, SETID_OCTAL
 
 # an assignment target: `x`, `*p`, `a.b`, `m[k]`, `a.b[i].c` (a blank `_` is an identifier too; callers exclude it)
 _LVALUE = (
@@ -269,9 +270,13 @@ DEFINITION: dict[str, Any] = {
             # the name, shared with panics_and_aborts / ipc_rpc_bridges (#8010)
             r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.(?:Goexit|Breakpoint))(?=[ \t]*\()|(?<!func )\bpanic\s*\("
             r"|\b(?:syscall|unix)\.(?:Set(?:e|re|res)?[ug]id|Setgroups|Chroot)[ \t]*\(|\b(?:syscall|unix)\.Umask[ \t]*\([ \t]*0[ \t]*\)"
-            r"|\.(?:F|L)?[cC]hmod[ \t]*\([^()\n]{0,120}?(?:\b0o?[0-7]{0,3}[2367]\b|\bModePerm\b)|\bos\.RemoveAll[ \t]*\([ \t]*\"/\""
+            r"|\.(?:F|L)?[cC]hmod[ \t]*\([^()\n]{0,120}?(?:\b0o?[0-7]{0,3}[2367]\b|\bModePerm\b)"
             r"|\b(?:syscall|unix|windows)\.(?:Kill|RawSyscall\w{0,10}|Syscall\w{0,4}|Exec|ForkExec|StartProcess|Reboot|LoadLibrary|LoadDLL|NewLazyDLL|TerminateProcess)[ \t]*\("
             r"|\b(?:syscall|unix)\.(?:Mprotect|Mmap)[ \t]*\([^;{}\n]{0,120}PROT_EXEC|\.Process\.(?:Kill|Signal)[ \t]*\(|\.Flush(?:All|DB)(?:Async)?[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<=\w)\.RemoveAll[ \t]*\((?![ \t]*\))"
+            r"|\b(?:syscall|unix)\.F?[cC]hmod(?:at)?[ \t]*\(" + ARGS + r"(?:" + SETID_OCTAL + r"|" + SETID_BITS + r")"
+            r"|\.[cC]hmod[ \t]*\(" + ARGS + r"(?:os|fs)\.ModeSet[ug]id\b"
         ),
         # 9. io (I/O & Network Boundaries)
         # #8868: the filesystem calls the io contract names (os.OpenFile, WriteFile, ReadDir, the
@@ -822,6 +827,8 @@ DEFINITION: dict[str, Any] = {
             r"|\((?:\*|\[\d*\]|<-chan\b|chan\b|map\[)[^()\n]{0,80}\)[ \t]*\("
             r"|\b(?:time\.(?:Duration|Month|Weekday)|net\.(?:IP|IPMask|HardwareAddr)|unsafe\.Pointer|os\.FileMode|fs\.FileMode"
             r"|reflect\.Kind|json\.RawMessage|sort\.(?:IntSlice|StringSlice|Float64Slice)|http\.HandlerFunc|template\.(?:HTML|JS|URL))\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\bunsafe\.String[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: panic/os.Exit/log.Fatal)
         # #9812: the formatted and line forms of log.Fatal, and log.Panic*, which logs and then panics

@@ -369,7 +369,11 @@ DEFINITION: dict[str, Any] = {
         # is a bare console print (telemetry's contract sentence; debug_prints ruling 2026-12-27).
         "debug_prints": re.compile(r"\bconsole2?\.log[a-zA-Z0-9_]*\b"),
         # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\b(address|uint\d*|int\d*|bytes\d*|uint|int|bytes)\s*\("),
+        "explicit_casts": re.compile(
+            r"\b(address|uint\d*|int\d*|bytes\d*|uint|int|bytes)\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w.])string[ \t]*\((?![ \t]*\))"
+        ),
         # 41. panics_and_aborts (Error Exits: revert) Aborting transaction state.
         "panics_and_aborts": re.compile(r"\b(revert)\b|\binvalid[ \t]*\([ \t]*\)"),  # #12170: Yul's abort opcode
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (EVM cannot sleep).

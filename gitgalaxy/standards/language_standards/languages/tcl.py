@@ -497,14 +497,16 @@ DEFINITION: dict[str, Any] = {
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # OS command execution and process termination.
-        # #2878 contract C2: hyphen-guarded (`ports_deactivate_no-exec`); C4 `file delete -force`
-        # is a path deletion (cleanup's question, #2843).
+        # #2878 contract C2: hyphen-guarded (`ports_deactivate_no-exec`); `file delete -force`
+        # deletes a tree (owner ruling 2026-12-29, #12170, over C4).
         "high_risk_execution": re.compile(
             r"(?<![-" + ID_CONTINUE + r"])(?:exec|exit)(?![-" + ID_CONTINUE + r"])"
             # #12170: a command pipeline opened as a channel, and `subst`, which runs the commands in its text.
             r"|\bopen[ \t]+(?:\"\||\{\||\||\[[ \t]*list[ \t]+\|)|"
             + _TCL_CMD
-            + r"subst(?![\w:-])(?![^\n;\]]{0,60}-nocommands)",
+            + r"subst(?![\w:-])(?![^\n;\]]{0,60}-nocommands)"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![\w:-])file[ \t]+delete[ \t]+-force\b|(?<![\w:-])file[ \t]+attributes[ \t][^\n;\]]{1,120}?-permissions[ \t]+(?:0?o?[2-7][0-7]{3}\b|[ugoa]{0,4}[+=][rwxXt]{0,5}s)",
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -698,7 +700,11 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(r"\bputs\b(?!" + _TCL_PUTS_CHANNEL + r")|\bparray\b"),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\bexpr[ \t]+(?:int|double|wide)\("),
+        "explicit_casts": re.compile(
+            r"\bexpr[ \t]+(?:int|double|wide)\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w:-])encoding[ \t]+convert(?:to|from)\b|(?<![\w:-])binary[ \t]+(?:scan[ \t]+\S{1,80}|format)[ \t]+[\"{]?[caA](?:u?\*)"
+        ),
         # 41. panics_and_aborts (Error Exits: error/exit)
         "panics_and_aborts": re.compile(
             # #12170: in command position, so `on error {..}` and `[list error ..]` are none; `throw`, `return -code error` and

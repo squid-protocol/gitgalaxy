@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import CALLS_OUT_NIM, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._tree_and_bytes import SETID_CALL
 
 # A Nim identifier (style-insensitive, but written with letters, digits and `_`).
 _NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*"
@@ -139,6 +140,8 @@ DEFINITION: dict[str, Any] = {
             # #12170: the call, not a proc passed as a value (C2); also `quit`, the POSIX exit, kill and exec calls.
             r"\b(?:execCmd|execCmdEx|execProcess|execProcesses|execShellCmd|startProcess|staticExec|gorgeEx?|loadLib|dlopen)\b(?=[ \t]*\(|[ \t]+[\"\w&$@])"
             r"|(?<![\w.])quit\b(?=[ \t]*(?:\(|\n|\Z)|[ \t]+[\"\w-])|\b(?:exitnow|execvp?e?|execlp?e?)[ \t]*\(|\bposix\.(?:kill|_exit)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<!proc )(?<![\w])(?:removeDir|rmDir)(?=[ \t]*\(|[ \t]+[\"\w$])|" + SETID_CALL
         ),
         "io": re.compile(
             # #12170: `stdout` / `stderr` are the console, debug_prints' alone (ruling 2026-12-27). Also `open(`, HTTP client, socket and SQL calls.
@@ -283,6 +286,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:int|int8|int16|int32|int64|uint|uint8|uint16|uint32|uint64|float|float32|float64|char|byte|cstring"
             r"|string|bool)\(|\b(?:parseInt|parseFloat|parseBiggestInt|parseBiggestUInt|parseUInt|parseHexInt|toInt"
             r"|toFloat|toBiggestInt)\b|\bcast\["
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\btoOpenArrayByte[ \t]*\(|\bstring\.fromBytes[ \t]*\("
         ),
         "panics_and_aborts": re.compile(
             # #12170: also the POSIX exits.

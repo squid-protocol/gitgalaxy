@@ -20,6 +20,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .java import (
+    _JVM_BYTES_TEXT,
     _JVM_LISTENER_CALLS,
     _JVM_RISK_CALLS,
     _JVM_SCIENTIFIC_LIBS,
@@ -715,6 +716,8 @@ DEFINITION: dict[str, Any] = {
             r"|\.to(?:Integer|Long|Float|Double|Short|BigDecimal|BigInteger|Boolean|Character|String|List|Set|Array|URI|URL)[ \t]*\([ \t]*\)"
             r"|\bnew[ \t]+(?:java\.math\.)?Big(?:Decimal|Integer)[ \t]*\(|[cC]lass\.cast[ \t]*\("
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|YearMonth|Date)\.parse[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _JVM_BYTES_TEXT + r"|(?<=[\w)][\"'])\.bytes\b(?![ \t]*\()"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(

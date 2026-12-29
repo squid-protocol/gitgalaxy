@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE
 
 from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._tree_and_bytes import ARGS, SETID_CALL
 
 # A Julia name: a letter or `_`, then word characters, with an optional `!` suffix (`push!`).
 _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*!?"
@@ -257,6 +258,8 @@ DEFINITION: dict[str, Any] = {
             r"(?<![\w.])(?:run|eval|evalfile|include_string|ccall|pipeline)\(|@eval\b|\bMeta\.parse\(|`[^`\n]+`"
             # #12170, contract C1: the end of the process, a signal sent, a file run in a module, a native library loaded
             r"|(?<![\w.])(?:exit|quit|kill)\(|\bBase\.include\(|(?<![\w.])(?:Libdl\.)?dlopen\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![\w.])(?:Base\.)?rm\(" + ARGS + r"\brecursive[ \t]*=[ \t]*true\b|" + SETID_CALL
         ),
         "io": re.compile(
             r"(?<![\w.])(?:open|read|write|readlines|readline|readdir|readchomp|eachline|mkdir|mkpath|cp|mv|download"
@@ -354,6 +357,8 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"\b(?:parse|tryparse|convert|trunc|round|floor|ceil|Int|Int8|Int16|Int32|Int64|UInt|UInt8|UInt16|UInt32"
             r"|UInt64|Float16|Float32|Float64|BigInt|BigFloat|Char|String|Symbol)\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w.])(?:Base\.)?(?:codeunits|transcode|unsafe_string)\(|\b(?:Vector|Array)\{UInt8(?:,[ \t]*1)?\}\([ \t]*(?!undef\b)[^\s)]"
         ),
         "panics_and_aborts": re.compile(r"(?<![@\w])(?:error|throw|rethrow|exit|quit)\("),
         # #12170: any delay, not only a literal one; a timer (ruling 2026-12-11: also concurrency's) and a timed wait

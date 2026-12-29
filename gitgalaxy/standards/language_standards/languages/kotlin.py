@@ -22,7 +22,9 @@ from .._shared_patterns import (
     commented_keyword_statement,
     kotlin_calls_out_rewrite,
 )
+from .._tree_and_bytes import CHARSET
 from .java import (
+    _JVM_BYTES_TEXT,
     _JVM_LISTENER_CALLS,
     _JVM_MEMORY_ALLOC,
     _JVM_RISK_CALLS,
@@ -648,6 +650,11 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*|\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)\(\)"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![sS]tream)(?<!\bbaos)(?<!\bbos)(?<!\bout)(?<!\bos)(?<!utput)(?<!uffer)(?<!Writer)(?<!Array)(?<![uU][uU][iI][dD])(?<![cC]hannel)(?<![cC]hannel\(\))(?<!Stream\(\))(?<!\bbody)(?<!\bbody\?)(?<!\bit)(?<!\bthis)\.toByteArray\(\)(?![ \t]*[:={])|\.toByteArray\([ \t]*"
+            + CHARSET
+            + r"|\.(?:encodeToByteArray|decodeToString)[ \t]*\(|(?<![\w.])String[ \t]*\([ \t]*(?![ \t\")])|"
+            + _JVM_BYTES_TEXT
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9330: `return` is an error return at most, not an abort (#8868); a bare `error(` /

@@ -28,6 +28,7 @@ from .._shared_patterns import (
     SIZED_ARG,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, CHARSET_NAME, SETID_CALL
 
 # #12193: `fs.writeSync` to fd 1 / 2 is a console write (debug_prints), not file io.
 _JS_CONSOLE_FD = r"[ \t]*\([ \t]*(?:[12][ \t]*,|process\.std(?:out|err)\.fd\b)"
@@ -195,6 +196,23 @@ _JS_RELEASE_CALLS = (
     r"|^[ \t]*(?:await[ \t]+)?using[ \t]+[\w$]+[ \t]*=|\bfinally\b|\b(?:fs|fsp|fse|promises)\.(?:rm|remove)\s*\("
 )
 
+# Owner ruling 2026-12-29 (#12170): text to bytes and back: TextEncoder / TextDecoder, a Buffer made from or read as text in a named
+# charset. `Buffer.from(s, "base64")` and `toString("hex")` are other codecs. Shared with TypeScript.
+_JS_BYTES_TEXT = (
+    r"\bnew[ \t]+(?:util\.)?Text(?:Encoder|Decoder)[ \t]*\([^()\n]{0,80}\)\s{0,40}\.(?:encode|encodeInto|decode)[ \t]*\("
+    r"|(?<![\w$])[\w$]{0,30}(?:[tT]ext_?|[uU][tT][fF]_?8_?)(?:[eE]ncoder|[dD]ecoder)\w{0,10}(?:\(\))?\.(?:encode|encodeInto|decode)[ \t]*\("
+    # a variable named for it: 700 of 715 such calls in the local pool sit in a file that builds a TextEncoder or TextDecoder
+    r"|(?<![\w$])(?:(?:encoder|decoder)|(?<!\.)(?:enc|dec|te|td))\.(?:encode|encodeInto|decode)[ \t]*\("
+    r"|(?<![\w$])(?:Buffer\.from|new[ \t]+Buffer|Buffer)[ \t]*\((?:"
+    + ARGS
+    + r",\s*"
+    + CHARSET_NAME
+    + r"|\s*(?:[\"'`]|String[ \t]*\(|JSON\.stringify[ \t]*\()(?!"
+    + ARGS
+    + r",\s*[\"'`](?:base64|hex)))"
+    r"|\.toString[ \t]*\([ \t]*" + CHARSET_NAME
+)
+
 # #12170: shared with typescript. `re.exec(` and `$.fork(` are methods, so a bare call or a child_process receiver is needed.
 _JS_RISK = (
     r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort|kill|dlopen|reallyExit)|execSync|new\s+Function|importScripts)\b"
@@ -210,6 +228,13 @@ _JS_RISK = (
     r"|(?<![\w$.])(?:Function|set(?:Timeout|Interval))[ \t]*\([ \t]*[\"'`]"
     r"|(?:[cC]hild|[pP]roc(?:ess)?)\d{0,3}\.kill[ \t]*\("
     r"|\b(?:Deno\.(?:exit|kill|run|dlopen)|Bun\.spawn(?:Sync)?)[ \t]*\(|\bnew[ \t]+Deno\.Command\b"
+    # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+    r"|(?<![\w$])(?:rm|rmSync|rmdir|rmdirSync|remove|removeSync)[ \t]*\((?=[^()\s]|\s{1,80}[^()\s])"
+    + ARGS
+    + r"\brecursive[ \t]*:[ \t]*true\b"
+    r"|(?<![\w$./-])(?<!function )rimraf(?:\.(?:sync|rimraf|rimrafSync|native|manual|windows|posix))?[ \t]*\(|(?<![\w$])(?<!function )(?:rimrafSync|emptyDir|emptyDirSync)[ \t]*\("
+    r"|(?<![\w$.])(?:fse|fs|fsExtra)\.(?:remove|removeSync)[ \t]*\(|(?<![\w$])rm[ \t]*\([ \t]*[\"'`]-[a-zA-Z]{0,4}[rR]"
+    r"|" + SETID_CALL
 )
 
 # #12170: shared with typescript.
@@ -884,7 +909,12 @@ DEFINITION: dict[str, Any] = {
         # and `process.stderr.write` are the same console stream.
         "debug_prints": re.compile(_JS_DEBUG_PRINTS),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(_JS_CONVERSION_CALL),
+        "explicit_casts": re.compile(
+            _JS_CONVERSION_CALL
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            + r"|"
+            + _JS_BYTES_TEXT
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9834: `abort() {` / `throw(e) {` is a method declaration (a real `throw` never takes `(...) {`).
         # #9930: `throw` is the statement keyword (an operand follows on its line), not a key (`{ throw: 1 }`) or property

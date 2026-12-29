@@ -20,6 +20,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, SETID_BITS, SETID_OCTAL
 
 # a `::<T>` turbofish, one level of nesting
 _RUST_TURBOFISH = r"::<[^<>()\n]{0,80}(?:<[^<>()\n]{0,60}>[^<>()\n]{0,20})?>"
@@ -505,9 +506,18 @@ DEFINITION: dict[str, Any] = {
             # #12189: the call, not the name: a function pointer to `process::exit` ends nothing (C2)
             r"panic!|todo!|unimplemented!|unreachable!|\b(?:process::(?:exit|abort)|abort(?:::<[^<>()\n]{0,60}>)?|Command::new)[ \t]*\("
             r"|\b(?:libc|nix::unistd|unistd)::(?:set(?:e|re|res)?[ug]id|setgroups|chroot|execv\w{0,3})[ \t]*\(|\bcmd!\("
-            r"|\b(?:from_mode|set_mode)[ \t]*\([ \t]*0o[0-7]{0,3}[2367]\b|\bremove_dir_all[ \t]*\([ \t]*\"/\""
+            r"|\b(?:from_mode|set_mode)[ \t]*\([ \t]*0o[0-7]{0,3}[2367]\b"
             r"|\blibc::(?:kill|raise|_?exit|abort|fork|exec[lv][pe]{0,2}|system|dlopen|syscall|ptrace)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|\bCommandExt::exec\b|\.exec\(\)"
             r"|\b(?:libloading::)?Library::(?:new|open)[ \t]*\(|\b(?:signal|nix::sys::signal)::(?:kill|raise)[ \t]*\(|(?:[cC]hild|[pP]roc(?:ess)?)\w{0,20}\.(?:start_)?kill[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<!fn )(?<!\w)remove_dir_all[ \t]*\("
+            r"|\b(?:from_mode|set_mode|chmod|fchmod|fchmodat)[ \t]*\("
+            + ARGS
+            + r"(?:"
+            + SETID_OCTAL
+            + r"|"
+            + SETID_BITS
+            + r"|(?<!!)\bMode::S_IS[UG]ID\b)"
         ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
@@ -859,6 +869,8 @@ DEFINITION: dict[str, Any] = {
             + _RUST_TURBOFISH
             + r")?[ \t]*\("
             r"|\.[ \t]*(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\.[ \t]*(?:as_bytes(?:_mut)?|into_bytes|encode_utf8|encode_utf16)[ \t]*\(|(?<![\w:.])(?<!fn )from_utf8(?:_lossy|_unchecked)?[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: panic!/abort/process::exit/fatalError)
         # BUG FIX: same `panic!` trailing-`\b`-after-`!` defect as

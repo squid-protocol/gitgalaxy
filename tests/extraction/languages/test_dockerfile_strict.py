@@ -73,7 +73,7 @@ _DOCKERFILE_SIMPLE_CASES = [
     # --- PHASE 2 ---
     ("safety", "USER appuser", "USER root"),
     ("safety_bypasses", "FROM node:latest", "FROM node:18-alpine"),
-    ("high_risk_execution", "RUN rm -rf /", "RUN rm -rf /app/tmp"),
+    ("high_risk_execution", "RUN rm -rf /app/tmp", "RUN rm -f /app/tmp.log"),
     ("io", "COPY . .", "WORKDIR /app"),
     ("api", "EXPOSE 8080", "WORKDIR /app"),
     ("state_mutation", "RUN export NODE_ENV=production", "ENV NODE_ENV production"),  # #2765: ENV is `globals`
@@ -397,7 +397,9 @@ def test_dockerfile_high_risk_execution_rm_rf_root_regression():
     pattern = DOCKERFILE_RULES["high_risk_execution"]
     assert pattern.search("RUN rm -rf /"), "end-of-instruction 'rm -rf /' still didn't match"
     assert pattern.search("RUN rm -rf / && echo done"), "'rm -rf /' followed by && still didn't match"
-    assert not pattern.search("RUN rm -rf /app/tmp"), "scoped rm -rf of a real subdirectory incorrectly matched"
+    # owner ruling 2026-12-29 (#12170): a recursive delete of any target is a site
+    assert pattern.search("RUN rm -rf /app/tmp")
+    assert not pattern.search("RUN rm -f /app/tmp.log"), "a delete of one file incorrectly matched"
     assert pattern.search("RUN eval $CMD"), "eval regressed"
     assert pattern.search("RUN exec myapp"), "exec regressed"
 

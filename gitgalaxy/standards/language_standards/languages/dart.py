@@ -465,6 +465,8 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\bProcess\.(?:killPid|run|runSync|start)\b|\bIsolate\.spawnUri\b"
             r"|\bDynamicLibrary\.(?:open|process|executable)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|\.delete(?:Sync)?[ \t]*\([ \t\r\n]*recursive[ \t]*:[ \t]*true\b"
         ),
         # 9. io: I/O & Network Boundaries. Disk, Network, WebSockets, and Uri parsing (Includes legacy CERN triggers).
         "io": re.compile(
@@ -800,6 +802,10 @@ DEFINITION: dict[str, Any] = {
             + _TYPE_ARGS
             + r"\.(?:from|of|castFrom)[ \t]*\("
             r"|(?:[pP]tr|[pP]ointer)\w{0,10}\.cast[ \t]*(?:<|\()"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w$])(?:utf8|ascii|latin1|systemEncoding)\.(?:encode|decode)[ \t]*\(|\bUtf8(?:En|De)coder\([^()\n]{0,60}\)\.convert[ \t]*\("
+            r"|\.transform[ \t]*\([ \t\r\n]*(?:const[ \t]+)?(?:(?:utf8|ascii|latin1|systemEncoding)\.(?:en|de)coder\b|Utf8(?:En|De)coder\()"
+            r"|\bString\.fromCharCodes[ \t]*\(|\.codeUnits\b"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting context.
         "panics_and_aborts": re.compile(

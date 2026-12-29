@@ -28,6 +28,7 @@ from .._shared_patterns import (
     SIZED_ARG,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, CHARSET, SETID_CALL
 
 # #8863: a comprehension's `for` is followed by a target list and `in` (`for x in`, `for a, b in`); the
 # word `for` in a log string or comment between brackets is not one.
@@ -142,6 +143,18 @@ _PY_TEST_SKIPS = (
     # #12170: the conditional forms, and a skip decided while the test runs (owner ruling 2026-12-26)
     r"|\bpytest\.mark\.skipif\b|\bunittest\.skip(?:If|Unless)\b|(?<!\S)@skip(?:If|Unless)?\w{0,30}[ \t]*\("
     r"|\bpytest\.(?:skip|importorskip)[ \t]*\(|\.skipTest[ \t]*\(|\braise[ \t]+(?:unittest\.)?SkipTest\b"
+)
+
+
+# Owner ruling 2026-12-29 (#12170): text to bytes and back. `encode` / `decode` need the charset or no argument (`jwt.encode(claims, key)`,
+# `tokenizer.encode(text)` and `s.encode("hex")` are other codecs). Shared with embedded Python.
+_PY_BYTES_TEXT = (
+    r"\.(?:en|de)code[ \t]*\(\s*(?:\)|[rubRUB]{0,2}"
+    + CHARSET
+    + r"|(?:encoding|errors)[ \t]*=)|\bcodecs\.(?:en|de)code[ \t]*\([^()\n]{1,80},[ \t]*"
+    + CHARSET
+    + r"|\bos\.fs(?:en|de)code[ \t]*\(|\bbytearray[ \t]*\([^()\n]{1,80},[ \t]*(?:encoding[ \t]*=[ \t]*)?"
+    + CHARSET
 )
 
 
@@ -426,15 +439,18 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.\w])(?<!def )breakpoint[ \t]*\(|\bi?pdb\.set_trace[ \t]*\(|\bsignal\.(?:raise_signal|pthread_kill)[ \t]*\("
             r"|(?:[pP]roc(?:ess)?|[cC]hild)\d{0,3}\.(?:kill|terminate|send_signal)[ \t]*\("
             r"|\bimportlib\.reload[ \t]*\(|\.loader\.exec_module[ \t]*\("
-            # privilege change, a world-writable mode, and the root directory as a store
+            # privilege change and a world-writable mode
             r"|\bos\.(?:set(?:e|re|res)?[ug]id|setgroups|initgroups|chroot)[ \t]*\(|\bos\.umask[ \t]*\([ \t]*0[ \t]*\)"
             r"|\bchmod[ \t]*\([^()\n]{0,120}?(?:\b0o[0-7]{0,3}[2367]\b|\bS_IWOTH\b|\bS_IRWXO\b)"
-            r"|\bshutil\.rmtree[ \t]*\([ \t]*(?:\"/\"|'/')"
             # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
             r"|(?<![.\w])(?<!def )exit(?=[ \t]*\()"
             r"|(?<![.\w])(?<!def )(?:Popen|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
             r"|\bos\.(?:kill|killpg|popen|startfile|posix_spawnp?|fork|forkpty)[ \t]*\(|\brunpy\.run_(?:path|module)[ \t]*\(|\bpty\.spawn[ \t]*\(|\bmmap\.mmap[ \t]*\([^;{}]{0,200}?PROT_EXEC"
             r"|\bcreate_subprocess_(?:exec|shell)[ \t]*\(|\.(?:flushall|flushdb|drop_database)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<!\w)(?<!def )rmtree[ \t]*\(|(?<!def )\bremove_tree[ \t]*\("
+            r"|\.(?:rm|delete|rmdir|remove)[ \t]*\(" + ARGS + r"\brecursive[ \t]*=[ \t]*True\b"
+            r"|" + SETID_CALL
         ),
         # 9. io (I/O & Network Boundaries)
         # #8860: I/O is a boundary crossing. The `os.`/`sys.` alternatives name the I/O members
@@ -797,7 +813,11 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(_DEBUG_PRINTS),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("),
+        "explicit_casts": re.compile(
+            r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _PY_BYTES_TEXT
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(
             r"\b(?:raise|sys\.exit|os\._exit)\b|(?<!def )\b(?:quit|exit|abort)(?=\s*\()"

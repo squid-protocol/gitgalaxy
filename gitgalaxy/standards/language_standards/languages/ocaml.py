@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, SMALL
 
 from .._shared_patterns import CALLS_OUT_OCAML, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._tree_and_bytes import SETID_OCTAL
 
 # A value name starts with a lowercase letter or `_` (a capital is a constructor or module); `'` may continue it.
 _VALUE = r"[" + SMALL + r"][" + ID_CONTINUE + r"']*"
@@ -128,6 +129,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Sys\.command|Unix\.(?:exec\w*|system|open_process\w*|create_process\w*|_exit|kill)|Dynlink\.loadfile\w*"
             r"|Dl\.dlopen)\b(?![ \t]*(?:in\b|;|\)|$))|\bToploop\.\w+\b"
             r"|(?<![\w.'#~?])(?:Stdlib\.)?exit(?=[ \t]+(?!(?:in|with|then|and|of|do|else)\b)[\w(!])"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<!let )(?<!rec )(?<!and )(?<!val )\brm_rf(?=[ \t]+[\w(\"~])|\b(?:FileUtil\.rm|OS\.(?:Dir|Path)\.delete)\b[^\n;]{0,120}?~recurse:true\b"
+            r"|\bUnix\.f?chmod\b[^\n;]{0,120}?" + SETID_OCTAL
         ),
         "io": re.compile(
             # #12170: a write to `stdout` / `stderr` is debug_prints' alone (ruling 2026-12-27). Also directory and file-status calls and Sqlite3
@@ -244,6 +248,8 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"\b(?:int_of_\w+|float_of_\w+|string_of_\w+|bool_of_string|char_of_int|Int\.(?:of_string|to_string)"
             r"|Float\.(?:of_int|to_int|of_string)|Int64\.of_\w+|Int32\.of_\w+|Obj\.magic|truncate)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\b(?:Bytes\.(?:unsafe_)?(?:of|to)_string|String\.(?:of|to)_bytes)\b"
         ),
         "panics_and_aborts": re.compile(
             # #12170: also a re-raise with its backtrace and a test's failure call.

@@ -1035,6 +1035,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:die|exitWith|exitFailure|exitSuccess|exitImmediately)\b|\berror\s+\""
             r"|(?<![\w'])(?:callProcess|callCommand|readProcess(?:WithExitCode)?|readCreateProcess(?:WithExitCode)?|spawnProcess|spawnCommand|createProcess_?"
             r"|withCreateProcess|rawSystem|executeFile|signalProcess|dlopen|runInterpreter)(?=[ \t]+[\"\w(\[$=]|[ \t]*\n[ \t]+[\"(\[])|(?<![\w.'])system(?=[ \t]+[\"($])"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![\w'])(?:removeDirectoryRecursive|removePathForcibly|removeDirRecur|rmtree)(?=[ \t]+(?:[\"\w(\[$]|=<<)|[ \t]*\n[ \t]+[\"(\[])"
+            r"|\bsetFileMode\b[^\n]{0,120}?\bset(?:User|Group)IDMode\b"
         ),
         # io: I/O & Network Boundaries. IO Monad and hardware interactions.
         "io": re.compile(
@@ -1246,6 +1249,10 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             # #12170: also a pointer reinterpretation, a site of both families (ruling 2026-12-28).
             r"\b(unsafeCoerce|coerce|fromIntegral|realToFrac|floor|ceiling|truncate|round|castPtr|castFunPtr|castForeignPtr|castFunPtrToPtr|castPtrToFunPtr)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w'])(?:encodeUtf8(?:Lenient)?|encodeUtf(?:16|32)[LB]E|decodeUtf8(?:With|Lenient)?|decodeUtf(?:16|32)[LB]E|decodeLatin1|decodeASCII)'?(?=[ \t]+(?:[\"\w(\[$.&]|<\$>|<>)|[ \t]*\n[ \t]+[\"(\[])"
+            r"|(?:(?<=\. )|(?<=\$ )|(?<=map )|(?<=\())(?:[A-Z]\w{0,20}\.)?(?:encodeUtf8|decodeUtf8)'?(?=[ \t]*(?:\)|$|\n))"
+            r"|\b(?:BC|BSC|BS8|C8|B8|BC8|Char8|LBC|LC8|BLC|BL8|L8|LB8)\.(?:pack|unpack)\b"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(

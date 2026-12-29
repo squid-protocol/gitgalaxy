@@ -21,6 +21,7 @@ from .._shared_patterns import (
     SIZED_ARG,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, CHARSET, SETID_OCTAL
 
 # scientific (#12195): Apache Commons Math (linear algebra, decompositions, statistics) and ND4J (n-dimensional arrays), the two
 # dominant JVM numeric libraries (owner ruling 2026-12-28: up to two per job). Shared with kotlin.
@@ -132,8 +133,22 @@ _JVM_RISK_CALLS = (
     r"|\bPosixFilePermissions\.fromString[ \t]*\([ \t]*\"[r-][w-][xsS-][r-][w-][xsS-][r-]w[xtT-]\"|\.[ \t]*add[ \t]*\([ \t]*PosixFilePermission\.OTHERS_WRITE\b"
     r"|\.[ \t]*setWritable[ \t]*\([ \t]*true[ \t]*,[ \t]*false[ \t]*\)|(?<![\w.])[rR]untime\.[ \t]*(?:exec|halt|exit|load|loadLibrary)[ \t]*\("
     r"|\bgetSystemJavaCompiler[ \t]*\(|\bnew[ \t]+GroovyShell\b|\bSystem\.setSecurityManager[ \t]*\([ \t]*null\b"
-    r"|\bdeleteDirectory[ \t]*\([ \t]*new[ \t]+File[ \t]*\([ \t]*\"/\""
     r"|(?:[eE]ngine|[cC]ompiledScript|[sS]hell)\w{0,20}(?:\([^()\n]{0,60}\))?\.[ \t]*eval(?:uate)?[ \t]*\(|(?<![\w.])(?:[pP]roc|[pP]rocess|\w{1,30}Process)\.[ \t]*destroy[ \t]*\("
+    # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+    r"|(?:(?<=\.)|(?<![\w>\]][ \t])(?<!\w)|(?<=\breturn[ \t])|(?<=\belse[ \t]))(?:deleteDirectory|deleteRecursively|deleteRecursive|deleteDir|cleanDirectory|fullyDelete)[ \t]*\("
+    r"|(?:[fF]s|FS|[fF]ile[sS]ystem)(?:\([^()\n]{0,60}\))?\.[ \t]*delete[ \t]*\(" + ARGS + r",[ \t]*true[ \t]*\)"
+    r"|\"unix:mode\"[ \t]*,[ \t]*" + SETID_OCTAL
+)
+
+# Owner ruling 2026-12-29 (#12170): text to bytes and back. `getBytes` / `toString` need a charset (`getBytes()` alone is String's;
+# `rs.getBytes("col")`, `buf.getBytes(0, dst)` read a field or a buffer). Shared with groovy, kotlin and scala.
+_JVM_BYTES_TEXT = (
+    r"\.[ \t]*getBytes[ \t]*\(\s*(?:\)|"
+    + CHARSET
+    + r")|\bnew[ \t]+(?:java\.lang\.)?String[ \t]*\(\s{0,80}(?![\s\")])|\.[ \t]*toString[ \t]*\([ \t]*"
+    + CHARSET
+    + r"|(?:\bUTF_(?:8|16(?:[BL]E)?)|\bUS_ASCII|\bISO_8859_1|[cC]harset|\bdefaultCharset\(\))\.(?:en|de)code[ \t]*\("
+    r"|\.(?:copyFromUtf8|toStringUtf8)[ \t]*\("
 )
 
 # #12170: raw memory is `safety_bypasses`' alone (owner ruling 2026-12-26).
@@ -923,6 +938,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bCharacter\.(?:forDigit|digit|getNumericValue|toChars)[ \t]*\("
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|ZoneId|ZoneOffset|Year|YearMonth|MonthDay"
             r"|DayOfWeek|Month)\.(?:parse|of\w*|from)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _JVM_BYTES_TEXT
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
         # #9766 / #9768: `Runtime.getRuntime().exit(n)` / `.halt(n)` end the process as `System.exit` does. The bare words `halt` and `abort` are not anchored

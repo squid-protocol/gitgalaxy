@@ -524,6 +524,14 @@ DEFINITION: dict[str, Any] = {
             + _HEAD
             + r"(?:load|load/use-compiled|system\*?(?:/exit-code)?|process\*?|subprocess|open-process|execlp?|execle|primitive-load"
             r"|dynamic-link|dynamic-call|ffi-lib|load-shared-object|load-foreign-library)(?=[ \t\n]+[^\s)])"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|"
+            + _HEAD
+            + r"(?:delete-directory/files|delete-file-recursively)(?=[ \t\n]+[^\s)])|"
+            + _HEAD
+            + r"delete-directory[ \t\n]+"
+            + _ONE_DATUM
+            + r"[ \t]+(?:#t|'recursively)(?![\w])"
         ),
         # 9. io (I/O & Network Boundaries)
         # File operations and output ports.
@@ -762,6 +770,8 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(
             r"(?<![^ \t\n\r(\[])(number->string|string->number|symbol->string|string->symbol|list->vector|vector->list|char->integer|integer->char|exact->inexact|inexact->exact)(?![^ \t)\]\n\r])"
             r"|" + _HEAD + r"cast[ \t\n]+" + _ONE_DATUM + r"[ \t\n]+_\w"  # #12170: a reinterpretation is a cast too
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![^ \t\n\r(\[])(?<!set-who! )(?<!define \()(?:string->(?:utf-?8|utf-?16|bytes/(?:utf-8|latin-1|locale)|bytevector)|(?:utf-?8|utf-?16|bytes|bytevector)->string(?:/(?:utf-8|latin-1|locale))?)(?![^ \t)\]\n\r])"
         ),
         # 41. panics_and_aborts (Error Exits: error/abort/exit/emergency-exit)
         # Racket/R6RS/Guile raise forms count too (#8927).

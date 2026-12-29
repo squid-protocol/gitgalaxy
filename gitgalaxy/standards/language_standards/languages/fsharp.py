@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import CALLS_OUT_FSHARP, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._tree_and_bytes import DOTNET_BYTES_TEXT, DOTNET_TREE_DELETE
 
 _NAME = r"([" + ID_START + r"][" + ID_CONTINUE + r"']*)"
 _MODS = (
@@ -219,6 +220,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Environment\.(?:Exit|FailFast)|failwith|failwithf|Process\.Start|Assembly\.(?:Load|LoadFrom|LoadFile|UnsafeLoadFrom)"
             r"|NativeLibrary\.(?:Load|TryLoad)|(?:EvalInteraction|EvalExpression|EvalScript)(?:NonThrowing)?)\b"
             r"|(?<![\w.'])exit(?=[ \t]*\(|[ \t]+[\d\-a-z])(?![ \t]+(?:in|then|with|and|of|do|else)\b)"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|" + DOTNET_TREE_DELETE + r"|\bShell\.(?:cleanDirs?|deleteDirs?|CleanDirs?|DeleteDirs?|rm_rf)\b"
         ),
         "io": re.compile(
             # #12170: `stdout` / `stderr` are the console, debug_prints' alone (ruling 2026-12-27); reading the console stays. Also writer, HTTP
@@ -383,6 +386,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:unbox|downcast|upcast|box)\b|:\?>|:>"
             r"|\b(?:int|int8|int16|int32|int64|uint8|uint16|uint32|uint64|float|float32|double|single|decimal|byte|sbyte|char|nativeint|unativeint|bigint)[ \t]*\("
             r"|\bUnsafe\.As\b|\bMemoryMarshal\.(?:Cast|AsBytes|Read)\b|\bNativePtr\.(?:ofNativeInt|ofVoidPtr)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + DOTNET_BYTES_TEXT
         ),
         "panics_and_aborts": re.compile(
             # #12170: also `FailFast` and a test's own failure call.

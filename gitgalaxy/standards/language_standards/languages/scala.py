@@ -22,6 +22,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .java import (
+    _JVM_BYTES_TEXT,
     _JVM_COLLECTION,
     _JVM_LISTENER_CALLS,
     _JVM_RISK_CALLS,
@@ -478,7 +479,10 @@ DEFINITION: dict[str, Any] = {
             # #12170: `sys.exit` is the call, not a name passed on; java's arms, with scala's paren-less `getRuntime`
             r"\bsys\.exit[ \t]*\(|\bsys\.process\b|\bRuntime\.getRuntime\.(?:exec|halt|exit|load|loadLibrary)\b"
             r"|\bnew[ \t]+(?:java\.lang\.)?ProcessBuilder\b|\bnew[ \t]+(?:java\.net\.)?URLClassLoader\b"
-            r"|\b\w{0,20}[tT]ool[bB]ox\.eval[ \t]*\(|" + _JVM_RISK_CALLS
+            r"|\b\w{0,20}[tT]ool[bB]ox\.eval[ \t]*\(|"
+            + _JVM_RISK_CALLS
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            + r"|\.deleteRecursively\b(?![ \t]*\()|\bos\.remove\.all[ \t]*\("
         ),
         # 9. io: I/O & Network Boundaries. Filesystem, Network, and Http Clients (Includes CERN triggers).
         # #9332 contract: a call or constructor that moves data to or from a file, stream or connection. A bare type or
@@ -801,6 +805,8 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Integer|Long|Double|Float|Short|Byte|Boolean)\.parse\w{1,12}[ \t]*\("
             r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|YearMonth)\.parse[ \t]*\("
             r"|(?:[cC]lass|[cC]lazz|\bclassOf\[[^\[\]\n]{1,80}\])\.cast[ \t]*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + _JVM_BYTES_TEXT + r"|\.getBytes\b(?![ \t]*\()|\.utf8String\b"
         ),
         # 41. panics_and_aborts (Error Exits: throw/panic/abort/sys.error/exit) Aborting context.
         "panics_and_aborts": re.compile(

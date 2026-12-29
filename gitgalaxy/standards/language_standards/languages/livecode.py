@@ -252,7 +252,9 @@ DEFINITION: dict[str, Any] = {
             # #12170: C1: `value(` evaluates text, `launch` / `open process` start a program, `kill process` ends one, and
             # `set the script of` rewrites code
             r"|\bvalue[ \t]*\(|^[ \t]*launch[ \t]+(?!url\b)[^\s,)=]|\bopen[ \t]+(?:elevated[ \t]+)?process\b"
-            r"|\bkill[ \t]+(?:[\w\"]{1,40}[ \t]+)?process\b|\bset[ \t]+the[ \t]+script[ \t]+of\b",
+            r"|\bkill[ \t]+(?:[\w\"]{1,40}[ \t]+)?process\b|\bset[ \t]+the[ \t]+script[ \t]+of\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|^[ \t]*(?:[^\n\"]{0,80}?\b(?:then|else)[ \t]+)?revDeleteFolder[ \t]+[^\s,)]",
             re.I | re.M,
         ),
         # 9. io: I/O & Network Boundaries. Disk, Network, and URL fetching.
@@ -515,7 +517,12 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         # 40. explicit_casts (Explicit Type Casting): English-style type checking.
-        "explicit_casts": re.compile(r"\bis\s+(?:not\s+)?a\b|\bis\s+strictly\b", re.I),
+        "explicit_casts": re.compile(
+            r"\bis\s+(?:not\s+)?a\b|\bis\s+strictly\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\b(?:textEncode|textDecode|uniEncode|uniDecode)[ \t]*\(",
+            re.I,
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort): Hard detonations.
         "panics_and_aborts": re.compile(r"\b(exit\s+to\s+top|quit|throw|abort)\b", re.I),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay): Temporal Duct Tape (Blocking wait).

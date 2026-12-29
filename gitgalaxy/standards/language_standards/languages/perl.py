@@ -20,6 +20,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import CHARSET
 
 # --- #10128: regex and quote-like bodies are not code for the `calls_out` scan ------------------------------------
 # The shield after this pass pairs `'` and `"` only. One quote inside a regex (`/'/`, `tr/"//`) or a punctuation
@@ -559,6 +560,9 @@ DEFINITION: dict[str, Any] = {
             r"|\bopen\b[^\n;]{1,120},[ \t]*['\"](?:-\||\|-)"
             r"|(?<![$@%&>\w:-])kill\b[ \t]*+\(?[ \t]*+['\"]?(?:-?[1-9]|-?[A-Z]{3}|\$)"
             r"|\bPOSIX::(?:_exit|abort)\b|(?<![\w>:$&])_exit[ \t]*\(|\bDynaLoader::dl_load_file\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?:(?<![\w$@%&>:-])(?<!sub )|(?<=File::Path::))(?:rmtree|remove_tree)(?:[ \t]*\([ \t]*[^\s)]|[ \t]+[$@\"'\[])|->(?:remove_tree|rmtree)\b"
+            r"|(?<![\w$@%&>:-])(?<!sub )chmod[ \t]*\(?[ \t]*0o?[2-7][0-7]{3}\b"
         ),
         # 9. io: I/O & Network Boundaries. Disk, Network, DBI, and standard handles.
         "io": re.compile(
@@ -848,7 +852,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # 40. explicit_casts (Explicit Type Casting): The "Trust Me" Tax. Explicitly bypassing the type-checker or manual blessing.
         # UPDATED: Removed the pointer/reference overlap.
-        "explicit_casts": re.compile(r"\b(int|oct|hex|vec|ref|bless)\b"),
+        "explicit_casts": re.compile(
+            r"\b(int|oct|hex|vec|ref|bless)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?:(?<![\w$@%&>:-])(?<!sub )|(?<=Encode::)|(?<=\$enc->)|(?<=\$encoding->))(?:en|de)code(?:[ \t]*\([ \t]*|[ \t]+)(?:"
+            + CHARSET
+            + r"|\$(?:enc|encoding|charset|cs)\b)"
+            r"|\$(?:enc|encoding)->(?:en|de)code[ \t]*\(|(?<![$@%&>-])\b(?:encode|decode)_utf8(?=[ \t]*\(|[ \t]+\$)|\butf8::(?:encode|decode|upgrade|downgrade)[ \t]*\("
+            r"|(?<![\w$@%&>-])(?:un)?pack[ \t]*\(?[ \t]*[\"'](?:[CcU]0?\*|U0C\*|C0U\*|A\*|a\*)[\"']"
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort): The Detonators. Forcefully destroying the current execution context.
         "panics_and_aborts": re.compile(
             r"\b(die|confess|croak|exit|BAIL_OUT)\b|\bPOSIX::(?:_exit|abort)\b|(?<![\w>:$&])_exit[ \t]*\("  # #12170

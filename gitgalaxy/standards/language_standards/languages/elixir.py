@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE
 
 from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._tree_and_bytes import ARGS, SETID_OCTAL
 
 # An Elixir name: lowercase or `_` start, then word characters, with an optional `?` / `!` suffix.
 _FN = r"[a-z_][" + ID_CONTINUE + r"]*[?!]?"
@@ -298,6 +299,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:System\.(?:cmd|shell|halt|stop)|Code\.(?:eval_string|eval_quoted|eval_file|compile_string|compile_quoted)|Port\.open)\b(?!/\d)"
             r"|(?<![\w:]):os\.cmd\b(?!/\d)|(?<![\w:]):(?:erlang\.(?:load_nif|halt)|init\.stop)\("
             r"|(?<![\w.:@&])exit\((?!\))"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|\bFile\.rm_rf\b!?(?!/\d)|(?<![\w:]):file\.del_dir_r\b(?!/\d)|\bFile\.chmod!?\(" + ARGS + SETID_OCTAL
         ),
         "io": re.compile(
             # #12170: console writes are debug_prints' (ruling 2026-12-27), a close is cleanup's (2026-12-11), `Path` is string arithmetic and
@@ -416,6 +419,9 @@ DEFINITION: dict[str, Any] = {
         ),
         "explicit_casts": re.compile(
             r"\b(?:String\.to_(?:integer|float|atom|existing_atom)|Integer\.parse|Float\.parse|to_string)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w:]):binary\.(?:bin_to_list|list_to_bin)\b(?!/\d)|(?<![\w:]):unicode\.characters_to_(?:binary|list)\b(?!/\d)"
+            r"|(?<![\w:]):erlang\.(?:binary_to_list|list_to_binary|iolist_to_binary)\b(?!/\d)|\b(?:IO\.(?:iodata|chardata)_to_\w{6,8}|List\.to_string)\b(?!/\d)|(?<!def )(?<!@spec )\bto_charlist\b(?=[ \t]*\()"
         ),
         "panics_and_aborts": re.compile(
             # #12170: also `reraise`, the `:erlang` raisers, `System.stop` and ExUnit `flunk`; the atom `:exit` and `Process.exit(pid, r)`

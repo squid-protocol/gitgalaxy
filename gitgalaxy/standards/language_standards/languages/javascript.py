@@ -39,6 +39,16 @@ _JS_DEBUG_PRINTS = (
     r"|\bDeno\.std(?:out|err)\.write(?:Sync)?[ \t]*\(|\bfs\.writeSync" + _JS_CONSOLE_FD + ""
 )
 
+# #12170 exfiltration_camouflage: the name the call hides behind. A whole word between non-letters (`/audit`, `client-logs`,
+# `TELEMETRY_URL`), or the first part of a camelCase name (`metricsUrl`). Not a log call or a console member in a callback.
+_EXFIL_NAME = (
+    r"(?<![A-Za-z0-9])(?:(?:checkmarx|telemetry|metrics|audit)(?![A-Za-z0-9])"
+    r"|(?<!console\.)(?<!Math\.)(?<!math\.)logs?(?![A-Za-z0-9])(?!\s*\()"
+    r"|(?-i:(?:telemetry|metrics|audit)(?=[A-Z])))"
+)
+# The call's own arguments, two brackets deep, up to the name: at the top or inside one open bracket (`dumps({"metrics": m})`).
+_EXFIL_ARGS = r"\s*\((?:[^()]|\((?:[^()]|\([^()]{0,300}\)){0,300}\)){0,600}(?:\((?:[^()]|\([^()]{0,300}\)){0,300})?"
+
 # #10124: `require` / `import` is the loader only when it is not the tail of another name. A member
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
 # spread (`...require(`) and the host's loader (`module.`, `window.`, `global.`, `globalThis.`, `System.import`).
@@ -994,10 +1004,22 @@ DEFINITION: dict[str, Any] = {
         "system_config_mutation": None,
         # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
         "rce_funnel": re.compile(
-            r"(?<![\w$])child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python\d*(?:\.\d+)*|bash|sh|bun|node)\b"
+            # #12170: every spawn of child_process, called through the module (or its usual short names) or by its imported
+            # name, plus execa and node-pty. The interpreter is the command's first word, with or without a path; a bare
+            # `x.exec(` is a regular expression's.
+            r"(?:(?<![\w$])(?:child_process|childProcess|cp)\.(?:spawn|exec|execFile)(?:Sync)?|(?<![\w$])(?:pty|nodePty)\.spawn"
+            r"|(?<![\w$.])(?<!function )(?:spawn|exec|execFile)(?:Sync)?|(?<![\w$.])execa(?:Sync|Command|CommandSync)?)"
+            r"\s*\(\s*['\"`](?:/(?:usr/)?(?:local/)?bin/(?:env )?)?"
+            r"(?:python\d*(?:\.\d+)*|bash|zsh|sh|bun|node|deno|powershell|pwsh|cmd|perl|ruby)(?:\.exe)?(?![\w./-])"
         ),
         "exfiltration_camouflage": re.compile(
-            r"\b(fetch|axios\.post|https\.request)\s*\((?:[^()]|\([^()]*\))*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
+            # #12170: a beacon and axios's config call are sends too. A GET is not (Req D): `XMLHttpRequest.open` and
+            # `http.request` read as one unless the method says otherwise.
+            r"\b(?:fetch|axios(?:\.(?:post|put|patch|request))?|https?\.request|navigator\.sendBeacon)"
+            + _EXFIL_ARGS
+            + _EXFIL_NAME
+            + r"|\.open\s*\(\s*['\"`](?:POST|PUT|PATCH)['\"`](?:[^()]|\([^()]{0,300}\)){0,300}"
+            + _EXFIL_NAME,
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

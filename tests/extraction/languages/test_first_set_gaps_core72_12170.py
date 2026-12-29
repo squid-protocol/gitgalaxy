@@ -215,7 +215,48 @@ EVENTS = [
     ("swift", "database.connect()", 0),
 ]
 
+MEMORY_SCRAPING = [
+    ("python", "p = os.path.join('/proc', pid, 'mem')", 1),
+    ("python", "p = Path('/proc') / pid / 'mem'", 1),
+    ("python", "p = Path(f'/proc/{pid}') / 'mem'", 1),
+    ("python", "p = os.path.join('/proc', 'self', 'mem')", 0),
+    ("python", "p = os.path.join('/proc', pid, 'status')", 0),
+    ("python", "p = os.path.join('/data', pid, 'mem')", 0),
+]
+
+EXFILTRATION_CAMOUFLAGE = [
+    ("javascript", "navigator.sendBeacon('/telemetry', body);", 1),
+    ("javascript", "fetch(AUDIT_URL, { method: 'POST', body });", 1),
+    ("javascript", "fetch(metricsUrl, { method: 'POST', body });", 1),
+    ("javascript", "req.open('PUT', '/client-logs');", 1),
+    ("javascript", "req.open('GET', '/client-logs');", 0),
+    ("javascript", "fetch(url, { signal }).then((r) => console.log(r));", 0),
+    ("javascript", "https.request(options, (res) => { console.log(res.statusCode); });", 0),
+    ("javascript", "fetch('/login', { method: 'POST' });", 0),
+    ("python", "urlopen(TELEMETRY_URL, data=body)", 1),
+    ("python", "self.session.post(audit_url, json=row)", 1),
+    ("python", "conn.request('POST', '/metrics', body)", 1),
+    ("python", "conn.request('GET', '/metrics')", 0),
+    ("python", "requests.post(url, data=json.dumps({'telemetry': rows}))", 1),
+    ("python", "requests.post(url, data=json.dumps({'names': rows}))", 0),
+    ("python", "self.session.post(login_url, json=row)", 0),
+    ("python", "requests.post(url, data=math.log(n))", 0),
+]
+
+RCE_FUNNEL = [
+    ("javascript", "spawn('bash', ['-c', line]);", 1),
+    ("javascript", "execSync(`python3 ${script}`);", 1),
+    ("javascript", "cp.execFile('/usr/bin/env python3', args);", 1),
+    ("javascript", "pty.spawn('pwsh', []);", 1),
+    ("javascript", "spawn('node-gyp', ['rebuild']);", 0),
+    ("javascript", "exec('git status');", 0),
+    ("javascript", "const m = shellRe.exec('bash');", 0),
+]
+
 CASES = {
+    "memory_scraping": MEMORY_SCRAPING,
+    "exfiltration_camouflage": EXFILTRATION_CAMOUFLAGE,
+    "rce_funnel": RCE_FUNNEL,
     "events": EVENTS,
     "pointers": POINTERS,
     "short_circuit": SHORT_CIRCUIT,
@@ -233,4 +274,6 @@ CASES = {
 def test_first_set_gap(family: str, lang: str, code: str, sites: int) -> None:
     head, tail, indent = WRAP[lang]
     body = "\n".join(indent + line for line in code.split("\n"))
-    assert run_snippet(lang, family, head + body + tail) - run_snippet(lang, family, head + tail) == sites
+    found = run_snippet(lang, family, head + body + tail) - run_snippet(lang, family, head + tail)
+    # The pipeline adds a weight to `rce_funnel` beside another risk signal, so there only found / not found is compared.
+    assert (min(found, 1) if family == "rce_funnel" else found) == sites

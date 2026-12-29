@@ -33,6 +33,16 @@ from .._shared_patterns import (
 # word `for` in a log string or comment between brackets is not one.
 _COMP_FOR = r"for[ \t]+[\w.,()*\[\] \t]{1,60}?[ \t]+in\b"
 
+# #12170 exfiltration_camouflage: the name the call hides behind. A whole word between non-letters (`/audit`, `client-logs`,
+# `TELEMETRY_URL`), or the first part of a camelCase name (`metricsUrl`). Not a log call or a console member in a callback.
+_EXFIL_NAME = (
+    r"(?<![A-Za-z0-9])(?:(?:checkmarx|telemetry|metrics|audit)(?![A-Za-z0-9])"
+    r"|(?<!console\.)(?<!Math\.)(?<!math\.)logs?(?![A-Za-z0-9])(?!\s*\()"
+    r"|(?-i:(?:telemetry|metrics|audit)(?=[A-Z])))"
+)
+# The call's own arguments, two brackets deep, up to the name: at the top or inside one open bracket (`dumps({"metrics": m})`).
+_EXFIL_ARGS = r"\s*\((?:[^()]|\((?:[^()]|\([^()]{0,300}\)){0,300}\)){0,600}(?:\((?:[^()]|\([^()]{0,300}\)){0,300})?"
+
 # #12170 ui_framework: tkinter's widget classes, and the Qt widget and layout classes of PyQt / PySide.
 _TK_WIDGETS = (
     r"(?:Label)?Frame|Label|Button|Entry|Text|Canvas|Checkbutton|Radiobutton|Scale|Scrollbar|Listbox|Menu|Menubutton"
@@ -1011,9 +1021,22 @@ DEFINITION: dict[str, Any] = {
         "memory_scraping": re.compile(
             r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|\w+|f?['\"]\{[^}]*\}['\"])\s*\+\s*['\"]/mem\b"
             r"|/proc/(?:\w+|\{[^}]*\}|%[sd])/mem\b"
+            # #12170: the same path put together by `os.path.join` or pathlib; a process's own image (`self`) is not another's
+            r"|\bjoin[ \t]*\(\s{0,40}['\"]/proc/?['\"]\s{0,40},(?!\s{0,40}['\"]self['\"])\s{0,40}(?:[^(),\n]|\([^()\n]{0,60}\)){1,80},"
+            r"\s{0,40}['\"]mem['\"]"
+            r"|\bjoin[ \t]*\(\s{0,40}[fF]['\"]/proc/\{[^}\n]{1,60}\}/?['\"]\s{0,40},\s{0,40}['\"]mem['\"]"
+            r"|\b(?:Pure)?(?:Posix)?Path[ \t]*\([ \t]*['\"]/proc/?['\"][ \t]*(?:\)[ \t]*/|,|\)\.joinpath\()(?![ \t]*['\"]self['\"])"
+            r"[ \t]*(?:[^(),/\n]|\([^()\n]{0,60}\)){1,80}[/,][ \t]*['\"]mem['\"]"
+            r"|\bPath[ \t]*\([ \t]*[fF]['\"]/proc/\{[^}\n]{1,60}\}/?['\"][ \t]*\)[ \t]*/[ \t]*['\"]mem['\"]"
         ),
         "exfiltration_camouflage": re.compile(
-            r"\b(requests\.post|urllib\.request\.(?:urlopen|Request)|httpx\.post)\s*\((?:[^()]|\([^()]*\))*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
+            r"(?:\b(?:requests\.(?:post|put|patch)|urllib\.request\.(?:urlopen|Request)|httpx\.(?:post|put|patch))"
+            # #12170: a bare `urlopen`, a session's post, an opener's `open`; http.client's `request("POST", ..)` below
+            r"|(?<![\w.])urlopen|\b(?:\w{1,40}_)?session\.(?:post|put|patch)|\b(?:\w{1,40}_)?opener\.open)"
+            + _EXFIL_ARGS
+            + _EXFIL_NAME
+            + r"|\.(?:request|putrequest)\s*\(\s*['\"](?:POST|PUT|PATCH)['\"](?:[^()]|\([^()]{0,300}\)){0,600}"
+            + _EXFIL_NAME,
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

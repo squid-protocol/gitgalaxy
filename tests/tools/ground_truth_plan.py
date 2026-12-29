@@ -12,7 +12,8 @@ tests/cobol_mainframe/ files that read that data run (`mutation_readers`), one p
 
 The job reads the whole engine (gitgalaxy/), the answer keys, the corpora pins, the tests and the tools they import, so
 this is an ALLOW-list of what it provably does not read, not a list of what it does: a file that matches nothing is an
-input. INPUTS win over NON_INPUTS. tests/tools/test_ground_truth_plan.py checks that no NON_INPUT tool is referenced,
+input. INPUTS win over NON_INPUTS. One exception looks at the whole pull request: a change to only the rules of languages
+no mainframe estate is written in, with their records, proves nothing (change_classifier.other_language_change). tests/tools/test_ground_truth_plan.py checks that no NON_INPUT tool is referenced,
 transitively, by tests/cobol_mainframe/ or the ledger tool. Stdlib only: the job runs before anything is installed.
 
 Prints JSON {mode, reason, inputs}; with --github-output appends mode=none|select|full, and tests=<files> in select mode.
@@ -180,6 +181,13 @@ def is_input(path: str) -> bool:
     return not matches(path, NON_INPUTS)
 
 
+def moves_ground_truth(files: list[str]) -> list[str]:
+    """The changed files that are inputs; none when a pull request changes only another language's rules (a TypeScript
+    regex, its graph shapes and baselines). Beside any other input every file counts, as before."""
+    inputs = sorted(f for f in files if is_input(f))
+    return [] if all(change_classifier.other_language_change(f) for f in inputs) else inputs
+
+
 def plan(files: list[str], event: str) -> dict:
     if event == "merge_group":  # the merge queue re-checks only repo-wide guards (suite_select_plan.MERGE_GUARDS)
         return {"mode": "none", "reason": "merge queue: the PR's own run checked the ground truth", "inputs": []}
@@ -196,7 +204,7 @@ def plan(files: list[str], event: str) -> dict:
                 "inputs": [],
                 "tests": tests,
             }
-    inputs = sorted(f for f in files if is_input(f))
+    inputs = moves_ground_truth(files)
     if not files:
         return {"mode": "full", "reason": "no changed files found (the diff is unreadable or empty)", "inputs": []}
     if inputs:
@@ -205,7 +213,11 @@ def plan(files: list[str], event: str) -> dict:
             "reason": f"{len(inputs)} changed file(s) are ground-truth inputs, first: {inputs[0]}",
             "inputs": inputs[:20],
         }
-    return {"mode": "none", "reason": "no changed file is a ground-truth input (NON_INPUTS)", "inputs": []}
+    return {
+        "mode": "none",
+        "reason": "no changed file is a ground-truth input (NON_INPUTS, or another language's rules)",
+        "inputs": [],
+    }
 
 
 def inventory_moves(files: list[str], event: str) -> bool:
@@ -220,7 +232,7 @@ def deltas_plan(files: list[str], event: str) -> dict:
         return {"deltas": "run", "reason": f"{event}: always", "inputs": []}
     if not files:
         return {"deltas": "run", "reason": "no changed files found (the diff is unreadable or empty)", "inputs": []}
-    inputs = sorted(f for f in files if is_input(f))
+    inputs = moves_ground_truth(files)
     if inputs:
         return {
             "deltas": "run",

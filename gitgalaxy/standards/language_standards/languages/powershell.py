@@ -172,12 +172,84 @@ def _blank_preserving_newlines(m: "re.Match[str]") -> str:
     return "".join("\n" if c == "\n" else " " for c in m.group(0))
 
 
+# #10710: a construction names the class away from command position. The type accelerators are .NET's own, never a
+# repository class; a dotted name (`[System.Text.StringBuilder]`) does not match either pattern.
+_PS_STATIC_NEW = re.compile(
+    r"\[[ \t]{0,8}(["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]{0,200})[ \t]{0,8}\](?=[ \t]{0,8}::[ \t]{0,8}new[ \t]{0,8}\()",
+    re.I,
+)
+_PS_NEW_OBJECT = re.compile(
+    r"(?<![" + ID_CONTINUE + r"-])(New-Object)([ \t]{1,20}(?:-TypeName(?:[ \t]{1,20}|:))?)"
+    r"([" + ID_START + r"][" + ID_CONTINUE + r"]{0,200})(?![" + ID_CONTINUE + r".\[(-])([ \t]?)",
+    re.I,
+)
+_PS_TYPE_ACCELERATORS = frozenset(
+    {
+        "array",
+        "bigint",
+        "bool",
+        "byte",
+        "char",
+        "datetime",
+        "decimal",
+        "double",
+        "guid",
+        "hashtable",
+        "int",
+        "ipaddress",
+        "long",
+        "mailaddress",
+        "object",
+        "ordered",
+        "powershell",
+        "pscredential",
+        "pscustomobject",
+        "psobject",
+        "ref",
+        "regex",
+        "runspace",
+        "scriptblock",
+        "securestring",
+        "semver",
+        "string",
+        "switch",
+        "timespan",
+        "type",
+        "uri",
+        "version",
+        "void",
+        "xml",
+    }
+)
+
+
+def _ps_static_new(m: "re.Match[str]") -> str:
+    if m.group(1).lower() in _PS_TYPE_ACCELERATORS:
+        return m.group(0)
+    return (";" + m.group(1) + ";").ljust(len(m.group(0)))  # `::new` stays a member call (#10123)
+
+
+def _ps_new_object(m: "re.Match[str]") -> str:
+    if m.group(3).lower() in _PS_TYPE_ACCELERATORS:
+        return m.group(0)
+    return m.group(1) + ";".ljust(len(m.group(2))) + m.group(3) + (";" if m.group(4) else "")
+
+
 def _ps_blank_non_calls(text: str) -> str:
-    """`_calls_out_rewrite`: blank `enum { ... }` bodies and `[Parameter(...)]` attribute args."""
+    """`_calls_out_rewrite`: blank `enum { ... }` bodies and `[Parameter(...)]` attribute args, and put the class a
+    `[Box]::new(` or `New-Object Box` constructs at command position."""
     if "enum" in text.lower():
         text = _PS_ENUM_BLOCK.sub(_blank_preserving_newlines, text)
     if "[" in text:
         text = _PS_ATTR_BLOCK.sub(_blank_preserving_newlines, text)
+    if "::" in text:
+        text = _PS_STATIC_NEW.sub(_ps_static_new, text)
+    if "-object" in text.lower():
+        text = _PS_NEW_OBJECT.sub(_ps_new_object, text)
     return text
 
 
@@ -243,6 +315,8 @@ DEFINITION: dict[str, Any] = {
     # `Ensure-DotNetSdk` for `Ensure-DotnetSdk`, which the case-sensitive test read as uncalled.
     # TOP LEVEL, never inside `rules` (#2806).
     "identifier_case": "insensitive",
+    # #10708: the script's own statements call too (`Get-Thing` after the functions of a .ps1).
+    "module_level_unit": True,
     # #10718: a module or namespace name holds dots (`Az.Accounts`, `System.Text`); they never separate a path.
     "dots_are_part_of_the_name": True,
     # #10716: the capture groups holding a literal path under `$PSScriptRoot`.

@@ -1276,7 +1276,7 @@ _CONSTRUCTOR_NAMES: dict[str, tuple[str, ...]] = {
     "swift": ("init",),
     "solidity": ("constructor",),
 }
-_CLASS_NAMED_CONSTRUCTOR_LANGS = frozenset({"java", "csharp", "cpp", "dart", "apex", "objective-c"})
+_CLASS_NAMED_CONSTRUCTOR_LANGS = frozenset({"java", "csharp", "cpp", "dart", "apex", "objective-c", "powershell"})
 
 
 def _constructor_of(
@@ -5309,6 +5309,8 @@ def resolve_calls(
                         cls, dst = dst, ctor
                 if kind == "ctor" and (cls is None or dst is None):
                     continue  # not a repository class with a constructor of its own: no unit runs that we know
+                if lang == "powershell" and dst is not None and dst.kind == "class":
+                    continue  # #10710: a class without a constructor runs no unit, and a bare command never names one
                 # #3835: a confident call to one of several overloads -> the overloads
                 # its argument counts pick, each its own row; a count that cannot
                 # choose leaves an ambiguous `overload` row (the first overload kept

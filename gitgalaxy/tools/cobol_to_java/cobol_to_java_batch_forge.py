@@ -194,7 +194,7 @@ class Step:
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
-    ice043a: str = ""
+    ice043a: str = ""  # IBM ends the DFSORT step (ICE043A, #8886; ICE222A, #12139): the message it is ended with
     lowered_path: str = ""  # its resource, set once the job's class is named
     copy_dds: tuple[str, str] | None = None  # #4268: the (input, output) DDs of an IDCAMS REPRO copy
     idcams_deck: str | None = (
@@ -1320,6 +1320,11 @@ class BatchForge:
                 decks.append(member)
             else:
                 decks.append("\n".join(self._deck(unit, ordinal, st, dd)))
+        stated = {d["dd"]: int(d["lrecl"]) for d in st.dds
+                  if d.get("dsn") and d.get("lrecl") and str(d.get("recfm") or "").upper().startswith("F")}  # fmt: skip
+        if stop := dfsort.outfil_stop(decks[0], decks[1], stated):  # #12139: IBM ends the step before it reads a record
+            st.ice043a = stop
+            return None
         try:
             ctl = dfsort.parse(*decks)
         except dfsort.Refused as e:
@@ -1344,12 +1349,16 @@ class BatchForge:
         reclen = self._sort_reclen(unit, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, ctl.rebuilt)
         if isinstance(reclen, str):
             return f"is a DFSORT {ctl.verb} the model lowers, but {reclen}"
+        built, lrecl = ctl.built_len(reclen[0]), next((n for dd, n in stated.items() if dd == "SORTOUT"), None)
+        cut = lrecl if ctl.rebuilt and lrecl is not None and lrecl < built else None
         try:
-            st.lowered = dfsort.cobol_program(ctl, reclen[0], names, "SORTOUT")
+            st.lowered = dfsort.cobol_program(ctl, reclen[0], names, "SORTOUT", lrecl=cut)
         except dfsort.Refused as e:
             return f"is a DFSORT {ctl.verb} the model reads, but lowering refuses {e}"
         st.lowered_note = f"{reclen[0]}-byte fixed records, LRECL from {reclen[1]}"
-        st.ice043a = self._short_outrec(st, ctl)
+        if cut:
+            st.lowered_note += f"; SORTOUT's LRECL={cut} cuts the {built}-byte records (ASSUMED, register X96)"
+        st.ice043a = self._short_outrec(st, ctl, reclen[0])
         self._note_unchanged(unit, st, names, ctl, reclen)
         return None
 
@@ -1424,13 +1433,13 @@ class BatchForge:
                     )
 
     @staticmethod
-    def _short_outrec(st: Step, ctl: dfsort.Control) -> str:
+    def _short_outrec(st: Step, ctl: dfsort.Control, reclen: int) -> str:
         """#8886: DFSORT ends a step with ICE043A (reason 9, SC23-6879) when its SORTOUT states fixed records (RECFM F*) of an
         LRECL larger than the length OUTREC builds: it never pads (register F4). The words of the stop, or "" when the DD
         states no such LRECL (then nothing is claimed)."""
         if not ctl.rebuilt:
             return ""
-        built = ctl.built_len(0)
+        built = ctl.built_len(reclen)
         for d in st.dds:
             fixed = d.get("dd") == "SORTOUT" and d.get("lrecl") and str(d.get("recfm") or "").upper().startswith("F")
             if fixed and built < int(d["lrecl"]):

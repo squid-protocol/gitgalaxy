@@ -519,7 +519,16 @@ DEFINITION: dict[str, Any] = {
             r"\b(ActionController::Base|ActionController::API|Sinatra::Base|Hanami::Action|respond_to|format\.html|format\.json)\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(Wisper|broadcast|subscribe|ActiveSupport::Notifications\.instrument|publish)\b"),
+        # #12196: a publish / broadcast / emit call with arguments (`cond.broadcast` wakes threads, `post.publish` flips a
+        # flag), Turbo broadcasts, broker clients and readiness waits (ruling 2026-12-26). `def publish` declares.
+        "events": re.compile(
+            r"(?<!def )(?<!def self\.)\b(?:broadcast|publish|subscribe|emit)(?:\(|[ \t]{1,4}(?=[:\"'@\[]))"
+            r"|(?<!def )(?<!def self\.)\bbroadcast_(?:\w{1,40}_to|to|append|prepend|replace|update|remove|render|refresh|action)(?:_later)?\b"
+            r"|\bActiveSupport::Notifications\.instrument\b|(?<!def )\bnotify_observers\b"
+            r"|\b(?:Bunny|Kafka|NIO::Selector)\.new\b|\b(?:NATS|MQTT::Client)\.(?:connect|new)\b|\bRdkafka::Config\.new\b"
+            r"|\bproducer\.(?:produce|produce_async|deliver_messages)\b"
+            r"|\b(?:IO|Kernel)\.select\b|\.wait_(?:readable|writable)\b"
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(r"\b(Dry::Container|Dry::AutoInject|include\s+Import|inject)\b"),
         # 34. macros (Preprocessor Directives / Macros)

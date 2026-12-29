@@ -13,7 +13,8 @@ This report finds those by joining each ledger against its tests/equivalence/det
 bucketing every gap entry by where its mutant now is:
 
     live       still in the entry's `survived`: unaccounted, already holds the case below L5
-    killed     now in the entry's `killed`: the gap really was closed, and the ledger entry is stale bookkeeping
+    killed     now in the entry's `killed` (or killed by a current proof outside the case run, #11193):
+               the gap really was closed, and the ledger entry is stale bookkeeping
                (det_mutation: "a `case-gap` / `harness-gap` entry is the gap closed: its entry is simply removed")
     stillborn  now in the entry's `stillborn`: javac refused the mutant, so no run can judge it
     gone       in none of them: the mutant is not in the current sample at all. Whether the weakness it named
@@ -39,7 +40,7 @@ day one, and it restated what L5 already claims instead of raising the bar. The 
 inside L5 instead, by the orphaned-entry condition above. This report asserts no level of its own; it reads the
 `l5` / `current` that `det_mutation.measured` computes.
 
-Read-only: it reads the two committed ledger directories and writes nothing.
+Read-only: it reads the ledger directories (and the outside-kill records) and writes nothing.
 """
 
 from __future__ import annotations
@@ -70,7 +71,12 @@ def _ids(entry: dict[str, Any], key: str) -> set[str]:
 
 def bucket_of(mutant_id: str, entry: dict[str, Any]) -> str:
     """Where the current run leaves this mutant: live / killed / stillborn, else gone (not in the sample)."""
-    for bucket, key in (("live", "survived"), ("killed", "killed"), ("stillborn", "stillborn")):
+    for bucket, key in (
+        ("live", "survived"),
+        ("killed", "killed"),
+        ("killed", "outside_killed"),
+        ("stillborn", "stillborn"),
+    ):
         if mutant_id in _ids(entry, key):
             return bucket
     return "gone"
@@ -86,6 +92,14 @@ def _entry_of(entries_dir: Path, case: str) -> dict[str, Any]:
     if not path.is_file():
         return {}
     return _load(path).get("entry") or {}
+
+
+def _with_outside(case: str, entry: dict[str, Any]) -> dict[str, Any]:
+    """The entry with the case's current outside kills (#11193), as det_mutation itself reads it."""
+    sys.path.insert(0, str(REPO_ROOT / "tests" / "tools"))
+    import det_mutation  # noqa: PLC0415
+
+    return det_mutation.apply_outside(case, entry) if entry else entry
 
 
 def _default_measured(case: str) -> dict[str, Any] | None:
@@ -118,7 +132,7 @@ def collect(
         gaps = [s for s in _load(path).get("survivors", []) if s.get("verdict") in GAP_VERDICTS]
         if not gaps:
             continue
-        entry = _entry_of(entries_dir, case)
+        entry = _with_outside(case, _entry_of(entries_dir, case))
         m = measured(case) or {}
         counts = dict.fromkeys(BUCKETS, 0)
         ids: dict[str, list[dict[str, Any]]] = {b: [] for b in BUCKETS}

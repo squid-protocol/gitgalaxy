@@ -109,6 +109,8 @@ from gitgalaxy.core.receiver_types import (
     js_type_namespaces,
     member_field_types,
     objc_receiver_types,
+    php_class_field_types,
+    php_new_receiver,
     php_receiver_types,
     rust_receiver,
     scala_class_field_types,
@@ -1689,6 +1691,8 @@ def _call_qualifier(
         if sep is None:
             break
         k = j - len(sep)
+        if sep == "->" and k > 0 and text[k - 1] == "?":
+            k -= 1  # PHP's `$a?->f()` is `a`'s, as `$a->f()`
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
             root = "::" if segments else ""
             break
@@ -8635,6 +8639,8 @@ class StructuralExtractor:
                 struct_fields = scala_class_field_types(self._scala_index)
             elif self._dart_index is not None:
                 struct_fields = dart_class_field_types(self._dart_index)
+            elif self.primary_lang_id == "php" and self._php_index is not None:
+                struct_fields = php_class_field_types(self._php_index)
             for cls in classes:
                 if known := struct_fields.get(cls["name"]):
                     cls["field_types"] = known
@@ -12354,7 +12360,9 @@ class StructuralExtractor:
             self._scala_index = index_scala_file(java_mask_literals(code))  # #11127: receiver and field types
         self._php_index = None
         if lang_id == "php" and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
-            self._php_index = index_php_file(self._apply_literal_shield(code, lang_id))  # #11127
+            self._php_index = index_php_file(
+                self._apply_literal_shield(code, lang_id), "\n".join(self.raw_content_lines)
+            )  # #11127
         self._dart_index = None
         if lang_id == "dart" and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
             self._dart_index = index_dart_file(
@@ -18087,6 +18095,8 @@ class StructuralExtractor:
                             rust_receiver(safe_block, callee_pos, typing_text or safe_block, self._file_declared_types)
                             or marked
                         )
+                    if marked == "<expr>" and self.primary_lang_id == "php":
+                        marked = php_new_receiver(safe_block, callee_pos) or marked  # `(new X())->f()`
                     if marked not in seen:
                         seen.append(marked)
                     if not is_decl:
@@ -18405,7 +18415,7 @@ class StructuralExtractor:
                         base_seg = ch.split(".", 1)[0]
                         if base_seg and not base_seg.endswith("()"):
                             receivers.add(base_seg)
-            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp", "go", "kotlin", "scala", "dart"):
+            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp", "go", "kotlin", "scala", "dart", "php"):
                 # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] not in ("this.", "self.")}
             if receivers and self.primary_lang_id == "java":
@@ -18434,7 +18444,11 @@ class StructuralExtractor:
                 )
             elif receivers and self._php_index is not None:
                 receiver_types = php_receiver_types(
-                    self._apply_literal_shield(block, "php"), receivers, self._php_index, start_idx
+                    self._apply_literal_shield(block, "php"),
+                    receivers,
+                    self._php_index,
+                    start_idx,
+                    "\n".join(self.raw_content_lines[start_line - 1 : start_line + block.count("\n")]),
                 )
             elif receivers and self._dart_index is not None:
                 receiver_types = dart_receiver_types(

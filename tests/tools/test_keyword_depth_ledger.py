@@ -79,11 +79,9 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
         first = {lang for f, lang in measured if f == family}
         assert first and first <= core
         assert {kdl.level_of(data, family, lang)[0] for lang in first} == {4}
-    # #12184 V4 slice 1: io's hidden look covers six languages; the other six stay at V3
-    looked = set("python javascript java go rust csharp".split())
-    assert {kdl.level_of(data, "io", lang)[0] for lang in looked} == {4}
-    assert {kdl.level_of(data, "io", lang) for lang in core - looked} == {(3, 3)}
+    # #12184 V4 slices 1 and 2: io's hidden looks cover all the core languages
     assert {lang for family, lang in measured if family == "io"} == core
+    assert {kdl.level_of(data, "io", lang)[0] for lang in core} == {4}
     for family_at_v3 in unlooked:
         first = {lang for f, lang in measured if f == family_at_v3}
         assert first == core

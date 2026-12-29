@@ -1779,6 +1779,42 @@ def _swift_self_fields(
     return out
 
 
+# #11127: member names the Swift standard library gives its collections, optionals and results
+_SWIFT_LIBRARY_MEMBERS = frozenset(
+    "map flatMap compactMap mapError flatMapError filter reduce forEach first last append insert remove "
+    "removeAll contains joined sorted split min max index count get enumerated reversed prefix suffix".split()
+)
+
+
+def _swift_library_receiver(
+    qualifier: str,
+    callee: str,
+    target: "_Definition",
+    held: str,
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    parents: "_Parents",
+    owners: set[str],
+) -> bool:
+    """#11127: True when `qualifier.callee()` is a library object's call that `target` cannot answer.
+
+    A type no repo class is named after (`Result`, `[Tree]`, `JSONEncoder.`) is answered only by what the repo
+    adds to it, to a type it conforms to, or to another library type (a superclass or protocol the scan cannot
+    see). A receiver with no readable type is refused the standard library's member names only.
+    """
+    held = held or (qualifier if qualifier[:1].isupper() and "." not in qualifier else "")
+    if held == "Self":
+        return False
+    if not held:
+        return callee in _SWIFT_LIBRARY_MEMBERS
+    if _is_class(index, group, held, "swift"):
+        return False
+    if target.owner_key in _lineage(held, group, "swift", parents):
+        return False
+    added = target.owner_key in owners and not _is_class(index, group, str(target.owner_key), "swift")
+    return not added or callee in _SWIFT_LIBRARY_MEMBERS
+
+
 def _field_walk(
     class_fields: _ClassFields,
     start: list[str] | None,
@@ -5157,6 +5193,18 @@ def resolve_calls(
                         ]
                         if len(added) == 1:
                             return "unique", added[0], q
+                    if (
+                        d is not None
+                        and _lang == "swift"
+                        and _kind == "call"
+                        and q
+                        and q not in ("self", "super", "Self")
+                        and st not in ("typed", "qualified", "class")
+                        and _swift_library_receiver(
+                            q, _callee, d, str(_receiver_types.get(q) or ""), index, _group, parents, swift_owners
+                        )
+                    ):
+                        return "none", None, q
                     return st, d, q
 
                 step, dst, used = _resolve_option(options[0])

@@ -29,7 +29,9 @@ _CALL_HEAD = re.compile(
     r"(?<![" + ID_CONTINUE + r"])([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})(?=[ \t\r\n]{0,64}\()"
 )
 _POINTER_HEAD = re.compile(r"[ \t\r\n]{0,64}\([ \t\r\n]{0,64}\*")
-_TYPE_WORDS = frozenset("void char short int long float double unsigned signed typedef _Bool".split())
+_TYPE_WORDS = frozenset(
+    {"void", "char", "short", "int", "long", "float", "double", "unsigned", "signed", "typedef", "_Bool"}
+)
 _HEADER_LIMIT = 400
 
 
@@ -83,9 +85,8 @@ def _declarator_spans(safe: str) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
     for m in _CALL_HEAD.finditer(safe):
         name = m.group(1)
-        if name not in _TYPE_WORDS:
-            if name == name.upper():
-                continue
+        if name not in _TYPE_WORDS and name == name.upper():
+            continue
         i = m.start() - 1
         while i >= 0 and safe[i] in " \t\r\n":
             i -= 1

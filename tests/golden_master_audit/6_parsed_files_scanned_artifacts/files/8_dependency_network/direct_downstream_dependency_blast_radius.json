@@ -3532,7 +3532,7 @@
       "powershell/runtime/aspnetcore-sync-checkdiff.ps1": 0,
       "powershell/runtime/build-docker-sdk.ps1": 0,
       "powershell/runtime/build-local.ps1": 0,
-      "powershell/runtime/build.ps1": 0,
+      "powershell/runtime/build.ps1": 1,
       "powershell/runtime/check-channel-consistency.ps1": 0,
       "powershell/runtime/collect-coverage.ps1": 0,
       "powershell/runtime/copy_version_files.ps1": 0,

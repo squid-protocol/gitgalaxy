@@ -41,6 +41,20 @@
    "rules_sha": "297adc361e",
    "set_sha256": "5e0f335c991de3ae0653a08cb23cbe244a26c4ac860d1419637a72639e4249f4",
    "note": "python, javascript, java, go, rust, csharp. One look after the freeze; 24 of 24 lookalikes left alone (origin/main 20 of 24). First set before the rules: 43 of 58, 21 of 24."
+  },
+  {
+   "id": "high_risk_execution-hidden-2026-12-29",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 49,
+   "total": 50,
+   "old_found": 48,
+   "old_total": 50,
+   "pr": null,
+   "rules_sha": "822d8261a2",
+   "set_sha256": "3b427faa6f6e3ef07883cab07a947a031ceeefca6bf654729b18a85ed3791171",
+   "note": "c, cpp, ruby, php, swift. One look after the freeze; 20 of 20 lookalikes left alone (origin/main 20 of 20). First set before the rules: 48 of 50, 20 of 20. Both sets drew mostly common forms the old rules already found."
   }
  ],
  "cells": {}

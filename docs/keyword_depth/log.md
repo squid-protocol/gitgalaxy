@@ -27,8 +27,8 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-27 | `serialization_parsing` | hidden | gemini-4-neon-high | 19/20 (95%) | 6/20 (30%) | 1303ac7a06 | 0777b9b33424880e63b596387bc9d6b96c6993580b354c3b5eae6c480a1410d9 | - |
 | 2026-12-27 | `telemetry` | first | gemini-4-neon-high | 18/53 (33%) | - | 0eadd00127 | 20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88 | 12283 |
 | 2026-12-27 | `telemetry` | hidden | gemini-4-neon-high | 46/53 (86%) | 20/53 (37%) | 1da065070b | 4099b04b7a845a88992ec2393aa4d8a2daa7a05e2f81a379482f3b6c00060e48 | 12293 |
-| 2026-12-28 | `cleanup` | first | gemini-4-neon-high | 44/49 (89%) | - | 2b6642755b | 3fb54f9e879fb336338c900a1f9528d3c34edac8abd48140e035a7febfc254c8 | - |
-| 2026-12-28 | `cleanup` | hidden | gemini-4-neon-high | 49/49 (100%) | 47/49 (95%) | 2b6642755b | ec504a8d3e4e5504fe6044c4b6866755e47f410ffe70353d7a4e475fca150d2b | - |
+| 2026-12-28 | `cleanup` | first | gemini-4-neon-high | 44/49 (89%) | - | 2b6642755b | 3fb54f9e879fb336338c900a1f9528d3c34edac8abd48140e035a7febfc254c8 | #12442 |
+| 2026-12-28 | `cleanup` | hidden | gemini-4-neon-high | 49/49 (100%) | 47/49 (95%) | 2b6642755b | ec504a8d3e4e5504fe6044c4b6866755e47f410ffe70353d7a4e475fca150d2b | #12442 |
 | 2026-12-28 | `debug_prints` | first | gemini-4-neon-high | 22/25 (88%) | - | 8430f97dd624 | 20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88 | 12391 |
 | 2026-12-28 | `debug_prints` | hidden | gemini-4-neon-high | 27/27 (100%) | 21/27 (77%) | 6b69dfcf3d | 4099b04b7a845a88992ec2393aa4d8a2daa7a05e2f81a379482f3b6c00060e48 | 12391 |
 | 2026-12-28 | `io` | hidden | gemini-4-neon-high | 31/50 (62%) | - | 65e739ebc9 | 1a90681957e548400f509777690f05569773990323341ec641e1e955067afe67 | 12415 |

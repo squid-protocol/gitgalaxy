@@ -36,7 +36,8 @@
    "found": 44,
    "total": 49,
    "set_sha256": "3fb54f9e879fb336338c900a1f9528d3c34edac8abd48140e035a7febfc254c8",
-   "note": "#12188 slice 1 (python, java, go, rust, csharp), scored on the rules of main before any change; 19 of 20 lookalikes left alone. rules_sha is the freeze that followed."
+   "note": "#12188 slice 1 (python, java, go, rust, csharp), scored on the rules of main before any change; 19 of 20 lookalikes left alone. rules_sha is the freeze that followed.",
+   "pr": "#12442"
   },
   {
    "id": "cleanup-hidden-2026-12-28",
@@ -49,7 +50,8 @@
    "old_found": 47,
    "old_total": 49,
    "set_sha256": "ec504a8d3e4e5504fe6044c4b6866755e47f410ffe70353d7a4e475fca150d2b",
-   "note": "One look after the freeze. Lookalikes left alone 19 of 20, new and old; the one counted is cleaner.register, which the committed case java-cleanup-first-09 expects to count."
+   "note": "One look after the freeze. Lookalikes left alone 19 of 20, new and old; the one counted is cleaner.register, which the committed case java-cleanup-first-09 expects to count.",
+   "pr": "#12442"
   }
  ],
  "cells": {}

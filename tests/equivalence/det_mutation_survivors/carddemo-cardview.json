@@ -5,12 +5,24 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "carddemo-cardview",
  "survivors": [
+  {
+   "id": "112b8b88cb",
+   "op": "CON",
+   "line": 616,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 4, false), f76_CDEMO_FROM_TRANID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 0, 5, false), f76_CDEMO_FROM_TRANID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f74_CARDDEMO_COMMAREA: bytes 4-4 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
   {
    "id": "01429fa4d3",
    "op": "AOR",

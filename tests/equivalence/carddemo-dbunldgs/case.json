@@ -97,6 +97,98 @@
     }
    ],
    "why": "#5233: the second ISRT, the first child into PADFLDBD, answers AM: GSAM PARENT FAIL (the program's message for either) and 9999-ABEND with the first root already in PASFLDBD"
+  },
+  {
+   "name": "filled-details",
+   "why": "#12394: the unload's children leave PA-AUTH-FRAUD and PA-FRAUD-RPT-DATE blank, so a detail field not read back from the I/O area looked the same; two children copied from record 1 and inserted under the first root carry every field filled and different",
+   "plan": [],
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 0,
+       "segment": "PAUTDTL1",
+       "like": 1,
+       "fields": {
+        "PA-AUTH-DATE-9C": -23201,
+        "PA-AUTH-ORIG-DATE": "201231",
+        "PA-AUTH-ORIG-TIME": "235909",
+        "PA-CARD-NUM": "4111111111111100",
+        "PA-AUTH-TYPE": "TY0Q",
+        "PA-CARD-EXPIRY-DATE": "1200",
+        "PA-MESSAGE-TYPE": "MT0QQQ",
+        "PA-MESSAGE-SOURCE": "MS0QQQ",
+        "PA-AUTH-ID-CODE": "ID0QQQ",
+        "PA-AUTH-RESP-CODE": "05",
+        "PA-AUTH-RESP-REASON": "4100",
+        "PA-MERCHANT-CATAGORY-CODE": "5900",
+        "PA-ACQR-COUNTRY-CODE": "840",
+        "PA-MERCHANT-ID": "MERCHANT0QQQQQQ",
+        "PA-MERCHANT-NAME": "NAME 0 QQQQQQQQQQQQQQQ",
+        "PA-MERCHANT-CITY": "CITY 0 QQQQQQ",
+        "PA-MERCHANT-STATE": "S0",
+        "PA-MERCHANT-ZIP": "987604320",
+        "PA-TRANSACTION-ID": "TRAN0QQQQQQQQQQ",
+        "PA-MATCH-STATUS": "P",
+        "PA-AUTH-FRAUD": "F",
+        "PA-FRAUD-RPT-DATE": "01/31/20"
+       }
+      },
+      {
+       "after": 0,
+       "segment": "PAUTDTL1",
+       "like": 1,
+       "fields": {
+        "PA-AUTH-DATE-9C": -23200,
+        "PA-AUTH-ORIG-DATE": "211231",
+        "PA-AUTH-ORIG-TIME": "235919",
+        "PA-CARD-NUM": "4111111111111111",
+        "PA-AUTH-TYPE": "TY1Z",
+        "PA-CARD-EXPIRY-DATE": "1211",
+        "PA-MESSAGE-TYPE": "MT1ZZZ",
+        "PA-MESSAGE-SOURCE": "MS1ZZZ",
+        "PA-AUTH-ID-CODE": "ID1ZZZ",
+        "PA-AUTH-RESP-CODE": "15",
+        "PA-AUTH-RESP-REASON": "4111",
+        "PA-MERCHANT-CATAGORY-CODE": "5911",
+        "PA-ACQR-COUNTRY-CODE": "841",
+        "PA-MERCHANT-ID": "MERCHANT1ZZZZZZ",
+        "PA-MERCHANT-NAME": "NAME 1 ZZZZZZZZZZZZZZZ",
+        "PA-MERCHANT-CITY": "CITY 1 ZZZZZZ",
+        "PA-MERCHANT-STATE": "S1",
+        "PA-MERCHANT-ZIP": "987614321",
+        "PA-TRANSACTION-ID": "TRAN1ZZZZZZZZZZ",
+        "PA-MATCH-STATUS": "D",
+        "PA-AUTH-FRAUD": "R",
+        "PA-FRAUD-RPT-DATE": "02/31/21"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "declined-count-set",
+   "why": "#12394: every summary in the unload has a zero declined count, so a count written to the wrong bytes of the GSAM record showed nowhere.",
+   "fault": {
+    "plan": [],
+    "ims_seed": {
+     "DBPAUTP0": {
+      "insert": [
+       {
+        "segment": "PAUTSUM0",
+        "like": 0,
+        "fields": {
+         "PA-ACCT-ID": 99999999999,
+         "PA-APPROVED-AUTH-CNT": 5,
+         "PA-DECLINED-AUTH-CNT": 7
+        },
+        "after": 223
+       }
+      ]
+     }
+    }
+   }
   }
  ],
  "declared_differences": [

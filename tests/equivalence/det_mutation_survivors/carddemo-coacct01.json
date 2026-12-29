@@ -589,6 +589,18 @@
    ]
   },
   {
+   "id": "22028d7edc",
+   "op": "CON",
+   "line": 453,
+   "before": "f206_MQTM_TRIGGERDATA = Cobol.text(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 104, 64, false), CS);",
+   "after": "f206_MQTM_TRIGGERDATA = Cobol.text(Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 104, 65, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f206_MQTM_TRIGGERDATA is read only by putText into 64-byte items, which copy its first 64 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "46318dea9e",
    "op": "LIT",
    "line": 454,
@@ -1157,6 +1169,18 @@
    "tried": [
     "start-clear-aid",
     "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "d4726f8dc2",
+   "op": "CON",
+   "line": 589,
+   "before": "Cobol.putText(Field.alphanumeric(s_MQ_MESSAGE_DESCRIPTOR, 100, 48, false), f77_MQMD_REPLYTOQ, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_MQ_MESSAGE_DESCRIPTOR, 100, 49, false), f77_MQMD_REPLYTOQ, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f61_MQ_MESSAGE_DESCRIPTOR: bytes 148-148 of s_MQ_MESSAGE_DESCRIPTOR the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1786,6 +1810,18 @@
     "atk-no-request",
     "atk-no-trigger-data",
     "atk-several-requests"
+   ]
+  },
+  {
+   "id": "1765cd5d3b",
+   "op": "CON",
+   "line": 814,
+   "before": "f51_MQPMO_STRUCID = Cobol.text(Field.alphanumeric(s_MQ_PUT_MESSAGE_OPTIONS, 0, 4, false), CS);",
+   "after": "f51_MQPMO_STRUCID = Cobol.text(Field.alphanumeric(s_MQ_PUT_MESSAGE_OPTIONS, 0, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f51_MQPMO_STRUCID is read only by putText into 4-byte items, which copy its first 4 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {

@@ -12,6 +12,18 @@
  "case": "carddemo-dbunldgs",
  "survivors": [
   {
+   "id": "56e2f38187",
+   "op": "LIT",
+   "line": 57,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "fcf6efad13",
    "op": "LIT",
    "line": 62,
@@ -69,6 +81,42 @@
    "reason": "image byte(s) [0] of s_PRM_INFO lie in no item the program names (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "e3d1067a4f",
+   "op": "LIT",
+   "line": 76,
+   "before": "\"AAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "Byte 0 of PENDING-AUTH-SUMMARY's initial storage is the first byte of PA-ACCT-ID. The first root GN reads the whole segment over the area before anything writes it out, and a GN that fails or returns GB leads to no write of the area.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "87f14e272d",
+   "op": "LIT",
+   "line": 78,
+   "before": "\"AAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "Byte 0 of PENDING-AUTH-DETAILS' initial storage is in the authorization key. The area is written out only after a successful child GNP, which reads the whole 200-byte segment over it.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
    ]
   },
   {
@@ -408,6 +456,18 @@
    ]
   },
   {
+   "id": "c7662ca674",
+   "op": "CON",
+   "line": 198,
+   "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+   "after": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f54_FUNC_GN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "cbe6704f9c",
    "op": "DEL",
    "line": 198,
@@ -465,6 +525,24 @@
    "reason": "every read of f18_WS_NO_SUMRY_DELETED follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f860caf9c4",
+   "op": "DEL",
+   "line": 205,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f72_PA_DECLINED_AUTH_CNT);",
+   "after": "/* Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f72_PA_DECLINED_AUTH_CNT); */",
+   "verdict": "equivalent",
+   "reason": "PA-DECLINED-AUTH-CNT is only ever read from the summary area by the unpack after the DL/I call, and the program never changes it, so the put rewrites the bytes the area already holds; the next GN reads a whole segment over it.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
    ]
   },
   {
@@ -600,6 +678,18 @@
    ]
   },
   {
+   "id": "db328b9a17",
+   "op": "DEL",
+   "line": 224,
+   "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+   "after": "/* f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f56_FUNC_GNP() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "f009eb4b55",
    "op": "DEL",
    "line": 225,
@@ -636,6 +726,108 @@
    ]
   },
   {
+   "id": "73f776c6e0",
+   "op": "DEL",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), f82_PA_CARD_NUM, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), f82_PA_CARD_NUM, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-CARD-NUM: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "d60f80e82d",
+   "op": "DEL",
+   "line": 232,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), f83_PA_AUTH_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), f83_PA_AUTH_TYPE, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-AUTH-TYPE: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "562dcce8d0",
+   "op": "DEL",
+   "line": 233,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f84_PA_CARD_EXPIRY_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f84_PA_CARD_EXPIRY_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-CARD-EXPIRY-DATE: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "88cf7ce61b",
+   "op": "CON",
+   "line": 233,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f84_PA_CARD_EXPIRY_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 5, false), f84_PA_CARD_EXPIRY_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 44-44 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3c53184915",
+   "op": "DEL",
+   "line": 234,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), f85_PA_MESSAGE_TYPE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), f85_PA_MESSAGE_TYPE, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-MESSAGE-TYPE: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "63b9cae796",
+   "op": "DEL",
+   "line": 235,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), f86_PA_MESSAGE_SOURCE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), f86_PA_MESSAGE_SOURCE, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-MESSAGE-SOURCE: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
    "id": "7ad9a9be88",
    "op": "DEL",
    "line": 237,
@@ -645,6 +837,42 @@
    "reason": "line 237-239 is in runProgram, the standalone entry; this IMS BMP case enters through runBatch (its own perform(0, 14)), so runProgram is never called",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "5bc1e0c6ef",
+   "op": "DEL",
+   "line": 238,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 4, false), f89_PA_AUTH_RESP_REASON, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 64, 4, false), f89_PA_AUTH_RESP_REASON, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-AUTH-RESP-REASON: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "7b9f9bdc6b",
+   "op": "DEL",
+   "line": 239,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), f93_PA_MERCHANT_CATAGORY_CODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 88, 4, false), f93_PA_MERCHANT_CATAGORY_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-MERCHANT-CATAGORY-CODE: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
    ]
   },
   {
@@ -669,6 +897,132 @@
    "reason": "line 237-239 is in runProgram, the standalone entry; this IMS BMP case enters through runBatch (its own perform(0, 14)), so runProgram is never called",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "50b0347dd3",
+   "op": "CON",
+   "line": 240,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), f94_PA_ACQR_COUNTRY_CODE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 4, false), f94_PA_ACQR_COUNTRY_CODE, CS);",
+   "verdict": "equivalent",
+   "reason": "f94_PA_ACQR_COUNTRY_CODE always holds exactly 3 characters and putText pads nothing: the 4-byte write copies the same 3 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "a79d73d2b7",
+   "op": "CON",
+   "line": 241,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), f96_PA_MERCHANT_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 16, false), f96_PA_MERCHANT_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 112-112 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d7366f8356",
+   "op": "DEL",
+   "line": 241,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), f96_PA_MERCHANT_ID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), f96_PA_MERCHANT_ID, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-MERCHANT-ID: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "de81de95b5",
+   "op": "DEL",
+   "line": 242,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), f97_PA_MERCHANT_NAME, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), f97_PA_MERCHANT_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-MERCHANT-NAME: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "50e41d6ac4",
+   "op": "CON",
+   "line": 244,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), f99_PA_MERCHANT_STATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 3, false), f99_PA_MERCHANT_STATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 149-149 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d4f1f0432a",
+   "op": "CON",
+   "line": 246,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 15, false), f101_PA_TRANSACTION_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 158, 16, false), f101_PA_TRANSACTION_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 173-173 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9d5be43070",
+   "op": "DEL",
+   "line": 249,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), f104_PA_FRAUD_RPT_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 175, 8, false), f104_PA_FRAUD_RPT_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "The program never changes PA-FRAUD-RPT-DATE: after a child GNP the field is the unpack of the detail area, so this put rewrites the bytes the area already holds, and before the first GNP the area is replaced whole by the segment read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "ec6330aa02",
+   "op": "CON",
+   "line": 258,
+   "before": "f83_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), CS);",
+   "after": "f83_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f83_PA_AUTH_TYPE is read only by putText into 4-byte items, which copy its first 4 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "534222e42b",
+   "op": "CON",
+   "line": 261,
+   "before": "f86_PA_MESSAGE_SOURCE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 6, false), CS);",
+   "after": "f86_PA_MESSAGE_SOURCE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 50, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f86_PA_MESSAGE_SOURCE is read only by putText into 6-byte items, which copy its first 6 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -720,6 +1074,30 @@
    ]
   },
   {
+   "id": "f307fe5373",
+   "op": "CON",
+   "line": 274,
+   "before": "f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), CS);",
+   "after": "f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f103_PA_AUTH_FRAUD is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "fd3e9edaa5",
+   "op": "DEL",
+   "line": 286,
+   "before": "f59_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), CS);",
+   "after": "/* f59_FUNC_ISRT = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 28, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f59_FUNC_ISRT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "382d5aaffa",
    "op": "LIT",
    "line": 294,
@@ -729,6 +1107,108 @@
    "reason": "default arm of the paragraph dispatch switch: every paragraph number the port performs is a case label, so no input reaches it",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "a60921a676",
+   "op": "DEL",
+   "line": 309,
+   "before": "System.arraycopy(IMAGE_s_FUNC_CODES, 0, s_FUNC_CODES.bytes, 0, IMAGE_s_FUNC_CODES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_FUNC_CODES, 0, s_FUNC_CODES.bytes, 0, IMAGE_s_FUNC_CODES.length); */",
+   "verdict": "equivalent",
+   "reason": "The calls pass FUNC-GN, FUNC-GNP and FUNC-ISRT only, and each one's pack writes its four bytes from the typed field into FUNC-CODES before the call, so the initial image of that storage is never read.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "f990494077",
+   "op": "DEL",
+   "line": 323,
+   "before": "f10_WS_EXPIRY_DAYS = 0L;",
+   "after": "/* f10_WS_EXPIRY_DAYS = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f10_WS_EXPIRY_DAYS follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "201269c668",
+   "op": "LIT",
+   "line": 334,
+   "before": "f21_WS_ERR_FLG = \"N\";",
+   "after": "f21_WS_ERR_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The port never reads WS-ERR-FLG after this initial assignment: the field has no other reference.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "6aaa76bd0e",
+   "op": "LIT",
+   "line": 339,
+   "before": "f26_WS_INFILE_STATUS = \"  \";",
+   "after": "f26_WS_INFILE_STATUS = \"X \";",
+   "verdict": "equivalent",
+   "reason": "The port never reads WS-INFILE-STATUS after this initial assignment: the field has no other reference.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "e39cc29a1c",
+   "op": "LIT",
+   "line": 347,
+   "before": "f45_P_CHKP_FREQ = \"     \";",
+   "after": "f45_P_CHKP_FREQ = \"X    \";",
+   "verdict": "equivalent",
+   "reason": "The port never reads P-CHKP-FREQ after this initial assignment: the field has no other reference.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "08eaac0280",
+   "op": "LIT",
+   "line": 353,
+   "before": "f55_FUNC_GHN = \"GHN \";",
+   "after": "f55_FUNC_GHN = \"XHN \";",
+   "verdict": "equivalent",
+   "reason": "The port never reads FUNC-GHN after this initial assignment: the field has no other reference.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
    ]
   },
   {
@@ -745,6 +1225,24 @@
    ]
   },
   {
+   "id": "65bfcc8496",
+   "op": "LIT",
+   "line": 356,
+   "before": "f58_FUNC_REPL = \"REPL\";",
+   "after": "f58_FUNC_REPL = \"XEPL\";",
+   "verdict": "equivalent",
+   "reason": "The port never reads FUNC-REPL after this initial assignment: the field has no other reference.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
    "id": "17074ce580",
    "op": "CON",
    "line": 357,
@@ -755,6 +1253,132 @@
    "tried": [
     "first-gn-fails",
     "other-sysin"
+   ]
+  },
+  {
+   "id": "e79a7da439",
+   "op": "DEL",
+   "line": 361,
+   "before": "f71_PA_APPROVED_AUTH_CNT = 0L;",
+   "after": "/* f71_PA_APPROVED_AUTH_CNT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "The typed field is a Java long, whose default is the 0 this assignment stores, and the first root GN unpacks over it before any use.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "4a9c2b6e65",
+   "op": "LIT",
+   "line": 363,
+   "before": "f80_PA_AUTH_ORIG_DATE = \"      \";",
+   "after": "f80_PA_AUTH_ORIG_DATE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-AUTH-ORIG-DATE is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "437ff47aa5",
+   "op": "LIT",
+   "line": 365,
+   "before": "f82_PA_CARD_NUM = \"                \";",
+   "after": "f82_PA_CARD_NUM = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-CARD-NUM is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "1172aa3253",
+   "op": "LIT",
+   "line": 366,
+   "before": "f83_PA_AUTH_TYPE = \"    \";",
+   "after": "f83_PA_AUTH_TYPE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-AUTH-TYPE is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "a97be88076",
+   "op": "LIT",
+   "line": 370,
+   "before": "f87_PA_AUTH_ID_CODE = \"      \";",
+   "after": "f87_PA_AUTH_ID_CODE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-AUTH-ID-CODE is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "a674e1bcc0",
+   "op": "LIT",
+   "line": 371,
+   "before": "f88_PA_AUTH_RESP_CODE = \"  \";",
+   "after": "f88_PA_AUTH_RESP_CODE = \"X \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-AUTH-RESP-CODE is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "4d563370cf",
+   "op": "LIT",
+   "line": 372,
+   "before": "f89_PA_AUTH_RESP_REASON = \"    \";",
+   "after": "f89_PA_AUTH_RESP_REASON = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-AUTH-RESP-REASON is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
    ]
   },
   {
@@ -779,6 +1403,42 @@
    "reason": "WS-NO-SUMRY-READ is never read in DBUNLDGS's PROCEDURE DIVISION (checked in the COBOL source), so its initial value cannot reach any output. Only its own ADD 1 writes it.",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "b820be14a5",
+   "op": "LIT",
+   "line": 374,
+   "before": "f94_PA_ACQR_COUNTRY_CODE = \"   \";",
+   "after": "f94_PA_ACQR_COUNTRY_CODE = \"X  \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-ACQR-COUNTRY-CODE is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "32be9ece32",
+   "op": "LIT",
+   "line": 375,
+   "before": "f96_PA_MERCHANT_ID = \"               \";",
+   "after": "f96_PA_MERCHANT_ID = \"X              \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-MERCHANT-ID is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
    ]
   },
   {
@@ -818,6 +1478,24 @@
    ]
   },
   {
+   "id": "e0ae3c67bd",
+   "op": "LIT",
+   "line": 376,
+   "before": "f97_PA_MERCHANT_NAME = \"                      \";",
+   "after": "f97_PA_MERCHANT_NAME = \"X                     \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-MERCHANT-NAME is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
    "id": "b9c5b6b420",
    "op": "DEL",
    "line": 377,
@@ -827,6 +1505,60 @@
    "reason": "OPFIL1-REC and CHILD-SEG-REC are only MOVE targets: no WRITE of either is active, so their contents reach no output.",
    "tried": [
     "gn-error-late"
+   ]
+  },
+  {
+   "id": "1c94ba8eaf",
+   "op": "LIT",
+   "line": 378,
+   "before": "f99_PA_MERCHANT_STATE = \"  \";",
+   "after": "f99_PA_MERCHANT_STATE = \"X \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-MERCHANT-STATE is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "3fe9452eb4",
+   "op": "LIT",
+   "line": 381,
+   "before": "f102_PA_MATCH_STATUS = \" \";",
+   "after": "f102_PA_MATCH_STATUS = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-MATCH-STATUS is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "78641bbe97",
+   "op": "LIT",
+   "line": 383,
+   "before": "f104_PA_FRAUD_RPT_DATE = \"        \";",
+   "after": "f104_PA_FRAUD_RPT_DATE = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of PA-FRAUD-RPT-DATE is read only by the pack before the first child GNP; that GNP then reads a whole segment over the area, and the field is unpacked from it before any record is written. With no child read the field is never written or displayed.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
    ]
   },
   {
@@ -899,6 +1631,24 @@
     "isrt-first-am",
     "isrt-later-da",
     "isrt-second-ge"
+   ]
+  },
+  {
+   "id": "2ff4863eff",
+   "op": "CON",
+   "line": 413,
+   "before": "perform(0, 14);",
+   "after": "perform(0, 15);",
+   "verdict": "equivalent",
+   "reason": "perform's thru paragraph matters only when execution reaches it; 1000 to GOBACK never gets to 14 or 15, because the main paragraph ends by throwing Goback.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
    ]
   },
   {
@@ -995,6 +1745,18 @@
    "reason": "Dropping the store of the root key into ROOT-SEG-KEY loses a value nothing reads: the statement that would write OPFIL2-REC is a comment in DBUNLDGS, and the GSAM ISRTs take PENDING-AUTH-SUMMARY and PENDING-AUTH-DETAILS.",
    "tried": [
     "attack-max-root-key"
+   ]
+  },
+  {
+   "id": "2f78837df9",
+   "op": "CON",
+   "line": 427,
+   "before": "protected int paragraphCount() { return 15; }",
+   "after": "protected int paragraphCount() { return 16; }",
+   "verdict": "equivalent",
+   "reason": "`next == 15` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 14 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {
@@ -1106,6 +1868,24 @@
    ]
   },
   {
+   "id": "d78c387ec6",
+   "op": "DEL",
+   "line": 512,
+   "before": "pack_f62_PENDING_AUTH_SUMMARY();",
+   "after": "/* pack_f62_PENDING_AUTH_SUMMARY(); */",
+   "verdict": "equivalent",
+   "reason": "The pack before the root GN writes back the values the last unpack read from the same area, and the GN then reads a whole segment over it, so the call sees the same area either way.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
    "id": "92a93b34fe",
    "op": "DEL",
    "line": 519,
@@ -1130,6 +1910,60 @@
    ]
   },
   {
+   "id": "2007f28a2d",
+   "op": "CON",
+   "line": 527,
+   "before": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t1), 8, true, false, CS);",
+   "after": "f17_WS_NO_SUMRY_READ = Cobol.binary(BigDecimal.valueOf(f17_WS_NO_SUMRY_READ).add(t1), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-NO-SUMRY-READ is only added to; nothing displays, compares or writes it, so its declared digit count shows nowhere.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "7e96edb593",
+   "op": "DEL",
+   "line": 530,
+   "before": "f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 0, false, false, CS);",
+   "after": "/* f15_WS_AUTH_SMRY_PROC_CNT = Cobol.zoned(f15_WS_AUTH_SMRY_PROC_CNT.add(t3), 8, 0, false, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-AUTH-SMRY-PROC-CNT is only added to; nothing displays, compares or writes it.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "22b9fb058b",
+   "op": "LIT",
+   "line": 557,
+   "before": "f22_WS_END_OF_AUTHDB_FLAG = \"Y\";",
+   "after": "f22_WS_END_OF_AUTHDB_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-END-OF-AUTHDB-FLAG is set here and in initialState and never tested; the root loop tests WS-END-OF-ROOT-SEG, set on the next line.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
    "id": "b29287941d",
    "op": "CON",
    "line": 571,
@@ -1139,6 +1973,96 @@
    "reason": "line 571 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "390d88a703",
+   "op": "CON",
+   "line": 576,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "equivalent",
+   "reason": "Paragraph 4 is reached only as the thru of perform(3, 4), where perform returns without using the value the paragraph returns.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "ec006ec435",
+   "op": "DEL",
+   "line": 585,
+   "before": "Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS);",
+   "after": "/* Cobol.store(f136_GG_RETURN_CODE, BigDecimal.ZERO, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "RETURN-CODE is stored only as zero until 9999-ABEND stores 16 and ends the run, so it is already zero wherever this store runs.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "2889f6520c",
+   "op": "DEL",
+   "line": 673,
+   "before": "pack_f76_PENDING_AUTH_DETAILS();",
+   "after": "/* pack_f76_PENDING_AUTH_DETAILS(); */",
+   "verdict": "equivalent",
+   "reason": "The child area was packed from the same fields just before the MOVE to CHILD-SEG-REC, so the second pack before the ISRT writes the bytes already there.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "e5fee64e37",
+   "op": "DEL",
+   "line": 676,
+   "before": "unpack_f76_PENDING_AUTH_DETAILS();",
+   "after": "/* unpack_f76_PENDING_AUTH_DETAILS(); */",
+   "verdict": "equivalent",
+   "reason": "ISRT does not change the I/O area, which was packed from the typed fields just before the call, so the unpack reads back the values the fields hold.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
+   ]
+  },
+  {
+   "id": "eeb20f5012",
+   "op": "CON",
+   "line": 740,
+   "before": "return 15;",
+   "after": "return 16;",
+   "verdict": "unreachable",
+   "reason": "9999-EXIT is never run: the main paragraph throws Goback before the program's perform can fall through, and 9999-ABEND is performed alone and throws Goback.",
+   "tried": [
+    "declined-count-set",
+    "filled-details",
+    "first-gn-fails",
+    "first-gnp-fails",
+    "late-failures",
+    "later-gn-fails",
+    "third-isrt-fails"
    ]
   }
  ]

@@ -5056,18 +5056,24 @@ def resolve_calls(
                     st, d = _resolve_one(
                         _bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage, external_base
                     )
-                    if st == "none" and not q and _lang == "swift" and _kind == "call" and _bucket is not None:
-                        # #11127: a superclass outside the repo (`UITableViewController`) may inherit what an
-                        # extension adds to a library type above it (`extension UIViewController`)
-                        if any(not _is_class(index, _group, k, _lang) for k in _lineage):
-                            added = [
-                                m
-                                for owner, held in _bucket.by_owner.items()
-                                if owner in swift_owners and not _is_class(index, _group, owner, _lang)
-                                for m in held
-                            ]
-                            if len(added) == 1:
-                                return "unique", added[0], q
+                    # #11127: a superclass outside the repo (`UITableViewController`) may inherit what an
+                    # extension adds to a library type above it (`extension UIViewController`)
+                    if (
+                        st == "none"
+                        and not q
+                        and _lang == "swift"
+                        and _kind == "call"
+                        and _bucket is not None
+                        and any(not _is_class(index, _group, k, _lang) for k in _lineage)
+                    ):
+                        added = [
+                            m
+                            for owner, held in _bucket.by_owner.items()
+                            if owner in swift_owners and not _is_class(index, _group, owner, _lang)
+                            for m in held
+                        ]
+                        if len(added) == 1:
+                            return "unique", added[0], q
                     return st, d, q
 
                 step, dst, used = _resolve_option(options[0])

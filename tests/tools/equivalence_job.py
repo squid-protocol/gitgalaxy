@@ -52,6 +52,8 @@ An IDCAMS step may say `"assume": ["IDC1646I"]` (#10496, owner 2026-12-08): BLDI
 does not state, is then ASSUMED (`idcams_model.py`) on both sides instead of refused. The step reports `assumed`, the
 condition code 4 that assumption gives does not stop it, and the case is NEVER `proven` (it exits 1). Only on a deck file
 beside the case, with no `gdg_out`, on the last step of its JCL job, and no later step may read what it left.
+A `"restart": {"step": case, "checkid": ID}` job is JOB `RESTART=(step,checkid)` (register X92): the sort step is run from
+its start, reports `assumed`, and the job is NEVER `proven`.
 `"java_chain": true` on the job (#8888, `equivalence_job_java.py`): each Java step reads what the Java step before wrote.
 A lowered DFSORT step may say `"assume": {"outrec_over_lrecl": N}` (#10497, owner 2026-12-09, CardDemo PRTCATBL): its OUTREC
 builds more bytes than the JCL's SORTOUT `LRECL=N`, a case IBM states no outcome for (ICE043A reason 9 covers a shorter
@@ -212,6 +214,18 @@ def restart_step(job: dict[str, Any]) -> int | None:
     if target not in names:
         raise Unsupported(f"restart {target!r} is not a step of job {job.get('job') or job.get('name')}")
     return names.index(target)
+
+
+def restart_checkid(job: dict[str, Any]) -> str | None:
+    """The checkpoint a `"restart": {"step": ..., "checkid": ...}` resumes from (JOB `RESTART=(step,checkid)`), or None
+    for a restart at the start of a step."""
+    spec = job.get("restart")
+    if not isinstance(spec, dict) or "checkid" not in spec:
+        return None
+    checkid = spec["checkid"]
+    if not isinstance(checkid, str) or not checkid.strip() or spec.get("step") == "*":
+        raise Unsupported(f"restart {spec!r}: a checkid is a name, on one named step")
+    return checkid
 
 
 def _pre_restart_needed(job: dict[str, Any], restart_idx: int) -> set[int]:
@@ -708,13 +722,18 @@ def _check_wiring(step: dict[str, Any], jcl: list[tuple[str, dict[str, str | Non
             raise Unsupported(f"DD {dd}: the JCL names {wired[dd]}, the case feeds it {Path(rel).name}")
 
 
-def assumed_note(name: str, case: dict, step: dict) -> dict:
-    """The report's `assumed` entry for a step that declares `assume` (#10497), empty for the others."""
-    if "assume" not in step:
-        return {}
-    built, lrecl = case["datasets"]["SORTOUT"]["reclen"], step["assume"]["outrec_over_lrecl"]
-    return {"assumed": [(f"{name}: OUTREC builds {built} bytes against SORTOUT LRECL={lrecl}; IBM states no outcome, "
-                         "the step is ASSUMED to write it as built (never proven)")]}  # fmt: skip
+def assumed_note(name: str, case: dict, step: dict, checkid: str | None = None) -> dict:
+    """The report's `assumed` entry for a step that declares `assume` (#10497), or that the job restarts at checkpoint
+    `checkid` (register X92), empty for the others."""
+    notes = []
+    if "assume" in step:
+        built, lrecl = case["datasets"]["SORTOUT"]["reclen"], step["assume"]["outrec_over_lrecl"]
+        notes.append(f"{name}: OUTREC builds {built} bytes against SORTOUT LRECL={lrecl}; IBM states no outcome, "
+                     "the step is ASSUMED to write it as built (never proven)")  # fmt: skip
+    if checkid is not None:
+        notes.append(f"{name}: restarted at checkpoint {checkid}; the sort is run from its start, ASSUMED to write what "
+                     "a resume at the checkpoint writes (register X92, never proven)")  # fmt: skip
+    return {"assumed": notes} if notes else {}
 
 
 def _dd_name(key: str) -> str:
@@ -1122,6 +1141,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     r_idx = restart_step(job)
     if r_idx is not None and stop is not None and stop < r_idx:
         raise Unsupported(f"restart step {names[r_idx]} comes after ibm_stops {names[stop]}")
+    if restart_checkid(job) is not None and cases[names[r_idx]].get("program") != "DFSORTST":
+        raise Unsupported(f"restart step {names[r_idx]}: a checkid restart is modelled only for a sort step (X92)")
     stopped_join = False
     jnames = gdg.job_names(job) if stop is not None else []
     skipped = [names[k] for k in range(stop + 1, len(steps)) if jnames[k] == jnames[stop]] if stop is not None else []
@@ -1854,7 +1875,7 @@ def run_case(
             ported = java_generations(step, gdg_created, runs["default"])
             java_out = java_outputs(step, case, cobol, runs["default"], run["outputs"])
             report["steps"].append({"case": name, "program": case["program"], "fed": fed, "ok": run["ok"],
-                                    **assumed_note(name, case, step),
+                                    **assumed_note(name, case, step, restart_checkid(job) if i == r_idx else None),
                                     "return_code": run["return_code"], "abend": run["abend"],
                                     "outputs": run["outputs"],
                                     **({"coverage": step_cov} if step_cov is not None else {}),

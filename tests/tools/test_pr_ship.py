@@ -47,6 +47,23 @@ def test_push_is_never_forced_and_goes_to_the_prs_own_branch():
     assert not any("push" in c for c in calls)
 
 
+def test_an_engine_change_without_a_local_pass_is_not_pushed():
+    calls = []
+    with pytest.raises(ship.Refused, match="no local pass"):
+        ship.push(_pr(), _git(calls), lambda _run: "no local pass for: doom-1")
+    assert not any("push" in c for c in calls)
+    assert (
+        ship.push(_pr(sha=SHA), _git(calls), lambda _run: "no local pass") == SHA
+    )  # nothing to push: nothing to check
+
+
+def test_a_pr_approved_for_merge_is_not_pushed_under_its_label():
+    calls = []
+    with pytest.raises(ship.Refused, match="shepherd:merge"):
+        ship.push(_pr(labels=["shepherd:merge"]), _git(calls))
+    assert not any("push" in c for c in calls)
+
+
 @pytest.mark.parametrize(
     ("pr", "git"),
     [

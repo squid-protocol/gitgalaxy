@@ -6,7 +6,9 @@
 # and concurrent resource constructs:
 #   - pool      thread/worker/connection pool size, Semaphore(8), maxPoolSize
 #   - queue     buffered channel capacity make(chan T, 64), BlockingQueue(100)
-#   - timeout   setTimeout(fn, 300), WithTimeout(ctx, 5*time.Second), timeout=30
+#   - timeout   setTimeout(fn, 300), WithTimeout(ctx, 5*time.Second), timeout=30, and a limit the
+#               code enforces itself: a clock comparison that ends the work (`clock_limits.py`, #12430)
+#               or an OS alarm (signal.alarm(60), setitimer)
 #   - retry     retry/attempt caps, backoff ceilings, max_retries=3
 #   - iteration loop/pass caps, maxIterations, batch sizes with a cutoff
 #   - interval  ticker/cron/poll periods, setInterval(fn, 1000), NewTicker(...)
@@ -31,6 +33,7 @@ import re
 from typing import Any
 
 from gitgalaxy.core import agc_executive
+from gitgalaxy.core.clock_limits import find_clock_limits
 
 SUPPORTED_DIALECTS: frozenset[str] = frozenset(
     {
@@ -2182,6 +2185,53 @@ _EXTRACTORS = {
 }
 
 
+# #12430: an OS timer that interrupts the program, and which argument holds the time. `alarm(0)` disarms.
+_OS_TIMERS: dict[str, re.Pattern[str]] = {
+    "python": re.compile(r"\bsignal\.(?P<name>alarm|setitimer)[ \t]*\("),
+    "c_cpp": re.compile(r"\b(?P<name>setitimer|timer_settime|ualarm)[ \t]*\("),
+}
+_OS_TIMER_ARG = {"alarm": 0, "ualarm": 0, "setitimer": 1, "timer_settime": 2}
+_DISARMED = re.compile(r"^0(?:\.0*)?$")
+
+
+def _extract_self_enforced(
+    raw: str, shielded: str, starts: list[int], dialect: str
+) -> list[tuple[int, dict[str, Any]]]:
+    """#12430: the limits a program enforces itself, with its own clock or an OS timer, as `timeout` bounds."""
+    found: list[tuple[int, str, str, str]] = []
+    timer = _OS_TIMERS.get(dialect)
+    for m in timer.finditer(shielded) if timer else ():
+        args = _extract_call_args(shielded, raw, m.end() - 1)
+        idx = _OS_TIMER_ARG[m.group("name")]
+        if len(args) > idx and not _DISARMED.match(args[idx][1].strip()):
+            prefix = "signal." if dialect == "python" else ""
+            found.append((m.start(), prefix + m.group("name"), *args[idx]))
+    found.extend(
+        (lim.pos, lim.clock, raw[lim.start : lim.end], shielded[lim.start : lim.end])
+        for lim in find_clock_limits(shielded, dialect)
+    )
+    hits: list[tuple[int, dict[str, Any]]] = []
+    for pos, construct, raw_expr, sh_expr in found:
+        classified = _classify_bound(raw_expr, sh_expr, dialect)
+        if classified is None:
+            continue
+        literal, unit, symbolic = classified
+        hits.append(
+            (
+                pos,
+                {
+                    "bound_kind": "timeout",
+                    "construct": construct,
+                    "literal": literal,
+                    "unit": unit,
+                    "symbolic": symbolic,
+                    "line": _line_of(starts, pos),
+                },
+            )
+        )
+    return hits
+
+
 _SHIELDED_DIALECTS = frozenset({"go", "java", "python", "javascript", "c_cpp", "csharp", "rust", "pli"})
 
 
@@ -2197,5 +2247,11 @@ def extract_scarcity_bounds(dialect: str, code_stream: str) -> list[dict[str, An
     shielded = _shield_strings_and_comments(code_stream, dialect) if dialect in _SHIELDED_DIALECTS else code_stream
     starts = _line_starts(code_stream)
     hits = extractor(code_stream, shielded, starts)
+    seen = {(item["line"], item["bound_kind"], item["literal"]) for _, item in hits}
+    for pos, item in _extract_self_enforced(code_stream, shielded, starts, dialect):
+        key = (item["line"], item["bound_kind"], item["literal"])
+        if key not in seen:
+            seen.add(key)
+            hits.append((pos, item))
     hits.sort(key=lambda pair: pair[0])
     return [item for _, item in hits]

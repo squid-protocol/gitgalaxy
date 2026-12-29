@@ -732,12 +732,13 @@ class AuditRecorder:
                 "Caveats": _yt.get("caveats", []),
             }
 
-        # #11523: Call-graph deadline propagation (carried/dropped/absent/re-created + frontier depth).
+        # #11523: Call-graph deadline propagation (carried/partial/dropped/absent/re-created + frontier depth).
         _dp = summary.pop("deadline_propagation", None)
         if isinstance(_dp, dict):
             summary["Deadline Propagation"] = {
                 "Counts": _dp.get("counts", {}),
                 "By Language": _dp.get("by_language", {}),
+                "Unsupported Languages": _dp.get("unsupported_languages", {}),
                 "Frontier Depth Histogram": _dp.get("frontier_depth_histogram", {}),
                 "Entry Points": _dp.get("entry_points", []),
                 "Matching Rules": _dp.get("matching_rules", {}),

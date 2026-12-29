@@ -38,6 +38,7 @@ on:
       - "Full Suite Gate (All OS x Python)"
       - "Generated Java Compiles"
       - "GitGalaxy Smoke Tests"
+      - "GitGalaxy Zero-Trust Pipeline"
       - "Graph Accuracy Audit"
       - "Mainframe Ground Truth"
       - "Muninn Security Scan"

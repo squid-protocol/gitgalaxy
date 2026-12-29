@@ -15,6 +15,7 @@ yaml = pytest.importorskip("yaml")
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
+import change_classifier as cc  # noqa: E402
 import workflow_inputs as wi  # noqa: E402
 
 ROOT = TOOLS.parents[1]
@@ -34,6 +35,10 @@ ENGINE = (
     "gitgalaxy/standards/language_standards/identifiers.py",
     "gitgalaxy/galaxyscope.py",
 )
+
+
+RULES = "gitgalaxy/standards/language_standards/languages/"
+MAINFRAME_GATES = ("cics-crucible.yml", "ports-compile.yml")
 
 
 def paths_of(name):
@@ -91,7 +96,10 @@ def test_the_filter_skips_only_what_the_entry_never_imports(name):
     paths = paths_of(name)
     reach = closure(entries)
     assert len(reach) > 50, "the import walk found almost nothing"
-    assert not [f for f in reach if not wi.triggers(paths, f)], "imported by the gate but not a trigger"
+    missed = {f for f in reach if not wi.triggers(paths, f)}
+    if name in MAINFRAME_GATES:  # imported with every language table, but it cannot move a mainframe result
+        missed = {f for f in missed if not cc.other_language_rule(f)}
+    assert not missed, "imported by the gate but not a trigger"
     assert not [f for f in skipped if wi.triggers(paths, f)], "a path the gate should not trigger on does"
     assert all(wi.triggers(paths, f) for f in kept)
 
@@ -115,6 +123,16 @@ def test_the_gate_still_triggers_on_its_own_inputs(name):
 JAVA_READMES = ("gitgalaxy/tools/cobol_to_java/README.md", "gitgalaxy/tools/cobol_to_cobol/README.md")
 
 
+@pytest.mark.parametrize("name", MAINFRAME_GATES)
+def test_a_mainframe_gate_starts_on_exactly_the_mainframe_languages(name):
+    """A new rule file fails here until it is placed: in the gate's list and MAINFRAME_LANGUAGES, or in neither."""
+    files = {p.stem for p in (ROOT / RULES).glob("*.py")}
+    assert files >= cc.MAINFRAME_LANGUAGES, "a listed language has no rule file"
+    paths = paths_of(name)
+    assert {s for s in files if wi.triggers(paths, f"{RULES}{s}.py")} == cc.MAINFRAME_LANGUAGES
+    assert wi.triggers(paths, "gitgalaxy/standards/language_standards/_shared_patterns.py")
+
+
 def test_java_compile_skips_the_generator_readmes_but_keeps_every_generator_input():
     paths = paths_of("java-compile.yml")
     assert not any(wi.triggers(paths, f) for f in JAVA_READMES)
@@ -134,7 +152,8 @@ def test_the_readmes_java_compile_skips_are_not_read_by_the_generator():
 def test_cics_crucible_skips_the_standalone_tool_and_generator_readmes_but_keeps_every_input():
     paths = paths_of("cics-crucible.yml")
     reach = closure((*SCAN_ENTRY, "gitgalaxy.cobol_to_java_controller", "gitgalaxy.tools.cobol_to_java.det.cics"))
-    assert not [f for f in reach if not wi.triggers(paths, f)], "imported by the gate but not a trigger"
+    missed = [f for f in reach if not wi.triggers(paths, f) and not cc.other_language_rule(f)]
+    assert not missed, "imported by the gate but not a trigger"
     assert not any(wi.triggers(paths, f) for f in STANDALONE + JAVA_READMES)
     assert all(wi.triggers(paths, f) for f in TRANSLATOR + ENGINE)
     assert wi.triggers(paths, "tests/tools/cics_crucible.py")

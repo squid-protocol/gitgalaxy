@@ -21,7 +21,7 @@ from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, comment
 # or a backtick is a substitution, not a word of its own). `trap handler SIG` runs the handler by name (`trap EXIT` resets the trap).
 # `*+`: no word given back can be the command (`=` or a redirect sign is never one), so possessive is exact and
 # linear (#3641).
-_PREFIX = r"(?:(?:[A-Za-z_][A-Za-z0-9_]*\+?=[^\s;&|()`]*|[0-9]*[<>]{1,2}&?[^\s;&|()`]*)[ \t]+)*+"
+_PREFIX = r"(?:(?:[A-Za-z_][A-Za-z0-9_]{0,100}\+?=[^\s;&|()`]{0,500}|[0-9]*[<>]{1,2}&?[^\s;&|()`]{0,500})[ \t]+)*+"
 _WRAPPER = (
     _PREFIX + r"(?:(?:time|exec|nohup|nice|sudo)[ \t]+(?:-[^\s]*[ \t]+){0,4}|trap[ \t]+(?=[^\s]+[ \t]+[A-Z0-9]))?"
 )

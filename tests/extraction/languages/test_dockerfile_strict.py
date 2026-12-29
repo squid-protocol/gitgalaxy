@@ -557,8 +557,9 @@ def test_dockerfile_env_is_globals_not_state_mutation_2765():
 
 def test_dockerfile_listeners_and_api_identical_pattern_intentional():
     """
-    Ambiguity sweep: `listeners` and `api` are compiled from the literal
-    same pattern (`^[ \\t]*EXPOSE[ \\t]+[0-9]+`). Confirmed intentional per
+    Ambiguity sweep: `listeners` holds the whole `api` pattern
+    (`^[ \\t]*EXPOSE[ \\t]+[0-9]+`) beside the signal-handler arms that the
+    2026-12-26 listeners ruling (#12170) added. Confirmed intentional per
     the source comments: `EXPOSE` is simultaneously part of the container's
     public network surface area (api) AND a declaration that the container
     listens for external network consumption (listeners) -- the same single
@@ -566,7 +567,7 @@ def test_dockerfile_listeners_and_api_identical_pattern_intentional():
     """
     listeners = DOCKERFILE_RULES["listeners"]
     api = DOCKERFILE_RULES["api"]
-    assert listeners.pattern == api.pattern
+    assert listeners.pattern.startswith(api.pattern)
 
     expose_line = "EXPOSE 8080"
     assert listeners.search(expose_line)

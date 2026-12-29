@@ -1208,10 +1208,10 @@
       "cpp/NVDA/core.py": 7,
       "cpp/NVDA/ensureuv.ps1": 0,
       "cpp/NVDA/espeak.py": 1,
-      "cpp/NVDA/inProcess.cpp": 2,
+      "cpp/NVDA/inProcess.cpp": 1,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 1,
-      "cpp/NVDA/storage.cpp": 4
+      "cpp/NVDA/storage.cpp": 3
     },
     "cpp/godot": {
       "cpp/godot/AUTHORS.md": 0,
@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 0
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 4,
+      "cpp/mlir/flatbuffer_export.cc": 3,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 0,
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,

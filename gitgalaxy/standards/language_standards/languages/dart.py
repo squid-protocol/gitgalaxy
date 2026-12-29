@@ -18,10 +18,26 @@ from .._shared_patterns import (
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    bare_math_call,
     commented_keyword_statement,
 )
 
+# #12170: a method declaration spelled like a call (`Future<void> delete() async {`), once its `(` is consumed.
+_NOT_DECL_OPENED = r"(?![^()\n]{0,200}\)[ \t]*(?:async\*?[ \t]*)?(?:\{|=>))"
+# #12170: type arguments between a name and its `(` (`fold<double>(`), nested one deep.
+_TYPE_ARGS = r"(?:<(?:[^<>()\n;]|<[^<>()\n;]{0,60}>){1,80}>)?"
+# #12170: analyzer suppressions are comments, counted from the raw text; the other arms consume strings and comments.
+_DART_RAW_SUPPRESSIONS = (
+    r"(?P<hit>//[ \t]*+ignore(?:_for_file)?:)[^\n]*"
+    r"|'''(?s:.*?)(?:'''|\Z)|\"\"\"(?s:.*?)(?:\"\"\"|\Z)"
+    r"|\"(?:\\.|[^\"\\\n])*+\"?|'(?:\\.|[^'\\\n])*+'?|/\*(?s:.*?)(?:\*/|\Z)|//[^\n]*"
+)
+# #12170: the power, root, exponential, logarithm and trigonometric functions and constants of dart:math (its min, max,
+# Point and Rectangle are not scientific sites).
+_DART_MATH = r"sqrt|pow|exp|log|sin|cos|tan|asin|acos|atan2?"
+
 DEFINITION: dict[str, Any] = {
+    "raw_directive_rules": {"safety_bypasses": re.compile(_DART_RAW_SUPPRESSIONS)},
     "_meta": {
         "target_version": "Dart 3.11 (Records, Patterns, Class Modifiers, Macros, FFI)",
         "last_updated": "2026-02-18",
@@ -422,21 +438,47 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*|assert|required|late|is|!is|SafeArea)\b"
-            r"|@immutable|@mustCallSuper|\?\?|\?.",
+            # #12170: `?.` with its dot escaped: any `x?` followed by a character (`String? token`, a ternary) was a hit
+            r"|@immutable|@mustCallSuper|\?\?|\?\.(?!\d)"
+            # #12170: a guarded zone, an async handler, an argument check and an isolate's error listener
+            r"|\brunZonedGuarded\b[^(\n]{0,40}\(|\.(?:catchError|onError)[ \t]*"
+            + _TYPE_ARGS
+            + r"\(|\b(?:RangeError\.check\w{1,30}|ArgumentError\.checkNotNull|addErrorListener)[ \t]*\(",
             re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: sound null safety or static analysis)
         "safety_bypasses": re.compile(
             r"!\s*[;,\n)\.\]]|\bdynamic\b|//\s*ignore(?:_for_file)?:\s*[" + ID_CONTINUE + r"]+"
+            # #12170: an FFI pointer reinterpreted or made from an integer, an empty `catch` body, a no-op `catchError`
+            r"|(?:[pP]tr|[pP]ointer)\w{0,10}\.cast[ \t]*(?:<|\()|\bPointer[ \t]*"
+            + _TYPE_ARGS
+            + r"\.fromAddress[ \t]*\("
+            r"|\bcatch[ \t\n]{0,20}\([^()\n]{0,80}\)[ \t\n]{0,40}\{[ \t\n]{0,200}\}"
+            r"|\.catchError[ \t]*\([ \t\n]{0,40}\([^()\n]{0,80}\)[ \t]*(?:async[ \t]*)?\{[ \t\n]{0,200}\}"
         ),
         # 8. danger: High-Risk Execution. Process killers and catastrophic exit commands.
         # #2878 contract C5: `exitCode` is a property that records a code; it ends nothing.
-        "high_risk_execution": re.compile(r"\b(exit|Process\.killPid)\b", re.I),
+        # #12170: `exit` is the call, not a name; a spawned program, code loaded at run time and a native library are the
+        # contract's other forms.
+        "high_risk_execution": re.compile(
+            r"(?<![.$\w])exit[ \t]*\("
+            + _NOT_DECL_OPENED
+            + r"|\bProcess\.(?:killPid|run|runSync|start)\b|\bIsolate\.spawnUri\b"
+            r"|\bDynamicLibrary\.(?:open|process|executable)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|\.delete(?:Sync)?[ \t]*\([ \t\r\n]*recursive[ \t]*:[ \t]*true\b"
+        ),
         # 9. io: I/O & Network Boundaries. Disk, Network, WebSockets, and Uri parsing (Includes legacy CERN triggers).
         "io": re.compile(
             # #2841 contract C1: these are case-sensitive type names; re.I
             # made prose `file` a hit.
-            r"\b(File|Directory|HttpClient|HttpServer|ServerSocket|WebSocket|Uri\.parse|HtmlDocument|HttpRequest|HttpResponse|HTRequest|Nexus|ENQUIRE)\b",
+            r"\b(File|Directory|HttpClient|HttpServer|ServerSocket|WebSocket|Uri\.parse|HtmlDocument|HttpRequest|HttpResponse|HTRequest|Nexus|ENQUIRE)\b"
+            # #12170: standard input, sockets, the read / write calls of a file reached through a variable, package:http and a
+            # SQL statement sent to a database
+            r"|\bstdin\.(?:readLineSync|readByteSync|transform|listen|pipe)\b|\b(?:Secure|Raw)?Socket\.(?:connect|startConnect)[ \t]*\("
+            r"|\bRawDatagramSocket\.bind[ \t]*\("
+            r"|\.(?:readAs(?:String|Bytes|Lines)|writeAs(?:String|Bytes))(?:Sync)?[ \t]*\(|\.open(?:Read|Write)[ \t]*\("
+            r"|\bhttp\.(?:get|post|put|patch|delete|head|read|readBytes)[ \t]*\(|\.raw(?:Query|Insert|Update|Delete)[ \t]*\(",
         ),
         # 10. api (Public / Exported Surface). Exposed visibility (Lack of _ prefix) and routing decorators.
         # BUG FIX #2730 (api contract), two halves:
@@ -497,7 +539,9 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?!add\([ \t]*(?:const[ \t]+)?Duration\b)"
             r"(?:add|addAll|addEntries|addFirst|addLast|insert|insertAll|remove|removeAll|removeAt"
             r"|removeFirst|removeLast|removeWhere|removeRange|retainAll|retainWhere|setAll|setRange"
-            r"|fillRange|clear|update|updateAll|putIfAbsent|sort|shuffle)\s*\(",
+            r"|fillRange|clear|update|updateAll|putIfAbsent|sort|shuffle)\s*\("
+            # #12170: a ByteData field write, and a field written through a mirror
+            r"|\.set(?:Uint|Int|Float)(?:8|16|32|64)[ \t]*\(|[mM]irror\w{0,20}\.setField[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code or dead widgets.
@@ -529,6 +573,11 @@ DEFINITION: dict[str, Any] = {
             # #2852 contract C3: bare test/group matched ordinary identifiers (a predicate parameter, a loop
             # variable); a test-case declaration is the call with its description string
             r"\b(?:testWidgets|setUp|tearDown|pumpWidget|pumpAndSettle|find\.(?:byType|text|byKey))\b|\b(?:test|group)\s*\(\s*['\"]|\b(?:expect|verify|when)\s*\("
+            # #12170: package:test's other hooks, checks and unconditional failure, and the framework named in an import
+            r"|\b(?:setUpAll|tearDownAll|addTearDown|expectLater|verifyNever|verifyInOrder|blocTest)\b[^(\n]{0,60}\("
+            r"|(?<![\w$.])(?<!void )fail[ \t]*\("
+            + _NOT_DECL_OPENED
+            + r"|\bimport[ \t]+['\"]package:(?:test|flutter_test|mockito|mocktail|integration_test)/"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. Event Loop primitives (Future, Stream, Isolate).
@@ -540,15 +589,31 @@ DEFINITION: dict[str, Any] = {
         # substring). Pulled both `\*`-suffixed forms out for
         # consistency.
         "concurrency": re.compile(
-            r"\b(?:async|await|Future|Stream|Isolate|ReceivePort|SendPort|Completer|Timer|StreamSubscription)\b"
-            r"|\basync\*|\bsync\*",
-            re.I,
+            # #12170: the site that starts, schedules or awaits work, as javascript's: a type name (`Future<User> f`, a port)
+            # does none of it.
+            r"\b(?:async|await)\b|\bsync\*"
+            r"|\bFuture\.(?:wait|any|delayed|microtask|sync|value|error|forEach|doWhile)\b|\bStream\.(?:periodic|fromFutures?|fromIterable|multi)\b"
+            r"|\bIsolate\.(?:run|spawn|spawnUri)\b|(?<!class )\b(?:Future|Completer)" + _TYPE_ARGS + r"(?:\.sync)?\("
+            r"|(?<!class )\bTimer(?:\.(?:periodic|run))?[ \t]*\(|(?<![\w$.])(?<!void )(?:scheduleMicrotask|unawaited)[ \t]*\("
+            r"|(?<![\w$.])compute[ \t]*\(" + _NOT_DECL_OPENED + r"|\.(?:then|whenComplete)[ \t]*" + _TYPE_ARGS + r"\("
         ),
         # 16. ui_framework: UI / View Components. Flutter Component trees and DOM nodes (Includes TBL triggers).
         # #2899: re.I dropped -- flutter's types are exact-case, and the fold made
         # `widget`/`text` inside prose strings count.
         "ui_framework": re.compile(
             r"\b(Widget|BuildContext|StatefulWidget|Scaffold|Container|Text|HtmlElementView|RichText|Hyperlink|SGML|HyperText|Browser)\b"
+            # #12170: the app's entry, a state change, a widget construction, navigation, dialogs and inherited look-ups
+            r"|(?<![\w$.])(?<!void )(?:runApp|setState|show(?:Dialog|ModalBottomSheet|BottomSheet|MenuS?|DatePicker|TimePicker|GeneralDialog|CupertinoDialog))[ \t]*"
+            + _TYPE_ARGS
+            + r"\("
+            r"|(?<!class )\b(?:MaterialApp|CupertinoApp|AppBar|Column|Row|Stack|Center|Padding|Align|Expanded|Flexible|Positioned|SizedBox|Wrap|Card"
+            r"|ListView|GridView|PageView|CustomScrollView|SingleChildScrollView|ListTile|SafeArea|Icon|Image|TextField|TextFormField"
+            r"|(?:Elevated|Text|Outlined|Icon|FloatingAction|Filled)Button|GestureDetector|InkWell|Drawer|TabBar|TabBarView|BottomNavigationBar"
+            r"|(?:Animated|Layout|Stream|Future|Value[Ll]istenable)Builder|CircularProgressIndicator|CustomPaint|AlertDialog|SnackBar|Checkbox|Switch|Slider)"
+            r"(?:\.(?:builder|separated|count|extent|custom|asset|network|file|memory|all|adaptive|icon|extended|expand|shrink|fill))?[ \t]*\("
+            r"|\bNavigator\.(?:of|push\w{0,30}|pop\w{0,20}|canPop|maybePop)[ \t]*"
+            + _TYPE_ARGS
+            + r"\(|\b(?:Theme|MediaQuery|ScaffoldMessenger)\.of[ \t]*\("
         ),
         # 17. closures: Closures / Anonymous Functions. Fat-arrows and anonymous function blocks.
         # BUG FIX (ReDoS): `[^)]*` was unbounded. Confirmed quadratic
@@ -592,16 +657,29 @@ DEFINITION: dict[str, Any] = {
             # #2898: the `{` arm matched statement blocks (`{ if (...)`) -- a set/map
             # literal's brace sits in expression position (after =/,/(/:/[), a block's
             # never does. `[` needs no guard: it can't open a code block.
-            r"\[\s*(?:for|if)\s*\([^)]*\)|(?:^|(?<=[=,(:\[]))\s*\{\s*(?:for|if)\s*\([^)]*\)|\.(?:map|where|reduce|fold|expand|every|any)\s*\("
+            r"\[\s*(?:for|if)\s*\([^)]*\)|(?:^|(?<=[=,(:\[]))\s*\{\s*(?:for|if)\s*\([^)]*\)|\.(?:map|where|reduce|fold|expand|every|any"
+            # #12170: the siblings, each with optional type arguments
+            r"|forEach|whereType|firstWhere|lastWhere|singleWhere|indexWhere|asyncMap|asyncExpand)\s*"
+            + _TYPE_ARGS
+            + r"\("
         ),
         # 22. scientific: Numerical / Compute Libraries. math.pi, typed binary arrays, and Matrix4 vectors.
         "scientific": re.compile(
-            r"\b(math\.sin|math\.cos|math\.sqrt|math\.pi|dart:math|Float64List|Float32List|Int32List|Uint8List|Vector2|Vector3|Matrix4)\b",
-            re.I,
+            r"\b(Float64List|Float32List|Int32List|Uint8List|Vector2|Vector3|Matrix4)\b"
+            # #12170: dart:math judged by function (ruling 2026-12-28), prefixed or bare, and its import
+            r"|(?<![\w$.])[mM]ath\.(?:(?:"
+            + _DART_MATH
+            + r"|Random)\b|pi\b|e\b|ln2\b|ln10\b|log2e\b|log10e\b|sqrt2\b|sqrt1_2\b)"
+            r"|"
+            + bare_math_call(_DART_MATH)
+            + r"|(?<![\w$.])Random(?:\.secure)?[ \t]*\(|\bimport[ \t]+['\"]dart:math['\"]"
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Reflection, Native Bridges, and code generation markers.
         # #8862: `reflect` counts only as a call (`reflect(x)`), not the word in a string or comment.
         "reflection_metaprogramming": re.compile(
+            # #12170: dart:mirrors' other calls, a member read, written or invoked through a mirror, and `Function.apply`
+            r"\b(?:reflectType|currentMirrorSystem|MirrorSystem\.\w{1,20}|Function\.apply)[ \t]*\("
+            r"|[mM]irror\w{0,20}\.(?:getField|setField|invoke|invokeGetter|invokeSetter|newInstance|delegate)[ \t]*\(|"
             r'\b(MethodChannel|EventChannel|dart:mirrors|reflectClass|noSuchMethod|dart:js_interop)\b|\breflect\s*\(|part\s+[\'"][^\'"]+\.(?:g|freezed)\.dart[\'"]',
             re.I,
         ),
@@ -646,12 +724,17 @@ DEFINITION: dict[str, Any] = {
         # fired. Never matched.
         "ssr_boundaries": re.compile(
             r"\b(?:shelf|dart_frog|Serverpod|Response\.(?:ok|internalServerError)|RequestContext|Handler|Serve|renderHtml)\b"
-            r"|Router\(\)",
+            r"|Router\(\)"
+            # #12170: Jaspr's client directive and server render, and the template engines' render calls
+            r"|@client\b|\brenderComponent[ \t]*\(|\.renderString[ \t]*\(|\bres(?:ponse)?\.render[ \t]*\([ \t]*['\"]"
+            r"|\.getTemplate[ \t]*\([^()\n]{1,120}\)\.render[ \t]*\(",
             re.I,
         ),
         # 32. events: Pub/Sub Network. Stream subscriptions and broadcast observables.
         "events": re.compile(
-            r"\b(StreamController|EventBus|Subject|BehaviorSubject|PublishSubject|EventEmitter|BlocProvider|notifyListeners)\b|\.listen\s*\(",
+            r"\b(StreamController|EventBus|Subject|BehaviorSubject|PublishSubject|EventEmitter|BlocProvider|notifyListeners)\b"
+            # #12170: a DOM event dispatched, a broadcast channel opened, an event fired on a bus or put on a sink
+            r"|\.dispatchEvent[ \t]*\(|\bBroadcastChannel[ \t]*\(|\b\w{0,20}bus\.fire[ \t]*\(|\.sink\.add[ \t]*\(",
             re.I,
         ),
         # 33. dependency_injection: Inversion of Control. GetIt, Provider, and Injectable markers.
@@ -670,19 +753,33 @@ DEFINITION: dict[str, Any] = {
         "pointers": re.compile(r"\b(?:Pointer|NativeFunction|Opaque|IntPtr|UintPtr|nullptr|addressOf)\b"),
         # 36. memory_alloc: Manual Memory Management. Allocators bypassing the GC.
         "memory_alloc": re.compile(
-            r"\b(ffi\.Allocator|malloc\.allocate|calloc\.allocate|malloc\.free|Arena|using\s*\(\s*\(Arena)\b",
-            re.I,
+            # #12170: `malloc.free` releases, cleanup's alone (ruling 2026-12-29); a typed-data buffer, a sized list and an
+            # allocator's call request (ruling 2026-12-27)
+            r"(?i:\b(?:ffi\.Allocator|malloc\.allocate|calloc\.allocate|Arena|using\s*\(\s*\(Arena)\b)"
+            r"|\b(?:U?[iI]nt(?:8|16|32|64)(?:Clamped)?List|Uint(?:8|16|32|64)(?:Clamped)?List|Float(?:32|64)List|ByteData)[ \t]*\("
+            r"|\bList" + _TYPE_ARGS + r"\.filled[ \t]*\(|(?<![\w$.])(?:malloc|calloc)[ \t]*" + _TYPE_ARGS + r"\("
+            r"|[aA]lloc(?:ator)?\.allocate[ \t]*" + _TYPE_ARGS + r"\("
         ),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics (Structured logs).
         "telemetry": re.compile(
-            r"\b(developer\.log|Logger|log|FirebaseCrashlytics|Sentry)\.(?:info|error|warn|severe|debug|trace|recordError)\b|\bdart:developer\b",
+            r"\b(developer\.log|Logger|log|FirebaseCrashlytics|Sentry)\.(?:info|error|warn|severe|debug|trace|recordError)\b|\bdart:developer\b"
+            # #12170: package:logging's levels on a logger-named receiver, dart:developer's log and timeline, and the
+            # OpenTelemetry span calls javascript counts (#12194)
+            r"|(?<![\w$])_?\w{0,20}log(?:ger)?\.(?:finest|finer|fine|config|warning|shout|wtf|fatal|log)[ \t]*\(|\bdeveloper\.log[ \t]*\("
+            r"|\bTimeline\.(?:startSync|finishSync|instantSync|timeSync)[ \t]*\("
+            r"|\.(?:startSpan|startActiveSpan|recordException)[ \t]*\(|\b\w{0,20}span\.(?:setAttributes?|addEvent|setStatus)[ \t]*\(",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output.
-        "debug_prints": re.compile(r"\b(print|debugPrint)\s*\(", re.I),
+        "debug_prints": re.compile(
+            r"\b(print|debugPrint)\s*\("
+            # #12170: the console streams (ruling 2026-12-27) and Flutter's stack print
+            r"|\bstd(?:out|err)\.(?:write|writeln|writeAll|writeCharCode)[ \t]*\(|\bdebugPrintStack[ \t]*\(",
+            re.I,
+        ),
         # 40. explicit_casts (Explicit Type Casting): "Trust Me" Tax. Explicit casting.
         "explicit_casts": re.compile(
             r"\bas\s+["
@@ -696,11 +793,38 @@ DEFINITION: dict[str, Any] = {
             + r"]*\s*\)\s*["
             + ID_START
             + r"$]"
+            # #12170 (rulings 2026-12-27 and 2026-12-28): a cast to a lower-case type; text parsed to a number, a boolean or a
+            # date; the `to..` conversions; a collection built from another
+            r"|\bas[ \t]+(?:int|double|num|bool|dynamic)\b"
+            r"|(?<![\w$.])(?:int|double|num|bool|BigInt|DateTime)\.(?:parse|tryParse)[ \t]*\("
+            r"|\.to(?:String|Int|Double|List|Set|BigInt)[ \t]*\("
+            r"|(?<![\w$.])(?:List|Set|Map|Queue|HashMap|HashSet|LinkedHashMap)"
+            + _TYPE_ARGS
+            + r"\.(?:from|of|castFrom)[ \t]*\("
+            r"|(?:[pP]tr|[pP]ointer)\w{0,10}\.cast[ \t]*(?:<|\()"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w$])(?:utf8|ascii|latin1|systemEncoding)\.(?:encode|decode)[ \t]*\(|\bUtf8(?:En|De)coder\([^()\n]{0,60}\)\.convert[ \t]*\("
+            r"|\.transform[ \t]*\([ \t\r\n]*(?:const[ \t]+)?(?:(?:utf8|ascii|latin1|systemEncoding)\.(?:en|de)coder\b|Utf8(?:En|De)coder\()"
+            r"|\bString\.fromCharCodes[ \t]*\(|\.codeUnits\b"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting context.
-        "panics_and_aborts": re.compile(r"\b(throw|rethrow|exit|exitCode|Process\.killPid)\b", re.I),
+        "panics_and_aborts": re.compile(
+            # #12170: calls and statements: `exitCode = 1` records a code and ends nothing (#2878 C5). package:test's `fail(` stops
+            # the running test (ruling 2026-12-11).
+            r"\b(?:throw|rethrow)\b|\bProcess\.killPid\b|\bError\.throwWithStackTrace[ \t]*\("
+            r"|(?<![\w$.])(?<!void )(?:exit|fail)[ \t]*\(" + _NOT_DECL_OPENED
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (Forced waits/delays).
-        "thread_sleeps": re.compile(r"\b(sleep|delay|setTimeout|setInterval)\s*\(", re.I),
+        "thread_sleeps": re.compile(
+            r"\b(sleep|delay|setTimeout|setInterval)\s*\("
+            # #12170: a delayed future and the timers (rulings 2026-12-11 and 2026-12-28)
+            r"|\bFuture"
+            + _TYPE_ARGS
+            + r"\.delayed[ \t]*\(|(?<!class )\bTimer(?:\.periodic)?[ \t]*\(|\bStream"
+            + _TYPE_ARGS
+            + r"\.periodic[ \t]*\(|\bRx\.timer[ \t]*\(",
+            re.I,
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8866: a `>>` closing a generic list is not a shift.
         "bitwise_ops": re.compile(
@@ -722,7 +846,10 @@ DEFINITION: dict[str, Any] = {
         ),  # #2772 C1: `final` is dart's ordinary binding choice; `const` is the restricted compile-time form
         # 46. cleanup (Resource Cleanup / Teardown) Resource release.
         "cleanup": re.compile(
-            r"\b(?<!void )(dispose|close|cleanup|cancel|drop|free)\s*\(", re.I
+            r"\b(?<!void )(dispose|close|cleanup|cancel|drop|free)\s*\("
+            # #12170: the teardown region, a socket destroyed, a file or directory removed (its only arguments)
+            r"|\bfinally[ \t\n]{0,20}\{|\.destroy[ \t]*\(|\.delete(?:Sync)?[ \t]*\([ \t]*(?:\)|recursive[ \t]*:)",
+            re.I,
         ),  # #2888 C1: `void dispose() {` declares
         # 47. encapsulation Scope hiding (Underscore prefix).
         # #2766: declaration-position only -- the `_` marker is part of the
@@ -745,13 +872,24 @@ DEFINITION: dict[str, Any] = {
         # \b could only fire when a word char immediately followed --
         # never true for the common real call shape `on('event', ...)`,
         # where a quote follows the paren.
-        "listeners": re.compile(r"\bon\(|\b(?:addEventListener|subscribe|watch|useEffect|listen)\b", re.I),
+        "listeners": re.compile(
+            r"\bon\(|\b(?:addEventListener|subscribe|watch|useEffect|listen)\b"
+            # #12170: a listenable's and an isolate's listeners, a subscription's handlers, a handler property assigned
+            r"|\.(?:addListener|addStatusListener|addOnExitListener|addErrorListener)[ \t]*\(|\.onData[ \t]*\(|\b\w{0,30}sub(?:scription)?\.on(?:Error|Done)[ \t]*\("
+            r"|\bFlutterError\.onError[ \t]*=(?!=)(?![ \t]*null\b)",
+            re.I,
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX: `@Ignore` starts with `@` (non-word), so the shared
         # leading \b could only fire when a word char immediately
         # preceded it -- never true for how annotations are actually
         # written. Never matched at all.
-        "test_skip": re.compile(r"@Ignore|\b(?:test\.skip|t\.Skip|xit)\b", re.I),
+        "test_skip": re.compile(
+            r"(?i:@Ignore|\b(?:test\.skip|t\.Skip|xit)\b)"
+            # #12170: package:test's own forms: the `skip:` argument after a test's body, `markTestSkipped(`, and `Skip` as a
+            # library annotation or a platform's value
+            r"|\}[ \t\n]{0,40},[ \t\n]{0,40}skip:(?![ \t]*(?:false|null)\b)|(?<!void )\bmarkTestSkipped[ \t]*\(|(?<![\w$.])Skip[ \t]*\("
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Dart Specifics) ---
         # auth_middleware (#3004): Firebase/Google sign-in (flutter's dominant
         # auth surface) and JWT verification, instance-anchored.
@@ -762,16 +900,36 @@ DEFINITION: dict[str, Any] = {
         ),
         "serialization_parsing": re.compile(
             r"\b(jsonDecode|jsonEncode|json\.decode|json\.encode|Utf8Decoder|Utf8Encoder)\b"
+            # #12170: a configured or streamed JSON codec, package:yaml and package:xml
+            r"|\bJson(?:En|De)coder(?:\.withIndent)?[ \t]*\([^()\n]{0,60}\)\.convert[ \t]*\(|\bjson\.(?:en|de)coder\b"
+            r"|(?<![\w$.])loadYaml(?:Documents?|Stream)?[ \t]*\(|\bXmlDocument\.parse[ \t]*\("
         ),
-        "regex_execution": re.compile(r"\b(RegExp\s*\()|\.(hasMatch|allMatches|stringMatch)\b"),
+        "regex_execution": re.compile(
+            r"\b(RegExp\s*\()|\.(hasMatch|allMatches|stringMatch|firstMatch|matchAsPrefix|replaceAllMapped|replaceFirstMapped|splitMapJoin)\b"
+        ),
         # BUG FIX: `Duration\s*\(` ends on `(` (non-word), so the shared
         # trailing \b only fired when a word char immediately followed
         # -- true for the common named-argument form (`Duration(seconds:
         # 5)`) but not for the zero-argument form (`Duration()`), where
         # `)` (non-word) follows and the boundary fails.
-        "time_date_logic": re.compile(r"\b(?:DateTime\.now|Timer\.run|Timer\.periodic|Stopwatch)\b|\bDuration\s*\("),
+        "time_date_logic": re.compile(
+            # #12170: timers are thread_sleeps' (ruling 2026-12-28). A date built, parsed, formatted, shifted to another zone or
+            # subtracted; `difference` / `add` / `subtract` need a receiver named like a date (a Set has `difference` too).
+            r"\bDateTime\.now\b|\bStopwatch\b|\bDuration\s*\("
+            r"|(?<![\w$.])DateTime(?:\.(?:utc|timestamp|parse|tryParse|fromMillisecondsSinceEpoch|fromMicrosecondsSinceEpoch))?[ \t]*\("
+            r"|\.to(?:Iso8601String|Utc|Local)[ \t]*\(|(?<![\w$.])DateFormat(?:\.\w{1,30})?[ \t]*\("
+            r"|(?:At|[tT]ime|(?<![uU]p)[dD]ate|\b[nN]ow)\.(?:difference|add|subtract)[ \t]*\("
+        ),
         "ipc_rpc_bridges": re.compile(
             r"\b(Isolate\.spawn|ReceivePort|SendPort|Process\.run|Process\.start|HttpClient)\b"
+            # #12170: dart:ffi bindings, sockets, a child's stdin pipe, Flutter's platform channels and gRPC
+            r"|\bDynamicLibrary\.(?:open|process|executable)[ \t]*\(|\.lookup(?:Function)?[ \t]*<|\b(?:Method|Event|BasicMessage)Channel[ \t]*"
+            + _TYPE_ARGS
+            + r"\("
+            r"|\.invoke(?:List|Map)?Method[ \t]*"
+            + _TYPE_ARGS
+            + r"\(|\b(?:Secure|Raw)?Socket\.connect[ \t]*\(|\b(?:Secure|Raw)?ServerSocket\.bind[ \t]*\("
+            r"|\bRawDatagramSocket\.bind[ \t]*\(|[sS]ocket\.(?:send|add|write|writeln)[ \t]*\(|\.stdin\.(?:write|writeln|add)[ \t]*\(|\bClientChannel[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. application/UI
         # framework layer; no host-configuration vocabulary of its own.

@@ -66,7 +66,11 @@ _RUST_SIMPLE_CASES = [
     ("planned_debt", "// TODO: fix this", "// done"),
     ("fragile_debt", "// HACK: workaround", "// clean"),
     ("spec_exposure", "[SPEC-123]", "// just a note"),
-    ("ssr_boundaries", "use actix_web::web;", "let x = 1;"),
+    (
+        "ssr_boundaries",
+        "HttpResponse::Ok().body(page)",
+        "use actix_web::web;",
+    ),  # ruling 2026-12-29 (#12170): not an import alone
     ("events", "let tx: Sender<i32>;", "let x = 1;"),
     ("dependency_injection", "use axum::extract::State;", "let x = 1;"),
     ("memory_alloc", "Box::new(x)", "let x = 1;"),
@@ -488,8 +492,8 @@ def test_rust_branch_deep_cases():
     assert branch.search("foo()?.bar()")
     assert not branch.search("x && y || z")  # short_circuit now (#8862)
     assert RUST_RULES["short_circuit"].search("x && y || z")
-    assert branch.search("break 'outer;")
-    assert branch.search("continue 'inner;")
+    assert not branch.search("break 'outer;")  # ruling 2026-12-29 (#12170): a loop jump chooses no path
+    assert not branch.search("continue 'inner;")  # ruling 2026-12-29 (#12170): a loop jump chooses no path
     assert branch.search("} else if {")
     # Negative deep cases (bugs we fixed)
     assert not branch.search("let r#match = 1;")

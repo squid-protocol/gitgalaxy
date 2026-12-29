@@ -1,40 +1,41 @@
 {
   "groups": {
     "abap/abap2xlsx": {
-      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": "33 instances",
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": "35 instances",
       "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": "2 instances",
-      "abap/abap2xlsx/src_zcl_excel.clas.abap": "33 instances",
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": "39 instances",
+      "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": "1 instances",
       "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": "1 instances",
-      "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": "56 instances",
+      "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": "57 instances",
       "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": "4 instances",
-      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": "20 instances",
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": "23 instances",
       "abap/abap2xlsx/src_zcl_excel_style.clas.abap": "4 instances",
-      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": "22 instances"
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": "31 instances"
     },
     "abap/abapGit": {
-      "abap/abapGit/zcl_abapgit_ajson.clas.abap": "65 instances",
-      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": "57 instances",
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": "72 instances",
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": "61 instances",
       "abap/abapGit/zcl_abapgit_http_client.clas.abap": "3 instances",
-      "abap/abapGit/zcl_abapgit_objects.clas.abap": "80 instances",
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": "88 instances",
       "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": "11 instances",
-      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": "6 instances"
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": "7 instances"
     },
     "abap/abapgit_objects_core": {
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": "70 instances",
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": "72 instances",
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": "7 instances",
-      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": "35 instances",
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": "6 instances"
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": "67 instances",
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": "17 instances"
     },
     "abap/abapgit_ui_pages": {
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": "26 instances",
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": "46 instances",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": "28 instances",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": "51 instances",
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": "19 instances",
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": "2 instances",
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": "26 instances",
-      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": "56 instances",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": "65 instances",
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": "2 instances",
-      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": "17 instances",
-      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "83 instances"
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": "18 instances",
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "86 instances"
     },
     "ada/alire": {
       "ada/alire/alire-conditional_trees.adb": "15 instances",
@@ -486,20 +487,20 @@
       "cpp/NVDA/ensureuv.ps1": "8 instances",
       "cpp/NVDA/espeak.py": "37 instances",
       "cpp/NVDA/inProcess.cpp": "14 instances",
-      "cpp/NVDA/storage.cpp": "198 instances"
+      "cpp/NVDA/storage.cpp": "195 instances"
     },
     "cpp/godot": {
       "cpp/godot/editor_node.cpp": "578 instances",
       "cpp/godot/editor_node.h": "1 instances",
-      "cpp/godot/gdscript_vm.cpp": "383 instances",
-      "cpp/godot/main.cpp": "580 instances",
+      "cpp/godot/gdscript_vm.cpp": "382 instances",
+      "cpp/godot/main.cpp": "578 instances",
       "cpp/godot/node.cpp": "387 instances",
       "cpp/godot/node.h": "6 instances",
       "cpp/godot/object.cpp": "262 instances",
       "cpp/godot/object.h": "11 instances",
       "cpp/godot/rendering_server_default.cpp": "24 instances",
       "cpp/godot/rendering_server_default.h": "12 instances",
-      "cpp/godot/variant.cpp": "269 instances",
+      "cpp/godot/variant.cpp": "267 instances",
       "cpp/godot/variant.h": "12 instances"
     },
     "cpp/mlir": {
@@ -513,7 +514,7 @@
       "cpp/powertoys/ImageResizerExt.cpp": "2 instances",
       "cpp/powertoys/centralized_kb_hook.cpp": "17 instances",
       "cpp/powertoys/logger.cpp": "6 instances",
-      "cpp/powertoys/main.cpp": "16 instances"
+      "cpp/powertoys/main.cpp": "15 instances"
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "3 instances",
@@ -565,11 +566,11 @@
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": "1 instances"
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": "143 instances",
+      "csharp/roslyn/CSharpCompilation.cs": "142 instances",
       "csharp/roslyn/CSharpSyntaxTree.cs": "23 instances",
-      "csharp/roslyn/LanguageParser.cs": "754 instances",
-      "csharp/roslyn/MethodCompiler.cs": "106 instances",
-      "csharp/roslyn/Workspace.cs": "27 instances"
+      "csharp/roslyn/LanguageParser.cs": "725 instances",
+      "csharp/roslyn/MethodCompiler.cs": "104 instances",
+      "csharp/roslyn/Workspace.cs": "25 instances"
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": "2 instances",
@@ -606,7 +607,7 @@
       "dart/flutter/theme_data.dart": "110 instances"
     },
     "db2_sql/db2unit": {
-      "db2_sql/db2unit/00-Prereqs.sql": "11 instances"
+      "db2_sql/db2unit/00-Prereqs.sql": "15 instances"
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": "7 instances",
@@ -674,41 +675,40 @@
       "erlang/cowboy_http_server/cowboy_quicer.erl": "2 instances"
     },
     "erlang/ranch_socket_pool": {
-      "erlang/ranch_socket_pool/ranch.erl": "1 instances",
       "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "1 instances",
       "erlang/ranch_socket_pool/ranch_conns_sup.erl": "6 instances",
-      "erlang/ranch_socket_pool/ranch_server.erl": "12 instances"
+      "erlang/ranch_socket_pool/ranch_server.erl": "17 instances"
     },
     "fortran/fpm_fortran": {
       "fortran/fpm_fortran/app_main.f90": "6 instances",
       "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": "1 instances",
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": "1 instances",
-      "fortran/fpm_fortran/src_fpm_environment.f90": "63 instances",
+      "fortran/fpm_fortran/src_fpm_environment.f90": "66 instances",
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": "4 instances"
     },
     "fortran/stdlib_fortran": {
-      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": "56 instances"
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": "61 instances"
     },
     "fortran/wrf": {
       "fortran/wrf/cleanCMake.sh": "11 instances",
       "fortran/wrf/configure_reader.py": "44 instances",
       "fortran/wrf/gen_be_wrapper.ksh": "3 instances",
-      "fortran/wrf/module_configure.F": "59 instances",
-      "fortran/wrf/module_domain.F": "330 instances",
-      "fortran/wrf/module_initialize_real.F": "1820 instances",
-      "fortran/wrf/module_physics_init.F": "455 instances",
-      "fortran/wrf/module_sf_noahdrv.F": "725 instances",
+      "fortran/wrf/module_configure.F": "60 instances",
+      "fortran/wrf/module_domain.F": "332 instances",
+      "fortran/wrf/module_initialize_real.F": "1823 instances",
+      "fortran/wrf/module_physics_init.F": "466 instances",
+      "fortran/wrf/module_sf_noahdrv.F": "772 instances",
       "fortran/wrf/sourcetree.py": "24 instances",
       "fortran/wrf/wrf_timeseries.F": "200 instances"
     },
     "fortran/wrf_physics": {
-      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": "258 instances",
-      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": "193 instances",
+      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": "261 instances",
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": "199 instances",
       "fortran/wrf_physics/phys_module_diag_pld.F": "27 instances",
-      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": "39 instances",
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": "65 instances",
       "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": "5 instances",
-      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": "89 instances",
-      "fortran/wrf_physics/phys_module_sf_myjsfc.F": "205 instances",
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": "95 instances",
+      "fortran/wrf_physics/phys_module_sf_myjsfc.F": "207 instances",
       "fortran/wrf_physics/phys_module_sf_sfcdiags.F": "12 instances"
     },
     "fsharp/giraffe_web": {
@@ -716,7 +716,8 @@
       "fsharp/giraffe_web/Negotiation.fs": "3 instances",
       "fsharp/giraffe_web/Preconditional.fs": "2 instances",
       "fsharp/giraffe_web/ResponseCaching.fs": "7 instances",
-      "fsharp/giraffe_web/Routing.fs": "2 instances"
+      "fsharp/giraffe_web/Routing.fs": "2 instances",
+      "fsharp/giraffe_web/ShortGuid.fs": "2 instances"
     },
     "go/core": {
       "go/core/main.go": "30 instances",
@@ -741,9 +742,9 @@
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "1 instances"
     },
     "groovy/fineract_gradle_plugin": {
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": "6 instances",
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": "1 instances",
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": "4 instances",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": "10 instances",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": "3 instances",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": "5 instances",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": "7 instances",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": "1 instances",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": "3 instances"
@@ -772,9 +773,9 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": "1 instances",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": "1 instances",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": "5 instances",
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": "1 instances",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": "2 instances",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": "2 instances",
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": "5 instances",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": "6 instances",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": "1 instances"
     },
     "groovy/gradle_dsl_snippets": {
@@ -918,6 +919,14 @@
       "javascript/threejs/WebGLProgram.js": "33 instances",
       "javascript/threejs/WebGLRenderer.js": "227 instances"
     },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/adef121.jcl": "2 instances"
+    },
+    "jcl/zopeneditor-sample": {
+      "jcl/zopeneditor-sample/INCLUDE.jcl": "2 instances",
+      "jcl/zopeneditor-sample/RUNASAM1.jcl": "2 instances",
+      "jcl/zopeneditor-sample/RUNPSAM1.jcl": "3 instances"
+    },
     "julia/dataframes_jl": {
       "julia/dataframes_jl/abstractdataframe_io.jl": "10 instances",
       "julia/dataframes_jl/abstractdataframe_iteration.jl": "15 instances",
@@ -953,44 +962,44 @@
     },
     "livecode/livecode": {
       "livecode/livecode/accountsignupcardbehavior.livecodescript": "2 instances",
-      "livecode/livecode/accountsignuppasswordfieldbehaviorbuttonbehavior.livecodescript": "19 instances",
-      "livecode/livecode/array.livecodescript": "28 instances",
-      "livecode/livecode/automaticactivationactivationgroupbehavior.livecodescript": "6 instances",
-      "livecode/livecode/automaticactivationcardbehavior.livecodescript": "1 instances",
+      "livecode/livecode/accountsignuppasswordfieldbehaviorbuttonbehavior.livecodescript": "32 instances",
+      "livecode/livecode/array.livecodescript": "30 instances",
+      "livecode/livecode/automaticactivationactivationgroupbehavior.livecodescript": "12 instances",
+      "livecode/livecode/automaticactivationcardbehavior.livecodescript": "2 instances",
       "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": "2 instances",
-      "livecode/livecode/background-pattern-scroll.livecodescript": "6 instances",
-      "livecode/livecode/builder_tool.livecodescript": "41 instances",
-      "livecode/livecode/builder_utilities.livecodescript": "40 instances",
-      "livecode/livecode/char.livecodescript": "8 instances",
-      "livecode/livecode/combine.livecodescript": "18 instances",
+      "livecode/livecode/background-pattern-scroll.livecodescript": "12 instances",
+      "livecode/livecode/builder_tool.livecodescript": "44 instances",
+      "livecode/livecode/builder_utilities.livecodescript": "42 instances",
+      "livecode/livecode/char.livecodescript": "10 instances",
+      "livecode/livecode/combine.livecodescript": "20 instances",
       "livecode/livecode/datetime.livecodescript": "1 instances",
       "livecode/livecode/db_getters.livecodescript": "7 instances",
-      "livecode/livecode/docs_builder.livecodescript": "35 instances",
+      "livecode/livecode/docs_builder.livecodescript": "37 instances",
       "livecode/livecode/encrypt.livecodescript": "3 instances",
-      "livecode/livecode/engine_builder.livecodescript": "7 instances",
+      "livecode/livecode/engine_builder.livecodescript": "8 instances",
       "livecode/livecode/ext-urls.livecodescript": "3 instances",
       "livecode/livecode/filters.livecodescript": "3 instances",
       "livecode/livecode/foreign-aggregate.lcb": "2 instances",
-      "livecode/livecode/installer_utilities.livecodescript": "139 instances",
+      "livecode/livecode/installer_utilities.livecodescript": "171 instances",
       "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": "10 instances",
-      "livecode/livecode/installeruicustomizecardbehavior.livecodescript": "1 instances",
+      "livecode/livecode/installeruicustomizecardbehavior.livecodescript": "2 instances",
       "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": "1 instances",
-      "livecode/livecode/installeruifinishcardbehavior.livecodescript": "9 instances",
-      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": "14 instances",
+      "livecode/livecode/installeruifinishcardbehavior.livecodescript": "16 instances",
+      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": "21 instances",
       "livecode/livecode/iterator.lcb": "1 instances",
       "livecode/livecode/lexical-scoping.lcb": "29 instances",
       "livecode/livecode/log.livecodescript": "9 instances",
       "livecode/livecode/network.livecodescript": "20 instances",
       "livecode/livecode/recursion.livecodescript": "12 instances",
-      "livecode/livecode/repeat.livecodescript": "61 instances",
-      "livecode/livecode/revdeploylibraryandroid.livecodescript": "81 instances",
-      "livecode/livecode/revdeploylibraryemscripten.livecodescript": "48 instances",
+      "livecode/livecode/repeat.livecodescript": "62 instances",
+      "livecode/livecode/revdeploylibraryandroid.livecodescript": "89 instances",
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": "50 instances",
       "livecode/livecode/revdeploylibraryios.livecodescript": "104 instances",
-      "livecode/livecode/revdocsparser.livecodescript": "540 instances",
-      "livecode/livecode/revhtml5urllibrary.livecodescript": "23 instances",
-      "livecode/livecode/revliburl.livecodescript": "1025 instances",
-      "livecode/livecode/revsaveasandroidstandalone.livecodescript": "285 instances",
-      "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": "44 instances"
+      "livecode/livecode/revdocsparser.livecodescript": "563 instances",
+      "livecode/livecode/revhtml5urllibrary.livecodescript": "27 instances",
+      "livecode/livecode/revliburl.livecodescript": "1218 instances",
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": "310 instances",
+      "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": "47 instances"
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": "19 instances",
@@ -1086,17 +1095,17 @@
       "makefile/micropython_make/py_py.mk": "8 instances"
     },
     "matlab/eeglab": {
-      "matlab/eeglab/eeg_eval.m": "41 instances",
-      "matlab/eeglab/eeglab.m": "286 instances",
+      "matlab/eeglab/eeg_eval.m": "42 instances",
+      "matlab/eeglab/eeglab.m": "350 instances",
       "matlab/eeglab/eegobj.m": "2 instances",
       "matlab/eeglab/pop_loadset.m": "61 instances",
-      "matlab/eeglab/runica.m": "318 instances",
-      "matlab/eeglab/supergui.m": "93 instances"
+      "matlab/eeglab/runica.m": "320 instances",
+      "matlab/eeglab/supergui.m": "107 instances"
     },
     "matlab/fieldtrip_core": {
-      "matlab/fieldtrip_core/ft_analysispipeline.m": "170 instances",
+      "matlab/fieldtrip_core/ft_analysispipeline.m": "181 instances",
       "matlab/fieldtrip_core/ft_annotate.m": "3 instances",
-      "matlab/fieldtrip_core/ft_anonymizedata.m": "58 instances",
+      "matlab/fieldtrip_core/ft_anonymizedata.m": "68 instances",
       "matlab/fieldtrip_core/ft_appenddata.m": "69 instances",
       "matlab/fieldtrip_core/ft_appendfreq.m": "20 instances",
       "matlab/fieldtrip_core/ft_appendlayout.m": "90 instances",
@@ -1107,12 +1116,12 @@
     },
     "matlab/fieldtrip_plotting_utils": {
       "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "36 instances",
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "179 instances",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "182 instances",
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": "33 instances",
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "95 instances",
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": "49 instances",
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": "66 instances",
-      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": "40 instances",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "111 instances",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": "52 instances",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": "71 instances",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": "41 instances",
       "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": "5 instances",
       "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": "27 instances",
       "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": "3 instances",
@@ -1120,28 +1129,28 @@
       "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": "23 instances"
     },
     "nim/nim_stdlib": {
-      "nim/nim_stdlib/algorithm.nim": "72 instances",
+      "nim/nim_stdlib/algorithm.nim": "74 instances",
       "nim/nim_stdlib/asyncfile.nim": "55 instances",
-      "nim/nim_stdlib/asyncfutures.nim": "47 instances",
-      "nim/nim_stdlib/asynchttpserver.nim": "36 instances",
-      "nim/nim_stdlib/asyncmacro.nim": "53 instances",
-      "nim/nim_stdlib/asyncnet.nim": "54 instances",
+      "nim/nim_stdlib/asyncfutures.nim": "50 instances",
+      "nim/nim_stdlib/asynchttpserver.nim": "37 instances",
+      "nim/nim_stdlib/asyncmacro.nim": "54 instances",
+      "nim/nim_stdlib/asyncnet.nim": "55 instances",
       "nim/nim_stdlib/asyncstreams.nim": "12 instances",
       "nim/nim_stdlib/base64.nim": "17 instances",
-      "nim/nim_stdlib/bitops.nim": "53 instances",
+      "nim/nim_stdlib/bitops.nim": "58 instances",
       "nim/nim_stdlib/browsers.nim": "2 instances",
-      "nim/nim_stdlib/cgi.nim": "11 instances",
+      "nim/nim_stdlib/cgi.nim": "15 instances",
       "nim/nim_stdlib/collections_chains.nim": "12 instances",
-      "nim/nim_stdlib/collections_critbits.nim": "35 instances",
-      "nim/nim_stdlib/collections_deques.nim": "22 instances",
+      "nim/nim_stdlib/collections_critbits.nim": "41 instances",
+      "nim/nim_stdlib/collections_deques.nim": "23 instances",
       "nim/nim_stdlib/collections_hashcommon.nim": "1 instances",
       "nim/nim_stdlib/collections_heapqueue.nim": "19 instances",
-      "nim/nim_stdlib/collections_lists.nim": "94 instances",
+      "nim/nim_stdlib/collections_lists.nim": "97 instances",
       "nim/nim_stdlib/collections_rtarrays.nim": "1 instances",
-      "nim/nim_stdlib/collections_sequtils.nim": "90 instances",
+      "nim/nim_stdlib/collections_sequtils.nim": "94 instances",
       "nim/nim_stdlib/collections_setimpl.nim": "28 instances",
       "nim/nim_stdlib/collections_sets.nim": "39 instances",
-      "nim/nim_stdlib/collections_sharedlist.nim": "11 instances",
+      "nim/nim_stdlib/collections_sharedlist.nim": "13 instances",
       "nim/nim_stdlib/collections_sharedtables.nim": "5 instances",
       "nim/nim_stdlib/collections_tableimpl.nim": "22 instances",
       "nim/nim_stdlib/colors.nim": "12 instances",
@@ -1207,27 +1216,27 @@
       "perl/bugzilla/Requirements.pm": "25 instances"
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": "1464 instances",
+      "perl/exiftool/ExifTool.pm": "1441 instances",
       "perl/exiftool/RandomAccess.pm": "69 instances",
-      "perl/exiftool/exiftool": "937 instances"
+      "perl/exiftool/exiftool": "926 instances"
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": "13 instances",
       "perl/mojo/Promise.pm": "23 instances",
       "perl/mojo/Template.pm": "43 instances",
-      "perl/mojo/WebSocket.pm": "21 instances"
+      "perl/mojo/WebSocket.pm": "22 instances"
     },
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": "92 instances",
       "perl/spamassassin/HTML.pm": "150 instances",
       "perl/spamassassin/Makefile.PL": "55 instances",
-      "perl/spamassassin/Message.pm": "156 instances",
-      "perl/spamassassin/Parser.pm": "173 instances",
+      "perl/spamassassin/Message.pm": "155 instances",
+      "perl/spamassassin/Parser.pm": "171 instances",
       "perl/spamassassin/PerMsgStatus.pm": "305 instances",
       "perl/spamassassin/SpamAssassin.pm": "138 instances"
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": "62 instances",
+      "php/guzzle/Client.php": "61 instances",
       "php/guzzle/CurlFactory.php": "114 instances",
       "php/guzzle/CurlMultiHandler.php": "24 instances",
       "php/guzzle/Middleware.php": "4 instances",
@@ -1253,7 +1262,7 @@
       "php/magento2/Application.php": "4 instances",
       "php/magento2/Http.php": "6 instances",
       "php/magento2/Interceptor.php": "15 instances",
-      "php/magento2/Mysql.php": "470 instances",
+      "php/magento2/Mysql.php": "468 instances",
       "php/magento2/ObjectManager.php": "3 instances"
     },
     "php/symfony": {
@@ -1268,10 +1277,10 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": "2 instances",
       "php/wordpress/class-wp-query.php": "791 instances",
-      "php/wordpress/formatting.php": "672 instances",
-      "php/wordpress/functions.php": "822 instances",
+      "php/wordpress/formatting.php": "670 instances",
+      "php/wordpress/functions.php": "820 instances",
       "php/wordpress/plugin.php": "55 instances",
-      "php/wordpress/wp-login.php": "142 instances",
+      "php/wordpress/wp-login.php": "141 instances",
       "php/wordpress/wp-settings.php": "15 instances"
     },
     "pli/dsf_cics_admin": {
@@ -1301,7 +1310,7 @@
       "pli/zopeneditor_sample/PSAM2.pli": "13 instances"
     },
     "powershell/PowerToys": {
-      "powershell/PowerToys/Build-Awake.ps1": "44 instances",
+      "powershell/PowerToys/Build-Awake.ps1": "45 instances",
       "powershell/PowerToys/BuildSDKHelper.ps1": "12 instances",
       "powershell/PowerToys/BuildSparsePackage.ps1": "53 instances",
       "powershell/PowerToys/Capture-MonitorLayout.ps1": "34 instances",
@@ -1315,7 +1324,7 @@
       "powershell/PowerToys/InstallWinAppDriver.ps1": "1 instances",
       "powershell/PowerToys/Invoke-WinMdQuery.ps1": "91 instances",
       "powershell/PowerToys/Update-WinMdCache.ps1": "29 instances",
-      "powershell/PowerToys/UpdateVersions.ps1": "59 instances",
+      "powershell/PowerToys/UpdateVersions.ps1": "56 instances",
       "powershell/PowerToys/apply-labels.ps1": "9 instances",
       "powershell/PowerToys/check-extensions.ps1": "8 instances",
       "powershell/PowerToys/clear-copilot-context.ps1": "4 instances",
@@ -1330,14 +1339,14 @@
       "powershell/core/Install-PowerShellRemoting.ps1": "16 instances",
       "powershell/core/InstallPSCorePolicyDefinitions.ps1": "6 instances",
       "powershell/core/Parse-MarkdownLink.ps1": "17 instances",
-      "powershell/core/PowerShell__build.psm1": "439 instances",
+      "powershell/core/PowerShell__build.psm1": "459 instances",
       "powershell/core/RegisterManifest.ps1": "8 instances",
       "powershell/core/RegisterMicrosoftUpdate.ps1": "7 instances",
       "powershell/core/Run-AttackSurfaceAnalyzer.ps1": "33 instances",
-      "powershell/core/Run.ps1": "54 instances",
+      "powershell/core/Run.ps1": "51 instances",
       "powershell/core/SSHRemoting.Basic.Tests.ps1": "21 instances",
       "powershell/core/analyze-pr-test-failures.ps1": "47 instances",
-      "powershell/core/build.psm1": "439 instances",
+      "powershell/core/build.psm1": "459 instances",
       "powershell/core/ci.psm1": "137 instances",
       "powershell/core/ciModule.Tests.ps1": "1 instances",
       "powershell/core/install-powershell.ps1": "70 instances",
@@ -1365,8 +1374,8 @@
     "powershell/roslyn": {
       "powershell/roslyn/CommonLibrary.psm1": "16 instances",
       "powershell/roslyn/CreateAndUploadNugetZip.ps1": "7 instances",
-      "powershell/roslyn/Get-CIStatus.ps1": "269 instances",
-      "powershell/roslyn/Get-CodeflowStatus.ps1": "297 instances",
+      "powershell/roslyn/Get-CIStatus.ps1": "266 instances",
+      "powershell/roslyn/Get-CodeflowStatus.ps1": "296 instances",
       "powershell/roslyn/PowerShell__install.ps1": "7 instances",
       "powershell/roslyn/PowerShell__uninstall.ps1": "7 instances",
       "powershell/roslyn/SetupNugetSources.ps1": "24 instances",
@@ -1474,7 +1483,7 @@
       "python/wtfpython/notebook_generator.py": "61 instances"
     },
     "r/dplyr_package": {
-      "r/dplyr_package/across.R": "21 instances",
+      "r/dplyr_package/across.R": "24 instances",
       "r/dplyr_package/all-equal.R": "2 instances",
       "r/dplyr_package/arrange.R": "10 instances",
       "r/dplyr_package/bind-cols.R": "3 instances",
@@ -1489,39 +1498,39 @@
     "r/rlang_package": {
       "r/rlang_package/arg.R": "10 instances",
       "r/rlang_package/attr.R": "2 instances",
-      "r/rlang_package/bytes.R": "3 instances",
-      "r/rlang_package/call.R": "14 instances",
-      "r/rlang_package/cnd-abort.R": "38 instances",
+      "r/rlang_package/bytes.R": "4 instances",
+      "r/rlang_package/call.R": "17 instances",
+      "r/rlang_package/cnd-abort.R": "49 instances",
       "r/rlang_package/cnd-entrace.R": "3 instances",
       "r/rlang_package/cnd-handlers.R": "2 instances",
-      "r/rlang_package/cnd-last.R": "8 instances",
-      "r/rlang_package/cnd-message.R": "9 instances",
-      "r/rlang_package/cnd-signal.R": "7 instances",
-      "r/rlang_package/cnd.R": "13 instances",
-      "r/rlang_package/deparse.R": "46 instances"
+      "r/rlang_package/cnd-last.R": "15 instances",
+      "r/rlang_package/cnd-message.R": "10 instances",
+      "r/rlang_package/cnd-signal.R": "9 instances",
+      "r/rlang_package/cnd.R": "20 instances",
+      "r/rlang_package/deparse.R": "48 instances"
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": "35 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": "95 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": "152 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": "39 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": "107 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": "154 instances",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": "1 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": "40 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": "25 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": "120 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": "44 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": "26 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": "137 instances",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": "18 instances",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": "37 instances",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": "6 instances",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": "2 instances",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": "14 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "27 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "28 instances",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": "1 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "2 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "142 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": "19 instances",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "228 instances"
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "3 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "167 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": "21 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "247 instances"
     },
     "rexx/genapp_rexx": {
-      "rexx/genapp_rexx/base_exec_cust1.rexx": "9 instances",
+      "rexx/genapp_rexx/base_exec_cust1.rexx": "11 instances",
       "rexx/genapp_rexx/base_exec_mac1.rexx": "2 instances"
     },
     "rexx/hercules_390_hyperion": {
@@ -1637,12 +1646,12 @@
       "scala/kafka/SocketServer.scala": "35 instances"
     },
     "scheme/racket": {
-      "scheme/racket/cpnanopass.ss": "263 instances",
+      "scheme/racket/cpnanopass.ss": "394 instances",
       "scheme/racket/eval.c": "764 instances",
       "scheme/racket/fun.c": "1993 instances",
-      "scheme/racket/io.ss": "84 instances",
-      "scheme/racket/schemify.rkt": "2 instances",
-      "scheme/racket/thread.rkt": "1 instances"
+      "scheme/racket/io.ss": "120 instances",
+      "scheme/racket/schemify.rkt": "4 instances",
+      "scheme/racket/thread.rkt": "2 instances"
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": "1 instances",
@@ -1753,7 +1762,7 @@
       "shell/kubernetes/common.sh": "15 instances",
       "shell/kubernetes/config-common.sh": "15 instances",
       "shell/kubernetes/config-default.sh": "2 instances",
-      "shell/kubernetes/configure-helper.sh": "220 instances",
+      "shell/kubernetes/configure-helper.sh": "222 instances",
       "shell/kubernetes/etcd.sh": "16 instances",
       "shell/kubernetes/gen-swagger-docs.sh": "4 instances",
       "shell/kubernetes/gencerts.sh": "1 instances",
@@ -1832,7 +1841,7 @@
       "solidity/solady_utils/src_accounts_LibEIP7702.sol": "6 instances",
       "solidity/solady_utils/src_auth_OwnableRoles.sol": "7 instances",
       "solidity/solady_utils/src_utils_Base58.sol": "25 instances",
-      "solidity/solady_utils/src_utils_ECDSA.sol": "18 instances",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "20 instances",
       "solidity/solady_utils/src_utils_Initializable.sol": "2 instances",
       "solidity/solady_utils/src_utils_LibRLP.sol": "18 instances",
       "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "1 instances",
@@ -1843,6 +1852,9 @@
     },
     "sql/mediawiki_postgresql": {
       "sql/mediawiki_postgresql/tables.sql": "2 instances"
+    },
+    "sqlite/mediawiki_sqlite_tables": {
+      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": "1 instances"
     },
     "swift/alamofire": {
       "swift/alamofire/ParameterEncoder.swift": "3 instances",
@@ -1904,11 +1916,11 @@
       "tcl/macports_port_api/portlint.tcl": "175 instances",
       "tcl/macports_port_api/portlivecheck.tcl": "54 instances",
       "tcl/macports_port_api/portload.tcl": "8 instances",
-      "tcl/macports_port_api/portmain.tcl": "20 instances"
+      "tcl/macports_port_api/portmain.tcl": "22 instances"
     },
     "tcl/macports_registry": {
-      "tcl/macports_registry/portimage.tcl": "174 instances",
-      "tcl/macports_registry/portuninstall.tcl": "80 instances",
+      "tcl/macports_registry/portimage.tcl": "177 instances",
+      "tcl/macports_registry/portuninstall.tcl": "84 instances",
       "tcl/macports_registry/receipt_flat.tcl": "91 instances",
       "tcl/macports_registry/receipt_sqlite.tcl": "42 instances",
       "tcl/macports_registry/registry.tcl": "60 instances",
@@ -1917,8 +1929,8 @@
     "tcl/sqlite": {
       "tcl/sqlite/malloc_common.tcl": "85 instances",
       "tcl/sqlite/speedtest.tcl": "81 instances",
-      "tcl/sqlite/tester.tcl": "393 instances",
-      "tcl/sqlite/testrunner.tcl": "343 instances"
+      "tcl/sqlite/tester.tcl": "397 instances",
+      "tcl/sqlite/testrunner.tcl": "344 instances"
     },
     "typescript/angular_zonejs_mocha": {
       "typescript/angular_zonejs_mocha/mocha.ts": "5 instances"
@@ -1947,23 +1959,23 @@
       "typescript/playwright/bidiConnection.ts": "21 instances",
       "typescript/playwright/connection.ts": "42 instances",
       "typescript/playwright/crConnection.ts": "13 instances",
-      "typescript/playwright/dispatcher.ts": "39 instances",
+      "typescript/playwright/dispatcher.ts": "35 instances",
       "typescript/playwright/frames.ts": "89 instances"
     },
     "typescript/typescript_compiler": {
-      "typescript/typescript_compiler/binder.ts": "222 instances",
-      "typescript/typescript_compiler/checker.ts": "2517 instances",
-      "typescript/typescript_compiler/emitter.ts": "162 instances",
-      "typescript/typescript_compiler/parser.ts": "410 instances"
+      "typescript/typescript_compiler/binder.ts": "219 instances",
+      "typescript/typescript_compiler/checker.ts": "2482 instances",
+      "typescript/typescript_compiler/emitter.ts": "151 instances",
+      "typescript/typescript_compiler/parser.ts": "407 instances"
     },
     "typescript/vscode": {
-      "typescript/vscode/async.ts": "116 instances",
+      "typescript/vscode/async.ts": "110 instances",
       "typescript/vscode/codeEditorWidget.ts": "65 instances",
-      "typescript/vscode/extHost.api.impl.ts": "24 instances",
+      "typescript/vscode/extHost.api.impl.ts": "23 instances",
       "typescript/vscode/gulpfile.vscode.ts": "33 instances",
-      "typescript/vscode/instantiationService.ts": "36 instances",
-      "typescript/vscode/ipc.ts": "65 instances",
-      "typescript/vscode/lifecycle.ts": "47 instances",
+      "typescript/vscode/instantiationService.ts": "34 instances",
+      "typescript/vscode/ipc.ts": "61 instances",
+      "typescript/vscode/lifecycle.ts": "44 instances",
       "typescript/vscode/vscode.d.ts": "24 instances"
     },
     "xml/powertoys": {
@@ -2015,47 +2027,47 @@
     },
     "zig/bun": {
       "zig/bun/MimallocArena.zig": "3 instances",
-      "zig/bun/Parser.zig": "72 instances",
+      "zig/bun/Parser.zig": "87 instances",
       "zig/bun/comptime_string_map.zig": "18 instances",
-      "zig/bun/napi.zig": "35 instances"
+      "zig/bun/napi.zig": "39 instances"
     },
     "zig/mach": {
       "zig/mach/Core.zig": "8 instances",
-      "zig/mach/StringTable.zig": "1 instances",
+      "zig/mach/StringTable.zig": "2 instances",
       "zig/mach/collision.zig": "49 instances",
-      "zig/mach/graph.zig": "20 instances",
-      "zig/mach/module.zig": "20 instances",
+      "zig/mach/graph.zig": "23 instances",
+      "zig/mach/module.zig": "23 instances",
       "zig/mach/testing.zig": "2 instances",
       "zig/mach/win32.zig": "1 instances"
     },
     "zig/tigerbeetle": {
-      "zig/tigerbeetle/aof.zig": "14 instances",
-      "zig/tigerbeetle/build.zig": "17 instances",
+      "zig/tigerbeetle/aof.zig": "16 instances",
+      "zig/tigerbeetle/build.zig": "19 instances",
       "zig/tigerbeetle/build_multiversion.zig": "2 instances",
-      "zig/tigerbeetle/cluster.zig": "26 instances",
+      "zig/tigerbeetle/cluster.zig": "28 instances",
       "zig/tigerbeetle/config.zig": "1 instances",
       "zig/tigerbeetle/constants.zig": "2 instances",
       "zig/tigerbeetle/copyhound.zig": "11 instances",
       "zig/tigerbeetle/counting_allocator.zig": "4 instances",
       "zig/tigerbeetle/download.sh": "12 instances",
       "zig/tigerbeetle/download.win.ps1": "5 instances",
-      "zig/tigerbeetle/state_machine.zig": "51 instances"
+      "zig/tigerbeetle/state_machine.zig": "60 instances"
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": "138 instances",
-      "zig/zig/InternPool.zig": "231 instances",
-      "zig/zig/Sema.zig": "733 instances",
-      "zig/zig/Type.zig": "35 instances",
-      "zig/zig/Zcu.zig": "67 instances",
-      "zig/zig/main.zig": "595 instances"
+      "zig/zig/Compilation.zig": "264 instances",
+      "zig/zig/InternPool.zig": "337 instances",
+      "zig/zig/Sema.zig": "847 instances",
+      "zig/zig/Type.zig": "38 instances",
+      "zig/zig/Zcu.zig": "94 instances",
+      "zig/zig/main.zig": "709 instances"
     },
     "zig/zls": {
-      "zig/zls/DocumentScope.zig": "10 instances",
-      "zig/zls/DocumentStore.zig": "31 instances",
-      "zig/zls/Server.zig": "41 instances",
-      "zig/zls/analysis.zig": "181 instances",
-      "zig/zls/ast.zig": "99 instances",
-      "zig/zls/config_gen.zig": "55 instances",
+      "zig/zls/DocumentScope.zig": "14 instances",
+      "zig/zls/DocumentStore.zig": "49 instances",
+      "zig/zls/Server.zig": "45 instances",
+      "zig/zls/analysis.zig": "231 instances",
+      "zig/zls/ast.zig": "110 instances",
+      "zig/zls/config_gen.zig": "57 instances",
       "zig/zls/print_ast.zig": "12 instances"
     }
   },

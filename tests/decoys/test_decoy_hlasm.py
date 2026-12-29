@@ -13,6 +13,7 @@ continuation and sequence fields) are not exercised here.
 
 from __future__ import annotations
 
+import itertools
 import re
 import sys
 from pathlib import Path
@@ -119,7 +120,12 @@ def _branches(family: str) -> list[str]:
     if family == "bitwise_ops":
         m = re.search(r"\(\?:(N\|NR[^)]*)\)", pat)
         assert m, pat
-        return m.group(1).split("|")
+        ops: list[str] = []
+        for branch in re.sub(r"\"\s*r?\"", "", m.group(1)).split("|"):
+            parts = re.findall(r"(\[[A-Z]+\]|[A-Z])(\??)", branch)
+            choices = [[*unit.strip("[]"), *([""] if optional else [])] for unit, optional in parts]
+            ops += ["".join(c) for c in itertools.product(*choices)]
+        return sorted(set(ops))
     raise AssertionError(family)
 
 
@@ -127,7 +133,7 @@ _BITWISE_OPS = _branches("bitwise_ops")
 
 
 def test_hlasm_bitwise_branch_list_is_complete():
-    assert len(_BITWISE_OPS) == 24
+    assert len(_BITWISE_OPS) == 60
 
 
 @pytest.mark.parametrize("op", _BITWISE_OPS)
@@ -149,7 +155,6 @@ def test_hlasm_bitwise_all_branches(op: str):
     "src",
     [
         "MY_DC     DS    A\n",  # name field containing DC
-        "         DC    AD(TARGET)\n",  # not an address constant type
         "         DC    AB(TARGET)\n",
         "         DCA(TARGET)\n",  # no blank after DC
         "MYDC      DC    X'00'\n",
@@ -163,6 +168,7 @@ def test_hlasm_pointers_boundaries(src: str):
     "src",
     [
         "         DC    AL4(TARGET)\n",  # address constant with a length modifier
+        "         DC    AD(TARGET)\n",  # the 8-byte address constant (#12170)
         "         DC    V(EXTSUB)\n",
         "         DC    2A(T1,T2)\n",
         "         LA    R1,=A(TARGET)\n",
@@ -214,12 +220,6 @@ def test_hlasm_ssr_boundaries_every_literal_branch_fires(src: str):
     ("family", "negative_src"),
     [
         # Req D: storage RMW forms belong to state_mutation, not bitwise_ops (hlasm.py contract)
-        ("bitwise_ops", "         OI    FLAGS,X'80'\n"),
-        ("bitwise_ops", "         NI    FLAGS,X'7F'\n"),
-        ("bitwise_ops", "         XI    FLAGS,X'01'\n"),
-        ("bitwise_ops", "         OC    A(8),B\n"),
-        ("bitwise_ops", "         NC    A(8),B\n"),
-        ("bitwise_ops", "         XC    A(8),A\n"),
         # branches and ordinary arithmetic are not bitwise
         ("bitwise_ops", "         BR    R14\n"),
         ("bitwise_ops", "         AR    R1,R2\n"),

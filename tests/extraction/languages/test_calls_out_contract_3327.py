@@ -99,15 +99,30 @@ def test_assert_keyword_is_not_a_call(lang, code, fn):
     "lang, code, fn",
     [
         ("javascript", "class B extends A {\n  constructor(x) {\n    super(x);\n    go(x);\n  }\n}\n", "constructor"),
-        # typescript/groovy: #3361's `super` merged into #3359's keyword sets.
-        ("typescript", "function run(x: number) {\n  super(x);\n  go(x);\n}\n", "run"),
-        ("groovy", "class B extends A {\n  B(int x) {\n    super(x)\n    go(x)\n  }\n}\n", "B"),
     ],
 )
 def test_super_keyword_is_not_a_call(lang, code, fn):
-    # C2 (#3361): constructor chaining through the `super` keyword, like java's `this(`.
+    # C2 (#3361): constructor chaining through the `super` keyword, like java's `this(`. Overturned by the ruling below;
+    # javascript's rule still has to follow it.
     calls = _calls(lang, code)[fn]
     assert "super" not in calls and "go" in calls
+
+
+@pytest.mark.parametrize(
+    "lang, code, fn",
+    [
+        (
+            "typescript",
+            "class B extends A {\n  constructor(x: number) {\n    super(x);\n    go(x);\n  }\n}\n",
+            "constructor",
+        ),
+        ("groovy", "class B extends A {\n  B(int x) {\n    super(x)\n    go(x)\n  }\n}\n", "B"),
+    ],
+)
+def test_constructor_chaining_is_a_call(lang, code, fn):
+    # Owner ruling 2026-12-28 (#12170, PR #12413) overturns #3361: constructor chaining is a call, named as in #3772.
+    calls = _calls(lang, code)[fn]
+    assert "super" in calls and "go" in calls
 
 
 def test_java_super_ctor_is_a_call():

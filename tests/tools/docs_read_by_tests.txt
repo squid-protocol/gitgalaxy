@@ -376,6 +376,7 @@ docs/a.py	tests/tools/test_context_pack.py,tests/tools/test_doom_speedrun.py
 docs/a.py/	tests/tools/test_doom_speedrun.py
 docs/a/b.json	tests/tools/test_post_merge_dispatch.py
 docs/agents/baselines-register.md	tests/tools/generated_docs.py,tests/tools/test_generated_branch.py
+docs/agents/predicted-rating-protocol.md	tests/tools/keyword_depth_ledger.py
 docs/api/	tests/core_engine
 docs/api/inner/more.html	tests/core_engine
 docs/api/page	tests/core_engine

@@ -8,33 +8,33 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 646 | 831 | 36 | 90 | 190 | 0 | 0 |
-| wave 1: core languages | 407 | 119 | 10 | 0 | 90 | 188 | 0 | 0 |
-| wave 2: CICS-estate languages | 169 | 55 | 113 | 1 | 0 | 0 | 0 | 0 |
-| wave 3: the rest | 1217 | 472 | 708 | 35 | 0 | 2 | 0 | 0 |
+| all waves | 1789 | 645 | 828 | 36 | 84 | 196 | 0 | 0 |
+| wave 1: core languages | 407 | 119 | 10 | 0 | 84 | 194 | 0 | 0 |
+| wave 2: CICS-estate languages | 168 | 55 | 112 | 1 | 0 | 0 | 0 | 0 |
+| wave 3: the rest | 1214 | 471 | 706 | 35 | 0 | 2 | 0 | 0 |
 
 ## By family, in rank order
 
 | rank | family | issue | languages | V0 | V1 | V2 | V3 | V4 | V5 | V6 | latest hidden first look |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 51 | 0 | 0 | 12 | 0 | 0 | 95/95 (was 95) |
-| 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 50 | 0 | 6 | 6 | 0 | 0 | - |
-| 3 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
-| 4 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
-| 5 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
-| 6 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 49/49 (was 47) |
-| 7 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 57/58 (was 46) |
-| 8 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 47 | 0 | 0 | 14 | 0 | 0 | 14/16 (was 6) |
-| 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
-| 10 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
-| 11 | [`debug_prints`](families/debug_prints.md) | #12193 | 59 | 0 | 55 | 0 | 0 | 4 | 0 | 0 | 27/27 (was 21) |
-| 12 | [`telemetry`](families/telemetry.md) | #12194 | 59 | 0 | 47 | 0 | 0 | 12 | 0 | 0 | 21/41 (was 20) |
-| 13 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 45 | 0 | 0 | 12 | 0 | 0 | 73/84 (was 35) |
+| 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 50 | 0 | 0 | 12 | 0 | 0 | 54/60 (was 36) |
+| 3 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 50 | 0 | 12 | 0 | 0 | 0 | - |
+| 4 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
+| 5 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 49/49 (was 47) |
+| 6 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 0 | 49 | 0 | 0 | 12 | 0 | 0 | 57/58 (was 46) |
+| 7 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 47 | 0 | 0 | 14 | 0 | 0 | 14/16 (was 6) |
+| 8 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
+| 9 | [`debug_prints`](families/debug_prints.md) | #12193 | 60 | 0 | 56 | 0 | 0 | 4 | 0 | 0 | 27/27 (was 21) |
+| 10 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 60 | 0 | 48 | 0 | 12 | 0 | 0 | 0 | - |
+| 11 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
+| 12 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 45 | 0 | 0 | 12 | 0 | 0 | 73/84 (was 35) |
+| 13 | [`telemetry`](families/telemetry.md) | #12194 | 57 | 0 | 45 | 0 | 0 | 12 | 0 | 0 | 21/41 (was 20) |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 0 | 46 | 0 | 0 | 10 | 0 | 0 | 33/37 (was 6) |
 | 15 | [`thread_sleeps`](families/thread_sleeps.md) | #12197 | 56 | 56 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 16 | [`test`](families/test.md) | #12198 | 55 | 0 | 43 | 0 | 0 | 12 | 0 | 0 | 60/70 (was 50) |
-| 17 | [`concurrency`](families/concurrency.md) | #12199 | 54 | 42 | 0 | 0 | 0 | 12 | 0 | 0 | 104/116 (was 66) |
-| 18 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 41 | 0 | 12 | 0 | 0 | 0 | - |
+| 17 | [`bitwise_ops`](families/bitwise_ops.md) | #12200 | 53 | 0 | 41 | 0 | 12 | 0 | 0 | 0 | - |
+| 18 | [`concurrency`](families/concurrency.md) | #12199 | 53 | 41 | 0 | 0 | 0 | 12 | 0 | 0 | 104/116 (was 66) |
 | 19 | [`listeners`](families/listeners.md) | #12201 | 53 | 41 | 0 | 0 | 0 | 12 | 0 | 0 | 95/99 (was 40) |
 | 20 | [`explicit_casts`](families/explicit_casts.md) | #12202 | 51 | 0 | 39 | 0 | 12 | 0 | 0 | 0 | - |
 | 21 | [`ipc_rpc_bridges`](families/ipc_rpc_bridges.md) | #12203 | 50 | 50 | 0 | 0 | 0 | 0 | 0 | 0 | - |
@@ -68,23 +68,23 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | family | python | javascript | java | go | rust | csharp | cpp | ruby | php | kotlin | swift | c |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `branch` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
-| `io` | V4 | V4 | V4 | V4 | V4 | V4 | V3 | V3 | V3 | V3 | V3 | V3 |
-| `panics_and_aborts` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `io` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `safety` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `calls_out` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `cleanup` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `high_risk_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `safety_bypasses` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `state_mutation` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
-| `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `debug_prints` | V4 | V4 | V1 | V1 | V1 | V1 | V4 | V1 | V1 | V1 | V1 | V4 |
-| `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
+| `panics_and_aborts` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `scientific` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
+| `telemetry` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 | `events` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V1 | V1 |
 | `thread_sleeps` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `test` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
-| `concurrency` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `bitwise_ops` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `concurrency` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `listeners` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `explicit_casts` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `ipc_rpc_bridges` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
@@ -108,9 +108,9 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `memory_scraping` | V0 | - | - | - | - | - | - | - | - | - | - | - |
 | `test_skip` | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 | V4 |
 
-## Predicted ratings (a triage order, not yet counted as evidence)
+## Predicted ratings (SOP-007: made to rank work)
 
-Made 2026-12-29 for cells with no blind score, and frozen: a rating is never re-fitted to match a result. Bad means the rules of the prediction date find under half of a cell's blind planted forms. Back-test: each language predicted without its own results: AUC 0.80 (family miss rate alone 0.77); worst-ranked quarter 81% bad, best-ranked quarter 12% bad. These ratings do not change a cell's level. List them with `keyword_depth.py ledger predictions`.
+Made 2026-12-29 for cells with no blind score, and frozen: a rating is never re-fitted to match a result. Bad means the rules of the prediction date find under half of a cell's blind planted forms. Back-test: each language predicted without its own results: AUC 0.80 (family miss rate alone 0.77); worst-ranked quarter 81% bad, best-ranked quarter 12% bad. These ratings do not change a cell's level. Caveats: `docs/agents/predicted-rating-protocol.md`. List them with `keyword_depth.py ledger predictions`.
 
 | rating | cells | scored since | of those, bad |
 |---|---:|---:|---:|

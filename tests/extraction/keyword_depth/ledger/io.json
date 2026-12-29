@@ -50,6 +50,20 @@
    "set_sha256": "cf82f351bdad8ceab991c8ea008590862635e799fcfd856bac104071fc4008f1",
    "note": "C# only, its own set written after its rule freeze. One look: 3 of 10 on main, 7 with the frozen rules; 0 of 4 lookalikes counted on both. No rule changed after it.",
    "pr": 12415
+  },
+  {
+   "id": "io-hidden-2026-12-29",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 54,
+   "total": 60,
+   "old_found": 36,
+   "old_total": 60,
+   "rules_sha": "7b019685bf",
+   "set_sha256": "1e514549c49e257218ef00c1ba6283ccd2056800bd4bb949379281790c96a8e5",
+   "note": "C, C++, Ruby, PHP, Kotlin and Swift, written after the rule freeze. One look: 36 of 60 on main, 54 with the frozen rules; 3 of 24 lookalikes counted (4 on main). No rule changed after it.",
+   "pr": 12473
   }
  ],
  "cells": {

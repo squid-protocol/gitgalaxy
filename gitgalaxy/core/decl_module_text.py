@@ -460,7 +460,7 @@ def _swift_spans(safe: str) -> list[tuple[int, int]]:
 def module_text(text: str, safe: str, lang_id: str) -> str:
     """`text` with everything but the code it runs outside a function blanked (newlines kept)."""
     if lang_id in command_module_text.COMMAND_MODULE_LANGS:
-        return command_module_text.module_text(text, lang_id)
+        return command_module_text.module_text(text, lang_id, safe)
     skipped: list[tuple[int, int]] = []
     if lang_id == "zig":
         spans, skipped = _zig_spans(safe)

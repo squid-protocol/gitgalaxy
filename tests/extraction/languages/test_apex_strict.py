@@ -97,7 +97,11 @@ _APEX_SIMPLE_CASES = [
     # 2822 corollary 1: the try/catch/finally construct is safety's, not a decision
     ("branch", "while (x > 0) {", "try {"),
     ("branch", "for (Integer i : items) {", "catch (Exception e) {"),
-    ("branch", "break;", "finally {"),
+    (
+        "branch",
+        "for (Integer i = 0; i < n; i++) {",
+        "break;",
+    ),  # ruling 2026-12-29 (#12170): a loop jump chooses no path
     ("branch", "do {", "doMethod();"),
     # args
     ("args", "public static List<Id> getIds(Map<Id, Account> accMap, Boolean flag) {", "System.debug(map, true);"),
@@ -186,7 +190,7 @@ _APEX_SIMPLE_CASES = [
     ("decorators", "@AuraEnabled", "Integer x = 1;"),
     ("generics", "List<Account> accs;", "Integer x = 1;"),
     ("comprehensions", "for (Account a : [SELECT Id FROM Account]) {", "for (Integer i=0;i<10;i++) {"),
-    ("scientific", "Math.abs(x);", "Integer x = 1;"),
+    ("scientific", "Math.pow(x, 2);", "Math.abs(x);"),  # #12170, ruling 2026-12-28: abs is a utility
     ("reflection_metaprogramming", "Type.forName('Foo');", "Integer x = 1;"),
     ("import", "Type.forName('MyUtil');", "MyUtil.Helper();"),  # #2875 C3: a reference is not a binding
     ("ownership", "Author: Jane Doe", "Integer x = 1;"),
@@ -196,7 +200,7 @@ _APEX_SIMPLE_CASES = [
     ("ssr_boundaries", "RestRequest req = RestContext.request;", "Integer x = 1;"),
     ("events", "EventBus.publish(event);", "Integer x = 1;"),
     ("dependency_injection", "Injector.inject();", "Integer x = 1;"),
-    ("memory_alloc", "new Account();", "Integer x = 1;"),
+    ("memory_alloc", "new Account[size];", "new Account();"),  # #12170, ruling 2026-12-27: a sized request only
     ("telemetry", "Logger.info('msg');", "System.debug('msg');"),
     ("debug_prints", "System.debug('hi');", "Logger.info('hi');"),
     ("explicit_casts", "(String)obj", "(x)"),

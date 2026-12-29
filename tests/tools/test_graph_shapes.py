@@ -1,6 +1,5 @@
 """The graph shape catalog (#3641 step 4): the per-PR grid gate, the runner's format and status rules, the miner."""
 
-import functools
 import subprocess
 import sys
 from collections import Counter
@@ -30,32 +29,26 @@ TAGGED = [
     lang for lang in LANGS if lang in miner.TAGS_QUERIES
 ]  # Scheme has no tags.scm; C's tags.scm names definitions only
 CATALOGS = {lang: gs.load_catalog(lang) for lang in LANGS}
-GRID = [(lang, case) for lang in LANGS for case in CATALOGS[lang]]
 
 
-# Cases per scan. One scan of a whole catalog lands on whichever case runs first and passed the 15 s per-test limit.
+# Cases per scan, and per test. A batch is ONE test: the Smoke suite deals single tests out to up to 24 processes (6 parts,
+# 4 xdist workers each), so a test per case with a cached scan per batch re-scanned the same batch in every process that
+# drew one of its cases (1,162 scans for 216 batches, 60% of the suite's test seconds, measured 2026-12-28). Most of a scan
+# is start-up; a whole catalog in one scan passed the 15 s per-test limit.
 BATCH = 20
+BATCHES = [(lang, CATALOGS[lang][i : i + BATCH]) for lang in LANGS for i in range(0, len(CATALOGS[lang]), BATCH)]
 
 
-@pytest.fixture(scope="module")
-def edges():
-    """One scan per batch of a language's cases, made when the first case of that batch asks for it."""
-
-    @functools.cache
-    def scan(lang, start):
-        return gs.scan_catalog(lang, only=[c["id"] for c in CATALOGS[lang][start : start + BATCH]])
-
-    def of(lang, case):
-        index = CATALOGS[lang].index(case)
-        return scan(lang, index - index % BATCH)[case["id"]]
-
-    return of
+@pytest.mark.parametrize("lang, cases", BATCHES, ids=[f"{lang}-{c[0]['id']}..{c[-1]['id']}" for lang, c in BATCHES])
+def test_shapes(lang, cases):
+    edges = gs.scan_catalog(lang, only=[c["id"] for c in cases])
+    verdicts = [(c, gs.verdict(c, edges[c["id"]])) for c in cases]
+    moved = [f"{c['id']} ({c['title']}): {why}" for c, why in verdicts if why is not None]
+    assert not moved, "\n".join([*moved, "See tests/graph_shapes/README.md."])
 
 
-@pytest.mark.parametrize("lang, case", GRID, ids=[c["id"] for _, c in GRID])
-def test_shape(lang, case, edges):
-    why = gs.verdict(case, edges(lang, case))
-    assert why is None, f"{case['id']} ({case['title']}): {why}. See tests/graph_shapes/README.md."
+def test_the_batches_hold_every_case_once():
+    assert [c["id"] for _, cases in BATCHES for c in cases] == [c["id"] for lang in LANGS for c in CATALOGS[lang]]
 
 
 # ------------------------------------------------------------------------------------------------ the catalog

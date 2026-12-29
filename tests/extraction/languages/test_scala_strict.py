@@ -96,7 +96,7 @@ _SCALA_SIMPLE_CASES = [
     ("memory_alloc", "val z = Zone", "freedom = true"),
     ("telemetry", 'logger.info("message")', "logger.setLevel(DEBUG)"),
     ("debug_prints", 'println("debug")', "printer.render(doc)"),
-    ("explicit_casts", "x.toInt", "x.toString"),
+    ("explicit_casts", "x.toString", "x.size"),
     ("panics_and_aborts", 'throw new Exception("err")', "throwaway_value = 5"),
     ("thread_sleeps", "Thread.sleep(1000)", "delayedResult = compute()"),
     ("bitwise_ops", "a ^ b", "a && b"),

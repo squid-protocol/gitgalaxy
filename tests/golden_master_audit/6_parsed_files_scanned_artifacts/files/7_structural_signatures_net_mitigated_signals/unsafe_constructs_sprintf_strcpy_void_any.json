@@ -13,7 +13,7 @@
       "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": 0,
       "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": 0,
       "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": 0,
-      "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": 0,
+      "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": 1,
       "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": 2,
       "abap/abap2xlsx/src_zcl_excel_style.clas.abap": 0,
       "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": 0,
@@ -25,11 +25,11 @@
     "abap/abapGit": {
       "abap/abapGit/package.devc.xml": 0,
       "abap/abapGit/zabapgit.prog.abap": 0,
-      "abap/abapGit/zcl_abapgit_ajson.clas.abap": 2,
-      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": 0,
-      "abap/abapGit/zcl_abapgit_http_client.clas.abap": 0,
-      "abap/abapGit/zcl_abapgit_objects.clas.abap": 0,
-      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": 0,
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": 4,
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": 1,
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": 1,
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": 3,
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": 9,
       "abap/abapGit/zcl_abapgit_xml_output.clas.abap": 0
     },
     "abap/abapgit_objects_core": {
@@ -37,24 +37,24 @@
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": 0,
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": 0,
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": 0,
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": 0,
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": 1,
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": 0,
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": 0,
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 0,
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": 0,
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": 2,
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 0
     },
     "abap/abapgit_ui_pages": {
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": 0,
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": 0,
-      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": 22,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": 3,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": 24,
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": 0,
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": 0,
-      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": 0,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": 6,
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": 0,
-      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": 0,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": 1,
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": 0,
-      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 0
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 5
     },
     "ada": {
       "ada/PROVENANCE.md": 0,
@@ -63,13 +63,13 @@
     "ada/alire": {
       "ada/alire/LICENSE.txt": 0,
       "ada/alire/alire-conditional_trees.adb": 0,
-      "ada/alire/alire-crate_configuration.adb": 0,
-      "ada/alire/alire-dependencies-states.ads": 0,
+      "ada/alire/alire-crate_configuration.adb": 1,
+      "ada/alire/alire-dependencies-states.ads": 1,
       "ada/alire/alire-directories.adb": 2,
       "ada/alire/alire-index_on_disk-loading.adb": 0,
-      "ada/alire/alire-origins.adb": 0,
-      "ada/alire/alire-properties-configurations.adb": 0,
-      "ada/alire/alire-publish.adb": 0,
+      "ada/alire/alire-origins.adb": 1,
+      "ada/alire/alire-properties-configurations.adb": 1,
+      "ada/alire/alire-publish.adb": 1,
       "ada/alire/alire-releases.adb": 0,
       "ada/alire/alire-releases.ads": 0,
       "ada/alire/alire-roots-editable.adb": 0,
@@ -78,14 +78,14 @@
       "ada/alire/alire-solutions-diffs.adb": 0,
       "ada/alire/alire-solutions.adb": 0,
       "ada/alire/alire-solutions.ads": 0,
-      "ada/alire/alire-solver.adb": 0,
+      "ada/alire/alire-solver.adb": 5,
       "ada/alire/alire-test-runner.adb": 0,
       "ada/alire/alire-toml_index.adb": 0,
       "ada/alire/alire-toolchains.adb": 0,
       "ada/alire/alire-user_pins.adb": 0,
       "ada/alire/alire-vcss-git.adb": 0,
       "ada/alire/alr-commands-init.adb": 0,
-      "ada/alire/alr-commands-self_update.adb": 0,
+      "ada/alire/alr-commands-self_update.adb": 1,
       "ada/alire/alr-commands-show.adb": 0,
       "ada/alire/alr-commands.adb": 1
     },
@@ -96,20 +96,20 @@
       "ada/functional/functional-option.ads": 0,
       "ada/functional/functional-result.adb": 0,
       "ada/functional/functional-result.ads": 0,
-      "ada/functional/functional-scoped.adb": 0,
-      "ada/functional/functional-scoped.ads": 0,
+      "ada/functional/functional-scoped.adb": 2,
+      "ada/functional/functional-scoped.ads": 1,
       "ada/functional/functional-try-map_to_result.adb": 0,
-      "ada/functional/functional-try-map_to_result.ads": 0,
+      "ada/functional/functional-try-map_to_result.ads": 1,
       "ada/functional/functional-try-map_to_result_with_param.adb": 0,
-      "ada/functional/functional-try-map_to_result_with_param.ads": 0,
+      "ada/functional/functional-try-map_to_result_with_param.ads": 1,
       "ada/functional/functional-try-to_option.adb": 0,
-      "ada/functional/functional-try-to_option.ads": 0,
+      "ada/functional/functional-try-to_option.ads": 1,
       "ada/functional/functional-try-to_result.adb": 0,
-      "ada/functional/functional-try-to_result.ads": 0,
+      "ada/functional/functional-try-to_result.ads": 1,
       "ada/functional/functional-try.adb": 0,
-      "ada/functional/functional-try.ads": 0,
+      "ada/functional/functional-try.ads": 1,
       "ada/functional/functional.ads": 0,
-      "ada/functional/functional_tests_config.ads": 0,
+      "ada/functional/functional_tests_config.ads": 1,
       "ada/functional/test_framework.adb": 0,
       "ada/functional/test_framework.ads": 0,
       "ada/functional/test_try_map_to_result.adb": 0
@@ -173,16 +173,16 @@
       "apex/apex-recipes/sfdx-project.json": 0
     },
     "apex/fflib_apex_common": {
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 9,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 13,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 0,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 0,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 2,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 1,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 8,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 7,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 0
     },
@@ -1259,7 +1259,7 @@
     "crystal/crystal_stdlib_http": {
       "crystal/crystal_stdlib_http/client.cr": 0,
       "crystal/crystal_stdlib_http/client_response.cr": 0,
-      "crystal/crystal_stdlib_http/common.cr": 2,
+      "crystal/crystal_stdlib_http/common.cr": 3,
       "crystal/crystal_stdlib_http/content.cr": 1,
       "crystal/crystal_stdlib_http/cookie.cr": 0,
       "crystal/crystal_stdlib_http/cookies.cr": 0,
@@ -1271,7 +1271,7 @@
       "crystal/crystal_stdlib_http/log.cr": 0,
       "crystal/crystal_stdlib_http/params.cr": 0,
       "crystal/crystal_stdlib_http/request.cr": 0,
-      "crystal/crystal_stdlib_http/server.cr": 0,
+      "crystal/crystal_stdlib_http/server.cr": 2,
       "crystal/crystal_stdlib_http/server_context.cr": 0,
       "crystal/crystal_stdlib_http/server_handler.cr": 0,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 0
@@ -1385,16 +1385,16 @@
     "css/gutenberg_css_modules": {
       "css/gutenberg_css_modules/LICENSE.md": 0,
       "css/gutenberg_css_modules/block-theme-style.css": 0,
-      "css/gutenberg_css_modules/button.module.css": 3,
+      "css/gutenberg_css_modules/button.module.css": 4,
       "css/gutenberg_css_modules/card.module.css": 0,
-      "css/gutenberg_css_modules/tabs.module.css": 0
+      "css/gutenberg_css_modules/tabs.module.css": 2
     },
     "css/mediawiki_resources": {
       "css/mediawiki_resources/COPYING": 0,
-      "css/mediawiki_resources/apihelp.css": 0,
+      "css/mediawiki_resources/apihelp.css": 1,
       "css/mediawiki_resources/apisandbox.css": 0,
-      "css/mediawiki_resources/diff.styles.print.css": 0,
-      "css/mediawiki_resources/mediawiki.action.history.css": 0,
+      "css/mediawiki_resources/diff.styles.print.css": 1,
+      "css/mediawiki_resources/mediawiki.action.history.css": 1,
       "css/mediawiki_resources/toc.css": 0
     },
     "css/odoo": {
@@ -1428,7 +1428,7 @@
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": 5,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": 14,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": 1,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 0,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 1,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart": 0
@@ -1450,8 +1450,8 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 96,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 72,
-      "dart/flutter/navigator.dart": 146,
+      "dart/flutter/framework.dart": 79,
+      "dart/flutter/navigator.dart": 147,
       "dart/flutter/object.dart": 159,
       "dart/flutter/semantics.dart": 125,
       "dart/flutter/theme_data.dart": 75
@@ -1561,7 +1561,7 @@
       "elixir/elixir_stdlib/access.ex": 0,
       "elixir/elixir_stdlib/agent.ex": 0,
       "elixir/elixir_stdlib/agent_server.ex": 0,
-      "elixir/elixir_stdlib/application.ex": 0,
+      "elixir/elixir_stdlib/application.ex": 1,
       "elixir/elixir_stdlib/atom.ex": 0,
       "elixir/elixir_stdlib/base.ex": 0,
       "elixir/elixir_stdlib/behaviour.ex": 0,
@@ -1587,7 +1587,7 @@
       "elixir/phoenix_framework/channel_server.ex": 0,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 0,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 0,
-      "elixir/phoenix_framework/code_reloader_server.ex": 1,
+      "elixir/phoenix_framework/code_reloader_server.ex": 3,
       "elixir/phoenix_framework/config.ex": 0,
       "elixir/phoenix_framework/controller_pipeline.ex": 0,
       "elixir/phoenix_framework/debug.ex": 0,
@@ -1639,10 +1639,10 @@
     },
     "erlang/ranch_socket_pool": {
       "erlang/ranch_socket_pool/ranch.erl": 0,
-      "erlang/ranch_socket_pool/ranch_acceptor.erl": 0,
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": 1,
       "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 0,
       "erlang/ranch_socket_pool/ranch_app.erl": 0,
-      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 0,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 1,
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 0,
       "erlang/ranch_socket_pool/ranch_crc32c.erl": 0,
       "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 0,
@@ -1722,7 +1722,7 @@
       "fsharp/giraffe_web/Csrf.fs": 0,
       "fsharp/giraffe_web/DateTimeExtensions.fs": 0,
       "fsharp/giraffe_web/EndpointRouting.fs": 0,
-      "fsharp/giraffe_web/FormatExpressions.fs": 0,
+      "fsharp/giraffe_web/FormatExpressions.fs": 1,
       "fsharp/giraffe_web/Helpers.fs": 0,
       "fsharp/giraffe_web/HttpContextExtensions.fs": 0,
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": 0,
@@ -1844,7 +1844,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": 4,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": 2,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": 1,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": 1,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": 2,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": 1,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": 3,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": 2,
@@ -2129,8 +2129,8 @@
       "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 0,
       "haskell/aeson_core/examples_src_Generic.hs": 0,
       "haskell/aeson_core/src_Data_Aeson_Decoding.hs": 0,
-      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": 0,
-      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": 0,
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": 2,
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": 2,
       "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": 0,
       "haskell/aeson_core/tests_DataFamilies_Instances.hs": 0,
       "haskell/aeson_core/tests_PropUtils.hs": 1,
@@ -2160,13 +2160,13 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": 0,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 4,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 4,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 14,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 13,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 4
     },
     "haskell/xmonad_core": {
       "haskell/xmonad_core/Main.hs": 0,
       "haskell/xmonad_core/src_XMonad.hs": 0,
-      "haskell/xmonad_core/src_XMonad_Core.hs": 2,
+      "haskell/xmonad_core/src_XMonad_Core.hs": 0,
       "haskell/xmonad_core/src_XMonad_Main.hs": 0,
       "haskell/xmonad_core/src_XMonad_Operations.hs": 0,
       "haskell/xmonad_core/tests_Instances.hs": 0,
@@ -2263,7 +2263,7 @@
       "html/angular_adev_templates/app.component.html": 0,
       "html/angular_adev_templates/navigation.component.html": 0,
       "html/angular_adev_templates/playground.component.html": 0,
-      "html/angular_adev_templates/update.component.html": 0
+      "html/angular_adev_templates/update.component.html": 3
     },
     "html/baseline": {
       "html/baseline/control_polyglot.html": 0,
@@ -2437,7 +2437,7 @@
       "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": 0,
       "jcl/cics-banking-sample-application-cbsa/ACCLOAD.jcl": 0,
       "jcl/cics-banking-sample-application-cbsa/ACCOFFL.jcl": 0,
-      "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": 0,
+      "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": 2,
       "jcl/cics-banking-sample-application-cbsa/BATCH.jcl": 0,
       "jcl/cics-banking-sample-application-cbsa/BNK1ACC.jcl": 0,
       "jcl/cics-banking-sample-application-cbsa/BNK1CAC.jcl": 0,
@@ -2536,7 +2536,7 @@
     },
     "jcl/cics-genapp": {
       "jcl/cics-genapp/README.md": 0,
-      "jcl/cics-genapp/adef121.jcl": 0,
+      "jcl/cics-genapp/adef121.jcl": 2,
       "jcl/cics-genapp/asmmap.jcl": 0,
       "jcl/cics-genapp/cdef121.jcl": 0,
       "jcl/cics-genapp/cdef122.jcl": 0,
@@ -2548,8 +2548,8 @@
       "jcl/cics-genapp/db2bind.jcl": 0,
       "jcl/cics-genapp/db2cre.jcl": 0,
       "jcl/cics-genapp/db2del.jcl": 0,
-      "jcl/cics-genapp/defdrep.jcl": 0,
-      "jcl/cics-genapp/defwrep.jcl": 0,
+      "jcl/cics-genapp/defdrep.jcl": 1,
+      "jcl/cics-genapp/defwrep.jcl": 1,
       "jcl/cics-genapp/itpentr.jcl": 0,
       "jcl/cics-genapp/itpll.jcl": 0,
       "jcl/cics-genapp/itpstl.jcl": 0,
@@ -2567,7 +2567,7 @@
       "jcl/cics-genapp/wsavp01.jcl": 0
     },
     "jcl/cics-java-jcics-samples": {
-      "jcl/cics-java-jcics-samples/etc_VSAM_DEFVSAM.jcl": 0
+      "jcl/cics-java-jcics-samples/etc_VSAM_DEFVSAM.jcl": 4
     },
     "jcl/cobol-programming-course": {
       "jcl/cobol-programming-course/ADDAMT.jcl": 0,
@@ -2665,7 +2665,7 @@
       "julia/dataframes_jl/groupeddataframe_show.jl": 0,
       "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 8,
       "julia/dataframes_jl/groupeddataframe_utils.jl": 17,
-      "julia/dataframes_jl/join_core.jl": 31,
+      "julia/dataframes_jl/join_core.jl": 33,
       "julia/dataframes_jl/join_inplace.jl": 2,
       "julia/dataframes_jl/other_broadcasting.jl": 1,
       "julia/dataframes_jl/other_index.jl": 10,
@@ -2730,7 +2730,7 @@
       "livecode/livecode/_log.livecodescript": 0,
       "livecode/livecode/accountsignupcardbehavior.livecodescript": 0,
       "livecode/livecode/accountsignuppasswordfieldbehaviorbuttonbehavior.livecodescript": 0,
-      "livecode/livecode/arithmetic-commands.livecodescript": 0,
+      "livecode/livecode/arithmetic-commands.livecodescript": 4,
       "livecode/livecode/arithmetic.lcb": 0,
       "livecode/livecode/array.lcb": 0,
       "livecode/livecode/array.livecodescript": 0,
@@ -2761,7 +2761,7 @@
       "livecode/livecode/combine.livecodescript": 0,
       "livecode/livecode/compound.livecodescript": 0,
       "livecode/livecode/connect.livecodescript": 0,
-      "livecode/livecode/constants.livecodescript": 0,
+      "livecode/livecode/constants.livecodescript": 1,
       "livecode/livecode/dashes.livecodescript": 0,
       "livecode/livecode/date.lcb": 0,
       "livecode/livecode/datetime.livecodescript": 0,
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 0,
@@ -2813,9 +2812,9 @@
       "livecode/livecode/revdeploylibraryios.livecodescript": 0,
       "livecode/livecode/revdocsparser.livecodescript": 0,
       "livecode/livecode/revhtml5urllibrary.livecodescript": 1,
-      "livecode/livecode/revliburl.livecodescript": 0,
-      "livecode/livecode/revsaveasandroidstandalone.livecodescript": 1,
-      "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": 1,
+      "livecode/livecode/revliburl.livecodescript": 1,
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": 3,
+      "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": 3,
       "livecode/livecode/stdlib__arithmetic.lcb": 0,
       "livecode/livecode/stdlib__array.lcb": 0,
       "livecode/livecode/stdlib__assert.lcb": 0,
@@ -2838,19 +2837,19 @@
       "lua/cosmopolitan/call-lua-module.lua": 0,
       "lua/cosmopolitan/calls.lua": 9,
       "lua/cosmopolitan/closedsource.lua": 0,
-      "lua/cosmopolitan/closure.lua": 22,
+      "lua/cosmopolitan/closure.lua": 23,
       "lua/cosmopolitan/code.lua": 0,
       "lua/cosmopolitan/constructs.lua": 1,
-      "lua/cosmopolitan/coroutine.lua": 16,
+      "lua/cosmopolitan/coroutine.lua": 17,
       "lua/cosmopolitan/crashreport.lua": 0,
-      "lua/cosmopolitan/cstack.lua": 0,
-      "lua/cosmopolitan/db.lua": 162,
+      "lua/cosmopolitan/cstack.lua": 1,
+      "lua/cosmopolitan/db.lua": 164,
       "lua/cosmopolitan/errors.lua": 4,
       "lua/cosmopolitan/events.lua": 26,
       "lua/cosmopolitan/fetch.lua": 0,
       "lua/cosmopolitan/files.lua": 1,
       "lua/cosmopolitan/finger.lua": 0,
-      "lua/cosmopolitan/gc.lua": 7,
+      "lua/cosmopolitan/gc.lua": 8,
       "lua/cosmopolitan/gengc.lua": 5,
       "lua/cosmopolitan/gensvg.lua": 0,
       "lua/cosmopolitan/goto.lua": 18,
@@ -2867,7 +2866,7 @@
       "lua/cosmopolitan/pm.lua": 1,
       "lua/cosmopolitan/printpayload.lua": 0,
       "lua/cosmopolitan/redbean-form.lua": 0,
-      "lua/cosmopolitan/sort.lua": 0,
+      "lua/cosmopolitan/sort.lua": 1,
       "lua/cosmopolitan/strings.lua": 0,
       "lua/cosmopolitan/tpack.lua": 0,
       "lua/cosmopolitan/tracegc.lua": 0
@@ -3024,7 +3023,7 @@
       "makefile/micropython_make/extmod_extmod.mk": 0,
       "makefile/micropython_make/py_dynruntime.mk": 0,
       "makefile/micropython_make/py_mkenv.mk": 0,
-      "makefile/micropython_make/py_mkrules.mk": 0,
+      "makefile/micropython_make/py_mkrules.mk": 1,
       "makefile/micropython_make/py_py.mk": 0
     },
     "markdown": {
@@ -3043,11 +3042,11 @@
     "matlab/eeglab": {
       "matlab/eeglab/README.md": 0,
       "matlab/eeglab/eeg_eval.m": 1,
-      "matlab/eeglab/eeglab.m": 28,
+      "matlab/eeglab/eeglab.m": 38,
       "matlab/eeglab/eegobj.m": 0,
-      "matlab/eeglab/pop_loadset.m": 0,
+      "matlab/eeglab/pop_loadset.m": 1,
       "matlab/eeglab/runica.m": 1,
-      "matlab/eeglab/supergui.m": 1
+      "matlab/eeglab/supergui.m": 7
     },
     "matlab/fieldtrip_core": {
       "matlab/fieldtrip_core/COPYING": 0,
@@ -3101,8 +3100,8 @@
       "nim/nim_stdlib/asyncstreams.nim": 0,
       "nim/nim_stdlib/base64.nim": 0,
       "nim/nim_stdlib/bitops.nim": 2,
-      "nim/nim_stdlib/browsers.nim": 0,
-      "nim/nim_stdlib/cgi.nim": 0,
+      "nim/nim_stdlib/browsers.nim": 1,
+      "nim/nim_stdlib/cgi.nim": 1,
       "nim/nim_stdlib/collections_chains.nim": 0,
       "nim/nim_stdlib/collections_critbits.nim": 0,
       "nim/nim_stdlib/collections_deques.nim": 4,
@@ -3151,48 +3150,48 @@
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 19,
-      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 6,
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 16,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 32,
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 17,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 7,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 18,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 46,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 27,
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 16,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 2,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 4,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 1,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 2,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 1,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 4,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 4,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 2,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 8,
       "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 1
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 3
     },
     "objective-c/godot_ios": {
       "objective-c/godot_ios/LICENSE.txt": 0,
       "objective-c/godot_ios/device_metrics.mm": 0,
       "objective-c/godot_ios/display_layer_ios.mm": 1,
-      "objective-c/godot_ios/display_server_ios.mm": 0,
+      "objective-c/godot_ios/display_server_ios.mm": 1,
       "objective-c/godot_ios/godot_view_ios.mm": 0,
       "objective-c/godot_ios/main_ios.mm": 0,
-      "objective-c/godot_ios/os_ios.mm": 0
+      "objective-c/godot_ios/os_ios.mm": 1
     },
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": 0,
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 2,
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 0,
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": 0,
-      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 0,
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 1,
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": 0,
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": 0,
-      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 2,
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 3,
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": 0,
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 0
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 1,
+      "objective-c/worldwideweb/Anchor.m": 3,
       "objective-c/worldwideweb/HText.c": 17,
-      "objective-c/worldwideweb/HyperManager.m": 4,
+      "objective-c/worldwideweb/HyperManager.m": 13,
       "objective-c/worldwideweb/HyperText.h": 0,
-      "objective-c/worldwideweb/HyperText.m": 7,
+      "objective-c/worldwideweb/HyperText.m": 41,
       "objective-c/worldwideweb/TcpAccess.m": 0
     },
     "ocaml": {
@@ -3203,7 +3202,7 @@
       "ocaml/janestreet_base/applicative.ml": 0,
       "ocaml/janestreet_base/applicative.mli": 0,
       "ocaml/janestreet_base/applicative_intf.ml": 0,
-      "ocaml/janestreet_base/array.ml": 3,
+      "ocaml/janestreet_base/array.ml": 4,
       "ocaml/janestreet_base/array.mli": 0,
       "ocaml/janestreet_base/array0.ml": 1,
       "ocaml/janestreet_base/array0.mli": 0,
@@ -3251,7 +3250,7 @@
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 0,
-      "perl/exiftool/exiftool": 7
+      "perl/exiftool/exiftool": 9
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0,
@@ -3362,7 +3361,7 @@
       "pli/dsf_cics_admin/R0010425.pli": 4,
       "pli/dsf_cics_admin/R0010426.pli": 0,
       "pli/dsf_cics_admin/R0010427.pli": 0,
-      "pli/dsf_cics_admin/R001TK62.pli": 3
+      "pli/dsf_cics_admin/R001TK62.pli": 5
     },
     "pli/dsf_pli_more": {
       "pli/dsf_pli_more/LICENSE.md": 0,
@@ -3413,13 +3412,13 @@
     "powershell/PowerToys": {
       "powershell/PowerToys/Build-Awake.ps1": 3,
       "powershell/PowerToys/BuildSDKHelper.ps1": 0,
-      "powershell/PowerToys/BuildSparsePackage.ps1": 16,
+      "powershell/PowerToys/BuildSparsePackage.ps1": 17,
       "powershell/PowerToys/Capture-MonitorLayout.ps1": 1,
       "powershell/PowerToys/Check preview handler registration.ps1": 1,
       "powershell/PowerToys/Check-ProcessIdentity.ps1": 0,
       "powershell/PowerToys/CheckCmdNotFoundRequirements.ps1": 0,
       "powershell/PowerToys/CleanUp_tool.ps1": 0,
-      "powershell/PowerToys/Delete-Worktree.ps1": 8,
+      "powershell/PowerToys/Delete-Worktree.ps1": 13,
       "powershell/PowerToys/DisableModule.ps1": 0,
       "powershell/PowerToys/Get-GitHubPrFilePatch.ps1": 0,
       "powershell/PowerToys/Get-GitHubRawFile.ps1": 0,
@@ -3434,7 +3433,7 @@
       "powershell/PowerToys/collect-or-apply-milestones.ps1": 3,
       "powershell/PowerToys/format_sources.ps1": 4,
       "powershell/PowerToys/generate-interface.ps1": 0,
-      "powershell/PowerToys/generateAllFileComponents.ps1": 0,
+      "powershell/PowerToys/generateAllFileComponents.ps1": 1,
       "powershell/PowerToys/generateMonacoWxs.ps1": 0
     },
     "powershell/core": {
@@ -3455,12 +3454,12 @@
       "powershell/core/PowerShell__build.psm1": 21,
       "powershell/core/RegisterManifest.ps1": 0,
       "powershell/core/RegisterMicrosoftUpdate.ps1": 0,
-      "powershell/core/Run-AttackSurfaceAnalyzer.ps1": 6,
+      "powershell/core/Run-AttackSurfaceAnalyzer.ps1": 9,
       "powershell/core/Run.ps1": 0,
       "powershell/core/SSHRemoting.Basic.Tests.ps1": 2,
       "powershell/core/analyze-pr-test-failures.ps1": 11,
       "powershell/core/build.psm1": 21,
-      "powershell/core/ci.psm1": 2,
+      "powershell/core/ci.psm1": 4,
       "powershell/core/ciModule.Tests.ps1": 6,
       "powershell/core/install-powershell.ps1": 8,
       "powershell/core/nanoserver.tests.ps1": 0,
@@ -3494,7 +3493,7 @@
       "powershell/roslyn/CommonLibrary.psm1": 3,
       "powershell/roslyn/CreateAndUploadNugetZip.ps1": 0,
       "powershell/roslyn/Get-CIStatus.ps1": 12,
-      "powershell/roslyn/Get-CodeflowStatus.ps1": 3,
+      "powershell/roslyn/Get-CodeflowStatus.ps1": 5,
       "powershell/roslyn/License.txt": 0,
       "powershell/roslyn/PSScriptAnalyzerSettings.psd1": 0,
       "powershell/roslyn/PowerShell__install.ps1": 0,
@@ -3504,10 +3503,10 @@
       "powershell/roslyn/UploadPerfProject.ps1": 0,
       "powershell/roslyn/build-utils-win.ps1": 0,
       "powershell/roslyn/build-utils.ps1": 1,
-      "powershell/roslyn/build.ps1": 7,
+      "powershell/roslyn/build.ps1": 9,
       "powershell/roslyn/check-channel-consistency.ps1": 0,
       "powershell/roslyn/check-for-loc-changes.ps1": 0,
-      "powershell/roslyn/cleanup_perf.ps1": 2,
+      "powershell/roslyn/cleanup_perf.ps1": 4,
       "powershell/roslyn/common__build.ps1": 0,
       "powershell/roslyn/configure-sdl-tool.ps1": 0,
       "powershell/roslyn/execute-all-sdl-tools.ps1": 0,
@@ -3997,7 +3996,7 @@
       "rexx/ibm_z_zos/bpxput.rexx": 0,
       "rexx/ibm_z_zos/bpxwtabs.rexx": 0,
       "rexx/ibm_z_zos/colonies.rexx": 0,
-      "rexx/ibm_z_zos/devinfo.rexx": 1,
+      "rexx/ibm_z_zos/devinfo.rexx": 2,
       "rexx/ibm_z_zos/domchk.rexx": 0,
       "rexx/ibm_z_zos/ftpget.rexx": 1,
       "rexx/ibm_z_zos/i.rexx": 1,
@@ -4179,9 +4178,9 @@
       "scheme/racket/cpnanopass.ss": 6,
       "scheme/racket/eval.c": 145,
       "scheme/racket/fun.c": 279,
-      "scheme/racket/io.ss": 0,
-      "scheme/racket/schemify.rkt": 0,
-      "scheme/racket/thread.rkt": 0
+      "scheme/racket/io.ss": 11,
+      "scheme/racket/schemify.rkt": 11,
+      "scheme/racket/thread.rkt": 4
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/LICENSE.txt": 0,
@@ -4193,7 +4192,7 @@
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 0,
       "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 0,
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 0,
-      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 0,
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 1,
       "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 0
     },
     "shell": {
@@ -4205,7 +4204,7 @@
       "shell/ansible/alpine.sh": 0,
       "shell/ansible/ansible-console__runme.sh": 0,
       "shell/ansible/ansible-doc__runme.sh": 10,
-      "shell/ansible/ansible-galaxy__runme.sh": 4,
+      "shell/ansible/ansible-galaxy__runme.sh": 7,
       "shell/ansible/ansible-inventory__runme.sh": 0,
       "shell/ansible/ansible-playbook-callbacks__runme.sh": 3,
       "shell/ansible/ansible-pull__runme.sh": 1,
@@ -4223,7 +4222,7 @@
       "shell/ansible/windows.sh": 2
     },
     "shell/brew": {
-      "shell/brew/Dockerfile": 0,
+      "shell/brew/Dockerfile": 3,
       "shell/brew/LICENSE.txt": 0,
       "shell/brew/brew": 1,
       "shell/brew/brew.rb": 1,
@@ -4282,7 +4281,7 @@
     "shell/freebsd-src": {
       "shell/freebsd-src/COPYRIGHT": 0,
       "shell/freebsd-src/chflags_test.sh": 0,
-      "shell/freebsd-src/chmod_test.sh": 2,
+      "shell/freebsd-src/chmod_test.sh": 3,
       "shell/freebsd-src/ckscripts.sh": 8,
       "shell/freebsd-src/cp_test.sh": 11,
       "shell/freebsd-src/ctfconvert_test.sh": 0,
@@ -4312,7 +4311,7 @@
     },
     "shell/freebsd_sysbuild": {
       "shell/freebsd_sysbuild/COPYRIGHT": 0,
-      "shell/freebsd_sysbuild/sysbuild.sh": 93
+      "shell/freebsd_sysbuild/sysbuild.sh": 96
     },
     "shell/haiku": {
       "shell/haiku/HardwareChecker.sh": 12,
@@ -4377,7 +4376,7 @@
       "shell/kubernetes/config-default.sh": 2,
       "shell/kubernetes/configure-helper.sh": 17,
       "shell/kubernetes/e2e-cluster-size.sh": 0,
-      "shell/kubernetes/etcd.sh": 12,
+      "shell/kubernetes/etcd.sh": 18,
       "shell/kubernetes/gen-swagger-docs.sh": 0,
       "shell/kubernetes/gencerts.sh": 3,
       "shell/kubernetes/generate.sh": 0,
@@ -4424,7 +4423,7 @@
       "shell/moby/check-config.sh": 18,
       "shell/moby/cli.sh": 3,
       "shell/moby/dev.sh": 1,
-      "shell/moby/dockerd-rootless-setuptool.sh": 37,
+      "shell/moby/dockerd-rootless-setuptool.sh": 41,
       "shell/moby/dockerd-rootless.sh": 23,
       "shell/moby/dockerize-disk.sh": 23,
       "shell/moby/download-frozen-image-v2.sh": 9,
@@ -4487,7 +4486,7 @@
       "shell/sqlite/cktclsh.sh": 6,
       "shell/sqlite/fts3cov.sh": 5,
       "shell/sqlite/json-speed-check.sh": 26,
-      "shell/sqlite/mkautoconfamal.sh": 47,
+      "shell/sqlite/mkautoconfamal.sh": 48,
       "shell/sqlite/mkdist.sh": 44,
       "shell/sqlite/run-wordcount.sh": 7,
       "shell/sqlite/split-speedtest1-script.sh": 5,
@@ -4510,7 +4509,7 @@
       "solidity/openzeppelin/StorageSlot.sol": 9
     },
     "solidity/openzeppelin_tokens": {
-      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 2,
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 6,
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": 0,
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": 0,
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": 0,
@@ -4757,13 +4756,13 @@
       "tcl/macports_port_api/fetch_common.tcl": 4,
       "tcl/macports_port_api/library.tcl": 0,
       "tcl/macports_port_api/portactivate.tcl": 1,
-      "tcl/macports_port_api/portbuild.tcl": 1,
+      "tcl/macports_port_api/portbuild.tcl": 2,
       "tcl/macports_port_api/portbump.tcl": 1,
       "tcl/macports_port_api/portchecksum.tcl": 1,
-      "tcl/macports_port_api/portclean.tcl": 1,
+      "tcl/macports_port_api/portclean.tcl": 3,
       "tcl/macports_port_api/portdeactivate.tcl": 1,
       "tcl/macports_port_api/portdepends.tcl": 1,
-      "tcl/macports_port_api/portdestroot.tcl": 1,
+      "tcl/macports_port_api/portdestroot.tcl": 3,
       "tcl/macports_port_api/portdistcheck.tcl": 1,
       "tcl/macports_port_api/portdistfiles.tcl": 1,
       "tcl/macports_port_api/portextract.tcl": 1,
@@ -4779,19 +4778,19 @@
       "tcl/macports_registry/depends.tcl": 0,
       "tcl/macports_registry/entry.tcl": 0,
       "tcl/macports_registry/portimage.tcl": 2,
-      "tcl/macports_registry/portuninstall.tcl": 1,
+      "tcl/macports_registry/portuninstall.tcl": 4,
       "tcl/macports_registry/receipt_flat.tcl": 13,
       "tcl/macports_registry/receipt_sqlite.tcl": 1,
-      "tcl/macports_registry/registry.tcl": 1,
-      "tcl/macports_registry/registry_util.tcl": 2
+      "tcl/macports_registry/registry.tcl": 2,
+      "tcl/macports_registry/registry_util.tcl": 4
     },
     "tcl/sqlite": {
       "tcl/sqlite/LICENSE.md": 0,
       "tcl/sqlite/README.md": 0,
-      "tcl/sqlite/malloc_common.tcl": 25,
+      "tcl/sqlite/malloc_common.tcl": 35,
       "tcl/sqlite/speedtest.tcl": 0,
-      "tcl/sqlite/tester.tcl": 94,
-      "tcl/sqlite/testrunner.tcl": 43
+      "tcl/sqlite/tester.tcl": 127,
+      "tcl/sqlite/testrunner.tcl": 49
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0
@@ -4832,13 +4831,13 @@
       "typescript/SOURCES.md": 0
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": 18
+      "typescript/angular_zonejs_mocha/mocha.ts": 19
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
       "typescript/assemblyscript/ast.ts": 0,
-      "typescript/assemblyscript/builtins.ts": 56,
-      "typescript/assemblyscript/compiler.ts": 8,
+      "typescript/assemblyscript/builtins.ts": 58,
+      "typescript/assemblyscript/compiler.ts": 11,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 0
     },
@@ -4851,11 +4850,11 @@
       "typescript/excalibur_math/math_ray.ts": 0
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 0
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 1
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 11,
-      "typescript/fp-ts/HKT.ts": 14,
+      "typescript/fp-ts/HKT.ts": 18,
       "typescript/fp-ts/TaskEither.ts": 16,
       "typescript/fp-ts/package.json": 0,
       "typescript/fp-ts/pipeable.ts": 17
@@ -4874,31 +4873,31 @@
       "typescript/playwright/SUPPORT.md": 0,
       "typescript/playwright/api.ts": 0,
       "typescript/playwright/bidiConnection.ts": 12,
-      "typescript/playwright/connection.ts": 13,
+      "typescript/playwright/connection.ts": 14,
       "typescript/playwright/crConnection.ts": 9,
-      "typescript/playwright/dispatcher.ts": 25,
-      "typescript/playwright/frames.ts": 63,
+      "typescript/playwright/dispatcher.ts": 26,
+      "typescript/playwright/frames.ts": 67,
       "typescript/playwright/protocol.ts": 2
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
-      "typescript/typescript_compiler/binder.ts": 53,
-      "typescript/typescript_compiler/checker.ts": 391,
-      "typescript/typescript_compiler/emitter.ts": 26,
+      "typescript/typescript_compiler/binder.ts": 54,
+      "typescript/typescript_compiler/checker.ts": 397,
+      "typescript/typescript_compiler/emitter.ts": 29,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 29,
-      "typescript/typescript_compiler/types.ts": 32
+      "typescript/typescript_compiler/parser.ts": 32,
+      "typescript/typescript_compiler/types.ts": 56
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 36,
+      "typescript/vscode/async.ts": 41,
       "typescript/vscode/codeEditorWidget.ts": 2,
       "typescript/vscode/eslint.config.js": 0,
-      "typescript/vscode/extHost.api.impl.ts": 43,
+      "typescript/vscode/extHost.api.impl.ts": 48,
       "typescript/vscode/gulpfile.vscode.ts": 5,
-      "typescript/vscode/instantiationService.ts": 27,
-      "typescript/vscode/ipc.ts": 41,
-      "typescript/vscode/lifecycle.ts": 15,
+      "typescript/vscode/instantiationService.ts": 28,
+      "typescript/vscode/ipc.ts": 45,
+      "typescript/vscode/lifecycle.ts": 21,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 81
     },
@@ -5002,7 +5001,7 @@
       "yaml/ansible/include_import_tasks/tasks/test_recursion.yml": 0
     },
     "yaml/ansible/yaml_parsing": {
-      "yaml/ansible/yaml_parsing/playbook.yml": 0
+      "yaml/ansible/yaml_parsing/playbook.yml": 1
     },
     "yaml/ansible/yaml_parsing/tasks": {
       "yaml/ansible/yaml_parsing/tasks/main.yml": 0,
@@ -5043,10 +5042,10 @@
       "yaml/vscode_workflows/copilot-setup-steps.yml": 0,
       "yaml/vscode_workflows/monaco-editor.yml": 0,
       "yaml/vscode_workflows/no-engineering-system-changes.yml": 0,
-      "yaml/vscode_workflows/pr-darwin-test.yml": 5,
+      "yaml/vscode_workflows/pr-darwin-test.yml": 6,
       "yaml/vscode_workflows/pr-linux-cli-test.yml": 1,
       "yaml/vscode_workflows/pr-linux-test.yml": 5,
-      "yaml/vscode_workflows/pr-node-modules.yml": 0,
+      "yaml/vscode_workflows/pr-node-modules.yml": 1,
       "yaml/vscode_workflows/pr-win32-test.yml": 7,
       "yaml/vscode_workflows/pr.yml": 0,
       "yaml/vscode_workflows/screenshot-test.yml": 1,
@@ -5058,55 +5057,55 @@
     },
     "zig/bun": {
       "zig/bun/LICENSE.md": 0,
-      "zig/bun/MimallocArena.zig": 5,
-      "zig/bun/Parser.zig": 36,
-      "zig/bun/comptime_string_map.zig": 5,
-      "zig/bun/napi.zig": 21
+      "zig/bun/MimallocArena.zig": 8,
+      "zig/bun/Parser.zig": 48,
+      "zig/bun/comptime_string_map.zig": 13,
+      "zig/bun/napi.zig": 27
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 12,
-      "zig/mach/StringTable.zig": 4,
-      "zig/mach/collision.zig": 8,
-      "zig/mach/graph.zig": 12,
+      "zig/mach/Core.zig": 19,
+      "zig/mach/StringTable.zig": 5,
+      "zig/mach/collision.zig": 23,
+      "zig/mach/graph.zig": 24,
       "zig/mach/main.zig": 0,
-      "zig/mach/module.zig": 33,
+      "zig/mach/module.zig": 36,
       "zig/mach/testing.zig": 0,
-      "zig/mach/win32.zig": 154
+      "zig/mach/win32.zig": 156
     },
     "zig/tigerbeetle": {
-      "zig/tigerbeetle/aof.zig": 17,
-      "zig/tigerbeetle/build.zig": 7,
-      "zig/tigerbeetle/build_multiversion.zig": 8,
-      "zig/tigerbeetle/cluster.zig": 31,
+      "zig/tigerbeetle/aof.zig": 37,
+      "zig/tigerbeetle/build.zig": 15,
+      "zig/tigerbeetle/build_multiversion.zig": 16,
+      "zig/tigerbeetle/cluster.zig": 55,
       "zig/tigerbeetle/config.zig": 2,
       "zig/tigerbeetle/constants.zig": 1,
-      "zig/tigerbeetle/copyhound.zig": 1,
+      "zig/tigerbeetle/copyhound.zig": 4,
       "zig/tigerbeetle/counting_allocator.zig": 9,
       "zig/tigerbeetle/direction.zig": 0,
       "zig/tigerbeetle/download.sh": 5,
       "zig/tigerbeetle/download.win.ps1": 2,
-      "zig/tigerbeetle/state_machine.zig": 81
+      "zig/tigerbeetle/state_machine.zig": 175
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 255,
-      "zig/zig/InternPool.zig": 547,
-      "zig/zig/Sema.zig": 788,
-      "zig/zig/Type.zig": 156,
-      "zig/zig/Zcu.zig": 149,
-      "zig/zig/main.zig": 94
+      "zig/zig/Compilation.zig": 317,
+      "zig/zig/InternPool.zig": 699,
+      "zig/zig/Sema.zig": 1045,
+      "zig/zig/Type.zig": 174,
+      "zig/zig/Zcu.zig": 254,
+      "zig/zig/main.zig": 124
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 0
     },
     "zig/zls": {
-      "zig/zls/DocumentScope.zig": 45,
-      "zig/zls/DocumentStore.zig": 37,
-      "zig/zls/Server.zig": 8,
-      "zig/zls/analysis.zig": 54,
-      "zig/zls/ast.zig": 37,
-      "zig/zls/config_gen.zig": 18,
+      "zig/zls/DocumentScope.zig": 72,
+      "zig/zls/DocumentStore.zig": 46,
+      "zig/zls/Server.zig": 16,
+      "zig/zls/analysis.zig": 123,
+      "zig/zls/ast.zig": 61,
+      "zig/zls/config_gen.zig": 21,
       "zig/zls/langref.html.in": 4,
-      "zig/zls/print_ast.zig": 15
+      "zig/zls/print_ast.zig": 37
     }
   },
   "path": [

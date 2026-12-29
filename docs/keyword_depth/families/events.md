@@ -4,11 +4,12 @@
 
 Child issue #12196 (epic #12170). Contract status `declared`; doc `docs/domain_sensor_contracts.md`.
 
-> A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction, a signal connect -- in call form
+> A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction -- in call form
 
 Owner rulings:
 
 - 2026-12-27 (#12170): Ruby ActiveSupport::Notifications.instrument is an events site (in-process publish/subscribe), not telemetry.
+- 2026-12-29 (#12170): hooking up a handler (C# `button.Click += OnClick`, Qt connect, g_signal_connect, `.on(..)`, addObserver) is listeners' alone; events keeps the publish or raise and the channel or client construction.
 
 Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 
@@ -33,7 +34,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12196.
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V4~ | 11 | 11 | 14 | 8 | 0 |
+| cpp | 1 | V4~ | 11 | 11 | 12 | 10 | 0 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | csharp | 1 | V4~ | 9 | 9 | 10 | 8 | 1 |
 | css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -130,7 +131,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-events-first-03` | first | poll | Linux epoll_wait | counted |
 | `cpp-events-first-04` | first | poll | Linux epoll_ctl registration | counted |
 | `cpp-events-first-05` | first | poll | BSD kevent poll | counted |
-| `cpp-events-first-06` | first | signal | Qt QObject::connect | counted |
+| `cpp-events-first-06` | first | signal | Qt QObject::connect | left alone (ruled: owner ruling 2026-12-29: hooking up a handler is listeners' alone) |
 | `cpp-events-first-07` | first | dispatch | Qt QCoreApplication::postEvent | counted |
 | `cpp-events-first-08` | first | notify | condition_variable notify_one | left alone |
 | `cpp-events-first-09` | first | io | POSIX socket send | left alone |
@@ -141,7 +142,7 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-events-holdout-03` | holdout | epoll | Linux epoll_ctl registration | counted |
 | `cpp-events-holdout-04` | holdout | epoll | Linux epoll_wait readiness wait | counted |
 | `cpp-events-holdout-05` | holdout | kqueue | BSD kevent readiness wait | counted |
-| `cpp-events-holdout-06` | holdout | signal | Qt QObject::connect signal wiring | counted |
+| `cpp-events-holdout-06` | holdout | signal | Qt QObject::connect signal wiring | left alone (ruled: owner ruling 2026-12-29: hooking up a handler is listeners' alone) |
 | `cpp-events-holdout-07` | holdout | dispatch | Qt QCoreApplication::postEvent dispatch | counted |
 | `cpp-events-holdout-08` | holdout | notify | std::condition_variable notify_one | left alone |
 | `cpp-events-holdout-09` | holdout | handler | std::signal handler registration | left alone |

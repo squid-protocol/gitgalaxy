@@ -69,8 +69,7 @@ def test_planned_debt_counts_todo_forms(text, expected):
 @pytest.mark.parametrize(
     "rule,text",
     [
-        ("events", "  handler += OnX;"),
-        ("events", "  handler -= OnX;"),
+        ("listeners", "  handler += OnX;"),  # ruling 2026-12-29 (#12170): not events'
         ("pointers", "  p->x = 1;"),
         ("dependency_injection", "  [Inject] IFoo foo;"),
     ],

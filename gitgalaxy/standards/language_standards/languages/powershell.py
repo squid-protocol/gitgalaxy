@@ -13,11 +13,13 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
+from .. import _embedded_shell as sh
 from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS
 
 # #3303: a parenthesised parameter list, three paren levels deep, with quoted strings stepped over whole
 # so a paren inside a string (`[ValidatePattern("^v(\\d+)$")]`) neither unbalances nor deepens the match.
@@ -172,12 +174,84 @@ def _blank_preserving_newlines(m: "re.Match[str]") -> str:
     return "".join("\n" if c == "\n" else " " for c in m.group(0))
 
 
+# #10710: a construction names the class away from command position. The type accelerators are .NET's own, never a
+# repository class; a dotted name (`[System.Text.StringBuilder]`) does not match either pattern.
+_PS_STATIC_NEW = re.compile(
+    r"\[[ \t]{0,8}(["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]{0,200})[ \t]{0,8}\](?=[ \t]{0,8}::[ \t]{0,8}new[ \t]{0,8}\()",
+    re.I,
+)
+_PS_NEW_OBJECT = re.compile(
+    r"(?<![" + ID_CONTINUE + r"-])(New-Object)([ \t]{1,20}(?:-TypeName(?:[ \t]{1,20}|:))?)"
+    r"([" + ID_START + r"][" + ID_CONTINUE + r"]{0,200})(?![" + ID_CONTINUE + r".+\[(-])([ \t]?)",
+    re.I,
+)
+_PS_TYPE_ACCELERATORS = frozenset(
+    {
+        "array",
+        "bigint",
+        "bool",
+        "byte",
+        "char",
+        "datetime",
+        "decimal",
+        "double",
+        "guid",
+        "hashtable",
+        "int",
+        "ipaddress",
+        "long",
+        "mailaddress",
+        "object",
+        "ordered",
+        "powershell",
+        "pscredential",
+        "pscustomobject",
+        "psobject",
+        "ref",
+        "regex",
+        "runspace",
+        "scriptblock",
+        "securestring",
+        "semver",
+        "string",
+        "switch",
+        "timespan",
+        "type",
+        "uri",
+        "version",
+        "void",
+        "xml",
+    }
+)
+
+
+def _ps_static_new(m: "re.Match[str]") -> str:
+    if m.group(1).lower() in _PS_TYPE_ACCELERATORS:
+        return m.group(0)
+    return (";" + m.group(1) + ";").ljust(len(m.group(0)))  # `::new` stays a member call (#10123)
+
+
+def _ps_new_object(m: "re.Match[str]") -> str:
+    if m.group(3).lower() in _PS_TYPE_ACCELERATORS:
+        return m.group(0)
+    return m.group(1) + ";".ljust(len(m.group(2))) + m.group(3) + (";" if m.group(4) else "")
+
+
 def _ps_blank_non_calls(text: str) -> str:
-    """`_calls_out_rewrite`: blank `enum { ... }` bodies and `[Parameter(...)]` attribute args."""
+    """`_calls_out_rewrite`: blank `enum { ... }` bodies and `[Parameter(...)]` attribute args, and put the class a
+    `[Box]::new(` or `New-Object Box` constructs at command position."""
     if "enum" in text.lower():
         text = _PS_ENUM_BLOCK.sub(_blank_preserving_newlines, text)
     if "[" in text:
         text = _PS_ATTR_BLOCK.sub(_blank_preserving_newlines, text)
+    if "::" in text:
+        text = _PS_STATIC_NEW.sub(_ps_static_new, text)
+    if "-object" in text.lower():
+        text = _PS_NEW_OBJECT.sub(_ps_new_object, text)
     return text
 
 
@@ -243,6 +317,8 @@ DEFINITION: dict[str, Any] = {
     # `Ensure-DotNetSdk` for `Ensure-DotnetSdk`, which the case-sensitive test read as uncalled.
     # TOP LEVEL, never inside `rules` (#2806).
     "identifier_case": "insensitive",
+    # #10708: the script's own statements call too (`Get-Thing` after the functions of a .ps1).
+    "module_level_unit": True,
     # #10718: a module or namespace name holds dots (`Az.Accounts`, `System.Text`); they never separate a path.
     "dots_are_part_of_the_name": True,
     # #10716: the capture groups holding a literal path under `$PSScriptRoot`.
@@ -302,7 +378,7 @@ DEFINITION: dict[str, Any] = {
         "branch": re.compile(
             # #8903: `[switch]` is a parameter TYPE (preceded by `[`), and `ForEach-Object` is an
             # iteration cmdlet (the `comprehensions` rule owns it), not a statement.
-            r"(?<![-$.\[])\b(if|else|elseif|switch|for|foreach(?!-)|while|do|until|break|continue)\b|\?\?|(?<=\s)\?(?=\s|\{)",
+            r"(?<![-$.\[])\b(if|else|elseif|switch|for|foreach(?!-)|while|do|until)\b|\?\?|(?<=\s)\?(?=\s|\{)",
             re.I,
         ),
         "short_circuit": re.compile(r"(?<![-$.\w])-(?:and|or|xor)\b"),
@@ -354,7 +430,7 @@ DEFINITION: dict[str, Any] = {
         "structural_boundaries": re.compile(
             r"(?<![-$.])\b(?:(?:function|filter|workflow|configuration|class|enum)\s+[" + ID_START + r"]"
             r"|(?:process|begin|end|clean)\s*\{"
-            r"|(?:return|exit|throw)\b(?![-])"
+            r"|(?:return|exit|throw|break|continue)\b(?![-])"
             r"|using\s+(?:namespace|module)\b)",
             re.I,
         ),
@@ -409,20 +485,50 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # safety (Defensive Checks: assert/try/guards): strict mode, validation attributes, and null-conditional access (?.).
         "safety": re.compile(
-            r"\b(try|catch|finally|trap|Set-StrictMode|ValidateNotNull|ValidateSet|ValidateRange|ValidatePattern)\b|-ErrorAction\s+Stop|\$\?|\?\.",
+            r"\b(try|catch|finally|trap|Set-StrictMode|ValidateNotNull|ValidateSet|ValidateRange|ValidatePattern)\b|-ErrorAction\s+Stop|\$\?|\?\."
+            # #12170: the other runtime validators, the null fallback (`??`, as php / ts / c#), stop-on-error, .NET's assertion
+            r"|\bValidate(?:NotNullOrEmpty|NotNullOrWhiteSpace|Length|Count|Script)\b|\?\?"
+            r"|\$(?:\w{1,10}:)?ErrorActionPreference[ \t]*=[ \t]*['\"]?(?:\[[\w.]{1,60}\]::)?Stop\b"
+            r"|\bDebug\]::Assert[ \t]*\(",
             re.I,
         ),
         # safety_bypasses (Unsafe Constructs: silenced errors, discarded output, policy bypass)
         "safety_bypasses": re.compile(
-            r"-ErrorAction\s+SilentlyContinue|-WarningAction\s+SilentlyContinue|Out-Null|\[void\]|ExecutionPolicy\s+Bypass|\bIgnore\b",
+            r"-ErrorAction\s+SilentlyContinue|-WarningAction\s+SilentlyContinue|Out-Null|\[void\]|ExecutionPolicy\s+Bypass|\bIgnore\b"
+            # #12170: an empty handler swallows the error; silencing or relaxing a check for the whole scope; a lint suppression
+            r"|\bcatch\b[ \t]*(?:\[[^\]\n]{1,120}\][ \t]*+(?:,[ \t]*+)?){0,4}+\{\s{0,40}\}"
+            r"|\$(?:\w{1,10}:)?(?:ErrorAction|Warning)Preference[ \t]*=[ \t]*['\"]?(?:\[[\w.]{1,60}\]::)?SilentlyContinue\b"
+            r"|\bSet-StrictMode[ \t]+-Off\b|\[[ \t]*(?:[\w.]{1,60}\.)?SuppressMessage(?:Attribute)?[ \t]*\(",
             re.I,
         ),
         # danger: High-Risk Execution. Dynamic code execution and process terminators.
         # #2878 contract C1b: Start-Process runs a program (Process.Start parity).
-        "high_risk_execution": re.compile(r"\b(Invoke-Expression|iex|Stop-Process|Start-Process|kill|Exit)\b", re.I),
+        # #12170: text compiled to a script block or type (C1b), an assembly loaded from a file (C1c, C2b; `-AssemblyName`
+        # names an installed one, an import), `FailFast` (C1a).
+        "high_risk_execution": re.compile(
+            r"\b(Invoke-Expression|iex|Stop-Process|Start-Process|kill|Exit)\b"
+            r"|\[(?:[\w.]{1,60}\.)?ScriptBlock\]::Create[ \t]*\("
+            r"|\bAdd-Type\b(?=[ \t]+[-$@'\"])(?![^\n;|]{0,200}-Assembly(?:Name)?\b)"
+            r"|\bAssembly\]::(?:Load|LoadFrom|LoadFile|UnsafeLoadFrom)[ \t]*\(|\bEnvironment\]::FailFast[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?<![-\w$.\\/])(?<!docker )(?<!git )(?:Remove-Item|ri|rm|del|erase|rd|rmdir)(?=[ \t])(?:[^\n;|`]|`\r?\n|`[^\r\n]){0,240}?[ \t]-r[a-z]{0,6}\b(?!:[ \t]*\$false)"
+            r"|\bDirectory\]::Delete[ \t]*\("
+            + ARGS
+            + r",[ \t]*\$true\b|\.Delete[ \t]*\([ \t]*\$true[ \t]*\)|"
+            + sh.SETID,
+            re.I,
+        ),
         # io: I/O & Network Boundaries. Disk, Network, and URL fetching (Includes CERN/TBL legacy emulation triggers).
         "io": re.compile(
-            r"\b(Get-Content|Set-Content|Out-File|Invoke-WebRequest|iwr|Invoke-RestMethod|irm|TcpClient|HttpListener|HTLoad|HTGet|ENQUIRE)\b",
+            r"\b(Get-Content|Set-Content|Out-File|Invoke-WebRequest|iwr|Invoke-RestMethod|irm|TcpClient|HttpListener|HTLoad|HTGet|ENQUIRE)\b"
+            # #12170: the other file, console-input and database cmdlets, and .NET's own file calls
+            r"|(?<![\w$-])(?:Read-Host|Add-Content|New-Item|Copy-Item|Move-Item|Rename-Item|Import-Csv|Export-Csv"
+            r"|Import-Clixml|Export-Clixml|Invoke-Sqlcmd)(?![\w-])"
+            r"|\[(?:System\.)?IO\.(?:File|Directory)\]::(?:Open|Read|Write|Append|Create|Copy|Move|Replace|GetFiles"
+            r"|GetDirectories|Enumerate)\w{0,40}[ \t]*\("
+            r"|\bMemoryMappedFile\]::(?:Open|Create)\w{0,40}[ \t]*\("
+            r"|\[(?:System\.)?IO\.(?:Stream(?:Reader|Writer)|FileStream)\]::new[ \t]*\("
+            r"|\bNew-Object[ \t]+(?:-TypeName[ \t]+)?['\"]?(?:System\.)?IO\.(?:Stream(?:Reader|Writer)|FileStream)\b",
             re.I,
         ),
         # api (Public / Exported Surface). Exposed surface area (Module exports and non-hidden functions).
@@ -468,7 +574,8 @@ DEFINITION: dict[str, Any] = {
             # A collection changed in place: `$list.Add($x)`, `[array]::Sort($a)`.
             r"(?:\$[\w:]{1,80}(?:\.\w{1,80}){0,4}\.|\[(?:System\.)?Array\]::)"
             r"(?:Add|AddRange|Insert|InsertRange|Remove|RemoveAt|RemoveAll|RemoveRange|Clear|Push|Pop"
-            r"|Enqueue|Dequeue|Sort|Reverse|TryAdd|AddFirst|AddLast|RemoveFirst|RemoveLast)[ \t]{0,8}\(|"
+            r"|Enqueue|Dequeue|Sort|Reverse|TryAdd|AddFirst|AddLast|RemoveFirst|RemoveLast"
+            r"|Append|AppendLine|AppendFormat)[ \t]{0,8}\(|"  # #12170: a StringBuilder grows in place
             # PATH C: PRE-INCREMENT / PRE-DECREMENT
             # Anchored to a variable to prevent matching "C++" in strings
             r"(?:\+\+|--)[ \t]*\$(?:[a-zA-Z]+:)?[" + ID_START + r"][" + ID_CONTINUE + r"]*|"
@@ -506,7 +613,8 @@ DEFINITION: dict[str, Any] = {
         # 14. test (Testing & Assertions)
         # Triggers indicating internal verification. MUST strictly anchor 'it', 'test', and 'toBe' with opening parentheses to prevent triggering on prose inside Pest/PHPUnit tests.
         "test": re.compile(
-            r'\b(?:Mock|Assert-MockCalled|BeforeAll|AfterAll|BeforeEach|AfterEach|Should)\b|\b(?:Describe|Context|It)\s+[\'"]',
+            r'\b(?:Mock|Assert-MockCalled|BeforeAll|AfterAll|BeforeEach|AfterEach|Should)\b|\b(?:Describe|Context|It)\s+[\'"]'
+            r"|\bImport-Module[ \t]+(?:-Name[ \t]+)?['\"]?Pester\b|\bInvoke-Pester\b",  # #12170: the framework named
             re.I,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
@@ -517,8 +625,13 @@ DEFINITION: dict[str, Any] = {
         # ForEach-Object flag is actually written (preceded by
         # whitespace). PS7's parallel pipeline feature never matched.
         "concurrency": re.compile(
-            r"\b(?:Start-Job|Wait-Job|Receive-Job|Start-ThreadJob|RunspaceFactory|PowerShell\.Create)\b|-Parallel\b",
-            re.I,
+            r"\b(?:Start-Job|Wait-Job|Receive-Job|Start-ThreadJob|RunspaceFactory|PowerShell\.Create)\b|-Parallel\b"
+            # #12170: a command or cmdlet run as a job, .NET tasks, threads and timers, an async pipeline start
+            r"|(?<=[ \t])-AsJob\b|(?<=[^\s&>][ \t])&[ \t]*$"
+            r"|\bTask(?:\]::Factory\.StartNew|\]::(?:Run|WaitAll|WaitAny|WhenAll|WhenAny|Delay))[ \t]*\("
+            r"|\[powershell\]::Create[ \t]*\(|\.BeginInvoke[ \t]*\("
+            r"|(?:\[(?:System\.)?|\bNew-Object[ \t]+(?:System\.)?)(?:Threading\.(?:Timer|Thread)|Timers\.Timer)(?:\]::new[ \t]*\(|(?!\w|\]|\.))",
+            re.I | re.M,
         ),
         # ui_framework: UI / View Components. WinForms/WPF bridges (Includes TBL WWW rendering emulation triggers).
         "ui_framework": re.compile(
@@ -564,7 +677,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # scientific: Numerical / Compute Libraries. .NET Math primitives.
         "scientific": re.compile(
-            r"\[Math\]::(?:Abs|Acos|Asin|Atan|Ceiling|Cos|Exp|Floor|Log|Max|Min|Pow|Round|Sin|Sqrt|Tan|PI)\b",
+            # Ruling 2026-12-28 (#12170): Abs, Ceiling, Floor, Max, Min and Round are utilities, sites in no language.
+            r"\[(?:System\.)?Math\]::(?:Acosh?|Asinh?|Atan[2h]?|Cosh?|Exp|Log(?:2|10)?|Pow|Sinh?|Sqrt|Cbrt|Tanh?|PI)\b"
+            # #12170: random numbers, big, complex and matrix types, the MathNet library
+            r"|\bGet-Random\b(?!-)|\[(?:System\.)?Random\]::new\b|\bNew-Object[ \t]+(?:System\.)?Random\b"
+            r"|\[(?:(?:System\.)?Numerics\.(?!BitOperations\b)\w{1,40}|bigint|MathNet\.[\w.]{1,80})\]::|\busing[ \t]+namespace[ \t]+System\.Numerics\b",
             re.I,
         ),
         # reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Reflection and on-the-fly C# compilation via Add-Type.
@@ -573,7 +690,13 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*",
+            + r"]*"
+            # #12170: member, variable, function and call-stack lookup at run time, and code built from text
+            r"|(?<![\w$-])(?:Get-Member|Get-PSCallStack|Get-Variable)(?![\w-])|\bSet-Variable[ \t]+(?:-Name[ \t]+)?\$"
+            r"|\bGet-Command\b[^\n|;]{0,120}[ \t]-(?:CommandType[ \t]+['\"]?(?:Function|Cmdlet|Alias|Filter)|Module|Syntax)\b"
+            r"|\[(?:[\w.]{1,60}\.)?ScriptBlock\]::Create[ \t]*\(|\bActivator\]::CreateInstance[ \t]*\("
+            r"|\.PSObject\.(?:Properties|Methods|Members)\b"
+            r"|\.Get(?:Propert(?:y|ies)|Methods?|Fields?|Members?|Constructors?|CustomAttributes)[ \t]*\(",
             re.I,
         ),
         # import: Dependency Inclusions. Module and assembly loading.
@@ -635,7 +758,10 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         "events": re.compile(
-            r"\b(Register-ObjectEvent|Register-EngineEvent|Register-WmiEvent|Unregister-Event|Wait-Event)\b",
+            r"\bWait-Event\b"
+            # #12170: raising an engine event; publishing to, or constructing the client of, a broker
+            r"|(?<![\w$-])New-Event(?![\w-])|\.(?:GenerateEvent|BasicPublish(?:Async)?)[ \t]*\("
+            r"|\b(?:ServiceBusClient|EventHubProducerClient|RabbitMQ\.Client\.ConnectionFactory)(?:\]::new[ \t]*\(|(?<=\w)(?=[ \t]*(?:\(|$)))",
             re.I,
         ),
         "dependency_injection": re.compile(
@@ -659,21 +785,48 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # telemetry: Professional observers. Structured pipeline logging.
         "telemetry": re.compile(
-            r"\b(Write-Verbose|Write-Debug|Write-Information|Write-Warning|Start-Transcript|Write-Log)\b",
+            # Ruling 2026-12-27 (#12170): Write-Verbose / -Debug / -Information / -Warning write to a diagnostic stream,
+            # which is debug_prints' alone.
+            r"\b(?:Start-Transcript|Write-Log|Write-EventLog|New-WinEvent)\b"
+            # #12170: the .NET forms of the c# rulings: ILogger, System.Diagnostics, Serilog
+            r"|\$\w{0,40}log(?:ger)?\.Log(?:Trace|Debug|Information|Warning|Error|Critical)?[ \t]*\("
+            r"|\bDiagnostics\.Trace\]::Trace(?:Information|Warning|Error)[ \t]*\("
+            r"|\.(?:StartActivity|SetTag|AddEvent)[ \t]*\(|\$\w{0,40}(?:histogram|counter|gauge)\.(?:Record|Add)[ \t]*\("
+            r"|\[Serilog\.Log\]::(?:Verbose|Debug|Information|Warning|Error|Fatal)[ \t]*\(",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
-        "debug_prints": re.compile(r"\b(Write-Host|echo)\b", re.I),
+        # #12170: every diagnostic stream (ruling 2026-12-27), the .NET console and the host itself.
+        "debug_prints": re.compile(
+            r"\b(Write-Host|echo)\b|(?<![\w$-])(?:Write-(?:Verbose|Debug|Information|Warning|Error)|Out-Host|Trace-Command)(?![\w-])"
+            r"|\[(?:System\.)?Console\]::(?:(?:Error|Out)\.)?Write(?:Line)?[ \t]*\(",
+            re.I,
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # Forceful type coercion. PHP has a strict, built-in casting syntax which prevents false positives naturally.
         "explicit_casts": re.compile(
-            r"\[(?:int|long|string|char|byte|bool|double|float|decimal|array|hashtable)\]\s*[\$\(]",
+            r"\[(?:int|long|string|char|byte|bool|double|float|decimal|array|hashtable)\]\s*[\$\(]"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|Encoding\]::\w{1,20}(?:\([^()\n]{0,60}\))?\.Get(?:Bytes|String|Chars)[ \t]*\(|(?:enc|encoding|utf8|utf8NoBom|ascii)\)?\.Get(?:Bytes|String|Chars)[ \t]*\("
+            r"|Encoding(?:\([^()\n]{0,40}\))?\)\.Get(?:Bytes|String|Chars)[ \t]*\(|\[byte\[\]\][ \t]*\[char\[\]\]|\[char\[\]\][ \t]*\[byte\[\]\]",
             re.I,
         ),
         # 41. panics_and_aborts (Error Exits: throw/Exit/-ErrorAction Stop)
-        "panics_and_aborts": re.compile(r"\b(throw|Exit)\b|-ErrorAction\s+Stop", re.I),
+        "panics_and_aborts": re.compile(
+            # ruling 2026-12-29 (#12170): a script's plain `exit` is high_risk_execution's alone, as in shell
+            r"\bthrow\b|-ErrorAction\s+Stop"
+            r"|\.ThrowTerminatingError[ \t]*\(|\bEnvironment\]::(?:FailFast|Exit)[ \t]*\(",  # #12170
+            re.I,
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(Start-Sleep|sleep)\b", re.I),
+        # #12170: .NET's timed waits (only with a time limit) and its timer (ruling 2026-12-11: also concurrency's)
+        "thread_sleeps": re.compile(
+            r"\b(Start-Sleep|sleep)\b|\bTask\]::Delay[ \t]*\(|\.Wait(?:One)?[ \t]*\([ \t]*(?:\d|\$\w{0,40}(?:ms|sec|seconds|timeout|delay|interval)\w{0,20}\b)"
+            r"|\bMonitor\]::Wait[ \t]*\([^(),\n]{1,80},"
+            r"|\bWait-(?:Event|Job|Process)\b[^\n;|]{0,160}[ \t]-Timeout\b"
+            r"|(?:\[(?:System\.)?|\bNew-Object[ \t]+(?:System\.)?)(?:Threading\.Timer|Timers\.Timer)(?:\]::new[ \t]*\(|(?!\w|\]|\.))",
+            re.I,
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. CRITICAL: Removed the pipe '|' (PHP 8 Union Types), ampersand '&' (Pass-by-reference `&$var`), and used lookarounds for `<<` to prevent triggering on Heredocs (`<<<EOF`).
         "bitwise_ops": re.compile(r"-(?:band|bor|bxor|bnot|shl|shr)\b", re.I),
@@ -688,7 +841,10 @@ DEFINITION: dict[str, Any] = {
         ),  # #2772 C3: bare `readonly` matched string prose; the -Option Constant/ReadOnly act is the lock
         # 46. cleanup (Resource Cleanup / Teardown) Resource release.
         "cleanup": re.compile(
-            r"\b(dispose|Remove-Variable|Remove-Item|Remove-Module|Stop-Transcript)\b",
+            r"\b(dispose|Remove-Variable|Remove-Item|Remove-Module|Stop-Transcript)\b"
+            # #12170: a handle's Close, the teardown region, sessions, drives, jobs and subscriptions, a forced collection
+            r"|\.Close[ \t]*\(|\bfinally\b\s{0,40}\{|\[(?:System\.)?GC\]::Collect[ \t]*\("
+            r"|(?<![\w$-])(?:Remove-(?:PSSession|CimSession|PSDrive|Job|Event)|Unregister-Event)(?![\w-])",
             re.I,
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
@@ -697,7 +853,7 @@ DEFINITION: dict[str, Any] = {
         # private: is the scope qualifier on variables and function names.
         "encapsulation": re.compile(r"^[ \t]*hidden[ \t]+|\$private:|\b(?:function|filter)[ \t]+private:", re.I | re.M),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(Register-ObjectEvent|on_|Connect-)\b", re.I),
+        "listeners": re.compile(r"\b(Register-(?:Object|Engine|Wmi|CimIndication)Event|on_|Connect-)\b", re.I),
         # 49. test_skip (Bypassed Tests / Ignored Specs) Safety Theater.
         "test_skip": re.compile(r"\b(pending|skip|Ignore)\b", re.I),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (PowerShell Specifics) ---

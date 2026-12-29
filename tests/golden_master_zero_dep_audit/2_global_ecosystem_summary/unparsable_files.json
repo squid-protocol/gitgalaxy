@@ -4,7 +4,7 @@
     "unparsable_files"
   ],
   "value": {
-    "ambig_file_count": 436,
+    "ambig_file_count": 437,
     "binary": 0,
     "composition_by_extension_and_reason": {
       ".ads": {
@@ -61,6 +61,9 @@
       },
       ".kt": {
         "Blocked (System Exclusion, Hidden Directory, or Dynamic Ignored Dir)": 12
+      },
+      ".lcb": {
+        "Zero-Density Threshold (LOC: 56, Signals: 0)": 1
       },
       ".lds": {
         "Blocked (Unsupported Extension: '.lds')": 1

@@ -112,7 +112,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: decisions that split flow. Includes English-like loops and try-catch.
         "branch": re.compile(
-            r"\b((?<!end )if|else|(?<!end )switch|case|default|(?<!end )repeat|next\s+repeat)\b",
+            r"\b((?<!end )if|else|(?<!end )switch|case|default|(?<!end )(?<!next )(?<!exit )repeat)\b",
             re.I,
         ),
         "short_circuit": re.compile(r"\b(?:and|or)\b"),
@@ -149,7 +149,7 @@ DEFINITION: dict[str, Any] = {
         # immutability_locks and violating this key's own documented EXCLUDES
         # rule (immutability keywords belong in immutability_locks, not here).
         "structural_boundaries": re.compile(
-            r"\b(put|get|set|go|send|dispatch|pass|return|add|subtract|multiply|divide|visual\s+effect|play|sort|find|replace|then|while|until|times)\b",
+            r"\b(next\s+repeat|exit\s+repeat|put|get|set|go|send|dispatch|pass|return|add|subtract|multiply|divide|visual\s+effect|play|sort|find|replace|then|while|until|times)\b",
             re.I,
         ),
         # 4. func_start: Executable Logic Anchors. Anchors executable logic blocks (handlers).
@@ -213,7 +213,10 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards). Defensive programming and screen/message locking.
         # C2: throw raises, not handles. (batch4's livecode throw safety+branch pair retires.)
         "safety": re.compile(
-            r"\b(try|catch|finally|lock\s+screen|lock\s+messages|lock\s+errordialogs|assert|strict\s+compilation|is\s+a|is\s+strictly)\b",
+            r"\b(try|catch|finally|lock\s+screen|lock\s+messages|lock\s+errordialogs|assert|strict\s+compilation|is\s+a|is\s+strictly)\b"
+            # #12170: a check of the last command's status, and the socket watchdog
+            r"|(?<!end )\bif[ \t][^\n]{0,120}?(?:\bthe[ \t]+result[ \t]+(?:is|contains|begins)\b|\bthe[ \t]+result[ \t]*(?:<>|=|\u2260)|\bsysError[ \t]*\()"
+            r"|\bset[ \t]+(?:the[ \t]+)?socketTimeoutInterval[ \t]+to\b",
             re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: disabled messages, screen locks, raw do)
@@ -235,15 +238,24 @@ DEFINITION: dict[str, Any] = {
         # probe_globals plants two `global` declarations in a.lc that this
         # rule was double-counting, the entire +2 over the planted value.
         "safety_bypasses": re.compile(
-            r"\b(disable\s+messages|unlock\s+(?:screen|messages))\b|\bdo\s+(?![a-zA-Z_]\w*\b)",
+            r"\b(disable\s+messages|unlock\s+(?:screen|messages)|lock\s+error\s?dialogs?)\b|\bdo\s+(?![a-zA-Z_]\w*\b)"
+            # #12170: a handler that swallows the error, certificate checks off, undeclared variables allowed
+            r"|\bcatch\b(?:[ \t]{1,8}\w{1,60})?[ \t]{0,8}\r?\n\s{0,200}(?:end[ \t]+try|finally)\b|\blibURLSetSSLVerification[ \t(]+false\b"
+            r"|\bset[ \t]+(?:the[ \t]+)?explicitVariables[ \t]+to[ \t]+false\b",
             re.I,
         ),
         # 8. danger: High-Risk Execution. Process killers and blocking UI alerts in execution flow.
         # #2878 contract C5: answer/ask are dialogs; C4 `delete file|folder|url` is a single
         # resource (cleanup's question, #2843); shell( runs a command (C1b).
         "high_risk_execution": re.compile(
-            r"\b(?:do(?!\s+(?:AppleScript|VBScript))|quit|exit\s+to\s+top)\b|\bshell\s*\(",
-            re.I,
+            r"\b(?:do(?!\s+(?:AppleScript|VBScript))|quit|exit\s+to\s+top)\b|\bshell\s*\("
+            # #12170: C1: `value(` evaluates text, `launch` / `open process` start a program, `kill process` ends one, and
+            # `set the script of` rewrites code
+            r"|\bvalue[ \t]*\(|^[ \t]*launch[ \t]+(?!url\b)[^\s,)=]|\bopen[ \t]+(?:elevated[ \t]+)?process\b"
+            r"|\bkill[ \t]+(?:[\w\"]{1,40}[ \t]+)?process\b|\bset[ \t]+the[ \t]+script[ \t]+of\b"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|^[ \t]*(?:[^\n\"]{0,80}?\b(?:then|else)[ \t]+)?revDeleteFolder[ \t]+[^\s,)]",
+            re.I | re.M,
         ),
         # 9. io: I/O & Network Boundaries. Disk, Network, and URL fetching.
         # BUG FIX (#593): "post" used `[^ \t\n]+?` to span the payload
@@ -256,7 +268,11 @@ DEFINITION: dict[str, Any] = {
         # #3641: the `\s+` before the lazy span is possessive, plus one branch for `to url` right after the blank run
         # (the only match a shorter `\s+` adds): linear, same matches
         "io": re.compile(
-            r"\b(open\s+(?:file|socket|process)|read\s+from|write\s+to|post(?:\s++[^\n]{1,300}?\s++to\s+url\b|\s(?=\s*?[^\S\n]\s)\s++to\s+url\b)|get\s+url|put\s+url|load\s+url)\b",
+            r"\b(open\s+(?:file|socket|process)|read\s+from|write\s+to|post(?:\s++[^\n]{1,300}?\s++to\s+url\b|\s(?=\s*?[^\S\n]\s)\s++to\s+url\b)|get\s+url|put\s+url|load\s+url)\b"
+            # #12170: a write to a file, process or socket, a URL container written, a directory listed, a database addressed
+            r"|\bwrite[ \t]+[^\n]{1,300}?[ \t]to[ \t]+(?:file|process|socket|driver)\b|\bput[ \t]+[^\n]{1,300}?[ \t]into[ \t]+url\b"
+            r"|(?<!\w)(?:files|folders)[ \t]*\(|\bthe[ \t]+(?:(?:detailed|long)[ \t]+)?(?:files|folders)\b"
+            r"|\b(?:revOpenDatabase|revDataFromQuery|revQueryDatabase\w{0,8}|revExecuteSQL)\b",
             re.I,
         ),
         # 10. api (Public / Exported Surface). Exposed surface area (Any non-private handler).
@@ -276,8 +292,14 @@ DEFINITION: dict[str, Any] = {
         # #3641: each `\s+` before a lazy span is possessive, plus one branch for the keyword right after the blank run
         # (the only match a shorter `\s+` adds): linear, same matches
         "state_mutation": re.compile(
-            r"\b(?:put(?:\s++[^\n]{1,300}?\s++(?:into|after|before)\b|\s(?=\s*?[^\S\n]\s)\s++(?:into|after|before)\b)|set\s+(?:the[ \t]+)?[a-zA-Z0-9_.]+\s+to|add(?:\s++[^\n]{1,300}?\s++to\b|\s(?=\s*?[^\S\n]\s)\s++to\b)|subtract(?:\s++[^\n]{1,300}?\s++from\b|\s(?=\s*?[^\S\n]\s)\s++from\b))\b",
-            re.I,
+            r"\b(?:put(?:\s++[^\n]{1,300}?\s++(?:into|after|before)\b|\s(?=\s*?[^\S\n]\s)\s++(?:into|after|before)\b)|set\s+(?:the[ \t]+)?[a-zA-Z0-9_.]+\s+to|add(?:\s++[^\n]{1,300}?\s++to\b|\s(?=\s*?[^\S\n]\s)\s++to\b)|subtract(?:\s++[^\n]{1,300}?\s++from\b|\s(?=\s*?[^\S\n]\s)\s++from\b))\b"
+            # #12170: the other in-place arithmetic, an object's property, a container sorted or edited in place, and an array
+            # element or chunk removed from it (cleanup contract C5b)
+            r"|\b(?:multiply|divide)[ \t]+[^\n]{1,200}?[ \t]by\b|\bset[ \t]+(?:the[ \t]+)?[\w.]{1,80}(?:\[[^\]\n]{0,80}\])?[ \t]+of[ \t]+[^\n]{1,200}?[ \t]to\b"
+            r"|(?<![^\n])[ \t]*sort[ \t]+[^\s=,)][^\n]{0,200}|(?<![^\n])[ \t]*replace[ \t]+(?=[^\n]{1,200}?[ \t]with[ \t])[^\n]{1,400}?[ \t]in[ \t]"
+            r"|\bdelete[ \t]+(?:variable|local|global)[ \t]+\w{1,80}\["
+            r"|\bdelete[ \t]+(?:the[ \t]+)?(?:(?:first|last|any)[ \t]+)?(?:char(?:acter)?|item|line|word|token|byte)\b",
+            re.I | re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code.
         # #7207: a statement's shape (a camelCase handler header, `end if`, `put <value> into <target>`,
@@ -343,8 +365,12 @@ DEFINITION: dict[str, Any] = {
         # token did. Widened to `[^\n]{1,300}?` (bounded per Rule 5, still
         # linear).
         "concurrency": re.compile(
-            r"\b(send\s+[^\n]{1,300}?\s+in\s+[^\n]{1,300}?\s+(?:seconds|milliseconds|ticks)|wait\s+(?:for[ \t]+)?\d+\s+[^ \t\n]+?\s+with\s+messages|dispatch|pendingMessages|cancel)\b",
-            re.I,
+            r"\b(send\s+[^\n]{1,300}?\s+in\s+[^\n]{1,300}?\s+(?:seconds|milliseconds|ticks)|wait\s+(?:for[ \t]+)?\d+\s+[^ \t\n]+?\s+with\s+messages|pendingMessages|cancel)\b"
+            # #12170: `dispatch` runs its handler before the next line, so it is events' alone. A wait that lets messages run, and a
+            # download that reports back by message
+            r"|\bwait[ \t]+(?:until|while|for)[ \t]+[^\n]{1,200}?[ \t]with[ \t]+messages\b"
+            r"|\bload[ \t]+(?:url[ \t]+)?[^\n]{1,300}?[ \t]with[ \t]+message\b|^[ \t]*libURLDownloadToFile\b",
+            re.I | re.M,
         ),
         # 16. ui_framework: UI / View Components. HyperCard-descendant object hierarchy.
         "ui_framework": re.compile(
@@ -384,7 +410,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # 22. scientific: Numerical / Compute Libraries. Native math commands.
         "scientific": re.compile(
-            r"\b(sqrt|exp|ln|log2|log10|sin|cos|tan|asin|acos|atan|atan2|abs|round|trunc|random|any|average|max|min)\b",
+            # #12170 (rulings 2026-12-28): the call form (`sin(x)`, `the sin of x`); abs, round, trunc, min and max are utilities,
+            # sites in no language; a statistics call is one. `any` is a chunk word.
+            r"\b(?:sqrt|exp|exp1|exp2|exp10|ln|ln1|log2|log10|sin|cos|tan|asin|acos|atan|atan2|random|average|avg|median|variance"
+            r"|(?:population|sample)?(?:standardDeviation|stdDev|variance)|(?:arithmetic|geometric|harmonic)Mean|matrixMultiply|transpose)[ \t]*\("
+            r"|\bthe[ \t]+(?:sqrt|exp|ln|log2|log10|sin|cos|tan|asin|acos|atan|random|average|median|variance|standardDeviation)[ \t]+of\b"
+            r"|(?<![\w.\"$-])pi\b(?![\w.\"(-])",
             re.I,
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Dynamic execution and path hijacking.
@@ -401,8 +432,13 @@ DEFINITION: dict[str, Any] = {
         # quote never satisfies -- only `do <bareIdentifier>` matched.
         # Pulled "do\s+" out too (already self-delimited by \s+).
         "reflection_metaprogramming": re.compile(
-            r"\b(the\s+params|the\s+paramcount|frontscripts|backscripts|insert\s+script)\b|\bdo\s+|value\(|evaluate\(",
-            re.I,
+            r"\b(the\s+params|the\s+paramcount|frontscripts|backscripts|insert\s+script)\b|\bdo\s+|value\(|evaluate\("
+            # #12170: a handler named by a variable, an object's script rewritten, its properties or the running context listed
+            r"|\bdispatch[ \t]+(?:(?:function|command)[ \t]+)?" + _LC_VAR + r"\b(?=[ \t]+(?:to|with)\b|[ \t]*(?:\n|$))"
+            r"|^[ \t]*(?:call|send)[ \t]+" + _LC_VAR + r"[ \t]+(?:of|to)\b|\bset[ \t]+the[ \t]+script[ \t]+of\b"
+            r"|\bthe[ \t]+(?:custom)?(?:properties|keys|propertySets?)[ \t]+of[ \t]+(?:me\b|this\b|the[ \t]+target\b|(?:stack|card|cd|group|grp|field|fld|button|btn|image|img|graphic|grc|widget|player|scrollbar)\b)"
+            r"|\bthe[ \t]+(?:customProperties|customKeys|customPropertySets?)[ \t]+of\b|\bthe[ \t]+(?:executionContexts|variableNames|localNames|globalNames|revAvailable\w{1,20})\b",
+            re.I | re.M,
         ),
         # 24. import: Dependency Inclusions. Library and stack loading.
         # #2875 contract C3/C5: `module com.x` declares the file's OWN module and
@@ -446,7 +482,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # 32. events: Pub/Sub Network. Signal handlers and event brokers.
         "events": re.compile(
-            r"^[ \t]*on\s+(?:mouseUp|mouseDown|openCard|closeCard|preOpenCard|openStack|closeStack|resizeStack|rawKeyDown|textChanged)\b",
+            r"^[ \t]*on\s+(?:mouseUp|mouseDown|openCard|closeCard|preOpenCard|openStack|closeStack|resizeStack|rawKeyDown|textChanged)\b"
+            # #12170: the contract's dispatch call and an immediate message to an object (`send .. in 2 seconds` is a timer)
+            r"|\bdispatch[ \t]+(?:(?:function|command)[ \t]+)?(?:\"|\w)|^[ \t]*send[ \t]+(?![^\n]{0,300}?[ \t]in[ \t]+[^\n]{1,60}(?:sec|milli|tick))[^\n]{1,200}?[ \t]to[ \t]",
             re.I | re.M,
         ),
         # 33. dependency_injection: Inversion of Control. Service locator patterns.
@@ -469,13 +507,34 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Raw terminal output (puts to message box without target).
-        "debug_prints": re.compile(r'^[ \t]*put\s+(?:"[^"]*"|[a-zA-Z0-9_]+)[ \t]*$', re.I | re.M),
+        # #12170: any expression put with no `into` / `before` / `after` (a `\` runs on to the next line), the message box, and
+        # the standard streams (ruling 2026-12-27)
+        "debug_prints": re.compile(
+            r"^[ \t]*put[ \t]+(?!(?:binary[ \t]+)?header\b|cookie\b)"
+            r"(?:\"[^\"\n]{0,300}\"|(?!\b(?:into|before|after)\b)[^\"\n\\]){1,300}$"
+            r"|\bput[ \t]+[^\n]{1,300}?[ \t](?:into|before|after)[ \t]+(?:msg\b|(?:the[ \t]+)?(?:msg|message)[ \t]+box\b)"
+            r"|\bwrite[ \t]+[^\n]{1,300}?[ \t]to[ \t]+std(?:out|err)\b",
+            re.I | re.M,
+        ),
         # 40. explicit_casts (Explicit Type Casting): English-style type checking.
-        "explicit_casts": re.compile(r"\bis\s+(?:not\s+)?a\b|\bis\s+strictly\b", re.I),
+        "explicit_casts": re.compile(
+            r"\bis\s+(?:not\s+)?a\b|\bis\s+strictly\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|\b(?:textEncode|textDecode|uniEncode|uniDecode)[ \t]*\(",
+            re.I,
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort): Hard detonations.
         "panics_and_aborts": re.compile(r"\b(exit\s+to\s+top|quit|throw|abort)\b", re.I),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay): Temporal Duct Tape (Blocking wait).
-        "thread_sleeps": re.compile(r"\bwait\s+(?:for[ \t]+)?\d+\s+[^ \t\n]+?(?!\s+with\s+messages)\b", re.I),
+        # #12170: `wait .. with messages` still holds the handler for the time named, and `send .. in <time>` is a timer: both are
+        # sites here and in concurrency (the timer dual, ruling 2026-12-11)
+        "thread_sleeps": re.compile(
+            r"\bwait[ \t]+(?:for[ \t]+)?(?:\d+(?:\.\d+)?|"
+            + _LC_VAR
+            + r")[ \t]+(?:milli(?:second|sec)s?|sec(?:ond)?s?|ticks?)\b"
+            r"|\bsend[ \t]+[^\n]{1,300}?[ \t]in[ \t]+[^\n]{1,80}?[ \t](?:milli(?:second|sec)s?|sec(?:ond)?s?|ticks?)\b",
+            re.I,
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"\b(bitAnd|bitOr|bitXor|bitNot|bitShiftLeft|bitShiftRight)\b", re.I),
         # 44. sync_locks (Resource Management & Stability)
@@ -484,8 +543,11 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"\b(constant\s+)\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(delete\s+variable|close\s+file|stop\s+using|remove\s+script)\b",
-            re.I,
+            # #12170: the other handles, database connections and files (contract C2, C6), a cached URL released, and `finally`,
+            # the guaranteed-teardown opener; `delete variable t[k]` removes an entry (state_mutation, C5b)
+            r"\b(delete\s+variable(?!\s+\w{1,80}\[)|close\s+(?:file|socket|process|driver)|stop\s+using|remove\s+script)\b"
+            r"|\bdelete[ \t]+(?:file|folder|directory|url)\b|\bunload[ \t]+(?:url\b|t[A-Z])|\brevClose(?:Database|Cursor)\b|^[ \t]*finally\b",
+            re.I | re.M,
         ),
         # 47. encapsulation
         "encapsulation": re.compile(r"\b(private\s+)\b", re.I),
@@ -516,6 +578,8 @@ DEFINITION: dict[str, Any] = {
         # #3641: `to` cannot start inside the blank run, so `\s+` is possessive: linear, same matches
         "ipc_rpc_bridges": re.compile(
             r"(?i)\b(open\s+socket|read\s+from\s+socket|post\s++[^\n]{0,300}to|get\s+url|open\s+process)\b|shell\s*\("
+            # ruling 2026-12-29 (#12170): LiveCode Builder's foreign-function declaration
+            r"|(?im:^[ \t]*(?:(?:public|private|unsafe)[ \t]+){0,3}foreign[ \t]+handler[ \t]+\w)"
         ),
         # system_config_mutation (#3084): contract-level absence. desktop
         # scripting layer; no host-configuration vocabulary of its own -- file

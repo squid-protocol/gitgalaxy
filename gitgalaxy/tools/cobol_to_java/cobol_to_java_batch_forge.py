@@ -139,6 +139,10 @@ _TXT2PDF_DECK = re.compile(
 _ASSUMED_NOTE = {
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
 }
+_IEBCOPY_NOTE = "IEBCOPY library copy not run (ASSUMED, X93): no member of {out} is written"
+# the utility control statements an assumed IEBCOPY step may hold (z/OS DFSMSdfp Utilities, IEBCOPY)
+_IEBCOPY_COPY = re.compile(r"\s*COPY\s+OUTDD=([A-Z0-9#@$]+),INDD=([A-Z0-9#@$]+)\s*\Z")
+_IEBCOPY_MEMBERS = re.compile(r"\s*(?:SELECT|EXCLUDE)\s+MEMBER=(?:\([A-Z0-9#@$,]+\)|[A-Z0-9#@$]+)\s*\Z")
 _SYSIN = "SYSIN"  # a DD name of the step, not a config key
 _DSNTIAD_NOTE = "DSNTIAD SQL not run (ASSUMED, Q12): no Db2 storage groups, databases or table spaces here"
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
@@ -202,6 +206,7 @@ class Step:
     txt2pdf: tuple[str, int] | None = None  # X88: the TXT2PDF command (one line) and its input's record length
     ftp: tuple[str, str, int] | None = None  # X89: an FTP step's host, subcommands and record length (0: not stated)
     assumed: str = ""  # #11320: the log line of a step modelled as "RC 0, moves nothing" (ASSUMED, register X87)
+    copies_to: list[str] = field(default_factory=list)  # #12139: the libraries an assumed IEBCOPY would have written
 
     @property
     def hole_kind(self) -> str:
@@ -301,6 +306,12 @@ _SYMBOL = re.compile(r"&&|(&[A-Z@#$][A-Z0-9@#$]*)", re.I)
 
 
 _ABSOLUTE_GENERATION = re.compile(r"\.G\d{4}V\d{2}$")
+
+
+def _assumed_copies(steps: list[Step]) -> set[str]:
+    """#12139: {"IEBCOPY"} when the job has IEBCOPY steps and every one is assumed, so it is no build tool here."""
+    copies = [st for st in steps if st.program == "IEBCOPY"]
+    return {"IEBCOPY"} if copies and all(st.assumed for st in copies) else set()
 
 
 def _symbol_in(value: object) -> str | None:
@@ -643,6 +654,9 @@ class BatchForge:
         for at, st in enumerate(steps):  # #11321: a later program could need the plan or package freed here
             if st.frees and any(later.runner for later in steps[at + 1 :]):
                 st.assumed, st.refused = "", "frees a Db2 plan or package before a later step runs a program"
+        for at, st in enumerate(steps):  # #12139: an assumed IEBCOPY writes nothing a later step could read
+            if st.program == "IEBCOPY" and st.assumed:
+                self._iebcopy_read_later(st, steps[at + 1 :])
         self._dsntiad_run(steps)
         names = [st.jcl for st in steps]
         for st in steps:
@@ -721,6 +735,7 @@ class BatchForge:
         # A TSO runner running commands only (DSN FREE / BIND, RACF) is utility work, not an unknown program.
         progs: set[str] = {st.program for st in steps if st.program is not None and not st.commands_only}
         progs |= {f"{st.program} (TSO commands)" for st in steps if st.commands_only}
+        build = BUILD_PROGRAMS - _assumed_copies(steps)  # #12139
         if any(st.key for st in steps):
             run = sorted({st.program or "?" for st in steps if st.key})
             kind, reason = "application", f"runs {', '.join(run)}"
@@ -728,9 +743,9 @@ class BatchForge:
             open_ = sorted({f"{st.program} ({st.unresolved})" for st in steps if st.program in RUNNERS
                             and not st.commands_only})  # fmt: skip
             kind, reason = "runner", f"runs {', '.join(open_)}"
-        elif progs - SDSF and progs <= (BUILD_PROGRAMS | SDSF | {p for p in progs if p.startswith("&")}):
+        elif progs - SDSF and progs <= (build | SDSF | {p for p in progs if p.startswith("&")}):
             kind, reason = "build", f"builds / installs ({', '.join(sorted(progs))})"
-        elif progs and not (progs & BUILD_PROGRAMS):
+        elif progs and not (progs & build):
             kind, reason = "utility", f"data utilities only ({', '.join(sorted(progs))})"
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
@@ -1112,6 +1127,9 @@ class BatchForge:
 
     def _assume(self, unit: tuple, ordinal: int, st: Step) -> None:
         """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
+        if st.program == "IEBCOPY" and not st.key:
+            self._iebcopy_step(unit, ordinal, st)
+            return
         if st.program in RUNNERS:
             self._txt2pdf_step(unit, ordinal, st)
             return
@@ -1125,6 +1143,37 @@ class BatchForge:
         st.refused = None
         st.parm = None
         st.assumed = _ASSUMED_NOTE[st.program]
+
+    def _iebcopy_step(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#12139 (register X93, ASSUMED): an IEBCOPY step whose SYSIN is only COPY OUTDD=,INDD= and SELECT / EXCLUDE
+        MEMBER= statements ends RC 0 and writes no member. Any other deck, a PARM, or an output DD that names no data set
+        leaves the step unmodelled."""
+        decks = self._deck(unit, ordinal, st, _SYSIN)
+        if st.symbol_refused or st.parm or len(decks) != 1:
+            return
+        outputs: list[str] = []
+        for line in decks[0].splitlines():
+            card = line[:72]
+            if copy := _IEBCOPY_COPY.match(card):
+                outputs.append(copy.group(1))
+            elif card.strip() and not _IEBCOPY_MEMBERS.match(card):
+                return
+        dsns = [str(d["dsn"]) for d in st.dds if d.get("dd") in outputs and d.get("dsn")]
+        if outputs and len(dsns) == len(set(outputs)):
+            st.assumed = _IEBCOPY_NOTE.format(out=", ".join(dsns))
+            st.copies_to = dsns
+
+    def _iebcopy_read_later(self, st: Step, later: list[Step]) -> None:
+        """Withdraw the assumption when a later step of the job names a library the copy would have written."""
+        step = st.jcl.partition(".")[0]
+        for other in later:
+            for d in other.dds:
+                dsn = str(d.get("dsn") or "")
+                referback = dsn.startswith("*.") and step in dsn.split(".")
+                if referback or dsn.partition("(")[0] in st.copies_to:
+                    st.assumed = ""
+                    st.refused = f"copies a library that step {other.jcl} then reads ({dsn}), and no member is copied"
+                    return
 
     def _ftp_step(self, unit: tuple, ordinal: int, st: Step) -> None:
         """#10493 (register X89): a batch FTP step with no PARM whose in-stream SYSIN is the host, the user and password (on

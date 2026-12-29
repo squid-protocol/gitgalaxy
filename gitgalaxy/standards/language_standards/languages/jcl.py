@@ -183,11 +183,11 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             # #12170: AMASPZAP patches load modules; an INTRDR SYSOUT submits its text as a job.
             # COMMAND hands the text of an operator command to the system.
-            r"\bPGM=AMASPZAP\b|^//[^ \t\n]{0,8}[ \t]+COMMAND[ \t]+'|\bSYSOUT=\([^,()\n]{0,8},INTRDR\b"
+            r"\bPGM=AMASPZAP\b|(?<![^\n])//[^ \t\n]{0,8}[ \t]+COMMAND[ \t]+'|\bSYSOUT=\([^,()\n]{0,8},INTRDR\b"
             r"|\bPGM=(?:IKJEFT01|IKJEFT1[AB]|BPXBATCH|BPXBATSL|BPXBATA[28]|AOPBATCH|IRXJCL|SDSF)\b"
-            r"|^[ \t]*BIND[ \t]+(?:PACKAGE|PLAN)[ \t]*\("
+            r"|(?<![^\n])[ \t]*BIND[ \t]+(?:PACKAGE|PLAN)[ \t]*\("
             # #12170: ICKDSF INIT erases a whole volume.
-            r"|^[ \t]*(?P<verb>INIT)[ \t]+(?:UNIT|UNITADDRESS|DDNAME|FILE|DEVADDR)[ \t]*\(",
+            r"|(?<![^\n])[ \t]*(?P<verb>INIT)[ \t]+(?:UNIT|UNITADDRESS|DDNAME|FILE|DEVADDR)[ \t]*\(",
             re.I | re.M,
         ),
         # #3010: keep the BIND branch's hits only inside a DD */DD DATA

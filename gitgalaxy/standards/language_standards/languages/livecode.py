@@ -296,7 +296,7 @@ DEFINITION: dict[str, Any] = {
             # #12170: the other in-place arithmetic, an object's property, a container sorted or edited in place, and an array
             # element or chunk removed from it (cleanup contract C5b)
             r"|\b(?:multiply|divide)[ \t]+[^\n]{1,200}?[ \t]by\b|\bset[ \t]+(?:the[ \t]+)?[\w.]{1,80}(?:\[[^\]\n]{0,80}\])?[ \t]+of[ \t]+[^\n]{1,200}?[ \t]to\b"
-            r"|^[ \t]*sort[ \t]+[^\s=,)][^\n]{0,200}|^[ \t]*replace[ \t]+(?=[^\n]{1,200}?[ \t]with[ \t])[^\n]{1,400}?[ \t]in[ \t]"
+            r"|(?<![^\n])[ \t]*sort[ \t]+[^\s=,)][^\n]{0,200}|(?<![^\n])[ \t]*replace[ \t]+(?=[^\n]{1,200}?[ \t]with[ \t])[^\n]{1,400}?[ \t]in[ \t]"
             r"|\bdelete[ \t]+(?:variable|local|global)[ \t]+\w{1,80}\["
             r"|\bdelete[ \t]+(?:the[ \t]+)?(?:(?:first|last|any)[ \t]+)?(?:char(?:acter)?|item|line|word|token|byte)\b",
             re.I | re.M,

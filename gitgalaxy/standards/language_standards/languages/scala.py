@@ -18,9 +18,23 @@ from .._shared_patterns import (
     CALLS_OUT_SCALA,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    SIZED_ARG,
     commented_keyword_statement,
 )
-from .java import _JVM_SYNC_CALLS, _JVM_UNSAFE_CALLS
+from .java import (
+    _JVM_COLLECTION,
+    _JVM_LISTENER_CALLS,
+    _JVM_RISK_CALLS,
+    _JVM_SCIENTIFIC_LIBS,
+    _JVM_SERIALIZATION,
+    _JVM_SYNC_CALLS,
+    _JVM_TELEMETRY,
+    _JVM_TEST_SKIPS,
+    _JVM_UNSAFE_CALLS,
+)
+
+# #12170: type arguments between a name and its `(` / `{` (`foldLeft[Int](`), nested one deep.
+_SCALA_TYPE_ARGS = r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,60}\]){1,80}\])?"
 
 # #12190: Scalafix, Scalastyle, IDE and Sonar suppressions are comments, counted from the raw text; the other arms consume
 # strings, chars and comments.
@@ -436,7 +450,15 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards): monadic error handling (Option/Try) and assertions.
         # C1: constructors/types/sealed/| Null invisible. Try kept: guarded-region opener (immutability_locks dual pre-exists — doc-noted).
-        "safety": re.compile(r"\b(require|assert|assume)\b|\bTry\s*[({]"),
+        # #12170: the guarded region's opener and handler, a fallback (`getOrElse`, `orElse`, `recover`), `NonFatal`, checked
+        # arithmetic and an installed handler (java's arms).
+        "safety": re.compile(
+            r"\b(require|assert|assume)\b|\bTry\s*[({]"
+            r"|(?<![.\w])(?:try|catch)(?=[ \t\r\n]{0,40}[{:]|[ \t]+[\w(\"])|\.(?:getOrElse|orElse|recover(?:With)?)[ \t]*"
+            + _SCALA_TYPE_ARGS
+            + r"[ \t]*[({]"
+            r"|\bNonFatal[ \t]*\(|\bMath\.\w{2,12}Exact[ \t]*\(|\.[ \t]*set(?:Default)?UncaughtExceptionHandler[ \t]*[({]"
+        ),
         # 7. safety_bypasses (Unsafe Constructs: null, Any, asInstanceOf, .get, .nn, refutable val, empty catch, suppressions)
         # #12190: a null comparison (== null, eq null, case null) is the guard, `isInstanceOf` is a checked type test,
         # and `.get(key)` is a lookup: only the argument-less `.get` forces a value.
@@ -446,14 +468,17 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:asInstanceOf|Any|AnyRef|unsafeNulls)\b|\.get\b(?!Class)(?![ \t]*(?:\[|\((?![ \t]*\))))"
             r"|(?<=[\w)\]])\.nn\b(?![ \t]*[\(=])(?!\.[_{*])"
             r"|\bval[ \t]+(?:Some|Right|Left|Success|Failure)[ \t]*\("
-            r"|@unchecked\b|@(?:annotation\.)?nowarn\b|@(?:java\.lang\.)?SuppressWarnings\b"
+            r"|@unchecked\b|@(?:(?:scala\.)?annotation\.)?nowarn\b|@(?:java\.lang\.)?SuppressWarnings\b"
             r"|\.setAccessible\s*\(\s*true\b|\bIOUtils\.closeQuietly[ \t]*\(|\bignoring[ \t]*\([ \t]*classOf\b"
             r"|" + _JVM_UNSAFE_CALLS
         ),
         # 8. danger: High-Risk Execution. Process killers and catastrophic exit commands.
         # #2878 contract C1b: the parenthesised getRuntime() spelling and sys.process join.
         "high_risk_execution": re.compile(
-            r"\b(System\.exit|sys\.exit|Thread\.stop|Runtime\.getRuntime(?:\(\))?\.exec|sys\.process)\b"
+            # #12170: `sys.exit` is the call, not a name passed on; java's arms, with scala's paren-less `getRuntime`
+            r"\bsys\.exit[ \t]*\(|\bsys\.process\b|\bRuntime\.getRuntime\.(?:exec|halt|exit|load|loadLibrary)\b"
+            r"|\bnew[ \t]+(?:java\.lang\.)?ProcessBuilder\b|\bnew[ \t]+(?:java\.net\.)?URLClassLoader\b"
+            r"|\b\w{0,20}[tT]ool[bB]ox\.eval[ \t]*\(|" + _JVM_RISK_CALLS
         ),
         # 9. io: I/O & Network Boundaries. Filesystem, Network, and Http Clients (Includes CERN triggers).
         # #9332 contract: a call or constructor that moves data to or from a file, stream or connection. A bare type or
@@ -463,6 +488,10 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew\s+(?:java\.io\.|java\.net\.)?(?:File(?:Reader|Writer|InputStream|OutputStream)|RandomAccessFile"
             r"|Socket|ServerSocket|URL)\b"
             r"|\.(?:listFiles|openStream|openConnection)\b|\breadLine\s*\("
+            # #12170: an HTTP client's send, a SQL statement sent, a database connection, a file or socket channel's transfer
+            r"|(?:[hH]ttp|\b)[cC]lient\.send(?:Async)?[ \t]*\(|\.execute(?:Query|Update|Batch|LargeUpdate)[ \t]*\("
+            r"|\bDriverManager\.getConnection[ \t]*\(|(?:[fF]ile|[sS]ocket)[cC]hannel\w{0,10}\.(?:map|read|write|transferTo|transferFrom)[ \t]*\("
+            r"|\.(?:readAllBytes|getInputStream|getOutputStream)\b"
         ),
         # 10. api (Public / Exported Surface). Implicit public visibility and Scala 3 @main entry points.
         "api": re.compile(
@@ -496,7 +525,9 @@ DEFINITION: dict[str, Any] = {
             # #11125: a compound assignment is a write wherever it stands (`=> buf += x`); a named argument is only `=`.
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--|[-+*/%&|^])=(?![=>])"
             r"|\.(?:update|append|addOne|addAll|prepend|remove|clear|put|getAndSet|compareAndSet|incrementAndGet"
-            r"|decrementAndGet|set|subtractOne|enqueue|dequeue|push|pop|sortInPlace|filterInPlace|mapInPlace)\s*\(",
+            r"|decrementAndGet|set|subtractOne|enqueue|dequeue|push|pop|sortInPlace|filterInPlace|mapInPlace)\s*\("
+            # #12170: a buffer's typed write and a reflective field write
+            r"|\.put(?:Int|Long|Short|Char|Float|Double)[ \t]*\(|[fF]ield\w{0,10}\.set(?:Int|Long|Short|Char|Float|Double|Byte|Boolean)[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code or logic trails.
@@ -529,15 +560,31 @@ DEFINITION: dict[str, Any] = {
         "test": re.compile(
             r"\b(?:it\s+should|assertEquals|assertThrows|AnyFunSuite|WordSpec|munit|weaver)\b"
             r"|\btest\s*\(|\b(?:must|expect|assert)\s*[\(\{]"
+            # #12170: ScalaTest's other cases, fixtures, checks and matchers, JUnit's annotation, and Mockito's doubles
+            r"|(?<![\w.])(?:describe|it)[ \t]*\([ \t]*\"|\bdef[ \t]+(?:before|after)(?:Each|All|Test)\b|(?<![\w.])(?:assertResult|intercept|assertTypeError|assertDoesNotCompile|assertCompiles)[ \t]*[\[({]"
+            r"|[\w)\]\"][ \t]+(?:should|must)(?:Be|NotBe|Equal|NotEqual|Not)?[ \t]+(?:be|equal|not|have|contain|include|startWith|endWith|matchPattern|===|\w+[ \t]+in\b)(?!\w)"
+            r"|[\w)\]][ \t]+(?:should|must)(?:Be|NotBe|Equal|NotEqual)\b|@Test\b|\bmock\[|\bMockito\.|(?<![\w.])verify[ \t]*\("
+            r"|\bAny(?:Flat|Word|FreeSpec|Feature|Prop|Free|Fun)(?:Spec|Suite)?\b|(?<![\w.])(?<!def )fail[ \t]*\([ \t]*[\"s)]"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. Effect systems and Actor paradigms (ZIO, Cats Effect, Akka).
         "concurrency": re.compile(
-            r"\b(Future|Promise|Await|Actor|Behavior|ZIO|UIO|Task|RIO|cats\.effect\.IO|Fiber|FiberRef|Ref|Deferred|Semaphore)\b"
+            # #12170: the construct called or constructed (`Future { .. }`, `Promise[T]()`, `ZIO.fork`), not its type name
+            # (`type Lookup = Future[Account]`); java's hand-off, scheduling and thread calls.
+            r"(?<![\w$])(?:Future|Promise|Await|Actor|Behaviors?|ZIO|UIO|Task|RIO|cats\.effect\.IO|Fiber|FiberRef|Ref|Deferred|Semaphore)(?!\w)(?=[ \t]{0,4}"
+            + _SCALA_TYPE_ARGS
+            + r"(?:[ \t]{0,4}[({]|\.\w))"
+            r"|\.[ \t]*(?:execute|submit)[ \t]*\((?![ \t]*[\")])|\.[ \t]*(?:invokeAll|invokeAny|schedule|scheduleOnce|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
+            r"|\bCompletableFuture\.(?:runAsync|supplyAsync|allOf|anyOf)\b|\bThread\.(?:ofVirtual|ofPlatform|startVirtualThread)\b"
+            r"|\bnew[ \t]+(?:java\.lang\.)?Thread[ \t]*[({]|(?:\bt|[tT]hread)\.(?:start|join)[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework: UI / View Components. Scala.js DOM and XML literals (Includes TBL triggers).
         "ui_framework": re.compile(
             r"\b(dom\.|Laminar|Tyrian|HtmlElement|Document|Node|SGML|HyperLink|scala\.xml|Elem|XML|WorldWideWeb|BrowserView)\b"
+            # #12170: Swing: a component built, a dialog shown, a container filled
+            r"|\bnew[ \t]+(?:javax\.swing\.)?J[A-Z]\w{2,20}[ \t]*(?:\(|$)|\bJOptionPane\.show\w{1,20}[ \t]*\(|\bSwingUtilities\.\w{1,20}[ \t]*[({]"
+            r"|\.(?:setLayout|setContentPane)[ \t]*\(",
+            re.M,
         ),
         # 17. closures: Closures / Anonymous Functions. Anonymous function fat-arrows and underscores.
         # #9332: one match per LINE that holds an anonymous-function arrow. Not counted: a `case ... =>` match arm (a line that
@@ -562,15 +609,29 @@ DEFINITION: dict[str, Any] = {
         "generics": re.compile(r"\[\s*[+-]?[A-Z][^\]]*\]|\bF\[_\]|<:|>:|\[[ \t]*_\s*\]"),
         # 21. comprehensions: Iterators / Comprehensions. For-comprehensions and monadic chains.
         "comprehensions": re.compile(
-            r"\bfor\s*(?:\{[^}]*\}|\([^)]*\))\s*yield\b|\.(?:map|flatMap|filter|withFilter|foldLeft|reduce|collect)\s*[\(\{]"
+            r"\bfor\s*(?:\{[^}]*\}|\([^)]*\))\s*yield\b|\.(?:map|flatMap|filter|withFilter|foldLeft|reduce|collect"
+            # #12170: the siblings, each with optional type arguments
+            r"|foreach|exists|forall|find|groupBy|groupMap|fold|foldRight|reduceLeft|reduceRight|reduceOption|scanLeft|filterNot|partition"
+            r"|collectFirst|takeWhile|dropWhile)" + _SCALA_TYPE_ARGS + r"\s*[\(\{]"
         ),
         # 22. scientific: Numerical / Compute Libraries. Math library and linear algebra wrappers.
         "scientific": re.compile(
-            r"\b(scala\.math|breeze\.|spire\.|algebird|Math\.|StrictMath\.|DenseMatrix|DenseVector)\b"
+            # #12170 (rulings 2026-12-28): the math object's members but the ruled-out utilities, random numbers, the exact number
+            # types java counts, and java's numeric libraries
+            r"(?<![\w$])(?<!\w\.)(?:scala\.math|java\.lang\.Math|math|Math|StrictMath)"
+            r"\.(?!(?:abs|absExact|round|rint|min|max|floor|ceil|Ordering|Ordered|PartialOrdering|PartiallyOrdered|Equiv)\b)[A-Za-z_]"
+            r"|\b(?:breeze\.|spire\.|algebird|DenseMatrix|DenseVector)\b"
+            r"|\bRandom\.\w|\bnew[ \t]+(?:scala\.util\.|java\.util\.)?Random\b|(?<![\w.])Big(?:Decimal|Int)(?:[ \t]*\(|\.\w)|"
+            + _JVM_SCIENTIFIC_LIBS
         ),
         # reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Contextual abstractions and implicit resolution.
         "reflection_metaprogramming": re.compile(
-            r"\b(implicit|given|using|inline|extension|TypeTag|ClassTag|scala\.reflect|Typeable|Dynamic|summon|derives)\b"
+            # #12170: `inline` generates code on a `def`, an `if` or a `match`, not on a `val`; an import of scala.reflect is import's
+            r"\b(implicit|given|using|inline(?=[ \t]+(?:def|given|if|match|transparent)\b|[ \t]+[\w.]+[ \t]+match\b)|extension|TypeTag|ClassTag|(?<!import )scala\.reflect|Typeable|Dynamic|summon|derives)\b"
+            # a quote, a splice outside a string, a runtime mirror's calls, and java's lookup and invoke calls
+            r"|[=(,{>][ \t]*'\{|(?<![\w\"$])\$\{|\.[ \t]*reflect(?:Field|Method|Class|Constructor|Module)?[ \t]*\(|\bClass\.forName\b"
+            r"|\.[ \t]*(?:getDeclared(?:Methods?|Fields?|Constructors?|Annotations?|Classes)|getMethods?|getFields?|getConstructors?|setAccessible|invoke|loadClass)[ \t]*\("
+            r"|\bgetClass\b(?=[ \t]*(?:\(\))?\.)|\bProxy\.newProxyInstance[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         # #2875 contract C2: one statement is one hit -- the old class included `\s`, so
@@ -660,9 +721,18 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*)\b|\bOk\(|\bBadRequest\("
+            # #12170: a template rendered by Scalate, Scalatra's engine helpers, Scalatags' document or a server-side React tree
+            r"|[eE]ngine\.layout[ \t]*\([ \t]*\"|(?<![\w.])(?:ssp|scaml|jade|mustache|layoutTemplate)[ \t]*\([ \t]*\""
+            r"|\bdoctype[ \t]*\([ \t]*\"html\"|\brenderToString[ \t]*\("
         ),
         # 32. events: Pub/Sub Network. Stream processing and event bus signatures.
-        "events": re.compile(r"\b(Source|Flow|Sink|fs2\.Stream|ZStream|EventBus|system\.eventStream|Observable)\b"),
+        "events": re.compile(
+            r"\b(Source|Flow|Sink|fs2\.Stream|ZStream|EventBus|system\.eventStream|Observable)\b"
+            # #12170: java's publishing calls and broker / bus constructions
+            r"|\.[ \t]*(?:publishEvent|publish|convertAndSend|dispatchEvent|fire[A-Z]\w*|basicPublish|notifyObservers)[ \t]*\("
+            r"|\bnew[ \t]+(?:[a-z]\w*\.){0,6}(?:KafkaProducer|KafkaConsumer|KafkaTemplate|RabbitTemplate|JmsTemplate|SubmissionPublisher|PropertyChangeSupport|MqttClient)\b"
+            r"|\b(?:\w{0,40}Publisher|publisher)\.[ \t]*(?:submit|offer)[ \t]*\(|[pP]roducer\.[ \t]*send[ \t]*\("
+        ),
         # 33. dependency_injection: Inversion of Control. ZLayer and ReaderT patterns.
         # BUG FIX: `@Inject` is `@`-prefixed -- the shared leading \b
         # could only fire when a word char immediately preceded the
@@ -688,8 +758,19 @@ DEFINITION: dict[str, Any] = {
         # \b could never fire for either. Neither ever matched. Also
         # bounded the previously unbounded `[^\]]+` to `{1,200}`.
         "memory_alloc": re.compile(
-            r"\b(?:Zone|malloc|calloc|free|scala\.scalanative\.libc\.stdlib)\b"
+            # #12170: `free` is cleanup's (ruling 2026-12-29). A sized array, buffer, builder or collection (ruling 2026-12-27).
+            r"\b(?:Zone|malloc|calloc|scala\.scalanative\.libc\.stdlib)\b"
             r"|zone[ \t]*\{|alloc\[[^\]]{1,200}\]"
+            r"|\bnew[ \t]+Array\[(?:[^\[\]\n]|\[[^\[\]\n]{0,60}\]){1,80}\][ \t]*\((?![ \t]*0?[ \t]*\))|\bArray\.(?:ofDim|fill)\b|\.sizeHint[ \t]*\("
+            r"|\bnew[ \t]+(?:[a-z]\w*\.){0,6}(?:"
+            + _JVM_COLLECTION
+            + r"|ArrayBuffer|ListBuffer|ArrayBuilder)"
+            + _SCALA_TYPE_ARGS
+            + r"[ \t]*\("
+            + SIZED_ARG
+            # java's calls, without its `new T[n]` arm: `new HashMap[K, V]()` is a type-argument list here
+            + r"|\b(?:Byte|Char|Short|Int|Long|Float|Double)Buffer\.allocate(?:Direct)?[ \t]*\(|\bArrays\.copyOf(?:Range)?[ \t]*\("
+            r"|\bArena\.(?:ofConfined|ofShared|ofAuto|global)\b|\b\w{0,30}[aA]rena\.allocate\w{0,10}[ \t]*\(|\.[ \t]*(?:ensureCapacity|allocateMemory|reallocateMemory)[ \t]*\("
         ),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
@@ -698,6 +779,8 @@ DEFINITION: dict[str, Any] = {
         # #12194 (ruling 2026-12-27): logger setup and annotations (`@Slf4j`) record nothing.
         "telemetry": re.compile(
             r"\b(?:logger|log|ZIO\.log|LoggerFactory|log4cats|slf4j)\.(?:info|error|warn|debug|trace)\b"
+            # #12170: java's arms (any logger-named receiver, Micrometer, OpenTelemetry), and what is recorded on a span
+            r"|[sS]pan\w{0,20}\.(?:setAttribute|addEvent|setStatus)[ \t]*\(|" + _JVM_TELEMETRY
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output.
         # #9332: a console call only (`println(x)`, `Console.err.print(x)`, `System.out.printf(..)`); `writer.print(x)` goes to a
@@ -705,15 +788,33 @@ DEFINITION: dict[str, Any] = {
         "debug_prints": re.compile(
             r"(?<![\w.])(?<!def )(?:println|print|printf)[ \t]*\("
             r"|\b(?:Console(?:\.err|\.out)?|System\.(?:out|err))\.(?:println|print|printf)\b"
+            r"|\.printStackTrace\b(?![ \t]*\([ \t]*[^ \t)])|\bpprint\.(?:pprintln|log)[ \t]*\("  # #12170
         ),
         # 40. explicit_casts (Explicit Type Casting): "Trust Me" Tax. Explicit type coercion.
-        "explicit_casts": re.compile(r"\basInstanceOf\[[^\]]*\]|\.(?:toInt|toLong|toFloat|toDouble|toByte|toShort)\b"),
+        # #12170 (rulings 2026-12-27 and 2026-12-28): value to text, collection conversions, the `..Option` parses, a number
+        # built from another value, `valueOf`, a date parse and a class token's `cast`
+        "explicit_casts": re.compile(
+            r"\basInstanceOf\[[^\]]*\]|\.(?:toInt|toLong|toFloat|toDouble|toByte|toShort)\b"
+            r"|\.to(?:Int|Long|Float|Double|Byte|Short|Boolean)Option\b"
+            r"|\.to(?:String|Char|Boolean|BigInt|BigDecimal|List|Seq|Vector|Set|Map|Array|Buffer|IndexedSeq|Iterator|Iterable|LazyList|SortedMap)\b(?!\w)"
+            r"|(?<![\w.])Big(?:Decimal|Int)[ \t]*\(|\b[A-Z]\w*\.valueOf[ \t]*\("
+            r"|\b(?:Integer|Long|Double|Float|Short|Byte|Boolean)\.parse\w{1,12}[ \t]*\("
+            r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|YearMonth)\.parse[ \t]*\("
+            r"|(?:[cC]lass|[cC]lazz|\bclassOf\[[^\[\]\n]{1,80}\])\.cast[ \t]*\("
+        ),
         # 41. panics_and_aborts (Error Exits: throw/panic/abort/sys.error/exit) Aborting context.
-        "panics_and_aborts": re.compile(r"\b(throw|panic|abort|sys\.error|exit)\b"),
+        "panics_and_aborts": re.compile(
+            # #12170: calls, not a name spelled `exit`; the `???` marker, a halt, and a test framework's `fail(` (ruling 2026-12-11)
+            r"\bthrow\b|\bsys\.(?:error|exit)\b|\bSystem\.exit\b|(?<!def )\b(?:panic|abort|exit)[ \t]*\(|(?<![?\w])\?\?\?(?!\?)"
+            r"|\bgetRuntime(?:\(\))?\.(?:halt|exit)[ \t]*\(|(?<![\w.])(?<!def )fail[ \t]*\("
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (Forced waits/sleep).
         # #9332: any receiver (`time.sleep(ms)`, `TimeUnit.X.sleep`), a blocking `Await`, a park, and the forced delays.
         "thread_sleeps": re.compile(
             r"\b(?:sleep|delay|setTimeout|setInterval|Await\.(?:result|ready)|LockSupport\.park\w*)\s*\("
+            # #12170: a timed wait and a delayed or repeated schedule (java's arms)
+            r"|(?<!def )\bwait[ \t]*\([ \t]*[^ \t)]|\.[ \t]*(?:await[ \t]*\([ \t]*[^ \t)]|(?:awaitNanos|awaitUntil|awaitTermination)[ \t]*\()"
+            r"|\.[ \t]*(?:schedule|scheduleOnce|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9332: operator position between value operands on one line. Not counted: `|` as a pattern alternative (a `case`
@@ -721,7 +822,9 @@ DEFINITION: dict[str, Any] = {
         # `~` as a binary parser combinator. A non-short-circuit `|` in a guard (`case x if a == 1 | b == 2 =>`) counts.
         "bitwise_ops": re.compile(
             r"[\w)\]][ \t]*(?:(?<!&)&(?!&)|\^|<<|>>>?)[ \t]*[\w(~]"
-            r"|(?m:^(?![ \t]*case\b)[^\n]*?[\w)\]][ \t]+(?<!\|)\|(?!\|)[ \t]+[\w(~])"
+            # #12170: a compound assignment (ruling 2026-12-28); a Scala 3 union in a type position (`x: Int | String`) is none
+            r"|[\w)\]][ \t]*(?:[&|^]|<<|>>>?)=(?!=)"
+            r"|(?m:^(?![ \t]*case\b)(?![^\n=]*:[ \t]*[A-Z][\w.\[\]]*[ \t]+\|[ \t]+[A-Z][\w.\[\]]*[ \t]*(?:[=,)|]|$))[^\n]*?[\w)\]][ \t]+(?<!\|)\|(?!\|)[ \t]+[\w(~])"
             # `(?>...\bif\b)`: only the first guard `if` can lead to a `|` (a later one sees fewer), linear (#3641)
             r"|(?m:^[ \t]*case\b(?>[^\n]*?\bif\b)[^\n]*?[\w)\]][ \t]+(?<!\|)\|(?!\|)[ \t]+[\w(~])"
             r"|(?<![\w)\]])(?<![\w)\]][ \t])~[ \t]*[\w(]"
@@ -740,6 +843,9 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown) Resource release.
         "cleanup": re.compile(
             r"\b(?<!def )(?:dispose|close|cleanup|cancel|free)\b[ \t]*\(|\.(?:dispose|close|cleanup|cancel|free)\b|\b(?:bracket|finally|onException)\b"
+            # #12170: `Using` closes its resource; a connection dropped, a pool shut down, a file removed (java's arms)
+            r"|\bUsing(?:\.(?:resource|resources|Manager))?[ \t]*[({]|\.[ \t]*(?:disconnect|shutdown|shutdownNow)\b[ \t]*\("
+            r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*deleteOnExit\b|\bFileUtils\.(?:deleteDirectory|deleteQuietly|forceDelete)[ \t]*\("
         ),  # #2888 C1/C3: `def close():` declares and a token in a log string is a name; call or receiver form only
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b|private\[[^\]]+\]"),
@@ -747,9 +853,20 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `on\(` ends on `(` (non-word), so the shared
         # trailing \b could never fire -- never true for the common
         # real call shape `on('event', ...)`, where a quote follows.
-        "listeners": re.compile(r"\bon\(|\b(?:addEventListener|subscribe|watch|useEffect|listen)\b"),
+        "listeners": re.compile(
+            r"\bon\(|\b(?:addEventListener|subscribe|watch|useEffect|listen)\b"
+            r"|\.[ \t]*(?!addEventListener)add\w{1,40}Listener[ \t]*[({]"
+            + _JVM_LISTENER_CALLS  # #12170: java's registrations and hooks
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(ignore|pending|skip|xit|xdescribe)\b"),
+        "test_skip": re.compile(
+            # #12170: the marker's own form: ScalaTest `ignore("..")` / `"..." ignore {`, `pending` as a body, `cancel("..")`, specs2
+            # `skipped`, JUnit's annotations; `stream.skip(n)` and a value named `pending` are none.
+            r"(?<![\w.])(?<!def )ignore(?=[ \t]*[({]|[ \t]+(?:should|in|must)\b)|\b(?:xit|xdescribe)\b|(?<![\w.])(?<!def )skip(?:ped)?[ \t]*\("
+            r"|(?<=\")\.ignore\b|(?:^|[({]|\bin\b)[ \t]*(?:pending|skipped)[ \t]*(?=$|[)}])|(?<![\w.])cancel[ \t]*\([ \t]*(?:s?\"|\))"
+            r"|@(?:Ignore|Disabled)\b|\bassume(?:True|False|That|NotNull|NoException)[ \t]*\(" + _JVM_TEST_SKIPS,
+            re.M,
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Scala Specifics) ---
         # auth_middleware (#3004): Play/Silhouette's secured action (anchored to
         # use, never a bare mention), Spring's annotation on scala services, and
@@ -761,10 +878,13 @@ DEFINITION: dict[str, Any] = {
         ),
         "serialization_parsing": re.compile(
             r"\b(io\.circe|decode\[|asJson|Json\.parse|Json\.toJson|upickle\.default)\b"
+            r"|\.writeStart(?:Document|Element)[ \t]*\(|" + _JVM_SERIALIZATION  # #12170: java's calls
         ),
         "regex_execution": re.compile(
-            r'"[^"]+"\.r\b|\bRegex\s*\(|\.(?:findAllIn|findFirstIn|replaceAllIn|replaceFirstIn|findFirstMatchIn|findAllMatchIn)\b'
+            # #12170: the closing quote and `.r` (a triple-quoted regex too); java's regex-taking String methods (`split(',')` takes a char)
+            r'"\.r\b|\bRegex\s*\(|\.(?:findAllIn|findFirstIn|replaceAllIn|replaceFirstIn|findFirstMatchIn|findAllMatchIn)\b'
             r"|\bPattern\.(?:compile|matches|quote)\b|\.matcher\s*\("
+            r"|\.(?:replaceAll|replaceFirst)[ \t]*\(|\.(?:split|matches)[ \t]*\((?![ \t]*['\w])"
         ),
         # BUG FIX: `Duration\s*\(` ends on `(` (non-word), so the
         # shared trailing \b only fired for the non-empty-argument form
@@ -776,11 +896,21 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:Instant|Duration|Deadline|LocalDate|LocalDateTime|LocalTime|ZonedDateTime|OffsetDateTime|Period|Clock"
             r"|ChronoUnit|DateTimeFormatter|Calendar|TimeZone|ZoneId)\.\w"
             r"|\.(?:toNanos|toMillis|toSeconds|toMinutes)\b|\bnew\s+Date\b"
+            # #12170: java's arithmetic calls, and a date-named receiver formatted
+            r"|\.[ \t]*(?:(?:plus|minus)(?:Nanos|Millis|Seconds|Minutes|Hours|Days|Weeks|Months|Years)|truncatedTo)[ \t]*\("
+            r"|(?:At|[tT]ime|(?<![uU]p)[dD]ate|\b[nN]ow)\.format[ \t]*\("
             r"|\b\d+\.(?:nanos?|micros?|millis?|nanoseconds|microseconds|milliseconds|seconds?|minutes?|hours?|days?)\b"
         ),
         # BUG FIX: `Process\s*\(` ends on `(` -- same bug. Never
         # matched the common `Process("cmd")` form (a quote follows).
-        "ipc_rpc_bridges": re.compile(r"\b(?:ActorSystem|ActorRef|sys\.process\._|Future\.apply)\b|\bProcess\s*\("),
+        "ipc_rpc_bridges": re.compile(
+            r"\b(?:ActorSystem|ActorRef|sys\.process\._|Future\.apply)\b|\bProcess\s*\("
+            # #12170: a child process and its stdin pipe, sockets, RMI, the foreign-function linker and gRPC
+            r"|\bnew[ \t]+(?:java\.lang\.)?ProcessBuilder\b|[pP]roc(?:ess)?\.getOutputStream\b|\bnew[ \t]+(?:java\.net\.)?(?:Server|Datagram)?Socket\b"
+            r"|[sS]ocket\.(?:send|receive)[ \t]*\(|(?:Server)?[sS]ocketChannel\.(?:open|write|read|connect|bind)\b"
+            r"|\bLocateRegistry\.\w{1,30}[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\.(?:downcallHandle|upcallStub)[ \t]*\("
+            r"|\b(?:Netty)?(?:ManagedChannelBuilder|ServerBuilder|ChannelBuilder)\.for\w{1,12}[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. JVM app layer;
         # same reasoning as java -- no host-config primitive of its own.
         "system_config_mutation": None,

@@ -62,7 +62,6 @@
     "0:\\bRIDFLD\\(([^)]*)\\)",
     "0:\\b__attribute__\\s*\\(\\([^)]*\\)\\)|@property\\s*\\([^)]+\\)",
     "0:\\bapk[ \\t]+(?:-\\S+[ \\t]+)*add\\b",
-    "0:\\basInstanceOf\\[[^\\]]*\\]|\\.(?:toInt|toLong|toFloat|toDouble|toByte|toShort)\\b",
     "0:\\basm\\b(?:\\s+volatile)?\\s*\\([^)]+\\)",
     "0:\\bconst\\s*\\([^)]+\\)",
     "0:\\bdo\\b|\\{[ \\t]*\\|[^|\\n]*\\||->[ \\t]*(?:\\([^)\\n]*\\)[ \\t]*)?\\{|&\\.[a-z_]",

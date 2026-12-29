@@ -170,8 +170,7 @@
   {
    "name": "declined-count-set",
    "why": "#12394: every summary in the unload has a zero declined count, so a count written to the wrong bytes of the GSAM record showed nowhere.",
-   "fault": {
-    "plan": [],
+   "plan": [],
     "ims_seed": {
      "DBPAUTP0": {
       "insert": [
@@ -188,7 +187,6 @@
       ]
      }
     }
-   }
   }
  ],
  "declared_differences": [

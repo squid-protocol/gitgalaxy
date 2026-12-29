@@ -608,7 +608,7 @@ DEFINITION: dict[str, Any] = {
             r"|CALL\s+'(?:CBLTDLI|AIBTDLI)'"
             # #12170: MQ queues and TCP sockets are outside systems; ACCEPT reads standard input unless it names a clock or environment source.
             r"|\bCALL\s+['\"](?:MQPUT1?|MQGET|EZASOKET)['\"]"
-            r"|(?<![-\w])ACCEPT\s++(?!(?:AND|FROM)\b)[A-Z][\w$#@-]{0,30}+(?!\s+FROM\s+(?:DATE|DAY|DAY-OF-WEEK|TIME|ENVIRONMENT|ARGUMENT|COMMAND)\b)",
+            r"|(?<![-\w])ACCEPT\s++(?!(?:AND|FROM)\b)[^\W\d_][\w$#@-]{0,30}+(?!\s+FROM\s+(?:DATE|DAY|DAY-OF-WEEK|TIME|ENVIRONMENT|ARGUMENT|COMMAND)\b)",
             re.I,
         ),
         # 10. api (Public / Exported Surface). Exposed linkage points and external entries.
@@ -680,7 +680,7 @@ DEFINITION: dict[str, Any] = {
         # reads the name must start its match at CALL (code), or the default `outside_literals` filter drops it; the same
         # name inside a DISPLAY / MOVE message is still dropped.
         "test": re.compile(
-            r"\bCALL\s+['\"](?:ZUNIT|CBLUNIT|AZU[A-Z0-9]{3,5})['\"]|(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)"
+            r"\bCALL\s+['\"](?:ZUNIT|CBLUNIT|AZU\w{3,5})['\"]|(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)"
             # #12170: COBOL Check, the unit-test framework for COBOL.
             r"|(?<![-\w])(?:TEST(?:SUITE|CASE)\s+['\"]|EXPECT\s+[\w-]{1,30}[^.\n]{0,60}?\s(?:NOT\s+)?TO\s+(?:BE|EQUAL)(?![-\w])"
             r"|(?:MOCK\s+(?:PARAGRAPH|SECTION|CALL|FILE)|VERIFY\s+(?:PARAGRAPH|SECTION|CALL))(?![-\w])|(?:BEFORE|AFTER)[ \t]+EACH(?![-\w]))",

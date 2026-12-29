@@ -43,14 +43,25 @@ _GENERIC_RECEIVER = re.compile(
 )
 
 
-_TYPED_VARIABLE = re.compile(r"^[ \t]*[a-z_][" + ID_CONTINUE + r"]{0,80}(?=[ \t]+:[ \t]+[A-Z])", re.M)
+_TYPED_VARIABLE = re.compile(
+    r"^([ \t]*[a-z_]["
+    + ID_CONTINUE
+    + r"]{0,80})(?:([ \t]+:[ \t]+[A-Z][^=\n]{0,120})(?==(?![=~>]))|(?=[ \t]+:[ \t]+[A-Z]))",
+    re.M,
+)
+
+
+def _blank_type(m) -> str:
+    """The declaration's name and blanks for its type when a value follows, blanks alone when none does."""
+    return m.group(1) + " " * len(m.group(2)) if m.group(2) else " " * len(m.group(0))
 
 
 def crystal_blank_generic_args(text: str) -> str:
     """Crystal's `_calls_out_rewrite` (#10123): same-length blanking of a generic receiver's `(...)` type arguments, the
     name moved to the end so it still touches the `.` or `::` after it."""
-    # #12170: `limit : Int32 = 3` declares a typed variable; its name is no paren-less call.
-    text = _TYPED_VARIABLE.sub(lambda m: " " * len(m.group(0)), text)
+    # #12170: `limit : Int32 = 3` declares a typed variable; its name is no paren-less call. With a value only the type is
+    # blanked, so `g : Greeter = Greeter.new` still reads as the binding `g = Greeter.new`.
+    text = _TYPED_VARIABLE.sub(_blank_type, text)
     text = _GENERIC_RECEIVER.sub(lambda m: " " * (len(m.group(0)) - len(m.group(1))) + m.group(1), text)
     # #10123: `while a && b do`, the header's own `do`; `-> a, b {`, a lambda's parameter
     return ruby_blank_lambda_params(ruby_blank_loop_do(text))

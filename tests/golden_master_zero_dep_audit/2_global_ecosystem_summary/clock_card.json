@@ -450,7 +450,7 @@
               "unit": null
             }
           ],
-          "file_share": 0.0014,
+          "file_share": 0.0015,
           "symbolic_share": 0.2
         },
         "timeout": {
@@ -553,7 +553,7 @@
             }
           ],
           "file_share": 0.0148,
-          "symbolic_share": 0.7203
+          "symbolic_share": 0.7222
         }
       }
     },
@@ -564,8 +564,201 @@
     "Dominant Shape": "linear",
     "Preference Ordering": {
       "carries_retries": [],
-      "inside_locks": [],
-      "no_timeout": []
+      "inside_locks": [
+        {
+          "file": "cpp/NVDA/core.py",
+          "function": "triggerNVDAExit",
+          "line": 470,
+          "lock_kind": "with_guard"
+        },
+        {
+          "file": "cpp/powertoys/main.cpp",
+          "function": "DetectAiCapabilitiesAsync",
+          "line": 86,
+          "lock_kind": "unresolved_acquire"
+        },
+        {
+          "file": "embedded_python/meow_turtle/sensors.py",
+          "function": "read_all",
+          "line": 450,
+          "lock_kind": "with_guard"
+        },
+        {
+          "file": "go/core/mgc.go",
+          "function": "gcMarkTermination",
+          "line": 1326,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 117
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "forEachPInternal",
+          "line": 2149,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 40
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "forcegchelper",
+          "line": 370,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 138
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "handoffp",
+          "line": 3137,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 28
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "mexit",
+          "line": 1990,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 33
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "procresize",
+          "line": 6060,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 58
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "retake",
+          "line": 6660,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 42
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "schedule",
+          "line": 4141,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 73
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "sysmon",
+          "line": 6516,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 56
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "sysmonUpdateGOMAXPROCS",
+          "line": 7152,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 34
+        },
+        {
+          "file": "go/core/proc.go",
+          "function": "updateMaxProcsGoroutine",
+          "line": 7116,
+          "lock_kind": "unresolved_lock_block",
+          "reach_size": 106
+        },
+        {
+          "file": "go/core/server.go",
+          "function": "Hijack",
+          "line": 2226,
+          "lock_kind": "defer_unlock"
+        }
+      ],
+      "no_timeout": [
+        {
+          "file": "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc",
+          "function": "CNTRLOOP",
+          "line": 329,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc",
+          "function": "<BURN_BABY_BURN--MASTER_IGNITION_ROUTINE>:75",
+          "line": 75,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc",
+          "function": "<BURN_BABY_BURN--MASTER_IGNITION_ROUTINE>:89",
+          "line": 89,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc",
+          "function": "P41TABLE",
+          "line": 104,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/INTERPRETER.agc",
+          "function": "SWITCHES",
+          "line": 2995,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc",
+          "function": "LUNLAND",
+          "line": 117,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "function": "CHARIN",
+          "line": 407,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "function": "DSPA",
+          "line": 1164,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "function": "DSPB",
+          "line": 1170,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "function": "DSPC",
+          "line": 1175,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "function": "OPDEGOUT",
+          "line": 1371,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "function": "AROUT1SF",
+          "line": 1433,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "function": "DP2OUTSF",
+          "line": 1446,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "function": "DP3OUTSF",
+          "line": 1450,
+          "source": "deadline_propagation"
+        },
+        {
+          "file": "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc",
+          "function": "2INTOUT",
+          "line": 1471,
+          "source": "deadline_propagation"
+        }
+      ]
     },
     "Rung": "time-arbitrating",
     "Rung Evidence": [
@@ -576,15 +769,15 @@
     "Rung Number": 2,
     "Shape File Shares": {
       "clockwork": 0.0113,
-      "linear": 0.2227,
-      "preemptive": 0.0099,
+      "linear": 0.223,
+      "preemptive": 0.0101,
       "queued": 0.0035,
-      "reactive": 0.0351
+      "reactive": 0.0352
     },
     "Shape Mixture": {
       "clockwork": 0.04,
-      "linear": 0.7885,
-      "preemptive": 0.0349,
+      "linear": 0.7879,
+      "preemptive": 0.0356,
       "queued": 0.0123,
       "reactive": 0.1242
     },
@@ -613,6 +806,7 @@
       "runtime_stance": "mixed_delegated"
     },
     "Temporal Verb File Share": 0.0397,
+    "Time-Blindness Grade": "partial",
     "Used Test Fallback": false
   }
 }

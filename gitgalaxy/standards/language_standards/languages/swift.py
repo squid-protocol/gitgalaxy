@@ -505,6 +505,9 @@ DEFINITION: dict[str, Any] = {
             # forms, the shapes a server handler actually uses.
             r"\b(Vapor|Hummingbird|Route|app\.get|app\.post|EventLoopFuture)\b"
             r"|:\s*(?:Request|Response)\b|\b(?:Request|Response)\("
+            # #12170: Vapor's view renderer (Leaf), Stencil's environment, a named template file.
+            r"|\bview\.render[ \t]*\(|\.renderTemplate[ \t]*\([ \t]*(?:name|string):"
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # BUG FIX: `@Published` is `@`-prefixed -- same leading-\b bug.
@@ -592,6 +595,11 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(
             # #8863: a call that blocks or defers; `retryResult.delay` is a property, not a sleep.
             r"\b(?:u|nano)?sleep[ \t]*\(|\.asyncAfter\b|\bTimer\.scheduledTimer\b"
+            # #12170: a wait with a limit (semaphore, group, condition, XCTest), a run loop run until a date, and the source and
+            # selector timers. `semaphore.wait()` waits without a limit.
+            r"|\bwait[ \t]*\([ \t]*(?:(?:wallT|t)imeout|until):|\bwait[ \t]*\([ \t]*for:[^\n]{0,120}?\btimeout:"
+            r"|\.run[ \t]*\([ \t]*(?:mode:[^\n,]{1,40},[ \t]*before|until):|\.schedule[ \t]*\([ \t]*(?:wallD|d)eadline:"
+            r"|\bwaitFor(?:Expectations|Existence)[ \t]*\([ \t]*timeout:|\bafterDelay:"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"<<|>>|\^|(?<![=!])~|<<=|>>=|\^="),
@@ -645,6 +653,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bcanEvaluatePolicy\("
             r"|\bLAContext\("
             r"|\bASAuthorizationController\("
+            # #12170: a web sign-on session, Authorization Services, Vapor's session calls and middleware groups, the POSIX privilege calls, and a
+            # GRANT / REVOKE statement run from code.
+            r"|(?<!class )\bASWebAuthenticationSession\(|\bAuthorization(?:Create|CopyRights)\("
+            r"|\.auth\.(?:login|logout|require|has)\(|\.grouped\([^\n]{0,120}?(?:[aA]uthenticator|[gG]uardMiddleware)\("
+            r"|(?<![.\w])(?<!func )(?:geteuid|sete?[ug]id)\("
+            r"|\b(?:raw|execute|query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: Foundation's coders and archivers, by either direction, plus Yams (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
@@ -672,6 +686,11 @@ DEFINITION: dict[str, Any] = {
             # #2898: DispatchQueue removed -- in-process dispatch is concurrency's
             # (its rule already counts it); a bridge crosses a process boundary.
             r"\b(?:URLSession|NSXPCConnection|NotificationCenter)\b|\bProcess\(\)"
+            # #12170: the XPC listener and C messages, a CFMessagePort, a Network.framework or BSD socket, a pipe, gRPC and Flutter's channel.
+            r"|(?<!class )\bNSXPCListener[ \t]*[(.]|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
+            r"|\bCFMessagePort(?:SendRequest|Create(?:Local|Remote))[ \t]*\(|\bNW(?:Connection|Listener)[ \t]*\(|\.send[ \t]*\([ \t]*content:"
+            r"|(?<![\w])(?<!func )send(?:to|msg)[ \t]*\(|(?<![.\w])Pipe\(\)"
+            r"|\bGRPCChannelPool\.with[ \t]*\(|(?<!class )\bFlutterMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. app layer;
         # UserDefaults/plist writes are the app's own state (state_mutation's),

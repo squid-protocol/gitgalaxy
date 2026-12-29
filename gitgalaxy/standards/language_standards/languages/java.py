@@ -794,7 +794,10 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `@ResponseBody`/`@ResponseStatus` both start with `@`
         # (non-word) -- same leading-\b bug as ui_framework above.
         "ssr_boundaries": re.compile(
-            r"\b(?:ModelAndView|FacesServlet|HttpServletRequest|HttpServletResponse|JspWriter|ThymeleafViewResolver)\b"
+            r"\b(?:ModelAndView|FacesServlet|HttpServletRequest|HttpServletResponse|JspWriter|ThymeleafViewResolver)\b(?![ \t]*(?:;|\.class\b))"
+            # #12170: not an import or a class literal, which render nothing; a JSP forward, Thymeleaf, FreeMarker, a named template file.
+            r"|\.getRequestDispatcher[ \t]*\(|\b\w{0,40}[tT]emplateEngine\.process[ \t]*\(|\.getTemplate[ \t]*\([^()\n]{0,120}\)\.process[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
             r"|@ResponseBody|@ResponseStatus"
         ),
         # 32. events (Event Emitters / Pub-Sub)
@@ -902,9 +905,10 @@ DEFINITION: dict[str, Any] = {
             # #9942: the timed forms of the java.util.concurrent blocking API, read by the method (the receiver is a latch, condition, barrier, executor, TimeUnit...):
             # `await(n, unit)` (an `await` with an argument; a bare `await()` waits without a timeout, as a bare `wait()` does), `awaitNanos`, `awaitUntil`,
             # `awaitTermination`, `TimeUnit.timedJoin` / `timedWait`, and the timed `poll` / `offer` / `waitFor` / `exchange` / `tryTransfer` whose last argument is a TimeUnit.
-            r"\b(Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep|delay)\b"
+            # #12170: `delay` counts as a call, not as the name of a field or variable; Guava's `sleepUninterruptibly`; a timed `tryLock` / `tryAcquire`.
+            r"\b(?:Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep)\b|(?<!void )\b(?:delay|sleepUninterruptibly)[ \t]*\("
             r"|\.[ \t]*(?:await[ \t]*\([ \t]*[^ \t)]|(?:awaitNanos|awaitUntil|awaitTermination|timedJoin|timedWait)[ \t]*\()"
-            r"|\.[ \t]*(?:poll|offer|waitFor|exchange|tryTransfer)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){0,200}?,[ \t]*(?:\w+\.)*(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
+            r"|\.[ \t]*(?:poll|offer|waitFor|exchange|tryTransfer|tryLock|tryAcquire)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){0,200}?,[ \t]*(?:\w+\.)*(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
             r"|\b(?<!void )wait[ \t]*\([ \t]*[^ \t)]|\bLockSupport\.park\w*\b"
             r"|\.[ \t]*join[ \t]*\([ \t]*(?:\d[\d_]*[lL]?|\w+|\w+(?:\.\w+)*\([ \t]*\d[\d_]*[lL]?[ \t]*\))[ \t]*\)"
             r"|\.[ \t]*(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
@@ -1008,6 +1012,14 @@ DEFINITION: dict[str, Any] = {
             r"|\.authorizeHttpRequests\("
             r"|\bnew[ \t]+LoginContext\("
             r"|\.checkPermission\("
+            # #12170: JAAS sign-on and sign-off and its privileged run, SASL and GSS-API verification, Spring Security's manager, password check
+            # and filter registration, the servlet container's own login, and a GRANT / REVOKE statement run from code.
+            r"|\b(?:\w{0,40}L|l)oginContext\.log(?:in|out)\(|\bSubject\.(?:doAs|doAsPrivileged|callAs)\("
+            r"|\.evaluateResponse\(|\.(?:accept|init)SecContext\("
+            r"|\b\w{0,40}[aA]uthentication(?:Manager|Provider)\.authenticate\(|\b\w{0,40}[eE]ncoder\.matches\("
+            r"|\b(?:req|request|httpRequest|httpServletRequest)\.(?:login|logout|authenticate|isUserInRole)\("
+            r"|\.addFilter(?:Before|After|At)?\([^;\n]{0,160}?Auth"
+            r"|\b(?:execute|executeUpdate|prepareStatement|update)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_JVM_SERIALIZATION),
         # #8863: `Pattern.compile` / `Pattern.matches` and a `.matches(` called on a variable, call result, string literal or a chained line (`str.matches(re)`,
@@ -1041,6 +1053,14 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"\b(ProcessBuilder|KafkaTemplate|RabbitTemplate|JmsTemplate|java\.rmi)\b"
             r"|\btask\.(?:link|xctl|returnTransid)\("
+            # #12170: the socket opens and sends, RMI, the native bridges (FFM, JNA, `System.loadLibrary`) and gRPC channels and servers.
+            r"|\bnew[ \t]+(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+            r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
+            r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
+            r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
+            r"|\.downcallHandle[ \t]*\(|\.upcallStub[ \t]*\(|\bNative\.load(?:Library)?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
+            r"|\b(?:ManagedChannelBuilder|NettyChannelBuilder|OkHttpChannelBuilder)\.for(?:Address|Target)[ \t]*\("
+            r"|\b(?:NettyServerBuilder|ServerBuilder)\.for(?:Port|Address)[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. no host-config
         # primitive; java.util.prefs writes the app's own preference tree

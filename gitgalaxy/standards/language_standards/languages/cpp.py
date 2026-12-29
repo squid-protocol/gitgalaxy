@@ -869,7 +869,12 @@ DEFINITION: dict[str, Any] = {
         # quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
-        "ssr_boundaries": re.compile(r"\b(FCGI_Accept|render_template|Inja::|ctemplate::)\b"),
+        # #12170: inja's namespace is lower case and its render is the site; Drogon's view response and Crow's mustache page.
+        "ssr_boundaries": re.compile(
+            r"\b(?:FCGI_Accept|render_template|ctemplate::|inja::render(?:_to|_file)?[ \t]*\()"
+            r"|(?:\.|->)render_file[ \t]*\(|\bnewHttpViewResponse[ \t]*\(|\bmustache::load(?:_text)?[ \t]*\([^()\n]{0,120}\)\.render(?:_string)?[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
+        ),
         # 32. events (Event Emitters / Pub-Sub)
         # #2899: `signal` anchored to its call form so the word inside prose strings
         # no longer counts.
@@ -935,6 +940,8 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": re.compile(
             r"\b(?:__asm__|asm|__asm)\b(?:\s+(?:volatile|__volatile__|__volatile|inline|__inline__|__inline|goto)){0,4}"
             r"\s*\(|\b(?:__asm__|asm|__asm)\b[ \t]*\{"
+            # #12170: MSVC's one-line statement, `__asm int 3`.
+            r"|\b__asm[ \t]+(?!(?:_{0,2}(?:volatile|inline)_{0,2}|goto)\b)[a-zA-Z]\w{1,10}\b(?![ \t]*\()"
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
@@ -1045,9 +1052,16 @@ DEFINITION: dict[str, Any] = {
         # Admission of race conditions or lazy polling.
         # #9335: call form, so `"--frame-delay"` and a `delay` variable are not sleeps; `Sleep` / `SleepEx` (Win32) and
         # `thrd_sleep` are the same call under another spelling.
+        # #12170: the timed waits and locks (C's and the standard library's `*_for` / `*_until`) and the Boost.Asio and Qt timers.
         "thread_sleeps": re.compile(
-            r"(?<![.>\w])(?:sleep|usleep|nanosleep|Sleep|SleepEx|thrd_sleep|delay)[ \t]*\("
+            r"(?<![.>\w])(?:sleep|usleep|nanosleep|clock_nanosleep|msleep|Sleep|SleepEx|thrd_sleep|delay)[ \t]*\("
             r"|\bsleep_(?:for|until)[ \t]*\("
+            r"|(?:\.|->)(?:wait|try_lock|try_acquire)_(?:for|until)[ \t]*\(|(?:\.|->)expires_(?:after|from_now)[ \t]*\([ \t]*[^ \t)]"
+            r"|\bQTimer::singleShot[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:pthread_(?:cond_timedwait|mutex_timedlock|rwlock_timed(?:rd|wr)lock|timedjoin_np)|cnd_timedwait|mtx_timedlock"
+            r"|sem_timedwait|sigtimedwait|mq_timed(?:send|receive)|timer_settime|timerfd_settime|setitimer|u?alarm|uv_timer_start"
+            r")[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )WaitFor(?:Single|Multiple)Objects?(?:Ex)?[ \t]*\((?![^;\n]{0,120}\bINFINITE\b)"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. A bare `<<` / `>>` is a stream insertion or a template close far more often than a
@@ -1135,12 +1149,18 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C++ Specifics) ---
         # auth_middleware (#3004): c's PAM/POSIX/Win32 vocabulary verbatim plus
         # the jwt-cpp verification calls.
+        # #12170: the other POSIX privilege calls, a permission query with `access` (its `F_OK` form only asks whether the file exists), the
+        # password-hash verification of libsodium and argon2, Kerberos and GSS-API credential checks, and a GRANT / REVOKE statement run through libpq.
+        # A web framework's auth filter registration.
         "auth_middleware": re.compile(
-            r"\b(?:pam_authenticate|pam_acct_mgmt"
-            r"|set(?:e|res)?uid|set(?:e|res)?gid"
-            r"|LogonUser[AW]?|CheckTokenMembership)[ \t]*\("
+            r"\b(?:pam_authenticate|pam_acct_mgmt|pam_open_session|set(?:e|res)?uid|set(?:e|res)?gid|setgroups|initgroups|geteuid"
+            r"|LogonUser[AW]?|CheckTokenMembership|crypto_pwhash(?:_\w{1,40})?_str_verify|krb5_verify_init_creds|gss_accept_sec_context)[ \t]*\("
+            r"|\b(?:access|faccessat2?|eaccess|euidaccess)[ \t]*\([^;\n]{0,120}?\b[RWX]_OK\b"
+            r"|\bPQexec(?:Params)?[ \t]*\([^,;\n]{1,60},[ \t]*\"[ \t]*(?:GRANT|REVOKE)[ \t]"
             r"|\bjwt::(?:verify|decode)\("
-            r"|\b(?:bcrypt|argon2)::(?:verify|validate)[" + ID_CONTINUE + r"]*\("
+            r"|\b(?:bcrypt|argon2)::(?:verify|validate)[" + ID_CONTINUE + r"]*\(|\bargon2(?:id|i|d)?_verify\("
+            r"|\bregisterFilter\([^;\n]{0,80}?Auth"
+            r"|\b(?:exec|exec0|execute|query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: the C libraries, nlohmann/json (`json::parse`, `.dump()`), rapidjson, jsoncpp, yaml-cpp, pugixml, tinyxml2,
         # Boost property_tree and archives, cereal, and the protobuf message methods (library ruling 2026-12-27).
@@ -1158,7 +1178,18 @@ DEFINITION: dict[str, Any] = {
         "time_date_logic": re.compile(
             r"\b(std::chrono::(?:system_clock|steady_clock|duration)|std::time_t|std::localtime)\b"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(boost::interprocess|mmap|shm_open|pipe|fork|grpc::ServerBuilder)\b"),
+        # #12170: call form, C's sockets, pipes, queues and shared memory, gRPC's channel, an Asio datagram send, Qt's local sockets and D-Bus, JNI calls.
+        "ipc_rpc_bridges": re.compile(
+            r"\bboost::interprocess\b|\bgrpc::(?:ServerBuilder\b|Create(?:Custom)?Channel[ \t]*\()"
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:fork|vfork|pipe2?|popen|mkfifo|socketpair|sendto|sendmsg|sendmmsg"
+            r"|shmget|shmat|shm_open|mmap|msgget|msgsnd|mq_open|mq_(?:timed)?send|CreateNamedPipe[AW]?|CreatePipe)[ \t]*\("
+            # `std::bind(f)`, a visitor's `accept(v)` and an actor's `send(m)` are other calls: the socket forms are told by their arguments.
+            r"|(?<![.>\w])(?<!\w::)(?:socket|bind|accept4?)[ \t]*\((?:[^,;(){}]{1,80},){2}|(?<![.>\w])(?<!\w::)send[ \t]*\((?:[^,;{}]{1,80},){3}[ \t\n]{0,40}(?:0|MSG_|\w{0,20}[fF]lags)"
+            r"|\b(?:dbus_connection_send(?:_with_reply(?:_and_block)?)?|dbus_bus_get(?:_private)?)[ \t]*\("
+            r"|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
+            r"|(?:\.|->)(?:async_)?send_to[ \t]*\(|\bnew[ \t]+QLocal(?:Server|Socket)\b|\bQLocal(?:Server|Socket)[ \t]+\w{1,60}[ \t]*[;({]"
+            r"|\bQDBus(?:Interface[ \t]+\w{1,60}[ \t]*[({]|Connection::(?:session|system)Bus[ \t]*\()|\benv->Call(?:Static|Nonvirtual)?[A-Z][a-z]{2,7}Method[AV]?[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- same file-I/O reasoning as c.
         "system_config_mutation": None,

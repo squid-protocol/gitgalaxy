@@ -695,7 +695,10 @@ DEFINITION: dict[str, Any] = {
             r"\[(?:\s*SPEC\s*-\s*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=]))[^\]]{0,300}\]", re.I
         ),
         # 31. ssr_boundaries (Server-Side Rendering)
-        "ssr_boundaries": re.compile(r"\b(FCGI_Accept|khttp_parse|MHD_start_daemon|facil\.io)\b"),
+        # #12170: the template render of the two libraries the rule already names, kcgi and facil.io.
+        "ssr_boundaries": re.compile(
+            r"\b(FCGI_Accept|khttp_parse|MHD_start_daemon|facil\.io)\b|\b(?:khttp_template(?:_\w{1,10})?|fiobj_mustache_build2?)[ \t]*\("
+        ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(
             # #10698: `select`/`poll` only as a call, never a struct field (`events.poll`) or a property name (`select-gpios`).
@@ -748,6 +751,8 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": re.compile(
             r"\b(?:__asm__|asm|__asm)\b(?:\s+(?:volatile|__volatile__|__volatile|inline|__inline__|__inline|goto)){0,4}"
             r"\s*\(|\b(?:__asm__|asm|__asm)\b[ \t]*\{"
+            # #12170: MSVC's one-line statement, `__asm int 3`.
+            r"|\b__asm[ \t]+(?!(?:_{0,2}(?:volatile|inline)_{0,2}|goto)\b)[a-zA-Z]\w{1,10}\b(?![ \t]*\()"
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
@@ -799,7 +804,15 @@ DEFINITION: dict[str, Any] = {
         # the libc one.
         "panics_and_aborts": re.compile(r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\(|" + _C_FATAL_CALLS),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(sleep|usleep|nanosleep|thrd_sleep)\b"),
+        # #12170: call form (a `sleep` variable or string is no sleep), the timed waits and locks, the timers that defer a callback,
+        # and the kernel's `msleep` / `mdelay` / `schedule_timeout`. An untimed `pthread_cond_wait` is concurrency's (2026-12-11).
+        "thread_sleeps": re.compile(
+            r"(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:u|nano|clock_nano|thrd_|ms|ss)?sleep[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )(?:pthread_(?:cond_timedwait|mutex_timedlock|rwlock_timed(?:rd|wr)lock|timedjoin_np)|cnd_timedwait|mtx_timedlock"
+            r"|sem_timedwait|sigtimedwait|mq_timed(?:send|receive)|timer_settime|timerfd_settime|setitimer|u?alarm|uv_timer_start"
+            r"|Sleep(?:Ex)?|usleep_range|[mun]delay|schedule_timeout(?:_\w{1,20})?)[ \t]*\("
+            r"|(?<![.>\w])(?<!int )(?<!void )(?<!long )WaitFor(?:Single|Multiple)Objects?(?:Ex)?[ \t]*\((?![^;\n]{0,120}\bINFINITE\b)"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9334: binary `&` and `|` count in operator position (after an operand: a non-keyword word or number, `]`, or `)`),
         # never `&&`/`||`, a compound `&=`/`|=` (the arms below), or an address-of (`return &x`, `f(a, &b)`, `= &c`,
@@ -832,10 +845,13 @@ DEFINITION: dict[str, Any] = {
         # auth_middleware (#3004): PAM's verification conversation, the POSIX
         # identity switches, and the Win32 logon/token queries. Call-anchored so
         # a comment-stripped mention or an identifier never counts.
+        # #12170: the other POSIX privilege calls, a permission query with `access` (its `F_OK` form only asks whether the file exists), the
+        # password-hash verification of libsodium, Kerberos and GSS-API credential checks, and a GRANT / REVOKE statement run through libpq.
         "auth_middleware": re.compile(
-            r"\b(?:pam_authenticate|pam_acct_mgmt|pam_open_session"
-            r"|set(?:e|res)?uid|set(?:e|res)?gid"
-            r"|LogonUser[AW]?|CheckTokenMembership)[ \t]*\("
+            r"\b(?:pam_authenticate|pam_acct_mgmt|pam_open_session|set(?:e|res)?uid|set(?:e|res)?gid|setgroups|initgroups|geteuid"
+            r"|LogonUser[AW]?|CheckTokenMembership|crypto_pwhash(?:_\w{1,40})?_str_verify|krb5_verify_init_creds|gss_accept_sec_context)[ \t]*\("
+            r"|\b(?:access|faccessat2?|eaccess|euidaccess)[ \t]*\([^;\n]{0,120}?\b[RWX]_OK\b"
+            r"|\bPQexec(?:Params)?[ \t]*\([^,;\n]{1,60},[ \t]*\"[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_C_SERIALIZATION),
         "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b"),
@@ -845,7 +861,14 @@ DEFINITION: dict[str, Any] = {
             r"(?<![.>\w])(?:clock_gettime|gettimeofday|(?:local|gm)time(?:_r)?|strftime|strptime|difftime|mktime"
             r"|timegm|ctime(?:_r)?|asctime(?:_r)?|time|clock)\s*\("
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(fork|pipe|shmget|shmat|mmap|socket|bind|listen|accept)\b"),
+        # #12170: call form (the contract counts the invocation, so `struct socket *s`, an `.accept` field or a `pipe` variable is no site), the
+        # socket and queue sends, named pipes, shared memory, and the D-Bus and XPC messages.
+        "ipc_rpc_bridges": re.compile(
+            r"(?<![.>\w])(?<!int )(?<!void )(?<!long )(?<!ssize_t )(?:fork|vfork|pipe2?|popen|mkfifo|socketpair|socket|bind|listen|accept4?|send|sendto|sendmsg|sendmmsg"
+            r"|shmget|shmat|shm_open|mmap|msgget|msgsnd|mq_open|mq_(?:timed)?send|CreateNamedPipe[AW]?|CreatePipe)[ \t]*\("
+            r"|\b(?:dbus_connection_send(?:_with_reply(?:_and_block)?)?|dbus_bus_get(?:_private)?)[ \t]*\("
+            r"|\bxpc_connection_(?:create\w{0,20}|send_message\w{0,30})[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- a sysfs/registry/conf-file write is ordinary
         # file I/O (io's), indistinguishable from a data write at the language

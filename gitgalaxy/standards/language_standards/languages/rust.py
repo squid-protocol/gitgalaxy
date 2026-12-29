@@ -733,8 +733,13 @@ DEFINITION: dict[str, Any] = {
         # earlier in this epic. Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: the render calls: Tera's `one_off` and engine, Rocket's `Template::render`, a loaded MiniJinja template, a framework's
+        # `render_to_string`, a named template file. `use tera::Tera;` imports and renders nothing.
         "ssr_boundaries": re.compile(
-            r"\b(actix_web|axum|rocket|HttpResponse|Responder|IntoResponse|Html|askama::|tera::)\b"
+            r"\b(actix_web|axum|rocket|HttpResponse|Responder|IntoResponse|Html)\b|(?<!use )\b(?:askama|tera)::"
+            r"|\bTera::one_off[ \t]*\(|\bTemplate::render[ \t]*\(|(?<![.\w])(?<!fn )render_to_string(?:::<[^>\n]{1,40}>)?[ \t]*\("
+            r"|\.get_template[ \t]*\([^\n;]{0,120}?\.render[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #12196: the channel constructions, publish calls, broker clients and readiness waits, beside the older type and
@@ -831,8 +836,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #8868: time::sleep (tokio/async_std) and a bare sleep( after `use std::thread::sleep;`.
+        # #12170: the timed parks and waits, a timed receive, and tokio's interval and timeout. `Duration::from(x)` converts, it does not wait.
         "thread_sleeps": re.compile(
-            r"\b(std::thread::sleep|thread::sleep|time::sleep|Duration::from)\b|(?<![.\w])(?<!fn )sleep[ \t]*\("
+            r"\b(?:std::)?thread::sleep\b|\btime::sleep(?:_until)?\b|(?<![.\w])(?<!fn )sleep[ \t]*\("
+            r"|(?<![.\w])(?<!fn )park_timeout[ \t]*\(|\.(?:wait_timeout(?:_while)?|recv_timeout|recv_deadline)[ \t]*\("
+            r"|\btime::(?:interval|timeout)(?:_at)?[ \t]*\("
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9340: binary `&` and `|` count in operator position only (the contract), as does `&=` / `|=`. An operand is a
@@ -899,6 +907,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bjsonwebtoken::decode(?:::<[^>\n]{1,80}>)?\("
             r"|\bHttpAuthentication::[" + ID_CONTINUE + r"]+\("
             r"|\bnix::unistd::sete?[ug]id\("
+            # #12170: the password-hash trait's verification, `decode` with a DecodingKey, actix-identity and axum-login sessions, a casbin policy
+            # query, tower-http's auth layers, an OAuth2 code exchange, libc's privilege calls, and a GRANT / REVOKE statement run from code.
+            r"|\.verify_password\(|(?<!:)\bdecode::<[^>\n]{1,80}>\([^;]{0,160}?\bDecodingKey\b"
+            r"|\bIdentity::login\(|\b(?:identity|auth_session|auth)\.(?:login|logout|authenticate)\(|\b\w{0,30}[eE]nforcer\.enforce\("
+            r"|\bValidateRequestHeaderLayer::(?:bearer|basic|custom)\(|\bAsyncRequireAuthorizationLayer::new\(|\.exchange_code\("
+            r"|\blibc::(?:sete?[ug]id|setres[ug]id|setgroups|geteuid)\("
+            r"|\b(?:query|execute|batch_execute|sql_query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: calls that read or write a structured format, at the invocation (`(` required: a `use` line, a derive
         # or a type name is not a call). Out (owner ruling): base64 / hex / URL encoding, fixed binary packing, and
@@ -931,8 +946,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(std::time::Duration|std::time::Instant|std::time::SystemTime|chrono::Utc::now|chrono::Local::now"
             r"|(?:Duration|Instant|SystemTime)::[a-z_]+)\b"
         ),
+        # #12170: the Unix, UDP and TCP sockets, a datagram send, tonic's endpoint, a `libc::` call and a loaded library. `mpsc::channel` links threads
+        # of one process and crosses nothing (the #2898 reading in docs/domain_sensor_contracts.md); events counts it.
         "ipc_rpc_bridges": re.compile(
-            r"\b(std::process::Command|tokio::process|tonic::transport::Server|mpsc::channel)\b"
+            r"\b(std::process::Command|tokio::process|tonic::transport::Server)\b"
+            r"|\bUnix(?:Stream::(?:connect|pair)|Listener::bind|Datagram::(?:bind|unbound|pair|connect))[ \t]*\("
+            r"|\b(?:UdpSocket::bind|TcpListener::bind|TcpStream::connect(?:_timeout)?)[ \t]*\(|\.send_to[ \t]*\("
+            r"|\b(?:Channel::from_(?:static|shared)|Endpoint::from_(?:static|shared))[ \t]*\("
+            r"|\blibc::[a-z]\w{0,60}[ \t]*\(|\blibloading::Library::new[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive -- config writes are ordinary file I/O

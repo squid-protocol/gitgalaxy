@@ -533,8 +533,12 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: a Rails render of a template, partial, action or view name (`render json:` renders none), Sinatra's template helpers and ERB.
         "ssr_boundaries": re.compile(
             r"\b(ActionController::Base|ActionController::API|Sinatra::Base|Hanami::Action|respond_to|format\.html|format\.json)\b"
+            r"|(?<![\w.:@$])(?<!def )render(?:_to_string)?(?:[ \t]+|[ \t]*\([ \t]*)(?:(?:template|partial|action|layout|inline|file|html)[ \t]*:|[\"'@]|:\w)"
+            r"|(?<![\w.:@$])(?<!def )(?:erb|haml|slim)(?:[ \t]+|[ \t]*\([ \t]*):\w"
+            r"|\bERB\.new\((?:[^()\n]|\([^()\n]{0,80}\)){1,200}\)\.(?:result|run)|\.result_with_hash[ \t]*\(|\.result[ \t]*\([ \t]*binding\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #12196: a publish / broadcast / emit call with arguments (`cond.broadcast` wakes threads, `post.publish` flips a
@@ -615,6 +619,11 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(
             r"\bKernel\.sleep\b"
             r"|(?<![\w.@$:])(?<!def[ \t])sleep(?:\(|[ \t]+(?![=:]|do\b)[\w\"'(@$:.\[-])"
+            # #12170: the timed waits: `cond.wait(mutex, 5)`, `thread.join(5)`, `queue.pop(timeout: 3)`, `IO.select(nil, nil, nil, t)`,
+            # and the deferrals of concurrent-ruby and EventMachine. `cond.wait(mutex)` waits without a limit.
+            r"|\.wait[ \t]*\([ \t]*@{0,2}\w+[ \t]*,[ \t]*[^ \t)]|\.(?:wait|join)[ \t]*\([ \t]*\d"
+            r"|\.(?:pop|shift|deq)[ \t]*\([^()\n]{0,60}?\btimeout:|\bIO\.select[ \t]*\((?:[ \t]*nil[ \t]*,){3}"
+            r"|\bConcurrent::(?:ScheduledTask|TimerTask)\.(?:execute|new)\b|\b(?:EventMachine|EM)\.add_(?:periodic_)?timer\b"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9331 (family validity, cause: the rule counts another construct): a bare `\^` matched the anchor of a regex literal
@@ -676,6 +685,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bcan\?[ \t]*(?:\([ \t]*)?:"  # one blank run unless a `(` splits it, linear (#3641)
             r"|\bauthorize[ \t]+[@:][" + ID_CONTINUE + r"]"
             r"|\.valid_password\?\("
+            # #12170: `has_secure_password`'s and BCrypt's checks, devise's sign-in and sign-out, cancancan's `authorize!` / `cannot?`, the Warden
+            # and Rack::Auth middleware, Rails' HTTP auth, and a GRANT / REVOKE statement run from code.
+            r"|\.authenticate[ \t]*\(|(?<![\w.:@$])(?<!def )sign_(?:in|out)(?:\(|[ \t]+[:@a-z])|(?<!def )\bauthorize!|\bcannot\?[ \t]*(?:\([ \t]*)?:"
+            r"|\bload_and_authorize_resource\b(?!:)|\buse[ \t]*\(?[ \t]*(?:Warden::Manager|Rack::Auth::\w{1,20})\b"
+            r"|\bBCrypt::Password\.new\([^()\n]{1,80}\)[ \t]*(?:==|\.is_password\?)|(?<!def )\bhttp_basic_authenticate_with\b"
+            r"|(?<!def )\bauthenticate_(?:or_request_)?with_http_(?:basic|token|digest)\b"
+            r"|\b(?:execute|exec|exec_query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: encode as well as decode. json, yaml, csv, rexml and Marshal are the standard library; Nokogiri is the one library.
         "serialization_parsing": re.compile(
@@ -701,7 +717,13 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `system\s*\(` ends on `(` and `%x\{` both starts and
         # ends on non-word characters (`%` / `{`) -- the shared \b
         # boundaries could never fire for either. Neither ever matched.
-        "ipc_rpc_bridges": re.compile(r"\b(?:Open3|IO\.popen|Net::HTTP|TCPSocket)\b|\bsystem\s*\(|%x\{"),
+        "ipc_rpc_bridges": re.compile(
+            r"\b(?:Open3|IO\.popen|Net::HTTP|TCPSocket)\b|\bsystem\s*\(|%x\{"
+            # #12170: pipes, the other socket classes and their sends, DRb, a Fiddle foreign function, XML-RPC and a gRPC stub.
+            r"|\bIO\.pipe\b|\b(?:UNIXSocket|UNIXServer|UDPSocket|TCPServer)\.(?:new|open|pair)\b|(?<!::)\bSocket\.(?:new|tcp|unix|pair)\b"
+            r"|\.sendmsg(?:_nonblock)?[ \t(]|\b(?:sock|socket|\w{1,30}_sock(?:et)?)\.send[ \t(]"
+            r"|\bDRb\.start_service\b|\bDRbObject\.new\w{0,10}\b|\bFiddle(?:::Function\.new|\.dlopen)\b|\bXMLRPC::Client\.new\w{0,2}\b|::Stub\.new\b"
+        ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive; host config is file I/O or backtick command
         # text (their owners').

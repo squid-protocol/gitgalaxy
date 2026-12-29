@@ -773,8 +773,13 @@ DEFINITION: dict[str, Any] = {
         # quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (The Blazor/Razor Horizon)
+        # #12170: ASP.NET's own render forms: an MVC action's view result, a Razor page or component result, Blazor's HtmlRenderer and the
+        # render-mode hooks.
         "ssr_boundaries": re.compile(
             r"@(?:page|rendermode|code|layout)|\[(?:Route|CascadingParameter)\]|\b(RenderFragment|ComponentBase|IViewComponentResult)\b"
+            r"|(?:\breturn|=>)[ \t]+(?:this\.)?(?:(?:Partial)?View|ViewComponent|Page)[ \t]*\("
+            r"|\bnew[ \t]+(?:PageResult|ViewResult|PartialViewResult|RazorComponentResult)\b"
+            r"|\.RenderComponentAsync\b|\.(?:Add|Map)?(?:Add)?Interactive(?:Server|WebAssembly|Auto)RenderMode[ \t]*\("
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # BUG FIX: `+=`/`-=` (event subscribe/unsubscribe operators) used
@@ -900,7 +905,17 @@ DEFINITION: dict[str, Any] = {
         # trailing \b could never fire (`task.Wait();` -- the next
         # char is always `;`, a newline, or another `.method`, never a
         # word character). Never matched.
-        "thread_sleeps": re.compile(r"\b(?:sleep|delay|Task\.Delay|Thread\.Sleep)\b|\bWait\(\)"),
+        # #12170: only a wait with a time limit is a site: `task.Wait()` waits on other work and is concurrency's (ruling 2026-12-11, #8863).
+        # A lower-case `delay` is a parameter, not a call. Timed forms: `Monitor.Wait(o, ms)`, `WaitOne(ms)`, `WaitAsync(ms)`, the timers.
+        "thread_sleeps": re.compile(
+            r"(?<![\w.])(?:sleep|delay)[ \t]*\(|\bTask\.Delay\b|\bThread\.Sleep\b"
+            r"|\b(?:Monitor\.Wait|SpinWait\.SpinUntil|(?:Task|WaitHandle)\.Wait(?:All|Any))[ \t]*\("
+            r"(?:[^()\n;]|\([^()\n]{0,80}\)){1,200}?,[ \t]*(?!Timeout\.Infinite)"
+            r"(?:\d|TimeSpan\b|\w{0,40}(?:[Tt]imeout|[Mm]illis|[Dd]elay|[Ii]nterval|Ms\b))"
+            r"|\.(?:Wait|WaitAsync|WaitOne|Join)[ \t]*\([ \t]*(?!Timeout\.Infinite)"
+            r"(?:\d|TimeSpan\b|\w{0,40}(?:[Tt]imeout|[Mm]illis|[Dd]elay|[Ii]nterval|Ms\b))"
+            r"|\bnew[ \t]+(?:System\.(?:Threading|Timers)\.)?(?:Periodic)?Timer[ \t]*\([ \t]*[^ \t)]"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. Safely maps to C# bitwise operators without overlapping language-specific pipelines.
         # #8866: a ">>" closing a generic list is not a shift
@@ -988,6 +1003,11 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:UseAuthentication|UseAuthorization|SignInAsync|SignOutAsync"
             r"|CheckPasswordAsync|VerifyHashedPassword)\("
             r"|\.IsInRole\("
+            # #12170: the policy and claim queries, a token's validation, Identity's password sign-in, the challenge, the service registrations and
+            # an endpoint's requirement, and a GRANT / REVOKE statement run from code.
+            r"|\.(?:AuthorizeAsync|AuthenticateAsync|ChallengeAsync|PasswordSignInAsync|HasClaim|ValidateToken(?:Async)?"
+            r"|AddAuthentication|AddAuthorization(?:Core)?|RequireAuthorization)\("
+            r"|\b(?:ExecuteSqlRaw(?:Async)?|ExecuteNonQuery|Execute|SqlCommand)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: encode as well as decode, and by instance (`xmlSerializer.Deserialize(stream)`): System.Text.Json, XmlSerializer,
         # DataContractSerializer, System.Xml.Linq and Newtonsoft (library ruling 2026-12-27).
@@ -1009,7 +1029,15 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:DateTime|Stopwatch|TimeZoneInfo|DateOnly|TimeOnly)\.[A-Za-z]|\bnew\s+(?:DateTime|Stopwatch|DateOnly|TimeOnly)\b"
             r"|\bEnvironment\.TickCount(?:64)?\b|\b(?:DateTimeOffset|TimeSpan)\b"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(Process\.Start|NamedPipeServerStream|ChannelFactory|GrpcChannel)\b"),
+        # #12170: every pipe stream, a socket's construction and send, a native library load and function pointer, and a gRPC service or client registration.
+        "ipc_rpc_bridges": re.compile(
+            r"\b(?:Process\.Start|NamedPipe(?:Server|Client)Stream|ChannelFactory|GrpcChannel)\b"
+            r"|\bnew[ \t]+(?:AnonymousPipe(?:Server|Client)Stream|UnixDomainSocketEndPoint|Socket|TcpClient|TcpListener|UdpClient|ClientWebSocket)[ \t]*\("
+            r"|(?:\b(?:socket|udp)|[a-z0-9_]Socket|\b(?:udp|_udp)Client)\.Send(?:To)?(?:Async)?[ \t]*\("
+            r"|\bNativeLibrary\.(?:Try)?(?:Load|GetExport)[ \t]*\("
+            r"|\bMarshal\.Get(?:DelegateForFunctionPointer|FunctionPointerForDelegate)\b"
+            r"|\.(?:MapGrpcService|AddGrpcClient)[ \t]*<"
+        ),
         # system_config_mutation (#3084): contract-level absence. deferred, see
         # 3084: the Microsoft.Win32.Registry/ServiceController surface is real,
         # but crucible incidence is 0 files today.

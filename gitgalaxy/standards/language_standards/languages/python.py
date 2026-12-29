@@ -650,8 +650,13 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: the call, not its import or a `-> HttpResponse` annotation (count contract, corollary 1); Django's render shortcuts, Flask's
+        # string template and a Jinja2 template rendered where it is loaded.
         "ssr_boundaries": re.compile(
-            r"\b(render_template|HttpResponse|JSONResponse|TemplateResponse|WSGIApplication|ASGIApplication)\b"
+            r"(?<!class )(?<!def )\b(?:render_template(?:_string)?|HttpResponse|JSONResponse|TemplateResponse|WSGIApplication|ASGIApplication"
+            r"|render_to_string|render_to_response)[ \t]*\("
+            r"|(?<!def )(?<![.\w])render[ \t]*\([ \t]*(?:self\.)?request\b"
+            r"|\.(?:get|select)_template[ \t]*\([^()\n]{0,120}\)\.render(?:_async)?[ \t]*\("
         ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(
@@ -748,6 +753,8 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:wait|join)[ \t]*\([ \t]*\d"
             r"|\bthreading\.Timer\b|(?<!class )(?<!\.)\bTimer[ \t]*\("
             r"|\.call_(?:later|at)[ \t]*\("
+            # #12170: `sched.scheduler`'s deferral, told from other `enter(` calls by its (delay, priority, action) arguments.
+            r"|\.enterabs[ \t]*\(|\.enter[ \t]*\([^,()\n]{1,60},[ \t]*\d{1,3}[ \t]*,"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8861: the contract's and / or operators too (`a & b`, `a | b`, `m &= x`); a `| None` /
@@ -887,6 +894,12 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:check_password|check_password_hash|verify_password|login_user|logout_user|pam_authenticate)\("
             r"|\bbcrypt\.checkpw\("
             r"|(?<!def )\bauthenticate\("
+            # #12170: Django's login / logout and permission queries, PyJWT's decode (it verifies the signature), a passlib context, an auth
+            # middleware registration, a casbin policy query, the os privilege calls, and a GRANT / REVOKE statement run from code.
+            r"|\b(?:auth|django_auth|auth_views)\.log(?:in|out)\(|(?<!def )(?<![.\w])log(?:in|out)\([ \t]*(?:self\.)?request\b"
+            r"|\.has_(?:perms|module_perms)\(|\bjwt\.decode\(|\bpwd_context\.verify\(|\.add_middleware\([ \t]*\w{0,40}Auth"
+            r"|\b\w{0,30}[eE]nforcer\.enforce\(|\bos\.(?:sete?[ug]id|setgroups|geteuid)\(|\bos\.access\([^;\n]{0,120}?\bos\.[RWX]_OK\b"
+            r"|\b(?:execute|executemany|text)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # serialization_parsing (#8882): the contract is every structured-interchange codec
         # (JSON, YAML, XML, CSV, protobuf, marshal/pickle), encode AND decode, not only the
@@ -946,7 +959,15 @@ DEFINITION: dict[str, Any] = {
             r"|(?<!def )(?<!class )\b(?:datetime\.datetime|timedelta)(?:[ \t]*(?=\()|\.(?!__)\w+)"
             r"|(?<![\w.])calendar\.(?!__)\w+(?=[ \t]*[(\[])"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"),
+        # #12170: the socket sends, the XML-RPC server class, gRPC channels and servers, a ctypes / cffi library load, and os.fork / pipe / mkfifo.
+        "ipc_rpc_bridges": re.compile(
+            r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"
+            r"|\.send(?:all|to|msg)[ \t]*\(|\b(?:sock|socket|conn|connection)\.send[ \t]*\("
+            r"|(?<!class )\b(?:Simple|DocCGI|Doc|CGI)XMLRPC(?:Server|RequestHandler)[ \t]*\(|(?<!class )\bServerProxy[ \t]*\("
+            r"|\bgrpc\.(?:aio\.)?(?:insecure_channel|secure_channel|server)[ \t]*\("
+            r"|\bctypes\.(?:C|Win|Ole|Py)DLL[ \t]*\(|\b(?:cdll|windll|oledll)\.LoadLibrary[ \t]*\(|\bffi\.dlopen[ \t]*\("
+            r"|\bos\.(?:fork|pipe2?|mkfifo)[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg
         # exists but crucible incidence is 0; host config is otherwise file I/O
         # or subprocess (their owners').

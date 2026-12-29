@@ -131,7 +131,9 @@ def test_csharp_events_plus_minus_equals_operators():
 def test_csharp_should_and_wait_boundary_regression():
     r = LANGUAGE_DEFINITIONS["csharp"]["rules"]
     assert r["test"].search("result.Should().Be(x);")
-    assert r["thread_sleeps"].search("task.Wait();")
+    # Ruling 2026-12-11 (#8863): a wait with no time limit is concurrency's, so `task.Wait()` is no sleep (#12170); a timed one is.
+    assert not r["thread_sleeps"].search("task.Wait();")
+    assert r["thread_sleeps"].search("task.Wait(500);")
     assert not r["thread_sleeps"].search("myWait();"), "thread_sleeps incorrectly matched a substring identifier"
 
 
@@ -497,7 +499,9 @@ def test_csharp_should_and_wait_boundary_regression_folded():
     """
     r = CSHARP_RULES
     assert r["test"].search("result.Should().Be(x);")
-    assert r["thread_sleeps"].search("task.Wait();")
+    # Ruling 2026-12-11 (#8863): a wait with no time limit is concurrency's, so `task.Wait()` is no sleep (#12170); a timed one is.
+    assert not r["thread_sleeps"].search("task.Wait();")
+    assert r["thread_sleeps"].search("task.Wait(500);")
     assert not r["thread_sleeps"].search("myWait();"), "thread_sleeps incorrectly matched a substring identifier"
 
 

@@ -544,8 +544,11 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: Thymeleaf's engine, FreeMarker, and a named template file, as java counts them.
         "ssr_boundaries": re.compile(
             r"\b(ApplicationCall|call\.respond|call\.respondText|call\.respondHtml|ServerResponse|ModelAndView)\b"
+            r"|\b\w{0,40}[tT]emplateEngine\.process[ \t]*\(|\.getTemplate[ \t]*\([^()\n]{0,120}\)\.process[ \t]*\("
+            r"|\.render[ \t]*\([ \t]*\"[^\"\n]{1,120}\.(?:html?|xhtml|jinja2?|j2|tera|hbs|mustache|ftlh?|kte|jte|stencil|leaf|tmpl|tpl)\""
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # BUG FIX: required a literal `(`, but Kotlin's idiomatic
@@ -634,7 +637,16 @@ DEFINITION: dict[str, Any] = {
             r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(delay|Thread\.sleep|yield)\b"),
+        # #12170: `delay` is the call, not a name; `yield()` hands the thread over without a delay and is concurrency's (go's Gosched, #9814).
+        # The timed forms of java.util.concurrent, as java counts them, and kotlin.concurrent's timers.
+        "thread_sleeps": re.compile(
+            r"(?<![.\w])(?<!fun )delay[ \t]*\(|\bThread\.sleep\b|\bTimeUnit\.[A-Z_]+\.sleep[ \t]*\("
+            r"|\.(?:await|awaitTermination|tryAcquire|tryLock|poll|offer|waitFor)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){1,200}?,"
+            r"[ \t]*(?:\w+\.)?(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
+            r"|\bLockSupport\.park(?:Nanos|Until)[ \t]*\(|\.join[ \t]*\([ \t]*\d"
+            r"|\.(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\((?!\))"
+            r"|(?<![.\w])(?<!fun )(?:fixedRateTimer[ \t]*\(|timer[ \t]*\([^()\n]{0,120}?\bperiod[ \t]*=)"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9330: Kotlin's bitwise operators are the infix functions `and` / `or` as well.
         "bitwise_ops": re.compile(
@@ -703,6 +715,15 @@ DEFINITION: dict[str, Any] = {
             r"|\binstall\(Authentication\)"
             r"|\.authorizeHttpRequests\b"
             r"|(?<!fun )\bauthenticate[ \t]*[({]"
+            # #12170: the JVM forms java counts: JAAS, SASL and GSS-API, the permission check, Spring's password check and filter registration,
+            # the servlet's login, and a GRANT / REVOKE statement run from code.
+            r"|\bLoginContext\(|\.checkPermission\("
+            r"|\b(?:\w{0,40}L|l)oginContext\.log(?:in|out)\(|\bSubject\.(?:doAs|doAsPrivileged|callAs)\("
+            r"|\.evaluateResponse\(|\.(?:accept|init)SecContext\("
+            r"|\b\w{0,40}[eE]ncoder\.matches\("
+            r"|\b(?:req|request|httpRequest|httpServletRequest)\.(?:login|logout|isUserInRole)\("
+            r"|\.addFilter(?:Before|After|At)?\([^;\n]{0,160}?Auth"
+            r"|\b(?:execute|executeUpdate|prepareStatement|update)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # BUG FIX: `Gson\(\)` ends on `)` -- shared trailing \b never
         # fired. Never matched.
@@ -740,6 +761,15 @@ DEFINITION: dict[str, Any] = {
         # zero-argument form (`HttpClient()`), where `)` follows.
         "ipc_rpc_bridges": re.compile(
             r"\b(?:BroadcastReceiver|ProcessBuilder|bindService)\b|\bIntent\(|\bHttpClient\("
+            # #12170: the JVM's socket opens and sends, RMI, native bridges and gRPC, as java counts them; Android's Binder call and Flutter's channel.
+            r"|(?<![.\w])(?<!class )(?:Socket|ServerSocket|DatagramSocket|MulticastSocket)[ \t]*\("
+            r"|\b(?:SocketChannel|ServerSocketChannel|DatagramChannel)\.open[ \t]*\("
+            r"|\b(?:socketChannel|datagramChannel)\.(?:write|send)[ \t]*\(|\b(?:socket|\w{0,30}Socket)\.send[ \t]*\("
+            r"|\bLocateRegistry\.(?:create|get)Registry[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\bUnicastRemoteObject\.exportObject[ \t]*\("
+            r"|\.downcallHandle[ \t]*\(|\.upcallStub[ \t]*\(|\bNative\.load(?:Library)?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
+            r"|\b(?:ManagedChannelBuilder|NettyChannelBuilder|OkHttpChannelBuilder)\.for(?:Address|Target)[ \t]*\("
+            r"|\b(?:NettyServerBuilder|ServerBuilder)\.for(?:Port|Address)[ \t]*\("
+            r"|\b\w{0,30}[bB]inder\.transact[ \t]*\(|(?<!class )\bMethodChannel[ \t]*\(|\b(?:\w{0,40}C|c)hannel\??\.invokeMethod[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. JVM app layer;
         # same reasoning as java -- no host-config primitive of its own.

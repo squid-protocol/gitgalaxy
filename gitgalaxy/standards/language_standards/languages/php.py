@@ -533,8 +533,11 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: Laravel's `view()` helper and Blade, and a Twig render: Symfony's controller helpers, an engine's, or a named `.twig` file.
         "ssr_boundaries": re.compile(
             r"\b(Response|JsonResponse|HtmlResponse|RedirectResponse|Symfony\\Component\\HttpFoundation|Illuminate\\Http\\Response)\b"
+            r"|(?<![\w$>:])(?<!function )view[ \t]*\([ \t]*['\"$]|\b(?:View::make|Blade::render)[ \t]*\(|->(?:renderView|renderForm)[ \t]*\("
+            r"|(?:\$|->)twig->(?:render|display)[ \t]*\(|->(?:render|display)[ \t]*\([ \t]*(?:'[^'\n]{1,120}\.twig'|\"[^\"\n]{1,120}\.twig\")"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #12196: dispatch / publish / emit calls, not the bare names `Listener` / `EventDispatcher`; dispatcher and broker
@@ -617,7 +620,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\$this->|\bself::|\bstatic::)fail[ \t]*\([ \t\n]{0,40}['\"]"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(sleep|usleep|time_nanosleep|time_sleep_until)\b"),
+        # #12170: call form (`$sleep` and `function sleep(` are not the call), the pcntl timed wait and alarm,
+        # the event-loop timers (ReactPHP, Swoole) and Laravel's `Sleep::for`.
+        "thread_sleeps": re.compile(
+            r"(?<![\w$])(?<!function )(?:sleep|usleep|time_nanosleep|time_sleep_until|pcntl_sigtimedwait|pcntl_alarm)[ \t]*\("
+            r"|(?:->|\bLoop::)add(?:Periodic)?Timer[ \t]*\(|\bTimer::(?:after|tick)[ \t]*\(|\bSleep::(?:for|until)[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #2899: `&` no longer matches HTML entities (&amp;, &#123;) inside the string
         # stream -- 12316 of php's 15137 crucible hits were entity ampersands.
@@ -685,6 +693,12 @@ DEFINITION: dict[str, Any] = {
             r"|->authorize\("
             r"|\bpassword_verify\("
             r"|@can\("
+            # #12170: an LDAP bind, the posix privilege calls, Laravel's middleware registration, `auth()` helper and hash check, Symfony's
+            # voters, and a GRANT / REVOKE statement run from code.
+            r"|(?<!function )\bldap_(?:sasl_)?bind(?:_ext)?\(|(?<!function )\bposix_(?:sete?[ug]id|geteuid|initgroups)\("
+            r"|(?:->|\bRoute::)middleware\([ \t]*\[?[ \t]*['\"]auth\b|\bauth\(\)[ \t]*->[ \t]*(?:check|attempt|user|login|logout|guard)\("
+            r"|\bHash::check\([^,\n]{1,80},[^;\n]{0,80}?(?:[pP]assword|[hH]ash)|->(?:denyAccessUnlessGranted|isGranted)\(|#\[IsGranted\("
+            r"|\b(?:exec|query|prepare|statement|unprepared)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: the core (de)serialisers, SimpleXML and DOM by call, the CSV row functions, and symfony/yaml (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
@@ -704,7 +718,14 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![>:$\w])(?:time|date|gmdate|mktime|gmmktime|microtime|hrtime|idate|getdate|localtime|checkdate|strftime|gmstrftime"
             r"|date_default_timezone_(?:get|set))\s*\("
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(shell_exec|exec|system|passthru|proc_open|curl_exec|fsockopen)\b"),
+        # #12170: call form (`$pdo->exec(` runs SQL and is no process call), the socket and stream-socket functions, System V queues and shared
+        # memory, a named pipe, FFI, SOAP and a gRPC channel's credentials (the argument every generated client is constructed with).
+        "ipc_rpc_bridges": re.compile(
+            r"(?<![\w$>:])(?<!function )(?:shell_exec|exec|system|passthru|proc_open|popen|curl_exec|p?fsockopen"
+            r"|socket_(?:create|create_listen|create_pair|connect|send|sendto|sendmsg|write)"
+            r"|stream_socket_(?:client|server|pair|sendto)|msg_(?:get_queue|send)|shm_attach|shmop_open|posix_mkfifo)[ \t]*\("
+            r"|\bFFI::(?:cdef|load)[ \t]*\(|\bnew[ \t]+\\?Soap(?:Client|Server)\b|\bChannelCredentials::create\w{1,20}[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. web-app layer;
         # ini_set( tunes the current process only (program-own state, not
         # durable), and conf-file writes are ordinary I/O.

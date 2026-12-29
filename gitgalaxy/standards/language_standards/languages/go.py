@@ -796,7 +796,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9811: `func println(...)` declares a function named like the builtin; it prints nothing
-        "debug_prints": re.compile(r"(?<!func )\b(fmt\.Print|fmt\.Println|fmt\.Printf|println|print)\b"),
+        "debug_prints": re.compile(
+            r"(?<!func )\b(fmt\.Print|fmt\.Println|fmt\.Printf|println|print)\b"
+            # #12170 (ruling 2026-12-27): a writer that names the console, a stack dump, and go-spew
+            r"|\bfmt\.Fprint(?:ln|f)?\([ \t]*os\.Std(?:out|err)\b|\bio\.WriteString\([ \t]*os\.Std(?:out|err)\b"
+            r"|\bos\.Std(?:out|err)\.Write(?:String)?\(|\bdebug\.PrintStack\(|\bspew\.(?:Dump|Print(?:ln|f)?)\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # Type assertions and conversions.
         "explicit_casts": re.compile(

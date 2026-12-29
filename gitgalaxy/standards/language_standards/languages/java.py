@@ -891,6 +891,9 @@ DEFINITION: dict[str, Any] = {
             # #9802: `System.out.format(...)` is `printf`'s alias.
             r"\b(?:System\.out\.(?:print|println|printf|format)|System\.err\.(?:print|println|printf|format))\b"
             r"|\.printStackTrace\(\)"
+            # #12170 (ruling 2026-12-27): every write to the console streams, a dump addressed to one, and the stack dump
+            r"|\bSystem\.(?:out|err)\.(?:write|writeBytes|append)[ \t]*\(|\bThread\.dumpStack[ \t]*\("
+            r"|\.(?:list|store|dump|printStackTrace)[ \t]*\([ \t]*System\.(?:out|err)\b"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(

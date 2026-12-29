@@ -614,7 +614,12 @@ DEFINITION: dict[str, Any] = {
         # #8863: `echo` / `print` as statements and the dump functions as CALLS. `->dump()` (a dumper object's method), a bare `dd`
         # inside a regex alternation (`dl|dd|dt`) and a `$print` variable are not console output.
         "debug_prints": re.compile(
-            r"(?<![\w$>:'\"|])(?:echo|print)\b|(?<![\w$>:|])(?:var_dump|print_r|printf|vprintf|var_export|dd|dump)[ \t]*\("
+            r"(?<![\w$>:'\"|])(?:echo|print)\b|(?<![\w$>:|])(?:var_dump|printf|vprintf|dd|dump)[ \t]*\("
+            # #12170: `print_r($x, true)` / `var_export($x, true)` hand the text back and print nothing
+            r"|(?<![\w$>:|])(?:print_r|var_export)[ \t]*\((?!(?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)){1,200},[ \t]*(?i:true|1)[ \t]*,?[ \t]*\))"
+            # (ruling 2026-12-27) a write to PHP's console streams, and the backtrace dump; `error_log` is telemetry's
+            r"|(?<![\w$>:|])(?:(?:fwrite|fputs|fprintf|vfprintf)[ \t]*\([ \t]*\\?STD(?:OUT|ERR)\b|debug_print_backtrace[ \t]*\("
+            r"|debug_zval_refcount[ \t]*\(|file_put_contents[ \t]*\([ \t]*['\"]php://(?:stdout|stderr|output)['\"])"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(

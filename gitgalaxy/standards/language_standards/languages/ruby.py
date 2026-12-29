@@ -613,6 +613,8 @@ DEFINITION: dict[str, Any] = {
             r"(?<![\w.:@$|&])(?<!def )(?:puts|print|printf|putc|pp|p|warn)\b"
             r"(?=\(|[ \t]+(?![=.,;)\]}|&?+*/<>%-]|:[ \t]|(?:if|unless|and|or|then|do|end|rescue|while|until)\b)\S)"
             r"|\$std(?:out|err)\.(?:puts|print|printf|write)\b|\bSTD(?:OUT|ERR)\.(?:puts|print|printf|write)\b"
+            # #12170: appended to the console, `$stderr << text`, and the rest of the console object's writers
+            r"|(?:\$std(?:out|err)|\bSTD(?:OUT|ERR))(?:[ \t]*<<(?![~-])|\.(?:p|pp|putc|syswrite|write_nonblock)\b)"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("),

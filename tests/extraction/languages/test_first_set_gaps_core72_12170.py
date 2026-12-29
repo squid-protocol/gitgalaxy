@@ -143,7 +143,41 @@ COMPREHENSIONS = [
     ("swift", "let hit = rows.first", 0),
 ]
 
-CASES = {"comprehensions": COMPREHENSIONS, "ui_framework": UI_FRAMEWORK, "regex_execution": REGEX_EXECUTION}
+DEBUG_PRINTS = [
+    ("java", "System.err.write(bytes, 0, n);", 1),
+    ("java", "config.list(System.err);", 1),
+    ("java", "socketOut.write(bytes);", 0),
+    ("java", "error.printStackTrace(writer);", 0),
+    ("csharp", 'Console.Out.WriteLine("ready");', 1),
+    ("csharp", 'Trace.TraceError("late");', 1),
+    ("csharp", 'report.WriteLine("ready");', 0),
+    ("go", 'fmt.Fprint(os.Stdout, "ready")', 1),
+    ("go", 'fmt.Fprintln(w, "ready")', 0),
+    ("go", "file.WriteString(text)", 0),
+    ("rust", "io::stderr().write_all(text)?;", 1),
+    ("rust", 'writeln!(stdout(), "ready")?;', 1),
+    ("rust", 'writeln!(file, "ready")?;', 0),
+    ("ruby", "$stderr << text", 1),
+    ("ruby", "file << text", 0),
+    ("php", 'fprintf(STDERR, "late");', 1),
+    ("php", "$text = var_export(merge($a, load($b)), true);", 0),
+    ("php", "print_r($rows);", 1),
+    ("php", "fwrite($handle, $text);", 0),
+    ("kotlin", 'System.err.println("late")', 1),
+    ("kotlin", 'System.err.format("late")', 1),
+    ("kotlin", "error.printStackTrace(writer)", 0),
+    ("swift", 'NSLog("ready")', 1),
+    ("swift", 'print("late", to: &standardError)', 1),
+    ("swift", "print(row, to: &text)", 0),
+    ("swift", "fputs(row, file)", 0),
+]
+
+CASES = {
+    "debug_prints": DEBUG_PRINTS,
+    "comprehensions": COMPREHENSIONS,
+    "ui_framework": UI_FRAMEWORK,
+    "regex_execution": REGEX_EXECUTION,
+}
 
 
 @pytest.mark.parametrize(

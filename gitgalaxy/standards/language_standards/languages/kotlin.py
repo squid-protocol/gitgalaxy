@@ -628,7 +628,12 @@ DEFINITION: dict[str, Any] = {
             + r"|\b(?:Timber|Log|Logger|LoggerFactory)\.(?:i|e|w|d|v|info|error|warn|warning|debug|trace|verbose)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(println|print)\b\s*\("),
+        "debug_prints": re.compile(
+            r"\b(?:System\.(?:out|err)\.)?(println|print)\b\s*\("
+            # #12170 (ruling 2026-12-27): the console streams' other writers, and the stack dumps, as java
+            r"|\bSystem\.(?:out|err)\.(?:printf|format|write|append)\s*\(|\.printStackTrace\((?=[ \t]*(?:\)|System\.))"
+            r"|\bThread\.dumpStack\s*\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             # #11123: the match starts at `as`, so a cast written inside a string is dropped by the literal filter (a line-start

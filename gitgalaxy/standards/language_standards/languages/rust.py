@@ -828,7 +828,12 @@ DEFINITION: dict[str, Any] = {
         # `\b` -- `println!("...")` is always followed by `(`, never a
         # word char, so none of these -- arguably the single most common
         # construct in any real Rust codebase -- ever matched.
-        "debug_prints": re.compile(r"\b(?:println|print|eprintln|eprint|dbg)!"),
+        "debug_prints": re.compile(
+            r"\b(?:println|print|eprintln|eprint|dbg)!"
+            # #12170 (ruling 2026-12-27): a write addressed to the console handle itself
+            r"|\bstd(?:out|err)\(\)(?:\.lock\(\))?\s{0,40}\.write(?:_all|_fmt)?[ \t]*\("
+            r"|\bwrite(?:ln)?!\([ \t\n]{0,40}(?:&mut[ \t]+)?(?:(?:std::)?io::)?std(?:out|err)\(\)"
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # Forceful type coercion bypassing the safety engine. Enforces strict mapping to the `as` keyword followed by standard primitive types.
         # #9471: `as *const T` / `as *mut T` is a raw-pointer cast (never a `use ... as` rename, which takes an identifier).

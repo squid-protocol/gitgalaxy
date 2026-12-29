@@ -595,7 +595,14 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(print|debugPrint|dump)\b"),
+        "debug_prints": re.compile(
+            # #12170: `print(x, to: &text)` writes to that stream, not to the console (unless it is named for stderr)
+            r"\b(?:print|debugPrint|dump)\b(?!\([^\n]{1,300}?\bto:[ \t]*&(?![\w.]{0,40}(?:[eE]rr|[sS]td[oO]ut|[sS]tandardOut)))"
+            # the Foundation log and C's console calls (ruling 2026-12-27)
+            r"|\bNSLog\(|(?<![\w.])(?<!func )perror\(|(?<![\w.])(?:fputs|fputc|putc|fwrite)\([^\n]{1,200},[ \t]*(?:stderr|stdout)\)"
+            r"|(?<![\w.])v?fprintf\((?:stderr|stdout)\b|(?<![\w.])(?:puts|printf)\("
+            r"|\bFileHandle\.standard(?:Error|Output)\.write\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             r"\bas[!?]?\s+["

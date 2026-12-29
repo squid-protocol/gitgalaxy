@@ -135,7 +135,7 @@ _JAVA_SIMPLE_CASES = [
         "CompletableFuture.runAsync(task);",
         "Thread t = Thread.currentThread();",
     ),  # #9762: a type mention is not a hand-off; #9945: `new Thread(r)` IS one (a thread constructor, named by the contract), so the negative is a Thread read, not a construction
-    ("debug_prints", 'System.out.println("debug");', "System.out.write(bytes);"),
+    ("debug_prints", 'System.out.println("debug");', "socketOut.write(bytes);"),
     ("decorators", "@Override", 'final String email = "user@example.com";'),
     ("dependency_injection", "@Autowired\nprivate Foo foo;", "@Deprecated\npublic void foo() {}"),
     ("doc", "/** A doc comment */", "/* A regular block comment */"),

@@ -881,7 +881,13 @@ DEFINITION: dict[str, Any] = {
             r"|\b\w{0,30}[Ee]ventSource\.Write\w{0,8}[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
-        "debug_prints": re.compile(r"\b(Console\.(?:Write|WriteLine|Error)|Debug\.(?:Write|WriteLine|Print))\b"),
+        "debug_prints": re.compile(
+            r"\b(Console\.(?:Write|WriteLine|Error)|Debug\.(?:Write|WriteLine|Print))\b"
+            # #12170: the console's writer by name, the conditional forms, and System.Diagnostics.Trace (the telemetry ruling
+            # of 2026-12-27 does not take it)
+            r"|\bConsole\.Out\.Write(?:Line)?(?:Async)?[ \t]*\(|\bDebug\.Write(?:Line)?If[ \t]*\("
+            r"|\bTrace\.(?:Write(?:Line)?(?:If)?|TraceInformation|TraceWarning|TraceError)[ \t]*\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         # #11123: `as T`, or `(T)` with an operand after it. The operand is a lookahead, so `(A)(object)x` counts both casts.
         # A `(` glued to a name (`typeof(T)`, `M(A)(b)`) or after a control keyword is no cast. `-` follows a built-in type only:

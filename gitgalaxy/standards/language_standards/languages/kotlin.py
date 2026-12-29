@@ -606,6 +606,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bRuntime\.getRuntime\(\)\.halt\("
             # #10894 (2026-12-11 ruling): a test framework's unconditional fail (JUnit `Assertions.fail`, `Assert.fail`, `kotlin.test.fail`)
             r"|\b(?:Assert|Assertions)\.fail\b|\bkotlin\.test\.fail\b"
+            # #12185: an imported `fail("..")` (a string message: `fail(msg)` may be a local function), the qualified
+            # stdlib spellings, and the JVM / Android process exits.
+            r"|(?<![\w.])fail[ \t]*\([ \t\n]{0,40}\""
+            r"|\bkotlin\.(?:system\.exitProcess|error)[ \t]*\("
+            r"|\bRuntime\.getRuntime\(\)\.exit\("
+            r"|\bProcess\.killProcess[ \t]*\([ \t]*(?:android\.os\.)?Process\.myPid\(\)"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(delay|Thread\.sleep|yield)\b"),

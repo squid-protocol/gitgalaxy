@@ -305,6 +305,14 @@ paths:
   zero-width (#11808).
 * **A per-line keyword-rule arm anchored with `^` needs `(?m:^)` when the rule has no `re.M`:** a single-statement test
   hides the miss (#12268).
+* **`test_leading_boundary_all_languages_4108.py` reads every `\b(` as a leading alternation group,** lookaheads included:
+  in `\b(?!a|\.b)` or `\b(?!\w|:)` the later branch is flagged as an alternative that can never match, and an unescaped
+  `(` in a character class can make the group swallow what follows it. Drop the `\b` (`(?!\w|:)`) or split the
+  lookaheads (`(?!a)(?!\.b)`); escape the `(` (#12412, #12441).
+* **`redos_recheck.py` fails on Python 3.11.2,** which has no `tarfile` `extractall(filter=)`: run it with 3.11.4 or
+  later (#12449).
+* **Blanking a name in text that is later scanned for calls can glue the word before it to the `(`:** leave a `;` in its
+  place. Only the golden unreferenced count showed it (#12449).
 * **A family rule that matches the raw text can still score 0 in the engine:** check one function with a scan, not only
   the regex (#12268).
 * **A line-anchored regex over Python statements also matches argument lines inside an open bracket:** check a golden edge

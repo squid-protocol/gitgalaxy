@@ -816,6 +816,8 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\bprocess\.(?:exit|abort)\b"
             + _NOT_DECL
+            # #12185: an assertion library's unconditional fail and Deno's process exit. A bare `fail(` stays uncounted.
+            + r"|(?<![.$])\b(?:(?:chai\.)?(?:assert(?:\.strict)?|expect)\.fail|Deno\.exit)[ \t]*\("
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9841: `delay` counts as a call (`await delay(100)`), not as a name. #9834: `sleep(ms) {` declares a method.

@@ -512,3 +512,119 @@ expect = ["app/main.c:label -> app/util.c:util"]
 "app/util.h" = "int util(int x);\n"
 "app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\n"
 "app/main.c" = "#include \"util.h\"\n#define EXPORT(t) t\n\nEXPORT(const char *)\nlabel(void)\n{\n    util(1);\n    return \"x\";\n}\n"
+
+[[case]]
+id = "CALL-C-026"
+kind = "call"
+title = "call of a parenthesized function name, which skips a function-like macro"
+shape = "call:other"
+status = "gap"
+issue = 11127
+expect = ["app/main.c:close -> app/util.c:util"]
+observed = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define SYSCALL(n, t, a) long n(t a)\n\nSYSCALL(close, int, fd) {\n    return (util)(fd);\n}\n"
+
+[[case]]
+id = "CALL-C-027"
+kind = "call"
+title = "a kernel-style cast at file scope is not a call"
+shape = "call:other"
+status = "supported"
+expect = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define __force\ntypedef unsigned flags_t;\n\nenum f {\n    F_A = (__force flags_t)(1 << 0),\n};\n"
+
+[[case]]
+id = "CALL-C-028"
+kind = "call"
+title = "call through a function-pointer table"
+shape = "call:other"
+status = "out-of-contract"
+why = "the callee is the value an array element holds at run time; the contract has no data flow (calls_out C1). The `{ util }` initializer is drawn as the reference edge"
+expect = ["app/main.c:close -> app/util.c:util"]
+observed = ["app/main.c:close -> app/util.c:util [reference]"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define SYSCALL(n, t, a) long n(t a)\n\nSYSCALL(close, int, fd) {\n    int (*tbl[1])(int) = { util };\n    return tbl[0](fd);\n}\n"
+
+[[case]]
+id = "CALL-C-029"
+kind = "call"
+title = "call of a returned function in a function whose head is a macro"
+shape = "call:chained"
+status = "supported"
+expect = ["app/main.c:close -> app/main.c:get"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\ntypedef int (*fn)(int);\n\nstatic fn get(void) { return util; }\n#define SYSCALL(n, t, a) long n(t a)\n\nSYSCALL(close, int, fd) {\n    return get()(fd);\n}\n"
+
+[[case]]
+id = "CALL-C-030"
+kind = "call"
+title = "call of a returned function over lines in a function whose head is a macro"
+shape = "call:chained+multiline"
+status = "supported"
+expect = ["app/main.c:close -> app/main.c:get"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\ntypedef int (*fn)(int);\n\nstatic fn get(void) { return util; }\n#define SYSCALL(n, t, a) long n(t a)\n\nSYSCALL(close, int, fd) {\n    return get()(\n        fd);\n}\n"
+
+[[case]]
+id = "CALL-C-031"
+kind = "call"
+title = "struct field call over lines in a function whose head is a macro"
+shape = "call:selector+dot+multiline"
+status = "out-of-contract"
+why = "the callee is the value a struct field holds at run time; the contract has no data flow (calls_out C1). The `{ util }` initializer is drawn as the reference edge"
+expect = ["app/main.c:close -> app/util.c:util"]
+observed = ["app/main.c:<module> -> app/util.c:util [reference]"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\nstruct ops { int (*cb)(int); int (*util)(int); };\n#define SYSCALL(n, t, a) long n(t a)\n\nstatic struct ops s = { util };\n\nSYSCALL(close, int, fd) {\n    return s.cb(\n        fd);\n}\n"
+
+[[case]]
+id = "CALL-C-032"
+kind = "call"
+title = "struct pointer field call over lines in a function whose head is a macro"
+shape = "call:selector+arrow+multiline"
+status = "out-of-contract"
+why = "the callee is the value a struct field holds at run time; the contract has no data flow (calls_out C1). The `{ util }` initializer is drawn as the reference edge"
+expect = ["app/main.c:close -> app/util.c:util"]
+observed = ["app/main.c:<module> -> app/util.c:util [reference]"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\nstruct ops { int (*cb)(int); int (*util)(int); };\n#define SYSCALL(n, t, a) long n(t a)\n\nstatic struct ops s = { util };\nstatic struct ops *p = &s;\n\nSYSCALL(close, int, fd) {\n    return p->cb(\n        fd);\n}\n"
+
+[[case]]
+id = "CALL-C-033"
+kind = "call"
+title = "a field named like a function, called over lines, is not that function"
+shape = "call:selector+dot+multiline"
+status = "supported"
+expect = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\nstruct ops { int (*cb)(int); int (*util)(int); };\n#define SYSCALL(n, t, a) long n(t a)\n\nSYSCALL(close, int, fd) {\n    struct ops s = { 0 };\n    return s.util(\n        fd);\n}\n"
+
+[[case]]
+id = "CALL-C-034"
+kind = "call"
+title = "a pointer field named like a function, called over lines, is not that function"
+shape = "call:selector+arrow+multiline"
+status = "supported"
+expect = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\nstruct ops { int (*cb)(int); int (*util)(int); };\n#define SYSCALL(n, t, a) long n(t a)\n\nSYSCALL(close, struct ops *, p) {\n    return p->util(\n        1);\n}\n"

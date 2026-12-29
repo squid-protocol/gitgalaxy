@@ -34,6 +34,7 @@ from gitgalaxy.core import (
     ruby_endless,
     template_holes,
 )
+from gitgalaxy.core.c_module_text import C_MODULE_LANGS, c_module_text
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
@@ -11101,6 +11102,7 @@ class StructuralExtractor:
                             or lang_id in JAVA_MODULE_LANGS
                             or lang_id in PERL_MODULE_LANGS
                             or lang_id in PHP_MODULE_LANGS
+                            or lang_id in C_MODULE_LANGS
                             or lang_id in DECL_MODULE_LANGS
                         ):
                             module_sat = self._module_level_unit(code, sats, rules, offset)
@@ -14589,6 +14591,8 @@ class StructuralExtractor:
             text = perl_module_text(text)
         elif self._call_lang() in PHP_MODULE_LANGS:
             text = php_module_text(text)
+        elif self._call_lang() in C_MODULE_LANGS:
+            text = c_module_text(text, self._build_brace_safe_stream(text, self.primary_lang_id))
         elif self._call_lang() in DECL_MODULE_LANGS:
             safe = self._build_brace_safe_stream(text, self.primary_lang_id)
             text = decl_module_text(text, safe, self._call_lang())

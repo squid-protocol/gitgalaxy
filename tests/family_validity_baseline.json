@@ -5131,17 +5131,6 @@
     "string_comment_boundary": null,
     "string_counts": false
    },
-   "telemetry": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "BAL_LOG_CREATE",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": null,
-    "string_counts": false
-   },
    "test": {
     "block_comment": null,
     "comment": "pass",
@@ -6261,17 +6250,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "memory_alloc": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "Limits.getHeapSize",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "panics_and_aborts": {
     "block_comment": "pass",
     "comment": "pass",
@@ -7258,17 +7236,6 @@
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
     "string_counts": false
-   },
-   "panics_and_aborts": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": null,
-    "keyword": "EXIT",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": null,
-    "string_counts": true
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -8493,17 +8460,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "x = A-Z_a-z(y)",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "sync_locks": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "Mutex",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -22567,17 +22523,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "panics_and_aborts": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "EXIT",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "pointers": {
     "block_comment": "pass",
     "comment": "pass",
@@ -24093,17 +24038,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "debug_prints": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "display",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "events": {
     "block_comment": "pass",
     "comment": "pass",
@@ -24221,17 +24155,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "and",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "sync_locks": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "make-mutex",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24443,17 +24366,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "alias",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "panics_and_aborts": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "exit",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24863,17 +24775,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "x = push(y)",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "telemetry": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "console.log",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

@@ -24,10 +24,10 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 279 shapes, 73,525 uses. Supported 77.2%, partly 0.0%, known gap 3.1%, untested 19.7%</text>
-<rect x="64.0" y="104.0" width="686.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 56,758 of 73,525 uses (77.2%), 23 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">77.2%</text>
-<rect x="752.6" y="104.0" width="25.7" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 2,285 of 73,525 uses (3.1%), 5 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 279 shapes, 73,525 uses. Supported 80.3%, partly 0.0%, known gap 0.0%, untested 19.7%</text>
+<rect x="64.0" y="104.0" width="714.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 59,028 of 73,525 uses (80.3%), 26 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">80.3%</text>
+<rect x="780.1" y="104.0" width="0.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 15 of 73,525 uses (0.0%), 2 shapes</title></rect>
 <rect x="780.3" y="104.0" width="173.7" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 14,482 of 73,525 uses (19.7%), 251 shapes</title></rect>
 <text class="small" x="784.3" y="116.0">19.7%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
@@ -44,7 +44,7 @@
 <text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
 <rect x="64.0" y="157.2" width="9.2" height="124.8" rx="2" fill="#4f9be8"><title>call:name+piped: 14,489 uses in 8 repos (other-call-shape); Supported; CALL-PS-031</title></rect>
 <rect x="75.2" y="163.9" width="9.2" height="118.1" rx="2" fill="#4f9be8"><title>call:name+in-script-block+multiline: 8,613 uses in 2 repos (other-call-shape); Supported; CALL-PS-014</title></rect>
-<rect x="86.3" y="165.4" width="9.2" height="116.6" rx="2" fill="#4f9be8"><title>call:verb-noun+assigned: 7,697 uses in 35 repos (other-call-shape); Supported; CALL-PS-003</title></rect>
+<rect x="86.3" y="165.4" width="9.2" height="116.6" rx="2" fill="#4f9be8"><title>call:verb-noun+assigned: 7,697 uses in 35 repos (other-call-shape); Supported; CALL-PS-003, CALL-PS-039</title></rect>
 <rect x="97.5" y="169.2" width="9.2" height="112.8" rx="2" fill="#4f9be8"><title>call:verb-noun+piped: 5,767 uses in 29 repos (other-call-shape); Supported; CALL-PS-002</title></rect>
 <rect x="108.6" y="170.6" width="9.2" height="111.4" rx="2" fill="#4f9be8"><title>call:verb-noun+in-script-block: 5,156 uses in 13 repos (other-call-shape); Supported; CALL-PS-008</title></rect>
 <rect x="119.8" y="173.3" width="9.2" height="108.7" rx="2" fill="#4f9be8"><title>call:verb-noun+in-if: 4,198 uses in 36 repos (other-call-shape); Supported; CALL-PS-004</title></rect>
@@ -55,17 +55,17 @@
 <rect x="175.5" y="187.7" width="9.2" height="94.3" rx="2" fill="#4f9be8"><title>call:name+in-script-block: 1,389 uses in 8 repos (other-call-shape); Supported; CALL-PS-032</title></rect>
 <rect x="186.7" y="188.5" width="9.2" height="93.5" rx="2" fill="#4f9be8"><title>call:verb-noun+condition: 1,307 uses in 31 repos (other-call-shape); Supported; CALL-PS-005</title></rect>
 <rect x="197.8" y="188.9" width="9.2" height="93.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+assigned: 1,265 uses in 18 repos (other-call-shape); Untested</title></rect>
-<rect x="209.0" y="189.7" width="9.2" height="92.3" rx="2" fill="#e5534b"><title>call:verb-noun: 1,196 uses in 35 repos (other-call-shape); Known gap; CALL-PS-010</title></rect>
+<rect x="209.0" y="189.7" width="9.2" height="92.3" rx="2" fill="#4f9be8"><title>call:verb-noun: 1,196 uses in 35 repos (other-call-shape); Supported; CALL-PS-010</title></rect>
 <rect x="220.1" y="190.2" width="9.2" height="91.8" rx="2" fill="#4f9be8"><title>call:method+assigned: 1,150 uses in 23 repos (receiver-qualified-call); Supported; CALL-PS-023</title></rect>
 <rect x="231.2" y="190.3" width="9.2" height="91.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-script-block: 1,142 uses in 5 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="242.4" y="190.4" width="9.2" height="91.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 1,134 uses in 3 repos (other-call-shape); Untested</title></rect>
-<rect x="253.6" y="196.6" width="9.2" height="85.4" rx="2" fill="#e5534b"><title>call:constructor+assigned: 704 uses in 8 repos (other-call-shape); Known gap; CALL-PS-025</title></rect>
+<rect x="253.6" y="196.6" width="9.2" height="85.4" rx="2" fill="#4f9be8"><title>call:constructor+assigned: 704 uses in 8 repos (other-call-shape); Supported; CALL-PS-025, CALL-PS-041</title></rect>
 <rect x="264.7" y="198.6" width="9.2" height="83.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:member-method+in-script-block: 603 uses in 7 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="275.9" y="201.1" width="9.2" height="80.9" rx="2" fill="#4f9be8"><title>call:verb-noun+in-loop: 499 uses in 15 repos (other-call-shape); Supported; CALL-PS-006</title></rect>
 <rect x="287.0" y="201.2" width="9.2" height="80.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-if: 493 uses in 26 repos (other-call-shape); Untested</title></rect>
 <rect x="298.1" y="202.4" width="9.2" height="79.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+condition: 450 uses in 15 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="309.3" y="203.1" width="9.2" height="78.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-if: 427 uses in 10 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="320.4" y="205.0" width="9.2" height="77.0" rx="2" fill="#e5534b"><title>call:new-object+assigned: 370 uses in 18 repos (other-call-shape); Known gap; CALL-PS-026</title></rect>
+<rect x="320.4" y="205.0" width="9.2" height="77.0" rx="2" fill="#4f9be8"><title>call:new-object+assigned: 370 uses in 18 repos (other-call-shape); Supported; CALL-PS-026, CALL-PS-040</title></rect>
 <rect x="331.6" y="205.2" width="9.2" height="76.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-try: 362 uses in 12 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="342.8" y="206.4" width="9.2" height="75.6" rx="2" fill="#4f9be8"><title>call:member-method+assigned: 330 uses in 13 repos (receiver-qualified-call); Supported; CALL-PS-033</title></rect>
 <rect x="353.9" y="206.5" width="9.2" height="75.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:verb-noun+multiline+piped: 328 uses in 14 repos (other-call-shape); Untested</title></rect>

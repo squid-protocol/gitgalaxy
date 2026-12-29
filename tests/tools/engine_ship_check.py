@@ -269,7 +269,11 @@ def execute(check: Check, env: dict[str, str], logs: Path) -> tuple[str, str]:
     status = "FAIL" if rc.returncode else "PASS"
     print(f"{status}  {check.name:<22} {time.monotonic() - start:5.0f}s", flush=True)
     if rc.returncode:
-        lines = [x for x in log.read_text(errors="replace").splitlines() if "[INFO]" not in x and "[WARNING]" not in x]
+        lines = [
+            x
+            for x in log.read_text(errors="backslashreplace").splitlines()
+            if "[INFO]" not in x and "[WARNING]" not in x
+        ]
         print("      " + "\n      ".join(x[:200] for x in lines[-12:]) + f"\n      full log: {log}", flush=True)
     return check.name, status
 

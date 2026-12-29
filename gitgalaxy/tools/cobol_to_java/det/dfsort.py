@@ -56,7 +56,16 @@ OMIT control statements", "OPTION control statement", "Using symbols for fields 
   differ stop the run by name, so a key's records are copies and their pairs' order cannot show. The F2 records are held
   in a table (`join_program`); more than F2_LIMIT stops the run by name.
 
-Everything else is refused by name (Refused): JOIN, OUTFIL without JOINKEYS, RECORD / ALTSEQ and the other
+* INREC IFTHEN=(WHEN=(logexp),OVERLAY=(c:item,...))[,IFTHEN=...] ("INREC control statement", "IFTHEN"): each record
+  takes the items of the FIRST clause whose condition it meets, written over it at their positions; a record that meets
+  none keeps its bytes. The reformatted record is as long as the input record or the furthest item of any clause, blanks
+  filled in. A SORTOUT that states a fixed LRECL under the reformatted length cuts each record on the right (register
+  X96, ASSUMED). BUILD / PARSE in a clause, WHEN=INIT / NONE / ANY, HIT=, IFOUTLEN and OUTREC IFTHEN are refused.
+
+* INREC PARSE= / BUILD= with OUTFIL BUILD / OUTREC / OVERLAY is not lowered (`outfil_stop`): only the step IBM ends
+  with ICE222A, because an OUTFIL DD states a fixed LRECL that is not the length of its records, is modelled.
+
+Everything else is refused by name (Refused): JOIN, any other OUTFIL without JOINKEYS, RECORD / ALTSEQ and the other
 statements, the other formats (FI, AQ, AC, ...), OPTION operands other than EQUALS / NOEQUALS, a ZD key over 18 digits,
 a field outside the record, and comparisons DFSORT pads or converts across formats.
 """
@@ -151,17 +160,25 @@ class Control:
     sum_fields: tuple[Field, ...] | None = None  # SUM FIELDS: None no SUM statement, () FIELDS=NONE
     inrec: tuple[Field | Const | Fill | Edit, ...] = ()  # the record the sort works on, built before it; empty: as read
     join: Join | None = None  # JOINKEYS: the step joins two files (`join_program`), and the fields above are unused
+    # INREC IFTHEN=(WHEN=,OVERLAY=): per clause its condition and the (output position, item) pairs it writes
+    ifthen: tuple[tuple[Cmp | Logic, tuple[tuple[int, Field | Const | Fill], ...]], ...] = ()
 
     @property
     def rebuilt(self) -> bool:
         """Whether the output record is not the input record (an INREC or OUTREC builds it)."""
-        return bool(self.inrec or self.outrec or self.join)
+        return bool(self.inrec or self.ifthen or self.outrec or self.join)
+
+    def sorted_len(self, reclen: int) -> int:
+        """The length of the record the sort works on, for input records of `reclen` bytes."""
+        if self.ifthen:
+            return max(reclen, *(at + _out_len(x) - 1 for _, items in self.ifthen for at, x in items))
+        return sum(_out_len(x) for x in self.inrec) if self.inrec else reclen
 
     def built_len(self, reclen: int) -> int:
         """The length of an output record for input records of `reclen` bytes."""
         if self.outrec:
             return sum(_out_len(x) for x in self.outrec)
-        return sum(_out_len(x) for x in self.inrec) if self.inrec else reclen
+        return self.sorted_len(reclen)
 
 
 def _split_top(text: str) -> list[str]:
@@ -490,7 +507,7 @@ def parse_icetool(toolin: str, decks: dict[str, str]) -> tuple[Control, str, str
         if not cards.strip():
             raise Refused(f"ICETOOL USING({using}) without in-stream {using}CNTL statements")
     ctl = parse(" SORT FIELDS=COPY\n" + cards)
-    if ctl.inrec or ctl.outrec or ctl.sum_fields is not None:
+    if ctl.rebuilt or ctl.sum_fields is not None:
         raise Refused("ICETOOL USING statements other than INCLUDE / OMIT")
     return ctl, indd, outdd
 
@@ -505,6 +522,116 @@ def _out_len(item: Field | Const | Fill | Edit) -> int:
     return len(item.text) if item.kind == "C" else len(item.text) // 2
 
 
+def _placed(
+    stmt: str, operand: str, syms: dict[str, Field | Const], parsed: dict[str, int] | None = None
+) -> list[tuple[int, Field | Const | Fill]]:
+    """The items of an OVERLAY / BUILD list as (output position, item): `c:` places an item, else it follows the one
+    before (the first at 1). A PARSE field `%nn` (`parsed`: its FIXLEN) stands for its length only, as a Fill."""
+    tokens = _inner(operand, stmt)
+    out: list[tuple[int, Field | Const | Fill]] = []
+    nxt, i = 1, 0
+    while i < len(tokens):
+        t = tokens[i]
+        at = re.match(r"\A([1-9]\d*):(.*)", t)
+        if at:
+            nxt, t = int(at.group(1)), at.group(2).strip()
+            tokens[i] = t
+        fill = re.fullmatch(r"([1-9]\d*)?([XZ])", t.upper())
+        sym = syms.get(t.upper())
+        lit = sym if isinstance(sym, Const) else (None if t.isdigit() or sym else _const(t))
+        item: Field | Const | Fill
+        if parsed and t in parsed:
+            item, i = Fill(parsed[t], False), i + 1
+        elif fill:
+            item, i = Fill(int(fill.group(1) or 1), fill.group(2) == "Z"), i + 1
+        elif lit is not None:
+            if lit.kind == "N" or not lit.text:
+                raise Refused(f"{stmt} constant {t} (only non-empty C'...' and X'...')")
+            item, i = lit, i + 1
+        else:
+            f, i = _field(tokens, i, syms, "CH", False)
+            if i < len(tokens) and tokens[i].upper() in ("CH", "BI"):
+                i += 1
+            elif i < len(tokens) and (tokens[i].upper() in FORMATS or tokens[i].upper().startswith("EDIT=")):
+                raise Refused(f"{stmt} {tokens[i]} (a conversion or edit)")
+            item = Field(f.pos, f.length, "CH")
+        out.append((nxt, item))
+        nxt += _out_len(item)
+    if not out:
+        raise Refused(f"{stmt} without fields")
+    return out
+
+
+def _ifthen(
+    value: str, syms: dict[str, Field | Const]
+) -> tuple[Cmp | Logic, tuple[tuple[int, Field | Const | Fill], ...]]:
+    """One INREC IFTHEN=(WHEN=(logexp),OVERLAY=(...)) clause."""
+    parts = [p.partition("=") for p in _inner(value, "INREC IFTHEN")]
+    if [p[0].upper() for p in parts] != ["WHEN", "OVERLAY"] or not parts[0][2].startswith("("):
+        raise Refused(f"INREC operands IFTHEN={value} (only WHEN=(condition),OVERLAY=(items))")
+    items = _placed("INREC IFTHEN OVERLAY", parts[1][2], syms)
+    written: list[tuple[int, int]] = []
+    for at, x in items:
+        if isinstance(x, Field) and any(lo < x.pos + x.length and x.pos < hi for lo, hi in written):
+            raise Refused(f"INREC IFTHEN OVERLAY a field at {x.pos} that an earlier item of the clause writes over")
+        written.append((at, at + _out_len(x)))
+    return _cond(parts[0][2], "", syms), tuple(items)
+
+
+def outfil_stop(sysin: str, symnames: str, stated: dict[str, int]) -> str:
+    """#12139: the words of the ICE222A that ends a copy step with OUTFIL before it reads a record, else "". IBM does not
+    use a fixed OUTFIL DD's LRECL to pad or cut the records BUILD / OUTREC / OVERLAY make: a different one terminates
+    the step (SC23-6879, ICE222A; SC23-6878, "OUTFIL control statements"). `stated`: the fixed LRECL per DD name. Only
+    SORT FIELDS=COPY, one INREC BUILD (with or without PARSE, FIXLEN fields) and OUTFIL FNAMES= with one of those three
+    are read; anything else is "" (nothing is claimed: `parse` then refuses the step by name)."""
+    try:
+        syms = parse_symnames(symnames)
+        length = 0  # INREC's record
+        outs: dict[str, tuple[str, str]] = {}
+        copy = False
+        for name, operands in _statements(sysin):
+            pairs = [p.partition("=") for p in _split_top(operands)] if operands else []
+            ops = {k.strip().upper(): v.strip() for k, _, v in pairs}
+            if len(ops) != len(pairs):
+                return ""
+            if name == "SORT" and ops == {"FIELDS": "COPY"}:
+                copy = True
+            elif name == "INREC" and not length and set(ops) - {"PARSE"} in ({"BUILD"}, {"FIELDS"}):
+                parsed: dict[str, int] = {}
+                for entry in _inner(ops["PARSE"], "INREC PARSE") if "PARSE" in ops else []:
+                    m = re.fullmatch(r"(%\d{1,4})=\(ENDBEFR=C'[^']+',FIXLEN=([1-9]\d{0,4})\)", entry)
+                    if not m:
+                        return ""
+                    parsed[m.group(1)] = int(m.group(2))
+                items = _placed("INREC BUILD", ops.get("BUILD") or ops["FIELDS"], syms, parsed)
+                length = max(at + _out_len(x) - 1 for at, x in items)
+            elif name == "OUTFIL" and len(ops) == 2 and "FNAMES" in ops:
+                (verb,) = set(ops) - {"FNAMES"}
+                dd = ops["FNAMES"].upper()
+                if verb not in ("BUILD", "OUTREC", "OVERLAY") or dd in outs:
+                    return ""
+                outs[dd] = (verb, ops[verb])
+            elif name == "END":
+                break
+            else:
+                return ""
+        if not (copy and length and outs):
+            return ""
+        found = []
+        for dd, (verb, value) in outs.items():
+            ends = [at + _out_len(x) - 1 for at, x in _placed(f"OUTFIL {verb}", value, syms)]
+            found.append((dd, max(length, *ends) if verb == "OVERLAY" else max(ends)))
+    except Refused:
+        return ""
+    for dd, size in found:
+        if dd in stated and stated[dd] != size:
+            return (
+                f"ICE222A {size} byte fixed record length is not equal to {stated[dd]} byte LRECL for {dd} "
+                "(SC23-6879; IBM ends the step, RC=16)"
+            )
+    return ""
+
+
 def parse(sysin: str, symnames: str = "") -> Control:
     """The step's control statements as a model, or Refused naming what is not modelled."""
     syms = parse_symnames(symnames)
@@ -516,6 +643,7 @@ def parse(sysin: str, symnames: str = "") -> Control:
     outrec: tuple[Field | Const | Fill | Edit, ...] = ()
     sum_fields: tuple[Field, ...] | None = None
     inrec: tuple[Field | Const | Fill | Edit, ...] = ()
+    ifthen: tuple[tuple[Cmp | Logic, tuple[tuple[int, Field | Const | Fill], ...]], ...] = ()
     statements = _statements(sysin)
     if any(name == "JOINKEYS" for name, _ in statements):
         return _parse_join(statements)
@@ -548,8 +676,11 @@ def parse(sysin: str, symnames: str = "") -> Control:
                 raise Refused(f"{name} operands {', '.join(sorted(unknown)) or ops.get('COND')}")
             cond, omit = _cond(ops["COND"], ops.get("FORMAT", "").upper(), syms), name == "OMIT"
         elif name in ("INREC", "OUTREC"):
-            if inrec if name == "INREC" else outrec:
+            if (inrec or ifthen) if name == "INREC" else outrec:
                 raise Refused(f"a second {name} statement")
+            if name == "INREC" and set(ops) == {"IFTHEN"}:  # one or more clauses, in order
+                ifthen = tuple(_ifthen(c.partition("=")[2].strip(), syms) for c in _split_top(operands))
+                continue
             unknown = set(ops) - {"FIELDS", "BUILD"}
             if unknown or len({"FIELDS", "BUILD"} & set(ops)) != 1:
                 raise Refused(f"{name} operands {', '.join(sorted(unknown)) or 'without FIELDS'}")
@@ -574,7 +705,7 @@ def parse(sysin: str, symnames: str = "") -> Control:
             raise Refused(f"the {name} statement")
     if verb is None:
         raise Refused("no SORT or MERGE statement")
-    return Control(verb, keys, cond, omit, bool(equals), outrec, sum_fields, inrec)
+    return Control(verb, keys, cond, omit, bool(equals), outrec, sum_fields, inrec, ifthen=ifthen)
 
 
 def _positions(items: list[str], where: str) -> Field:
@@ -718,8 +849,9 @@ def _formats(ctl: Control) -> set[str]:
         if isinstance(c.right, Field):
             out.add(c.right.fmt)
 
-    if ctl.cond is not None:
-        walk(ctl.cond)
+    for cond in (ctl.cond, *(c for c, _ in ctl.ifthen)):
+        if cond is not None:
+            walk(cond)
     return out
 
 
@@ -757,20 +889,35 @@ def _kept_spans(ctl: Control, reclen: int) -> list[tuple[int, int]]:
     return out
 
 
+def _move_source(item: Const | Fill) -> str:
+    """The COBOL source of a fill or constant item."""
+    if isinstance(item, Fill):
+        return "LOW-VALUES" if item.zero else "SPACES"
+    return "'" + item.text.replace("'", "''") + "'" if item.kind == "C" else "X'" + item.text + "'"
+
+
 def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "SORTOUT",
-                  program_id: str = "DFSORTST") -> str:  # fmt: skip
+                  program_id: str = "DFSORTST", lrecl: int | None = None) -> str:  # fmt: skip
     """The step as a COBOL program: `inputs` are the input DD names (SORTIN's concatenation for a SORT or COPY; the
-    SORTINnn files of a MERGE), each and the output fixed-length records of `reclen` bytes."""
+    SORTINnn files of a MERGE), each and the output fixed-length records of `reclen` bytes. `lrecl`: the output DD's
+    fixed LRECL; under the built length it cuts each record on the right (register X96, ASSUMED)."""
     if ctl.join:
         raise Refused("JOINKEYS as one record stream (`join_program` lowers it)")
     if not inputs:
         raise Refused("a step without input")
     if ctl.verb == "MERGE" and not ctl.equals:
         raise Refused("MERGE without EQUALS (DFSORT leaves the order of equal keys open; COBOL's MERGE does not)")
-    if ctl.inrec and ctl.verb == "MERGE":
+    if (ctl.inrec or ctl.ifthen) and ctl.verb == "MERGE":
         raise Refused("INREC with MERGE (the merged records are not reformatted before the merge here)")
-    slen = sum(_out_len(x) for x in ctl.inrec) if ctl.inrec else reclen  # the record the sort works on
-    sr = "W-IN" if ctl.inrec else "W-REC"  # ... and where the program holds it
+    reformats = bool(ctl.inrec or ctl.ifthen)
+    slen = ctl.sorted_len(reclen)  # the record the sort works on
+    sr = "W-IN" if reformats else "W-REC"  # ... and where the program holds it
+    for _, clause in ctl.ifthen:
+        for _, it in clause:
+            if isinstance(it, Field) and (it.pos < 1 or it.pos + it.length - 1 > reclen):
+                raise Refused(
+                    f"INREC IFTHEN a field at {it.pos} of {it.length} bytes, outside the {reclen}-byte record"
+                )
     for items, size, what in ((ctl.inrec, reclen, "INREC"), (ctl.outrec, slen, "OUTREC")):
         for it in items:
             if isinstance(it, (Field, Edit)) and (it.pos < 1 or it.pos + it.length - 1 > size):
@@ -793,7 +940,9 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
     ins = [f"I{n}" for n in range(1, len(inputs) + 1)]
     selects = [f"SELECT {i}-FILE ASSIGN TO {dd}." for i, dd in zip(ins, inputs, strict=True)]
     selects += [f"SELECT O-FILE ASSIGN TO {output}.", "SELECT S-FILE ASSIGN TO SORTWK01."]
-    outlen = ctl.built_len(reclen)
+    built = ctl.built_len(reclen)
+    cut = lrecl is not None and lrecl < built
+    outlen = lrecl if cut else built
     files = [x for i in ins for x in (f"FD  {i}-FILE.", f"01  {i}-REC PIC X({reclen}).")]
     files += ["FD  O-FILE.", f"01  O-REC PIC X({outlen}).", "SD  S-FILE."]
     keys, carry = [], []
@@ -828,8 +977,9 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
     if ctl.cond is not None:
         keep = text(ctl.cond)
         keep = f"NOT {keep}" if ctl.omit else keep
+    whens = [text(c) for c, _ in ctl.ifthen]
     summing = ctl.sum_fields is not None
-    if ctl.inrec:  # after the comparison overlays, which REDEFINES W-REC and must follow it
+    if reformats:  # after the comparison overlays, which REDEFINES W-REC and must follow it
         data.append(f"01  W-IN PIC X({slen}).")
     if summing:  # the summary fields of the record read and of the group's first record, after the record's overlays
         for n, f in enumerate(ctl.sum_fields or (), 1):
@@ -843,10 +993,10 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
             if f.fmt == "ZD":
                 data.extend([f"01  U{n}-N PIC 9({f.length}).", f"01  U{n}-X REDEFINES U{n}-N PIC X({f.length})."])
     if ctl.outrec:  # after the comparison overlays, which REDEFINES W-REC and must follow it
-        data.append(f"01  W-OUT PIC X({outlen}).")
+        data.append(f"01  W-OUT PIC X({built}).")
     build = ["PERFORM BUILD-OUT"] if ctl.outrec else []
     shown = "W-OUT" if ctl.outrec else sr
-    build_in = ["PERFORM BUILD-IN"] if ctl.inrec else []
+    build_in = ["PERFORM BUILD-IN"] if reformats else []
     proc = ["MAIN-PARA."]
     # a SUM without EQUALS sorts in order too: WRITE-ALL stops where the order would show (`_kept_spans`)
     dup = " WITH DUPLICATES IN ORDER" if ctl.equals or summing else ""
@@ -856,8 +1006,8 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
     elif ctl.verb == "SORT":
         proc += [f"    SORT S-FILE {keys[0]}", *[f"        {k}" for k in keys[1:]]]
         proc[-1] += dup
-        proc.append(using if keep is None and not carried and not ctl.inrec else "        INPUT PROCEDURE READ-ALL")
-        write_all = carried or bool(ctl.outrec) or summing
+        proc.append(using if keep is None and not carried and not reformats else "        INPUT PROCEDURE READ-ALL")
+        write_all = carried or bool(ctl.outrec) or summing or cut
         proc += ["        OUTPUT PROCEDURE WRITE-ALL" if write_all else "        GIVING O-FILE", "    GOBACK."]
     else:
         proc += [f"    MERGE S-FILE {keys[0]}", *[f"        {k}" for k in keys[1:]], using]
@@ -895,7 +1045,7 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
                  f"    WRITE O-REC FROM {'W-OUT' if ctl.outrec else 'W-ACC'}.",
                  "SUM-OVERFLOW.", "    DISPLAY 'DFSORT SUM: a sum does not fit its field' UPON SYSERR",
                  "    MOVE 16 TO RETURN-CODE", "    STOP RUN.", *undefined]  # fmt: skip
-    elif carried or ctl.outrec or (ctl.verb == "MERGE" and keep is not None):
+    elif carried or ctl.outrec or cut or (ctl.verb == "MERGE" and keep is not None):
         into = "" if carried else f" INTO {sr}"
         pre = [f"MOVE S-DATA TO {sr}"] if carried and ctl.outrec else []
         write = f"WRITE O-REC FROM {shown if ctl.outrec else 'S-DATA' if carried else sr}"
@@ -907,7 +1057,7 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
         proc += ["WRITE-ALL.", "    OPEN OUTPUT O-FILE", "    MOVE 'N' TO W-EOF", "    PERFORM UNTIL W-EOF = 'Y'",
                  f"        RETURN S-FILE{into}", "            AT END MOVE 'Y' TO W-EOF",
                  *[f"            {x}" for x in step], "        END-RETURN", "    END-PERFORM", "    CLOSE O-FILE."]  # fmt: skip
-    if ctl.verb == "COPY" or (ctl.verb == "SORT" and (keep is not None or carried or ctl.inrec)):
+    if ctl.verb == "COPY" or (ctl.verb == "SORT" and (keep is not None or carried or reformats)):
         put: list[str]
         if ctl.verb == "COPY":
             put = [*build_in, *build, f"WRITE O-REC FROM {shown}"]
@@ -928,6 +1078,16 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
             else:
                 proc += ["            NOT AT END", *[f"                {x}" for x in put]]
             proc += ["        END-READ", "    END-PERFORM", f"    CLOSE {i}-FILE"]
+        proc[-1] += "."
+    if ctl.ifthen:  # the record as read, padded with blanks, then the items of the first clause it meets
+        proc += ["BUILD-IN.", "    MOVE SPACES TO W-IN", f"    MOVE W-REC TO W-IN(1:{reclen})"]
+        for when, (_, clause) in zip(whens, ctl.ifthen, strict=True):
+            proc.append(f"    IF {when}")
+            for at, item in clause:
+                src = f"W-REC({item.pos}:{item.length})" if isinstance(item, Field) else _move_source(item)
+                proc.append(f"        MOVE {src} TO W-IN({at}:{_out_len(item)})")
+            proc.append("    ELSE")
+        proc += ["        CONTINUE", *["    END-IF"] * len(whens)]
         proc[-1] += "."
     en = 0  # the edited fields' working-storage names
     for para, items, src, dst in (("BUILD-IN", ctl.inrec, "W-REC", "W-IN"),
@@ -957,11 +1117,8 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
                     o += w
             elif isinstance(item, Field):
                 proc.append(f"    MOVE {src}({item.pos}:{item.length}) TO {dst}({at}:{n})")
-            elif isinstance(item, Fill):
-                proc.append(f"    MOVE {'LOW-VALUES' if item.zero else 'SPACES'} TO {dst}({at}:{n})")
             else:
-                lit = "'" + item.text.replace("'", "''") + "'" if item.kind == "C" else "X'" + item.text + "'"
-                proc.append(f"    MOVE {lit} TO {dst}({at}:{n})")
+                proc.append(f"    MOVE {_move_source(item)} TO {dst}({at}:{n})")
             at += n
         proc[-1] += "."
     lines = ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {program_id}.", "ENVIRONMENT DIVISION.",

@@ -14,6 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import CALLS_OUT_FSHARP, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._tree_and_bytes import DOTNET_BYTES_TEXT, DOTNET_TREE_DELETE
 
 _NAME = r"([" + ID_START + r"][" + ID_CONTINUE + r"']*)"
 _MODS = (
@@ -195,21 +196,42 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # safety (Defensive Checks: assert/try/guards): try, the handled-absence arm (`None ->`) and the Option / Result / TryX combinators.
         "safety": re.compile(
-            r"\b(?:try|TryParse|TryGetValue|tryParse|tryFind|tryHead|tryItem|tryPick|"
-            r"Option\.(?:defaultValue|defaultWith|bind|map|orElse|ofObj)|Result\.(?:bind|map|mapError))\b"
-            r"|\bNone[ \t]*->"
+            # #12170: also `assert` (C1 in every language, ruling 2026-12-28), `isNull`, `defaultArg`, overflow-checked `Checked.` arithmetic, the
+            # handled-failure arm `Error e ->` and an unhandled-exception hook.
+            r"\b(?:try|TryParse|TryGetValue|tryParse|tryFind|tryHead|tryItem|tryPick|isNull|defaultArg|"
+            r"Option\.(?:defaultValue|defaultWith|bind|map|orElse|ofObj)|Result\.(?:bind|map|mapError|defaultValue|defaultWith))\b"
+            r"|\bNone[ \t]*->|\bError[ \t]+(?:[a-z_][\w']{0,60}|\([^()\n]{0,120}\))[ \t]*->|\bassert(?=[ \t]*[(\w])|\bChecked\.\w|\bUnhandledException\.Add"
         ),
         # safety_bypasses (Unsafe Constructs: partial accessors, warning suppression): partial accessors, a defaulted null and warning suppression.
         "safety_bypasses": re.compile(
+            # #12170: also `.Value` on an option-named receiver, a raw-memory reinterpretation (ruling 2026-12-28), a handler that drops every
+            # exception (`with _ -> ()`) and an `Error _ -> ()` arm.
             r"\b(?:Option\.get|List\.(?:head|tail|last|item|exactlyOne)|Seq\.(?:head|last|item|exactlyOne)"
-            r"|Array\.(?:head|last|exactlyOne)|Unchecked\.defaultof)\b|^[ \t]*#nowarn\b",
+            r"|Array\.(?:head|last|exactlyOne)|Unchecked\.defaultof)\b|^[ \t]*#nowarn\b"
+            r"|(?:(?<=[oO]pt)|(?<=[oO]ption)|\bmaybe\w*+)\.Value\b"
+            r"|\bUnsafe\.(?:As|AsRef|AsPointer|Add|Read|Write)|\bMemoryMarshal\.[A-Z]\w*|\bNativePtr\.(?:ofNativeInt|ofVoidPtr|ofILSigPtr)\b"
+            r"|\bwith\s{1,40}+(?:\|[ \t]*+)?_\w*+[ \t]*+->\s{0,40}+(?:\(\)|None\b|null\b|false\b|\"\")|\bError[ \t]++_\w*+[ \t]*+->\s{0,40}+\(\)",
             re.M,
         ),
         # high_risk_execution: forceful aborts of the process.
-        "high_risk_execution": re.compile(r"\b(?:exit|Environment\.Exit|failwith|failwithf)\b"),
+        "high_risk_execution": re.compile(
+            # #12170: `exit` applied, not passed as a value (C2); also `FailFast`, a program started, an assembly or native library loaded, and an F#
+            # script evaluated.
+            r"\b(?:Environment\.(?:Exit|FailFast)|failwith|failwithf|Process\.Start|Assembly\.(?:Load|LoadFrom|LoadFile|UnsafeLoadFrom)"
+            r"|NativeLibrary\.(?:Load|TryLoad)|(?:EvalInteraction|EvalExpression|EvalScript)(?:NonThrowing)?)\b"
+            r"|(?<![\w.'])exit(?=[ \t]*\(|[ \t]+[\d\-a-z])(?![ \t]+(?:in|then|with|and|of|do|else)\b)"
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|" + DOTNET_TREE_DELETE + r"|\bShell\.(?:cleanDirs?|deleteDirs?|CleanDirs?|DeleteDirs?|rm_rf)\b"
+        ),
         "io": re.compile(
+            # #12170: `stdout` / `stderr` are the console, debug_prints' alone (ruling 2026-12-27); reading the console stays. Also writer, HTTP
+            # and database calls and memory-mapped files.
             r"\b(?:File|Directory)\.[A-Z]\w*|\b(?:StreamReader|StreamWriter|FileStream|BinaryReader|BinaryWriter"
-            r"|HttpClient|WebClient|TcpClient|TcpListener|Socket|SqlConnection|NpgsqlConnection|stdin|stdout|stderr)\b"
+            r"|HttpClient|WebClient|TcpClient|TcpListener|Socket|SqlConnection|NpgsqlConnection|stdin)\b"
+            r"|\bConsole\.(?:ReadLine|ReadKey|Read|In|OpenStandardInput)\b|\bMemoryMappedFile\.[A-Z]\w*"
+            r"|\b\w{0,40}(?:[wW]riter|[sS]tream)\.(?:Write|WriteLine|Flush)(?:Async)?[ \t]*\(|\.(?:ReadToEnd|ReadLine|ReadToEndAsync|ReadLineAsync)[ \t]*\("
+            r"|\.(?:GetStringAsync|GetByteArrayAsync|GetStreamAsync|GetAsync|PostAsync|PutAsync|PatchAsync|DeleteAsync|SendAsync|PostAsJsonAsync|GetFromJsonAsync)[ \t]*[(<]"
+            r"|\.(?:ExecuteNonQuery|ExecuteReader|ExecuteScalar)(?:Async)?[ \t]*\("
         ),
         # api: file-level `module` / `namespace` headers, and `val` declarations of a signature file.
         "api": re.compile(
@@ -223,7 +245,16 @@ DEFINITION: dict[str, Any] = {
         # a ref cell's `x := v`. A `let mutable` declaration is not a write.
         # #11125: `<-` and `:=` write wherever the statement starts (after `->`, `then`, `;`), and are no other token;
         # a longer operator that only contains them is not one.
-        "state_mutation": re.compile(r"(?<![<\-|~!?])(?:<-(?![-<=>|])|:=(?!=))|\b(?:incr|decr)\b"),
+        "state_mutation": re.compile(
+            # #12170: also atomic writes, an in-place container or builder call that stands as a statement (alone or piped to `ignore`; an immutable
+            # `Map.Add` returns its result), and the array and buffer writers. `x.Click.Add(fun ..)` subscribes, a metric `counter.Add` records.
+            r"(?<![<\-|~!?])(?:<-(?![-<=>|])|:=(?!=))|\b(?:incr|decr)\b"
+            r"|\bInterlocked\.(?:Increment|Decrement|Add|Exchange|CompareExchange|And|Or)\b"
+            r"|\bArray\.(?:Sort|Reverse|Clear|Fill|Copy|Resize|fill|blit|set|sortInPlace\w{0,6})\b|\bBuffer\.(?:BlockCopy|MemoryCopy)\b"
+            r"|(?:(?<![^\n])|(?<=->)|(?<=\bthen)|(?<=\bdo)|(?<=;))[ \t]*+(?!\w{0,60}(?:[cC]ounter|[hH]istogram)\.)[a-z_]\w{0,60}(?:\.\w{1,60}){0,6}(?<!UnhandledException)"
+            r"\.(?:Add|AddRange|TryAdd|Clear|Remove|RemoveAt|RemoveAll|Insert|Enqueue|Dequeue|TryDequeue|Push|Pop|Append|AppendLine|AppendFormat|Sort|Reverse|UnionWith|ExceptWith)[ \t]*\((?![ \t]*fun\b)(?=(?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)){0,160}\)?[ \t]*(?:$|;|\|>[ \t]*ignore\b|//))",
+            re.M,
+        ),
         # #7207: a statement's shape (`(...)`, an assignment, `if .. then`, `match .. with`, `printfn "..."`, a trailing `=`
         # after `let`/`type`/`module Name`, a dotted or capitalised `open Ns`), not just the keyword; `///` is a doc line.
         "dead_code": re.compile(
@@ -242,13 +273,18 @@ DEFINITION: dict[str, Any] = {
         # doc: XML doc comments and the `(** *)` doc block.
         "doc": re.compile(r"^[ \t]*///|\(\*\*(?=[ \t\r\n])", re.M),
         "test": re.compile(
-            r"\[<(?:Fact|Theory|Test|TestCase|TestFixture|Property)\b[^\]\n]*>\]"
-            r"|\b(?:testCase|testList|testProperty|testAsync|Expect\.[a-z]\w*|Assert\.[A-Z]\w*|FsCheck)\b|\bCheck\.Quick"
+            # #12170: also the framework's `open` line, fixture attributes, FsUnit's `should`, Unquote and Moq doubles (ruling 2026-12-28).
+            r"\[<(?:Fact|Theory|Test|TestCase|TestFixture|Property|SetUp|TearDown|OneTimeSetUp|OneTimeTearDown|TestMethod|TestClass|TestInitialize|TestCleanup|Tests)\b[^\]\n]*>\]"
+            r"|\b(?:testCase|testList|testProperty|testAsync|testTask|testSequenced|failtestf?|Expect\.[a-z]\w*|Assert\.[A-Z]\w*|FsCheck)\b|\bCheck\.Quick"
+            r"|^[ \t]*open[ \t]+(?:Xunit|Expecto|NUnit\.Framework|FsUnit|Swensen\.Unquote|Moq|NSubstitute)\b|\|>[ \t]*should\b|(?<![\w.'])test[ \t]*<@|\bMock<|\bMock\.Of\b",
+            re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         "concurrency": re.compile(
+            # #12170: a sleep blocks its own thread (thread_sleeps') and an atomic or a semaphore is sync_locks' (reading of 2026-12-26). A timer is a
+            # deliberate dual with thread_sleeps (2026-12-11).
             r"\b(?:async|task|backgroundTask)[ \t]*\{|\b(?:MailboxProcessor|Async\.[A-Z]\w*|Task\.[A-Z]\w*"
-            r"|Parallel\.[A-Z]\w*|Thread|ThreadPool|Interlocked|SemaphoreSlim)\b"
+            r"|Parallel\.[A-Z]\w*|Thread(?!\.(?:Sleep|SpinWait|CurrentThread|MemoryBarrier)\b)|ThreadPool)\b|(?<!\w)(?:PeriodicTimer|Timer)[ \t]*\("
         ),
         "ui_framework": re.compile(
             r"\b(?:Elmish|Feliz|Fabulous|Bolero|FuncUI|Avalonia|ReactDOM|System\.Windows\.Forms|Giraffe\.ViewEngine)\b"
@@ -277,11 +313,19 @@ DEFINITION: dict[str, Any] = {
             r"\[\|?[ \t]*(?:for|yield)\b|\bseq[ \t]*\{|\b(?:List|Seq|Array)\.(?:map|collect|choose|filter)\b|\|>"
         ),
         "scientific": re.compile(
-            r"\b(?:MathNet|Math\.[A-Z]\w*|Complex|Matrix|Vector|Numerics|sin|cos|tan|exp|sqrt|log|log10|sinh|cosh|tanh|atan2?|asin|acos)\b"
+            # #12170: not the utilities `Math.Abs`, `Round`, `Min`, `Max`, `Floor`, `Ceiling`, `Truncate` (ruling 2026-12-28); also Random, BigInteger,
+            # the System.Numerics types and Plotly.NET.
+            r"\b(?:MathNet|MathF?\.(?!(?:Abs|Round|Min|Max|Floor|Ceiling|Truncate|Clamp|Sign|DivRem)\b)[A-Z]\w*|Complex|Matrix|Vector|Numerics|BigInteger|Random"
+            r"|Vector[234]|Matrix3x2|Matrix4x4|Quaternion|Plotly|sin|cos|tan|exp|sqrt|log|log10|sinh|cosh|tanh|atan2?|asin|acos)\b"
         ),
         "reflection_metaprogramming": re.compile(
-            r"\b(?:typeof|typedefof|nameof|Reflection|GetType|Activator\.CreateInstance|FSharpType|FSharpValue|Quotations"
+            # #12170: member lookups, invocations and dynamic reads and writes; the namespace names `Reflection` and `Quotations` on an `open` line are
+            # import's.
+            r"\b(?:typeof|typedefof|nameof|GetType|Activator\.CreateInstance|FSharpType|FSharpValue"
             r"|ReflectedDefinition|MakeGenericType|MakeGenericMethod)\b|<@@?|@@?>"
+            r"|\.(?:GetMethods?|GetProperties|GetProperty|GetFields?|GetConstructors?|GetMembers?|GetInterfaces|GetCustomAttributes?|GetGenericArguments|GetGenericTypeDefinition"
+            r"|IsAssignableFrom|IsSubclassOf|IsInstanceOfType|InvokeMember|CreateDelegate)[ \t]*[(<]|\bAssembly\.Get\w{1,30}"
+            r"|\b\w{0,30}(?:[mM]ethod(?:Info)?|[cC]tor|[cC]onstructor|\bmi)\.Invoke[ \t]*\(|\b\w{0,30}(?:[pP]rop|[pP]roperty|[fF]ield|Info|\bpi|\bfi)\.(?:Get|Set)Value[ \t]*\("
         ),
         "import": re.compile(r"^[ \t]*open[ \t]+(?:type[ \t]+)?" + _DOTTED, re.M),
         "_dependency_capture": re.compile(r"^[ \t]*open[ \t]+(?:type[ \t]+)?(" + _DOTTED + r")", re.M),
@@ -298,7 +342,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Giraffe|Saturn|Suave|Falco|Bolero|HttpHandler|HttpContext|WebPart|WebHostBuilder|routef?)\b"
         ),
         "events": re.compile(
-            r"\b(?:Event|IEvent|IObservable|Observable|AddHandler|RemoveHandler|CLIEvent|MailboxProcessor)\b"
+            # #12170: also raising an event, `DelegateEvent`, and the RabbitMQ and Kafka client calls.
+            r"\b(?:Event|IEvent|DelegateEvent|IObservable|Observable|AddHandler|RemoveHandler|CLIEvent|MailboxProcessor|ProducerBuilder|ConsumerBuilder)\b"
+            r"|\.(?:Trigger|BasicPublish|BasicPublishAsync|ProduceAsync)\b"
         ),
         "dependency_injection": re.compile(
             r"\b(?:IServiceProvider|AddSingleton|AddScoped|AddTransient|GetRequiredService|GetService|ServiceCollection|IOptions|Autofac)\b"
@@ -315,27 +361,43 @@ DEFINITION: dict[str, Any] = {
             r"|(?:(?<=[(=,;\[])|(?<=<-))[ \t]{0,8}&&(?=[A-Za-z_])"
         ),
         "memory_alloc": re.compile(
-            r"\b(?:stackalloc|Marshal\.(?:AllocHGlobal|FreeHGlobal|AllocCoTaskMem|FreeCoTaskMem)|NativeMemory\.[A-Z]\w*"
+            # #12170: releasing memory is cleanup's alone (ruling 2026-12-29).
+            r"\b(?:stackalloc|Marshal\.(?:AllocHGlobal|AllocCoTaskMem|ReAllocHGlobal|ReAllocCoTaskMem)|NativeMemory\.(?!Free|AlignedFree)[A-Z]\w*"
             r"|ArrayPool|Array\.zeroCreate|GC\.Collect)\b"
         ),
         # inline_asm: FSharp.Core's inline IL, `(# "ldlen" arr : int #)`.
         "inline_asm": re.compile(r"\(#[ \t]*\"[^\"\n]{0,200}\""),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         "telemetry": re.compile(
-            r"\b(?:ILogger|Serilog|ActivitySource|TelemetryClient|Log\.(?:Information|Warning|Error|Debug|Verbose|Fatal)"
-            r"|logger\.Log\w*|LogInformation|LogWarning|LogError|LogDebug|LogCritical)\b"
+            # #12170: only a call that records (ruling 2026-12-27), not the type names `ILogger`, `TelemetryClient` and `ActivitySource`. Also a meter's
+            # instruments and an Activity's spans, tags and events.
+            r"\b(?:Log\.(?:Information|Warning|Error|Debug|Verbose|Fatal)|[lL]ogger\.Log\w*|LogInformation|LogWarning|LogError|LogDebug|LogCritical|LogTrace)\b"
+            r"|\b_?logger\.(?:Information|Warning|Error|Debug|Verbose|Fatal)\b"
+            r"|\.(?:StartActivity|SetTag|AddTag|AddEvent|TrackEvent|TrackMetric|TrackException|TrackTrace|TrackDependency|TrackRequest)[ \t]*\("
+            r"|\b\w{0,40}(?:[cC]ounter|[hH]istogram)\.(?:Add|Record)[ \t]*\("
         ),
         "debug_prints": re.compile(
-            r"\b(?:printfn|printf|eprintfn|eprintf|dprintfn|Console\.Write(?:Line)?|Debug\.Write(?:Line)?|Trace\.Write\w*)\b"
+            # #12170: also the console's two stream handles, by either spelling.
+            r"\b(?:printfn|printf|eprintfn|eprintf|dprintfn|Console\.(?:(?:Error|Out)\.)?Write(?:Line)?|Debug\.Write(?:Line)?|Trace\.Write\w*)\b"
+            r"|\bfprintfn?[ \t]+(?:stderr|stdout)\b|(?<![\w.])(?:stderr|stdout)\.Write(?:Line)?\b"
         ),
         "explicit_casts": re.compile(
+            # #12170: also a reinterpretation, a site of both families (ruling 2026-12-28).
             r"\b(?:unbox|downcast|upcast|box)\b|:\?>|:>"
             r"|\b(?:int|int8|int16|int32|int64|uint8|uint16|uint32|uint64|float|float32|double|single|decimal|byte|sbyte|char|nativeint|unativeint|bigint)[ \t]*\("
+            r"|\bUnsafe\.As\b|\bMemoryMarshal\.(?:Cast|AsBytes|Read)\b|\bNativePtr\.(?:ofNativeInt|ofVoidPtr)\b"
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|" + DOTNET_BYTES_TEXT
         ),
         "panics_and_aborts": re.compile(
-            r"\b(?:failwithf?|raise|reraise|invalidOp|invalidArg|nullArg|exit|Environment\.Exit)\b"
+            # #12170: also `FailFast` and a test's own failure call.
+            r"\b(?:failwithf?|raise|reraise|invalidOp|invalidArg|nullArg|exit|Environment\.(?:Exit|FailFast)|Assert\.Fail|failtestf?)\b"
         ),
-        "thread_sleeps": re.compile(r"\b(?:Thread\.Sleep|Async\.Sleep|Task\.Delay|Thread\.SpinWait)\b"),
+        "thread_sleeps": re.compile(
+            # #12170: also the timers (ruling 2026-12-11), a wait with a time limit and a deferred cancel.
+            r"\b(?:Thread\.Sleep|Async\.Sleep|Task\.Delay|Thread\.SpinWait)\b|(?<!\w)(?:PeriodicTimer|Timer)[ \t]*\(|\.CancelAfter[ \t]*\("
+            r"|\.WaitOne[ \t]*\((?![ \t]*\))|\bMonitor\.Wait[ \t]*\([^(),\n]{1,80},"
+        ),
         "bitwise_ops": re.compile(r"&&&|\|\|\||\^\^\^|~~~|<<<|>>>"),
         "sync_locks": re.compile(
             r"\b(?:Monitor\.(?:Enter|Exit|TryEnter)|Mutex|SemaphoreSlim|ReaderWriterLockSlim|Interlocked\.[A-Z]\w*|SpinLock)\b"
@@ -344,7 +406,11 @@ DEFINITION: dict[str, Any] = {
         # immutability_locks: bindings are immutable by default (the ambient guarantee has no site); the explicit
         # forms are `[<Literal>]`, `[<IsReadOnly>]` and the read-only collection interfaces.
         "immutability_locks": re.compile(r"\[<(?:Literal|IsReadOnly)>\]|\bIReadOnly[A-Za-z]+\b"),
-        "cleanup": re.compile(r"\b(?:use|using|finally|IDisposable)\b|\.(?:Dispose|Close)\b"),
+        "cleanup": re.compile(
+            # #12170: also file and directory removal and the unmanaged frees.
+            r"\b(?:use|using|finally|IDisposable)\b|\.(?:Dispose|Close|DisposeAsync)\b|\b(?:File|Directory)\.Delete\b"
+            r"|\bMarshal\.(?:FreeHGlobal|FreeCoTaskMem|FreeBSTR)\b|\bNativeMemory\.(?:Free|AlignedFree)\b|\bNativeLibrary\.Free\b"
+        ),
         "encapsulation": re.compile(r"\b(?:private|internal)\b"),
         "listeners": re.compile(r"\b(?:AddHandler|RemoveHandler|Subscribe|SubscribeOn|ObserveOn|addEventListener)\b"),
         "test_skip": re.compile(r"\[<Ignore\b|\bSkip[ \t]*=|\b(?:ptestCase|ptestList|ptestProperty|ptestAsync)\b"),

@@ -1,5 +1,8 @@
 {
   "groups": {
+    "abap/abapGit": {
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": "1 instances"
+    },
     "ada/alire": {
       "ada/alire/alire-directories.adb": "1 instances"
     },
@@ -38,12 +41,7 @@
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY3.cbl": "1 instances",
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY4.cbl": "1 instances",
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY5.cbl": "1 instances",
-      "cobol/cics-banking-sample-application-cbsa/CREACC.cbl": "2 instances",
-      "cobol/cics-banking-sample-application-cbsa/CRECUST.cbl": "4 instances"
-    },
-    "cobol/cics-genapp": {
-      "cobol/cics-genapp/lgicvs01.cbl": "2 instances",
-      "cobol/cics-genapp/lgtestc1.cbl": "1 instances"
+      "cobol/cics-banking-sample-application-cbsa/CRECUST.cbl": "2 instances"
     },
     "cobol/zECS": {
       "cobol/zECS/ZECS000.cbl": "4 instances",
@@ -54,19 +52,20 @@
       "cpp/powertoys/centralized_kb_hook.cpp": "1 instances"
     },
     "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/server.cr": "2 instances"
+      "crystal/crystal_stdlib_http/server.cr": "1 instances"
     },
     "csharp/roslyn": {
       "csharp/roslyn/Workspace.cs": "1 instances"
     },
     "dart/dart_sdk_analyzer": {
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": "7 instances"
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": "4 instances"
     },
     "dart/dart_sdk_language_tests": {
       "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": "29 instances"
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": "12 instances"
+      "dart/flutter/editable_text.dart": "9 instances",
+      "dart/flutter/navigator.dart": "2 instances"
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/containerbackend.go": "2 instances"
@@ -74,9 +73,12 @@
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": "10 instances"
     },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy_clock.erl": "2 instances"
+    },
     "erlang/ranch_socket_pool": {
-      "erlang/ranch_socket_pool/ranch_conns_sup.erl": "5 instances",
-      "erlang/ranch_socket_pool/ranch_server.erl": "3 instances"
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": "1 instances",
+      "erlang/ranch_socket_pool/ranch_server.erl": "1 instances"
     },
     "fortran/wrf_physics": {
       "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": "46 instances"
@@ -99,14 +101,9 @@
     "groovy/gradle": {
       "groovy/gradle/DefaultProject.java": "2 instances"
     },
-    "groovy/gradle_sample_task_classes": {
-      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": "1 instances"
-    },
-    "groovy/retrofit_gradle": {
-      "groovy/retrofit_gradle/build.gradle": "4 instances"
-    },
     "groovy/spock_core_groovy": {
-      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": "4 instances"
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": "1 instances",
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": "1 instances"
     },
     "html/cesium_sandcastle": {
       "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "1 instances"
@@ -137,27 +134,24 @@
       "javascript/threejs/WebGLRenderer.js": "1 instances"
     },
     "julia/dataframes_jl": {
-      "julia/dataframes_jl/dataframe_dataframe.jl": "6 instances",
-      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "2 instances",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "4 instances",
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "1 instances",
       "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "1 instances",
-      "julia/dataframes_jl/groupeddataframe_utils.jl": "5 instances"
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "6 instances"
     },
     "livecode/livecode": {
       "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": "1 instances",
-      "livecode/livecode/builder_utilities.livecodescript": "3 instances",
-      "livecode/livecode/installer_utilities.livecodescript": "2 instances",
-      "livecode/livecode/revdeploylibraryandroid.livecodescript": "1 instances",
-      "livecode/livecode/revdeploylibraryemscripten.livecodescript": "1 instances",
-      "livecode/livecode/revdeploylibraryios.livecodescript": "4 instances",
-      "livecode/livecode/revliburl.livecodescript": "14 instances",
-      "livecode/livecode/revsaveasandroidstandalone.livecodescript": "3 instances"
+      "livecode/livecode/engine.livecodescript": "1 instances",
+      "livecode/livecode/installer_utilities.livecodescript": "1 instances",
+      "livecode/livecode/revdeploylibraryios.livecodescript": "3 instances",
+      "livecode/livecode/revliburl.livecodescript": "17 instances"
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/big.lua": "4 instances",
       "lua/cosmopolitan/calls.lua": "1 instances",
-      "lua/cosmopolitan/coroutine.lua": "125 instances",
+      "lua/cosmopolitan/coroutine.lua": "109 instances",
       "lua/cosmopolitan/cstack.lua": "8 instances",
-      "lua/cosmopolitan/db.lua": "15 instances",
+      "lua/cosmopolitan/db.lua": "14 instances",
       "lua/cosmopolitan/errors.lua": "2 instances",
       "lua/cosmopolitan/files.lua": "1 instances",
       "lua/cosmopolitan/gc.lua": "10 instances",
@@ -172,25 +166,22 @@
       "matlab/eeglab/eeg_eval.m": "1 instances"
     },
     "nim/nim_stdlib": {
-      "nim/nim_stdlib/asyncfile.nim": "10 instances",
-      "nim/nim_stdlib/asyncfutures.nim": "16 instances",
-      "nim/nim_stdlib/asynchttpserver.nim": "15 instances",
-      "nim/nim_stdlib/asyncmacro.nim": "12 instances",
-      "nim/nim_stdlib/asyncnet.nim": "27 instances",
-      "nim/nim_stdlib/asyncstreams.nim": "2 instances",
-      "nim/nim_stdlib/collections_sharedlist.nim": "3 instances",
-      "nim/nim_stdlib/collections_sharedtables.nim": "2 instances",
-      "nim/nim_stdlib/concurrency_atomics.nim": "8 instances"
+      "nim/nim_stdlib/asyncfile.nim": "8 instances",
+      "nim/nim_stdlib/asyncfutures.nim": "2 instances",
+      "nim/nim_stdlib/asynchttpserver.nim": "14 instances",
+      "nim/nim_stdlib/asyncmacro.nim": "8 instances",
+      "nim/nim_stdlib/asyncnet.nim": "18 instances",
+      "nim/nim_stdlib/asyncstreams.nim": "1 instances"
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "2 instances",
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "2 instances",
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "5 instances",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "4 instances",
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "2 instances",
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "6 instances",
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "8 instances",
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "2 instances",
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "6 instances",
-      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "7 instances",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "9 instances",
       "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "2 instances",
       "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "2 instances"
     },
@@ -206,7 +197,7 @@
     },
     "powershell/core": {
       "powershell/core/RegisterMicrosoftUpdate.ps1": "3 instances",
-      "powershell/core/SSHRemoting.Basic.Tests.ps1": "1 instances"
+      "powershell/core/SSHRemoting.Basic.Tests.ps1": "2 instances"
     },
     "python/airflow": {
       "python/airflow/s3.py": "8 instances",
@@ -244,7 +235,9 @@
       "rust/bevy/bevy_ecs_world.rs": "1 instances"
     },
     "scala/kafka": {
-      "scala/kafka/ReplicaManager.scala": "1 instances"
+      "scala/kafka/KafkaApis.scala": "2 instances",
+      "scala/kafka/ReplicaManager.scala": "2 instances",
+      "scala/kafka/SocketServer.scala": "2 instances"
     },
     "shell/curl": {
       "shell/curl/appveyor.sh": "1 instances"
@@ -312,12 +305,11 @@
       "yaml/vscode_workflows/pr.yml": "1 instances"
     },
     "zig/mach": {
-      "zig/mach/graph.zig": "1 instances",
-      "zig/mach/module.zig": "1 instances"
+      "zig/mach/graph.zig": "2 instances"
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": "1 instances",
-      "zig/zig/InternPool.zig": "37 instances",
+      "zig/zig/Compilation.zig": "3 instances",
+      "zig/zig/InternPool.zig": "53 instances",
       "zig/zig/Zcu.zig": "1 instances"
     },
     "zig/zls": {

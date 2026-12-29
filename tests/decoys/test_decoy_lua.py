@@ -57,7 +57,7 @@ def _xf(issue: int | None) -> list:
 LUA_FAMILIES: dict[str, str] = {
     "immutability_locks": "local max_retries <const> = 3",
     "import": "local json = require('json')",
-    "scientific": "local rounded = math.floor(value)",
+    "scientific": "local root = math.sqrt(value)",
 }
 
 # decorators / generics: read from the raw text (#9450); not in LUA_FAMILIES because the generic comment-form and
@@ -73,12 +73,9 @@ BRANCH_POSITIVES: dict[str, dict[str, str]] = {
         "require": "local json = require('json')",
         "dofile": "dofile('setup.lua')",
     },
+    # rulings 2026-12-28 (#12170): rounding is a utility, bit operations are bitwise_ops', an operator is no library call
     "scientific": {
-        "math.x": "local rounded = math.floor(value)",
-        "bit32.x": "local masked = bit32.band(flags, 0xff)",
-        "<<": "local shifted = flags << 2",
-        ">>": "local shifted = flags >> 2",
-        "//": "local half = total // 2",
+        "math.x": "local root = math.sqrt(value)",
     },
 }
 
@@ -271,10 +268,10 @@ def test_lua_url_string_then_comment_boundary(family: str):
 
 
 def test_lua_scientific_url_double_slash_in_a_string_is_masked():
-    """`//` is a scientific branch (floor division); inside a URL string it does not count (the `outside_literals` default)."""
+    """`//` left the scientific rule (#12170, ruling 2026-12-28: floor is a utility), so neither the operator nor a URL counts."""
     assert _hits("scientific", 'local u = "http://x"\n') == 0
     assert _hits("scientific", 'local u = "http://x" -- note\n') == 0
-    assert _hits("scientific", "local n = 7 // 2\n") == 1
+    assert _hits("scientific", "local n = 7 // 2\n") == 0
 
 
 @pytest.mark.parametrize("family", sorted(LUA_FAMILIES))
@@ -295,9 +292,9 @@ _BOUNDARY: list[tuple[str, str]] = [
     ("import", "my_dofile('setup.lua')"),
     ("import", "dofiles('setup.lua')"),
     ("import", "local ok = pcall(requires, 'json')"),
-    ("scientific", "local rounded = mymath.floor(value)"),
-    ("scientific", "local rounded = my_math.floor(value)"),
-    ("scientific", "local rounded = mathx.floor(value)"),
+    ("scientific", "local root = mymath.sqrt(value)"),
+    ("scientific", "local root = my_math.sqrt(value)"),
+    ("scientific", "local root = mathx.sqrt(value)"),
     ("scientific", "local masked = mybit32.band(flags, 255)"),
     ("scientific", "local masked = my_bit32.band(flags, 255)"),
     ("scientific", "local masked = bit32x.band(flags, 255)"),

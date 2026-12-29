@@ -44,6 +44,27 @@ _STMT_START = r"(?:^[ \t]*|;[ \t]*|" + _L + r"(?:THEN|ELSE|OTHERWISE)" + _R + r"
 # lookahead so the label's own definition line (`EXIT:`) is not a statement.
 _NOT_A_TARGET = r"(?<!SIGNAL\s)(?<!SIGNAL\s\s)(?<!CALL\s)(?<!CALL\s\s)"
 
+
+# #12170: a host command REXX hands to a z/OS environment. Two spellings: `ADDRESS TSO "DELETE ..."` (the environment on
+# the same clause) and a clause that begins with the quoted command (`"DELETE ..."`, `'ISPEXEC TBADD T'`), which runs in
+# the current environment and which the literal shield keeps as code. `cmds` is an alternation of command names.
+def _host(env: str, cmds: str) -> str:
+    return (
+        r"(?:"
+        + _L
+        + r"ADDRESS[ \t]+['\"]?(?:"
+        + env
+        + r")['\"]?[ \t]*['\"][ \t]*|"
+        + _STMT_START
+        + r"['\"][ \t]*(?:(?:"
+        + env
+        + r")[ \t]+)?)(?:"
+        + cmds
+        + r")"
+        + _R
+    )
+
+
 # The conditions SIGNAL ON / CALL ON can install a handler for (TSO/E REXX
 # Reference, "Conditions"; ooRexx adds USER conditions and ANY).
 _CONDS = r"(?:ERROR|FAILURE|HALT|NOVALUE|SYNTAX|LOSTDIGITS|NOTREADY|ANY|USER[ \t]+" + _NAME + r"{1,64})"
@@ -168,7 +189,8 @@ DEFINITION: dict[str, Any] = {
         # prose in a string can't fire it; the loop openers DO WHILE / UNTIL /
         # FOREVER and the iterative `DO i = ...`. THEN is a continuation word
         # and END a closer (#2822 C2); a plain `DO;` is a group, not a choice;
-        # LEAVE / ITERATE are transfers, not decisions.
+        # LEAVE / ITERATE are transfers, not decisions. #12170: any expression after DO on
+        # its clause is a repetitor (`DO 10`, `DO max_tries`), so it opens a loop too.
         "branch": re.compile(
             _L
             + r"(?:IF|ELSE|WHEN|OTHERWISE)"
@@ -186,7 +208,12 @@ DEFINITION: dict[str, Any] = {
             + _NAME
             + r"{1,64}(?:\."
             + _NAME
-            + r"{0,64}){0,4}[ \t]*=)",
+            + r"{0,64}){0,4}[ \t]*=)"
+            + r"|(?:"
+            + _STMT_START
+            + r"|(?<=ELSE\s))DO[ \t]+(?!LABEL"
+            + _R
+            + r")[\w!?@#$(]",
             re.I | re.M,
         ),
         # args (#2773 fallback family): REXX has no formal parameter list on
@@ -250,7 +277,18 @@ DEFINITION: dict[str, Any] = {
         # RC` is the response check every host-command exec writes (PL/I's
         # `IF SQLCODE` precedent). `¬` and `\` are REXX's negation characters.
         "safety": re.compile(
-            _L + r"(?:SIGNAL|CALL)[ \t]+ON[ \t]+" + _CONDS + _R + r"|" + _L + r"(?:IF|WHEN)[ \t]*\(?[ \t]*RC" + _R,
+            _L
+            + r"(?:SIGNAL|CALL)[ \t]+ON[ \t]+"
+            + _CONDS
+            + _R
+            + r"|"
+            + _L
+            + r"(?:IF|WHEN)(?:[ \t]*\()?[ \t]*RC"
+            + _R
+            # #12170: DATATYPE( validates a value before use (cobol's NUMERIC class test).
+            + r"|"
+            + _L
+            + r"DATATYPE[ \t]*\(",
             re.I,
         ),
         # safety_bypasses (Unsafe Constructs: SIGNAL OFF / CALL OFF, jumps): SIGNAL OFF / CALL OFF remove an installed handler
@@ -271,7 +309,11 @@ DEFINITION: dict[str, Any] = {
             + _R
             + r")(?:VALUE[ \t]+)?"
             + _NAME
-            + r"{1,250}",
+            + r"{1,250}"
+            # ruling 2026-12-29: TSO messages silenced
+            + r"|"
+            + _L
+            + r"MSG\([ \t]*['\"]OFF['\"]",
             re.I,
         ),
         # high_risk_execution (#2878): INTERPRET runs text as code (the eval
@@ -280,8 +322,28 @@ DEFINITION: dict[str, Any] = {
         # dual). EXIT excludes its own label definition (`EXIT:`) and jump
         # operands (`SIGNAL EXIT`).
         "high_risk_execution": re.compile(
-            _L + r"INTERPRET" + _R + r"|" + _NOT_A_TARGET + _L + r"EXIT" + _R + r"(?![ \t]*:)",
-            re.I,
+            _L
+            + r"INTERPRET"
+            + _R
+            + r"|"
+            + _NOT_A_TARGET
+            + _L
+            + r"EXIT"
+            + _R
+            + r"(?![ \t]*:)"
+            # #12170: text run as a shell command, a batch job, an operator command, an ISPF command or program, dynamic SQL.
+            + r"|"
+            + _L
+            + r"BPXWUNIX[ \t]*\(|"
+            + _L
+            + r"ADDRESS[ \t]+['\"]?(?:SH|BASH|SYSTEM|CMD|CONSOLE)['\"]?[ \t]+['\"\w(]"
+            + r"|"
+            + _host("TSO|MVS", "SUBMIT|SUB|OSHELL")
+            + r"|"
+            + _host("ISPEXEC", r"SELECT[ \t]+(?:PGM|CMD)")
+            + r"|"
+            + _host("DSNREXX", r"EXECSQL[ \t]+(?:PREPARE|EXECUTE)"),
+            re.I | re.M,
         ),
         # io (#2841): EXECIO is z/OS REXX's dataset I/O (issued as a quoted
         # host command -- strings stay in the code stream, Rule 18, so the
@@ -302,8 +364,26 @@ DEFINITION: dict[str, Any] = {
             + r"(?:LINEIN|LINEOUT|CHARIN|CHAROUT|STREAM|OUTTRAP)[ \t]*\("
             + r"|"
             + _L
-            + r"PARSE[ \t]+(?:UPPER[ \t]+|LOWER[ \t]+)?PULL"
+            # #12170: PARSE EXTERNAL / LINEIN read the terminal; LISTDSI( and SYSDSN( ask the catalog about a dataset.
+            + r"PARSE[ \t]+(?:UPPER[ \t]+|LOWER[ \t]+)?(?:PULL|EXTERNAL|LINEIN)"
             + _R
+            + r"|"
+            + _L
+            + r"(?:LISTDSI|SYSDSN)[ \t]*\("
+            + r"|"
+            + _L
+            + r"SOCKET[ \t]*\([ \t]*['\"](?:READV?|WRITEV?|RECV(?:FROM|MSG)?|SEND(?:TO|MSG)?)['\"]"
+            # The dataset, library-member, table-file, z/OS UNIX and SQL commands that move data.
+            + r"|"
+            + _host("TSO|MVS", "RENAME|REN")
+            + r"|"
+            + _host("ISPEXEC", "LM(?:OPEN|GET|PUT|COPY|MOVE|MADD|MREP|MREN|MLIST|MFIND)|TBOPEN|TBSAVE")
+            + r"|"
+            + _host(
+                "SYSCALL", "READFILE|WRITEFILE|READDIR|READLINK|READ|WRITE|OPEN|OPENDIR|CREAT|[LF]?STAT|RENAME|MKDIR"
+            )
+            + r"|"
+            + _host("DSNREXX", r"EXECSQL[ \t]+(?:OPEN|FETCH|SELECT|INSERT|UPDATE|DELETE|MERGE|EXECUTE|CALL)")
             + r"|"
             + _STMT_START
             + r"(?:PULL|PUSH|QUEUE)"
@@ -345,7 +425,10 @@ DEFINITION: dict[str, Any] = {
             + r"|"
             + _L
             + r"PARSE[ \t]+(?:UPPER[ \t]+|LOWER[ \t]+)?(?:VAR|VALUE)"
-            + _R,
+            + _R
+            # #12170: ISPF services that write a table row or the shared variable pool.
+            + r"|"
+            + _host("ISPEXEC", "TB(?:ADD|MOD|PUT|DELETE|SORT)|VPUT"),
             re.I | re.M,
         ),
         # dead_code: a comment whose text is a REXX statement -- a CALL, an
@@ -392,10 +475,19 @@ DEFINITION: dict[str, Any] = {
         # drives: `ISPEXEC` followed on the same command by DISPLAY / ADDPOP /
         # REMPOP / SETMSG / PQUERY / LMDDISP. Quoted host commands stay in the
         # code stream, so the idiomatic `Address ISPEXEC "DISPLAY PANEL(P1)"`
-        # is exactly what fires.
+        # is exactly what fires. #12170: TBDISPL and SELECT PANEL show a panel, EDIT / VIEW / BROWSE open
+        # the editor screens, and under a standing `ADDRESS ISPEXEC` the service is a clause of its own.
         "ui_framework": re.compile(
-            _L + r"ISPEXEC[^;\n]{0,120}?" + _L + r"(?:DISPLAY|ADDPOP|REMPOP|SETMSG|PQUERY|LMDDISP)" + _R,
-            re.I,
+            _L
+            + r"ISPEXEC[^;\n]{0,120}?"
+            + _L
+            + r"(?:DISPLAY|TBDISPL|ADDPOP|REMPOP|SETMSG|PQUERY|LMDDISP|SELECT[ \t]+PANEL)"
+            + _R
+            + r"|"
+            + _host("ISPEXEC", r"DISPLAY|TBDISPL|ADDPOP|REMPOP|SETMSG|PQUERY|LMDDISP|SELECT[ \t]+PANEL")
+            + r"|"
+            + _host("ISPEXEC", r"(?:EDIT|VIEW|BROWSE)[ \t]+(?:DATASET|DATAID|FILE)"),
+            re.I | re.M,
         ),
         # closures: REXX has no anonymous callable; every routine is a label.
         "closures": None,
@@ -480,8 +572,9 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # telemetry: the TRACE instruction is REXX's built-in execution
         # tracing (observability of the running exec). TRACE( is the built-in
-        # function (reads the current setting) and does not count.
-        "telemetry": re.compile(_L + r"TRACE" + _R + r"(?![ \t]*\()", re.I),
+        # function (reads the current setting) and does not count. #12170: ISPF LOG
+        # writes a message to the session's log data set.
+        "telemetry": re.compile(_L + r"TRACE" + _R + r"(?![ \t]*\()|" + _host("ISPEXEC", r"LOG[ \t]+MSG"), re.I | re.M),
         # debug_prints: SAY writes to the terminal -- the print statement.
         "debug_prints": re.compile(_L + r"SAY" + _R, re.I),
         # explicit_casts: the radix/encoding conversion built-ins in call
@@ -495,23 +588,35 @@ DEFINITION: dict[str, Any] = {
         # raises a condition (REXX's throw), anchored to its condition word so
         # an everyday identifier `raise` stays invisible.
         "panics_and_aborts": re.compile(
-            _NOT_A_TARGET
-            + _L
-            + r"EXIT"
-            + _R
-            + r"(?![ \t]*:)"
-            + r"|"
-            + _L
+            # ruling 2026-12-29: a plain EXIT is high_risk_execution's alone
+            _L
             + r"RAISE[ \t]+(?:ERROR|FAILURE|SYNTAX|HALT|NOVALUE|NOTREADY|LOSTDIGITS|PROPAGATE|USER"
             + _R
-            + r")",
-            re.I,
+            + r")"
+            # #12170: the LE abend service, and EXECUTIL HI, which halts the interpretation of every running exec.
+            + r"|"
+            + _L
+            + r"ADDRESS[ \t]+LINK(?:PGM|MVS)?[ \t]*['\"][ \t]*CEE3ABD"
+            + _R
+            + r"|"
+            + _host("TSO|MVS", r"EXECUTIL[ \t]+HI"),
+            re.I | re.M,
         ),
         # thread_sleeps: SysSleep -- RexxUtil's blocking delay (ooRexx /
-        # Regina), in call or CALL-statement form.
+        # Regina), in call or CALL-statement form. #12170: the z/OS UNIX sleep, as a SYSCALL command or BPX1SLP.
         "thread_sleeps": re.compile(
-            _L + r"SYSSLEEP[ \t]*\(|" + _L + r"CALL[ \t]+SYSSLEEP" + _R,
-            re.I,
+            _L
+            + r"SYSSLEEP[ \t]*\(|"
+            + _L
+            + r"CALL[ \t]+SYSSLEEP"
+            + _R
+            + r"|"
+            + _L
+            + r"ADDRESS[ \t]+LINK(?:PGM|MVS)?[ \t]*['\"][ \t]*BPX[14]SLP"
+            + _R
+            + r"|"
+            + _host("SYSCALL", "SLEEP"),
+            re.I | re.M,
         ),
         # bitwise_ops: the bit built-ins in call form; REXX has no bitwise
         # operators (`&` / `|` are its logical operators).
@@ -537,8 +642,23 @@ DEFINITION: dict[str, Any] = {
             + _R
             + r"|"
             + _L
-            + r"FREE[ \t]+(?:DDNAME|DATASET|DSNAME|DD|DA|FI|F)[ \t]*\(",
-            re.I,
+            + r"FREE[ \t]+(?:DDNAME|DATASET|DSNAME|DD|DA|FI|F)[ \t]*\("
+            # #12170: a dataset, data-stack buffer, library or table handle, file, socket or cursor released.
+            + r"|"
+            + _host("TSO|MVS", "DELETE|DEL|DELSTACK|DROPBUF")
+            + r"|"
+            + _host("ISPEXEC", "LMCLOSE|LMFREE|LMERASE|LMMDEL|TBEND|TBCLOSE|TBERASE")
+            + r"|"
+            + _host("SYSCALL", "CLOSE|CLOSEDIR|UNLINK|RMDIR")
+            + r"|"
+            + _host("DSNREXX", r"EXECSQL[ \t]+CLOSE")
+            + r"|"
+            + _L
+            + r"SOCKET[ \t]*\([ \t]*['\"](?:CLOSE|SHUTDOWN|TERMINATE)['\"]"
+            + r"|"
+            + _L
+            + r"SYS(?:FILEDELETE|RMDIR)[ \t]*\(",
+            re.I | re.M,
         ),
         # encapsulation (#2766): an ooRexx directive declared PRIVATE -- the
         # declaration-position marker that excludes the name from the public
@@ -571,7 +691,10 @@ DEFINITION: dict[str, Any] = {
         "regex_execution": None,
         # time_date_logic: the DATE( and TIME( built-ins in call form -- the
         # language's clock/calendar constructors.
-        "time_date_logic": re.compile(_L + r"(?:DATE|TIME)[ \t]*\(", re.I),
+        # #12170: the z/OS UNIX clock and calendar commands.
+        "time_date_logic": re.compile(
+            _L + r"(?:DATE|TIME)[ \t]*\(|" + _host("SYSCALL", "TIME|MKTIME|GMTIME|LOCALTIME|STRFTIME"), re.I | re.M
+        ),
         # ipc_rpc_bridges: the ADDRESS statement routes commands to another
         # subsystem -- TSO, ISPEXEC, CICS, SYSCALL, an external environment --
         # REXX's host-command bridge. DOCUMENTED DEVIATION from #2504's issue
@@ -580,8 +703,13 @@ DEFINITION: dict[str, Any] = {
         # crosses a process or host boundary" (the hlasm-DSECT
         # contract-over-issue-text shape, pinned in the strict suite).
         # ADDRESS( is the built-in function (reads the current environment)
-        # and does not count.
-        "ipc_rpc_bridges": re.compile(_L + r"ADDRESS" + _R + r"(?![ \t]*\()", re.I),
+        # and does not count. #12170: SOCKET( is the TCP/IP function; its lifecycle verbs move nothing across.
+        "ipc_rpc_bridges": re.compile(
+            _L + r"ADDRESS" + _R + r"(?![ \t]*\()"
+            r"|" + _L + r"SOCKET[ \t]*\([ \t]*['\"](?:SOCKET|CONNECT|ACCEPT|BIND|LISTEN"
+            r"|READV?|WRITEV?|RECV(?:FROM|MSG)?|SEND(?:TO|MSG)?)['\"]",
+            re.I,
+        ),
         # system_config_mutation (#3084): contract-level absence. deferred, see
         # 3084: ADDRESS host-command environments (16 crucible files) can
         # durably alter system state, but the command text is opaque at the

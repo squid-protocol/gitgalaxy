@@ -20,6 +20,7 @@ from .._shared_patterns import (
     bare_math_call,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, SETID_CALL
 
 # #12190: static-analyser suppressions are comments, counted from the raw text; the string arms consume quoted text
 # (one line each).
@@ -141,11 +142,15 @@ DEFINITION: dict[str, Any] = {
         # null-coalescing `??`/`??=` are unaffected: no valid PHP operator
         # use of `?` sits immediately after `<` or immediately before `>`.
         "branch": re.compile(
-            r"(?<!\$)(?<!->)(?<!::)\b(if|else|elseif|switch|case|default|foreach|for|while|do|break|continue|match)\b|(?<!<)\?\?|"
+            r"(?<!\$)(?<!->)(?<!::)\b(if|else|elseif|switch|case|default|foreach|for|while|do|match)\b|(?<!<)\?\?|"
             # A lone `?` is a ternary. `?->`, `?Type $x`, `): ?Type` and `const ?Type X` choose no path (#12183).
             r"(?<!<)(?<!:)(?<!:\s)(?<!\bconst )\?(?!>|->|\\?[A-Za-z_][\w\\]{0,200}\s{0,20}(?:&\s{0,5}|\.\.\.\s{0,5})?\$)"
         ),
-        "short_circuit": re.compile(r"&&|\|\|"),
+        # #12170: the word forms, before a value, a call or an exit: `fopen(..) or die(..)`, `$a and $b`
+        "short_circuit": re.compile(
+            r"&&|\|\||(?<=[\w)\]'\"\s])(?<![$>:])\b(?i:and|or)\b(?=\s{1,40}(?:[$!(]|\\?[A-Za-z_]\w{0,60}(?:::\w{1,60})?\(|(?i:die|exit|throw|return"
+            r"|print|echo|continue|break)\b))"
+        ),
         # 2. args (Calls & Signatures With Arguments)
         # Signatures for functions and arrow functions. Bounded to prevent ReDoS.
         # #1209: parameter-list span wrapped in its own capture group (was
@@ -162,7 +167,7 @@ DEFINITION: dict[str, Any] = {
         # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (Immutability).
         "structural_boundaries": re.compile(
-            r"(?<!\$)(?<!->)(?<!::)\b(namespace|use|class|interface|trait|enum|function|return|yield|declare|require|require_once|include|include_once|as|implements|extends|clone|new|goto)\b"
+            r"(?<!\$)(?<!->)(?<!::)\b(namespace|use|class|interface|trait|enum|function|return|yield|declare|require|require_once|include|include_once|as|implements|extends|clone|new|goto|break|continue)\b"
         ),
         "func_start": re.compile(
             r"(?:^|(?<!->)(?<!::)[^a-zA-Z0-9_$])(?:#\[(?:[^\]\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")*\][ \t\n]*){0,10}"
@@ -209,7 +214,12 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:exec|shell_exec|system|passthru|proc_open|popen|pcntl_exec|eval|die|exit)\s*\(|(?<![\$"
             + ID_CONTINUE
             + r"])(?:exit|die)\s*;|(?:^|[=(,;{]|\breturn|\becho)[ \t]*`[^`\n]+`"
-            r"|\bFFI::(?:cdef|load|scope)[ \t]*\(|(?<![\w>:$])(?<!function )(?:dl|posix_kill|proc_terminate|pcntl_fork|create_function)[ \t]*\(|->[ \t]*(?:flush(?:All|DB|all|db)|dropDatabase)[ \t]*\(",
+            r"|\bFFI::(?:cdef|load|scope)[ \t]*\(|(?<![\w>:$])(?<!function )(?:dl|posix_kill|proc_terminate|pcntl_fork|create_function)[ \t]*\(|->[ \t]*(?:flush(?:All|DB|all|db)|dropDatabase)[ \t]*\("
+            # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+            r"|(?:->|::)[ \t]*(?:deleteDirectory|deleteDir|cleanDirectory)[ \t]*\(|\$wp_filesystem->(?:delete|rmdir)[ \t]*\("
+            + ARGS
+            + r",[ \t]*true\b"
+            r"|" + SETID_CALL,
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -222,7 +232,18 @@ DEFINITION: dict[str, Any] = {
             r"(?<![>:$\w])(?:fopen|fread|fwrite|fputs|fgets|fgetc|fgetcsv|fputcsv|fscanf|file_get_contents|file_put_contents"
             r"|file|readfile|fpassthru|unlink|rename|copy|mkdir|rmdir|touch|tempnam|tmpfile|scandir|glob|opendir|readdir"
             r"|fsockopen|pfsockopen|stream_socket_client|stream_socket_server|stream_get_contents|curl_exec|move_uploaded_file"
-            r"|readline|mysqli_connect|mysqli_query|pg_connect|pg_query)[ \t]*\("
+            r"|readline|mysqli_connect|mysqli_query|pg_connect|pg_query"
+            # #12184: the sockets, streams, zlib, FTP, mail and database-driver families.
+            r"|socket_(?:create|connect|accept|read|write|recv|recvfrom|recvmsg|send|sendto|sendmsg)"
+            r"|stream_(?:copy_to_stream|get_line|socket_accept|socket_recvfrom|socket_sendto)"
+            r"|gzopen|gzread|gzwrite|gzgets|gzgetc|gzputs|gzfile|readgzfile|curl_multi_exec|mail|mb_send_mail"
+            r"|ftp_(?:connect|ssl_connect|login|get|fget|put|fput|nb_get|nb_put|append|delete|rename|mkdir|rmdir|nlist|rawlist)"
+            r"|mysqli_(?:real_connect|real_query|multi_query|execute_query|stmt_execute)"
+            r"|pg_(?:pconnect|query_params|execute|send_query)|oci_(?:connect|pconnect|execute)"
+            r"|parse_ini_file|simplexml_load_file|hash_file|md5_file|sha1_file)[ \t]*\("
+            # #12184: `->query(` / `->exec(` only over literal SQL: the names alone are a query builder's too.
+            r"|->[ \t]{0,4}(?:query|exec)[ \t]{0,4}\([ \t\n]{0,40}[\"'][ \t\n]{0,40}"
+            r"(?i:SELECT|INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|WITH|SHOW|CALL|TRUNCATE)\b"
             r"|\bnew[ \t]+\\?(?:PDO|mysqli)\b"
             r"|(?<![>:$\w])\\?PDO::\w+[ \t]*\("
         ),
@@ -394,8 +415,18 @@ DEFINITION: dict[str, Any] = {
         # real call shape `view("index")`, where a quote follows.
         "ui_framework": re.compile(
             r"\b(?:renderView|extends\s+Controller|Blade::|Twig\\Environment)\b"
-            r"|\bview\s*\(|\brender\s*\("
-            r'|@(?:if|foreach|yield|section|extends)\b|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%\s*[^%]*\s*%\}'
+            # #12170: `$formatter->render($invoice)` fills in text: a `render` call counts bare or on `$this`, on a
+            # receiver named like a view, or with a template name; a method's definition still counts.
+            r"|\bview\s*\(|(?<!->)(?<!::)\brender\s*\("
+            r"|(?i:\$this->|parent::|getView\(\)->|(?:\$|->)\w{0,40}(?:twig|view|template|tpl|page|layout|widget|block|form|blade"
+            r"|component|controller|breadcrumbs|select|input|button|menu|modal)->)render\s*\(|(?:->|::)render\s*\(\s*['\"]"
+            # #12170: Livewire and Blade components by their full name (Yii's plain `extends Component` is any service),
+            # and the WordPress screens, boxes and widgets.
+            r"|\bextends\s+\\?(?:Livewire|Illuminate\\View)\\Component\b|\bextends\s+\\?WP_Widget\b"
+            r"|(?<![\w>:$])(?<!function )(?:wp_add_dashboard_widget|add_meta_box|add_menu_page|add_submenu_page|add_options_page"
+            r"|add_settings_field|add_settings_section|register_widget|register_sidebar|dynamic_sidebar|register_block_type"
+            r"|get_template_part)\s*\("
+            r'|@(?:if|foreach|yield|section|extends)\b|<\?=|echo\s+[\'"]<|\{\{[^}]*\}\}|\{%[^%]{0,2000}%\}'
         ),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(r"\b(?:function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{|fn\s*\([^)]*\)[ \t]*=>)"),
@@ -429,6 +460,10 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\b(array_map|array_filter|array_reduce|array_walk|array_column|array_find|array_any|array_all)\b"
+            # #12170: the aggregates (ruling 2026-12-28), and a collection's method given a function (Laravel, Doctrine)
+            r"|(?<![\w>:$])(?<!function )(?:array_sum|array_product|array_walk_recursive|array_find_key)[ \t]*\("
+            r"|->(?:map|each|filter|reduce|flatMap|mapWithKeys|reject|transform|contains|every|some|first|partition|groupBy"
+            r"|sum|keyBy)\(\s*(?:static[ \t]+)?(?:fn|function)[ \t]*&?\("
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a math, random, BCMath or GMP function in its call form (not `$logger->log(`,
@@ -533,8 +568,11 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: Laravel's `view()` helper and Blade, and a Twig render: Symfony's controller helpers, an engine's, or a named `.twig` file.
         "ssr_boundaries": re.compile(
-            r"\b(Response|JsonResponse|HtmlResponse|RedirectResponse|Symfony\\Component\\HttpFoundation|Illuminate\\Http\\Response)\b"
+            r"\bnew[ \t]+\\?(?:\w{1,40}\\){0,6}(?:Json|Html|Redirect)?Response[ \t]*\("
+            r"|(?<![\w$>:])(?<!function )view[ \t]*\([ \t]*['\"$]|\b(?:View::make|Blade::render)[ \t]*\(|->(?:renderView|renderForm)[ \t]*\("
+            r"|(?:\$|->)twig->(?:render|display)[ \t]*\(|->(?:render|display)[ \t]*\([ \t]*(?:'[^'\n]{1,120}\.twig'|\"[^\"\n]{1,120}\.twig\")"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #12196: dispatch / publish / emit calls, not the bare names `Listener` / `EventDispatcher`; dispatcher and broker
@@ -563,6 +601,8 @@ DEFINITION: dict[str, Any] = {
         # #11125: `FFI::new` is memory_alloc's and `FFI::scope` loads bindings: neither takes or follows an address.
         "pointers": re.compile(
             r"\bFFI::(?:cast|addr|string|memcpy|memset|memcmp)\b|\$(?:this->)?ffi->(?:cast|addr)[ \t]*\("
+            # #12170: a pointer type named, `$ffi->type('struct node *')`
+            r"|(?:\bFFI::|\$(?:this->)?ffi->)type[ \t]*\([ \t]*['\"][^'\"\n]{1,80}\*"
         ),
         # 36. memory_alloc
         # #12170 (ruling 2026-12-27): `new Foo` is an ordinary object, not a site. Sized requests: SplFixedArray, FFI native memory,
@@ -600,11 +640,19 @@ DEFINITION: dict[str, Any] = {
         # #8863: `echo` / `print` as statements and the dump functions as CALLS. `->dump()` (a dumper object's method), a bare `dd`
         # inside a regex alternation (`dl|dd|dt`) and a `$print` variable are not console output.
         "debug_prints": re.compile(
-            r"(?<![\w$>:'\"|])(?:echo|print)\b|(?<![\w$>:|])(?:var_dump|print_r|printf|vprintf|var_export|dd|dump)[ \t]*\("
+            r"(?<![\w$>:'\"|])(?:echo|print)\b|(?<![\w$>:|])(?:var_dump|printf|vprintf|dd|dump)[ \t]*\("
+            # #12170: `print_r($x, true)` / `var_export($x, true)` hand the text back and print nothing
+            r"|(?<![\w$>:|])(?:print_r|var_export)[ \t]*\((?!(?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)){1,200},[ \t]*(?i:true|1)[ \t]*,?[ \t]*\))"
+            # (ruling 2026-12-27) a write to PHP's console streams, and the backtrace dump; `error_log` is telemetry's
+            r"|(?<![\w$>:|])(?:(?:fwrite|fputs|fprintf|vfprintf)[ \t]*\([ \t]*\\?STD(?:OUT|ERR)\b|debug_print_backtrace[ \t]*\("
+            r"|debug_zval_refcount[ \t]*\(|file_put_contents[ \t]*\([ \t]*['\"]php://(?:stdout|stderr|output)['\"])"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             r"\((?:int|integer|bool|boolean|float|double|string|array|object|unset)\)\s*|\bsettype\s*\("
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            r"|(?<![\w>:$])(?<!function )(?:un)?pack[ \t]*\([ \t]*[\"'](?:[cC]|[aA])\*[\"']"
+            r"|(?<![\w>:$])(?<!function )(?:mb_convert_encoding|iconv|utf8_encode|utf8_decode)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #12185: a fatal user error (only with E_USER_ERROR; a quoted argument may hold a `;`) and PHPUnit's fail.
@@ -617,7 +665,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\$this->|\bself::|\bstatic::)fail[ \t]*\([ \t\n]{0,40}['\"]"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(sleep|usleep|time_nanosleep|time_sleep_until)\b"),
+        # #12170: call form (`$sleep` and `function sleep(` are not the call), the pcntl timed wait and alarm,
+        # the event-loop timers (ReactPHP, Swoole) and Laravel's `Sleep::for`.
+        "thread_sleeps": re.compile(
+            r"(?<![\w$])(?<!function )(?:sleep|usleep|time_nanosleep|time_sleep_until|pcntl_sigtimedwait|pcntl_alarm)[ \t]*\("
+            r"|(?:->|\bLoop::)add(?:Periodic)?Timer[ \t]*\(|\bTimer::(?:after|tick)[ \t]*\(|\bSleep::(?:for|until)[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #2899: `&` no longer matches HTML entities (&amp;, &#123;) inside the string
         # stream -- 12316 of php's 15137 crucible hits were entity ampersands.
@@ -661,7 +714,7 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             r"\.on\(|(?<![\w$])(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"
             + r"|(?<![\w>:$])(?<!function )(?:pcntl_signal|register_shutdown_function|set_(?:error|exception)_handler|add_(?:action|filter))[ \t]*\("
-            r"|->(?:addListener|addSubscriber|basic_consume)[ \t]*\(|\bEvent::listen[ \t]*\(|\$\w{0,40}(?:[eE]vents|[dD]ispatcher)->listen[ \t]*\("
+            r"|->on[ \t]*\([ \t]*['\"$]|->(?:addListener|addSubscriber|basic_consume)[ \t]*\(|\bEvent::listen[ \t]*\(|\$\w{0,40}(?:[eE]vents|[dD]ispatcher)->listen[ \t]*\("
             r"|->attach[ \t]*\([ \t]*(?:new[ \t]+|\$)\w{0,40}(?:[oO]bserver|[lL]istener|[sS]ubscriber)|\b[A-Z]\w{0,60}::observe[ \t]*\("
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
@@ -685,6 +738,12 @@ DEFINITION: dict[str, Any] = {
             r"|->authorize\("
             r"|\bpassword_verify\("
             r"|@can\("
+            # #12170: an LDAP bind, the posix privilege calls, Laravel's middleware registration, `auth()` helper and hash check, Symfony's
+            # voters, and a GRANT / REVOKE statement run from code.
+            r"|(?<!function )\bldap_(?:sasl_)?bind(?:_ext)?\(|(?<!function )\bposix_(?:sete?[ug]id|geteuid|initgroups)\("
+            r"|(?:->|\bRoute::)middleware\([ \t]*\[?[ \t]*['\"]auth\b|\bauth\(\)[ \t]*->[ \t]*(?:check|attempt|user|login|logout|guard)\("
+            r"|\bHash::check\([^,\n]{1,80},[^;\n]{0,80}?(?:[pP]assword|[hH]ash)|->(?:denyAccessUnlessGranted|isGranted)\(|#\[IsGranted\("
+            r"|\b(?:exec|query|prepare|statement|unprepared)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: the core (de)serialisers, SimpleXML and DOM by call, the CSV row functions, and symfony/yaml (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
@@ -692,7 +751,11 @@ DEFINITION: dict[str, Any] = {
             r"|->[ \t]*(?:loadXML|loadHTML|loadHTMLFile|saveXML|asXML)[ \t]*\("
             r"|\bYaml::(?:parse|parseFile|dump)\b"
         ),
-        "regex_execution": re.compile(r"\b(preg_match(?:_all)?|preg_replace(?:_callback)?|preg_split|preg_filter)\b"),
+        "regex_execution": re.compile(
+            r"\b(preg_match(?:_all)?|preg_replace(?:_callback(?:_array)?)?|preg_split|preg_filter|preg_grep)\b"
+            # #12170: the multibyte regex functions
+            r"|(?<![\w>:$])(?<!function )mb_(?:eregi?(?:_match|_replace(?:_callback)?|_search(?:_pos|_regs|_init)?)?|split)[ \t]*\("
+        ),
         # BUG FIX: `time\s*\(`/`date\s*\(` both end on `(` (non-word),
         # so the shared trailing \b only fired when a word char
         # immediately followed the paren -- never true for the
@@ -704,7 +767,14 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![>:$\w])(?:time|date|gmdate|mktime|gmmktime|microtime|hrtime|idate|getdate|localtime|checkdate|strftime|gmstrftime"
             r"|date_default_timezone_(?:get|set))\s*\("
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(shell_exec|exec|system|passthru|proc_open|curl_exec|fsockopen)\b"),
+        # #12170: call form (`$pdo->exec(` runs SQL and is no process call), the socket and stream-socket functions, System V queues and shared
+        # memory, a named pipe, FFI, SOAP and a gRPC channel's credentials (the argument every generated client is constructed with).
+        "ipc_rpc_bridges": re.compile(
+            r"(?<![\w$>:])(?<!function )(?:shell_exec|exec|system|passthru|proc_open|popen|p?fsockopen"
+            r"|socket_(?:create|create_listen|create_pair|connect|send|sendto|sendmsg|write)"
+            r"|stream_socket_(?:client|server|pair|sendto)|msg_(?:get_queue|send)|shm_attach|shmop_open|posix_mkfifo)[ \t]*\("
+            r"|\bFFI::(?:cdef|load)[ \t]*\(|\bnew[ \t]+\\?Soap(?:Client|Server)\b|\bChannelCredentials::create\w{1,20}[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. web-app layer;
         # ini_set( tunes the current process only (program-own state, not
         # durable), and conf-file writes are ordinary I/O.

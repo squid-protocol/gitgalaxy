@@ -11,6 +11,8 @@ Owner rulings:
 - 2026-12-26 (#12170): waiting for a file descriptor or socket to be ready (epoll_ctl, kevent, selectors.register, NIO register) is events', not listeners'.
 - 2026-12-26 (#12170): installing a shutdown or crash hook (addShutdownHook, panic::set_hook) is a site, like a signal handler.
 - 2026-12-26 (#12170): assigning a handler property (el.onclick = fn) is a site, as C#'s += is; assigning null is not.
+- 2026-12-29 (#12170): CICS HANDLE ABEND / HANDLE CONDITION and LE CEEHDLR install a failure handler: safety's, not listeners'.
+- 2026-12-29 (#12170): hooking up a handler is a site here and not an events site, in every language (C# `+=`, Qt connect, g_signal_connect, `.on(..)`).
 
 Group taxonomy: not yet fixed (V1).
 

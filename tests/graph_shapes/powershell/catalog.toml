@@ -618,9 +618,7 @@ id = "CALL-PS-010"
 kind = "call"
 title = "A script-level command"
 shape = "call:verb-noun"
-status = "gap"
-issue = 10708
-observed = []
+status = "supported"
 expect = ["main.ps1:<module> -> main.ps1:Get-Thing"]
 [case.files]
 "main.ps1" = """
@@ -908,9 +906,7 @@ id = "CALL-PS-025"
 kind = "call"
 title = "::new() runs the class constructor"
 shape = "call:constructor+assigned"
-status = "gap"
-issue = 10710
-observed = []
+status = "supported"
 expect = ["main.ps1:Start-Main -> main.ps1:Box"]
 [case.files]
 "main.ps1" = """
@@ -928,9 +924,7 @@ id = "CALL-PS-026"
 kind = "call"
 title = "New-Object runs the class constructor"
 shape = "call:new-object+assigned"
-status = "gap"
-issue = 10710
-observed = []
+status = "supported"
 expect = ["main.ps1:Start-Main -> main.ps1:Box"]
 [case.files]
 "main.ps1" = """
@@ -1451,5 +1445,57 @@ function Get-Thing {
 "other.ps1" = """
 function Get-Other {
     1
+}
+"""
+
+[[case]]
+id = "CALL-PS-039"
+kind = "call"
+title = "A script-level command inside an if block"
+shape = "call:verb-noun+assigned"
+status = "supported"
+expect = ["main.ps1:<module> -> main.ps1:Get-Thing"]
+[case.files]
+"main.ps1" = """
+function Get-Thing {
+    1
+}
+if ($true) {
+    $x = Get-Thing
+}
+"""
+
+[[case]]
+id = "CALL-PS-040"
+kind = "call"
+title = "New-Object -TypeName with -ArgumentList"
+shape = "call:new-object+assigned"
+status = "supported"
+expect = ["main.ps1:Start-Main -> main.ps1:Box"]
+[case.files]
+"main.ps1" = """
+class Box {
+    Box([int] $n) {}
+}
+function Start-Main {
+    $b = New-Object -TypeName Box -ArgumentList 1
+}
+"""
+
+[[case]]
+id = "CALL-PS-041"
+kind = "call"
+title = "A .NET type construction is no repository class (decoy: name)"
+shape = "call:constructor+assigned"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+class Builder {
+    Builder() {}
+}
+function Start-Main {
+    $s = [System.Text.Builder]::new()
+    $t = New-Object System.Text.Builder
 }
 """

@@ -87,7 +87,7 @@ justification comment — the audit's check 3 catches a mismatch either way.
 | Construct | Owner(s) | Ruling |
 |---|---|---|
 | `CLOSE` (cursor/file/handle) | `cleanup` only | #2841 C2 — releasing a resource is cleanup's, never io's |
-| `DELETE FROM` / record delete | `cleanup` only | #2843/#2888 — removal below the store; NOT `state_mutation` |
+| `DELETE FROM` / record delete | `cleanup`; in SQL also `state_mutation` | #2843/#2888 — removal below the store; the `state_mutation` dual is SQL's by ruling 2026-12-29 (#12170), with `TRUNCATE` and `SELECT INTO` |
 | `TRUNCATE`, `DROP DATABASE\|TABLESPACE\|STOGROUP` | `high_risk_execution` | whole-store destruction family (#2878) |
 | `DROP TABLE\|VIEW\|INDEX\|...` | `safety_bypasses` **and** `cleanup` | deliberate dual (sqlite's shape) |
 | `CREATE TRIGGER` | `func_start` **and** `events` | deliberate dual |
@@ -296,7 +296,7 @@ Generate a valid Python dictionary matching this exact structure.
         "spec_exposure": re.compile(r""), 
         # ssr_boundaries: A server-side rendering boundary -- a framework's data-loading or render-mode hook, a server/client directive, or a template-render call -- in the framework's own form. Includes: getServerSideProps, getStaticProps, "use server", render_template(. EXCLUDES the words `request` or `template` as ordinary identifiers or in prose, and a type named Request; a language with no rendering framework records None. Declared contract (batch #2897): docs/domain_sensor_contracts.md.
         "ssr_boundaries": re.compile(r""), 
-        # events: A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction, a signal connect -- in call form. Includes: emit(, dispatchEvent(, EventEmitter, Kafka/AMQP clients, signal/slot connect. EXCLUDES a bare verb (`emit`, `signal`) in a string or as an ordinary function name, and the receiving side (listeners'). Declared contract (batch #2897): docs/domain_sensor_contracts.md.
+        # events: A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction -- in call form. Includes: emit(, dispatchEvent(, EventEmitter, Kafka/AMQP clients. EXCLUDES a bare verb (`emit`, `signal`) in a string or as an ordinary function name, and the receiving side (listeners'). Declared contract (batch #2897): docs/domain_sensor_contracts.md.
         "events": re.compile(r""), 
         # dependency_injection: An inversion-of-control marker -- an injection annotation, a provider or module registration, a container or factory declaration -- attached to the declaration it wires. Includes: @Autowired, @Inject, @Bean, @Configuration, ApplicationContext. EXCLUDES a plain import and a macro-prerequisite directive (`AC_REQUIRE` is macros' territory); a language with no IoC convention records None. Declared contract (batch #2897): docs/domain_sensor_contracts.md.
         "dependency_injection": re.compile(r""), 

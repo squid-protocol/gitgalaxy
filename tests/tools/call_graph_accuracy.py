@@ -164,6 +164,8 @@ _SCHEME_SPECIAL_FORMS = frozenset(
     }
 )
 _SCHEME_QUOTED_FORMS = frozenset({"quote", "quasiquote", "syntax-rules"})
+# `(import (only (scheme base) car))` holds library names, never a call (#12170)
+_SCHEME_DEPENDENCY_FORMS = frozenset({"import", "use-modules", "require"})
 
 CALL_NODE_TYPES = frozenset(
     {
@@ -456,6 +458,28 @@ def _ps_tcl_callee(node: Any) -> str | None:
     return None
 
 
+def _ps_constructed(node: Any) -> str | None:
+    """The class powershell's `[Box]::new(1)` or `New-Object [-TypeName] Box` constructs (#10710).
+
+    A dotted name (`[System.Text.StringBuilder]`) is a library type and names nothing here, as in the engine.
+    """
+    if node.type == "invokation_expression":
+        if _ps_tcl_callee(node) != "new" or node.named_children[0].type != "type_literal":
+            return None
+        name = node.named_children[0].text.decode("utf-8", "replace").strip("[] \t")
+    else:
+        if (_ps_tcl_callee(node) or "").lower() != "new-object":
+            return None
+        elements = next((c for c in node.named_children if c.type == "command_elements"), None)
+        args = [c for c in elements.named_children if c.type != "command_argument_sep"] if elements is not None else []
+        if args and args[0].type == "command_parameter" and args[0].text.lower().rstrip(b":") == b"-typename":
+            args = args[1:]
+        if not args or args[0].type != "generic_token":
+            return None
+        name = args[0].text.decode("utf-8", "replace")
+    return name if re.fullmatch(r"[^\W\d]\w*", name) else None
+
+
 def _fs_name(node: Any) -> str | None:
     """The name an F# applied expression ends in: `f`, `List.map`, `obj.M<int>`, `a.B().C`.
 
@@ -519,11 +543,12 @@ def _callee(node: Any) -> str | None:
         return None
     for field in _CALLEE_FIELDS:
         child = node.child_by_field_name(field)
-        if child is not None:
-            return _leaf_name(child)
+        if child is not None:  # js/ts `super(x)` is a call (owner ruling 2026-12-28, #12170)
+            return "super" if node.type == "call_expression" and child.type == "super" else _leaf_name(child)
     if node.type == "func" and node.named_children and node.named_children[0].type == "identifier":  # groovy
         nm = node.named_children[0].text.decode("utf-8", "replace")
-        return None if nm in _GROOVY_CONTROL_KEYWORDS else nm
+        # `super(x)` / `this(x)` chain to a constructor: a call (owner ruling 2026-12-28, #12170)
+        return None if nm in _GROOVY_CONTROL_KEYWORDS - {"super", "this"} else nm
     if node.type in ("call_expression", "instance_expression", "constructor_expression") and node.named_children:
         # kotlin, swift `f(x)` / `Foo<T>(x)` and scala `new Foo(x)` carry no callee field: the callee comes first
         return _leaf_name(node.named_children[0])
@@ -669,7 +694,7 @@ def _ts_functions_scheme(root: Any) -> list[tuple[str, int, set[str], Any]]:
                         owners = [*owners, (fname, calls)]
                         stack.extend((child, owners) for child in reversed(node.named_children[2:]))
                         continue
-                if sym in _SCHEME_QUOTED_FORMS:
+                if sym in _SCHEME_QUOTED_FORMS | _SCHEME_DEPENDENCY_FORMS:
                     continue
                 if sym in ("lambda", "named-lambda") and len(node.named_children) >= 3:
                     # Skip parameter list (`named_children[1]`); walk only body expressions.
@@ -758,6 +783,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                         calls.update(n for n in _ruby_write_names(node, name) if n != owner)
                     else:
                         calls.add(name)
+                if lang == "powershell" and (built := _ps_constructed(node)):
+                    calls.add(built)
         stack.extend((child, owners) for child in reversed(node.children))
     return out
 

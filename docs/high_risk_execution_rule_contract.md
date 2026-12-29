@@ -92,12 +92,11 @@ and so does rewriting where control will go: cobol `ALTER`, fortran `ASSIGN`.
 **C4 -- deletion below the store is cleanup's question (#2843).** One file, record or table
 is not this signal: lua `os.remove`/`os.rename`, livecode `delete file|folder|url`, tcl
 `file delete -force`, apex `delete` DML, abap `DELETE FROM` (sqlite's cleanup rule owns the
-same statement), and `rm -rf <path>`. What stays is the store itself: `rm -rf /`, `mkfs`,
-`dd`, `DROP DATABASE`, `TRUNCATE`, `emptyRecycleBin`, `selfdestruct`. The four
-shell-carrying languages now agree: shell, makefile, dockerfile and yaml count a recursive
-delete of the root only (dockerfile's `/(?![A-Za-z])` form, which yaml's cleanup rule
-already complements with the non-root form). shell's non-root `rm -rf "${dir}"` (70 crucible
-hits) and makefile's `rm -rf $(BUILD)` are counted by nobody until #2843 lands -- named there.
+same statement). What stays is the store itself: `rm -rf /`, `mkfs`,
+`dd`, `DROP DATABASE`, `TRUNCATE`, `emptyRecycleBin`, `selfdestruct`. **A recursive tree
+delete is a site in every language** (`rm -rf <path>`, `shutil.rmtree`, `os.RemoveAll`), beside
+cleanup, and so is setting a setuid or setgid bit (`chmod u+s`): the owner's ruling of
+2026-12-29 (#12170), which replaces the root-only rule this paragraph used to state.
 
 **C5 -- not danger.** Debug or dialog output (haskell `trace`/`Debug.Trace`, javascript
 `alert`, livecode `answer`/`ask`), memory primitives (cpp `memcpy`/`memset`), workspace

@@ -42,7 +42,7 @@ def _hits(family: str, src: str) -> int:
 POSTGRESQL_FAMILIES: dict[str, str] = {
     "api": "CREATE VIEW my_view AS SELECT 1;",
     "auth_middleware": "GRANT SELECT ON my_table TO app_user;",
-    "bitwise_ops": "SELECT bit_and(flags) FROM t;",
+    "bitwise_ops": "SELECT flags & 4 FROM t;",
     "branch": "IF x > 0 THEN y := 1; END IF;",
     "cleanup": "CLOSE c1;",
     "closures": "DO $$ BEGIN NULL; END $$;",

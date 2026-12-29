@@ -16,6 +16,9 @@ Colour follows the house charts (dark surface; the blues of the parser score bin
     V5  green         independent review of added and dropped lines on real code
     V6  bright green  locked
 
+A thin x or check mark on a cell below V3 is a predicted rating (SOP-007): likely bad or likely good, estimated to rank work, with no test
+run. It sits under the ladder and never changes a cell's level.
+
 An N/A cell (slashed) is a language with no rule for the family: the engine's language standard defines none, which is how the keyword-validation matrix reads it too. A cell below V3 has only a plain tooltip; V3 and up have a hover card with the case counts. A small mark in a cell's top-right corner says a lower rung was skipped (the `~` of matrix.md). The column on the right is the
 family's latest hidden-set first look: how much of the hidden vocabulary the rules found before any fix, with the earlier
 score when one was recorded. It is per family, because that is how a round is scored; the hover card of a cell repeats it.
@@ -30,6 +33,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tests.tools import keyword_depth_ledger as kdl
+from tests.tools import predicted_marks
 from tests.tools.svg_hover_cards import Card, HoverLayer
 
 LEVEL_FILL = ("#3b3f4a", "#1f3b5c", "#2f6aa8", "#4f9be8", "#a9d1ff", "#5fb86a", "#b6f0bb")
@@ -55,7 +59,7 @@ PITCH = CELL + GAP
 ROW = 14
 LEFT, LABEL_W, WAVE_GAP = 16, 168, 12
 PCT_W = 190
-HEAD = 196  # title, legend and the rotated language names
+HEAD = 244  # title, legend and the rotated language names
 
 STYLE = """<style>
   .surface { fill: #0f1117; }
@@ -126,6 +130,20 @@ def _card(data: dict[str, Any], family: str, lang: str) -> tuple[str, Card]:
     return f"{family} / {lang}: V{reached}", Card(f"{family} / {lang}", rows)
 
 
+def _predicted_legend(predictions: dict[str, Any], drawn: dict[str, int]) -> list[str]:
+    """The SOP-007 key and its caveats, under the ladder's own legend."""
+    out = [f'<text class="legend" x="{LEFT}" y="117">Below the ladder, predicted only (SOP-007):</text>']
+    lx = LEFT + 236.0
+    for rating, count in drawn.items():
+        out.append(f'<rect x="{lx:g}" y="106" width="14" height="14" fill="{level_fill(0)}"/>')
+        out.append(predicted_marks.mark(lx, 106, 14, rating))
+        out.append(f'<text class="legend" x="{lx + 19:g}" y="117">{rating}: {count:,}</text>')
+        lx += 120
+    for k, line in enumerate(predicted_marks.caveats(predictions)):
+        out.append(f'<text class="note" x="{LEFT}" y="{132 + 13 * k}">{escape(line)}</text>')
+    return out
+
+
 def render(data: dict[str, Any]) -> str:
     cols = column_order(data)
     xs: dict[str, int] = {}
@@ -144,6 +162,9 @@ def render(data: dict[str, Any]) -> str:
     rows = len(data["order"])
     height = HEAD + rows * ROW + 46
     total = kdl.tally(data)
+    ratings = kdl.shown_ratings(data["predictions"])
+    drawn = {"likely bad": 0, "likely good": 0}
+    legend_at = 0  # where the SOP-007 legend goes once the marks are counted
 
     p: list[str] = [
         (
@@ -177,6 +198,7 @@ def render(data: dict[str, Any]) -> str:
         f'<rect x="{LEFT + 340}" y="84" width="4" height="4" fill="{SKIPPED}"/>'
         f'<text class="legend" x="{LEFT + 349}" y="95">gold corner: a lower rung was skipped</text>'
     )
+    legend_at = len(p)
     for wave, x0, x1 in bands:
         name = {1: "wave 1: core", 2: "wave 2: CICS estate", 3: "wave 3: the rest"}[wave]
         p.append(f'<text class="h" x="{x0}" y="{HEAD - 86}">{name}</text>')
@@ -203,10 +225,16 @@ def render(data: dict[str, Any]) -> str:
             if unbroken < reached:
                 art.append(f'<rect x="{cx + CELL - 4}" y="{y}" width="4" height="4" fill="{SKIPPED}"/>')
             title, card = _card(data, family, lang)
+            rating = ratings.get(lang, {}).get(family) if reached < CARD_FROM else None
+            if rating:
+                title += f"; {predicted_marks.tip(*rating)}"
+                drawn[rating[0]] += 1
             if reached < CARD_FROM:  # nothing to say beyond the level: a plain tooltip keeps the file small
                 p.append(f"{art[0][:-2]}><title>{escape(title)}</title></rect>")
                 if len(art) > 1:
                     p.append(art[1])
+                if rating:
+                    p.append(predicted_marks.mark(cx, y, CELL, rating[0]))
                 continue
             cells_out.append(
                 layer.cell(f"{ri}_{ci}", title, (float(cx), float(y), float(CELL), float(CELL)), art, card)
@@ -222,6 +250,7 @@ def render(data: dict[str, Any]) -> str:
                 p.append(f'<text class="was" x="{pct_x + 98}" y="{y + 10}">was {pct(old_found, old_tot)}%</text>')
         else:
             p.append(f'<text class="was" x="{pct_x}" y="{y + 10}">-</text>')
+    p[legend_at:legend_at] = _predicted_legend(data["predictions"], drawn)
     ny = HEAD + rows * ROW + 20
     p.append(
         f'<text class="note" x="{LEFT}" y="{ny}">Source: tests/extraction/keyword_depth/ledger. Ladder and plan: docs/keyword_depth/plan.md. '

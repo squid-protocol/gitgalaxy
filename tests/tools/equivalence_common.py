@@ -58,10 +58,16 @@ CONTAINER_STOP_TIMEOUT = 30  # seconds: ~10x normal docker rm -f (<2s)
 STEP_FILE_LIMIT_KB = 4 * 1024 * 1024  # 4 GiB per file written (bash `ulimit -f` counts KiB); honest traces are a few MB
 
 
-def guarded(cmd: str, seconds: int) -> str:
-    """Shell `cmd` bounded inside its container: no file over STEP_FILE_LIMIT_KB (the writer gets SIGXFSZ, exit 153),
+def step_file_limit_kb(work: Path) -> int:
+    """#11193: a step on a very large IMS seed writes databases that long: twice the largest, never under the cap."""
+    largest = max((p.stat().st_size for p in (work / "dli").glob("seed.*")), default=0)
+    return max(STEP_FILE_LIMIT_KB, 2 * largest // 1024)
+
+
+def guarded(cmd: str, seconds: int, file_limit_kb: int = STEP_FILE_LIMIT_KB) -> str:
+    """Shell `cmd` bounded inside its container: no file over `file_limit_kb` (the writer gets SIGXFSZ, exit 153),
     and killed after `seconds` even when the docker client that started it is gone (timeout's exit 124)."""
-    return f"ulimit -f {STEP_FILE_LIMIT_KB}; timeout -k 10 {seconds} {cmd}"
+    return f"ulimit -f {file_limit_kb}; timeout -k 10 {seconds} {cmd}"
 
 
 # #5048: `docker build` fetches the digest-pinned base and runs apt, so a registry or mirror hiccup fails it
@@ -1255,7 +1261,8 @@ def _docker_run(work: Path, image: str, docker_args: tuple[str, ...]) -> subproc
     owner = f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else "0:0"
     # the in-container limit fires before the client's, so a step whose caller died still stops
     keep_status = (
-        guarded("bash /work/run.sh", DOCKER_STEP_TIMEOUT - 30) + '; rc=$?; chown -R "$0" /work 2>/dev/null; exit $rc'
+        guarded("bash /work/run.sh", DOCKER_STEP_TIMEOUT - 30, step_file_limit_kb(work))
+        + '; rc=$?; chown -R "$0" /work 2>/dev/null; exit $rc'
     )
     cid = f"gg-eq-{os.getpid()}-{int(time.time() * 1000) % 10000000}"
     cmd = [
@@ -1351,7 +1358,7 @@ class CobolSession:
         q_step = shlex.quote(step_dir)
         keep_status = (
             f"rm -f /work && ln -s {q_step} /work && "
-            + guarded("bash /work/run.sh", DOCKER_STEP_TIMEOUT - 30)
+            + guarded("bash /work/run.sh", DOCKER_STEP_TIMEOUT - 30, step_file_limit_kb(work))
             + f'; rc=$?; chown -R "$0" {q_step} 2>/dev/null; exit $rc'
         )
         cmd = ["docker", "exec", "-w", "/", cid, "bash", "-c", keep_status, owner]

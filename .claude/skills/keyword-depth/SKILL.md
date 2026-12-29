@@ -62,6 +62,10 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 
 - Fix the leftovers worth fixing. `keyword_depth.py add FILE... --set first`, then `--set holdout`. `add` restarts case
   numbering on each call, so pass all answer files of one set in one call, or it stops on "already committed" (#12276).
+  For the same reason it cannot append a second round to a family and set that already has cases: add those to
+  `cases.json` with ids that continue its numbering (#12442).
+- `keyword_depth.py real` knows only the languages in its `EXTENSIONS`: leave one it lacks (`embedded_python`) out of
+  `--langs`, or it raises `KeyError` once that rule has changed (#12442).
 - `add` imports every family in an answer file: cut a shared round's `cases.json` down to your family first (#12348).
 - For each case marked `xfail`: leave it as a known gap, or replace the mark with `expected: 0` and a `ruling` naming the owner.
 - Update the contract doc with each ruling, and the results table in the method page.

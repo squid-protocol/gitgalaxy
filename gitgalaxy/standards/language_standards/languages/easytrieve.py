@@ -71,11 +71,24 @@ DEFINITION: dict[str, Any] = {
         "class_start": None,
         "safety": None,
         "safety_bypasses": None,
-        "high_risk_execution": re.compile(r"\b(?:STOP|EXIT)\b", re.I),
-        "io": re.compile(r"\b(?:GET|PUT|READ|WRITE|PRINT|DISPLAY)\b", re.I),
+        # #12170: a hyphen is a name character (`WS-EXIT-NAME`, `WS-READ-BUF`), so the keywords are guarded against it.
+        # Dynamic SQL and whole-store destruction are cobol's EXEC SQL family; SQL OPEN / FETCH / SELECT ... move data.
+        "high_risk_execution": re.compile(
+            r"(?<![-\w])(?:STOP|EXIT)(?![-\w])"
+            r"|^[ \t]*SQL[ \t]+(?:PREPARE|EXECUTE|TRUNCATE|DROP[ \t]+DATABASE)(?![-\w])",
+            re.I | re.M,
+        ),
+        "io": re.compile(
+            r"(?<![-\w])(?:GET|PUT|READ|WRITE|PRINT|DISPLAY)(?![-\w])"
+            r"|^[ \t]*SQL[ \t]+(?:OPEN|FETCH|SELECT|INSERT|UPDATE|DELETE|MERGE|CALL)(?![-\w])",
+            re.I | re.M,
+        ),
         "api": None,
+        # #12170: a file-qualified (`CUSTFILE:BAL`) or subscripted target, and MOVE LIKE.
         "state_mutation": re.compile(
-            r"^[ \t]*([A-Za-z0-9_-]+)[ \t]*=|\bMOVE\b[ \t]+[A-Za-z0-9_'-]+[ \t]+\bTO\b", re.I | re.M
+            r"^[ \t]*([A-Za-z0-9_-]{1,64}(?::[A-Za-z0-9_-]{1,64})?)(?:[ \t]*\([^()\n]{1,80}\))?[ \t]*="
+            r"|\bMOVE\b[ \t]+(?:LIKE[ \t]+)?[A-Za-z0-9_'-]+[ \t]+\bTO\b",
+            re.I | re.M,
         ),
         # #7207: a statement's shape (an assignment, `(...)`, an uppercase relation word, a bare `PERFORM PARA` /
         # `GET|PUT FILE` / `JOB INPUT`, `MACRO [NAME]`), not just the keyword. `* if the user cancels` is prose.
@@ -99,7 +112,10 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": None,
         "explicit_casts": None,
         "memory_management": None,
-        "panics_and_aborts": re.compile(r"\b(?:STOP|EXIT)\b", re.I),
+        # #12170: the LE abend and condition-signal services (cobol's).
+        "panics_and_aborts": re.compile(
+            r"(?<![-\w])(?:STOP|EXIT)(?![-\w])|\bCALL[ \t]+(?:CEE3ABD|ILBOABN0|CEESGL)(?![-\w])", re.I
+        ),
         "cleanup": None,
         "immutability_locks": None,
         "globals": None,

@@ -10,6 +10,7 @@ Owner rulings:
 
 - 2026-12-11 (#8863): a test framework's fatal call that stops the running test (Go t.Fatal, t.Fatalf, t.FailNow, b.Fatal) is a fatal-error call and a site; a check that stops only when it fails is not (the 2026-11-24 ruling on checks stands).
 - 2026-12-27 (#12170): a forced unwrap on an optional or result value (Rust unwrap() and expect(), Kotlin !!, Swift !) is safety_bypasses' site, not panics_and_aborts'; an explicit panic!, throw, raise, unreachable! or fatal-error call stays a panics_and_aborts site.
+- 2026-12-29 (#12170): a script's or batch program's plain exit statement (shell `exit`, REXX / CLIST EXIT, PL/I STOP) ends it as STOP RUN does: high_risk_execution's, not a panic. A process-exit call (sys.exit, System.exit) stays a site, as the contract names it.
 
 Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 
@@ -30,7 +31,6 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V3 | 12 | 0 | 8 | 4 | 0 |
-| clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cpp | 1 | V3 | 13 | 0 | 9 | 4 | 0 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -48,7 +48,6 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12185.
 | go | 1 | V3 | 13 | 0 | 9 | 4 | 3 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | java | 1 | V3 | 9 | 0 | 5 | 4 | 0 |

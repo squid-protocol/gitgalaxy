@@ -228,8 +228,8 @@ def test_state_mutation_and_concurrency():
     assert _hits("concurrency", "let t = spawn work()\nawait fetch()\nwithLock l:\n  discard\n") == [
         "spawn",
         "await",
-        "withLock",
-    ]
+    ]  # owner ruling 2026-12-26 (#12170): a lock is sync_locks', not concurrency's
+    assert _hits("sync_locks", "withLock l:\n  discard\n") == ["withLock"]
 
 
 def test_doc_pragmas_and_generics():

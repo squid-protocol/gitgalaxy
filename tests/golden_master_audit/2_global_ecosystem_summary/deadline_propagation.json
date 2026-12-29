@@ -17,7 +17,7 @@
       },
       "cobol": {
         "absent": 4688,
-        "absent_io_exposed": 2414,
+        "absent_io_exposed": 2368,
         "carried": 0,
         "dropped": 0,
         "dropped_at_depth_1": 0,
@@ -134,9 +134,9 @@
     ],
     "Counts": {
       "absent": 13309,
-      "absent_io_exposed": 2982,
+      "absent_io_exposed": 2936,
       "carried": 581,
-      "carried_to_external_boundary": 45,
+      "carried_to_external_boundary": 46,
       "dropped": 2,
       "dropped_at_depth_1": 1,
       "entry_points_total": 13904,
@@ -1061,8 +1061,8 @@
       }
     ],
     "Frontier Depth Histogram": {
-      "0": 58,
-      "1": 86,
+      "0": 57,
+      "1": 87,
       "10": 4,
       "2": 397,
       "3": 44,

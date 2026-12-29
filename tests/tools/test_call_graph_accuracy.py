@@ -62,6 +62,28 @@ def test_powershell_cmdlets_methods_and_static_calls():
     assert _calls("powershell", src) == {"Run": {"Get-Item", "Save", "Make", "Write-Host", "Out-Null"}}
 
 
+def test_powershell_construction_names_the_class():
+    """#10710: `[Box]::new()` and `New-Object Box` call the class; a dotted library type names nothing."""
+    src = (
+        "function Run {\n  $a = [Box]::new(1)\n  $b = New-Object Lid 2\n  $c = New-Object -TypeName Pan\n"
+        "  $d = [System.Text.StringBuilder]::new()\n  $e = New-Object System.Net.WebClient\n}\n"
+    )
+    assert _calls("powershell", src) == {"Run": {"new", "Box", "New-Object", "Lid", "Pan"}}
+
+
+def test_a_scheme_import_form_names_no_call():
+    src = "(define (f x)\n  (import (only (scheme base) car))\n  (g x))\n"
+    assert _calls("scheme", src) == {"f": {"g"}}
+
+
+def test_constructor_chaining_is_a_call():
+    """owner ruling 2026-12-28 (#12170): `super(x)` and `this(x)` call a constructor."""
+    ts = "class A extends B {\n  constructor() {\n    super(1);\n  }\n}\n"
+    assert _calls("typescript", ts) == {"constructor": {"super"}}
+    groovy = "class A {\n  A() {\n    super(1)\n    this(2)\n  }\n}\n"
+    assert _calls("groovy", groovy) == {"A": {"super", "this"}}
+
+
 def test_tcl_commands_substitutions_and_namespaced_commands():
     """a command, `set` (built-in command per #3361), a `[subst]` inside `set`, and `ns::k` (rightmost segment)
     are calls; a command after an ERROR node (`puts "x $a"`) is still seen."""

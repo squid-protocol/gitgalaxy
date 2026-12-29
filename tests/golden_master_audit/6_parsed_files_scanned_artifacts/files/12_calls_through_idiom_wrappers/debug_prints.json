@@ -82,6 +82,12 @@
         "Wrapped Sites": 6
       }
     },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/src_XMonad_Operations.hs": {
+        "Literal Sites": 1,
+        "Wrapped Sites": 1
+      }
+    },
     "javascript/react": {
       "javascript/react/build.js": {
         "Literal Sites": 18,
@@ -90,7 +96,7 @@
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": {
-        "Literal Sites": 30,
+        "Literal Sites": 31,
         "Wrapped Sites": 1
       }
     },
@@ -110,7 +116,7 @@
     },
     "matlab/eeglab": {
       "matlab/eeglab/eeglab.m": {
-        "Literal Sites": 94,
+        "Literal Sites": 74,
         "Wrapped Sites": 17
       }
     },
@@ -138,7 +144,7 @@
     },
     "perl/exiftool": {
       "perl/exiftool/exiftool": {
-        "Literal Sites": 165,
+        "Literal Sites": 72,
         "Wrapped Sites": 1
       }
     },
@@ -150,7 +156,7 @@
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/racket_src_cs_demo_expander.ss": {
-        "Literal Sites": 2,
+        "Literal Sites": 3,
         "Wrapped Sites": 1
       }
     },

@@ -130,18 +130,20 @@
     },
     "r/rlang_package": {
       "r/rlang_package/call.R": {
-        "Literal Sites": 9,
+        "Literal Sites": 8,
         "Wrapped Sites": 1
-      },
-      "r/rlang_package/cnd-last.R": {
-        "Literal Sites": 2,
-        "Wrapped Sites": 2
       }
     },
     "scheme/racket": {
       "scheme/racket/fun.c": {
         "Literal Sites": 2,
         "Wrapped Sites": 6
+      }
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/cluster.zig": {
+        "Literal Sites": 7,
+        "Wrapped Sites": 5
       }
     }
   },

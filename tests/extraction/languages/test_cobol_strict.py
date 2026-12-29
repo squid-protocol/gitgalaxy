@@ -78,7 +78,8 @@ _COBOL_SIMPLE_CASES = [
     ("dead_code", "      * MOVE X TO Y.", "      * just a note"),
     ("doc", "       DATE-WRITTEN. 2026-01-01.", "      * just a note"),
     ("test", "ASSERT X = Y", "MOVE X TO Y."),
-    ("concurrency", "EXEC CICS ENQ END-EXEC", "MOVE X TO Y."),
+    # Owner rulings 2026-12-29: ENQ / DEQ are sync_locks' alone, FREE is cleanup's alone, STRING is no interchange format.
+    ("concurrency", "EXEC CICS WAIT EVENT(X) END-EXEC", "EXEC CICS ENQ END-EXEC"),
     ("ui_framework", "SCREEN SECTION.", "MOVE X TO Y."),
     # #2805: item-level GLOBAL/EXTERNAL/COMMON are the real shared-state surface;
     # the WORKING-STORAGE SECTION region header (now the negative) is program-
@@ -110,7 +111,9 @@ _COBOL_SIMPLE_CASES = [
     ("telemetry", "EXEC CICS WRITEQ TD END-EXEC", "MOVE X TO Y."),
     ("debug_prints", "DISPLAY X.", "MOVE X TO Y."),
     ("explicit_casts", "05 WS-ALT REDEFINES WS-ORIG.", "MOVE X TO Y."),
-    ("panics_and_aborts", "GOBACK.", "MOVE X TO Y."),
+    # Owner ruling 2026-12-25: GOBACK and STOP RUN are normal ends, not aborts.
+    ("panics_and_aborts", "EXIT PROGRAM.", "GOBACK."),
+    ("panics_and_aborts", "CALL 'ILBOABN0' USING WS-CODE.", "STOP RUN."),
     ("thread_sleeps", "EXEC CICS DELAY END-EXEC", "MOVE X TO Y."),
     ("bitwise_ops", "FUNCTION BIT-AND(X, Y)", "MOVE X TO Y."),
     ("sync_locks", "EXEC CICS ENQ END-EXEC", "MOVE X TO Y."),
@@ -123,9 +126,9 @@ _COBOL_SIMPLE_CASES = [
     ),  # 2766: memory section is not visibility
     ("listeners", "EXEC CICS RECEIVE END-EXEC", "MOVE X TO Y."),
     ("test_skip", "IGNORE.", "MOVE X TO Y."),
-    ("serialization_parsing", "STRING A B INTO C.", "MOVE X TO Y."),
+    ("serialization_parsing", "JSON GENERATE A FROM B.", "STRING A B INTO C."),
     ("time_date_logic", "ACCEPT WS-DATE FROM DATE.", "MOVE X TO Y."),
-    ("ipc_rpc_bridges", "CALL 'SUBPROG' USING X.", "MOVE X TO Y."),
+    ("ipc_rpc_bridges", "CALL 'MQPUT' USING X.", "CALL 'SUBPROG' USING X."),
     # --- DEEP ADVERSARIAL CASES ---
     # args: multiline parsing and commas
     ("args", "USING \n BY REFERENCE WS-A \n BY CONTENT WS-B", "MOVE X TO Y."),
@@ -211,7 +214,7 @@ _COBOL_SIMPLE_CASES = [
     ("ssr_boundaries", "EXEC CICS DOCUMENT CREATE(D) END-EXEC", "MOVE X TO Y."),
     ("memory_alloc", "EXEC CICS GETMAIN64 SET(WS-PTR) END-EXEC", "EXEC CICS ENQ END-EXEC"),
     # negative controls: verbs that must NOT move
-    ("memory_alloc", "FREE WS-BUFFER.", "EXEC CICS FREE CHILD(X) END-EXEC"),
+    ("memory_alloc", "EXEC CICS GETMAIN SET(P) END-EXEC", "FREE WS-BUFFER."),
     ("cleanup", "EXEC CICS FREE CHILD(X) END-EXEC", "EXEC CICS ENQ END-EXEC"),
     ("io", "START CUST-FILE.", "EXEC CICS START TRANSID('T') END-EXEC"),
     # real-corpus regression (cics-genapp lgwebst5.cbl): TWO spaces between CICS and
@@ -347,10 +350,13 @@ def test_cobol_ipc_rpc_bridges_call_whitespace_boundary_regression():
     assert not old_pattern.search(realistic), "sanity check: bug must reproduce against the old pattern"
 
     ipc = COBOL_RULES["ipc_rpc_bridges"]
-    assert ipc.search(realistic)
-    assert ipc.search("CALL WS-PROGRAM-NAME USING x."), "the already-working unquoted form must still work"
+    # owner ruling 2026-12-29 (#12170): a local CALL and ordinary SQL cross no process boundary; an MQ call does
+    assert not ipc.search(realistic)
+    assert not ipc.search("CALL WS-PROGRAM-NAME USING x.")
+    assert ipc.search("CALL 'MQPUT' USING x.")
     assert ipc.search("EXEC CICS LINK PROGRAM('X') END-EXEC")
-    assert ipc.search("EXEC SQL SELECT 1 END-EXEC")
+    assert not ipc.search("EXEC SQL SELECT 1 END-EXEC")
+    assert ipc.search("EXEC SQL CONNECT TO DB2B END-EXEC")
 
 
 def test_cobol_time_date_logic_severe_redos_regression():
@@ -399,15 +405,12 @@ def test_cobol_intentional_double_classification_sweep():
       reflection_metaprogramming (memory aliasing)
     - `EXEC CICS DELAY` -> concurrency (async primitive) + thread_sleeps
       (blocking wait)
-    - `EXEC CICS ENQ` -> concurrency + sync_locks (both explicitly define
-      ENQ as their own primitive)
     - `CALL 'MQGET'` -> events (pub/sub action) + listeners (bare MQGET
       substring, waiting to receive)
-    - `FREE` -> cleanup (resource release) + memory_alloc (deallocation)
-    - `STOP RUN`/`GOBACK` -> high_risk_execution + panics_and_aborts +
-      structural_boundaries (program termination is simultaneously risky,
-      an abort, and a sequential-boundary keyword)
-    - `STRING ... INTO ...` -> serialization_parsing + state_mutation
+    - `STOP RUN` -> high_risk_execution + structural_boundaries (not
+      panics_and_aborts: owner ruling 2026-12-25)
+    Owner rulings 2026-12-29 ended three former duals: ENQ is sync_locks' alone,
+    FREE cleanup's, STRING state_mutation's.
     - `EXEC CICS`/`EXEC SQL` (any) -> reflection_metaprogramming's own
       bare catch-all alternative deliberately overlaps with every other
       CICS/SQL-specific signature (io, concurrency, events, memory_alloc,
@@ -424,7 +427,7 @@ def test_cobol_intentional_double_classification_sweep():
     assert COBOL_RULES["thread_sleeps"].search(delay)
 
     enq = "EXEC CICS ENQ END-EXEC"
-    assert COBOL_RULES["concurrency"].search(enq)
+    assert not COBOL_RULES["concurrency"].search(enq)
     assert COBOL_RULES["sync_locks"].search(enq)
 
     mqget = "CALL 'MQGET' USING queue-name."
@@ -433,15 +436,15 @@ def test_cobol_intentional_double_classification_sweep():
 
     free_call = "FREE WS-BUFFER."
     assert COBOL_RULES["cleanup"].search(free_call)
-    assert COBOL_RULES["memory_alloc"].search(free_call)
+    assert not COBOL_RULES["memory_alloc"].search(free_call)
 
     stop_run = "STOP RUN."
     assert COBOL_RULES["high_risk_execution"].search(stop_run)
-    assert COBOL_RULES["panics_and_aborts"].search(stop_run)
+    assert not COBOL_RULES["panics_and_aborts"].search(stop_run)
     assert COBOL_RULES["structural_boundaries"].search(stop_run)
 
     string_stmt = "STRING A B INTO C."
-    assert COBOL_RULES["serialization_parsing"].search(string_stmt)
+    assert not COBOL_RULES["serialization_parsing"].search(string_stmt)
     assert COBOL_RULES["state_mutation"].search(string_stmt)
 
     # #2485: a transient-data write is a real io boundary AND the CICS
@@ -527,20 +530,16 @@ def test_cobol_cics_queue_verbs_need_their_own_alternative_2485():
     assert COBOL_RULES["io"].search("EXEC CICS REWRITE DATASET('FILE') END-EXEC")
 
 
-def test_cobol_cics_abend_is_an_abort_not_an_execution_2485():
-    """#2485: `EXEC CICS ABEND` terminates the task; it executes nothing.
-
-    Engine rule 3 keeps `high_risk_execution` for things that execute, so the
-    abend is routed to `panics_and_aborts` only. `STOP RUN` sits in both today
-    and is asserted here so that precedent stays visible: if a later change
-    widens `high_risk_execution` to cover abends, it should be a deliberate
-    decision with its own justification, not this rule drifting into it.
+def test_cobol_cics_abend_is_an_abort_and_high_risk_2485():
+    """#2485 routed `EXEC CICS ABEND` to `panics_and_aborts` only. Owner ruling 2026-12-29 (#12170) overturns that:
+    `high_risk_execution`'s contract names what ends the process, and lists this form. `STOP RUN` is high-risk but no
+    abort (owner ruling 2026-12-25: a normal end).
     """
     abend = "EXEC CICS ABEND ABCODE('X999') END-EXEC"
     assert COBOL_RULES["panics_and_aborts"].search(abend)
-    assert not COBOL_RULES["high_risk_execution"].search(abend)
+    assert COBOL_RULES["high_risk_execution"].search(abend)
 
-    assert COBOL_RULES["panics_and_aborts"].search("STOP RUN.")
+    assert not COBOL_RULES["panics_and_aborts"].search("STOP RUN.")
     assert COBOL_RULES["high_risk_execution"].search("STOP RUN.")
 
 
@@ -551,7 +550,8 @@ def test_cobol_high_risk_execution_cancel_option_vs_verb_2990():
     execution for terminating abnormally, not for unloading a program. The
     real COBOL CANCEL verb always takes a program-name operand.
     """
-    assert not COBOL_RULES["high_risk_execution"].search("EXEC CICS ABEND ABCODE('X999') CANCEL END-EXEC")
+    # the ABEND itself counts once since 2026-12-29; its CANCEL option still adds nothing
+    assert len(COBOL_RULES["high_risk_execution"].findall("EXEC CICS ABEND ABCODE('X999') CANCEL END-EXEC")) == 1
     assert not COBOL_RULES["high_risk_execution"].search("EXEC CICS HANDLE ABEND CANCEL\n           END-EXEC")
     assert not COBOL_RULES["high_risk_execution"].search("EXEC CICS CANCEL REQID('REQ1') END-EXEC")
     assert COBOL_RULES["concurrency"].search("EXEC CICS CANCEL REQID('REQ1') END-EXEC")
@@ -804,6 +804,7 @@ def test_cobol_calls_out_strict():
     assert calls_out.findall("PERFORM 310-CRUNCH-LOOP") == ["310-CRUNCH-LOOP"]
     assert calls_out.findall("CALL 'SUBPROG' USING ARGV") == ["SUBPROG"]
     assert calls_out.findall('CALL "SUBPROG"') == ["SUBPROG"]
+    assert calls_out.findall("INVOKE WS-ACCT 'debit' USING X") == ["debit"]  # owner ruling 2026-12-29
     # #3362: GO TO is a transfer, not a call (contract C4) -- it has its own rule.
     assert calls_out.findall("GO TO ERROR-ROUTINE") == []
     transfers = cobol["rules"]["_transfers_out"]

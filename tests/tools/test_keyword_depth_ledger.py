@@ -82,11 +82,9 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
         first = {lang for f, lang in measured if f == family}
         assert first and first <= core
         assert {kdl.level_of(data, family, lang)[0] for lang in first} == {4}
-    # #12184 V4 slice 1: io's hidden look covers six languages; the other six stay at V3
-    looked = set("python javascript java go rust csharp".split())
-    assert {kdl.level_of(data, "io", lang)[0] for lang in looked} == {4}
-    assert {kdl.level_of(data, "io", lang) for lang in core - looked} == {(3, 3)}
+    # #12184 V4 slices 1 and 2: io's hidden looks cover all the core languages
     assert {lang for family, lang in measured if family == "io"} == core
+    assert {kdl.level_of(data, "io", lang)[0] for lang in core} == {4}
     for family_at_v3 in unlooked:
         first = {lang for f, lang in measured if f == family_at_v3}
         assert first == core
@@ -221,3 +219,23 @@ def test_a_prediction_never_changes_a_level():
     before = kdl.tally(data)
     data["predictions"] = _predictions()
     assert kdl.tally(data) == before
+
+
+def test_the_svg_matrix_marks_only_rated_cells_nobody_has_scored():
+    from tests.tools import keyword_depth_matrix_svg as svg
+
+    data = kdl.all_cells()
+    data["predictions"] = kdl.load_predictions()
+    page = svg.render(data)
+    ratings = kdl.shown_ratings(data["predictions"])
+    marks = page.count('class="pm"') - 2  # less the two in the legend
+    assert 0 < marks <= sum(len(row) for row in ratings.values())
+    assert "SOP-007" in page and "Not counted as tested" in page
+    # once a rated cell is scored its mark goes away
+    lang, family = next((la, f) for la, row in ratings.items() for f in row if kdl.level_of(data, f, la)[0] < 3)
+    data["predictions"]["outcomes"][f"{family}/{lang}"] = {"date": "2027-01-02", "found": 1, "total": 5}
+    assert svg.render(data).count('class="pm"') - 2 == marks - 1
+
+
+def test_an_unsure_cell_is_not_shown():
+    assert kdl.shown_ratings(_predictions()) == {"r": {"io": ("likely bad", 0.9)}, "perl": {"io": ("likely good", 0.1)}}

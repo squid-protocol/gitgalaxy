@@ -163,10 +163,8 @@ id = "CALL-ABAP-003"
 kind = "call"
 title = "CALL FUNCTION by literal name"
 shape = "call:call-function+literal"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.abap:run -> main.abap:help"]
-observed = []
 [case.files]
 "main.abap" = '''
 FORM run.
@@ -181,10 +179,8 @@ id = "CALL-ABAP-004"
 kind = "call"
 title = "CALL METHOD on an instance"
 shape = "call:call-method+instance"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.abap:run -> main.abap:help"]
-observed = []
 [case.files]
 "main.abap" = '''
 CLASS zcl_main IMPLEMENTATION.
@@ -201,10 +197,8 @@ id = "CALL-ABAP-005"
 kind = "call"
 title = "CALL METHOD on a class"
 shape = "call:call-method+static"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.abap:run -> main.abap:help"]
-observed = []
 [case.files]
 "main.abap" = '''
 CLASS zcl_main IMPLEMENTATION.
@@ -221,10 +215,8 @@ id = "CALL-ABAP-006"
 kind = "call"
 title = "a functional call on me"
 shape = "call:method+me"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.abap:run -> main.abap:help"]
-observed = []
 [case.files]
 "main.abap" = '''
 CLASS zcl_main IMPLEMENTATION.
@@ -241,10 +233,8 @@ id = "CALL-ABAP-007"
 kind = "call"
 title = "a functional call on the class"
 shape = "call:method+static"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.abap:run -> main.abap:help"]
-observed = []
 [case.files]
 "main.abap" = '''
 CLASS zcl_main IMPLEMENTATION.
@@ -261,10 +251,8 @@ id = "CALL-ABAP-008"
 kind = "call"
 title = "a bare functional call"
 shape = "call:method+bare"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.abap:run -> main.abap:help"]
-observed = []
 [case.files]
 "main.abap" = '''
 CLASS zcl_main IMPLEMENTATION.
@@ -301,10 +289,8 @@ id = "CALL-ABAP-010"
 kind = "call"
 title = "a functional call on an object"
 shape = "call:method+instance"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.abap:run -> main.abap:help"]
-observed = []
 [case.files]
 "main.abap" = '''
 CLASS zcl_main IMPLEMENTATION.
@@ -321,10 +307,8 @@ id = "CALL-ABAP-011"
 kind = "call"
 title = "a call chained on a call's result"
 shape = "call:method+chained+instance"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.abap:run -> main.abap:help"]
-observed = []
 [case.files]
 "main.abap" = '''
 CLASS zcl_main IMPLEMENTATION.
@@ -341,10 +325,8 @@ id = "CALL-ABAP-012"
 kind = "call"
 title = "super's method"
 shape = "call:method+super"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.abap:run -> main.abap:help"]
-observed = []
 [case.files]
 "main.abap" = '''
 CLASS zcl_main IMPLEMENTATION.

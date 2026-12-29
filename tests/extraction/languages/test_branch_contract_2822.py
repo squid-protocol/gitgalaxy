@@ -148,8 +148,8 @@ CASES = {
         ["TRY.", "CATCH cx_root INTO DATA(lx).", "CLEANUP.", "RETURN."],
     ),
     "livecode": (
-        ["if pFlag > 0 then", "else", "repeat with i = 1 to 3", "next repeat"],
-        ["try", "catch tError", "finally", "throw pValue", "end if", "end repeat", "end switch"],
+        ["if pFlag > 0 then", "else", "repeat with i = 1 to 3"],
+        ["next repeat", "try", "catch tError", "finally", "throw pValue", "end if", "end repeat", "end switch"],
     ),
     # --- corollary 2: one conditional is one hit per arm-opener --------------------
     "ada": (

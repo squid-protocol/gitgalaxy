@@ -85,7 +85,12 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # Control flow in JCL (IF/THEN/ELSE/ENDIF)
-        "branch": re.compile(r"^[ \t]*//[A-Z" + NATIONAL + r"a-z0-9_#$@]*[ \t]+(?:IF|ELSE)\b", re.M | re.I),
+        "branch": re.compile(
+            r"^[ \t]*//[A-Z"
+            + NATIONAL
+            + r"a-z0-9_#$@]*[ \t]+(?:IF|ELSE)\b|\bCOND=|^[ \t]*(?P<verb>IF(?=[ \t]+(?:LASTCC|MAXCC)\b)|ELSE\b)",
+            re.M | re.I,
+        ),
         # Extract arguments from EXEC PARM= strings or PROC symbolics definitions.
         # #2482: PARM= routinely sits on a JCL continuation line, not the EXEC
         # line itself -- a trailing comma on a `//` statement line means "this
@@ -176,13 +181,27 @@ DEFINITION: dict[str, Any] = {
         # matches, so the PGM= branch's counts cannot move. re.M is safe for
         # the PGM= branch: it contains no ^/$ anchors.
         "high_risk_execution": re.compile(
-            r"\bPGM=(?:IKJEFT01|IKJEFT1[AB]|BPXBATCH|BPXBATSL|BPXBATA[28]|AOPBATCH|IRXJCL|SDSF)\b"
-            r"|^[ \t]*BIND[ \t]+(?:PACKAGE|PLAN)[ \t]*\(",
+            # #12170: AMASPZAP patches load modules; an INTRDR SYSOUT submits its text as a job.
+            # COMMAND hands the text of an operator command to the system.
+            r"\bPGM=AMASPZAP\b|(?<![^\n])//[^ \t\n]{0,8}[ \t]+COMMAND[ \t]+'|\bSYSOUT=\([^,()\n]{0,8},INTRDR\b"
+            r"|\bPGM=(?:IKJEFT01|IKJEFT1[AB]|BPXBATCH|BPXBATSL|BPXBATA[28]|AOPBATCH|IRXJCL|SDSF)\b"
+            r"|(?<![^\n])[ \t]*BIND[ \t]+(?:PACKAGE|PLAN)[ \t]*\("
+            # #12170: ICKDSF INIT erases a whole volume.
+            r"|(?<![^\n])[ \t]*(?P<verb>INIT)[ \t]+(?:UNIT|UNITADDRESS|DDNAME|FILE|DEVADDR)[ \t]*\(",
             re.I | re.M,
         ),
         # #3010: keep the BIND branch's hits only inside a DD */DD DATA
         # in-stream payload span (see the rule comment above).
-        "_scope_filters": {"high_risk_execution": "jcl_instream_payload"},
+        # Owner ruling 2026-12-29 (#12170), over #3002's exclusion below: a control statement of a known utility counts in
+        # the family it belongs to, when the step runs that utility and the DD is the one it reads commands from
+        # (`_JCL_UTILITY_COMMANDS` in detector.py). A rule marks such an arm with the group name `verb`.
+        "_scope_filters": {
+            "high_risk_execution": "jcl_instream_payload+jcl_utility_command",
+            **dict.fromkeys(
+                ("branch", "cleanup", "io", "safety", "safety_bypasses", "state_mutation", "system_config_mutation"),
+                "jcl_utility_command",
+            ),
+        },
         # #3002: does this rule need to read INSIDE a `//SYSIN DD *` in-stream
         # payload for the Db2 DSN command processor / IDCAMS control-statement
         # verbs it carries (DSN SYSTEM, RUN PROGRAM, GRANT, DROP, DELETE, BIND,
@@ -243,7 +262,11 @@ DEFINITION: dict[str, Any] = {
         # //DFHCSDUP -- a bare-word rule would count the step name too
         # (#2899). Unanchored like the other operand rules: PGM= can sit on
         # a `//` continuation line (the #2482 shape).
-        "system_config_mutation": re.compile(r"\bPGM=DFHCSDUP\b", re.I),
+        # #12170: the same intent test admits the coupling-facility policy, Db2 bootstrap data set and SMP/E inventory utilities.
+        "system_config_mutation": re.compile(
+            r"\bPGM=(?:DFHCSDUP|IXCMIAPU|DSNJU003|GIMSMP)\b|^[ \t]*(?P<verb>SETROPTS(?=[ \t]+(?!LIST\b)\w)|(?:DEFINE|ALTER)(?=[ \t]+(?:QLOCAL|QREMOTE|QALIAS|QMODEL|CHANNEL|QMGR|TOPIC|PROCESS|SUB)\b))",
+            re.I | re.M,
+        ),
         # I/O (Data Set Names and Sysouts)
         # #2841 contract C4/C5: one hit per DD statement that allocates an
         # external target (a cataloged dataset or spooled output); DSN=&& temps
@@ -253,8 +276,9 @@ DEFINITION: dict[str, Any] = {
         # linear, same matches
         "io": re.compile(
             r"^//(?!\*)[^ \t\n]*[ \t]+DD[ \t]+"
-            r"(?=[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=)"
-            r"|[^\n]*,\n//[ \t]++[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=))",
+            r"(?=[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=|PATH=)"
+            r"|[^\n]*,\n//[ \t]++[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=|PATH=))"
+            r"|^[ \t]*(?P<verb>REPRO|EXPORT|IMPORT|M?GET|M?PUT|LOAD(?=[ \t]+DATA\b)|UNLOAD)[ \t]+[^ \t\n]",
             re.I | re.M,
         ),
         # #2610: JCL's error handling is the COND= operand -- a return-code
@@ -267,7 +291,13 @@ DEFINITION: dict[str, Any] = {
         # safety_bypasses below. A combined form like COND=((4,LT),EVEN)
         # deliberately counts BOTH -- it carries a real RC test and a run-even-
         # after-abend bypass at once.
-        "safety": re.compile(r"\bCOND=(?!(?:EVEN|ONLY)\b)", re.I),
+        # #12170: an IF statement that tests a step's RC or ABEND is COND='s modern form (also branch's, as in cobol's SQLCODE test).
+        "safety": re.compile(
+            r"\bCOND=(?!(?:EVEN|ONLY)\b)"
+            r"|^//[^ \t\n]{0,8}[ \t]+IF[ \t][^\n]{0,60}?(?<![\w$#@])(?:RC|ABEND|ABENDCC)(?![\w$#@])"
+            r"|^[ \t]*(?P<verb>EXAMINE(?=[ \t]+NAME\b)|CHECK(?=[ \t]+(?:DATA|INDEX|LOB)\b)|VERIFY(?=[ \t]+(?:FILE|INFILE|DATASET|DA|IDS)\b)|IF(?=[ \t]+(?:LASTCC|MAXCC)\b))",
+            re.I | re.M,
+        ),
         # #2748: a cataloged or in-stream procedure is JCL's callable surface --
         # `//name PROC` declares what `EXEC name` / `EXEC PROC=name` in other
         # members invoke, which is the api contract's definition (a declaration
@@ -294,7 +324,13 @@ DEFINITION: dict[str, Any] = {
         # branch can cross a newline or escape the COND value's own parens to
         # reach an unrelated EVEN/ONLY later on the line.
         "safety_bypasses": re.compile(
-            r"\bCOND=(?:EVEN|ONLY)\b|\bCOND=\((?:[^\n()]|\([^\n()]*\))*?\b(?:EVEN|ONLY)\b",
+            r"\bCOND=(?:EVEN|ONLY)\b|\bCOND=\((?:[^\n()]|\([^\n()]*\))*?\b(?:EVEN|ONLY)\b"
+            # #12170: BLP skips tape label checking; EROPT=ACC / SKP accepts or skips a block read in error.
+            r"|\bLABEL=\([^()\n]{0,20},BLP\b|\bEROPT=(?:ACC|SKP)\b"
+            # #12170: resetting the condition code hides the failed command from the job.
+            r"|(?<![\w&])(?P<verb>SET(?=[ \t]+(?:MAXCC|LASTCC)[ \t]*(?:=|EQ\b)[ \t]*0\b)|(?<![\w.&])DELETE(?=[ \t][^\n]{1,80}[ \t]PURGE\b))"
+            # #12170: run-time checks compiled or switched off, and a bind or dump told to go on past its errors.
+            r"|\bPARM(?:\.\w{1,8})?=[^\n]{0,70}\b(?:NOSSRANGE|TRAP\(OFF\b)|\bSQLERROR\(CONTINUE\)|\bTOL(?:ERATE)?\(ENQF\)",
             re.I,
         ),
         # BUG FIX: unanchored -- `\bSET\s+NAME=` matched "SET" anywhere in the
@@ -304,7 +340,9 @@ DEFINITION: dict[str, Any] = {
         # statement line, mirroring structural_boundaries' own SET handling;
         # both `\s+` gaps bounded to `[ \t]+` for the same cross-line reason.
         "state_mutation": re.compile(
-            r"^[ \t]*//[A-Z" + NATIONAL + r"a-z0-9_#$@]*[ \t]+SET[ \t]+[A-Z" + NATIONAL + r"a-z0-9_#$@]+=", re.M | re.I
+            r"^[ \t]*//[A-Z" + NATIONAL + r"a-z0-9_#$@]*[ \t]+SET[ \t]+[A-Z" + NATIONAL + r"a-z0-9_#$@]+="
+            r"|(?<![\w&])(?P<verb>ALTER(?=[ \t]+[^ \t\n])|SET(?=[ \t]+(?:MAXCC|LASTCC)\b))",
+            re.M | re.I,
         ),
         "concurrency": None,
         # #2733: dataset disposition IS z/OS's serialization primitive.
@@ -365,7 +403,12 @@ DEFINITION: dict[str, Any] = {
         # `(OLD,DELETE)` / `(MOD,DELETE,DELETE)` forms are also sync_locks hits,
         # because they hold an exclusive ENQ on the dataset they then drop.
         # Pinned by test_jcl_cleanup_overlaps_io_and_sync_locks_by_design.
-        "cleanup": re.compile(r"\bDISP=\([^,()\n]*,[ \t]*DELETE\b", re.I),
+        "cleanup": re.compile(
+            r"\bDISP=\([^,()\n]*,[ \t]*DELETE\b|\bFREE=CLOSE\b"
+            r"|\bPATHDISP=\(?(?:KEEP,|DELETE,)?DELETE\b"
+            r"|^[ \t]*(?P<verb>(?:DELETE|SCRATCH|UNCATLG|FREE)(?=[ \t]+[\w'(&%/-])|CLOSE(?=[ \t]*$))",
+            re.I | re.M,
+        ),  # #12170: FREE=CLOSE releases the dataset at close
         "ui_framework": None,
         "closures": None,
         # #2750: JCL does have a scoped-vs-global distinction, in three places:

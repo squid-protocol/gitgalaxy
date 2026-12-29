@@ -208,8 +208,8 @@ def test_state_mutation_and_concurrency():
     assert _hits("concurrency", "let t = Thread.create f ()\nlet* x = y in\nMutex.lock m\n") == [
         "Thread.create",
         "let*",
-        "Mutex.lock",
-    ]
+    ]  # owner ruling 2026-12-26 (#12170): a lock is sync_locks', not concurrency's
+    assert _hits("sync_locks", "Mutex.lock m\n") == ["Mutex.lock"]
 
 
 def test_doc_decorators_and_generics():

@@ -57,7 +57,7 @@ DOCKERFILE_FAMILIES: dict[str, str] = {
     "listeners": "EXPOSE 443",
     "macros": "# syntax=docker/dockerfile:1",
     "memory_alloc": "ENV NODE_OPTIONS=--max-old-space-size=4096",
-    "panics_and_aborts": "RUN exit 1",
+    "panics_and_aborts": "RUN kill -9 1",
     "reflection_metaprogramming": "ONBUILD COPY . /app",
     "regex_execution": "RUN grep -E '^foo' /etc/hosts",
     "safety": "USER appuser",

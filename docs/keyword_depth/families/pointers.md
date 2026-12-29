@@ -9,6 +9,7 @@ Child issue #12214 (epic #12170). Contract status `declared`; doc `docs/domain_s
 Owner rulings:
 
 - 2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.
+- 2026-12-29 (#12170): a null-pointer constant or a null test (NULL, nullptr, IntPtr.Zero, ptr::null()) is not a site.
 
 Group taxonomy: not yet fixed (V1).
 

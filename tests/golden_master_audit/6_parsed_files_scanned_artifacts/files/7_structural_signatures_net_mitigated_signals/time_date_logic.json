@@ -1024,7 +1024,7 @@
       "cobol/cics-genapp/lgacdb02.cbl": 2,
       "cobol/cics-genapp/lgacus01.cbl": 2,
       "cobol/cics-genapp/lgacvs01.cbl": 2,
-      "cobol/cics-genapp/lgapdb01.cbl": 2,
+      "cobol/cics-genapp/lgapdb01.cbl": 3,
       "cobol/cics-genapp/lgapol01.cbl": 2,
       "cobol/cics-genapp/lgapvs01.cbl": 2,
       "cobol/cics-genapp/lgastat1.cbl": 2,
@@ -1049,7 +1049,7 @@
       "cobol/cics-genapp/lgucdb01.cbl": 2,
       "cobol/cics-genapp/lgucus01.cbl": 2,
       "cobol/cics-genapp/lgucvs01.cbl": 2,
-      "cobol/cics-genapp/lgupdb01.cbl": 2,
+      "cobol/cics-genapp/lgupdb01.cbl": 3,
       "cobol/cics-genapp/lgupol01.cbl": 2,
       "cobol/cics-genapp/lgupvs01.cbl": 2,
       "cobol/cics-genapp/lgwebst5.cbl": 2,
@@ -1277,7 +1277,7 @@
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 0
     },
     "crystal/kemal_framework": {
-      "crystal/kemal_framework/kemal.cr": 3,
+      "crystal/kemal_framework/kemal.cr": 2,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 0,
       "crystal/kemal_framework/kemal_cli.cr": 0,
       "crystal/kemal_framework/kemal_config.cr": 3,
@@ -1448,7 +1448,7 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 5,
+      "dart/flutter/editable_text.dart": 3,
       "dart/flutter/events.dart": 0,
       "dart/flutter/framework.dart": 0,
       "dart/flutter/navigator.dart": 1,
@@ -2801,7 +2801,6 @@
       "livecode/livecode/literal-evaluation.livecodescript": 0,
       "livecode/livecode/log.livecodescript": 0,
       "livecode/livecode/logic.lcb": 0,
-      "livecode/livecode/map.lcb": 0,
       "livecode/livecode/math-foundation.lcb": 0,
       "livecode/livecode/math.lcb": 0,
       "livecode/livecode/network.livecodescript": 2,
@@ -3158,7 +3157,7 @@
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 3,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 0,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 4,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 0,
@@ -4009,7 +4008,7 @@
       "rexx/ibm_z_zos/wjscrck.rexx": 1,
       "rexx/ibm_z_zos/wjsdvino.rexx": 0,
       "rexx/ibm_z_zos/wjssh.rexx": 0,
-      "rexx/ibm_z_zos/wjssmfr.rexx": 0,
+      "rexx/ibm_z_zos/wjssmfr.rexx": 2,
       "rexx/ibm_z_zos/wjsst92.rexx": 0
     },
     "ruby": {
@@ -5088,7 +5087,7 @@
       "zig/tigerbeetle/state_machine.zig": 0
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 0,
+      "zig/zig/Compilation.zig": 6,
       "zig/zig/InternPool.zig": 0,
       "zig/zig/Sema.zig": 0,
       "zig/zig/Type.zig": 0,

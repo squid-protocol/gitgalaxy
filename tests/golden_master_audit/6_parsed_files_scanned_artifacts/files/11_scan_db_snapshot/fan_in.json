@@ -2,12 +2,12 @@
   "groups": {
     "abap/abap2xlsx": {
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": {
-        "create_wt_fcat@48": 0,
-        "create_wt_filt@81": 0,
-        "create_wt_sort@110": 0,
-        "get_columns_info@139": 0,
-        "get_fields_info@161": 0,
-        "zif_excel_converter~can_convert_object@193": 0,
+        "create_wt_fcat@48": 1,
+        "create_wt_filt@81": 1,
+        "create_wt_sort@110": 1,
+        "get_columns_info@139": 1,
+        "get_fields_info@161": 1,
+        "zif_excel_converter~can_convert_object@193": 1,
         "zif_excel_converter~create_fieldcatalog@206": 0,
         "zif_excel_converter~get_supported_class@189": 0
       },
@@ -23,39 +23,39 @@
         "add_new_comment@198": 0,
         "add_new_drawing@205": 0,
         "add_new_range@223": 0,
-        "add_new_style@230": 0,
-        "add_new_worksheet@253": 0,
-        "add_static_styles@266": 0,
+        "add_new_style@230": 2,
+        "add_new_worksheet@253": 1,
+        "add_static_styles@266": 1,
         "constructor@286": 0,
-        "delete_worksheet@320": 0,
+        "delete_worksheet@320": 2,
         "delete_worksheet_by_index@340": 0,
         "delete_worksheet_by_name@355": 0,
         "fill_template@370": 0,
         "get_active_sheet_index@392": 0,
-        "get_active_worksheet@397": 0,
+        "get_active_worksheet@397": 2,
         "get_autofilters_reference@404": 0,
         "get_default_style@411": 0,
-        "get_drawings_iterator@416": 0,
+        "get_drawings_iterator@416": 1,
         "get_next_table_id@429": 0,
         "get_ranges_iterator@448": 0,
         "get_static_cellstyle_guid@455": 0,
-        "get_style_from_guid@483": 0,
+        "get_style_from_guid@483": 1,
         "get_style_index_in_styles@500": 0,
         "get_style_to_guid@526": 0,
-        "get_styles_iterator@476": 0,
+        "get_styles_iterator@476": 1,
         "get_theme@543": 0,
-        "get_worksheet_by_index@569": 0,
-        "get_worksheet_by_name@580": 0,
-        "get_worksheets_iterator@548": 0,
+        "get_worksheet_by_index@569": 3,
+        "get_worksheet_by_name@580": 1,
+        "get_worksheets_iterator@548": 2,
         "get_worksheets_name@555": 0,
-        "get_worksheets_size@562": 0,
+        "get_worksheets_size@562": 3,
         "set_active_sheet_index@600": 0,
         "set_active_sheet_index_by_name@618": 0,
         "set_default_style@640": 0,
         "set_theme@645": 0,
-        "stylemapping_dynamic_style@650": 0,
-        "zif_excel_book_properties~initialize@662": 0,
-        "zif_excel_book_protection~initialize@677": 0,
+        "stylemapping_dynamic_style@650": 1,
+        "zif_excel_book_properties~initialize@662": 1,
+        "zif_excel_book_protection~initialize@677": 1,
         "zif_excel_book_vba_project~set_codename@687": 0,
         "zif_excel_book_vba_project~set_codename_pr@692": 0,
         "zif_excel_book_vba_project~set_vbaproject@697": 0
@@ -67,7 +67,7 @@
         "get_iterator@58": 0,
         "is_empty@65": 0,
         "remove@70": 0,
-        "size@81": 0
+        "size@81": 1
       },
       "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": {
         "add@53": 0,
@@ -80,7 +80,7 @@
         "size@104": 0
       },
       "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": {
-        "calculate@10": 0
+        "calculate@10": 2
       },
       "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": {
         "create_ax@105": 0,
@@ -99,32 +99,32 @@
         "set_color@144": 0
       },
       "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": {
-        "guid_create@19": 0
+        "guid_create@19": 2
       },
       "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": {
-        "fill_cell_from_attributes@112": 0,
-        "get_cell_coord@134": 0,
-        "get_shared_string@147": 0,
-        "get_style@163": 0,
-        "get_sxml_reader@188": 0,
+        "fill_cell_from_attributes@112": 1,
+        "get_cell_coord@134": 1,
+        "get_shared_string@147": 1,
+        "get_style@163": 1,
+        "get_sxml_reader@188": 2,
         "load_shared_strings@198": 0,
         "load_worksheet@216": 0,
-        "put_cell_to_worksheet@234": 0,
-        "read_shared_strings@249": 0,
-        "read_worksheet_data@274": 0,
-        "skip_to@315": 0
+        "put_cell_to_worksheet@234": 1,
+        "read_shared_strings@249": 1,
+        "read_worksheet_data@274": 1,
+        "skip_to@315": 1
       },
       "abap/abap2xlsx/src_zcl_excel_style.clas.abap": {
         "constructor@39": 0,
-        "get_guid@99": 0
+        "get_guid@99": 5
       },
       "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": {
         "add_further_data_to_zip@37": 0,
-        "create@48": 0,
-        "create_content_types@241": 0,
-        "create_xl_relationships@318": 0,
-        "create_xl_sheet@391": 0,
-        "create_xl_workbook@441": 0
+        "create@48": 4,
+        "create_content_types@241": 1,
+        "create_xl_relationships@318": 1,
+        "create_xl_sheet@391": 1,
+        "create_xl_workbook@441": 1
       },
       "abap/abap2xlsx/test_cl_excel_test.clas.abap": {
         "run@9": 0
@@ -137,14 +137,14 @@
       "abap/abapGit/zcl_abapgit_ajson.clas.abap": {
         "constructor@140": 0,
         "create_empty@147": 0,
-        "create_from@157": 0,
-        "delete_subtree@192": 0,
-        "get_item@225": 0,
-        "new@239": 0,
-        "normalize_path@248": 0,
-        "parse@253": 0,
-        "prove_path_exists@272": 0,
-        "read_only_watchdog@314": 0,
+        "create_from@157": 3,
+        "delete_subtree@192": 3,
+        "get_item@225": 14,
+        "new@239": 5,
+        "normalize_path@248": 4,
+        "parse@253": 1,
+        "prove_path_exists@272": 2,
+        "read_only_watchdog@314": 5,
         "zif_abapgit_ajson~array_to_string_table@321": 0,
         "zif_abapgit_ajson~clear@360": 0,
         "zif_abapgit_ajson~clone@368": 0,
@@ -168,12 +168,12 @@
         "zif_abapgit_ajson~members@563": 0,
         "zif_abapgit_ajson~opts@577": 0,
         "zif_abapgit_ajson~push@582": 0,
-        "zif_abapgit_ajson~set@624": 0,
-        "zif_abapgit_ajson~set_boolean@788": 0,
+        "zif_abapgit_ajson~set@624": 8,
+        "zif_abapgit_ajson~set_boolean@788": 1,
         "zif_abapgit_ajson~set_date@802": 0,
-        "zif_abapgit_ajson~set_integer@817": 0,
-        "zif_abapgit_ajson~set_null@829": 0,
-        "zif_abapgit_ajson~set_string@842": 0,
+        "zif_abapgit_ajson~set_integer@817": 1,
+        "zif_abapgit_ajson~set_null@829": 1,
+        "zif_abapgit_ajson~set_string@842": 1,
         "zif_abapgit_ajson~set_timestamp@856": 0,
         "zif_abapgit_ajson~set_timestampl@871": 0,
         "zif_abapgit_ajson~setx@716": 0,
@@ -184,87 +184,87 @@
         "zif_abapgit_ajson~touch_array@941": 0
       },
       "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": {
-        "build_trees@197": 0,
-        "create_annotated_tag@254": 0,
+        "build_trees@197": 1,
+        "create_annotated_tag@254": 1,
         "create_branch@296": 0,
-        "create_lightweight_tag@312": 0,
+        "create_lightweight_tag@312": 1,
         "create_tag@324": 0,
-        "delete_annotated_tag@352": 0,
+        "delete_annotated_tag@352": 1,
         "delete_branch@379": 0,
-        "delete_lightweight_tag@393": 0,
+        "delete_lightweight_tag@393": 1,
         "delete_tag@404": 0,
-        "empty_packfile@423": 0,
-        "find_folders@435": 0,
-        "full_tree@476": 0,
-        "pull@497": 0,
+        "empty_packfile@423": 2,
+        "find_folders@435": 1,
+        "full_tree@476": 1,
+        "pull@497": 2,
         "pull_by_branch@521": 0,
         "pull_by_commit@538": 0,
         "push@555": 0,
-        "receive_pack_push@644": 0,
-        "walk@742": 0,
-        "walk_tree@794": 0
+        "receive_pack_push@644": 1,
+        "walk@742": 2,
+        "walk_tree@794": 1
       },
       "abap/abapGit/zcl_abapgit_http_client.clas.abap": {
-        "check_http_200@49": 0,
+        "check_http_200@49": 1,
         "check_smart_response@88": 0,
-        "close@111": 0,
+        "close@111": 1,
         "constructor@116": 0,
-        "get_cdata@121": 0,
-        "send_receive@126": 0,
+        "get_cdata@121": 2,
+        "send_receive@126": 1,
         "send_receive_close@169": 0,
         "set_digest@181": 0,
         "set_header@186": 0,
         "set_headers@193": 0
       },
       "abap/abapGit/zcl_abapgit_objects.clas.abap": {
-        "change_package_assignments@262": 0,
-        "changed_by@238": 0,
-        "check_duplicates@280": 0,
-        "check_objects_locked@311": 0,
-        "check_original_system@337": 0,
-        "class_name@366": 0,
-        "collect_packages@373": 0,
-        "create_object@395": 0,
-        "delete@469": 0,
-        "delete_object@571": 0,
-        "deserialize@588": 0,
+        "change_package_assignments@262": 1,
+        "changed_by@238": 1,
+        "check_duplicates@280": 1,
+        "check_objects_locked@311": 2,
+        "check_original_system@337": 1,
+        "class_name@366": 1,
+        "collect_packages@373": 1,
+        "create_object@395": 9,
+        "delete@469": 1,
+        "delete_object@571": 1,
+        "deserialize@588": 2,
         "deserialize_checks@801": 0,
-        "deserialize_lxe@808": 0,
-        "deserialize_step@847": 0,
-        "deserialize_steps@933": 0,
-        "exists@964": 0,
-        "get_deserialize_steps@993": 0,
-        "get_extra_from_filename@1030": 0,
-        "is_active@1042": 0,
-        "is_prog_enho_include@1065": 0,
-        "is_supported@1096": 0,
-        "is_type_supported@1110": 0,
-        "is_type_supported_exit@1148": 0,
+        "deserialize_lxe@808": 1,
+        "deserialize_step@847": 1,
+        "deserialize_steps@933": 1,
+        "exists@964": 3,
+        "get_deserialize_steps@993": 1,
+        "get_extra_from_filename@1030": 2,
+        "is_active@1042": 1,
+        "is_prog_enho_include@1065": 1,
+        "is_supported@1096": 2,
+        "is_type_supported@1110": 7,
+        "is_type_supported_exit@1148": 1,
         "jump@1165": 0,
-        "map_results_to_items@1201": 0,
-        "map_tadir_to_items@1220": 0,
-        "serialize@1239": 0,
+        "map_results_to_items@1201": 1,
+        "map_tadir_to_items@1220": 1,
+        "serialize@1239": 1,
         "supported_list@1306": 0,
-        "update_original_system@1359": 0,
-        "update_package_trees@1418": 0
+        "update_original_system@1359": 1,
+        "update_package_trees@1418": 1
       },
       "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": {
         "add@104": 0,
         "delete@119": 0,
-        "get_instance@132": 0,
-        "get_update_function@142": 0,
-        "list@154": 0,
+        "get_instance@132": 15,
+        "get_update_function@142": 1,
+        "list@154": 3,
         "list_by_keys@160": 0,
         "list_by_type@171": 0,
-        "lock@179": 0,
+        "lock@179": 4,
         "modify@204": 0,
-        "read@223": 0,
-        "update@235": 0,
-        "validate_and_unprettify_xml@258": 0,
-        "validate_entry_type@268": 0
+        "read@223": 2,
+        "update@235": 1,
+        "validate_and_unprettify_xml@258": 1,
+        "validate_entry_type@268": 2
       },
       "abap/abapGit/zcl_abapgit_xml_output.clas.abap": {
-        "build_asx_node@25": 0,
+        "build_asx_node@25": 1,
         "zif_abapgit_xml_output~add@47": 0,
         "zif_abapgit_xml_output~add_xml@85": 0,
         "zif_abapgit_xml_output~render@97": 0,
@@ -279,22 +279,22 @@
         "z_abapgit_serialize_parallel@1": 0
       },
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": {
-        "get_ddls_dependencies@57": 0,
-        "resolve@71": 0,
-        "resolve_ddic@211": 0,
-        "resolve_packages@366": 0
+        "get_ddls_dependencies@57": 1,
+        "resolve@71": 3,
+        "resolve_ddic@211": 1,
+        "resolve_packages@366": 2
       },
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": {
         "constructor@27": 0,
         "g4ba_after_srvb@249": 0,
-        "given_tadir@173": 0,
-        "given_tadir@289": 0,
+        "given_tadir@173": 1,
+        "given_tadir@289": 2,
         "resolve_single@144": 0,
-        "set_sub_packages@60": 0,
+        "set_sub_packages@60": 1,
         "sush_after_g4ba@269": 0,
-        "then_korrnum_should_be@209": 0,
-        "then_should_be_deleted_before@299": 0,
-        "when_packages_are_resolved@191": 0,
+        "then_korrnum_should_be@209": 1,
+        "then_should_be_deleted_before@299": 2,
+        "when_packages_are_resolved@191": 1,
         "zif_abapgit_sap_package~are_changes_recorded_in_tr_req@66": 0,
         "zif_abapgit_sap_package~check_object_type@45": 0,
         "zif_abapgit_sap_package~create@70": 0,
@@ -313,13 +313,13 @@
         "zif_abapgit_sap_package~validate_name@33": 0
       },
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": {
-        "filter_files_to_deserialize@43": 0,
-        "get_results@137": 0,
-        "map_results_to_items@152": 0,
-        "prioritize_deser@167": 0
+        "filter_files_to_deserialize@43": 2,
+        "get_results@137": 1,
+        "map_results_to_items@152": 1,
+        "prioritize_deser@167": 2
       },
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": {
-        "check@446": 0,
+        "check@446": 18,
         "clas_before_pinf@378": 0,
         "ddls_before_dcls@410": 0,
         "enho_before_enhc@282": 0,
@@ -333,8 +333,8 @@
         "filter_duplicates_lstate@82": 0,
         "filter_duplicates_match@96": 0,
         "filter_duplicates_rstate@57": 0,
-        "given@422": 0,
-        "given_result@187": 0,
+        "given@422": 18,
+        "given_result@187": 8,
         "iarp_before_iatu@354": 0,
         "iasp_before_iarp@346": 0,
         "iobj_before_odso@338": 0,
@@ -348,34 +348,34 @@
         "sprx_before_tabl@306": 0,
         "tobj_before_scp1@330": 0,
         "webi_before_sprx@370": 0,
-        "when_deser_is_priorized@433": 0,
-        "when_filter_is_applied@208": 0,
+        "when_deser_is_priorized@433": 18,
+        "when_filter_is_applied@208": 8,
         "xslt_before_clas@386": 0,
         "xslt_before_prog@402": 0
       },
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": {
-        "detect_obj_definition@128": 0,
-        "file_to_object@136": 0,
-        "get_lang_and_ext@187": 0,
+        "detect_obj_definition@128": 2,
+        "file_to_object@136": 1,
+        "get_lang_and_ext@187": 1,
         "i18n_file_to_object@222": 0,
-        "is_obj_definition_file@247": 0,
-        "map_filename_to_object@271": 0,
-        "map_object_to_filename@301": 0,
-        "name_escape@330": 0,
-        "name_unescape@346": 0,
-        "object_to_file@352": 0,
+        "is_obj_definition_file@247": 1,
+        "map_filename_to_object@271": 1,
+        "map_object_to_filename@301": 1,
+        "name_escape@330": 1,
+        "name_unescape@346": 1,
+        "object_to_file@352": 1,
         "object_to_i18n_file@408": 0
       },
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": {
         "dot_abapgit@54": 0,
-        "file_to_object@93": 0,
+        "file_to_object@93": 2,
         "file_to_object_package@513": 0,
-        "i18n_file_to_object@409": 0,
+        "i18n_file_to_object@409": 1,
         "i18n_file_to_object_is_initial@388": 0,
         "is_obj_def_file@73": 0,
-        "object_to_file@299": 0,
+        "object_to_file@299": 1,
         "object_to_file_package@552": 0,
-        "object_to_i18n_file@463": 0,
+        "object_to_i18n_file@463": 1,
         "object_to_i18n_file_bcp47@493": 0,
         "setup@42": 0,
         "zif_abapgit_persist_settings~modify@10": 0,
@@ -384,14 +384,14 @@
     },
     "abap/abapgit_ui_pages": {
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": {
-        "ask_user_for_check_variant@79": 0,
+        "ask_user_for_check_variant@79": 1,
         "constructor@90": 0,
-        "create@107": 0,
-        "determine_check_variant@124": 0,
-        "has_inspection_errors@139": 0,
-        "is_stage_allowed@147": 0,
-        "run_code_inspector@155": 0,
-        "status@172": 0,
+        "create@107": 1,
+        "determine_check_variant@124": 1,
+        "has_inspection_errors@139": 1,
+        "is_stage_allowed@147": 2,
+        "run_code_inspector@155": 2,
+        "status@172": 1,
         "zif_abapgit_gui_event_handler~on_event@189": 0,
         "zif_abapgit_gui_hotkeys~get_hotkey_actions@259": 0,
         "zif_abapgit_gui_menu_provider~get_menu@283": 0,
@@ -399,30 +399,30 @@
         "zif_abapgit_gui_renderable~render@335": 0
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": {
-        "apply_filter_kind@131": 0,
-        "apply_sorting@147": 0,
-        "build_base_menu@167": 0,
-        "build_nav_link@176": 0,
-        "convert_result_to_view@186": 0,
-        "explain_include@221": 0,
-        "handle_navigation@265": 0,
-        "jump@293": 0,
-        "on_event@365": 0,
-        "render_ci_report@394": 0,
-        "render_detail@419": 0,
-        "render_head@467": 0,
-        "render_limit_warning@478": 0,
-        "render_stat@486": 0,
-        "render_stats@504": 0,
+        "apply_filter_kind@131": 1,
+        "apply_sorting@147": 1,
+        "build_base_menu@167": 2,
+        "build_nav_link@176": 1,
+        "convert_result_to_view@186": 1,
+        "explain_include@221": 1,
+        "handle_navigation@265": 1,
+        "jump@293": 1,
+        "on_event@365": 2,
+        "render_ci_report@394": 2,
+        "render_detail@419": 1,
+        "render_head@467": 1,
+        "render_limit_warning@478": 1,
+        "render_stat@486": 1,
+        "render_stats@504": 1,
         "zif_abapgit_html_table~get_row_attrs@561": 0,
         "zif_abapgit_html_table~render_cell@580": 0
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": {
-        "build_tadir@74": 0,
+        "build_tadir@74": 1,
         "constructor@92": 0,
-        "create@106": 0,
-        "get_text_for_method@131": 0,
-        "run@192": 0,
+        "create@106": 2,
+        "get_text_for_method@131": 1,
+        "run@192": 1,
         "zif_abapgit_gui_event_handler~on_event@237": 0,
         "zif_abapgit_gui_menu_provider~get_menu@249": 0,
         "zif_abapgit_gui_renderable~render@265": 0
@@ -430,7 +430,7 @@
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": {
         "constructor@47": 0,
         "create@54": 0,
-        "run_syntax_check@67": 0,
+        "run_syntax_check@67": 2,
         "zif_abapgit_gui_event_handler~on_event@85": 0,
         "zif_abapgit_gui_hotkeys~get_hotkey_actions@100": 0,
         "zif_abapgit_gui_menu_provider~get_menu@114": 0,
@@ -439,14 +439,14 @@
       },
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": {
         "constructor@73": 0,
-        "create@91": 0,
-        "init_table_component@105": 0,
-        "render_filter_help_hint@156": 0,
-        "render_header@175": 0,
-        "run_where_used@192": 0,
+        "create@91": 4,
+        "init_table_component@105": 1,
+        "render_filter_help_hint@156": 1,
+        "render_header@175": 1,
+        "run_where_used@192": 2,
         "zif_abapgit_gui_event_handler~on_event@199": 0,
         "zif_abapgit_gui_hotkeys~get_hotkey_actions@222": 0,
-        "zif_abapgit_gui_menu_provider~get_menu@227": 0,
+        "zif_abapgit_gui_menu_provider~get_menu@227": 1,
         "zif_abapgit_gui_page_title~get_page_title@266": 0,
         "zif_abapgit_gui_renderable~render@271": 0,
         "zif_abapgit_html_table~get_row_attrs@295": 0,
@@ -454,18 +454,18 @@
       },
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": {
         "constructor@124": 0,
-        "create@130": 0,
-        "do_backup_db@145": 0,
-        "do_delete_entry@214": 0,
-        "do_restore_db@244": 0,
-        "explain_content@344": 0,
-        "explain_content_background@407": 0,
-        "explain_content_repo@438": 0,
-        "explain_content_repo_cs@482": 0,
-        "explain_content_repo_data@502": 0,
-        "register_stylesheet@510": 0,
-        "render_stats@526": 0,
-        "render_table@558": 0,
+        "create@130": 6,
+        "do_backup_db@145": 1,
+        "do_delete_entry@214": 1,
+        "do_restore_db@244": 1,
+        "explain_content@344": 2,
+        "explain_content_background@407": 1,
+        "explain_content_repo@438": 1,
+        "explain_content_repo_cs@482": 1,
+        "explain_content_repo_data@502": 1,
+        "register_stylesheet@510": 1,
+        "render_stats@526": 1,
+        "render_table@558": 1,
         "zif_abapgit_gui_event_handler~on_event@576": 0,
         "zif_abapgit_gui_menu_provider~get_menu@633": 0,
         "zif_abapgit_gui_renderable~render@650": 0,
@@ -474,20 +474,20 @@
       },
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": {
         "close@58": 0,
-        "create@36": 0,
-        "render@50": 0
+        "create@36": 1,
+        "render@50": 13
       },
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": {
-        "build_toolbar@98": 0,
+        "build_toolbar@98": 1,
         "constructor@121": 0,
-        "create@131": 0,
-        "dbcontent_decode@148": 0,
-        "do_update@161": 0,
-        "register_stylesheet@175": 0,
-        "render_edit@191": 0,
-        "render_entry_tag@209": 0,
-        "render_header@220": 0,
-        "render_view@230": 0,
+        "create@131": 2,
+        "dbcontent_decode@148": 1,
+        "do_update@161": 1,
+        "register_stylesheet@175": 1,
+        "render_edit@191": 1,
+        "render_entry_tag@209": 1,
+        "render_header@220": 1,
+        "render_view@230": 1,
         "zif_abapgit_gui_event_handler~on_event@264": 0,
         "zif_abapgit_gui_page_title~get_page_title@278": 0,
         "zif_abapgit_gui_renderable~render@289": 0
@@ -496,43 +496,43 @@
         "create@28": 0
       },
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": {
-        "add_filter_sub_menu@265": 0,
-        "add_jump_sub_menu@338": 0,
-        "add_menu_begin@363": 0,
-        "add_menu_end@384": 0,
-        "add_view_sub_menu@397": 0,
-        "append_diff@435": 0,
-        "calculate_diff@534": 0,
+        "add_filter_sub_menu@265": 1,
+        "add_jump_sub_menu@338": 1,
+        "add_menu_begin@363": 1,
+        "add_menu_end@384": 1,
+        "add_view_sub_menu@397": 1,
+        "append_diff@435": 1,
+        "calculate_diff@534": 2,
         "constructor@600": 0,
-        "get_files_and_status@631": 0,
-        "get_normalized_fname_with_path@671": 0,
-        "get_page_layout@680": 0,
-        "get_sci_result@695": 0,
-        "has_diffs@702": 0,
-        "is_binary@712": 0,
-        "is_file_requested@727": 0,
-        "is_refresh@742": 0,
-        "modify_files_before_diff_calc@750": 0,
-        "normalize_filename@769": 0,
-        "normalize_path@779": 0,
-        "refresh@789": 0,
-        "refresh_full@814": 0,
-        "refresh_local@819": 0,
-        "refresh_local_object@824": 0,
-        "render_beacon@848": 0,
-        "render_beacon_begin_of_row@888": 0,
-        "render_diff@895": 0,
-        "render_diff_head@930": 0,
-        "render_diff_head_after_state@1016": 0,
-        "render_line_no_diffs@1117": 0,
-        "render_line_split@1137": 0,
-        "render_line_split_row@1204": 0,
-        "render_line_unified@1217": 0,
-        "render_lines@1038": 0,
-        "render_scripts@1271": 0,
-        "render_table_head@1302": 0,
-        "render_table_head_non_unified@1330": 0,
-        "render_table_head_unified@1342": 0,
+        "get_files_and_status@631": 1,
+        "get_normalized_fname_with_path@671": 1,
+        "get_page_layout@680": 2,
+        "get_sci_result@695": 1,
+        "has_diffs@702": 1,
+        "is_binary@712": 1,
+        "is_file_requested@727": 1,
+        "is_refresh@742": 1,
+        "modify_files_before_diff_calc@750": 1,
+        "normalize_filename@769": 1,
+        "normalize_path@779": 1,
+        "refresh@789": 2,
+        "refresh_full@814": 1,
+        "refresh_local@819": 1,
+        "refresh_local_object@824": 1,
+        "render_beacon@848": 1,
+        "render_beacon_begin_of_row@888": 1,
+        "render_diff@895": 1,
+        "render_diff_head@930": 1,
+        "render_diff_head_after_state@1016": 1,
+        "render_line_no_diffs@1117": 1,
+        "render_line_split@1137": 2,
+        "render_line_split_row@1204": 1,
+        "render_line_unified@1217": 2,
+        "render_lines@1038": 1,
+        "render_scripts@1271": 1,
+        "render_table_head@1302": 1,
+        "render_table_head_non_unified@1330": 1,
+        "render_table_head_unified@1342": 1,
         "zif_abapgit_gui_event_handler~on_event@1352": 0,
         "zif_abapgit_gui_hotkeys~get_hotkey_actions@1413": 0,
         "zif_abapgit_gui_menu_provider~get_menu@1442": 0,
@@ -19319,8 +19319,8 @@
         "triggerNVDAExit@470": 2
       },
       "cpp/NVDA/ensureuv.ps1": {
-        "Install-Uv@16": 0,
-        "Invoke-Uv@11": 0
+        "Install-Uv@16": 1,
+        "Invoke-Uv@11": 1
       },
       "cpp/NVDA/espeak.py": {
         "__init__@214": 0,
@@ -25447,9 +25447,9 @@
         "find@1228": 0,
         "find@1232": 0,
         "get@320": 0,
-        "get@326": 1,
+        "get@326": 0,
         "get@338": 0,
-        "get@345": 0,
+        "get@345": 1,
         "get@352": 0,
         "get@363": 0,
         "get@371": 0,
@@ -27177,8 +27177,8 @@
         "parse_tlv@690": 1,
         "parse_unix_address@535": 1,
         "parse_unrecognized_header_test@87": 0,
-        "parse_v1@115": 2,
-        "parse_v1@94": 0,
+        "parse_v1@115": 0,
+        "parse_v1@94": 1,
         "parse_v1_ipv6_test@350": 0,
         "parse_v1_port_test@316": 0,
         "parse_v1_tcp6_length_test@416": 0,
@@ -34525,7 +34525,7 @@
         "DataFrameRow@98": 0,
         "IteratorEltype@400": 0,
         "NamedTuple@424": 8,
-        "Vector@402": 1,
+        "Vector@402": 2,
         "Vector@407": 0,
         "_names@280": 6,
         "axes@389": 2,
@@ -34698,13 +34698,13 @@
         "Base@700": 0,
         "Base@712": 0,
         "DataFrame@352": 7,
-        "Dict@755": 1,
+        "Dict@755": 17,
         "IndexStyle@572": 0,
         "IndexStyle@573": 0,
         "IndexStyle@775": 0,
         "IteratorEltype@666": 0,
         "NamedTuple@735": 5,
-        "Vector@749": 1,
+        "Vector@749": 4,
         "Vector@750": 0,
         "_dict_to_tuple@819": 1,
         "_dict_to_tuple@827": 0,
@@ -34853,7 +34853,7 @@
       "julia/dataframes_jl/groupeddataframe_utils.jl": {
         "IndexStyle@102": 0,
         "IndexStyle@124": 0,
-        "IntegerRefpool@116": 0,
+        "IntegerRefpool@116": 1,
         "_reduce_or!@264": 1,
         "allunique@133": 1,
         "axes@101": 0,
@@ -42699,77 +42699,77 @@
     },
     "powershell/PowerToys": {
       "powershell/PowerToys/Build-Awake.ps1": {
-        "Find-MSBuild@234": 0,
-        "Get-ElapsedTime@108": 0,
-        "Invoke-BuildWithSpinner@263": 0,
+        "Find-MSBuild@234": 1,
+        "Get-ElapsedTime@108": 1,
+        "Invoke-BuildWithSpinner@263": 1,
         "Write-BuildTree@153": 1,
-        "Write-ErrorBox@211": 0,
-        "Write-Header@117": 0,
-        "Write-Phase@124": 0,
-        "Write-SuccessBox@164": 0,
+        "Write-ErrorBox@211": 1,
+        "Write-Header@117": 1,
+        "Write-Phase@124": 1,
+        "Write-SuccessBox@164": 1,
         "Write-Task@131": 1,
         "Write-TaskStatus@138": 1
       },
       "powershell/PowerToys/BuildSparsePackage.ps1": {
-        "Find-WindowsSDKTool@45": 0,
+        "Find-WindowsSDKTool@45": 1,
         "Stop-FileProcesses@99": 0,
-        "Test-CertificateValidity@75": 0,
-        "Write-BuildLog@90": 1
+        "Test-CertificateValidity@75": 1,
+        "Write-BuildLog@90": 2
       },
       "powershell/PowerToys/Capture-MonitorLayout.ps1": {
-        "Capture-MonitorLayout@174": 0,
+        "Capture-MonitorLayout@174": 1,
         "Get-MonitorDPI@69": 1
       },
       "powershell/PowerToys/Check preview handler registration.ps1": {
-        "PublicStaticVoidMain@8": 0,
+        "PublicStaticVoidMain@8": 1,
         "ResolveHandlerGUIDtoName@31": 1,
         "WriteMyProgress@39": 1
       },
       "powershell/PowerToys/Invoke-WinMdQuery.ps1": {
         "Get-CachedProjects@89": 2,
-        "Get-EnumValues@450": 0,
+        "Get-EnumValues@450": 1,
         "Get-MatchScore@405": 1,
-        "Get-MembersOfType@269": 0,
-        "Get-Namespaces@214": 0,
+        "Get-MembersOfType@269": 1,
+        "Get-Namespaces@214": 1,
         "Get-PackageCacheDirs@139": 5,
-        "Get-TypesInNamespace@236": 0,
+        "Get-TypesInNamespace@236": 1,
         "Resolve-ProjectManifest@95": 7,
-        "Search-WinMd@314": 0,
-        "Show-Packages@169": 0,
-        "Show-Projects@153": 0,
-        "Show-Stats@185": 0,
+        "Search-WinMd@314": 1,
+        "Show-Packages@169": 1,
+        "Show-Projects@153": 1,
+        "Show-Stats@185": 1,
         "Test-FuzzySubsequence@435": 1
       },
       "powershell/PowerToys/Update-WinMdCache.ps1": {
-        "Get-WinAppSdkVersionFromDirectoryPackagesProps@48": 0,
-        "Get-WinAppSdkVersionFromPackagesConfig@69": 0
+        "Get-WinAppSdkVersionFromDirectoryPackagesProps@48": 1,
+        "Get-WinAppSdkVersionFromPackagesConfig@69": 1
       },
       "powershell/PowerToys/UpdateVersions.ps1": {
         "Add-NuGetSourceAndMapping@77": 2,
-        "Download-ArtifactFromPipeline@144": 0,
+        "Download-ArtifactFromPipeline@144": 1,
         "Get-NuspecDependencies@186": 1,
-        "Read-FileWithEncoding@48": 2,
+        "Read-FileWithEncoding@48": 3,
         "Resolve-ArtifactBasedDependencies@261": 0,
-        "Resolve-WinAppSdkSplitDependencies@403": 0,
-        "Write-FileWithEncoding@64": 0
+        "Resolve-WinAppSdkSplitDependencies@403": 1,
+        "Write-FileWithEncoding@64": 1
       },
       "powershell/PowerToys/apply-labels.ps1": {
-        "Write-Err@42": 0,
-        "Write-Info@40": 0,
-        "Write-OK@43": 0,
-        "Write-Warn@41": 0
+        "Write-Err@42": 1,
+        "Write-Info@40": 1,
+        "Write-OK@43": 1,
+        "Write-Warn@41": 1
       },
       "powershell/PowerToys/collect-or-apply-milestones.ps1": {
-        "Write-Err@82": 0,
-        "Write-Info@80": 0,
-        "Write-Warn@81": 0
+        "Write-Err@82": 1,
+        "Write-Info@80": 1,
+        "Write-Warn@81": 1
       },
       "powershell/PowerToys/format_sources.ps1": {
-        "Get-Dirty-Files-From-Git@22": 0
+        "Get-Dirty-Files-From-Git@22": 1
       },
       "powershell/PowerToys/generateAllFileComponents.ps1": {
-        "Generate-FileComponents@72": 0,
-        "Generate-FileList@7": 0
+        "Generate-FileComponents@72": 1,
+        "Generate-FileList@7": 1
       }
     },
     "powershell/core": {
@@ -42783,11 +42783,11 @@
         "Register-WinRmPlugin@36": 1
       },
       "powershell/core/InstallPSCorePolicyDefinitions.ps1": {
-        "Test-Elevated@22": 0
+        "Test-Elevated@22": 1
       },
       "powershell/core/Parse-MarkdownLink.ps1": {
         "Get-LinksFromMarkdownAst@35": 1,
-        "Parse-ChangelogFiles@134": 0
+        "Parse-ChangelogFiles@134": 1
       },
       "powershell/core/PowerShell__build.psm1": {
         "Add-PSEnvironmentPath@2716": 1,
@@ -42801,7 +42801,7 @@
         "Find-AzCopy@3953": 0,
         "Find-Dotnet@2773": 9,
         "Find-RequiredSDK@2582": 3,
-        "Get-EnvironmentInformation@124": 1,
+        "Get-EnvironmentInformation@124": 2,
         "Get-ExperimentalFeatureTests@1369": 0,
         "Get-PSCommitId@110": 1,
         "Get-PSLatestTag@79": 1,
@@ -42866,46 +42866,46 @@
         "Write-LogGroupEnd@2952": 8,
         "Write-LogGroupStart@2937": 8,
         "Write-Terse@1548": 1,
-        "assemblies@3124": 0,
-        "cdata@3255": 0,
-        "collection@3216": 0,
+        "assemblies@3124": 3,
+        "cdata@3255": 1,
+        "collection@3216": 2,
         "convert-pesterlog@3321": 1,
         "convert-xunitlog@3387": 1,
-        "failure@3265": 0,
+        "failure@3265": 1,
         "op_Addition@3128": 0,
         "precheck@2967": 3,
-        "testAssembly@3163": 0
+        "testAssembly@3163": 2
       },
       "powershell/core/RegisterManifest.ps1": {
-        "Start-NativeExecution@30": 36,
-        "Test-Elevated@50": 0
+        "Start-NativeExecution@30": 37,
+        "Test-Elevated@50": 1
       },
       "powershell/core/Run-AttackSurfaceAnalyzer.ps1": {
-        "Install-DockerDesktop@231": 0,
-        "Start-DockerDesktopApp@169": 0,
-        "Test-DockerAvailable@138": 1,
-        "Test-DockerDesktopInstalled@148": 1,
+        "Install-DockerDesktop@231": 1,
+        "Start-DockerDesktopApp@169": 1,
+        "Test-DockerAvailable@138": 2,
+        "Test-DockerDesktopInstalled@148": 2,
         "Test-DockerDesktopRunning@164": 1,
-        "Test-MsiSignature@80": 0,
+        "Test-MsiSignature@80": 1,
         "Test-WingetAvailable@221": 1,
-        "Write-Log@68": 3
+        "Write-Log@68": 4
       },
       "powershell/core/Run.ps1": {
-        "Get-MappedRepositoryIds@5": 0,
-        "Get-PackageObjects@85": 0,
-        "Publish-PackageToPMC@148": 0
+        "Get-MappedRepositoryIds@5": 1,
+        "Get-PackageObjects@85": 1,
+        "Publish-PackageToPMC@148": 1
       },
       "powershell/core/SSHRemoting.Basic.Tests.ps1": {
         "RestartSSHDService@11": 3,
-        "TryCreateRunspace@254": 0,
-        "TryNewPSSession@28": 0,
-        "TryNewPSSessionHash@71": 0,
-        "VerifyRunspace@302": 0,
-        "VerifySession@114": 0
+        "TryCreateRunspace@254": 1,
+        "TryNewPSSession@28": 1,
+        "TryNewPSSessionHash@71": 1,
+        "VerifyRunspace@302": 1,
+        "VerifySession@114": 1
       },
       "powershell/core/analyze-pr-test-failures.ps1": {
-        "Write-Result@86": 0,
-        "Write-Step@81": 0
+        "Write-Result@86": 1,
+        "Write-Step@81": 1
       },
       "powershell/core/build.psm1": {
         "Add-PSEnvironmentPath@2716": 1,
@@ -42919,14 +42919,14 @@
         "Find-AzCopy@3953": 0,
         "Find-Dotnet@2773": 10,
         "Find-RequiredSDK@2582": 3,
-        "Get-EnvironmentInformation@124": 1,
+        "Get-EnvironmentInformation@124": 3,
         "Get-ExperimentalFeatureTests@1369": 0,
         "Get-PSCommitId@110": 1,
         "Get-PSLatestTag@79": 1,
         "Get-PSOptions@1154": 9,
         "Get-PSOutput@1178": 1,
         "Get-PSVersion@93": 0,
-        "Get-PesterFailureFileInfo@1867": 0,
+        "Get-PesterFailureFileInfo@1867": 1,
         "Get-PesterTag@1191": 0,
         "Get-RedHatPackageManager@2303": 1,
         "Get-UniquePackageFolderName@3681": 1,
@@ -42964,7 +42964,7 @@
         "Stop-DevPowerShell@376": 1,
         "Switch-PSNugetConfig@765": 2,
         "Sync-PSTags@36": 0,
-        "Test-IsPreview@239": 6,
+        "Test-IsPreview@239": 7,
         "Test-IsReleaseCandidate@265": 1,
         "Test-PSPesterResults@1985": 1,
         "Test-ShouldGenerateExperimentalFeatures@815": 1,
@@ -42979,25 +42979,25 @@
         "Update-DotNetSdkVersion@4034": 0,
         "Use-MSBuild@2869": 0,
         "Write-Locale@3928": 1,
-        "Write-Log@2887": 34,
+        "Write-Log@2887": 35,
         "Write-LogGroup@2915": 2,
-        "Write-LogGroupEnd@2952": 8,
-        "Write-LogGroupStart@2937": 8,
+        "Write-LogGroupEnd@2952": 9,
+        "Write-LogGroupStart@2937": 9,
         "Write-Terse@1548": 1,
-        "assemblies@3124": 0,
-        "cdata@3255": 0,
-        "collection@3216": 0,
+        "assemblies@3124": 3,
+        "cdata@3255": 1,
+        "collection@3216": 2,
         "convert-pesterlog@3321": 1,
         "convert-xunitlog@3387": 1,
-        "failure@3265": 0,
+        "failure@3265": 1,
         "op_Addition@3128": 0,
         "precheck@2967": 4,
-        "testAssembly@3163": 0
+        "testAssembly@3163": 2
       },
       "powershell/core/ci.psm1": {
         "Compress-CoverageArtifacts@519": 1,
         "Get-ReleaseTag@540": 3,
-        "Install-CIPester@232": 1,
+        "Install-CIPester@232": 2,
         "Invoke-BootstrapStage@739": 0,
         "Invoke-CIBuild@102": 1,
         "Invoke-CIFinish@554": 1,
@@ -43014,13 +43014,13 @@
         "Set-Path@701": 0,
         "Show-Environment@731": 0,
         "Test-DailyBuild@42": 6,
-        "Test-MergeConflictMarker@1020": 0,
+        "Test-MergeConflictMarker@1020": 1,
         "Write-NoFilesOutput@1059": 1
       },
       "powershell/core/install-powershell.ps1": {
-        "Add-PathTToSettings@199": 0,
-        "Expand-ArchiveInternal@96": 0,
-        "Remove-Destination@116": 0,
+        "Add-PathTToSettings@199": 1,
+        "Expand-ArchiveInternal@96": 1,
+        "Remove-Destination@116": 1,
         "Test-PathNotInSettings@152": 0
       },
       "powershell/core/packaging.psm1": {
@@ -43040,7 +43040,7 @@
         "Get-DirectoryNode@4431": 0,
         "Get-IcuLatestRelease@5814": 1,
         "Get-LinuxPackageSemanticVersion@3689": 1,
-        "Get-MacOSPackageIdentifierInfo@2325": 2,
+        "Get-MacOSPackageIdentifierInfo@2325": 4,
         "Get-NugetSemanticVersion@3716": 0,
         "Get-PEInfo@5436": 1,
         "Get-PackageDependencies@2115": 1,
@@ -43063,8 +43063,8 @@
         "New-ILNugetPackageFromSource@3023": 0,
         "New-ILNugetPackageSource@2861": 0,
         "New-LinkInfo@1440": 1,
-        "New-MSIPackage@3827": 1,
-        "New-MSIXPackage@4219": 1,
+        "New-MSIPackage@3827": 2,
+        "New-MSIXPackage@4219": 2,
         "New-MacOSLauncher@2351": 1,
         "New-MacOSPackage@1960": 1,
         "New-MacOsDistributionPackage@1469": 1,
@@ -43106,21 +43106,21 @@
         "Register-WinRmPlugin@36": 1
       },
       "powershell/core/pwsh.profile.resource.ps1": {
-        "ExportOperation@84": 0,
-        "GetOperation@97": 1,
+        "ExportOperation@84": 1,
+        "GetOperation@97": 2,
         "GetProfilePath@69": 2,
-        "New-PwshResource@21": 2,
-        "SetOperation@134": 0
+        "New-PwshResource@21": 3,
+        "SetOperation@134": 1
       }
     },
     "powershell/nvda": {
       "powershell/nvda/createUpdatableAddons.ps1": {
-        "Update-JsonMetadata@18": 0,
-        "Update-Manifest@29": 0
+        "Update-JsonMetadata@18": 1,
+        "Update-Manifest@29": 1
       },
       "powershell/nvda/ensureuv.ps1": {
-        "Install-Uv@16": 0,
-        "Invoke-Uv@11": 0
+        "Install-Uv@16": 1,
+        "Invoke-Uv@11": 1
       }
     },
     "powershell/roslyn": {
@@ -43135,74 +43135,74 @@
         "New-ScriptShim@209": 0
       },
       "powershell/roslyn/Get-CIStatus.ps1": {
-        "Clear-ExpiredCache@175": 0,
-        "Extract-BuildErrors@801": 0,
-        "Extract-HelixLogUrls@884": 0,
-        "Extract-HelixUrls@763": 0,
-        "Extract-TestFailures@781": 0,
-        "Extract-TestRunUrls@1222": 1,
-        "Find-WorkItemsWithBinlogs@1404": 0,
-        "Format-TestFailure@1463": 0,
-        "Get-AzDOBuildIdFromPR@341": 0,
-        "Get-AzDOBuildStatus@632": 0,
+        "Clear-ExpiredCache@175": 1,
+        "Extract-BuildErrors@801": 1,
+        "Extract-HelixLogUrls@884": 1,
+        "Extract-HelixUrls@763": 1,
+        "Extract-TestFailures@781": 1,
+        "Extract-TestRunUrls@1222": 2,
+        "Find-WorkItemsWithBinlogs@1404": 1,
+        "Format-TestFailure@1463": 1,
+        "Get-AzDOBuildIdFromPR@341": 1,
+        "Get-AzDOBuildStatus@632": 1,
         "Get-AzDOTestResults@1191": 1,
-        "Get-AzDOTimeline@676": 0,
-        "Get-BuildAnalysisKnownIssues@423": 0,
-        "Get-BuildLog@744": 1,
+        "Get-AzDOTimeline@676": 1,
+        "Get-BuildAnalysisKnownIssues@423": 1,
+        "Get-BuildLog@744": 2,
         "Get-CachedResponse@213": 2,
-        "Get-CanceledJobs@713": 0,
-        "Get-FailedJobs@699": 0,
-        "Get-HelixConsoleLog@1391": 0,
-        "Get-HelixJobDetails@1305": 0,
-        "Get-HelixJobInfo@727": 0,
-        "Get-HelixWorkItemDetails@1360": 1,
+        "Get-CanceledJobs@713": 1,
+        "Get-FailedJobs@699": 1,
+        "Get-HelixConsoleLog@1391": 1,
+        "Get-HelixJobDetails@1305": 1,
+        "Get-HelixJobInfo@727": 1,
+        "Get-HelixWorkItemDetails@1360": 2,
         "Get-HelixWorkItemFiles@1335": 1,
-        "Get-HelixWorkItems@1320": 1,
-        "Get-LocalTestFailures@1243": 0,
-        "Get-PRChangedFiles@498": 0,
-        "Get-PRCorrelation@543": 1,
+        "Get-HelixWorkItems@1320": 2,
+        "Get-LocalTestFailures@1243": 1,
+        "Get-PRChangedFiles@498": 1,
+        "Get-PRCorrelation@543": 2,
         "Get-SafeSearchTerm@327": 1,
-        "Get-TempDirectory@127": 0,
+        "Get-TempDirectory@127": 1,
         "Get-UrlHash@199": 2,
         "Invoke-CachedRestMethod@267": 8,
         "Search-KnownIssues@999": 1,
         "Search-MihuBotIssues@917": 1,
         "Set-CachedResponse@240": 2,
-        "Show-KnownIssues@1118": 0,
-        "Show-PRCorrelationSummary@584": 0,
-        "Show-TestRunResults@1553": 0,
+        "Show-KnownIssues@1118": 1,
+        "Show-PRCorrelationSummary@584": 1,
+        "Show-TestRunResults@1553": 1,
         "Test-RepositoryFormat@316": 1
       },
       "powershell/roslyn/Get-CodeflowStatus.ps1": {
-        "Get-CodeflowPRHealth@109": 0,
-        "Get-ShortSha@89": 0,
-        "Get-VMRBuildFreshness@201": 0,
-        "Invoke-GitHubApi@64": 0,
-        "Write-Section@95": 0,
-        "Write-Status@101": 0
+        "Get-CodeflowPRHealth@109": 1,
+        "Get-ShortSha@89": 1,
+        "Get-VMRBuildFreshness@201": 1,
+        "Invoke-GitHubApi@64": 1,
+        "Write-Section@95": 1,
+        "Write-Status@101": 1
       },
       "powershell/roslyn/SetupNugetSources.ps1": {
         "AddCredential@66": 2,
-        "AddOrEnablePackageSource@39": 0,
+        "AddOrEnablePackageSource@39": 1,
         "AddPackageSource@46": 1,
         "EnableInternalPackageSource@115": 2,
-        "EnableMaestroInternalPackageSources@107": 0
+        "EnableMaestroInternalPackageSources@107": 1
       },
       "powershell/roslyn/Test.ps1": {
         "Get-Outcome@34": 1,
-        "Verify-Failed@55": 0,
-        "Verify-HasLogs@74": 0,
-        "Verify-NoLogs@63": 0,
+        "Verify-Failed@55": 1,
+        "Verify-HasLogs@74": 1,
+        "Verify-NoLogs@63": 1,
         "Verify-Outcome@40": 0,
-        "Verify-Passed@51": 0,
-        "Verify-Skipped@59": 0
+        "Verify-Passed@51": 1,
+        "Verify-Skipped@59": 1
       },
       "powershell/roslyn/build-utils-win.ps1": {
         "Capture-Screenshot@9": 1
       },
       "powershell/roslyn/build-utils.ps1": {
-        "EnablePreviewSdks@273": 0,
-        "Ensure-DotnetSdk@159": 1,
+        "EnablePreviewSdks@273": 1,
+        "Ensure-DotnetSdk@159": 2,
         "Exec-Command@140": 4,
         "Exec-CommandCore@72": 2,
         "Exec-DotNet@149": 0,
@@ -43217,40 +43217,40 @@
         "GetProjectOutputBinary@17": 1,
         "GetPublishData@24": 4,
         "GetReleasePublishData@62": 0,
-        "Subst-TempDir@254": 0,
-        "Test-LastExitCode@174": 0,
-        "Unsubst-TempDir@263": 0
+        "Subst-TempDir@254": 1,
+        "Test-LastExitCode@174": 1,
+        "Unsubst-TempDir@263": 1
       },
       "powershell/roslyn/build.ps1": {
-        "BuildSolution@240": 0,
+        "BuildSolution@240": 1,
         "CopyToArtifactLogs@560": 2,
         "Deploy-VsixViaTool@571": 1,
         "Ensure-ProcDump@679": 1,
         "GetCompilerTestAssembliesIncludePaths@355": 1,
         "GetIbcDropName@323": 1,
         "GetIbcSourceBranchName@310": 1,
-        "List-Processes@746": 0,
+        "List-Processes@746": 1,
         "OfficialBuildOnly@142": 1,
         "Print-Usage@79": 1,
-        "Process-Arguments@141": 0,
+        "Process-Arguments@141": 1,
         "RestoreInternalTooling@232": 1,
-        "Setup-IntegrationTestRun@701": 0,
-        "TestUsingRunTests@377": 0,
+        "Setup-IntegrationTestRun@701": 1,
+        "TestUsingRunTests@377": 1,
         "calculate@315": 1
       },
       "powershell/roslyn/cleanup_perf.ps1": {
-        "KillAndIgnore@13": 0
+        "KillAndIgnore@13": 1
       },
       "powershell/roslyn/common__build.ps1": {
-        "Build@99": 0,
+        "Build@99": 1,
         "InitializeCustomToolset@87": 1,
-        "Print-Usage@42": 0
+        "Print-Usage@42": 1
       },
       "powershell/roslyn/execute-all-sdl-tools.ps1": {
-        "Configure-ToolsList@98": 0
+        "Configure-ToolsList@98": 1
       },
       "powershell/roslyn/mark-shipped.ps1": {
-        "MarkShipped@7": 0
+        "MarkShipped@7": 1
       }
     },
     "powershell/runtime": {
@@ -43265,7 +43265,7 @@
         "New-ScriptShim@209": 0
       },
       "powershell/runtime/GenClrDebugResource.ps1": {
-        "Parse-Int@10": 0
+        "Parse-Int@10": 1
       },
       "powershell/runtime/ParallelTestExecution.ps1": {
         "BuildAndTestBinary@14": 1,
@@ -43277,17 +43277,17 @@
         "TileWindows@25": 1
       },
       "powershell/runtime/build-local.ps1": {
-        "PrintUsageAndExit@10": 0
+        "PrintUsageAndExit@10": 1
       },
       "powershell/runtime/build.ps1": {
         "Check-LongPathSupport@138": 0,
-        "Get-Help@34": 0
+        "Get-Help@34": 2
       },
       "powershell/runtime/download-tools.ps1": {
-        "DownloadClangTool@3": 0
+        "DownloadClangTool@3": 1
       },
       "powershell/runtime/generateredefinesfile.ps1": {
-        "Show-Usage@9": 0
+        "Show-Usage@9": 1
       },
       "powershell/runtime/processrc.ps1": {
         "Evaluate-ComplexExpression@6": 0,
@@ -54832,7 +54832,7 @@
         "handleActivateWindow@178": 0,
         "handleCloseWindow@194": 0,
         "init@32": 0,
-        "stableID@239": 2,
+        "stableID@239": 1,
         "stableID@252": 0,
         "stableID@257": 0,
         "tabIndex@112": 0,
@@ -55014,7 +55014,7 @@
         "runWithoutCoWs@99": 1,
         "setUp@68": 0,
         "tearDown@78": 0,
-        "write@138": 2
+        "write@138": 0
       },
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": {
         "asyncDo@31": 0
@@ -65561,7 +65561,7 @@
         "checksum_valid@51": 1
       },
       "zig/tigerbeetle/download.win.ps1": {
-        "checksum_valid@30": 0
+        "checksum_valid@30": 1
       },
       "zig/tigerbeetle/state_machine.zig": {
         "ChangeEventsScanLookupType@4918": 1,

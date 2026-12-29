@@ -128,7 +128,11 @@ _KOTLIN_SIMPLE_CASES = [
     ("fragile_debt", "// HACK: workaround", "// NOTE: applied a clean, permanent fix"),
     ("spec_exposure", "// [SPEC-123] implements the contract", "// [TICKET-456] fix later"),
     ("ssr_boundaries", "call.respond(HttpStatusCode.OK)", "call.enqueue(callback)"),
-    ("events", "flow.collect { value -> use(value) }", "flow.count()"),
+    (
+        "events",
+        "sharedFlow.emit(value)",
+        "flow.collect { value -> use(value) }",
+    ),  # ruling 2026-12-29 (#12170): a handler hookup is listeners'
     ("dependency_injection", "@Inject\nlateinit var foo: Foo", "val item = repository.getById(id)"),
     ("pointers", "val p: CPointer<IntVar>", "val p: IntArray = IntArray(5)"),
     ("memory_alloc", "memScoped { }", "val list = mutableListOf<Int>()"),
@@ -185,12 +189,14 @@ def test_kotlin_events_and_listeners_trailing_lambda_regression():
     more common than the parenthesized form. Widened both to accept
     either `(` or `{`.
     """
+    # ruling 2026-12-29 (#12170): `.collect` hooks up a handler, so only listeners counts it.
     events = KOTLIN_RULES["events"]
     listeners = KOTLIN_RULES["listeners"]
-    assert events.search("flow.collect { value -> use(value) }"), (
+    assert not events.search("flow.collect { value -> use(value) }")
+    assert listeners.search("flow.collect { value -> use(value) }"), (
         "the trailing-lambda .collect { } form still didn't match"
     )
-    assert events.search("flow.collect(collector)")
+    assert listeners.search("flow.collect(collector)")
     assert listeners.search("button.setOnClickListener { doThing() }"), (
         "the trailing-lambda setOnClickListener { } form still didn't match"
     )

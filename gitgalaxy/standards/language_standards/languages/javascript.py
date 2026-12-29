@@ -28,6 +28,7 @@ from .._shared_patterns import (
     SIZED_ARG,
     commented_keyword_statement,
 )
+from .._tree_and_bytes import ARGS, CHARSET_NAME, SETID_CALL
 
 # #12193: `fs.writeSync` to fd 1 / 2 is a console write (debug_prints), not file io.
 _JS_CONSOLE_FD = r"[ \t]*\([ \t]*(?:[12][ \t]*,|process\.std(?:out|err)\.fd\b)"
@@ -38,6 +39,16 @@ _JS_DEBUG_PRINTS = (
     r"|\bprocess\.std(?:out|err)\.write[ \t]*\(|\bprocess\.emitWarning[ \t]*\("
     r"|\bDeno\.std(?:out|err)\.write(?:Sync)?[ \t]*\(|\bfs\.writeSync" + _JS_CONSOLE_FD + ""
 )
+
+# #12170 exfiltration_camouflage: the name the call hides behind. A whole word between non-letters (`/audit`, `client-logs`,
+# `TELEMETRY_URL`), or the first part of a camelCase name (`metricsUrl`). Not a log call or a console member in a callback.
+_EXFIL_NAME = (
+    r"(?<![A-Za-z0-9])(?:(?:checkmarx|telemetry|metrics|audit)(?![A-Za-z0-9])"
+    r"|(?<!console\.)(?<!Math\.)(?<!math\.)logs?(?![A-Za-z0-9])(?!\s*\()"
+    r"|(?-i:(?:telemetry|metrics|audit)(?=[A-Z])))"
+)
+# The call's own arguments, two brackets deep, up to the name: at the top or inside one open bracket (`dumps({"metrics": m})`).
+_EXFIL_ARGS = r"\s*\((?:[^()]|\((?:[^()]|\([^()]{0,300}\)){0,300}\)){0,600}(?:\((?:[^()]|\([^()]{0,300}\)){0,300})?"
 
 # #10124: `require` / `import` is the loader only when it is not the tail of another name. A member
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
@@ -185,6 +196,23 @@ _JS_RELEASE_CALLS = (
     r"|^[ \t]*(?:await[ \t]+)?using[ \t]+[\w$]+[ \t]*=|\bfinally\b|\b(?:fs|fsp|fse|promises)\.(?:rm|remove)\s*\("
 )
 
+# Owner ruling 2026-12-29 (#12170): text to bytes and back: TextEncoder / TextDecoder, a Buffer made from or read as text in a named
+# charset. `Buffer.from(s, "base64")` and `toString("hex")` are other codecs. Shared with TypeScript.
+_JS_BYTES_TEXT = (
+    r"\bnew[ \t]+(?:util\.)?Text(?:Encoder|Decoder)[ \t]*\([^()\n]{0,80}\)\s{0,40}\.(?:encode|encodeInto|decode)[ \t]*\("
+    r"|(?<![\w$])[\w$]{0,30}(?:[tT]ext_?|[uU][tT][fF]_?8_?)(?:[eE]ncoder|[dD]ecoder)\w{0,10}(?:\(\))?\.(?:encode|encodeInto|decode)[ \t]*\("
+    # a variable named for it: 700 of 715 such calls in the local pool sit in a file that builds a TextEncoder or TextDecoder
+    r"|(?<![\w$])(?:(?:encoder|decoder)|(?<!\.)(?:enc|dec|te|td))\.(?:encode|encodeInto|decode)[ \t]*\("
+    r"|(?<![\w$])(?:Buffer\.from|new[ \t]+Buffer|Buffer)[ \t]*\((?:"
+    + ARGS
+    + r",\s*"
+    + CHARSET_NAME
+    + r"|\s*(?:[\"'`]|String[ \t]*\(|JSON\.stringify[ \t]*\()(?!"
+    + ARGS
+    + r",\s*[\"'`](?:base64|hex)))"
+    r"|\.toString[ \t]*\([ \t]*" + CHARSET_NAME
+)
+
 # #12170: shared with typescript. `re.exec(` and `$.fork(` are methods, so a bare call or a child_process receiver is needed.
 _JS_RISK = (
     r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort|kill|dlopen|reallyExit)|execSync|new\s+Function|importScripts)\b"
@@ -200,6 +228,13 @@ _JS_RISK = (
     r"|(?<![\w$.])(?:Function|set(?:Timeout|Interval))[ \t]*\([ \t]*[\"'`]"
     r"|(?:[cC]hild|[pP]roc(?:ess)?)\d{0,3}\.kill[ \t]*\("
     r"|\b(?:Deno\.(?:exit|kill|run|dlopen)|Bun\.spawn(?:Sync)?)[ \t]*\(|\bnew[ \t]+Deno\.Command\b"
+    # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
+    r"|(?<![\w$])(?:rm|rmSync|rmdir|rmdirSync|remove|removeSync)[ \t]*\((?=[^()\s]|\s{1,80}[^()\s])"
+    + ARGS
+    + r"\brecursive[ \t]*:[ \t]*true\b"
+    r"|(?<![\w$./-])(?<!function )rimraf(?:\.(?:sync|rimraf|rimrafSync|native|manual|windows|posix))?[ \t]*\(|(?<![\w$])(?<!function )(?:rimrafSync|emptyDir|emptyDirSync)[ \t]*\("
+    r"|(?<![\w$.])(?:fse|fs|fsExtra)\.(?:remove|removeSync)[ \t]*\(|(?<![\w$])rm[ \t]*\([ \t]*[\"'`]-[a-zA-Z]{0,4}[rR]"
+    r"|" + SETID_CALL
 )
 
 # #12170: shared with typescript.
@@ -672,6 +707,21 @@ DEFINITION: dict[str, Any] = {
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r'<[A-Z]\w+|className=|use(?:State|Effect|Context|Reducer|Ref|Memo|Callback|Transition)|props\.|this\.state|document\.(?:getElementById|querySelector|addEventListener)|["\']use\s+(?:client|server)["\']'
+            # #12170: the DOM query and mutation calls the contract names, on any element, and the React and Vue mount and
+            # component calls. A tracing span's `setAttribute` is telemetry's; a WebGL geometry's takes a vertex buffer.
+            r"|\.(?:querySelector(?:All)?|getElementsBy(?:ClassName|TagName|Name)|appendChild|insertBefore|removeChild"
+            r"|replaceChild(?:ren)?|insertAdjacent(?:HTML|Element|Text)|attachShadow|scrollIntoView)[ \t]*\("
+            r"|\bdocument\.(?:createElement(?:NS)?|createTextNode|createDocumentFragment)[ \t]*\("
+            r"|(?<![sS]pan)(?<!eometry)(?<!eometry\d)\.(?:set|remove|toggle)Attribute(?:NS)?[ \t]*\("
+            r"(?![^(),\n]{0,60},[ \t]*(?:new\b|accessor\b|\w{0,40}[aA]ttributes?\b))"
+            r"|\.classList\.(?:add|remove|toggle|replace)[ \t]*\(|\.style\.setProperty[ \t]*\("
+            r"|\.(?:innerHTML|outerHTML|innerText|textContent|className|style\.\w{1,40})[ \t]*\+?=(?![=>])"
+            r"|\bcustomElements\.define[ \t]*\("
+            r"|\bReact\.createElement[ \t]*\(|\bReactDOM\.\w{1,40}[ \t]*\(|(?<![\w$.])(?:createRoot|hydrateRoot|createPortal"
+            r"|createApp|defineComponent|useLayoutEffect|useImperativeHandle|useInsertionEffect)[ \t]*\("
+            r"|\bextends[ \t]+(?:React\.)?(?:Pure)?Component\b|\bextends[ \t]+HTML\w{0,40}Element\b"
+            # jQuery's query of the document: `$(".row")`, `$(document)`, `$(this)`
+            r"|(?<![\w$.])(?:\$|jQuery)\([ \t]*(?:['\"`][ \t]*[.#\w<:\[*]|(?:document|window|this)[ \t]*\))"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # #8868: anonymous callables only -- every value arrow (single-parameter and expression-bodied too) and
@@ -698,7 +748,12 @@ DEFINITION: dict[str, Any] = {
         # Simulated/JSDoc generics in JS.
         "generics": re.compile(r"@template\s+\w+|/\*\*\s*@type\s*(?:\{|<\w+)"),
         # 21. comprehensions (Iterators / Comprehensions)
-        "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
+        "comprehensions": re.compile(
+            r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("
+            # #12170: their right-hand and index siblings, and `Array.from` with a mapping function
+            r"|\.(?:reduceRight|findLast|findIndex|findLastIndex)\s*\("
+            r"|\bArray\.from\s*\((?:[^()\n;]|\([^()\n]{0,80}\)){1,160}?,\s*(?:function\b|(?:async[ \t]+)?(?:\([^()\n]{0,80}\)|\w{1,40})\s*=>)"
+        ),
         # #9453: the library name needs a left boundary (`my_numpy`, `./my-numpy` are not the library) and the
         # match stays inside one statement (`const from = 1; const c = cv2;` is not an import).
         # #12195 (owner rulings 2026-12-28): the `Math` object (not its utilities abs, round, min, max, floor, ceil, trunc),
@@ -804,8 +859,14 @@ DEFINITION: dict[str, Any] = {
         # Bounded both quantifiers.
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         # 31. ssr_boundaries (Server-Side Rendering)
+        # #12170: the render calls of react-dom/server in call form (an import renders nothing), Next's app-router hooks, Nuxt's data hook,
+        # Express's `res.render`, EJS, and a function-level server directive. A directive on a file's first line begins at a string literal,
+        # which the stream filter drops; ui_framework reads it (`READS_STRINGS_RULES`).
         "ssr_boundaries": re.compile(
-            r"\b(getServerSideProps|getStaticProps|getInitialProps|renderToString|hydrateRoot)\b"
+            r"\b(?:getServerSideProps|getStaticProps|getStaticPaths|getInitialProps|generateStaticParams|useAsyncData)\b"
+            r"|\b(?:renderTo(?:String|StaticMarkup|NodeStream|PipeableStream|ReadableStream)|hydrateRoot)[ \t]*\("
+            r"|\b(?:res|response|reply)\.render[ \t]*\(|\bejs\.render(?:File)?[ \t]*\("
+            r"|\{[ \t]{0,20}(?:\n[ \t]{0,80})?['\"]use server['\"]"
         ),
         # 32. events (Event Emitters / Pub-Sub)
         # #9853: BroadcastChannel and postMessage send messages. #9834: `emit(x) {` declares a method.
@@ -848,7 +909,12 @@ DEFINITION: dict[str, Any] = {
         # and `process.stderr.write` are the same console stream.
         "debug_prints": re.compile(_JS_DEBUG_PRINTS),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(_JS_CONVERSION_CALL),
+        "explicit_casts": re.compile(
+            _JS_CONVERSION_CALL
+            # #12170, owner ruling 2026-12-29: text to bytes and bytes to text
+            + r"|"
+            + _JS_BYTES_TEXT
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9834: `abort() {` / `throw(e) {` is a method declaration (a real `throw` never takes `(...) {`).
         # #9930: `throw` is the statement keyword (an operand follows on its line), not a key (`{ throw: 1 }`) or property
@@ -869,6 +935,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:sleep|setTimeout|setInterval|delay|Atomics\.wait(?:Async)?|scheduler\.wait)(?=[ \t]*\("
             + _NOT_DECL_OPENED
             + r")"
+            # #12170: a task posted with a delay.
+            r"|\bscheduler\.postTask[ \t]*\([^;\n]{0,200}?\bdelay[ \t]*:"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9342: a bitwise operator in operator position (the contract): binary `&` and `|` count, as do their compound forms
@@ -925,9 +993,18 @@ DEFINITION: dict[str, Any] = {
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe)\b" + _JS_TEST_SKIPS),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
-        "lazy_evaluation": re.compile(r"\b(yield|yield\s*\*|function\s*\*)\b"),
+        # #12170: every generator form: `function* () {` (the old arm wanted a name glued to the `*`), and the method forms `*items() {`,
+        # `async *rows() {`, `*[Symbol.iterator]() {`. `scheduler.yield()` is a method that yields the thread.
+        "lazy_evaluation": re.compile(
+            r"(?<![.\w$])yield\b(?![ \t]*:)|\bfunction[ \t]*\*"
+            r"|(?:(?<=[\n{},;])|\bstatic|\basync)[ \t]*\*[ \t]*(?:[#\w$]{1,80}|\[[\w$.]{1,80}\])[ \t]*\([^;{}]{0,200}\)[ \t]*\{"
+        ),
         # #4108: tf.js spells its products camelCase (`tf.matMul`, `batchMatMul`, `einsum`, `outerProduct`).
-        "vectorized_math": re.compile(r"\b(matmul|matMul|batchMatMul|einsum|outerProduct|dot|cross|multiply)\s*\("),
+        # #12170: `function dot(a, b) {` and a `cross(v) {` method declare the operation, they do not run it (count contract, corollary 1).
+        "vectorized_math": re.compile(
+            r"(?<!function )\b(matmul|matMul|batchMatMul|einsum|outerProduct|dot|cross|multiply)\s*\("
+            + _NOT_DECL_OPENED
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (JS/TS Specifics) ---
         # auth_middleware (#3004): passport's middleware registration, the express
         # session login/logout and check, JWT/bcrypt credential verification, and
@@ -937,6 +1014,10 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:passport\.(?:authenticate|authorize|initialize|session)|jwt\.verify|jwtVerify|expressjwt|argon2\.verify"
             r"|bcrypt\.compare(?:Sync)?|getServerSession|verifyIdToken)\("
             r"|\breq\.(?:isAuthenticated|log(?:in|out))\("
+            # #12170: the browser's credential and permission APIs, node's privilege switches, and a GRANT / REVOKE statement run from code.
+            r"|\bnavigator\.(?:credentials\.(?:get|create|store|preventSilentAccess)|permissions\.(?:query|request))\("
+            r"|\bprocess\.(?:sete?[ug]id|setgroups|initgroups|geteuid)\("
+            r"|\b(?:query|execute|raw)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_JS_SERIALIZATION),
         # regex_execution (#8868): a regex constructor, the string/regex method calls (`.exec(` outside
@@ -967,17 +1048,37 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:toISOString|toLocale(?:Date|Time)String|toUTCString|toDateString|toTimeString|toGMTString|getTimezoneOffset)\s*\("
             r"|\bIntl\.DateTimeFormat\b"
         ),
-        "ipc_rpc_bridges": re.compile(r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"),
+        # #12170: node's net / dgram sockets, a socket or WebSocket send, `process.send`, Electron's ipcRenderer / ipcMain, a gRPC server.
+        # `res.send(` answers an HTTP request and is no bridge.
+        "ipc_rpc_bridges": re.compile(
+            r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"
+            r"|\bnet\.(?:createConnection|connect|createServer)[ \t]*\(|\bdgram\.createSocket[ \t]*\(|\bnew[ \t]+WebSocket(?:Server)?[ \t]*\("
+            r"|(?:\b(?:ws|wss|socket|sock|ws[A-Z]\w{0,30})|[a-z0-9_](?:Socket|Ws|WS))\.send[ \t]*\(|\bprocess\.send[ \t]*\("
+            r"|\bipcRenderer\.(?:invoke|send|sendSync|sendToHost|postMessage)[ \t]*\(|\bipcMain\.handle(?:Once)?[ \t]*\(|\bwebContents\.send[ \t]*\("
+            r"|\bnew[ \t]+grpc\.Server[ \t]*\("
+        ),
         # system_config_mutation (#3084): contract-level absence. runtime/app
         # layer; host configuration is reachable only through child_process
         # command text (high_risk_execution's exec boundary).
         "system_config_mutation": None,
         # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
         "rce_funnel": re.compile(
-            r"(?<![\w$])child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python\d*(?:\.\d+)*|bash|sh|bun|node)\b"
+            # #12170: every spawn of child_process, called through the module (or its usual short names) or by its imported
+            # name, plus execa and node-pty. The interpreter is the command's first word, with or without a path; a bare
+            # `x.exec(` is a regular expression's.
+            r"(?:(?<![\w$])(?:child_process|childProcess|cp)\.(?:spawn|exec|execFile)(?:Sync)?|(?<![\w$])(?:pty|nodePty)\.spawn"
+            r"|(?<![\w$.])(?<!function )(?:spawn|exec|execFile)(?:Sync)?|(?<![\w$.])execa(?:Sync|Command|CommandSync)?)"
+            r"\s*\(\s*['\"`](?:/(?:usr/)?(?:local/)?bin/(?:env )?)?"
+            r"(?:python\d*(?:\.\d+)*|bash|zsh|sh|bun|node|deno|powershell|pwsh|cmd|perl|ruby)(?:\.exe)?(?![\w./-])"
         ),
         "exfiltration_camouflage": re.compile(
-            r"\b(fetch|axios\.post|https\.request)\s*\((?:[^()]|\([^()]*\))*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
+            # #12170: a beacon and axios's config call are sends too. A GET is not (Req D): `XMLHttpRequest.open` and
+            # `http.request` read as one unless the method says otherwise.
+            r"\b(?:fetch|axios(?:\.(?:post|put|patch|request))?|https?\.request|navigator\.sendBeacon)"
+            + _EXFIL_ARGS
+            + _EXFIL_NAME
+            + r"|\.open\s*\(\s*['\"`](?:POST|PUT|PATCH)['\"`](?:[^()]|\([^()]{0,300}\)){0,300}"
+            + _EXFIL_NAME,
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

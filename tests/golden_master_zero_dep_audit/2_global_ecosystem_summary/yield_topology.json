@@ -10,36 +10,72 @@
       "AGC assembly: a critical section is code run with interrupts masked (INHINT to RELINT), read in source order. Its reach stops at the first routine that lifts the mask or yields. A task the Waitlist starts also runs with interrupts masked; that is not counted here."
     ],
     "Counts": {
-      "ambiguous_call_sites_total": 13180,
-      "critical_section_hazard_count": 16,
-      "in_critical_section_functions": 678,
+      "ambiguous_call_sites_total": 13256,
+      "critical_section_hazard_count": 38,
+      "in_critical_section_functions": 679,
       "in_critical_section_scoped": 181,
-      "in_critical_section_unresolved_only": 497,
-      "interruptible_functions": 13991,
-      "lock_holder_functions": 327,
+      "in_critical_section_unresolved_only": 498,
+      "interruptible_functions": 14220,
+      "lock_holder_functions": 329,
       "lock_holders_by_confidence": {
-        "non_acquiring_excluded": 373,
+        "non_acquiring_excluded": 414,
         "paired_linear": 79,
         "scoped": 96,
-        "unresolved": 152
+        "unresolved": 154
       },
       "surrender_by_kind": {
-        "concurrency": 1964,
-        "io": 2687,
-        "lazy_evaluation": 192,
-        "sync_locks": 327,
-        "thread_sleeps": 161,
+        "concurrency": 1811,
+        "io": 3003,
+        "lazy_evaluation": 203,
+        "sync_locks": 329,
+        "thread_sleeps": 205,
         "yield_call": 135
       },
-      "surrender_site_functions": 4952,
+      "surrender_site_functions": 5146,
       "total_functions": 61767,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 6841,
-      "yield_free_clean_regions": 29536,
-      "yield_free_functions": 47776,
-      "yield_free_region_count": 36377
+      "yield_free_ambiguous_regions": 6851,
+      "yield_free_clean_regions": 29086,
+      "yield_free_functions": 47547,
+      "yield_free_region_count": 35937
     },
     "Critical-Section Hazards": [
+      {
+        "confidence": "scoped",
+        "hazard_kinds": [
+          "sleep"
+        ],
+        "hop_depth": 0,
+        "lock_holder": {
+          "name": "waitForConnectionSlot",
+          "path": "scala/kafka/SocketServer.scala",
+          "start_line": 1442
+        },
+        "mechanism": "synchronized_block",
+        "target": {
+          "name": "waitForConnectionSlot",
+          "path": "scala/kafka/SocketServer.scala",
+          "start_line": 1442
+        }
+      },
+      {
+        "confidence": "scoped",
+        "hazard_kinds": [
+          "sleep"
+        ],
+        "hop_depth": 1,
+        "lock_holder": {
+          "name": "inc",
+          "path": "scala/kafka/SocketServer.scala",
+          "start_line": 1294
+        },
+        "mechanism": "synchronized_block",
+        "target": {
+          "name": "waitForConnectionSlot",
+          "path": "scala/kafka/SocketServer.scala",
+          "start_line": 1442
+        }
+      },
       {
         "confidence": "scoped",
         "hazard_kinds": [
@@ -169,6 +205,25 @@
       {
         "confidence": "unresolved",
         "hazard_kinds": [
+          "network_io",
+          "sleep"
+        ],
+        "hop_depth": 0,
+        "lock_holder": {
+          "name": "DetectAiCapabilitiesAsync",
+          "path": "cpp/powertoys/main.cpp",
+          "start_line": 86
+        },
+        "mechanism": "unresolved_acquire",
+        "target": {
+          "name": "DetectAiCapabilitiesAsync",
+          "path": "cpp/powertoys/main.cpp",
+          "start_line": 86
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
           "sleep"
         ],
         "hop_depth": 0,
@@ -187,19 +242,127 @@
       {
         "confidence": "unresolved",
         "hazard_kinds": [
-          "network_io"
+          "sleep"
         ],
-        "hop_depth": 0,
+        "hop_depth": 1,
         "lock_holder": {
-          "name": "DetectAiCapabilitiesAsync",
-          "path": "cpp/powertoys/main.cpp",
-          "start_line": 86
+          "name": "setCurrentState",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 155
         },
-        "mechanism": "unresolved_acquire",
+        "mechanism": "unresolved_lock_block",
         "target": {
-          "name": "DetectAiCapabilitiesAsync",
-          "path": "cpp/powertoys/main.cpp",
-          "start_line": 86
+          "name": "startActivationDelayTimer",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 205
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "sleep"
+        ],
+        "hop_depth": 1,
+        "lock_holder": {
+          "name": "setCurrentState",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 155
+        },
+        "mechanism": "unresolved_lock_block",
+        "target": {
+          "name": "startCompletionDelayTimer",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 219
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "sleep"
+        ],
+        "hop_depth": 3,
+        "lock_holder": {
+          "name": "incrementActivityCount",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 124
+        },
+        "mechanism": "unresolved_lock_block",
+        "target": {
+          "name": "startActivationDelayTimer",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 205
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "sleep"
+        ],
+        "hop_depth": 3,
+        "lock_holder": {
+          "name": "incrementActivityCount",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 124
+        },
+        "mechanism": "unresolved_lock_block",
+        "target": {
+          "name": "startCompletionDelayTimer",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 219
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "sleep"
+        ],
+        "hop_depth": 3,
+        "lock_holder": {
+          "name": "decrementActivityCount",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 133
+        },
+        "mechanism": "unresolved_lock_block",
+        "target": {
+          "name": "startActivationDelayTimer",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 205
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "sleep"
+        ],
+        "hop_depth": 3,
+        "lock_holder": {
+          "name": "decrementActivityCount",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 133
+        },
+        "mechanism": "unresolved_lock_block",
+        "target": {
+          "name": "startCompletionDelayTimer",
+          "path": "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+          "start_line": 219
+        }
+      },
+      {
+        "confidence": "unresolved",
+        "hazard_kinds": [
+          "sleep"
+        ],
+        "hop_depth": 3,
+        "lock_holder": {
+          "name": "acceptNewConnections",
+          "path": "scala/kafka/SocketServer.scala",
+          "start_line": 623
+        },
+        "mechanism": "unresolved_lock_block",
+        "target": {
+          "name": "waitForConnectionSlot",
+          "path": "scala/kafka/SocketServer.scala",
+          "start_line": 1442
         }
       },
       {
@@ -236,96 +399,6 @@
           "name": "updateCObject",
           "path": "zig/zig/Compilation.zig",
           "start_line": 6114
-        }
-      },
-      {
-        "confidence": "unresolved",
-        "hazard_kinds": [
-          "network_io"
-        ],
-        "hop_depth": 0,
-        "lock_holder": {
-          "name": "serve",
-          "path": "zig/zig/main.zig",
-          "start_line": 4068
-        },
-        "mechanism": "unresolved_acquire",
-        "target": {
-          "name": "serve",
-          "path": "zig/zig/main.zig",
-          "start_line": 4068
-        }
-      },
-      {
-        "confidence": "unresolved",
-        "hazard_kinds": [
-          "network_io"
-        ],
-        "hop_depth": 1,
-        "lock_holder": {
-          "name": "updateWin32Resource",
-          "path": "zig/zig/Compilation.zig",
-          "start_line": 6426
-        },
-        "mechanism": "unresolved_acquire",
-        "target": {
-          "name": "spawnZigRc",
-          "path": "zig/zig/Compilation.zig",
-          "start_line": 6667
-        }
-      },
-      {
-        "confidence": "unresolved",
-        "hazard_kinds": [
-          "network_io"
-        ],
-        "hop_depth": 1,
-        "lock_holder": {
-          "name": "serve",
-          "path": "zig/zig/main.zig",
-          "start_line": 4068
-        },
-        "mechanism": "unresolved_acquire",
-        "target": {
-          "name": "hotCodeSwap",
-          "path": "zig/zig/Compilation.zig",
-          "start_line": 2780
-        }
-      },
-      {
-        "confidence": "unresolved",
-        "hazard_kinds": [
-          "network_io"
-        ],
-        "hop_depth": 1,
-        "lock_holder": {
-          "name": "serve",
-          "path": "zig/zig/main.zig",
-          "start_line": 4068
-        },
-        "mechanism": "unresolved_acquire",
-        "target": {
-          "name": "runOrTestHotSwap",
-          "path": "zig/zig/main.zig",
-          "start_line": 4431
-        }
-      },
-      {
-        "confidence": "unresolved",
-        "hazard_kinds": [
-          "network_io"
-        ],
-        "hop_depth": 4,
-        "lock_holder": {
-          "name": "serve",
-          "path": "zig/zig/main.zig",
-          "start_line": 4068
-        },
-        "mechanism": "unresolved_acquire",
-        "target": {
-          "name": "jitCmd",
-          "path": "zig/zig/main.zig",
-          "start_line": 5432
         }
       }
     ],
@@ -1059,16 +1132,16 @@
         "reach_count": 34
       },
       {
-        "ambiguous_call_sites": 22,
+        "ambiguous_call_sites": 23,
         "anchor_site": {
           "name": "getproperty",
           "path": "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
           "start_line": 298
         },
         "confidence": "unresolved",
-        "max_depth": 10,
+        "max_depth": 7,
         "mechanism": "unresolved_acquire",
-        "reach_count": 33
+        "reach_count": 34
       },
       {
         "ambiguous_call_sites": 9,

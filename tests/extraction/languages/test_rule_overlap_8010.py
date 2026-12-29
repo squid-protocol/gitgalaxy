@@ -110,7 +110,7 @@ NO_SITE = [
 ]
 
 SITE = [
-    ("rust", "let p: *const u8 = std::ptr::null();", 2),
+    ("rust", "let p: *const u8 = std::ptr::null();", 1),  # ruling 2026-12-29 (#12170): a null constant is no site
     ("rust", "fn take(p: *mut u8) -> NonNull<u8> {", 2),
     ("cpp", "node->next = head->next;", 2),
     ("cpp", "get()->run(); items[0]->stop();", 2),

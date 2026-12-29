@@ -153,8 +153,8 @@ constant (`const ?Type X`). The ternary, `?:`, `??` and `??=` still count. Limit
 - **Two DOOM-study disagreements closed (#6097).** Scheme counts each `case` clause head (`[(1 2) ...]`, a bracketed
   datum list: a lone symbol, or literals first) as one arm, as C counts each `case X:` (a `cond` clause is still not
   counted, nor a paren-style `((1 2) ...)` clause: Scheme `cond`/`case` clause arms are an open sibling gap). Dart's
-  `break`/`continue` moved to `structural_boundaries` like the 12 languages above (apex, cpp, csharp, perl, php,
-  powershell, rust, swift and yacc still list them in `branch`).
+  `break`/`continue` moved to `structural_boundaries` like the 12 languages above and, by the owner's ruling of 2026-12-29 (#12170), so did those
+  of apex, cpp, csharp, perl, php, powershell, rust, swift, abap (`EXIT`, `CONTINUE`), ada (`exit`) and livecode (`next repeat`, `exit repeat`).
 - **Non-decision token bleed fixed (#2833):** ruby's bare `?` now excludes
   predicate-method names via `(?<!\w)\?` and drops the `=>` hash-rocket; java's
   bare `:` excludes `::` method references via `(?<!:):(?!:)`; python's `with`

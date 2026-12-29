@@ -20,7 +20,16 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
-from .java import _JVM_SYNC_CALLS
+from .java import _JVM_SYNC_CALLS, _JVM_UNSAFE_CALLS
+
+# #12190: Scalafix, Scalastyle, IDE and Sonar suppressions are comments, counted from the raw text; the other arms consume
+# strings, chars and comments.
+_SCALA_RAW_SUPPRESSIONS = (
+    r"(?P<hit>(?://|/\*)[ \t]*+(?:scalafix[ \t]?:[ \t]?(?:off|ok)\b|scalastyle[ \t]?:[ \t]?(?:off|ignore)\b"
+    r"|noinspection\b|NOSONAR\b))[^\n]*"
+    r"|\"\"\"(?s:.*?)(?:\"\"\"|\Z)"
+    r"|\"(?:\\.|[^\"\\\n])*+\"?|'(?:\\.|[^'\\\n])'|/\*(?s:.*?)(?:\*/|\Z)|//[^\n]*"
+)
 
 # `case Some(x) =>` / `case Left(e) if guard(e) =>` pattern clauses bind values rather than
 # invoking calls (C3); guards after `if` keep their calls. Nested `class Foo(...)` declarations
@@ -255,6 +264,7 @@ def _blank_scala_patterns(text: str) -> str:
 
 
 DEFINITION: dict[str, Any] = {
+    "raw_directive_rules": {"safety_bypasses": re.compile(_SCALA_RAW_SUPPRESSIONS)},
     "_meta": {
         "target_version": "Scala 3 (Dotty / Braceless Syntax / Contextual Abstractions)",
         "last_updated": "2026-02-18",
@@ -427,14 +437,19 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards): monadic error handling (Option/Try) and assertions.
         # C1: constructors/types/sealed/| Null invisible. Try kept: guarded-region opener (immutability_locks dual pre-exists — doc-noted).
         "safety": re.compile(r"\b(require|assert|assume)\b|\bTry\s*[({]"),
-        # 7. safety_bypasses (Unsafe Constructs: null, Any, asInstanceOf, .get, @unchecked)
-        # BUG FIX: `@unchecked` is `@`-prefixed -- the shared leading
-        # \b could only fire when a word char immediately preceded the
-        # `@`, never true for how annotations are actually written.
-        # Never matched at all. (`.get` is left as-is: a leading `.` is
-        # preceded by an identifier in real method-chain usage, so that
-        # leading \b fires correctly.)
-        "safety_bypasses": re.compile(r"\b(?:null|asInstanceOf|isInstanceOf|Any|AnyRef)\b|\.get\b(?!Class)|@unchecked"),
+        # 7. safety_bypasses (Unsafe Constructs: null, Any, asInstanceOf, .get, .nn, refutable val, empty catch, suppressions)
+        # #12190: a null comparison (== null, eq null, case null) is the guard, `isInstanceOf` is a checked type test,
+        # and `.get(key)` is a lookup: only the argument-less `.get` forces a value.
+        "safety_bypasses": re.compile(
+            r"\bcatch\s*\{\s*case\s+[^={}\n]{1,120}=>\s*(?:\(\)\s*)?\}"
+            r"|(?<![=!]=)(?<![=!]= )(?<!\beq )(?<!\bne )(?<!\bcase )\bnull\b(?![ \t]*[=!]=)"
+            r"|\b(?:asInstanceOf|Any|AnyRef|unsafeNulls)\b|\.get\b(?!Class)(?![ \t]*(?:\[|\((?![ \t]*\))))"
+            r"|(?<=[\w)\]])\.nn\b(?![ \t]*[\(=])(?!\.[_{*])"
+            r"|\bval[ \t]+(?:Some|Right|Left|Success|Failure)[ \t]*\("
+            r"|@unchecked\b|@(?:annotation\.)?nowarn\b|@(?:java\.lang\.)?SuppressWarnings\b"
+            r"|\.setAccessible\s*\(\s*true\b|\bIOUtils\.closeQuietly[ \t]*\(|\bignoring[ \t]*\([ \t]*classOf\b"
+            r"|" + _JVM_UNSAFE_CALLS
+        ),
         # 8. danger: High-Risk Execution. Process killers and catastrophic exit commands.
         # #2878 contract C1b: the parenthesised getRuntime() spelling and sys.process join.
         "high_risk_execution": re.compile(

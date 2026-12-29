@@ -13712,10 +13712,10 @@
         "Parameter Forwarders": 1
       },
       "scala/kafka/LogManager.scala": {
-        "Callbacks & Closures": 25,
+        "Callbacks & Closures": 26,
         "Compute Cores": 2,
         "Encapsulated Accessors": 9,
-        "Generic / Templated Code": 18,
+        "Generic / Templated Code": 17,
         "Many-Argument Workhorses": 6,
         "State Mutators": 15
       },
@@ -13732,25 +13732,25 @@
       },
       "scala/kafka/ReplicaManager.scala": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 35,
+        "Callbacks & Closures": 34,
         "Compute Cores": 5,
         "Encapsulated Accessors": 11,
         "Generic / Templated Code": 27,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 2,
-        "State Mutators": 13
+        "State Mutators": 14
       },
       "scala/kafka/SocketServer.scala": {
         "Branch-Dense Kernels": 3,
-        "Callbacks & Closures": 26,
+        "Callbacks & Closures": 25,
         "Compute Cores": 5,
         "Encapsulated Accessors": 29,
-        "Generic / Templated Code": 10,
+        "Generic / Templated Code": 11,
         "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 1,
-        "State Mutators": 21,
-        "Type Conversions": 5
+        "State Mutators": 22,
+        "Type Conversions": 4
       }
     },
     "scheme": {

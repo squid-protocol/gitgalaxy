@@ -2947,7 +2947,11 @@ def php_new_receiver(text: str, pos: int) -> str:
     else:
         start = before.rfind("new")
         found = _PHP_NEW_NAME.match(before, start) if start >= 0 else None
-        if not found or found.end() != len(before) or (start and (before[start - 1].isalnum() or before[start - 1] in "_$>")):
+        if (
+            not found
+            or found.end() != len(before)
+            or (start and (before[start - 1].isalnum() or before[start - 1] in "_$>"))
+        ):
             return ""
     return "" if found.group("t") == "class" else "new " + found.group("t")
 
@@ -3011,9 +3015,7 @@ def index_php_file(text: str, raw: str = "") -> PhpIndex:
     return PhpIndex(classes, uses)
 
 
-def php_receiver_types(
-    text: str, receivers: set[str], index: PhpIndex, start: int, raw: str = ""
-) -> dict[str, str]:
+def php_receiver_types(text: str, receivers: set[str], index: PhpIndex, start: int, raw: str = "") -> dict[str, str]:
     """#11127: receiver -> class for the unit `text` (shielded) beginning at `start` of the indexed file.
 
     A name the unit binds with no single readable class maps to "". A class a `use` line names also gets

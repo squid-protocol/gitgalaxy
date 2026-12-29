@@ -18415,7 +18415,17 @@ class StructuralExtractor:
                         base_seg = ch.split(".", 1)[0]
                         if base_seg and not base_seg.endswith("()"):
                             receivers.add(base_seg)
-            if self.primary_lang_id in ("javascript", "typescript", "java", "csharp", "go", "kotlin", "scala", "dart", "php"):
+            if self.primary_lang_id in (
+                "javascript",
+                "typescript",
+                "java",
+                "csharp",
+                "go",
+                "kotlin",
+                "scala",
+                "dart",
+                "php",
+            ):
                 # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] not in ("this.", "self.")}
             if receivers and self.primary_lang_id == "java":

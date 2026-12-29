@@ -1802,7 +1802,9 @@ def _field_walk(
             bucket = index.get((group, _key(ft, lang)))
             if not ft:
                 return None
-            if bucket is None or (written and _php_elsewhere(bucket, written, owner_path, imports.get(owner_path, set()))):
+            if bucket is None or (
+                written and _php_elsewhere(bucket, written, owner_path, imports.get(owner_path, set()))
+            ):
                 return f"{ft}|{written}" if written else ft
             homes = {d.path for d in bucket.defs if d.kind == "class"}
             if len(homes) != 1:

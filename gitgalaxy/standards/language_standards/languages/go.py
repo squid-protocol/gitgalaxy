@@ -265,7 +265,11 @@ DEFINITION: dict[str, Any] = {
         # runs a program (C1b); both were invisible.
         # #12170: raw system calls, plugins, process kills and whole-store wipes.
         "high_risk_execution": re.compile(
-            r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.Goexit)\b|(?<!func )\bpanic\s*\("
+            # #12189: the call, not the name: `exitFn := os.Exit` ends nothing (C2). A lookahead: the span stays
+            # the name, shared with panics_and_aborts / ipc_rpc_bridges (#8010)
+            r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.(?:Goexit|Breakpoint))(?=[ \t]*\()|(?<!func )\bpanic\s*\("
+            r"|\b(?:syscall|unix)\.(?:Set(?:e|re|res)?[ug]id|Setgroups|Chroot)[ \t]*\(|\b(?:syscall|unix)\.Umask[ \t]*\([ \t]*0[ \t]*\)"
+            r"|\.(?:F|L)?[cC]hmod[ \t]*\([^()\n]{0,120}?(?:\b0o?[0-7]{0,3}[2367]\b|\bModePerm\b)|\bos\.RemoveAll[ \t]*\([ \t]*\"/\""
             r"|\b(?:syscall|unix|windows)\.(?:Kill|RawSyscall\w{0,10}|Syscall\w{0,4}|Exec|ForkExec|StartProcess|Reboot|LoadLibrary|LoadDLL|NewLazyDLL|TerminateProcess)[ \t]*\("
             r"|\b(?:syscall|unix)\.(?:Mprotect|Mmap)[ \t]*\([^;{}\n]{0,120}PROT_EXEC|\.Process\.(?:Kill|Signal)[ \t]*\(|\.Flush(?:All|DB)(?:Async)?[ \t]*\("
         ),

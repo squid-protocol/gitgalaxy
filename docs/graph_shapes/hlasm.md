@@ -6,21 +6,11 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 9 | 62,685 | supported 100%, untested 0.0% |
+| calls | 9 | 62,685 | supported 100%, out of contract 0.0% |
 | imports | 1 | 7 | supported 100% |
 
 ![hlasm](hlasm.svg)
 
-## Next in the priority order
-
-- calls: probe: write catalog cases for the 1 most-written untested shapes (`call:cics-start+identifier`) (<0.1% of its calls, score 0.000)
-
-## Most-written untested shapes (most repositories first)
-
-| shape | uses | repos | family |
-|---|---:|---:|---|
-| `call:cics-start+identifier` | 1 | 1 | cics |
-
 Catalog shapes not seen in the mined sources: 15.
 
-Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.
+Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.

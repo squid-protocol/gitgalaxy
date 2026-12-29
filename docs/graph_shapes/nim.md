@@ -41,4 +41,4 @@
 | `import:import+except+string` | 4 | 1 | relative-path |
 | `import:include+multi` | 4 | 1 | bare-name |
 
-Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.
+Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.

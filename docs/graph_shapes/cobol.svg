@@ -24,10 +24,9 @@
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
 <text class="head" x="20" y="96">Calls: 32 shapes, 167,240 uses. Supported 99.6%, partly 0.0%, known gap 0.0%, untested 0.0%</text>
-<rect x="64.0" y="104.0" width="886.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 166,514 of 167,240 uses (99.6%), 24 shapes</title></rect>
+<rect x="64.0" y="104.0" width="886.4" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 166,557 of 167,240 uses (99.6%), 26 shapes</title></rect>
 <text class="seg" x="68.0" y="116.0">99.6%</text>
-<rect x="952.1" y="104.0" width="1.6" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 682 of 167,240 uses (0.4%), 5 shapes</title></rect>
-<rect x="955.8" y="104.0" width="0.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 44 of 167,240 uses (0.0%), 3 shapes</title></rect>
+<rect x="952.4" y="104.0" width="1.6" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 683 of 167,240 uses (0.4%), 6 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
@@ -59,7 +58,7 @@
 <rect x="510.0" y="226.6" width="25.9" height="55.4" rx="2" fill="#4f9be8"><title>call:sort-procedure+input: 70 uses in 5 repos (other-call-shape); Supported; CALL-COBOL-011</title></rect>
 <rect x="537.9" y="228.7" width="25.9" height="53.3" rx="2" fill="#6b6f7b"><title>call:call+identifier: 60 uses in 5 repos (other-call-shape); Out of contract; CALL-COBOL-004</title></rect>
 <rect x="565.8" y="231.6" width="25.9" height="50.4" rx="2" fill="#4f9be8"><title>call:call+literal+on-exception+using: 48 uses in 5 repos (other-call-shape); Supported; CALL-COBOL-020</title></rect>
-<rect x="593.6" y="233.3" width="25.9" height="48.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:go-to+qualified: 42 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="593.6" y="233.3" width="25.9" height="48.7" rx="2" fill="#4f9be8"><title>call:go-to+qualified: 42 uses in 2 repos (other-call-shape); Supported; CALL-COBOL-047, CALL-COBOL-049</title></rect>
 <rect x="621.5" y="233.3" width="25.9" height="48.7" rx="2" fill="#4f9be8"><title>call:perform+thru+until: 42 uses in 7 repos (other-call-shape); Supported; CALL-COBOL-023</title></rect>
 <rect x="649.4" y="235.3" width="25.9" height="46.7" rx="2" fill="#4f9be8"><title>call:go-to+without-to: 36 uses in 2 repos (other-call-shape); Supported; CALL-COBOL-014</title></rect>
 <rect x="677.2" y="240.1" width="25.9" height="41.9" rx="2" fill="#6b6f7b"><title>call:call+identifier+on-exception+using: 25 uses in 3 repos (other-call-shape); Out of contract; CALL-COBOL-021</title></rect>
@@ -70,14 +69,13 @@
 <rect x="816.6" y="258.7" width="25.9" height="23.3" rx="2" fill="#4f9be8"><title>call:cics-xctl+literal: 6 uses in 3 repos (callee-not-written); Supported; CALL-COBOL-017, CALL-COBOL-033</title></rect>
 <rect x="844.5" y="267.7" width="25.9" height="14.3" rx="2" fill="#4f9be8"><title>call:go-to+depending+without-to: 3 uses in 2 repos (other-call-shape); Supported; CALL-COBOL-044</title></rect>
 <rect x="872.4" y="273.0" width="25.9" height="9.0" rx="2" fill="#4f9be8"><title>call:perform+qualified+thru: 2 uses in 1 repos (other-call-shape); Supported; CALL-COBOL-041</title></rect>
-<rect x="900.2" y="280.5" width="25.9" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:call+identifier+on-exception: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
-<rect x="928.1" y="280.5" width="25.9" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:go-to+qualified+without-to: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="900.2" y="280.5" width="25.9" height="1.5" rx="2" fill="#6b6f7b"><title>call:call+identifier+on-exception: 1 uses in 1 repos (other-call-shape); Out of contract; CALL-COBOL-050</title></rect>
+<rect x="928.1" y="280.5" width="25.9" height="1.5" rx="2" fill="#4f9be8"><title>call:go-to+qualified+without-to: 1 uses in 1 repos (other-call-shape); Supported; CALL-COBOL-048</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">All 32 shapes drawn.</text>
-<text class="head" x="20" y="332">Imports: 7 shapes, 3,631 uses. Supported 99.4%, partly 0.0%, known gap 0.0%, untested 0.6%</text>
-<rect x="64.0" y="340.0" width="884.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 3,609 of 3,631 uses (99.4%), 6 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">99.4%</text>
-<rect x="950.6" y="340.0" width="3.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 22 of 3,631 uses (0.6%), 1 shapes</title></rect>
+<text class="head" x="20" y="332">Imports: 7 shapes, 3,631 uses. Supported 100%, partly 0.0%, known gap 0.0%, untested 0.0%</text>
+<rect x="64.0" y="340.0" width="890.0" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 3,631 of 3,631 uses (100%), 7 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">100%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="435.5" y2="435.5"/>
@@ -92,10 +90,10 @@
 <rect x="108.6" y="387.4" width="42.6" height="70.6" rx="2" fill="#4f9be8"><title>import:copy+replacing: 1,371 uses in 11 repos (bare-name); Supported; IMP-COBOL-004</title></rect>
 <rect x="153.2" y="409.1" width="42.6" height="48.9" rx="2" fill="#4f9be8"><title>import:include: 149 uses in 11 repos (bare-name); Supported; IMP-COBOL-007</title></rect>
 <rect x="197.8" y="413.5" width="42.6" height="44.5" rx="2" fill="#4f9be8"><title>import:copy+literal: 95 uses in 7 repos (dotted-module); Supported; IMP-COBOL-002</title></rect>
-<rect x="242.4" y="427.8" width="42.6" height="30.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:copy+literal+replacing: 22 uses in 2 repos (dotted-module); Untested</title></rect>
+<rect x="242.4" y="427.8" width="42.6" height="30.2" rx="2" fill="#4f9be8"><title>import:copy+literal+replacing: 22 uses in 2 repos (dotted-module); Supported; IMP-COBOL-015</title></rect>
 <rect x="287.0" y="434.6" width="42.6" height="23.4" rx="2" fill="#4f9be8"><title>import:copy+suppress: 11 uses in 1 repos (bare-name); Supported; IMP-COBOL-005</title></rect>
 <rect x="331.6" y="440.5" width="42.6" height="17.5" rx="2" fill="#4f9be8"><title>import:copy+library: 6 uses in 2 repos (bare-name); Supported; IMP-COBOL-003</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 7 shapes drawn.</text>
-<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.</text>
 </svg>

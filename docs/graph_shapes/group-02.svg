@@ -225,7 +225,7 @@
 <rect x="944.9" y="424.4" width="9.2" height="33.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:static+default+named+parent: 74 uses in 11 repos (relative-path); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">Not drawn: 103 rarer shapes, 0.5% of uses (2 supported, 101 untested).</text>
-<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text></g>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.</text></g>
 <g transform="translate(0,574)"><text class="title" x="20" y="28">csharp: call and import shapes in real code, and what the shape catalog covers</text>
 <text class="sub" x="20" y="46">55,205 files in 33 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/csharp/catalog.toml.</text>
 <rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#4f9be8"></rect>
@@ -368,7 +368,7 @@
 <rect x="242.4" y="436.1" width="42.6" height="21.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:using+alias+global: 29 uses in 3 repos (dotted-module); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 5 shapes drawn.</text>
-<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text></g>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.</text></g>
 <g transform="translate(0,1104)"><text class="title" x="20" y="28">rust: call and import shapes in real code, and what the shape catalog covers</text>
 <text class="sub" x="20" y="46">63,495 files in 58 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/rust/catalog.toml.</text>
 <rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#4f9be8"></rect>
@@ -557,7 +557,7 @@
 <rect x="940.4" y="456.5" width="13.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+list+pub+super+wildcard: 1 uses in 1 repos (scoped-name); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 57 shapes drawn.</text>
-<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text></g>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.</text></g>
 <g transform="translate(0,1634)"><text class="title" x="20" y="28">objective-c: call and import shapes in real code, and what the shape catalog covers</text>
 <text class="sub" x="20" y="46">155,339 files in 144 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/objective-c/catalog.toml.</text>
 <rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#4f9be8"></rect>
@@ -700,7 +700,7 @@
 <rect x="331.6" y="444.5" width="42.6" height="13.5" rx="2" fill="#4f9be8"><title>import:module+submodule: 8 uses in 2 repos (dotted-module); Supported; IMP-OC-015, IMP-OC-020</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 7 shapes drawn.</text>
-<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text></g>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.</text></g>
 <g transform="translate(0,2164)"><text class="title" x="20" y="28">go: call and import shapes in real code, and what the shape catalog covers</text>
 <text class="sub" x="20" y="46">47,826 files in 24 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/go/catalog.toml.</text>
 <rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#4f9be8"></rect>
@@ -852,5 +852,5 @@
 <rect x="866.8" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:decl+cgo+grouped: 1 uses in 1 repos (bare-name); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 19 shapes drawn.</text>
-<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text></g>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.</text></g>
 </svg>

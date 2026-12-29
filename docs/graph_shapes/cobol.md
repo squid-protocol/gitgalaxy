@@ -6,25 +6,11 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 32 | 167,240 | supported 99.6%, out of contract 0.4%, untested 0.0% |
-| imports | 7 | 3,631 | supported 99.4%, untested 0.6% |
+| calls | 32 | 167,240 | supported 99.6%, out of contract 0.4% |
+| imports | 7 | 3,631 | supported 100% |
 
 ![cobol](cobol.svg)
 
-## Next in the priority order
-
-- calls: probe: write catalog cases for the 3 most-written untested shapes (`call:go-to+qualified`, `call:call+identifier+on-exception`, `call:go-to+qualified+without-to`) (0.3% of its calls, score 0.000)
-- imports: probe: write catalog cases for the 1 most-written untested shapes (`import:copy+literal+replacing`) (0.6% of its imports, score 0.000)
-
-## Most-written untested shapes (most repositories first)
-
-| shape | uses | repos | family |
-|---|---:|---:|---|
-| `call:go-to+qualified` | 42 | 2 | other-call-shape |
-| `import:copy+literal+replacing` | 22 | 2 | dotted-module |
-| `call:call+identifier+on-exception` | 1 | 1 | other-call-shape |
-| `call:go-to+qualified+without-to` | 1 | 1 | other-call-shape |
-
 Catalog shapes not seen in the mined sources: 3.
 
-Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.
+Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.

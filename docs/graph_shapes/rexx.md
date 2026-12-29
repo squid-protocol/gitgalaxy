@@ -6,21 +6,11 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 13 | 9,080 | supported 100%, untested 0.0% |
+| calls | 13 | 9,080 | supported 100% |
 | imports | 2 | 6 | supported 100% |
 
 ![rexx](rexx.svg)
 
-## Next in the priority order
-
-- calls: probe: write catalog cases for the 1 most-written untested shapes (`call:function+builtin+string`) (<0.1% of its calls, score 0.000)
-
-## Most-written untested shapes (most repositories first)
-
-| shape | uses | repos | family |
-|---|---:|---:|---|
-| `call:function+builtin+string` | 4 | 1 | routine |
-
 Catalog shapes not seen in the mined sources: 9.
 
-Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.
+Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.

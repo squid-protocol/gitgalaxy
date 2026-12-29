@@ -47,4 +47,4 @@
 | `call:selector+arrow+template` | 369 | 14 | receiver-qualified-call |
 | `call:other+multiline` | 58 | 13 | bare-name-call |
 
-Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.
+Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.

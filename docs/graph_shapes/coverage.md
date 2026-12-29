@@ -13,7 +13,7 @@ when someone writes its case (`.claude/skills/graph-shape-gaps/SKILL.md`). "Supp
 passes, not that every real occurrence resolves: the accuracy tools measure that
 ([graph accuracy](../graph_accuracy.md)).
 
-Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0; 965 repositories, parser pack 1.24.0, files over 2 MB skipped. The
+Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0; 965 repositories, parser pack 1.24.0, files over 2 MB skipped. The
 snapshot is `docs/graph_shapes/pool_counts.json`, refreshed by hand with `graph_shape_coverage.py mine`; the
 statuses are read from the catalogs at render time.
 
@@ -21,11 +21,11 @@ statuses are read from the catalogs at render time.
 
 | language | files | repos | call shapes | calls supported | partly | known gap | untested | import shapes | imports supported | partly | known gap | untested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [ada](ada.md) | 524 | 5 | 12 | 40.7% | 0.0% | 56.7% | 2.6% | 5 | 95.5% | 0.0% | 0.0% | 4.5% |
+| [ada](ada.md) | 5,063 | 7 | 12 | 100% | 0.0% | 0.0% | 0.0% | 9 | 99.9% | 0.0% | 0.0% | 0.1% |
 | [apex](apex.md) | 194 | 7 | 57 | 93.0% | 0.0% | 4.2% | 2.8% | 1 | 100% | 0.0% | 0.0% | 0.0% |
 | [bms](bms.md) | 74 | 0 | 0 | - | - | - | - | 0 | - | - | - | - |
 | [c](c.md) | 259,086 | 166 | 20 | 82.5% | 14.4% | 0.0% | 0.0% | 3 | 100% | 0.0% | 0.0% | 0.0% |
-| [cobol](cobol.md) | 6,007 | 33 | 32 | 99.6% | 0.0% | 0.0% | 0.0% | 7 | 99.4% | 0.0% | 0.0% | 0.6% |
+| [cobol](cobol.md) | 6,007 | 33 | 32 | 99.6% | 0.0% | 0.0% | 0.0% | 7 | 100% | 0.0% | 0.0% | 0.0% |
 | [cpp](cpp.md) | 65,455 | 83 | 36 | 94.8% | 0.0% | 2.0% | 2.9% | 3 | 100% | 0.0% | 0.0% | 0.0% |
 | [crystal](crystal.md) | 2,533 | 5 | 83 | 51.7% | 0.0% | 0.0% | 48.3% | 11 | 99.7% | 0.0% | 0.0% | 0.3% |
 | [csd](csd.md) | 23 | 7 | 0 | - | - | - | - | 4 | 100% | 0.0% | 0.0% | 0.0% |
@@ -33,7 +33,7 @@ statuses are read from the catalogs at render time.
 | [dart](dart.md) | 32,692 | 7 | 144 | 86.5% | 0.0% | 0.3% | 13.2% | 38 | 99.3% | 0.0% | 0.0% | 0.7% |
 | [elixir](elixir.md) | 812 | 7 | 249 | 37.1% | 0.0% | 0.0% | 62.9% | 67 | 90.2% | 0.0% | 0.0% | 9.8% |
 | [erlang](erlang.md) | 320 | 6 | 70 | 88.0% | 0.0% | 0.0% | 9.6% | 6 | 100% | 0.0% | 0.0% | 0.0% |
-| [fortran](fortran.md) | 2,782 | 17 | 114 | 64.8% | 12.4% | 0.0% | 21.6% | 50 | 67.9% | 0.0% | 0.0% | 32.1% |
+| [fortran](fortran.md) | 6,979 | 18 | 90 | 99.1% | 0.0% | 0.0% | 0.9% | 51 | 98.3% | 0.0% | 0.0% | 1.7% |
 | [fsharp](fsharp.md) | 91 | 8 | 30 | 48.3% | 0.0% | 33.2% | 18.5% | 4 | 77.2% | 0.0% | 0.0% | 22.8% |
 | [go](go.md) | 47,826 | 24 | 117 | 99.7% | 0.0% | 0.0% | 0.3% | 19 | 96.3% | 0.0% | 0.0% | 3.7% |
 | [groovy](groovy.md) | 11,185 | 36 | 34 | 96.2% | 0.0% | 0.0% | 3.8% | 10 | 99.8% | 0.0% | 0.0% | 0.2% |
@@ -41,7 +41,7 @@ statuses are read from the catalogs at render time.
 | [hlasm](hlasm.md) | 2,969 | 23 | 9 | 100% | 0.0% | 0.0% | 0.0% | 1 | 100% | 0.0% | 0.0% | 0.0% |
 | [java](java.md) | 78,264 | 61 | 140 | 88.9% | 0.0% | 0.0% | 11.1% | 4 | 100% | 0.0% | 0.0% | 0.0% |
 | [javascript](javascript.md) | 168,711 | 325 | 650 | 84.6% | 0.0% | 0.0% | 14.6% | 183 | 60.7% | 0.0% | 0.0% | 39.3% |
-| [jcl](jcl.md) | 2,702 | 23 | 9 | 96.9% | 0.0% | 0.0% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
+| [jcl](jcl.md) | 2,702 | 23 | 9 | 100% | 0.0% | 0.0% | 0.0% | 2 | 100% | 0.0% | 0.0% | 0.0% |
 | [julia](julia.md) | 78 | 5 | 76 | 12.6% | 0.0% | 0.0% | 87.4% | 17 | 81.1% | 0.0% | 0.0% | 18.9% |
 | [kotlin](kotlin.md) | 73,990 | 22 | 284 | 56.2% | 14.5% | 7.6% | 21.7% | 3 | 100% | 0.0% | 0.0% | 0.0% |
 | [lua](lua.md) | 293 | 17 | 54 | 63.2% | 0.0% | 3.0% | 33.8% | 7 | 59.9% | 0.0% | 0.0% | 40.1% |
@@ -51,7 +51,7 @@ statuses are read from the catalogs at render time.
 | [ocaml](ocaml.md) | 341 | 5 | 41 | 91.0% | 0.0% | 0.0% | 9.0% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
 | [perl](perl.md) | 9,173 | 50 | 389 | 82.6% | 2.6% | 0.3% | 14.3% | 147 | 97.5% | 0.0% | 0.1% | 2.4% |
 | [php](php.md) | 54,645 | 26 | 86 | 92.7% | 0.0% | 0.0% | 7.3% | 18 | 100% | 0.0% | 0.0% | 0.0% |
-| [pli](pli.md) | 1,494 | 4 | 10 | 33.9% | 0.0% | 0.0% | 66.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
+| [pli](pli.md) | 1,506 | 5 | 10 | 99.8% | 0.0% | 0.0% | 0.0% | 2 | 100% | 0.0% | 0.0% | 0.0% |
 | [powershell](powershell.md) | 1,020 | 47 | 279 | 77.2% | 0.0% | 3.1% | 19.7% | 57 | 76.3% | 0.0% | 0.0% | 23.7% |
 | [python](python.md) | 108,806 | 336 | 158 | 98.2% | 0.0% | 0.0% | 1.8% | 256 | 87.3% | 0.0% | 0.0% | 12.7% |
 | [r](r.md) | 438 | 13 | 22 | 80.5% | 0.0% | 0.0% | 19.5% | 15 | 58.9% | 0.0% | 0.0% | 41.1% |
@@ -78,16 +78,16 @@ by catalog cases.
 | boundary | shapes | cases | uses | supported | partly | known gap | out of contract |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `groovy -> java` | 2 | 2 | 39,861 | 100% | 0.0% | 0.0% | 0.0% |
-| `jcl -> cobol` | 4 | 9 | 3,438 | 100% | 0.0% | 0.0% | 0.0% |
-| `fortran -> c` | 2 | 2 | 1,430 | 100% | 0.0% | 0.0% | 0.0% |
-| `pli -> pli (CICS)` | 3 | 3 | 1,402 | 100% | 0.0% | 0.0% | 0.0% |
+| `jcl -> cobol` | 7 | 12 | 3,544 | 100% | 0.0% | 0.0% | 0.0% |
+| `fortran -> c` | 6 | 6 | 2,551 | 100% | 0.0% | 0.0% | 0.0% |
+| `pli -> pli (CICS)` | 4 | 4 | 1,461 | 96.2% | 0.0% | 0.0% | 3.8% |
 | `cobol -> cobol (CICS)` | 4 | 7 | 683 | 42.3% | 0.0% | 0.0% | 57.7% |
 | `csd -> cobol` | 4 | 5 | 335 | 100% | 0.0% | 0.0% | 0.0% |
 | `zig -> c` | 1 | 1 | 189 | 100% | 0.0% | 0.0% | 0.0% |
 | `rexx -> cobol` | 4 | 4 | 9 | 100% | 0.0% | 0.0% | 0.0% |
+| `hlasm -> hlasm (CICS)` | 6 | 6 | 1 | 0.0% | 0.0% | 0.0% | 100% |
 | `html -> javascript` | 13 | 16 | - | 87.5% | 0.0% | 12.5% | 0.0% |
 | `yacc -> c` | 5 | 7 | - | 57.1% | 0.0% | 42.9% | 0.0% |
-| `hlasm -> hlasm (CICS)` | 5 | 5 | - | 80.0% | 0.0% | 0.0% | 20.0% |
 | `html -> css` | 3 | 3 | - | 100% | 0.0% | 0.0% | 0.0% |
 | `assembly -> c` | 2 | 2 | - | 0.0% | 0.0% | 100% | 0.0% |
 | `easytrieve -> cobol` | 2 | 2 | - | 0.0% | 0.0% | 100% | 0.0% |
@@ -125,29 +125,29 @@ Pages: [ruby](ruby.md), [dart](dart.md), [php](php.md), [kotlin](kotlin.md), [zi
 
 Pages: [matlab](matlab.md), [perl](perl.md), [swift](swift.md), [groovy](groovy.md), [shell](shell.md)
 
-### crystal, scheme, tcl, cobol, nim
+### crystal, scheme, fortran, tcl, cobol
 
 ![languages 21 to 25](group-05.svg)
 
-Pages: [crystal](crystal.md), [scheme](scheme.md), [tcl](tcl.md), [cobol](cobol.md), [nim](nim.md)
+Pages: [crystal](crystal.md), [scheme](scheme.md), [fortran](fortran.md), [tcl](tcl.md), [cobol](cobol.md)
 
-### fortran, elixir, scala, haskell, pli
+### nim, elixir, scala, ada, haskell
 
 ![languages 26 to 30](group-06.svg)
 
-Pages: [fortran](fortran.md), [elixir](elixir.md), [scala](scala.md), [haskell](haskell.md), [pli](pli.md)
+Pages: [nim](nim.md), [elixir](elixir.md), [scala](scala.md), [ada](ada.md), [haskell](haskell.md)
 
-### powershell, hlasm, julia, r, solidity
+### powershell, hlasm, julia, r, pli
 
 ![languages 31 to 35](group-07.svg)
 
-Pages: [powershell](powershell.md), [hlasm](hlasm.md), [julia](julia.md), [r](r.md), [solidity](solidity.md)
+Pages: [powershell](powershell.md), [hlasm](hlasm.md), [julia](julia.md), [r](r.md), [pli](pli.md)
 
-### erlang, lua, ocaml, ada, fsharp
+### solidity, erlang, lua, ocaml, fsharp
 
 ![languages 36 to 40](group-08.svg)
 
-Pages: [erlang](erlang.md), [lua](lua.md), [ocaml](ocaml.md), [ada](ada.md), [fsharp](fsharp.md)
+Pages: [solidity](solidity.md), [erlang](erlang.md), [lua](lua.md), [ocaml](ocaml.md), [fsharp](fsharp.md)
 
 ### rexx, apex, jcl, csd, bms
 

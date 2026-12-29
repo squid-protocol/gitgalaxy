@@ -150,5 +150,5 @@
 <rect x="153.2" y="416.0" width="42.6" height="42.0" rx="2" fill="#4f9be8"><title>import:import+alias: 634 uses in 8 repos (dotted-module); Supported; IMP-KT-004</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 3 shapes drawn.</text>
-<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.</text>
 </svg>

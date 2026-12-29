@@ -6,22 +6,9 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 9 | 3,549 | supported 96.9%, untested 3.1% |
+| calls | 9 | 3,549 | supported 100% |
 | imports | 2 | 478 | supported 100% |
 
 ![jcl](jcl.svg)
 
-## Next in the priority order
-
-- calls: probe: write catalog cases for the 4 most-written untested shapes (`call:tso-run`, `call:exec-pgm+in-proc+symbolic`, `call:exec-pgm+backref+in-proc` and 1 more) (3.1% of its calls, score 0.000)
-
-## Most-written untested shapes (most repositories first)
-
-| shape | uses | repos | family |
-|---|---:|---:|---|
-| `call:tso-run` | 101 | 7 | job-step |
-| `call:exec-pgm+in-proc+symbolic` | 4 | 2 | job-step |
-| `call:exec-pgm+backref+in-proc` | 3 | 2 | job-step |
-| `call:exec-pgm+backref` | 1 | 1 | job-step |
-
-Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.
+Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.

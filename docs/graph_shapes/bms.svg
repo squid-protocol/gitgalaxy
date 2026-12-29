@@ -27,5 +27,5 @@
 <text class="small" x="64" y="117">not written in the mined sources</text>
 <text class="head" x="20" y="156">Imports: 0 shapes, 0 uses. Supported -, partly -, known gap -, untested -</text>
 <text class="small" x="64" y="177">not written in the mined sources</text>
-<text class="axis" x="20" y="210">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+<text class="axis" x="20" y="210">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09; Ada, Fortran and PL/I 2026-12-29 with parser pack 1.29.0) and language-crucible v1.9.0.</text>
 </svg>

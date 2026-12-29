@@ -4490,6 +4490,8 @@ _TS_ASI_NO_END_WORDS = frozenset(
         "do",
     }
 )
+# #11125: a line that starts this way carries the previous kotlin / scala expression on
+_EXPRESSION_BODY_CONTINUES = re.compile(r"\.|\?\.|\?:|&&|\|\||[{)\]}]|(?:else|catch|finally|match|with)\b")
 _TS_ASI_CONT_WORDS = frozenset({"in", "of", "as", "instanceof", "satisfies"})
 
 # #8161: where a Java body opens: after a parameter list (`) {`, `) throws X {`), a lambda arrow, or `static {`
@@ -12356,6 +12358,83 @@ class StructuralExtractor:
         return limit
 
     @staticmethod
+    def _scala_body_eq(safe_code: str, start_idx: int, limit: int) -> int:
+        """Index of a scala def's body `=`: the first one outside brackets, so never a parameter default. -1 if none."""
+        depth = 0
+        for pos in range(start_idx, min(limit, len(safe_code))):
+            ch = safe_code[pos]
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth -= 1
+            elif (
+                ch == "="
+                and depth == 0
+                and safe_code[pos - 1] not in "=!<>"
+                and safe_code[pos + 1 : pos + 2] not in ("=", ">")
+            ):
+                return pos
+        return -1
+
+    def _expression_body_end(self, code: str, safe_code: str, start_idx: int, eq_idx: int, limit: int) -> int:
+        """#11125: where the `= <expression>` body of a kotlin / scala definition ends.
+
+        It ends at a closing bracket it did not open, at a `;` outside brackets, or before the first later line
+        outside brackets that is indented no further than the definition and does not carry the expression on.
+        The body used to run to the next definition and take in every declaration between them.
+        `limit` (the next definition) only cuts outside brackets: reached inside them, that definition is nested in
+        this body and no longer bounds it.
+        """
+        limit = min(limit, len(safe_code))
+        hard = min(len(safe_code), max(limit, start_idx + self.BODY_LOOKAHEAD_LIMIT))
+        cut = limit  # where an unbalanced source is cut, as before
+        first = start_idx
+        while first < eq_idx and safe_code[first] in " \t\r\n":
+            first += 1
+        def_indent = first - (safe_code.rfind("\n", 0, first) + 1)
+        depth = 0
+        last_end = None  # end of the last line holding body code (a blanked literal counts, a comment does not)
+        line_start = eq_idx + 1
+        while line_start < hard:
+            if line_start >= limit:
+                if depth == 0:
+                    return limit
+                limit = hard
+            newline = safe_code.find("\n", line_start, hard)
+            line_end = hard if newline == -1 else newline
+            line = safe_code[line_start:line_end]
+            stripped = line.lstrip()
+            if (
+                stripped
+                and depth == 0
+                and last_end is not None
+                and line_start > eq_idx + 1
+                and len(line) - len(stripped) <= def_indent
+                and not _EXPRESSION_BODY_CONTINUES.match(stripped)
+            ):
+                return last_end
+            for pos, ch in enumerate(line, line_start):
+                if pos >= limit:
+                    if depth == 0:
+                        return limit
+                    limit = hard
+                if ch in "([{":
+                    depth += 1
+                elif ch in ")]}":
+                    if depth == 0:
+                        opens_line = not safe_code[line_start:pos].strip()
+                        return last_end if opens_line and last_end is not None else pos
+                    depth -= 1
+                elif ch == ";" and depth == 0:
+                    return pos + 1
+            raw = code[line_start:line_end].rstrip()
+            if raw and not raw.lstrip().startswith(("//", "/*", "*")):
+                last_end = line_start + len(raw)
+            line_start = line_end + 1
+        # still open at the end of the scan: the source is unbalanced, so keep the old cut
+        return cut if depth else (last_end or cut)
+
+    @staticmethod
     def _ts_asi_newline_ends(safe_code: str, nl: int, body_idx: int, limit: int) -> bool:
         """#10128: does the newline at `nl` end a depth-0 expression body (automatic semicolon insertion)?"""
         k = nl - 1
@@ -12857,26 +12936,21 @@ class StructuralExtractor:
                     end_idx = semi_after_arrow + 1
             # #1266: Scala's idiomatic parenthesis-less/single-expression method
             # body (`def foo(x: Int): Int = x + 1`, no `{` at all -- extremely
-            # common, not a rare style) was invisible here: the generic brace-only
-            # path below drops any match whose window never finds a `{`, even
-            # though `func_start` matched a completely real `def`. Mirrors #789's
-            # csharp expression-bodied-member fix (same underlying shape, `=>`
-            # there vs. bare `=` here), but Scala has no reliable terminator
-            # (`;` is optional/rare) to bound the expression's end the way
-            # csharp's trailing `;` does -- so a brace-less match's body is
-            # bounded by the next `def`/`class`/etc. match instead. This
-            # under-captures the odd case where a `{` inside the SAME
-            # single-expression body belongs to a trailing block-argument lambda
-            # (`xs.map { y => y + 1 }.sum`) rather than the def's own block --
-            # that still gets recorded (just with a truncated body/line-range),
-            # which is strictly better than the previous silent drop.
+            # common, not a rare style) was invisible to the generic brace-only
+            # path below, which drops any match whose window never finds a `{`.
+            # `;` is optional in Scala, so the body's end is read from brackets and
+            # indentation (#11125, `_expression_body_end`).
             elif lang_id == "scala":
                 brace_idx = safe_code.find(opener, start_idx, search_limit)
-                if brace_idx != -1:
+                body_eq = self._scala_body_eq(safe_code, start_idx, search_limit)
+                if body_eq != -1 and (brace_idx == -1 or safe_code[body_eq + 1 : max(brace_idx, 0)].strip()):
+                    # #11125: code between the `=` and the first brace is an expression body, braces in it included
+                    # (`= { ... }` is a block, read by its braces below)
+                    end_idx = self._expression_body_end(code, safe_code, start_idx, body_eq, next_match_start)
+                elif brace_idx != -1:
                     end_idx = self._find_balanced_end(safe_code, brace_idx, opener, closer)
                 else:
-                    eq_match = re.search(r"(?<![=!<>])=(?!=|>)", safe_code[start_idx:search_limit])
-                    if not eq_match:
+                    if not re.search(r"(?<![=!<>])=(?!=|>)", safe_code[start_idx:search_limit]):
                         continue
                     end_idx = next_match_start
             # #1319: rust's func_start regex (like csharp's above -- #789 --
@@ -12997,7 +13071,7 @@ class StructuralExtractor:
                     if term_kind == "brace":
                         end_idx = self._find_balanced_end(safe_code, term_idx, opener, closer)
                     elif term_kind == "eq":
-                        end_idx = next_match_start
+                        end_idx = self._expression_body_end(code, safe_code, start_idx, term_idx, next_match_start)
                     elif term_kind == "none":
                         end_idx = term_idx
                         decl = code[code.rfind("\n", 0, start_idx) + 1 : match.end()]

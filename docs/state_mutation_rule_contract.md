@@ -219,8 +219,10 @@ abapGit, more than half of them parameters.
 - **Kotlin, Swift and Scala** (#11125, parser cells). A write is a plain or compound re-assignment (a `!!` or `?.`
   chain, a `[...]` or `(...)` target, Swift's `&+=`, Scala's `++=` / `--=`), `++` / `--`, a standard in-place mutator
   call on a receiver (Kotlin and Swift also with a trailing closure) and Swift's `swap(&a, &b)`. Not a write: a
-  `val` / `var` / `let` with its initializer, a named argument, Swift's `_ = f()` discard. Still open: a last named
-  argument with no trailing comma is counted by the Kotlin and Scala rules (the Kotlin cell reads over-counts for it);
+  `val` / `var` / `let` with its initializer, a named argument, Swift's `_ = f()` discard. A last Kotlin or Scala
+  named argument is not a write either: a value that a `)` closes on its line or the next, or that ends in `,` after a
+  call. Still open: a named argument with more arguments after it on the same line, one whose value spans lines, one
+  with more than one level of parentheses in its value;
   a Swift tuple assignment `(a, b) = ...`; a plain `=` written after `->`, `else`, `)` or `case x:`; a `.sort {` or
   `.removeAll {` that starts its own line.
 

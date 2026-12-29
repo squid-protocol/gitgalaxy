@@ -1,5 +1,5 @@
 {
- "commit": "69375f13b",
+ "commit": "1fb623a42",
  "components": {
   "capabilities": {
    "groups": [
@@ -910,7 +910,7 @@
      "closed": 9,
      "closed_caught": 1008,
      "closed_survived": 473,
-     "equivalent": 6545,
+     "equivalent": 6678,
      "l5": 9,
      "measured": 42,
      "mutants": 88028,
@@ -920,7 +920,7 @@
      "sampled": 15942,
      "sampled_pct": 18.1,
      "survived": 7083,
-     "unreachable": 700
+     "unreachable": 719
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1049,7 +1049,7 @@
     "closed": 17,
     "closed_caught": 1959,
     "closed_survived": 1626,
-    "equivalent": 14266,
+    "equivalent": 14399,
     "l5": 17,
     "measured": 92,
     "mutants": 153675,
@@ -1059,7 +1059,7 @@
     "sampled": 42934,
     "sampled_pct": 27.9,
     "survived": 22532,
-    "unreachable": 2045
+    "unreachable": 2064
    }
   },
   "mutation": {
@@ -1375,7 +1375,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-29T10:10:19Z",
+  "as_of": "2026-12-29T10:37:41Z",
   "core": {
    "closed": 307,
    "open": 58,

@@ -12,6 +12,7 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
+from .. import _embedded_shell as sh
 from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # A quoted block label: `"aws_instance"`, `"web"`. No newline, no escape handling needed for a header.
@@ -54,6 +55,12 @@ DEFINITION: dict[str, Any] = {
         r'|(?P<open>\\")'
     ),
     "import_capture_multiline_only": True,
+    # #12170: a lint or policy-scanner suppression is a comment, so it is counted on the raw text.
+    "raw_directive_rules": {
+        "safety_bypasses": re.compile(
+            r"(?m)(?:^|(?<=[ \t]))(?P<hit>(?:#|//)[ \t]*(?:tflint-ignore(?:-file)?:|" + sh.SUPPRESSIONS + r"))"
+        ),
+    },
     "rules": {
         # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
         "calls_out": CALLS_OUT_UNSUPPORTED,
@@ -72,33 +79,41 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # A guard the plan enforces: `validation`, `precondition`, `postcondition` blocks, `prevent_destroy`,
         # `sensitive` / `nullable` markers and `try()` / `can()`. #12131: `object_lock_enabled` and `retain_on_delete` refuse
-        # a delete, as `deletion_protection` does.
+        # a delete, as `deletion_protection` does. #12170: a fallback value (`coalesce(`, `lookup` with a default) and a `check` block.
         "safety": re.compile(
-            r"^[ \t]*(?:validation|precondition|postcondition)[ \t]*\{|\bprevent_destroy[ \t]*=[ \t]*true\b"
+            r"^check[ \t]+" + _LABEL + r"[ \t]*\{|(?<![\w.])(?:coalesce|coalescelist)\("
+            r"|(?<![\w.])lookup\([^(),\n]{1,200},(?:[^(),\n]|\([^()\n]{0,200}\)){1,200},"
+            r"|^[ \t]*(?:validation|precondition|postcondition)[ \t]*\{|\bprevent_destroy[ \t]*=[ \t]*true\b"
             r"|\bsensitive[ \t]*=[ \t]*true\b|\b(?:deletion_protection|retain_on_delete)[ \t]*=[ \t]*true\b"
             r"|\bobject_lock_enabled[ \t]*=[ \t]*(?:true\b|\"Enabled\")|(?<![\w.])(?:try|can)\(",
             re.M,
         ),
         # A switch that turns a protection off: `prevent_destroy = false`, `skip_*validation = true`, `insecure = true`,
-        # `ignore_changes`, `force_destroy = true`, `deletion_protection = false`, a public bucket or database.
+        # `ignore_changes`, `force_destroy = true`, `deletion_protection = false`, a public bucket or database. #12170: `any` as a
+        # type (the contract's escape-hatch type) and `nonsensitive(`, which strips the mark `sensitive` set.
         "safety_bypasses": re.compile(
-            r"\bprevent_destroy[ \t]*=[ \t]*false\b|\bdeletion_protection[ \t]*=[ \t]*false\b"
+            r"^[ \t]*type[ \t]*=[^\n#\"]{0,80}?\bany\b|(?<![\w.])nonsensitive\("
+            r"|\bprevent_destroy[ \t]*=[ \t]*false\b|\bdeletion_protection[ \t]*=[ \t]*false\b"
             r"|\bskip_[a-z_]*(?:validation|check|verification)[ \t]*=[ \t]*true\b"
             r"|\b(?:insecure|insecure_skip_verify|skip_tls_verify)[ \t]*=[ \t]*true\b"
             r"|\b(?:verify_ssl|ssl_verify|enable_https|encrypted|storage_encrypted)[ \t]*=[ \t]*false\b"
             r"|\bforce_destroy[ \t]*=[ \t]*true\b|\bpublicly_accessible[ \t]*=[ \t]*true\b"
-            r"|\bignore_changes[ \t]*=|\bignore_public_acls[ \t]*=[ \t]*false\b|\bblock_public_(?:acls|policy)[ \t]*=[ \t]*false\b"
+            r"|\bignore_changes[ \t]*=|\bignore_public_acls[ \t]*=[ \t]*false\b|\bblock_public_(?:acls|policy)[ \t]*=[ \t]*false\b",
+            re.M,
         ),
         # Code run on the operator's machine or a guest during apply: provisioners, `external` data, null / terraform_data.
+        # #12170: a `file` provisioner copies a file and runs nothing: `io`'s.
         "high_risk_execution": re.compile(
-            r"^[ \t]*provisioner[ \t]+|\binterpreter[ \t]*=|\bprogram[ \t]*=[ \t]*\[|\bnull_resource\b|\bterraform_data\b"
+            r"^[ \t]*provisioner[ \t]+(?!\"file\")|\binterpreter[ \t]*=|\bprogram[ \t]*=[ \t]*\[|\bnull_resource\b|\bterraform_data\b"
             r"|\b(?:user_data|custom_data|startup_script|user_data_base64)[ \t]*=",
             re.M,
         ),
+        # #12170: `dirname`, `basename`, `abspath`, `pathexpand` and `path.module` are arithmetic on a file name and move no data (io contract, Q8).
         "io": re.compile(
             r"(?<![\w.])(?:file|filebase64|filebase64sha256|filemd5|filesha1|filesha256|fileexists|fileset"
-            r"|templatefile|abspath|pathexpand|dirname|basename)\("
-            r"|\b(?:path\.(?:module|root|cwd)|local_file|local_sensitive_file|archive_file)\b"
+            r"|templatefile)\(|\b(?:local_file|local_sensitive_file|archive_file)\b"
+            r"|^[ \t]*(?:data[ \t]+\"http\"[ \t]+" + _LABEL + r"|provisioner[ \t]+\"file\")",
+            re.M,
         ),
         "api": re.compile(
             r"\b(?:aws_api_gateway_\w+|aws_apigatewayv2_\w+|azurerm_api_management\w*|google_api_gateway_\w+"
@@ -123,10 +138,8 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
-        "concurrency": re.compile(
-            r"\b(?:parallelism|max_concurrency|reserved_concurrent_executions|provisioned_concurrent_executions"
-            r"|max_parallel|concurrency_limit)[ \t]*="
-        ),
+        # #12170: `parallelism = 4` starts that many tasks; a quota (`reserved_concurrent_executions`, `max_concurrency`) starts none.
+        "concurrency": re.compile(r"\bparallelism[ \t]*="),
         "ui_framework": re.compile(
             r"\b(?:grafana_dashboard|aws_cloudwatch_dashboard|datadog_dashboard\w*|azurerm_portal_dashboard"
             r"|google_monitoring_dashboard|kibana_\w+dashboard\w*)\b"
@@ -180,15 +193,16 @@ DEFINITION: dict[str, Any] = {
         ),
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
-        "telemetry": re.compile(
-            r"\b(?:aws_cloudwatch_log_\w+|aws_cloudwatch_metric_alarm|azurerm_monitor_\w+|google_logging_\w+"
-            r"|google_monitoring_\w+|datadog_monitor|aws_xray_\w+|enable_logging|logging)\b[ \t]*(?:=|\"|\{)"
-        ),
-        "debug_prints": re.compile(r"\bTF_LOG\b|(?<![\w.])nonsensitive\("),
+        # #12170: a log group, alarm or monitor resource sets logging up and records nothing (ruling 2026-12-27, #12194), and HCL has
+        # no call that records. Stated absence.
+        "telemetry": None,
+        "debug_prints": re.compile(r"\bTF_LOG\b"),
         "explicit_casts": re.compile(
             r"(?<![\w.])(?:tostring|tonumber|tobool|tolist|tomap|toset|parseint|floor|ceil)\("
         ),
-        "panics_and_aborts": re.compile(r"\berror_message[ \t]*=|\bcondition[ \t]*=|\bexpect_failures\b"),
+        # #12170: `condition` / `error_message` belong to a check that stops only when it fails, not a site (ruling 2026-12-11), and
+        # `expect_failures` is test's; HCL has no statement that raises. Stated absence.
+        "panics_and_aborts": None,
         "thread_sleeps": re.compile(r"\b(?:create_duration|destroy_duration|wait_for_(?:seconds|ready)|time_sleep)\b"),
         "bitwise_ops": None,
         # #12132: `use_lockfile` / `dynamodb_table` configure where Terraform locks its state file; HCL has no threads and no
@@ -200,9 +214,10 @@ DEFINITION: dict[str, Any] = {
             r"|auto_delete|lifecycle_rule|expiration)\b"
         ),
         "encapsulation": None,  # #12095: `sensitive` / `nullable` / `ephemeral` control a value's display, null and state; none hides a name. Stated absence.
+        # #12170: the declaration, not a reference to it (`aws_lb_listener.https.arn`).
         "listeners": re.compile(
-            r"\b(?:aws_lb_listener\w*|aws_alb_listener\w*|google_compute_(?:forwarding_rule|global_forwarding_rule)"
-            r"|azurerm_lb_rule|aws_lb_target_group\w*)\b|^[ \t]*(?:listener|ingress)[ \t]*\{",
+            r"^[ \t]*(?:resource|data)[ \t]+\"(?:aws_lb_listener\w*|aws_alb_listener\w*|google_compute_(?:forwarding_rule|global_forwarding_rule)"
+            r"|azurerm_lb_rule|aws_lb_target_group\w*)\"|^[ \t]*(?:listener|ingress)[ \t]*\{",
             re.M,
         ),
         "test_skip": re.compile(r"\bskip_cleanup[ \t]*=|\bskip[ \t]*=[ \t]*true\b|\bcommand[ \t]*=[ \t]*plan\b"),

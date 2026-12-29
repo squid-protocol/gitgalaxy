@@ -39,15 +39,15 @@ def _hits(family: str, src: str) -> int:
     return int((res.get("equations") or {}).get(family, 0))
 
 
-# All 34/34 HCL code-stream families with authentic Terraform/HCL positive controls (Req C).
+# All HCL code-stream families with authentic Terraform/HCL positive controls (Req C).
 HCL_FAMILIES: dict[str, str] = {
     "api": 'resource "aws_api_gateway_rest_api" "api" {}',
     "auth_middleware": 'resource "aws_iam_role" "app" {}',
     "branch": "count = var.enabled ? 1 : 0",
     "cleanup": "force_destroy = true",
     "comprehensions": "vals = [for x in var.items : x]",
-    "concurrency": "max_concurrency = 4",
-    "debug_prints": "x = nonsensitive(var.token)",
+    "concurrency": "parallelism = 4",  # #12170: a quota (`max_concurrency`) starts no work (concurrency contract)
+    "debug_prints": "TF_LOG",  # #12170: `nonsensitive(` strips a protection: safety_bypasses'
     "dependency_injection": "depends_on = [aws_s3_bucket.b]",
     "events": 'resource "aws_sns_topic" "alerts" {}',
     "explicit_casts": "n = tonumber(var.port)",
@@ -58,7 +58,6 @@ HCL_FAMILIES: dict[str, str] = {
     "ipc_rpc_bridges": 'resource "aws_lambda_invocation" "inv" {}',
     "listeners": 'resource "aws_lb_listener" "https" {}',
     "memory_alloc": "memory_size = 512",
-    "panics_and_aborts": 'error_message = "invalid value"',
     "reflection_metaprogramming": 'dynamic "ingress" {',
     "regex_execution": 'm = regex("[a-z]+", var.name)',
     "safety": "validation {",
@@ -66,7 +65,6 @@ HCL_FAMILIES: dict[str, str] = {
     "serialization_parsing": "raw = jsonencode(var.cfg)",
     "state_mutation": "moved {",
     "system_config_mutation": 'resource "aws_ssm_parameter" "cfg" {}',
-    "telemetry": 'resource "aws_cloudwatch_log_group" "lg" {}',
     "test": 'run "smoke" {',
     "test_skip": "skip_cleanup = true",
     "thread_sleeps": 'create_duration = "30s"',
@@ -75,6 +73,8 @@ HCL_FAMILIES: dict[str, str] = {
 }
 
 
+# #12170: panics_and_aborts (ruling 2026-12-11: a check that stops only when it fails) and telemetry (ruling 2026-12-27, #12194:
+# only a call that records) are stated absences.
 def test_hcl_covers_all_defined_code_stream_families():
     families, _, defined = fvc.engine_grid()
     expected = (defined["hcl"] & {f.key for f in families}) - fdr.NON_DECOY_FAMILIES

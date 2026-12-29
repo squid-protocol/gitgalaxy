@@ -219,30 +219,30 @@ def _references(expr: str, arrays: set[str], ignore: frozenset[str]) -> list[str
 # and a module or a derived type tells what it holds in its class row's `field_types` (`fortran_type_facts`).
 
 _USE = re.compile(
-    r"(?i)^use(?:[ \t]*,[ \t]*(?:non_)?intrinsic)?[ \t]*(?:::)?[ \t]*(" + _NAME + r")[ \t]*(?:,[ \t]*(.*))?$", re.S
+    r"(?i)^use(?:[ \t]*,[ \t]*(?:non_)?intrinsic\b)?(?:[ \t]*::)?[ \t]*(" + _NAME + r")[ \t]*(?:,(.*))?$", re.S
 )
 _ONLY = re.compile(r"(?i)^only[ \t]*:(.*)$", re.S)
-_OBJECT_DECL = re.compile(r"(?i)^(?:type|class)[ \t]*\([ \t]*(" + _NAME + r")[^)]*\)[^:]*::(.*)$", re.S)
+_OBJECT_DECL = re.compile(r"(?i)^(?:type|class)[ \t]*\([ \t]*(" + _NAME + r")(?:[^\w)][^)]*)?\)[^:]*::(.*)$", re.S)
 _MEMBER_CHAIN = re.compile(
     r"(?<![\w%])(" + _NAME + r"(?:[ \t]*\((?:[^()]|\([^()]*\))*\))?"
     r"(?:[ \t]*%[ \t]*" + _NAME + r"(?:[ \t]*\((?:[^()]|\([^()]*\))*\))?){1,6})"
 )
 _GROUPS = re.compile(r"\((?:[^()]|\([^()]*\))*\)")
 _TYPE_OPEN = re.compile(
-    r"(?i)^type(?:[ \t]*,(?P<attrs>[^:]*))?(?:[ \t]*::[ \t]*|[ \t]+)(?P<name>" + _NAME + r")(?:[ \t]*\([^)]*\))?$"
+    r"(?i)^type(?:[ \t]*,(?P<attrs>[^:]*)::[ \t]*|[ \t]*::[ \t]*|[ \t]+)(?P<name>" + _NAME + r")(?:[ \t]*\([^)]*\))?$"
 )
 _EXTENDS = re.compile(r"(?i)extends[ \t]*\([ \t]*(" + _NAME + r")")
 _MODULE_OPEN = re.compile(r"(?i)^module[ \t]+(?!procedure\b|subroutine\b|function\b)(" + _NAME + r")$")
 # `procedure [, attributes] [::] name [=> target], ...`; group 1 is a deferred binding's interface
 _PROCEDURE = re.compile(r"(?i)^procedure[ \t]*(\([^)]*\))?(?:[^:]*::|(?![ \t]*,))[ \t]*(.+)$", re.S)
-_GENERIC = re.compile(r"(?i)^generic\b[^:]*::[ \t]*(" + _NAME + r")[ \t]*=>[ \t]*(.+)$", re.S)
+_GENERIC = re.compile(r"(?i)^generic\b[^:]*::[ \t]*(" + _NAME + r")[ \t]*=>[ \t]*([^ \t].*)$", re.S)
 _LITERAL_OR_COMMENT = re.compile(r"""'[^'\n]*'|"[^"\n]*"|![^\n]*""")
 _STRING_BLANK = re.compile(r"[^\n]")
 
 
 def _names(entities: str) -> list[str]:
     """The entity names of a declaration's list, casefolded."""
-    found = (re.match(r"[ \t]*(" + _NAME + r")", part) for part in _split_top(entities))
+    found = (re.match(r"\A[ \t]*(" + _NAME + r")", part) for part in _split_top(entities))
     return [m.group(1).casefold() for m in found if m]
 
 
@@ -316,7 +316,7 @@ def fortran_type_facts(code: str) -> dict[str, dict[str, str]]:
             if re.match(r"(?i)(?:abstract[ \t]+)?interface\b(?![ \t]*[=(%])", stmt):
                 interface = True  # each body in the block is a scope of its own
                 continue
-            if re.match(r"(?i)(?:contains$|end[ \t]*module\b|[^!'\"=]*\b(?:subroutine|function)[ \t]+\w)", stmt):
+            if re.match(r"(?i)\A(?:contains$|end[ \t]*module\b|[^!'\"=]*\b(?:subroutine|function)[ \t]+\w)", stmt):
                 in_procedures = True  # past the module's own declarations
                 continue
             m = _TYPE_OPEN.match(stmt)
@@ -448,7 +448,11 @@ def fortran_call_pass(code: str, sats: list[Any]) -> None:
                 chain = m.group(1).rstrip()
                 if not verb and (
                     not chain.endswith(")")
-                    or (store is not None and m.start() == store.start() and re.match(r"[ \t]*=(?!=)", stmt[m.end() :]))
+                    or (
+                        store is not None
+                        and m.start() == store.start()
+                        and re.match(r"\A[ \t]*=(?!=)", stmt[m.end() :])
+                    )
                 ):
                     continue  # a component, or a store into one
                 segments = [x.strip().casefold() for x in _GROUPS.sub("", chain).split("%")]

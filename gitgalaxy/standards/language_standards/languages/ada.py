@@ -31,7 +31,7 @@ _ADA_RESERVED = frozenset(
 # A candidate: a whole (dotted) name just before `;`. A name after `.`, `'` or a closing quote starts no match.
 _ADA_BARE_STATEMENT = re.compile(
     r"(?<![" + ID_CONTINUE + r".'\"])[" + ID_START + r"][" + ID_CONTINUE + r"]*"
-    r"(?:\s*\.\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*)*(?=\s*;)"
+    r"(?:\s*\.\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*){0,8}(?=\s*;)"
 )
 # The words that open a sequence of statements. Not `or`: `A or B;` is an expression.
 _ADA_STATEMENT_OPENERS = frozenset({"begin", "then", "else", "loop", "do", "select"})

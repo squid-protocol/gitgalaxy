@@ -1662,7 +1662,7 @@ def _swift_conformances(code: str) -> dict[str, str]:
     }
 
 
-_FORTRAN_USE = re.compile(r"^[ \t]*use\b([^:\n!'\"]*::)?[ \t]*([a-z]\w*)", re.I | re.M)
+_FORTRAN_USE = re.compile(r"^[ \t]*use\b([^:\r\n!'\"]{0,80}::)?[ \t]*([a-z]\w*)", re.I | re.M)
 
 
 def _fortran_intrinsic_modules(code: str) -> dict[str, str]:

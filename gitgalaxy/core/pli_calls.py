@@ -56,7 +56,7 @@ _DCL_EXTERNAL = re.compile(
 )
 _DCL = re.compile(r"(?<![\w@#$%.])(?:DCL|DECLARE)(?![\w@#$])([^;]{0,20000})", re.I)
 _LITERAL = re.compile(r"'[^'\n]*'")
-_DCL_NAME = re.compile(r"\s*(?:[0-9]+\s+)?((?![0-9])" + _ID + r"{1,64})")
+_DCL_NAME = re.compile(r"\A\s*(?:[0-9]+\s+)?((?![0-9])" + _ID + r"{1,64})")
 _NAME_PAREN = re.compile(r"(?<![\w@#$%.])((?![0-9])" + _ID + r"{1,64})[ \t]*\(")
 PLI_REFERENCES = "@ref"  # the `calls_out_receiver_types` key of a unit's unproven `name(..)` references
 _BLOCK_LIMIT = 2000  # characters one EXEC CICS statement may run over
@@ -75,7 +75,7 @@ def _split_items(text: str) -> list[str]:
 
 def _declare(items: list[str], shared: str, entries: set[str], data: set[str]) -> None:
     for item in items:
-        level = re.match(r"\s*([0-9]+)\s+", item)
+        level = re.match(r"\A\s*([0-9]+)\s+", item)
         body = item[level.end() :] if level else item.lstrip()
         if body.startswith("("):  # factored: `DCL (A, B) ENTRY`
             depth = 0

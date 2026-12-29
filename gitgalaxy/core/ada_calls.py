@@ -31,10 +31,10 @@ _OBJECT = re.compile(r"(?<![\w.'])(" + _NAME + r"(?:\s*,\s*" + _NAME + r"){0,40}
 _NOT_AN_OBJECT = frozenset({"exception", "loop", "declare", "begin", "for", "while"})
 _TYPE = re.compile(r"\b(?:sub)?type\s+(" + _NAME + r")\b", re.I)
 _CALLABLE = re.compile(
-    r"\s*:\s*(?:(?:constant|not\s+null)\s+)*access\s+(?:protected\s+)?(?:procedure|function)\b", re.I
+    r"\A\s*:\s*(?:(?:constant|not\s+null)\s+)*access\s+(?:protected\s+)?(?:procedure|function)\b", re.I
 )
 _PACKAGE = re.compile(r"\bpackage\s+(?:body\s+)?(" + _DOTTED + r")\s+is\b(?!\s+(?:new|separate)\b)", re.I)
-_RECORD = re.compile(r"(?<!null )\brecord\b(.*?)\bend\s+record\b", re.I | re.S)
+_RECORD = re.compile(r"\b(?:(end)\s+|(null) )?record\b", re.I)
 
 
 _USE = re.compile(r"\buse\s+(?!type\b|all\b)(" + _DOTTED + r"(?:\s*,\s*" + _DOTTED + r")*)\s*;", re.I)
@@ -44,6 +44,18 @@ ADA_USED = "@use"  # calls_out_receiver_types key: the units `use`d, and the nam
 
 def _blank(m: "re.Match[str]") -> str:
     return re.sub(r"[^\n]", " ", m.group(0))
+
+
+def _without_records(text: str) -> str:
+    """`text` with each `record .. end record` blanked; `null record` opens none."""
+    out, start, done = [], None, 0
+    for m in _RECORD.finditer(text):
+        if m.group(1) and start is not None:
+            out += [text[done:start], re.sub(r"[^\n]", " ", text[start : m.end()])]
+            start, done = None, m.end()
+        elif start is None and not m.group(1) and not m.group(2):
+            start = m.start()
+    return "".join(out) + text[done:]
 
 
 def _depths(text: str) -> list[int]:
@@ -66,17 +78,19 @@ def ada_declared_objects(text: str, own_header: bool = False) -> set[str]:
     """The objects `text` declares, casefolded. A record's components are left out (only `R.Name` reaches
     one), and so are the parameters of a subprogram it only declares; with `own_header` the first parenthesis group
     is this unit's own parameter list, which counts."""
-    text = _RECORD.sub(_blank, text)
+    text = _without_records(text)
     depths = _depths(text)
     header_end = -1
     if own_header:
-        opened = re.compile(r"\s*(?:overriding\s+|not\s+overriding\s+)*(?:procedure|function)\s+[\w.\"]+\s*(\()?", re.I)
+        opened = re.compile(
+            r"\A\s*(?:overriding\s+|not\s+overriding\s+)*(?:procedure|function)\s+[\w.\"]+\s*(\()?", re.I
+        )
         m = opened.match(text)
         if m and m.group(1):
             header_end = next((i for i in range(m.end(), len(text)) if text[i] == ")" and depths[i] == 0), -1)
     names: set[str] = set()
     for m in _OBJECT.finditer(text):
-        if _CALLABLE.match(text, m.end(1)):
+        if _CALLABLE.match(text[m.end(1) : m.end(1) + 400]):
             continue  # `Doing : access procedure (..)`: applied, it is called
         if depths[m.start()] and not m.start() < header_end:
             continue
@@ -124,8 +138,8 @@ def _only_in_own_declaration(name: str, sat: Any, text: str) -> bool:
     """`Enter : Guard (Enter (Path));`: every `name (` of the unit is in the declaration of the object `name`."""
     block = text[sat["start_idx"] : sat["end_idx"]]
     uses = list(re.finditer(r"(?<![\w.])" + re.escape(name) + r"\s*\(", block, re.I))
-    own = re.compile(r"(?:.*\b(?:is|declare)\s)?\s*" + re.escape(name) + r"\s*:(?!=)", re.I | re.S)
-    return bool(uses) and all(own.match(block, block.rfind(";", 0, m.start()) + 1, m.start()) for m in uses)
+    own = re.compile(r"(?:\A|\b(?:is|declare)\s)\s*" + re.escape(name) + r"\s*:(?!=)", re.I)
+    return bool(uses) and all(own.search(block[block.rfind(";", 0, m.start()) + 1 : m.start()]) for m in uses)
 
 
 def _used(text: str, aliases: dict[str, str]) -> str:

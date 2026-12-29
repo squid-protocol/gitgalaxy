@@ -275,7 +275,7 @@ DEFINITION: dict[str, Any] = {
         # #3641: the continuation line's leading blanks are possessive (the operand keyword never starts with a blank):
         # linear, same matches
         "io": re.compile(
-            r"^//(?!\*)[^ \t\n]*[ \t]+DD[ \t]+"
+            r"^//(?!\*)[^ \t\n]*[ \t]+DD[ \t]++"
             r"(?=[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=|PATH=)"
             r"|(?:[^\n]*,\n//[ \t]++){1,12}[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=|PATH=))"
             r"|^[ \t]*(?P<verb>REPRO|EXPORT|IMPORT|M?GET|M?PUT|LOAD(?=[ \t]+DATA\b)|UNLOAD)[ \t]+[^ \t\n]",

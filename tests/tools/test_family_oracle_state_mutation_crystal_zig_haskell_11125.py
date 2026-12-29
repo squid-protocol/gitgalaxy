@@ -35,7 +35,33 @@ _WRITES = [
     ("crystal", "a << 1"),
     ("crystal", "a.push(1)"),
     ("crystal", "a.map! { |v| v }"),
+    ("crystal", "if x = y\nend"),
+    ("crystal", "while (n = io.read(b)) > 0\nend"),
+    ("crystal", "if a && (x = y)\nend"),
+    ("crystal", "name, value = parse(line)"),
+    ("crystal", "@name, rest = parse(line)"),
+    ("crystal", "@hash[key] = value"),
+    ("crystal", "case out = @out\nend"),
+    ("crystal", "r &+= n"),
+    ("crystal", "HANDLERS[k] = v"),
+    ("crystal", "d.@hash[k] = v"),
+    ("crystal", "a.each { |i| h[i].next = i }"),
     ("zig", "x = 2;"),
+    ("zig", "while (go()) : (i += 1) {}"),
+    ("zig", "while (it) |c| : (it = c.next) {}"),
+    ("zig", "switch (t) { .a => n += 1, else => {} }"),
+    ("zig", "switch (t) {\n.a => out[0] = true,\nelse => {},\n}"),
+    ("zig", "if (a.len > 0) r = a[0];"),
+    ("zig", "if (a) |v| v.* = 1;"),
+    ("zig", "defer p.x = old;"),
+    ("zig", "if (a) {} else n += 1;"),
+    ("zig", "@field(args, name) = mv;"),
+    ("zig", "d.items(f)[i] = v;"),
+    ("zig", 'd.items(.@"0")[at(l[0])].op = v;'),
+    ("zig", '@"type".* = 1;'),
+    ("zig", "o.?.len = 1;"),
+    ("zig", "s.ptr().len = 1;"),
+    ("zig", "a, b = c;"),
     ("zig", "x += 1;"),
     ("zig", "x +%= 1;"),
     ("zig", "x -|= 1;"),
@@ -61,10 +87,18 @@ _NOT_WRITES = [
     ("crystal", "x =~ /a/"),
     ("crystal", "g(k: 1)"),
     ("crystal", "B = 1"),
+    ("crystal", "if x == 1\nend"),
+    ("crystal", "return 1 if a <= b"),
+    ("crystal", "g(a, b: 1)"),
     ("crystal", 'puts "x = 1"'),
     ("crystal", "# x = 1"),
     ("zig", "var x: u8 = 1;"),
     ("zig", "const y = 2;"),
+    ("zig", "var a, var b = c;"),
+    ("zig", "switch (t) { .a => _ = f(), else => {} }"),
+    ("zig", "if (a) _ = f();"),
+    ("zig", "const S = enum {\na = 1,\nb = 2,\n};"),
+    ("zig", "var x: [*]align(4) u8 = undefined;"),
     ("zig", "_ = x;"),
     ("zig", "if (x == 1) {}"),
     ("zig", "const t = T{ .x = 1 };"),
@@ -94,8 +128,10 @@ def test_oracle_and_rule_count_each_write_once(lang, body):
 
 
 @pytest.mark.parametrize("lang, body", _NOT_WRITES)
-def test_oracle_counts_no_write(lang, body):
+def test_oracle_and_rule_count_no_write(lang, body):
     assert _counts(lang, body)["mutation"] == 0
+    if lang != "haskell":  # its rule matches operation names in text; unchanged here
+        assert _rule(lang, "state_mutation", body) == _rule(lang, "state_mutation", "")
 
 
 @pytest.mark.parametrize(
@@ -112,3 +148,10 @@ def test_crystal_encapsulation(source, expected):
     oracle = ts_oracle.get_oracle("crystal")
     fn = next(node for (name, _line), node in oracle.index(source).items() if name == "f")
     assert oracle.count(fn)[0]["encapsulation"] == expected
+
+
+def test_crystal_method_the_grammar_runs_on_is_left_unmatched():
+    source = "def a\n  {% if flag?(:x) %}\n  @t = 1\n  {% else %}\n  @t = 2\n  {% end %}\nend\n\nprivate def b\nend\n"
+    index = ts_oracle.get_oracle("crystal").index(source)
+    for (name, _line), node in index.items():
+        assert name != "a" or b"def b" not in node.text

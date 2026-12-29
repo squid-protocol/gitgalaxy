@@ -1754,6 +1754,18 @@ def _body_cut_off(node, lines: list[str]) -> bool:
     return False
 
 
+def _swallows(node) -> bool:
+    """True when another method or type is inside the method, which crystal does not allow: after a `{% if %}` macro
+    the grammar can lose a method's `end` and read what follows as its body, so the function is left unmatched."""
+    stack = list(node.named_children)
+    while stack:
+        child = stack.pop()
+        if child.type in ("method_def", "class_def", "module_def", "struct_def"):
+            return True
+        stack.extend(child.named_children)
+    return False
+
+
 class FreezeOracle(TreeSitterOracle):
     """An oracle for what the reading gives: `def_freeze_hits`, `state_flux` and `state_pointers`."""
 
@@ -1784,6 +1796,8 @@ class FreezeOracle(TreeSitterOracle):
                 continue
             name = self.reading.name(node)
             if name is None or (self.reading.ts_name == "nim" and _body_cut_off(node, lines)):
+                continue
+            if self.reading.ts_name == "crystal" and _swallows(node):
                 continue
             rows = [node.start_point[0] + 1, name.start_point[0] + 1]
             if self.reading.ts_name == "haskell":  # a scan may key the function by its signature line

@@ -283,9 +283,9 @@ GATES = (
     Gate(
         "doom-rosetta",
         "doom-rosetta.yml",
-        "any drift in the pinned DOOM ports against tests/golden_doom_rosetta, and call-graph regressions (#5619)",
+        "any drift in the pinned DOOM ports against tests/golden_doom_rosetta, call edges included (#5619)",
         f"{C}::test_doom_rosetta_main_exits_1_on_drift",
-        open_gap="the scan is stubbed, and the call-graph lane has no control",
+        open_gap="the scan is stubbed",
     ),
     Gate(
         "equivalence-e2e",

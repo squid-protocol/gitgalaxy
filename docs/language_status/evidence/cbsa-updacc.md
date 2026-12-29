@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-28T21:43:35Z, harness `b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa` |
-| inputs digest | `ae5d97e64635127bb204703a3a50ad643a6b8e505b943be53f71409f2c4f6139` |
+| proof | proven at 2026-12-29T12:11:21Z, harness `1a6d7264142605c55895d09316cea704b36e25bd` |
+| inputs digest | `70c72cb173046b29a6d18dd772e063d115e66af1ebd14b0f8fc9a521e360b633` |
 | port | 1 files `24b6d4456a62d826` |
 | case | 2 files `008f3455b236c9ab` |
 | corpus | cics-banking-sample-application-cbsa @ `417334533178ab6e753cc64b0e0e5cf0b4952704` `7a4c86e6d6688f15` |
@@ -17,11 +17,11 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `8ca112619bacfa8a` |
 | runtime options | `150386a124b56e8e` (cics 5, db2 8, le 3): cics.program_definition.CONCURRENCY=THREADSAFE, cics.program_definition.EXECKEY=USER, cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS('SP,EDF') via the program's CBL card, db2.bind.ACTION=REPLACE, db2.bind.ISOLATION=UR, db2.ccsid.SQLCCSID=NO, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (CICS + SQL on the compile PARM / CBL cards), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `3fb9a52d3da63e71` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=OPT |
-| harness | 27 files `614d543ed5e1072b` |
-| oracle | 62 files `75ec968fc9614c6f` |
-| generator | 202 files `84143faa59bfbfad` |
+| harness | 27 files `d64212d3b581f3e1` |
+| oracle | 62 files `7438203521bbfc12` |
+| generator | 202 files `2d2a4b3470c88908` |
 | rules |  `c3efff5613b8c743` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:d9adace6418d` (matches pin: True) |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:695eef8ce530` (matches pin: True) |
 | written by | model `claude-sonnet-5-5`, attempt 1 |
 
 ## Proof outputs

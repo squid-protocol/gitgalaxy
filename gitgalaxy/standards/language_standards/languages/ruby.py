@@ -272,7 +272,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?:(?<![:\w@$])(?<!def )|(?<=::))(?:rm_rf|rm_r|rmtree|remove_entry_secure)\b(?![ \t]*[=:,)\]?])|\bFileUtils(?:\.|::)remove_(?:dir|entry)\b"
             r"|(?<![:\w@$])(?<!def )chmod(?:_R)?\b[ \t]{0,8}\(?[ \t]{0,8}(?:0o?[2-7][0-7]{3}\b|0o?[0-7]{2}[2367]\b|[\"'](?:[ugoa]{0,4}[-+=][rwxXst]{0,6},){0,3}[uga]{0,4}[+=][rwxXt]{0,5}s)"
             # #12189: a debugger trap, a forced thread stop, daemonizing, a privilege change, and `load` of a source file.
-            r"|\bbinding\.(?:pry|irb|break)\b|^[ \t]*(?:debugger|byebug)(?=[ \t]*(?:$|;|if\b|unless\b))"
+            r"|\bbinding\.(?:pry|irb|break)\b|(?<![^\n])[ \t]*(?:debugger|byebug)(?=[ \t]*(?:$|;|if\b|unless\b))"
             r"|(?<![\w])(?:\w{0,30}[tT]hread|Thread\.current)\.(?:kill|terminate|exit)\b"
             r"|\bProcess\.(?:daemon\b|e?[ug]id[ \t]*=(?![=~]))|\bProcess::(?:Sys|UID|GID)\.(?:set\w{0,10}|change_privilege|eid[ \t]*=(?!=))"
             r"|(?:(?<![\w.:@$])(?<!def )|\bKernel\.)load\b(?=[ \t]{0,8}\(?[ \t]{0,8}(?:[\"'][^\"'\n]{1,200}\.rb[\"']|File\.(?:join|expand_path)\b))",

@@ -107,13 +107,14 @@ _ABAP_SIMPLE_CASES = [
     ("dead_code", "* DATA lv_old TYPE i.", "* just a note"),
     ("doc", "* DESCRIPTION: Jane Doe", "* just a note"),
     ("test", "METHOD foo FOR TESTING.", "DATA lv_x TYPE i."),
-    ("concurrency", "CALL FUNCTION 'ENQUEUE_FOO'.", "DATA lv_x TYPE i."),
+    # #12170 (rulings 2026-12-26, 2026-12-29): a lock is sync_locks' alone, it starts no work
+    ("concurrency", "CALL FUNCTION 'Z_POST' IN UPDATE TASK.", "CALL FUNCTION 'ENQUEUE_FOO'."),
     ("ui_framework", "CALL SCREEN 100.", "DATA lv_x TYPE i."),
     ("globals", "IF sy-subrc = 0.", "DATA lv_x TYPE i."),
     ("decorators", "@AbapCatalog.sqlViewName: 'ZFOO'", "DATA lv_x TYPE i."),
     ("generics", "DATA lr_data TYPE REF TO DATA.", "DATA lv_x TYPE i."),
     ("comprehensions", "DATA(lt_result) = VALUE #( ).", "DATA lv_x TYPE i."),
-    ("scientific", "lv_result = ABS( lv_x ).", "DATA lv_x TYPE i."),
+    ("scientific", "lv_result = sqrt( lv_x ).", "lv_result = ABS( lv_x )."),  # #12170, ruling 2026-12-28
     ("reflection_metaprogramming", "cl_abap_typedescr=>describe_by_data( lv_x ).", "DATA lv_x TYPE i."),
     ("import", "INCLUDE zxyz_top.", "DATA lv_x TYPE i."),
     ("ownership", "AUTHOR: Jane Doe", "DATA lv_x TYPE i."),
@@ -125,8 +126,9 @@ _ABAP_SIMPLE_CASES = [
     ("dependency_injection", "GET BADI lo_badi.", "DATA lv_x TYPE i."),
     ("macros", "DEFINE my_macro.", "DATA lv_x TYPE i."),
     ("pointers", "<fs_table>", "DATA lv_x TYPE i."),
-    ("memory_alloc", "CREATE OBJECT lo_obj.", "DATA lv_x TYPE i."),
-    ("telemetry", "CALL METHOD cl_bali_log=>create.", "DATA lv_x TYPE i."),
+    ("memory_alloc", "CREATE DATA lr_row TYPE zfoo.", "CREATE OBJECT lo_obj."),  # #12170, ruling 2026-12-27
+    ("memory_alloc", "CREATE DATA lr_row TYPE zfoo.", "CLEAR lv_x."),  # #12170, ruling 2026-12-29: cleanup's
+    ("telemetry", "CALL FUNCTION 'BAL_LOG_MSG_ADD'.", "CALL METHOD cl_bali_log=>create."),  # ruling 2026-12-27 (#12194)
     ("debug_prints", "WRITE: 'hello'.", "DATA lv_x TYPE i."),
     ("explicit_casts", "DATA(lv_x) = CAST i( lv_ref ).", "DATA lv_x TYPE i."),
     ("panics_and_aborts", "RAISE EXCEPTION TYPE zcx_foo.", "DATA lv_x TYPE i."),
@@ -256,14 +258,17 @@ def test_abap_concurrency_and_sync_locks_enqueue_boundary_regression():
     assert not old_concurrency.search(realistic), "sanity check: concurrency bug must reproduce"
     assert not old_sync_locks.search(realistic), "sanity check: sync_locks bug must reproduce"
 
-    assert ABAP_RULES["concurrency"].search(realistic)
+    # #12170 (rulings 2026-12-26, 2026-12-29): a lock starts no work, so it is sync_locks' alone
+    assert not ABAP_RULES["concurrency"].search(realistic)
     assert ABAP_RULES["sync_locks"].search(realistic)
-    assert ABAP_RULES["concurrency"].search("CALL FUNCTION 'DEQUEUE_FOO'.")
+    assert not ABAP_RULES["concurrency"].search("CALL FUNCTION 'DEQUEUE_FOO'.")
     assert ABAP_RULES["sync_locks"].search("CALL FUNCTION 'DEQUEUE_FOO'.")
 
     # the other concurrency alternatives must still work after restructuring
     assert ABAP_RULES["concurrency"].search("STARTING NEW TASK 'TASK1'.")
-    assert ABAP_RULES["concurrency"].search("WAIT UP TO 5 SECONDS.")
+    # #12170: a plain sleep starts and awaits nothing; it is thread_sleeps'
+    assert not ABAP_RULES["concurrency"].search("WAIT UP TO 5 SECONDS.")
+    assert ABAP_RULES["thread_sleeps"].search("WAIT UP TO 5 SECONDS.")
 
 
 def test_abap_dead_code_requires_column_anchor_not_just_token_presence():
@@ -411,7 +416,7 @@ def test_abap_redos_immunity_sweep():
     # sanity: all still match their real positive cases after the sweep
     assert ABAP_RULES["func_start"].search("METHOD do_thing.")
     assert ABAP_RULES["class_start"].search("CLASS zcl_foo DEFINITION.")
-    assert ABAP_RULES["concurrency"].search("CALL FUNCTION 'ENQUEUE_FOO'.")
+    assert ABAP_RULES["concurrency"].search("CALL FUNCTION 'Z_FOO' STARTING NEW TASK 'T1'.")
 
 
 def test_abap_api_contract_2730():

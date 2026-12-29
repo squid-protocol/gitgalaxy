@@ -12,7 +12,12 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
-from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._shared_patterns import (
+    CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,
+    GLOBAL_FRAGILE_DEBT,
+    GLOBAL_PLANNED_DEBT,
+    commented_keyword_statement,
+)
 
 # #7207: what may follow a bare declaration name on a commented-out Apex line, up to the end of the line.
 _APEX_DECL_TAIL = r"(?:[ \t]+(?:extends|implements|on)\b[^\n]{0,200})?[ \t]*(?m:$)"
@@ -52,9 +57,16 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            "reflection_metaprogramming": "outside_literals+typed_receiver",
+        },
+        # #12170: `record.get(name)` / `record.put(name, v)` reach a field by its run-time name only on an SObject; the same
+        # words on a Map are a plain read and a write.
+        "_typed_receivers": {"reflection_metaprogramming": {"r_sobject": ("SObject",)}},
         # Epic #3264: Explicitly declare the structural invocation paradigm
-        "calls_out": CALLS_OUT_C_STYLE,
+        "calls_out": CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,  # #12170: `new List<String>()` calls List, as java's rule
         "_calls_out_ignore": frozenset({"throw"}),  # #3645: `throw` is a keyword here
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: decisions that split flow. Includes switch on/when and DML try-catch.
@@ -63,7 +75,7 @@ DEFINITION: dict[str, Any] = {
         # count it either). Already tracked under `structural_boundaries` below, so this is
         # a pure de-duplication. Corpus impact: apex branch 19 (planted 3, +280%) -> exact.
         "branch": re.compile(
-            r"\b(if|else|switch\s+on|when|for|while|do|break|continue)\b|\?\?|\?",
+            r"\b(if|else|switch\s+on|when|for|while|do|break|continue)\b|\?\?|\?(?!\.)",  # #12170: `?.` is safety's, not a ternary
             re.I,
         ),
         "short_circuit": re.compile(r"&&|\|\|"),
@@ -189,9 +201,12 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards). Sharing rules, FLS checks, and null-safe navigation.
         "safety": re.compile(
-            r"\b(with\s+sharing|inherited\s+sharing|isAccessible|isCreateable|isUpdateable|isDeletable|StripInaccessible|try|catch|finally|LIMIT\s+\d+|Security\.stripInaccessible)\b|\?\.",
+            r"\b(with\s+sharing|inherited\s+sharing|isAccessible|isCreateable|isUpdateable|isDeletable|StripInaccessible|try|catch|LIMIT\s+\d+|Security\.stripInaccessible)\b|\?\."
+            # #12170: java's `instanceof`; the `??` fallback; a DML result's own status check; an installed failure handler
+            r"|\binstanceof\b|\?\?|\.[ \t]*isSuccess[ \t]*\(|\bSystem\.attachFinalizer[ \t]*\(",
             re.I,
         ),
+        # #12170: `finally` opens a guaranteed-teardown region and is cleanup's (java's #9783 owner ruling).
         # 7. safety_bypasses (Unsafe Constructs: safety (without sharing, raw casting))
         # BUG FIX: `@SuppressWarnings` is `@`-prefixed -- the shared
         # leading \b could only fire when a word char immediately
@@ -199,7 +214,14 @@ DEFINITION: dict[str, Any] = {
         # written. Never matched at all.
         "safety_bypasses": re.compile(
             r"\b(?:without\s+sharing|Database\.query(?!\s*\(.*?WITH\s+SECURITY_ENFORCED))\b"
-            r"|@SuppressWarnings|\(\s*[A-Z_]\w*\s*\)\s*[a-z_]\w*",
+            # #12170: `if (ready) run();` is a condition, not a cast; a cast to a generic type is one
+            r"|@SuppressWarnings|(?<!\bif)(?<!\bif )(?<!\bwhile)(?<!\bwhile )\(\s*[A-Z_]\w*\s*\)\s*[a-z_]\w*"
+            r"|\(\s*(?:Map|List|Set|Iterable|Iterator|Database\.Batchable)\s*<(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>\s*\)\s*(?=[a-z_(])"
+            # #12170: an empty handler, system-mode DML and SOQL (sharing and field security off), a duplicate-rule override,
+            # and the two siblings of Database.query (#2878 C6)
+            r"|\bcatch\s*\([^()]{1,160}\)\s*\{\s*\}|\bAccessLevel\.SYSTEM_MODE\b|\bWITH\s+SYSTEM_MODE\b"
+            r"|\b(?:insert|update|upsert|merge|delete|undelete)[ \t]+as[ \t]+system\b|\.allowSave\s*=\s*true\b"
+            r"|\b(?:Search\.query|Database\.countQuery)\s*\(",
             re.I,
         ),
         # 8. danger: High-Risk Execution. Dynamic SOQL, mass deletion, and hardcoded IDs.
@@ -207,12 +229,21 @@ DEFINITION: dict[str, Any] = {
         # C4/C5 `delete` is single-record DML, `undelete` restores, a hard-coded ID is not a
         # site; emptyRecycleBin (whole-store, C4), abortJob (termination, C1) are this signal's.
         "high_risk_execution": re.compile(
-            r"\b(emptyRecycleBin|abortJob|purgeOldAsyncJobs)\b",
+            r"\b(emptyRecycleBin|abortJob|purgeOldAsyncJobs)\b"
+            # #12170: a formula built and evaluated from text; a flow launched by its run-time name
+            r"|\bFormula\.builder\s*\(|\bFlow\.Interview\.createInterview\s*\(",
             re.I,
         ),
         # 9. io: I/O & Network Boundaries. SOQL/SOSL queries, HTTP callouts, and batch boundaries.
         "io": re.compile(
-            r"\[\s*(?:SELECT|FIND)\b[^\]]*\]|\b(Http|HttpRequest|HttpResponse|Database\.executeBatch|HTLoad|HTGet|ENQUIRE)\b",
+            # #12170: the operation, not the type name (`HttpRequest req = new HttpRequest()` moves nothing; #8868): the callout
+            # is `.send(req)`. A DML statement and the Database methods write the store the bracketed SOQL reads, as ABAP's
+            # UPDATE does (io C3); also dynamic queries, the platform cache and outbound mail.
+            r"\[\s*(?:SELECT|FIND)\b[^\]]*\]|\b(Database\.executeBatch|HTLoad|HTGet|ENQUIRE)\b"
+            r"|\.\s*send\s*\(\s*[a-z_]|(?<![^\n])[ \t]*(?:insert|update|upsert|merge)[ \t]+(?:as[ \t]+(?:user|system)[ \t]+)?[a-z_(\[]"
+            r"|\bDatabase\.(?:insert|update|upsert|merge)(?:Immediate|Async)?\s*\(|\bDatabase\.(?:query|queryWithBinds|countQuery)\s*\("
+            r"|\bDatabase\.getQueryLocator\s*\((?!\s*\[)|\bSearch\.query\s*\(|\bMessaging\.sendEmail\w{0,20}\s*\("
+            r"|\bCache\.(?:Org|Session)\.(?:get|put|remove|contains)\s*\(",
             re.I,
         ),
         # 10. api (Public / Exported Surface). Exposed global interfaces, REST resources, and UI hooks.
@@ -269,13 +300,19 @@ DEFINITION: dict[str, Any] = {
         ),
         # 14. test: Testing & Assertions. Salesforce test execution and assertion markers.
         "test": re.compile(
-            r"@isTest|@TestSetup|@TestVisible|\b(?:Test\.startTest|Test\.stopTest|System\.assert|Assert\.(?:isTrue|isNotNull|areEqual)|Test\.setMock)\b",
+            r"@isTest|@TestSetup|@TestVisible|\b(?:Test\.startTest|Test\.stopTest|System\.assert|Assert\.(?:isTrue|isNotNull|areEqual)|Test\.setMock)\b"
+            # #12170: `System.assertEquals` (the `\b` above stopped at `System.assert`), the rest of the Assert class, the legacy
+            # `testMethod` modifier, fixtures, stubs (ruling 2026-12-28) and the framework's own check
+            r"|\bSystem\.assert(?:Not)?Equals\b|\bAssert\.(?:isFalse|isNull|areNotEqual|isInstanceOfType|isNotInstanceOfType|fail)\b"
+            r"|\btestMethod\b|\bTest\.(?:loadData|createStub|isRunningTest|setFixedSearchResults|setCurrentPage|getEventBus)\b",
             re.I,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. Asynchronous Apex (Future, Queueable, Batch).
         "concurrency": re.compile(
-            r"@future|\b(Queueable|Schedulable|Batchable|System\.enqueueJob|Database\.executeBatch|System\.schedule)\b",
+            # #12170: the call that hands work off, not an interface a class implements (`implements Queueable` starts nothing)
+            r"@future|\b(System\.enqueueJob|Database\.executeBatch|System\.schedule|System\.scheduleBatch)\b"
+            r"|\bnew\s+Continuation\s*\(",
             re.I,
         ),
         # 16. ui_framework: UI / View Components. Visualforce and LWC bridge components.
@@ -304,12 +341,17 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": re.compile(r"\bfor\s*\([^)]+:\s*\[\s*SELECT[^\]]+\]\s*\)", re.I),
         # 22. scientific: Numerical / Compute Libraries. Standard numerical and currency math.
         "scientific": re.compile(
-            r"\b(Math\.(?:abs|sin|cos|tan|exp|log|pow|sqrt)|Decimal|setScale|setRoundingMode)\b",
+            # #12170 (rulings 2026-12-28): the Math members but the utilities, as java's rule; `Decimal` is a primitive type
+            r"\bMath\.(?!(?:abs|round|roundToLong|rint|min|max|floor|ceil|mod|signum)\b)[a-z]|\b(?:setScale|setRoundingMode)\b",
             re.I,
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Dynamic SOQL, Reflection, and Describe calls.
         "reflection_metaprogramming": re.compile(
-            r"\b(Database\.query|Type\.forName|Schema\.getGlobalDescribe|Schema\.describeSObjects|SObject\.put|SObject\.get|JSON\.deserializeUntyped)\b",
+            r"\b(Database\.query|Type\.forName|Schema\.getGlobalDescribe|Schema\.describeSObjects|SObject\.put|SObject\.get|JSON\.deserializeUntyped)\b"
+            # #12170: the instance forms (as java's #9790): construction and describe through a type held in a variable, and a
+            # field reached by name on a receiver the file declares an SObject
+            r"|\.[ \t]*(?:newInstance|getDescribe|getSObjectType|newSObject|getPopulatedFieldsAsMap)[ \t]*\("
+            r"|\b(?P<r_sobject>[a-z_]\w*)[ \t]*\.[ \t]*(?:get|put|getSObject|getSObjects|putSObject)[ \t]*\(",
             re.I,
         ),
         # 24. import: Dependency Inclusions.
@@ -376,37 +418,52 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers: Memory Map. (Apex is fully managed with no pointers).
         "pointers": None,
         # 36. memory_alloc: Manual Memory Management. Heap observations.
-        "memory_alloc": re.compile(
-            r"\b(Limits\.getHeapSize|Limits\.getLimitHeapSize|new\s+[a-z_]\w*)\b",
-            re.I,
-        ),
+        # #12170 (ruling 2026-12-27): Apex is garbage-collected, so only a sized request (`new String[n]`) counts, not an
+        # ordinary object; `Limits.getHeapSize()` reads a figure and requests nothing.
+        "memory_alloc": re.compile(r"\bnew\s+[a-z_][\w.]{0,100}(?:<[^<>\n]{1,100}>)?\s*\[\s*[\w.]", re.I),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics (Structured logs).
         "telemetry": re.compile(
-            r"\b(Logger|Log|AppLog|NebulaLogger)\.(?:info|error|warn|debug|trace)\b|\binsert\s+new\s+Log__c\b",
+            r"\b(Logger|Log|AppLog|NebulaLogger)\.(?:info|error|warn|debug|trace|fine|finer|finest|exception|newEntry)\b|\binsert\s+new\s+Log__c\b",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output.
         "debug_prints": re.compile(r"\b(System\.debug)\b", re.I),
         # 40. explicit_casts (Explicit Type Casting): "Trust Me" Tax. Explicit type coercion.
         "explicit_casts": re.compile(
+            r"(?<!\bif)(?<!\bif )(?<!\bwhile)(?<!\bwhile )"
             r"\(\s*(?:[A-Z]\w*|int|Id|String|Decimal|Boolean|Double|Long|Blob|Date|Datetime|Time)\s*\)\s*[a-zA-Z_$]"
+            # #12170: a cast to a generic, array or qualified type (java's #9780), and the conversion calls (ruling 2026-12-28)
+            r"|\((?:[A-Z]\w*\.)*[A-Z]\w*(?:<(?:[^<>()\n;]|<[^<>()\n;]{0,80}>){1,120}>|\[\])\)\s*(?=[a-zA-Z_$(])"
+            r"|\((?:[A-Z]\w*\.){1,4}[A-Z]\w*\)\s*(?=[a-zA-Z_$(])"
+            r"|\b(?:String|Integer|Long|Double|Decimal|Boolean|Date|Datetime|Id|Blob)\.valueOf(?:Gmt)?\s*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution or rollback.
-        "panics_and_aborts": re.compile(r"\b(throw|Database\.rollback|purgeOldAsyncJobs)\b", re.I),
+        "panics_and_aborts": re.compile(
+            # #12170: `Assert.fail` stops the running test (ruling 2026-12-11), as java's
+            r"\b(throw|Database\.rollback|purgeOldAsyncJobs|Assert\.fail)\b",
+            re.I,
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (Apex has no native sleep/delay).
         "thread_sleeps": None,
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|<<|>>|\^|~"),
+        "bitwise_ops": re.compile(
+            # #12170: `>>` closing two type lists (`Map<Id, List<Id>>()`) is no shift; the operand test is java's
+            r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|<<|(?:(?<=[\s)\]])>>>?|(?<=\w)>>>?(?=\w))|\^|~"
+        ),
         # 44. sync_locks (Resource Management & Stability) Row-level SOQL locking.
         "sync_locks": re.compile(r"\bFOR\s+UPDATE\b", re.I),
         # 45. immutability_locks (Immutability (const/readonly/final)) Immutability (constants).
         "immutability_locks": re.compile(r"\b(static\s+final|final|const)\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown) Recycle bin management.
         "cleanup": re.compile(
-            r"\b(Database\.rollback|clear)\s*\(", re.I
+            # #12170: the opener of a guaranteed-teardown region (java's #9783), and a deleted record (external state the
+            # program owns: #2878 C4 and #2843 hand `delete` DML to this family)
+            r"\b(Database\.rollback|clear)\s*\(|\bfinally\b|\bDatabase\.delete(?:Immediate|Async)?\s*\("
+            r"|(?<![^\n])[ \t]*delete[ \t]+(?:as[ \t]+(?:user|system)[ \t]+)?[a-z_(\[]",
+            re.I,
         ),  # #2878 C6: emptyRecycleBin is high_risk_execution\'s
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b", re.I),

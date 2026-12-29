@@ -146,7 +146,10 @@ DEFINITION: dict[str, Any] = {
         # java/c/rust/go/csharp/kotlin/apex/powershell/zig convention -- not just deleted,
         # since solidity had no other rule tracking it. Corpus impact: solidity branch 19
         # (planted 3, +280%) -> exact.
-        "branch": re.compile(r"\b(if|else|for|while|do)\b|\?"),
+        # #12170: Yul's switch counts as C's does: the head and each arm.
+        "branch": re.compile(
+            r"\b(if|else|for|while|do)\b|\?|\b(?:switch|case)[ \t]+[^\s;{}][^;{}\n]{0,120}(?=\{|\n)|\bdefault[ \t]*\{"
+        ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments). Captures parameters for functions, errors, events, and modifiers.
         # Bounded `{0,50}` to prevent ReDoS on massive tuple returns or complex signatures.
@@ -182,10 +185,23 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Checks: assert/try/guards). State reversion, assertions, and defensive modifier usage.
-        "safety": re.compile(r"\b(require|assert|revert|modifier|nonReentrant|onlyOwner)\b"),
+        # 6. safety (Defensive Checks: assert/try/guards). Assertions and defensive modifier usage.
+        "safety": re.compile(
+            # #12170: `revert` raises, so it is panics_and_aborts' (safety contract C2)
+            r"\b(require|assert|modifier|nonReentrant|onlyOwner)\b"
+            # #12170: the guarded external call and its handlers, the success flag of a low-level call, OpenZeppelin's checked
+            # transfer and cast libraries
+            r"|\btry[ \t]+[A-Za-z_]|\bcatch\b(?=[ \t]*(?:\{|\(|[A-Z]\w{0,20}[ \t]*\())"
+            r"|\bif[ \t]{0,8}\([ \t]{0,8}(?:![ \t]{0,8})?(?:ok|success)\b"
+            r"|\.safe(?:Transfer(?:From|ETH)?|(?:Increase|Decrease)Allowance|Approve|Mint)[ \t]*\(|\bforceApprove[ \t]*\("
+            r"|\bSafeCast\.to[UI]\w{1,12}[ \t]*\(|\.to(?:Ui|I)nt\d{1,3}[ \t]*\([ \t]*\)"
+        ),
         # 7. safety_bypasses (Unsafe Constructs: unchecked, assembly, delegatecall)
-        "safety_bypasses": re.compile(r"\b(unchecked|assembly|delegatecall)\b"),
+        "safety_bypasses": re.compile(
+            r"\b(unchecked|assembly|delegatecall)\b"
+            # #12170: OpenZeppelin's bounds-check skip, and a handler that swallows the failure
+            r"|\.unsafe(?:Access|MemoryAccess|SetLength)[ \t]*\(|\bcatch[ \t]{0,8}(?:\w{0,20}[ \t]{0,8}\([^()\n]{0,80}\)[ \t]{0,8})?\{\s{0,200}\}"
+        ),
         # 8. danger: High-Risk Execution. Contract destruction and absolute value termination.
         # #2878 contract C1c: delegatecall runs foreign code in this contract's storage.
         "high_risk_execution": re.compile(r"\b(selfdestruct|suicide|delegatecall)\b"),
@@ -243,6 +259,11 @@ DEFINITION: dict[str, Any] = {
         # 14. test: Testing & Assertions. Foundry/Forge testing hooks and assertions.
         "test": re.compile(
             r"\b(?:setUp|test[A-Za-z0-9_]*|assertEq|assertTrue|assertFalse|assertGt|assertLt|vm\.expectRevert)\b"
+            # #12170: the other forge-std assertions, expectations and call stubs (ruling 2026-12-28: test doubles are sites), the
+            # framework imported, and a contract that inherits it
+            r"|\bassert(?:NotEq|Ge|Le|ApproxEq(?:Abs|Rel)|EqDecimal)[ \t]*\("
+            r"|\bvm\.(?:expect(?:Emit|Call|Partial\w{1,10}|Safe\w{1,20})|mockCall(?:s|Revert)?|mockFunction|clearMockedCalls|assume)\b"
+            r"|\bimport\b[^;\n]{0,200}[\"'](?:forge-std|ds-test)/|\bcontract[ \t]+\w{1,100}[ \t]+is[ \t]+(?:[\w, \t]{0,200}[ ,\t])?(?:Test|DSTest)\b"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. EVM execution is strictly synchronous per transaction.
@@ -277,9 +298,21 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions: Iterators / Comprehensions. Solidity lacks native comprehensions.
         "comprehensions": None,
         # 22. scientific: Numerical / Compute Libraries. Cryptographic hashing and elliptic curve recovery.
-        "scientific": re.compile(r"\b(keccak256|sha256|ripemd160|ecrecover|addmod|mulmod)\b"),
+        "scientific": re.compile(
+            r"\b(keccak256|sha256|ripemd160|ecrecover|addmod|mulmod)\b"
+            # #12170 (rulings 2026-12-28): roots, powers and logarithms, by function; the two dominant math libraries are
+            # OpenZeppelin's Math and PRBMath, and PRBMath's fixed-point types are the typed form
+            r"|\b(?:Math|SignedMath|PRBMath\w{0,12}|FixedPointMathLib)\.(?:sqrt|cbrt|log2|log10|log256|ln|exp|exp2|pow|powu|powWad|expWad|lnWad|modExp|gm)[ \t]*\("
+            r"|\b(?:UD60x18|SD59x18|UD2x18|SD1x18)[ \t]+(?:(?:public|private|internal|constant|immutable)[ \t]+){0,3}[A-Za-z_]"
+            r"|\bimport\b[^;\n]{0,200}[\"'][^\"'\n]{0,200}(?:utils/math/(?:Signed)?Math\.sol|prb[-/]math\b|PRBMath)"
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Low-level assembly injections and fallback routers.
-        "reflection_metaprogramming": re.compile(r"\b(fallback|receive|assembly|delegatecall|call|staticcall)\b"),
+        "reflection_metaprogramming": re.compile(
+            r"\b(fallback|receive|assembly|delegatecall|call|staticcall)\b"
+            # #12170: a type's own name, interface id or bytecode, a function's selector, an account's code
+            r"|\btype[ \t]*\([^()\n]{1,100}\)\.(?:name|interfaceId|creationCode|runtimeCode)\b|\.selector\b|\bmsg\.sig\b"
+            r"|\.code(?:hash)?\b(?![ \t]*(?:=(?!=)|\())|\bextcode(?:size|hash|copy)[ \t]*\("
+        ),
         # 24. import: Dependency Inclusions. Resolving dependencies across files.
         "import": re.compile(
             r"(?:^|(?<=[;}]))[ \t]*import\s+(?:(?:\{[^}]+\}|\*\s+as\s+[a-zA-Z_]\w*)\s+from\s+)?[\"'][^\"']+[\"'](?:\s+as\s+[a-zA-Z_]\w*)?;",
@@ -314,7 +347,10 @@ DEFINITION: dict[str, Any] = {
         # 31. ssr_boundaries: View Horizon.
         "ssr_boundaries": None,
         # 32. events: Pub/Sub Network. Logging state to the blockchain EVM logs.
-        "events": re.compile(r"\b(emit|event)\b"),
+        "events": re.compile(
+            # #12170: `event X(..)` declares and publishes nothing (the contract's call form); Yul's log opcodes publish
+            r"\bemit\b|\blog[0-4][ \t]*\("
+        ),
         # 33. dependency_injection: Inversion of Control.
         "dependency_injection": None,
         # 34. macros: Preprocessor Hooks. (Solidity lacks macros).
@@ -327,14 +363,15 @@ DEFINITION: dict[str, Any] = {
         # #12132: with its flags `("memory-safe")` or dialect `"evmasm"`.
         "inline_asm": re.compile(r"\bassembly\s*+(?:\([^()\n]{0,80}\)\s*+|\"[^\"\n]{0,40}\"\s*+)?\{"),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
-        # 38. telemetry: Professional diagnostics. (Hardhat console logging).
-        "telemetry": re.compile(r"\b(console\.log[a-zA-Z0-9_]*)\b"),
-        # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output. (Solidity lacks native printing outside Hardhat).
-        "debug_prints": None,
+        # 38. telemetry: Professional diagnostics. #12170: solidity has no logging framework (events are events'). Stated absence.
+        "telemetry": None,
+        # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output. #12170: Hardhat's / Foundry's `console.log`
+        # is a bare console print (telemetry's contract sentence; debug_prints ruling 2026-12-27).
+        "debug_prints": re.compile(r"\bconsole2?\.log[a-zA-Z0-9_]*\b"),
         # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(address|uint\d*|int\d*|bytes\d*|uint|int|bytes)\s*\("),
         # 41. panics_and_aborts (Error Exits: revert) Aborting transaction state.
-        "panics_and_aborts": re.compile(r"\b(revert)\b"),
+        "panics_and_aborts": re.compile(r"\b(revert)\b|\binvalid[ \t]*\([ \t]*\)"),  # #12170: Yul's abort opcode
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (EVM cannot sleep).
         "thread_sleeps": None,
         # 43. bitwise_ops (Bitwise Operations) Bitwise operations for gas optimization.

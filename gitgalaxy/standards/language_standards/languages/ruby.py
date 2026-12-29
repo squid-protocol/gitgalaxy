@@ -681,6 +681,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bcan\?[ \t]*(?:\([ \t]*)?:"  # one blank run unless a `(` splits it, linear (#3641)
             r"|\bauthorize[ \t]+[@:][" + ID_CONTINUE + r"]"
             r"|\.valid_password\?\("
+            # #12170: `has_secure_password`'s and BCrypt's checks, devise's sign-in and sign-out, cancancan's `authorize!` / `cannot?`, the Warden
+            # and Rack::Auth middleware, Rails' HTTP auth, and a GRANT / REVOKE statement run from code.
+            r"|\.authenticate[ \t]*\(|(?<![\w.:@$])(?<!def )sign_(?:in|out)(?:\(|[ \t]+[:@a-z])|(?<!def )\bauthorize!|\bcannot\?[ \t]*(?:\([ \t]*)?:"
+            r"|\bload_and_authorize_resource\b(?!:)|\buse[ \t]*\(?[ \t]*(?:Warden::Manager|Rack::Auth::\w{1,20})\b"
+            r"|\bBCrypt::Password\.new\([^()\n]{1,80}\)[ \t]*(?:==|\.is_password\?)|(?<!def )\bhttp_basic_authenticate_with\b"
+            r"|(?<!def )\bauthenticate_(?:or_request_)?with_http_(?:basic|token|digest)\b"
+            r"|\b(?:execute|exec|exec_query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: encode as well as decode. json, yaml, csv, rexml and Marshal are the standard library; Nokogiri is the one library.
         "serialization_parsing": re.compile(

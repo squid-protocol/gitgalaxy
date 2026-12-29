@@ -1009,6 +1009,14 @@ DEFINITION: dict[str, Any] = {
             r"|\.authorizeHttpRequests\("
             r"|\bnew[ \t]+LoginContext\("
             r"|\.checkPermission\("
+            # #12170: JAAS sign-on and sign-off and its privileged run, SASL and GSS-API verification, Spring Security's manager, password check
+            # and filter registration, the servlet container's own login, and a GRANT / REVOKE statement run from code.
+            r"|\b(?:\w{0,40}L|l)oginContext\.log(?:in|out)\(|\bSubject\.(?:doAs|doAsPrivileged|callAs)\("
+            r"|\.evaluateResponse\(|\.(?:accept|init)SecContext\("
+            r"|\b\w{0,40}[aA]uthentication(?:Manager|Provider)\.authenticate\(|\b\w{0,40}[eE]ncoder\.matches\("
+            r"|\b(?:req|request|httpRequest|httpServletRequest)\.(?:login|logout|authenticate|isUserInRole)\("
+            r"|\.addFilter(?:Before|After|At)?\([^;\n]{0,160}?Auth"
+            r"|\b(?:execute|executeUpdate|prepareStatement|update)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_JVM_SERIALIZATION),
         # #8863: `Pattern.compile` / `Pattern.matches` and a `.matches(` called on a variable, call result, string literal or a chained line (`str.matches(re)`,

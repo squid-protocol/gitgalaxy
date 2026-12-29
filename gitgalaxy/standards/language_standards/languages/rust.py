@@ -902,6 +902,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bjsonwebtoken::decode(?:::<[^>\n]{1,80}>)?\("
             r"|\bHttpAuthentication::[" + ID_CONTINUE + r"]+\("
             r"|\bnix::unistd::sete?[ug]id\("
+            # #12170: the password-hash trait's verification, `decode` with a DecodingKey, actix-identity and axum-login sessions, a casbin policy
+            # query, tower-http's auth layers, an OAuth2 code exchange, libc's privilege calls, and a GRANT / REVOKE statement run from code.
+            r"|\.verify_password\(|(?<!:)\bdecode::<[^>\n]{1,80}>\([^;]{0,160}?\bDecodingKey\b"
+            r"|\bIdentity::login\(|\b(?:identity|auth_session|auth)\.(?:login|logout|authenticate)\(|\b\w{0,30}[eE]nforcer\.enforce\("
+            r"|\bValidateRequestHeaderLayer::(?:bearer|basic|custom)\(|\bAsyncRequireAuthorizationLayer::new\(|\.exchange_code\("
+            r"|\blibc::(?:sete?[ug]id|setres[ug]id|setgroups|geteuid)\("
+            r"|\b(?:query|execute|batch_execute|sql_query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: calls that read or write a structured format, at the invocation (`(` required: a `use` line, a derive
         # or a type name is not a call). Out (owner ruling): base64 / hex / URL encoding, fixed binary packing, and

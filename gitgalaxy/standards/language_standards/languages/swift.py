@@ -650,6 +650,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bcanEvaluatePolicy\("
             r"|\bLAContext\("
             r"|\bASAuthorizationController\("
+            # #12170: a web sign-on session, Authorization Services, Vapor's session calls and middleware groups, the POSIX privilege calls, and a
+            # GRANT / REVOKE statement run from code.
+            r"|(?<!class )\bASWebAuthenticationSession\(|\bAuthorization(?:Create|CopyRights)\("
+            r"|\.auth\.(?:login|logout|require|has)\(|\.grouped\([^\n]{0,120}?(?:[aA]uthenticator|[gG]uardMiddleware)\("
+            r"|(?<![.\w])(?<!func )(?:geteuid|sete?[ug]id)\("
+            r"|\b(?:raw|execute|query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: Foundation's coders and archivers, by either direction, plus Yams (library ruling 2026-12-27).
         "serialization_parsing": re.compile(

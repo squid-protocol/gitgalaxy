@@ -840,10 +840,13 @@ DEFINITION: dict[str, Any] = {
         # auth_middleware (#3004): PAM's verification conversation, the POSIX
         # identity switches, and the Win32 logon/token queries. Call-anchored so
         # a comment-stripped mention or an identifier never counts.
+        # #12170: the other POSIX privilege calls, a permission query with `access` (its `F_OK` form only asks whether the file exists), the
+        # password-hash verification of libsodium, Kerberos and GSS-API credential checks, and a GRANT / REVOKE statement run through libpq.
         "auth_middleware": re.compile(
-            r"\b(?:pam_authenticate|pam_acct_mgmt|pam_open_session"
-            r"|set(?:e|res)?uid|set(?:e|res)?gid"
-            r"|LogonUser[AW]?|CheckTokenMembership)[ \t]*\("
+            r"\b(?:pam_authenticate|pam_acct_mgmt|pam_open_session|set(?:e|res)?uid|set(?:e|res)?gid|setgroups|initgroups|geteuid"
+            r"|LogonUser[AW]?|CheckTokenMembership|crypto_pwhash(?:_\w{1,40})?_str_verify|krb5_verify_init_creds|gss_accept_sec_context)[ \t]*\("
+            r"|\b(?:access|faccessat2?|eaccess|euidaccess)[ \t]*\([^;\n]{0,120}?\b[RWX]_OK\b"
+            r"|\bPQexec(?:Params)?[ \t]*\([^,;\n]{1,60},[ \t]*\"[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_C_SERIALIZATION),
         "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b"),

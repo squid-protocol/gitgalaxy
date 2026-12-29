@@ -1142,12 +1142,18 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C++ Specifics) ---
         # auth_middleware (#3004): c's PAM/POSIX/Win32 vocabulary verbatim plus
         # the jwt-cpp verification calls.
+        # #12170: the other POSIX privilege calls, a permission query with `access` (its `F_OK` form only asks whether the file exists), the
+        # password-hash verification of libsodium and argon2, Kerberos and GSS-API credential checks, and a GRANT / REVOKE statement run through libpq.
+        # A web framework's auth filter registration.
         "auth_middleware": re.compile(
-            r"\b(?:pam_authenticate|pam_acct_mgmt"
-            r"|set(?:e|res)?uid|set(?:e|res)?gid"
-            r"|LogonUser[AW]?|CheckTokenMembership)[ \t]*\("
+            r"\b(?:pam_authenticate|pam_acct_mgmt|pam_open_session|set(?:e|res)?uid|set(?:e|res)?gid|setgroups|initgroups|geteuid"
+            r"|LogonUser[AW]?|CheckTokenMembership|crypto_pwhash(?:_\w{1,40})?_str_verify|krb5_verify_init_creds|gss_accept_sec_context)[ \t]*\("
+            r"|\b(?:access|faccessat2?|eaccess|euidaccess)[ \t]*\([^;\n]{0,120}?\b[RWX]_OK\b"
+            r"|\bPQexec(?:Params)?[ \t]*\([^,;\n]{1,60},[ \t]*\"[ \t]*(?:GRANT|REVOKE)[ \t]"
             r"|\bjwt::(?:verify|decode)\("
-            r"|\b(?:bcrypt|argon2)::(?:verify|validate)[" + ID_CONTINUE + r"]*\("
+            r"|\b(?:bcrypt|argon2)::(?:verify|validate)[" + ID_CONTINUE + r"]*\(|\bargon2(?:id|i|d)?_verify\("
+            r"|\bregisterFilter\([^;\n]{0,80}?Auth"
+            r"|\b(?:exec|exec0|execute|query)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: the C libraries, nlohmann/json (`json::parse`, `.dump()`), rapidjson, jsoncpp, yaml-cpp, pugixml, tinyxml2,
         # Boost property_tree and archives, cereal, and the protobuf message methods (library ruling 2026-12-27).

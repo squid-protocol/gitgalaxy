@@ -889,6 +889,12 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:check_password|check_password_hash|verify_password|login_user|logout_user|pam_authenticate)\("
             r"|\bbcrypt\.checkpw\("
             r"|(?<!def )\bauthenticate\("
+            # #12170: Django's login / logout and permission queries, PyJWT's decode (it verifies the signature), a passlib context, an auth
+            # middleware registration, a casbin policy query, the os privilege calls, and a GRANT / REVOKE statement run from code.
+            r"|\b(?:auth|django_auth|auth_views)\.log(?:in|out)\(|(?<!def )(?<![.\w])log(?:in|out)\([ \t]*(?:self\.)?request\b"
+            r"|\.has_(?:perms|module_perms)\(|\bjwt\.decode\(|\bpwd_context\.verify\(|\.add_middleware\([ \t]*\w{0,40}Auth"
+            r"|\b\w{0,30}[eE]nforcer\.enforce\(|\bos\.(?:sete?[ug]id|setgroups|geteuid)\(|\bos\.access\([^;\n]{0,120}?\bos\.[RWX]_OK\b"
+            r"|\b(?:execute|executemany|text)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # serialization_parsing (#8882): the contract is every structured-interchange codec
         # (JSON, YAML, XML, CSV, protobuf, marshal/pickle), encode AND decode, not only the

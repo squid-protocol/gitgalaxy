@@ -690,6 +690,12 @@ DEFINITION: dict[str, Any] = {
             r"|->authorize\("
             r"|\bpassword_verify\("
             r"|@can\("
+            # #12170: an LDAP bind, the posix privilege calls, Laravel's middleware registration, `auth()` helper and hash check, Symfony's
+            # voters, and a GRANT / REVOKE statement run from code.
+            r"|(?<!function )\bldap_(?:sasl_)?bind(?:_ext)?\(|(?<!function )\bposix_(?:sete?[ug]id|geteuid|initgroups)\("
+            r"|(?:->|\bRoute::)middleware\([ \t]*\[?[ \t]*['\"]auth\b|\bauth\(\)[ \t]*->[ \t]*(?:check|attempt|user|login|logout|guard)\("
+            r"|\bHash::check\([^,\n]{1,80},[^;\n]{0,80}?(?:[pP]assword|[hH]ash)|->(?:denyAccessUnlessGranted|isGranted)\(|#\[IsGranted\("
+            r"|\b(?:exec|query|prepare|statement|unprepared)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: the core (de)serialisers, SimpleXML and DOM by call, the CSV row functions, and symfony/yaml (library ruling 2026-12-27).
         "serialization_parsing": re.compile(

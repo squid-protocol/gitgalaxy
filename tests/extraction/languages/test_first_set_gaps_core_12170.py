@@ -129,6 +129,56 @@ NOT_FOUND += [
 ]
 
 
+FOUND += [
+    ("python", "auth_middleware", "login(request, account)"),
+    ("python", "auth_middleware", "data = jwt.decode(tok, key)"),
+    ("python", "auth_middleware", 'cur.execute("REVOKE ALL ON t FROM u")'),
+    ("javascript", "auth_middleware", "const c = await navigator.credentials.create(opts);"),
+    ("javascript", "auth_middleware", "process.setuid(1000);"),
+    ("java", "auth_middleware", "boolean same = passwordEncoder.matches(raw, stored);"),
+    ("java", "auth_middleware", "if (request.isUserInRole(role)) go();"),
+    ("java", "auth_middleware", "ctx.logout(); adminLoginContext.logout();"),
+    ("c", "auth_middleware", "if (access(p, X_OK) != 0) return;"),
+    ("c", "auth_middleware", "rc = initgroups(name, gid);"),
+    ("cpp", "auth_middleware", "bool ok = argon2i_verify(enc, p, n) == 0;"),
+    ("cpp", "auth_middleware", 'tx.exec("REVOKE ALL ON t FROM u");'),
+    ("csharp", "auth_middleware", "var r = await signIn.PasswordSignInAsync(u, p, true, false);"),
+    ("csharp", "auth_middleware", 'app.MapGet("/x", Get).RequireAuthorization();'),
+    ("go", "auth_middleware", "tok, err := idVerifier.Verify(ctx, raw)"),
+    ("go", "auth_middleware", "err := syscall.Setgid(gid)"),
+    ("rust", "auth_middleware", "hasher.verify_password(pw, &hash).is_ok();"),
+    ("rust", "auth_middleware", "let t = decode::<Claims>(&tok, &DecodingKey::from_secret(k), &v)?;"),
+    ("ruby", "auth_middleware", "sign_in @user"),
+    ("ruby", "auth_middleware", "authorize! :read, post"),
+    ("ruby", "auth_middleware", "use Rack::Auth::Basic do |u, p|\n  true\nend"),
+    ("php", "auth_middleware", "$this->denyAccessUnlessGranted('EDIT', $post);"),
+    ("php", "auth_middleware", "auth()->login($u);"),
+    ("php", "auth_middleware", "$ok = ldap_bind($c, $dn, $pw);"),
+    ("kotlin", "auth_middleware", "val ctx = LoginContext(name, handler)"),
+    ("kotlin", "auth_middleware", "http.addFilterBefore(JwtAuthFilter(), Next::class.java)"),
+    ("swift", "auth_middleware", "let u = try request.auth.require(User.self)"),
+    ("swift", "auth_middleware", "let g = app.grouped(User.guardMiddleware())"),
+]
+NOT_FOUND += [
+    ("python", "auth_middleware", "blog.login(name)"),
+    ("python", "auth_middleware", "tok = jwt.encode(data, key)"),
+    ("python", "auth_middleware", "ok = os.access(p, os.F_OK)"),
+    ("javascript", "auth_middleware", "const b = navigator.clipboard.readText();"),
+    ("java", "auth_middleware", "boolean m = pattern.matcher(s).matches();"),
+    ("java", "auth_middleware", "http.addFilterBefore(gzip, Next.class);"),
+    ("c", "auth_middleware", "if (access(p, F_OK) == 0) return;"),
+    ("cpp", "auth_middleware", 'tx.exec("SELECT 1");'),
+    ("csharp", "auth_middleware", "bool ok = user.HasClaims;"),
+    ("go", "auth_middleware", "err := c.Bind(&form)"),
+    ("rust", "auth_middleware", "let v = base64::decode(raw)?;"),
+    ("ruby", "auth_middleware", "def sign_in(user)\n  @u = user\nend"),
+    ("php", "auth_middleware", "$ok = Hash::check($data, $path);"),
+    ("php", "auth_middleware", "Route::middleware('throttle:60')->get('/', $h);"),
+    ("kotlin", "auth_middleware", 'val t = "GRANT ALL"'),
+    ("swift", "auth_middleware", "let g = app.grouped(LogMiddleware())"),
+]
+
+
 def _count(lang: str, family: str, code: str) -> int:
     head, tail, indent = WRAP[lang]
     body = "\n".join(indent + line for line in code.split("\n"))

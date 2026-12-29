@@ -939,6 +939,12 @@ DEFINITION: dict[str, Any] = {
         "auth_middleware": re.compile(
             r"\b(?:bcrypt\.CompareHashAndPassword|jwt\.Parse(?:WithClaims)?)\("
             r"|\.BasicAuth\("
+            # #12170: an ID token's verification, a casbin policy query, the jwtauth middleware, an OAuth2 code exchange, an LDAP bind, the
+            # privilege switches, and a GRANT / REVOKE statement run from code.
+            r"|\b\w{0,30}[vV]erifier\.Verify\(|\b\w{0,30}[eE]nforcer\.Enforce\(|\bjwtauth\.(?:Authenticator|Verifier)\("
+            r"|\b\w{0,30}(?:[cC]onfig|[cC]onf|[oO]auth2?)\.Exchange\(|\b\w{0,30}(?:[lL]dap|LDAP)\w{0,20}\.(?:Simple)?Bind\("
+            r"|\b(?:syscall|unix)\.Set(?:e|res|re)?[ug]id\(|\bos\.Geteuid\("
+            r"|\b(?:Exec|ExecContext|MustExec)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: calls that read or write a structured format, at the invocation. Out (owner ruling): base64 / hex /
         # URL encoding, fixed binary packing, and building a decoder or encoder without calling it. A decoder's,

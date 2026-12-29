@@ -939,6 +939,10 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:passport\.(?:authenticate|authorize|initialize|session)|jwt\.verify|jwtVerify|expressjwt|argon2\.verify"
             r"|bcrypt\.compare(?:Sync)?|getServerSession|verifyIdToken)\("
             r"|\breq\.(?:isAuthenticated|log(?:in|out))\("
+            # #12170: the browser's credential and permission APIs, node's privilege switches, and a GRANT / REVOKE statement run from code.
+            r"|\bnavigator\.(?:credentials\.(?:get|create|store|preventSilentAccess)|permissions\.(?:query|request))\("
+            r"|\bprocess\.(?:sete?[ug]id|setgroups|initgroups|geteuid)\("
+            r"|\b(?:query|execute|raw)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         "serialization_parsing": re.compile(_JS_SERIALIZATION),
         # regex_execution (#8868): a regex constructor, the string/regex method calls (`.exec(` outside

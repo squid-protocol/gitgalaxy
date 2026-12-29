@@ -712,6 +712,15 @@ DEFINITION: dict[str, Any] = {
             r"|\binstall\(Authentication\)"
             r"|\.authorizeHttpRequests\b"
             r"|(?<!fun )\bauthenticate[ \t]*[({]"
+            # #12170: the JVM forms java counts: JAAS, SASL and GSS-API, the permission check, Spring's password check and filter registration,
+            # the servlet's login, and a GRANT / REVOKE statement run from code.
+            r"|\bLoginContext\(|\.checkPermission\("
+            r"|\b(?:\w{0,40}L|l)oginContext\.log(?:in|out)\(|\bSubject\.(?:doAs|doAsPrivileged|callAs)\("
+            r"|\.evaluateResponse\(|\.(?:accept|init)SecContext\("
+            r"|\b\w{0,40}[eE]ncoder\.matches\("
+            r"|\b(?:req|request|httpRequest|httpServletRequest)\.(?:login|logout|isUserInRole)\("
+            r"|\.addFilter(?:Before|After|At)?\([^;\n]{0,160}?Auth"
+            r"|\b(?:execute|executeUpdate|prepareStatement|update)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # BUG FIX: `Gson\(\)` ends on `)` -- shared trailing \b never
         # fired. Never matched.

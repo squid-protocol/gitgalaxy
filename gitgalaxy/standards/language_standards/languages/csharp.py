@@ -998,6 +998,11 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:UseAuthentication|UseAuthorization|SignInAsync|SignOutAsync"
             r"|CheckPasswordAsync|VerifyHashedPassword)\("
             r"|\.IsInRole\("
+            # #12170: the policy and claim queries, a token's validation, Identity's password sign-in, the challenge, the service registrations and
+            # an endpoint's requirement, and a GRANT / REVOKE statement run from code.
+            r"|\.(?:AuthorizeAsync|AuthenticateAsync|ChallengeAsync|PasswordSignInAsync|HasClaim|ValidateToken(?:Async)?"
+            r"|AddAuthentication|AddAuthorization(?:Core)?|RequireAuthorization)\("
+            r"|\b(?:ExecuteSqlRaw(?:Async)?|ExecuteNonQuery|Execute|SqlCommand)[ \t]*\([ \t]*[\"'`]{1,3}[ \t]*(?:GRANT|REVOKE)[ \t]"
         ),
         # #12209: encode as well as decode, and by instance (`xmlSerializer.Deserialize(stream)`): System.Text.Json, XmlSerializer,
         # DataContractSerializer, System.Xml.Linq and Newtonsoft (library ruling 2026-12-27).

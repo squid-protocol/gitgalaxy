@@ -52,6 +52,13 @@ DEFINITION: dict[str, Any] = {
             _RAW_SKIP + r"|(?P<hit>^[ \t]*---@(?:generic|type)[ \t]+[a-zA-Z_]\w*(?:<[^>\n]*>)?)" + _RAW_LINE_COMMENT,
             re.M,
         ),
+        # #12170: a LuaLS or luacheck suppression is a comment too
+        "safety_bypasses": re.compile(
+            _RAW_SKIP
+            + r"|(?P<hit>---@diagnostic[ \t]*+disable\b|--[ \t]*+luacheck:[ \t]*+ignore\b)[^\n]*"
+            + _RAW_LINE_COMMENT,
+            re.M,
+        ),
     },
     "exact_matches": ["config.ld"],
     # ECOSYSTEM ANCHORS & DISAMBIGUATION: Primary sibling extensions, package manifests, and linting configs to resolve ambiguous files.
@@ -146,24 +153,41 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards): protected calls, assertions, and type checks.
         # C2: error( raises; type/getmetatable/rawequal/ipairs/pairs/next are introspection/iteration. C3: <close|toclose> cleanup's (verified owner); <const> immutability's.
-        "safety": re.compile(r"\b(pcall|xpcall|assert)\b"),
+        "safety": re.compile(
+            r"\b(pcall|xpcall|assert)\b"
+            # #12170: a count hook with no event mask is a watchdog on the running code
+            r"|\bdebug\.sethook[ \t]*\([^,()\n]{1,80},[ \t]*(?:\"\"|'')[ \t]*,[ \t]*[\w.]"
+        ),
         # 7. safety_bypasses (Unsafe Constructs: environment manipulation and raw access)
         # BUG FIX (#2675): dropped `_G`/`_ENV` (a bare reference to the global
         # table -- `globals` owns it via `\b(_G|_ENV|_VERSION|arg)\b`) and
         # `collectgarbage` (GC control, not a bypass -- `cleanup` owns it).
         # probe_globals in a.lua and probe_cleanup in c.lua each contributed
         # +1 of this rule's +2 over the planted value.
-        "safety_bypasses": re.compile(r"\b(rawget|rawset|rawlen|debug\.[a-zA-Z0-9_]+|getfenv|setfenv)\b"),
+        "safety_bypasses": re.compile(
+            r"\b(rawget|rawset|rawlen|debug\.[a-zA-Z0-9_]+|getfenv|setfenv)\b"
+            # #12170: a pcall whose result is dropped or an empty error handler swallows the error; `ffi.cast` reinterprets
+            # (ruling 2026-12-28: also explicit_casts')
+            r"|(?:^|;|\bthen\b|\bdo\b|\belse\b)[ \t]*pcall[ \t]*\("
+            r"|\bxpcall[ \t]*\([^\n]{1,160}?,[ \t]*function[ \t]*\([^()\n]{0,40}\)[ \t]*end\b|\bffi\.cast\b",
+            re.M,
+        ),
         # 8. danger: High-Risk Execution. Dynamic evaluation and OS-level execution hooks.
         # #2878 contract C4: os.remove/os.rename touch one file (cleanup's question, #2843);
         # io.popen and dofile join (C1b/C1c).
-        "high_risk_execution": re.compile(r"\b(os\.execute|os\.exit|io\.popen|load|loadstring|loadfile|dofile)\b"),
+        # #12170: `package.loadlib` and `ffi.load` load a native library (C2b).
+        "high_risk_execution": re.compile(
+            r"\b(os\.execute|os\.exit|io\.popen|load|loadstring|loadfile|dofile|package\.loadlib)\b|\bffi\.load[ \t]*[(\"']"
+        ),
         # 9. io: I/O & Network Boundaries. Standard IO library and environment inquiries.
         # #9339: file-handle methods (f:read / f:write / f:lines / f:seek) and io.tmpfile are streams too; io.stdout/io.stderr
         # handles are the console (print's), so they are skipped.
         "io": re.compile(
             r"\b(io\.open|io\.read|io\.lines|io\.input|io\.output|io\.popen|io\.tmpfile|os\.getenv)\b"
             r"|(?<!io\.stdout)(?<!io\.stderr):(?:read|write|lines|seek)\s*[(\"'{]"
+            # #12170: a file move, LuaSocket's request, a query on a database handle
+            r"|\bos\.rename\b|\b(?:http|https)\.request[ \t]*[({\"']"
+            r"|(?<![\w])\w{0,30}(?:db|sql|sqlite|pg|conn)\w{0,10}:(?:exec|execute|query|nrows|urows)[ \t]*[(\"']"
         ),
         # 10. api (Public / Exported Surface). Functions NOT marked local or explicit module returns.
         # BUG FIX #2657: The 'return M' module-export idiom is anchored to column 0 (^return)
@@ -197,7 +221,8 @@ DEFINITION: dict[str, Any] = {
             r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*"
             r"(?:[ \t]*,[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*)*"
             r"[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*(?m:$))"
-            r"|\btable\.(?:insert|remove|move|sort)\b(?=[ \t]*[({])",
+            r"|\btable\.(?:insert|remove|move|sort)\b(?=[ \t]*[({])"
+            r"|\bffi\.(?:copy|fill)\b(?=[ \t]*\()",  # #12170: writes into the buffer
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code trails.
@@ -222,11 +247,13 @@ DEFINITION: dict[str, Any] = {
         "test": re.compile(
             # #2852 contract C1: bare assert( is Lua's runtime guard -- safety's hit; the framework form is the matcher chain assert.<chain>
             r'\b(?:setup|teardown|busted|luassert|mock|stub|spy|luaunit|Test[A-Z]\w*)\b|\bassert\s*\.|\b(?:describe|it)\s*[\'"(]'
+            r"|(?<![\w.:])(?:before|after)_each[ \t]*\(|(?<![\w.:])(?:lazy|strict)_(?:setup|teardown)[ \t]*\("  # #12170
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. Lua coroutines and task schedulers.
         "concurrency": re.compile(
-            r"\b(coroutine\.(?:create|resume|yield|wrap|status|isyieldable|close)|task\.(?:spawn|wait|defer|delay)|uv\.[a-zA-Z0-9_]+)\b"
+            # #12170: asking for a coroutine's status starts, awaits and hands off nothing; OpenResty's threads and timers do
+            r"\b(ngx\.thread\.(?:spawn|wait)|ngx\.timer\.(?:at|every)|coroutine\.(?:create|resume|yield|wrap|close)|task\.(?:spawn|wait|defer|delay)|uv\.[a-zA-Z0-9_]+)\b"
         ),
         # 16. ui_framework: UI / View Components. Game engine hooks (LÖVE, Solar2D, Defold, Roblox).
         "ui_framework": re.compile(
@@ -251,10 +278,18 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:pairs|ipairs|next|string\.gmatch)\b|\b(?:lume|moses|_\.)(?:map|filter|reduce|each|find|any|all)\b"
         ),
         # 22. scientific: Numerical / Compute Libraries. Standard math library.
-        "scientific": re.compile(r"\b(math\.[a-zA-Z0-9_]+|bit32\.[a-zA-Z0-9_]+)\b|<<|>>|//"),
+        # Rulings 2026-12-28 (#12170): abs / ceil / floor / max / min and integer bit work (`bit32`, `<<`, `>>`) are sites in no
+        # language, and `//` is an operator, not a library call. Torch is the array library.
+        "scientific": re.compile(
+            r"\bmath\.(?!(?:abs|ceil|floor|max|min)\b)[a-zA-Z0-9_]+\b"
+            r"|\btorch\.(?!(?:save|load|class|type|include|packageLuaPath|test)\b)[A-Za-z]\w{0,40}[ \t]*\("
+        ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Metatable overrides and Dunder methods.
         "reflection_metaprogramming": re.compile(
             r"\b(__index|__newindex|__call|__add|__sub|__mul|__div|__mod|__pow|__unm|__idiv|__band|__bor|__bxor|__bnot|__shl|__shr|__concat|__len|__eq|__lt|__le|__gc|__close|__mode)\b"
+            # #12170: a metatable set or read, code built from text, the debug library's introspection, a global by its name
+            r"|\b[sg]etmetatable[ \t]*\(|(?<![\w.:])load(?:string)?[ \t]*[(\"']"
+            r"|\bdebug\.(?:[sg]et\w{1,20}|upvalueid|upvaluejoin)[ \t]*\(|(?<![\w.])_G\[[ \t]*+(?![\"'\d])"
         ),
         # 24. import (Dependency Inclusions)
         # `loadfile("x.lua")` reads the file as `dofile` does (#10716).
@@ -315,7 +350,10 @@ DEFINITION: dict[str, Any] = {
         "ssr_boundaries": re.compile(r"\b(ngx\.say|ngx\.print|ngx\.exit|ngx\.req|lapis\.Serve|lapis\.Application)\b"),
         # 32. events: Pub/Sub Network. Signal handlers and event brokers.
         "events": re.compile(
-            r"\b(addEventListener|removeEventListener|dispatchEvent|on|emit|EventEmitter|Connect|FireServer|FireClient)\b"
+            # #12170: `on` / `emit` / `Connect` count as calls, not as a declared function or a name
+            r"\b(?:addEventListener|removeEventListener|dispatchEvent|EventEmitter|FireServer|FireClient)\b"
+            r"|(?<!function )\b(?:on|emit|Connect)\b[ \t]*[({\"']"
+            r"|\blove\.event\.push\b|\bworker_events\.post(?:_local)?\b|:publish[ \t]*\(|\b\w{0,30}producer:new[ \t]*\("
         ),
         # 33. dependency_injection: Inversion of Control. Service locator patterns.
         "dependency_injection": re.compile(r"\b(inject|container:get|container:resolve|Locator)\b"),
@@ -331,18 +369,27 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics.
-        "telemetry": re.compile(r"\b(?:log\.(?:info|warn|error|debug|trace)|ngx\.log|ngx\.ERR|ngx\.INFO)\b"),
+        "telemetry": re.compile(
+            r"\b(?:log\.(?:info|warn|error|debug|trace)|ngx\.log|ngx\.ERR|ngx\.INFO)\b"
+            r"|\b\w{0,30}logger[.:](?:debug|info|warn|error|fatal|log)[ \t]*[(\"']"  # #12170: LuaLogging's object
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output.
-        "debug_prints": re.compile(r"\b(print|warn|io\.write)\b"),
+        "debug_prints": re.compile(
+            r"\b(print|warn|io\.write)\b|\bio\.std(?:out|err):write\b|\bpretty\.dump[ \t]*\("  # #12170
+        ),
         # 40. explicit_casts (Explicit Type Casting): "Trust Me" Tax.
         "explicit_casts": re.compile(r"\b(ffi\.cast|tonumber|tostring)\b"),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #2898: `assert` removed -- safety's token (its rule already counts it).
-        "panics_and_aborts": re.compile(r"\b(error|os\.exit)\b"),
+        # #12170: LuaUnit's fatal call stops the test (ruling 2026-12-11)
+        "panics_and_aborts": re.compile(r"\b(error|os\.exit)\b|\b(?:luaunit|lu)\.fail[ \t]*\("),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9339: host-library sleeps (LuaSocket, OpenResty, luaposix) and the boot-loader delay.
         "thread_sleeps": re.compile(
             r'\b(task\.wait|loader\.delay|socket\.sleep|ngx\.sleep|posix\.(?:unistd\.)?u?sleep|os\.execute\s*\(?[\'"]sleep)\b'
+            # #12170: more hosts' sleeps, and a timer (ruling 2026-12-11: also concurrency's)
+            r"|\b(?:love\.timer|uv|luv|cqueues|copas|system)\.sleep\b|\bngx\.timer\.(?:at|every)\b"
+            r"|\b\w{0,30}timer:start[ \t]*\([ \t]*\d|\buv\.timer_start\b"
         ),
         # 43. bitwise_ops (Bitwise Operations). #9339: `^` is exponentiation in Lua (xor is binary `~`).
         # `<<` `>>` `&` `|` need an operand on both sides, so a `"|"` / `">>> "` string or log marker is not counted.
@@ -354,6 +401,7 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(ffi\.C\.free|collectgarbage(?![ \t]*\([ \t]*[\"\'](?:stop|restart|isrunning|count|setpause|setstepmul|incremental|generational)\b)|io\.close)\b|:[ \t]*close\b|<\s*(?:close|toclose)\s*>"
+            r"|\bos\.remove\b|\blfs\.rmdir\b|:shutdown[ \t]*\("  # #12170: external state removed, a socket shut down
         ),  # #2888 C4: collectgarbage("stop"/"restart"/...) configures the collector
         # 47. encapsulation
         # #2766: contract-level absence. `local` is lexical scoping of every variable

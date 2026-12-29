@@ -1,7 +1,45 @@
 {
  "family": "events",
  "child_issue": 12196,
- "taxonomy": null,
- "rounds": [],
+ "taxonomy": {
+  "date": "2026-12-28",
+  "by": "churn worker for #12196",
+  "groups": {
+   "publish_call": "a call that emits, dispatches or publishes an event or a message onto a bus, broker, topic or signal",
+   "channel_construction": "constructing an in-process event bus, emitter, signal, broadcast or pub/sub channel object",
+   "broker_client": "constructing or connecting a message broker or bus client",
+   "signal_wiring": "connecting a signal or wiring a framework publish/subscribe pipeline, in call form, other than binding a handler function",
+   "readiness_wait": "waiting or registering for a file descriptor or socket to become ready (ruling 2026-12-26)"
+  }
+ },
+ "rounds": [
+  {
+   "date": "2026-12-28",
+   "writer": "gemini-4-neon-high",
+   "pr": "#TBD",
+   "rules_sha": "a8b17260d6",
+   "id": "events-first-2026-12-28",
+   "kind": "first",
+   "found": 29,
+   "total": 29,
+   "old_found": 11,
+   "old_total": 29,
+   "set_sha256": "b17a7fcadd71b81b545e76b8d9323c2de9a618c2a1a4f287a34a3f5efd22d8f9"
+  },
+  {
+   "date": "2026-12-28",
+   "writer": "gemini-4-neon-high",
+   "pr": "#TBD",
+   "rules_sha": "a8b17260d6",
+   "id": "events-hidden-2026-12-28",
+   "kind": "hidden",
+   "found": 29,
+   "total": 29,
+   "old_found": 13,
+   "old_total": 29,
+   "set_sha256": "7bd7c95cc815c39ac7932bd6c29ba158238292a352034b9303c4e757e2e10d89",
+   "note": "First look, after the rules were committed. Lookalikes 19/20 (origin/main 18/20): C# `int Publish(string topic)` still counts."
+  }
+ ],
  "cells": {}
 }

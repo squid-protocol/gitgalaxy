@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 86 | 1,950,812 | supported 91.6%, untested 8.4% |
+| calls | 86 | 1,950,812 | supported 91.9%, untested 8.1% |
 | imports | 18 | 216,220 | supported 100% |
 
 ![php](php.svg)
@@ -33,12 +33,12 @@
 | `call:static+in-method` | 4,371 | 12 | self-receiver-call |
 | `call:self+in-method+multiline` | 1,301 | 12 | self-receiver-call |
 | `call:new+in-method+qualified` | 12,465 | 11 | bare-name-call |
-| `call:selector+in-fn` | 6,583 | 11 | receiver-qualified-call |
 | `call:new+in-closure` | 3,247 | 11 | constructor-call |
 | `call:chained+multiline` | 2,473 | 11 | chained-call |
 | `call:other+in-closure` | 1,157 | 11 | other-call-shape |
 | `call:selector+in-closure+multiline` | 756 | 11 | receiver-qualified-call |
 | `call:self+in-closure` | 425 | 11 | self-receiver-call |
+| `call:new+in-fn` | 1,712 | 10 | constructor-call |
 
 Catalog shapes not seen in the mined sources: 3.
 

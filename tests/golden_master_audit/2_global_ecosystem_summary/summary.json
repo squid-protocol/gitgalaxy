@@ -25,7 +25,7 @@
       "Type Conversions Files": 54
     },
     "repo_composition_archetype": "Config-Heavy Hub-Coupled Monorepo",
-    "repo_composition_z": -0.266,
+    "repo_composition_z": -0.283,
     "total_files": 4650,
     "total_loc": 1189976,
     "unreferenced_functions_count": 16520,

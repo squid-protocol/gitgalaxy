@@ -2,18 +2,20 @@
   "ada": {
     "families": {
       "fn:attribute-prefix-read-as-call": 11,
+      "fn:bare-name-call": 20,
       "fn:engine-attributes-loop-element-indexed": 1,
+      "fn:engine-attributes-to-another-function": 2,
       "fn:own-bounds-indexing": 8,
       "fn:receiver-qualified-call": 2,
       "fp:not-a-call-in-ts": 53
     },
-    "fn": 22,
+    "fn": 44,
     "fp": 53,
     "matched_functions": 949,
     "parse_failures": 0,
     "precision_pct": 98.3,
-    "recall_pct": 99.3,
-    "tp": 3042
+    "recall_pct": 98.6,
+    "tp": 3020
   },
   "apex": {
     "families": {
@@ -139,25 +141,23 @@
     "families": {
       "fn:bare-name-call": 7,
       "fn:engine-attributes-past-unit-end": 107,
-      "fn:engine-attributes-to-another-function": 2,
       "fp:array-the-file-sizes": 7,
       "fp:empty-argument-call": 2,
       "fp:function-of-this-file": 25,
-      "fp:indexed-assignment-target": 8,
+      "fp:indexed-assignment-target": 6,
       "fp:intrinsic-function": 10,
       "fp:keyword-argument-call": 3,
       "fp:non-integer-argument-call": 4,
-      "fp:not-a-call-in-ts": 93,
-      "fp:outside-ts-function": 2,
+      "fp:not-a-call-in-ts": 84,
       "fp:use-only-imported-name": 2
     },
-    "fn": 116,
-    "fp": 156,
-    "matched_functions": 199,
+    "fn": 114,
+    "fp": 143,
+    "matched_functions": 192,
     "parse_failures": 0,
-    "precision_pct": 64.2,
-    "recall_pct": 70.7,
-    "tp": 280
+    "precision_pct": 66.5,
+    "recall_pct": 71.4,
+    "tp": 284
   },
   "fsharp": {
     "families": {

@@ -69,11 +69,11 @@
       "ada/alire/alire-index_on_disk-loading.adb": 5.876,
       "ada/alire/alire-origins.adb": 7.046,
       "ada/alire/alire-properties-configurations.adb": 6.908,
-      "ada/alire/alire-publish.adb": 5.616,
-      "ada/alire/alire-releases.adb": 6.701,
+      "ada/alire/alire-publish.adb": 5.613,
+      "ada/alire/alire-releases.adb": 6.703,
       "ada/alire/alire-releases.ads": 5.574,
-      "ada/alire/alire-roots-editable.adb": 6.092,
-      "ada/alire/alire-roots.adb": 6.456,
+      "ada/alire/alire-roots-editable.adb": 6.087,
+      "ada/alire/alire-roots.adb": 6.451,
       "ada/alire/alire-roots.ads": 3.363,
       "ada/alire/alire-solutions-diffs.adb": 7.87,
       "ada/alire/alire-solutions.adb": 6.724,
@@ -112,7 +112,7 @@
       "ada/functional/functional_tests_config.ads": 5.255,
       "ada/functional/test_framework.adb": 6.988,
       "ada/functional/test_framework.ads": 2.866,
-      "ada/functional/test_try_map_to_result.adb": 7.249
+      "ada/functional/test_try_map_to_result.adb": 7.235
     },
     "agc_assembly": {
       "agc_assembly/SOURCES.md": 0.0

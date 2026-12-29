@@ -174,11 +174,14 @@ def test_the_copy_writes_fixed_records_and_idcams_reads_them(tmp_path):
     assert (ds / "T.BACK").read_bytes().split(b"\n") == [b"K1 first".ljust(80), b"K2 second".ljust(80), b""]
 
 
-def _flat(name: str, dcb: str) -> str:
+FB40 = ",DCB=(LRECL=40,RECFM=FB)"
+
+
+def _flat(name: str, dcb: str, out: str = "") -> str:
     return f"""//{name} JOB 1
 //S1 EXEC PGM=IDCAMS
 //IN DD DSN=T.{name}.FLAT,DISP=SHR{dcb}
-//OUT DD DSN=T.{name}.BACK,DISP=(NEW,CATLG)
+//OUT DD DSN=T.{name}.BACK,DISP=(NEW,CATLG){out}
 //SYSIN DD *
   DEFINE CLUSTER(NAME(T.{name}.K) KEYS(2 0) RECORDSIZE(40 40) INDEXED)
   REPRO INFILE(IN) OUTDATASET(T.{name}.K)
@@ -191,12 +194,11 @@ FLAT = b"K1 first".ljust(40) + b"K2 second".ljust(40)
 
 
 def test_only_one_stated_fixed_length_is_used(tmp_path):
-    fixed = ",DCB=(LRECL=40,RECFM=FB)"
     jobs = {
-        "ONE": _flat("ONE", fixed),
+        "ONE": _flat("ONE", FB40),
         "VAR": _flat("VAR", ",DCB=(LRECL=40,RECFM=VB)"),
         "BARE": _flat("BARE", ""),
-        "TWO": _flat("TWO", fixed),
+        "TWO": _flat("TWO", FB40),
         "TWOB": _flat("TWO", ",DCB=(LRECL=80,RECFM=FB)").replace("//TWO JOB", "//TWOB JOB"),
     }
     assert _forge(tmp_path, jobs)._idcams_fixed_lengths() == [("T.ONE.FLAT", 40)]
@@ -204,12 +206,12 @@ def test_only_one_stated_fixed_length_is_used(tmp_path):
 
 # #12139: a staged fixed-block data set has no line ending; its DCB says where each record ends
 def test_idcams_reads_a_flat_file_by_its_stated_lrecl(tmp_path):
-    forge = _forge(tmp_path, {"LEN": _flat("LEN", ",DCB=(LRECL=40,RECFM=FB)")})
+    forge = _forge(tmp_path, {"LEN": _flat("LEN", FB40, FB40)})
     codes, ds = _run(tmp_path, forge, "LEN", {"T.LEN.FLAT": FLAT})
     assert codes == ["RC=0"]
     assert (ds / "T.LEN.BACK").read_bytes().split(b"\n") == [FLAT[:40], FLAT[40:], b""]
 
 
 def test_without_a_stated_lrecl_the_same_bytes_are_one_record_and_the_step_fails(tmp_path):
-    codes, _ = _run(tmp_path, _forge(tmp_path, {"BARE": _flat("BARE", "")}), "BARE", {"T.BARE.FLAT": FLAT})
+    codes, _ = _run(tmp_path, _forge(tmp_path, {"BARE": _flat("BARE", "", FB40)}), "BARE", {"T.BARE.FLAT": FLAT})
     assert codes != ["RC=0"]

@@ -2350,6 +2350,8 @@ def main(argv: list[str] | None = None) -> int:
         return rejudge(args.cases, args.match, args.work, args.jobs, args.drop_refuted)
     if args.cmd == "receipts":
         return merge_receipts(args.files)
+    if args.cmd == "outside":
+        return outside(args.case, args.mutant, args.test, args.work)
     if args.cmd == "sibling":
         return sibling(args.case, args.sibling, args.work, args.jobs)
     if args.cmd == "rescope":

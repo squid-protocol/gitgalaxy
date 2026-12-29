@@ -67,7 +67,11 @@ def put(*records) -> None:
 
 
 def note(verdict: str = "case-gap", ident: str = ID) -> dict:
-    return {CASE: [{"id": ident, "op": "LIT", "line": 3, "before": BEFORE, "after": AFTER, "verdict": verdict, "reason": "r"}]}
+    return {
+        CASE: [
+            {"id": ident, "op": "LIT", "line": 3, "before": BEFORE, "after": AFTER, "verdict": verdict, "reason": "r"}
+        ]
+    }
 
 
 def test_a_current_record_closes_the_gap_of_an_unsampled_mutant(tree):
@@ -206,6 +210,14 @@ def test_nothing_is_recorded_unless_the_run_proves_it(tree, monkeypatch, bad):
         bad = {"during": lambda: tree.now["case"].update(sha256="2")}
     assert run_outside(tree, monkeypatch, **bad) == 1
     assert not dm.OUTSIDE.exists()
+
+
+def test_the_command_line_reaches_the_subcommand(tree, monkeypatch):
+    seen = []
+    monkeypatch.setattr(dm, "outside", lambda *a: seen.append(a) or 7)
+    proof = next(iter(dm.OUTSIDE_PROOFS))
+    assert dm.main(["outside", "case", ID, "--test", proof, "--work", "w"]) == 7
+    assert seen == [("case", ID, proof, Path("w"))]
 
 
 def test_every_registered_proof_names_a_case():

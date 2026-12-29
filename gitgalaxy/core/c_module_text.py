@@ -28,7 +28,6 @@ _EXTERN_BLOCK = re.compile(r"\bextern[ \t\r\n]{0,16}\"[^\"\n]{0,8}\"[ \t\r\n]{0,
 _CALL_HEAD = re.compile(
     r"(?<![" + ID_CONTINUE + r"])([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})(?=[ \t\r\n]{0,64}\()"
 )
-_POINTER_HEAD = re.compile(r"[ \t\r\n]{0,64}\([ \t\r\n]{0,64}\*")
 _TYPE_WORDS = frozenset(
     {"void", "char", "short", "int", "long", "float", "double", "unsigned", "signed", "typedef", "_Bool"}
 )
@@ -79,6 +78,12 @@ def _unkept_blocks(safe: str) -> list[tuple[int, int]]:
     return spans
 
 
+def _opens_pointer_declarator(safe: str, end: int) -> bool:
+    """`(*` follows the name ending at `end`."""
+    rest = safe[end : end + 128].lstrip()
+    return rest.startswith("(") and rest[1:].lstrip().startswith("*")
+
+
 def _declarator_spans(safe: str) -> list[tuple[int, int]]:
     """The names that declare rather than invoke: a type word, or one not spelled as a macro that follows a
     type word or `*`, or opens a pointer declarator."""
@@ -91,17 +96,19 @@ def _declarator_spans(safe: str) -> list[tuple[int, int]]:
         while i >= 0 and safe[i] in " \t\r\n":
             i -= 1
         after_type = i >= 0 and (safe[i] == "*" or safe[i].isalnum() or safe[i] == "_")
-        if name in _TYPE_WORDS or after_type or _POINTER_HEAD.match(safe, m.end()):
+        if name in _TYPE_WORDS or after_type or _opens_pointer_declarator(safe, m.end()):
             spans.append((m.start(1), m.end(1)))
     return spans
 
 
-def _blank(text: str, spans: list[tuple[int, int]]) -> str:
+def _blank(text: str, spans: list[tuple[int, int]], mark: str = "") -> str:
+    """`text` with each span turned into spaces, newlines kept. `mark` replaces a span's first character."""
     out: list[str] = []
     last = 0
     for start, end in spans:
         out.append(text[last:start])
-        out.append(_NON_NEWLINE.sub(" ", text[start:end]))
+        blanked = _NON_NEWLINE.sub(" ", text[start:end])
+        out.append(mark + blanked[1:] if mark else blanked)
         last = end
     out.append(text[last:])
     return "".join(out)
@@ -113,4 +120,5 @@ def c_module_text(text: str, safe: str) -> str:
     text, safe = _blank(text, directives), _blank(safe, directives)
     blocks = _unkept_blocks(safe)
     text, safe = _blank(text, blocks), _blank(safe, blocks)
-    return _blank(text, _declarator_spans(safe))
+    # `;`, not a space: `EXTERN_C long name(` must not become a call of `long`
+    return _blank(text, _declarator_spans(safe), ";")

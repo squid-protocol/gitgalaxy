@@ -36,6 +36,8 @@ def test_directives_declarators_and_unsliced_bodies_are_blanked() -> None:
 def test_type_words_and_pointer_declarators_are_no_calls() -> None:
     assert _names("void (*handler)(int);\nlong (*L_fp)(void);\nDW_Proc (*proc)(void);\n") == []
     assert _names("fixnum (*table[])(void) = { FN(a) };\n") == ["FN"]
+    # a blanked name must not leave the word before it looking like the callee
+    assert _names("EXTERN_C long SystemCall(long, long);\nEXTERN_C __attribute__((x)) void Go(long);\n") == []
 
 
 def test_extern_block_and_struct_body_are_read() -> None:

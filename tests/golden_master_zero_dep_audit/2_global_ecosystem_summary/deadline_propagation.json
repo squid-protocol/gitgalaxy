@@ -17,7 +17,7 @@
       },
       "cobol": {
         "absent": 4688,
-        "absent_io_exposed": 2368,
+        "absent_io_exposed": 2374,
         "carried": 0,
         "dropped": 0,
         "dropped_at_depth_1": 0,
@@ -134,7 +134,7 @@
     ],
     "Counts": {
       "absent": 13309,
-      "absent_io_exposed": 2936,
+      "absent_io_exposed": 2942,
       "carried": 581,
       "carried_to_external_boundary": 46,
       "dropped": 2,

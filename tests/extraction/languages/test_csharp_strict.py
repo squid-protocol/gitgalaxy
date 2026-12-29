@@ -934,3 +934,20 @@ def test_csharp_listeners_ignores_arithmetic_and_enum_on_10752(line):
 )
 def test_csharp_listeners_keeps_real_registrations_10752(line):
     assert CSHARP_RULES["listeners"].search(line)
+
+
+@pytest.mark.parametrize(
+    ("line", "sites"),
+    [
+        ("PropertyChanged?.Invoke(this, e);", 1),
+        ("handler.Invoke(sender, args);", 1),
+        ("OnSaved?.Invoke(order);", 1),
+        ("Progress.Completed?.Invoke();", 1),
+        ("BuildFinished?.Invoke(BuildResult.Success);", 1),
+        ("method.Invoke(null, new object[] { });", 0),  # reflection
+        ("initializeWorkspace?.Invoke(workspace);", 0),  # a delegate parameter
+        ("var x = callback.Invoke(3);", 0),
+    ],
+)
+def test_only_a_raise_is_an_events_invoke_10752(line, sites):
+    assert len(CSHARP_RULES["events"].findall(line)) == sites

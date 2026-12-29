@@ -818,7 +818,11 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"<>]+\s+["
             + ID_CONTINUE
-            + r"]+|EventHandler|Invoke|Raise|MediatR|INotification|IRequest|Publish)\b"
+            + r"]+|EventHandler|Raise|MediatR|INotification|IRequest|Publish)\b"
+            # #10752: a raise names its sender or is called on an event-named member; any other `Invoke` is a delegate or reflection call.
+            r"|\.Invoke[ \t]*\(\s{0,40}(?:this|sender)\b"
+            r"|\b(?:On[A-Z]\w{0,80}|[A-Z]\w{0,80}(?:ed|ing|Click|Tick|Event))"
+            r"[ \t]*!?\??\.Invoke[ \t]*\("
             # #12196: `+=` / `-=` of a handler only (a lambda, a delegate, a handler-named method); `total += n` is arithmetic.
             r"|[+-]=\s{0,40}(?=new\s{1,8}[\w.]{0,80}Handler\b|delegate\b|async\b|\w{1,80}\s{0,8}=>|\([\w \t,.<>\[\]?]{0,120}\)\s{0,8}=>"
             r"|(?:[\w.]{0,80}\.)?(?:On[A-Z]\w{0,80}|Handle\w{0,80}|\w{0,80}(?:[Hh]andler|[Cc]allback|[Ll]istener))\s{0,8};)"

@@ -492,7 +492,7 @@ DEFINITION: dict[str, Any] = {
             # #12170: ACONTROL switches assembler checks and messages off; LDGR / LGDR reinterpret bits (ruling 2026-12-28).
             + r"|"
             + _STMT
-            + r"ACONTROL[ \t]+[^ \t\n]{0,80}?(?:\bNOTYPECHECK\b|\bFLAG\((?:[^()\n]{0,60},)?(?:NO[A-Z]|[1-9]))"
+            + r"ACONTROL[ \t]+[^ \t\n]{0,80}?(?:\bNOTYPECHECK\b|\bFLAG\((?:[^()\n]{0,60},)?(?:NO[^\W\d_]|[1-9]))"
             + r"|"
             + _STMT
             + r"(?:LDGR|LGDR)"
@@ -935,7 +935,7 @@ DEFINITION: dict[str, Any] = {
             r"|" + _EXEC + r"CICS\s+(?:ENDBR|SPOOLCLOSE|DELETE|FREE\s+CHILD|FREEMAIN(?:64)?|DELETEQ|RELEASE)\b"
             # #12170: discarding a load module, cell pool, data space, 64-bit storage, dataset, VSAM record or handle.
             r"|" + _STMT + r"(?:DELETE[ \t]+(?:EP|EPLOC|DE)=|CPOOL[ \t]+(?:DELETE|FREE)\b|DSPSERV[ \t]+DELETE\b"
-            r"|ERASE[ \t]+RPL=|SCRATCH[ \t]+[A-Z(])"
+            r"|ERASE[ \t]+RPL=|SCRATCH[ \t]+[\w(])"
             r"|"
             + _macro_with(r"IAR(?:V|CP|ST)64", "REQUEST", "DETACH|FREE|DELETE")
             + r"|"
@@ -956,7 +956,7 @@ DEFINITION: dict[str, Any] = {
         # ESTAE / ESPIE / SETFRR stay safety's.
         "listeners": re.compile(
             r"" + _EXEC + r"CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID)\b"
-            r"|" + _STMT + r"(?:STAX[ \t]+[A-Z@#$(]|RESMGR[ \t]+ADD\b)"
+            r"|" + _STMT + r"(?:STAX[ \t]+[\w@#$(]|RESMGR[ \t]+ADD\b)"
             r"|"
             + _macro_with("ENFREQ", "ACTION", "LISTEN")
             + r"|"
@@ -1039,7 +1039,7 @@ DEFINITION: dict[str, Any] = {
             + _STMT
             + r"(?:(?:IXCJOIN|IXCMSG[IO]X?)"
             + _OPEND
-            + r"|PC[ \t]+[0-9A-Z]{0,8}\()"
+            + r"|PC[ \t]+\w{0,8}\()"
             r"|"
             + _call(
                 r"EZASOKET|DFHXCIS|BPX[14](?:PIP|SOC|CON|ACP|BND|LSN|SND|RCV|STO|RFM|SMS|RMS|QSN|QRC)"

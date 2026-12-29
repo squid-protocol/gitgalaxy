@@ -676,6 +676,109 @@
     }
    },
    "why": "#11193 (det-port mutant 5dcd5378e4): a user id shorter than 8 characters ends the 'User x has been deleted ...' message at its first space (STRING DELIMITED BY SPACE); usrsec.txt holds OPS, as COUSR02C's does"
+  },
+  {
+   "name": "header-late-clock",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-TO-TRANID": "CA00",
+    "CDEMO-TO-PROGRAM": "COADM01C",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ALICE",
+    "CDEMO-CUST-MNAME": "B",
+    "CDEMO-CUST-LNAME": "SMITH",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 4111111111111111,
+    "CDEMO-LAST-MAP": "COUSR3A",
+    "CDEMO-LAST-MAPSET": "COUSR03",
+    "CDEMO-CU03-USRID-FIRST": "ADMIN001",
+    "CDEMO-CU03-USRID-LAST": "USER0005",
+    "CDEMO-CU03-PAGE-NUM": 2,
+    "CDEMO-CU03-NEXT-PAGE-FLG": "Y",
+    "CDEMO-CU03-USR-SEL-FLG": "D",
+    "CDEMO-CU03-USR-SELECTED": "USER0004"
+   },
+   "receive": {
+    "COUSR3A": {
+     "USRIDINI": "USER0003"
+    }
+   },
+   "clock": "1999/11/28 14:37:49.87",
+   "why": "#12394: kills a det-port mutant the case did not tell apart (two-digit clock parts on the header)"
+  },
+  {
+   "name": "pf3-from-low",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-TO-TRANID": "CA00",
+    "CDEMO-TO-PROGRAM": "COADM01C",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ALICE",
+    "CDEMO-CUST-MNAME": "B",
+    "CDEMO-CUST-LNAME": "SMITH",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 4111111111111111,
+    "CDEMO-LAST-MAP": "COUSR3A",
+    "CDEMO-LAST-MAPSET": "COUSR03",
+    "CDEMO-CU03-USRID-FIRST": "ADMIN001",
+    "CDEMO-CU03-USRID-LAST": "USER0005",
+    "CDEMO-CU03-PAGE-NUM": 2,
+    "CDEMO-CU03-NEXT-PAGE-FLG": "Y",
+    "CDEMO-CU03-USR-SEL-FLG": "D",
+    "CDEMO-CU03-USR-SELECTED": "USER0004"
+   },
+   "receive": {
+    "COUSR3A": {
+     "USRIDINI": "USER0003"
+    }
+   },
+   "why": "#12394: kills a det-port mutant the case did not tell apart (PF3 with a LOW-VALUES from-program)"
+  },
+  {
+   "name": "pf3-from-x-blank",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "X",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-TO-TRANID": "CA00",
+    "CDEMO-TO-PROGRAM": "COADM01C",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ALICE",
+    "CDEMO-CUST-MNAME": "B",
+    "CDEMO-CUST-LNAME": "SMITH",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 4111111111111111,
+    "CDEMO-LAST-MAP": "COUSR3A",
+    "CDEMO-LAST-MAPSET": "COUSR03",
+    "CDEMO-CU03-USRID-FIRST": "ADMIN001",
+    "CDEMO-CU03-USRID-LAST": "USER0005",
+    "CDEMO-CU03-PAGE-NUM": 2,
+    "CDEMO-CU03-NEXT-PAGE-FLG": "Y",
+    "CDEMO-CU03-USR-SEL-FLG": "D",
+    "CDEMO-CU03-USR-SELECTED": "USER0004"
+   },
+   "receive": {
+    "COUSR3A": {
+     "USRIDINI": "USER0003"
+    }
+   },
+   "why": "#12394: kills a det-port mutant the case did not tell apart (PF3 with a one-letter from-program)"
   }
  ],
  "notes": "CardDemo's delete-user screen (transaction CU03, program COUSR03C): entered from the user list with a selected user it reads the user FOR UPDATE and shows it; ENTER looks a user up, PF5 reads it FOR UPDATE and DELETEs it -- even when the read found nothing, so the DELETE then has no record held (INVREQ, 'Unable to Update User...'); PF3 / PF12 return, PF4 clears. Each scenario's USRSEC file is compared after the task. usrsec.txt is CardDemo's own DUSRSECJ in-stream data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

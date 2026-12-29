@@ -609,6 +609,39 @@
    },
    "plain_entry": true,
    "why": "#9630: the facade is entered by handleTransaction and the request object is copied in at offset 0 (MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA), so the object compared after the task holds the fields the program read"
+  },
+  {
+   "name": "header-late-clock",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CU01",
+    "CDEMO-FROM-PROGRAM": "COUSR01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-TO-TRANID": "CA00",
+    "CDEMO-TO-PROGRAM": "COADM01C",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ALICE",
+    "CDEMO-CUST-MNAME": "B",
+    "CDEMO-CUST-LNAME": "SMITH",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 4111111111111111,
+    "CDEMO-LAST-MAP": "COUSR1A",
+    "CDEMO-LAST-MAPSET": "COUSR01"
+   },
+   "receive": {
+    "COUSR1A": {
+     "FNAMEI": "LAURITZ",
+     "LNAMEI": "ALMEIDA",
+     "PASSWDI": "PASSWORD",
+     "USRTYPEI": "U",
+     "USERIDI": "NEWUSR01"
+    }
+   },
+   "clock": "1999/11/28 14:37:49.87",
+   "why": "#12394: kills a det-port mutant the case did not tell apart (two-digit clock parts on the header)"
   }
  ],
  "notes": "CardDemo's add-user screen (transaction CU01, program COUSR01C): entered from the admin menu it sends the empty screen; re-entered with the five fields it validates them in order and WRITEs the user security record (DUPREC: 'User ID already exist...'); PF3 returns to the admin menu, PF4 clears. Its first proof of a CICS file update: each scenario's USRSEC file is compared after the task. usrsec.txt is the ten users of CardDemo's own app/jcl/DUSRSECJ.jcl in-stream data (SYSUT1 DD *). Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",

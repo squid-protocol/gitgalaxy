@@ -46906,6 +46906,987 @@
   "code": "long allocatedBytes = GC.GetTotalMemory(false);"
  },
  {
+  "id": "python-events-first-01",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "select.select socket readiness wait",
+  "expected": 1,
+  "code": "readable, _, _ = select.select(client_sockets, [], [], 2.0)"
+ },
+ {
+  "id": "python-events-first-02",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "selectors register for readiness",
+  "expected": 1,
+  "code": "selector.register(conn, selectors.EVENT_READ, data=session)"
+ },
+ {
+  "id": "python-events-first-03",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "select.epoll poll wait",
+  "expected": 1,
+  "code": "for fd, mask in epoll.poll(timeout=1.0):\n    active_fds.append(fd)"
+ },
+ {
+  "id": "python-events-first-04",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "tkinter virtual event_generate",
+  "expected": 1,
+  "code": "canvas.event_generate(\"<<ZoomChanged>>\", when=\"tail\")"
+ },
+ {
+  "id": "python-events-first-05",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "pika AMQP basic_publish",
+  "expected": 1,
+  "code": "channel.basic_publish(exchange=\"orders\", routing_key=\"order.shipped\", body=payload)"
+ },
+ {
+  "id": "python-events-first-06",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "broker_client",
+  "form": "kafka-python KafkaProducer construction",
+  "expected": 1,
+  "code": "producer = KafkaProducer(bootstrap_servers=broker_urls)"
+ },
+ {
+  "id": "python-events-first-07",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "function declaration named publish",
+  "expected": 0,
+  "code": "def publish_invoice(topic, payload):\n    return {\"topic\": topic, \"size\": len(payload)}"
+ },
+ {
+  "id": "python-events-first-08",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain socket sendall",
+  "expected": 0,
+  "code": "conn.sendall(serialized_event)"
+ },
+ {
+  "id": "python-events-first-09",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "logging call with event string",
+  "expected": 0,
+  "code": "logger.warning(\"failed to emit event on topic %s\", topic_name)"
+ },
+ {
+  "id": "python-events-first-10",
+  "lang": "python",
+  "family": "events",
+  "set": "first",
+  "group": "signal_wiring",
+  "form": "ordinary arithmetic compound assignment",
+  "expected": 0,
+  "code": "total_events += batch_count"
+ },
+ {
+  "id": "javascript-events-first-01",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "Node EventEmitter emit",
+  "expected": 1,
+  "code": "emitter.emit(\"order:created\", order);"
+ },
+ {
+  "id": "javascript-events-first-02",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "EventTarget dispatchEvent",
+  "expected": 1,
+  "code": "if (shouldNotify) {\n  eventBus.dispatchEvent(updateEvent);\n}"
+ },
+ {
+  "id": "javascript-events-first-03",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "BroadcastChannel postMessage",
+  "expected": 1,
+  "code": "broadcastChannel.postMessage({ type: \"LOGOUT\", userId });"
+ },
+ {
+  "id": "javascript-events-first-04",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "Node diagnostics_channel publish",
+  "expected": 1,
+  "code": "if (orderChannel.hasSubscribers) {\n  orderChannel.publish({ orderId, total });\n}"
+ },
+ {
+  "id": "javascript-events-first-05",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "Node EventEmitter construction",
+  "expected": 1,
+  "code": "const orderEvents = new EventEmitter();"
+ },
+ {
+  "id": "javascript-events-first-06",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "EventTarget construction",
+  "expected": 1,
+  "code": "const appBus = new EventTarget();"
+ },
+ {
+  "id": "javascript-events-first-07",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "BroadcastChannel construction",
+  "expected": 1,
+  "code": "const tabChannel = new BroadcastChannel(\"session-sync\");"
+ },
+ {
+  "id": "javascript-events-first-08",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "MessageChannel construction",
+  "expected": 1,
+  "code": "const { port1, port2 } = new MessageChannel();"
+ },
+ {
+  "id": "javascript-events-first-09",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "broker_client",
+  "form": "KafkaJS client construction",
+  "expected": 1,
+  "code": "const broker = new Kafka({ clientId: \"checkout\", brokers: brokerList });"
+ },
+ {
+  "id": "javascript-events-first-10",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "signal_wiring",
+  "form": "amqplib queue-to-exchange bind",
+  "expected": 1,
+  "code": "const bindTask = channel.bindQueue(\"billing-worker\", \"orders\", \"order.paid\");"
+ },
+ {
+  "id": "javascript-events-first-11",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "function declaration named emit",
+  "expected": 0,
+  "code": "function emitStatus(statusCode) {\n  return { ok: statusCode < 400 };\n}"
+ },
+ {
+  "id": "javascript-events-first-12",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain HTTP fetch POST",
+  "expected": 0,
+  "code": "const res = fetch(\"/api/events\", { method: \"POST\", body: payload });"
+ },
+ {
+  "id": "javascript-events-first-13",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "console logging with event string",
+  "expected": 0,
+  "code": "console.info(\"emit order.created to broker\", orderId);"
+ },
+ {
+  "id": "javascript-events-first-14",
+  "lang": "javascript",
+  "family": "events",
+  "set": "first",
+  "group": "signal_wiring",
+  "form": "ordinary arithmetic compound assignment",
+  "expected": 0,
+  "code": "let dispatchCount = 0;\ndispatchCount += pendingItems.length;"
+ },
+ {
+  "id": "go-events-first-01",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "syscall.EpollCtl readiness registration",
+  "expected": 1,
+  "code": "if err := syscall.EpollCtl(epfd, syscall.EPOLL_CTL_ADD, sockFd, &ev); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-events-first-02",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "syscall.EpollWait readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.EpollWait(epfd, readyEvents, 250)"
+ },
+ {
+  "id": "go-events-first-03",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "syscall.Select readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.Select(maxFd+1, &readFds, nil, nil, &timeout)"
+ },
+ {
+  "id": "go-events-first-04",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "syscall.Kevent readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.Kevent(kq, nil, readyEvents, &timeout)"
+ },
+ {
+  "id": "go-events-first-05",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "broker_client",
+  "form": "NATS client connect",
+  "expected": 1,
+  "code": "nc, err := nats.Connect(brokerURL)"
+ },
+ {
+  "id": "go-events-first-06",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "amqp091 PublishWithContext",
+  "expected": 1,
+  "code": "err := ch.PublishWithContext(ctx, \"orders\", \"order.paid\", false, false, msg)"
+ },
+ {
+  "id": "go-events-first-07",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain goroutine channel send",
+  "expected": 0,
+  "code": "select {\ncase jobs <- nextOrder:\ndefault:\n}"
+ },
+ {
+  "id": "go-events-first-08",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain net.Conn Write",
+  "expected": 0,
+  "code": "written, err := conn.Write(eventBytes)"
+ },
+ {
+  "id": "go-events-first-09",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "slog logging with event string",
+  "expected": 0,
+  "code": "slog.Info(\"published order event\", \"topic\", topic, \"order_id\", orderID)"
+ },
+ {
+  "id": "go-events-first-10",
+  "lang": "go",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "function literal named emitEvent",
+  "expected": 0,
+  "code": "emitEvent := func(topic string, data []byte) int {\n\treturn len(data)\n}"
+ },
+ {
+  "id": "rust-events-first-01",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "channel_construction",
+  "form": "tokio broadcast channel construction",
+  "expected": 1,
+  "code": "let (events_tx, _) = tokio::sync::broadcast::channel::<OrderEvent>(64);"
+ },
+ {
+  "id": "rust-events-first-02",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "mio Poll readiness wait",
+  "expected": 1,
+  "code": "poll.poll(&mut events, Some(Duration::from_millis(200)))?;"
+ },
+ {
+  "id": "rust-events-first-03",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain channel tx.send",
+  "expected": 0,
+  "code": "tx.send(job_payload).unwrap();"
+ },
+ {
+  "id": "rust-events-first-04",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain TCP stream write_all",
+  "expected": 0,
+  "code": "stream.write_all(frame.as_bytes())?;"
+ },
+ {
+  "id": "rust-events-first-05",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "function declaration named emit",
+  "expected": 0,
+  "code": "fn emit_notice(code: u16) -> bool {\n    code >= 200\n}"
+ },
+ {
+  "id": "rust-events-first-06",
+  "lang": "rust",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "log macro with event string",
+  "expected": 0,
+  "code": "log::info!(\"published order event for {}\", order_id);"
+ },
+ {
+  "id": "csharp-events-first-01",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "EventHandler Invoke call",
+  "expected": 1,
+  "code": "OrderCreated?.Invoke(this, eventArgs);"
+ },
+ {
+  "id": "csharp-events-first-02",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "Socket.Select readiness wait",
+  "expected": 1,
+  "code": "Socket.Select(readSockets, null, null, 250_000);"
+ },
+ {
+  "id": "csharp-events-first-03",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "readiness_wait",
+  "form": "Socket.Poll readiness check",
+  "expected": 1,
+  "code": "if (clientSocket.Poll(500, SelectMode.SelectRead))\n{\n    activeSockets.Add(clientSocket);\n}"
+ },
+ {
+  "id": "csharp-events-first-04",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "RabbitMQ.Client BasicPublish",
+  "expected": 1,
+  "code": "channel.BasicPublish(exchange: \"orders\", routingKey: \"order.shipped\", basicProperties: null, body: payload);"
+ },
+ {
+  "id": "csharp-events-first-05",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "broker_client",
+  "form": "Azure ServiceBusClient construction",
+  "expected": 1,
+  "code": "var busClient = new ServiceBusClient(connectionString);"
+ },
+ {
+  "id": "csharp-events-first-06",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "signal_wiring",
+  "form": "ordinary arithmetic compound assignment",
+  "expected": 0,
+  "code": "totalDispatched += batch.Count;"
+ },
+ {
+  "id": "csharp-events-first-07",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "ILogger LogInformation call",
+  "expected": 0,
+  "code": "logger.LogInformation(\"Published order event {OrderId}\", orderId);"
+ },
+ {
+  "id": "csharp-events-first-08",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "plain NetworkStream Write",
+  "expected": 0,
+  "code": "networkStream.Write(payloadBytes, 0, payloadBytes.Length);"
+ },
+ {
+  "id": "csharp-events-first-09",
+  "lang": "csharp",
+  "family": "events",
+  "set": "first",
+  "group": "publish_call",
+  "form": "local function named PublishOrder",
+  "expected": 0,
+  "code": "void PublishOrder(string orderId)\n{\n    processedIds.Add(orderId);\n}"
+ },
+ {
+  "id": "python-events-holdout-01",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "tkinter event_generate call",
+  "expected": 1,
+  "code": "root.event_generate(\"<<RefreshView>>\", when=\"tail\")"
+ },
+ {
+  "id": "python-events-holdout-02",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "select.select socket readiness wait",
+  "expected": 1,
+  "code": "readable, _, _ = select.select(sockets, [], [], timeout)"
+ },
+ {
+  "id": "python-events-holdout-03",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "selectors register socket readiness",
+  "expected": 1,
+  "code": "selector.register(client_sock, selectors.EVENT_READ, data=session)"
+ },
+ {
+  "id": "python-events-holdout-04",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "selectors select readiness wait",
+  "expected": 1,
+  "code": "for key, mask in selector.select(timeout=1.0):\n    ready_fds.append(key.fd)"
+ },
+ {
+  "id": "python-events-holdout-05",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "epoll poll readiness wait",
+  "expected": 1,
+  "code": "ready_events = epoll.poll(timeout_sec)"
+ },
+ {
+  "id": "python-events-holdout-06",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker_client",
+  "form": "KafkaProducer client construction",
+  "expected": 1,
+  "code": "producer = KafkaProducer(bootstrap_servers=broker_urls)"
+ },
+ {
+  "id": "python-events-holdout-07",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "pika basic_publish call",
+  "expected": 1,
+  "code": "channel.basic_publish(exchange=\"orders\", routing_key=\"order.created\", body=payload)"
+ },
+ {
+  "id": "python-events-holdout-08",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain queue put between tasks",
+  "expected": 0,
+  "code": "work_queue.put_nowait(task_payload)"
+ },
+ {
+  "id": "python-events-holdout-09",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "function declaration named publish",
+  "expected": 0,
+  "code": "def publish(topic, payload):\n    return len(payload)"
+ },
+ {
+  "id": "python-events-holdout-10",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "logging call with event text",
+  "expected": 0,
+  "code": "logger.info(\"Published event %s to broker\", event_name)"
+ },
+ {
+  "id": "python-events-holdout-11",
+  "lang": "python",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain socket sendall",
+  "expected": 0,
+  "code": "conn.sendall(serialized_frame)"
+ },
+ {
+  "id": "javascript-events-holdout-01",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "EventTarget dispatchEvent call",
+  "expected": 1,
+  "code": "if (isReady) {\n  target.dispatchEvent(statusEvent);\n}"
+ },
+ {
+  "id": "javascript-events-holdout-02",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "EventEmitter emit call",
+  "expected": 1,
+  "code": "const handled = bus.emit(\"order:placed\", orderId, total);"
+ },
+ {
+  "id": "javascript-events-holdout-03",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "BroadcastChannel postMessage call",
+  "expected": 1,
+  "code": "syncChannel.postMessage({ type: \"logout\", userId });"
+ },
+ {
+  "id": "javascript-events-holdout-04",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "EventEmitter construction",
+  "expected": 1,
+  "code": "const orderBus = new EventEmitter();"
+ },
+ {
+  "id": "javascript-events-holdout-05",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "EventTarget construction",
+  "expected": 1,
+  "code": "const stateBus = new EventTarget();"
+ },
+ {
+  "id": "javascript-events-holdout-06",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "BroadcastChannel construction",
+  "expected": 1,
+  "code": "const tabSync = new BroadcastChannel(\"session-events\");"
+ },
+ {
+  "id": "javascript-events-holdout-07",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "MessageChannel construction",
+  "expected": 1,
+  "code": "const { port1, port2 } = new MessageChannel();"
+ },
+ {
+  "id": "javascript-events-holdout-08",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker_client",
+  "form": "kafkajs Kafka client construction",
+  "expected": 1,
+  "code": "const kafka = new Kafka({ clientId: \"billing\", brokers });"
+ },
+ {
+  "id": "javascript-events-holdout-09",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "amqplib channel publish call",
+  "expected": 1,
+  "code": "channel.publish(\"orders\", \"order.created\", bodyBuffer);"
+ },
+ {
+  "id": "javascript-events-holdout-10",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain socket write",
+  "expected": 0,
+  "code": "socket.write(frameBuffer);"
+ },
+ {
+  "id": "javascript-events-holdout-11",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "function declaration named emit",
+  "expected": 0,
+  "code": "function emit(name, detail) {\n  return { name, detail };\n}"
+ },
+ {
+  "id": "javascript-events-holdout-12",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "console info log with event text",
+  "expected": 0,
+  "code": "console.info(\"dispatchEvent completed for publish channel\");"
+ },
+ {
+  "id": "javascript-events-holdout-13",
+  "lang": "javascript",
+  "family": "events",
+  "set": "holdout",
+  "group": "signal_wiring",
+  "form": "arithmetic compound addition",
+  "expected": 0,
+  "code": "retryCount += batch.length;"
+ },
+ {
+  "id": "go-events-holdout-01",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "syscall.EpollWait readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.EpollWait(epfd, events, 1000)"
+ },
+ {
+  "id": "go-events-holdout-02",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "syscall.EpollCtl readiness registration",
+  "expected": 1,
+  "code": "if err := syscall.EpollCtl(epfd, syscall.EPOLL_CTL_ADD, fd, &ev); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-events-holdout-03",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "syscall.Kevent readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.Kevent(kq, changes, events, &timeout)"
+ },
+ {
+  "id": "go-events-holdout-04",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "syscall.Select readiness wait",
+  "expected": 1,
+  "code": "n, err := syscall.Select(maxFD+1, &readSet, nil, nil, &tv)"
+ },
+ {
+  "id": "go-events-holdout-05",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker_client",
+  "form": "NATS broker connect",
+  "expected": 1,
+  "code": "nc, err := nats.Connect(brokerURL)"
+ },
+ {
+  "id": "go-events-holdout-06",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "NATS publish call",
+  "expected": 1,
+  "code": "if err := nc.Publish(\"orders.created\", payload); err != nil {\n\treturn err\n}"
+ },
+ {
+  "id": "go-events-holdout-07",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain goroutine channel send",
+  "expected": 0,
+  "code": "jobs <- orderPayload"
+ },
+ {
+  "id": "go-events-holdout-08",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain net.Conn write",
+  "expected": 0,
+  "code": "_, err := conn.Write(encodedFrame)"
+ },
+ {
+  "id": "go-events-holdout-09",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "struct declaration with event field",
+  "expected": 0,
+  "code": "type auditRow struct {\n\tevent string\n\tcount int\n}"
+ },
+ {
+  "id": "go-events-holdout-10",
+  "lang": "go",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "slog logging call with event text",
+  "expected": 0,
+  "code": "slog.Info(\"published event to broker\", \"topic\", topicName)"
+ },
+ {
+  "id": "rust-events-holdout-01",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "channel_construction",
+  "form": "tokio broadcast channel construction",
+  "expected": 1,
+  "code": "let (bus_tx, _) = tokio::sync::broadcast::channel::<OrderEvent>(64);"
+ },
+ {
+  "id": "rust-events-holdout-02",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "redis pubsub publish call",
+  "expected": 1,
+  "code": "let receivers: usize = redis_conn.publish(\"orders.created\", payload)?;"
+ },
+ {
+  "id": "rust-events-holdout-03",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain mpsc channel send",
+  "expected": 0,
+  "code": "tx.send(order_item)?;"
+ },
+ {
+  "id": "rust-events-holdout-04",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain TcpStream write_all",
+  "expected": 0,
+  "code": "stream.write_all(&frame_bytes)?;"
+ },
+ {
+  "id": "rust-events-holdout-05",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "function declaration named emit",
+  "expected": 0,
+  "code": "fn emit(topic: &str) -> usize {\n    topic.len()\n}"
+ },
+ {
+  "id": "rust-events-holdout-06",
+  "lang": "rust",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "format string with event words",
+  "expected": 0,
+  "code": "let note = format!(\"publish event {} to broker\", topic_name);"
+ },
+ {
+  "id": "csharp-events-holdout-01",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "event delegate Invoke call",
+  "expected": 1,
+  "code": "OrderPlaced?.Invoke(this, eventArgs);"
+ },
+ {
+  "id": "csharp-events-holdout-02",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "Socket.Select readiness wait",
+  "expected": 1,
+  "code": "Socket.Select(readList, null, null, timeoutMicros);"
+ },
+ {
+  "id": "csharp-events-holdout-03",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "readiness_wait",
+  "form": "Socket.Poll readiness check",
+  "expected": 1,
+  "code": "if (clientSocket.Poll(5000, SelectMode.SelectRead))\n{\n    readySockets.Add(clientSocket);\n}"
+ },
+ {
+  "id": "csharp-events-holdout-04",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "MassTransit Publish call",
+  "expected": 1,
+  "code": "await publishEndpoint.Publish(orderCreated, cancellationToken);"
+ },
+ {
+  "id": "csharp-events-holdout-05",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "broker_client",
+  "form": "Azure ServiceBusClient construction",
+  "expected": 1,
+  "code": "var client = new ServiceBusClient(connectionString);"
+ },
+ {
+  "id": "csharp-events-holdout-06",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "plain ChannelWriter WriteAsync",
+  "expected": 0,
+  "code": "await workChannel.Writer.WriteAsync(jobItem, cancellationToken);"
+ },
+ {
+  "id": "csharp-events-holdout-07",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "signal_wiring",
+  "form": "arithmetic compound addition",
+  "expected": 0,
+  "code": "totalAmount += lineItem.Price;"
+ },
+ {
+  "id": "csharp-events-holdout-08",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "local function declaration named Publish",
+  "expected": 0,
+  "code": "int Publish(string topic)\n{\n    return topic.Length;\n}",
+  "xfail": true
+ },
+ {
+  "id": "csharp-events-holdout-09",
+  "lang": "csharp",
+  "family": "events",
+  "set": "holdout",
+  "group": "publish_call",
+  "form": "Trace logging call with event text",
+  "expected": 0,
+  "code": "Trace.TraceInformation(\"Published order event {0}\", orderId);"
+ },
+ {
   "id": "python-high_risk_execution-first-15",
   "lang": "python",
   "family": "high_risk_execution",

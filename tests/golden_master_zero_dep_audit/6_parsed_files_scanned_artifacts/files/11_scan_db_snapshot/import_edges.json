@@ -1507,7 +1507,11 @@
     },
     "dart/flutter": {
       "dart/flutter/editable_text.dart": [
+        "fcall:dart/flutter/object.dart",
         "import:dart/flutter/framework.dart"
+      ],
+      "dart/flutter/framework.dart": [
+        "fcall:dart/flutter/object.dart"
       ],
       "dart/flutter/navigator.dart": [
         "import:dart/flutter/framework.dart"

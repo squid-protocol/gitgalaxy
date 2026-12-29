@@ -781,7 +781,18 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"<>]+\s+["
             + ID_CONTINUE
-            + r"]+|EventHandler|Invoke|Raise|MediatR|INotification|IRequest|Publish)\b|\+=\s*|-=\s*"
+            + r"]+|EventHandler|Invoke|Raise|MediatR|INotification|IRequest|Publish)\b"
+            # #12196: `+=` / `-=` of a handler only (a lambda, a delegate, a handler-named method); `total += n` is arithmetic.
+            r"|[+-]=\s{0,40}(?=new\s{1,8}[\w.]{0,80}Handler\b|delegate\b|async\b|\w{1,80}\s{0,8}=>|\([\w \t,.<>\[\]?]{0,120}\)\s{0,8}=>"
+            r"|(?:[\w.]{0,80}\.)?(?:On[A-Z]\w{0,80}|Handle\w{0,80}|\w{0,80}(?:[Hh]andler|[Cc]allback|[Ll]istener))\s{0,8};)"
+            # #12196: publish and send calls of the bus and broker libraries, client and channel construction, readiness waits
+            r"|\.(?:PublishAsync|BasicPublish|BasicPublishAsync|ProduceAsync|Produce|DispatchAsync|Dispatch|RaiseEvent)"
+            r"(?:[ \t]{0,8}<[^<>()\n]{0,80}>)?[ \t]{0,8}\("
+            r"|(?i:mediator|bus|sender)\w{0,30}\.(?:Send|SendAsync|SendMessageAsync|SendMessagesAsync)[ \t]*\("
+            r"|\bnew\s+(?:\w{1,40}\.){0,6}(?:ServiceBusClient|ConnectionFactory|ProducerBuilder|ConsumerBuilder"
+            r"|EventHubProducerClient|EventGridPublisherClient|MqttFactory|NatsConnection|EventAggregator|EventBus|MessageBus)\b"
+            r"|\bChannel\.Create(?:Bounded|Unbounded)(?:Prioritized)?\b"
+            r"|\bSocket\.Select[ \t]*\(|\.Poll[ \t]*\([^;\n]{0,80}\bSelectMode\."
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -934,8 +945,8 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             r"\b(?:addEventListener|[Ss]ubscribe|EventHandler)\b"
             r"|\.On\s*(?:<[^<>()]*>)?\("
-            r"|\+=\s*(?:new\s+[\w.]*Handler\b|delegate\b|async\b|\w+\s*=>"
-            r"|\(\s*[\w\s,.<>\[\]?]*\)\s*=>"
+            r"|\+=\s*(?:new\s{1,8}[\w.]{0,80}Handler\b|delegate\b|async\b|\w+\s*=>"
+            r"|\([\w \t,.<>\[\]?]{0,120}\)\s{0,8}=>"
             r"|(?:[\w.]*\.)?(?:On[A-Z]\w*|Handle\w*|\w*(?:Handler|Callback|Listener))\s*;)"
             r"|\b\w*(?:Click|Changed|Changing|Closed|Closing|Opened|Opening|Loaded|Unloaded|Event|Events|Completed"
             r"|Received|Raised|Exited|Started|Stopped|Failed|Tick|Pressed|Released|Updated|Created|Deleted"

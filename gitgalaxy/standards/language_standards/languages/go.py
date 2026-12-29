@@ -684,6 +684,12 @@ DEFINITION: dict[str, Any] = {
             # #10698: `Publish`/`Emit` only called on a bus or broker receiver (`expvar.Publish`, `enc.Emit` are not events);
             # kafka./rabbitmq. only as a client constructor or type, not any identifier of the package.
             r"\b(?:EventBus|Subscribe|OnEvent)\b"
+            # #12196: waiting or registering for descriptor readiness is `events` (#12170).
+            r"|\b(?:syscall|unix)\.(?:EpollCtl|EpollWait|EpollPwait|Select|Pselect|Poll|Ppoll|Kevent)\s*\("
+            # #12196: broker clients and publish calls of the AMQP, NATS, Kafka and MQTT libraries.
+            r"|\b(?:nats|amqp)\.(?:Connect|Dial\w{0,10})\s*\(|\b(?:mqtt\.NewClient|sarama\.New\w{0,30})\s*\("
+            r"|\b(?:ch|channel|amqpChannel)\s*\.\s*Publish(?:WithContext)?\s*\(|\.WriteMessages\s*\("
+            r"|(?i:producer)\w{0,30}\s*\.\s*(?:Produce|SendMessages?)\s*\("
             r"|(?i:bus|broker|event|emitter|dispatcher|pubsub|topic|publisher|hub|nats|stream)\w{0,30}\s*\.\s*(?:Publish|Emit)\w{0,10}\s*\("
             r"|\b(?:nc|js|ps)\s*\.\s*Publish\w{0,10}\s*\("
             r"|\b(?:kafka|rabbitmq)\.(?:New\w{0,30}|Dial\w{0,10}|Writer|Reader|Producer|Consumer|Connection|Channel)\b"

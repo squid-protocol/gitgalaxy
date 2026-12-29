@@ -58,6 +58,7 @@ DEFINITION: dict[str, Any] = {
     # #10718: a URI with no scheme means that one location. One naming no scanned file (a
     # generated `part 'x.g.dart'`, a file outside the repo) draws no edge, not a name search.
     "relative_imports_are_exact": True,
+    "calls_out_receiver_types": True,  # #11127: core/receiver_types.py, DartIndex
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

@@ -776,6 +776,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:emit|dispatchEvent|dispatch|publish|postMessage)[ \t]*\("
             + _NOT_DECL_OPENED
             + r"|\bnew\s+(?:[\w$]+\.)*(?:EventEmitter|EventTarget|BroadcastChannel|MessageChannel)\b"
+            # #12196: broker clients, a diagnostics channel, AMQP topology wiring and a producer's send.
+            r"|\bnew\s+(?:[\w$]+\.)*(?:Kafka|PubSub|SQSClient|SNSClient|EventBridgeClient)[ \t]*\("
+            r"|\b(?:amqp|amqplib|mqtt|nats)\.connect[ \t]*\(|\b(?:diagnostics_channel|dc)\.channel[ \t]*\("
+            r"|\.(?:bindQueue|bindExchange|sendToQueue|emitAsync)[ \t]*\("
+            r"|\b\w{0,30}[pP]roducer\w{0,30}\.(?:send|sendBatch)[ \t]*\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(

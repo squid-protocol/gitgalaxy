@@ -775,6 +775,195 @@
     "CDEMO-PGM-CONTEXT": 1
    },
    "why": "#11193: CLEAR sends no data, so RECEIVE MAP is MAPFAIL and COUSR2AI is never cleared; the invalid-key SEND carries its colour and highlight bytes as WORKING-STORAGE started (no VALUE clause, register L3: X'40', a value, not X'00')"
+  },
+  {
+   "name": "header-late-clock",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-TO-TRANID": "CA00",
+    "CDEMO-TO-PROGRAM": "COADM01C",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ALICE",
+    "CDEMO-CUST-MNAME": "B",
+    "CDEMO-CUST-LNAME": "SMITH",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 4111111111111111,
+    "CDEMO-LAST-MAP": "COUSR2A",
+    "CDEMO-LAST-MAPSET": "COUSR02",
+    "CDEMO-CU02-USRID-FIRST": "ADMIN001",
+    "CDEMO-CU02-USRID-LAST": "USER0005",
+    "CDEMO-CU02-PAGE-NUM": 2,
+    "CDEMO-CU02-NEXT-PAGE-FLG": "Y",
+    "CDEMO-CU02-USR-SEL-FLG": "U",
+    "CDEMO-CU02-USR-SELECTED": "USER0003"
+   },
+   "receive": {
+    "COUSR2A": {
+     "FNAMEI": "LAURITZ",
+     "LNAMEI": "ALMEIDA",
+     "PASSWDI": "PASSWORD",
+     "USRTYPEI": "U",
+     "USRIDINI": "USER0003"
+    }
+   },
+   "clock": "1999/11/28 14:37:49.87",
+   "why": "#12394: kills a det-port mutant the case did not tell apart (two-digit clock parts on the header)"
+  },
+  {
+   "name": "pf3-from-low",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-TO-TRANID": "CA00",
+    "CDEMO-TO-PROGRAM": "COADM01C",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ALICE",
+    "CDEMO-CUST-MNAME": "B",
+    "CDEMO-CUST-LNAME": "SMITH",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 4111111111111111,
+    "CDEMO-LAST-MAP": "COUSR2A",
+    "CDEMO-LAST-MAPSET": "COUSR02",
+    "CDEMO-CU02-USRID-FIRST": "ADMIN001",
+    "CDEMO-CU02-USRID-LAST": "USER0005",
+    "CDEMO-CU02-PAGE-NUM": 2,
+    "CDEMO-CU02-NEXT-PAGE-FLG": "Y",
+    "CDEMO-CU02-USR-SEL-FLG": "U",
+    "CDEMO-CU02-USR-SELECTED": "USER0003"
+   },
+   "receive": {
+    "COUSR2A": {
+     "FNAMEI": "LAURITZ",
+     "LNAMEI": "ALMEIDA",
+     "PASSWDI": "PASSWORD",
+     "USRTYPEI": "U",
+     "USRIDINI": "USER0003"
+    }
+   },
+   "why": "#12394: kills a det-port mutant the case did not tell apart (PF3 with a LOW-VALUES from-program)"
+  },
+  {
+   "name": "pf3-from-x-blank",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "X",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-TO-TRANID": "CA00",
+    "CDEMO-TO-PROGRAM": "COADM01C",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ALICE",
+    "CDEMO-CUST-MNAME": "B",
+    "CDEMO-CUST-LNAME": "SMITH",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 4111111111111111,
+    "CDEMO-LAST-MAP": "COUSR2A",
+    "CDEMO-LAST-MAPSET": "COUSR02",
+    "CDEMO-CU02-USRID-FIRST": "ADMIN001",
+    "CDEMO-CU02-USRID-LAST": "USER0005",
+    "CDEMO-CU02-PAGE-NUM": 2,
+    "CDEMO-CU02-NEXT-PAGE-FLG": "Y",
+    "CDEMO-CU02-USR-SEL-FLG": "U",
+    "CDEMO-CU02-USR-SELECTED": "USER0003"
+   },
+   "receive": {
+    "COUSR2A": {
+     "FNAMEI": "LAURITZ",
+     "LNAMEI": "ALMEIDA",
+     "PASSWDI": "PASSWORD",
+     "USRTYPEI": "U",
+     "USRIDINI": "USER0003"
+    }
+   },
+   "why": "#12394: kills a det-port mutant the case did not tell apart (PF3 with a one-letter from-program)"
+  },
+  {
+   "name": "first-entry-low-selection",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-TO-TRANID": "CA00",
+    "CDEMO-TO-PROGRAM": "COADM01C",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ALICE",
+    "CDEMO-CUST-MNAME": "B",
+    "CDEMO-CUST-LNAME": "SMITH",
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 4111111111111111,
+    "CDEMO-LAST-MAP": "COUSR2A",
+    "CDEMO-LAST-MAPSET": "COUSR02",
+    "CDEMO-CU02-USRID-FIRST": "ADMIN001",
+    "CDEMO-CU02-USRID-LAST": "USER0005",
+    "CDEMO-CU02-PAGE-NUM": 2,
+    "CDEMO-CU02-NEXT-PAGE-FLG": "Y",
+    "CDEMO-CU02-USR-SEL-FLG": "U",
+    "CDEMO-CU02-USR-SELECTED": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   },
+   "receive": {
+    "COUSR2A": {}
+   },
+   "why": "#12394: kills a det-port mutant the case did not tell apart (first entry with a LOW-VALUES selected user)"
+  },
+  {
+   "name": "pf5-filler-unchanged",
+   "aid": "DFHPF5",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COUSR2A": {
+     "USRIDINI": "ADMIN099",
+     "FNAMEI": "RAYMOND",
+     "LNAMEI": "WHITMORE",
+     "PASSWDI": "PASSWORD",
+     "USRTYPEI": "A"
+    }
+   },
+   "why": "#12394: kills a det-port mutant the case did not tell apart (an unchanged record with a non-blank filler must ask for a change, not rewrite)"
+  },
+  {
+   "name": "pf5-filler-changed",
+   "aid": "DFHPF5",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COUSR2A": {
+     "USRIDINI": "ADMIN099",
+     "FNAMEI": "RAY",
+     "LNAMEI": "WHITMORE",
+     "PASSWDI": "PASSWORD",
+     "USRTYPEI": "A"
+    }
+   },
+   "why": "#12394: kills a det-port mutant the case did not tell apart (a changed record must rewrite with the filler it read)"
   }
  ],
  "notes": "CardDemo's update-user screen (transaction CU02, program COUSR02C): entered from the user list with a selected user it reads the user FOR UPDATE and shows it; ENTER looks a user up, PF5 validates the five fields and REWRITEs the record when one changed ('Please modify to update ...' otherwise), PF3 saves and returns, PF4 clears, PF12 returns to the admin menu. Each scenario's USRSEC file is compared after the task. usrsec.txt is CardDemo's own DUSRSECJ in-stream data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

@@ -221,17 +221,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # state_mutation: a statement that writes into existing state: `x <- v`, `this.X <- v`, `a.[i] <- v`,
         # a ref cell's `x := v`. A `let mutable` declaration is not a write.
-        "state_mutation": re.compile(
-            r"^[ \t]*["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"'.]*(?:\.?\[[^\]\n]{1,100}\]["
-            + ID_CONTINUE
-            + r"'.]*)?[ \t]*(?:<-(?![-<])|:=(?!=))"
-            r"|\b(?:incr|decr)\b",
-            re.M,
-        ),
+        # #11125: `<-` and `:=` write wherever the statement starts (after `->`, `then`, `;`), and are no other token;
+        # a longer operator that only contains them is not one.
+        "state_mutation": re.compile(r"(?<![<\-|~!?])(?:<-(?![-<=>|])|:=(?!=))|\b(?:incr|decr)\b"),
         # #7207: a statement's shape (`(...)`, an assignment, `if .. then`, `match .. with`, `printfn "..."`, a trailing `=`
         # after `let`/`type`/`module Name`, a dotted or capitalised `open Ns`), not just the keyword; `///` is a doc line.
         "dead_code": re.compile(

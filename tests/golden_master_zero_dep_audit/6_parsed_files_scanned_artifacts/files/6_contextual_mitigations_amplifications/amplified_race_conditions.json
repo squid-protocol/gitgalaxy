@@ -83,7 +83,8 @@
     },
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Core.fs": "1 instances",
-      "fsharp/giraffe_web/Csrf.fs": "2 instances"
+      "fsharp/giraffe_web/Csrf.fs": "2 instances",
+      "fsharp/giraffe_web/Routing.fs": "1 instances"
     },
     "go/core": {
       "go/core/mgc.go": "3 instances",

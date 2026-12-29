@@ -2808,6 +2808,21 @@ _PHP_NO_CLASS = frozenset(
 )
 
 
+# `@var T`, `@var T $x` in a comment: the type is written for a name that carries none
+_PHP_VAR_DOC = re.compile(
+    r"(?:/\*|^[ \t]{0,80}\*)[^\n]{0,200}?@var[ \t]{1,8}(?P<t>[^\s*$]{1,200})(?:[ \t]{1,8}&?\$(?P<n>\w+))?", re.M
+)
+# what a docblock with no name is written for: the property or the local after it
+_PHP_ATTRIBUTE = re.compile(r"\s{0,200}#\[[^\n#]{0,300}\]")  # skipped one at a time: a repeated group times ReDoS out
+_PHP_DOCUMENTED = re.compile(
+    r"\s{0,200}(?P<mod>(?:(?:public|protected|private|readonly|static|final|var)\b"
+    r"(?:\(set\))?\s{0,8}){0,4})(?:[?\\\w|]{1,200}\s{1,8})?&?\$(?:this\s{0,8}->\s{0,8}(?P<prop>\w+)|(?P<n>\w+))"
+)
+_PHP_DOC_NO_CLASS = frozenset("boolean class-string double integer list number numeric real scalar".split())  # noqa: SIM905
+# `(new X(..))->m()`, and PHP 8.4's `new X(..)->m()`
+_PHP_NEW_NAME = re.compile(r"new\s{1,8}(?P<t>\\?[A-Za-z_][\w\\]{0,200})\s{0,8}(?=\(|\Z)")
+
+
 class PhpClass(NamedTuple):
     name: str
     start: int
@@ -2895,8 +2910,68 @@ def _php_value(text: str, pos: int, owner: str, uses: dict[str, str]) -> str | N
     return _php_type(m.group("t"), owner, uses)
 
 
-def index_php_file(text: str) -> PhpIndex:
-    """Every class of one file with its properties, and the file's `use` names."""
+def _php_doc_vars(raw: str, owner: str, uses: dict[str, str]) -> Iterator[tuple[bool, str, str]]:
+    """(is a property, name, class) for each `@var` of `raw` naming one class."""
+    for m in _PHP_VAR_DOC.finditer(raw):
+        written = m.group("t")
+        if any(c in written for c in "<[{(") or written.lower() in _PHP_DOC_NO_CLASS:
+            continue  # a generic, an array or a shape: the name holds no object of the written class
+        cls = _php_type(written, owner, uses)
+        close = raw.find("*/", m.end(), m.end() + 2000)
+        pos = close + 2
+        for _ in range(8 if close >= 0 else 0):
+            attribute = _PHP_ATTRIBUTE.match(raw, pos)
+            if not attribute:
+                break
+            pos = attribute.end()
+        after = _PHP_DOCUMENTED.match(raw, pos) if close >= 0 else None
+        name, held = m.group("n"), (after.group("prop") or after.group("n")) if after else None
+        if cls and (name or held):
+            is_prop = bool(after and held == (name or held) and (after.group("prop") or after.group("mod")))
+            yield is_prop, name or str(held), cls
+
+
+def php_new_receiver(text: str, pos: int) -> str:
+    """#11127: `new X` when the call name at `pos` is written on `(new X(..))->` or `new X(..)->`, else ""."""
+    head = text[max(0, pos - 600) : pos].rstrip()
+    if not head.endswith("->"):
+        return ""
+    head = head[:-2].removesuffix("?").rstrip()
+    if not head.endswith(")"):
+        return ""
+    depth = 0
+    for i in range(len(head) - 1, -1, -1):
+        depth += 1 if head[i] == ")" else -1 if head[i] == "(" else 0
+        if depth == 0:
+            break
+    else:
+        return ""
+    inside, before = head[i + 1 : -1].strip(), head[:i].rstrip()
+    if found := _PHP_NEW_NAME.match(inside):
+        end = found.end()
+        if end < len(inside) and _close(inside, end) != len(inside):
+            return ""  # `(new X() ?: $y)->`, `(new X)->y()`: the value is not the new object
+    else:
+        start = before.rfind("new")
+        found = _PHP_NEW_NAME.match(before, start) if start >= 0 else None
+        if (
+            not found
+            or found.end() != len(before)
+            or (start and (before[start - 1].isalnum() or before[start - 1] in "_$>"))
+        ):
+            return ""
+    return "" if found.group("t") == "class" else "new " + found.group("t")
+
+
+def php_class_field_types(index: PhpIndex) -> dict[str, dict[str, str]]:
+    """#11127: class -> property -> type, for the subclasses, trait users and field chains that read it."""
+    return {c.name: c.fields for c in index.classes if c.name and c.fields}
+
+
+def index_php_file(text: str, raw: str = "") -> PhpIndex:
+    """Every class of one file with its properties, and the file's `use` names. `raw` is the source with its
+    comments (line for line with `text`), where `@var` types are written."""
+    raw_lines = raw.split("\n")
     uses = _php_uses(text)
     closes = _brace_closes(text)
     classes: list[PhpClass] = []
@@ -2933,11 +3008,21 @@ def index_php_file(text: str) -> PhpIndex:
                 _note(assigned, a.group("n"), value)
         fields = {n: t or "" for n, t in assigned.items()}
         fields.update({n: t for n, t in declared.items() if t or n not in fields})  # a declared type wins
+        if raw:
+            first = text.count("\n", 0, m.start())
+            documented: _Found = {}
+            for is_prop, prop, cls in _php_doc_vars(
+                "\n".join(raw_lines[first : first + text.count("\n", m.start(), end) + 1]), name, uses
+            ):
+                if is_prop:
+                    _note(documented, prop, cls)
+            # a native type wins over the comment, the comment over what an assignment suggests
+            fields.update({n: t for n, t in documented.items() if t and not declared.get(n)})
         classes.append(PhpClass(name, m.start(), end, fields))
     return PhpIndex(classes, uses)
 
 
-def php_receiver_types(text: str, receivers: set[str], index: PhpIndex, start: int) -> dict[str, str]:
+def php_receiver_types(text: str, receivers: set[str], index: PhpIndex, start: int, raw: str = "") -> dict[str, str]:
     """#11127: receiver -> class for the unit `text` (shielded) beginning at `start` of the indexed file.
 
     A name the unit binds with no single readable class maps to "". A class a `use` line names also gets
@@ -2959,10 +3044,19 @@ def php_receiver_types(text: str, receivers: set[str], index: PhpIndex, start: i
     for m in _PHP_DESTRUCTURED.finditer(text):
         for v in _PHP_VARIABLE.finditer(m.group("in")):
             _note(local, v.group("n"), "")
+    documented: _Found = {}
+    for is_prop, name, cls in _php_doc_vars(raw, owner, index.uses):
+        if not is_prop:
+            _note(documented, name, cls)
+    for name, doc in documented.items():
+        if doc and not local.get(name):  # the code's own class wins: the comment fills what it leaves unread
+            local[name] = doc
     out: dict[str, str] = {}
     for r in receivers:
         head, _, prop = r.partition(".")
-        if prop and head in ("this", "self", "static"):
+        if r.startswith("new "):
+            value = _php_type(r[4:], owner, index.uses)
+        elif prop and head in ("this", "self", "static"):
             if not around or prop not in around.fields:
                 continue
             value = around.fields[prop]

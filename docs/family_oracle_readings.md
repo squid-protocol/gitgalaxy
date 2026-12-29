@@ -682,6 +682,29 @@ Still open in the rules:
 Reader limit: after a `{% if %}` macro the Crystal grammar can lose a method's `end` and read the next methods as
 its body. A method that holds another method or type is left unmatched.
 
+## `state_mutation`: F# and OCaml; `encapsulation`: F# (#11125)
+
+Numbers are functions on language-crucible v1.9.0.
+
+| Cell | Read as | Precision / recall |
+|---|---|---|
+| fsharp `state_mutation` | a `<-` store, a `:=` write, `incr` / `decr`, or a .NET collection method (`Add`, `Remove`, ...) whose result is thrown away | 1.0 / 0.92 |
+| fsharp `encapsulation` | a `private` or `internal` function or member | 1.0 / 1.0 |
+| ocaml `state_mutation` | a `<-` store, a `:=` write, `incr` / `decr`, or a standard library function that changes its argument | 1.0 / 1.0 |
+
+The first run had fsharp recall 0.62: the rule saw a write only at the start of a line. It now reads `<-` and `:=`
+wherever they stand.
+
+Still open in the fsharp rule: a mutator method call (`items.Add(x)`). The text cannot tell it from `Map.Add`, which
+returns a new value. The parser reading counts only a discarded result, so a mutator method whose result is used
+(`let ok = d.TryAdd(k, v)`) is missed by both.
+
+Still open in the ocaml rule: it does not name `Queue` or `Stack`, which the parser reading counts (no crucible
+function uses either inside a scored function).
+
+Ada and Fortran `private` are not measurable: the marker stands in a package or module section, outside the functions.
+On the crucible 1 of 952 Ada functions and none of 222 Fortran functions holds one.
+
 ## Open owner questions
 
 Ruled 2026-11-24 (#8862, closed): `assert` is not an abort; `doc` is the structured form, N/A where a language has none.

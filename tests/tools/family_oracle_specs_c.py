@@ -1625,6 +1625,36 @@ def _ocaml_name(node):
     return pattern if opens and pattern is not None and pattern.type == "value_name" else None
 
 
+# the in-place container functions of the standard library, as module and name
+_OCAML_MUTATORS = {
+    "Array": _fs("set", "fill", "blit", "sort", "stable_sort", "fast_sort", "unsafe_set"),
+    "Bytes": _fs("set", "fill", "blit", "blit_string", "unsafe_set"),
+    "Hashtbl": _fs("add", "replace", "remove", "reset", "clear", "filter_map_inplace"),
+    "Buffer": _fs(
+        "add_string", "add_char", "add_bytes", "add_buffer", "add_substring", "add_subbytes", "clear", "reset"
+    ),
+    "Queue": _fs("add", "push", "pop", "take", "clear", "transfer"),
+    "Stack": _fs("push", "pop", "clear"),
+}
+
+
+def _ocaml_mutation(node):
+    """A `<-` store, a `:=` cell write, `incr` / `decr`, or a standard library function that changes its argument."""
+    if node.type == "set_expression":
+        return "<-"
+    if node.type == "assign_operator":
+        return ":="
+    if node.type != "application_expression" or not node.named_children:
+        return None
+    path = node.named_children[0]
+    if path.type != "value_path":
+        return None
+    head, _, name = _text(path).rpartition(".")
+    if not head:
+        return name if name in ("incr", "decr") else None
+    return _text(path) if name in _OCAML_MUTATORS.get(head, ()) else None
+
+
 def _haskell_name(node):
     """The name of the first equation of a function; a `let` / `where` value and a later equation give none."""
     from family_oracle_declarations import _haskell_is_function
@@ -1657,7 +1687,7 @@ _FREEZE_ONLY = {
     "haskell": _FreezeReading(
         "haskell", (".hs",), ("function", "bind"), _haskell_name, mutation=_haskell_mutation, pointers=True
     ),
-    "ocaml": _FreezeReading("ocaml", (".ml",), ("let_binding",), _ocaml_name, pointers=True),
+    "ocaml": _FreezeReading("ocaml", (".ml",), ("let_binding",), _ocaml_name, mutation=_ocaml_mutation, pointers=True),
     "ada": _FreezeReading(
         "ada",
         (".adb", ".ads", ".ada"),

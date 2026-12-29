@@ -226796,8 +226796,7 @@
           "recursiveSubcommand",
           "contains",
           "aliasMatchingCommand",
-          "addChild",
-          "Tree"
+          "addChild"
         ],
         "path@46": [
           "predicate",

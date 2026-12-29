@@ -117,6 +117,7 @@ from gitgalaxy.core.receiver_types import (
     scala_receiver_types,
     swift_member_field_types,
     swift_receiver_types,
+    swift_type_parameters,
     ts_fields_and_namespaces,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
@@ -8745,8 +8746,15 @@ class StructuralExtractor:
                         cls["field_types"] = known
                 if self.primary_lang_id == "swift" and id(cls) in class_body_spans:
                     span = class_body_spans[id(cls)]  # #11127: `h.inst()` reads `h`'s declared type
-                    if known := swift_member_field_types(class_safe_stream[span[0] : span[1]]):
+                    body = class_safe_stream[span[0] : span[1]]
+                    if known := swift_member_field_types(body):
                         cls["field_types"] = known
+                    if generics := swift_type_parameters(body):
+                        for func in class_methods:  # a `<Decoder: P>` receiver is not a library type
+                            if written := func.get("calls_out_receiver_types"):
+                                func["calls_out_receiver_types"] = {
+                                    k: "" if v in generics else v for k, v in written.items()
+                                }
                 if self.primary_lang_id == "cpp" and id(cls) in class_body_spans:
                     # #8161 (P5): member declarations with defaults / variadics, for out-of-line definitions
                     span = class_body_spans[id(cls)]

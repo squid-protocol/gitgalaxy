@@ -210,6 +210,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X93 | JCL | an IEBCOPY COPY / SELECT step no later step reads ends RC 0 with no member written | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_iebcopy_12139.py) |
 | X94 | JCL | LISTCAT / PRINT write no listing; LISTCAT / PRINT / ALTER not-found codes are assumed | ASSUMED | no |
 | X95 | JCL | a dataset no DCB, FD or cluster gives a length takes the LRECL of an IEBGENER copy of it in the estate | ASSUMED | yes (estate-crucible BDLDUT2 JNK030, PROD.BDLD.XREFIN); no oracle run of the job |
+| X96 | JCL | DFSORT writes the first LRECL bytes of a longer INREC / OUTREC record | ASSUMED | yes (estate-crucible BDLDUT3 SRT020: 41-byte INREC IFTHEN record, LRECL=40); no oracle run of the step |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
@@ -2542,9 +2543,21 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
     items' (so the step's SORTOUT length, and the ICE043A check, follow it). **IBM.** SC23-6878 processing order
     (INCLUDE / OMIT, INREC, SORT, SUM, OUTREC); expected bytes of the hand cases written from it first, then equal in
     GnuCOBOL and the port (`test_dfsort_inrec_4890.py`: reorder, fills, INCLUDE before INREC, INREC + OUTREC, INREC +
-    SUM, a carried ZD key, COPY). Refused by name: INREC on a MERGE, a format conversion, IFTHEN / OVERLAY / PARSE /
-    FIND, a second INREC, a field (of INREC, or of OUTREC / keys / SUM against the INREC record) outside its record.
-  - Refused by name: OUTFIL / RECORD / ALTSEQ and every other statement, the other formats (FI,
+    SUM, a carried ZD key, COPY). Refused by name: INREC on a MERGE, a format conversion, OVERLAY / PARSE / FIND
+    outside IFTHEN, a second INREC, a field (of INREC, or of OUTREC / keys / SUM against the INREC record) outside its
+    record. A SORTOUT LRECL under the reformatted length cuts each record (register X96, ASSUMED).
+  - **INREC IFTHEN=(WHEN=(logexp),OVERLAY=(...)) (#12139, BDLDUT3 SRT020).** On a SORT or COPY, one or more clauses:
+    a record takes the items of the first clause it meets, at their `c:` positions; one that meets none keeps its bytes.
+    The record is as long as the input or the furthest item of any clause, blanks filled in. **IBM.** SC23-6878 "INREC
+    control statement" (IFTHEN, OVERLAY). Expected bytes written from it, then equal in GnuCOBOL and the port
+    (`test_dfsort_ifthen_12139.py`). Refused by name: BUILD / PARSE in a clause, WHEN=INIT / NONE / ANY, HIT=,
+    IFOUTLEN, edits, a field that reads a byte an earlier item of the clause wrote, OUTREC IFTHEN.
+  - **OUTFIL under a different fixed LRECL (#12139, BDLDUT3 SRT030).** `SORT FIELDS=COPY`, `INREC PARSE=` (FIXLEN fields)
+    `BUILD=`, `OUTFIL FNAMES=,OVERLAY=` / `BUILD=`: the OVERLAY makes 42 bytes while its DD says `LRECL=40`, so the step
+    ends ICE222A, RC=16, before a record is read (`dfsort.outfil_stop`, the generated job's `steps.ended`). **IBM.**
+    SC23-6879 ICE222A; SC23-6878 "OUTFIL control statements" (DFSORT does not use LRECL to pad or cut these records).
+    PARSE and OUTFIL reformatting themselves are NOT lowered: with agreeing LRECLs the step stays refused.
+  - Refused by name: OUTFIL (but for JOINKEYS, above) / RECORD / ALTSEQ and every other statement, the other formats (FI,
     AQ, AC ...), OPTION operands other than EQUALS / NOEQUALS, SORT operands such as SKIPREC, a statement label, a
     field outside the record, a ZD / PD key over 18 digits, and comparisons DFSORT pads or converts across formats.
   - **IEBGENER / ICEGENER (#4268).** `dfsort.iebgener()` models a step whose SYSIN is DUMMY or empty as a plain record copy,
@@ -7005,6 +7018,17 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **IBM (document).** z/OS DFSMSdfp Utilities (SC23-6864), IEBGENER (DCB attributes of SYSUT1 and SYSUT2).
 - **Declared difference.** z/OS takes the length from the dataset's label; the generated job takes it from the copy.
 
+### X96. A reformatted record longer than SORTOUT's fixed LRECL is cut on the right — ASSUMED
+- **What.** A SORT / COPY step whose reformatted record (INREC IFTHEN, INREC or OUTREC BUILD) is longer than the fixed
+  LRECL its SORTOUT DD states is lowered with that LRECL: each record is written cut on the right (#12139).
+- **IBM (document).** DFSORT Application Programming Guide (SC23-6878): a stated SORTOUT LRECL is used "even if it does
+  not match the reformatted INREC/OUTREC record length; this can cause padding or truncation of the reformatted records,
+  or termination".
+- **Assumed.** Truncation, not termination: the shipped default TRUNC option, a DASD SORTOUT, no merge or tape sort. An
+  installation with TRUNC=RC16 ends the step instead.
+- **Not proven.** GnuCOBOL and the det port agree on the cut records; no z/OS run.
+- **Declared difference.** A shorter fixed record is not padded here: IBM's ICE043A stop (register F4) is taken.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -9864,4 +9888,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 184 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 185 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

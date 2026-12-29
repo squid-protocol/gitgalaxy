@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `d30819b7d` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `1ab4d2f71` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -90,14 +90,14 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 13 | 0 | 54.4% (8438 of 15512) | 17.9% (15942 of 89181) | 6912 | 677 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 13 | 0 | 54.4% (8438 of 15512) | 17.9% (15942 of 89181) | 6932 | 678 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 3 | 0 | 64.6% (3432 of 5312) | 100.0% (5342 of 5342) | 1235 | 117 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 5 | 0 | 41.9% (3342 of 7973) | 17.4% (8192 of 47096) | 3371 | 878 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.2% (2640 of 10073) | 100.0% (10234 of 10234) | 2125 | 4 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 71.4% (404 of 566) | 99.5% (574 of 577) | 41 | 10 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 0 | 0 | 46.7% (1202 of 2576) | 96.4% (2650 of 2749) | 989 | 342 |
-| **Total** | 158 | 92 | 21 | 0 | 46.3% (19458 of 42012) | 27.7% (42934 of 155179) | 14673 | 2028 |
+| **Total** | 158 | 92 | 21 | 0 | 46.3% (19458 of 42012) | 27.7% (42934 of 155179) | 14693 | 2029 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 0 | 0 | 36.4% (7012 of 19261) | 56.9% (19598 of 34420) | 8968 | 532 |
 
 ## Capability ledger
@@ -142,7 +142,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 237 rules measured. Register of named limits: 184 entries, 75 refuse by name.
+z/OS: 0 of 237 rules measured. Register of named limits: 185 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-29T23:20:42Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-29T23:37:35Z.
 
 - `scope:core`: 58 open, 307 closed.
 - Milestone 28: 0 open, 57 closed.

@@ -500,6 +500,7 @@ jobs:
           python3 tests/tools/merge_test_durations.py durations-cache/test_durations.json $parts
 
       - name: Cache the merged durations
+        if: ${{ github.event_name == 'schedule' }}  # as the job: no pull request saves a cache (#6675)
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: durations-cache

@@ -248,7 +248,7 @@ class GitHub:
             if not res.returncode:
                 return res.stdout
             if attempt == 3:
-                raise RuntimeError(f"gh api {path[:100]} failed: {res.stderr.decode(errors='replace').strip()[:300]}")
+                raise RuntimeError(f"gh api {path[:100]} failed: {res.stderr.decode('latin-1').strip()[:300]}")
         raise AssertionError  # unreachable
 
     def get(self, path: str) -> Any:

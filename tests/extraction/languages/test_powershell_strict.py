@@ -91,7 +91,8 @@ _POWERSHELL_SIMPLE_CASES = [
         "[System.Runtime.InteropServices.Marshal]::AllocHGlobal(10)",
         "[System.Runtime.InteropServices.Marshal]::FreeHGlobal($ptr)",
     ),
-    ("telemetry", "Write-Verbose 'msg'", "Write-Output 'msg'"),
+    # ruling 2026-12-27 (#12170): Write-Verbose writes to a diagnostic stream, debug_prints' alone
+    ("telemetry", "Write-Log 'msg'", "Write-Verbose 'msg'"),
     ("debug_prints", "Write-Host 'msg'", "Write-Output 'msg'"),
     ("explicit_casts", "[int]$x", "[IntPtr]::Zero"),
     ("panics_and_aborts", "throw 'error'", "-ErrorAction SilentlyContinue"),

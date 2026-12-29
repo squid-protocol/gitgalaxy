@@ -132,8 +132,8 @@ fix leaves the mechanism tested in the forms real code uses most.
   property (`const api = {`, `exports.math = {`), `export default {`, and literals nested in them. In a call argument or
   returned literal it is not, so a "draws nothing" case passes vacuously: add a positive control (#12250, #12263).
 - SQL call labels drop the schema (`CALL S1.P2` is labelled `b.sql:P2`) (#10790).
-- On a loaded box, narrow `test_shape` with `-k "not test_shape or <CODE>"`: the all-language run can pass 20 minutes
-  (#10839).
+- On a loaded box, narrow `test_shapes` (one test per 20 cases) with `-k "not test_shapes or <lang>-"`: the all-language
+  run can pass 20 minutes (#10839).
 
 **Adding or changing an extractor** (`tests/tools/graph_shape_miner.py`):
 

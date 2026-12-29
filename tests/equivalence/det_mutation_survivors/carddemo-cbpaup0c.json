@@ -996,13 +996,13 @@
    ]
   },
   {
-   "id": "b830f930c2",
+   "id": "3f6a87d7c4",
    "op": "LIT",
-   "line": 339,
-   "before": "Cobol.move(\"5\", f35_P_CHKP_FREQ, CS);",
-   "after": "Cobol.move(\"X\", f35_P_CHKP_FREQ, CS);",
+   "line": 481,
+   "before": "f35_P_CHKP_FREQ = \"5    \";",
+   "after": "f35_P_CHKP_FREQ = \"X    \";",
    "verdict": "case-gap",
-   "reason": "the default frequency X differs from 5 only once the eight-digit processed count reaches 50,000,000, which no committed IMS data can",
+   "reason": "the default frequency X differs from 5 only once the processed count reaches 50,000,000; no committed case data can, only the opt-in tests/cobol_mainframe/test_cbpaup0c_50m_11193.py does",
    "tried": [
     "blank-card",
     "empty-summary-deleted",

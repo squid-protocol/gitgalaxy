@@ -110,7 +110,9 @@ _COBOL_SIMPLE_CASES = [
     ("telemetry", "EXEC CICS WRITEQ TD END-EXEC", "MOVE X TO Y."),
     ("debug_prints", "DISPLAY X.", "MOVE X TO Y."),
     ("explicit_casts", "05 WS-ALT REDEFINES WS-ORIG.", "MOVE X TO Y."),
-    ("panics_and_aborts", "GOBACK.", "MOVE X TO Y."),
+    # Owner ruling 2026-12-25: GOBACK and STOP RUN are normal ends, not aborts.
+    ("panics_and_aborts", "EXIT PROGRAM.", "GOBACK."),
+    ("panics_and_aborts", "CALL 'ILBOABN0' USING WS-CODE.", "STOP RUN."),
     ("thread_sleeps", "EXEC CICS DELAY END-EXEC", "MOVE X TO Y."),
     ("bitwise_ops", "FUNCTION BIT-AND(X, Y)", "MOVE X TO Y."),
     ("sync_locks", "EXEC CICS ENQ END-EXEC", "MOVE X TO Y."),
@@ -404,9 +406,8 @@ def test_cobol_intentional_double_classification_sweep():
     - `CALL 'MQGET'` -> events (pub/sub action) + listeners (bare MQGET
       substring, waiting to receive)
     - `FREE` -> cleanup (resource release) + memory_alloc (deallocation)
-    - `STOP RUN`/`GOBACK` -> high_risk_execution + panics_and_aborts +
-      structural_boundaries (program termination is simultaneously risky,
-      an abort, and a sequential-boundary keyword)
+    - `STOP RUN` -> high_risk_execution + structural_boundaries (not
+      panics_and_aborts: owner ruling 2026-12-25)
     - `STRING ... INTO ...` -> serialization_parsing + state_mutation
     - `EXEC CICS`/`EXEC SQL` (any) -> reflection_metaprogramming's own
       bare catch-all alternative deliberately overlaps with every other
@@ -437,7 +438,7 @@ def test_cobol_intentional_double_classification_sweep():
 
     stop_run = "STOP RUN."
     assert COBOL_RULES["high_risk_execution"].search(stop_run)
-    assert COBOL_RULES["panics_and_aborts"].search(stop_run)
+    assert not COBOL_RULES["panics_and_aborts"].search(stop_run)
     assert COBOL_RULES["structural_boundaries"].search(stop_run)
 
     string_stmt = "STRING A B INTO C."
@@ -531,8 +532,8 @@ def test_cobol_cics_abend_is_an_abort_not_an_execution_2485():
     """#2485: `EXEC CICS ABEND` terminates the task; it executes nothing.
 
     Engine rule 3 keeps `high_risk_execution` for things that execute, so the
-    abend is routed to `panics_and_aborts` only. `STOP RUN` sits in both today
-    and is asserted here so that precedent stays visible: if a later change
+    abend is routed to `panics_and_aborts` only. `STOP RUN` is the reverse (owner
+    ruling 2026-12-25: a normal end, not an abort). If a later change
     widens `high_risk_execution` to cover abends, it should be a deliberate
     decision with its own justification, not this rule drifting into it.
     """
@@ -540,7 +541,7 @@ def test_cobol_cics_abend_is_an_abort_not_an_execution_2485():
     assert COBOL_RULES["panics_and_aborts"].search(abend)
     assert not COBOL_RULES["high_risk_execution"].search(abend)
 
-    assert COBOL_RULES["panics_and_aborts"].search("STOP RUN.")
+    assert not COBOL_RULES["panics_and_aborts"].search("STOP RUN.")
     assert COBOL_RULES["high_risk_execution"].search("STOP RUN.")
 
 

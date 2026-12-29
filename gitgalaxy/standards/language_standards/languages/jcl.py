@@ -176,7 +176,9 @@ DEFINITION: dict[str, Any] = {
         # matches, so the PGM= branch's counts cannot move. re.M is safe for
         # the PGM= branch: it contains no ^/$ anchors.
         "high_risk_execution": re.compile(
-            r"\bPGM=(?:IKJEFT01|IKJEFT1[AB]|BPXBATCH|BPXBATSL|BPXBATA[28]|AOPBATCH|IRXJCL|SDSF)\b"
+            # #12170: AMASPZAP patches load modules; an INTRDR SYSOUT submits its text as a job.
+            r"\bPGM=AMASPZAP\b|\bSYSOUT=\([^,()\n]{0,8},INTRDR\b"
+            r"|\bPGM=(?:IKJEFT01|IKJEFT1[AB]|BPXBATCH|BPXBATSL|BPXBATA[28]|AOPBATCH|IRXJCL|SDSF)\b"
             r"|^[ \t]*BIND[ \t]+(?:PACKAGE|PLAN)[ \t]*\(",
             re.I | re.M,
         ),
@@ -253,8 +255,8 @@ DEFINITION: dict[str, Any] = {
         # linear, same matches
         "io": re.compile(
             r"^//(?!\*)[^ \t\n]*[ \t]+DD[ \t]+"
-            r"(?=[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=)"
-            r"|[^\n]*,\n//[ \t]++[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=))",
+            r"(?=[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=|PATH=)"
+            r"|[^\n]*,\n//[ \t]++[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=|PATH=))",
             re.I | re.M,
         ),
         # #2610: JCL's error handling is the COND= operand -- a return-code
@@ -294,7 +296,9 @@ DEFINITION: dict[str, Any] = {
         # branch can cross a newline or escape the COND value's own parens to
         # reach an unrelated EVEN/ONLY later on the line.
         "safety_bypasses": re.compile(
-            r"\bCOND=(?:EVEN|ONLY)\b|\bCOND=\((?:[^\n()]|\([^\n()]*\))*?\b(?:EVEN|ONLY)\b",
+            r"\bCOND=(?:EVEN|ONLY)\b|\bCOND=\((?:[^\n()]|\([^\n()]*\))*?\b(?:EVEN|ONLY)\b"
+            # #12170: BLP skips tape label checking; EROPT=ACC / SKP accepts or skips a block read in error.
+            r"|\bLABEL=\([^()\n]{0,20},BLP\b|\bEROPT=(?:ACC|SKP)\b",
             re.I,
         ),
         # BUG FIX: unanchored -- `\bSET\s+NAME=` matched "SET" anywhere in the
@@ -365,7 +369,9 @@ DEFINITION: dict[str, Any] = {
         # `(OLD,DELETE)` / `(MOD,DELETE,DELETE)` forms are also sync_locks hits,
         # because they hold an exclusive ENQ on the dataset they then drop.
         # Pinned by test_jcl_cleanup_overlaps_io_and_sync_locks_by_design.
-        "cleanup": re.compile(r"\bDISP=\([^,()\n]*,[ \t]*DELETE\b", re.I),
+        "cleanup": re.compile(
+            r"\bDISP=\([^,()\n]*,[ \t]*DELETE\b|\bFREE=CLOSE\b", re.I
+        ),  # #12170: FREE=CLOSE releases the dataset at close
         "ui_framework": None,
         "closures": None,
         # #2750: JCL does have a scoped-vs-global distinction, in three places:

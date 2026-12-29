@@ -519,7 +519,9 @@ DEFINITION: dict[str, Any] = {
             r"|\bEXEC\s+SQL\s+(?:COMMIT|ROLLBACK|WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+GO\s*TO)\b"
             r"|\bEXEC\s+DLI\s+(?:CHKP|SYMCHKP|ROLB|ROLL|ROLS)\b"
             r"|\bDFHRESP\("
-            r"|\b(?:IF|EVALUATE)\s+(?:SQLCODE|SQLSTATE)\b",
+            r"|\b(?:IF|EVALUATE)\s+(?:SQLCODE|SQLSTATE)\b"
+            # #12170: the class test checks a value before use; CEEHDLR installs an LE failure handler.
+            r"|(?<![-\w])(?:IS\s+(?:NOT\s+)?|NOT\s+)NUMERIC(?![-\w])|\bCALL\s+['\"]CEEHDLR['\"]",
             re.I,
         ),
         # 7. safety_bypasses (Unsafe Constructs: GO TO, NEXT SENTENCE, ignored conditions)
@@ -586,11 +588,14 @@ DEFINITION: dict[str, Any] = {
             # (cics-genapp's lgwebst5.cbl has two), so a lookahead on the CICS-only operand
             # words (TRANSID/BREXIT/CHANNEL/AFTER, never a file-control START's next token)
             # backs it up regardless of spacing.
-            r"\b(READ|WRITE|REWRITE|OPEN|(?<!CICS\s)START(?!\s+(?:TRANSID|BREXIT|CHANNEL|AFTER)\b)|DELETE|EXEC\s+(?:SQL|DLI)"
+            r"\b(READ|WRITE|REWRITE|OPEN|(?<!CICS\s)START(?!\s+(?:TRANSID|BREXIT|CHANNEL|AFTER)\b)|DELETE|EXEC\s+(?:SQL(?!\s+INCLUDE\b)|DLI)"
             r"|EXEC\s+CICS\s+(?:READQ|WRITEQ|DELETEQ)\s+(?:TS|TD)"
             r"|EXEC\s+CICS\s+(?:READ|WRITE|REWRITE|DELETE|UNLOCK|STARTBR|READNEXT|READPREV|ENDBR|RESETBR"
             r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER))\b"
-            r"|CALL\s+'(?:CBLTDLI|AIBTDLI)'",
+            r"|CALL\s+'(?:CBLTDLI|AIBTDLI)'"
+            # #12170: MQ queues and TCP sockets are outside systems; ACCEPT reads standard input unless it names a clock or environment source.
+            r"|\bCALL\s+['\"](?:MQPUT1?|MQGET|EZASOKET)['\"]"
+            r"|(?<![-\w])ACCEPT\s++(?!(?:AND|FROM)\b)[A-Z][\w$#@-]{0,30}+(?!\s+FROM\s+(?:DATE|DAY|DAY-OF-WEEK|TIME|ENVIRONMENT|ARGUMENT|COMMAND)\b)",
             re.I,
         ),
         # 10. api (Public / Exported Surface). Exposed linkage points and external entries.
@@ -661,7 +666,8 @@ DEFINITION: dict[str, Any] = {
         # reads the name must start its match at CALL (code), or the default `outside_literals` filter drops it; the same
         # name inside a DISPLAY / MOVE message is still dropped.
         "test": re.compile(
-            r"\bCALL\s+['\"](?:ZUNIT|CBLUNIT)['\"]|(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)", re.I
+            r"\bCALL\s+['\"](?:ZUNIT|CBLUNIT|AZU[A-Z0-9]{3,5})['\"]|(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)",
+            re.I,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. CICS Task and resource coordination.
@@ -672,7 +678,9 @@ DEFINITION: dict[str, Any] = {
         # ipc_rpc_bridges (the dual START already carries); SUSPEND also in thread_sleeps.
         "concurrency": re.compile(
             r"\bEXEC\s+CICS\s+(?:ENQ|DEQ|WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
-            r"|RUN\s+(?:TRANSID|ACTIVITY|ACQPROCESS)|FETCH\s+(?:CHILD|ANY)|FREE\s+CHILD)\b",
+            r"|RUN\s+(?:TRANSID|ACTIVITY|ACQPROCESS)|FETCH\s+(?:CHILD|ANY)|FREE\s+CHILD)\b"
+            # #12170: BPX1PTC creates and BPX1PTJ joins a z/OS UNIX thread.
+            r"|\bCALL\s+['\"]BPX[14]PT[CJ]['\"]",
             re.I,
         ),
         # 16. ui_framework: UI / View Components. Screen sections and CICS maps.
@@ -683,7 +691,9 @@ DEFINITION: dict[str, Any] = {
         # adjacent) -- it stays ssr_boundaries'. CONVERSE is also a listener (send+receive).
         "ui_framework": re.compile(
             r"\b(?:SCREEN\s+SECTION|EXEC\s+CICS\s+(?:SEND|CONVERSE|ROUTE|PURGE\s+MESSAGE|ISSUE\s+ERASEAUP)"
-            r"|DFHMDF|DFHMDI|DFHMSD)\b",
+            r"|DFHMDF|DFHMDI|DFHMSD)\b"
+            # #12170: ISPF dialog calls that show a panel, popup or message (the other ISPLINK services draw nothing).
+            r"|\bCALL\s+['\"]ISP(?:LINK|EXEC)['\"][^.]{0,80}?\b(?:TB)?(?:DISPLAY|DISPL|ADDPOP|SETMSG|SELECT\s+PANEL)\b",
             re.I,
         ),
         # 17. closures: Closures / Anonymous Functions. (COBOL lacks native lambdas).
@@ -733,9 +743,12 @@ DEFINITION: dict[str, Any] = {
         # ANNUITY ...). The hyphen guard keeps INTEGER off INTEGER-OF-DATE (time's) and
         # E off EXP; NUMVAL* are conversions (explicit_casts'), not math.
         "scientific": re.compile(
-            r"\bFUNCTION\s+(?:ACOS|ASIN|ATAN|COS|SIN|TAN|EXP|EXP10|LOG|LOG10|SQRT|FACTORIAL|ABS|PI|E|MOD|REM"
-            r"|INTEGER|INTEGER-PART|RANDOM|SUM|MEAN|MEDIAN|MIDRANGE|RANGE|VARIANCE|STANDARD-DEVIATION"
-            r"|MIN|MAX|ORD-MIN|ORD-MAX|ANNUITY|PRESENT-VALUE)(?![-\w])",
+            r"\bFUNCTION\s+(?:ACOS|ASIN|ATAN|COS|SIN|TAN|EXP|EXP10|LOG|LOG10|SQRT|FACTORIAL|PI|E|MOD|REM"
+            r"|RANDOM|SUM|MEAN|MEDIAN|MIDRANGE|RANGE|VARIANCE|STANDARD-DEVIATION"
+            r"|ORD-MIN|ORD-MAX|ANNUITY|PRESENT-VALUE)(?![-\w])"
+            # #12170 (ruling 2026-12-28): ABS, MIN, MAX, INTEGER (floor) and INTEGER-PART (trunc) are utilities, not sites. The LE math
+            # services are: CEES + type letter + function, and CEERAN0.
+            r"|\bCALL\s+['\"]CEE(?:RAN0|S[SDQTER](?:ACS|ASN|ATH|ATN|AT2|COS|CSH|CTN|ERC|ERF|EXP|GMA|LGM|LG1|LG2|LOG|SIN|SNH|SQT|TAN|TNH|XP[DEIQRS]))['\"]",
             re.I,
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Metaprogramming and memory aliasing.
@@ -827,7 +840,7 @@ DEFINITION: dict[str, Any] = {
         # stated #2869 contract's; the declared events row excludes the receiving side).
         # SIGNAL EVENT is the CICS event-processing emit and stays.
         "events": re.compile(
-            r"\bEXEC\s+CICS\s+SIGNAL\s+EVENT\b|CALL\s+['\"](?:MQPUT|MQGET)['\"]",
+            r"\bEXEC\s+CICS\s+SIGNAL\s+EVENT\b|CALL\s+['\"](?:MQPUT1?|MQGET|MQCONNX?)['\"]|\bDB2MQ\.MQ(?:SEND|PUBLISH)",
             re.I,
         ),
         # 33. dependency_injection: Inversion of Control.
@@ -863,7 +876,10 @@ DEFINITION: dict[str, Any] = {
         # #2990: FREE CHILD discards an async child's token (cleanup's), not storage;
         # GETMAIN64 / FREEMAIN64 are the 64-bit forms.
         "memory_alloc": re.compile(
-            r"\b(?:ALLOCATE|FREE(?!\s+CHILD\b)|EXEC\s+CICS\s+(?:GETMAIN|FREEMAIN)(?:64)?)\b", re.I
+            # #12170: EXEC CICS ALLOCATE gets a session, not storage; the CALLs are LE's and C's heap requests.
+            r"\b(?:(?<!CICS\s)ALLOCATE|FREE(?!\s+CHILD\b)|EXEC\s+CICS\s+(?:GETMAIN|FREEMAIN)(?:64)?)\b"
+            r"|\bCALL\s+['\"](?:CEEGTST|CEECZST|CEECRHP|malloc|calloc|realloc)['\"]",
+            re.I,
         ),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
@@ -892,7 +908,8 @@ DEFINITION: dict[str, Any] = {
         # declared explicit_casts sentence's "conversion call" form.
         "explicit_casts": re.compile(
             r"\b(?:REDEFINES)\b"
-            r"|\bFUNCTION\s+(?:NUMVAL|NUMVAL-C|NUMVAL-F|DISPLAY-OF|NATIONAL-OF|HEX-OF|HEX-TO-CHAR)(?![-\w])"
+            r"|\bFUNCTION\s+(?:NUMVAL|NUMVAL-C|NUMVAL-F|DISPLAY-OF|NATIONAL-OF|HEX-OF|HEX-TO-CHAR|ORD|CHAR"
+            r"|INTEGER-OF-FORMATTED-DATE)(?![-\w])"
             r"|\bEXEC\s+CICS\s+BIF\s+DEEDIT\b",
             re.I,
         ),
@@ -908,15 +925,28 @@ DEFINITION: dict[str, Any] = {
         # #2990: CALL 'CEE3ABD' is the Language Environment abend service -- the batch
         # sibling of EXEC CICS ABEND (8 crucible calls, ipc-only before this).
         "panics_and_aborts": re.compile(
-            r"\b(?:STOP\s+RUN|EXIT\s+PROGRAM|GOBACK|EXEC\s+CICS\s+ABEND)\b|CALL\s+['\"]CEE3ABD['\"]", re.I
+            # Owner ruling 2026-12-25: GOBACK and STOP RUN are normal ends, not aborts. ILBOABN0 is the pre-LE CEE3ABD.
+            r"\b(?:EXIT\s+PROGRAM|EXEC\s+CICS\s+ABEND)\b|CALL\s+['\"](?:CEE3ABD|ILBOABN0)['\"]",
+            re.I,
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay).
         # #2990: SUSPEND yields the task to CICS (a forced pause); also concurrency's.
-        "thread_sleeps": re.compile(r"\bEXEC\s+CICS\s+(?:DELAY|SUSPEND)\b", re.I),
+        "thread_sleeps": re.compile(
+            r"\bEXEC\s+CICS\s+(?:DELAY|SUSPEND)\b"
+            # #12170: a START or POST that names an interval is a timer (also concurrency's, as setTimeout is); LE and z/OS UNIX sleeps.
+            r"|\bEXEC\s+CICS\s+(?:START|POST)\b(?:(?!END-EXEC)[^.]){0,200}?\b(?:AFTER|INTERVAL)\b"
+            r"|\bCALL\s+['\"](?:CEE3DLY|CEEDLYM|BPX[14](?:SLP|CTW))['\"]",
+            re.I,
+        ),
         # 43. bitwise_ops (Bitwise Operations) (Modern intrinsic bitwise).
         "bitwise_ops": re.compile(r"\bFUNCTION\s+(?:BIT-AND|BIT-OR|BIT-XOR|BIT-NOT)\b", re.I),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\bEXEC\s+CICS\s+ENQ\b", re.I),
+        # #12170: the release side (DEQ), z/OS latches and UNIX semaphores, pthread mutexes, and SQL LOCK TABLE.
+        "sync_locks": re.compile(
+            r"\bEXEC\s+CICS\s+(?:ENQ|DEQ)\b|\bEXEC\s+SQL\s+LOCK\s+TABLE\b"
+            r"|\bCALL\s+['\"](?:ISGLOBT|ISGLREL|BPX[14]SOP|pthread_mutex_(?:lock|trylock|unlock))['\"]",
+            re.I,
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         "immutability_locks": re.compile(
             r"(?<![\w'-])(CONSTANT)(?![\w-])", re.I
@@ -926,7 +956,9 @@ DEFINITION: dict[str, Any] = {
         # `EXEC SQL CLOSE` (cursor) shape, cleanup + io. FREE CHILD / DELETE COUNTER / DELETE
         # CONTAINER reach the bare verbs already and are contract-correct releases of state.
         "cleanup": re.compile(
-            r"(?<![\w\'-])(CLOSE|FREE|DELETE)(?![\w-])|\bEXEC\s+CICS\s+(?:ENDBR|SPOOLCLOSE)\b", re.I
+            r"(?<![\w\'-])(CLOSE|FREE|DELETE)(?![\w-])|\bEXEC\s+CICS\s+(?:ENDBR|SPOOLCLOSE|FREEMAIN(?:64)?|DELETEQ|RELEASE)\b"
+            r"|\bCALL\s+['\"](?:CEEFRST|CEEDSHP|free)['\"]",
+            re.I,
         ),  # #2888 C3: \\b fired inside 9000-DALYTRAN-CLOSE and \'CLOSE...\' literals; END-DECLARATIVES is a structural closer (#2869\'s END-* family); DELETE removes a record (#2843)
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: LOCAL-STORAGE SECTION dropped -- it is per-invocation memory
@@ -940,10 +972,12 @@ DEFINITION: dict[str, Any] = {
         # reads the name must start its match at CALL (code), or the default `outside_literals` filter drops it; the same
         # name inside a DISPLAY / MOVE message is still dropped.
         "listeners": re.compile(
-            r"\bCALL\s+['\"]MQGET['\"]|\b(?:MQGET|EXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID))\b", re.I
+            r"\bCALL\s+['\"](?:MQGET|MQSUB|BPX[14]SIA)['\"]|\b(?:MQGET|EXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID))\b",
+            re.I,
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(IGNORE)\b", re.I),
+        # #12170: EXEC CICS IGNORE CONDITION is safety_bypasses', not a skipped test.
+        "test_skip": re.compile(r"\b(IGNORE)\b(?!\s+CONDITION\b)", re.I),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (COBOL Specifics) ---
         # #3004: the CICS/SQL auth surface, unowned since the #2990 census. SIGNON/SIGNOFF
         # start and end an authenticated terminal session; VERIFY/CHANGE PASSWORD|PHRASE
@@ -955,12 +989,13 @@ DEFINITION: dict[str, Any] = {
         # word never counts. The EXEC SQL/CICS block dual with ipc_rpc_bridges is the
         # existing deliberate one.
         "auth_middleware": re.compile(
-            r"(?i)\bEXEC\s+CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|QUERY\s+SECURITY)\b"
+            r"(?i)\bEXEC\s+CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|VERIFY\s+TOKEN|QUERY\s+SECURITY)\b"
             r"|\bEXEC\s+SQL\s+(?:GRANT|REVOKE)\b"
         ),
         "serialization_parsing": re.compile(
             # #2990: EXEC CICS TRANSFORM DATATOXML / XMLTODATA / DATATOJSON / JSONTODATA.
-            r"(?i)\b(UNSTRING|STRING|JSON\s+PARSE|JSON\s+GENERATE|XML\s+PARSE|XML\s+GENERATE|EXEC\s+CICS\s+TRANSFORM)\b"
+            # #12170: HWTJ* is the z/OS JSON API.
+            r"(?i)\bCALL\s+['\"]HWTJ(?:PARS|SERI)['\"]|\b(UNSTRING|STRING|JSON\s+PARSE|JSON\s+GENERATE|XML\s+PARSE|XML\s+GENERATE|EXEC\s+CICS\s+TRANSFORM)\b"
         ),
         "regex_execution": None,  # #12095: `INSPECT` / `TALLYING` / `REPLACING` do literal substring work, which the contract excludes; cobol has no regex. Stated absence.
         # BUG FIX (severe ReDoS): `\s+.*\s+FROM` has three adjacent
@@ -986,7 +1021,7 @@ DEFINITION: dict[str, Any] = {
             r"|DAY-TO-YYYYDDD|YEAR-TO-YYYY|SECONDS-PAST-MIDNIGHT|SECONDS-FROM-FORMATTED-TIME"
             r"|FORMATTED-(?:DATE|TIME|DATETIME|CURRENT-DATE)|INTEGER-OF-FORMATTED-DATE|COMBINED-DATETIME"
             r"|TEST-(?:DATE-YYYYMMDD|DAY-YYYYDDD|FORMATTED-DATETIME))(?![-\w])"
-            r"|CALL\s+'CEE(?:GMT|DATM|DATE|LOCT|SECS|DAYS|UTC)'"
+            r"|CALL\s+'CEE(?:GMT|DATM|DATE|LOCT|SECS|DAYS|UTC|GMTO)'"
         ),
         # BUG FIX: `CALL\s+` shared a trailing `\b` with word-ending
         # siblings, but ends in whitespace (non-word) -- broke on the

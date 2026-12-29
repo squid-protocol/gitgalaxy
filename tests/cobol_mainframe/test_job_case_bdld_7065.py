@@ -57,10 +57,12 @@ def test_the_file_the_generated_job_writes_is_compared():
     [
         ("est-bdld-sort-bdldnite", " SORT FIELDS=(1,10,CH,A)\n INCLUDE COND=(35,1,CH,EQ,C'A')\n", ["SORTIN"]),
         ("est-bdld-sort-bdldgdg", " SORT FIELDS=(1,10,CH,A)\n", ["SORTIN1", "SORTIN2"]),
+        ("est-bdld-sort-bdldchk-chk010", " SORT FIELDS=(1,10,CH,A)\n", ["SORTIN"]),
+        ("est-bdld-sort-bdldchk-chk020", " SORT FIELDS=(1,10,CH,D)\n", ["SORTIN"]),
     ],
 )
 def test_each_committed_sort_is_the_lowering_of_its_jobs_card(case, card, inputs):
-    """#12139: BDLDNITE's SORT010 (with INCLUDE) and BDLDGDG's GEN010 (a concatenated SORTIN)."""
+    """#12139: BDLDNITE's SORT010 (with INCLUDE), BDLDGDG's GEN010 (a concatenated SORTIN) and BDLDCHK's two sorts."""
     directory = ROOT / "tests/equivalence" / case
     lowered = dfsort.cobol_program(dfsort.parse(card), 40, inputs)
     assert (directory / "DFSORTST.cbl").read_text(encoding="utf-8") == lowered

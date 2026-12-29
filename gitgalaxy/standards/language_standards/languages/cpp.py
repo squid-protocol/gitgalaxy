@@ -827,6 +827,9 @@ DEFINITION: dict[str, Any] = {
         # Range pipelines acting as functional mappers.
         "comprehensions": re.compile(
             r"\b(std::ranges::|std::views::|views::|std::transform|std::accumulate|std::reduce|std::for_each|std::filter)\b|\|\s*std::views::"
+            # #12170: the filtering, folding and testing algorithms beside them
+            r"|\bstd::(?:copy_if|remove_copy_if|remove_if|erase_if|partition_copy|transform_reduce|inner_product|for_each_n"
+            r"|any_of|all_of|none_of|count_if|find_if(?:_not)?)\b"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a `<cmath>` / special function in its call form, qualified (`std::sqrt(`) or

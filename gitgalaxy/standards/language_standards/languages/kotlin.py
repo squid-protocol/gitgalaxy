@@ -489,6 +489,12 @@ DEFINITION: dict[str, Any] = {
         # Functional collection transformations.
         "comprehensions": re.compile(
             r"\.(?:map|mapNotNull|filter|filterNot|reduce|fold|flatMap|zip|associate|groupBy|forEach|any|all|none|find)\b"
+            # #12170: their indexed, keyed and accumulating siblings and the aggregates (ruling 2026-12-28), as calls
+            r"|\.(?:mapIndexed|mapIndexedNotNull|mapValues|mapKeys|mapTo|mapNotNullTo|filterIndexed|filterNotNull|filterIsInstance"
+            r"|filterKeys|filterValues|filterTo|flatMapIndexed|flatMapTo|forEachIndexed|onEach|foldIndexed|foldRight"
+            r"|reduceOrNull|reduceIndexed|runningFold|runningReduce|scan|associateBy|associateWith|associateTo|groupingBy|partition"
+            r"|sumOf|maxOf|minOf|maxByOrNull|minByOrNull|firstNotNullOf|takeWhile|dropWhile)"
+            r"(?:<[^<>\n]{1,60}>)?[ \t]*[({]|\.(?:average|sum)\(\)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a `kotlin.math` / `Math` / `StrictMath` member but the utilities (abs, round,

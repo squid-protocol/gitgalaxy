@@ -617,7 +617,16 @@ DEFINITION: dict[str, Any] = {
         # comprehension pattern.
         "comprehensions": re.compile(
             r"\[[^\]]{0,500}\b" + _COMP_FOR + r"[^\]]{0,500}\]|\{[^}]{0,500}\b" + _COMP_FOR + r"[^}]{0,500}\}"
-            r"|\([^)]{0,500}\b" + _COMP_FOR + r"[^)]{0,500}\)"
+            # #12170: not when the bracket opens on a whole quoted sentence, `debug("[x for x in rows]")`
+            r"|\((?![ \t]*(?:\"[^\"\n]{0,300}\bfor\b[^\"\n]{0,300}\"|'[^'\n]{0,300}\bfor\b[^'\n]{0,300}')[ \t]*[,)])"
+            r"[^)]{0,500}\b" + _COMP_FOR + r"[^)]{0,500}\)"
+            # #12170: an element that is itself a call or an index: `join(str(v) for v in row)`, `[d[k] for k in ks]`
+            r"|\((?:[^()\[\]{}\"']|\([^()\"']{0,200}\)){1,300}?\b"
+            + _COMP_FOR
+            + r"|\[(?:[^\[\](){}\"']|\[[^\[\]]{0,200}\]){1,300}?\b"
+            + _COMP_FOR
+            # #12170: a collection aggregate (ruling 2026-12-28); one over a generator is that generator's site
+            + r"|(?<![\w.])(?<!def )sum[ \t]*\((?![^\n]{0,300}\bfor\b)(?=[ \t]*[^\s)])"
             # #8863: the functional builtins, as BARE names (`map(f, xs)`) or the two qualified forms people write
             # (`functools.reduce(`, `itertools.starmap(`). Not a method of something else: `qs.filter(` /
             # `df.map(` are ORM / library calls (test_python_comprehensions_was_fixed_from_a_javascript_copy_paste).

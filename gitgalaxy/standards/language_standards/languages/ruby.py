@@ -457,6 +457,16 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b"
             # an argument list may sit between the method and its block: `.inject(0) {`, `.each_with_object([]) {` (#9442)
             r"(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?(?:[ \t]*\{|\s*do)"
+            # #12170: the for-each calls, the aggregates (ruling 2026-12-28) and the testing calls with a block
+            r"|\.(?:each|each_with_index|each_slice|each_cons|each_pair|each_key|each_value|reverse_each|map!|select!|reject!"
+            r"|collect_concat|sum|min_by|max_by|detect|find|find_all|find_index|any\?|all\?|none\?|count|to_h"
+            r"|each_entry|zip|tally_by|chunk_while|slice_when|take_while|drop_while|delete_if|keep_if|transform_values"
+            r"|transform_keys)(?:[ \t]*\([^()\n]{0,120}\))?(?:[ \t]*\{|[ \t]+do\b)"
+            # #12170: the function handed over by name, `map(&:id)`, `inject(:+)`
+            r"|\.(?:map|collect|select|reject|reduce|inject|filter|filter_map|flat_map|partition|group_by|each|sum|min_by|max_by"
+            r"|detect|find|any\?|all\?|none\?|count|index_by|transform_values|transform_keys)"
+            r"[ \t]*\((?:[^()\n]{0,60},[ \t]*)?&"
+            r"|\.(?:reduce|inject)[ \t]*\((?:[^()\n]{0,60},[ \t]*)?:(?=[-+*/%&|^\w])"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner ruling 2026-12-28): Numo's array types (`Numo::DFloat`), `Random`, and the require of the matrix,

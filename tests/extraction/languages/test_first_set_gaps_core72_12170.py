@@ -109,7 +109,39 @@ REGEX_EXECUTION = [
     ("swift", 'let parts = row.split(separator: ",")', 0),
 ]
 
-CASES = {"ui_framework": UI_FRAMEWORK, "regex_execution": REGEX_EXECUTION}
+COMPREHENSIONS = [
+    ("python", "names = ', '.join(str(n) for n in ids)", 1),
+    ("python", "rows = [table[k] for k in keys]", 1),
+    ("python", "total = sum(prices)", 1),
+    ("python", "total = sum(p.net for p in parts)", 1),
+    ("python", "total = np.sum(prices)", 0),
+    ("python", "log('[n for n in names] is wrong')", 0),
+    ("javascript", "const i = rows.findIndex((r) => r.ok);", 1),
+    ("javascript", "const ids = Array.from(rows, (r) => r.id);", 1),
+    ("javascript", "const list = Array.from(rows);", 0),
+    ("java", "boolean ok = names.allMatch(n -> n.isEmpty());", 1),
+    ("java", "int n = counter.sum(a, b);", 0),
+    ("cpp", "bool ok = std::any_of(v.begin(), v.end(), pred);", 1),
+    ("csharp", "var byId = rows.ToDictionary(r => r.Id);", 1),
+    ("csharp", "Parallel.ForEach(rows, Load);", 0),
+    ("go", "slices.SortFunc(rows, byName)", 1),
+    ("go", "once.Do(func() { load() })", 0),
+    ("rust", "let v = names.iter().collect::<Vec<_>>();", 1),
+    ("rust", "let n: u32 = sizes.iter().product();", 1),
+    ("ruby", "rows.each_with_index { |row, i| show(row, i) }", 1),
+    ("ruby", "total = prices.reduce(0, :+)", 1),
+    ("ruby", "names = rows.select(:name)", 0),
+    ("ruby", "first = rows.find(id)", 0),
+    ("php", "$n = array_product($sizes);", 1),
+    ("php", "$ok = $rows->filter(function ($r) { return $r->ok; });", 1),
+    ("php", "$row = $repository->first($id);", 0),
+    ("kotlin", "rows.forEachIndexed { i, row -> show(i, row) }", 1),
+    ("kotlin", "val total = prices.sum()", 1),
+    ("swift", "let hit = rows.first(where: { $0.ok })", 1),
+    ("swift", "let hit = rows.first", 0),
+]
+
+CASES = {"comprehensions": COMPREHENSIONS, "ui_framework": UI_FRAMEWORK, "regex_execution": REGEX_EXECUTION}
 
 
 @pytest.mark.parametrize(

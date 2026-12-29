@@ -115,7 +115,7 @@ _SWIFT_SIMPLE_CASES = [
     ("globals", "UserDefaults.standard", "defaultValue = 5"),
     ("decorators", "@available(iOS 15, *)", "// see RFC @ https://example.com"),
     ("generics", "func foo<T: Equatable>(x: T) {}", "a < b"),
-    ("comprehensions", "arr.map { $0 * 2 }", "dict.mapValues { $0 * 2 }"),
+    ("comprehensions", "arr.map { $0 * 2 }", "dict.mappedValues"),
     ("scientific", "let x = sqrt(4.0)", "single = true"),
     ("reflection_metaprogramming", "let m = Mirror(reflecting: obj)", "dynamically_typed = true"),
     ("import", "import Foundation", "// import legacy, unused"),

@@ -595,7 +595,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Functional iteration helpers from the slices/maps packages.
-        "comprehensions": re.compile(r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"),
+        "comprehensions": re.compile(
+            r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"
+            # #12170: the calls that take the function to apply, `sync.Map`'s and `ring.Ring`'s for-each, and samber/lo
+            r"|\b(?:slices\.(?:DeleteFunc|CompactFunc|SortFunc|SortStableFunc|ContainsFunc|IndexFunc)|maps\.DeleteFunc"
+            r"|(?:strings|bytes)\.Map)\("
+            r"|\.Range\(func\(|\.Do\(func\(\w{0,30}[ \t]*(?:any|interface[ \t]*\{\})\)"
+            r"|\blo\.(?:Map|Filter|FilterMap|FlatMap|Reduce|ForEach|GroupBy|KeyBy|Uniq|UniqBy|Reject|Times|MapValues|MapKeys"
+            r"|MapToSlice|Associate|PartitionBy|SumBy)(?:\[[^\[\]\n]{1,60}\])?\("
+        ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a `math` member but the utilities (Abs, Floor, Ceil, Round, RoundToEven, Trunc,
         # Max, Min: sites in no language; `math.MaxInt64` stays), `cmplx`, `rand`, the `math/big` types and gonum (mat,

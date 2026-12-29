@@ -648,7 +648,13 @@ DEFINITION: dict[str, Any] = {
             r"|(?<=[\w:])<(?=\[[^<>\[\]\n]{1,60};[^<>\[\]\n]{1,40}\])|(?<=::)<(?=\d+[ \t]*[,>])"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
-        "comprehensions": re.compile(r"\.(?:map|filter|fold|collect|flat_map|any|all|reduce|for_each|find|zip)\s*\("),
+        "comprehensions": re.compile(
+            r"\.(?:map|filter|fold|collect|flat_map|any|all|reduce|for_each|find|zip)\s*\("
+            # #12170: a type argument on the call (`collect::<Vec<_>>()`), the aggregates (ruling 2026-12-28) and the
+            # fallible and combined forms
+            r"|\.collect::<|\.(?:sum|product)(?:::<[^()\n]{1,60}>)?\(\)"
+            r"|\.(?:filter_map|try_for_each|try_fold|find_map|map_while|take_while|skip_while|partition(?=\s*\(\s*(?:move[ \t]+)?\|))\s*\("
+        ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): the primitive type names `f32` / `f64` are not sites; the float methods are
         # (power, root, exponential, logarithm, trigonometric, hyperbolic: `x.sqrt()`, `dy.hypot(dx)`, `f64::atan2(y, x)`;

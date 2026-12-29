@@ -723,7 +723,10 @@ DEFINITION: dict[str, Any] = {
         "comprehensions": re.compile(
             r"\.(?:Select|Where|OrderBy|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|(?:^|[=(,]|\breturn\b)[ \t]*from\s+["
             + ID_CONTINUE
-            + r"]+\s+in\s+",
+            + r"]+\s+in\s+"
+            # #12170: LINQ's aggregates (ruling 2026-12-28) and its other transforms, `List.ForEach` and `ConvertAll`
+            r"|\.(?:Sum|Average|ConvertAll|OrderByDescending|ThenBy|ToDictionary|ToHashSet|ToLookup|TakeWhile|SkipWhile)\("
+            r"|(?<!Parallel)\.ForEach\(",
             re.M,
         ),
         # 22. scientific (Numerical / Compute Libraries)

@@ -454,6 +454,9 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:map|compactMap|flatMap|filter|reduce|forEach|allSatisfy|contains)\s*(?:\(|\{)"
+            # #12170: a dictionary's transforms, and the calls that take a predicate
+            r"|\.(?:mapValues|compactMapValues|mapKeys)\s*[({]"
+            r"|\.(?:first|last|firstIndex|lastIndex|removeAll|count|prefix|drop)\((?:where|while):"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): `Double` / `Float` / `Float16` / `CGFloat` are machine primitives, not sites.

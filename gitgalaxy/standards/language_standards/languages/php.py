@@ -439,6 +439,10 @@ DEFINITION: dict[str, Any] = {
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\b(array_map|array_filter|array_reduce|array_walk|array_column|array_find|array_any|array_all)\b"
+            # #12170: the aggregates (ruling 2026-12-28), and a collection's method given a function (Laravel, Doctrine)
+            r"|(?<![\w>:$])(?<!function )(?:array_sum|array_product|array_walk_recursive|array_find_key)[ \t]*\("
+            r"|->(?:map|each|filter|reduce|flatMap|mapWithKeys|reject|transform|contains|every|some|first|partition|groupBy"
+            r"|sum|keyBy)\(\s*(?:static[ \t]+)?(?:fn|function)[ \t]*&?\("
         ),
         # 22. scientific (Numerical / Compute Libraries)
         # #12195 (owner rulings 2026-12-28): a math, random, BCMath or GMP function in its call form (not `$logger->log(`,

@@ -713,7 +713,12 @@ DEFINITION: dict[str, Any] = {
         # Simulated/JSDoc generics in JS.
         "generics": re.compile(r"@template\s+\w+|/\*\*\s*@type\s*(?:\{|<\w+)"),
         # 21. comprehensions (Iterators / Comprehensions)
-        "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
+        "comprehensions": re.compile(
+            r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("
+            # #12170: their right-hand and index siblings, and `Array.from` with a mapping function
+            r"|\.(?:reduceRight|findLast|findIndex|findLastIndex)\s*\("
+            r"|\bArray\.from\s*\((?:[^()\n;]|\([^()\n]{0,80}\)){1,160}?,\s*(?:function\b|(?:async[ \t]+)?(?:\([^()\n]{0,80}\)|\w{1,40})\s*=>)"
+        ),
         # #9453: the library name needs a left boundary (`my_numpy`, `./my-numpy` are not the library) and the
         # match stays inside one statement (`const from = 1; const c = cv2;` is not an import).
         # #12195 (owner rulings 2026-12-28): the `Math` object (not its utilities abs, round, min, max, floor, ceil, trunc),

@@ -55,12 +55,15 @@ _CLOCKS: dict[str, re.Pattern[str]] = {
     ),
     "javascript": re.compile(r"\b(?:Date|performance)\.now\(\)"),
     "c_cpp": re.compile(
-        r"\btime\((?:NULL|0|nullptr)\)|\bclock\(\)|\bGetTickCount(?:64)?\(\)"
+        r"\btime\((?:NULL|0|nullptr)\)|\bclock\(\)"
+        r"|\bGetTickCount(?:64)?\(\)"
         r"|\b(?:steady|system|high_resolution)_clock::now\(\)"
     ),
     "csharp": re.compile(
-        r"\bDateTime(?:Offset)?\.(?:Utc)?Now\b|\bEnvironment\.TickCount(?:64)?\b"
-        r"|\.Elapsed(?:Milliseconds|Ticks)?\b|\bStopwatch\.GetTimestamp\(\)"
+        r"\bDateTime(?:Offset)?\.(?:Utc)?Now\b"
+        r"|\bEnvironment\.TickCount(?:64)?\b"
+        r"|\.Elapsed(?:Milliseconds|Ticks)?\b"
+        r"|\bStopwatch\.GetTimestamp\(\)"
     ),
     "rust": re.compile(r"\.elapsed\(\)|\b(?:Instant|SystemTime)::now\(\)"),
 }
@@ -85,7 +88,10 @@ _RAISES = re.compile(r"\b(?:return|raise|throw|panic|Err)\b")
 _TIMEOUT_NAME = re.compile(r"[Tt]ime_?d?[Oo]ut|TIMEDOUT|TIMEOUT|[Dd]eadline")
 _ASSIGN = re.compile(r"\b([A-Za-z_]\w{0,60})[ \t]{0,8}(?::=|=(?![=>]))")
 _MINUS_BEFORE = re.compile(r"-[ \t]{0,8}\(?[\w.:]{0,40}$")
-_ZERO = re.compile(r"^[+-]?0(?:\.0*)?[A-Za-z]{0,3}$|^(?:Duration|TimeSpan)[.:]{1,2}(?:ZERO|Zero)$")
+_ZERO = re.compile(
+    r"^[+-]?0(?:\.0*)?[A-Za-z]{0,3}$"
+    r"|^(?:Duration|TimeSpan)[.:]{1,2}(?:ZERO|Zero)$"
+)
 
 _MAX_CONDITION = 400
 _MAX_BODY = 1200

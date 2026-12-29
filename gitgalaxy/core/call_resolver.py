@@ -1143,6 +1143,30 @@ class _Bucket:
         return self._methods
 
 
+def _cpp_tie_order(functions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """`functions` with every set of same-named ones reordered in the slots they hold, for the ties the first one wins.
+
+    A free function comes before a class's member (`fmt::format(x)` is not `formatter<bytes>::format`), and among the
+    free ones, or one class's, the last written comes first; classes keep their listed order. The detector lists a
+    file's functions by weight, so without this a changed `branch` count moved C++ links (#12170).
+    """
+    groups: dict[str, dict[str, list[int]]] = {}  # name -> owner ("" = free) -> slots
+    for i, fn in enumerate(functions):
+        owner = str(fn.get("parent_class_name") or "")
+        groups.setdefault(str(fn.get("name") or ""), {}).setdefault(owner, []).append(i)
+    out = list(functions)
+    for owners in groups.values():
+        by_line = {
+            owner: sorted(slots, key=lambda i: int(functions[i].get("start_line", 0) or 0), reverse=True)
+            for owner, slots in owners.items()
+        }
+        slot_owner = sorted((i, owner) for owner, slots in owners.items() for i in slots)
+        ranked = by_line.get("", []) + [by_line[owner].pop(0) for _, owner in slot_owner if owner]
+        for (slot, _), i in zip(slot_owner, ranked, strict=True):
+            out[slot] = functions[i]
+    return out
+
+
 def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]:
     """(link group, name key) -> every definition of that name, in scan order.
 
@@ -1164,7 +1188,10 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
             start = int(cls.get("start_line", 0) or 0)
             definition = _Definition(path, dir_, parts, stem, name, start, None, "class", pkg=pkg)
             entries.append(((group, _key(entry, lang)), definition))
-        for func in f.get("functions", []) or []:
+        functions = f.get("functions", []) or []
+        if lang == "cpp":
+            functions = _cpp_tie_order(functions)
+        for func in functions:
             if func.get("is_synthetic_slice"):
                 continue
             shape = func.get("def_shape") or None

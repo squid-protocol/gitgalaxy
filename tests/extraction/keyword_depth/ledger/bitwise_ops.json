@@ -720,6 +720,85 @@
      }
     }
    }
+  },
+  "cobol": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.ibm.com/docs/en/SS6SG3_6.4.0/lr/ref/rlinffun.html",
+      "https://www.ibm.com/docs/en/SSLTBW_3.1.0/pdf/ceea300_v3r1.pdf",
+      "https://www.microfocus.com/documentation/visual-cobol/VC30/DevHub/HHPTCHPTIP05.html",
+      "https://www.microfocus.com/documentation/visual-cobol/VC30/DevHub/HRLHLPDF603S002.html",
+      "https://gnucobol.sourceforge.io/doc/gnucobol.html"
+     ],
+     "forms": {
+      "mask": [
+       "a B-AND b",
+       "a B-OR b",
+       "a B-XOR b",
+       "CALL \"CBL_AND\" / \"CBL_OR\" / \"CBL_XOR\" / \"CBL_NOR\" / \"CBL_IMP\" / \"CBL_NIMP\" / \"CBL_EQ\"",
+       "CALL \"CEESISET\" / \"CEESICLR\" / \"CEESITST\""
+      ],
+      "complement": [
+       "B-NOT a",
+       "CALL \"CBL_NOT\""
+      ],
+      "shift": [
+       "a B-SHIFT-L n",
+       "a B-SHIFT-R n",
+       "a B-SHIFT-LC n",
+       "a B-SHIFT-RC n",
+       "CALL \"CEESISHF\""
+      ],
+      "compound": []
+     }
+    }
+   }
+  },
+  "db2_sql": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.ibm.com/docs/en/SSEPEK_13.0.0/sqlref/src/tpc/db2z_bif_bitwise.html"
+     ],
+     "forms": {
+      "mask": [
+       "BITAND(a, b)",
+       "BITOR(a, b)",
+       "BITXOR(a, b)",
+       "BITANDNOT(a, b)"
+      ],
+      "complement": [
+       "BITNOT(a)"
+      ],
+      "shift": [],
+      "compound": []
+     }
+    }
+   }
+  },
+  "rexx": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-30",
+     "authority": [
+      "https://www.ibm.com/docs/en/zos/3.1.0?topic=functions-bitand-bit-by-bit"
+     ],
+     "forms": {
+      "mask": [
+       "BITAND(a, b)",
+       "BITOR(a, b)",
+       "BITXOR(a, b)",
+       "CALL BITAND a, b"
+      ],
+      "complement": [],
+      "shift": [],
+      "compound": []
+     }
+    }
+   }
   }
  }
 }

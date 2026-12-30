@@ -788,7 +788,10 @@ DEFINITION: dict[str, Any] = {
             r"|\bFUNCTION\s{1,40}(?:MODULE-(?:CALLER-ID|DATE|FORMATTED-DATE|ID|NAME|PATH|SOURCE|TIME)"
             r"|EXCEPTION-(?:LOCATION|STATEMENT))(?![-\w])"
             r"|\bCALL\s{1,40}['\"]CEETBCK['\"]"
-            r"|(?<![-\w])INVOKE\s{1,40}[A-Z0-9][-A-Z0-9]{0,62}\s{1,40}(?!(?:NEW|USING|RETURNING)(?![-\w]))[A-Z][-A-Z0-9]{0,62}",
+            r"|(?<![-\w])INVOKE\s{1,40}[A-Z" + NATIONAL + WIDE_DIGITS + r"0-9]"
+            r"[A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"0-9-]{0,62}\s{1,40}"
+            r"(?!(?:NEW|USING|RETURNING)(?![-\w]))[A-Z" + NATIONAL + r"]"
+            r"[A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"0-9-]{0,62}",
             re.I,
         ),
         # 24. import (Dependency Inclusions)

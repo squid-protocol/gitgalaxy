@@ -19,6 +19,8 @@ python tests/tools/keyword_depth.py brief FAMILY FAMILY --langs python,javascrip
 - A border no contract settles: ask the owner, with a recommendation. Go on with the parts that do not depend on it.
 - The brief allows at most 2 third-party plants per language. Where a language has no standard-library form for the
   family, lift that cap in the brief (#12276).
+- Read the family's ledger rulings (`tests/extraction/keyword_depth/ledger/`) before labelling a new set: the blind writer
+  does not know them, so some of its labels need changing (#12566).
 - Give the author only the brief, in a folder of its own. It must not see the repository. Use a different model from the one
   writing the rules. If its quota runs out, wait for the reset; do not substitute the rule writer.
 

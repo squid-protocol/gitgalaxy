@@ -111,12 +111,23 @@ public final class Ceedays {
                 span = i;
             }
         }
-        if (span == 0 && badYearToken(pb, p, Math.max(0, Math.min(pl, pic.length() - 2)))) {
-            putLilian(lilian, 0);
-            putFc(fc, 2518);
-            return;
-        }
         if (span == 0) {
+            // IBM: YYY or ZYY without an era symbol ('<') is a picture string specification error (2518)
+            int len = Math.max(0, Math.min(pl, pic.length() - 2));
+            boolean era = false;
+            boolean bad = false;
+            for (int t = 0, n = 0; t < len; t++) {
+                era |= pb[p + t] == '<';
+                n = pb[p + t] == 'Y' ? n + 1 : 0;
+                if (n > 0 && (t + 1 == len || pb[p + t + 1] != 'Y')) { // the end of a run of Y
+                    bad |= n == 3 || (n == 2 && t >= 2 && pb[p + t - 2] == 'Z');
+                }
+            }
+            if (bad && !era) {
+                putLilian(lilian, 0);
+                putFc(fc, 2518);
+                return;
+            }
             throw new UnsupportedOperationException("CEEDAYS: picture not modelled");
         }
         // owner decisions (register L1): 2026-10-14 the picture's tail past the span is assumed ignored only when it is
@@ -153,8 +164,16 @@ public final class Ceedays {
                 at++;
             }
             int v;
-            if (kind[t] == 'N') {
-                v = month(db, d + at);
+            if (kind[t] == 'N') { // 1-12 for JAN..DEC, 0 for another three uppercase letters
+                for (int c = d + at; c < d + at + 3; c++) {
+                    if (db[c] < 'A' || db[c] > 'Z') {
+                        throw new UnsupportedOperationException(
+                            "CEEDAYS: a month name that is not uppercase letters is not modelled");
+                    }
+                }
+                int n = "JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC".indexOf(
+                    new String(db, d + at, 3, java.nio.charset.StandardCharsets.US_ASCII));
+                v = n >= 0 && n % 3 == 0 ? n / 3 + 1 : 0;
                 badName = v == 0;
             } else {
                 v = digits(db, d + at, w);
@@ -209,40 +228,6 @@ public final class Ceedays {
         }
         putLilian(lilian, days);
         putFc(fc, 0);
-    }
-
-    /** IBM: YYY or ZYY without an era symbol ('&lt;') is a picture string specification error (2518). */
-    private static boolean badYearToken(byte[] b, int at, int len) {
-        for (int i = 0; i < len; i++) {
-            if (b[at + i] == '<') {
-                return false;
-            }
-        }
-        int i = 0;
-        while (i < len) {
-            int n = 0;
-            while (i + n < len && b[at + i + n] == 'Y') {
-                n++;
-            }
-            if (n == 3 || (n == 2 && i > 0 && b[at + i - 1] == 'Z')) {
-                return true;
-            }
-            i += Math.max(1, n);
-        }
-        return false;
-    }
-
-    /** 1-12 for JAN..DEC, 0 for another three uppercase letters; anything else is not modelled. */
-    private static int month(byte[] b, int at) {
-        for (int i = 0; i < 3; i++) {
-            if (b[at + i] < 'A' || b[at + i] > 'Z') {
-                throw new UnsupportedOperationException(
-                    "CEEDAYS: a month name that is not uppercase letters is not modelled");
-            }
-        }
-        int n = "JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC".indexOf(
-            new String(b, at, 3, java.nio.charset.StandardCharsets.US_ASCII));
-        return n >= 0 && n % 3 == 0 ? n / 3 + 1 : 0;
     }
 
     private static boolean is(byte[] b, int at, String s) {

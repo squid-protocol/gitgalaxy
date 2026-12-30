@@ -253,7 +253,7 @@
     "| io | 10948 | 1117 | 5 | `fortran/wrf/regtest.csh` |",
     "| crypto | 19 | 11 | 0 | `python/twisted/transport.py` |",
     "| ipc | 1494 | 286 | 0 | `objective-c/afnetworking/AFNetworking_AFURLSessionManager.m` |",
-    "| time | 1228 | 282 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",
+    "| time | 1229 | 283 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",
     "| serialization | 612 | 161 | 0 | `lua/cosmopolitan/calls.lua` |",
     "| regex | 4132 | 322 | 0 | `perl/exiftool/ExifTool.pm` |",
     "| events | 3607 | 522 | 1 | `m4/curl/configure.ac` |",

@@ -23,22 +23,22 @@
 </style>
 <rect class="surface" x="0" y="0" width="2542" height="2442"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,900 rules defined: 429 measured against a parser (49 languages), 25 planted test (SOP-004), 977 blind set (SOP-003), 210 decoy test only (SOP-002), 1,259 untested or first-pass.</text>
+<text class="subtitle" x="16" y="43">2,900 rules defined: 429 measured against a parser (49 languages), 25 planted test (SOP-004), 982 blind set (SOP-003), 210 decoy test only (SOP-002), 1,254 untested or first-pass.</text>
 <rect x="16.0" y="56" width="371.3" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">429 measured against a parser</text>
 <rect x="387.3" y="56" width="21.6" height="16" fill="#8fd694"/>
 <rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
 <text class="legend" x="214" y="88">25 planted-construct test (SOP-004)</text>
-<rect x="408.9" y="56" width="845.6" height="16" fill="#b9a3e3"/>
+<rect x="408.9" y="56" width="849.9" height="16" fill="#b9a3e3"/>
 <rect x="418" y="80" width="9" height="9" fill="#b9a3e3"/>
-<text class="legend" x="432" y="88">977 blind set (SOP-003)</text>
-<rect x="1254.6" y="56" width="181.8" height="16" fill="#8b949e"/>
+<text class="legend" x="432" y="88">982 blind set (SOP-003)</text>
+<rect x="1258.9" y="56" width="181.8" height="16" fill="#8b949e"/>
 <rect x="568" y="80" width="9" height="9" fill="#8b949e"/>
 <text class="legend" x="582" y="88">210 spec-grade decoy test only (SOP-002)</text>
-<rect x="1436.3" y="56" width="1089.7" height="16" fill="#30363d"/>
+<rect x="1440.6" y="56" width="1085.4" height="16" fill="#30363d"/>
 <rect x="814" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="828" y="88">1,259 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="828" y="88">1,254 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test, violet = SOP-003 blind set. Grey = SOP-002 decoy test, % of checks passed. Thin x / check = SOP-007 prediction, no test</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>
@@ -3952,12 +3952,10 @@
 <g><title>apex / listeners: predicted likely bad (93% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
 <rect x="1212" y="1430" width="40" height="28" fill="#2b2f3a"/>
 <path class="pm" d="M1228.4 1440.4L1235.6 1447.6M1235.6 1440.4L1228.4 1447.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
-<g><title>fsharp / listeners: predicted likely bad (93% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1254" y="1430" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1270.4 1440.4L1277.6 1447.6M1277.6 1440.4L1270.4 1447.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
-<g><title>haskell / listeners: predicted likely bad (92% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1296" y="1430" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1312.4 1440.4L1319.6 1447.6M1319.6 1440.4L1312.4 1447.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
+<rect x="1254" y="1430" width="40" height="28" fill="#b9a3e3"><title>fsharp / listeners: blind set (SOP-003): 7 of 9 forms found, 0 of 4 lookalikes counted, score 78%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1274.0" y="1443">78</text>
+<rect x="1296" y="1430" width="40" height="28" fill="#b9a3e3"><title>haskell / listeners: blind set (SOP-003): 4 of 4 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1316.0" y="1443">100</text>
 <rect x="1338" y="1430" width="40" height="28" fill="#b9a3e3"><title>objective-c / listeners: blind set (SOP-003): 9 of 9 forms found, 1 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-29</title></rect>
 <text class="numd" x="1358.0" y="1443">90</text>
 <rect x="1380" y="1430" width="40" height="28" fill="#b9a3e3"><title>powershell / listeners: blind set (SOP-003): 10 of 10 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
@@ -3968,19 +3966,18 @@
 <g><title>matlab / listeners: predicted likely bad (94% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
 <rect x="1548" y="1430" width="40" height="28" fill="#2b2f3a"/>
 <path class="pm" d="M1564.4 1440.4L1571.6 1447.6M1571.6 1440.4L1564.4 1447.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
-<g><title>ocaml / listeners: predicted likely bad (84% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1590" y="1430" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1606.4 1440.4L1613.6 1447.6M1613.6 1440.4L1606.4 1447.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
+<rect x="1590" y="1430" width="40" height="28" fill="#b9a3e3"><title>ocaml / listeners: blind set (SOP-003): 5 of 5 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1610.0" y="1443">100</text>
 <rect x="1632" y="1430" width="40" height="28" fill="#b9a3e3"><title>perl / listeners: blind set (SOP-003): 4 of 4 forms found, 0 of 4 lookalikes counted, score 100%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
 <text class="numd" x="1652.0" y="1443">100</text>
 <g><title>abap / listeners: predicted likely bad (91% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
 <rect x="1674" y="1430" width="40" height="28" fill="#2b2f3a"/>
 <path class="pm" d="M1690.4 1440.4L1697.6 1447.6M1697.6 1440.4L1690.4 1447.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
-<text class="dim" x="1820.0" y="1443">·</text>
+<rect x="1800" y="1430" width="40" height="28" fill="#b9a3e3"><title>elixir / listeners: blind set (SOP-003): 7 of 8 forms found, 0 of 4 lookalikes counted, score 88%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1820.0" y="1443">88</text>
 <text class="dim" x="1862.0" y="1443">·</text>
-<g><title>erlang / listeners: predicted likely bad (70% chance the rule is bad), SOP-007: a guess to rank work, no test was run</title>
-<rect x="1884" y="1430" width="40" height="28" fill="#2b2f3a"/>
-<path class="pm" d="M1900.4 1440.4L1907.6 1447.6M1907.6 1440.4L1900.4 1447.6" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/></g>
+<rect x="1884" y="1430" width="40" height="28" fill="#b9a3e3"><title>erlang / listeners: blind set (SOP-003): 9 of 10 forms found, 0 of 4 lookalikes counted, score 90%; cases by gemini-4-neon-high, first look 2026-12-30</title></rect>
+<text class="numd" x="1904.0" y="1443">90</text>
 <rect x="1926" y="1430" width="40" height="28" fill="#8b949e" fill-opacity="0.55"><title>postgresql / listeners: decoy test (spec-grade) with &#x27;INSTEAD OF&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="1946.0" y="1443">100</text>
 <path class="pm" d="M1943.1 1448.6L1948.9 1454.4M1948.9 1448.6L1943.1 1454.4" fill="none" stroke="#e8a09a" stroke-width="1.2" pointer-events="none"/>

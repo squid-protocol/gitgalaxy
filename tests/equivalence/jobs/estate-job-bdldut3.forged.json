@@ -37,9 +37,12 @@
    "case": "bdldut3-ieb",
    "job": "BDLDUT3",
    "jcl_steps": [
+    "SRT030",
     "UPD040",
     "PCH050",
-    "CMP060"
+    "CMP060",
+    "ALC070",
+    "DEL080"
    ]
   }
  ],
@@ -67,6 +70,18 @@
    "dd": "SYSOUT.SYSUT2.1",
    "job": "BDLDUT3",
    "dataset": "SYSOUT.SYSUT2.1"
+  },
+  {
+   "case": "bdldut3-ieb",
+   "dd": "PROD.BDLD.PARSED1",
+   "job": "BDLDUT3",
+   "dataset": "PROD.BDLD.PARSED1"
+  },
+  {
+   "case": "bdldut3-ieb",
+   "dd": "PROD.BDLD.PARSED2",
+   "job": "BDLDUT3",
+   "dataset": "PROD.BDLD.PARSED2"
   }
  ]
 }

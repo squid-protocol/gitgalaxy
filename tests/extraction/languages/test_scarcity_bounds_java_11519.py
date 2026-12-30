@@ -87,6 +87,57 @@ def test_java_exclusions_strings_comments_and_comparisons():
     assert extract_scarcity_bounds("java", code) == []
 
 
+_INTERVAL_STEMS = (
+    "poll",
+    "heartbeat",
+    "refresh",
+    "tick",
+    "sync",
+    "check",
+    "flush",
+    "update",
+    "scan",
+    "ping",
+    "keepalive",
+)
+
+
+@pytest.mark.parametrize("stem", _INTERVAL_STEMS)
+def test_java_interval_names_are_read_in_both_spellings_12580(stem):
+    camel = f"{stem}Interval"
+    upper = f"{stem.upper()}_INTERVAL"
+    code = f"class C {{\n    static final Duration {upper} = Duration.ofSeconds(30);\n    long {camel} = 5000L;\n}}\n"
+    rows = [(r["bound_kind"], r["construct"], r["unit"], r["line"]) for r in extract_scarcity_bounds("java", code)]
+    assert rows == [
+        ("interval", upper, "Seconds", 2),
+        ("interval", camel, None, 3),
+    ]
+
+
+def test_java_keepalive_variants_12580():
+    code = "class C {\n    static final long KEEP_ALIVE_INTERVAL = 30;\n    long keepAliveInterval = 5;\n}\n"
+    rows = [(r["bound_kind"], r["construct"], r["line"]) for r in extract_scarcity_bounds("java", code)]
+    assert rows == [
+        ("interval", "KEEP_ALIVE_INTERVAL", 2),
+        ("interval", "keepAliveInterval", 3),
+    ]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "class C { int targetUpdateInterval = 10000; }\n",
+        "class C { double valCheckInterval = 1.0; }\n",
+        "class C { static final int TARGET_UPDATE_INTERVAL = 10000; }\n",
+        "class C { void f() { if (updateInterval == 5) return; } }\n",
+        'class C { /* scanInterval = 30; */ String s = "UPDATE_INTERVAL = 5"; }\n',
+    ],
+    ids=["step_count", "epoch_share", "upper_step_count", "comparison", "comment_and_string"],
+)
+def test_java_interval_lookalikes_are_not_periods_12580(code):
+    assert extract_scarcity_bounds("java", code) == []
+
+
 @pytest.mark.parametrize(
     "payload",
     [

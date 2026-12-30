@@ -23,7 +23,6 @@ CONFIG = {
     "PARANOID_MODE": False,
     "FAIL_ON_SECRETS": False,
     "FAIL_ON_MALWARE": False,
-    "MAX_RISK_EXPOSURE": 0.0,
 }
 
 

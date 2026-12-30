@@ -79,7 +79,7 @@ WHERE s.pagerank > 1.5
 
 ## 4. The Ultimate Context Window
 
-By vectorizing the entire architecture into a deterministic database of exact regex hit counts, physical mass, and risk exposures, GitGalaxy provides a profound capability: **Omniscience without Compilation.**
+By vectorizing the entire architecture into a deterministic database of exact regex hit counts, physical mass, and structural surface vectors, GitGalaxy provides a profound capability: **Omniscience without Compilation.**
 
 Whether you are scanning a 50-year-old COBOL banking monolith, a modern Rust microservice, or a scattered TypeScript monorepo, the engine standardizes the output. Agents, security teams, and architects receive the exact same multi-dimensional, queryable blueprint of reality.
 

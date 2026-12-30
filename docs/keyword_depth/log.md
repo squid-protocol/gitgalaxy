@@ -134,4 +134,4 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-29 | `ui_framework` | hidden | claude-opus | 80/105 (76%) | 16/105 (15%) | f665f4b239 | d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24 | 12484 |
 | 2026-12-29 | `ui_framework` | hidden | gemini-4-neon-high | 100/106 (94%) | 48/106 (45%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `vectorized_math` | hidden | gemini-4-neon-high | 19/20 (95%) | 18/20 (90%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
-| 2026-12-30 | `sync_locks` | hidden | gemini-4-neon-high | 40/40 (100%) | 13/40 (32%) | cd44a16b91 | e8c16b3c526c569d2d326b90032c2ebfcf65127424fe9c26a762bd51bf2b49d3 | - |
+| 2026-12-30 | `sync_locks` | hidden | gemini-4-neon-high | 40/40 (100%) | 13/40 (32%) | cd44a16b91 | e8c16b3c526c569d2d326b90032c2ebfcf65127424fe9c26a762bd51bf2b49d3 | 12527 |

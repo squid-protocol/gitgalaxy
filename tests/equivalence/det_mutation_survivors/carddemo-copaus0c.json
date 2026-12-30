@@ -296,6 +296,18 @@
    ]
   },
   {
+   "id": "02a804b8f5",
+   "op": "CON",
+   "line": 850,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 25, false), f59_CDEMO_CUST_FNAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 43, 26, false), f59_CDEMO_CUST_FNAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f48_CARDDEMO_COMMAREA: bytes 68-68 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "4dd0ab5cfa",
    "op": "AOR",
    "line": 883,
@@ -309,6 +321,18 @@
     "invalid-key-typed-outputs",
     "select-row-without-key",
     "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "09d45cd85b",
+   "op": "CON",
+   "line": 915,
+   "before": "f944_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 16, false), CS);",
+   "after": "f944_PA_CARD_NUM = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 20, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f944_PA_CARD_NUM is read only by putText into 16-byte items, which copy its first 16 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -338,6 +362,18 @@
    ]
   },
   {
+   "id": "05fc32984b",
+   "op": "CON",
+   "line": 1003,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 10, false), f883_ACCT_OPEN_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 48, 11, false), f883_ACCT_OPEN_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f877_ACCOUNT_RECORD: bytes 58-58 of s_ACCOUNT_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "f8fa6349ad",
    "op": "LIT",
    "line": 1032,
@@ -351,6 +387,18 @@
     "invalid-key-typed-outputs",
     "select-row-without-key",
     "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "08538fdbc5",
+   "op": "CON",
+   "line": 1036,
+   "before": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 84, 50, false), f909_CUST_ADDR_LINE_1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CUSTOMER_RECORD, 84, 51, false), f909_CUST_ADDR_LINE_1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f904_CUSTOMER_RECORD: bytes 134-134 of s_CUSTOMER_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -377,6 +425,18 @@
    "reason": "f1077_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "01e63be415",
+   "op": "CON",
+   "line": 1064,
+   "before": "f921_CUST_PRI_CARD_HOLDER_IND = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 1, false), CS);",
+   "after": "f921_CUST_PRI_CARD_HOLDER_IND = Cobol.text(Field.alphanumeric(s_CUSTOMER_RECORD, 328, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f921_CUST_PRI_CARD_HOLDER_IND is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {

@@ -912,6 +912,30 @@
    ]
   },
   {
+   "id": "10bb69c95c",
+   "op": "DEL",
+   "line": 771,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f314_WS_CURTIME_HOURS, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 8, 2, 0, false, false, false), f314_WS_CURTIME_HOURS, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f307_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "10fe63acb8",
+   "op": "CON",
+   "line": 798,
+   "before": "f20_WS_START_DATE_DD = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 134, 2, false), CS);",
+   "after": "f20_WS_START_DATE_DD = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 135, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f15_WS_START_DATE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "6671ff7ced",
    "op": "AOR",
    "line": 807,
@@ -943,6 +967,18 @@
     "custom-start-year-zero",
     "no-commarea-pf3",
     "receive-invreq"
+   ]
+  },
+  {
+   "id": "05efab78df",
+   "op": "CON",
+   "line": 819,
+   "before": "Cobol.putText(Field.alphanumeric(s_CSUTLDTC_PARM, 35, 4, false), f70_CSUTLDTC_RESULT_MSG_NUM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CSUTLDTC_PARM, 35, 5, false), f70_CSUTLDTC_RESULT_MSG_NUM, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f67_CSUTLDTC_RESULT: bytes 39-39 of s_CSUTLDTC_PARM the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {

@@ -257,6 +257,18 @@
    ]
   },
   {
+   "id": "dd29d5378b",
+   "op": "CON",
+   "line": 728,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_THIS_PROGCOMMAREA, 0, 1, false), f117_CCUP_CHANGE_ACTION, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_THIS_PROGCOMMAREA, 0, 2, false), f117_CCUP_CHANGE_ACTION, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f115_WS_THIS_PROGCOMMAREA: bytes 1-1 of s_WS_THIS_PROGCOMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "1f8884d1a0",
    "op": "CON",
    "line": 731,
@@ -292,6 +304,18 @@
    ]
   },
   {
+   "id": "290073acdf",
+   "op": "CON",
+   "line": 909,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 0, false, false, false), f470_WS_CURDATE_MONTH, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 4, 2, 1, false, false, false), f470_WS_CURDATE_MONTH, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f467_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "7e5aca3931",
    "op": "LIT",
    "line": 916,
@@ -312,6 +336,18 @@
     "search-entry-dirty-commarea",
     "send-map-fails",
     "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "7f010cb3e3",
+   "op": "CON",
+   "line": 948,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_THIS_PROGCOMMAREA, 12, 16, false), f120_CCUP_OLD_CARDID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_THIS_PROGCOMMAREA, 12, 17, false), f120_CCUP_OLD_CARDID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f118_CCUP_OLD_DETAILS: bytes 28-28 of s_WS_THIS_PROGCOMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {

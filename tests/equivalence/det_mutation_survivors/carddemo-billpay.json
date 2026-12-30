@@ -181,6 +181,18 @@
    "reason": "the paragraph table is read only to resolve a HANDLE CONDITION label or a GO TO by name; COBIL00C has no HANDLE, IGNORE or GO TO, so no lookup of this entry (or of a missing name) ever runs"
   },
   {
+   "id": "11ea69e5c1",
+   "op": "CON",
+   "line": 424,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 4, false), f24_CDEMO_TO_TRANID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 5, false), f24_CDEMO_TO_TRANID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f20_CARDDEMO_COMMAREA: bytes 16-16 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "f3f65d206f",
    "op": "LIT",
    "line": 424,
@@ -199,6 +211,18 @@
    "reason": "the paragraph table is read only to resolve a HANDLE CONDITION label or a GO TO by name; COBIL00C has no HANDLE, IGNORE or GO TO, so no lookup of this entry (or of a missing name) ever runs"
   },
   {
+   "id": "1092ee3998",
+   "op": "CON",
+   "line": 434,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 16, false), f43_CDEMO_CB00_TRNID_FIRST, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 160, 17, false), f43_CDEMO_CB00_TRNID_FIRST, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f20_CARDDEMO_COMMAREA: bytes 176-176 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "c719791a88",
    "op": "CON",
    "line": 434,
@@ -206,6 +230,30 @@
    "after": "java.util.Map.entry(\"MAIN-PARA\", 1)",
    "verdict": "unreachable",
    "reason": "the paragraph table is read only to resolve a HANDLE CONDITION label or a GO TO by name; COBIL00C has no HANDLE, IGNORE or GO TO, so no lookup of this entry (or of a missing name) ever runs"
+  },
+  {
+   "id": "07f791c8b8",
+   "op": "DEL",
+   "line": 436,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 200, 1, false), f46_CDEMO_CB00_NEXT_PAGE_FLG, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 200, 1, false), f46_CDEMO_CB00_NEXT_PAGE_FLG, CS); */",
+   "verdict": "equivalent",
+   "reason": "f46_CDEMO_CB00_NEXT_PAGE_FLG is set only from its own bytes (s_CARDDEMO_COMMAREA 200-200), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "02a53fc90b",
+   "op": "DEL",
+   "line": 438,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 202, 16, false), f48_CDEMO_CB00_TRN_SELECTED, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 202, 16, false), f48_CDEMO_CB00_TRN_SELECTED, CS); */",
+   "verdict": "equivalent",
+   "reason": "f48_CDEMO_CB00_TRN_SELECTED is set only from its own bytes (s_CARDDEMO_COMMAREA 202-217), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
   },
   {
    "id": "4e1f5d2352",
@@ -224,6 +272,42 @@
    "after": "if (i != null) {",
    "verdict": "unreachable",
    "reason": "the paragraph table is read only to resolve a HANDLE CONDITION label or a GO TO by name; COBIL00C has no HANDLE, IGNORE or GO TO, so no lookup of this entry (or of a missing name) ever runs"
+  },
+  {
+   "id": "0e74a3bda1",
+   "op": "CON",
+   "line": 457,
+   "before": "f44_CDEMO_CB00_TRNID_LAST = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 176, 16, false), CS);",
+   "after": "f44_CDEMO_CB00_TRNID_LAST = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 176, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f44_CDEMO_CB00_TRNID_LAST is read only by putText into 16-byte items, which copy its first 16 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0c9142d884",
+   "op": "DEL",
+   "line": 516,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f180_WS_CURDATE_YEAR, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f180_WS_CURDATE_YEAR, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f178_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "064e717ca0",
+   "op": "CON",
+   "line": 557,
+   "before": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 10, false), f226_ACCT_EXPIRAION_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ACCOUNT_RECORD, 58, 11, false), f226_ACCT_EXPIRAION_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f219_ACCOUNT_RECORD: bytes 68-68 of s_ACCOUNT_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
   },
   {
    "id": "6ff09f44d9",
@@ -454,6 +538,18 @@
    "after": "f8_WS_ERR_FLG = \"X\";",
    "verdict": "equivalent",
    "reason": "WS-ERR-FLG 'X' instead of 'Y' differs only where ERR-FLG-ON is tested, which is PROCESS-ENTER-KEY's IF NOT ERR-FLG-ON at the three points before the CONF-PAY-YES block; this paragraph runs inside that block, which tests the flag nowhere afterwards, and MAIN-PARA resets it on the next entry"
+  },
+  {
+   "id": "0935287c2c",
+   "op": "DEL",
+   "line": 1394,
+   "before": "pack_f178_WS_CURDATE_DATA();",
+   "after": "/* pack_f178_WS_CURDATE_DATA(); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f178_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
   },
   {
    "id": "1bea9ac6a1",

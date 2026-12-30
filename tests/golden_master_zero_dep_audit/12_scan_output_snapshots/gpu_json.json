@@ -2761,7 +2761,7 @@
       "perl/spamassassin/AsyncLoop.pm": "87b94e240f57",
       "perl/spamassassin/Bayes.pm": "5070cf09964c",
       "perl/spamassassin/HTML.pm": "d8a7a08acd1f",
-      "perl/spamassassin/Makefile.PL": "b76d7ed7cc9c",
+      "perl/spamassassin/Makefile.PL": "b7b64b87c12b",
       "perl/spamassassin/Message.pm": "fd2ed29ed89b",
       "perl/spamassassin/Parser.pm": "5a998c9afdf3",
       "perl/spamassassin/PerMsgStatus.pm": "b91e69b6152f",

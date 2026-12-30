@@ -7553,6 +7553,50 @@ _KOTLIN_CALL_WORD = re.compile(r"[A-Za-z_]\w{0,100}")
 _KOTLIN_FUN_DECL = re.compile(r"\bfun\s+(?:<[^>\n]{0,100}>\s*)?(?:[\w.<>?, ]{0,100}\.)?([A-Za-z_]\w{0,100})\s*\(")
 
 
+_BRACKET = re.compile(r"[()\[\]{}]")
+
+
+def _bracket_contexts(safe: str, lang: str) -> tuple[list[int], list[str]]:
+    """Each bracket's offset in the literal-shielded `safe`, and the innermost open bracket after it ("" is none).
+
+    Only a `(` or `[` that closes inside its block counts: a shield that loses half of a nested interpolation string
+    leaves unclosed ones behind, and they must not turn the writes below into arguments. A scala `{` that follows
+    `for` is marked "for".
+    """
+    found = list(_BRACKET.finditer(safe))
+    stack: list[tuple[str, int]] = []
+    paired: set[int] = set()
+    for i, m in enumerate(found):
+        ch = m.group()
+        if ch in "([{":
+            stack.append((ch, i))
+            continue
+        opener = {")": "(", "]": "[", "}": "{"}[ch]
+        if ch == "}" and any(c == "{" for c, _ in stack):
+            while stack[-1][0] != "{":
+                stack.pop()
+        if stack and stack[-1][0] == opener:
+            paired.update((stack.pop()[1], i))
+
+    offsets: list[int] = []
+    inner: list[str] = []
+    open_now: list[str] = []
+    for i, m in enumerate(found):
+        ch, at = m.group(), m.start()
+        if ch == "{":
+            head = safe[max(0, at - 40) : at].rstrip()
+            is_for = lang == "scala" and head[-3:] == "for" and not head[-4:-3].isidentifier()
+            open_now.append("for" if is_for else ch)
+        elif i in paired:
+            if ch in "([":
+                open_now.append(ch)
+            else:
+                open_now.pop()
+        offsets.append(at)
+        inner.append(open_now[-1] if open_now else "")
+    return offsets, inner
+
+
 def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
     """Drop the Kotlin `test` calls of a name the file declares with `fun` (the file's own helper).
 
@@ -16546,6 +16590,23 @@ class StructuralExtractor:
             for part in filter_name.split("+"):
                 matches = self._apply_scope_filter(part, seg_lang, rule_name, code, matches, cache)
             return matches
+        if filter_name == "named_argument":
+            # #11125: kotlin and scala. A plain `=` directly inside `(` names an argument, and one directly inside a
+            # scala `for {` defines a value; neither writes state. A lambda or block inside the `(` is innermost, so
+            # its writes are kept, and so is a compound `+=`.
+            if filter_name not in cache:
+                safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+                cache[filter_name] = _bracket_contexts(safe, seg_lang)
+            offsets, inner = cache[filter_name]
+            kept = []
+            for m in matches:
+                text = m.group()
+                if text.endswith("=") and text[-2:-1] not in tuple("+-*/%&|^<>"):
+                    i = bisect.bisect_right(offsets, m.end() - 1) - 1
+                    if i >= 0 and inner[i] in ("(", "for"):
+                        continue
+                kept.append(m)
+            return kept
         if filter_name == "python_first_binding":
             declarations = cache.get("python_first_binding")
             if declarations is None:

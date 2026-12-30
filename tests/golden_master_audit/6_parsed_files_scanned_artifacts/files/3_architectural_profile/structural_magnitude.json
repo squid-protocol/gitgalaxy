@@ -2678,7 +2678,7 @@
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Call.kt": 20.58,
-      "kotlin/okhttp/Dispatcher.kt": 118.14,
+      "kotlin/okhttp/Dispatcher.kt": 115.14,
       "kotlin/okhttp/LICENSE.txt": 4.06,
       "kotlin/okhttp/OkHttp.android.kt": 6.36,
       "kotlin/okhttp/OkHttp.jvm.kt": 13.12,
@@ -4163,9 +4163,9 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 28.4,
-      "scala/kafka/KafkaApis.scala": 2384.66,
+      "scala/kafka/KafkaApis.scala": 2383.66,
       "scala/kafka/KafkaRaftManager.scala": 32.54,
-      "scala/kafka/LogManager.scala": 681.64,
+      "scala/kafka/LogManager.scala": 680.64,
       "scala/kafka/Partition.scala": 857.3,
       "scala/kafka/ReplicaManager.scala": 1325.58,
       "scala/kafka/SocketServer.scala": 654.92

@@ -2132,49 +2132,21 @@
    ]
   },
   {
-   "id": "21315e9fc3",
-   "op": "LIT",
-   "line": 375,
-   "before": "f17_WS_RESULT = \"Invalid month  \";",
-   "after": "f17_WS_RESULT = \"Xnvalid month  \";",
-   "verdict": "harness-gap",
-   "reason": "The literal shows only for feedback 2517 (invalid month name); the CEEDAYS stub refuses the pictures that would raise it."
-  },
-  {
-   "id": "ffd503b8ca",
-   "op": "LIT",
-   "line": 378,
-   "before": "f17_WS_RESULT = \"Bad Pic String \";",
-   "after": "f17_WS_RESULT = \"Xad Pic String \";",
-   "verdict": "harness-gap",
-   "reason": "The literal shows only for feedback 2518 (bad picture string); the CEEDAYS stub refuses unmodelled pictures instead of answering 2518."
-  },
-  {
-   "id": "8ef3aae5a5",
-   "op": "NEG",
-   "line": 382,
-   "before": "} else if ((isFcYearInEraZero())) {",
-   "after": "} else if (!((isFcYearInEraZero()))) {",
-   "verdict": "harness-gap",
-   "reason": "z/OS can return codes such as 2509 that reach the FC-YEAR-IN-ERA-ZERO test; only the CEEDAYS stub's limited answers keep it from being evaluated."
-  },
-  {
-   "id": "4ca43266af",
-   "op": "LIT",
-   "line": 384,
-   "before": "f17_WS_RESULT = \"YearInEra is 0 \";",
-   "after": "f17_WS_RESULT = \"XearInEra is 0 \";",
-   "verdict": "harness-gap",
-   "reason": "The literal shows only for feedback 2521 (year in era zero), which the CEEDAYS stub never returns; z/OS can return it for an era picture."
-  },
-  {
    "id": "000b464426",
    "op": "LIT",
    "line": 387,
    "before": "f17_WS_RESULT = \"Date is invalid\";",
    "after": "f17_WS_RESULT = \"Xate is invalid\";",
-   "verdict": "harness-gap",
-   "reason": "WHEN OTHER needs a feedback code none of the named conditions match, and the CEEDAYS stub answers no such code."
+   "verdict": "unreachable",
+   "reason": "WHEN OTHER runs only for a feedback token that is none of the nine CSUTLDTC names. IBM documents exactly those nine conditions for CEEDAYS (register L1), and A000-MAIN passes four fixed items with no operational descriptors, so no input of the program reaches the MOVE of this literal.",
+   "tried": [
+    "dotted-widest",
+    "era-21-again",
+    "era-9-again",
+    "low-year-bad",
+    "other-bad-values",
+    "widest-picture"
+   ]
   },
   {
    "id": "388523d5b1",
@@ -2182,53 +2154,16 @@
    "line": 402,
    "before": "private boolean isFcInsufficientData() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"\\000\\003\\011\\313Y\\303\\305\\305\", CS), CS) == 0; }",
    "after": "private boolean isFcInsufficientData() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"X00\\003\\011\\313Y\\303\\305\\305\", CS), CS) == 0; }",
-   "verdict": "harness-gap",
-   "reason": "The FC-INSUFFICIENT-DATA token test (2507): LS-DATE is always 10 bytes and no modelled picture is longer, so the stub never answers 2507 here; z/OS may for a blank date."
-  },
-  {
-   "id": "d27c31dcda",
-   "op": "LIT",
-   "line": 408,
-   "before": "private boolean isFcInvalidEra() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"\\000\\003\\011\\315Y\\303\\305\\305\", CS), CS) == 0; }",
-   "after": "private boolean isFcInvalidEra() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"X00\\003\\011\\315Y\\303\\305\\305\", CS), CS) == 0; }",
-   "verdict": "harness-gap",
-   "reason": "The FC-INVALID-ERA token test (2509) differs for a 2509 feedback, which the CEEDAYS stub never returns."
-  },
-  {
-   "id": "bda0d7572d",
-   "op": "LIT",
-   "line": 414,
-   "before": "private boolean isFcInvalidMonth() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"\\000\\003\\011\\325Y\\303\\305\\305\", CS), CS) == 0; }",
-   "after": "private boolean isFcInvalidMonth() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"X00\\003\\011\\325Y\\303\\305\\305\", CS), CS) == 0; }",
-   "verdict": "harness-gap",
-   "reason": "The FC-INVALID-MONTH token test (2517) differs for a 2517 feedback, which needs a month-name picture the stub refuses."
-  },
-  {
-   "id": "0e4147af0d",
-   "op": "LIT",
-   "line": 417,
-   "before": "private boolean isFcBadPicString() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"\\000\\003\\011\\326Y\\303\\305\\305\", CS), CS) == 0; }",
-   "after": "private boolean isFcBadPicString() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"X00\\003\\011\\326Y\\303\\305\\305\", CS), CS) == 0; }",
-   "verdict": "harness-gap",
-   "reason": "The FC-BAD-PIC-STRING token test (2518) differs for a 2518 feedback; the stub refuses a bad picture rather than answering it."
-  },
-  {
-   "id": "234d65cd31",
-   "op": "LIT",
-   "line": 423,
-   "before": "private boolean isFcYearInEraZero() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"\\000\\003\\011\\331Y\\303\\305\\305\", CS), CS) == 0; }",
-   "after": "private boolean isFcYearInEraZero() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"X00\\003\\011\\331Y\\303\\305\\305\", CS), CS) == 0; }",
-   "verdict": "harness-gap",
-   "reason": "The FC-YEAR-IN-ERA-ZERO token test (2521) is evaluated only for a code no earlier WHEN matches, and the stub returns none."
-  },
-  {
-   "id": "d9dcfdbf7e",
-   "op": "ROR",
-   "line": 423,
-   "before": "private boolean isFcYearInEraZero() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"\\000\\003\\011\\331Y\\303\\305\\305\", CS), CS) == 0; }",
-   "after": "private boolean isFcYearInEraZero() { return Cobol.compare(pack_f27_FEEDBACK_TOKEN_VALUE(), Cobol.hex(\"\\000\\003\\011\\331Y\\303\\305\\305\", CS), CS) != 0; }",
-   "verdict": "harness-gap",
-   "reason": "Negating the FC-YEAR-IN-ERA-ZERO test matters for codes such as 2509 or 2521 that reach it, which the CEEDAYS stub never returns."
+   "verdict": "unreachable",
+   "reason": "FC-INSUFFICIENT-DATA (2507) needs a date shorter than the picture's span. A000-MAIN passes LENGTH OF LS-DATE (always 10) as the date length, and the picture is the PIC X(10) LS-DATE-FORMAT, so no modelled picture spans more than 10: no input of CSUTLDTC makes CEEDAYS answer the 2507 token this test compares against, and a changed literal matches no other token CEEDAYS returns.",
+   "tried": [
+    "dotted-widest",
+    "era-21-again",
+    "era-9-again",
+    "low-year-bad",
+    "other-bad-values",
+    "widest-picture"
+   ]
   }
  ]
 }

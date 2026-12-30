@@ -193,10 +193,11 @@ def test_a_record_format_without_a_citation_or_for_an_unnamed_dataset_is_refused
 @pytest.mark.parametrize(
     ("java", "ok"),
     [
-        ({"RETURN-CODE": b"16"}, True),
-        ({"RETURN-CODE": b"0"}, False),
-        ({"RETURN-CODE": b"16", "SORTOUT": b""}, False),  # IBM sorts nothing: even an empty SORTOUT is not its answer
-        ({"RETURN-CODE": b"16", "ABEND": b"S0C7"}, False),
+        ({"RETURN-CODE": b"16", "SORTOUT": b""}, True),  # #12139: catalogued by (NEW,CATLG), and empty
+        ({"RETURN-CODE": b"16"}, False),  # the step ended normally: its SORTOUT stays
+        ({"RETURN-CODE": b"0", "SORTOUT": b""}, False),
+        ({"RETURN-CODE": b"16", "SORTOUT": b"x" * 328}, False),  # IBM sorts nothing
+        ({"RETURN-CODE": b"16", "SORTOUT": b"", "ABEND": b"S0C7"}, False),
     ],
 )
 def test_the_ibm_stop_step_is_held_against_ibms_answer_not_the_stand_in(java, ok):
@@ -215,5 +216,5 @@ def test_the_forged_creastmt_job_ends_step010_as_ibm_does():
         capture_output=True, text=True, encoding="utf-8", timeout=1500,
     )  # fmt: skip
     assert out.returncode == 0, out.stdout[-2000:] + out.stderr[-2000:]
-    assert "forged job RC 16, outputs written []" in out.stdout
+    assert "forged job RC 16, outputs written [], absent []" in out.stdout
     assert "proven over 2 of 4 steps" in out.stdout

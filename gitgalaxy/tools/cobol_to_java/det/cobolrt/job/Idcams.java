@@ -1,11 +1,13 @@
 package __PACKAGE__.cobolrt.job;
 
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -15,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.function.UnaryOperator;
 
 /**
  * An IDCAMS step for a job case (#8880 / #8881, part of #8878 / #4890): the commands a step's SYSIN holds, run against a
@@ -571,8 +574,38 @@ public final class Idcams {
         return sb.toString();
     }
 
-    private static int cmpKey(byte[] a, byte[] b) {
-        return Arrays.compareUnsigned(a, b);
+    /**
+     * VSAM's key order over {@code keys}: the collating sequence of their EBCDIC bytes (z/OS DFSMS "Using Data Sets",
+     * "Key-sequenced data sets"), so lowercase sorts before uppercase and uppercase before digits. When every key is
+     * printable ASCII, or all LOW-VALUES or HIGH-VALUES, the data is held in an ASCII-family page and each text key is
+     * translated (IBM037). Any other set is compared as held: EBCDIC letters and digits are all above X'7F', so an
+     * EBCDIC set is already in order, and packed or binary keys have no translation.
+     */
+    public static Comparator<byte[]> keyOrder(List<byte[]> keys) {
+        for (byte[] key : keys) {
+            if (isFiller(key)) {
+                continue;
+            }
+            for (byte b : key) {
+                if (b < 0x20 || b > 0x7E) {
+                    return Arrays::compareUnsigned;
+                }
+            }
+        }
+        Charset ebcdic = Charset.forName("IBM037");
+        UnaryOperator<byte[]> page = k -> isFiller(k) ? k : new String(k, StandardCharsets.US_ASCII).getBytes(ebcdic);
+        return (a, b) -> Arrays.compareUnsigned(page.apply(a), page.apply(b));
+    }
+
+    /** All LOW-VALUES or all HIGH-VALUES: the same bytes in every page. */
+    private static boolean isFiller(byte[] key) {
+        int low = 0;
+        int high = 0;
+        for (byte b : key) {
+            low += b == 0 ? 1 : 0;
+            high += b == (byte) 0xFF ? 1 : 0;
+        }
+        return low == key.length || high == key.length;
     }
 
     // ---------------------------------------------------------------------------------------------- the step
@@ -1265,8 +1298,13 @@ public final class Idcams {
                         throw new Refused(
                             "the IDCAMS REPRO onto a non-empty KSDS (insert mode and its duplicate-key codes)");
                     }
-                    for (int i = 0; i + 1 < recs.size(); i++) {
-                        if (cmpKey(c.key(recs.get(i)), c.key(recs.get(i + 1))) >= 0) {
+                    List<byte[]> keys = new ArrayList<>();
+                    for (byte[] r : recs) {
+                        keys.add(c.key(r));
+                    }
+                    Comparator<byte[]> order = keyOrder(keys);
+                    for (int i = 0; i + 1 < keys.size(); i++) {
+                        if (order.compare(keys.get(i), keys.get(i + 1)) >= 0) {
                             throw new Refused(
                                 "the IDCAMS REPRO into a KSDS from a source out of key order or with a duplicate key");
                         }
@@ -1337,7 +1375,12 @@ public final class Idcams {
                 + ", which BLDINDEX has not built (reading it is not modelled)");
         }
         List<byte[]> out = new ArrayList<>(b.records);
-        out.sort((x, y) -> cmpKey(slice(x, a.keyOff, a.keyLen), slice(y, a.keyOff, a.keyLen)));
+        List<byte[]> keys = new ArrayList<>();
+        for (byte[] r : out) {
+            keys.add(slice(r, a.keyOff, a.keyLen));
+        }
+        Comparator<byte[]> order = keyOrder(keys);
+        out.sort((x, y) -> order.compare(slice(x, a.keyOff, a.keyLen), slice(y, a.keyOff, a.keyLen)));
         if (a.keep == 0) {
             return out;
         }

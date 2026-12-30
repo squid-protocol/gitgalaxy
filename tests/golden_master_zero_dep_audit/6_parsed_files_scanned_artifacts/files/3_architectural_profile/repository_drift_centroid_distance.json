@@ -4069,7 +4069,7 @@
       "rust/bevy/bevy_ecs_world.rs": 6.791,
       "rust/bevy/bevy_reflect_path.rs": 6.462,
       "rust/bevy/bevy_render_phase.rs": 6.303,
-      "rust/bevy/bevy_schedule_graph.rs": 6.058
+      "rust/bevy/bevy_schedule_graph.rs": 6.065
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0.0,
@@ -4089,7 +4089,7 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
-      "rust/serde/serde_core_de_impls.rs": 5.254,
+      "rust/serde/serde_core_de_impls.rs": 5.258,
       "rust/serde/serde_core_de_mod.rs": 5.217,
       "rust/serde/serde_core_macros.rs": 2.629,
       "rust/serde/serde_derive_de.rs": 4.826,
@@ -4114,7 +4114,7 @@
       "rust/tokio/builder.rs": 5.279,
       "rust/tokio/config.rs": 6.294,
       "rust/tokio/fuzz.rs": 3.614,
-      "rust/tokio/interval.rs": 6.403,
+      "rust/tokio/interval.rs": 6.46,
       "rust/tokio/lib.rs": 6.472,
       "rust/tokio/maybe_done.rs": 4.969,
       "rust/tokio/tests.rs": 6.924,

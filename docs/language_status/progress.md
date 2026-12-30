@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `ccea252c7` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `dae16c9a2` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -69,7 +69,7 @@ Operating jobs no job case can prove, because a step runs an excluded program or
 
 S4 and S5 one-way (owner ruling 2026-12-24): the estate ships no batch job that reads what an online program wrote, so these jobs' data was followed from batch to an online task and not back: `cics-genapp` GENADB2, GENAVSAM; `example-health-apis` HCZMDB2.
 
-Operating jobs with a job case that runs only on an assumption (never in the count of any S level itself, still counted in the bar): `aws-mainframe-modernization-carddemo` FTPJCLS (register X89, #10493, counted apart as assumed); `aws-mainframe-modernization-carddemo` PRTCATBL (register F4, #4890, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANEXTR (register F7, #10497, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANIDX (register F4, #10496); `aws-mainframe-modernization-carddemo` TXT2PDF1 (register X88, #11320, counted apart as assumed); `cics-banking-sample-application-cbsa` BTCHSQL (register Q11, #11322, counted apart as assumed); `cics-genapp` GENADB2 (register Q12, #11322, counted apart as assumed); `example-health-apis` HCZMDB2 (register Q12, #11322, counted apart as assumed); `estate-crucible` BDLDCHK (register X92, #12139); `estate-crucible` BDLDUT2 (register X93, #12139).
+Operating jobs with a job case that runs only on an assumption (never in the count of any S level itself, still counted in the bar): `aws-mainframe-modernization-carddemo` FTPJCLS (register X89, #10493, counted apart as assumed); `aws-mainframe-modernization-carddemo` PRTCATBL (register F4, #4890, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANEXTR (register F7, #10497, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANIDX (register F4, #10496); `aws-mainframe-modernization-carddemo` TXT2PDF1 (register X88, #11320, counted apart as assumed); `cics-banking-sample-application-cbsa` BTCHSQL (register Q11, #11322, counted apart as assumed); `cics-genapp` GENADB2 (register Q12, #11322, counted apart as assumed); `example-health-apis` HCZMDB2 (register Q12, #11322, counted apart as assumed); `estate-crucible` BDLDCHK (register X92, #12139); `estate-crucible` BDLDUT2 (register X93, #12139); `estate-crucible` BDLDUT3 (register X97, #12139).
 
 
 Code we had never seen when we met it, never in the denominator above. L1 is measured from first contact; L2
@@ -128,7 +128,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Data and messaging | VSAM RRDS | Refused | no denominator | relative record access under CICS (CICS RRN refused by name; IDCAMS DEFINE NUMBERED & REPRO modelled for batch (register F6)) |
 | Data and messaging | IBM MQ | Partial | 24 of 25 calls modelled | CICS and batch calls (19 stand-in copybooks); 0 of 18 rules match IBM |
 | Data and messaging | IMS DL/I & TM | Partial | 3 of 18 rules match IBM | batch CBLTDLI / CEETDLI, CICS EXEC DLI, IMS TM slice 1 (I/O & TP PCBs) |
-| Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats (13 sort equivalence cases) |
+| Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats (14 sort equivalence cases) |
 | Batch | IDCAMS | Partial | 6 of 7 rules match IBM | REPRO, DELETE, DEFINE, SET, IF, BLDINDEX, ALTER, LISTCAT, PRINT (KSDS/ESDS/RRDS/AIX/PATH/GDG); other commands refused |
 | Batch | IEBGENER, IEFBR14 | Partial | no denominator | plain copies (IEBGENER / ICEGENER, in-stream DD *) and DISP create / delete (IEFBR14) |
 | Batch | TSO batch (IKJEFT01) | Partial | no denominator | DSN SYSTEM / RUN PROGRAM / PARMS / END; other subcommands refused by name |
@@ -137,7 +137,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Batch | JCL step flow | Works | 184 of 184 IBM-written scenarios | run or bypass per step (COND), CardDemo's 8 COND jobs: 34 of 34 answers (answers written from IBM's manuals before the evaluator ran; plus 56 ASSUMED scenarios (a stated assumption, not IBM text), 56 reproduced) |
 | Batch | JCL on MVS 3.8J (tier 2) | Partial | 102 of 104 scenarios agreeing on the box | dataflow/scenarios.json: 6 of 6 agree (file has 7); fixture/scenarios.json: 8 of 8 agree (file has 14); gdg/scenarios.json: 18 of 20 agree (file has 67); proc/scenarios.json: 15 of 15 agree (file has 46); restart/scenarios.json: 21 of 21 agree (file has 25); carddemo/scenarios.json: 34 of 34 agree (file has 34); 170 scenarios in 12 answer files not run on the box (not checked on 3.8J: IF / THEN / ELSE, JCLLIB, INCLUDE, SET, modern DFSORT / ICETOOL, Enterprise COBOL, CICS) |
 | Batch | JCL in the real codebases | Partial | 8 of 20 COND jobs answer-checked | 151 jobs read in 222 JCL members; 20 depend on COND / IF (sizes recorded from the pinned corpora (estate_size.py)) |
-| Batch | JCL job execution | Partial | no denominator | 76 multi-step job cases (13 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
+| Batch | JCL job execution | Partial | no denominator | 77 multi-step job cases (13 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
 | Other languages | HLASM assembler | Partial | no denominator | 96 opcodes, the zECS subset |
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-30T10:10:55Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-30T10:15:22Z.
 
 - `scope:core`: 58 open, 307 closed.
 - Milestone 28: 0 open, 57 closed.

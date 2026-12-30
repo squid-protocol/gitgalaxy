@@ -1,5 +1,5 @@
 {
- "commit": "ccea252c7",
+ "commit": "dae16c9a2",
  "components": {
   "capabilities": {
    "groups": [
@@ -252,7 +252,7 @@
      "group": "Batch",
      "have": "SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats",
      "name": "DFSORT",
-     "note": "13 sort equivalence cases",
+     "note": "14 sort equivalence cases",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "76 multi-step job cases (13 forged from JCL)",
+     "have": "77 multi-step job cases (13 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -619,6 +619,13 @@
          ],
          "issue": "#12139",
          "register": "X93"
+        },
+        "BDLDUT3": {
+         "cases": [
+          "estate-job-bdldut3"
+         ],
+         "issue": "#12139",
+         "register": "X97"
         }
        },
        "chain_proven": [
@@ -649,6 +656,7 @@
         "BDLDSET",
         "BDLDSYS",
         "BDLDUT2",
+        "BDLDUT3",
         "BDLDUTIL"
        ],
        "jobs": 17,
@@ -1399,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T10:10:55Z",
+  "as_of": "2026-12-30T10:15:22Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -2648,6 +2656,13 @@
        ],
        "issue": "#12139",
        "register": "X93"
+      },
+      "BDLDUT3": {
+       "cases": [
+        "estate-job-bdldut3"
+       ],
+       "issue": "#12139",
+       "register": "X97"
       }
      },
      "chain_proven": [
@@ -2678,6 +2693,7 @@
       "BDLDSET",
       "BDLDSYS",
       "BDLDUT2",
+      "BDLDUT3",
       "BDLDUTIL"
      ],
      "jobs": 17,

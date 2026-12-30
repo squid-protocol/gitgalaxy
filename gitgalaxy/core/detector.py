@@ -7707,19 +7707,19 @@ class _RScopes:
                     continue
                 self.bindings.setdefault((self._function_at(at), m.group(1)), []).append(at)
 
-    def _body_end(self, at: int) -> int:
+    def _body_end(self, at: int, depth: int = 0) -> int:
         """Where the body that starts at `at` ends: its block, its `if` chain, or its line."""
         safe = self.safe
         while True:
             while at < len(safe) and safe[at] in " \t\n":
                 at += 1
             chain = _R_IF.match(safe, at)
-            if not chain:
+            if not chain or depth > 50:  # hostile nesting: read it to the end of its line
                 break
             close = self.pairs.get(chain.end() - 1)
             if close is None:
                 break
-            end = self._body_end(close + 1)
+            end = self._body_end(close + 1, depth + 1)
             other = _R_ELSE.match(safe, end)
             if not other:
                 return end

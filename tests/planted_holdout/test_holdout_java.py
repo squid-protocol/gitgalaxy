@@ -39,6 +39,10 @@ XFAIL: dict[tuple[str, str], str] = {
         "time_date_logic",
         "f8",
     ): "bad-case: TimeUnit.SECONDS.toMillis(2) is a duration conversion the contract (duration arithmetic) counts, so k=0 is wrong for that half; the bare-constant half is right (issue https://github.com/squid-protocol/gitgalaxy/issues/9944, fixed: the engine reads 1)",
+    (
+        "time_date_logic",
+        "m2",
+    ): "bad-case: `unit.toMillis(t1 - t0)` on a declared TimeUnit converts a duration, a site by the 2026-12-28 ruling, so k is 3, not 2 (#12205; the engine reads 3)",
 }
 
 # ---------------------------------------------------------------------------------------------- args

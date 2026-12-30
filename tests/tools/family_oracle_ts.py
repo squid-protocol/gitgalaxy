@@ -1753,6 +1753,16 @@ SPECS: dict[str, Spec] = {
                 "Date",
                 "Calendar.",
                 "SimpleDateFormat",
+                "DateFormat.",
+                "GregorianCalendar",
+                "Timestamp",
+                "ZoneId.",
+                "ZoneOffset.",
+                "TimeZone.",
+                "OffsetTime.",
+                "YearMonth.",
+                "MonthDay.",
+                "Year.",
             ),
             "io": (
                 "Files.",
@@ -2356,6 +2366,87 @@ def _go_test_call(node, packages: dict[str, str], values: set[str]) -> str | Non
     return f"{name}." if name in packages else None
 
 
+# #12205: time_date_logic on a VALUE. The static callees are in the spec's `time` list; these are calls whose meaning is the receiver's.
+_JAVA_TIME_TYPES = frozenset(
+    """Instant Duration LocalDate LocalDateTime LocalTime ZonedDateTime OffsetDateTime OffsetTime YearMonth MonthDay Year Period Clock
+    ChronoUnit TimeUnit DateTimeFormatter SimpleDateFormat DateFormat Date Calendar GregorianCalendar Timestamp""".split()
+)
+_JAVA_TIME_ONLY_CALL = re.compile(
+    r"(?:plus|minus)(?:Nanos|Millis|Seconds|Minutes|Hours|Days|Weeks|Months|Years)|truncatedTo|isBefore|isAfter"
+    r"|at(?:Zone|Offset|StartOfDay)|with(?:(?:Zone|Offset)Same(?:Instant|Local)|DayOf(?:Month|Year)|Month|Year)"
+)
+_JAVA_TIME_VALUE_CALL = re.compile(
+    r"plus|minus|until|multipliedBy|dividedBy|isEqual|format|parse|between|convert|instant|millis|before|after"
+    r"|to(?:Nanos|Micros|Millis|Seconds|Minutes|Hours|Days)"
+)
+
+
+def _java_type_leaf(node) -> str:
+    return re.sub(r"<.*", "", _text(node), flags=re.S).rsplit(".", 1)[-1].strip()
+
+
+def _java_time_names(root) -> tuple[frozenset[str], frozenset[str]]:
+    """The variables and the methods the file under `root` declares with a clock, date or duration type."""
+    values: set[str] = set()
+    methods: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        stack.extend(node.children)
+        declared = node.child_by_field_name("type")
+        if declared is None:
+            continue
+        leaf = _java_type_leaf(declared)
+        if node.type == "method_declaration" and leaf in _JAVA_TIME_TYPES:
+            methods.add(_text(node.child_by_field_name("name")))
+        elif node.type in ("formal_parameter", "resource") and leaf in _JAVA_TIME_TYPES:
+            values.add(_text(node.child_by_field_name("name")))
+        elif node.type in ("local_variable_declaration", "field_declaration"):
+            for one in node.children_by_field_name("declarator"):
+                if leaf in _JAVA_TIME_TYPES or (
+                    leaf == "var" and _java_is_time_value(one.child_by_field_name("value"), frozenset(), frozenset())
+                ):
+                    values.add(_text(one.child_by_field_name("name")))
+    return frozenset(values), frozenset(methods)
+
+
+def _java_is_time_value(node, values: frozenset[str], methods: frozenset[str]) -> bool:
+    """Whether the expression `node` is a clock, date or duration value, as far as this file says."""
+    if node is None:
+        return False
+    if node.type == "identifier":
+        return _text(node) in values
+    if node.type == "field_access":  # `this.ttl`, `ChronoUnit.DAYS`
+        owner = _text(node.child_by_field_name("object"))
+        return owner in _JAVA_TIME_TYPES or (owner == "this" and _text(node.child_by_field_name("field")) in values)
+    if node.type == "parenthesized_expression":
+        return any(_java_is_time_value(c, values, methods) for c in node.named_children)
+    if node.type == "object_creation_expression":
+        return _java_type_leaf(node.child_by_field_name("type")) in _JAVA_TIME_TYPES
+    if node.type != "method_invocation":
+        return False
+    name, owner = _text(node.child_by_field_name("name")), node.child_by_field_name("object")
+    if owner is None or _text(owner) == "this":
+        return name in methods
+    if name == "now" or _JAVA_TIME_ONLY_CALL.fullmatch(name):
+        return not name.startswith("is")
+    if _text(owner).rsplit(".", 1)[-1] in _JAVA_TIME_TYPES:  # a factory: `Instant.now()`, `Duration.ofDays(1)`
+        return name != "between" or _text(owner).endswith(("Duration", "Period"))
+    return name in ("plus", "minus", "multipliedBy", "dividedBy", "instant") and _java_is_time_value(
+        owner, values, methods
+    )
+
+
+def _java_time_call(node, names: tuple[frozenset[str], frozenset[str]]) -> str | None:
+    """The method name when `node` (a `method_invocation`) computes with, formats or converts a time value; None otherwise."""
+    name, owner = _text(node.child_by_field_name("name")), node.child_by_field_name("object")
+    if owner is None:
+        return None
+    if _JAVA_TIME_ONLY_CALL.fullmatch(name):
+        return name
+    return name if _JAVA_TIME_VALUE_CALL.fullmatch(name) and _java_is_time_value(owner, *names) else None
+
+
 def _java_test_file(root) -> _JavaTestFile:
     """What the file under `root` imports and declares, as far as a `test` site depends on it."""
     bound: dict[str, bool] = {}
@@ -2822,7 +2913,11 @@ class TreeSitterOracle:
                 add("test", declared)
             for token in _go_unexported_func(fn):
                 add("encapsulation", token)
-        java_file = self._file_context(fn, _java_test_file) if spec.ts_name == "java" else None
+        java_file, java_time = (
+            self._file_context(fn, lambda root: (_java_test_file(root), _java_time_names(root)))
+            if spec.ts_name == "java"
+            else (None, None)
+        )
         rust_file = self._file_context(fn, _rust_test_file) if spec.ts_name == "rust" else None
         if rust_file is not None:
             for declared in _rust_test_declarations(fn, rust_file):
@@ -2918,6 +3013,10 @@ class TreeSitterOracle:
                         if key == "regex" and not _bare_regex_call_ok(spec, node, hit):
                             continue
                         add(key, hit)
+                if java_time is not None and t == "method_invocation" and not _matches(full, spec.calls["time"]):
+                    computed = _java_time_call(node, java_time)
+                    if computed:
+                        add("time", computed)
                 if t == "macro_invocation" and spec.ts_name == "rust":
                     # #9340: a macro's argument list is an opaque token tree to the grammar, but `assert_ok!(TcpListener::bind(..))`
                     # still opens the socket: read the type-path calls inside it for the I/O family (the contract names the operation)

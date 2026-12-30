@@ -12903,11 +12903,46 @@
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/coordinator.py": [
         {
+          "Construct": "update_interval",
+          "Kind": "interval",
+          "Line": 36,
+          "Literal": "UPDATE_INTERVAL_CONNECTED",
+          "Symbolic": true
+        },
+        {
+          "Construct": "update_interval",
+          "Kind": "interval",
+          "Line": 47,
+          "Literal": "UPDATE_INTERVAL_CONNECTED",
+          "Symbolic": true
+        },
+        {
+          "Construct": "update_interval",
+          "Kind": "interval",
+          "Line": 53,
+          "Literal": "UPDATE_INTERVAL_DISCONNECTED",
+          "Symbolic": true
+        },
+        {
           "Construct": "timeout",
           "Kind": "timeout",
           "Line": 54,
           "Literal": "10.0",
           "Symbolic": false
+        },
+        {
+          "Construct": "update_interval",
+          "Kind": "interval",
+          "Line": 55,
+          "Literal": "UPDATE_INTERVAL_CONNECTED",
+          "Symbolic": true
+        },
+        {
+          "Construct": "update_interval",
+          "Kind": "interval",
+          "Line": 73,
+          "Literal": "UPDATE_INTERVAL_DISCONNECTED",
+          "Symbolic": true
         }
       ]
     },

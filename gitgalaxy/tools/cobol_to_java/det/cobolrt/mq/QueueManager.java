@@ -82,6 +82,7 @@ public final class QueueManager {
     private static final int PMO_NEW_CORREL_ID = 128;
     private static final int PMO_NOCONTEXT = 16384;
     private static final int PMO_LOGICAL_ORDER = 32768;
+    private static final int MQRO_PASS_IDS = 128 | 64; // MQRO_PASS_MSG_ID | MQRO_PASS_CORREL_ID (W20)
     private static final int PMO_MODELLED = PMO_SYNC | PMO_NOSYNC | PMO_DEFAULT | PMO_NEW_MSG_ID | PMO_NEW_CORREL_ID
             | 8192 | PMO_NOCONTEXT | PMO_LOGICAL_ORDER;
     private static final HexFormat HEX = HexFormat.of().withUpperCase();
@@ -1413,7 +1414,7 @@ public final class QueueManager {
         if (bl < 0) {
             return 2005;
         }
-        if (be32(md, 8) != 0) {
+        if ((be32(md, 8) & ~MQRO_PASS_IDS) != 0) {  // W20: MQRO_PASS_* act on a reply or report only
             throw refused(call, "Report options (MQRO_*)");
         }
         int pri = be32(md, 40);

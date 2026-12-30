@@ -208,8 +208,8 @@
               "unit": null
             }
           ],
-          "file_share": 0.0024,
-          "symbolic_share": 0.6818
+          "file_share": 0.0027,
+          "symbolic_share": 0.7407
         },
         "iteration": {
           "examples": [
@@ -768,18 +768,18 @@
     ],
     "Rung Number": 2,
     "Shape File Shares": {
-      "clockwork": 0.0117,
+      "clockwork": 0.012,
       "linear": 0.2316,
       "preemptive": 0.0105,
       "queued": 0.0036,
-      "reactive": 0.0344
+      "reactive": 0.0343
     },
     "Shape Mixture": {
-      "clockwork": 0.0402,
-      "linear": 0.7936,
-      "preemptive": 0.0359,
+      "clockwork": 0.0413,
+      "linear": 0.7932,
+      "preemptive": 0.0358,
       "queued": 0.0124,
-      "reactive": 0.1179
+      "reactive": 0.1173
     },
     "Stance": {
       "delegated_runtimes": [

@@ -63,6 +63,9 @@ from gitgalaxy.core.java_arg_types import site_arg_types as java_site_arg_types
 from gitgalaxy.core.java_module_text import JAVA_MODULE_LANGS
 from gitgalaxy.core.java_module_text import module_text as java_module_text
 from gitgalaxy.core.network_risk_sensor import CASE_INSENSITIVE_IMPORT_LANGS
+from gitgalaxy.core.perl_calls import indirect_class as perl_indirect_class
+from gitgalaxy.core.perl_calls import known_subs as perl_known_subs
+from gitgalaxy.core.perl_calls import unwritten_calls as perl_unwritten_calls
 from gitgalaxy.core.perl_module_text import PERL_MODULE_LANGS
 from gitgalaxy.core.perl_module_text import module_text as perl_module_text
 from gitgalaxy.core.php_module_text import PHP_MODULE_LANGS
@@ -4575,19 +4578,19 @@ def _receiver_declared_as(code: str, recv: str, types: tuple[str, ...], cache: d
     hit = cache.get(key)
     if hit is not None:
         return bool(hit)
-    names = list(types)
-    for t in types:
-        names.extend(
-            sub.group(1)
-            for sub in re.finditer(
-                rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b{re.escape(t)}\b",
-                code,
-            )
+    # the file's own subclasses of `types` depend on the file and the types only: one scan, whatever the number of receivers (#12205)
+    alt_key = f"typed_receiver_names:{'|'.join(types)}"
+    alt = cache.get(alt_key)
+    if alt is None:
+        base = "|".join(re.escape(t) for t in types)
+        subs = re.findall(
+            rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b(?:{base})\b",
+            code,
         )
-    alt = "|".join(re.escape(n) for n in dict.fromkeys(names))
+        alt = cache[alt_key] = "|".join(re.escape(n) for n in dict.fromkeys([*types, *subs]))
     r = re.escape(recv)
     pat = re.compile(
-        rf"(?<![\w$])(?:[a-z]\w*\.)*(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
+        rf"(?<![\w$])(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
         rf"|\b{r}[ \t]*=[ \t\n]*new[ \t]+(?:[a-z]\w*\.)*(?:{alt})\b"
         rf"|\bvar[ \t]+{r}[ \t]*=[ \t\n]*(?:[a-z]\w*\.)*(?:{alt})\.\w+[ \t]*\("
     )
@@ -7926,6 +7929,7 @@ class StructuralExtractor:
         # Java receiver typing (#3772): the current file's declared variable types
         self._file_declared_types: dict[str, str | None] | None = None
         self._js_field_namespaces: dict[str, str] = {}
+        self._perl_subs: dict[str, int] = {}  # #11127, see perl_calls.known_subs
         self._js_factories: Callable[[str], frozenset[str]] | None = None
         self._js_field_heads: dict[str, str] = {}
         self._js_module_values: dict[str, str] = {}
@@ -12811,6 +12815,12 @@ class StructuralExtractor:
             )
             if lang_id == "kotlin":
                 self._kt_file_index = overload_types.index_kotlin_file(masked_file)
+        # #11127: the subs a Perl file can call by a bare name, declared or imported
+        self._perl_subs = {}
+        if lang_id == "perl":
+            pre = self.languages.get(lang_id, {}).get("rules", {}).get("_calls_out_pre_shield")
+            shielded = self._apply_literal_shield(pre(code) if callable(pre) else code, lang_id)
+            self._perl_subs = perl_known_subs(shielded, code)
         self._js_field_namespaces, self._js_factories = {}, None
         self._js_field_heads, self._js_module_values = {}, {}
         if lang_id in ("javascript", "typescript"):
@@ -17934,8 +17944,14 @@ class StructuralExtractor:
                         conversion = _CONVERSION_OPERATOR_RE.search(safe, max(0, m.start(1) - 64), m.start(1))
                         if conversion and _is_conversion_call(safe, conversion.start(), m.end(1)):
                             qualifier = CONVERSION_CALL_QUALIFIER
+                    if self.primary_lang_id == "perl" and callee == "new" and not qualifier:
+                        qualifier = perl_indirect_class(safe, m.end(1))
                     if qualifier not in seen:
                         seen.append(qualifier)
+            if self.primary_lang_id == "perl":
+                for c, q in perl_unwritten_calls(safe, self._perl_subs, None):
+                    kept.setdefault(c, []).append(q)
+                    kept[c] = list(dict.fromkeys(kept[c]))
             if self.primary_lang_id == "cpp":
                 for c in _cpp_udl_callees(safe):
                     kept.setdefault(c, [""])
@@ -18521,6 +18537,8 @@ class StructuralExtractor:
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier
                     )
+                    if self.primary_lang_id == "perl" and callee == "new" and not qualifier:
+                        qualifier = perl_indirect_class(safe_block, callee_pos + len(callee))  # #11127: `new Helper`
                     if self.primary_lang_id == "zig" and qualifier:
                         qualifier = _zig_inline_import_qualifier(block, safe_block, name_start) or qualifier
                     # #5628: a bare `leaf(` may reach a different unit of that name, in this file
@@ -18818,6 +18836,15 @@ class StructuralExtractor:
                             for ak in aks:
                                 if ak not in arg0_kinds_seen.setdefault(c, []):
                                     arg0_kinds_seen[c].append(ak)
+
+        if invocation_pattern and self.primary_lang_id == "perl":
+            # #11127: `helper;`, `= helper;`, `sort helper @l`
+            first_line = None if name == "__global_context__" else start_line
+            for c, q in perl_unwritten_calls(safe_block, self._perl_subs, first_line):
+                raw_calls.append(c)
+                seen = qualifiers_seen.setdefault(c, [])
+                if q not in seen:
+                    seen.append(q)
 
         if invocation_pattern and self.primary_lang_id == "cpp":
             for c in _cpp_udl_callees(safe_block):

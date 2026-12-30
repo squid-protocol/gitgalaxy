@@ -8620,7 +8620,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "11.52%",
         "Documentation Exposure": "42.86%",
-        "Error & Exception Exposure": "66.34%",
+        "Error & Exception Exposure": "66.91%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "42.86%",
         "Specification Exposure": "0.0%",
@@ -8629,7 +8629,7 @@
         "Testing Exposure": "24.26%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 5069.94,
+      "Directory Group Magnitude": 5169.94,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "14.3%",
         "Branchy Pointer/Const-Heavy Files": "42.9%",
@@ -8654,7 +8654,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "90.91%",
-        "Error & Exception Exposure": "72.03%",
+        "Error & Exception Exposure": "72.56%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "45.45%",
         "Specification Exposure": "0.0%",
@@ -8663,7 +8663,7 @@
         "Testing Exposure": "44.54%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3174.34,
+      "Directory Group Magnitude": 3237.34,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Guard-Heavy Files": "9.1%",
         "Mixed Snippets": "9.1%",
@@ -8690,11 +8690,11 @@
     "matlab/fieldtrip_plotting_utils": {
       "Average Risk Exposures": {
         "API Exposure": "2.86%",
-        "Cognitive Load Exposure": "70.31%",
+        "Cognitive Load Exposure": "71.11%",
         "Commented Logic Exposure": "7.69%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "92.31%",
-        "Error & Exception Exposure": "71.89%",
+        "Error & Exception Exposure": "72.4%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "46.15%",
         "Specification Exposure": "0.0%",
@@ -8703,7 +8703,7 @@
         "Testing Exposure": "50.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3385.08,
+      "Directory Group Magnitude": 3428.08,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "7.7%",
         "Branchy Pointer/Const-Heavy Files": "15.4%",
@@ -9419,7 +9419,7 @@
       "Average Risk Exposures": {
         "API Exposure": "9.46%",
         "Cognitive Load Exposure": "54.46%",
-        "Commented Logic Exposure": "1.63%",
+        "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "72.11%",
         "Error & Exception Exposure": "63.77%",

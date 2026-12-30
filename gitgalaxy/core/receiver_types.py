@@ -2905,26 +2905,32 @@ _PHP_NO_CLASS = frozenset(
 
 # `@var T`, `@var T $x` in a comment: the type is written for a name that carries none
 _PHP_VAR_DOC = re.compile(
-    r"(?:/\*|^[ \t]{0,80}\*)[^\n]{0,200}?@var[ \t]{1,8}(?P<t>[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>)?)"
+    r"(?:/\*|^[ \t]{0,80}\*)[^\n]{0,200}?@var[ \t]{1,8}(?P<t>[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>(?:\|[^\s*$<]{1,100})?)?)"
     r"(?:[ \t]{1,8}&?\$(?P<n>\w+))?",
     re.M,
 )
 # `@param T $x` / `@param T ...$x`, and `@return T`, of the docblock above a function
 _PHP_PARAM_DOC = re.compile(
-    r"@param[ \t]{1,8}(?P<t>[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>)?)[ \t]{1,8}&?(?P<dots>\.\.\.)?\$(?P<n>\w+)"
+    r"@param[ \t]{1,8}(?P<t>[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>(?:\|[^\s*$<]{1,100})?)?)[ \t]{1,8}&?(?P<dots>\.\.\.)?\$(?P<n>\w+)"
 )
-_PHP_RETURN_DOC = re.compile(r"@return[ \t]{1,8}(?P<t>\$this\b|[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>)?)")
+_PHP_RETURN_DOC = re.compile(r"@return[ \t]{1,8}(?P<t>\$this\b|[^\s*$<]{1,200}(?:<[^\n<>$*]{0,150}>(?:\|[^\s*$<]{1,100})?)?)")
 # a docblock's own names (`@template T`, `@phpstan-type Row`) are no classes
 _PHP_TEMPLATE = re.compile(
     r"@(?:phpstan-|psalm-)?(?:template(?:-covariant|-contravariant)?|type|import-type)[ \t]{1,8}(?P<n>\w+)"
 )
-_PHP_GENERIC = re.compile(r"(?:non-empty-)?(?:array|list|iterable)<(?:[^<>,]{1,60},)?(?P<v>[^<>,]{1,100})>")
+_PHP_GENERIC = re.compile(r"\\?(?P<name>[\w\\-]{1,200})<(?P<args>[^<>]{1,150})>")
+# the generics a `foreach` walks by value, with any `*Collection`; another generic says nothing about its elements
+_PHP_ITERABLES = frozenset(
+    "array list non-empty-array non-empty-list iterable Traversable Iterator IteratorAggregate ArrayIterator "  # noqa: SIM905
+    "ArrayObject Enumerable".split()
+)
 _PHP_DOC_HEADER = re.compile(r"\bfunction[ \t\r\n]{1,8}&?[ \t]{0,8}(?P<n>\w+)[ \t\r\n]{0,8}\(")
 _PHP_BETWEEN = re.compile(r"#\[[^\n#]{0,300}\]|\b(?:public|protected|private|static|final|abstract)\b")
-# `foreach ($xs as $x)` / `foreach ($this->xs as $k => $x)`: the element of a collection whose element is written
+# `foreach ($xs as $x)` / `foreach ($this->xs as $k => $x)` / `foreach ($this->xs() as $x)`: the element of a
+# collection whose element is written
 _PHP_FOREACH = re.compile(
     r"\bforeach[ \t\r\n]{0,8}\([ \t\r\n]{0,8}(?:(?:\$this[ \t]{0,8}->|self::\$|static::\$)[ \t]{0,8}"
-    r"(?P<prop>\w+)|\$(?P<src>\w+))[ \t\r\n]{1,8}as[ \t\r\n]{1,8}(?:&?\$\w+[ \t]{0,8}=>[ \t]{0,8})?&?\$(?P<v>\w+)"
+    r"(?P<prop>\w+)|(?:\$this[ \t]{0,8}->|self::|static::)[ \t]{0,8}(?P<call>\w+)\([^()\n]{0,200}\)|\$(?P<src>\w+))[ \t\r\n]{1,8}as[ \t\r\n]{1,8}(?:&?\$\w+[ \t]{0,8}=>[ \t]{0,8})?&?\$(?P<v>\w+)"
 )
 # a variable, `$this->x` or `self::$x` under an `instanceof`
 _PHP_INSTANCEOF = re.compile(
@@ -2958,7 +2964,7 @@ class PhpClass(NamedTuple):
     start: int
     end: int
     fields: dict[str, str]  # property -> `Class` / `Class|use\Path`, "" when the text does not say
-    elements: dict[str, str]  # collection property -> the class of its elements
+    elements: dict[str, str]  # collection property (or `method()` returning one) -> the class of its elements
 
 
 class PhpIndex(NamedTuple):
@@ -3004,16 +3010,45 @@ def _php_type(written: str, owner: str, uses: dict[str, str]) -> str:
     return f"{used.rsplit(chr(92), 1)[-1]}|{used}" if used else name
 
 
+def _php_union(written: str) -> list[str]:
+    """The `|` members of a docblock type outside its `<..>`, without `null`."""
+    parts, depth, last = [], 0, 0
+    for i, c in enumerate(written):
+        depth += (c == "<") - (c == ">")
+        if c == "|" and not depth:
+            parts.append(written[last:i])
+            last = i + 1
+    parts.append(written[last:])
+    return [p for p in parts if p.lower() != "null"]
+
+
+def _php_wrapper(name: str) -> bool:
+    leaf = name.rsplit("\\", 1)[-1]
+    return leaf in _PHP_ITERABLES or leaf == "Generator" or leaf.endswith("Collection")
+
+
 def _php_element(written: str) -> str:
-    """The element type a docblock writes for a collection (`T[]`, `array<K, T>`, `list<T>`), else ""."""
-    parts = [p for p in written.lstrip("?").split("|") if p.lower() != "null"]
-    if len(parts) != 1:
-        return ""
-    if parts[0].endswith("[]"):
-        inner = parts[0][:-2]
-    else:
-        generic = _PHP_GENERIC.fullmatch(parts[0])
-        inner = generic.group("v").strip() if generic else ""
+    """The element type a docblock writes for a collection (`T[]`, `array<K, T>`, `Collection<int, T>`,
+    `Collection|T[]`), else "". Every member of a union is a collection, and those that name an element agree."""
+    found = set()
+    for part in _php_union(written.lstrip("?")):
+        generic = _PHP_GENERIC.fullmatch(part)
+        if part.endswith("[]"):
+            inner = part[:-2]
+        elif generic and _php_wrapper(generic.group("name")):
+            args = [a.strip() for a in generic.group("args").split(",")]
+            if generic.group("name").rsplit("\\", 1)[-1] == "Generator":
+                inner = args[1] if 1 < len(args) <= 4 else ""  # `Generator<K, V, S, R>` yields `V`
+            else:
+                inner = args[-1] if len(args) <= 2 else ""
+            if not inner:
+                return ""
+        elif _php_wrapper(part):
+            continue
+        else:
+            return ""
+        found.add(inner)
+    inner = found.pop() if len(found) == 1 else ""
     return "" if any(c in inner for c in "<>[]{}()") or inner.lower() in _PHP_DOC_NO_CLASS else inner
 
 
@@ -3029,13 +3064,27 @@ def php_docblock(raw: str, name: str, start: int = 0) -> str:
     for m in _PHP_DOC_HEADER.finditer(raw, start):
         if m.group("n") != name:
             continue
-        head = raw[max(0, m.start() - 4000) : m.start()]
-        close = head.rfind("*/")
-        if close < 0 or _PHP_BETWEEN.sub("", head[close + 2 :]).strip():
-            return ""
-        opened = head.rfind("/**", 0, close)
-        return head[opened : close + 2] if opened >= 0 else ""
+        return _php_doc_above(raw, m.start())
     return ""
+
+
+def _php_doc_above(raw: str, at: int) -> str:
+    head = raw[max(0, at - 4000) : at]
+    close = head.rfind("*/")
+    if close < 0 or _PHP_BETWEEN.sub("", head[close + 2 :]).strip():
+        return ""
+    opened = head.rfind("/**", 0, close)
+    return head[opened : close + 2] if opened >= 0 else ""
+
+
+def _php_method_elements(raw: str, owner: str, uses: dict[str, str]) -> dict[str, str]:
+    """`method()` -> the element class its `@return` names, "" for a method that names none."""
+    found: _Found = {}
+    for m in _PHP_DOC_HEADER.finditer(raw):
+        returned = _PHP_RETURN_DOC.search(_php_doc_above(raw, m.start()))
+        element = _php_type(_php_element(returned.group("t")), owner, uses) if returned else ""
+        _note(found, m.group("n") + "()", element)
+    return {n: t or "" for n, t in found.items()}
 
 
 def php_doc_return(doc: str, templates: frozenset[str] = frozenset()) -> str:
@@ -3199,12 +3248,15 @@ def php_new_receiver(text: str, pos: int) -> str:
 
 def php_class_field_types(index: PhpIndex) -> dict[str, dict[str, str]]:
     """#11127: class -> property -> type, for the subclasses, trait users and field chains that read it.
-    `<property>[]` is the element type of a collection property."""
-    return {
-        c.name: {**c.fields, **{f"{n}[]": t for n, t in c.elements.items()}}
-        for c in index.classes
-        if c.name and (c.fields or c.elements)
-    }
+    `<property>[]` is the element type of a collection property, `<method>()[]` of what a method returns."""
+    found: dict[str, dict[str, str]] = {}
+    for c in index.classes:
+        elements = {
+            f"{n}[]": t for n, t in c.elements.items() if t and t.partition("|")[0] not in index.templates
+        }
+        if c.name and (c.fields or elements):
+            found[c.name] = {**c.fields, **elements}
+    return found
 
 
 def index_php_file(text: str, raw: str = "") -> PhpIndex:
@@ -3273,6 +3325,7 @@ def index_php_file(text: str, raw: str = "") -> PhpIndex:
             # a native type wins over the comment, the comment over what an assignment suggests
             fields.update({n: t for n, t in documented.items() if t and not declared.get(n)})
             elements.update({n: t for is_prop, n, t in _php_doc_vars(written, name, uses, elements=True) if is_prop})
+            elements.update(_php_method_elements(written, name, uses))
         classes.append(PhpClass(name, m.start(), end, fields, elements))
     templates = frozenset(t.group("n") for t in _PHP_TEMPLATE.finditer(raw))
     return PhpIndex(classes, uses, templates)
@@ -3426,9 +3479,12 @@ def php_receiver_types(
     for m in _PHP_FOREACH.finditer(text):
         source = m.group("src")
         prop = m.group("prop")
-        element = collections.get(source) if source else around.elements.get(prop) if around else None
-        if not element and around and prop and prop not in around.fields:
-            element = "[]" + prop  # a parent's (or trait's) property: the resolver reads its element type
+        call = m.group("call")
+        member = prop or (f"{call}()" if call else "")
+        element = collections.get(source) if source else around.elements.get(member) if around else None
+        declared = around and (member in around.elements or prop in around.fields)
+        if not element and around and member and not declared:
+            element = "[]" + member  # a parent's (or trait's) member: the resolver reads its element type
         looped[m.start("v")] = element or ""
     for m in _PHP_LOOPED.finditer(text):
         group = "n" if m.group("n") else "m"
@@ -3441,7 +3497,7 @@ def php_receiver_types(
         if not is_prop:
             _note(documented, name, cls)
     for name, noted in documented.items():
-        if noted and not local.get(name):  # the code's own class wins: the comment fills what it leaves unread
+        if noted and (not local.get(name) or str(local[name]).startswith("[]")):  # the code's own class wins: the comment fills what it leaves unread
             local[name] = noted
     out: dict[str, str] = {}
     for r in receivers:

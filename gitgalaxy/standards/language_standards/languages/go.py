@@ -222,7 +222,10 @@ DEFINITION: dict[str, Any] = {
             r"(?:\[(?:[^\[\]:\n]|\[[^\[\]\n]{0,40}\]){1,80}\]"
             r"|\.\((?!type\))(?:[^()\n]|\([^()\n]{0,60}\)){1,80}\)))"
             r"(?=[ \t\r]{0,20}(?:$|;|\{|//))"
-            r"|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)",
+            r"|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)"
+            # #12186: non-finite checks, the input-size caps and the first-non-zero fallback.
+            r"|\bmath\.(?:IsNaN|IsInf)\(|\bhttp\.MaxBytes(?:Reader|Handler)\(|\bio\.LimitReader\("
+            r"|\bcmp\.Or(?:\[[^\[\]\n]{0,40}\])?\(",
             re.M,
         ),
         # 7. safety_bypasses (Unsafe Constructs: the blank-identifier error discard and dot imports)

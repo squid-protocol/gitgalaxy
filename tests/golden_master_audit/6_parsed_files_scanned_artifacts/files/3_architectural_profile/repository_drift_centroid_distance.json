@@ -464,7 +464,7 @@
     },
     "batch/cpython/Tools/msi": {
       "batch/cpython/Tools/msi/build.bat": 1.556,
-      "batch/cpython/Tools/msi/buildrelease.bat": 4.0
+      "batch/cpython/Tools/msi/buildrelease.bat": 5.414
     },
     "blueprint": {
       "blueprint/SOURCES.md": 0.0
@@ -2326,9 +2326,9 @@
     },
     "html/revealjs_decks": {
       "html/revealjs_decks/500-slides.html": 3.39,
-      "html/revealjs_decks/auto-animate.html": 4.076,
+      "html/revealjs_decks/auto-animate.html": 4.059,
       "html/revealjs_decks/barebones.html": 3.524,
-      "html/revealjs_decks/demo.html": 4.42,
+      "html/revealjs_decks/demo.html": 4.408,
       "html/revealjs_decks/math.html": 2.596
     },
     "html/threejs_shader_examples": {

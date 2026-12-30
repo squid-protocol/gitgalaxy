@@ -46,8 +46,11 @@ not run the two audits below it, or anything in step 2. It can take over ten min
 `engine_ship_check.py` runs both golden sets, call names, call links, parsers and signal coverage in one go, with CI's package
 versions. `pr_ship.py` refuses to push an engine change without its pass. #12484 was pushed five times to find those one by one.
 
-1. Merge `origin/main` and commit the engine files first: the pass belongs to that engine.
-2. Run it with `--bless`. Fix every failure, then rerun only those with `--only`. A changed rule drops the pass.
+1. Commit the engine files first: the pass belongs to that engine.
+2. Run it with `--bless`. Fix every failure and run it again: what passed is kept (`--again` reruns everything). A changed
+   rule drops the pass.
+   **Do not merge main again after a pass unless GitHub reports a conflict** (2026-12-30: a second merge voided a full pass
+   and cost 67 minutes). If you must, the pass now survives, except for the snapshots your branch rewrote: rerun with `--bless`.
 3. Read the golden movement and each "newly excluded" note, commit the goldens, push once.
 
 ### Large changes

@@ -1,21 +1,21 @@
 # Changelog
 
-## Unreleased
+## v2.14.0 (2026-12-30)
 
-- **Breaking: one command, `gitgalaxy`.** Every other command is removed, with no alias, so scripts and CI jobs that call an old name fail until they are changed. Flags, outputs and exit codes are the same (#12084).
+Rescan before you compare with v2.13.0: function, class and signal counts and archetype labels all moved. The [release page](https://github.com/squid-protocol/gitgalaxy/releases/tag/v2.14.0) lists the count changes by language, with the measurements and their limits.
+
+- **Breaking: one command, `gitgalaxy`.** Every other command is removed, with no alias, so scripts and CI jobs that call an old name fail until they are changed. The rename itself changes no flags, output formats or exit codes (#12084).
 
   | Old | New |
   |---|---|
   | `galaxyscope`, `blast` | `gitgalaxy scan` |
-  | `gitgalaxy neighbourhood` | `gitgalaxy calls` |
   | `gitgalaxy libsurface` | `gitgalaxy libraries` |
-  | `gitgalaxy blast` | `gitgalaxy similar` |
   | `vault-sentinel` | `gitgalaxy check secrets` |
   | `xray-inspector` | `gitgalaxy check binaries` |
   | `import-policy-gate` | `gitgalaxy check imports` |
   | `api-network-map` | `gitgalaxy check apis` |
   | `pii-leak-hunter` | `gitgalaxy logs pii` |
-  | `log-scanner`, `terabyte-log-scanner` | `gitgalaxy logs search` |
+  | `terabyte-log-scanner` | `gitgalaxy logs search` |
   | `cobol-to-java` | `gitgalaxy cobol to-java` |
   | `cobol-refractor` | `gitgalaxy cobol refractor` |
   | `batch-test-harness` | `gitgalaxy cobol test-batch` |
@@ -23,15 +23,17 @@
 
   The `.galaxyscope.yaml` file, `galaxyscope:ignore` comments, the `gitgalaxy.galaxyscope` module and every database and JSON key keep their names. The GitHub Action still takes the old `tool:` names for the release it pins.
 
-## v2.14.0 (2026-12-24)
-
-Rescan before you compare with v2.13.0: function, class and signal counts and archetype labels all moved. The [release page](https://github.com/squid-protocol/gitgalaxy/releases/tag/v2.14.0) lists the count changes by language, with the measurements and their limits.
-
-- **New: `gitgalaxy neighbourhood SCAN_DB FUNCTION`.** From a finished scan, it lists who calls a function and what it calls, two calls out, with the neighbours in other files first. Measured on later fixes in eight repositories, it found changes in other files 2.5 to 22 times as often as random functions of the same directory, and still missed 73% to 93% of them, so read the function's own file first (`docs/wiki/08-30-call-neighbourhood.md`, #8955).
-- **New: `galaxyscope --include-vendor`** scans the third-party folders a normal scan leaves out (#11132).
-- **New: `gitgalaxy blast`** builds a reference file from one scan and finds functions in another that nearly match it or stand out from similar ones (#11183).
-- **Fixed: scans are faster than in v2.13.0.** Each worker walked the whole Git history again, a JavaScript step ran a slow search, and long lines were re-read for every rule. React went from 100 s to 35 s, and seven files dropped for time are read again. After the fix, four test repositories still took 1.2 to 1.5 times as long as in early November (#11020).
-- **Renamed: `terabyte-log-scanner` is now `log-scanner`.** The old command prints a notice and will be removed in a future release. The import path is now `gitgalaxy.tools.log_scanning` (#10472).
+  The log tools' import path moved too, from `gitgalaxy.tools.terabyte_log_scanning` to `gitgalaxy.tools.log_scanning` (#10472).
+- **Breaking: the `--max-risk-exposure` gate is removed.** It failed a build on the highest of a file's surface scores, which measure what code contains and do not predict risk (#2991). A command that still passes the flag exits 2, and a config file that still sets `max-risk-exposure` exits 1 and names the key. `--fail-on-secrets` and `--max-systemic-threat` stay. The brief no longer uses the old "Risk Exposure" names. Database columns and JSON keys keep theirs.
+- **Breaking: a default scan no longer writes `<stem>_gpu.json`.** The 3D viewer's file is now opt-in with `--emit-gpu`, or `emit-gpu: true` in `.galaxyscope.yaml`. `--gpu-only` still writes it alone (#11655).
+- **Changed: keyword rules in most languages.** Test cases written by a model that had not seen the rules drove changes to most keyword families, and twelve owner rulings moved forms between families: loop jumps left `branch`, a script's plain exit left `panics_and_aborts`, text to bytes is `explicit_casts`, and `rce_funnel` hits count once instead of 50 times (#12170, #12484).
+- **New: `gitgalaxy evolution REPO`** writes a one-page history of a repository from Git alone (#8716).
+- **New: unreferenced functions.** A scan lists functions nothing in the repository refers to, and `risk_dead_code` is now computed from them instead of from commented-out code (#3266).
+- **New: how a repository handles time.** The brief gains a section on timeouts, retries and waiting, with a time-blindness grade per file and per repository, and the databases gain matching tables and columns (#11518).
+- **New: `gitgalaxy calls SCAN_DB FUNCTION`.** From a finished scan, it lists who calls a function and what it calls, two calls out, with the neighbours in other files first. Measured on later fixes in eight repositories, it found changes in other files 2.5 to 22 times as often as random functions of the same directory, and still missed 73% to 93% of them, so read the function's own file first (`docs/wiki/08-30-call-neighbourhood.md`, #8955).
+- **New: `gitgalaxy scan --include-vendor`** scans the third-party folders a normal scan leaves out (#11132).
+- **New: `gitgalaxy similar`** builds a reference file from one scan and finds functions in another that nearly match it or stand out from similar ones (#11183).
+- **Fixed: a slow JavaScript scan.** A JavaScript step ran a slow search, each worker walked the whole Git history again, and long lines were re-read for every rule (#11020). Against v2.13.0, the median of three database-only scans went from 107 s to 43 s on React and from 21.4 s to 20.0 s on curl. MicroPython got slower, from 30.0 s to 33.5 s. Seven React files dropped for time are read again.
 - **Changed: archetype labels.** The models were retrained on 766 repositories (#11037).
 - **Changed: two ratios.** A function's `control_flow_ratio` divides by coding lines and can exceed 1 (#11698). `encapsulation_ratio` is NULL in languages with no rule for globals, where it used to read 1.0 (#11893).
 - **Changed: the default generated Java** uses Spring beans and ports (#11208) and folds single-use paragraphs into their caller (#11799).

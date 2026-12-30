@@ -719,19 +719,6 @@ def _ts_functions_scheme(root: Any) -> list[tuple[str, int, set[str], Any]]:
     return out
 
 
-def _solidity_struct_names(root: Any) -> frozenset[str]:
-    """#11127: structs this file declares. `Name(a, b)` builds one; tree-sitter reads it as a call, it is none."""
-    names: set[str] = set()
-    stack = [root]
-    while stack:
-        node = stack.pop()
-        name = node.child_by_field_name("name") if node.type == "struct_declaration" else None
-        if name is not None:
-            names.add(name.text.decode("utf-8", "replace"))
-        stack.extend(node.children)
-    return frozenset(names)
-
-
 def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, set[str], Any]]:
     """(name, start_line, callee names, node) for every function tree-sitter finds."""
     import tree_sitter_language_pack
@@ -744,8 +731,6 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
         return _ts_functions_scheme(tree.root_node)
     func_types = {"subroutine", "function", "program"} if lang == "fortran" else spec["func_node_types"]
     non_calls = CONTRACT_NON_CALLS.get(lang, frozenset())
-    if lang == "solidity":
-        non_calls = non_calls | _solidity_struct_names(tree.root_node)
     out: list[tuple[str, int, set[str], Any]] = []
     # Haskell defines a multi-clause function as consecutive sibling `function` nodes with the
     # same name (`compactify [] = []` followed by `compactify items = ...`); merge their calls

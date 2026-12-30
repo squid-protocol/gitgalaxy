@@ -226452,10 +226452,12 @@
         "_feeDenominator@80": [],
         "_resetTokenRoyalty@136": [],
         "_setDefaultRoyalty@92": [
-          "_feeDenominator"
+          "_feeDenominator",
+          "RoyaltyInfo"
         ],
         "_setTokenRoyalty@120": [
-          "_feeDenominator"
+          "_feeDenominator",
+          "RoyaltyInfo"
         ],
         "royaltyInfo@57": [
           "_feeDenominator"

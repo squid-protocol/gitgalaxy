@@ -40,7 +40,6 @@ from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
     C_STATIC_SHAPE,
-    CAST_QUALIFIER,
     CONVERSION_CALL_QUALIFIER,
     EXTENSION_SHAPE,
     INIT_LIST_QUALIFIER,
@@ -5373,10 +5372,6 @@ def _cpp_data_member_names(body: str) -> frozenset[str]:
                 if found and (n or len(decl.split()) > 1 or "*" in decl or "&" in decl):
                     names.add(found.group(1))
     return frozenset(names)
-
-
-# #10711: `new Helper(` creates a contract; any other `Helper(` of a contract type is a cast
-_SOLIDITY_NEW_BEFORE_RE = re.compile(r"\bnew[ \t\r\n]{1,8}\Z")
 
 
 def _solidity_ctor_header_span(text: str) -> tuple[int, int] | None:
@@ -18702,18 +18697,8 @@ class StructuralExtractor:
                         )
                     if marked == "<expr>" and self.primary_lang_id == "php":
                         marked = php_new_receiver(safe_block, callee_pos) or marked  # `(new X())->f()`
-                    written = marked
-                    if (
-                        self.primary_lang_id == "solidity"
-                        and not marked
-                        and not is_decl
-                        and callee != name  # the unit's own name: its header, not a cast (CLOCK_MODE)
-                        and callee[:1].isupper()
-                        and not _SOLIDITY_NEW_BEFORE_RE.search(safe_block, max(0, callee_pos - 16), callee_pos)
-                    ):
-                        written = CAST_QUALIFIER  # #10711: the resolver drops it when `callee` is a repo class
-                    if written not in seen:
-                        seen.append(written)
+                    if marked not in seen:
+                        seen.append(marked)
                     if not is_decl:
                         if not marked:
                             bare_invoked.add(callee)

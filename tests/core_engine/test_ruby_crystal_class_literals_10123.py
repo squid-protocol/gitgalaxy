@@ -86,7 +86,8 @@ def test_real_declarations_are_still_read(lang):
     assert set(classes) == {"Host", "Inner"}
     assert classes["Host"]["inheritance"] == ["Mm", "Base"]
     assert classes["Inner"]["qualified_name"] == "Host::Inner"
-    assert [set(f["calls_out_to"]) for f in parsed["functions"]] == [{"hole"}]
+    units = [f for f in parsed["functions"] if f["name"] != "__global_context__"]  # class-body calls, #11127
+    assert [set(f["calls_out_to"]) for f in units] == [{"hole"}]
     assert parsed["equations"]["class_start"] == 2
     assert parsed["equations"]["func_start"] == 1
 

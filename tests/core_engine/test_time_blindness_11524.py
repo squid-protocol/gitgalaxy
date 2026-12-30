@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.time_blindness import (
+    CHANNELS_NOT_RUN_CAVEAT,
     GRADE_BLIND,
     GRADE_BLIND_RUNTIME_DEFAULTS,
     GRADE_BOUNDED,
@@ -341,6 +342,29 @@ def test_attach_time_blindness_sets_file_fields_and_caveats():
     assert len(RECOGNIZED_DEFAULT_DEADLINE_RUNTIMES) >= 20
 
 
+def test_exposed_languages_whose_channels_did_not_run_are_named_12436():
+    exposed = {"io": 2}
+    files = [
+        _file("src/A.scala", lang_id="scala", equations=exposed),
+        _file("src/B.scala", lang_id="scala", equations=exposed),
+        _file("src/Quiet.swift", lang_id="swift"),  # not exposed: nothing was missed
+        _file("src/jvmTest/C.rb", lang_id="ruby", equations=exposed),  # a test does not count
+        _file("src/d.c", lang_id="c", equations=exposed),
+        _file("src/E.kt", lang_id="kotlin", equations=exposed),
+        _file("src/F.cbl", lang_id="cobol", equations=exposed),  # its verbs come from the CICS facts
+    ]
+    _, summary = compute_time_blindness(files)
+    assert summary["channels_not_run"] == {
+        "c": {"exposed_files": 1, "channels": ["deadline_propagation"]},
+        "scala": {"exposed_files": 2, "channels": ["deadline_propagation", "scarcity_bounds", "temporal_verbs"]},
+    }
+    assert CHANNELS_NOT_RUN_CAVEAT in summary["caveats"]
+
+    _, covered = compute_time_blindness([_file("src/E.kt", lang_id="kotlin", equations=exposed)])
+    assert covered["channels_not_run"] == {}
+    assert CHANNELS_NOT_RUN_CAVEAT not in covered["caveats"]
+
+
 def test_detect_recognized_runtimes_handles_tuple_and_prefix_imports():
     f = _file(
         "src/svc.py",
@@ -427,3 +451,4 @@ def test_e2e_galaxyscope_persists_time_blindness_to_db_and_audit_json(tmp_path: 
     assert tb_block["Grade"] == GRADE_PARTIAL
     assert tb_block["Exposed Files"] == 2
     assert tb_block["Bounded File Ratio"] == 0.5
+    assert tb_block["Channels Not Run"] == {}

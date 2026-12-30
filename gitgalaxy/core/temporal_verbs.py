@@ -42,6 +42,7 @@ import re
 from typing import Any
 
 from gitgalaxy.core import agc_executive
+from gitgalaxy.core.scarcity_bounds import _shield_strings_and_comments
 
 TEMPORAL_VERBS: tuple[str, ...] = (
     "defer",
@@ -58,6 +59,7 @@ SUPPORTED_DIALECTS: frozenset[str] = frozenset(
         "go",
         "python",
         "java",
+        "kotlin",
         "javascript",
         "c_cpp",
         "csharp",
@@ -1225,6 +1227,292 @@ def extract_java_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
 
 
 # ==============================================================================
+# Kotlin temporal-verb extractor (#12436)
+# ==============================================================================
+
+_KT_IDENT = r"[A-Za-z_][A-Za-z0-9_]{0,40}"
+_KT_RECV = rf"{_KT_IDENT}(?:\??\.{_KT_IDENT}){{0,3}}"
+_KT_TYPE_ARGS = r"(?:<[^<>\n]{0,80}(?:<[^<>\n]{0,60}>[^<>\n]{0,20}){0,3}>)?"
+# A call by name: `(args)`, `(args) { block }` or `{ block }`. A receiver is looked up where the rule needs one.
+_KT_CALL = re.compile(
+    r"(?<![\w@])(?P<name>delay|withTimeoutOrNull|withTimeout|fixedRateTimer|timer|launchIn|launch|async|thread|select"
+    r"|synchronized|withLock|withReentrantLock|withPermit|read|write|lockInterruptibly|lock|unlock|tryLock"
+    r"|tryAcquire|acquire|release|schedule|scheduleAtFixedRate|scheduleWithFixedDelay|submit|execute|awaitTermination"
+    r"|awaitAll|joinAll|awaitClose|await|take|receiveCatching|receive|join|get|cancelAndJoin|cancelChildren|cancel"
+    r"|shutdownNow|interrupt|ensureActive|isCancelled|isDone|sleep|runAsync|supplyAsync|startVirtualThread|allOf|anyOf"
+    r"|delayedExecutor|interrupted|Thread)" + _KT_TYPE_ARGS + r"[ \t]*(?P<open>[({])"
+)
+_KT_RECV_BEFORE = re.compile(rf"({_KT_RECV})(?:\(\)|\[[^\[\]\n]{{0,40}}\])?(?:!!|\?)?\.$")
+# `val job = scope.launch {`: the name the spawned work is held by, which pairs it with its `join` or `cancel`.
+_KT_BOUND_TO = re.compile(rf"\b({_KT_IDENT})[ \t]*=[ \t]*(?:{_KT_RECV}\??\.)?$")
+_KT_DECLARES = re.compile(r"\b(?:fun|class|interface|object)\b[^=({]{0,160}$")
+_KT_OWN_FUN = re.compile(rf"\bfun[ \t]+(?:<[^<>\n]{{0,80}}>[ \t]*)?({_KT_IDENT})[ \t]*\(")
+# A property: `isActive` alone is the running coroutine's; Kotlin also reads the Java getters as properties.
+_KT_PROPERTY = re.compile(
+    rf"(?:\b({_KT_RECV}(?:\(\))?)\.)?\b(isActive|isCancelled|isDone|isInterrupted)\b(?![ \t]*[(=:])"
+)
+_KT_NAMED_ARG = re.compile(r"^[a-z]\w{0,40}[ ]?=(?!=)[ ]?")
+_KT_CATCH = re.compile(
+    r"\bcatch[ \t]*\([^)\n]{0,120}\b(TimeoutCancellationException|CancellationException|InterruptedException"
+    r"|TimeoutException)\b"
+)
+_KT_VAL = rf"\b(?:val|var)[ \t]+({_KT_IDENT})[ \t]*(?::[ \t]*[\w.]{{1,60}}{_KT_TYPE_ARGS}\??)?[ \t]*=[ \t]*"
+_KT_WORK_DECL = re.compile(_KT_VAL + rf"(?:{_KT_RECV}\.)?(?:launch|async|thread|Thread|submit|supplyAsync|runAsync)\b")
+_KT_WORK_TYPED = re.compile(
+    rf"\b({_KT_IDENT})[ \t]*:[ \t]*(?:Job|CompletableJob|Deferred|Thread|(?:Completable|Scheduled)?Future)\b"
+)
+_KT_EXEC_DECL = re.compile(
+    rf"\b({_KT_IDENT})[ \t]*(?::[ \t]*(?:Scheduled)?Executor(?:Service)?\b|=[ \t]*Executors\.|=[ \t]*ThreadPoolExecutor\b)"
+)
+_KT_EVENT_DECL = re.compile(
+    _KT_VAL + r"(?:CountDownLatch\b|CyclicBarrier\b|(?:[\w.]{1,60}\.)?newCondition\b)"
+    r"|" + rf"\b({_KT_IDENT})[ \t]*:[ \t]*(?:Condition|CountDownLatch|CyclicBarrier)\b"
+)
+_KT_WORK_NAMES = ("fut", "future", "task", "thread", "job", "deferred")
+_KT_LOCK_DETAIL = {
+    "unlock": "release",
+    "release": "release",
+    "tryLock": "try_acquire",
+    "tryAcquire": "try_acquire",
+    "read": "acquire_read",
+}
+_KT_BARE_DEFERS = frozenset({"delay", "fixedRateTimer", "timer"})
+_KT_BARE_ONLY = _KT_BARE_DEFERS | {"withTimeout", "withTimeoutOrNull", "select", "synchronized", "thread", "Thread"}
+_KT_STATIC = {
+    "runAsync": ("spawn_detached", "CompletableFuture"),
+    "supplyAsync": ("spawn_detached", "CompletableFuture"),
+    "startVirtualThread": ("spawn_detached", "Thread"),
+    "allOf": ("collect", "CompletableFuture"),
+    "anyOf": ("collect", "CompletableFuture"),
+    "interrupted": ("step_guard", "Thread"),
+}
+
+
+def _kt_has_block(text: str, open_pos: int) -> bool:
+    """True when the call opened at *open_pos* takes a lambda: `{`, `(..) {` or `({ .. })`."""
+    if text[open_pos] == "{":
+        return True
+    depth = 0
+    for i in range(open_pos, min(len(text), open_pos + _MAX_ARG_SCAN)):
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == "{" and depth == 1:
+            return True
+        elif text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return text[i + 1 : i + 40].lstrip(" \t").startswith("{")
+    return False
+
+
+def _kt_call_row(
+    name: str,
+    recv: str | None,
+    args: list[str],
+    line: int,
+    known: dict[str, set[str]],
+    *,
+    member: bool,
+    block: bool,
+    bound: str | None,
+) -> dict[str, Any] | None:
+    """The verb of one Kotlin call, or None when the name means something else here."""
+    args = [_KT_NAMED_ARG.sub("", a) if name.startswith(("schedule", "delay", "withTimeout")) else a for a in args]
+    first = args[0] if args else None
+    last = _last_segment(recv).lower() if recv else ""
+
+    def named(group: str, *needles: str) -> bool:
+        return bool(recv) and (_last_segment(recv or "") in known[group] or any(n in last for n in needles))
+
+    if name in _KT_STATIC:
+        verb, owner = _KT_STATIC[name]
+        return _make_row(verb, f"{owner}.{name}", line) if recv and recv.endswith(owner) else None
+    if name in _KT_BARE_ONLY:
+        if member:
+            return None
+        if name in ("withTimeout", "withTimeoutOrNull"):
+            return _make_row("step_guard", name, line, timing=first)
+        if name == "synchronized":
+            return _make_row("serialise", name, line, target=first, detail="acquire")
+        if name == "delay":
+            return _make_row("defer", name, line, timing=first) if first else None
+        if not block and name != "Thread":
+            return None
+        if name in _KT_BARE_DEFERS:
+            period = next((a.partition("=")[2].strip() for a in args if a.startswith("period")), None)
+            return _make_row("defer", name, line, timing=period)
+        return _make_row("await_event" if name == "select" else "spawn_detached", name, line)
+
+    if name == "sleep":
+        if last == "thread":
+            return _make_row("defer", "Thread.sleep", line, timing=first)
+        if recv and "TimeUnit." in recv:
+            return _make_row("defer", "TimeUnit.sleep", line, timing=first, detail=_last_segment(recv))
+        return None
+    if name == "delayedExecutor":
+        return _make_row("defer", "CompletableFuture.delayedExecutor", line, timing=first) if recv else None
+    if name.startswith("schedule"):
+        if not args or not named("exec", "exec", "scheduler", "timer", "pool", "service"):
+            return None
+        # Java's order is (task, delay, unit); Kotlin's extension takes the delay first and the task as a block.
+        delay_first = block and bool(first) and not (first or "").startswith("{")
+        timing = first if delay_first else (args[1] if len(args) >= 2 else None)
+        return _make_row("defer", f"ScheduledExecutor.{name}", line, target=None if block else first, timing=timing)
+
+    if name in ("launch", "async"):  # `launcher.launch(intent)` starts an Android activity: no block
+        return _make_row("spawn_detached", name, line, target=recv, token=bound) if block else None
+    if name == "launchIn":
+        return _make_row("spawn_detached", "Flow.launchIn", line, target=first) if member and first else None
+    if name in ("submit", "execute"):
+        if not named("exec", "exec", "pool", "scheduler"):
+            return None
+        return _make_row("spawn_detached", f"Executor.{name}", line, target=recv, token=recv)
+
+    if name in ("withLock", "withReentrantLock"):
+        return _make_row("serialise", f"Lock.{name}", line, target=recv, detail="acquire") if member else None
+    if name == "withPermit":
+        return _make_row("serialise", "Semaphore.withPermit", line, target=recv, detail="acquire") if member else None
+    if name in ("read", "write"):  # ReentrantReadWriteLock.read { }
+        if not (block and named("none", "lock")):
+            return None
+        return _make_row(
+            "serialise", f"ReadWriteLock.{name}", line, target=recv, detail=_KT_LOCK_DETAIL.get(name, "acquire")
+        )
+    if name in ("lock", "unlock", "tryLock", "lockInterruptibly"):
+        if not named("none", "lock", "mutex", "mtx"):
+            return None
+        return _make_row("serialise", f"Lock.{name}", line, target=recv, detail=_KT_LOCK_DETAIL.get(name, "acquire"))
+    if name in ("acquire", "tryAcquire", "release"):
+        if not named("none", "sem", "permit"):
+            return None
+        detail = _KT_LOCK_DETAIL.get(name, "acquire")
+        return _make_row("serialise", f"Semaphore.{name}", line, target=recv, detail=detail)
+
+    if name == "await":
+        if not member:
+            return None
+        if len(args) >= 2 or last == "cond" or named("event", "latch", "condition", "barrier", "phaser", "signal"):
+            return _make_row("await_event", "Condition.await", line, target=recv)
+        if args:  # `callback.await(url)`: some other await
+            return None
+        return _make_row("collect", "Deferred.await", line, target=recv, token=recv)
+    if name == "take":
+        return (
+            _make_row("await_event", "BlockingQueue.take", line, target=recv)
+            if not args and named("none", "queue", "blocking", "channel")
+            else None
+        )
+    if name in ("receive", "receiveCatching"):
+        return (
+            _make_row("await_event", f"Channel.{name}", line, target=recv)
+            if not args and named("none", "channel", "chan", "mailbox")
+            else None
+        )
+    if name == "awaitClose":
+        return _make_row("await_event", name, line) if not member else None
+
+    if name in ("awaitAll", "joinAll"):
+        return _make_row("collect", name, line, target=recv or first)
+    if name == "awaitTermination":
+        return _make_row("collect", "Executor.awaitTermination", line, target=recv, token=recv) if recv else None
+    if name in ("get", "join"):
+        needles = _KT_WORK_NAMES if name == "join" else ("fut", "future")
+        if not named("work", *needles):
+            return None
+        return _make_row("collect", f"{'Future' if name == 'get' else 'Job'}.{name}", line, target=recv, token=recv)
+
+    if name in ("cancelAndJoin", "cancelChildren"):
+        return _make_row("cancel", f"Job.{name}", line, target=recv, token=recv) if member else None
+    if name == "shutdownNow":
+        return _make_row("cancel", "Executor.shutdownNow", line, target=recv, token=recv) if recv else None
+    if name == "interrupt":
+        if not named("work", "thread", "worker"):
+            return None
+        return _make_row("cancel", "Thread.interrupt", line, target=recv, token=recv)
+    if name == "cancel":
+        if not named("work", *_KT_WORK_NAMES, "scope", "timer"):
+            return None
+        return _make_row("cancel", "Job.cancel", line, target=recv, token=recv)
+
+    if name == "ensureActive":
+        return _make_row("step_guard", name, line, target=recv)
+    if name in ("isCancelled", "isDone"):
+        return _make_row("step_guard", f"Future.{name}", line, target=recv) if named("work", *_KT_WORK_NAMES) else None
+    return None
+
+
+def extract_kotlin_temporal_verbs(code_stream: str) -> list[dict[str, Any]]:
+    """Extract the seven language-neutral temporal verbs from Kotlin source: coroutines and java.util.concurrent."""
+    if not code_stream:
+        return []
+    shielded = _shield_strings_and_comments(code_stream, "kotlin")
+    newlines = [i for i, ch in enumerate(shielded) if ch == "\n"]
+
+    def line_of(offset: int) -> int:
+        return bisect.bisect_left(newlines, offset) + 1
+
+    own_functions = {m.group(1) for m in _KT_OWN_FUN.finditer(shielded)}
+    known: dict[str, set[str]] = {
+        "work": {m.group(1) for p in (_KT_WORK_DECL, _KT_WORK_TYPED) for m in p.finditer(shielded)},
+        "exec": {m.group(1) for m in _KT_EXEC_DECL.finditer(shielded)},
+        "event": {m.group(1) or m.group(2) for m in _KT_EVENT_DECL.finditer(shielded)},
+        "none": set(),
+    }
+    events: list[tuple[int, dict[str, Any]]] = []
+
+    for m in _KT_CALL.finditer(shielded):
+        pos, name = m.start(), m.group("name")
+        before = shielded[max(0, pos - 200) : pos]
+        prefix = before[before.rfind("\n") + 1 :]
+        if _KT_DECLARES.search(prefix):
+            continue
+        member = prefix.rstrip(" \t").endswith(".")
+        if not member and name in own_functions:
+            continue  # the file's own `delay(..)`
+        if name == "Thread" and prefix.rstrip(" \t").endswith(":"):
+            continue  # `class Worker : Thread(..)`
+        recv_m = _KT_RECV_BEFORE.search(prefix) if member else None
+        open_pos = m.start("open")
+        args = _split_top_args(_extract_call_args(shielded, open_pos)) if m.group("open") == "(" else []
+        block = _kt_has_block(shielded, open_pos)
+        bound_m = _KT_BOUND_TO.search(prefix)
+        row = _kt_call_row(
+            name,
+            recv_m.group(1) if recv_m else None,
+            args,
+            line_of(pos),
+            known,
+            member=member,
+            block=block,
+            bound=bound_m.group(1) if bound_m else None,
+        )
+        if row is not None:
+            events.append((pos, row))
+
+    in_coroutines = "kotlinx.coroutines" in shielded
+    for m in _KT_PROPERTY.finditer(shielded):
+        recv, name = m.group(1), m.group(2)
+        low = _last_segment(recv).lower() if recv else ""
+        if _KT_DECLARES.search(shielded[max(0, m.start() - 160) : m.start()].rpartition("\n")[2]):
+            continue
+        if recv is None:  # `user.isActive` is a field like any other
+            wanted = (
+                name == "isActive" and in_coroutines and shielded[max(0, m.start() - 1) : m.start()] in ("(", "!", " ")
+            )
+        else:
+            wanted = recv in known["work"] or any(n in low for n in (*_KT_WORK_NAMES, "scope", "coroutinecontext"))
+        if wanted:
+            events.append((m.start(), _make_row("step_guard", name, line_of(m.start()), target=recv)))
+
+    for m in _KT_CATCH.finditer(shielded):
+        row = _make_row("step_guard", "catch_temporal", line_of(m.start()), target=m.group(1))
+        events.append((m.start(), row))
+
+    events.sort(key=lambda t: t[0])
+    return [row for _, row in events]
+
+
+# ==============================================================================
 # JavaScript / TypeScript temporal-verb extractor
 # ==============================================================================
 
@@ -1761,6 +2049,7 @@ _DIALECT_EXTRACTORS = {
     "go": extract_go_temporal_verbs,
     "python": extract_python_temporal_verbs,
     "java": extract_java_temporal_verbs,
+    "kotlin": extract_kotlin_temporal_verbs,
     "javascript": extract_js_temporal_verbs,
     "c_cpp": extract_c_cpp_temporal_verbs,
     "csharp": extract_csharp_temporal_verbs,

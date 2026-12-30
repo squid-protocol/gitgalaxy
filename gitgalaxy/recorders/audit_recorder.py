@@ -763,6 +763,7 @@ class AuditRecorder:
                 "Control Totals": _tb.get("control_totals", {}),
                 "Unbounded Files": _tb.get("unbounded_files", []),
                 "Unbounded Entry Points": _tb.get("unbounded_entry_points", []),
+                "Channels Not Run": _tb.get("channels_not_run", {}),
                 "Caveats": _tb.get("caveats", []),
             }
 

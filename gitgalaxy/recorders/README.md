@@ -127,7 +127,7 @@ Repo-level temporal profile synthesized by `core/clock_card.py` and persisted on
 
 ### Time-blindness grade columns (`#11524`)
 
-Per-file grades (`unexposed` / `blind` / `blind (runtime defaults unread)` / `edge-aware` / `partial` / `bounded`) are persisted on `file_data.time_blindness_grade`; repo-level grade and auditable JSON summary (naming unbounded files, unbounded entry points, recognized default-deadline runtimes, and caveats) are persisted on `repo_data.time_blindness_grade` and `repo_data.time_blindness_summary`.
+Per-file grades (`unexposed` / `blind` / `blind (runtime defaults unread)` / `edge-aware` / `partial` / `bounded`) are persisted on `file_data.time_blindness_grade`; repo-level grade and auditable JSON summary (naming unbounded files, unbounded entry points, recognized default-deadline runtimes, exposed languages whose channels did not run, and caveats) are persisted on `repo_data.time_blindness_grade` and `repo_data.time_blindness_summary`.
 
 ### `job_submit_data` — internal-reader job submission (#3448)
 

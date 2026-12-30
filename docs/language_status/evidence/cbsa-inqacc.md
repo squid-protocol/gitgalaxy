@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-29T12:10:44Z, harness `1a6d7264142605c55895d09316cea704b36e25bd` |
-| inputs digest | `63c6210112da8ff5d043a32cebd063d4ae024a16ebf46030ee1dc533b07cf850` |
+| proof | proven at 2026-12-30T11:03:43Z, harness `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77` |
+| inputs digest | `bcc02610b5d2bce9938c7762c56389cfbf29ccaf9f94b6cd144db94928086c0a` |
 | port | 2 files `86e6b77e9dd8870b` |
 | case | 3 files `e4528df9fbfeb762` |
 | corpus | cics-banking-sample-application-cbsa @ `417334533178ab6e753cc64b0e0e5cf0b4952704` `7a4c86e6d6688f15` |
@@ -19,9 +19,9 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | compiler options | `3fb9a52d3da63e71` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=OPT |
 | harness | 27 files `d64212d3b581f3e1` |
 | oracle | 62 files `7438203521bbfc12` |
-| generator | 202 files `2d2a4b3470c88908` |
-| rules |  `c3efff5613b8c743` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:695eef8ce530` (matches pin: True) |
+| generator | 204 files `95f6bd4093199820` |
+| rules |  `eeda8ea30d0d6021` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:95ffd5b53792` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs

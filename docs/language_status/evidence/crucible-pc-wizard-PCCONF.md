@@ -8,18 +8,18 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-28T21:54:36Z, harness `b30c5a2270f17ec8bd94cf3f1df64fddbdd669fa` |
-| inputs digest | `0f981bafec346dd2f1f1192ace98fe54825f469af14f4cccf69f45e8babf65e3` |
+| proof | proven at 2026-12-30T11:04:03Z, harness `05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted` |
+| inputs digest | `66b2e804ed0bc58b9087e1b92063b636dd253436a47dfcc6bfd7758dedd3e4b2` |
 | port | 30 files `50a82f566215cffa` |
 | case | 5 files `bc539a03f4f26b5e` |
 | corpus | cics-crucible @ `v0.19.0` `4a8399e59c8d8749` |
 | differences |  `4f53cda18c2baa0c` |
 | options |  `d87806f701d94c84` |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 29 files `832e8124ccbfb7c7` |
+| harness | 29 files `984138604b9055e2` |
 | oracle | 0 files `e3b0c44298fc1c14` |
-| generator | 202 files `84143faa59bfbfad` |
-| rules |  `c3efff5613b8c743` |
+| generator | 204 files `95f6bd4093199820` |
+| rules |  `eeda8ea30d0d6021` |
 | oracle run | crucible-expected-logs: cics-crucible v0.19.0: each scenario's hand-written expected event log, derived from IBM's documentation (its SPEC.md); the java-ported side (runTask) and the java-facade side (the deployed entry points, #4343) are compared with it exactly |
 | written by | person (unknown) |
 

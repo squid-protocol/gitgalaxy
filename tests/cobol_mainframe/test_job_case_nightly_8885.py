@@ -32,7 +32,7 @@ def cases(job):
 def test_the_nightly_passes_check_job_over_the_real_step_cases(job, cases):
     ej.check_job(job, cases)
     assert gdg.job_names(job) == ["POSTTRAN", "INTCALC", "TRANBKP", "COMBTRAN", "COMBTRAN", "CREASTMT", "CREASTMT",
-                                  "CREASTMT", "TRANIDX"]  # fmt: skip
+                                  "CREASTMT", "CREASTMT", "TRANIDX"]  # fmt: skip
     assert job["notes"]
 
 
@@ -45,10 +45,10 @@ def test_the_backup_generation_is_tranbkps_and_combtran_reads_it_with_intcalcs(j
 
 
 def test_the_stop_ends_creastmt_and_tranidx_still_runs(job):
-    assert ej.ibm_stop(job) == 5
+    assert ej.ibm_stop(job) == 6
     jobs = gdg.job_names(job)
     assert [n for n, j in zip(ej.step_names(job), jobs, strict=True) if j == "CREASTMT"] == [
-        "carddemo-sort-creastmt", "creastmt-step020", "carddemo-cbstm03a"]  # fmt: skip
+        "creastmt-deldef01", "carddemo-sort-creastmt", "creastmt-step020", "carddemo-cbstm03a"]  # fmt: skip
     assert jobs[-1] == "TRANIDX"
 
 
@@ -68,6 +68,6 @@ def test_a_generation_on_a_cluster_dd_is_refused(job, cases):
 
 def test_a_sequential_dd_may_not_read_a_ksds_unless_an_idcams_step_left_it(job, cases):
     steps = [dict(s) for s in job["steps"]]
-    steps[5] = {**steps[5], "feeds": {"SORTIN": {"step": "carddemo-posttran", "dd": "TRANFILE"}}}
+    steps[6] = {**steps[6], "feeds": {"SORTIN": {"step": "carddemo-posttran", "dd": "TRANFILE"}}}
     with pytest.raises(ej.Unsupported, match="indexed dataset on both sides"):
         ej.check_job({**job, "steps": steps}, cases)

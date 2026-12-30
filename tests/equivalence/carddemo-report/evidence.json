@@ -20,7 +20,7 @@
     "tests/equivalence/carddemo-dateutil/port/**"
    ],
    "files": 2,
-   "sha256": "6b629102dd79992fe916af31b417586b4e2568285e7312cf84baab6620c94220"
+   "sha256": "ff987b13f0297ae98df6be22c63951192e8b2aa97a2647e1dd2300d60e4e79a6"
   },
   "case": {
    "paths": [
@@ -206,10 +206,10 @@
    "path": "docs/language_status/cobolrt_rules.json",
    "sha256": "eeda8ea30d0d6021347774a1fa3994848f769675ef7dea2ec5902000cac25ff7"
   },
-  "digest": "f3d8cc25f7caffeafdadbce15d1a2600da10badc809704f0fa7d6a880c400598"
+  "digest": "265e8d8f065ff8be565eb97de9db9b79be28400adf00a87a3f52348fb6be4840"
  },
  "proof": {
-  "at": "2026-12-30T15:06:38Z",
+  "at": "2026-12-30T15:57:43Z",
   "verdict": "proven",
   "runs": 32,
   "fault_runs": 2,
@@ -521,8 +521,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "5fba5e87dac3968f3f036f422036d4485d5283cb+uncommitted",
-  "inputs_digest": "f3d8cc25f7caffeafdadbce15d1a2600da10badc809704f0fa7d6a880c400598"
+  "harness_commit": "9239ed9c3de1539445491c04cbd2cb7c774148ab+uncommitted",
+  "inputs_digest": "265e8d8f065ff8be565eb97de9db9b79be28400adf00a87a3f52348fb6be4840"
  },
  "coverage": {
   "paragraphs": {
@@ -582,7 +582,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "f3d8cc25f7caffeafdadbce15d1a2600da10badc809704f0fa7d6a880c400598"
+  "inputs_digest": "265e8d8f065ff8be565eb97de9db9b79be28400adf00a87a3f52348fb6be4840"
  },
  "reach": {
   "entry_points": [

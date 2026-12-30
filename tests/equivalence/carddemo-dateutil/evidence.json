@@ -7,7 +7,7 @@
   "paths": [
    "tests/equivalence/carddemo-dateutil/port/service/CsutldtcService.java"
   ],
-  "sha256": "c23322854af68e3f1e63f596c87db879385475e2c7205199d67c7782f9eb3154",
+  "sha256": "b07b31c09bc2b7801fa0fdb06f4dd94e6c4a68095b4f6e4c8401f94ff821bcd8",
   "entry_points": [
    "handleCall"
   ]
@@ -18,14 +18,14 @@
     "tests/equivalence/carddemo-dateutil/port/**"
    ],
    "files": 1,
-   "sha256": "c23322854af68e3f1e63f596c87db879385475e2c7205199d67c7782f9eb3154"
+   "sha256": "b07b31c09bc2b7801fa0fdb06f4dd94e6c4a68095b4f6e4c8401f94ff821bcd8"
   },
   "case": {
    "paths": [
     "tests/equivalence/carddemo-dateutil/**"
    ],
    "files": 1,
-   "sha256": "460ef8b2492cbf303ac23dd6cb5de732a2c1216ee109253ff4f6a80a4dccfeb8"
+   "sha256": "c902197ab810544a25cf01b140099d497fb0917a389551bce05fd90cf157020c"
   },
   "harness": {
    "paths": [
@@ -204,26 +204,26 @@
    "path": "docs/language_status/cobolrt_rules.json",
    "sha256": "eeda8ea30d0d6021347774a1fa3994848f769675ef7dea2ec5902000cac25ff7"
   },
-  "digest": "70aae34dff09d616dfea935bc17ecc361b53c72e9bdca31b84d6f513f4082973"
+  "digest": "66e5d3a5c5c76bd3113eaf6d1f6d1f874e1b5554d02726ad1ab05b53be2e3925"
  },
  "proof": {
-  "at": "2026-12-30T15:06:12Z",
+  "at": "2026-12-30T15:57:23Z",
   "verdict": "proven",
   "runs": 1,
   "fault_runs": 0,
   "environments": null,
   "outputs": {
    "CALLS": {
-    "equal": 41,
-    "records": 41
+    "equal": 36,
+    "records": 36
    }
   },
   "return_code_equal": null,
   "sysout_compared": null,
   "attributes_compared": null,
   "java_failed": false,
-  "harness_commit": "5fba5e87dac3968f3f036f422036d4485d5283cb",
-  "inputs_digest": "70aae34dff09d616dfea935bc17ecc361b53c72e9bdca31b84d6f513f4082973"
+  "harness_commit": "9239ed9c3de1539445491c04cbd2cb7c774148ab+uncommitted",
+  "inputs_digest": "66e5d3a5c5c76bd3113eaf6d1f6d1f874e1b5554d02726ad1ab05b53be2e3925"
  },
  "coverage": {
   "paragraphs": {
@@ -231,7 +231,7 @@
    "live": 2
   },
   "branches": {
-   "covered": 8,
+   "covered": 4,
    "total": 10
   },
   "uncovered_branches": [
@@ -239,6 +239,30 @@
     "line": 128,
     "kind": "EVALUATE",
     "outcome": "WHEN@131",
+    "unit": "A000-MAIN"
+   },
+   {
+    "line": 128,
+    "kind": "EVALUATE",
+    "outcome": "WHEN@135",
+    "unit": "A000-MAIN"
+   },
+   {
+    "line": 128,
+    "kind": "EVALUATE",
+    "outcome": "WHEN@139",
+    "unit": "A000-MAIN"
+   },
+   {
+    "line": 128,
+    "kind": "EVALUATE",
+    "outcome": "WHEN@141",
+    "unit": "A000-MAIN"
+   },
+   {
+    "line": 128,
+    "kind": "EVALUATE",
+    "outcome": "WHEN@145",
     "unit": "A000-MAIN"
    },
    {
@@ -253,7 +277,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "70aae34dff09d616dfea935bc17ecc361b53c72e9bdca31b84d6f513f4082973"
+  "inputs_digest": "66e5d3a5c5c76bd3113eaf6d1f6d1f874e1b5554d02726ad1ab05b53be2e3925"
  },
  "reach": {
   "entry_points": [
@@ -267,7 +291,7 @@
    "ported_unproven": 0
   },
   "generated_compared": true,
-  "port_sha256": "c23322854af68e3f1e63f596c87db879385475e2c7205199d67c7782f9eb3154"
+  "port_sha256": "b07b31c09bc2b7801fa0fdb06f4dd94e6c4a68095b4f6e4c8401f94ff821bcd8"
  },
  "mutation": {
   "commit": "69e7af7e3d5c2bf9e7169fb5c14fb0360bdb9d7d",

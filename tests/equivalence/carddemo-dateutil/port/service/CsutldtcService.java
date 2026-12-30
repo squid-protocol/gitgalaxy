@@ -1,9 +1,5 @@
 package com.gitgalaxy.modernized.service;
 
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.Locale;
@@ -101,16 +97,11 @@ public class CsutldtcService {
     /**
      * Stand-in for CALL "CEEDAYS" (not in the estate): validates the date against the picture string.
      * Supported picture tokens: YYYY, MM, DD, or YYYY with DDD (Julian), plus literal separators (trailing blanks ignored). Other tokens
-     * (YY, JJJ, YYY ...) are answered as a bad picture string -- the estate's callers use YYYYMMDD and
-     * YYYY-MM-DD only. MMM is an uppercase month name (another one is 2517). Era feedback (2509, 2521) is only the
-     * harness's planned answer (gitgalaxy.le.faults), as on the COBOL side. A date character where the picture has a separator is answered as non-numeric data
+     * (YY, MMM, JJJ, eras ...) are answered as a bad picture string -- the estate's callers use YYYYMMDD and
+     * YYYY-MM-DD only. A date character where the picture has a separator is answered as non-numeric data
      * (as the original run reports it), not as a bad date value.
      */
     private Feedback ceedays(String date, String format) {
-        Feedback planned = planned(stripTrailing(format));
-        if (planned != null) {
-            return planned;
-        }
         String d = stripTrailing(date);
         String f = stripTrailing(format).toUpperCase(Locale.ROOT);
         if (f.isEmpty()) {
@@ -124,15 +115,12 @@ public class CsutldtcService {
         int month = -1;
         int day = -1;
         int doy = -1;
-        boolean badName = false;
         int i = 0;
         while (i < f.length()) {
             String tok;
             if (f.startsWith("YYYY", i)) {
                 tok = "YYYY";
-            } else if (f.startsWith("MMM", i)) {
-                tok = "MMM";
-            } else if (f.startsWith("MM", i)) {
+            } else if (f.startsWith("MM", i) && !f.startsWith("MMM", i)) {
                 tok = "MM";
             } else if (f.startsWith("DDD", i) && month < 0 && day < 0) {
                 tok = "DDD";
@@ -157,17 +145,6 @@ public class CsutldtcService {
             int n = tok.length();
             if (pos + n > d.length()) {
                 return FC_INSUFFICIENT_DATA;
-            }
-            if (tok.equals("MMM")) {
-                if (month >= 0 || doy >= 0) {
-                    return FC_BAD_PIC_STRING;
-                }
-                int at = "JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC".indexOf(d.substring(pos, pos + n));
-                badName = at < 0 || at % 3 != 0;
-                month = badName ? 1 : at / 3 + 1;
-                pos += n;
-                i += n;
-                continue;
             }
             int v = 0;
             for (int k = 0; k < n; k++) {
@@ -226,9 +203,6 @@ public class CsutldtcService {
             // owner ruling 2026-10-29 (register L1, ASSUMED): a numeric month outside 1-12 is 2508, not 2517
             return FC_BAD_DATE_VALUE;
         }
-        if (badName) {
-            return FC_INVALID_MONTH;
-        }
         LocalDate date1;
         try {
             date1 = LocalDate.of(year, month, day);
@@ -240,29 +214,6 @@ public class CsutldtcService {
             return FC_UNSUPP_RANGE;
         }
         return FC_INVALID_DATE;
-    }
-
-    /** The harness's planned feedback for exactly this picture, logged; null when none is planned. */
-    private static Feedback planned(String picture) {
-        String plan = System.getProperty("gitgalaxy.le.faults");
-        if (plan == null || picture.isEmpty()) {
-            return null;
-        }
-        String key = java.util.HexFormat.of().withUpperCase().formatHex(picture.getBytes(StandardCharsets.US_ASCII));
-        for (String entry : plan.split(",")) {
-            if (entry.startsWith(key + ":")) {
-                String log = System.getProperty("gitgalaxy.le.log");
-                if (log != null) {
-                    try (FileWriter w = new FileWriter(log, true)) {
-                        w.write(entry + "\n");
-                    } catch (IOException e) {
-                        throw new UncheckedIOException(e);
-                    }
-                }
-                return new Feedback(3, Integer.parseInt(entry.substring(key.length() + 1)));
-            }
-        }
-        return null;
     }
 
     /** MOVE to PIC X(n): pad with spaces or truncate on the right. */

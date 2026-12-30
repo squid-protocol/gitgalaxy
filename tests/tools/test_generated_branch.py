@@ -257,6 +257,17 @@ def test_the_generated_docs_render_job_holds_no_write_token_and_publish_runs_on_
     assert set(MOVED["generated-docs.yml"]) == set(generated_docs.PAGES)
 
 
+def test_the_generated_docs_job_publishes_the_evidence_reports_its_chart_reads():
+    """progress.md is drawn from the recomputed reports: published alone, it disagreed with them (L5 43 against 41)."""
+    publish = _code("generated-docs.yml").split("\n  publish:", 1)[1]
+    recompute = publish.split("id: evidence", 1)[1].split("- name:", 1)[0]
+    assert 'EVIDENCE_REPORT_WRITE_INDEX: "1"' in recompute and "evidence_report.py --refresh --live" in recompute
+    step = publish.split("Publish the evidence reports the chart was drawn from", 1)[1]
+    assert "steps.evidence.outputs.recomputed == 'true'" in step  # never the stored copy after a failed recompute
+    assert "generated_branch.py publish" in step and "docs/language_status/evidence_report" in step
+    assert publish.index("evidence_report.py --refresh") < publish.index("generated_docs.py check")
+
+
 def test_the_architecture_brief_is_published_from_main_only_and_never_tracked():
     """#4963: the brief is read with `generated_branch.py show`; a committed copy would be a stale fallback (#5206)."""
     code = _code("gitgalaxy.yml")

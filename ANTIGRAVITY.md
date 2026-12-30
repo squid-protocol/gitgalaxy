@@ -87,7 +87,7 @@ GitGalaxy scans itself and outputs intelligence to `docs/gitgalaxy_architecture_
     ```bash
     sqlite3 docs/self_scan/gitgalaxy_master.db "SELECT complexity, calls_out_to FROM function_data WHERE func_name = 'execute_pipeline';"
     ```
-  - *Example:* Check a file's risk exposure before adding features (e.g. `risk_cognitive_load`, `risk_state_flux`):
+  - *Example:* Check a file's structural surface before adding features (e.g. `risk_cognitive_load`, `risk_state_flux`):
     ```bash
     sqlite3 docs/self_scan/gitgalaxy_master.db "SELECT risk_cognitive_load, risk_state_flux FROM file_data WHERE file_path LIKE '%galaxyscope.py%';"
     ```

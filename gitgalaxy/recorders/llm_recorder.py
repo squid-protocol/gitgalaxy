@@ -178,15 +178,14 @@ class LLMRecorder:
 
     def _surface_label(self, bare_slug: str, old_label: str) -> str:
         """Translates a risk_* vector's legacy display label to the new
-        descriptive vocabulary from gitgalaxy#2991, noting the alias on
-        first use. Falls back to `old_label` untouched when no mapping is
+        descriptive vocabulary from gitgalaxy#2991. Falls back to `old_label` untouched when no mapping is
         bound (e.g. tests that stub RECORDING_SCHEMAS without VECTOR_NAMES)
         or for entries VECTOR_NAMES doesn't cover.
         """
         new_name = self._legacy_to_new.get(f"risk_{bare_slug}")
         if not new_name:
             return old_label
-        return f"{self._format_new_vector_name(new_name)} (formerly {old_label})"
+        return self._format_new_vector_name(new_name)
 
     def _driver_labels(self, risk_vector: list[Any], limit: int = 4) -> list[str]:
         """The highest surface vectors for one file, as display strings.
@@ -468,40 +467,38 @@ class LLMRecorder:
         )
         lines.append("> ")
         lines.append(
-            "> 1. **Complexity Load** (formerly Cognitive Load Exposure)**:** Measures the mental effort required for a developer to read and understand the file. `Density(Branches + (Flux * 2) + Async/Danger)` mitigated by `Doc Coverage`."
+            "> 1. **Complexity Load:** Measures the mental effort required for a developer to read and understand the file. `Density(Branches + (Flux * 2) + Async/Danger)` mitigated by `Doc Coverage`."
         )
         lines.append(
-            "> 2. **Guard Balance** (formerly Error & Exception Risk Exposure)**:** Measures structural integrity and resilience against runtime errors. `Net Exposure = (Danger + Safety_Neg + Flux) - (Safety + Tests + Docs)`."
+            "> 2. **Guard Balance:** Measures structural integrity and resilience against runtime errors. `Net Exposure = (Danger + Safety_Neg + Flux) - (Safety + Tests + Docs)`."
         )
         lines.append(
-            "> 3. **Debt Markers** (formerly Tech Debt Exposure)**:** Measures the density of developer-annotated structural stress. `Density(TODOs [1x] + FIXMEs/Hacks [3x] + Empty Stubs [0.5x])`."
+            "> 3. **Debt Markers:** Measures the density of developer-annotated structural stress. `Density(TODOs [1x] + FIXMEs/Hacks [3x] + Empty Stubs [0.5x])`."
         )
         lines.append(
-            "> 4. **Test Surface** (formerly Verification Risk Exposure)**:** Evaluates test coverage by comparing a function's structural complexity against the scope of the tests validating it."
+            "> 4. **Test Surface:** Evaluates test coverage by comparing a function's structural complexity against the scope of the tests validating it."
         )
         lines.append(
-            "> 5. **Connectivity** (formerly API Risk Exposure)**:** Measures the public surface area of a module. `Ratio(API Hits / Total Functions & Classes)`."
+            "> 5. **Connectivity:** Measures the public surface area of a module. `Ratio(API Hits / Total Functions & Classes)`."
         )
         lines.append(
-            "> 6. **Concurrency Surface** (formerly Concurrency Risk Exposure)**:** Measures the density of asynchronous operations, threading, and parallel execution logic."
+            "> 6. **Concurrency Surface:** Measures the density of asynchronous operations, threading, and parallel execution logic."
+        )
+        lines.append("> 7. **Mutation Surface:** Measures the frequency of data mutation and variable reassignment.")
+        lines.append(
+            "> 8. **Dead Code Surface:** Measures the density of genuinely unreferenced, non-public functions across the repository call graph."
         )
         lines.append(
-            "> 7. **Mutation Surface** (formerly State Flux Risk Exposure)**:** Measures the frequency of data mutation and variable reassignment."
+            "> 9. **Spec Alignment:** Measures how closely code aligns with formal specifications or architectural requirements."
         )
         lines.append(
-            "> 8. **Dead Code Surface** (formerly Commented Logic (dead code))**:** Measures the density of genuinely unreferenced, non-public functions across the repository call graph."
+            "> 10. **Historical Stability** (predictive layer, promotion pending #2987)**:** Measures the recency of edits relative to the repository's entire lifespan. Part of the family the validation record actually supports as predictive -- currently ablated to zero in every scan (`GITGALAXY_DISABLE_GIT_HISTORY`, temporal-crucible#29)."
         )
         lines.append(
-            "> 9. **Spec Alignment** (formerly Spec Match Risk Exposure)**:** Measures how closely code aligns with formal specifications or architectural requirements."
+            "> 11. **Historical Churn** (predictive layer, promotion pending #2987)**:** Measures the historical volatility and frequency of modification. Same predictive-layer status and ablation caveat as Historical Stability above."
         )
         lines.append(
-            "> 10. **Historical Stability** (formerly Stability; predictive layer, promotion pending #2987)**:** Measures the recency of edits relative to the repository's entire lifespan. Part of the family the validation record actually supports as predictive -- currently ablated to zero in every scan (`GITGALAXY_DISABLE_GIT_HISTORY`, temporal-crucible#29)."
-        )
-        lines.append(
-            "> 11. **Historical Churn** (formerly Deep Churn; predictive layer, promotion pending #2987)**:** Measures the historical volatility and frequency of modification. Same predictive-layer status and ablation caveat as Historical Stability above."
-        )
-        lines.append(
-            "> 12. **Documentation Surface** (formerly Documentation Risk Exposure)**:** Of the units extracted from a file, the weight-share a reader cannot recover from documentation -- public units count double, runtime-dynamic units count more, and a folder-level documentation umbrella shields the whole file. A ratio over units, not a density over lines; files with no extracted units have no value."
+            "> 12. **Documentation Surface:** Of the units extracted from a file, the weight-share a reader cannot recover from documentation -- public units count double, runtime-dynamic units count more, and a folder-level documentation umbrella shields the whole file. A ratio over units, not a density over lines; files with no extracted units have no value."
         )
         lines.append(
             "> 13. **Indentation Consistency:** Measures formatting alignment (Tabs vs. Spaces). Provided for codebase standardization context, not a functional risk."
@@ -515,13 +512,13 @@ class LLMRecorder:
             "> 15. **Logic Bomb / Sabotage Risk:** Measures condition-heavy execution leading to destructive OS, memory, or process commands."
         )
         lines.append(
-            "> 16. **Injection Surface Risk Exposure:** Measures external network/I/O input flowing directly into dynamic execution contexts (XSS, SQLi, RCE)."
+            "> 16. **Injection Surface:** Measures external network/I/O input flowing directly into dynamic execution contexts (XSS, SQLi, RCE)."
         )
         lines.append(
-            "> 17. **Memory Corruption Risk Exposure:** Measures the density of raw pointer math and manual memory allocations (Buffer Overflows, UAF)."
+            "> 17. **Memory Corruption Surface:** Measures the density of raw pointer math and manual memory allocations (Buffer Overflows, UAF)."
         )
         lines.append(
-            "> 18. **Credential Material** (formerly Secrets Risk Exposure)**:** Measures the presence of hardcoded credentials exposed to logs or globals."
+            "> 18. **Credential Material:** Measures the presence of hardcoded credentials exposed to logs or globals."
         )
         lines.append("> ")
         lines.append("> **--- STRUCTURAL MAGNITUDE (NOT RISK) ---**")
@@ -948,7 +945,7 @@ class LLMRecorder:
         lines.append("> ")
         lines.append("> **CORE DIRECTIVES:**")
         lines.append(
-            "> 1. **Narrate the Architecture, Don't Judge the Author:** Frame every observation as a blameless description of the system's physical reality. A high Structural Surface Profile reading (formerly called Risk Exposure; e.g., Complexity Load, formerly Cognitive Load Exposure) describes where the architecture may be drifting into fragile territory, not developer incompetence -- it is a prompt to investigate, never a verdict. These are activity/content surface meters, not defect-probability estimates (gitgalaxy#2991, evidence in #2982) -- describe what is there, don't imply it predicts a bug."
+            "> 1. **Narrate the Architecture, Don't Judge the Author:** Frame every observation as a blameless description of the system's physical reality. A high Structural Surface Profile reading (e.g., Complexity Load) describes where the architecture may be drifting into fragile territory, not developer incompetence -- it is a prompt to investigate, never a verdict. These are activity/content surface meters, not defect-probability estimates (gitgalaxy#2991, evidence in #2982) -- describe what is there, don't imply it predicts a bug."
         )
         lines.append(
             "> 2. **The Physical Reality Rule:** Base your narrative strictly on the provided Structural Signatures and the numbers derived from them. Do not hallucinate meaning, and do not restate a heuristic's raw label (e.g. a 'Logic Bomb' or 'O(2^N)' flag) as a confirmed finding of malice or a guaranteed defect -- explain what the signature actually measures, weave it into the story of the file, and let the reader draw their own conclusion."
@@ -1118,7 +1115,7 @@ class LLMRecorder:
         lines.append("")
 
         # --- 6. RISK DISTRIBUTIONS ---
-        lines.append("## 6. STRUCTURAL SURFACE PROFILE (formerly Risk Exposure) ANALYSIS (0-100%)")
+        lines.append("## 6. STRUCTURAL SURFACE PROFILE ANALYSIS (0-100%)")
         lines.append("| Structural Surface Vector | Min | Max | Mean | Med | Mode |")
         lines.append("|---|---|---|---|---|---|")
 
@@ -1370,7 +1367,7 @@ class LLMRecorder:
         lines.append("")
 
         # --- 10. TARGETED RISK VECTORS ---
-        lines.append("## 10. TARGETED STRUCTURAL SURFACE VECTORS (formerly Risk Vectors, Top 5 by Surface)")
+        lines.append("## 10. TARGETED STRUCTURAL SURFACE VECTORS (Top 5 by Surface)")
 
         debt_idx = self.RISK_SCHEMA.index("tech_debt") if "tech_debt" in self.RISK_SCHEMA else -1
         if debt_idx >= 0:
@@ -1380,7 +1377,7 @@ class LLMRecorder:
                 reverse=True,
             )[:5]
             if high_debt and high_debt[0].get("risk_vector", [])[debt_idx] > 0:
-                lines.append("### Highest Debt Markers (formerly Tech Debt; Fragile/Planned)")
+                lines.append("### Highest Debt Markers (Fragile/Planned)")
                 for s in high_debt:
                     if s.get("risk_vector", [])[debt_idx] > 0:
                         lines.append(f"- `{s.get('path')}` -> **{s.get('risk_vector', [])[debt_idx]}%** Exposure")
@@ -1393,7 +1390,7 @@ class LLMRecorder:
                 reverse=True,
             )[:5]
             if high_flux and high_flux[0].get("risk_vector", [])[flux_idx] > 0:
-                lines.append("### Highest Mutation Surface (formerly State Flux; Mutation/Volatility)")
+                lines.append("### Highest Mutation Surface (Mutation/Volatility)")
                 for s in high_flux:
                     if s.get("risk_vector", [])[flux_idx] > 0:
                         lines.append(f"- `{s.get('path')}` -> **{s.get('risk_vector', [])[flux_idx]}%** Exposure")
@@ -1821,7 +1818,7 @@ class LLMRecorder:
         if any(v and v[0]["score"] > 0 for v in sys_bots.values()):
             lines.append("## 12.8 SYSTEMIC NETWORK BOTTLENECKS (N-Dimensional Topology)")
             lines.append(
-                "> **AI CONTEXT:** These metrics cross-multiply Network Graph Theory against Risk Exposure to identify the exact mechanisms of runtime failure.\n"
+                "> **AI CONTEXT:** These metrics cross-multiply network graph position by Structural Surface Profile vectors to point at files worth reading first.\n"
             )
 
             cm = sys_bots.get("cascading_state_mutation", [])

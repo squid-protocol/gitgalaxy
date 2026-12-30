@@ -28,7 +28,8 @@ not run the two audits below it, or anything in step 2. It can take over ten min
 | Changed | Also run | Seen red |
 |---|---|---|
 | A regex under `gitgalaxy/` | `npm ci --ignore-scripts --prefix ci/recheck`, then `$PY tests/tools/redos_recheck.py --base origin/main` | #11692, #11840 |
-| Language rules, `detector.py`, `prism.py`, resolver, imports | `$PY tests/tools/engine_ship_check.py --bless` (section "Engine changes" below), `$PY -m pytest -q tests/planted/ tests/extraction/languages/test_<lang>*` | #11840, #12484 |
+| Language rules, `detector.py`, `prism.py`, resolver, imports | `$PY tests/tools/engine_ship_check.py --bless` (section "Engine changes" below), `$PY -m pytest -q tests/planted/ tests/extraction/languages/test_<lang>* tests/extraction/languages/*boundary* tests/core_engine/test_signal_label_comments.py tests/tools/test_family_validity_refresh.py tests/tools/test_family_oracle_*.py` | #11840, #12412, #12484, #12539, #12560 |
+| A graph-shape catalog | `$PY -m pytest -q tests/tools/test_graph_shapes.py -k every_entry_shape` | #12549 |
 | A new or changed script in `tests/tools/` | `$PY -m pytest -q tests/tools/test_posix_only_imports_4934.py tests/test_source_reads.py`: no unguarded `fcntl` (CI also runs on Windows), no lossy text reads. `pr_gates.py --only affected` does not pick these two | #12493 |
 | A new `^` or `$` arm inside a joined regex | write `(?<![^\n])` for `^`, `(?m:$)` for `$`: the `CodeQL` check blocks on its false alarm | #12347, #12484 |
 | Call or import graph, or its corpus | `$PY tests/tools/call_graph_resolution.py <lang> --ci` | #11682 |

@@ -148,6 +148,11 @@ static const char *condition_abcode(int resp) {
     case DFHRESP_QZERO: return "AEIW";
     case DFHRESP_USERIDERR: return "AEYX";
     case DFHRESP_ROLLEDBACK: return "AEXJ";
+    case DFHRESP_FILENOTFOUND: return "AEIL";
+    case DFHRESP_ISCINVREQ: return "AEYR";
+    case DFHRESP_LOCKED: return "AEX8";
+    case DFHRESP_SYSIDERR: return "AEYQ";
+    case DFHRESP_TERMERR: return "AEXI";
     default: return "????";
     }
 }

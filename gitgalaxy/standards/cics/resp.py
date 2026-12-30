@@ -102,6 +102,14 @@ CONDITION_ABEND: Mapping[str, str] = {
     "USERIDERR": "AEYX",
     # #11193: https://www.ibm.com/docs/en/cics-ts/6.x?topic=codes-aexj ("ROLLEDBACK condition not handled")
     "ROLLEDBACK": "AEXJ",
+    # #12544: the AEIA table's other rows for conditions a command or a planned fault raises, each code's own page
+    # (https://www.ibm.com/docs/en/cics-ts/6.x?topic=codes-aeil, -aeyr, -aex8, -aeyq, -aexi: "X condition not handled").
+    # FILENOTFOUND is also DSIDERR (ALIASES): one row, as both are RESP 12
+    "FILENOTFOUND": "AEIL",
+    "ISCINVREQ": "AEYR",
+    "LOCKED": "AEX8",
+    "SYSIDERR": "AEYQ",
+    "TERMERR": "AEXI",
 }
 ABEND_DOCS: Mapping[str, Doc] = {code: _abend_doc(code) for code in CONDITION_ABEND.values()}
 

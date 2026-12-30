@@ -176,6 +176,8 @@ def test_spawned_work_pairs_with_what_ends_it_by_name():
         ("withTimeout(", 6_000),
         ("val x: A<B<", 60_000),
         ("fun f", 60_000),
+        ("var\tA\t" + "\t" * 239_990, 60_000),
+        ("timeout" + " " * 239_990, 60_000),
         ("`", 60_000),
         ("isActive ", 60_000),
         ('"""', 60_000),
@@ -183,7 +185,7 @@ def test_spawned_work_pairs_with_what_ends_it_by_name():
 )
 def test_hostile_input_is_read_in_linear_time(unit, small):
     def run(n):
-        code = unit * (n // len(unit))
+        code = (unit * (n // len(unit) + 1))[:n]
         extract_scarcity_bounds("kotlin", code)
         extract_temporal_verbs("kotlin", code)
 

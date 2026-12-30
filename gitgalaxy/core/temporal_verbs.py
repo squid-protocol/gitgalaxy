@@ -1242,7 +1242,9 @@ _KT_CALL = re.compile(
     r"|shutdownNow|interrupt|ensureActive|isCancelled|isDone|sleep|runAsync|supplyAsync|startVirtualThread|allOf|anyOf"
     r"|delayedExecutor|interrupted|Thread)" + _KT_TYPE_ARGS + r"[ \t]*(?P<open>[({])"
 )
-_KT_RECV_BEFORE = re.compile(rf"({_KT_RECV})(?:\(\)|\[[^\[\]\n]{{0,40}}\])?(?:!!|\?)?\.$")
+_KT_RECV_BEFORE = re.compile(
+    rf"(?<![\w.?])({_KT_IDENT}(?:\??\.{_KT_IDENT}){{0,7}})(?:\(\)|\[[^\[\]\n]{{0,40}}\])?(?:!!|\?)?\.$"
+)
 # `val job = scope.launch {`: the name the spawned work is held by, which pairs it with its `join` or `cancel`.
 _KT_BOUND_TO = re.compile(rf"\b({_KT_IDENT})[ \t]*=[ \t]*(?:{_KT_RECV}\??\.)?$")
 _KT_DECLARES = re.compile(r"\b(?:fun|class|interface|object)\b[^=({]{0,160}$")
@@ -1256,7 +1258,7 @@ _KT_CATCH = re.compile(
     r"\bcatch[ \t]*\([^)\n]{0,120}\b(TimeoutCancellationException|CancellationException|InterruptedException"
     r"|TimeoutException)\b"
 )
-_KT_VAL = rf"\b(?:val|var)[ \t]+({_KT_IDENT})[ \t]*(?::[ \t]*[\w.]{{1,60}}{_KT_TYPE_ARGS}\??)?[ \t]*=[ \t]*"
+_KT_VAL = rf"\b(?:val|var)[ \t]{{1,8}}({_KT_IDENT})[ \t]{{0,8}}(?::[ \t]{{0,8}}[\w.]{{1,60}}{_KT_TYPE_ARGS}\??[ \t]{{0,8}})?=[ \t]{{0,8}}"
 _KT_WORK_DECL = re.compile(_KT_VAL + rf"(?:{_KT_RECV}\.)?(?:launch|async|thread|Thread|submit|supplyAsync|runAsync)\b")
 _KT_WORK_TYPED = re.compile(
     rf"\b({_KT_IDENT})[ \t]*:[ \t]*(?:Job|CompletableJob|Deferred|Thread|(?:Completable|Scheduled)?Future)\b"

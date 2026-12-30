@@ -901,7 +901,7 @@ _KT_FIELDS = re.compile(
     r"|(?P<iteration>maxIterations|maxPasses|maxSteps|maxDepth|maxHops|maxBatchSize|batchSize"
     r"|MAX_ITERATIONS|MAX_PASSES|MAX_STEPS|MAX_DEPTH|MAX_HOPS|MAX_BATCH_SIZE|BATCH_SIZE)"
     r"|(?P<interval>(?:poll|ping|heartbeat|refresh|tick)Interval(?:Millis|Ms|Seconds)?|(?:POLL|HEARTBEAT)_INTERVAL)"
-    r")(?:[ \t]*:[ \t]*[A-Za-z][\w.]{0,40}\??)?[ \t]*=(?!=)"
+    r")[ \t]{0,8}(?::[ \t]{0,8}[A-Za-z][\w.]{0,40}\??[ \t]{0,8})?=(?!=)"
 )
 # `fun Builder.readTimeout(` / `class Channel(`: a declaration of the name, up to the match.
 _KT_DECLARES = re.compile(r"\b(?:fun|class|interface|object)\b[^=({]{0,160}$")
@@ -994,8 +994,8 @@ def _extract_kotlin(raw: str, shielded: str, starts: list[int]) -> list[tuple[in
         elif m.group("thread_sleep"):
             _emit(pos, "timeout", "Thread.sleep", _kt_arg(args, 0, ("millis",)))
         elif m.group("tu_sleep"):
-            unit = f"TimeUnit.{m.group('tu_sleep')}"
-            _emit(pos, "timeout", f"{unit}.sleep", args[0], unit)
+            slept = f"TimeUnit.{m.group('tu_sleep')}"
+            _emit(pos, "timeout", f"{slept}.sleep", args[0], slept)
         elif m.group("tpe"):
             _emit(pos, "pool", "ThreadPoolExecutor", _kt_arg(args, 1, ("maximumPoolSize",)))
             unit = _kt_unit(args, 3)

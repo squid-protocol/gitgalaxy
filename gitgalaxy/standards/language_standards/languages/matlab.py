@@ -260,7 +260,9 @@ DEFINITION: dict[str, Any] = {
             r"[ \t]*=[ \t]*[^=]"
             # #12170: a handle's property or application data set in place, and an entry removed from a containers.Map
             # (cleanup contract C5b).
-            r"|^[ \t]*(?:set|setappdata|remove)[ \t]*\([ \t]*[A-Za-z_]",
+            r"|^[ \t]*(?:set|setappdata|remove)[ \t]*\([ \t]*[A-Za-z_]"
+            # #11125: a multi-output assignment (`[m, i] = max(x)`, `[~, ~] = f()`), over `...` continuation lines too.
+            r"|^[ \t]*\[(?:[^\[\]\n.]|\.(?!\.\.)|\.\.\.[^\n]{0,80}\n){1,200}\][ \t]*=(?!=)",
             re.M,
         ),
         # #2654: MATLAB has no `return <value>` statement -- a function result

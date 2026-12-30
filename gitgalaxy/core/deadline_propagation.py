@@ -39,6 +39,7 @@ from gitgalaxy.core import agc_executive
 from gitgalaxy.core.call_resolver import CONFIDENT_RESOLUTIONS
 from gitgalaxy.core.clock_limits import find_clock_limits, reads_clock
 from gitgalaxy.core.graph_engine import GraphIndex, WorkBudget, WorkBudgetExceeded
+from gitgalaxy.core.path_roles import is_test_path
 
 FunctionKey = tuple[str, str, int]  # (path, name, start_line)
 
@@ -131,27 +132,6 @@ _PURE_BUILTINS: frozenset[str] = frozenset(
         "expect",
     }
 )
-
-
-def _is_test_path(path: str) -> bool:
-    """Return True when *path* looks like a test file rather than production code."""
-    low = path.replace("\\", "/").lower()
-    base = low.rsplit("/", 1)[-1]
-    if (
-        base.endswith("_test.go")
-        or base.startswith("test_")
-        or base.endswith("_test.py")
-        or base.endswith("test.java")
-        or base.endswith("tests.java")
-        or base.endswith("test.kt")
-        or base.endswith("tests.cs")
-        or base.endswith("test.cs")
-        or ".test." in base
-        or ".spec." in base
-    ):
-        return True
-    parts = low.split("/")
-    return any(p in ("tests", "test", "__tests__", "testing", "spec", "specs") for p in parts[:-1])
 
 
 # Per-language matching rules recorded in every summary and in
@@ -1663,7 +1643,7 @@ def _unsupported_languages(parsed_files: list[dict[str, Any]]) -> dict[str, int]
     out: dict[str, int] = {}
     for f in parsed_files or ():
         lang = str(f.get("lang_id") or "").lower()
-        if not lang or lang in SUPPORTED_LANG_MAP or lang in _NOT_PROGRAMS or _is_test_path(str(f.get("path") or "")):
+        if not lang or lang in SUPPORTED_LANG_MAP or lang in _NOT_PROGRAMS or is_test_path(str(f.get("path") or "")):
             continue
         n = sum(1 for fn in f.get("functions") or () if isinstance(fn, dict) and not fn.get("is_synthetic_slice"))
         if n:
@@ -1786,7 +1766,7 @@ def compute_deadline_propagation(
     # ------------------------------------------------------------------
     # 2. Identify production entry points (zero non-test internal callers)
     # ------------------------------------------------------------------
-    is_test_node: list[bool] = [_is_test_path(node_meta[v][0]) for v in range(n)]
+    is_test_node: list[bool] = [is_test_path(node_meta[v][0]) for v in range(n)]
     entry_ids: list[int] = []
     for v in range(n):
         if not is_real[v] or is_test_node[v] or node_lang[v] not in _SUPPORTED_CANONICAL_LANGS:

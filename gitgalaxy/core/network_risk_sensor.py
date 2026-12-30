@@ -92,6 +92,8 @@ SWIFT_CONFORMANCE_PREFIX = "extension conforms "
 # #11127: a Swift `typealias` or type parameter, as `{SWIFT_TYPE_PREFIX + "Scope Name": target}` (scope `-` is the
 # file, target "" a type parameter): names no specifier either
 SWIFT_TYPE_PREFIX = "swift type "
+# #11127: a Rust `impl Tr for X`, as `{RUST_IMPL_PREFIX + "X Tr": "Tr"}` (X `*` for a blanket impl): no specifier
+RUST_IMPL_PREFIX = "impl trait "
 _DEPENDENCY_FIELDS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
 _LOCAL_DEPENDENCY_PREFIXES = ("workspace:", "file:", "link:", "portal:", ".", "/")
 _MAX_MANIFEST_BYTES = 1_000_000
@@ -2570,9 +2572,8 @@ class NetworkRiskSensor:
             for alias, spec in (f.get("namespace_imports") or {}).items():
                 if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
-                if alias.startswith(
-                    (JS_EXPORT_LOCAL_PREFIX, SWIFT_CONFORMANCE_PREFIX, SWIFT_TYPE_PREFIX, INTRINSIC_PREFIX)
-                ):
+                names_only = (JS_EXPORT_LOCAL_PREFIX, SWIFT_CONFORMANCE_PREFIX, SWIFT_TYPE_PREFIX, RUST_IMPL_PREFIX)
+                if alias.startswith((*names_only, INTRINSIC_PREFIX)):
                     continue  # #11127: names, not specifiers (read by the call resolver)
                 if alias.startswith(JS_IMPORT_NAME_PREFIX):
                     local = self._resolve_target(

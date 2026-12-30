@@ -1092,6 +1092,28 @@
     "unit": "declarations"
    }
   },
+  "embedded_python": {
+   "encapsulation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 135,
+    "n_family": 18,
+    "n_oracle": 18,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 135,
+    "n_family": 66,
+    "n_oracle": 70,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.943,
+    "status": "ok"
+   }
+  },
   "erlang": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
@@ -1812,12 +1834,12 @@
    "time_date_logic": {
     "corpus": "retrofit",
     "functions": 2616,
-    "n_family": 6,
-    "n_oracle": 16,
+    "n_family": 17,
+    "n_oracle": 17,
     "pinned": false,
     "precision": 1.0,
-    "recall": 0.375,
-    "status": "misses"
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "javascript": {
@@ -2581,6 +2603,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 89,
+    "n_family": 82,
+    "n_oracle": 82,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "nim": {
@@ -3490,13 +3522,13 @@
    },
    "bitwise_ops": {
     "corpus": "brew",
-    "functions": 5710,
-    "n_family": 602,
-    "n_oracle": 113,
+    "functions": 5851,
+    "n_family": 47,
+    "n_oracle": 46,
     "pinned": false,
-    "precision": 0.043,
-    "recall": 0.23,
-    "status": "both"
+    "precision": 0.979,
+    "recall": 1.0,
+    "status": "ok"
    },
    "branch": {
     "corpus": "language-crucible v1.9.0",
@@ -17183,9 +17215,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "subscribe",
+    "keyword": "subscribe()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21495,9 +21527,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "on_",
+    "keyword": "Register-ObjectEvent",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24613,9 +24645,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "read",
+    "keyword": "add-zsh-hook",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -26007,9 +26039,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "bind",
+    "keyword": "trace add",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -36181,7 +36213,7 @@
    },
    "time_date_logic": {
     "added_after_run": 1,
-    "case_set_sha256": "85e083eebcff338d4538f2325bc281d7664caf940d4a5c5ff7ed32cba40e81f2",
+    "case_set_sha256": "5586c0a32566cb00c7a3e187b5a2bda482416343ea9b28ac5d3e8dd5d2a78603",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -36202,22 +36234,22 @@
      "P8_chained_calls": "fail"
     },
     "extra": 0,
-    "hits": 20,
+    "hits": 22,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 8,
     "precision": 1.0,
     "precision_ci": [
-     0.839,
+     0.851,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.952,
+    "recall": 0.957,
     "recall_ci": [
-     0.773,
+     0.79,
      0.992
     ],
-    "score": 0.952,
+    "score": 0.957,
     "side": "R"
    }
   },

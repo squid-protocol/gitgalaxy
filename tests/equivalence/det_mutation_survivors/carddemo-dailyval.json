@@ -624,33 +624,6 @@
    ]
   },
   {
-   "id": "d6685bde1e",
-   "op": "CON",
-   "line": 642,
-   "before": "perform(8, 8);",
-   "after": "perform(8, 9);",
-   "verdict": "harness-gap",
-   "reason": "the widened range OPENs TRANFILE twice; IBM gives status 41, but the runtime's Unbound keyed file answers 00, so the run cannot show it (#12394)",
-   "tried": [
-    "close-92-acctfile",
-    "close-92-cardfile",
-    "close-92-custfile",
-    "close-92-dalytran",
-    "close-92-tranfile",
-    "close-92-xreffile",
-    "open-35-acctfile",
-    "open-35-cardfile",
-    "open-35-custfile",
-    "open-35-dalytran",
-    "open-35-tranfile",
-    "open-35-xreffile",
-    "proc-ts-set",
-    "read-92-acctfile",
-    "read-92-dalytran",
-    "read-92-xreffile"
-   ]
-  },
-  {
    "id": "48f6a1c8f1",
    "op": "BDM",
    "line": 767,

@@ -40,7 +40,8 @@ MAX_FILE_CHARS = 300_000
 EXTENSIONS = {
     "python": "py", "javascript": "js", "typescript": "ts", "java": "java", "kotlin": "kt", "go": "go", "rust": "rs",
     "csharp": "cs", "cpp": "cpp", "c": "c", "ruby": "rb", "php": "php", "swift": "swift", "dart": "dart",
-    "scala": "scala", "groovy": "groovy", "objective-c": "m",
+    "scala": "scala", "groovy": "groovy", "objective-c": "m", "shell": "sh", "powershell": "ps1", "lua": "lua",
+    "perl": "pl", "tcl": "tcl",
 }  # fmt: skip
 
 BRIEF = """You are writing a blind test set for a tool that counts constructs in source code. You have not seen the tool and must not look for it.

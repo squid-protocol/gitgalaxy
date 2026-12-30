@@ -1,7 +1,26 @@
 {
   "kind": "job",
+  "corpus": "aws-mainframe-modernization-carddemo",
   "job": "CREASTMT",
   "steps": [
+    {
+      "case": "creastmt-deldef01",
+      "idcams": {
+        "deck": "creastmt-deldef01.idc",
+        "dds": {
+          "TRXFL": {
+            "cluster": "AWS.M2.CARDDEMO.TRXFL.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 32
+              }
+            ]
+          }
+        }
+      }
+    },
     {
       "case": "carddemo-sort-creastmt-padded"
     },
@@ -42,5 +61,5 @@
       }
     }
   ],
-  "notes": "Authored variant of carddemo-job-creastmt (CardDemo CREASTMT, app/jcl/CREASTMT.JCL): STEP010's OUTREC is padded to the JCL's LRECL=350 (the manual's remedy for ICE043A, register F4), so the whole chain runs: STEP010 (DFSORT, det/dfsort.py), STEP020 (IDCAMS REPRO into the KSDS, det/idcams_model.py), STEP040 (CBSTM03A, which CALLs CBSTM03B: a case with subprograms). DELDEF01 and STEP030 (IEFBR14) are not steps here. Assumption: the JCL wiring is this file and the padded OUTREC is authored, not CardDemo's (register F4)."
+  "notes": "Authored variant of carddemo-job-creastmt (CardDemo CREASTMT, app/jcl/CREASTMT.JCL): STEP010's OUTREC is padded to the JCL's LRECL=350 (the manual's remedy for ICE043A, register F4), so the whole chain runs: STEP010 (DFSORT, det/dfsort.py), STEP020 (IDCAMS REPRO into the KSDS, det/idcams_model.py), STEP040 (CBSTM03A, which CALLs CBSTM03B: a case with subprograms). DELDEF01 (DELETE / DEFINE CLUSTER, its in-stream deck) runs first; STEP030 (IEFBR14) is not a step here. Assumption: the JCL wiring is this file and the padded OUTREC is authored, not CardDemo's (register F4)."
 }

@@ -39,6 +39,7 @@ SUPPORTED_DIALECTS: frozenset[str] = frozenset(
     {
         "go",
         "java",
+        "kotlin",
         "python",
         "javascript",
         "c_cpp",
@@ -150,6 +151,28 @@ _JAVA_TIMEUNIT_TO = re.compile(
 )
 _JAVA_TIMEUNIT_ARG = re.compile(r"^TimeUnit\.(" + _JAVA_TIMEUNITS + r")$")
 
+# Kotlin `5.seconds`, `timeout.milliseconds`, `5.toDuration(DurationUnit.SECONDS)`, and the two Java spellings.
+_KT_UNITS = _alt(("nanoseconds", "microseconds", "milliseconds", "seconds", "minutes", "hours", "days"))
+_KT_NUMBER = r"(?P<n>[\w.]{1,80}|\([^()]{1,80}\))"
+_KT_DURATIONS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"^" + _KT_NUMBER + r"\.(?P<unit>" + _KT_UNITS + r")$"),
+    re.compile(
+        r"^"
+        + _KT_NUMBER
+        + r"\.toDuration[ \t]*\([ \t]*(?P<unit>(?:DurationUnit\.)?(?:"
+        + _JAVA_TIMEUNITS
+        + r"))[ \t]*\)$"
+    ),
+    re.compile(r"^Duration\.of(?P<unit>" + _JAVA_DUR_UNITS + r")[ \t]*\((?P<n>[^()]{1,80})\)$"),
+    re.compile(
+        r"^(?P<unit>(?:TimeUnit\.)?(?:"
+        + _JAVA_TIMEUNITS
+        + r"))\.to(?:"
+        + _JAVA_TO_UNITS
+        + r")[ \t]*\((?P<n>[^()]{1,80})\)$"
+    ),
+)
+
 # Python `timedelta(seconds=30)` / `datetime.timedelta(milliseconds=500)`.
 _PY_TIMEDELTA = re.compile(
     r"^(?:datetime\.)?timedelta[ \t]*\([ \t]*"
@@ -191,6 +214,7 @@ def _shield_strings_and_comments(code: str, dialect: str) -> str:
     is_go = dialect == "go"
     is_java = dialect == "java"
     is_js = dialect == "javascript"
+    is_kotlin = dialect == "kotlin"
 
     while i < n:
         ch = code[i]
@@ -224,7 +248,7 @@ def _shield_strings_and_comments(code: str, dialect: str) -> str:
 
         # Triple-quoted strings (Python """ / ''', Java """)
         if (
-            ((is_python and ch in ('"', "'")) or (is_java and ch == '"'))
+            ((is_python and ch in ('"', "'")) or ((is_java or is_kotlin) and ch == '"'))
             and i + 2 < n
             and code[i + 1] == ch
             and code[i + 2] == ch
@@ -233,7 +257,7 @@ def _shield_strings_and_comments(code: str, dialect: str) -> str:
             out[i] = out[i + 1] = out[i + 2] = " "
             i += 3
             while i < n:
-                if code[i] == "\\" and i + 1 < n:
+                if code[i] == "\\" and i + 1 < n and not is_kotlin:  # a Kotlin raw string has no escapes
                     if code[i] != "\n":
                         out[i] = " "
                     if code[i + 1] != "\n":
@@ -269,6 +293,14 @@ def _shield_strings_and_comments(code: str, dialect: str) -> str:
                     out[i] = " "
                 i += 1
             continue
+
+        # A Kotlin name in backticks (`it's late`) is no call, and its apostrophe opens no literal.
+        if is_kotlin and ch == "`":
+            end = code.find("`", i + 1, i + 200)
+            if end != -1 and "\n" not in code[i:end]:
+                out[i : end + 1] = " " * (end + 1 - i)
+                i = end + 1
+                continue
 
         # Single-line quoted strings ("..." or '...')
         if ch in ('"', "'"):
@@ -425,6 +457,15 @@ def _classify_bound(
             if not inner or inner.lower() in _NON_BOUND_TOKENS:
                 return None
             return (raw_clean, explicit_unit or unit, not _is_numeric_core(inner))
+
+    if dialect == "kotlin":
+        for pattern in _KT_DURATIONS:
+            kt_m = pattern.match(raw_clean)
+            if kt_m:
+                inner = kt_m.group("n").strip()
+                if not inner or inner.lower() in _NON_BOUND_TOKENS:
+                    return None
+                return (raw_clean, explicit_unit or kt_m.group("unit"), not _is_numeric_core(inner))
 
     if dialect == "python":
         td_m = _PY_TIMEDELTA.match(raw_clean)
@@ -756,6 +797,245 @@ def _extract_go(raw: str, shielded: str, starts: list[int]) -> list[tuple[int, d
         if _overlaps_call(m.end(), m.end() + len(val_raw) + 4, call_spans):
             continue
         _emit(m.start(), kind, construct, val_raw, val_sh)
+
+    return hits
+
+
+# ==============================================================================
+# Kotlin patterns (#12436): coroutines and kotlin.time, plus the java.util.concurrent forms as Kotlin writes them
+# (no `new`, a bare imported `SECONDS`, named arguments, a type between the name and its `=`)
+# ==============================================================================
+_KT_GENERIC_OPT = r"(?:<(?:[^<>\n]|<[^<>\n]{0,60}>){0,80}>)?"
+# construct -> (bound kind, argument index, the argument's names, index of a unit argument or None)
+_KtSpec = tuple[str, int, tuple[str, ...], "int | None"]
+# Top-level functions and constructors: never a member call.
+_KT_BARE_CALLS: dict[str, _KtSpec] = {
+    "delay": ("timeout", 0, ("timeMillis", "duration"), None),
+    "withTimeout": ("timeout", 0, ("timeMillis", "timeout"), 1),
+    "withTimeoutOrNull": ("timeout", 0, ("timeMillis", "timeout"), 1),
+    "Semaphore": ("pool", 0, ("permits",), None),
+    "ForkJoinPool": ("pool", 0, ("parallelism",), None),
+    "ScheduledThreadPoolExecutor": ("pool", 0, ("corePoolSize",), None),
+    "CountDownLatch": ("pool", 0, ("count",), None),
+    "CyclicBarrier": ("pool", 0, ("parties",), None),
+    "newFixedThreadPoolContext": ("pool", 0, ("nThreads",), None),
+    "ArrayBlockingQueue": ("queue", 0, ("capacity",), None),
+    "LinkedBlockingQueue": ("queue", 0, ("capacity",), None),
+    "LinkedBlockingDeque": ("queue", 0, ("capacity",), None),
+    "PriorityBlockingQueue": ("queue", 0, ("initialCapacity",), None),
+    "Channel": ("queue", 0, ("capacity",), None),
+}
+# Setters: a member call (`builder.readTimeout(..)`) or, inside `apply { }`, a bare one.
+_KT_SETTERS: dict[str, _KtSpec] = {
+    **dict.fromkeys(
+        (
+            "connectTimeout",
+            "readTimeout",
+            "writeTimeout",
+            "requestTimeout",
+            "callTimeout",
+            "setConnectTimeout",
+            "setReadTimeout",
+            "setWriteTimeout",
+            "setSoTimeout",
+            "setSocketTimeout",
+            "setConnectionTimeout",
+            "setIdleTimeout",
+            "setMaxLifetime",
+        ),
+        ("timeout", 0, (), 1),
+    ),
+    **dict.fromkeys(
+        ("setPollInterval", "setHeartbeatInterval", "setRefreshInterval", "pingInterval"), ("interval", 0, (), 1)
+    ),
+    **dict.fromkeys(
+        (
+            "setMaximumPoolSize",
+            "setCorePoolSize",
+            "setMaxPoolSize",
+            "setMaxTotal",
+            "setMaxIdle",
+            "setMaxConcurrency",
+            "setParallelism",
+        ),
+        ("pool", 0, (), None),
+    ),
+    **dict.fromkeys(("setQueueCapacity", "setMaxQueueSize"), ("queue", 0, (), None)),
+    **dict.fromkeys(("setMaxRetries", "setMaxAttempts", "maxRetries", "maxAttempts"), ("retry", 0, (), None)),
+    **dict.fromkeys(("setMaxIterations", "maxIterations", "setBatchSize"), ("iteration", 0, (), None)),
+}
+# Only as a member.
+_KT_MEMBER_CALLS: dict[str, _KtSpec] = {
+    "timeout": ("timeout", 0, (), 1),
+    "limitedParallelism": ("pool", 0, ("parallelism",), None),
+    "scheduleAtFixedRate": ("interval", 2, ("period",), 3),
+    "scheduleWithFixedDelay": ("interval", 2, ("delay",), 3),
+}
+# Names shared with collections, sockets and flows: a bound only with a unit argument.
+_KT_UNIT_CALLS: dict[str, _KtSpec] = {
+    **dict.fromkeys(("get", "await", "tryLock", "poll", "awaitTermination", "orTimeout"), ("timeout", 0, (), 1)),
+    **dict.fromkeys(("offer", "completeOnTimeout"), ("timeout", 1, (), 2)),
+}
+_KT_CALLS = re.compile(
+    r"(?:"
+    r"\b(?P<exec_pool>Executors\.new(?:FixedThreadPool|ScheduledThreadPool|WorkStealingPool))"
+    r"|\b(?P<thread_sleep>Thread\.sleep)"
+    r"|\bTimeUnit\.(?P<tu_sleep>" + _JAVA_TIMEUNITS + r")\.sleep"
+    r"|\b(?P<tpe>ThreadPoolExecutor)"
+    r"|@(?P<anno>Timeout|Scheduled|Retryable)"
+    r"|(?<![\w.])(?P<ticker>fixedRateTimer|timer)"
+    r"|\.(?P<try_acquire>tryAcquire)"
+    r"|\.(?P<member>" + _alt((*_KT_MEMBER_CALLS, *_KT_UNIT_CALLS)) + r")"
+    r"|(?<![\w@])(?P<setter>" + _alt(tuple(_KT_SETTERS)) + r")"
+    r"|(?:(?<![\w.@])|(?<=\bjava\.util\.concurrent\.)|(?<=\bkotlinx\.coroutines\.))"
+    r"(?P<bare>" + _alt(tuple(_KT_BARE_CALLS)) + r")" + _KT_GENERIC_OPT + r")[ \t]*\("
+)
+_KT_FIELDS = re.compile(
+    r"\b(?:"
+    r"(?P<pool>maxPoolSize|corePoolSize|maximumPoolSize|poolSize|maxWorkers|maxConcurrency"
+    r"|MAX_POOL_SIZE|CORE_POOL_SIZE|POOL_SIZE|MAX_WORKERS)"
+    r"|(?P<queue>queueCapacity|maxQueueSize|extraBufferCapacity|QUEUE_CAPACITY|MAX_QUEUE_SIZE)"
+    r"|(?P<timeout>(?:(?:connect|read|write|socket|idle|request|call)Timeout|timeout)(?:Millis|Ms|Seconds)?"
+    r"|(?:[A-Z]{1,20}_)?TIMEOUT(?:_(?:MS|MILLIS|SECONDS))?)"
+    r"|(?P<retry>maxRetries|maxAttempts|retryLimit|maxBackoff|MAX_RETRIES|MAX_ATTEMPTS|RETRY_LIMIT|MAX_BACKOFF)"
+    r"|(?P<iteration>maxIterations|maxPasses|maxSteps|maxDepth|maxHops|maxBatchSize|batchSize"
+    r"|MAX_ITERATIONS|MAX_PASSES|MAX_STEPS|MAX_DEPTH|MAX_HOPS|MAX_BATCH_SIZE|BATCH_SIZE)"
+    r"|(?P<interval>(?:poll|ping|heartbeat|refresh|tick)Interval(?:Millis|Ms|Seconds)?|(?:POLL|HEARTBEAT)_INTERVAL)"
+    r")[ \t]{0,8}(?::[ \t]{0,8}[A-Za-z][\w.]{0,40}\??[ \t]{0,8})?=(?!=)"
+)
+# `fun Builder.readTimeout(` / `class Channel(`: a declaration of the name, up to the match.
+_KT_DECLARES = re.compile(r"\b(?:fun|class|interface|object)\b[^=({]{0,160}$")
+_KT_UNIT_ARG = re.compile(r"^(?:TimeUnit\.)?(" + _JAVA_TIMEUNITS + r")$")
+# Written to mean "no limit".
+_KT_NO_LIMIT = re.compile(r"^(?:Int|Long|Integer)\.MAX_VALUE$|^(?:Channel\.)?UNLIMITED$|^(?:Duration\.)?INFINITE$")
+# `timeout = Timeout()`: an object that will hold a limit, not a limit.
+_KT_NEW_OBJECT = re.compile(r"^[A-Z]\w{0,60}\(\)$")
+# A socket or HTTP timeout of zero (or -1) is "wait forever", and a sleep or period of zero waits for nothing.
+_KT_ZERO = re.compile(
+    r"^(?:0|-1)(?:L|\.0*)?(?:\.(?:" + _KT_UNITS + r"))?$|^(?:Duration\.)?ZERO$|^Duration\.of\w+\(0L?\)$"
+)
+
+
+def _kt_unit(args: list[tuple[str, str]], idx: int | None) -> str | None:
+    """The unit named by argument *idx* or by `unit =`, always spelled `TimeUnit.X`."""
+    if idx is None:
+        return None
+    for i, (raw_a, sh_a) in enumerate(args):
+        key, _, val = _split_kwarg(raw_a, sh_a)
+        if key == "unit" or (key is None and i == idx):
+            m = _KT_UNIT_ARG.match(_normalize_ws(val))
+            if m:
+                return f"TimeUnit.{m.group(1)}"
+    return None
+
+
+def _kt_arg(args: list[tuple[str, str]], idx: int, names: tuple[str, ...]) -> tuple[str, str] | None:
+    """The argument passed as one of *names*, else the unnamed one at *idx*."""
+    split = [_split_kwarg(raw_a, sh_a) for raw_a, sh_a in args]
+    for key, val_raw, val_sh in split:
+        if key in names:
+            return (val_raw, val_sh)
+    if idx < len(split) and (split[idx][0] is None or not names):
+        return split[idx][1:]
+    return None
+
+
+def _extract_kotlin(raw: str, shielded: str, starts: list[int]) -> list[tuple[int, dict[str, Any]]]:
+    hits: list[tuple[int, dict[str, Any]]] = []
+    seen_keys: set[tuple[int, str, str]] = set()
+    call_spans: list[tuple[int, int]] = []
+
+    def _emit(pos: int, kind: str, construct: str, arg: tuple[str, str] | None, unit: str | None = None) -> None:
+        if arg is None:
+            return
+        bare = _normalize_ws(arg[1])
+        if _KT_NO_LIMIT.match(bare) or _KT_NEW_OBJECT.match(bare):
+            return
+        if kind in ("timeout", "interval") and _KT_ZERO.match(bare):
+            return
+        classified = _classify_bound(arg[0], arg[1], "kotlin", explicit_unit=unit)
+        if classified is None:
+            return
+        literal, found_unit, symbolic = classified
+        line = _line_of(starts, pos)
+        key = (line, kind, literal)
+        if key in seen_keys:
+            return
+        seen_keys.add(key)
+        hits.append(
+            (
+                pos,
+                {
+                    "bound_kind": kind,
+                    "construct": construct,
+                    "literal": literal,
+                    "unit": found_unit,
+                    "symbolic": symbolic,
+                    "line": line,
+                },
+            )
+        )
+
+    def _emit_spec(pos: int, name: str, spec: _KtSpec, args: list[tuple[str, str]]) -> None:
+        kind, idx, names, unit_idx = spec
+        _emit(pos, kind, name, _kt_arg(args, idx, names), _kt_unit(args, unit_idx))
+
+    for m in _KT_CALLS.finditer(shielded):
+        pos = m.start()
+        line_start = starts[_line_of(starts, pos) - 1]
+        if _KT_DECLARES.search(shielded[max(line_start, pos - 200) : pos]):
+            continue
+        args = _extract_call_args(shielded, raw, m.end() - 1)
+        if not args:
+            continue
+        call_spans.append((pos, m.end()))
+        if m.group("exec_pool"):
+            _emit(pos, "pool", m.group("exec_pool"), _kt_arg(args, 0, ("nThreads", "corePoolSize", "parallelism")))
+        elif m.group("thread_sleep"):
+            _emit(pos, "timeout", "Thread.sleep", _kt_arg(args, 0, ("millis",)))
+        elif m.group("tu_sleep"):
+            slept = f"TimeUnit.{m.group('tu_sleep')}"
+            _emit(pos, "timeout", f"{slept}.sleep", args[0], slept)
+        elif m.group("tpe"):
+            _emit(pos, "pool", "ThreadPoolExecutor", _kt_arg(args, 1, ("maximumPoolSize",)))
+            unit = _kt_unit(args, 3)
+            if unit:
+                _emit(pos, "timeout", "ThreadPoolExecutor.keepAlive", _kt_arg(args, 2, ("keepAliveTime",)), unit)
+        elif m.group("anno") == "Timeout":
+            _emit(pos, "timeout", "@Timeout", _kt_arg(args, 0, ("value",)), _kt_unit(args, 1))
+        elif m.group("anno"):
+            kind, names = (
+                ("interval", ("fixedRate", "fixedDelay"))
+                if m.group("anno") == "Scheduled"
+                else ("retry", ("maxAttempts", "maxRetries"))
+            )
+            for name in names:
+                _emit(pos, kind, f"@{m.group('anno')}.{name}", _kt_arg(args, len(args), (name,)))
+        elif m.group("ticker"):
+            _emit(pos, "interval", m.group("ticker"), _kt_arg(args, len(args), ("period",)))
+        elif m.group("try_acquire"):  # (timeout, unit) or (permits, timeout, unit)
+            idx = len(args) - 1
+            unit = _kt_unit(args, idx)
+            if unit and idx >= 1:
+                _emit(pos, "timeout", "tryAcquire", _kt_arg(args, idx - 1, ("timeout",)), unit)
+        elif m.group("member"):
+            name = m.group("member")
+            if name in _KT_MEMBER_CALLS:
+                _emit_spec(pos, name, _KT_MEMBER_CALLS[name], args)
+            elif _kt_unit(args, _KT_UNIT_CALLS[name][3]):
+                _emit_spec(pos, name, _KT_UNIT_CALLS[name], args)
+        elif m.group("setter"):
+            _emit_spec(pos, m.group("setter"), _KT_SETTERS[m.group("setter")], args)
+        else:
+            _emit_spec(pos, m.group("bare"), _KT_BARE_CALLS[m.group("bare")], args)
+
+    for m in _KT_FIELDS.finditer(shielded):
+        matched = _matched_kind(m)
+        if matched is None:
+            continue
+        val_raw, val_sh = _extract_value_expr(shielded, raw, m.end())
+        if not _overlaps_call(m.end(), m.end() + len(val_raw) + 4, call_spans):
+            _emit(m.start(), matched[0], matched[1], (val_raw, val_sh))
 
     return hits
 
@@ -1101,6 +1381,8 @@ _PY_KWARGS_AND_ASSIGNS = re.compile(
     r"|(?P<interval>"
     + _alt(
         (
+            # Whole names only (#12580): a prefix can turn a period into a step count, as in the
+            # `target_update_interval=10000` of a training loop.
             "poll_interval",
             "heartbeat_interval",
             "refresh_interval",
@@ -1108,9 +1390,21 @@ _PY_KWARGS_AND_ASSIGNS = re.compile(
             "sync_interval",
             "check_interval",
             "flush_interval",
+            "update_interval",
+            "scan_interval",
+            "ping_interval",
+            "keepalive_interval",
             "POLL_INTERVAL",
             "HEARTBEAT_INTERVAL",
             "REFRESH_INTERVAL",
+            "TICK_INTERVAL",
+            "SYNC_INTERVAL",
+            "CHECK_INTERVAL",
+            "FLUSH_INTERVAL",
+            "UPDATE_INTERVAL",
+            "SCAN_INTERVAL",
+            "PING_INTERVAL",
+            "KEEPALIVE_INTERVAL",
         )
     )
     + r")"
@@ -2171,6 +2465,7 @@ def _extract_rust(raw: str, shielded: str, starts: list[int]) -> list[tuple[int,
 _EXTRACTORS = {
     "go": _extract_go,
     "java": _extract_java,
+    "kotlin": _extract_kotlin,
     "python": _extract_python,
     "javascript": _extract_js,
     "c_cpp": _extract_c_cpp,
@@ -2232,7 +2527,7 @@ def _extract_self_enforced(
     return hits
 
 
-_SHIELDED_DIALECTS = frozenset({"go", "java", "python", "javascript", "c_cpp", "csharp", "rust", "pli"})
+_SHIELDED_DIALECTS = frozenset({"go", "java", "kotlin", "python", "javascript", "c_cpp", "csharp", "rust", "pli"})
 
 
 def extract_scarcity_bounds(dialect: str, code_stream: str) -> list[dict[str, Any]]:

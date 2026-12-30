@@ -392,7 +392,7 @@ def render_svg(
     measured = [lang for lang in languages if lang in hubs or any(lang in data[p] for p in PANELS)]
     rest = [lang for lang in languages if lang not in measured]
     left, right, top = 16, 16, 106
-    label_w, panel_w, row_h = 104, 306, 34
+    label_w, panel_w, row_h = 122, 320, 34
     track_x, track_w = 46, 110  # inside a panel: "Precision"/"Recall", then the 0-100% track
     n_x = track_x + track_w + 48  # then the value, then n and where it was measured
     hub_w = 250 if hubs else 0  # the hub panel: two bars and the repo count
@@ -439,7 +439,7 @@ def render_svg(
         lx += 90
     p.append(
         f'<rect x="{lx}" y="53" width="14" height="8" rx="2" fill="{_COLOR["P"]}" opacity="{_SMALL_OPACITY}"/>'
-        f'<text class="legend" x="{lx + 19}" y="61">faded: n below {SMALL_N}, too few to quote</text>'
+        f'<text class="legend" x="{lx + 19}" y="61">faded: n below {SMALL_N} (hubs: a single repo), too few to quote</text>'
     )
     for i, panel in enumerate(PANELS):
         x = left + label_w + i * panel_w

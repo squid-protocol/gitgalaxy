@@ -14,8 +14,9 @@ theme:
   custom_dir: "overrides"  # author JSON-LD + gitgalaxy.io link under each page
   palette:
     scheme: "slate"
-    primary: "deep purple"
-    accent: "cyan"
+    primary: "custom"  # colours: docs/wiki/stylesheets/blog-look.css, the gitgalaxy.io blog's look
+    accent: "custom"
+  font: false  # system fonts, like the blog; nothing loaded from Google
   features:
     - "navigation.tabs"
     - "navigation.sections"
@@ -91,6 +92,9 @@ plugins:
         'LLM-reports/CICS-Cobol_llm_report.md': 'wiki/LLM-reports/CICS-Cobol_llm_report.md'
         '04-07-terabyte-log-scanner.md': '04-07-log-scanner.md'
   - search
+
+extra_css:
+  - "stylesheets/blog-look.css"
 
 extra_javascript:
   - "javascripts/mathjax.js"

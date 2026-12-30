@@ -5,7 +5,7 @@
   ],
   "value": {
     "Budget": {
-      "bounded_file_share": 0.0615,
+      "bounded_file_share": 0.0642,
       "by_kind": {
         "delay": {
           "examples": [
@@ -106,7 +106,7 @@
               "unit": null
             }
           ],
-          "file_share": 0.0029,
+          "file_share": 0.003,
           "symbolic_share": 0.907
         },
         "interval": {
@@ -208,8 +208,8 @@
               "unit": null
             }
           ],
-          "file_share": 0.0023,
-          "symbolic_share": 0.6818
+          "file_share": 0.0027,
+          "symbolic_share": 0.7407
         },
         "iteration": {
           "examples": [
@@ -310,7 +310,7 @@
               "unit": null
             }
           ],
-          "file_share": 0.0426,
+          "file_share": 0.0443,
           "symbolic_share": 0.0128
         },
         "pool": {
@@ -404,7 +404,7 @@
               "unit": null
             }
           ],
-          "file_share": 0.0023,
+          "file_share": 0.0024,
           "symbolic_share": 0.0833
         },
         "queue": {
@@ -552,8 +552,8 @@
               "unit": null
             }
           ],
-          "file_share": 0.0148,
-          "symbolic_share": 0.7222
+          "file_share": 0.0157,
+          "symbolic_share": 0.7172
         }
       }
     },
@@ -764,22 +764,22 @@
     "Rung Evidence": [
       "dispatch_role=mixed (mixed_delegated)",
       "host_components=agc_assembly/apollo-11, agc_assembly/apollo-11_comanche055_cm, agc_assembly/apollo-11_luminary099_lm, cpp/godot, nim/nim_stdlib",
-      "bounded_file_share=6.2%"
+      "bounded_file_share=6.4%"
     ],
     "Rung Number": 2,
     "Shape File Shares": {
-      "clockwork": 0.0113,
-      "linear": 0.223,
-      "preemptive": 0.0101,
-      "queued": 0.0035,
-      "reactive": 0.0352
+      "clockwork": 0.012,
+      "linear": 0.2316,
+      "preemptive": 0.0105,
+      "queued": 0.0036,
+      "reactive": 0.034
     },
     "Shape Mixture": {
-      "clockwork": 0.04,
-      "linear": 0.7879,
-      "preemptive": 0.0356,
-      "queued": 0.0123,
-      "reactive": 0.1242
+      "clockwork": 0.0413,
+      "linear": 0.7938,
+      "preemptive": 0.0359,
+      "queued": 0.0124,
+      "reactive": 0.1166
     },
     "Stance": {
       "delegated_runtimes": [
@@ -805,7 +805,7 @@
       "label": "mixed_executive_and_delegated",
       "runtime_stance": "mixed_delegated"
     },
-    "Temporal Verb File Share": 0.0397,
+    "Temporal Verb File Share": 0.0413,
     "Time-Blindness Grade": "partial",
     "Used Test Fallback": false
   }

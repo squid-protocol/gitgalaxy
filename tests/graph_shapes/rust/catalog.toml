@@ -1900,3 +1900,87 @@ expect = []
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::Go;\n\npub fn go() {\n    let _ = u32::from(1u8);\n}\n"
 "src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
 "src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\nimpl Go for u32 {\n    fn run(&self) {}\n}\npub struct Mode;\nimpl From<Mode> for u32 {\n    fn from(_: Mode) -> u32 {\n        0\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-103"
+kind = "call"
+title = "trait default reached through the implementing type"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:hello"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::{Go, Pump};\n\npub fn go(p: Pump) {\n    Pump::hello(&p);\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\npub struct Pump;\nimpl Go for Pump {}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-104"
+kind = "call"
+title = "trait default a primitive does not override, without as"
+shape = "call:scoped+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:hello"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::{Go, Pump};\n\npub fn go(p: Pump) {\n    u32::hello(&1);\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\npub struct Pump;\nimpl Go for Pump {}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-105"
+kind = "call"
+title = "trait default called as a method"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:hello"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::{Go, Pump};\n\npub fn go(p: Pump) {\n    p.hello();\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\npub struct Pump;\nimpl Go for Pump {}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-106"
+kind = "call"
+title = "method on a suffixed literal"
+shape = "call:other+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run@8"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::{Go, Pump};\n\npub fn go(p: Pump) {\n    1u32.run();\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\npub struct Pump;\nimpl Go for Pump {}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-107"
+kind = "call"
+title = "trait default on a parenthesised suffixed literal"
+shape = "call:other+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:hello"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::{Go, Pump};\n\npub fn go(p: Pump) {\n    (1u32).hello();\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\npub struct Pump;\nimpl Go for Pump {}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-108"
+kind = "call"
+title = "method on a literal of a primitive with no impl"
+shape = "call:other+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::{Go, Pump};\n\npub fn go(p: Pump) {\n    1i64.run();\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\npub struct Pump;\nimpl Go for Pump {}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-109"
+kind = "call"
+title = "method on a bool literal with no impl"
+shape = "call:other+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::motor::Motor;\nuse crate::pump::{Go, Pump};\n\npub fn go(p: Pump) {\n    true.run();\n}\n"
+"src/motor.rs" = "use crate::pump::Go;\npub struct Motor;\nimpl Go for Motor {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\n"
+"src/pump.rs" = "pub trait Go {\n    fn run(&self) {}\n    fn hello(&self) {}\n}\npub struct Pump;\nimpl Go for Pump {}\nimpl Go for u32 {\n    fn run(&self) {}\n}\n"

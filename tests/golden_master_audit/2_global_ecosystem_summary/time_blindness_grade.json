@@ -6,18 +6,310 @@
   "value": {
     "All Code File Grade Counts": {
       "blind": 1113,
-      "blind (runtime defaults unread)": 185,
-      "bounded": 108,
+      "blind (runtime defaults unread)": 184,
+      "bounded": 109,
       "edge-aware": 0,
       "partial": 9,
       "unexposed": 2189
     },
-    "Bounded File Ratio": 0.0804,
+    "Bounded File Ratio": 0.0837,
     "Caveats": [
       "Architectural description only, not a security or quality score. A batch job that legitimately waits all night for a tape is 'blind' and correct.",
       "Framework-supplied, HTTP-client, sidecar, and infrastructure timeouts live outside the repository boundary and cannot be read statically. Recognised runtimes with known default deadlines are reported as 'blind (runtime defaults unread)' rather than 'blind'.",
-      "Static analysis observes syntactic bounds, deadline parameters, and cancellation/guard verbs; it does not read runtime timeout magnitudes or dynamic forwarding (**kwargs, reflection, struct-field smuggling)."
+      "Static analysis observes syntactic bounds, deadline parameters, and cancellation/guard verbs; it does not read runtime timeout magnitudes or dynamic forwarding (**kwargs, reflection, struct-field smuggling).",
+      "The languages in 'channels_not_run' have exposed files here, but the channels named for them cannot read those languages. A file graded 'blind' there may have a bound, a cancellation or a deadline that nothing looked for."
     ],
+    "Channels Not Run": {
+      "abap": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 16
+      },
+      "ada": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 12
+      },
+      "apex": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 3
+      },
+      "assembly": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 43
+      },
+      "c": {
+        "channels": [
+          "deadline_propagation"
+        ],
+        "exposed_files": 9
+      },
+      "cpp": {
+        "channels": [
+          "deadline_propagation"
+        ],
+        "exposed_files": 5
+      },
+      "crystal": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 27
+      },
+      "dart": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 5
+      },
+      "elixir": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 10
+      },
+      "embedded_python": {
+        "channels": [
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 8
+      },
+      "erlang": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 17
+      },
+      "fortran": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 14
+      },
+      "fsharp": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 10
+      },
+      "groovy": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 68
+      },
+      "haskell": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 5
+      },
+      "jcl": {
+        "channels": [
+          "deadline_propagation"
+        ],
+        "exposed_files": 126
+      },
+      "julia": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 6
+      },
+      "livecode": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 45
+      },
+      "lua": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 31
+      },
+      "m4": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 4
+      },
+      "matlab": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 6
+      },
+      "nim": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 7
+      },
+      "objective-c": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 20
+      },
+      "perl": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 12
+      },
+      "php": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 11
+      },
+      "powershell": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 66
+      },
+      "r": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 3
+      },
+      "rexx": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 43
+      },
+      "ruby": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 9
+      },
+      "scala": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 7
+      },
+      "scheme": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 6
+      },
+      "shell": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 149
+      },
+      "solidity": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 7
+      },
+      "swift": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 11
+      },
+      "tcl": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 22
+      },
+      "yacc": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 10
+      },
+      "zig": {
+        "channels": [
+          "deadline_propagation",
+          "scarcity_bounds",
+          "temporal_verbs"
+        ],
+        "exposed_files": 24
+      }
+    },
     "Control Totals": {
       "cancel_verbs": 32,
       "deadline_accepting_helpers": 230,
@@ -28,32 +320,32 @@
       "deadline_recreated": 1,
       "retry_caps": 0,
       "step_guard_verbs": 150,
-      "timeout_or_interval_bounds": 170
+      "timeout_or_interval_bounds": 176
     },
-    "Exposed Files": 1318,
+    "Exposed Files": 1266,
     "Exposure File Counts": {
       "cics_resources": 76,
       "cics_tasks": 16,
-      "concurrency": 302,
+      "concurrency": 292,
       "deadline_io_exposed": 1,
-      "io": 1030,
-      "ipc_rpc_bridges": 275,
+      "io": 984,
+      "ipc_rpc_bridges": 273,
       "job_submits": 1,
       "temporal_verb:await_event": 20,
-      "temporal_verb:collect": 26,
+      "temporal_verb:collect": 27,
       "temporal_verb:spawn_detached": 33,
       "web_services": 8
     },
     "File Grade Counts": {
-      "blind": 1097,
-      "blind (runtime defaults unread)": 106,
+      "blind": 1050,
+      "blind (runtime defaults unread)": 101,
       "bounded": 106,
       "edge-aware": 0,
       "partial": 9,
-      "unexposed": 2036
+      "unexposed": 1966
     },
     "Grade": "partial",
-    "Production Files Evaluated": 3354,
+    "Production Files Evaluated": 3232,
     "Recognized Runtimes": [
       "aspnetcore/dotnet",
       "cics",
@@ -417,13 +709,6 @@
           "io"
         ],
         "grade": "blind",
-        "path": "apex/apex-recipes/AuraEnabledRecipes_Tests.cls"
-      },
-      {
-        "exposure_kinds": [
-          "io"
-        ],
-        "grade": "blind",
         "path": "apex/apex-recipes/QueueableRecipes.cls"
       },
       {
@@ -432,13 +717,6 @@
         ],
         "grade": "blind",
         "path": "apex/apex-recipes/SOQLRecipes.cls"
-      },
-      {
-        "exposure_kinds": [
-          "io"
-        ],
-        "grade": "blind",
-        "path": "apex/apex-recipes/SOQLRecipes_Tests.cls"
       },
       {
         "exposure_kinds": [
@@ -516,6 +794,20 @@
         ],
         "grade": "blind",
         "path": "assembly/blst_generated_asm/mulx_mont_256-x86_64.s"
+      },
+      {
+        "exposure_kinds": [
+          "concurrency"
+        ],
+        "grade": "blind",
+        "path": "assembly/blst_generated_asm/mulx_mont_384-x86_64.s"
+      },
+      {
+        "exposure_kinds": [
+          "concurrency"
+        ],
+        "grade": "blind",
+        "path": "assembly/blst_generated_asm/sha256-portable-x86_64.s"
       }
     ]
   }

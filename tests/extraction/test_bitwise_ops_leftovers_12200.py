@@ -1,4 +1,5 @@
-"""#12200: the wave-1 `bitwise_ops` forms the Swift, C++ and Rust rules missed, and the lookalikes beside them.
+"""#12200: the wave-1 `bitwise_ops` forms the Swift, C++ and Rust rules missed, the PHP type unions its rule counted,
+and the lookalikes beside them.
 
 Each form runs through the real pipeline inside a function. A count of 0 is a lookalike the rule must leave alone.
 """
@@ -16,6 +17,7 @@ WRAP = {
     "swift": ("func f() {\n", "\n}\n"),
     "cpp": ("void f() {\n", "\n}\n"),
     "rust": ("fn f() {\n", "\n}\n"),
+    "php": ("<?php\nfunction f() {\n", "\n}\n"),
 }
 
 CASES = [
@@ -63,6 +65,20 @@ CASES = [
     ("rust", 0, "if !(x as u32 == y) {}"),
     ("rust", 0, "if !(0..5).contains(&x) {}"),
     ("rust", 0, "let empty = !is_set(x);"),
+    ("php", 0, "try { a(); } catch (TimeoutException | ConnectException $e) {}"),
+    ("php", 0, "try { a(); } catch (\\A\\X | \\B\\Y | Z $e) {}"),
+    ("php", 0, "try { a(); } catch (A |\n B $e) {}"),
+    ("php", 0, "$g = function (int | string $x) {};"),
+    ("php", 0, "$g = fn(Countable & ArrayAccess $x) => $x;"),
+    ("php", 0, "$g = function (int | string ...$x) {};"),
+    ("php", 0, "$g = function (int | null &$x) {};"),
+    ("php", 0, "$g = function ($x): int | string { return $x; };"),
+    ("php", 1, "$m = $a | MASK;"),
+    ("php", 1, "$m = E_ALL & $level;"),
+    ("php", 2, "$m = $a | B & $c;"),
+    ("php", 1, "$m = $a | include $file;"),
+    ("php", 1, "if ($a | FLAG) { b(); }"),
+    ("php", 1, "$m ^= $byte;"),
 ]
 
 

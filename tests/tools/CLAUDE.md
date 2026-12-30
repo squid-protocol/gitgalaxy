@@ -27,7 +27,8 @@ document their commands in the module docstring: read the first 20 lines before 
   `pr_check.py` (merge readiness; holds the shared `gh_api` / `paged` / `gh_graphql` helpers), `merge_main.py`.
 - **Equivalence, det ports, Db2:** `equivalence.py` (COBOL vs Java on recorded inputs; `equivalence_common.py` is
   the leaf it builds on), `equivalence_cics*.py`, `equivalence_db2.py`, `equivalence_env.py --shell` (env + JDK 17),
-  `det_port.py`, `det_mutation.py` (L5), `proof_sweep.py` (re-prove every port), `mutation.py`, `ladder_refresh.py`.
+  `det_port.py`, `det_mutation.py` (L5), `proof_sweep.py` (re-prove every port), `mutation.py`, `ladder_refresh.py`, `s2_step_accounts.py`
+  (every `EXEC` step of an S2 job case's JCL is run, assumed, bypassed or a listed gap).
 - **CICS:** `cics_crucible.py` (runner against cics-crucible), `cics_census.py` (`check`, `survey`, `blockers`),
   `cics_preflight.py`, `cics_spec_status.py`. Census runs: `census_nightly.py`, `census_check.py`.
 - **Family validity** (#8863): `family_oracle.py` (does each signal count what its name says), the

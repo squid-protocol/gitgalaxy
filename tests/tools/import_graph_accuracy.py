@@ -174,7 +174,8 @@ RESOLUTION RULES (the language's, never the engine's)
   fortran     by MODULE NAME, never by path: `use m`, `use m, only: x` and `use :: m` are the files
               declaring `module m` (case-insensitive; a name two files declare is both). `use,
               intrinsic :: m` is the standard's module, no edge. `module procedure/subroutine/
-              function` are not module declarations; `submodule (p) s` declares no usable name.
+              function` are not module declarations. `submodule (p) s` declares no usable name, but it
+              depends on `module p`; `submodule (p:q) s` depends on submodule `q` of `p` as well.
               `include 'f'` / `#include "f"` are the file by path suffix. Comments
               blanked first (`!` to end of line; fixed-form `c`/`*` in column 1).
 
@@ -2578,6 +2579,9 @@ _FT_USE = re.compile(
     r"^[ \t]*use(?:[ \t]*,[ \t]*(non_)?(intrinsic)[ \t]*::|[ \t]*::|[ \t]+)[ \t]*(\w+)",
     re.MULTILINE | re.IGNORECASE,
 )
+_FT_SUBMODULE = re.compile(
+    r"^[ \t]*submodule[ \t]*\([ \t]*(\w+)[ \t]*(?::[ \t]*(\w+)[ \t]*)?\)[ \t]*(\w+)", re.MULTILINE | re.IGNORECASE
+)
 _FT_INCLUDE = re.compile(r"^[ \t]*#?[ \t]*include[ \t]*(?:\"([^\"\n]+)\"|'([^'\n]+)')", re.MULTILINE | re.IGNORECASE)
 
 
@@ -2589,7 +2593,8 @@ def _ft_mask(text: str, fixed: bool) -> str:
 
 
 def _ft_index(group: Group) -> dict[str, set[str]]:
-    """lower-case module name -> files declaring it, over every Fortran source file, parsed once."""
+    """lower-case module name -> files declaring it, over every Fortran source file, parsed once. A submodule
+    is under `module:submodule`, which no `use` can name."""
     if "ft" in group._cache:
         return group._cache["ft"]
     by_name: dict[str, set[str]] = collections.defaultdict(set)
@@ -2602,6 +2607,8 @@ def _ft_index(group: Group) -> dict[str, set[str]]:
             continue
         for m in _FT_MODULE.finditer(text):
             by_name[m.group(1).lower()].add(f)
+        for m in _FT_SUBMODULE.finditer(text):
+            by_name[f"{m.group(1)}:{m.group(3)}".lower()].add(f)
     group._cache["ft"] = by_name
     return by_name
 
@@ -2613,6 +2620,10 @@ def fortran_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     for m in _FT_USE.finditer(text):
         # `use, intrinsic :: m` is the standard's module, not a repo file (`non_intrinsic` is)
         out.append((m.start(), set() if m.group(2) and not m.group(1) else set(index.get(m.group(3).lower(), ()))))
+    for m in _FT_SUBMODULE.finditer(text):
+        out.append((m.start(), set(index.get(m.group(1).lower(), ()))))
+        if m.group(2):
+            out.append((m.start(), set(index.get(f"{m.group(1)}:{m.group(2)}".lower(), ()))))
     here = posixpath.dirname(rel)
     for m in _FT_INCLUDE.finditer(text):
         spec = m.group(1) or m.group(2)
@@ -3959,6 +3970,10 @@ def import_cause(kind: str, truth: set[str], union: set[str], tokens: list[str],
     return "fp:target-not-imported"
 
 
+# The build, not the source, says which file is meant: the contract draws no edge and the truth has none to offer.
+UNDECIDED_CAUSE = "fn:several-files-no-path-pick"
+
+
 def ada_several_files_cause(importer: str, truth: set[str]) -> str:
     """Split Ada's several-file answers (#3799): one unit name declared in several directories, of which a
     build compiles one (its .gpr Source_Dirs). The importer's path picks it when exactly one candidate is in
@@ -3974,7 +3989,7 @@ def ada_several_files_cause(importer: str, truth: set[str]) -> str:
         on_path = set(here.split("/"))
         if len(differ) == 1 and sum(parts[differ[0]] in on_path for parts in split) == 1:
             return "fn:several-files-path-picks-one"
-    return "fn:several-files-no-path-pick"
+    return UNDECIDED_CAUSE
 
 
 def import_shape(token: str | None) -> str:
@@ -4023,7 +4038,7 @@ def _ocaml_module(path: str) -> str:
 # the parser truth names every file of it. Both are right, so on a FILE graph the truth's rank is spread
 # over the unit's files while the engine's sits on one, and the hubs disagree with every edge correct.
 # Hubs are therefore ranked over units. A set that is several CANDIDATES (Ada build variants, a Fortran
-# module declared twice) is not a unit and stays per file.
+# module declared twice) is not a unit and stays per file: score_group settles it on the file the engine linked.
 HUB_UNITS: dict[str, tuple[str, Callable[[str], str]]] = {
     "go": ("packages", _go_package),
     "ocaml": ("modules", _ocaml_module),
@@ -4053,7 +4068,16 @@ def _top(ranks: dict[str, float], k: int) -> list[str]:
     return sorted(ranks, key=lambda n: (ranks[n], n))[:k]
 
 
+def _average_ranks(values: list[float]) -> list[float]:
+    """1 = smallest, ties averaged."""
+    order = sorted(values)
+    return [order.index(v) + (order.count(v) + 1) / 2 for v in values]
+
+
 def _spearman(a: list[float], b: list[float]) -> float | None:
+    """Spearman's rho: both lists are ranked within the sample first. Correlating whole-graph ranks as they
+    are is Pearson's r, and one file at rank 48 then outweighs nine hubs in the same order."""
+    a, b = _average_ranks(a), _average_ranks(b)
     n = len(a)
     ma, mb = sum(a) / n, sum(b) / n
     va = sum((x - ma) ** 2 for x in a)
@@ -4074,7 +4098,7 @@ def hub_agreement(
 
     Both graphs share one node set (the group's files of the language); edges are distinct pairs of
     weight 1.0 with both ends in it. `overlap_at_k` = |top-k & top-k| / k; `spearman` is the rank
-    correlation (full-graph average ranks) over the union of the two top-k sets. None when the group
+    correlation over the union of the two top-k sets, ranked within that union. None when the group
     has fewer than k files, no truth edges, or a graph's PageRank does not converge.
     A `lang` in HUB_UNITS is ranked over its units instead of files, on both graphs; an edge inside
     one unit is dropped."""
@@ -4142,17 +4166,21 @@ def score_group(
         mine = out_edges.get(rel, set())
         tokens = (raw or {}).get(rel, [])
         union = set().union(*resolvable) if resolvable else set()
-        truth_edges[lang] |= {(rel, d) for d in union}  # a multi-file statement adds an edge to each file
         for t in resolvable:
             r["imports"] += 1
             if mine & t:
                 r["found"] += 1
+                # Any file of the set is a right answer, here as in precision and recall. An edge to every
+                # candidate would move PageRank to files the engine was right not to link.
+                truth_edges[lang] |= {(rel, d) for d in mine & t}
             else:
                 edge = f"{rel} -> {sorted(t)[0]}" + (f" (+{len(t) - 1})" if len(t) > 1 else "")
                 r["fn"].append(edge)
                 cause = import_cause("fn", t, union, tokens, bool(mine))
                 if lang == "ada" and cause == "fn:truth-names-several-files":
                     cause = ada_several_files_cause(rel, t)
+                if cause != UNDECIDED_CAUSE:  # a miss counts against the hubs, on every file it could mean
+                    truth_edges[lang] |= {(rel, d) for d in t}
                 r["causes"].append((cause, rel, edge))
                 r["shapes"].append(import_family(cause, t, tokens))
         for d in mine:
@@ -4333,6 +4361,18 @@ def regressions(results: dict[str, dict[str, Any]], baseline: dict[str, dict[str
     return out + gl.family_regressions(results, baseline, COUNTS, TOLERANCE_PP)
 
 
+def hub_drift(results: dict[str, dict[str, Any]], baseline: dict[str, dict[str, Any]]) -> list[str]:
+    """Hub figures that no longer match the committed ones. They are charted but not gated, so without this
+    note an engine fix leaves the chart on the old number (Groovy read 60% for weeks at a real 90%)."""
+    return [
+        f"{lang}: {key} {base.get(key)} -> {results[lang].get(key)}"
+        for lang, base in baseline.items()
+        if lang in results
+        for key in ("hub_overlap_at_10", "hub_spearman")
+        if base.get(key) != results[lang].get(key)
+    ]
+
+
 # The ledger plumbing is shared with call_graph_accuracy.py (graph_ledger.py, #3641):
 # precision = correct edges / engine edges, recall = found imports / resolvable imports.
 COUNTS = ("correct", "fp", "found", "fn")
@@ -4411,6 +4451,9 @@ def main(argv: list[str] | None = None) -> int:
         baseline = json.loads(BASELINE.read_text())
         if a.languages:
             baseline = {k: v for k, v in baseline.items() if k in langs}
+        drift = hub_drift(stripped, baseline)
+        if drift:
+            print("import_graph_accuracy: NOTE -- hub figures moved, --regenerate the baseline\n  " + "\n  ".join(drift))
         bad = regressions(stripped, baseline)
         if bad:
             print("import_graph_accuracy: REGRESSION\n  " + "\n  ".join(bad))

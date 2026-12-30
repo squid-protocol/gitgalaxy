@@ -245,6 +245,11 @@ DEFINITION: dict[str, Any] = {
         "_calls_out_ignore": frozenset(
             {
                 "throw",  # #3645: a keyword here; a real function in go/matlab/haskell
+                # #12170 (owner 2026-12-28): the named casts are keywords; `std::bit_cast` is a function and stays
+                "static_cast",
+                "dynamic_cast",
+                "const_cast",
+                "reinterpret_cast",
                 "asm",  # #10128: an inline assembly block and its qualifiers call nothing
                 "__asm__",
                 "__asm",

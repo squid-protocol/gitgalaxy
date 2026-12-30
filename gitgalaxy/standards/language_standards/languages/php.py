@@ -684,8 +684,14 @@ DEFINITION: dict[str, Any] = {
         # operand (word, `)` or `]`) and before whitespace, or the unary complement `~` before an operand. A by-reference
         # `&$x`, a union type `int|string`, a `<<<` heredoc opener, a regex `^` / `~` and a `'<<'` string are not operators
         # (measured: 188 functions fired against 24 the parser sees, the rest were those forms). PSR-12 spaces binary operators.
+        # #12200: a spaced `|` / `&` in a declared type is not an operator: `catch (A | B $e)`, `int | string $x`,
+        # `): int | string {`. No expression puts a name right before `$var` or `{` (keywords such as `include` aside).
         "bitwise_ops": re.compile(
-            r"(?:[\w)\]'\"])[ \t]+(?:[&|^](?![&|])=?|<<(?!<)=?|>>=?)(?=[ \t]|$)"
+            r"(?:[\w)\]'\"])[ \t]+(?:(?:[&|](?![&|])=?)"
+            r"(?![ \t\n]{0,8}(?!(?:clone|include|include_once|print|require|require_once|yield)\b)"
+            r"(?:\\?[A-Za-z_][\w\\]{0,80}[ \t\n]{0,8}[|&][ \t\n]{0,8}){0,8}"
+            r"\\?[A-Za-z_][\w\\]{0,80}(?:[ \t\n]{1,8}&?(?:\.\.\.)?\$|[ \t\n]{0,8}\{))"
+            r"|\^=?|<<(?!<)=?|>>=?)(?=[ \t]|$)"
             r"|(?<![\w'\"~/#])~(?=[$(\\\w])",
             re.M,
         ),

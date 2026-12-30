@@ -173,7 +173,6 @@ DEFINITION: dict[str, Any] = {
                 "attr_writer",
                 "raise",
                 "yield",
-                "super",
             }
         ),
         # 1. branch (Control Flow / Branching)
@@ -680,8 +679,9 @@ DEFINITION: dict[str, Any] = {
         # (`/^foo/`, `[^a]`), and `~` the squiggly heredoc `<<~EOS`. Count an operator between operands: `^`, `&`, `|` with an
         # operand before and a space after (so a block parameter `|x|`, `&block`, `&.`, `&&`, `||` are out), `<<` / `>>` shifts
         # with a number operand or a `>>`, the op-assignments `^= &= |= <<= >>=`, and the unary complement `~x`.
+        # #12200: an array literal after `&` / `|` (`keys & [a, b]`) makes it a set operation, not a mask (ruling 2026-12-28).
         "bitwise_ops": re.compile(
-            r"(?<=[\w)\]])[ \t]+[\^&|](?![&|=.:\w(\[@$])[ \t]+(?=[\w(\[@$:!-])"
+            r"(?<=[\w)\]])[ \t]+[\^&|](?![&|=.:\w(\[@$])[ \t]+(?=[\w(@$:!-])"
             r"|(?<![|&])[\^&|<>]{1,2}=(?!=)(?<=[ \t][\^&|]=)|(?<=[ \t])(?:<<|>>)=(?=[ \t])"
             r"|\b\d[\w]*[ \t]*(?:<<|>>)(?![<>=~-])|(?<=[\w)\]])[ \t]+(?:<<|>>)[ \t]+\d|(?<=[\w)\]])[ \t]+>>[ \t]+(?=[\w(@$:])"
             r"|(?<![\w=!<~\"'/\\:.-])~(?=[\w(@$])"
@@ -766,7 +766,7 @@ DEFINITION: dict[str, Any] = {
         "time_date_logic": re.compile(
             r"\b(?:Time|Date|DateTime)\.[a-z_]|\bProcess\.clock_gettime\b|\bBenchmark\.[a-z_]"
             r"|\bActiveSupport::(?:Duration|TimeZone)(?:\.[a-z_]|\[)"
-            r"|\b\d[\d_]{0,15}\.(?:seconds?|minutes?|hours?|days?|weeks?|fortnights?|months?|years?)\b(?:\.(?:ago|from_now)\b)?"
+            r"|\b\d[\d_]{0,15}\.(?:seconds?|minutes?|hours?|days?|weeks?|fortnights?|months?|years?)(?:\.(?:ago|from_now))?\b"
             r"|\.(?:strftime|iso8601|httpdate|rfc2822|xmlschema|to_fs|to_formatted_s|getlocal|getutc|localtime|in_time_zone|utc"
             r"|(?:next|prev)_(?:day|week|month|quarter|year)|(?:beginning|end)_of_(?:minute|hour|day|week|month|quarter|year)"
             r"|from_now)\b(?![?=:])"

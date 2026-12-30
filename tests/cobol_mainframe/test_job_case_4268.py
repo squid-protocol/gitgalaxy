@@ -112,9 +112,14 @@ def _creastmt():
 
 def test_creastmt_steps_run_in_jcl_order_and_the_program_step_carries_its_subprogram():
     job, _ = _creastmt()
-    assert ej.step_names(job) == ["carddemo-sort-creastmt", "creastmt-step020", "carddemo-cbstm03a"]
-    assert "idcams" in job["steps"][1]
-    assert job["steps"][2]["feeds"] == {"TRNXFILE": {"step": "creastmt-step020", "dd": "OUTFILE"}}
+    assert ej.step_names(job) == [
+        "creastmt-deldef01",
+        "carddemo-sort-creastmt",
+        "creastmt-step020",
+        "carddemo-cbstm03a",
+    ]
+    assert "idcams" in job["steps"][0] and "idcams" in job["steps"][2]
+    assert job["steps"][3]["feeds"] == {"TRNXFILE": {"step": "creastmt-step020", "dd": "OUTFILE"}}
     assert eq.load_case("carddemo-cbstm03a")["subprograms"] == ["app/cbl/CBSTM03B.CBL"]
 
 
@@ -126,7 +131,7 @@ def test_creastmt_declares_the_ice043a_stop_at_step010_and_is_refused_by_name_wi
     all_cases = ej.load_steps(job, eq.load_case)
     stated = {k: v for k, v in job["ibm_stops"].items() if k != "cond_jcl"}  # #11323: the COND is read from the JCL
     assert stated == {"step": "carddemo-sort-creastmt", "reason": "ICE043A"}
-    assert ej.ibm_stop(job) == 0
+    assert ej.ibm_stop(job) == 1
     ej.check_job(job, all_cases)
     del job["ibm_stops"]
     with pytest.raises(

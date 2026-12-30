@@ -28,7 +28,8 @@ not run the two audits below it, or anything in step 2. It can take over ten min
 | Changed | Also run | Seen red |
 |---|---|---|
 | A regex under `gitgalaxy/` | `npm ci --ignore-scripts --prefix ci/recheck`, then `$PY tests/tools/redos_recheck.py --base origin/main` | #11692, #11840 |
-| Language rules, `detector.py`, `prism.py`, resolver, imports | `$PY tests/tools/engine_ship_check.py --bless` (section "Engine changes" below), `$PY -m pytest -q tests/planted/ tests/extraction/languages/test_<lang>*` | #11840, #12484 |
+| Language rules, `detector.py`, `prism.py`, resolver, imports | `$PY tests/tools/engine_ship_check.py --bless` (section "Engine changes" below), `$PY -m pytest -q tests/planted/ tests/extraction/languages/test_<lang>* tests/extraction/languages/*boundary* tests/core_engine/test_signal_label_comments.py tests/tools/test_family_validity_refresh.py tests/tools/test_family_oracle_*.py` | #11840, #12412, #12484, #12539, #12560 |
+| A graph-shape catalog | `$PY -m pytest -q tests/tools/test_graph_shapes.py -k every_entry_shape` | #12549 |
 | A new or changed script in `tests/tools/` | `$PY -m pytest -q tests/tools/test_posix_only_imports_4934.py tests/test_source_reads.py`: no unguarded `fcntl` (CI also runs on Windows), no lossy text reads. `pr_gates.py --only affected` does not pick these two | #12493 |
 | A new `^` or `$` arm inside a joined regex | write `(?<![^\n])` for `^`, `(?m:$)` for `$`: the `CodeQL` check blocks on its false alarm | #12347, #12484 |
 | Call or import graph, or its corpus | `$PY tests/tools/call_graph_resolution.py <lang> --ci` | #11682 |
@@ -54,9 +55,11 @@ versions. `pr_ship.py` refuses to push an engine change without its pass. #12484
 - **Open the PR early.** Once the first slice works, mark it ready and let the full CI run. #12484 had about 60 commits on
   its branch before CI first saw it.
 - **Freeze before the bless.** Decide what is in, then add nothing. Later work goes in the next PR.
-- **Do not pause churn**, unless a conflict in the blessed files has already hit this PR. Then merge `main`, run
-  `churn stop --hours 1` right before the new bless, and lift it when the PR merges. If the hour runs out, let churn
-  restart and tell the owner why.
+- **Do not pause churn; hold only the PR that can collide** (owner, 2026-12-30). `churn stop` only stops new launches: the
+  shepherd still merges open PRs. Before the bless, list the open PRs that touch `tests/golden_*`
+  (`gh pr list --json number,mergeable,labels,files`) and check with `git merge-tree` which really conflict. If one could
+  merge inside your bless and CI time, add `shepherd:hold` to it with a comment giving the reason and an end time. Take it
+  off when yours merges or the time is up. A PR about to merge goes first. Get the merge OK before the bless.
 - **Never wait on load average.** Processes stuck on disk raise it while the CPU is idle. Read `/proc/pressure/cpu`: under
   about 10 for `avg60` is quiet. Give every wait a time limit, and report when it runs out.
 

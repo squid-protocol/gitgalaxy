@@ -1039,6 +1039,18 @@
    ]
   },
   {
+   "id": "8046a81c41",
+   "op": "CON",
+   "line": 187,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 0, true, false), f71_PA_APPROVED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 50, 4, 1, true, false), f71_PA_APPROVED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "putBinary writes the raw long into s_PENDING_AUTH_SUMMARY's 2 bytes at offset 50: the field's scale and its digits (4 -> 4, the same byte length) are never read by it (runtime-identical)",
+   "tried": [
+    "runtime-identical"
+   ]
+  },
+  {
    "id": "335ab81a7b",
    "op": "DEL",
    "line": 188,
@@ -1048,6 +1060,18 @@
    "reason": "DEL at Java line 188: every read of f19_WS_NO_DTL_READ follows a top-level store of it in its own method; the initial value is never read",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "5d0f22f529",
+   "op": "CON",
+   "line": 188,
+   "before": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false), f72_PA_DECLINED_AUTH_CNT);",
+   "after": "Cobol.putBinary(Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 1, true, false), f72_PA_DECLINED_AUTH_CNT);",
+   "verdict": "equivalent",
+   "reason": "putBinary writes the raw long into s_PENDING_AUTH_SUMMARY's 2 bytes at offset 52: the field's scale and its digits (4 -> 4, the same byte length) are never read by it (runtime-identical)",
+   "tried": [
+    "runtime-identical"
    ]
   },
   {
@@ -1436,6 +1460,42 @@
    ]
   },
   {
+   "id": "1c00d4487d",
+   "op": "CON",
+   "line": 212,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 6, false), f80_PA_AUTH_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 8, 7, false), f80_PA_AUTH_ORIG_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 14-14 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "32cb918bee",
+   "op": "CON",
+   "line": 215,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), f83_PA_AUTH_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 5, false), f83_PA_AUTH_TYPE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 40-40 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "c9b9e743ca",
+   "op": "CON",
+   "line": 216,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 4, false), f84_PA_CARD_EXPIRY_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 40, 5, false), f84_PA_CARD_EXPIRY_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 44-44 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "5ab1ae7906",
    "op": "DEL",
    "line": 217,
@@ -1466,6 +1526,18 @@
     "outfil2-open-st05",
     "outfil2-open-st41",
     "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "b5b7f2a671",
+   "op": "CON",
+   "line": 217,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), f85_PA_MESSAGE_TYPE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 7, false), f85_PA_MESSAGE_TYPE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 50-50 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -1601,6 +1673,42 @@
    ]
   },
   {
+   "id": "ceb46fc549",
+   "op": "CON",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), f103_PA_AUTH_FRAUD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 2, false), f103_PA_AUTH_FRAUD, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f76_PENDING_AUTH_DETAILS: bytes 175-175 of s_PENDING_AUTH_DETAILS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "61e0780f0f",
+   "op": "CON",
+   "line": 239,
+   "before": "f81_PA_AUTH_ORIG_TIME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 14, 6, false), CS);",
+   "after": "f81_PA_AUTH_ORIG_TIME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 14, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f81_PA_AUTH_ORIG_TIME is read only by putText into 6-byte items, which copy its first 6 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "78655635d2",
+   "op": "CON",
+   "line": 241,
+   "before": "f83_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 4, false), CS);",
+   "after": "f83_PA_AUTH_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 36, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f83_PA_AUTH_TYPE is read only by putText into 4-byte items, which copy its first 4 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "ae8e01a603",
    "op": "CON",
    "line": 243,
@@ -1614,6 +1722,90 @@
     "gnp-3-ge",
     "outfil1-write-1",
     "outfil2-write-1"
+   ]
+  },
+  {
+   "id": "c293b29e01",
+   "op": "CON",
+   "line": 243,
+   "before": "f85_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 6, false), CS);",
+   "after": "f85_PA_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 44, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f85_PA_MESSAGE_TYPE is read only by putText into 6-byte items, which copy its first 6 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5ab3103465",
+   "op": "CON",
+   "line": 249,
+   "before": "f94_PA_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 3, false), CS);",
+   "after": "f94_PA_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 92, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f94_PA_ACQR_COUNTRY_CODE is read only by putText into 3-byte items, which copy its first 3 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "219caa52a7",
+   "op": "CON",
+   "line": 250,
+   "before": "f96_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 15, false), CS);",
+   "after": "f96_PA_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 97, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f96_PA_MERCHANT_ID is read only by putText into 15-byte items, which copy its first 15 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8f5a22482b",
+   "op": "CON",
+   "line": 251,
+   "before": "f97_PA_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 22, false), CS);",
+   "after": "f97_PA_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 112, 23, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f97_PA_MERCHANT_NAME is read only by putText into 22-byte items, which copy its first 22 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7733a0462b",
+   "op": "CON",
+   "line": 252,
+   "before": "f98_PA_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 13, false), CS);",
+   "after": "f98_PA_MERCHANT_CITY = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 134, 14, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f98_PA_MERCHANT_CITY is read only by putText into 13-byte items, which copy its first 13 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "138c040e8d",
+   "op": "CON",
+   "line": 253,
+   "before": "f99_PA_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 2, false), CS);",
+   "after": "f99_PA_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 147, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f99_PA_MERCHANT_STATE is read only by putText into 2-byte items, which copy its first 2 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3b89ebabe9",
+   "op": "CON",
+   "line": 257,
+   "before": "f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 1, false), CS);",
+   "after": "f103_PA_AUTH_FRAUD = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_DETAILS, 174, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f103_PA_AUTH_FRAUD is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {

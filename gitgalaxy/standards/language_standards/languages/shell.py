@@ -853,7 +853,20 @@ DEFINITION: dict[str, Any] = {
         # non-public marker.
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(read|inotifywait|nc\s+-l|while\s+read)\b"),
+        # #12201: a registration to receive -- a trap with a handler, a zsh hook, a key bound to a command, a watcher or
+        # subscriber command. `read` takes input. `trap - SIG`, `trap '' SIG` and `trap -p` register nothing.
+        "listeners": re.compile(
+            r"(?m:" + _CMDPOS + r")(?:trap[ \t]+(?:--[ \t]+)?"
+            r"(?:'[^']{1,600}'|\"(?:[^\"\\]|\\.){1,600}\"|\$'[^'\n]{1,200}'|[A-Za-z_$\\][\w${}:./-]{0,80})"
+            r"[ \t]+(?:(?:SIG)?[A-Z][A-Z0-9]{1,11}\b|[0-9]{1,2}\b|[\"']?\$)"
+            r"|add-zsh-hook(?![ \t]+-)"
+            r"|bind[ \t]+(?:-m[ \t]+[\w-]{1,30}[ \t]+)?-x(?=[ \t]))"
+            r"|\b(?:zshexit|precmd|preexec|chpwd|periodic)_functions\+=\("
+            # a watcher, a bus monitor, a broker subscriber, a listening socket
+            r"|(?<!command -v )(?<![\w./=-])(?:inotifywait|fswatch|mosquitto_sub|dbus-monitor|kafka-console-consumer(?:\.sh)?"
+            r"|nats[ \t]+sub(?:scribe)?|(?:gdbus|busctl|udevadm)[ \t]+monitor|n(?:c|cat)[ \t]+-[a-zA-Z]{0,8}l[a-zA-Z]{0,8}"
+            r"|redis-cli\b[^\n;|]{0,200}[ \t](?:P?SUBSCRIBE|p?subscribe))" + _ENDW
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BOUNDARY FIX: `#\s*SKIP` starts with `#` (non-word), so it could
         # never satisfy the shared leading `\b` -- real comment markers are

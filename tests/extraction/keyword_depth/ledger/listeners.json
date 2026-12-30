@@ -176,7 +176,7 @@
    "total": 36,
    "old_found": 3,
    "old_total": 36,
-   "pr": null,
+   "pr": 12576,
    "rules_sha": "f441a5c666",
    "set_sha256": "051be2faac0c8b727540773cdc7c9cecacb7ca5ed9cb43986437c8f0a4890bcc",
    "cells": {

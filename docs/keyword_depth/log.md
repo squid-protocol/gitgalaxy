@@ -101,6 +101,7 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-29 | `rce_funnel` | hidden | claude-opus | 8/10 (80%) | 0/10 (0%) | f665f4b239 | d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24 | 12484 |
 | 2026-12-29 | `rce_funnel` | hidden | gemini-4-neon-high | 10/10 (100%) | 0/10 (0%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `reflection_metaprogramming` | hidden | gemini-4-neon-high | 231/297 (77%) | 108/297 (36%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
+| 2026-12-29 | `reflection_metaprogramming` | hidden | gemini-helium-medium | 23/30 (76%) | 5/30 (16%) | e610fe779f | 2d91ae9262d7f40068c3fb4ba785b022b2e3103dd69d91156925c6b4fbb1e235 | - |
 | 2026-12-29 | `regex_execution` | hidden | claude-opus | 103/104 (99%) | 73/104 (70%) | f665f4b239 | d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24 | 12484 |
 | 2026-12-29 | `regex_execution` | hidden | gemini-4-neon-high | 38/39 (97%) | 27/39 (69%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `safety` | hidden | claude-opus | 13/18 (72%) | - | 54c787199e | 8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72 | 12484 |

@@ -14,6 +14,7 @@ Group taxonomy: not yet fixed (V1).
 |---|---|---|---|---|---|
 | 2026-12-26 | hidden | gemini-4-neon-high | 98/110 (89%) | 43/110 (39%) | #12178 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 231/297 (77%) | 108/297 (36%) | 12484 |
+| 2026-12-29 | hidden | gemini-helium-medium | 23/30 (76%) | 5/30 (16%) | - |
 
 ## Cells
 
@@ -28,13 +29,13 @@ Group taxonomy: not yet fixed (V1).
 | apex | 3 | V4~ | 7/7 | 0/4 | 14 | 11 | 17 | 8 | 0 |
 | assembly | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4~ | 4/4 | 0/4 | 11 | 8 | 9 | 10 | 0 |
-| cobol | 2 | V4~ | 2/4 | 0/4 | 14 | 12 | 10 | 16 | 4 |
+| cobol | 2 | V4~ | 4/4 | 0/4 | 24 | 20 | 20 | 24 | 5 |
 | cpp | 1 | V4~ | 3/6 | 0/4 | 12 | 10 | 13 | 9 | 2 |
 | crystal | 3 | V4~ | 4/5 | 0/4 | 13 | 9 | 14 | 8 | 1 |
 | csharp | 1 | V4~ | 8/10 | 0/4 | 14 | 14 | 19 | 9 | 1 |
 | css | 3 | V0 | - | - | 4 | 4 | 0 | 8 | 0 |
 | dart | 3 | V4~ | 9/9 | 0/4 | 14 | 13 | 19 | 8 | 0 |
-| db2_sql | 2 | V4~ | 2/6 | 0/4 | 10 | 10 | 12 | 8 | 9 |
+| db2_sql | 2 | V4~ | 5/6 | 0/4 | 23 | 20 | 27 | 16 | 7 |
 | dockerfile | 3 | V0 | - | - | 4 | 4 | 0 | 8 | 0 |
 | elixir | 3 | V4~ | 7/10 | 0/4 | 14 | 14 | 20 | 8 | 5 |
 | embedded_python | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -45,7 +46,7 @@ Group taxonomy: not yet fixed (V1).
 | groovy | 3 | V4~ | 7/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | haskell | 3 | V4~ | 6/9 | 0/4 | 14 | 13 | 19 | 8 | 3 |
 | hcl | 3 | V3~ | - | - | 5 | 4 | 1 | 8 | 3 |
-| hlasm | 2 | V4~ | 1/8 | 0/3 | 14 | 11 | 18 | 7 | 15 |
+| hlasm | 2 | V4~ | 2/2 | 0/4 | 23 | 17 | 25 | 15 | 13 |
 | html | 3 | V4~ | 4/7 | 0/4 | 11 | 11 | 14 | 8 | 6 |
 | java | 1 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | javascript | 1 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
@@ -61,12 +62,12 @@ Group taxonomy: not yet fixed (V1).
 | ocaml | 3 | V4~ | 7/8 | 1/4 | 11 | 12 | 15 | 8 | 2 |
 | perl | 3 | V4~ | 9/10 | 0/3 | 13 | 13 | 19 | 7 | 1 |
 | php | 1 | V4~ | 9/10 | 1/4 | 14 | 14 | 20 | 8 | 0 |
-| pli | 2 | V4~ | 1/7 | 0/4 | 14 | 11 | 17 | 8 | 12 |
+| pli | 2 | V4~ | 5/8 | 0/4 | 24 | 23 | 31 | 16 | 9 |
 | postgresql | 3 | V4~ | 5/6 | 0/4 | 12 | 10 | 14 | 8 | 4 |
 | powershell | 3 | V4~ | 9/10 | 0/3 | 14 | 13 | 20 | 7 | 2 |
 | python | 1 | V4~ | 9/10 | 0/4 | 14 | 14 | 18 | 10 | 0 |
 | r | 3 | V4~ | 10/10 | 0/3 | 14 | 13 | 20 | 7 | 0 |
-| rexx | 2 | V4~ | 3/9 | 0/4 | 13 | 13 | 18 | 8 | 12 |
+| rexx | 2 | V4~ | 7/10 | 0/4 | 27 | 27 | 38 | 16 | 13 |
 | ruby | 1 | V4~ | 8/10 | 0/4 | 14 | 14 | 16 | 12 | 0 |
 | rust | 1 | V4~ | 9/10 | 0/4 | 13 | 14 | 19 | 8 | 1 |
 | scala | 3 | V4~ | 10/10 | 1/4 | 14 | 14 | 20 | 8 | 1 |
@@ -84,14 +85,38 @@ Group taxonomy: not yet fixed (V1).
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
-| group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| dynamic_call | . | 2 | 4 | 3 | 4 | 4 | 4 | 5 | . | 3 | . | 2 |
-| dynamic_define | . | . | 2 | 6 | 5 | 6 | 2 | 1 | 5 | 6 | . | 2 |
-| dynamic_lookup | 4 | 5 | 8 | 6 | 7 | 5 | 8 | 5 | 7 | 9 | 2 | 9 |
-| introspect | 12 | 12 | 12 | 11 | 9 | 10 | 12 | 15 | 14 | 10 | 10 | 13 |
-| macro_codegen | 3 | 2 | 2 | . | 1 | . | 1 | 1 | 1 | . | 14 | 2 |
-| other | . | 1 | . | 2 | 2 | 3 | 1 | 1 | 1 | . | 1 | . |
+| group | c | cobol | cpp | csharp | db2_sql | go | hlasm | java | javascript | kotlin | php | pli | python | rexx | ruby | rust | swift |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| address | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . | . | . |
+| alter | . | . | . | . | . | . | 1 | . | . | . | . | . | . | 1 | . | . | . |
+| assign | . | . | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| assignment | . | . | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| call | . | 1 | . | . | . | . | . | . | . | . | . | . | . | 2 | . | . | . |
+| catalog | . | . | . | . | 8 | . | . | . | . | . | . | . | . | . | . | . | . |
+| constant | . | 1 | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| control | . | 1 | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| descriptor | . | . | . | . | 3 | . | . | . | . | . | . | . | . | . | . | . | . |
+| dynamic_call | . | . | 2 | 4 | . | 3 | . | 4 | 4 | 4 | 5 | . | . | . | 3 | . | 2 |
+| dynamic_define | . | . | . | 2 | . | 6 | . | 5 | 6 | 2 | 1 | . | 5 | . | 6 | . | 2 |
+| dynamic_lookup | 4 | . | 5 | 8 | . | 6 | . | 7 | 5 | 8 | 5 | . | 7 | . | 9 | 2 | 9 |
+| eval | . | . | . | . | 4 | . | . | . | . | . | . | . | . | 2 | . | . | . |
+| introspect | 12 | . | 12 | 12 | . | 11 | . | 9 | 10 | 12 | 15 | . | 14 | . | 10 | 10 | 13 |
+| introspection | . | 10 | . | . | 4 | . | 4 | . | . | . | . | 13 | . | 11 | . | . | . |
+| length | . | 1 | . | . | 1 | . | 1 | . | . | . | . | 1 | . | 1 | . | . | . |
+| loading | . | 1 | . | . | . | . | 2 | . | . | . | . | 2 | . | . | . | . | . |
+| lookup | . | . | . | . | . | . | . | . | . | . | . | 1 | . | 2 | . | . | . |
+| macro | . | . | . | . | . | . | 2 | . | . | . | . | . | . | . | . | . | . |
+| macro_codegen | 3 | . | 2 | 2 | . | . | . | 1 | . | 1 | 1 | . | 1 | . | . | 14 | 2 |
+| modification | . | . | . | . | . | . | 2 | . | . | . | . | . | . | . | . | . | . |
+| mutation | . | . | . | . | . | . | . | . | . | . | . | . | . | 2 | . | . | . |
+| other | . | . | 1 | . | . | 2 | . | 2 | 3 | 1 | 1 | . | 1 | . | . | 1 | . |
+| pointer | . | 1 | . | . | . | . | . | . | . | . | . | 1 | . | . | . | . | . |
+| preprocessor | . | 1 | . | . | . | . | 3 | . | . | . | . | 2 | . | . | . | . | . |
+| query | . | . | . | . | 2 | . | . | . | . | . | . | . | . | . | . | . | . |
+| scope | . | . | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| size | . | 1 | . | . | 1 | . | . | . | . | . | . | 1 | . | 1 | . | . | . |
+| trace | . | . | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| typecheck | . | . | . | . | . | . | . | . | . | . | . | . | . | 2 | . | . | . |
 
 ## Forms
 
@@ -120,6 +145,29 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-reflection_metaprogramming-holdout-06` | holdout | introspect | _Generic compile-time dispatch | left alone |
 | `c-reflection_metaprogramming-holdout-07` | holdout | introspect | sizeof compile-time query | left alone |
 | `c-reflection_metaprogramming-holdout-08` | holdout | introspect | offsetof compile-time query | left alone |
+
+### cobol
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `cobol-reflection_metaprogramming-first-01` | first | introspection | MODULE-CALLER-ID intrinsic | counted |
+| `cobol-reflection_metaprogramming-first-02` | first | introspection | MODULE-ID intrinsic | counted |
+| `cobol-reflection_metaprogramming-first-03` | first | introspection | MODULE-SOURCE intrinsic | counted |
+| `cobol-reflection_metaprogramming-first-04` | first | introspection | MODULE-PATH intrinsic | counted |
+| `cobol-reflection_metaprogramming-first-05` | first | introspection | CEETBCK stack traceback | counted |
+| `cobol-reflection_metaprogramming-first-06` | first | introspection | CEE3DMP runtime dump | missed |
+| `cobol-reflection_metaprogramming-first-07` | first | constant | WHEN-COMPILED compile-time constant | left alone |
+| `cobol-reflection_metaprogramming-first-08` | first | length | LENGTH OF attribute | left alone |
+| `cobol-reflection_metaprogramming-first-09` | first | call | Dynamic CALL statement | left alone |
+| `cobol-reflection_metaprogramming-first-10` | first | pointer | ADDRESS OF reference | left alone |
+| `cobol-reflection_metaprogramming-holdout-01` | holdout | introspection | FUNCTION MODULE-ID | counted |
+| `cobol-reflection_metaprogramming-holdout-02` | holdout | introspection | FUNCTION MODULE-CALLER-ID | counted |
+| `cobol-reflection_metaprogramming-holdout-03` | holdout | introspection | FUNCTION MODULE-SOURCE | counted |
+| `cobol-reflection_metaprogramming-holdout-04` | holdout | introspection | FUNCTION MODULE-PATH | counted |
+| `cobol-reflection_metaprogramming-holdout-05` | holdout | preprocessor | COPY REPLACING | left alone |
+| `cobol-reflection_metaprogramming-holdout-06` | holdout | control | ALTER statement | left alone |
+| `cobol-reflection_metaprogramming-holdout-07` | holdout | loading | CANCEL statement | left alone |
+| `cobol-reflection_metaprogramming-holdout-08` | holdout | size | FUNCTION LENGTH | left alone |
 
 ### cpp
 
@@ -181,6 +229,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-reflection_metaprogramming-holdout-13` | holdout | introspect | compile-time sizeof query | left alone |
 | `csharp-reflection_metaprogramming-holdout-14` | holdout | dynamic_lookup | Dictionary key lookup | left alone |
 
+### db2_sql
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `db2_sql-reflection_metaprogramming-first-01` | first | catalog | SYSCAT.TABLES metadata query | counted |
+| `db2_sql-reflection_metaprogramming-first-02` | first | catalog | SYSCAT.COLUMNS metadata query | counted |
+| `db2_sql-reflection_metaprogramming-first-03` | first | catalog | SYSCAT.ROUTINES metadata query | counted |
+| `db2_sql-reflection_metaprogramming-first-04` | first | catalog | SYSIBM.SYSPACKAGE metadata query | counted |
+| `db2_sql-reflection_metaprogramming-first-05` | first | catalog | SYSCAT.TABDEP dependency query | counted |
+| `db2_sql-reflection_metaprogramming-first-06` | first | descriptor | DESCRIBE OUTPUT descriptor | counted |
+| `db2_sql-reflection_metaprogramming-first-07` | first | descriptor | GET DESCRIPTOR metadata read | counted |
+| `db2_sql-reflection_metaprogramming-first-08` | first | descriptor | SET DESCRIPTOR metadata write | counted |
+| `db2_sql-reflection_metaprogramming-first-09` | first | introspection | GET DIAGNOSTICS runtime info | counted |
+| `db2_sql-reflection_metaprogramming-first-10` | first | eval | EXECUTE IMMEDIATE dynamic SQL | left alone |
+| `db2_sql-reflection_metaprogramming-first-11` | first | eval | PREPARE dynamic SQL | left alone |
+| `db2_sql-reflection_metaprogramming-first-12` | first | query | SELECT from application table | left alone |
+| `db2_sql-reflection_metaprogramming-first-13` | first | length | LENGTH column function | left alone |
+| `db2_sql-reflection_metaprogramming-holdout-01` | holdout | introspection | GET DIAGNOSTICS condition | counted |
+| `db2_sql-reflection_metaprogramming-holdout-02` | holdout | introspection | DESCRIBE TABLE | counted |
+| `db2_sql-reflection_metaprogramming-holdout-03` | holdout | catalog | SYSCAT.COLUMNS query | counted |
+| `db2_sql-reflection_metaprogramming-holdout-04` | holdout | catalog | SYSCAT.ROUTINES query | counted |
+| `db2_sql-reflection_metaprogramming-holdout-05` | holdout | catalog | SYSIBM.SYSTABLES query | counted |
+| `db2_sql-reflection_metaprogramming-holdout-06` | holdout | introspection | ADMIN_GET_TAB_INFO function | missed |
+| `db2_sql-reflection_metaprogramming-holdout-07` | holdout | eval | PREPARE statement | left alone |
+| `db2_sql-reflection_metaprogramming-holdout-08` | holdout | eval | EXECUTE IMMEDIATE | left alone |
+| `db2_sql-reflection_metaprogramming-holdout-09` | holdout | query | application table query | left alone |
+| `db2_sql-reflection_metaprogramming-holdout-10` | holdout | size | LENGTH function | left alone |
+
 ### go
 
 | case | set | group | form | status |
@@ -213,6 +289,26 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-reflection_metaprogramming-holdout-12` | holdout | introspect | interface type assertion | left alone |
 | `go-reflection_metaprogramming-holdout-13` | holdout | dynamic_lookup | map key lookup | left alone |
 | `go-reflection_metaprogramming-holdout-14` | holdout | other | reflection type declaration | left alone |
+
+### hlasm
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `hlasm-reflection_metaprogramming-first-01` | first | modification | EX execute modified instruction | counted |
+| `hlasm-reflection_metaprogramming-first-02` | first | modification | EXRL execute relative long | counted |
+| `hlasm-reflection_metaprogramming-first-03` | first | introspection | CSVQUERY module introspection | counted |
+| `hlasm-reflection_metaprogramming-first-04` | first | introspection | SNAPX runtime state dump | missed |
+| `hlasm-reflection_metaprogramming-first-05` | first | introspection | CEETBCK stack traceback | counted |
+| `hlasm-reflection_metaprogramming-first-06` | first | macro | MACRO definition block | left alone |
+| `hlasm-reflection_metaprogramming-first-07` | first | macro | OPSYN opcode synonym | left alone |
+| `hlasm-reflection_metaprogramming-first-08` | first | loading | LOAD dynamic module load | left alone |
+| `hlasm-reflection_metaprogramming-first-09` | first | length | Length attribute reference | left alone |
+| `hlasm-reflection_metaprogramming-holdout-01` | holdout | introspection | CSVQUERY module query | counted |
+| `hlasm-reflection_metaprogramming-holdout-02` | holdout | alter | IDENTIFY entry alias | counted |
+| `hlasm-reflection_metaprogramming-holdout-03` | holdout | preprocessor | AIF conditional assembly | left alone |
+| `hlasm-reflection_metaprogramming-holdout-04` | holdout | preprocessor | OPSYN mnemonic alias | left alone |
+| `hlasm-reflection_metaprogramming-holdout-05` | holdout | preprocessor | COPY member include | left alone |
+| `hlasm-reflection_metaprogramming-holdout-06` | holdout | loading | LOAD dynamic module | left alone |
 
 ### java
 
@@ -346,6 +442,33 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-reflection_metaprogramming-holdout-13` | holdout | introspect | ReflectionClass type hint | left alone |
 | `php-reflection_metaprogramming-holdout-14` | holdout | macro_codegen | attribute on declaration | left alone |
 
+### pli
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `pli-reflection_metaprogramming-first-01` | first | introspection | PROCNAME builtin | counted |
+| `pli-reflection_metaprogramming-first-02` | first | introspection | PACKAGENAME builtin | counted |
+| `pli-reflection_metaprogramming-first-03` | first | introspection | SOURCEFILE builtin | counted |
+| `pli-reflection_metaprogramming-first-04` | first | introspection | SOURCELINE builtin | counted |
+| `pli-reflection_metaprogramming-first-05` | first | introspection | ONLOC builtin | counted |
+| `pli-reflection_metaprogramming-first-06` | first | introspection | PLIDUMP runtime dump | missed |
+| `pli-reflection_metaprogramming-first-07` | first | preprocessor | %INCLUDE preprocessor statement | left alone |
+| `pli-reflection_metaprogramming-first-08` | first | loading | FETCH module load | left alone |
+| `pli-reflection_metaprogramming-first-09` | first | length | STORAGE size builtin | left alone |
+| `pli-reflection_metaprogramming-first-10` | first | pointer | ADDR pointer builtin | left alone |
+| `pli-reflection_metaprogramming-holdout-01` | holdout | introspection | ONLOC built-in | counted |
+| `pli-reflection_metaprogramming-holdout-02` | holdout | introspection | PROCEDURENAME built-in | counted |
+| `pli-reflection_metaprogramming-holdout-03` | holdout | introspection | PACKAGENAME built-in | counted |
+| `pli-reflection_metaprogramming-holdout-04` | holdout | introspection | SOURCEFILE built-in | counted |
+| `pli-reflection_metaprogramming-holdout-05` | holdout | introspection | SOURCELINE built-in | counted |
+| `pli-reflection_metaprogramming-holdout-06` | holdout | introspection | ONFIELD built-in | missed |
+| `pli-reflection_metaprogramming-holdout-07` | holdout | lookup | GET DATA | missed |
+| `pli-reflection_metaprogramming-holdout-08` | holdout | introspection | PUT DATA | missed |
+| `pli-reflection_metaprogramming-holdout-09` | holdout | preprocessor | preprocessor %INCLUDE | left alone |
+| `pli-reflection_metaprogramming-holdout-10` | holdout | loading | FETCH statement | left alone |
+| `pli-reflection_metaprogramming-holdout-11` | holdout | address | ADDR built-in | left alone |
+| `pli-reflection_metaprogramming-holdout-12` | holdout | size | STORAGE built-in | left alone |
+
 ### python
 
 | case | set | group | form | status |
@@ -378,6 +501,39 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-reflection_metaprogramming-holdout-12` | holdout | dynamic_lookup | dictionary key lookup | left alone |
 | `python-reflection_metaprogramming-holdout-13` | holdout | other | import of reflection module | left alone |
 | `python-reflection_metaprogramming-holdout-14` | holdout | dynamic_define | ordinary decorator on function | left alone |
+
+### rexx
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `rexx-reflection_metaprogramming-first-01` | first | lookup | VALUE dynamic variable lookup | counted |
+| `rexx-reflection_metaprogramming-first-02` | first | assignment | VALUE dynamic variable assignment | counted |
+| `rexx-reflection_metaprogramming-first-03` | first | introspection | SYMBOL variable state check | counted |
+| `rexx-reflection_metaprogramming-first-04` | first | introspection | PARSE SOURCE introspection | counted |
+| `rexx-reflection_metaprogramming-first-05` | first | introspection | SOURCELINE source retrieval | counted |
+| `rexx-reflection_metaprogramming-first-06` | first | mutation | DROP indirect variable list | counted |
+| `rexx-reflection_metaprogramming-first-07` | first | mutation | PROCEDURE EXPOSE indirect list | counted |
+| `rexx-reflection_metaprogramming-first-08` | first | introspection | TRACE mode query and set | missed |
+| `rexx-reflection_metaprogramming-first-09` | first | introspection | ADDRESS current environment query | missed |
+| `rexx-reflection_metaprogramming-first-10` | first | introspection | PARSE VERSION introspection | missed |
+| `rexx-reflection_metaprogramming-first-11` | first | eval | INTERPRET dynamic execution | left alone |
+| `rexx-reflection_metaprogramming-first-12` | first | typecheck | DATATYPE value check | left alone |
+| `rexx-reflection_metaprogramming-first-13` | first | call | CALL external routine | left alone |
+| `rexx-reflection_metaprogramming-first-14` | first | length | LENGTH string builtin | left alone |
+| `rexx-reflection_metaprogramming-holdout-01` | holdout | lookup | VALUE lookup | counted |
+| `rexx-reflection_metaprogramming-holdout-02` | holdout | assign | VALUE assignment | counted |
+| `rexx-reflection_metaprogramming-holdout-03` | holdout | introspection | SYMBOL check | counted |
+| `rexx-reflection_metaprogramming-holdout-04` | holdout | introspection | SOURCELINE call | counted |
+| `rexx-reflection_metaprogramming-holdout-05` | holdout | introspection | PARSE SOURCE | counted |
+| `rexx-reflection_metaprogramming-holdout-06` | holdout | introspection | PARSE VERSION | missed |
+| `rexx-reflection_metaprogramming-holdout-07` | holdout | introspection | CONDITION call | missed |
+| `rexx-reflection_metaprogramming-holdout-08` | holdout | trace | TRACE control | missed |
+| `rexx-reflection_metaprogramming-holdout-09` | holdout | alter | DROP indirect variable | counted |
+| `rexx-reflection_metaprogramming-holdout-10` | holdout | scope | PROCEDURE EXPOSE indirect | counted |
+| `rexx-reflection_metaprogramming-holdout-11` | holdout | eval | INTERPRET statement | left alone |
+| `rexx-reflection_metaprogramming-holdout-12` | holdout | typecheck | DATATYPE test | left alone |
+| `rexx-reflection_metaprogramming-holdout-13` | holdout | size | LENGTH call | left alone |
+| `rexx-reflection_metaprogramming-holdout-14` | holdout | call | ordinary CALL | left alone |
 
 ### ruby
 

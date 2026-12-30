@@ -16,7 +16,7 @@ Java has no type that behaves like this. Three things go wrong when the conversi
 
 ## A CardDemo example
 
-CardDemo's account reader [`app/cbl/CBACT01C.cbl`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBACT01C.cbl) (commit 59cc6c2, line 67) writes a packed field into its output record:
+CardDemo is a sample credit card application published by AWS. Its account reader [`app/cbl/CBACT01C.cbl`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBACT01C.cbl) (commit 59cc6c2, line 67) writes a packed field into its output record:
 
 ```cobol
 05  OUT-ACCT-CURR-CYC-DEBIT    PIC S9(10)V99

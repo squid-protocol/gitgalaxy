@@ -41,7 +41,7 @@
 <li><strong>Storing back truncates.</strong> <code>ADD 1 TO WS-LINE-COUNTER</code> on a <code>PIC 9(09) COMP-3</code> field keeps 9 digits and drops any sign. A plain <code>BigDecimal.add</code> keeps growing and keeps the sign.</li>
 </ul>
 <h2 id="a-carddemo-example">A CardDemo example</h2>
-<p>CardDemo's account reader <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBACT01C.cbl"><code>app/cbl/CBACT01C.cbl</code></a> (commit 59cc6c2, line 67) writes a packed field into its output record:</p>
+<p>CardDemo is a sample credit card application published by AWS. Its account reader <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBACT01C.cbl"><code>app/cbl/CBACT01C.cbl</code></a> (commit 59cc6c2, line 67) writes a packed field into its output record:</p>
 <pre><code class="language-cobol">05  OUT-ACCT-CURR-CYC-DEBIT    PIC S9(10)V99
                                USAGE IS COMP-3.
 </code></pre>

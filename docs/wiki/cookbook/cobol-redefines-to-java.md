@@ -16,7 +16,7 @@ Java objects do not share memory between fields. A port that turns each view int
 
 ## A CardDemo example
 
-CardDemo's transaction posting program [`app/cbl/CBTRN02C.cbl`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBTRN02C.cbl) (commit 59cc6c2, lines 134-137) lays two characters over a two-byte binary number:
+CardDemo is a sample credit card application published by AWS. Its transaction posting program [`app/cbl/CBTRN02C.cbl`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBTRN02C.cbl) (commit 59cc6c2, lines 134-137) lays two characters over a two-byte binary number:
 
 ```cobol
 01  TWO-BYTES-BINARY        PIC 9(4) BINARY.

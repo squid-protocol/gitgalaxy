@@ -41,7 +41,7 @@
 <li>A Java class written by hand from one copybook can disagree, by one byte, with how another program reads the same block.</li>
 </ul>
 <h2 id="a-carddemo-example">A CardDemo example</h2>
-<p>Most CardDemo screens share one 160-byte COMMAREA, <code>CARDDEMO-COMMAREA</code> in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cpy/COCOM01Y.cpy"><code>app/cpy/COCOM01Y.cpy</code></a> (commit 59cc6c2). The sign-on program <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/COSGN00C.cbl"><code>app/cbl/COSGN00C.cbl</code></a> declares the incoming block as a variable-length table and tests its length:</p>
+<p>CardDemo is a sample credit card application published by AWS. Most of its screens share one 160-byte COMMAREA, <code>CARDDEMO-COMMAREA</code> in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cpy/COCOM01Y.cpy"><code>app/cpy/COCOM01Y.cpy</code></a> (commit 59cc6c2). The sign-on program <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/COSGN00C.cbl"><code>app/cbl/COSGN00C.cbl</code></a> declares the incoming block as a variable-length table and tests its length:</p>
 <pre><code class="language-cobol">LINKAGE SECTION.
 01  DFHCOMMAREA.
   05  LK-COMMAREA                           PIC X(01)
@@ -68,7 +68,7 @@ python -m gitgalaxy.tools.cobol_to_java.port_runner run carddemo_gitgalaxy_java_
     --ticket COSGN00C --backend det --source-root /path/to/carddemo --style structured --typed
 </code></pre>
 <h2 id="what-the-output-looks-like">What the output looks like</h2>
-<p><strong>A DTO generated from the copybook, with its readers cited.</strong> Step 2 writes <code>dto/contract/CarddemoCommarea.java</code>. Its header lists which bytes each program reads and the line it reads them at, so a disagreement between programs shows up in review:</p>
+<p><strong>A data transfer object (DTO) generated from the copybook, with its readers cited.</strong> Step 2 writes <code>dto/contract/CarddemoCommarea.java</code>. Its header lists which bytes each program reads and the line it reads them at, so a disagreement between programs shows up in review:</p>
 <pre><code class="language-java">/**
  * COBOL record CARDDEMO-COMMAREA (app/cpy/COCOM01Y.cpy), 160 bytes, from GitGalaxy's verified skeleton.
  * Bytes 0-159 of the COMMAREA Coactupc reads: MOVE DFHCOMMAREA(1:LENGTH OF CARDDEMO-COMMAREA) at app/cbl/COACTUPC.cbl:888.
@@ -100,7 +100,7 @@ task.returnTransid(wsTranid.strip(), out_CarddemoCommarea(carddemoCommarea.stora
 </code></pre>
 <p>The port also gets entry points a Spring service can call: <code>handleTransaction(String transid, CarddemoCommarea request)</code> for a transaction start and <code>handleLink(CarddemoCommarea request)</code> for a <code>LINK</code>. Each has a version that also takes the raw <code>byte[]</code>, so bytes the DTO cannot decode are kept. These entry points are the translator's fixed wrappers around the task code that the proofs run.</p>
 <h2 id="evidence-level">Evidence level</h2>
-<p>GitGalaxy reports evidence levels, not "proven". The oracle is GnuCOBOL plus GitGalaxy's CICS model and IBM's documentation, not a real CICS region. For a CICS case the harness compares every task event in order, including each <code>RETURN</code> or <code>XCTL</code> with its COMMAREA and each <code>LINK</code> with the COMMAREA it returns. From the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a> (main at <code>0cd2d311e</code>, 2026-12-16):</p>
+<p>GitGalaxy reports evidence levels, not "proven". The reference we compare with (the oracle) is GnuCOBOL plus GitGalaxy's CICS model and IBM's documentation, not a real CICS region. For a CICS case the harness compares every task event in order, including each <code>RETURN</code> or <code>XCTL</code> with its COMMAREA and each <code>LINK</code> with the COMMAREA it returns. From the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a> (main at <code>0cd2d311e</code>, 2026-12-16):</p>
 <table>
 <thead>
 <tr>

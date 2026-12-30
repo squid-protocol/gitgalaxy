@@ -29,9 +29,10 @@ jobs:
           path: |
             reports/
             !reports/*_sarif.json
+            !reports/*_sbom.json
 ```
 
-**This uploads the reports only when the check passes.** Keep it that way. `_sarif.json` contains the text of any secret found, and a secret written in a comment can also appear in the architecture brief and the databases.
+**This uploads the reports only when the check passes.** Keep it that way. `_sarif.json` contains the text of any secret found, and a secret written in a comment can also appear in the architecture brief and the databases. A password inside a dependency's web address is copied to `_sbom.json` and the job log, and the check does not recognize every kind.
 
 ## Exit codes
 

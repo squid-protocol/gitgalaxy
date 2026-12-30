@@ -53,8 +53,9 @@ jobs:
           path: |
             reports/
             !reports/*_sarif.json
+            !reports/*_sbom.json
 </code></pre>
-<p><strong>This uploads the reports only when the check passes.</strong> Keep it that way. <code>_sarif.json</code> contains the text of any secret found, and a secret written in a comment can also appear in the architecture brief and the databases.</p>
+<p><strong>This uploads the reports only when the check passes.</strong> Keep it that way. <code>_sarif.json</code> contains the text of any secret found, and a secret written in a comment can also appear in the architecture brief and the databases. A password inside a dependency's web address is copied to <code>_sbom.json</code> and the job log, and the check does not recognize every kind.</p>
 <h2 id="exit-codes">Exit codes</h2>
 <table>
 <thead>

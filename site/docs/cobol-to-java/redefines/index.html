@@ -41,7 +41,7 @@
 </ul>
 <p>Java objects do not share memory between fields. A port that turns each view into its own field breaks as soon as the program writes one view and reads the other: the second field still holds its old value. Copying between the fields on every access is easy to get wrong and hard to test.</p>
 <h2 id="a-carddemo-example">A CardDemo example</h2>
-<p>CardDemo's transaction posting program <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBTRN02C.cbl"><code>app/cbl/CBTRN02C.cbl</code></a> (commit 59cc6c2, lines 134-137) lays two characters over a two-byte binary number:</p>
+<p>CardDemo is a sample credit card application published by AWS. Its transaction posting program <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBTRN02C.cbl"><code>app/cbl/CBTRN02C.cbl</code></a> (commit 59cc6c2, lines 134-137) lays two characters over a two-byte binary number:</p>
 <pre><code class="language-cobol">01  TWO-BYTES-BINARY        PIC 9(4) BINARY.
 01  TWO-BYTES-ALPHA         REDEFINES TWO-BYTES-BINARY.
     05  TWO-BYTES-LEFT      PIC X.

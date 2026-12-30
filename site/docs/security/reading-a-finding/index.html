@@ -80,7 +80,7 @@
 <ul>
 <li>It hides the secret in its output.</li>
 <li>It reads files the scan skips, such as <code>.toml</code>.</li>
-<li>It reports key files such as <code>.env</code> and <code>id_rsa</code> by name.</li>
+<li>It reports key files such as <code>.env</code> and <code>id_rsa</code> by name. A normal scan's <code>_sarif.json</code> does not list them.</li>
 </ul>
 <p>It exits with code 1 if it finds something. By default, secrets in a <code>tests/</code> folder are listed but do not fail the check. It does not read <code>vendor/</code> or <code>node_modules/</code>.</p>
 <p>To stop a build on secrets during a normal scan, see <a href="/docs/use-gitgalaxy/ci-checks/">Running scans in CI</a>.</p>

@@ -43,7 +43,7 @@ This is a better choice than a full scan for a commit hook or a CI job:
 
 - It hides the secret in its output.
 - It reads files the scan skips, such as `.toml`.
-- It reports key files such as `.env` and `id_rsa` by name.
+- It reports key files such as `.env` and `id_rsa` by name. A normal scan's `_sarif.json` does not list them.
 
 It exits with code 1 if it finds something. By default, secrets in a `tests/` folder are listed but do not fail the check. It does not read `vendor/` or `node_modules/`.
 

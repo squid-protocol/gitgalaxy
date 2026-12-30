@@ -8973,6 +8973,9 @@ class StructuralExtractor:
                     elif (
                         names_its_callees
                         and not (self.primary_lang_id == "ada" and func_name.startswith('"'))
+                        # Make reaches `$(B)/%.o` by matching a file name, and a variable-built name can be spelled
+                        # another way where it is used, so a search for the name says nothing about its use.
+                        and not (self.primary_lang_id == "makefile" and re.search(r"[%$]", func_name))
                         and self._is_orphan(
                             code_stream,
                             func,

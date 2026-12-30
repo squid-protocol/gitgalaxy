@@ -194,6 +194,20 @@ def test_makefile_rules_keep_their_whole_name_and_take_no_parameters():
     ]
 
 
+def test_makefile_pattern_and_variable_targets_are_not_called_unused():
+    """A plain target nobody names is reported unused; one reached by pattern or through a variable cannot be judged."""
+    from gitgalaxy.core.detector import StructuralExtractor
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    code = "%.o: %.c\n\tcc\n\n$(BUILD)/firmware.elf: x\n\tld\n\nprint-cfg:\n\techo\n"
+    functions = StructuralExtractor("makefile", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    assert {f["name"]: f["usage_status"] for f in functions} == {
+        "%.o": 0,
+        "$(BUILD)/firmware.elf": 0,
+        "print-cfg": 1,
+    }
+
+
 def test_makefile_func_start_redos_immunity():
     """ReDoS sweep for the widened multi-target co-target loop and the assignment-operator lookahead."""
     func_start = MAKEFILE_RULES["func_start"]

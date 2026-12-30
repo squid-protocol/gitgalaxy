@@ -149,7 +149,7 @@
     "lua/cosmopolitan": {
       "lua/cosmopolitan/big.lua": 24,
       "lua/cosmopolitan/calls.lua": 6,
-      "lua/cosmopolitan/coroutine.lua": 694,
+      "lua/cosmopolitan/coroutine.lua": 584,
       "lua/cosmopolitan/cstack.lua": 50,
       "lua/cosmopolitan/db.lua": 91,
       "lua/cosmopolitan/errors.lua": 14,

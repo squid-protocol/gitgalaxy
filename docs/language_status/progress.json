@@ -1,5 +1,5 @@
 {
- "commit": "4a1f223e2",
+ "commit": "07842e03e",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "77 multi-step job cases (13 forged from JCL)",
+     "have": "78 multi-step job cases (14 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -1407,7 +1407,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T12:05:40Z",
+  "as_of": "2026-12-30T12:37:06Z",
   "core": {
    "closed": 308,
    "open": 58,

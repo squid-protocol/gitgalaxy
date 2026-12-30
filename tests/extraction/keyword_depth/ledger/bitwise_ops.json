@@ -341,7 +341,7 @@
    "writer": "gemini-4-neon-high",
    "found": 77,
    "total": 93,
-   "pr": null,
+   "pr": 12604,
    "rules_sha": "0f517f7eb6",
    "set_sha256": "eac9a2477f3a6db0581d0826eb8034471d3e881bd834c61e3b55d520dbd7a44a",
    "note": "ACS, AGC assembly, assembly, Fortran, R, yacc and ZScript. Score of the rules as on main. 93 of 93 after the rule changes. The V2 inventory was committed before the set was opened; R rawShift was added to it from a miss."

@@ -1,7 +1,7 @@
 """Java `time_date_logic` reads time arithmetic on a time value only, and Ruby `bitwise_ops` leaves array operations alone (#12205, #12200).
 
 Each snippet runs through the real pipeline: the Java rule names the receiver's type, which only the detector's `typed_receiver` filter checks.
-The parser oracle that scores the cells is held to the same readings.
+`tests/tools/test_family_oracle_java_time_ruby_bitwise_12200.py` holds the parser oracle to the same snippets.
 """
 
 from __future__ import annotations
@@ -12,7 +12,6 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from tests.tools.family_planted_runner import run_snippet
 
 JAVA = [
@@ -48,37 +47,16 @@ RUBY = [
 ]
 
 
-def _java(code: str) -> str:
+def java_class(code: str) -> str:
     return f"class A {{\n  {code}\n}}\n"
 
 
 @pytest.mark.parametrize(("code", "sites"), JAVA)
 def test_java_time_rule(code: str, sites: int) -> None:
-    found = run_snippet("java", "time_date_logic", _java(code))
+    found = run_snippet("java", "time_date_logic", java_class(code))
     assert found >= sites if sites else found == 0, f"{found} hits"
 
 
 @pytest.mark.parametrize(("code", "sites"), RUBY)
 def test_ruby_bitwise_rule(code: str, sites: int) -> None:
     assert run_snippet("ruby", "bitwise_ops", f"def f\n  {code}\nend\n") == sites
-
-
-def _oracle(lang: str, key: str, src: str) -> int:
-    pytest.importorskip("tree_sitter_language_pack")
-    import family_oracle_ts as ts
-
-    oracle = ts.get_oracle(lang)
-    node = next(n for (name, _line), n in oracle.index(src).items() if name == "f")
-    return oracle.count(node)[0].get(key, 0)
-
-
-@pytest.mark.parametrize(("code", "sites"), JAVA)
-def test_java_time_oracle(code: str, sites: int) -> None:
-    assert (_oracle("java", "time", _java(code)) > 0) == (sites > 0)
-
-
-@pytest.mark.parametrize(
-    ("code", "sites"), [*RUBY, ("1 << (limit * 8 - 1)", 1), ("list << item", 0), ("kept = keys & %i[a b]", 0)]
-)
-def test_ruby_bitwise_oracle(code: str, sites: int) -> None:
-    assert _oracle("ruby", "bitwise", f"def f\n  {code}\nend\n") == sites

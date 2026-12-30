@@ -85,10 +85,10 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 202,
-   "sha256": "172cca56be8c8627af3d2621f7f5e0b33166f49e2b17a852ff518edd1b7c2aab",
+   "files": 204,
+   "sha256": "95f6bd40931998209a1545fa51f6ac736658e3a82583beb3e8f33430a9be6d7f",
    "components": {
-    "generator:core": "70a20846c333a554213c69e3b6cb4fd88d6f8d030b7014511fea38a70be38568",
+    "generator:core": "406ba863b2a6c8f21117c21c72a79bdfe11f801290f618eed866d18921f2ae4c",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
@@ -180,12 +180,12 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "46018829d646bcdc19e29ba42922780dffce7d33c30028a3801cffd5c50ed314"
+   "sha256": "eeda8ea30d0d6021347774a1fa3994848f769675ef7dea2ec5902000cac25ff7"
   },
-  "digest": "f8d0c07dff9589c684949c05c286bd58c89e40a217a7b5318cf0f57b7eb9a8b6"
+  "digest": "dc02b78bdd4b4cf1de9bdd742ecbe1018759f8f41ce5f4975d22665e05bd9390"
  },
  "proof": {
-  "at": "2026-12-30T00:43:35Z",
+  "at": "2026-12-30T11:02:49Z",
   "verdict": "proven",
   "source": "det-sweep",
   "runs": 17,
@@ -200,16 +200,8 @@
    "stale_inputs": [],
    "scenarios": 17
   },
-  "harness_commit": "29ea6f01bb985ecd05732a8b1355752b36fa81b6+uncommitted",
-  "inputs_digest": "f8d0c07dff9589c684949c05c286bd58c89e40a217a7b5318cf0f57b7eb9a8b6",
-  "det_mutation": {
-   "score": 0.7619,
-   "survived": 35,
-   "accounted": 9,
-   "unaccounted": 26,
-   "l5": false,
-   "current": false
-  }
+  "harness_commit": "05ad5b8f3f813e2a5aa6b9df82d3889fadf52d77+uncommitted",
+  "inputs_digest": "dc02b78bdd4b4cf1de9bdd742ecbe1018759f8f41ce5f4975d22665e05bd9390"
  },
  "coverage": {
   "paragraphs": {
@@ -226,7 +218,7 @@
    "total": null
   },
   "source": "det sweep at 29ea6f01bb985ecd05732a8b1355752b36fa81b6 (det_coverage_ledger.py)",
-  "inputs_digest": "f8d0c07dff9589c684949c05c286bd58c89e40a217a7b5318cf0f57b7eb9a8b6"
+  "inputs_digest": "dc02b78bdd4b4cf1de9bdd742ecbe1018759f8f41ce5f4975d22665e05bd9390"
  },
  "reach": null,
  "mutation": null,

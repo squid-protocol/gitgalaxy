@@ -1121,12 +1121,18 @@ DEFINITION: dict[str, Any] = {
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. A bare `<<` / `>>` is a stream insertion or a template close far more often than a
         # shift, so (#9335) a shift counts only beside a numeric or ALL_CAPS operand with no string literal against the
-        # operator; `&` / `|` count only against a numeric mask or an ALL_CAPS flag (a bare `T &x` is a reference, `a | b`
-        # between lowercase names is not told from a lambda or a stream). `~` is a complement only after an operator, never a
-        # destructor name. `^` and the compound assignments are unambiguous.
+        # operator; `&` / `|` count against a numeric mask or an ALL_CAPS flag, and (#12200) spaced between any names in a
+        # value: after `=` or `return`, with no `<`, `[`, quote or call paren between (`const T & x` is a reference). A
+        # chain counts once on that arm, and `| views::f` or `| f(x)` is a range pipe. `~` is a complement only after an
+        # operator, never a destructor name. `^` and the compound assignments are unambiguous.
         "bitwise_ops": re.compile(
             r"\^"
+            r"|(?:(?<!operator)(?<![=!<>+\-*/&|^%])=(?!=)|\breturn\b)[ \t]{0,8}\(?[ \t]{0,8}"
+            r"(?:[\w.: \t*+/\-]|->|\(\)|\[\w{1,40}\]){0,80}?(?:\w|\(\)|\[\w{1,40}\])[ \t]{1,8}"
+            r"(?:&(?![&=])|\|(?![|=])(?![ \t]{0,8}(?:\w{1,40}::){0,4}(?:(?:views?|ranges)\b|\w{1,40}[ \t]{0,4}\()))"
+            r"(?=[ \t]{1,8}[\w(~!])"
             r"|(?:(?<![-:])[=(,&|^+*/%<>?!]|\breturn\b)[ \t]*~"
+            r"|(?<=[\w)\]] [&|] )~"  # #12200: `a & ~b`, where the arm above took the `&`
             r"|<<=|>>=|&=|\|="
             r"|\b\d[\w']{0,20}[ \t]*<<(?![=<])"
             r"|<<(?![=<])[ \t]*(?:\d|[A-Z][A-Z0-9_]{2,}\b)"

@@ -732,6 +732,66 @@
    ]
   },
   {
+   "id": "07b9e3e43a",
+   "op": "CON",
+   "line": 457,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 8, false), f18_CDEMO_TO_PROGRAM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 16, 9, false), f18_CDEMO_TO_PROGRAM, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f13_CARDDEMO_COMMAREA: bytes 24-24 of s_CARDDEMO_COMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "06e7fa58c9",
+   "op": "DEL",
+   "line": 464,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 7, false), f33_CDEMO_LAST_MAP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 7, false), f33_CDEMO_LAST_MAP, CS); */",
+   "verdict": "equivalent",
+   "reason": "f33_CDEMO_LAST_MAP is set only from its own bytes (s_CARDDEMO_COMMAREA 146-152), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "15c9658544",
+   "op": "DEL",
+   "line": 465,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 7, false), f34_CDEMO_LAST_MAPSET, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDDEMO_COMMAREA, 153, 7, false), f34_CDEMO_LAST_MAPSET, CS); */",
+   "verdict": "equivalent",
+   "reason": "f34_CDEMO_LAST_MAPSET is set only from its own bytes (s_CARDDEMO_COMMAREA 153-159), which change only by the pack helpers and by MOVEs into the group that pack / unpack wrap: the deleted write copied what was there (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "18935fbeae",
+   "op": "CON",
+   "line": 475,
+   "before": "f19_CDEMO_USER_ID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 8, false), CS);",
+   "after": "f19_CDEMO_USER_ID = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 24, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f19_CDEMO_USER_ID is read only by putText into 8-byte items, which copy its first 8 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "13a5e10fd3",
+   "op": "CON",
+   "line": 481,
+   "before": "f33_CDEMO_LAST_MAP = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 7, false), CS);",
+   "after": "f33_CDEMO_LAST_MAP = Cobol.text(Field.alphanumeric(s_CARDDEMO_COMMAREA, 146, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f33_CDEMO_LAST_MAP is read only by putText into 7-byte items, which copy its first 7 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "eb02aa7e3f",
    "op": "CON",
    "line": 488,
@@ -753,6 +813,31 @@
    "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "0e150238b2",
+   "op": "DEL",
+   "line": 498,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f339_WS_CURDATE_YEAR, false, CS);",
+   "after": "/* Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f339_WS_CURDATE_YEAR, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "every pack_f337_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "1ba5b107a3",
+   "op": "CON",
+   "line": 504,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f347_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 3, 0, false, false, false), f347_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The wider store spills into byte 16 of the date and time area, which the CURRENT-DATE MOVE does not cover and the pack of CURDATE-MM rewrites before anything reads that group.",
+   "tried": [
+    "late-first-entry",
+    "late-no-commarea"
    ]
   },
   {
@@ -1026,6 +1111,19 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "049277d1b2",
+   "op": "LIT",
+   "line": 662,
+   "before": "f17_CDEMO_TO_TRANID = \"    \";",
+   "after": "f17_CDEMO_TO_TRANID = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "The initial CDEMO-TO-TRANID never leaves: with EIBCALEN above 0 COMEN01C moves DFHCOMMAREA over the whole CARDDEMO-COMMAREA, and with 0 it XCTLs to sign-on with no COMMAREA.",
+   "tried": [
+    "late-first-entry",
+    "late-no-commarea"
    ]
   },
   {
@@ -1493,6 +1591,19 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "16b5b1ea1f",
+   "op": "DEL",
+   "line": 1042,
+   "before": "f16_CDEMO_FROM_PROGRAM = f2_WS_PGMNAME;",
+   "after": "/* f16_CDEMO_FROM_PROGRAM = f2_WS_PGMNAME; */",
+   "verdict": "equivalent",
+   "reason": "COMEN01C moves WS-PGMNAME to CDEMO-FROM-PROGRAM twice in succession, so the second MOVE stores the same value again whatever the first one did.",
+   "tried": [
+    "late-first-entry",
+    "late-no-commarea"
    ]
   },
   {

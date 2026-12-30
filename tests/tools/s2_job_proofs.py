@@ -81,6 +81,7 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "TRANIDX"): {"register": "F4", "issue": "#10496"},
     ("aws-mainframe-modernization-carddemo", "TXT2PDF1"): {"register": "X88", "issue": "#11320"},
     ("estate-crucible", "BDLDCHK"): {"register": "X92", "issue": "#12139"},
+    ("estate-crucible", "BDLDUT2"): {"register": "X93", "issue": "#12139"},
     ("cics-banking-sample-application-cbsa", "BTCHSQL"): {"register": "Q11", "issue": "#11322"},
     ("cics-genapp", "GENADB2"): {"register": "Q12", "issue": "#11322"},
     ("example-health-apis", "HCZMDB2"): {"register": "Q12", "issue": "#11322"},  # two members of that JOB name
@@ -134,6 +135,7 @@ def discover_job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) 
             declared.add(str(data["job"]))
         out.append(
             {
+                **({"assumed_steps": dict(data["assumed_steps"])} if data.get("assumed_steps") else {}),
                 "case": path.stem,
                 "corpus": corpus,
                 "job": str(data.get("job") or path.stem),
@@ -170,6 +172,19 @@ def assumed_jobs(info: dict[str, Any], report: dict[str, Any]) -> list[str]:
     """The JCL jobs with a step that ran on an ASSUMED behaviour (#10496)."""
     jobs, status = _step_status(info, report)
     return sorted({job for job, s in zip(jobs, status) if s == "assumed"})
+
+
+def _assume_left_out_steps(info: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
+    """A job whose case leaves a JCL step out (`assumed_steps`, step -> register, #12139) is assumed, never proven: the
+    step never ran. A failed job stays failed."""
+    job = str(info.get("job"))
+    if not info.get("assumed_steps") or job in row["failed_jobs"]:
+        return row
+    row["proven_jobs"] = [j for j in row["proven_jobs"] if j != job]
+    row["assumed_jobs"] = sorted({*row.get("assumed_jobs", []), job})
+    if row["passed"]:
+        row.update(verdict="ASSUMED", passed=False)
+    return row
 
 
 def _step_status(info: dict[str, Any], report: dict[str, Any]) -> tuple[list[str], list[str]]:
@@ -350,7 +365,7 @@ def result_row(
     if rep is None:  # no report: the whole case's verdict is all there is
         row["proven_jobs"] = list(case_info["declared_jobs"]) if passed else []
         row["failed_jobs"] = [] if passed else list(case_info["declared_jobs"])
-        return row
+        return _assume_left_out_steps(case_info, row)
     proven, failed = jobs_from_report(case_info, rep)
     if passed:  # a proven case proves its own name too (a synthetic variant's, filtered later by the census)
         proven = sorted(set(proven) | set(case_info["declared_jobs"]))
@@ -360,7 +375,7 @@ def result_row(
     row["stopped"] = [f"{st.get('case')}: {st['stopped']}" for st in rep.get("steps") or [] if st.get("stopped")]
     if made := [m for st in rep.get("steps") or [] for m in st.get("made_up_input") or []]:
         row["made_up_inputs"] = made  # proven on invented input only: the record says so (#10497)
-    return row
+    return _assume_left_out_steps(case_info, row)
 
 
 def load(path: Path = RECORD) -> dict[str, list[str]]:

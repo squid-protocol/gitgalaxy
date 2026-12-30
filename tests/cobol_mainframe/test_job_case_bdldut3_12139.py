@@ -36,6 +36,7 @@ def test_the_shared_xrefin_suits_both_the_sort_and_icetool():
 
 def test_the_job_case_runs_the_ieb_steps_on_the_sorts_output():
     job = json.loads((JOBS / "estate-job-bdldut3.json").read_text(encoding="utf-8"))
+    assert job["assumed_steps"] == {"SRT030": "F4"}, "ICE222A: no job step states that end"
     ice, sort, ieb = job["steps"]
     assert ice["inputs"] == {"IN": "bdld-ut3-xrefin.txt"} and sort["inputs"] == {"SORTIN": "bdld-ut3-xrefin.txt"}
     assert ieb["ieb"]["steps"] == ["UPD040", "PCH050", "CMP060"]

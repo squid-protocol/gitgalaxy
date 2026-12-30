@@ -112,6 +112,9 @@ def _fuzz(tasks, hang_seconds=HANG_SECONDS, num_workers=None):
 
 
 class TestProductionRegexSecurity:
+    @pytest.mark.slow(
+        reason="fuzzes all ~3,000 rule regexes in spawned workers: the time grows with the rule count, not one regex"
+    )
     def test_production_regex_redos_immunity(self):
         """
         Extracts every single regex from the production standards and blasts them

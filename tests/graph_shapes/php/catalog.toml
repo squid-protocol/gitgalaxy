@@ -957,3 +957,114 @@ class Main
     }
 }
 '''
+
+[[case]]
+id = "CALL-PHP-051"
+kind = "call"
+title = "parameter typed by its `@param` docblock"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start"]
+
+[case.files]
+"lib/Pump.php" = """
+<?php
+class Pump {
+    public function start() { return 1; }
+}
+"""
+"app/Main.php" = """
+<?php
+class Main {
+    /**
+     * @param Pump $p
+     */
+    public function go($p) {
+        $p->start();
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PHP-052"
+kind = "call"
+title = "`foreach` element of a `T[]` parameter"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start"]
+
+[case.files]
+"lib/Pump.php" = """
+<?php
+class Pump {
+    public function start() { return 1; }
+}
+"""
+"app/Main.php" = """
+<?php
+/**
+ * @param Pump[] $pumps
+ */
+function go(array $pumps) {
+    foreach ($pumps as $p) {
+        $p->start();
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PHP-053"
+kind = "call"
+title = "receiver narrowed by an `instanceof` guard"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["app/Main.php:go -> lib/Pump.php:start"]
+
+[case.files]
+"lib/Pump.php" = """
+<?php
+class Pump {
+    public function start() { return 1; }
+}
+"""
+"app/Main.php" = """
+<?php
+function go($p) {
+    if (!$p instanceof Pump) {
+        return;
+    }
+    $p->start();
+}
+"""
+
+[[case]]
+id = "CALL-PHP-054"
+kind = "call"
+title = "property assigned the class's own `@return` factory"
+shape = "call:selector+in-method"
+status = "supported"
+expect = ["app/Main.php:__construct -> app/Main.php:make", "app/Main.php:go -> lib/Pump.php:start"]
+
+[case.files]
+"lib/Pump.php" = """
+<?php
+class Pump {
+    public function start() { return 1; }
+}
+"""
+"app/Main.php" = """
+<?php
+class Main {
+    private $p;
+    public function __construct() {
+        $this->p = $this->make();
+    }
+    /** @return Pump */
+    private function make() {
+        return app('pump');
+    }
+    public function go() {
+        $this->p->start();
+    }
+}
+"""

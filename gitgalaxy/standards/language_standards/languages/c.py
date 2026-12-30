@@ -243,6 +243,17 @@ _C_REFLECTION_CALLS = (
 )
 
 _C_CALL_SITE = r"(?<![\w.>:*])(?:(?<![\w*][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t]))(?:(?<!\w)::|std::)?"
+# #12186 (keyword depth V4): guarded-region opener, overflow checks, secure zeroing, bounded and Annex K calls, assertion
+# macros, error tests and non-finite checks. `mprotect` counts only when it takes access away.
+_C_SAFETY_CALLS = (
+    _C_CALL_SITE + r"(?:_?setjmp|sigsetjmp|__builtin_(?:[su](?:add|sub|mul)l{0,2}|add|sub|mul)_overflow(?:_p)?"
+    r"|explicit_bzero|memset_s|SecureZeroMemory|OPENSSL_cleanse|sodium_memzero|strlcpy|strlcat|set_constraint_handler_s"
+    r"|(?:memcpy|memmove|strcpy|strncpy|strcat|strncat|sprintf|snprintf|vsnprintf|strtok)_s"
+    r"|g_return(?:_val)?_if_fail|g_assert(?!_not_reached)\w{0,20}|(?:BUILD_)?BUG_ON|WARN_ON(?:_ONCE)?|IS_ERR(?:_OR_NULL)?"
+    r"|isnan|isinf|isfinite)(?=[ \t]*\()"
+    r"|\bmprotect[ \t]*\([^;()\n]{0,120}\bPROT_NONE\b"
+)
+
 _C_CONCURRENCY_CALLS = (
     # #12170: starting, joining or scheduling work. A lock or an atomic is `sync_locks`'; `thread_local` starts nothing.
     _C_CALL_SITE + r"(?:thrd_(?:create|join)|pthread_(?:create|join)|kthread_(?:run|create|create_on_node|stop)"
@@ -500,6 +511,7 @@ DEFINITION: dict[str, Any] = {
             # #8010: size_t dropped -- a type name, invisible under contract C1 (docs/safety_rule_contract.md);
             # it also double-counted with `pointers`.
             r"\b(assert|static_assert|_Static_assert|snprintf|strncat|strncpy|calloc|nullptr|unreachable|ckd_add|ckd_sub|ckd_mul)\b"
+            r"|" + _C_SAFETY_CALLS
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Dangerous legacy functions and raw void manipulation.

@@ -250,6 +250,12 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         "safety": re.compile(
             r"\&\.|\b(rescue|ensure|fetch|frozen_string_literal|freeze|catch|throw|safe_load|T\.let|T\.cast|T\.bind)\b"
+            # #12186 (keyword depth V4): handled absence, non-raising conversion, range and non-finite checks, validation.
+            r"|\.dig(?=[ \t]{0,20}\()|\bdefined\?(?![ \t]{0,20}\(?[ \t]{0,20}@)|\.(?:nan|finite|infinite|valid|invalid)\?|\.validate!"
+            r"|\.clamp(?=[ \t]{0,20}\(|[ \t]{1,20}[\w\-])|\.try!?(?=[ \t]{0,20}\(|[ \t]{1,20}:)"
+            r"|(?<![\w.:])(?:Integer|Float|Rational|Complex)[ \t]{0,20}\("
+            r"(?:[^()\n]|\([^()\n]{0,60}\)){0,120}?\bexception:[ \t]{0,20}false\b"
+            r"|(?<![\w.:])(?<!def )validates?(?:_\w{1,40})?(?![\w?!])(?=[ \t]{0,20}\(?[ \t]{0,20}:\w)"
         ),
         # 7. safety_bypasses (Unsafe Constructs: eval/send dynamic dispatch and Sorbet escape hatches)
         # Dynamic logic bypasses and Sorbet escape hatches.

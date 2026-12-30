@@ -594,6 +594,9 @@ def test_every_spec_lists_families_the_tool_can_score():
             extra |= {"state_pointers"} if lang in ("ada", "fortran", "julia", "nim", "powershell", "r") else set()
             assert columns == {"def_freeze_hits", "state_flux"} | extra, lang
             continue
+        if lang == "matlab":  # state mutation only: its other markers sit outside any function (#11125)
+            assert columns == {"state_flux"}
+            continue
         if lang in ("crystal", "fsharp", "haskell", "ocaml", "zig"):  # pointers, plus what #11125 has added
             extra = {"state_flux"}
             extra |= {"def_encapsulation"} if lang in ("crystal", "fsharp") else set()

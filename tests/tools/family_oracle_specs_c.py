@@ -1686,6 +1686,51 @@ def _ocaml_mutation(node):
     return _text(path) if name in _OCAML_MUTATORS.get(head.rpartition(".")[2], ()) else None
 
 
+# a handle's property or application data set in place, and a `containers.Map` entry removed (cleanup contract C5b)
+_MATLAB_MUTATORS = frozenset({"set", "setappdata", "remove"})
+
+
+def _matlab_return_channel(assignment) -> bool:
+    """True for `out = x` on an output variable the function mentions nowhere but in such bindings: MATLAB's
+    `return value` (#2654). A multi-output statement is never one, as in the detector's scope filter."""
+    target = assignment.named_children[0]
+    if target.type != "identifier":
+        return False
+    fn = assignment.parent
+    while fn is not None and fn.type != "function_definition":
+        fn = fn.parent
+    output = _child(fn, "function_output") if fn is not None else None
+    if output is None:
+        return False
+    declared = output.named_children[0]
+    outputs = {_text(n) for n in (declared.named_children if declared.type == "multioutput_variable" else [declared])}
+    name = _text(target)
+    if name not in outputs:
+        return False
+    stack = [_child(fn, "block")]
+    while stack:
+        node = stack.pop()
+        if node is None:
+            continue
+        stack.extend(node.named_children)
+        if node.type != "identifier" or _text(node) != name:
+            continue
+        if node.parent.type != "assignment" or node.parent.named_children[0] != node:
+            return False
+    return True
+
+
+def _matlab_mutation(node):
+    """An assignment (MATLAB declares nothing: state_mutation contract, corollary 1), except the return channel, or a
+    call that changes its argument. A `name=value` argument and a `for` header are not assignments to the grammar."""
+    if node.type == "assignment":
+        return None if _matlab_return_channel(node) else "="
+    if node.type == "function_call" and node.named_children:
+        name = _text(node.named_children[0])
+        return name if name in _MATLAB_MUTATORS and _child(node, "arguments") is not None else None
+    return None
+
+
 def _haskell_name(node):
     """The name of the first equation of a function; a `let` / `where` value and a later equation give none."""
     from family_oracle_declarations import _haskell_is_function
@@ -1799,6 +1844,13 @@ _FREEZE_ONLY = {
         _apex_mutation,
     ),
     "r": _FreezeReading("r", (".r", ".R"), ("binary_operator",), _r_name, _r_freeze, _r_mutation, pointers=True),
+    "matlab": _FreezeReading(
+        "matlab",
+        (".m",),
+        ("function_definition",),
+        lambda node: node.child_by_field_name("name"),
+        mutation=_matlab_mutation,
+    ),
     "tcl": _FreezeReading(
         "tcl", (".tcl",), ("procedure",), lambda node: _child(node, "simple_word"), _tcl_freeze, _tcl_mutation
     ),

@@ -32,6 +32,8 @@ from collections import Counter
 from pathlib import PurePosixPath
 from typing import Any
 
+from gitgalaxy.core.path_roles import is_non_production_path
+
 # Mandatory risk / caveat stated in every repo-level report (#11520).
 DELEGATION_CAVEAT = (
     "A repo that delegates to a runtime is being measured for which runtime it "
@@ -90,34 +92,6 @@ _SITE_CAPS: dict[str, int] = {
     "delegated": 15,
     "guest": 5,
 }
-
-# Path segments indicating non-production (test / example / benchmark / fixture) files.
-_NON_PROD_SEGMENTS: frozenset[str] = frozenset(
-    {
-        "__tests__",
-        "bench",
-        "benchmark",
-        "benchmarks",
-        "demo",
-        "demos",
-        "doc",
-        "docs",
-        "example",
-        "examples",
-        "fixture",
-        "fixtures",
-        "mock",
-        "mocks",
-        "sample",
-        "samples",
-        "sandbox",
-        "spec",
-        "specs",
-        "test",
-        "testdata",
-        "tests",
-    }
-)
 
 # ------------------------------------------------------------------------------
 # Compiled per-line bounded patterns (all O(line_len), no nested quantifiers)
@@ -606,25 +580,6 @@ def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str
 
     sites.sort(key=lambda s: (s["line"], s["role"], s["kind"]))
     return sites
-
-
-def is_non_production_path(path: str) -> bool:
-    """Return True if path lives under a test, example, sample, benchmark, or fixture directory."""
-    norm = (path or "").replace("\\", "/")
-    parts = [p.lower() for p in PurePosixPath(norm).parts]
-    if any(p in _NON_PROD_SEGMENTS for p in parts[:-1]):
-        return True
-    name = parts[-1] if parts else ""
-    stem = PurePosixPath(name).stem if name else ""
-    return (
-        stem in {"test", "tests", "spec", "specs", "bench", "benchmark"}
-        or name.startswith("test_")
-        or name.endswith("_test.go")
-        or name.endswith("_test.py")
-        or name.endswith("_test.rs")
-        or ".test." in name
-        or ".spec." in name
-    )
 
 
 def classify_file_dispatch_role(sites: list[dict[str, Any]]) -> str:

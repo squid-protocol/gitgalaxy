@@ -19,6 +19,8 @@ python tests/tools/keyword_depth.py brief FAMILY FAMILY --langs python,javascrip
 - A border no contract settles: ask the owner, with a recommendation. Go on with the parts that do not depend on it.
 - The brief allows at most 2 third-party plants per language. Where a language has no standard-library form for the
   family, lift that cap in the brief (#12276).
+- Read the family's ledger rulings (`tests/extraction/keyword_depth/ledger/`) before labelling a new set: the blind writer
+  does not know them, so some of its labels need changing (#12566).
 - Give the author only the brief, in a folder of its own. It must not see the repository. Use a different model from the one
   writing the rules. If its quota runs out, wait for the reset; do not substitute the rule writer.
 
@@ -47,6 +49,8 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - `python tests/tools/keyword_depth.py real FAMILY --base origin/main` for each family. Read the gained and lost lines. Fix what is wrong.
 - `real` shows a random sample of 10 lines per direction by default: before the rule freeze, run it with a high `--show`
   so every lost line is read (#12452).
+- Widening a family rule can move planted counts: run `pytest tests/planted/` before the rule freeze, not only with the
+  tests after it (#12560).
 - `real` runs the bare regex and ignores the language's `_scope_filters`: confirm a gain or loss with a detector run
   (a real scan) (#12516).
 - A C-family write rule: look in `real` for aliases of stderr (`err`, `errstream`) as `fprintf`'s first argument

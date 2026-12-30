@@ -472,6 +472,10 @@ A translator fix is never a hand edit of a port.
 - A runtime method that replaces a byte-form read accepts every input `Field.ref` accepts (reference-modification length 0
   included); only the proofs catch a stricter one. A `cobolrt` change makes `det_port.py check` list every port: the ports
   whose generated code changed are the `CHANGED` lines naming more than `Field.java` (#12091, #12241).
+- A `cobolrt` file is copied into the ports, so `check` lists nearly all of them after a `DetFiles.java` edit. When only
+  a runtime class's behaviour changed, narrow the re-proof to the ports that construct that class (#12554).
+- The oracle's fault injector does not perform an OPEN injected with status 00 (`tests/equivalence/faults/ggfault.c`):
+  the det runtime must leave the file closed too, or a later OPEN or CLOSE answers differently (#12554).
 - A runtime change to a file operation can stale the case's `det_sweep_coverage` ledger (`pr_gates --fast` `derived`
   names the fix). A hand-port edit makes the case's recorded mutation run stale, which moves the flagged-survivor pin in
   `test_proof_reach.py`: run it (#11730, #12237).

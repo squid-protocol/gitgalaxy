@@ -44,8 +44,8 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from gitgalaxy.core.deadline_propagation import IO_WAIT_SIGNALS
-from gitgalaxy.core.dispatch_role import is_non_production_path
+from gitgalaxy.core.deadline_propagation import IO_WAIT_SIGNALS, SUPPORTED_LANG_MAP
+from gitgalaxy.core.path_roles import is_non_production_path
 
 # ------------------------------------------------------------------------------
 # Grade constants
@@ -85,6 +85,14 @@ STATIC_BOUNDS_CAVEAT = (
     "cancellation/guard verbs; it does not read runtime timeout magnitudes or "
     "dynamic forwarding (**kwargs, reflection, struct-field smuggling)."
 )
+
+CHANNELS_NOT_RUN_CAVEAT = (
+    "The languages in 'channels_not_run' have exposed files here, but the channels named for them cannot read those "
+    "languages. A file graded 'blind' there may have a bound, a cancellation or a deadline that nothing looked for."
+)
+
+# The CICS and JCL facts already carry these languages' temporal verbs, so they need no dialect of their own.
+_VERBS_FROM_MAINFRAME_FACTS: frozenset[str] = frozenset({"cobol", "csd", "hlasm", "jcl", "pli"})
 
 # Non-code / declarative / documentation languages skipped from exposure grading
 # (note: JCL is intentionally NOT skipped because batch job flows are valid
@@ -557,6 +565,21 @@ def grade_file_time_blindness(
     }
 
 
+def channels_not_run(lang: str) -> list[str]:
+    """The control channels this grade joins that cannot read *lang* (#12436)."""
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    definition = LANGUAGE_DEFINITIONS.get(lang) or {}
+    missing: list[str] = []
+    if lang not in SUPPORTED_LANG_MAP:
+        missing.append("deadline_propagation")
+    if not definition.get("scarcity_bounds_dialect"):
+        missing.append("scarcity_bounds")
+    if not definition.get("temporal_verbs_dialect") and lang not in _VERBS_FROM_MAINFRAME_FACTS:
+        missing.append("temporal_verbs")
+    return missing
+
+
 def compute_time_blindness(
     parsed_files: list[dict[str, Any]],
     deadline_propagation_summary: dict[str, Any] | None = None,
@@ -615,6 +638,7 @@ def compute_time_blindness(
     control_totals: Counter[str] = Counter()
     unbounded_files: list[dict[str, Any]] = []
 
+    exposed_by_lang: Counter[str] = Counter()
     exposed_count = 0
     has_any_repo_control = False
     has_non_edge_control = False
@@ -634,6 +658,7 @@ def compute_time_blindness(
 
         if g != GRADE_UNEXPOSED:
             exposed_count += 1
+            exposed_by_lang[str(f.get("lang_id") or "unknown").lower()] += 1
 
         file_has_control = any(int(v or 0) > 0 for v in cc.values())
         if file_has_control:
@@ -699,6 +724,15 @@ def compute_time_blindness(
 
     bounded_ratio = round(grade_counts[GRADE_BOUNDED] / exposed_count, 4) if exposed_count > 0 else 1.0
 
+    not_run = {
+        lang: {"exposed_files": n, "channels": missing}
+        for lang, n in sorted(exposed_by_lang.items())
+        if (missing := channels_not_run(lang))
+    }
+    caveats = [NOT_A_RISK_SCORE_CAVEAT, RUNTIME_DEFAULTS_CAVEAT, STATIC_BOUNDS_CAVEAT]
+    if not_run:
+        caveats.append(CHANNELS_NOT_RUN_CAVEAT)
+
     repo_summary: dict[str, Any] = {
         "grade": repo_grade,
         "exposed_files_count": exposed_count,
@@ -712,7 +746,8 @@ def compute_time_blindness(
         "control_totals": {k: int(v) for k, v in sorted(control_totals.items())},
         "unbounded_files": unbounded_files[:TOP_K],
         "unbounded_entry_points": unbounded_entry_points[:TOP_K],
-        "caveats": [NOT_A_RISK_SCORE_CAVEAT, RUNTIME_DEFAULTS_CAVEAT, STATIC_BOUNDS_CAVEAT],
+        "channels_not_run": not_run,
+        "caveats": caveats,
     }
     return per_file, repo_summary
 

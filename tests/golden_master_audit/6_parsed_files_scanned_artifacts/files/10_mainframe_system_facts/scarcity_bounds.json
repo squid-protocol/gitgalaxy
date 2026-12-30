@@ -12715,6 +12715,18 @@
         }
       ]
     },
+    "kotlin/okhttp": {
+      "kotlin/okhttp/Dispatcher.kt": [
+        {
+          "Construct": "ThreadPoolExecutor.keepAlive",
+          "Kind": "timeout",
+          "Line": 98,
+          "Literal": "60",
+          "Symbolic": false,
+          "Unit": "TimeUnit.SECONDS"
+        }
+      ]
+    },
     "python/airflow": {
       "python/airflow/s3.py": [
         {

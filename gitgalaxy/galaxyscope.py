@@ -2389,7 +2389,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             web_services: list = []  # #3496: web-services assistant steps (jcl)
             special_names: list = []  # #3820: SPECIAL-NAMES CURRENCY / DECIMAL-POINT (cobol)
             compiler_options: list = []  # #3828: CBL / PROCESS card options (cobol)
-            scarcity_bounds: list = []  # #11519: scarcity bounds (go, java, python, js/ts)
+            scarcity_bounds: list = []  # #11519: scarcity bounds (by `scarcity_bounds_dialect`)
             temporal_verbs: list = []  # #11521: language-neutral temporal verbs (cics, jcl, go)
             dispatch_role_sites: list = []  # #11520: guest/host/delegated evidence sites
 

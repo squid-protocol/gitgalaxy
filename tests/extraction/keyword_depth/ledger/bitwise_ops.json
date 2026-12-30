@@ -761,17 +761,22 @@
     "inventory": {
      "date": "2026-12-30",
      "authority": [
-      "https://www.ibm.com/docs/en/SSEPEK_13.0.0/sqlref/src/tpc/db2z_bif_bitwise.html"
+      "https://www.ibm.com/docs/en/SSEPEK_13.0.0/sqlref/src/tpc/db2z_bif_bitwise.html",
+      "https://www.ibm.com/docs/SSEPGG_11.5.0/com.ibm.db2.luw.apdv.sqlpl.doc/doc/r_utl_raw.html"
      ],
      "forms": {
       "mask": [
        "BITAND(a, b)",
        "BITOR(a, b)",
        "BITXOR(a, b)",
-       "BITANDNOT(a, b)"
+       "BITANDNOT(a, b)",
+       "UTL_RAW.BIT_AND(a, b)",
+       "UTL_RAW.BIT_OR(a, b)",
+       "UTL_RAW.BIT_XOR(a, b)"
       ],
       "complement": [
-       "BITNOT(a)"
+       "BITNOT(a)",
+       "UTL_RAW.BIT_COMPLEMENT(a)"
       ],
       "shift": [],
       "compound": []
@@ -784,14 +789,19 @@
     "inventory": {
      "date": "2026-12-30",
      "authority": [
-      "https://www.ibm.com/docs/en/zos/3.1.0?topic=functions-bitand-bit-by-bit"
+      "https://www.ibm.com/docs/en/zos/3.1.0?topic=functions-bitand-bit-by-bit",
+      "https://ftp.fau.de/mirrors/aminet/dev/lang/regina-doc.pdf"
      ],
      "forms": {
       "mask": [
        "BITAND(a, b)",
        "BITOR(a, b)",
        "BITXOR(a, b)",
-       "CALL BITAND a, b"
+       "CALL BITAND a, b",
+       "BITSET(s, n)",
+       "BITCLR(s, n)",
+       "BITTST(s, n)",
+       "BITCHG(s, n)"
       ],
       "complement": [],
       "shift": [],

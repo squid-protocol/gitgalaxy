@@ -976,8 +976,18 @@ DEFINITION: dict[str, Any] = {
             r"|\bCALL\s+['\"](?:CEE3DLY|CEEDLYM|ILBOWAT0|BPX[14](?:SLP|CTW))['\"]",
             re.I,
         ),
-        # 43. bitwise_ops (Bitwise Operations) (Modern intrinsic bitwise).
-        "bitwise_ops": re.compile(r"\bFUNCTION\s+(?:BIT-AND|BIT-OR|BIT-XOR|BIT-NOT)\b", re.I),
+        # 43. bitwise_ops (Bitwise Operations). COBOL has no bitwise symbols, so the forms are the boolean operators
+        # (ISO / Micro Focus B-AND, B-OR, B-XOR, B-NOT, B-SHIFT-*), the Language Environment bit services (CEESI*) and
+        # the CBL_* logical routines of Micro Focus and GnuCOBOL. A B- operator needs an operand after it, so a data
+        # item of that name followed by PIC, TO, a period or `(` is not one.
+        "bitwise_ops": re.compile(
+            r"\bFUNCTION\s+(?:BIT-AND|BIT-OR|BIT-XOR|BIT-NOT)\b"
+            r"|\bCALL\s+['\"](?:CEESI(?:SHF|SET|CLR|TST)|CBL_(?:AND|OR|XOR|NOT|NOR|NIMP|IMP|EQ))['\"]"
+            r"|(?<![\w-])B-(?:AND|OR|XOR|NOT|SHIFT-(?:LC|RC|L|R))"
+            r"(?=\s{1,80}(?!(?:TO|FROM|BY|GIVING|INTO|OF|IN|PIC|PICTURE|VALUE|REDEFINES|OCCURS|UPON|WITH|THEN)(?![\w-]))"
+            r"[\w(\"'])",
+            re.I,
+        ),
         # 44. sync_locks (Resource Management & Stability)
         # #12170: the release side (DEQ), z/OS latches and UNIX semaphores, pthread mutexes, and SQL LOCK TABLE.
         "sync_locks": re.compile(

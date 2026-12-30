@@ -429,7 +429,7 @@
 <text class="axis" x="60" y="160.0" text-anchor="end">100,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
-<rect x="64.0" y="140.8" width="9.2" height="141.2" rx="2" fill="#4f9be8"><title>call:selector+in-method: 446,526 uses in 15 repos (receiver-qualified-call); Supported; CALL-PHP-003, CALL-PHP-041, CALL-PHP-042, CALL-PHP-043, CALL-PHP-045, CALL-PHP-046, CALL-PHP-047, CALL-PHP-048, CALL-PHP-051, CALL-PHP-054, CALL-PHP-055, CALL-PHP-057, CALL-PHP-058</title></rect>
+<rect x="64.0" y="140.8" width="9.2" height="141.2" rx="2" fill="#4f9be8"><title>call:selector+in-method: 446,526 uses in 15 repos (receiver-qualified-call); Supported; CALL-PHP-003, CALL-PHP-041, CALL-PHP-042, CALL-PHP-043, CALL-PHP-045, CALL-PHP-046, CALL-PHP-047, CALL-PHP-048, CALL-PHP-051, CALL-PHP-054, CALL-PHP-055, CALL-PHP-057, CALL-PHP-058, CALL-PHP-059, CALL-PHP-060</title></rect>
 <rect x="75.2" y="141.5" width="9.2" height="140.5" rx="2" fill="#4f9be8"><title>call:this+in-method: 417,858 uses in 16 repos (self-receiver-call); Supported; CALL-PHP-004</title></rect>
 <rect x="86.3" y="146.8" width="9.2" height="135.2" rx="2" fill="#4f9be8"><title>call:chained+in-method: 254,817 uses in 15 repos (chained-call); Supported; CALL-PHP-008</title></rect>
 <rect x="97.5" y="149.0" width="9.2" height="133.0" rx="2" fill="#4f9be8"><title>call:name+in-method: 209,717 uses in 17 repos (bare-name-call); Supported; CALL-PHP-009</title></rect>

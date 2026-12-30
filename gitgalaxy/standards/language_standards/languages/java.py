@@ -275,6 +275,7 @@ DEFINITION: dict[str, Any] = {
                 ),
             },
             "concurrency": {"r_thread": ("Thread",)},
+            "high_risk_execution": {"r_thread": ("Thread",)},
             "events": {
                 "r_producer": (
                     "Producer",
@@ -302,6 +303,7 @@ DEFINITION: dict[str, Any] = {
             "io": "outside_literals+typed_receiver",
             "concurrency": "outside_literals+typed_receiver",
             "events": "outside_literals+typed_receiver",
+            "high_risk_execution": "outside_literals+typed_receiver",
             # #11121: `assertX(` / `verify(` of a name the file declares as its own method is not a framework call
             "test": "outside_literals+java_test_declared",
         },
@@ -520,7 +522,12 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C2: `ProcessBuilder builder;` declares a variable; `new ProcessBuilder(`
         # is the site.
         # #12170: `Unsafe` moved to `safety_bypasses` (owner ruling 2026-12-26).
-        "high_risk_execution": re.compile(_JVM_RISK_CALLS + r"|\bnew\s+(?:ProcessBuilder|URLClassLoader)\b"),
+        "high_risk_execution": re.compile(
+            _JVM_RISK_CALLS + r"|\bnew\s+(?:ProcessBuilder|URLClassLoader)\b"
+            # #12189: a forced stop on any other name, counted when the file declares it a Thread (`_typed_receivers`).
+            # Java only: the shared JVM arms keep to names and nearby declarations.
+            r"|(?:(?<![\w.$])|(?<=\bthis\.))(?P<r_thread>[A-Za-z_$][\w$]{0,40})\.(?:stop|suspend)[ \t]*\([ \t]*\)"
+        ),
         # 9. io (I/O & Network Boundaries)
         # The det port's runtime (cobolrt) is the I/O boundary of a translated COBOL program: its calls
         # stand where the COBOL had READ / WRITE / EXEC SQL, and the program itself names no File or

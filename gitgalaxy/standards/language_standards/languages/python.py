@@ -1069,7 +1069,12 @@ DEFINITION: dict[str, Any] = {
             r"|\bgrpc\.(?:aio\.)?(?:insecure_channel|secure_channel|server)[ \t]*\("
             r"|\bctypes\.(?:C|Win|Ole|Py)DLL[ \t]*\(|\b(?:cdll|windll|oledll)\.LoadLibrary[ \t]*\(|\bffi\.dlopen[ \t]*\("
             r"|\bsocket\.create_(?:connection|server)[ \t]*\("  # ruling 2026-12-29: a TCP socket opened
-            r"|\bos\.(?:fork|pipe2?|mkfifo)[ \t]*\("
+            r"|\bos\.(?:fork|pipe2?|mkfifo|system|popen|spawn[lv]p?e?)[ \t]*\("
+            # A raw socket, a bare CDLL, a cffi declaration, asyncio streams and subprocesses, ZeroMQ, gRPC stubs, rpyc, websockets and shared memory.
+            r"|\bsocket\.socket[ \t]*\(|(?<![\w.])(?<!class )(?<!def )CDLL[ \t]*\(|\bffi\.cdef[ \t]*\("
+            r"|\basyncio\.(?:open_(?:unix_)?connection|start_(?:unix_)?server|create_subprocess_(?:exec|shell))[ \t]*\("
+            r"|\.socket\([ \t]*zmq\.|\b\w{1,60}_pb2_grpc\.\w{1,60}Stub[ \t]*\(|\brpyc\.(?:classic\.|ssl_)?connect[ \t]*\("
+            r"|\bwebsockets\.(?:connect|serve)[ \t]*\(|\.ws_connect[ \t]*\(|\bshared_memory\.SharedMemory[ \t]*\("
         ),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg
         # exists but crucible incidence is 0; host config is otherwise file I/O

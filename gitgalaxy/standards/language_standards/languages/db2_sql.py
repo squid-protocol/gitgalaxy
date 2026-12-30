@@ -313,6 +313,9 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\A|;|\bBEGIN\b|\bTHEN\b|\bELSE\b|\bDO\b)[ \t\r\n]{0,80}"
             r"SET[ \t]+(?!CURRENT\b)[\w#$@\"]{1,130}(?:[ \t]*\[[^\]\n]{1,80}\])?[ \t]*="
             r"|^[ \t]*VALUES[ \t(][^;]{1,300}?\bINTO[ \t]+[:\w]"
+            # #12570: `FETCH [NEXT] [FROM] cur INTO var` ends at the variable. The row-limit clause (`FETCH FIRST 5 ROWS ONLY`)
+            # is not a cursor read: a ROW, ROWS or ONLY word ends the match before a later statement's INTO.
+            r"|\bFETCH(?:[ \t\r\n]{1,40}(?!(?:ROWS?|ONLY|INTO)\b)[\w#$@.:\"+-]{1,130}){1,6}[ \t\r\n]{1,40}INTO[ \t\r\n]{1,40}[:\w#$@\"]"
             r"|(?<!INSERT)(?<!MERGE)[ \t\r\n]INTO[ \t\r\n]{1,40}(?::\w|[\w.]{1,80}(?:[ \t]*,[ \t\r\n]{0,40}[\w.]{1,80}){0,40}[ \t\r\n]{1,40}FROM\b)",
             re.I | re.M,
         ),

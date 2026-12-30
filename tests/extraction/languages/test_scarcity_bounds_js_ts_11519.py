@@ -80,6 +80,59 @@ if (maxRetries === 3 || timeout >= 500) {
     assert extract_scarcity_bounds("javascript", code) == []
 
 
+_INTERVAL_STEMS = (
+    "poll",
+    "heartbeat",
+    "refresh",
+    "tick",
+    "sync",
+    "check",
+    "flush",
+    "update",
+    "scan",
+    "ping",
+    "keepalive",
+)
+
+
+@pytest.mark.parametrize("stem", _INTERVAL_STEMS)
+def test_js_ts_interval_names_are_read_in_both_spellings_12580(stem):
+    camel = f"{stem}Interval"
+    upper = f"{stem.upper()}_INTERVAL"
+    code = f"const {upper} = 30000;\nconst opts = {{ {camel}: 5000 }};\n"
+    rows = [(r["bound_kind"], r["construct"], r["line"]) for r in extract_scarcity_bounds("javascript", code)]
+    assert rows == [
+        ("interval", upper, 1),
+        ("interval", camel, 2),
+    ]
+
+
+def test_js_ts_keepalive_and_ms_variants_12580():
+    code = "const KEEP_ALIVE_INTERVAL = 30000;\nconst opts = { keepAliveInterval: 5000, pollIntervalMs: 250 };\n"
+    rows = [(r["bound_kind"], r["construct"], r["line"]) for r in extract_scarcity_bounds("javascript", code)]
+    assert rows == [
+        ("interval", "KEEP_ALIVE_INTERVAL", 1),
+        ("interval", "keepAliveInterval", 2),
+        ("interval", "pollIntervalMs", 2),
+    ]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "const opts = { targetUpdateInterval: 10000 };\n",
+        "const opts = { valCheckInterval: 1.0 };\n",
+        "const TARGET_UPDATE_INTERVAL = 10000;\n",
+        "const opts = { updateInterval: null };\n",
+        "if (updateInterval === 5) doWork();\n",
+        '// scanInterval = 30;\nconst s = "UPDATE_INTERVAL = 5";\n',
+    ],
+    ids=["step_count", "epoch_share", "upper_step_count", "null", "comparison", "comment_and_string"],
+)
+def test_js_ts_interval_lookalikes_are_not_periods_12580(code):
+    assert extract_scarcity_bounds("javascript", code) == []
+
+
 @pytest.mark.parametrize(
     "payload",
     [

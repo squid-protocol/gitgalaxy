@@ -502,6 +502,12 @@ DEFINITION: dict[str, Any] = {
         # #11123: runtime assertion calls and the whole `ThrowIf*` guard family
         "safety": re.compile(
             r"\b(try|catch|finally|checked|is|as|nameof|required|ArgumentNullException|ThrowIfNull|ThrowIfNullOrWhiteSpace)\b|\b(?:Debug|Trace|Contract)\.(?:Assert|Requires|Ensures)\b|\bThrowIf\w{1,40}\b|\[(?:Required|NotNull|Authorize)\]|\?\?|\?\."
+            # #12186: the try-pattern and fallback calls, the null-conditional index (never the `T?[]` array type), the
+            # non-finite checks and the process-wide failure hooks.
+            r"|\.[ \t]*(?:TryParse(?:Exact)?|TryGetValue|GetValueOrDefault)(?=[ \t]*(?:<[^<>\n]{0,60}>[ \t]*)?\()"
+            r"|(?<=[\w)\]])(?<!new string)(?<!new object)(?<!new int)(?<!new byte)\?\[(?![ \t]*[\],])"
+            r"|\b(?:double|float|Double|Single|Half)\.(?:IsNaN|IsInfinity|IsPositiveInfinity|IsNegativeInfinity|IsFinite)(?=[ \t]*[(),])"
+            r"|\b(?:UnhandledException|UnobservedTaskException|DispatcherUnhandledException|ThreadException)[ \t\n]{0,20}\+="
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Null-forgiving operator, dynamic, and unsafe bypasses.
@@ -1070,9 +1076,20 @@ DEFINITION: dict[str, Any] = {
         ),
         # #8863: any `DateTime.` / `Stopwatch.` / `TimeZoneInfo.` / `DateOnly.` / `TimeOnly.` static member (Today, Parse, MinValue,
         # GetTimestamp ...), `new DateTime(` / `new Stopwatch(`, and the tick counters -- not a bare type name in a signature.
+        # #12205: the invocation, not a type name in a declaration. BCL and NodaTime factories, calendar arithmetic, a
+        # TimeSpan's unit totals, zone conversions, date format strings and the stopwatch's elapsed reads.
         "time_date_logic": re.compile(
-            r"\b(?:DateTime|Stopwatch|TimeZoneInfo|DateOnly|TimeOnly)\.[A-Za-z]|\bnew\s+(?:DateTime|Stopwatch|DateOnly|TimeOnly)\b"
-            r"|\bEnvironment\.TickCount(?:64)?\b|\b(?:DateTimeOffset|TimeSpan)\b"
+            r"\b(?:DateTime|DateTimeOffset|TimeSpan|Stopwatch|TimeZoneInfo|DateOnly|TimeOnly)\.[A-Za-z]"
+            r"|\bnew[ \t]+(?:System\.)?(?:DateTime|DateTimeOffset|TimeSpan|Stopwatch|DateOnly|TimeOnly|LocalDate|LocalDateTime|LocalTime)\b"
+            r"|\bEnvironment\.TickCount(?:64)?\b|\bSystemClock\.Instance\b|\bDateTimeZoneProviders\.\w"
+            r"|\b(?:Instant|LocalDate|LocalDateTime|LocalTime|ZonedDateTime|Period|Duration)\.(?:From\w{1,30}|Between)[ \t]*\("
+            r"|\b(?:Instant|LocalDate|LocalDateTime|LocalTime|OffsetDateTime|ZonedDateTime)Pattern\.\w"
+            r"|(?<!SystemClock\.Instance)\.(?:GetCurrentInstant|GetUtcNow|GetLocalNow|InZone)[ \t]*\("
+            r"|\.(?:Add(?:Years|Months|Days|Hours|Minutes|Seconds|Milliseconds|Microseconds|Ticks)|ToUniversalTime|ToLocalTime"
+            r"|ToOffset|To(?:Short|Long)(?:Date|Time)String)[ \t]*\("
+            r"|\.Total(?:Days|Hours|Minutes|Seconds|Milliseconds|Microseconds|Nanoseconds)\b"
+            r"|\.Elapsed(?:Milliseconds|Ticks)?\b(?![ \t]*[+\-]=)"
+            r"|\.ToString[ \t]*\([ \t]*@?\"[^\"\n]{0,40}(?:yyyy|HH:mm|hh:mm|mm:ss|MM[-/.]dd|dd[-/.]MM|MMM)"
         ),
         # #12170: every pipe stream, a socket's construction and send, a native library load and function pointer, and a gRPC service or client registration.
         "ipc_rpc_bridges": re.compile(

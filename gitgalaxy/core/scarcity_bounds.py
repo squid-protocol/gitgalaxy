@@ -140,6 +140,50 @@ def _alt(names: tuple[str, ...]) -> str:
     return "|".join(names)
 
 
+# Canonical interval stems (#12580): whole names only — a prefix can turn a period into a step
+# count (e.g. `target_update_interval=10000`, `val_check_interval=1.0`).
+_INTERVAL_STEMS: tuple[str, ...] = (
+    "poll",
+    "heartbeat",
+    "refresh",
+    "tick",
+    "sync",
+    "check",
+    "flush",
+    "update",
+    "scan",
+    "ping",
+    "keepalive",
+)
+
+
+def _interval_names(
+    *,
+    snake: bool = False,
+    upper: bool = False,
+    camel: bool = False,
+    pascal: bool = False,
+    extra_stems: tuple[str, ...] = (),
+    extra_names: tuple[str, ...] = (),
+) -> tuple[str, ...]:
+    stems = _INTERVAL_STEMS + extra_stems
+    out: list[str] = []
+    if pascal:
+        out.extend(f"{s.capitalize()}Interval" for s in stems)
+        out.append("KeepAliveInterval")
+    if camel:
+        out.extend(f"{s}Interval" for s in stems)
+        out.append("keepAliveInterval")
+    if snake:
+        out.extend(f"{s}_interval" for s in stems)
+        out.append("keep_alive_interval")
+    if upper:
+        out.extend(f"{s.upper()}_INTERVAL" for s in stems)
+        out.append("KEEP_ALIVE_INTERVAL")
+    out.extend(extra_names)
+    return tuple(out)
+
+
 _JAVA_TIMEUNITS = _alt(("NANOSECONDS", "MICROSECONDS", "MILLISECONDS", "SECONDS", "MINUTES", "HOURS", "DAYS"))
 _JAVA_DUR_UNITS = _alt(("Nanos", "Millis", "Seconds", "Minutes", "Hours", "Days"))
 _JAVA_TO_UNITS = _alt(("Nanos", "Micros", "Millis", "Seconds", "Minutes", "Hours", "Days"))
@@ -704,24 +748,7 @@ _GO_FIELDS = re.compile(
         )
     )
     + r")"
-    r"|(?P<interval>"
-    + _alt(
-        (
-            "PollInterval",
-            "TickInterval",
-            "RefreshInterval",
-            "HeartbeatInterval",
-            "SyncInterval",
-            "CheckInterval",
-            "FlushInterval",
-            "ScrapeInterval",
-            "pollInterval",
-            "tickInterval",
-            "refreshInterval",
-            "heartbeatInterval",
-        )
-    )
-    + r")"
+    r"|(?P<interval>" + _alt(_interval_names(pascal=True, camel=True, extra_stems=("scrape",))) + r")"
     r")[ \t]*(?::(?!=)|(?<![=!<>:])=(?!=)|:=)"
 )
 
@@ -900,7 +927,11 @@ _KT_FIELDS = re.compile(
     r"|(?P<retry>maxRetries|maxAttempts|retryLimit|maxBackoff|MAX_RETRIES|MAX_ATTEMPTS|RETRY_LIMIT|MAX_BACKOFF)"
     r"|(?P<iteration>maxIterations|maxPasses|maxSteps|maxDepth|maxHops|maxBatchSize|batchSize"
     r"|MAX_ITERATIONS|MAX_PASSES|MAX_STEPS|MAX_DEPTH|MAX_HOPS|MAX_BATCH_SIZE|BATCH_SIZE)"
-    r"|(?P<interval>(?:poll|ping|heartbeat|refresh|tick)Interval(?:Millis|Ms|Seconds)?|(?:POLL|HEARTBEAT)_INTERVAL)"
+    r"|(?P<interval>(?:"
+    + _alt((*_INTERVAL_STEMS, "keepAlive"))
+    + r")Interval(?:Millis|Ms|Seconds)?|(?:"
+    + _alt((*(s.upper() for s in _INTERVAL_STEMS), "KEEP_ALIVE"))
+    + r")_INTERVAL)"
     r")[ \t]{0,8}(?::[ \t]{0,8}[A-Za-z][\w.]{0,40}\??[ \t]{0,8})?=(?!=)"
 )
 # `fun Builder.readTimeout(` / `class Channel(`: a declaration of the name, up to the match.
@@ -1143,11 +1174,7 @@ _JAVA_FIELDS = re.compile(
         )
     )
     + r")"
-    r"|(?P<interval>"
-    + _alt(
-        ("pollInterval", "heartbeatInterval", "refreshInterval", "tickInterval", "POLL_INTERVAL", "HEARTBEAT_INTERVAL")
-    )
-    + r")"
+    r"|(?P<interval>" + _alt(_interval_names(camel=True, upper=True)) + r")"
     r")[ \t]*(?<![=!<>])=(?!=)"
 )
 
@@ -1614,23 +1641,7 @@ _JS_FIELDS = re.compile(
         )
     )
     + r")"
-    r"|(?P<interval>"
-    + _alt(
-        (
-            "pollInterval",
-            "pollIntervalMs",
-            "heartbeatInterval",
-            "refreshInterval",
-            "tickInterval",
-            "syncInterval",
-            "checkInterval",
-            "flushInterval",
-            "POLL_INTERVAL",
-            "HEARTBEAT_INTERVAL",
-            "REFRESH_INTERVAL",
-        )
-    )
-    + r")"
+    r"|(?P<interval>" + _alt(_interval_names(camel=True, upper=True, extra_names=("pollIntervalMs",))) + r")"
     r")[ \t]*(?::(?!=)|(?<![=!<>])=(?![=>]))"
 )
 
@@ -2112,7 +2123,7 @@ _CCPP_DEFINES = re.compile(
     r"|(?P<iteration>"
     + _alt(("MAX_ITERATIONS", "MAX_PASSES", "MAX_STEPS", "MAX_DEPTH", "MAX_BATCH_SIZE", "BATCH_SIZE"))
     + r")"
-    r"|(?P<interval>" + _alt(("POLL_INTERVAL", "HEARTBEAT_INTERVAL", "TICK_INTERVAL", "REFRESH_INTERVAL")) + r")"
+    r"|(?P<interval>" + _alt(_interval_names(upper=True)) + r")"
     r")[ \t]+",
     re.M,
 )
@@ -2142,9 +2153,7 @@ _CCPP_ASSIGNS = re.compile(
     r"|(?P<iteration>"
     + _alt(("max_iterations", "max_passes", "max_depth", "max_batch_size", "batch_size", "maxIterations", "maxDepth"))
     + r")"
-    r"|(?P<interval>"
-    + _alt(("poll_interval", "heartbeat_interval", "tick_interval", "pollInterval", "heartbeatInterval"))
-    + r")"
+    r"|(?P<interval>" + _alt(_interval_names(snake=True, camel=True, upper=True)) + r")"
     r")[ \t]*(?<![=!<>])=(?!=)"
 )
 
@@ -2273,7 +2282,7 @@ _CS_FIELDS = re.compile(
     r"|(?P<iteration>"
     + _alt(("MaxIterations", "MaxPasses", "MaxDepth", "MaxSteps", "MaxBatchSize", "BatchSize"))
     + r")"
-    r"|(?P<interval>" + _alt(("PollInterval", "HeartbeatInterval", "RefreshInterval", "TickInterval")) + r")"
+    r"|(?P<interval>" + _alt(_interval_names(pascal=True)) + r")"
     r")[ \t]*(?<![=!<>])=(?![=>])"
 )
 
@@ -2392,11 +2401,7 @@ _RS_FIELDS = re.compile(
         )
     )
     + r")"
-    r"|(?P<interval>"
-    + _alt(
-        ("poll_interval", "heartbeat_interval", "tick_interval", "POLL_INTERVAL", "HEARTBEAT_INTERVAL", "TICK_INTERVAL")
-    )
-    + r")"
+    r"|(?P<interval>" + _alt(_interval_names(snake=True, upper=True)) + r")"
     r")[ \t]*(?::(?![:=])|(?<![=!<>])=(?![=>]))"
 )
 

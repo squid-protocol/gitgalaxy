@@ -409,6 +409,31 @@ def test_db2_sql_one_statement_is_one_hit():
     assert len(DB2_RULES["state_mutation"].findall(block)) == 3
 
 
+@pytest.mark.parametrize(
+    "sql,hits",
+    [
+        ("OPEN C1;\n  FETCH C1 INTO N;", 1),
+        ("FETCH C1 INTO A, B, C;", 1),
+        ("FETCH NEXT FROM C1\n  INTO N;", 1),
+        ("FETCH ABSOLUTE +5 FROM C1 INTO N;", 1),
+        ("FETCH FIRST FROM C1 INTO N;", 1),
+        ("FETCH C1 INTO N; FETCH C1 INTO N;", 2),
+        # A host variable was counted before by the INTO arm: still one write, not two.
+        ("FETCH C1 INTO :HV1, :HV2;", 1),
+        ("FETCH NEXT ROWSET FROM C1 FOR 10 ROWS INTO :HVA;", 1),
+        # No target, and the row-limit clause.
+        ("FETCH C1;", 0),
+        ("SELECT A FROM T1 FETCH FIRST 5 ROWS ONLY;", 0),
+        ("SELECT A FROM T1 FETCH FIRST ROW ONLY;", 0),
+        # The clause does not run on into the next statement: only the INSERT and the SELECT INTO count.
+        ("SELECT A FROM T1 FETCH FIRST 5 ROWS ONLY\nINSERT INTO T2 VALUES (1);", 1),
+        ("SELECT A INTO N FROM T1 FETCH FIRST 1 ROW ONLY;", 1),
+    ],
+)
+def test_db2_sql_fetch_into_is_one_write_12570(sql, hits):
+    assert len(DB2_RULES["state_mutation"].findall(sql)) == hits
+
+
 # ==============================================================================
 # TEST 8: THE REAL EXTRACTOR -- Mode E terminator cleaving via the "sql" alias,
 # named classes via the allowlist (#1264's shape)
@@ -533,6 +558,9 @@ _N = 200000
         ("state_mutation", "BEGIN" + " " * _N),
         ("state_mutation", ";" + " SET A" * (_N // 6)),
         ("state_mutation", "UPDATE " + "A" * _N),
+        ("state_mutation", "FETCH" + " " * _N),
+        ("state_mutation", "FETCH " * (_N // 6)),
+        ("state_mutation", "FETCH " + "A" * _N),
         ("io", "OPEN " + "A" * _N),
         ("io", "FETCH" + " " * _N),
         ("high_risk_execution", "PREPARE " + "A" * _N),

@@ -295,7 +295,7 @@
     },
     "rust/bevy": {
       "rust/bevy/bevy_ecs_query.rs": "2 instances",
-      "rust/bevy/bevy_ecs_world.rs": "8 instances"
+      "rust/bevy/bevy_ecs_world.rs": "12 instances"
     },
     "rust/holylang": {
       "rust/holylang/parser.rs": "1 instances",

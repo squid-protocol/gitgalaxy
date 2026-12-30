@@ -84,6 +84,7 @@ from gitgalaxy.core.python_outside_receivers import (
     multi_target_names,
     tuple_bindings,
 )
+from gitgalaxy.core.reachability_facts import stamp_reachability
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     DartIndex,
@@ -337,6 +338,8 @@ class FunctionNode(TypedDict, total=False):
     # `doc`-rule match -- NOT the `docstring` field (D3).
     is_public: bool
     is_documented: bool
+    # #12569: how the unit is reached when no call names it (core/reachability_facts.py), unset when nothing says so.
+    reached_by: str
     # Any explanatory comment block directly above the unit (Doxygen or plain);
     # not a score input -- see _has_header_comment.
     has_header_comment: bool
@@ -3572,6 +3575,11 @@ _GO_RECEIVER_TYPE = re.compile(
 # `self.repo.save()` in `save`, `Base::Put(k)` in `Put`) names another unit and stays a call. The
 # resolver prunes one that still lands on the unit itself.
 _OWN_RECEIVER_QUALIFIERS = frozenset({"", "this", "self", "Self", "cls", "static", "Me", "me"})
+# #12187: (language, unit name) -> the receivers through which the unit's own name reaches ANOTHER constructor
+_CHAINING_QUALIFIERS: dict[tuple[str, str], frozenset[str]] = {
+    ("swift", "init"): frozenset({"self"}),
+    ("kotlin", "constructor"): frozenset({"this"}),
+}
 _UNIT_NAME_SEPARATORS = re.compile(r"::|\.|->")
 
 
@@ -5524,6 +5532,20 @@ def _is_metaclass_type(text: str, dot: int, pos: int) -> bool:
     while start > 0 and (text[start - 1].isalnum() or text[start - 1] == "_"):
         start -= 1
     return text[start : start + 1].isupper()
+
+
+def _is_kotlin_delegation(text: str, pos: int) -> bool:
+    """Whether the `this(` at `pos` follows a constructor's parameter list: `...) : this(` (#12187).
+
+    Not the elvis `?: this()`, which invokes the instance.
+    """
+    for mark in (":", ")"):
+        pos -= 1
+        while pos >= 0 and text[pos] in " \t\r\n":
+            pos -= 1
+        if pos < 0 or text[pos] != mark:
+            return False
+    return True
 
 
 def _is_member_only_name(callee: str, own_ignore: frozenset[str], lang: str, fold: bool) -> bool:
@@ -9181,6 +9203,16 @@ class StructuralExtractor:
                 )
                 if self.primary_lang_id == "cobol" and functions
                 else set()
+            )
+
+            # #12569: what reaches a unit without a call, for the repo-wide dead-code pass.
+            stamp_reachability(
+                self.primary_lang_id,
+                code_stream,
+                functions,
+                lambda: self._build_brace_safe_stream(code_stream, self.primary_lang_id),
+                cobol_entry_starts,
+                _COBOL_UNIT_END_RE,
             )
 
             for func in functions:
@@ -18399,6 +18431,8 @@ class StructuralExtractor:
         own_qualifiers: set[str] = set()
         bare_self_hits = 0
         kept_super = False
+        # #12187: the word a constructor names its parent's constructor by
+        parent_ctor_word = "base" if self._call_lang() == "csharp" else "super"
         # #3641: the ignored names that are still calls when written as members (`p.catch(`)
         member_ignore = rules.get("_calls_out_ignore") or frozenset()
         member_fold = self.languages.get(self._call_lang(), {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE
@@ -18585,9 +18619,19 @@ class StructuralExtractor:
                     if track_arities and callee == "this" and not qualifier and name[:1].isupper():
                         # #3772: `this(...)` chains to a sibling constructor, which is named like the unit
                         callee = name
-                    if track_arities and callee == "super" and not qualifier:
-                        # #3772: `super(...)` chains to the superclass constructor; the resolver names the parent
+                    if track_arities and callee == parent_ctor_word and not qualifier:
+                        # #3772/#12187: `super(...)`, C# `: base(...)`, chains to the parent's constructor;
+                        # the resolver names the parent
                         kept_super = True
+                    if (
+                        callee == "this"
+                        and name == "constructor"
+                        and self._call_lang() == "kotlin"
+                        and _is_kotlin_delegation(safe_block, callee_pos)
+                    ):
+                        # #12187: `constructor() : this(1)` chains to a sibling constructor (or the primary,
+                        # which has no unit of its own)
+                        callee, qualifier = name, "this"
                     is_decl = callee_pos == m.start(1) and _is_declaration_header(decl_headers, m)
                     own_header_call = callee == name and not qualifier and not own_header_seen
                     if callee == name and not qualifier:
@@ -18678,8 +18722,9 @@ class StructuralExtractor:
                         if self.primary_lang_id == "kotlin" and _KOTLIN_NOT_NULL_CALL.match(safe_block, arity_open):
                             arity_open += 2  # #10124: `f!!(a)` passes its arguments after the `!!`
                         arity = _call_arity(safe_block, arity_open)
-                        if self.primary_lang_id == "kotlin":
-                            # #8161 (PR 5): a trailing lambda is one more argument (`f(a) { .. }`, `f { .. }`)
+                        if self.primary_lang_id == "kotlin" and not _is_kotlin_delegation(safe_block, callee_pos):
+                            # #8161 (PR 5): a trailing lambda is one more argument (`f(a) { .. }`, `f { .. }`).
+                            # #12187: the `{` after `: this(a)` / `: super(a)` is the constructor's body
                             arity = _kotlin_trailing_lambda_arity(safe_block, arity_open, arity)
                         if arity is not None and arity not in arities_seen.setdefault(callee, []):
                             arities_seen[callee].append(arity)
@@ -18883,6 +18928,8 @@ class StructuralExtractor:
         # Objective-C sends carry their receiver, but the resolver cannot narrow by it (no method owners).
         if self_name is not None and self.primary_lang_id != "objective-c" and qualifiers_seen.get(self_name):
             own = _OWN_RECEIVER_QUALIFIERS
+            # #12187: `self.init(` inside `init` is another initializer, as Kotlin's `: this(` is above
+            own = own - _CHAINING_QUALIFIERS.get((self._call_lang(), self_name), frozenset())
             if self.primary_lang_id == "go":
                 recv = _GO_RECEIVER_VAR.match(block)
                 if recv:
@@ -18905,7 +18952,10 @@ class StructuralExtractor:
                     c in member_kept
                     or (
                         (c not in _CALLS_OUT_GLOBAL_IGNORE or c in global_exempt)
-                        and ((c.casefold() if _fold_ignore else c) not in lang_ignore or (kept_super and c == "super"))
+                        and (
+                            (c.casefold() if _fold_ignore else c) not in lang_ignore
+                            or (kept_super and c == parent_ctor_word)
+                        )
                     )
                 )
                 and (c != self_name or bool(foreign_self))

@@ -100,6 +100,59 @@ def test_no_bound(code):
     assert _bounds(code) == []
 
 
+_INTERVAL_STEMS = (
+    "poll",
+    "heartbeat",
+    "refresh",
+    "tick",
+    "sync",
+    "check",
+    "flush",
+    "update",
+    "scan",
+    "ping",
+    "keepalive",
+)
+
+
+@pytest.mark.parametrize("stem", _INTERVAL_STEMS)
+def test_kotlin_interval_names_are_read_in_both_spellings_12580(stem):
+    camel = f"{stem}Interval"
+    upper = f"{stem.upper()}_INTERVAL"
+    code = f"const val {upper} = 30L\nvar {camel} = 5.seconds\n"
+    rows = [(r["bound_kind"], r["construct"], r["unit"], r["line"]) for r in extract_scarcity_bounds("kotlin", code)]
+    assert rows == [
+        ("interval", upper, None, 1),
+        ("interval", camel, "seconds", 2),
+    ]
+
+
+def test_kotlin_keepalive_and_unit_suffix_variants_12580():
+    code = "const val KEEP_ALIVE_INTERVAL = 30L\nvar keepAliveIntervalMs = 5000L\nvar updateIntervalSeconds = 10\n"
+    rows = [(r["bound_kind"], r["construct"], r["line"]) for r in extract_scarcity_bounds("kotlin", code)]
+    assert rows == [
+        ("interval", "KEEP_ALIVE_INTERVAL", 1),
+        ("interval", "keepAliveIntervalMs", 2),
+        ("interval", "updateIntervalSeconds", 3),
+    ]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "val targetUpdateInterval = 10000\n",
+        "val valCheckInterval = 1.0\n",
+        "const val TARGET_UPDATE_INTERVAL = 10000\n",
+        "var updateInterval = 0\n",
+        "if (updateInterval == 5) f()\n",
+        '// scanInterval = 30\nval s = "UPDATE_INTERVAL = 5"\n',
+    ],
+    ids=["step_count", "epoch_share", "upper_step_count", "zero_no_limit", "comparison", "comment_and_string"],
+)
+def test_kotlin_interval_lookalikes_are_not_periods_12580(code):
+    assert extract_scarcity_bounds("kotlin", code) == []
+
+
 @pytest.mark.parametrize(
     ("code", "expected"),
     [

@@ -9,7 +9,7 @@ description: "This page is the contract for the gitgalaxy scan command: its flag
 
 ## The Contract
 
-This page is the contract for the `gitgalaxy scan` command. Up to v2.14.0 it was installed as `galaxyscope`, with `blast` as a second name (#12084).
+This page is the contract for the `gitgalaxy scan` command. Up to v2.13.0 it was installed as `galaxyscope`, with `blast` as a second name (#12084).
 
 * Every flag, environment variable and exit code listed here does what its row says.
 * The parser and this page must agree in both directions. `tests/tools/test_cli_contract.py` fails on a listed flag the parser lacks, a parser flag this page omits, an exit code the code cannot produce, and a `gitgalaxy scan` command in the docs that uses a flag the parser lacks. It also runs the example at the bottom of this page.

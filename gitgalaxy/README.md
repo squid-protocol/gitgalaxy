@@ -82,7 +82,7 @@ gitgalaxy scan /path/to/repo --debug
 gitgalaxy scan /path/to/repo --db-only
 ~~~
 
-The first command writes all seven reports with verbose logging. The second runs only the SQLite recorder.
+The first command writes the six default reports with verbose logging (`--emit-gpu` adds the 3D viewer's file). The second runs only the SQLite recorder.
 
 ## Where to read next
 

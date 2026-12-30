@@ -156,8 +156,9 @@ fix leaves the mechanism tested in the forms real code uses most.
 - A fixture under a directory named `freetype/` or `vendor/` is vendored and never scanned: the edge never appears
   (#11793, #12015).
 - `graph_shapes.py <lang>` does not check a catalog case's `shape`; run `test_graph_shapes.py` after adding one, with
-  `-k "CALL-JS or CALL-TS or IMP-JS or IMP-TS"` rather than `-k "JS or TS"` (matches far more, over 10 min) (#11889,
-  #11917).
+  `-k "every_entry_shape or CALL-JS or CALL-TS or IMP-JS or IMP-TS"` rather than `-k "JS or TS"` (#11889, #11917).
+  Keep `every_entry_shape` in any `-k` filter: without it the test that checks each `shape` is skipped, and CI is the
+  first to run it (#12338, #12343, #12371, #12428, #12549). Alone it takes 3 s.
 - A receiver-typing fixture puts the namesake distractor in a file sorting before the right one (`motor.rs` before
   `pump.rs`), or a wrong name-only link passes (#11940).
 - A Zig call through an import const links only when the const is named like its file (CALL-ZIG-048): name fixtures so

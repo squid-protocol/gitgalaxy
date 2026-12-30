@@ -112,7 +112,12 @@ def _creastmt():
 
 def test_creastmt_steps_run_in_jcl_order_and_the_program_step_carries_its_subprogram():
     job, _ = _creastmt()
-    assert ej.step_names(job) == ["creastmt-deldef01", "carddemo-sort-creastmt", "creastmt-step020", "carddemo-cbstm03a"]
+    assert ej.step_names(job) == [
+        "creastmt-deldef01",
+        "carddemo-sort-creastmt",
+        "creastmt-step020",
+        "carddemo-cbstm03a",
+    ]
     assert "idcams" in job["steps"][0] and "idcams" in job["steps"][2]
     assert job["steps"][3]["feeds"] == {"TRNXFILE": {"step": "creastmt-step020", "dd": "OUTFILE"}}
     assert eq.load_case("carddemo-cbstm03a")["subprograms"] == ["app/cbl/CBSTM03B.CBL"]

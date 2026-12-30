@@ -5,18 +5,18 @@
  "case": "carddemo-cbstm03a",
  "entry": {
   "program": "CBSTM03A",
-  "commit": "94875f200eb6de3e790ea85013443a30aa89b4b4",
-  "date": "2026-12-28",
+  "commit": "8ac45f750b3b32256bddcb049bf9a670bbf30144",
+  "date": "2026-12-30",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 4163,
   "out_of_scope": 42,
   "chosen": 4163,
-  "coverage": "proven on 24 runs, covering 25/25 paragraphs and 44/46 branches",
+  "coverage": "proven on 25 runs, covering 25/25 paragraphs and 44/46 branches",
   "counts": {
-   "killed": 1595,
+   "killed": 1597,
    "timeout": 8,
-   "survived": 2319,
+   "survived": 2317,
    "stillborn": 241,
    "error": 0,
    "pending": 0
@@ -1468,6 +1468,7 @@
    "e6bf01224f",
    "e6e53e67be",
    "e6edb9a222",
+   "e713ed42a5",
    "e724ef66b3",
    "e74fd173e3",
    "e758abdf0d",
@@ -1538,6 +1539,7 @@
    "f1d3b7b484",
    "f2116d467e",
    "f231faec58",
+   "f235756a41",
    "f237bc076d",
    "f25429f75b",
    "f296c28b60",
@@ -19661,16 +19663,6 @@
     "twins": 1
    },
    {
-    "id": "e713ed42a5",
-    "op": "ROR",
-    "file": "service/Cbstm03aService.java",
-    "line": 1836,
-    "before": "while (!((f62_CR_JMP > f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 0))) {",
-    "after": "while (!((f62_CR_JMP >= f60_CR_CNT || Cobol.compare(f154_WS_CARD_NUM.at(BigDecimal.valueOf(f62_CR_JMP).intValue(), 3356), f21_XREF_CARD_NUM, CS) > 0))) {",
-    "method": "p7",
-    "twins": 1
-   },
-   {
     "id": "7c6ccd91bf",
     "op": "CON",
     "file": "service/Cbstm03aService.java",
@@ -23621,16 +23613,6 @@
     "twins": 1
    },
    {
-    "id": "f235756a41",
-    "op": "DEL",
-    "file": "service/Cbstm03aService.java",
-    "line": 2747,
-    "before": "Cobol.move(BigDecimal.valueOf(f61_TR_CNT), f160_WS_TRCT.at(BigDecimal.valueOf(f60_CR_CNT).intValue(), 2), CS);",
-    "after": "/* Cobol.move(BigDecimal.valueOf(f61_TR_CNT), f160_WS_TRCT.at(BigDecimal.valueOf(f60_CR_CNT).intValue(), 2), CS); */",
-    "method": "p20",
-    "twins": 1
-   },
-   {
     "id": "e61d41234a",
     "op": "CON",
     "file": "service/Cbstm03aService.java",
@@ -25063,13 +25045,13 @@
   ],
   "inputs": {
    "port": "6a9305e6a786a2ba3fc9106fba7127bf36234c86a351e85afba12d443ad6165c",
-   "runtime": "7e0f3e7f6d86107e44fc9cb499c29454f420893b9798d8460e090edd29243113",
-   "generator": "84143faa59bfbfad642520e0cef041b8342fa83095bc668119a0f61c4f8702cf",
-   "case": "6d3c4d80eeb16f91cddcd4ebccc3824ea5e280f3ac803f5d93a7ca8d8d4e201c",
+   "runtime": "6b1a9fb042bf1add41aa2df72caeff71182bdb1e768f3bbe01c2f26fb2134428",
+   "generator": "cdc58d92ca0c4dedd251ef0bfd441c690fedef9444628c80ad6b235249eb2803",
+   "case": "3fdd146b7e92f8c6248ac5e1ce4a695f90e05b0f4d9110f49fd31f0302467fbc",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "603d6e4092fcd32b5dc2f886dd0ab3e1dfad8cc9f531e61dc16a41a6d78cd465",
-   "oracle": "75ec968fc9614c6fe81660ca4eccede2b424e3d5710e44299cba1e5b18d54e85",
-   "survivors": "739db575bbffc791a9b830dd887e401c4d2b9ff290dd86ade4d3f1424ebef25f"
+   "harness": "d64212d3b581f3e1f221659c77c0aeba6813e38d2d10e702d1186225315f1db3",
+   "oracle": "7438203521bbfc129fd7cea2bb1b744d42ee272e0b2721f334610c1750de8a74",
+   "survivors": "6e3b98f6ae2777c5bc979cb2ff20fcfa3fd3af6d36fcdc2274fb4f27327134ca"
   },
   "components": {
    "generator": {
@@ -25092,14 +25074,14 @@
     "generator:cobolrt/batch/DetFiles.java": "b5103bc613c821288e8b7523cad36dc4299b282ec2c49231447e611b2a1bc8b6",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "a26cff98e51d4c40e4a4b4ee2c93427fd89ce1d034a53d2e62a5f8bb693e58b5",
+    "generator:core": "83cc409faab28a3a3c75d10aad4a3e87db991395573a3f62c7e1f734009c033e",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
     "generator:det/source": "8bd9972c5974993497e5ef946c0982233e3b4e6d97d9830625ec7e6512a3f1e5"
    },
    "harness": {
-    "harness:core": "b0dda7f70be20b1159c8f1c96833111bc1e1c2e3aedef8e44755342f32458c6d"
+    "harness:core": "abaa61b0901411838774cafe37c52fcc76daa7e6fdd88b35d569d3d2f327efbc"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -25152,6 +25134,14 @@
     ],
     "date": "2026-12-28"
    }
+  },
+  "refreshed": {
+   "from": "2026-12-28",
+   "survivors_rerun": 2319,
+   "fresh": 0,
+   "stale": [
+    "case"
+   ]
   }
  }
 }

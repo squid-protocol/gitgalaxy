@@ -1,5 +1,5 @@
 {
- "commit": "15aced535",
+ "commit": "d60de4ecd",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "75 multi-step job cases (13 forged from JCL)",
+     "have": "76 multi-step job cases (13 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -612,6 +612,13 @@
          ],
          "issue": "#12139",
          "register": "X92"
+        },
+        "BDLDUT2": {
+         "cases": [
+          "estate-job-bdldut2"
+         ],
+         "issue": "#12139",
+         "register": "X93"
         }
        },
        "chain_proven": [
@@ -641,6 +648,7 @@
         "BDLDOVR",
         "BDLDSET",
         "BDLDSYS",
+        "BDLDUT2",
         "BDLDUTIL"
        ],
        "jobs": 17,
@@ -923,11 +931,11 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 8443,
-     "closed": 23,
-     "closed_caught": 6464,
-     "closed_survived": 5901,
-     "equivalent": 7155,
-     "l5": 23,
+     "closed": 26,
+     "closed_caught": 6766,
+     "closed_survived": 6063,
+     "equivalent": 7268,
+     "l5": 26,
      "measured": 42,
      "mutants": 89181,
      "programs": 44,
@@ -936,7 +944,7 @@
      "sampled": 15942,
      "sampled_pct": 17.9,
      "survived": 7069,
-     "unreachable": 685
+     "unreachable": 690
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1062,11 +1070,11 @@
    },
    "total": {
     "caught": 19463,
-    "closed": 31,
-    "closed_caught": 7415,
-    "closed_survived": 7054,
-    "equivalent": 14916,
-    "l5": 31,
+    "closed": 34,
+    "closed_caught": 7717,
+    "closed_survived": 7216,
+    "equivalent": 15029,
+    "l5": 34,
     "measured": 92,
     "mutants": 155179,
     "programs": 158,
@@ -1075,7 +1083,7 @@
     "sampled": 42934,
     "sampled_pct": 27.7,
     "survived": 22549,
-    "unreachable": 2036
+    "unreachable": 2041
    }
   },
   "mutation": {
@@ -1391,7 +1399,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T08:12:19Z",
+  "as_of": "2026-12-30T08:54:48Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1817,14 +1825,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 23,
+    "l5": 26,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 19,
-     "L5": 23
+     "L4": 16,
+     "L5": 26
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2633,6 +2641,13 @@
        ],
        "issue": "#12139",
        "register": "X92"
+      },
+      "BDLDUT2": {
+       "cases": [
+        "estate-job-bdldut2"
+       ],
+       "issue": "#12139",
+       "register": "X93"
       }
      },
      "chain_proven": [
@@ -2662,6 +2677,7 @@
       "BDLDOVR",
       "BDLDSET",
       "BDLDSYS",
+      "BDLDUT2",
       "BDLDUTIL"
      ],
      "jobs": 17,
@@ -2749,14 +2765,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 31,
+   "l5": 34,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 122,
-    "L5": 31
+    "L4": 119,
+    "L5": 34
    },
    "netted": {
     "infeasible_netted": 503,

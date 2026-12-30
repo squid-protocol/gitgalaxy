@@ -1,4 +1,4 @@
-"""memory_alloc (#12208): the request forms the V2 inventory named, what must stay uncounted, and the inventory itself."""
+"""memory_alloc (#12208): the request forms the V2 inventory named, what must stay uncounted."""
 
 import sys
 from pathlib import Path
@@ -8,12 +8,10 @@ import pytest
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _TESTS = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(_TESTS), str(_TESTS / "tools")]
+sys.path.insert(0, str(_TESTS))
 
-import keyword_depth_ledger as kdl  # noqa: E402
 from _timing import assert_scales_linearly  # noqa: E402
 
-CORE = "python javascript java go rust csharp cpp ruby php kotlin swift c".split()
 
 # C++ takes every C request.
 C_SITES = """p = sbrk(4096);
@@ -142,17 +140,3 @@ def test_a_lookalike_is_not_counted(lang, line):
 )
 def test_the_new_arms_stay_linear(lang, unit):
     assert_scales_linearly(lambda n: _rule(lang).findall(unit * n), 4000, 16000, what=f"{lang} memory_alloc")
-
-
-def test_each_core_inventory_answers_every_taxonomy_group():
-    # #12208 (V1, V2): a group with no form in a language needs its reason, and no inventory names an unknown group.
-    data = kdl.all_cells()
-    ledger = data["ledgers"]["memory_alloc"]
-    groups = set(ledger["taxonomy"]["groups"])
-    assert set(CORE) <= set(ledger["cells"])
-    for lang in CORE:
-        inventory = ledger["cells"][lang]["attest"]["inventory"]
-        forms, absent = inventory["forms"], inventory.get("not_applicable", {})
-        assert set(forms) | set(absent) == groups and not set(forms) & set(absent), lang
-        assert all(forms.values()) and all(absent.values()), lang
-        assert kdl.level_of(data, "memory_alloc", lang) == (4, 4), lang

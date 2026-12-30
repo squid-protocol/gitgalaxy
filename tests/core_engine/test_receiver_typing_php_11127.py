@@ -414,3 +414,62 @@ def test_a_property_set_from_another_classes_factory(factory, made, line):
         line if line is not None else (len(lib.splitlines()) if "self" in factory and "Vendor" not in made else None)
     )
     assert got == ([] if expected is None else [expected])
+
+
+@pytest.mark.parametrize(
+    "doc,line",
+    [
+        ("@var Collection<int, Valve>", 4),
+        ("@var ArrayCollection<Valve>", 4),
+        ("@var \\Illuminate\\Support\\Collection<int, Valve>", 4),
+        ("@var ValveCollection<int, Valve>", 4),
+        ("@var Traversable<Valve>", 4),
+        ("@var Generator<int, Valve, mixed, void>", 4),
+        ("@var Collection|Valve[]", 4),
+        ("@var Valve[]|ArrayCollection", 4),
+        ("@var Collection<int, Valve>|Valve[]|null", 4),
+        ("@var array<int|string, Valve>", 4),
+        ("@var Collection<int, Valve>|Pump[]", None),  # two elements
+        ("@var Valve[]|Holder", None),  # `Holder` need not hold the same
+        ("@var Repository<Valve>", None),  # a generic a `foreach` does not walk by value
+        ("@var Generator<Valve>", None),
+        ("@var Collection<int, array<Valve>>", None),
+        ("@var Collection<int, Valve|Pump>", None),
+        ("@var Collection<int, Valve, Pump>", None),
+    ],
+)
+def test_a_generic_collection_types_its_elements(doc, line):
+    body = "foreach ($this->vs as $v) { $v->start(); }"
+    app = f"<?php\nclass Main {{ /** {doc} */ private $vs; function go() {{ BODY }} }}\n"
+    got = _starts(body, app=app.replace("{", "{{").replace("}", "}}").replace("BODY", "{body}"))
+    assert got == ([] if line is None else [line])
+
+
+@pytest.mark.parametrize(
+    "members,body,line",
+    [
+        ("/** @return Collection<int, Valve> */ function vs() {}", "foreach ($this->vs() as $v)", 4),
+        ("/** @return Valve[] */ static function vs() {}", "foreach (self::vs() as $k => $v)", 4),
+        ("/** @return list<Valve> */ static function vs($a) {}", "foreach (static::vs(1) as $v)", 4),
+        ("function vs() {}", "foreach ($this->vs() as $v)", None),
+        ("/** @return Valve[] */ function vs() {}", "foreach ($other->vs() as $v)", None),
+        ("/** @return Valve[] */ function vs() {}", "foreach ($this->vs()->all() as $v)", None),
+    ],
+)
+@pytest.mark.parametrize("inherited", [False, True])
+def test_a_methods_docblock_types_the_elements_it_returns(members, body, line, inherited):
+    holder = f"class Base {{ {members} }}\nclass Main extends Base {{" if inherited else f"class Main {{ {members}\n"
+    app = f"<?php\n{holder} function go() {{ {body} {{ $v->start(); }} }} }}\n"
+    got = _starts("", app=app.replace("{", "{{").replace("}", "}}"))
+    if line is None:
+        assert 4 not in got or len(got) != 1
+    else:
+        assert got == [line]
+
+
+def test_a_comment_on_the_loop_variable_fills_an_unread_inherited_element():
+    app = (
+        "<?php\nclass Base {{}}\nclass Main extends Base {{ function go() {{\n"
+        "foreach ($this->vs() as $v) {{ /** @var Valve $v */ $v->start(); }} }} }}\n"
+    )
+    assert _starts("", app=app) == [4]

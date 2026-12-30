@@ -1182,6 +1182,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "encapsulation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 268,
+    "n_family": 25,
+    "n_oracle": 25,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 22,
@@ -1202,6 +1212,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 268,
+    "n_family": 15,
+    "n_oracle": 15,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "go": {
@@ -2703,6 +2723,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 272,
+    "n_family": 27,
+    "n_oracle": 27,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "perl": {
@@ -21575,9 +21605,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "lock",
+    "keyword": "Lock-Object",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

@@ -793,6 +793,10 @@ _PERL_OP_WORD = rf"(?:m|s|tr|y|x)(?![{ID_CONTINUE}])"
 CALLS_OUT_PERL = re.compile(
     # #10128: a qualified method, `->SUPER::new`, `->UNIVERSAL::can`, calls its last segment.
     rf"(?:(?<=->)(?:{_PERL_NAME}::){{0,6}}"
+    # #11127: the `&` sigil calls with no parentheses (`&helper;`, `goto &helper`) where a statement or an
+    # expression starts; after an operand it is bit-and, and `\\&helper` / `defined &helper` call nothing.
+    rf"|(?:^|(?<=[;{{}}(=,?:!])|(?<==>)|(?<=&&)|(?<=\|\|)|(?<![$@%&{ID_CONTINUE}>:-])(?:return|goto|or|and|not|if|unless)(?=[ \t]))"
+    rf"[ \t]*+&(?:{_PERL_NAME}::){{0,6}}(?={_PERL_NAME})"
     rf"|(?<![$@%{ID_CONTINUE}>-])(?!{_PERL_OP_WORD})(?={_PERL_NAME}[ \t]*\()"
     rf"|(?<![$@%&{ID_CONTINUE}>:-])(?={_PERL_BUILTIN})"
     rf"|(?<![$@%&{ID_CONTINUE}>:-])(?=(?:print|printf|say)(?![{ID_CONTINUE}])[ \t]+(?:[A-Z][A-Z0-9_]*|\{{[^{{}}\n]{{0,100}}\}})[ \t]+[a-z0-9$\"'@])"

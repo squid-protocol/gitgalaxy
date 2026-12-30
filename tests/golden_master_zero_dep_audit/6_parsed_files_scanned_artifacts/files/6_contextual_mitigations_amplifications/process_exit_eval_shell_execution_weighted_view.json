@@ -295,7 +295,7 @@
     },
     "rust/bevy": {
       "rust/bevy/bevy_ecs_query.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 8
+      "rust/bevy/bevy_ecs_world.rs": 4
     },
     "rust/holylang": {
       "rust/holylang/parser.rs": 6,

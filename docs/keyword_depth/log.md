@@ -138,6 +138,7 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-30 | `bitwise_ops` | first | gemini-4-neon-high | 11/19 (57%) | - | 321e356468 | 5da2613e1dea232e893f0d5ffe561856a115146181cfe0381817144561615b78 | 12566 |
 | 2026-12-30 | `listeners` | hidden | gemini-4-neon-high | 27/30 (90%) | 10/30 (33%) | d57d7d2da7 | ceaa22b203b994d0f56dd5270dd79e0def4851cda799544a9c81c073a53d83b1 | 12558 |
 | 2026-12-30 | `listeners` | hidden | gemini-4-neon-high | 32/36 (88%) | 3/36 (8%) | f441a5c666 | 051be2faac0c8b727540773cdc7c9cecacb7ca5ed9cb43986437c8f0a4890bcc | 12576 |
+| 2026-12-30 | `safety` | hidden | gemini-4-neon-high | 42/50 (84%) | 30/50 (60%) | 56a7bcc37e | d644479735b5986cd0a3fc468ddf3fef298b7c566faa5ff1cdd14a7c9cd44bcd | 12611 |
 | 2026-12-30 | `sync_locks` | hidden | gemini-4-neon-high | 40/40 (100%) | 13/40 (32%) | cd44a16b91 | e8c16b3c526c569d2d326b90032c2ebfcf65127424fe9c26a762bd51bf2b49d3 | 12527 |
 | 2026-12-30 | `sync_locks` | hidden | gemini-4-neon-high | 50/50 (100%) | 17/50 (34%) | eb0a27d8ac | 9e1a46abec56bf181606855b8ae0b2a0f891481b594de8ea59121283caa65198 | 12533 |
 | 2026-12-30 | `time_date_logic` | hidden | gemini-4-neon-high | 57/59 (96%) | 33/59 (55%) | c6457af70e | d0bd2ea89f2c81d46080fef896ec9a8edca268f171187e62c33a205951d08bfe | 12560 |

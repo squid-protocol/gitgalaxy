@@ -32,7 +32,7 @@ datasets; not modelled in the job). A step that abended feeds nothing (the job s
 `@corpus/` names a file in the step's corpus (CardDemo's shipped data) instead of one beside the job case.
 A job may declare `"ibm_stops": {"step": case, "reason": "ICE043A"}` (#8884, CREASTMT): that lowered DFSORT step writes
 fewer bytes than a later step's DD LRECL, so IBM ends the step (ICE043A reason 9, SC23-6879) and COND=(0,NE) bypasses the
-rest. Its `"cond_jcl": {"deck": "@corpus/..", "step": NAME}` (#11323, S3 batch 3) has the harness read that JCL and refuse the
+rest. The step ends normally, so the DDs it made NEW stay, empty (`ibm_stop_leaves`, #12139). Its `"cond_jcl": {"deck": "@corpus/..", "step": NAME}` (#11323, S3 batch 3) has the harness read that JCL and refuse the
 stop unless every later step carries `COND=(0,NE)` (any other COND, a missing one or a JCL `IF` is refused by name).
 The harness proves the steps up to it, reports the later ones as not reached, and refuses the declaration when no
 later step reads such a short DFSORT output. The job is proven for the steps IBM runs, nothing more. The stop ends the JCL
@@ -119,7 +119,8 @@ A job that builds a Db2 schema with DSNTIAD (GenApp GENADB2; `assumed` too) is o
 A job that sends a data set with the batch FTP client (CardDemo FTPJCLS; `assumed` too) is one `"ftp"` step (#10493,
 `equivalence_ftp.py`): the file the generated Spring job leaves on a test FTP server, byte for byte.
 IEBUPDTE, IEBPTPCH and IEBCOMPR steps of one JCL job (BDLDUT3; `assumed` too) are one `"ieb"` step (#12139,
-`equivalence_iebutil.py`): the model's members, print and return codes against the generated Spring job's.
+`equivalence_iebutil.py`), with the job's IEFBR14 steps and a SORT that IBM ends with ICE222A (register X97, F4): the
+model's members, print, data sets and return codes against the generated Spring job's.
 """
 
 from __future__ import annotations
@@ -1554,12 +1555,21 @@ def _digest(data: bytes) -> dict[str, Any]:
 
 def forged_stop_run(case: dict[str, Any], java: dict[str, bytes]) -> dict[str, Any]:
     """#8886: the generated job's answer at the step IBM ends (ICE043A), held against IBM and not against the COBOL
-    stand-in, which runs the sort IBM refuses: RETURN-CODE 16, no abend, and none of the step's compared outputs."""
+    stand-in, which runs the sort IBM refuses: RETURN-CODE 16, no abend, and each of the step's compared outputs
+    catalogued and empty (`ibm_stop_leaves`)."""
     rc = java.get("RETURN-CODE", b"").decode()
     abend = java.get("ABEND", b"").decode() or None
-    written = sorted(dd for dd, spec in case["datasets"].items() if spec.get("compare") and dd in java)
-    return {"ok": rc == "16" and abend is None and not written, "abend": {"ibm": None, "java": abend},
-            "return_code": {"ibm": "16", "java": rc}, "outputs": {}, "written": written}  # fmt: skip
+    left = ibm_stop_leaves(case)
+    written = sorted(dd for dd in left if java.get(dd))
+    absent = sorted(dd for dd in left if dd not in java)
+    return {"ok": rc == "16" and abend is None and not written and not absent, "abend": {"ibm": None, "java": abend},
+            "return_code": {"ibm": "16", "java": rc}, "outputs": {}, "written": written, "absent": absent}  # fmt: skip
+
+
+def ibm_stop_leaves(case: dict[str, Any]) -> dict[str, bytes]:
+    """#12139: what the step IBM ends leaves in each output it makes. It ends normally (RC 16, no abend) before it
+    writes a record, so the normal dispositions apply (MVS JCL Reference, DISP): a NEW,CATLG data set stays, empty."""
+    return {dd: b"" for dd, spec in case["datasets"].items() if spec.get("compare")}
 
 
 def _prepare_db2(case: dict[str, Any], corpus: Path) -> None:
@@ -1902,7 +1912,7 @@ def run_case(
                                     "outputs": run["outputs"],
                                     **({"coverage": step_cov} if step_cov is not None else {}),
                                     **({"held_against": "IBM ICE043A, not the COBOL stand-in",
-                                        "written": run["written"]} if held_to_ibm else {}),
+                                        "written": run["written"], "absent": run["absent"]} if held_to_ibm else {}),
                                     **({"gdg_created": gdg_created} if gdg_created else {}),
                                     **({"job_steps": whole} if whole else {}),
                                     **({"java_gdg": ported} if ported else {}),
@@ -1911,6 +1921,7 @@ def run_case(
             ok &= run["ok"]
             if i == stop:  # IBM ends the job here (ICE043A, COND=(0,NE) bypasses the rest): the later steps are not run
                 stopped_job = jobs[i]
+                outputs[name] = ibm_stop_leaves(case)  # the stand-in's records are compared above, never catalogued
                 report["ibm_stop"] = {"step": name, "reason": "ICE043A", "job": stopped_job, "not_reached": not_reached}
                 continue
             if "ABEND" in cobol and i + 1 < len(job["steps"]):
@@ -1965,7 +1976,7 @@ def run_case(
                   f"({what}, {r['return_code']})")  # fmt: skip
         if s.get("held_against"):
             print(f"{job['name']} step {s['case']}: {'as' if s['ok'] else 'NOT as'} IBM ends it -- forged job RC "
-                  f"{s['return_code']['java']}, outputs written {s['written']} ({s['held_against']})")  # fmt: skip
+                  f"{s['return_code']['java']}, outputs written {s['written']}, absent {s['absent']} ({s['held_against']})")  # fmt: skip
             continue
         print(f"{job['name']} step {s['case']}: {'equal' if s['ok'] else 'DIFFERS'}"
               + (f" ({outs})" if outs else "") + (f" -- {s['stopped']}" if s.get("stopped") else ""))  # fmt: skip
@@ -2408,8 +2419,18 @@ def _in_key_order(data: bytes, f: dict[str, Any]) -> bytes:
     """A task's file as whole records, a KSDS in key order."""
     records = [data[at : at + f["reclen"]] for at in range(0, len(data), f["reclen"])]
     if f.get("keys"):
-        records.sort(key=lambda r: b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in f["keys"]))
+        records = _in_vsam_order(records, f["keys"])
     return b"".join(records)
+
+
+def _in_vsam_order(records: list[bytes], keys: list[dict[str, int]]) -> list[bytes]:
+    """A KSDS's records in VSAM's key order (`idcams_model.key_order`)."""
+
+    def of(r: bytes) -> bytes:
+        return b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in keys)
+
+    order = idc.key_order(map(of, records))
+    return sorted(records, key=lambda r: order(of(r)))
 
 
 def _idcams_on_java(step: dict[str, Any], job_name: str, outputs: dict[str, dict[str, bytes]], entry: dict[str, Any],
@@ -2522,8 +2543,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     n = d["reclen"]
                     if len(data) % n:
                         raise Unsupported(f"an output of {len(data)} bytes is not whole records of {n}")
-                    seed = sorted((data[k : k + n] for k in range(0, len(data), n)),
-                                  key=lambda r: r[key["offset"] : key["offset"] + key["length"]])  # fmt: skip
+                    seed = _in_vsam_order([data[k : k + n] for k in range(0, len(data), n)], [key])
                     fed[dd] = f"{feed['step']}.{feed['dd']} ({len(seed)} records)"
                 elif dd in step.get("inputs", {}):  # #12139: records the cluster holds before the job (BDLDUT2)
                     rel, n = step["inputs"][dd], d["reclen"]
@@ -2532,8 +2552,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     ).read_bytes()
                     if len(data) % n:
                         raise Unsupported(f"an input of {len(data)} bytes is not whole records of {n}")
-                    seed = sorted((data[k : k + n] for k in range(0, len(data), n)),
-                                  key=lambda r: r[key["offset"] : key["offset"] + key["length"]])  # fmt: skip
+                    seed = _in_vsam_order([data[k : k + n] for k in range(0, len(data), n)], [key])
                     fed[dd] = f"{rel} ({len(seed)} records)"
                 catalog[d["cluster"]] = idc.Cluster(
                     d["cluster"], True, key["length"], key["offset"], d["reclen"], d["reclen"], seed

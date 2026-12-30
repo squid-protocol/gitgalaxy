@@ -4,7 +4,13 @@ order with duplicates in base order, both base kinds, the condition codes, and w
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import equivalence_idcams_java as eij
 
 from gitgalaxy.tools.cobol_to_java.det import idcams_model as M
 from gitgalaxy.tools.cobol_to_java.det.dfsort import Refused
@@ -77,11 +83,11 @@ def test_an_esds_base_keeps_arrival_order_within_a_key():
     assert M.path_records(cat, PATH) == [rows[1], rows[3], rows[0], rows[2]]
 
 
-def test_the_key_is_read_at_its_offset_and_compared_as_bytes():
-    rows = [rec("0001", "b"), rec("0002", "B"), rec("0003", "a")]  # unequal lengths are not the point: bytes order
+def test_the_key_is_read_at_its_offset_and_compared_in_ebcdic_order():
+    rows = [rec("0001", "b"), rec("0002", "B"), rec("0003", "a")]  # VSAM's order is EBCDIC's: a, b, B (#12139)
     rows = [r[:4] + (k + "zzz")[:4].encode() + r[8:] for r, k in zip(rows, ("b", "B", "a"), strict=True)]
     cat = job(ksds(*rows), STEP20, STEP25, STEP30)[-1].catalog
-    assert [r[4:8][:1] for r in M.path_records(cat, PATH)] == [b"B", b"a", b"b"]
+    assert [r[4:8][:1] for r in M.path_records(cat, PATH)] == [b"a", b"b", b"B"]
 
 
 def test_repro_reads_through_the_path_and_the_caller_s_catalog_is_not_changed():
@@ -234,3 +240,39 @@ def test_an_esds_base_s_pointers_are_4_byte_rbas():
 def test_path_records_refuses_what_is_not_a_path():
     with pytest.raises(Refused, match="not a path"):
         M.path_records(built(), BASE)
+
+
+# #12139: VSAM's key order is the EBCDIC collating sequence (lowercase, uppercase, digits), not ASCII's.
+LOAD = " REPRO INFILE(IN) OUTFILE(OUT)\n"
+java = pytest.mark.skipif(eij.jdk_bin() is None, reason="no JDK (JDK_17 / JAVA_HOME)")
+
+
+def _load(keys, encoding="latin-1"):
+    recs = [k.encode(encoding) + b"......" for k in keys]
+    cat = {BASE: M.Cluster(BASE, True, 4, 0, 10, 10)}
+    return cat, {"IN": M.Sequential(10, recs), "OUT": M.Vsam(BASE)}
+
+
+@pytest.mark.parametrize("encoding", ["latin-1", "cp037"])
+def test_a_ksds_is_loaded_in_ebcdic_key_order_whatever_page_holds_the_data(encoding):
+    keys = ["abcd", "F000", "0000", "0009"]  # ascending in EBCDIC, not in ASCII
+    assert M.run(LOAD, *_load(keys, encoding)).rc == 0
+    with pytest.raises(Refused, match="out of key order"):
+        M.run(LOAD, *_load(sorted(keys), encoding))  # ASCII order
+
+
+def test_keys_that_are_not_text_are_compared_as_held():
+    for keys in (["\x00\x01AA", "\x00\xc1AA"], ["\x00" * 4, "abcd", "0000", "\xff" * 4]):  # binary; filler and text
+        assert M.run(LOAD, *_load(keys)).rc == 0
+
+
+@java
+def test_the_java_side_keeps_the_same_key_order():
+    keys = ["abcd", "F000", "0000", "0009"]
+    for rows in (keys, sorted(keys), ["\x00\x01AA", "\x00\xc1AA"], ["\x00" * 4, "abcd", "0000", "\xff" * 4]):
+        cat, dds = _load(rows)
+        assert eij.compare(LOAD, cat, dds)["equal"]
+    cat = ksds(rec("0001", "0000"), rec("0002", "F000"), rec("0003", "abcd"))  # a path in alternate-key order
+    built = job(cat, STEP20, STEP25, STEP30)[-1].catalog
+    assert [r[4:8] for r in M.path_records(built, PATH)] == [b"abcd", b"F000", b"0000"]
+    assert eij.compare(STEP20 + STEP25 + STEP30, cat, {})["equal"]

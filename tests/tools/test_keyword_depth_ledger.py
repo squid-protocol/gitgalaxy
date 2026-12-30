@@ -53,43 +53,27 @@ def test_the_committed_ledger_audits_clean():
     assert kdl.audit() == []
 
 
-def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
+def test_no_core_cell_is_below_a_scored_first_set():
     data = kdl.all_cells()
-    measured = [(family, lang) for family, lang in data["facts"] if lang in data["cells"][family]]
-    first_sets = {"serialization_parsing", "telemetry", "memory_alloc", "branch", "scientific", "test"}
-    sliced = {"safety_bypasses"}  # looked at in language slices
-    # #12193 debug_prints, #12196 events: sliced by language, only the looked-at languages have cases yet
-    partial = {"debug_prints", "events"}
-    # V3: the blind first set is scored, no hidden set has been opened
-    unlooked = {
-        "panics_and_aborts", "safety", "state_mutation",
-        "calls_out", "bitwise_ops", "explicit_casts", "time_date_logic",
-    }  # fmt: skip
-    assert sum(1 for family, _ in measured if family not in first_sets | sliced | partial | unlooked | {"io"}) == 84
-    assert kdl.tally(data)[4] >= 84
-    core = set("python javascript java go rust csharp cpp ruby php kotlin swift c".split())
-    for first_set in first_sets:
-        first = {lang for family, lang in measured if family == first_set}
-        assert first == core
-        # V4: the hidden set's first look is recorded for each (#12293, branch #12183); the rest of the family stays at its measured level
-        assert {kdl.level_of(data, first_set, lang)[0] for lang in first} == {4}
-    # #12190 V4 slices 1-4: the hidden looks cover the twelve, then groovy and scala
-    for family in sliced:
-        first = {lang for f, lang in measured if f == family}
-        assert first == core | {"groovy", "scala"}
-        assert {kdl.level_of(data, family, lang)[0] for lang in first} == {4}
-    for family in partial:
-        first = {lang for f, lang in measured if f == family}
-        assert first and first <= core
-        assert {kdl.level_of(data, family, lang)[0] for lang in first} == {4}
-    # #12184 V4: io's hidden looks cover the core languages, then wave 2's COBOL, JCL and PL/I
-    io_looked = core | {"cobol", "jcl", "pli"}
-    assert {lang for family, lang in measured if family == "io"} == io_looked
-    assert {kdl.level_of(data, "io", lang)[0] for lang in io_looked} == {4}
-    for family_at_v3 in unlooked:
-        first = {lang for f, lang in measured if f == family_at_v3}
-        assert first == core
-        assert {kdl.level_of(data, family_at_v3, lang) for lang in first} == {(3, 3)}
+    assert sum(kdl.tally(data, wave=1)[:3]) == 0
+    assert kdl.tally(data, wave=1)[4] >= 371 and kdl.tally(data)[4] >= 1181
+
+
+def test_a_cell_look_is_the_latest_round_that_covers_it():
+    old = {**_hidden(), "cells": {"go": [1, 2, 0, 4], "c": [0, 0, 1, 4]}}
+    new = {**_hidden(), "id": "r2", "langs": ["go"]}
+    assert kdl.cell_look(_ledger(rounds=[old]), "go")["counts"] == [1, 2, 0, 4]
+    look = kdl.cell_look(_ledger(rounds=[old, new]), "go")
+    assert look["round"]["id"] == "r2" and look["counts"] is None  # that round kept only the family's total
+    assert kdl.cell_look(_ledger(rounds=[old]), "c") is None  # only lookalikes: no score
+    assert kdl.cell_look(_ledger(rounds=[old]), "rust") is None
+
+
+def test_a_family_look_adds_the_rounds_of_its_latest_day():
+    day = {**_hidden(), "date": "2026-12-29", "found": 3, "total": 4, "old_found": 1}
+    assert kdl.family_look(_ledger(rounds=[_hidden(), day, day])) == (6, 8, 2)
+    assert kdl.family_look(_ledger(rounds=[{**day, "old_found": None}])) == (3, 4, None)
+    assert kdl.family_look(_ledger()) is None
 
 
 @pytest.mark.parametrize(
@@ -110,6 +94,7 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
         (lambda d: d["ledgers"]["cleanup"]["cells"].update({"nosuchlang": {"attest": {}}}), "has no rule for cleanup"),
         (lambda d: d["ledgers"]["cleanup"]["rounds"][0].update({"writer": ""}), "lacks writer"),
         (lambda d: d["ledgers"]["cleanup"].update({"rounds": []}), "no hidden round recorded"),
+        (lambda d: d["ledgers"]["branch"]["rounds"][-1].update({"found": 1}), "cells add up to"),
         (lambda d: d["ledgers"].pop("cleanup"), "no ledger file"),
     ],
 )
@@ -130,8 +115,9 @@ def test_each_test_skip_inventory_answers_every_taxonomy_group():
         forms, absent = inventory["forms"], inventory.get("not_applicable", {})
         assert set(forms) | set(absent) == groups and not set(forms) & set(absent), lang
         assert all(forms.values()) and all(absent.values()), lang
-        # The core 12 have their rounds; the rest stop at the inventory (V2).
-        assert kdl.level_of(data, "test_skip", lang) == ((4, 4) if lang in core else (2, 2)), lang
+        # The core 12 and the six languages of the 2026-12-29 batch have their rounds; the rest stop at the inventory (V2).
+        look = kdl.cell_look(ledger, lang)
+        assert kdl.level_of(data, "test_skip", lang) == ((4, 4) if look else (2, 2)), lang
     assert set(core) < set(ledger["cells"])
     # Every language whose registry has a test_skip rule answers: forms, or a stated "no test-skip form".
     ruled = {lang for lang, spec in LANGUAGE_DEFINITIONS.items() if spec.get("rules", {}).get("test_skip")}
@@ -156,7 +142,7 @@ def test_the_family_percentage_is_the_latest_hidden_round():
     from tests.tools import keyword_depth_matrix_svg as svg
 
     data = kdl.all_cells()
-    assert svg.hidden_look(data, "calls_out") is None
+    assert svg.hidden_look(data, "hardcoded_secrets") is None
     found, total, _old_found, _old_total = svg.hidden_look(data, "cleanup")
     assert f">{svg.pct(found, total)}%<" in svg.render(data)
 

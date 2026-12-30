@@ -15,7 +15,343 @@
    "pr": "#12178",
    "rules_sha": null,
    "set_sha256": null,
-   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept.",
+   "cells": {
+    "c": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "cpp": [
+     3,
+     6,
+     0,
+     4
+    ],
+    "csharp": [
+     8,
+     10,
+     0,
+     4
+    ],
+    "go": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "java": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "javascript": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "kotlin": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "php": [
+     9,
+     10,
+     1,
+     4
+    ],
+    "python": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "ruby": [
+     8,
+     10,
+     0,
+     4
+    ],
+    "rust": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "swift": [
+     9,
+     10,
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "id": "reflection_metaprogramming-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 231,
+   "total": 297,
+   "old_found": 108,
+   "old_total": 297,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "abap": [
+     8,
+     9,
+     1,
+     4
+    ],
+    "ada": [
+     5,
+     5,
+     2,
+     4
+    ],
+    "apex": [
+     7,
+     7,
+     0,
+     4
+    ],
+    "cobol": [
+     2,
+     4,
+     0,
+     4
+    ],
+    "crystal": [
+     4,
+     5,
+     0,
+     4
+    ],
+    "css": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "dart": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "db2_sql": [
+     2,
+     6,
+     0,
+     4
+    ],
+    "dockerfile": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "elixir": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "erlang": [
+     7,
+     9,
+     0,
+     4
+    ],
+    "fortran": [
+     0,
+     0,
+     1,
+     4
+    ],
+    "fsharp": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "groovy": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "haskell": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "hcl": [
+     0,
+     0,
+     2,
+     4
+    ],
+    "hlasm": [
+     1,
+     8,
+     0,
+     3
+    ],
+    "html": [
+     4,
+     7,
+     0,
+     4
+    ],
+    "julia": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "livecode": [
+     8,
+     10,
+     0,
+     4
+    ],
+    "lua": [
+     7,
+     9,
+     0,
+     4
+    ],
+    "makefile": [
+     6,
+     7,
+     0,
+     4
+    ],
+    "matlab": [
+     5,
+     9,
+     0,
+     3
+    ],
+    "nim": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "objective-c": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "ocaml": [
+     7,
+     8,
+     1,
+     4
+    ],
+    "perl": [
+     9,
+     10,
+     0,
+     3
+    ],
+    "pli": [
+     1,
+     7,
+     0,
+     4
+    ],
+    "postgresql": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "powershell": [
+     9,
+     10,
+     0,
+     3
+    ],
+    "r": [
+     10,
+     10,
+     0,
+     3
+    ],
+    "rexx": [
+     3,
+     9,
+     0,
+     4
+    ],
+    "scala": [
+     10,
+     10,
+     1,
+     4
+    ],
+    "scheme": [
+     8,
+     10,
+     0,
+     3
+    ],
+    "shell": [
+     7,
+     8,
+     1,
+     4
+    ],
+    "solidity": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "sqlite": [
+     3,
+     3,
+     0,
+     3
+    ],
+    "tcl": [
+     6,
+     10,
+     0,
+     2
+    ],
+    "typescript": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "yaml": [
+     0,
+     0,
+     0,
+     3
+    ],
+    "zig": [
+     8,
+     9,
+     1,
+     3
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 10 of 152 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
  "cells": {}

@@ -14,11 +14,18 @@ Group taxonomy: not yet fixed (V1).
 
 ## Rounds
 
-None yet.
+| date | kind | writer | score | rules before | PR |
+|---|---|---|---|---|---|
+| 2026-12-29 | hidden | claude-opus | 8/10 (80%) | 0/10 (0%) | 12484 |
+| 2026-12-29 | hidden | gemini-4-neon-high | 10/10 (100%) | 0/10 (0%) | 12484 |
 
 ## Cells
 
-| language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
-|---|---:|---|---:|---:|---:|---:|---:|
-| javascript | 1 | V0 | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V0 | 0 | 0 | 0 | 0 | 0 |
+`hidden look` is the cell's own first look: forms found, and lookalikes wrongly counted. `family` means only the family's total was kept.
+
+| language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| javascript | 1 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
+| typescript | 3 | V4~ | 10/10 | 0/4 | 13 | 14 | 19 | 8 | 0 |
+
+55 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/rce_funnel.json`.

@@ -2,6 +2,169 @@
  "family": "auth_middleware",
  "child_issue": 12213,
  "taxonomy": null,
- "rounds": [],
+ "rounds": [
+  {
+   "id": "auth_middleware-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 8,
+   "total": 10,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     8,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 4 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "auth_middleware-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 107,
+   "total": 158,
+   "old_found": 59,
+   "old_total": 158,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "c": [
+     5,
+     8,
+     0,
+     3
+    ],
+    "cobol": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "cpp": [
+     4,
+     7,
+     0,
+     4
+    ],
+    "csharp": [
+     5,
+     6,
+     0,
+     3
+    ],
+    "dart": [
+     3,
+     7,
+     0,
+     4
+    ],
+    "db2_sql": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "go": [
+     4,
+     7,
+     0,
+     3
+    ],
+    "hlasm": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "java": [
+     7,
+     7,
+     0,
+     3
+    ],
+    "javascript": [
+     8,
+     10,
+     0,
+     2
+    ],
+    "kotlin": [
+     3,
+     4,
+     0,
+     3
+    ],
+    "objective-c": [
+     2,
+     8,
+     0,
+     4
+    ],
+    "php": [
+     4,
+     7,
+     0,
+     4
+    ],
+    "pli": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "python": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "ruby": [
+     2,
+     7,
+     0,
+     2
+    ],
+    "rust": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "scala": [
+     0,
+     6,
+     0,
+     4
+    ],
+    "swift": [
+     5,
+     10,
+     0,
+     4
+    ],
+    "typescript": [
+     2,
+     5,
+     0,
+     4
+    ],
+    "zig": [
+     0,
+     5,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 73 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  }
+ ],
  "cells": {}
 }

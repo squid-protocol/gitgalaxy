@@ -1632,7 +1632,9 @@ def swift_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:
             for n in m.group("n").split(","):
                 _note(found, n.strip(), "")
     generics = _swift_generics(head)
-    return {r: "" if found[r] in generics else found[r] or "" for r in receivers if r in found}
+    out = {r: "" if found[r] in generics else found[r] or "" for r in receivers if r in found}
+    out.update(dict.fromkeys(generics.intersection(receivers), ""))  # `T.make()`: a parameter, no type of that name
+    return out
 
 
 def _swift_generics(head: str) -> set[str]:
@@ -1642,6 +1644,70 @@ def _swift_generics(head: str) -> set[str]:
 def swift_type_parameters(code: str) -> set[str]:
     """#11127: the type parameters one Swift type declares (`code`: its source from the name on)."""
     return _swift_generics("class " + code[: code.find("{") + 1])
+
+
+# #11127: the file's type names no class row carries: `typealias`, `associatedtype` and a type's parameters
+_SW_LITERAL = re.compile(r'''"""(?:[^"]|"(?!""))*+(?:""")?|"(?:\\[^\n]|[^"\\\n])*+"?''')
+_SW_ID = r"[A-Z_]\w{0,127}+"
+_SW_DECLARED = re.compile(
+    r"(?P<brace>[{}])"
+    r"|\b(?P<kind>class|struct|enum|actor|protocol|extension)[ \t]{1,40}+(?P<type>(?:"
+    + _SW_ID
+    + r"\.){0,8}+"
+    + _SW_ID
+    + r")"
+    r"(?:<(?P<g>[^(){}]{1,300}?)>)?"
+    r"|\btypealias[ \t]{1,40}+(?P<alias>" + _SW_ID + r")(?:<[^<>(){}=\n]{0,200}+>)?[ \t]{0,40}+=[ \t\r\n]{0,80}+"
+    r"(?P<to>(?:"
+    + _SW_ID
+    + r"\.){0,8}+"
+    + _SW_ID
+    + r")(?:<[^<>=(){}\n]{0,200}+>)?[?!]{0,2}+(?![\w.])(?![ \t]{0,40}+(?:&|->))"
+    r"|\bassociatedtype[ \t]{1,40}+(?P<assoc>" + _SW_ID + r")"
+)
+# the parameters the standard library's types give an extension of them, which no repo file declares
+_SW_LIBRARY_PARAMETERS = {
+    "Array": ("Element",),
+    "Set": ("Element",),
+    "Sequence": ("Element",),
+    "Collection": ("Element",),
+    "Dictionary": ("Key", "Value"),
+    "Optional": ("Wrapped",),
+    "Result": ("Success", "Failure"),
+}
+
+
+def swift_type_names(code: str) -> dict[tuple[str, str], str]:
+    """#11127: (enclosing type or "", name) -> the type a `typealias` names, "" for a type parameter.
+
+    A nested type also sees what the types around it declare. `code` is the file's comment-free source.
+    """
+    found: dict[tuple[str, str], str] = {}
+    scopes: list[tuple[str, dict[str, str]]] = [("", {})]  # open braces: (type, the names it and its hosts declare)
+    pending: tuple[str, tuple[str, ...]] | None = None
+    for m in _SW_DECLARED.finditer(_SW_LITERAL.sub('""', code)):
+        scope, seen = scopes[-1]
+        if m.group("brace") == "{":
+            if pending:
+                scope, params = pending
+                # the file-level aliases are looked up on their own, not copied into every type
+                seen = {**(seen if len(scopes) > 1 else {}), **dict.fromkeys(params, "")}
+                found.update({(scope, name): to for name, to in seen.items()})
+                pending = None
+            scopes.append((scope, dict(seen)))
+        elif m.group("brace"):
+            if len(scopes) > 1:
+                scopes.pop()
+        elif kind := m.group("kind"):
+            name = m.group("type").rsplit(".", 1)[-1]
+            params = tuple(_SW_GENERIC_NAME.findall(m.group("g") or ""))
+            if kind == "extension":
+                params = _SW_LIBRARY_PARAMETERS.get(name, ())
+            pending = (name, params)
+        else:
+            name = m.group("alias") or m.group("assoc")
+            seen[name] = found[(scope, name)] = m.group("to") or ""
+    return found
 
 
 def swift_member_field_types(code: str) -> dict[str, str]:

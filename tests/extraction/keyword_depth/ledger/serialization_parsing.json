@@ -38,7 +38,81 @@
    "rules_sha": "1da065070b",
    "set_sha256": "2627e8cc1dd0f4279be5d90ee892572fded7731c803466cfdcfe90649b77af64",
    "pr": 12293,
-   "note": "Lookalikes left alone 48/48 (old 48/48). Hidden pair written by the same blind author before the 12-27 rulings, sealed until the rules were frozen. The answer files also hold two neighbouring families; only this family's items were scored and committed, set hash is over the two whole answer files, joined. Old rules = origin/main fbfc86785d. A second pass after the look is in the same PR and is not counted here."
+   "note": "Lookalikes left alone 48/48 (old 48/48). Hidden pair written by the same blind author before the 12-27 rulings, sealed until the rules were frozen. The answer files also hold two neighbouring families; only this family's items were scored and committed, set hash is over the two whole answer files, joined. Old rules = origin/main fbfc86785d. A second pass after the look is in the same PR and is not counted here.",
+   "cells": {
+    "c": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "cpp": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "csharp": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "go": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "java": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "javascript": [
+     7,
+     7,
+     0,
+     4
+    ],
+    "kotlin": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "php": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "python": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "ruby": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "rust": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "swift": [
+     9,
+     10,
+     0,
+     4
+    ]
+   }
   },
   {
    "id": "serialization_parsing-hidden-2026-12-27-go-rust",
@@ -51,7 +125,101 @@
    "old_total": 20,
    "rules_sha": "1303ac7a06",
    "set_sha256": "0777b9b33424880e63b596387bc9d6b96c6993580b354c3b5eae6c480a1410d9",
-   "note": "Go and Rust only. First look at frozen rules; 8 of 8 lookalikes left alone (main: 8 of 8). The one miss, quick_xml::se::to_string, was fixed after the score."
+   "note": "Go and Rust only. First look at frozen rules; 8 of 8 lookalikes left alone (main: 8 of 8). The one miss, quick_xml::se::to_string, was fixed after the score.",
+   "langs": [
+    "go",
+    "rust"
+   ]
+  },
+  {
+   "id": "serialization_parsing-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 10,
+   "total": 10,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     10,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 4 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "serialization_parsing-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 62,
+   "total": 65,
+   "old_found": 49,
+   "old_total": 65,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "cobol": [
+     10,
+     10,
+     0,
+     3
+    ],
+    "dart": [
+     4,
+     5,
+     0,
+     3
+    ],
+    "db2_sql": [
+     7,
+     7,
+     0,
+     3
+    ],
+    "hlasm": [
+     6,
+     6,
+     0,
+     3
+    ],
+    "objective-c": [
+     8,
+     9,
+     0,
+     3
+    ],
+    "pli": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "scala": [
+     6,
+     7,
+     0,
+     4
+    ],
+    "typescript": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "zig": [
+     4,
+     4,
+     0,
+     3
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 30 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
  "cells": {

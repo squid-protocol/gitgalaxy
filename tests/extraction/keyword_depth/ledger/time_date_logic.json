@@ -25,6 +25,180 @@
    "rules_sha": "1a1d1e5486",
    "set_sha256": "ee2a4571489a9c9eaf759fea7bb0f92a6fccb553e0bf689d0074775b11f89d1c",
    "note": "Rules as on main, no rule change. Plants only; 48 of 48 lookalikes left alone. Sets t1-a-first and t1-b-first of the 2026-12-27 agy batch; they also hold two neighbouring families, only this family's items were scored and committed. Set hash is over the two whole answer files, joined (a then b). V1 and V2 were committed before the sets were opened. The brief predates the 2026-12-27 date-string parse ruling."
+  },
+  {
+   "id": "time_date_logic-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 10,
+   "total": 10,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     10,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 4 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "time_date_logic-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 155,
+   "total": 201,
+   "old_found": 121,
+   "old_total": 201,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "c": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "clist": [
+     5,
+     5,
+     0,
+     4
+    ],
+    "cobol": [
+     10,
+     10,
+     0,
+     3
+    ],
+    "cpp": [
+     1,
+     10,
+     0,
+     4
+    ],
+    "csharp": [
+     6,
+     10,
+     0,
+     4
+    ],
+    "dart": [
+     6,
+     7,
+     0,
+     4
+    ],
+    "db2_sql": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "go": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "hlasm": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "java": [
+     8,
+     10,
+     0,
+     4
+    ],
+    "javascript": [
+     8,
+     10,
+     0,
+     4
+    ],
+    "kotlin": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "objective-c": [
+     4,
+     4,
+     0,
+     3
+    ],
+    "php": [
+     6,
+     10,
+     0,
+     4
+    ],
+    "pli": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "python": [
+     6,
+     10,
+     0,
+     4
+    ],
+    "rexx": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "ruby": [
+     6,
+     10,
+     0,
+     4
+    ],
+    "rust": [
+     3,
+     8,
+     0,
+     4
+    ],
+    "scala": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "swift": [
+     8,
+     10,
+     1,
+     4
+    ],
+    "typescript": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "zig": [
+     6,
+     7,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 1 of 89 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
  "cells": {

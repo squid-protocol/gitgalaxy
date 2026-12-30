@@ -38,7 +38,39 @@
    "old_found": 13,
    "old_total": 29,
    "set_sha256": "7bd7c95cc815c39ac7932bd6c29ba158238292a352034b9303c4e757e2e10d89",
-   "note": "First look, after the rules were committed. Lookalikes 19/20 (origin/main 18/20): C# `int Publish(string topic)` still counts."
+   "note": "First look, after the rules were committed. Lookalikes 19/20 (origin/main 18/20): C# `int Publish(string topic)` still counts.",
+   "cells": {
+    "csharp": [
+     5,
+     5,
+     1,
+     4
+    ],
+    "go": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "javascript": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "python": [
+     7,
+     7,
+     0,
+     4
+    ],
+    "rust": [
+     2,
+     2,
+     0,
+     4
+    ]
+   }
   },
   {
    "date": "2026-12-29",
@@ -65,7 +97,337 @@
    "old_found": 6,
    "old_total": 37,
    "set_sha256": "cdbc75fdd3c7642718426afbbb27949ca19910119017bed22df33ce19ab9770f",
-   "note": "First look, after the rules were committed. Lookalikes 20/20 (origin/main 19/20). Misses: AWT EventQueue postEvent (java, kotlin), JMX sendNotification (java), pcntl_signal_dispatch (php)."
+   "note": "First look, after the rules were committed. Lookalikes 20/20 (origin/main 19/20). Misses: AWT EventQueue postEvent (java, kotlin), JMX sendNotification (java), pcntl_signal_dispatch (php).",
+   "cells": {
+    "cpp": [
+     7,
+     7,
+     0,
+     4
+    ],
+    "java": [
+     8,
+     10,
+     0,
+     4
+    ],
+    "kotlin": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "php": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "ruby": [
+     5,
+     5,
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "id": "events-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 4,
+   "total": 4,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     4,
+     4,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 4 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "events-hidden-2026-12-29-core72",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 15,
+   "total": 16,
+   "old_found": 8,
+   "old_total": 16,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24",
+   "cells": {
+    "c": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "swift": [
+     6,
+     7,
+     0,
+     4
+    ]
+   },
+   "note": "The core cells that had no blind set, cases by fresh Opus subagents that saw only the brief. Old rules = b8948de1bb. One look, before the twelve rulings of the same day; 0 of 8 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "events-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 127,
+   "total": 152,
+   "old_found": 35,
+   "old_total": 152,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "abap": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "ada": [
+     3,
+     3,
+     0,
+     4
+    ],
+    "apex": [
+     1,
+     2,
+     0,
+     4
+    ],
+    "cobol": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "crystal": [
+     6,
+     6,
+     0,
+     3
+    ],
+    "css": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "dart": [
+     3,
+     7,
+     0,
+     4
+    ],
+    "db2_sql": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "dockerfile": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "elixir": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "erlang": [
+     5,
+     5,
+     0,
+     4
+    ],
+    "fortran": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "fsharp": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "groovy": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "haskell": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "hcl": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "hlasm": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "html": [
+     3,
+     4,
+     0,
+     4
+    ],
+    "julia": [
+     6,
+     6,
+     1,
+     4
+    ],
+    "livecode": [
+     2,
+     2,
+     0,
+     4
+    ],
+    "lua": [
+     3,
+     5,
+     0,
+     4
+    ],
+    "matlab": [
+     3,
+     3,
+     0,
+     4
+    ],
+    "nim": [
+     2,
+     3,
+     0,
+     4
+    ],
+    "objective-c": [
+     6,
+     6,
+     1,
+     4
+    ],
+    "ocaml": [
+     6,
+     7,
+     0,
+     4
+    ],
+    "perl": [
+     5,
+     6,
+     1,
+     3
+    ],
+    "pli": [
+     5,
+     6,
+     0,
+     3
+    ],
+    "postgresql": [
+     3,
+     3,
+     0,
+     4
+    ],
+    "powershell": [
+     2,
+     3,
+     0,
+     4
+    ],
+    "r": [
+     2,
+     3,
+     0,
+     3
+    ],
+    "scala": [
+     5,
+     5,
+     0,
+     4
+    ],
+    "scheme": [
+     0,
+     2,
+     0,
+     4
+    ],
+    "shell": [
+     6,
+     6,
+     0,
+     3
+    ],
+    "solidity": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "sqlite": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "tcl": [
+     2,
+     3,
+     0,
+     4
+    ],
+    "typescript": [
+     9,
+     9,
+     0,
+     3
+    ],
+    "yaml": [
+     0,
+     0,
+     0,
+     4
+    ],
+    "zig": [
+     0,
+     5,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 3 of 150 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
   }
  ],
  "cells": {}

@@ -215,6 +215,8 @@ _LINE_SLACK = 3  # decorators/annotations/doc comments can move a start line
 CONTRACT_NON_CALLS: dict[str, frozenset[str]] = {
     "php": frozenset({"isset", "empty", "unset", "die", "exit", "array", "list"}),
     "csharp": frozenset({"nameof"}),
+    # #12170 (owner 2026-12-28): the named casts are keywords, in cpp.py's `_calls_out_ignore`
+    "cpp": frozenset({"static_cast", "dynamic_cast", "const_cast", "reinterpret_cast"}),
     "matlab": frozenset({"error", "elseif", "parfor", "case", "spmd", "arguments"}),
     # #10128: Kernel#raise is an error exit, in ruby.py's and crystal.py's `_calls_out_ignore`
     "ruby": frozenset({"raise"}),
@@ -766,6 +768,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                 if lang == "groovy":
                     stack.extend((child, owners) for child in reversed(node.named_children[1:]))
                     continue
+        elif lang == "ruby" and node.type == "super" and owners:
+            owners[-1][1].add("super")  # `super`, `super(x)`: a call (owner 2026-12-28, #12170)
         elif (_is_call_node(node, lang) or (lang == "tcl" and node.type in _TCL_BUILTIN_NODE_TYPES)) and owners:
             if lang == "fortran" and node.type != "subroutine_call":
                 pass

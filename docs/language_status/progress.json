@@ -1,5 +1,5 @@
 {
- "commit": "30fb98e7a",
+ "commit": "4a1f223e2",
  "components": {
   "capabilities": {
    "groups": [
@@ -939,20 +939,20 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 8465,
-     "closed": 34,
-     "closed_caught": 7721,
-     "closed_survived": 6481,
-     "equivalent": 7492,
-     "l5": 34,
+     "closed": 35,
+     "closed_caught": 7818,
+     "closed_survived": 6531,
+     "equivalent": 7493,
+     "l5": 35,
      "measured": 42,
      "mutants": 89181,
      "programs": 44,
      "raw_pct": 54.6,
-     "ready": 0,
+     "ready": 1,
      "sampled": 15942,
      "sampled_pct": 17.9,
      "survived": 7047,
-     "unreachable": 707
+     "unreachable": 708
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1078,20 +1078,20 @@
    },
    "total": {
     "caught": 19485,
-    "closed": 42,
-    "closed_caught": 8672,
-    "closed_survived": 7634,
-    "equivalent": 15253,
-    "l5": 42,
+    "closed": 43,
+    "closed_caught": 8769,
+    "closed_survived": 7684,
+    "equivalent": 15254,
+    "l5": 43,
     "measured": 92,
     "mutants": 155179,
     "programs": 158,
     "raw_pct": 46.4,
-    "ready": 0,
+    "ready": 1,
     "sampled": 42934,
     "sampled_pct": 27.7,
     "survived": 22527,
-    "unreachable": 2058
+    "unreachable": 2059
    }
   },
   "mutation": {
@@ -1407,15 +1407,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T11:56:26Z",
+  "as_of": "2026-12-30T12:05:40Z",
   "core": {
-   "closed": 307,
-   "open": 59,
+   "closed": 308,
+   "open": 58,
    "total": 366
   },
   "core_last_window": {
-   "closed": 8,
-   "net_closed": -41,
+   "closed": 9,
+   "net_closed": -40,
    "opened": 49
   },
   "core_milestone": {
@@ -1833,14 +1833,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 34,
+    "l5": 35,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 8,
-     "L5": 34
+     "L4": 7,
+     "L5": 35
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2781,14 +2781,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 42,
+   "l5": 43,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 111,
-    "L5": 42
+    "L4": 110,
+    "L5": 43
    },
    "netted": {
     "infeasible_netted": 503,

@@ -18,29 +18,46 @@
 .answer .words { display: block; line-height: 1.9; }
 .answer code { display: inline-block; max-width: 100%; line-height: 1.5; margin-right: 4px; overflow-wrap: anywhere; }
 .key { font-size: 14px; color: var(--soft); }
-.key i { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 12px; vertical-align: -1px; border: 1px solid var(--hair); }
-.key i:first-child { margin-left: 0; }
+.key i { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 0; vertical-align: -1px; border: 1px solid var(--hair); }
+.key span { white-space: nowrap; margin-right: 14px; }
 .matrix-label { position: sticky; top: 0; z-index: 2; padding: 6px 0; background: var(--panel); min-height: 1.65em; color: var(--text); font-size: 15px; }
 .matrix { overflow-x: auto; padding-bottom: 8px; }
 .matrix table { display: table; width: auto; margin: 0; font-size: 12px; border-collapse: separate; border-spacing: 1px; }
 .matrix th, .matrix td { border: 0; padding: 0; background: none; }
 .matrix tr:nth-child(even) td { background: none; }
-.matrix thead th { height: 170px; vertical-align: bottom; }
-.matrix thead th span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: 400; line-height: 13px; color: var(--soft); }
+.matrix thead tr:last-child th { height: 170px; vertical-align: bottom; }
+.matrix thead tr:last-child th span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: 400; line-height: 13px; color: var(--soft); }
 .matrix tbody th { position: sticky; left: 0; z-index: 1; padding-right: 8px; white-space: nowrap; font-weight: 400; background: var(--bg); }
 .matrix td i { display: block; width: 13px; height: 13px; cursor: pointer; }
 .matrix td i:hover { outline: 2px solid #fff; }
-.explorer i.s0 { background: #0b0d12; }
+.explorer i.na { background: linear-gradient(135deg, transparent 45%, #4a5160 45% 55%, transparent 55%); }
+.explorer i.ask { border: 1px dashed #b08a3c; box-sizing: border-box; }
+.explorer i.gap { background: #e5484d; }
+.gap { color: #ff7b7f; }
+.answer details { margin: 10px 0; }
+.answer .gaps { border-left: 3px solid #e5484d; padding-left: 12px; }
+.matrix tr.wave th { height: auto; text-align: left; padding: 0 0 6px 2px; color: var(--text); border-left: 1px solid var(--border); }
 .explorer i.s1 { background: #3b3f4a; }
 .explorer i.s2 { background: #1f5f78; }
 .explorer i.s3 { background: var(--accent); }
 #matrix-fold[open] { width: min(1240px, 100vw - 48px); margin-left: calc(50% - min(1240px, 100vw - 48px) / 2); }
 table.langs { position: relative; }
 table.langs code { white-space: nowrap; }
+main table.langs a { overflow-wrap: normal; }
 table.langs td.yes { color: var(--accent); text-align: center; }
 table.langs td:last-child { text-align: right; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+table.langs td.gap, table.langs td.na { text-align: center; font-size: 13px; }
+table.langs td.na { color: var(--muted); }
+table.langs { font-size: 14px; }
+table.langs th, table.langs td { padding: 7px 6px; }
+table.langs th:last-child { min-width: 90px; }
 @media (max-width: 600px) {
+  table.langs { font-size: 12px; }
+  table.langs th, table.langs td { padding: 6px 3px; }
+  table.langs th { font-size: 11px; }
+  main table.langs td:first-child a { overflow-wrap: anywhere; }
+  table.langs th:nth-child(2), table.langs td:nth-child(2) { display: none; }
+  table.langs th:last-child { min-width: 56px; }
   .pickers { grid-template-columns: 1fr; }
   #matrix-fold[open] { width: auto; margin-left: 0; }
 }

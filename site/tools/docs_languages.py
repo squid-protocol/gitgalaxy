@@ -15,6 +15,8 @@
 Run it when the docs are published. It is a dated snapshot on purpose: nothing compares it with the engine, so a pull
 request that changes a language rule does not have to touch the docs.
 
+site/docs/gaps.yml says why a language has no rule for a family: missing, not checked, or not applicable.
+
 For every language it records which structure the engine extracts, and for every keyword family whether there is a rule,
 its measured score if it has one, and the words the rule looks for. The words come from the rule's own pattern.
 """
@@ -30,8 +32,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "site" / "docs" / "languages.json"
+GAPS = ROOT / "site" / "docs" / "gaps.yml"
+WAVES = ROOT / "tests" / "extraction" / "keyword_depth" / "ledger" / "waves.json"
+# The security scan reads every file for these with one shared rule (gitgalaxy/security/security_lens.py), and the
+# detector skips any per-language rule (#5467), so no language lacks the family.
+SHARED = "hardcoded_secrets"
 sys.path.insert(0, str(ROOT))
 
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
@@ -157,6 +166,27 @@ def words(rule: Any) -> list[str]:
     return [w for w in found if not (w.partition(" ")[0] in CONTEXT and w.partition(" ")[2] in found)]
 
 
+def _gaps(has_rule: dict[str, set[str]]) -> dict[str, dict[str, dict[str, str]]]:
+    """{language: {"missing": {family: construct}, "unchecked": {family: question}}}; what is in neither is N/A."""
+    out: dict[str, dict[str, dict[str, str]]] = {lang: {"missing": {}, "unchecked": {}} for lang in has_rule}
+    listed = yaml.safe_load(GAPS.read_text(encoding="utf-8"))
+    stale = []
+    for family in CONTRACTS:
+        entry = listed.get(family, {})
+        for kind in ("missing", "unchecked", "absent"):
+            stale += [f"{family}.{lang}" for lang in entry.get(kind, ()) if family in has_rule[lang]]
+        for lang, rules in has_rule.items():
+            if not rules or family in rules or lang in entry.get("absent", ()):
+                continue
+            if lang in entry.get("missing", {}):
+                out[lang]["missing"][family] = entry["missing"][lang]
+            else:
+                out[lang]["unchecked"][family] = entry.get("unchecked", {}).get(lang, "")
+    if stale:
+        raise SystemExit(f"gaps.yml lists cells that have a rule now; delete them: {stale}")
+    return out
+
+
 def snapshot() -> dict[str, Any]:
     _, languages, defined = fvc.engine_grid()
     cells, decoys, planted, model, blind = (
@@ -179,15 +209,19 @@ def snapshot() -> dict[str, Any]:
             return None
         return None if value is None else int(100 * value)
 
+    waves = {lang: int(n) for n, langs in json.loads(WAVES.read_text(encoding="utf-8")).items() for lang in langs}
     out: dict[str, Any] = {}
     for lang, spec in LANGUAGE_DEFINITIONS.items():
         rules = {
             k: v for k, v in (spec.get("rules") or {}).items() if v is not None and getattr(v, "pattern", "x") != ""
         }
         functions = "func_start" in rules
-        found = {k: words(rules[k]) for k in CONTRACTS if k in rules}
+        found = {k: words(rules[k]) for k in CONTRACTS if k in rules and k != SHARED}
+        if found:
+            found[SHARED] = []
         out[lang] = {
             "name": NAMES.get(lang, lang.capitalize()),
+            "wave": waves.get(lang, 3),
             "files": spec.get("extensions", [])[:4],
             "functions": functions,
             "types": "class_start" in rules,
@@ -195,6 +229,8 @@ def snapshot() -> dict[str, Any]:
             "imports": "_dependency_capture" in rules,
             "families": {k: [score(lang, k) if lang in languages else None, w] for k, w in found.items()},
         }
+    for lang, gaps in _gaps({lang: set(v["families"]) for lang, v in out.items()}).items():
+        out[lang].update(gaps)
     out = dict(sorted(out.items(), key=lambda kv: kv[1]["name"].lower()))
     return {
         "date": dt.datetime.now(tz=dt.UTC).date().isoformat(),

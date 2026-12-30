@@ -157,6 +157,10 @@ def _language_data() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return snapshot, groups
 
 
+def _fold(title: str, body: str) -> str:
+    return f"<details><summary>{blog.esc(title)}</summary>\n{body}\n</details>\n"
+
+
 def _family_tables(groups: list[dict[str, Any]]) -> str:
     out = []
     for g in groups:
@@ -165,25 +169,66 @@ def _family_tables(groups: list[dict[str, Any]]) -> str:
             for key, f in g["families"].items()
         )
         note = f"<p>{blog.esc(g['note'])}</p>\n" if g.get("note") else ""
+        head = "<thead><tr><th>Family</th><th>What it counts</th></tr></thead>"
         out.append(
-            f"<h2>{blog.esc(g['title'])}</h2>\n<table>\n<thead><tr><th>Family</th><th>What it counts</th></tr></thead>\n"
-            f"<tbody>\n{rows}</tbody>\n</table>\n{note}"
+            _fold(f"{g['title']} ({len(g['families'])})", f"{note}<table>\n{head}\n<tbody>\n{rows}</tbody>\n</table>")
         )
     return "".join(out)
 
 
-def _language_table(langs: dict[str, Any]) -> str:
-    def mark(yes: bool) -> str:
-        return '<td class="yes">&#10003;</td>' if yes else '<td class="no"><span class="sr">no</span></td>'
+# The same three groups as the README's keyword chart (tests/extraction/keyword_depth/ledger/waves.json).
+WAVES = {1: "Wave 1: core languages", 2: "Wave 2: mainframe languages", 3: "Wave 3: all other languages"}
+GITHUB = "https://github.com/squid-protocol/gitgalaxy/blob/"
+# The heading of each column, with the page on GitHub that covers it in depth.
+COLUMNS = (
+    ("Language", "generated/docs/language_sheets/README.md"),
+    ("Files", "main/gitgalaxy/standards/language_lens.py"),
+    ("Functions", "main/docs/func_start_rule_contract.md"),
+    ("Types", "main/docs/class_start_rule_contract.md"),
+    ("Calls", "main/docs/function_call_graph.md"),
+    ("Imports", "generated/docs/graph_shapes/coverage.md"),
+    ("Families in this language", "main/docs/keyword_depth/matrix.md"),
+)
+STRUCTURE = (("functions", "func_start"), ("types", "class_start"), ("calls", "calls_out"), ("imports", "import"))
 
-    rows = "".join(
-        f'<tr><td><a href="#{key}">{blog.esc(v["name"])}</a></td><td><code>{blog.esc(" ".join(v["files"][:2]))}</code></td>'
-        f"{''.join(mark(v[k]) for k in ('functions', 'types', 'calls', 'imports'))}<td>{len(v['families'])}</td></tr>\n"
-        for key, v in langs.items()
-        if v["families"]
-    )
-    head = "".join(f"<th>{h}</th>" for h in ("Language", "Files", "Functions", "Types", "Calls", "Imports", "Families"))
-    return f'<table class="langs">\n<thead><tr>{head}</tr></thead>\n<tbody>\n{rows}</tbody>\n</table>'
+
+def _by_wave(langs: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    return {n: {k: v for k, v in langs.items() if v["families"] and v["wave"] == n} for n in WAVES}
+
+
+def _language_tables(langs: dict[str, Any]) -> str:
+    def mark(lang: dict[str, Any], part: str, family: str) -> str:
+        if lang[part]:
+            return '<td class="yes">&#10003;</td>'
+        if family in lang["missing"] or family in lang["families"]:
+            return '<td class="gap">missing</td>'
+        return '<td class="na">?</td>' if family in lang["unchecked"] else '<td class="na">N/A</td>'
+
+    head = "".join(f'<th><a href="{GITHUB}{page}">{title}</a></th>' for title, page in COLUMNS)
+    out = []
+    for wave, members in _by_wave(langs).items():
+        rows = "".join(
+            f'<tr><td><a href="#{key}">{blog.esc(v["name"])}</a></td><td><code>{blog.esc(v["files"][0])}</code></td>'
+            f"{''.join(mark(v, part, family) for part, family in STRUCTURE)}<td>{len(v['families'])}</td></tr>\n"
+            for key, v in members.items()
+        )
+        table = f'<table class="langs">\n<thead><tr>{head}</tr></thead>\n<tbody>\n{rows}</tbody>\n</table>'
+        out.append(_fold(f"{WAVES[wave]} ({len(members)})", table))
+    return "".join(out)
+
+
+def _known_gaps(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
+    """Every rule we know is missing, by family, with the construct it should read."""
+    names = {key: f["name"] for g in groups for key, f in g["families"].items()}
+    items = []
+    for key, name in names.items():
+        having = [
+            f"{v['name']} (<code>{blog.esc(v['missing'][key])}</code>)" for v in langs.values() if key in v["missing"]
+        ]
+        if having:
+            items.append(f"<li><strong>{blog.esc(name)}</strong> ({len(having)}): {', '.join(having)}</li>")
+    total = sum(len(v["missing"]) for v in langs.values())
+    return _fold(f"Known missing rules ({total})", "<ul>\n" + "\n".join(items) + "\n</ul>")
 
 
 EXPLORER = """<link rel="stylesheet" href="/docs/explorer.css">
@@ -194,8 +239,9 @@ EXPLORER = """<link rel="stylesheet" href="/docs/explorer.css">
 </div>
 <div id="answer" class="answer" aria-live="polite"></div>
 <details id="matrix-fold"><summary>See every language and family at once</summary>
-<p class="key"><i class="s3"></i> measured, 80% or higher <i class="s2"></i> measured, below 80% <i class="s1"></i> not measured
-<i class="s0"></i> no rule</p>
+<p class="key"><span><i class="s3"></i> measured, 80% or higher</span> <span><i class="s2"></i> measured, below 80%</span>
+<span><i class="s1"></i> not measured</span> <span><i class="gap"></i> known missing</span>
+<span><i class="ask"></i> not checked yet</span> <span><i class="na"></i> N/A: the language does not have it</span></p>
 <p id="matrix-label" class="matrix-label">Point at a square to read it. Select it to see the words.</p>
 <div id="matrix" class="matrix"></div>
 </details>
@@ -206,7 +252,10 @@ EXPLORER = """<link rel="stylesheet" href="/docs/explorer.css">
 
 def _explorer(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
     languages = "".join(
-        f'<option value="{k}">{blog.esc(v["name"])}</option>' for k, v in langs.items() if v["families"]
+        f'<optgroup label="{WAVES[n]}">'
+        + "".join(f'<option value="{k}">{blog.esc(v["name"])}</option>' for k, v in members.items())
+        + "</optgroup>"
+        for n, members in _by_wave(langs).items()
     )
     families = "".join(
         f'<optgroup label="{blog.esc(g["title"])}">'
@@ -225,6 +274,8 @@ LANGUAGE_MARKS = (
     "explorer",
     "language-table",
     "counted-only",
+    "known-gaps",
+    "gap-counts",
     "family-count",
     "families",
     "language-list",
@@ -245,12 +296,28 @@ def _fill_marks(page: str) -> str:
             f"functions. This page describes the scanner as of {day.day} {day:%B %Y}.</p>"
         ),
         "explorer": lambda: _explorer(langs, groups),
-        "language-table": lambda: _language_table(langs),
-        "counted-only": lambda: f"{', '.join(counted[:-1])} and {counted[-1]}.",
+        "language-table": lambda: _language_tables(langs),
+        "counted-only": lambda: _fold(
+            f"Counted only ({len(counted)})",
+            "<p>The scan recognizes these formats and counts their files and lines, but does not look inside them: "
+            f"{', '.join(counted[:-1])} and {counted[-1]}.</p>",
+        ),
+        "known-gaps": lambda: _known_gaps(langs, groups),
+        "gap-counts": lambda: (
+            f"<p>There are {sum(len(v['families']) for v in langs.values()):,} rules today, "
+            f"{sum(len(v['missing']) for v in langs.values()):,} known missing, and "
+            f"{sum(len(v['unchecked']) for v in langs.values()):,} not checked yet.</p>"
+        ),
         "family-count": lambda: str(len(snapshot["families"])),
         "families": lambda: _family_tables(groups),
-        "language-list": lambda: (
-            f"<details><summary>Languages supported ({len(split)})</summary>\n<p>{blog.esc(', '.join(split))}.</p>\n<p>{link}.</p>\n</details>"
+        "language-list": lambda: _fold(
+            f"Languages supported ({len(split)})",
+            "".join(
+                f"<p><strong>{WAVES[n]}.</strong> "
+                f"{blog.esc(', '.join(v['name'] for v in members.values() if v['functions']))}.</p>\n"
+                for n, members in _by_wave(langs).items()
+            )
+            + f"<p>{link}.</p>",
         ),
     }
     return MARK_RE.sub(lambda m: fill[m.group(2)](), page)

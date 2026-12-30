@@ -1,0 +1,1023 @@
+# Why a language has no rule for a keyword family. Read by site/tools/docs_languages.py for the languages page.
+#   missing    the language has the construct (named here) and GitGalaxy does not look for it yet: shown in red
+#   unchecked  arguable, or nobody has checked: shown as "not checked yet"
+#   absent     the language does not have the construct: shown as N/A
+# Reviewed 2026-12-30. The AI-library, cryptography, deferred-work, matrix-math and security-review families were reviewed
+# once; every other family twice, the second time without sight of the first answers. A written decision in the language
+# file wins over both. A cell with no rule that is not listed here is shown as "not checked yet", never as N/A.
+# When a rule is added, delete its entry: the snapshot tool refuses an entry for a cell that has a rule.
+
+short_circuit:
+  missing:
+    abap: "AND, OR"
+    batch: "&&, ||"
+    fsharp: "&&, ||"
+    glsl: "&&, ||"
+    hcl: "&&, ||"
+    ocaml: "&&, ||"
+    tcl: "&& and || in expr"
+    yacc: "&&, || in C actions"
+  unchecked:
+    clist: "AND, OR"
+    cobol: "AND, OR"
+    css: "Sass and, or"
+    easytrieve: "AND, OR"
+    hlasm: "Do Toolkit structured macros IF (..),AND,(..) count as the language?"
+    m4: "&&, || in eval"
+    pli: "&: and |:"
+    rexx: "Is the comma-separated IF/WHEN condition list a short-circuit operator?"
+    sqlite: "AND/OR usually stops early but is not guaranteed; does it fit?"
+  absent: [agc_assembly, assembly, bms, csd, db2_sql, hlo, html, jcl, markdown, mlir, postgresql]
+closures:
+  unchecked:
+    hlo: "Are inline to_apply={...} computations (newer syntax) anonymous callables?"
+    mlir: "Are op regions such as linalg.generic { ^bb0(...): } anonymous callables?"
+    yacc: "Is a rule's { ... } action an anonymous callback?"
+  absent: [abap, acs, ada, agc_assembly, apex, assembly, batch, bms, c, clist, cobol, csd, css, db2_sql, dockerfile, easytrieve, fortran, glsl, hcl, hlasm, html, jcl, livecode, m4, makefile, markdown, pli, rexx, shell, solidity, sqlite, yaml, zig, zscript]
+inline_asm:
+  missing:
+    mlir: "llvm.inline_asm"
+    nim: "asm statement"
+  unchecked:
+    csharp: "Do hardware intrinsics such as Avx2.Add(a, b) count?"
+    glsl: "Does GL_EXT_spirv_intrinsics (spirv_instruction) embed machine code?"
+    yacc: "Does __asm__(\"...\") in embedded C count?"
+  absent: [abap, acs, agc_assembly, apex, assembly, batch, bms, clist, cobol, csd, css, dart, db2_sql, dockerfile, easytrieve, elixir, erlang, fortran, go, groovy, haskell, hcl, hlasm, hlo, html, java, javascript, jcl, kotlin, livecode, lua, m4, makefile, markdown, matlab, ocaml, php, pli, postgresql, powershell, python, r, rexx, ruby, scala, scheme, shell, sqlite, swift, tcl, typescript, yaml, zscript]
+auth_middleware:
+  missing:
+    abap: "AUTHORITY-CHECK"
+    apex: "FeatureManagement.checkPermission"
+    batch: "icacls /grant, runas"
+    groovy: "@Secured"
+    jcl: "USER= and PASSWORD= on JOB"
+  unchecked:
+    clist: "RACF PERMIT"
+    html: "Is <input type=\"password\"> an authentication site?"
+    scheme: "Racket request->basic-credentials"
+    tcl: "Is OpenACS permission::require_permission dominant enough?"
+    yaml: "Kubernetes RoleBinding"
+  absent: [acs, ada, agc_assembly, assembly, bms, csd, css, dockerfile, easytrieve, embedded_python, fortran, glsl, hlo, livecode, lua, m4, makefile, markdown, matlab, mlir, rexx, sqlite, yacc, zscript]
+serialization_parsing:
+  missing:
+    abap: "CALL TRANSFORMATION"
+    apex: "JSON.serialize"
+    groovy: "JsonSlurper"
+    scheme: "Racket read-json"
+    tcl: "json::json2dict"
+  unchecked:
+    batch: "Is for /f \"delims=,\" %%a in (x.csv) CSV parsing?"
+    yaml: "Do GitHub Actions ${{ fromJSON(x) }} or Helm toYaml count?"
+  absent: [acs, agc_assembly, assembly, bms, clist, csd, css, easytrieve, glsl, hlo, html, jcl, m4, markdown, mlir, rexx, yacc, zscript]
+regex_execution:
+  missing:
+    abap: "FIND REGEX"
+    apex: "Pattern.compile"
+    batch: "FINDSTR /R"
+    groovy: "=~, ==~"
+    m4: "regexp, patsubst"
+    scheme: "regexp-match"
+    tcl: "regexp, regsub"
+    yacc: "Lex pattern rules"
+  unchecked:
+    css: "Does obsolete @document regexp(\"...\") still count?"
+    html: "pattern attribute"
+  absent: [acs, agc_assembly, bms, clist, cobol, csd, easytrieve, fortran, glsl, hlasm, hlo, jcl, markdown, mlir, pli, rexx, solidity, yaml, zig, zscript]
+time_date_logic:
+  missing:
+    abap: "sy-datum, GET TIME"
+    agc_assembly: "TIME1, TIME2 counters"
+    apex: "Datetime.now()"
+    batch: "%DATE%, %TIME%"
+    easytrieve: "SYSDATE"
+    groovy: "LocalDate.now()"
+    scheme: "current-seconds"
+    tcl: "clock seconds"
+  unchecked:
+    bms: "&SYSDATE"
+    glsl: "Does clockARB() (shader clock) count as a clock value?"
+    html: "Do <time datetime=\"...\"> or <input type=\"date\"> instantiate dates?"
+    jcl: "date symbols"
+    yacc: "Does time(NULL) in embedded C count?"
+    yaml: "Do timestamp scalars or cron: schedules compute with time?"
+  absent: [csd, css, hlo, m4, markdown, mlir]
+ipc_rpc_bridges:
+  missing:
+    abap: "CALL FUNCTION ... DESTINATION"
+    apex: "WebServiceCallout.invoke"
+    scheme: "Racket ffi-lib"
+    tcl: "open \"|command\""
+  unchecked:
+    batch: "| pipes"
+    csd: "Does DEFINE IPCONN / TCPIPSERVICE construct an IPC endpoint?"
+    easytrieve: "CALL"
+    hlo: "send, recv"
+    html: "Does <form method=\"post\"> or <iframe> cross a host boundary?"
+    m4: "Is esyscmd(`date') a bridge or a shell execution?"
+    mlir: "mpi.send"
+    yacc: "Do popen()/socket() in embedded C count?"
+  absent: [agc_assembly, bms, css, glsl, jcl, markdown, yaml]
+system_config_mutation:
+  missing:
+    batch: "reg add, sc config"
+    cobol: "EXEC CICS SET"
+    csharp: "Registry.SetValue"
+    db2_sql: "ALTER BUFFERPOOL"
+    powershell: "New-Service"
+    python: "winreg.SetValueEx"
+    shell: "systemctl enable, sysctl -w"
+    tcl: "registry set"
+  unchecked:
+    abap: "Do profile-parameter changes via function module/class count as standard?"
+    apex: "Metadata.Operations.enqueueDeployment"
+    clist: "RACF RDEFINE"
+    groovy: "Do Jenkins init scripts (Jenkins.instance.save()) or Java Preferences count?"
+    hlasm: "authorized system macros"
+    livecode: "setRegistry"
+    objective-c: "Does SCPreferencesCommitChanges() (macOS only) count?"
+    scheme: "Racket write-resource"
+    sqlite: "PRAGMA"
+    yaml: "Ansible sysctl"
+  absent: [ada, agc_assembly, assembly, bms, c, cpp, css, dart, dockerfile, easytrieve, embedded_python, fortran, glsl, go, haskell, hlo, html, java, javascript, kotlin, lua, m4, makefile, markdown, matlab, mlir, perl, php, pli, rexx, ruby, rust, scala, solidity, swift, typescript, yacc, zig]
+llm_api:
+  missing:
+    csharp: "OpenAI SDK"
+    dart: "google_generative_ai"
+    fsharp: "OpenAI SDK"
+    go: "openai-go"
+    groovy: "com.openai"
+    java: "com.openai"
+    kotlin: "com.openai"
+    php: "openai-php"
+    ruby: "openai gem"
+    rust: "async-openai"
+    scala: "com.openai"
+    swift: "MacPaw OpenAI"
+  unchecked:
+    abap: ""
+    ada: ""
+    apex: ""
+    c: ""
+    cobol: ""
+    cpp: ""
+    crystal: ""
+    elixir: ""
+    embedded_python: ""
+    erlang: ""
+    fortran: ""
+    haskell: ""
+    julia: ""
+    livecode: ""
+    lua: ""
+    matlab: ""
+    nim: ""
+    objective-c: ""
+    ocaml: ""
+    perl: ""
+    pli: ""
+    powershell: ""
+    r: ""
+    scheme: ""
+    shell: ""
+    tcl: ""
+    zig: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, yacc, yaml, zscript]
+llm_orchestrator:
+  missing:
+    csharp: "Semantic Kernel"
+    dart: "langchain_dart"
+    elixir: "LangChain"
+    fsharp: "Semantic Kernel"
+    go: "langchaingo"
+    groovy: "LangChain4j"
+    java: "LangChain4j"
+    kotlin: "LangChain4j"
+    php: "LLPhant"
+    ruby: "langchainrb"
+    rust: "rig"
+    scala: "LangChain4j"
+  unchecked:
+    abap: ""
+    ada: ""
+    apex: ""
+    c: ""
+    cobol: ""
+    cpp: ""
+    crystal: ""
+    embedded_python: ""
+    erlang: ""
+    fortran: ""
+    haskell: ""
+    julia: ""
+    livecode: ""
+    lua: ""
+    matlab: ""
+    nim: ""
+    objective-c: ""
+    ocaml: ""
+    perl: ""
+    pli: ""
+    powershell: ""
+    r: ""
+    scheme: ""
+    shell: ""
+    swift: ""
+    tcl: ""
+    zig: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, yacc, yaml, zscript]
+llm_vector_store:
+  missing:
+    csharp: "Qdrant.Client"
+    fsharp: "Qdrant.Client"
+    go: "go-pinecone"
+    groovy: "Milvus client"
+    java: "Milvus client"
+    kotlin: "Milvus client"
+    ruby: "pinecone gem"
+    rust: "qdrant-client"
+    scala: "Milvus client"
+  unchecked:
+    abap: ""
+    ada: ""
+    apex: ""
+    c: ""
+    cobol: ""
+    cpp: ""
+    crystal: ""
+    dart: ""
+    elixir: ""
+    embedded_python: ""
+    erlang: ""
+    fortran: ""
+    haskell: ""
+    julia: ""
+    livecode: ""
+    lua: ""
+    matlab: ""
+    nim: ""
+    objective-c: ""
+    ocaml: ""
+    perl: ""
+    php: ""
+    pli: ""
+    powershell: ""
+    r: ""
+    scheme: ""
+    shell: ""
+    swift: ""
+    tcl: ""
+    zig: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, yacc, yaml, zscript]
+ml_traditional:
+  missing:
+    c: "LIBSVM"
+    cpp: "mlpack"
+    csharp: "ML.NET"
+    fsharp: "ML.NET"
+    go: "golearn"
+    groovy: "Weka"
+    java: "Weka"
+    julia: "MLJ"
+    kotlin: "Smile"
+    matlab: "fitcsvm"
+    php: "Rubix ML"
+    r: "caret"
+    ruby: "Rumale"
+    rust: "linfa"
+    scala: "Spark ML"
+  unchecked:
+    abap: ""
+    ada: ""
+    apex: ""
+    cobol: ""
+    crystal: ""
+    dart: ""
+    elixir: ""
+    embedded_python: ""
+    erlang: ""
+    fortran: ""
+    haskell: ""
+    livecode: ""
+    lua: ""
+    nim: ""
+    objective-c: ""
+    ocaml: ""
+    perl: ""
+    pli: ""
+    powershell: ""
+    scheme: ""
+    shell: ""
+    swift: ""
+    tcl: ""
+    zig: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, javascript, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, typescript, yacc, yaml, zscript]
+dl_frameworks:
+  missing:
+    c: "TensorFlow C API"
+    cpp: "torch/torch.h"
+    csharp: "TorchSharp"
+    elixir: "Axon"
+    fsharp: "TorchSharp"
+    go: "Gorgonia"
+    groovy: "Deeplearning4j"
+    haskell: "Hasktorch"
+    java: "Deeplearning4j"
+    julia: "Flux"
+    kotlin: "KotlinDL"
+    matlab: "trainNetwork"
+    objective-c: "CoreML"
+    r: "keras"
+    rust: "burn"
+    scala: "Deeplearning4j"
+    swift: "CoreML"
+  unchecked:
+    abap: ""
+    ada: ""
+    apex: ""
+    cobol: ""
+    crystal: ""
+    dart: ""
+    embedded_python: ""
+    erlang: ""
+    fortran: ""
+    livecode: ""
+    lua: ""
+    nim: ""
+    ocaml: ""
+    perl: ""
+    php: ""
+    pli: ""
+    powershell: ""
+    ruby: ""
+    scheme: ""
+    shell: ""
+    tcl: ""
+    zig: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, yacc, yaml, zscript]
+hardware_bridge:
+  missing:
+    c: "libusb.h"
+    cpp: "libusb.h"
+    csharp: "System.IO.Ports"
+    dart: "flutter_blue_plus"
+    elixir: "Circuits.UART"
+    embedded_python: "machine.UART"
+    fsharp: "System.IO.Ports"
+    go: "go.bug.st/serial"
+    groovy: "jSerialComm"
+    java: "jSerialComm"
+    kotlin: "android.bluetooth"
+    objective-c: "CoreBluetooth"
+    perl: "Device::SerialPort"
+    powershell: "System.IO.Ports"
+    ruby: "serialport gem"
+    rust: "serialport"
+    scala: "jSerialComm"
+    swift: "CoreBluetooth"
+  unchecked:
+    abap: ""
+    ada: ""
+    apex: ""
+    cobol: ""
+    crystal: ""
+    erlang: ""
+    fortran: ""
+    haskell: ""
+    julia: ""
+    livecode: ""
+    lua: ""
+    matlab: ""
+    nim: ""
+    ocaml: ""
+    php: ""
+    pli: ""
+    r: ""
+    scheme: ""
+    shell: ""
+    tcl: ""
+    zig: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, yacc, yaml, zscript]
+cryptography:
+  missing:
+    abap: "cl_abap_message_digest"
+    ada: "GNAT.SHA256"
+    apex: "Crypto class"
+    c: "openssl/evp.h"
+    cpp: "openssl/evp.h"
+    crystal: "openssl"
+    csharp: "System.Security.Cryptography"
+    dart: "package:crypto"
+    elixir: ":crypto"
+    erlang: "crypto:hash"
+    fsharp: "System.Security.Cryptography"
+    go: "crypto/aes"
+    groovy: "javax.crypto"
+    haskell: "crypton"
+    java: "javax.crypto"
+    julia: "SHA"
+    kotlin: "javax.crypto"
+    lua: "luaossl"
+    nim: "nimcrypto"
+    objective-c: "CommonCrypto"
+    ocaml: "mirage-crypto"
+    perl: "Digest::SHA"
+    php: "openssl_encrypt"
+    postgresql: "pgcrypto"
+    powershell: "System.Security.Cryptography"
+    r: "openssl"
+    ruby: "OpenSSL"
+    rust: "ring"
+    scala: "javax.crypto"
+    swift: "CryptoKit"
+    tcl: "sha2 package"
+    zig: "std.crypto"
+  unchecked:
+    cobol: ""
+    fortran: ""
+    livecode: ""
+    matlab: ""
+    pli: ""
+    scheme: ""
+    shell: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, m4, makefile, markdown, mlir, rexx, solidity, sqlite, yacc, yaml, zscript]
+lazy_evaluation:
+  missing:
+    cpp: "co_yield"
+    crystal: "Iterator"
+    csharp: "yield return"
+    dart: "sync*, yield"
+    elixir: "Stream"
+    embedded_python: "yield"
+    fsharp: "seq { }, lazy"
+    groovy: "@Lazy"
+    haskell: "infinite lists"
+    java: "Stream.generate"
+    julia: "generators, Channel"
+    kotlin: "sequence { }, by lazy"
+    lua: "coroutine.yield"
+    nim: "iterator, yield"
+    ocaml: "lazy, Seq"
+    php: "yield"
+    r: "delayedAssign"
+    ruby: "Enumerator::Lazy"
+    scala: "lazy val"
+    scheme: "delay, force"
+    swift: "lazy var"
+    tcl: "yield"
+  unchecked:
+    abap: ""
+    ada: ""
+    apex: ""
+    erlang: ""
+    fortran: ""
+    go: ""
+    matlab: ""
+    objective-c: ""
+    perl: ""
+    powershell: ""
+    rust: ""
+    zig: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, c, clist, cobol, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, livecode, m4, makefile, markdown, mlir, pli, postgresql, rexx, shell, solidity, sqlite, yacc, yaml, zscript]
+vectorized_math:
+  missing:
+    ada: "Real_Arrays \"*\""
+    c: "cblas_dgemm"
+    cpp: "Eigen products"
+    csharp: "Vector.Dot"
+    fortran: "MATMUL, DOT_PRODUCT"
+    fsharp: "Vector.Dot"
+    glsl: "dot, mat * vec"
+    go: "gonum Mul"
+    haskell: "hmatrix <>"
+    hlo: "dot"
+    julia: "mul!, *"
+    matlab: "*, mtimes"
+    mlir: "linalg.matmul"
+    r: "%*%"
+    rust: "ndarray .dot"
+    scala: "Breeze *"
+    swift: "simd_mul"
+  unchecked:
+    abap: ""
+    apex: ""
+    crystal: ""
+    dart: ""
+    elixir: ""
+    embedded_python: ""
+    erlang: ""
+    groovy: ""
+    java: ""
+    kotlin: ""
+    lua: ""
+    nim: ""
+    objective-c: ""
+    ocaml: ""
+    perl: ""
+    php: ""
+    powershell: ""
+    ruby: ""
+    scheme: ""
+    tcl: ""
+    zig: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, cobol, csd, css, db2_sql, dockerfile, easytrieve, hcl, hlasm, html, jcl, livecode, m4, makefile, markdown, pli, postgresql, rexx, shell, solidity, sqlite, yacc, yaml, zscript]
+rce_funnel:
+  missing:
+    ada: "GNAT.OS_Lib.Spawn"
+    c: "execl(\"/bin/sh\")"
+    cpp: "execl(\"/bin/sh\")"
+    crystal: "Process.run(\"sh\")"
+    csharp: "Process.Start(\"cmd.exe\")"
+    dart: "Process.run('sh')"
+    elixir: "System.cmd(\"sh\")"
+    erlang: "open_port({spawn, \"sh\"})"
+    fortran: "EXECUTE_COMMAND_LINE"
+    fsharp: "Process.Start(\"cmd.exe\")"
+    go: "exec.Command(\"sh\")"
+    groovy: "\"sh\".execute()"
+    haskell: "callProcess \"sh\""
+    java: "Runtime.exec(\"sh\")"
+    julia: "run(`sh`)"
+    kotlin: "ProcessBuilder(\"sh\")"
+    lua: "os.execute(\"sh\")"
+    matlab: "system(\"sh\")"
+    nim: "startProcess(\"sh\")"
+    objective-c: "NSTask"
+    ocaml: "Unix.create_process \"sh\""
+    perl: "exec \"/bin/sh\""
+    php: "proc_open(\"sh\")"
+    powershell: "Start-Process cmd"
+    python: "subprocess.Popen([\"/bin/sh\""
+    r: "system2(\"sh\")"
+    ruby: "spawn(\"sh\")"
+    rust: "Command::new(\"sh\")"
+    scala: "Process(\"sh\")"
+    scheme: "Racket system* \"sh\""
+    swift: "Process"
+    tcl: "exec sh"
+    zig: "std.process.Child"
+  unchecked:
+    abap: ""
+    apex: ""
+    cobol: ""
+    embedded_python: ""
+    livecode: ""
+    pli: ""
+    shell: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, yacc, yaml, zscript]
+exfiltration_camouflage:
+  missing:
+    abap: "cl_http_client"
+    apex: "Http.send"
+    batch: "curl"
+    c: "curl_easy_perform"
+    cpp: "curl_easy_perform"
+    crystal: "HTTP::Client"
+    csharp: "HttpClient"
+    dart: "http.post"
+    elixir: "HTTPoison"
+    embedded_python: "urequests.post"
+    erlang: "httpc:request"
+    fsharp: "HttpClient"
+    go: "http.Post"
+    groovy: "HttpClient"
+    haskell: "http-conduit"
+    java: "HttpClient"
+    julia: "HTTP.post"
+    kotlin: "HttpClient"
+    lua: "socket.http"
+    matlab: "webwrite"
+    nim: "httpclient"
+    objective-c: "NSURLSession"
+    ocaml: "Cohttp"
+    perl: "LWP"
+    php: "curl_exec"
+    powershell: "Invoke-RestMethod"
+    r: "httr"
+    ruby: "Net::HTTP"
+    rust: "reqwest"
+    scala: "HttpClient"
+    scheme: "Racket http-sendrecv"
+    shell: "curl"
+    swift: "URLSession"
+    tcl: "http::geturl"
+    zig: "std.http"
+  unchecked:
+    ada: ""
+    cobol: ""
+    fortran: ""
+    livecode: ""
+    pli: ""
+  absent: [acs, agc_assembly, assembly, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, yacc, yaml, zscript]
+memory_scraping:
+  missing:
+    ada: "/proc/<pid>/mem"
+    c: "/proc/<pid>/mem"
+    cpp: "/proc/<pid>/mem"
+    crystal: "/proc/<pid>/mem"
+    csharp: "/proc/<pid>/mem"
+    dart: "/proc/<pid>/mem"
+    elixir: "/proc/<pid>/mem"
+    erlang: "/proc/<pid>/mem"
+    fsharp: "/proc/<pid>/mem"
+    go: "/proc/<pid>/mem"
+    groovy: "/proc/<pid>/mem"
+    haskell: "/proc/<pid>/mem"
+    java: "/proc/<pid>/mem"
+    javascript: "/proc/<pid>/mem"
+    julia: "/proc/<pid>/mem"
+    kotlin: "/proc/<pid>/mem"
+    lua: "/proc/<pid>/mem"
+    nim: "/proc/<pid>/mem"
+    ocaml: "/proc/<pid>/mem"
+    perl: "/proc/<pid>/mem"
+    php: "/proc/<pid>/mem"
+    r: "/proc/<pid>/mem"
+    ruby: "/proc/<pid>/mem"
+    rust: "/proc/<pid>/mem"
+    scala: "/proc/<pid>/mem"
+    scheme: "/proc/<pid>/mem"
+    shell: "/proc/<pid>/mem"
+    swift: "/proc/<pid>/mem"
+    tcl: "/proc/<pid>/mem"
+    typescript: "/proc/<pid>/mem"
+    zig: "/proc/<pid>/mem"
+  unchecked:
+    abap: ""
+    apex: ""
+    cobol: ""
+    embedded_python: ""
+    fortran: ""
+    livecode: ""
+    matlab: ""
+    objective-c: ""
+    pli: ""
+    powershell: ""
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hcl, hlasm, hlo, html, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, yacc, yaml, zscript]
+lit_code_blocks:
+  absent: [abap, acs, ada, agc_assembly, apex, assembly, batch, bms, c, clist, cobol, cpp, crystal, csd, csharp, css, dart, db2_sql, dockerfile, easytrieve, elixir, embedded_python, erlang, fortran, fsharp, glsl, go, groovy, haskell, hcl, hlasm, hlo, html, java, javascript, jcl, julia, kotlin, livecode, lua, m4, makefile, matlab, mlir, nim, objective-c, ocaml, perl, php, pli, postgresql, powershell, python, r, rexx, ruby, rust, scala, scheme, shell, solidity, sqlite, swift, tcl, typescript, yacc, yaml, zig, zscript]
+lit_diagrams:
+  absent: [abap, acs, ada, agc_assembly, apex, assembly, batch, bms, c, clist, cobol, cpp, crystal, csd, csharp, css, dart, db2_sql, dockerfile, easytrieve, elixir, embedded_python, erlang, fortran, fsharp, glsl, go, groovy, haskell, hcl, hlasm, hlo, html, java, javascript, jcl, julia, kotlin, livecode, lua, m4, makefile, matlab, mlir, nim, objective-c, ocaml, perl, php, pli, postgresql, powershell, python, r, rexx, ruby, rust, scala, scheme, shell, solidity, sqlite, swift, tcl, typescript, yacc, yaml, zig, zscript]
+lit_headers:
+  absent: [abap, acs, ada, agc_assembly, apex, assembly, batch, bms, c, clist, cobol, cpp, crystal, csd, csharp, css, dart, db2_sql, dockerfile, easytrieve, elixir, embedded_python, erlang, fortran, fsharp, glsl, go, groovy, haskell, hcl, hlasm, hlo, html, java, javascript, jcl, julia, kotlin, livecode, lua, m4, makefile, matlab, mlir, nim, objective-c, ocaml, perl, php, pli, postgresql, powershell, python, r, rexx, ruby, rust, scala, scheme, shell, solidity, sqlite, swift, tcl, typescript, yacc, yaml, zig, zscript]
+lit_links:
+  absent: [abap, acs, ada, agc_assembly, apex, assembly, batch, bms, c, clist, cobol, cpp, crystal, csd, csharp, css, dart, db2_sql, dockerfile, easytrieve, elixir, embedded_python, erlang, fortran, fsharp, glsl, go, groovy, haskell, hcl, hlasm, hlo, html, java, javascript, jcl, julia, kotlin, livecode, lua, m4, makefile, matlab, mlir, nim, objective-c, ocaml, perl, php, pli, postgresql, powershell, python, r, rexx, ruby, rust, scala, scheme, shell, solidity, sqlite, swift, tcl, typescript, yacc, yaml, zig, zscript]
+class_start:
+  missing:
+    glsl: "struct"
+  unchecked:
+    easytrieve: "Is FILE PERSNL with its fields a named record declaration?"
+    hlo: "HloModule is a container, but computations are named too"
+    mlir: "Is a type alias or !llvm.struct<\"name\", (...)> a named type declaration?"
+    shell: "Does ksh93 typeset -T Pt_t=(...) count for shell?"
+  absent: [acs, agc_assembly, batch, clist, m4, makefile, markdown]
+safety_bypasses:
+  missing:
+    batch: "2>nul"
+  unchecked:
+    csd: "ISOLATE(NO)"
+    glsl: "Is floatBitsToInt(x) a raw-memory reinterpretation when it is type-safe?"
+    hlo: "Is bitcast-convert(x) a raw reinterpretation or an ordinary op?"
+    mlir: "memref.reinterpret_cast"
+  absent: [acs, bms, easytrieve, markdown]
+high_risk_execution:
+  missing:
+    batch: "EXIT, cmd /c, format"
+  unchecked:
+    acs: "ConsoleCommand"
+    glsl: "discard ends one shader invocation; is that ending the process?"
+    hlo: "custom-call"
+    mlir: "llvm.inline_asm"
+  absent: [bms, csd, markdown, zscript]
+doc:
+  unchecked:
+    glsl: "Do Doxygen-style /** @brief */ comments count without a GLSL doc standard?"
+  absent: [acs, batch, bms, csd, easytrieve, hlo, jcl, markdown, mlir, zscript]
+test:
+  unchecked:
+    hlo: "RUN: lines"
+    jcl: "zUnit BZUPPLAY"
+    mlir: "RUN: lines"
+  absent: [acs, batch, bms, clist, csd, easytrieve, glsl, hlasm, markdown, rexx, yacc, zscript]
+decorators:
+  missing:
+    glsl: "layout(...)"
+  unchecked:
+    assembly: "Are .type foo, @function / .globl directives declaration attributes?"
+    dockerfile: "Does # syntax=docker/dockerfile:1 attach to a declaration?"
+    hlo: "Is trailing metadata={op_name=\"x\"} an attribute though it follows?"
+    makefile: "Is .PHONY: clean a directive attached to the target?"
+    mlir: "attributes"
+  absent: [acs, agc_assembly, batch, bms, clist, csd, css, db2_sql, easytrieve, hcl, jcl, m4, markdown, rexx, ruby, scheme, shell, solidity, sqlite, tcl, yacc, yaml, zig]
+generics:
+  unchecked:
+    hcl: "Is type = list(string) an instantiation of a generic type?"
+    mlir: "Are parameterised types like memref<4xf32> generic instantiations?"
+    scheme: "Does Typed Racket (All (A) (-> A A)) count under scheme?"
+  absent: [acs, agc_assembly, assembly, batch, bms, c, clist, csd, css, db2_sql, dockerfile, easytrieve, glsl, hlasm, hlo, html, jcl, livecode, m4, makefile, markdown, matlab, perl, pli, r, rexx, ruby, shell, sqlite, tcl, yacc, yaml]
+comprehensions:
+  missing:
+    hlo: "reduce"
+    mlir: "linalg.map, linalg.reduce"
+  unchecked:
+    batch: "Is FOR %%f IN (*.txt) DO ... an inline iteration form or a loop?"
+    cobol: "Is FUNCTION SUM(TBL(ALL)) a fold over a collection?"
+    css: "Is SCSS @each $k, $v in $map a transform or a loop?"
+    yaml: "Do Ansible loop: or Helm {{ range }} count?"
+  absent: [acs, agc_assembly, bms, c, clist, csd, dockerfile, easytrieve, glsl, hlasm, jcl, markdown, pli, rexx, solidity, yacc, zig]
+ssr_boundaries:
+  missing:
+    erlang: "ErlyDTL render"
+    ocaml: "Dream.html"
+    scheme: "Racket include-template"
+  unchecked:
+    ada: "Ada Web Server templates"
+    csd: "Does DEFINE URIMAP ... TEMPLATENAME(X) serve a rendered template?"
+    hcl: "Is templatefile(\"x.tpl\", {...}) a template render without a web server?"
+    nim: "Jester resp"
+    tcl: "AOLserver ADP pages"
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, css, db2_sql, dockerfile, easytrieve, fortran, glsl, hlo, jcl, m4, makefile, markdown, mlir, postgresql, rexx, solidity, sqlite, yacc, yaml, zscript]
+dependency_injection:
+  absent: [acs, ada, agc_assembly, assembly, batch, bms, clist, cobol, csd, css, db2_sql, easytrieve, embedded_python, fortran, glsl, hlasm, hlo, jcl, makefile, markdown, matlab, mlir, nim, pli, postgresql, rexx, scheme, shell, solidity, tcl, yacc, zig, zscript]
+pointers:
+  missing:
+    mlir: "memref"
+    scheme: "foreign pointers"
+  unchecked:
+    glsl: "Does GL_EXT_buffer_reference (buffer device address) count?"
+  absent: [acs, apex, batch, bms, clist, csd, css, db2_sql, dockerfile, easytrieve, elixir, erlang, groovy, hcl, hlo, html, javascript, jcl, livecode, m4, makefile, markdown, perl, postgresql, shell, solidity, sqlite, tcl, typescript, yaml, zscript]
+memory_alloc:
+  missing:
+    groovy: "ByteBuffer.allocateDirect"
+    mlir: "memref.alloc"
+  unchecked:
+    elixir: "Do :ets.new or :atomics.new(10, []) count as explicit allocation?"
+    hlo: "Is custom_call_target=\"AllocateBuffer\" an allocator call?"
+    jcl: "Does REGION=64M request memory at an invocation?"
+    tcl: "Is TclOO [Stack new] an explicit object construction?"
+  absent: [acs, batch, bms, clist, csd, css, easytrieve, glsl, html, livecode, m4, makefile, markdown, rexx, scheme, shell, yaml]
+telemetry:
+  unchecked:
+    batch: "eventcreate"
+  absent: [acs, bms, csd, css, easytrieve, glsl, hcl, hlo, markdown, mlir, solidity, zscript]
+explicit_casts:
+  missing:
+    glsl: "float(x), int(x)"
+    hlo: "convert"
+    mlir: "arith.sitofp"
+  unchecked:
+    css: "Do Sass unquote()/inspect() or typed attr() convert types?"
+    shell: "Is $((10#$x)) or declare -i a type conversion?"
+    yaml: "!!int, !!str"
+  absent: [acs, agc_assembly, batch, bms, clist, csd, dockerfile, easytrieve, html, jcl, m4, makefile, markdown]
+sync_locks:
+  missing:
+    glsl: "barrier(), atomicAdd"
+    mlir: "memref.atomic_rmw"
+  unchecked:
+    csd: "Does DEFINE ENQMODEL(X) ENQSCOPE(Y) wrap an enqueue lock?"
+    yacc: "Does pthread_mutex_lock() in embedded C count?"
+    yaml: "Is GitHub Actions concurrency: group: a mutual-exclusion lock?"
+  absent: [acs, batch, bms, clist, css, easytrieve, hcl, hlo, html, livecode, m4, markdown, rexx, solidity, zscript]
+immutability_locks:
+  missing:
+    glsl: "const"
+  unchecked:
+    csd: "CEDA LOCK GROUP(X) freezes definitions; is it a value lock?"
+    mlir: "constant globals"
+  absent: [acs, batch, bms, clist, crystal, easytrieve, elixir, erlang, haskell, hcl, hlo, jcl, m4, markdown, ocaml, sqlite, swift, zig]
+encapsulation:
+  missing:
+    mlir: "private symbols"
+  unchecked:
+    acs: "Does the zt-bcc dialect's private keyword count as ACS?"
+    tcl: "TclOO private"
+  absent: [agc_assembly, batch, bms, clist, csd, css, dockerfile, easytrieve, erlang, glsl, hcl, hlasm, hlo, html, jcl, julia, lua, m4, markdown, nim, perl, shell, yaml, zig]
+test_skip:
+  missing:
+    fortran: "pFUnit @disable"
+    postgresql: "pgTAP skip()"
+    solidity: "vm.skip(true)"
+  unchecked:
+    hlo: "Do lit markers // UNSUPPORTED: count for .hlo tests?"
+    mlir: "XFAIL: lines"
+  absent: [acs, agc_assembly, assembly, batch, bms, clist, csd, db2_sql, easytrieve, glsl, hlasm, jcl, markdown, pli, rexx, yacc, zscript]
+ui_framework:
+  missing:
+    easytrieve: "SCREEN activities"
+    scheme: "racket/gui frame%"
+  unchecked:
+    assembly: "Does Win32 call CreateWindowExA count as a UI framework?"
+    yaml: "Do Home Assistant dashboards or similar YAML UIs count?"
+  absent: [ada, batch, csd, db2_sql, fortran, glsl, hlo, jcl, m4, makefile, markdown, mlir, postgresql, solidity, sqlite, yacc]
+macros:
+  missing:
+    css: "Sass @mixin"
+    glsl: "#define, #ifdef"
+  unchecked:
+    groovy: "macro { }"
+    jcl: "INCLUDE"
+    matlab: "%#codegen"
+    postgresql: "#variable_conflict"
+    solidity: "pragma solidity"
+    zig: "comptime"
+    zscript: "#include"
+  absent: [apex, batch, clist, csd, dart, db2_sql, hcl, hlo, java, javascript, kotlin, livecode, lua, markdown, mlir, php, powershell, python, r, rexx, ruby, sqlite, tcl, typescript, yaml]
+thread_sleeps:
+  missing:
+    batch: "TIMEOUT"
+  unchecked:
+    jcl: "Is // SCHEDULE HOLDUNTL='+00:05' a forced delay?"
+    yacc: "Does sleep(1) in embedded C count?"
+    zscript: "Are state durations (POSS A 10) timed waits?"
+  absent: [apex, bms, clist, csd, easytrieve, glsl, hlo, markdown, mlir, solidity]
+listeners:
+  unchecked:
+    clist: "ATTN"
+    csd: "Is TDQUEUE TRIGGERLEVEL(1) TRANSID(X) a handler binding?"
+  absent: [assembly, batch, bms, easytrieve, fortran, glsl, hlo, jcl, m4, markdown, mlir, rexx, solidity, yacc, zig]
+branch:
+  missing:
+    batch: "IF, ELSE, FOR"
+    glsl: "if, for, switch"
+    hlo: "conditional, while"
+    mlir: "scf.if, scf.for"
+  absent: [bms, csd, markdown]
+args:
+  missing:
+    css: "Sass @mixin parameters"
+    glsl: "function parameters"
+    hlo: "computation parameters"
+    mlir: "func.func arguments"
+  unchecked:
+    batch: "%1, %2"
+    easytrieve: "Is MACRO 2 NAME LENGTH a callable's parameter declaration?"
+    hcl: "Are module inputs (variable \"x\" {}) a callable's parameters?"
+  absent: [markdown]
+structural_boundaries:
+  missing:
+    batch: "goto, setlocal"
+    glsl: "return, void"
+    hlo: "ROOT, ENTRY"
+    mlir: "return, module"
+  absent: [markdown]
+safety:
+  missing:
+    batch: "IF ERRORLEVEL, IF NOT EXIST"
+    mlir: "cf.assert"
+  unchecked:
+    csd: "Is DTIMOUT(30)/SPURGE(YES) an installed watchdog?"
+    easytrieve: "FILE-STATUS"
+    glsl: "Do isnan(x) checks or max(x, eps) guards count?"
+  absent: [bms, hlo, markdown]
+io:
+  missing:
+    batch: "copy, type, >>"
+    hlo: "infeed, outfeed"
+  unchecked:
+    glsl: "imageLoad, imageStore"
+    mlir: "stablehlo.infeed"
+    solidity: "Do event logs, external calls or Foundry vm.readFile(\"x\") count?"
+  absent: [bms, csd, markdown]
+api:
+  missing:
+    mlir: "private / public visibility"
+  unchecked:
+    hlo: "Does ENTRY %main make the computation visible outside the module?"
+  absent: [batch, clist, easytrieve, glsl, markdown]
+state_mutation:
+  missing:
+    batch: "SET"
+    glsl: "=, +="
+    mlir: "memref.store"
+  absent: [bms, csd, css, hlo, html, markdown]
+dead_code:
+  missing:
+    batch: "code in a comment"
+    glsl: "code in a comment"
+    hlo: "code in a comment"
+    mlir: "code in a comment"
+  absent: [markdown]
+concurrency:
+  missing:
+    batch: "START"
+    hlo: "async-start"
+    mlir: "async.execute"
+  unchecked:
+    clist: "Does SUBMIT 'X.JCL' of a background job count?"
+    jcl: "Is SYSOUT=(A,INTRDR), submitting another job, concurrent work?"
+    yacc: "Does pthread_create() in an embedded C action count?"
+  absent: [bms, csd, css, easytrieve, glsl, m4, markdown, rexx, solidity, sqlite, zscript]
+globals:
+  missing:
+    batch: "%PATH%, setx"
+    easytrieve: "W and S fields"
+    glsl: "uniform, in, out"
+    mlir: "memref.global"
+  unchecked:
+    hlo: "constants"
+  absent: [bms, csd, html, markdown]
+scientific:
+  missing:
+    glsl: "sin, pow, mat4"
+    hcl: "ceil, log, pow"
+    hlo: "sine, exponential"
+    mlir: "math.sin"
+  unchecked:
+    yacc: "math.h calls in C actions"
+  absent: [batch, bms, clist, csd, easytrieve, jcl, markdown, yaml]
+reflection_metaprogramming:
+  unchecked:
+    batch: "Is call set v=%%%name%%% a dynamic member lookup?"
+    clist: "Do re-scanned symbolics (&&VAR&I) count as dynamic lookup?"
+    easytrieve: "Do MACRO/%name count as a macro form here?"
+    glsl: "Does compile-time #define count as run-time metaprogramming?"
+    mlir: "Do transform.sequence / pdl.pattern alter the program's own structure?"
+  absent: [bms, csd, hlo, jcl, markdown]
+import:
+  missing:
+    glsl: "#include extension"
+  unchecked:
+    batch: "CALL other.bat"
+    easytrieve: "COPY"
+    mlir: "Does emitc.include <\"math.h\"> import, or emit an include?"
+  absent: [clist, hlo, markdown]
+ownership:
+  missing:
+    batch: "author tag in a comment"
+    easytrieve: "author tag in a comment"
+    glsl: "author tag in a comment"
+  unchecked:
+    hlo: "author tag in a comment"
+    mlir: "author tag in a comment"
+  absent: [markdown]
+planned_debt:
+  missing:
+    batch: "TODO in a comment"
+    glsl: "TODO in a comment"
+    hlo: "TODO in a comment"
+    mlir: "TODO in a comment"
+  absent: [markdown]
+fragile_debt:
+  missing:
+    batch: "FIXME in a comment"
+    easytrieve: "FIXME in a comment"
+    glsl: "FIXME in a comment"
+    hlo: "FIXME in a comment"
+    mlir: "FIXME in a comment"
+  absent: [markdown]
+spec_exposure:
+  missing:
+    batch: "requirement tag in a comment"
+    easytrieve: "requirement tag in a comment"
+    glsl: "requirement tag in a comment"
+    hlo: "requirement tag in a comment"
+    mlir: "requirement tag in a comment"
+  absent: [markdown]
+events:
+  unchecked:
+    batch: "Does eventcreate /t ERROR /id 1 /d \"x\" publish into an event channel?"
+    clist: "Is TSO SEND 'msg' USER(X) a message-channel publish?"
+    hlo: "Is send(%x, %tok), channel_id=1 a message channel or data transfer?"
+    mlir: "Is mpi.send a message-channel publish?"
+  absent: [bms, csd, easytrieve, glsl, jcl, m4, makefile, markdown, rexx, yacc]
+debug_prints:
+  missing:
+    batch: "ECHO"
+    easytrieve: "DISPLAY"
+    glsl: "debugPrintfEXT"
+    mlir: "vector.print"
+  unchecked:
+    css: "Sass @debug"
+  absent: [bms, csd, hlo, jcl, markdown]
+panics_and_aborts:
+  missing:
+    batch: "EXIT /B 1"
+    mlir: "llvm.unreachable"
+  unchecked:
+    glsl: "Does discard; abort the current execution context?"
+  absent: [bms, clist, csd, hcl, hlo, jcl, markdown]
+bitwise_ops:
+  missing:
+    batch: "SET /A x&y"
+    glsl: "&, |, <<"
+    hlo: "and, shift-left"
+    m4: "&, |, << in eval"
+    mlir: "arith.andi"
+  unchecked:
+    easytrieve: "AND, OR, XOR in assignment"
+  absent: [bms, clist, csd, css, dockerfile, hcl, html, jcl, makefile, markdown, yaml]
+cleanup:
+  missing:
+    batch: "DEL, RMDIR"
+    easytrieve: "CLOSE"
+    mlir: "memref.dealloc"
+  unchecked:
+    csd: "DELETE GROUP"
+  absent: [bms, css, glsl, hlo, markdown]
+calls_out:
+  absent: [bms, csd, css, dockerfile, hcl, html, markdown, sqlite, yaml]
+func_start:
+  missing:
+    glsl: "void main()"
+    hlo: "%name (params) -> type {"
+    mlir: "func.func"
+  absent: [markdown]

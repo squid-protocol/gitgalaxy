@@ -92,3 +92,16 @@ def test_the_languages_page_names_every_language_without_javascript():
 def test_the_lookup_data_is_committed():
     """The page loads it by address, so an ignored file would leave the live lookup empty."""
     assert (ROOT / "site" / "docs" / "languages.json").is_file()
+
+
+def test_every_blank_is_explained_on_the_page():
+    """A language without a rule for a family is known missing, not checked, or N/A; never a silent blank."""
+    page = bd.build()[bd.SITE / "docs" / "languages" / "index.html"]
+    table = page.split('<table class="langs">', 1)[1]
+    assert "<td></td>" not in table
+    snapshot, _ = bd._language_data()
+    for key, lang in snapshot["languages"].items():
+        have, missing, unchecked = (set(lang[k]) for k in ("families", "missing", "unchecked"))
+        assert not have & (missing | unchecked), key
+        assert not missing & unchecked, key
+        assert all(lang["missing"].values()), f"{key}: a known gap names the construct"

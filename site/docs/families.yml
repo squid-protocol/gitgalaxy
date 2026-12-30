@@ -92,7 +92,7 @@ groups:
   - title: Does anything need a security review?
     note: A match is a reason to look, not proof of a problem.
     families:
-      hardcoded_secrets: {name: Hardcoded secrets, form: true, text: "A password or key written into the code"}
+      hardcoded_secrets: {name: Hardcoded secrets, form: true, text: "A password or key written into the code", score_note: "The security scan checks every file for these, whatever the language."}
       rce_funnel: {name: Shell launches, form: true, text: "Starting a command shell from application code"}
       exfiltration_camouflage: {name: Disguised uploads, form: true, text: "Sending data out under a name that looks like routine logging"}
       memory_scraping: {name: Memory reading, form: true, text: "Reading another program's memory"}

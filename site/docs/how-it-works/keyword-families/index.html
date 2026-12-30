@@ -35,7 +35,7 @@
 <p>A keyword family is a group of words and symbols that do the same job. <code>if</code> in Python, <code>switch</code> in Java and <code>EVALUATE</code> in COBOL are all ways to make a decision, so all three belong to the <strong>branches</strong> family.</p>
 <p>This is what lets one tool describe many languages. Each language has its own list of words, but the families mean the same thing everywhere.</p>
 <p>There are 72 families, listed here by the question they answer about a piece of code. To see the words behind a family in each language, <a href="/docs/languages/">look it up on the languages page</a>.</p>
-<h2>What is it made of?</h2>
+<details><summary>What is it made of? (5)</summary>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -46,7 +46,9 @@
 <tr><td><a href="/docs/languages/#structural_boundaries">Structural words</a></td><td>Everyday words such as return, used as a rough measure of length</td></tr>
 </tbody>
 </table>
-<h2>How does it decide?</h2>
+</details>
+<details><summary>How does it decide? (2)</summary>
+<p>Many branches in one function mean many paths to understand and test.</p>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -54,8 +56,8 @@
 <tr><td><a href="/docs/languages/#short_circuit">Short-circuit logic</a></td><td>&quot;And&quot; and &quot;or&quot; operators that can skip their second half</td></tr>
 </tbody>
 </table>
-<p>Many branches in one function mean many paths to understand and test.</p>
-<h2>What does it change?</h2>
+</details>
+<details><summary>What does it change? (7)</summary>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -68,7 +70,9 @@
 <tr><td><a href="/docs/languages/#system_config_mutation">System settings</a></td><td>Permanent changes to shared system configuration</td></tr>
 </tbody>
 </table>
-<h2>What does it reach outside itself?</h2>
+</details>
+<details><summary>What does it reach outside itself? (7)</summary>
+<p>These mark the edges of a system. They are often the first place to look when you review security or plan a migration.</p>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -81,8 +85,8 @@
 <tr><td><a href="/docs/languages/#hardware_bridge">Hardware</a></td><td>Libraries for serial ports, USB, Bluetooth and printers</td></tr>
 </tbody>
 </table>
-<p>These mark the edges of a system. They are often the first place to look when you review security or plan a migration.</p>
-<h2>What happens when something goes wrong?</h2>
+</details>
+<details><summary>What happens when something goes wrong? (4)</summary>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -92,7 +96,8 @@
 <tr><td><a href="/docs/languages/#high_risk_execution">High-risk actions</a></td><td>Running text as code, starting another program, or destroying a whole data store</td></tr>
 </tbody>
 </table>
-<h2>What happens at the same time?</h2>
+</details>
+<details><summary>What happens at the same time? (3)</summary>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -101,7 +106,8 @@
 <tr><td><a href="/docs/languages/#thread_sleeps">Delays</a></td><td>Sleeps and timed waits</td></tr>
 </tbody>
 </table>
-<h2>How does it connect to the rest of the code?</h2>
+</details>
+<details><summary>How does it connect to the rest of the code? (5)</summary>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -112,7 +118,9 @@
 <tr><td><a href="/docs/languages/#decorators">Decorators</a></td><td>Labels attached to a function or class that add behavior or information</td></tr>
 </tbody>
 </table>
-<h2>What did its authors leave behind?</h2>
+</details>
+<details><summary>What did its authors leave behind? (10)</summary>
+<p>A compiler discards comments. GitGalaxy keeps these because they record what the authors knew.</p>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -128,8 +136,8 @@
 <tr><td><a href="/docs/languages/#debug_prints">Debug prints</a></td><td>Text printed for a developer to read</td></tr>
 </tbody>
 </table>
-<p>A compiler discards comments. GitGalaxy keeps these because they record what the authors knew.</p>
-<h2>Which language features does it use?</h2>
+</details>
+<details><summary>Which language features does it use? (11)</summary>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -146,7 +154,8 @@
 <tr><td><a href="/docs/languages/#inline_asm">Embedded assembly</a></td><td>Machine-level code inside another language</td></tr>
 </tbody>
 </table>
-<h2>What specialist work does it do?</h2>
+</details>
+<details><summary>What specialist work does it do? (10)</summary>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -162,7 +171,9 @@
 <tr><td><a href="/docs/languages/#llm_vector_store">Vector databases</a></td><td>Stores used to search text by similarity</td></tr>
 </tbody>
 </table>
-<h2>Does anything need a security review?</h2>
+</details>
+<details><summary>Does anything need a security review? (4)</summary>
+<p>A match is a reason to look, not proof of a problem.</p>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -172,8 +183,8 @@
 <tr><td><a href="/docs/languages/#memory_scraping">Memory reading</a></td><td>Reading another program&#x27;s memory</td></tr>
 </tbody>
 </table>
-<p>A match is a reason to look, not proof of a problem.</p>
-<h2>What is in a Markdown document?</h2>
+</details>
+<details><summary>What is in a Markdown document? (4)</summary>
 <table>
 <thead><tr><th>Family</th><th>What it counts</th></tr></thead>
 <tbody>
@@ -183,6 +194,7 @@
 <tr><td><a href="/docs/languages/#lit_diagrams">Diagrams</a></td><td>Diagrams written as text</td></tr>
 </tbody>
 </table>
+</details>
 
 <h2 id="some-languages-say-more-than-others">Some languages say more than others</h2>
 <p>Rust has a keyword that marks unsafe code. C has no such word, so the same risk is present but never announced. A tool that counts words sees more in a language that has more words for the thing being counted.</p>

@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `509442412` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `edfbb7f08` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -18,14 +18,14 @@ Entries that no longer hold (the program is above L0): dbb-mortgage-application/
 
 | Estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L2+ | L4+ | L5 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 23 | 19 | 42 (95.5%) | 42 (95.5%) | 19 |
+| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 19 | 23 | 42 (95.5%) | 42 (95.5%) | 23 |
 | `cics-async-api-credit-card-application-example` | 10 | 0 | 0 | 0 | 0 | 7 | 3 | 10 (100.0%) | 10 (100.0%) | 3 |
 | `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 26 | 5 | 31 (100.0%) | 31 (100.0%) | 5 |
 | `cics-genapp` | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 31 (100.0%) | 31 (100.0%) | 0 |
 | `dbb-mortgage-application` | 6 | 0 | 1 | 0 | 0 | 5 | 0 | 5 (83.3%) | 5 (83.3%) | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | 2 | 27 | 0 | 29 (100.0%) | 27 (93.1%) | 0 |
 | `zecs` | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 7 (100.0%) | 7 (100.0%) | 0 |
-| **Total** | 158 | 2 | 1 | 0 | 2 | 126 | 27 | 155 (98.1%) | 153 (96.8%) | 27 |
+| **Total** | 158 | 2 | 1 | 0 | 2 | 122 | 31 | 155 (98.1%) | 153 (96.8%) | 31 |
 
 L0 inventoried, L1 translated whole, L2 executed equal, L3 every paragraph, L4 every net branch, L5 every
 surviving translator mutant accounted for (`definition_of_done.md`).
@@ -63,7 +63,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | 0 | 0 |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 0 | 3/8 no hole, 8/8 flow | 0 | 0 | 0 | 0 + 2 assumed |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | 0 | 0 |
-| `estate-crucible` | 17 | 0 | 2 | 15 | 1 | 5 | 14/17 no hole, 17/17 flow | 0 | 9 | 0 | 0 |
+| `estate-crucible` | 17 | 0 | 2 | 15 | 0 | 6 | 15/17 no hole, 17/17 flow | 0 | 9 | 0 | 0 |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497).
 
@@ -90,14 +90,14 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 19 | 0 | 54.4% (8443 of 15512) | 17.9% (15942 of 89181) | 7063 | 682 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 23 | 0 | 54.4% (8443 of 15512) | 17.9% (15942 of 89181) | 7155 | 685 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 3 | 0 | 64.6% (3432 of 5312) | 100.0% (5342 of 5342) | 1235 | 117 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 5 | 0 | 41.9% (3342 of 7973) | 17.4% (8192 of 47096) | 3371 | 878 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.2% (2640 of 10073) | 100.0% (10234 of 10234) | 2125 | 4 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 71.4% (404 of 566) | 99.5% (574 of 577) | 41 | 10 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 0 | 0 | 46.7% (1202 of 2576) | 96.4% (2650 of 2749) | 989 | 342 |
-| **Total** | 158 | 92 | 27 | 0 | 46.3% (19463 of 42012) | 27.7% (42934 of 155179) | 14824 | 2033 |
+| **Total** | 158 | 92 | 31 | 0 | 46.3% (19463 of 42012) | 27.7% (42934 of 155179) | 14916 | 2036 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 0 | 0 | 36.4% (7012 of 19261) | 56.9% (19598 of 34420) | 8968 | 532 |
 
 ## Capability ledger
@@ -142,7 +142,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 239 rules measured. Register of named limits: 186 entries, 75 refuse by name.
+z/OS: 0 of 239 rules measured. Register of named limits: 187 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-30T07:10:07Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-30T07:18:53Z.
 
 - `scope:core`: 58 open, 307 closed.
 - Milestone 28: 0 open, 57 closed.

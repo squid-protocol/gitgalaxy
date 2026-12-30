@@ -1,5 +1,5 @@
 {
- "commit": "509442412",
+ "commit": "edfbb7f08",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 186,
+    "entries": 187,
     "refused": 75
    },
    "rows": [
@@ -645,8 +645,8 @@
        ],
        "jobs": 17,
        "levels": {
-        "S0": 1,
-        "S1": 5,
+        "S0": 0,
+        "S1": 6,
         "S2": 0,
         "S3": 9,
         "S4": 0,
@@ -669,13 +669,13 @@
         "flow_matches": 17,
         "holes_by_kind": {
          "build": 1,
-         "utility": 2
+         "utility": 1
         },
         "jobs": 17,
-        "no_hole": 14,
+        "no_hole": 15,
         "not_measured": 0,
         "tested": 17,
-        "wired_both": 14
+        "wired_both": 15
        },
        "s2_without_s1": [],
        "wired_jobs": [
@@ -692,6 +692,7 @@
         "BDLDSET",
         "BDLDSYS",
         "BDLDUT2",
+        "BDLDUT3",
         "BDLDUTIL"
        ]
       }
@@ -922,11 +923,11 @@
    "estates": {
     "aws-mainframe-modernization-carddemo": {
      "caught": 8443,
-     "closed": 19,
-     "closed_caught": 6060,
-     "closed_survived": 5687,
-     "equivalent": 7063,
-     "l5": 19,
+     "closed": 23,
+     "closed_caught": 6464,
+     "closed_survived": 5901,
+     "equivalent": 7155,
+     "l5": 23,
      "measured": 42,
      "mutants": 89181,
      "programs": 44,
@@ -935,7 +936,7 @@
      "sampled": 15942,
      "sampled_pct": 17.9,
      "survived": 7069,
-     "unreachable": 682
+     "unreachable": 685
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1061,11 +1062,11 @@
    },
    "total": {
     "caught": 19463,
-    "closed": 27,
-    "closed_caught": 7011,
-    "closed_survived": 6840,
-    "equivalent": 14824,
-    "l5": 27,
+    "closed": 31,
+    "closed_caught": 7415,
+    "closed_survived": 7054,
+    "equivalent": 14916,
+    "l5": 31,
     "measured": 92,
     "mutants": 155179,
     "programs": 158,
@@ -1074,7 +1075,7 @@
     "sampled": 42934,
     "sampled_pct": 27.7,
     "survived": 22549,
-    "unreachable": 2033
+    "unreachable": 2036
    }
   },
   "mutation": {
@@ -1390,7 +1391,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T07:10:07Z",
+  "as_of": "2026-12-30T07:18:53Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1816,14 +1817,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 19,
+    "l5": 23,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 23,
-     "L5": 19
+     "L4": 19,
+     "L5": 23
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2665,8 +2666,8 @@
      ],
      "jobs": 17,
      "levels": {
-      "S0": 1,
-      "S1": 5,
+      "S0": 0,
+      "S1": 6,
       "S2": 0,
       "S3": 9,
       "S4": 0,
@@ -2689,13 +2690,13 @@
       "flow_matches": 17,
       "holes_by_kind": {
        "build": 1,
-       "utility": 2
+       "utility": 1
       },
       "jobs": 17,
-      "no_hole": 14,
+      "no_hole": 15,
       "not_measured": 0,
       "tested": 17,
-      "wired_both": 14
+      "wired_both": 15
      },
      "s2_without_s1": [],
      "wired_jobs": [
@@ -2712,6 +2713,7 @@
       "BDLDSET",
       "BDLDSYS",
       "BDLDUT2",
+      "BDLDUT3",
       "BDLDUTIL"
      ]
     }
@@ -2747,14 +2749,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 27,
+   "l5": 31,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 126,
-    "L5": 27
+    "L4": 122,
+    "L5": 31
    },
    "netted": {
     "infeasible_netted": 503,

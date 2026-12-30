@@ -212,6 +212,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X95 | JCL | a dataset no DCB, FD or cluster gives a length takes the LRECL of an IEBGENER copy of it in the estate | ASSUMED | yes (estate-crucible BDLDUT2 JNK030, PROD.BDLD.XREFIN); no oracle run of the job |
 | X96 | JCL | DFSORT writes the first LRECL bytes of a longer INREC / OUTREC record | ASSUMED | yes (estate-crucible BDLDUT3 SRT020: 41-byte INREC IFTHEN record, LRECL=40); no oracle run of the step |
 | X97 | JCL | a generated job loads members (IEBUPDTE), prints them (IEBPTPCH) and compares two data sets (IEBCOMPR); no IBM run here confirms the bytes or return codes | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_iebutil_12139.py) |
+| X98 | JCL | a generated job runs a report ICETOOL step as one program; no IBM run here confirms the report bytes or the step return code | ASSUMED | no (fixture tests/cobol_mainframe/test_icetool_report_12139.py; BDLD BDLDUT3 step ICE010's shape) |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
@@ -7044,6 +7045,23 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **IBM (document).** z/OS DFSMSdfp Utilities (SC23-6864), IEBUPDTE, IEBPTPCH and IEBCOMPR.
 - **Declared difference.** SYSPRINT is not written by any of the three.
 
+### X98. ICETOOL COUNT, SELECT, OCCUR and STATS in one step — ASSUMED
+- **What.** An ICETOOL step of `COUNT FROM EMPTY|NOTEMPTY`, `SELECT FROM TO ON(p,m,CH) ALLDUPS|NODUPS`,
+  `OCCUR FROM LIST ON(p,m,CH)` and `STATS FROM ON(p,m,ZD|PD)`, all from one input of fixed records (#12139). The
+  operators run in order. A COUNT whose condition holds ends the step RC 12 and the later ones do not run (MODE STOP).
+  SELECT and OCCUR keep equal keys in input order. Any other operator, operand or format is refused by name.
+- **Assumed.** The OCCUR list is FBA, 121 bytes: a heading line (control character `1`) of the `(p,m,f)` titles and
+  `VALUE COUNT`, then a line per value (control character blank), no blank line between them; a CH column is 20 wide
+  or the field's length if longer, 3 blanks apart, the count 15 digits; 58 lines a page, the heading included and
+  repeated on each page. An empty input writes no heading. STATS ends RC 0. Every output data set of the step is
+  there, empty, when a COUNT stops the step first.
+- **Not proven.** No oracle runs ICETOOL: GnuCOBOL runs the program it is lowered to, and the Java port is compared
+  with that.
+- **IBM (document).** z/OS DFSORT Application Programming Guide (SC23-6878), ICETOOL operators COUNT, SELECT, OCCUR
+  and STATS.
+- **Declared difference.** TOOLMSG and DFSMSG are not written, so STATS's minimum, maximum, average and total, and
+  the record counts, appear nowhere.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -9903,4 +9921,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 186 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 187 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

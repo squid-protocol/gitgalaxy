@@ -165,6 +165,10 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 ## Traps
 
 **`try` inputs.** One refused input refuses the whole batch: read `attacks/<ts>/baseline.log` (and the `bg-job.sh` log).
+- `RETURN ... LENGTH` above the DTO size makes `DetCics.commareaOut` return the packed bytes and ignore the DTO, so a
+  mutant in an `out_` / `fill_` setter on that path cannot be observed (#12545).
+- An ROR mutant in an AID if-chain affects every later key (PF21's also sends PF24 to PFK09): try those keys before
+  stating it `equivalent` (#12545).
 - An injected fault that fired on neither side is `refused` (no information), not `port-differs`; one that fired on one side only is still `port-differs` (#10984, #9630).
 - A name is new, lowercase kebab-case (#9467). `"aid": null` is rejected, so a mutant that differs only on a null AID
   cannot be killed.
@@ -295,6 +299,8 @@ input in INPUTS.json has a `name`, a `why`, and exactly one of:
 | `"sysin": "..."` / `"parm": "..."` | Replaces SYSIN / PARM (one of each per `try`) |
 | `"fault": {"plan": [{"dd": DD, "op": "READ", "nth": 1, "status": "NN"}]}` | Runs a fault run beside the main run |
 | `"fault": {"plan": [], "sysin": "...", "ims_seed": {DBD: {"insert": [...]}}}` | The fault run states its own SYSIN and IMS records (`equivalence_ims.py`); `plan` may be empty then |
+
+An `ims_seed`-only fault has `"plan": []`: a test that reads `plan[0]` over every fault of a case breaks on it (#12545).
 
 All the inputs of one `try` go into the same run. A record that makes the step ABEND early hides everything after it:
 aim at paths the run continues through, and use a `fault` for an error path. The kill is kept by copying the record,

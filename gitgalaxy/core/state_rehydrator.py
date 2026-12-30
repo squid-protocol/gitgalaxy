@@ -455,6 +455,7 @@ class StateRehydrator:
                         "is_documented": bool(r["is_documented"]) if "is_documented" in rk else False,
                         "has_header_comment": bool(r["has_header_comment"]) if "has_header_comment" in rk else False,
                         "is_unreferenced": bool(r["is_unreferenced"]) if "is_unreferenced" in rk else False,
+                        "reached_by": r["reached_by"] if "reached_by" in rk else None,
                         "is_interruptible": bool(r["is_interruptible"]) if "is_interruptible" in rk else False,
                         "in_critical_section": bool(r["in_critical_section"]) if "in_critical_section" in rk else False,
                         "lock_scope_info": (

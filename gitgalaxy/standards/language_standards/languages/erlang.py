@@ -252,7 +252,7 @@ DEFINITION: dict[str, Any] = {
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         "events": re.compile(
             # #12170: also the AMQP and Kafka client calls.
-            r"\b(?:gen_event:\w+|gen_statem:\w+|handle_event|handle_info|handle_cast|handle_call"
+            r"\b(?:gen_event:(?!(?:add|add_sup|swap|swap_sup)_handler\b)\w+|gen_statem:\w+|handle_event|handle_info|handle_cast|handle_call"
             r"|amqp_channel:(?:cast|call)|amqp_connection:(?:start|open_channel)|brod:produce\w*)\b"
         ),
         "dependency_injection": re.compile(r"\b(?:meck:(?:new|expect)|application:get_env)\("),
@@ -309,7 +309,15 @@ DEFINITION: dict[str, Any] = {
         # The list never runs into the next `-` line, which keeps a file of unclosed lists linear.
         "_visibility_export_list": re.compile(r"^-export[ \t]*\(\s{0,80}\[((?:[^\]\n]|\n(?!-)){0,20000})\]", re.M),
         "_visibility_export_all": re.compile(r"^-compile[ \t]*\([^)\n]{0,300}\bexport_all\b", re.M),
-        "listeners": re.compile(r"\b(?:gen_tcp:(?:listen|accept)|ranch:start_\w+|cowboy:start_\w+|gen_udp:open)\("),
+        # #12201: beside the server starts, the OTP registrations: handler adds, subscriptions, monitors, signals.
+        "listeners": re.compile(
+            r"\b(?:gen_tcp:(?:listen|accept)|ranch:start_\w+|cowboy:start_\w+|gen_udp:open)\("
+            r"|\bgen_event:(?:add|add_sup|swap|swap_sup)_handler\(|\blogger:add_handler\(|\berror_logger:add_report_handler\("
+            r"|\b[a-z]\w{0,40}:subscribe(?:_\w{1,30})?\(|\btelemetry:attach(?:_many)?\(|\bnet_kernel:monitor_nodes\("
+            r"|\b(?:erlang:)?monitor_node\([^()\n]{1,60},[ \t]*true\b|\berlang:system_monitor\([ \t]*[\w{\[]"
+            r"|\berlang:monitor\(|(?<![\w:])monitor\([ \t]*(?:process|port|node|time_offset)\b|\bpg:monitor(?:_scope)?\("
+            r"|\bos:set_signal\([ \t]*\w{1,20},[ \t]*handle\b|\bwx\w{1,30}:connect\(|\bgproc:reg\([ \t]*\{[ \t]*p\b"
+        ),
         "test_skip": re.compile(r"\{skip,|\bct:(?:skip|comment)\(|_skip_|^-ifdef\(TEST", re.M),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Erlang specifics) ---
         "auth_middleware": re.compile(

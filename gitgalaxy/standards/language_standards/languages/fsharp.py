@@ -343,7 +343,7 @@ DEFINITION: dict[str, Any] = {
         ),
         "events": re.compile(
             # #12170: also raising an event, `DelegateEvent`, and the RabbitMQ and Kafka client calls.
-            r"\b(?:Event|IEvent|DelegateEvent|IObservable|Observable|AddHandler|RemoveHandler|CLIEvent|MailboxProcessor|ProducerBuilder|ConsumerBuilder)\b"
+            r"\b(?:(?:Event|Observable)(?!\.(?:add|subscribe)\b)|IEvent|DelegateEvent|IObservable|RemoveHandler|CLIEvent|MailboxProcessor|ProducerBuilder|ConsumerBuilder)\b"
             r"|\.(?:Trigger|BasicPublish|BasicPublishAsync|ProduceAsync)\b"
         ),
         "dependency_injection": re.compile(
@@ -422,7 +422,17 @@ DEFINITION: dict[str, Any] = {
             r"|\bMarshal\.(?:FreeHGlobal|FreeCoTaskMem|FreeBSTR)\b|\bNativeMemory\.(?:Free|AlignedFree)\b|\bNativeLibrary\.Free\b"
         ),
         "encapsulation": re.compile(r"\b(?:private|internal)\b"),
-        "listeners": re.compile(r"\b(?:AddHandler|RemoveHandler|Subscribe|SubscribeOn|ObserveOn|addEventListener)\b"),
+        # #12201: `ObserveOn` / `SubscribeOn` pick a scheduler and `RemoveHandler` unhooks: none registers. A bare
+        # `.Add` counts only with a lambda or on an event-named member (`list.Add(x)` is a collection).
+        "listeners": re.compile(
+            r"\b(?:AddHandler|Subscribe|addEventListener)\b|\b(?:Event|Observable)\.(?:add|subscribe)\b"
+            r"|\.Add[ \t]{0,4}\([ \t]{0,4}fun\b"
+            r"|\.(?:Click|Elapsed|Tick|[A-Z]\w{0,40}(?:Changed|Clicked|Press|Pressed|Received|Completed|Exit|Closed|Closing|Opened|Exception))\.Add\b"
+            r"|\.add_[A-Z]\w{0,40}[ \t]{0,4}\(|\bPosixSignalRegistration\.Create\b"
+            r"|(?:\bct|[Tt]oken)\.(?:Unsafe)?Register[ \t]{0,4}\("
+            r"|\.On(?:<[^<>\n]{1,80}>)?[ \t]{0,4}\([ \t]{0,4}\""
+            r"|\.on[a-z]{3,30}[ \t]{0,4}<-[ \t]{0,4}(?!null\b)(?=[^ \t\n])"
+        ),
         "test_skip": re.compile(r"\[<Ignore\b|\bSkip[ \t]*=|\b(?:ptestCase|ptestList|ptestProperty|ptestAsync)\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (F# specifics) ---
         "auth_middleware": re.compile(

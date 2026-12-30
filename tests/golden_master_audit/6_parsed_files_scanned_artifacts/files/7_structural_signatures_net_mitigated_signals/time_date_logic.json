@@ -1323,9 +1323,9 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 2,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 1
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 2
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 0,
@@ -3320,8 +3320,8 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 0,
-      "php/wordpress/formatting.php": 10,
-      "php/wordpress/functions.php": 24,
+      "php/wordpress/formatting.php": 15,
+      "php/wordpress/functions.php": 28,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
       "php/wordpress/wp-login.php": 6,
@@ -4035,7 +4035,7 @@
       "ruby/rails/base.rb": 0,
       "ruby/rails/blob.rb": 0,
       "ruby/rails/generator.rb": 0,
-      "ruby/rails/inbound_emails_controller.rb": 1,
+      "ruby/rails/inbound_emails_controller.rb": 2,
       "ruby/rails/metal.rb": 0,
       "ruby/rails/routing.rb": 0
     },
@@ -4075,11 +4075,11 @@
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
       "rust/bevy_asset_examples/LICENSE-MIT": 0,
       "rust/bevy_asset_examples/image_node.rs": 0,
-      "rust/bevy_asset_examples/rotation.rs": 0
+      "rust/bevy_asset_examples/rotation.rs": 1
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0,
-      "rust/holylang/compile.rs": 1,
+      "rust/holylang/compile.rs": 3,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
       "rust/holylang/parser.rs": 0,
@@ -4114,7 +4114,7 @@
       "rust/tokio/builder.rs": 3,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 10,
+      "rust/tokio/interval.rs": 12,
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
@@ -4538,7 +4538,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 3
+      "sql/baseline/schema.php": 2
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,

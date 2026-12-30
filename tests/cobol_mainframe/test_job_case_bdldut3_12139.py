@@ -1,15 +1,20 @@
-"""#12139: the committed BDLDUT3 job case (estate-crucible): ICE010, SRT020 and the `ieb` step its own JCL states."""
+"""#12139: the committed BDLDUT3 job case (estate-crucible): ICE010, SRT020 and the `ieb` slice of its remaining JCL steps."""
 
 import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests/tools"))
 
+import equivalence_dsntiaul as generated  # noqa: E402
 import equivalence_forged_spring as efs  # noqa: E402
+import equivalence_iebutil as ieb  # noqa: E402
+from equivalence_gdg import Unsupported  # noqa: E402
 
 from gitgalaxy.tools.cobol_to_java.det import dfsort  # noqa: E402
 
@@ -40,10 +45,10 @@ def test_the_shared_xrefin_suits_both_the_sort_and_icetool():
 
 def test_the_job_case_runs_the_ieb_steps_on_the_sorts_output():
     job = json.loads((JOBS / "estate-job-bdldut3.json").read_text(encoding="utf-8"))
-    assert job["assumed_steps"] == {"SRT030": "F4"}, "ICE222A: no job step states that end"
+    assert "assumed_steps" not in job, "every JCL step is run"
     ice, sort, ieb = job["steps"]
     assert ice["inputs"] == {"IN": "bdld-ut3-xrefin.txt"} and sort["inputs"] == {"SORTIN": "bdld-ut3-xrefin.txt"}
-    assert ieb["ieb"]["steps"] == ["UPD040", "PCH050", "CMP060"]
+    assert ieb["ieb"]["steps"] == ["SRT030", "UPD040", "PCH050", "CMP060", "ALC070", "DEL080"]
     assert ieb["inputs"] == {"PROD.BDLD.XREFIN": "bdld-ut3-xrefin.txt"}
     assert ieb["feeds"] == {"PROD.BDLD.XREFFLG": {"step": sort["case"], "dd": "SORTOUT"}}
 
@@ -73,3 +78,52 @@ def test_each_jcl_step_of_an_ieb_case_step_is_held_to_its_own_return_code():
 
     assert statuses("RC=8") == {"strict": "equal", "skip": "equal"}
     assert statuses("RC=0") == {"strict": "differs", "skip": "differs"}
+
+
+# estate-crucible is not in this checkout: a made-up job with BDLDUT3's SRT030 / ALC070 / DEL080 shapes
+UTILITIES = """//MADEUP   JOB CLASS=A
+//ENDS     EXEC PGM=SORT
+//SORTIN   DD DSN=MADE.UP.CSV,DISP=SHR
+//SYSOUT   DD SYSOUT=*
+//OUT1     DD DSN=MADE.UP.PARSED,DISP=(NEW,CATLG,DELETE),UNIT=SYSDA,
+//             SPACE=(CYL,(1,1)),DCB=(RECFM=FB,LRECL=40)
+//SYSIN    DD *
+ SORT FIELDS=COPY
+ INREC PARSE=(%01=(ENDBEFR=C',',FIXLEN=10)),BUILD=(%01,11:C'X')
+ OUTFIL FNAMES=OUT1,OVERLAY=(41:C'ZZ')
+/*
+//ALC      EXEC PGM=IEFBR14
+//NEWDD    DD DSN=MADE.UP.WORK,DISP=(NEW,CATLG),UNIT=SYSDA,
+//             SPACE=(CYL,(1,1)),DCB=(RECFM=FB,LRECL=40)
+//DEL      EXEC PGM=IEFBR14
+//OLDDD    DD DSN=MADE.UP.WORK,DISP=(OLD,DELETE)
+"""
+
+
+def test_an_ice222a_sort_ends_rc_16_and_iefbr14_only_allocates_and_deletes():
+    steps = ieb.slice_jcl(UTILITIES, ["ENDS", "ALC", "DEL"])[1]
+    assert ieb.model(steps, {}) == ({"MADE.UP.PARSED": b""}, [16, 0, 0])
+    assert ieb.model(steps[:2], {})[0] == {"MADE.UP.PARSED": b"", "MADE.UP.WORK": b""}
+    with pytest.raises(Unsupported, match="no earlier step left"):
+        ieb.model(steps[2:], {})
+
+
+def test_a_sort_ibm_does_not_end_is_refused():
+    steps = ieb.slice_jcl(UTILITIES.replace("LRECL=40)\n//SYSIN", "LRECL=42)\n//SYSIN"), ["ENDS"])[1]
+    with pytest.raises(Unsupported, match="ICE222A"):
+        ieb.model(steps, {})
+
+
+@pytest.mark.skipif(not generated.can_run_java(db2_jar=False), reason="needs a JDK and the Spring jars")
+@pytest.mark.slow(reason="compiles and runs the generated Spring job")
+def test_the_generated_job_catalogs_the_ended_sorts_output_and_deletes_the_work_data_set(tmp_path):
+    (tmp_path / "corpus").mkdir()
+    (tmp_path / "corpus" / "MADEUP.jcl").write_bytes(UTILITIES.encode())
+    spec = {"jcl": "@corpus/MADEUP.jcl", "steps": ["ENDS", "ALC", "DEL"], "datasets": {}}
+    report: dict = {"steps": []}
+    step = {"case": "made-up-utilities", "ieb": spec}
+    ok = ieb.run(None, {"corpus": "made-up"}, step, {}, {}, report, tmp_path / "corpus", tmp_path / "work", False)
+    (entry,) = report["steps"]
+    assert ok, entry
+    assert entry["return_code"] == {"assumed": [16, 0, 0], "java": ["RC=16", "RC=0", "RC=0"]}
+    assert entry["outputs"] == {"MADE.UP.PARSED": {"equal": 0, "records": 0}}

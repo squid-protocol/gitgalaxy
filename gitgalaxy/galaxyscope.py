@@ -71,6 +71,7 @@ from gitgalaxy.core.network_risk_sensor import (
 )
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
+from gitgalaxy.core.reachability_facts import ENTRY_UNIT
 from gitgalaxy.core.ruby_autoload import ruby_autoload_tokens
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
 from gitgalaxy.core.scarcity_bounds import extract_scarcity_bounds
@@ -2165,6 +2166,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                                 "calls_only": False,
                                 "calls_out_to": [],
                                 "calls_out_qualifiers": {},
+                                "reached_by": ENTRY_UNIT,  # #12569: run by its file name
                             }
                         ]
                 if is_file_profiling:

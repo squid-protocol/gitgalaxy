@@ -493,7 +493,14 @@ DEFINITION: dict[str, Any] = {
         # variable onto another's storage (cobol's REDEFINES) -- plus cobol's EXEC blanket
         # verbatim (#2990: the EXEC CICS/SQL/DLI surface the per-verb rules do not own).
         "reflection_metaprogramming": re.compile(
-            _L + r"DEFINED" + _R + r"|\bEXEC\s+(?:CICS|SQL|DLI)\b",
+            _L
+            + r"DEFINED"
+            + _R
+            + r"|\bEXEC\s+(?:CICS|SQL|DLI)\b|"
+            # #12192: the built-ins that report the running block, package and source position. The "(" keeps
+            # out `DCL PROCNAME BUILTIN`.
+            + _L
+            + r"(?:PROCNAME|PROCEDURENAME|PACKAGENAME|ONLOC|SOURCEFILE|SOURCELINE)[ \t]{0,8}\(",
             re.I,
         ),
         # import (#2875): %INCLUDE (and %XINCLUDE, include-once) in every member form --

@@ -22,6 +22,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .java import (
+    _JVM_BRIDGE_CALLS,
     _JVM_BYTES_TEXT,
     _JVM_COLLECTION,
     _JVM_LISTENER_CALLS,
@@ -918,6 +919,11 @@ DEFINITION: dict[str, Any] = {
             r"|[sS]ocket\.(?:send|receive)[ \t]*\(|(?:Server)?[sS]ocketChannel\.(?:open|write|read|connect|bind)\b"
             r"|\bLocateRegistry\.\w{1,30}[ \t]*\(|\bNaming\.(?:lookup|bind|rebind)[ \t]*\(|\.(?:downcallHandle|upcallStub)[ \t]*\("
             r"|\b(?:Netty)?(?:ManagedChannelBuilder|ServerBuilder|ChannelBuilder)\.for\w{1,12}[ \t]*\("
+            # #12204: JNA and JNI, Scala Native's extern, ScalaPB stubs, and `scala.sys.process` run operators on a command.
+            r"|\bNative\.load(?:Library)?(?:\[[^\]\n]{1,80}\])?[ \t]*\(|\bSystem\.load(?:Library)?[ \t]*\("
+            r"|@native\b|@extern\b|Grpc\.(?:blockingStub|stub)[ \t]*\("
+            r"|(?<=\")\.(?:!{1,2}(?![=\w])|(?:lazyLines|lineStream)\b)|\b(?:Seq|List)\([^()\n]{0,200}\)\.!{1,2}(?![=\w])"
+            r"|" + _JVM_BRIDGE_CALLS
         ),
         # system_config_mutation (#3084): contract-level absence. JVM app layer;
         # same reasoning as java -- no host-config primitive of its own.

@@ -47,6 +47,10 @@ WRAP = {
     ),
     "jcl": ("//JOB1     JOB (A),'X'\n", "\n", ""),
     "pli": (" P: PROC OPTIONS(MAIN);\n", "\n END P;\n", "   "),
+    # #12192: HLASM labels start at column 1, so the snippet brings its own indentation.
+    "hlasm": ("A        CSECT\n", "\n         END\n", ""),
+    "rexx": ("/* REXX */\n", "\n", ""),
+    "db2_sql": ("", "\n", ""),
 }
 
 

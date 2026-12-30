@@ -3941,7 +3941,7 @@
     "db2_sql/db2unit": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "6.25%",
+        "Cognitive Load Exposure": "7.98%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "0.0%",
@@ -11516,7 +11516,7 @@
     "rexx/dbb_mortgage_rexx": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "52.1%",
+        "Cognitive Load Exposure": "52.58%",
         "Commented Logic Exposure": "21.14%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "40.0%",
@@ -11594,7 +11594,7 @@
     "rexx/hercules_390_hyperion": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "23.5%",
+        "Cognitive Load Exposure": "28.48%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "0.0%",
@@ -11621,7 +11621,7 @@
     "rexx/hercules_hyperion": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "39.92%",
+        "Cognitive Load Exposure": "44.86%",
         "Commented Logic Exposure": "15.15%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "28.57%",
@@ -11655,7 +11655,7 @@
     "rexx/ibm_z_zos": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "63.11%",
+        "Cognitive Load Exposure": "64.43%",
         "Commented Logic Exposure": "10.4%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "42.54%",

@@ -64990,5 +64990,1078 @@
   "form": "FILE declaration",
   "expected": 0,
   "code": "  DCL CUSTFILE FILE RECORD INPUT KEYED ENV(VSAM);"
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-01",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "MODULE-CALLER-ID intrinsic",
+  "expected": 1,
+  "code": "           MOVE FUNCTION MODULE-CALLER-ID TO WS-CALLER-NAME."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-02",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "MODULE-ID intrinsic",
+  "expected": 1,
+  "code": "           MOVE FUNCTION MODULE-ID TO WS-CURRENT-PGM."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-03",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "MODULE-SOURCE intrinsic",
+  "expected": 1,
+  "code": "           MOVE FUNCTION MODULE-SOURCE TO WS-SRC-FILE."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-04",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "MODULE-PATH intrinsic",
+  "expected": 1,
+  "code": "           MOVE FUNCTION MODULE-PATH TO WS-MOD-PATH."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-05",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "CEETBCK stack traceback",
+  "expected": 1,
+  "code": "           CALL \"CEETBCK\" USING WS-DSAPTR WS-DSABACK WS-FC."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-06",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "CEE3DMP runtime dump",
+  "expected": 1,
+  "code": "           CALL \"CEE3DMP\" USING WS-DMP-TITLE WS-DMP-OPTS WS-FC.",
+  "xfail": true
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-07",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "constant",
+  "form": "WHEN-COMPILED compile-time constant",
+  "expected": 0,
+  "code": "           MOVE FUNCTION WHEN-COMPILED TO WS-COMPILE-TS."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-08",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "length",
+  "form": "LENGTH OF attribute",
+  "expected": 0,
+  "code": "           COMPUTE WS-BUF-LEN = LENGTH OF WS-CUSTOMER-REC."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-09",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "call",
+  "form": "Dynamic CALL statement",
+  "expected": 0,
+  "code": "           CALL WS-HANDLER-NAME USING WS-REQ-AREA WS-RESP-AREA."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-first-10",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "pointer",
+  "form": "ADDRESS OF reference",
+  "expected": 0,
+  "code": "           SET WS-NODE-PTR TO ADDRESS OF LS-RECORD-DATA."
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-01",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "PROCNAME builtin",
+  "expected": 1,
+  "code": "caller_name = PROCNAME();"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-02",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "PACKAGENAME builtin",
+  "expected": 1,
+  "code": "pkg_name = PACKAGENAME();"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-03",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "SOURCEFILE builtin",
+  "expected": 1,
+  "code": "src_file = SOURCEFILE();"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-04",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "SOURCELINE builtin",
+  "expected": 1,
+  "code": "line_num = SOURCELINE();"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-05",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "ONLOC builtin",
+  "expected": 1,
+  "code": "err_proc = ONLOC();"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-06",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "PLIDUMP runtime dump",
+  "expected": 1,
+  "code": "CALL PLIDUMP('TFB', 'INVENTORY TRACE');",
+  "xfail": true
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-07",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "preprocessor",
+  "form": "%INCLUDE preprocessor statement",
+  "expected": 0,
+  "code": "%INCLUDE CUSTCOPY;"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-08",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "loading",
+  "form": "FETCH module load",
+  "expected": 0,
+  "code": "FETCH PAYCALC;"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-09",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "length",
+  "form": "STORAGE size builtin",
+  "expected": 0,
+  "code": "rec_size = STORAGE(cust_rec);"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-first-10",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "pointer",
+  "form": "ADDR pointer builtin",
+  "expected": 0,
+  "code": "p_node = ADDR(order_hdr);"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-first-01",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "modification",
+  "form": "EX execute modified instruction",
+  "expected": 1,
+  "code": "DOEX     EX    R2,MVCDATA"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-first-02",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "modification",
+  "form": "EXRL execute relative long",
+  "expected": 1,
+  "code": "DOEXRL   EXRL  R3,CLCNAME"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-first-03",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "CSVQUERY module introspection",
+  "expected": 1,
+  "code": "QMOD     CSVQUERY INEP=ENTADDR,OUTMJNM=MODNAME"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-first-04",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "SNAPX runtime state dump",
+  "expected": 1,
+  "code": "DMPIT    SNAPX DCB=SNAPDCB,PDATA=(REGS,SA)",
+  "xfail": true
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-first-05",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "CEETBCK stack traceback",
+  "expected": 1,
+  "code": "TRBCK    CALL  CEETBCK,(DSAPTR,DSABACK,FCODE)"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-first-06",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "macro",
+  "form": "MACRO definition block",
+  "expected": 0,
+  "code": "         MACRO\n         INITREGS &BASE=R12\n         MEND"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-first-07",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "macro",
+  "form": "OPSYN opcode synonym",
+  "expected": 0,
+  "code": "         OPSYN MVC,MYMVC"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-first-08",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "loading",
+  "form": "LOAD dynamic module load",
+  "expected": 0,
+  "code": "GETMOD   LOAD  EP=PAYCALC"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-first-09",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "length",
+  "form": "Length attribute reference",
+  "expected": 0,
+  "code": "GETLEN   LA    R4,L'CUSTREC"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-01",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "lookup",
+  "form": "VALUE dynamic variable lookup",
+  "expected": 1,
+  "code": "curVal = VALUE(fieldName)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-02",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "assignment",
+  "form": "VALUE dynamic variable assignment",
+  "expected": 1,
+  "code": "CALL VALUE 'ITEM_'idx, newAmt"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-03",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "SYMBOL variable state check",
+  "expected": 1,
+  "code": "symState = SYMBOL(targetVar)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-04",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "PARSE SOURCE introspection",
+  "expected": 1,
+  "code": "PARSE SOURCE env callType execName execType execDir"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-05",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "SOURCELINE source retrieval",
+  "expected": 1,
+  "code": "srcText = SOURCELINE(errLine)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-06",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "mutation",
+  "form": "DROP indirect variable list",
+  "expected": 1,
+  "code": "DROP (tempVarList)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-07",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "mutation",
+  "form": "PROCEDURE EXPOSE indirect list",
+  "expected": 1,
+  "code": "PROCEDURE EXPOSE (sharedList)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-08",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "TRACE mode query and set",
+  "expected": 1,
+  "code": "prevTrace = TRACE('R')",
+  "xfail": true
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-09",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "ADDRESS current environment query",
+  "expected": 1,
+  "code": "activeEnv = ADDRESS()",
+  "xfail": true
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-10",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "PARSE VERSION introspection",
+  "expected": 1,
+  "code": "PARSE VERSION langName langLevel relDate",
+  "xfail": true
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-11",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "eval",
+  "form": "INTERPRET dynamic execution",
+  "expected": 0,
+  "code": "INTERPRET 'total = ' exprText"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-12",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "typecheck",
+  "form": "DATATYPE value check",
+  "expected": 0,
+  "code": "isNum = DATATYPE(acctBal, 'NUM')"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-13",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "call",
+  "form": "CALL external routine",
+  "expected": 0,
+  "code": "CALL 'VALCUST' acctId, acctAmt"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-first-14",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "length",
+  "form": "LENGTH string builtin",
+  "expected": 0,
+  "code": "recLen = LENGTH(custName)"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-01",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "catalog",
+  "form": "SYSCAT.TABLES metadata query",
+  "expected": 1,
+  "code": "SELECT TABSCHEMA, TABNAME, TYPE FROM SYSCAT.TABLES WHERE TABSCHEMA = 'APP'"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-02",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "catalog",
+  "form": "SYSCAT.COLUMNS metadata query",
+  "expected": 1,
+  "code": "SELECT COLNAME, TYPENAME, LENGTH FROM SYSCAT.COLUMNS WHERE TABNAME = 'ORDERS'"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-03",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "catalog",
+  "form": "SYSCAT.ROUTINES metadata query",
+  "expected": 1,
+  "code": "SELECT ROUTINESCHEMA, ROUTINENAME, LANGUAGE FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = 'FIN'"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-04",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "catalog",
+  "form": "SYSIBM.SYSPACKAGE metadata query",
+  "expected": 1,
+  "code": "SELECT NAME, OWNER, VALID FROM SYSIBM.SYSPACKAGE WHERE COLLID = 'BILLING'"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-05",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "catalog",
+  "form": "SYSCAT.TABDEP dependency query",
+  "expected": 1,
+  "code": "SELECT BNAME, BTYPE FROM SYSCAT.TABDEP WHERE TABNAME = 'V_CUSTOMER_BAL'"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-06",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "descriptor",
+  "form": "DESCRIBE OUTPUT descriptor",
+  "expected": 1,
+  "code": "DESCRIBE OUTPUT stmt_handle INTO SQL DESCRIPTOR 'out_desc'"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-07",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "descriptor",
+  "form": "GET DESCRIPTOR metadata read",
+  "expected": 1,
+  "code": "GET DESCRIPTOR 'out_desc' VALUE col_idx v_col_name = NAME, v_col_type = TYPE"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-08",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "descriptor",
+  "form": "SET DESCRIPTOR metadata write",
+  "expected": 1,
+  "code": "SET DESCRIPTOR 'in_desc' VALUE 1 TYPE = 4, LENGTH = 4"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-09",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "introspection",
+  "form": "GET DIAGNOSTICS runtime info",
+  "expected": 1,
+  "code": "GET DIAGNOSTICS v_row_cnt = ROW_COUNT"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-10",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "eval",
+  "form": "EXECUTE IMMEDIATE dynamic SQL",
+  "expected": 0,
+  "code": "EXECUTE IMMEDIATE v_ddl_stmt"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-11",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "eval",
+  "form": "PREPARE dynamic SQL",
+  "expected": 0,
+  "code": "PREPARE s_lookup FROM v_sql_text"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-12",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "query",
+  "form": "SELECT from application table",
+  "expected": 0,
+  "code": "SELECT CUST_ID, ACCT_BAL FROM APP.CUSTOMERS WHERE STATUS = 'A'"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-first-13",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "first",
+  "group": "length",
+  "form": "LENGTH column function",
+  "expected": 0,
+  "code": "SELECT LENGTH(CUST_NAME) FROM APP.CUSTOMERS WHERE CUST_ID = 1001"
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-holdout-01",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "FUNCTION MODULE-ID",
+  "expected": 1,
+  "code": "           MOVE FUNCTION MODULE-ID TO WS-CURR-PGM."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-holdout-02",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "FUNCTION MODULE-CALLER-ID",
+  "expected": 1,
+  "code": "           MOVE FUNCTION MODULE-CALLER-ID TO WS-CALLER-PGM."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-holdout-03",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "FUNCTION MODULE-SOURCE",
+  "expected": 1,
+  "code": "           MOVE FUNCTION MODULE-SOURCE TO WS-SRC-NAME."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-holdout-04",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "FUNCTION MODULE-PATH",
+  "expected": 1,
+  "code": "           DISPLAY 'LOADED FROM ' FUNCTION MODULE-PATH."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-holdout-05",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "preprocessor",
+  "form": "COPY REPLACING",
+  "expected": 0,
+  "code": "           COPY CUSTREC REPLACING ==:PRE:== BY ==WS-==."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-holdout-06",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "control",
+  "form": "ALTER statement",
+  "expected": 0,
+  "code": "           ALTER PARA-ROUTE TO PROCEED TO PARA-ERR."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-holdout-07",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "loading",
+  "form": "CANCEL statement",
+  "expected": 0,
+  "code": "           CANCEL WS-SUBPGM-NAME."
+ },
+ {
+  "id": "cobol-reflection_metaprogramming-holdout-08",
+  "lang": "cobol",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "size",
+  "form": "FUNCTION LENGTH",
+  "expected": 0,
+  "code": "           COMPUTE WS-REC-LEN = FUNCTION LENGTH(WS-CUST-REC)."
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-01",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "ONLOC built-in",
+  "expected": 1,
+  "code": "ERR_PROC = ONLOC();"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-02",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "PROCEDURENAME built-in",
+  "expected": 1,
+  "code": "CALL LOG_ENTRY(PROCEDURENAME());"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-03",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "PACKAGENAME built-in",
+  "expected": 1,
+  "code": "PKG_NAME = PACKAGENAME();"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-04",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "SOURCEFILE built-in",
+  "expected": 1,
+  "code": "ERR_FILE = SOURCEFILE();"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-05",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "SOURCELINE built-in",
+  "expected": 1,
+  "code": "ERR_LINE = SOURCELINE();"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-06",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "ONFIELD built-in",
+  "expected": 1,
+  "code": "BAD_FIELD = ONFIELD();",
+  "xfail": true
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-07",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "lookup",
+  "form": "GET DATA",
+  "expected": 1,
+  "code": "GET FILE(SYSIN) DATA(RATE, LIMIT, MODE);",
+  "xfail": true
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-08",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "PUT DATA",
+  "expected": 1,
+  "code": "PUT FILE(SYSPRINT) DATA(CUST_ID, BALANCE, STATUS);",
+  "xfail": true
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-09",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "preprocessor",
+  "form": "preprocessor %INCLUDE",
+  "expected": 0,
+  "code": "%INCLUDE CUSTDEF;"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-10",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "loading",
+  "form": "FETCH statement",
+  "expected": 0,
+  "code": "FETCH PAYROLL;"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-11",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "address",
+  "form": "ADDR built-in",
+  "expected": 0,
+  "code": "PTR_REC = ADDR(CUST_REC);"
+ },
+ {
+  "id": "pli-reflection_metaprogramming-holdout-12",
+  "lang": "pli",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "size",
+  "form": "STORAGE built-in",
+  "expected": 0,
+  "code": "REC_SIZE = STORAGE(CUST_REC);"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-holdout-01",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "CSVQUERY module query",
+  "expected": 1,
+  "code": "QRYMOD   CSVQUERY INEPNAME=MODNAME,OUTLENGTH=MODLEN,MF=(E,QRYLIST)"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-holdout-02",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "alter",
+  "form": "IDENTIFY entry alias",
+  "expected": 1,
+  "code": "ADDALIAS IDENTIFY EP=NEWENTRY,ENTRY=MYCODE"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-holdout-03",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "preprocessor",
+  "form": "AIF conditional assembly",
+  "expected": 0,
+  "code": "CHKDBG   AIF   ('&MODE' EQ 'DEBUG').DBGON"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-holdout-04",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "preprocessor",
+  "form": "OPSYN mnemonic alias",
+  "expected": 0,
+  "code": "MYMVC    OPSYN MVC"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-holdout-05",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "preprocessor",
+  "form": "COPY member include",
+  "expected": 0,
+  "code": "         COPY  CUSTDSECT"
+ },
+ {
+  "id": "hlasm-reflection_metaprogramming-holdout-06",
+  "lang": "hlasm",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "loading",
+  "form": "LOAD dynamic module",
+  "expected": 0,
+  "code": "GETMOD   LOAD  EP=SUBMOD"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-01",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "lookup",
+  "form": "VALUE lookup",
+  "expected": 1,
+  "code": "curVal = VALUE(fieldName)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-02",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "assign",
+  "form": "VALUE assignment",
+  "expected": 1,
+  "code": "CALL VALUE fieldName, newVal"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-03",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "SYMBOL check",
+  "expected": 1,
+  "code": "varState = SYMBOL(targetVar)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-04",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "SOURCELINE call",
+  "expected": 1,
+  "code": "srcText = SOURCELINE(lineNo)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-05",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "PARSE SOURCE",
+  "expected": 1,
+  "code": "PARSE SOURCE envSys callType progPath"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-06",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "PARSE VERSION",
+  "expected": 1,
+  "code": "PARSE VERSION langName langLevel buildDate",
+  "xfail": true
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-07",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "CONDITION call",
+  "expected": 1,
+  "code": "trapName = CONDITION('C')",
+  "xfail": true
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-08",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "trace",
+  "form": "TRACE control",
+  "expected": 1,
+  "code": "prevTrace = TRACE('O')",
+  "xfail": true
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-09",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "alter",
+  "form": "DROP indirect variable",
+  "expected": 1,
+  "code": "DROP (varName)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-10",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "scope",
+  "form": "PROCEDURE EXPOSE indirect",
+  "expected": 1,
+  "code": "PROCEDURE EXPOSE (sharedList)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-11",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "eval",
+  "form": "INTERPRET statement",
+  "expected": 0,
+  "code": "INTERPRET 'res = ' || exprText"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-12",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "typecheck",
+  "form": "DATATYPE test",
+  "expected": 0,
+  "code": "IF DATATYPE(rawAmount, 'N') THEN total = total + rawAmount"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-13",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "size",
+  "form": "LENGTH call",
+  "expected": 0,
+  "code": "msgLen = LENGTH(outLine)"
+ },
+ {
+  "id": "rexx-reflection_metaprogramming-holdout-14",
+  "lang": "rexx",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "call",
+  "form": "ordinary CALL",
+  "expected": 0,
+  "code": "CALL format_report custId, outFile"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-01",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "GET DIAGNOSTICS condition",
+  "expected": 1,
+  "code": "GET DIAGNOSTICS CONDITION 1 v_state = RETURNED_SQLSTATE, v_msg = MESSAGE_TEXT;"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-02",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "DESCRIBE TABLE",
+  "expected": 1,
+  "code": "DESCRIBE TABLE APP.CUSTOMER;"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-03",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "catalog",
+  "form": "SYSCAT.COLUMNS query",
+  "expected": 1,
+  "code": "SELECT COLNAME, TYPENAME, LENGTH\n  INTO v_col, v_type, v_len\n  FROM SYSCAT.COLUMNS\n  WHERE TABSCHEMA = 'APP' AND TABNAME = 'ORDERS'\n  FETCH FIRST 1 ROW ONLY;"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-04",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "catalog",
+  "form": "SYSCAT.ROUTINES query",
+  "expected": 1,
+  "code": "SELECT COUNT(*) INTO v_cnt\n  FROM SYSCAT.ROUTINES\n  WHERE ROUTINESCHEMA = 'APP' AND ROUTINENAME = 'CALC_TAX';"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-05",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "catalog",
+  "form": "SYSIBM.SYSTABLES query",
+  "expected": 1,
+  "code": "SELECT COUNT(*) INTO v_cnt\n  FROM SYSIBM.SYSTABLES\n  WHERE CREATOR = 'PROD' AND NAME = 'INVOICE';"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-06",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "introspection",
+  "form": "ADMIN_GET_TAB_INFO function",
+  "expected": 1,
+  "code": "SELECT DATA_OBJECT_P_SIZE INTO v_kb\n  FROM TABLE(SYSPROC.ADMIN_GET_TAB_INFO('APP', 'LEDGER')) AS T;",
+  "xfail": true
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-07",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "eval",
+  "form": "PREPARE statement",
+  "expected": 0,
+  "code": "PREPARE dyn_stmt FROM v_sql_text;"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-08",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "eval",
+  "form": "EXECUTE IMMEDIATE",
+  "expected": 0,
+  "code": "EXECUTE IMMEDIATE v_ddl_text;"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-09",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "query",
+  "form": "application table query",
+  "expected": 0,
+  "code": "SELECT CUST_NAME, BALANCE INTO v_name, v_bal\n  FROM APP.CUSTOMERS\n  WHERE CUST_ID = v_id;"
+ },
+ {
+  "id": "db2_sql-reflection_metaprogramming-holdout-10",
+  "lang": "db2_sql",
+  "family": "reflection_metaprogramming",
+  "set": "holdout",
+  "group": "size",
+  "form": "LENGTH function",
+  "expected": 0,
+  "code": "SELECT LENGTH(CUST_NAME) INTO v_len\n  FROM APP.CUSTOMERS\n  WHERE CUST_ID = v_id;"
  }
 ]

@@ -14,7 +14,9 @@ sys.path.insert(0, str(ROOT))
 import equivalence_forged_spring  # noqa: E402
 import equivalence  # noqa: E402
 import equivalence_forged_utility  # noqa: E402
+import equivalence_job  # noqa: E402
 import mainframe_corpus  # noqa: E402
+import s2_job_proofs  # noqa: E402
 
 from gitgalaxy.tools.cobol_to_java.det import dfsort  # noqa: E402
 
@@ -74,7 +76,7 @@ def test_each_committed_sort_is_the_lowering_of_its_jobs_card(case, card, inputs
 
 
 def test_the_committed_join_is_the_lowering_of_bdldut2s_cards():
-    """#12139: BDLDUT2's JNK030. A step proof only: the job's IEBCOPY step is assumed (X93), so no job case."""
+    """#12139: BDLDUT2's JNK030. The job case is estate-job-bdldut2, recorded as assumed (X93)."""
     directory = ROOT / "tests/equivalence/est-bdld-sort-bdldut2"
     cards = (
         " JOINKEYS F1=SORTJNF1,FIELDS=(1,10,A)\n JOINKEYS F2=SORTJNF2,FIELDS=(1,10,A)\n"
@@ -165,3 +167,39 @@ def test_bdldutils_shared_input_loads_a_ksds_the_same_way_in_both_collations():
     assert {len(r) for r in rows} == {40}
     assert keys == sorted(set(keys)) == sorted(set(keys), key=lambda k: k.encode("cp037"))
     assert b"X" in {r[34:35] for r in rows}, "a record ICE030's OMIT drops"
+
+
+def _bdldut2_idc010() -> dict:
+    return json.loads((JOBS / "estate-job-bdldut2.json").read_text(encoding="utf-8"))["steps"][0]
+
+
+@pytest.mark.parametrize("renamed_to, ok", [("PROD.BDLD.XREF2", True), ("PROD.BDLD.OTHER", False)])
+def test_bdldut2s_idc010_leaves_its_records_under_the_new_name(monkeypatch, renamed_to, ok):
+    """#12139: the cluster holds the case's records before ALTER NEWNAME, and they are read back under the new name."""
+    monkeypatch.setattr(equivalence_job, "_compare_java", lambda *a, **k: None)
+    step = _bdldut2_idc010()
+    step["idcams"]["dds"]["XREF"]["renamed_to"] = renamed_to
+    outputs: dict = {}
+    report: dict = {"steps": []}
+    assert equivalence_job._idcams_step(step, outputs, report) is ok
+    entry = report["steps"][0]
+    if ok:
+        records = (JOBS / step["inputs"]["XREF"]).read_bytes()
+        rows = sorted(records[k : k + 40] for k in range(0, len(records), 40))
+        assert outputs[step["case"]]["XREF"] == b"".join(rows)
+        assert not entry.get("assumed")
+    else:
+        assert "was not renamed" in entry["stopped"]
+
+
+@pytest.mark.parametrize("equal, verdict", [(True, "ASSUMED"), (False, "NOT_PROVEN")])
+def test_bdldut2_is_assumed_and_never_proven_while_cpy020_is_left_out(equal, verdict):
+    """#12139: CPY020 (IEBCOPY) is no chain step, so two equal steps do not prove the job (register X93)."""
+    info = next(c for c in s2_job_proofs.discover_job_cases() if c["case"] == "estate-job-bdldut2")
+    rep = {"steps": [{"case": case, "ok": equal} for case in info["step_cases"]]}
+    said = "PROVEN" if equal else "NOT_PROVEN"
+    row = s2_job_proofs.result_row(info, rep, equal, said, len(info["step_cases"]) if equal else 0)
+    assert (row["verdict"], row["passed"], row["proven_jobs"]) == (verdict, False, [])
+    assert row.get("assumed_jobs", []) == (["BDLDUT2"] if equal else [])
+    key = ("estate-crucible", "BDLDUT2")
+    assert s2_job_proofs.ASSUMED_BLOCKERS[key]["register"] == "X93" and key not in s2_job_proofs.ASSUMED_CREDIT

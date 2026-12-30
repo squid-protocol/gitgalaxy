@@ -44,13 +44,14 @@ Group taxonomy: not yet fixed (V1).
 | fortran | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | go | 1 | V4~ | 8/9 | 0/4 | 20 | 13 | 23 | 10 | 0 |
+| groovy | 3 | V3~ | - | - | 14 | 0 | 10 | 4 | 0 |
 | haskell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V0 | - | - | 4 | 0 | 0 | 4 | 0 |
 | hlasm | 2 | V4~ | 7/7 | 0/2 | 14 | 9 | 17 | 6 | 0 |
-| java | 1 | V4~ | 10/10 | 0/3 | 13 | 13 | 19 | 7 | 0 |
+| java | 1 | V4~ | 10/10 | 0/3 | 33 | 13 | 35 | 11 | 0 |
 | javascript | 1 | V4~ | 6/7 | 0/4 | 18 | 11 | 19 | 10 | 0 |
 | julia | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V4~ | 8/8 | 0/4 | 12 | 12 | 16 | 8 | 0 |
+| kotlin | 1 | V4~ | 8/8 | 0/4 | 22 | 12 | 24 | 10 | 0 |
 | livecode | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | makefile | 3 | V3~ | - | - | 7 | 0 | 3 | 4 | 1 |
@@ -68,7 +69,7 @@ Group taxonomy: not yet fixed (V1).
 | rexx | 2 | V4~ | 6/7 | 2/4 | 12 | 11 | 15 | 8 | 6 |
 | ruby | 1 | V4~ | 3/4 | 1/4 | 20 | 8 | 18 | 10 | 0 |
 | rust | 1 | V4~ | 8/9 | 0/4 | 11 | 13 | 16 | 8 | 0 |
-| scala | 3 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
+| scala | 3 | V4~ | 8/10 | 0/4 | 22 | 14 | 26 | 10 | 0 |
 | shell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -77,4 +78,4 @@ Group taxonomy: not yet fixed (V1).
 | zig | 3 | V4~ | 7/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
 | zscript | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 
-640 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/ipc_rpc_bridges.json`.
+692 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/ipc_rpc_bridges.json`.

@@ -18677,6 +18677,7 @@ class StructuralExtractor:
                         self.primary_lang_id == "solidity"
                         and not marked
                         and not is_decl
+                        and callee != name  # the unit's own name: its header, not a cast (CLOCK_MODE)
                         and callee[:1].isupper()
                         and not _SOLIDITY_NEW_BEFORE_RE.search(safe_block, max(0, callee_pos - 16), callee_pos)
                     ):

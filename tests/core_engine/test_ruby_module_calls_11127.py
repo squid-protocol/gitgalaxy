@@ -85,3 +85,9 @@ def test_a_cast_to_a_contract_is_no_call_and_a_new_still_is(body: str, kept: boo
     assert "run" in calls
     marks = str(unit.get("calls_out_qualifiers"))
     assert CAST_QUALIFIER not in marks and INIT_LIST_QUALIFIER not in marks
+
+
+def test_a_bodiless_declaration_is_not_a_cast_of_its_own_name() -> None:
+    code = "abstract contract G {\n    function CLOCK_MODE() public view virtual returns (string memory);\n}\n"
+    units = _units("solidity", code, "G.sol")
+    assert CAST_QUALIFIER not in str([u.get("calls_out_qualifiers") for u in units])

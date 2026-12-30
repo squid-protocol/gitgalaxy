@@ -302,6 +302,31 @@ DEFINITION: dict[str, Any] = {
                 ),
             },
             "concurrency": {"r_thread": ("Thread",)},
+            # #12205: `plus`, `format`, `toMillis`... on a value the file declares as one of these
+            "time_date_logic": {
+                "r_time": (
+                    "Instant",
+                    "Duration",
+                    "LocalDate",
+                    "LocalDateTime",
+                    "LocalTime",
+                    "ZonedDateTime",
+                    "OffsetDateTime",
+                    "OffsetTime",
+                    "YearMonth",
+                    "Period",
+                    "Clock",
+                    "ChronoUnit",
+                    "TimeUnit",
+                    "DateTimeFormatter",
+                    "SimpleDateFormat",
+                    "DateFormat",
+                    "Date",
+                    "Calendar",
+                    "GregorianCalendar",
+                    "Timestamp",
+                )
+            },
             "high_risk_execution": {"r_thread": ("Thread",)},
             "events": {
                 "r_producer": (
@@ -330,6 +355,7 @@ DEFINITION: dict[str, Any] = {
             "io": "outside_literals+typed_receiver",
             "concurrency": "outside_literals+typed_receiver",
             "events": "outside_literals+typed_receiver",
+            "time_date_logic": "outside_literals+typed_receiver",
             "high_risk_execution": "outside_literals+typed_receiver",
             # #11121: `assertX(` / `verify(` of a name the file declares as its own method is not a framework call
             "test": "outside_literals+java_test_declared",
@@ -1127,14 +1153,21 @@ DEFINITION: dict[str, Any] = {
             # `Duration` in a signature or a local declaration (`Duration timeout = cfg.getTimeout();` computes nothing).
             # #9944: a unit constant (`TimeUnit.SECONDS`, `ChronoUnit.DAYS`) names a unit and computes nothing: it counts only as the receiver of a call
             # (`TimeUnit.SECONDS.toMillis(2)`, `TimeUnit.SECONDS.sleep(1)`, `ChronoUnit.DAYS.between(a, b)`).
-            # #9943: duration / date arithmetic on a value -- java.time's whole arithmetic vocabulary: `plus` / `minus` and the unit forms
-            # (`plusDays`, `minusHours`...), `until`, `truncatedTo`, `multipliedBy`, `dividedBy` -- on any receiver (`d.plusDays(3)`).
-            r"\b(?:Instant|Duration|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|Period|Clock|DateTimeFormatter"
-            r"|Calendar|Date|ZoneId|ZoneOffset)\.[A-Za-z]"
+            # #9943: duration / date arithmetic on a value. A name only java.time (and Joda) has counts on any receiver (`d.plusDays(3)`,
+            # `a.isBefore(b)`, `t.atZone(z)`). `plus`, `minus`, `until`, `format`, `toMillis`... are other types' methods too (#12205: fineract's
+            # `Money.plus` / `.minus` was 9 in 10 of its hits): they count on a receiver the file declares as a clock, date or duration type
+            # (`_typed_receivers`), right after `now()`, or, for `plus` / `minus`, with an argument that names a unit or duration type.
+            r"\b(?:Instant|Duration|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|YearMonth|MonthDay|Year|Period|Clock"
+            r"|DateTimeFormatter|DateFormat|Calendar|Date|ZoneId|ZoneOffset|TimeZone)\.(?!class\b)[A-Za-z]"
             r"|\b(?:TimeUnit|ChronoUnit)\.[A-Z_]+\.[a-z]"
             r"|\bTimeUnit\.(?:of|valueOf)[ \t]*\("
-            r"|\.[ \t]*(?:(?:plus|minus)(?:Nanos|Millis|Seconds|Minutes|Hours|Days|Weeks|Months|Years)?|until|truncatedTo|multipliedBy|dividedBy)[ \t]*\("
-            r"|\bSystem\.(?:currentTimeMillis|nanoTime)\b|\bnew\s+(?:Date|SimpleDateFormat|GregorianCalendar)\b"
+            r"|\.[ \t]*(?:(?:plus|minus)(?:Nanos|Millis|Seconds|Minutes|Hours|Days|Weeks|Months|Years)|truncatedTo|isBefore|isAfter|at(?:Zone|Offset|StartOfDay)"
+            r"|with(?:ZoneSame(?:Instant|Local)|OffsetSame(?:Instant|Local)|DayOf(?:Month|Year)|Month|Year))[ \t]*\("
+            r"|\b(?P<r_time>[a-z_]\w*)[ \t\n]*\.[ \t]*(?:until|multipliedBy|dividedBy|isEqual|format|parse|between|convert|instant|millis|before|after"
+            r"|to(?:Nanos|Micros|Millis|Seconds|Minutes|Hours|Days)|(?:plus|minus)(?![ \t]*\([^()\n]{0,80}\b(?:Duration|Period|ChronoUnit|TimeUnit)\b))[ \t]*\("
+            r"|\.[ \t]*(?:plus|minus)[ \t]*\((?=[^()\n]{0,80}\b(?:Duration|Period|ChronoUnit|TimeUnit)\b)"
+            r"|(?<=now\(\))[ \t\n]*\.[ \t]*(?:plus|minus|until|format)[ \t]*\("
+            r"|\bSystem\.(?:currentTimeMillis|nanoTime)\b|\bnew\s+(?:[a-z]\w*\.){0,4}(?:Date|SimpleDateFormat|GregorianCalendar|Timestamp)[ \t]*\("
         ),
         # The det port's CICS program control (cobol.py's EXEC CICS LINK / XCTL / RETURN). Not `task.start(`:
         # Kafka and Elasticsearch name their worker tasks `task` and start them.

@@ -147,7 +147,7 @@ def test_two_level_nested_type_arguments_are_a_known_gap():
 def test_generic_calls_reach_calls_out():
     cpp = "void run(int a) {\n    auto x = static_cast<int>(a);\n    auto d = Object::cast_to<EditorDock>(w);\n}\n"
     funcs = _functions("cpp", cpp)
-    assert funcs["run"]["calls_out_to"] == ["static_cast", "cast_to"]
+    assert funcs["run"]["calls_out_to"] == ["cast_to"]  # the named cast is a keyword (owner 2026-12-28, #12170)
     assert funcs["run"]["calls_out_qualifiers"]["cast_to"] == ["::Object"]
     ts = "function f() {\n  const x = new Array<ExpressionRef>();\n  return helper<number>(1);\n}\n"
     assert _calls("typescript", ts)["f"] == ["Array", "helper"]

@@ -1254,7 +1254,7 @@
       "cpp/serenity_ak_siphash_cpu/SipHash.cpp": -6496.58
     },
     "crystal": {
-      "crystal/SOURCES.md": -2626.97
+      "crystal/SOURCES.md": -2627.11
     },
     "crystal/crystal_stdlib_http": {
       "crystal/crystal_stdlib_http/client.cr": 5425.96,
@@ -1366,7 +1366,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": -6529.91
     },
     "css": {
-      "css/SOURCES.md": 13131.04
+      "css/SOURCES.md": 13131.53
     },
     "css/bootstrap_dist": {
       "css/bootstrap_dist/bootstrap-grid.css": -4299.79,
@@ -1820,9 +1820,9 @@
       "groovy/godot_android_gradle/java_settings.gradle": -10562.87
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 8826.52,
-      "groovy/gradle/DefaultProject.java": 8650.35,
-      "groovy/gradle/DefaultTask.java": 8270.17
+      "groovy/gradle/DefaultPluginManager.java": 8827.37,
+      "groovy/gradle/DefaultProject.java": 8651.2,
+      "groovy/gradle/DefaultTask.java": 8271.01
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": -5243.81,
@@ -2124,18 +2124,18 @@
       "haskell/SOURCES.md": 9355.19
     },
     "haskell/aeson_core": {
-      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": 10815.37,
-      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": 11611.53,
-      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 10779.33,
-      "haskell/aeson_core/examples_src_Generic.hs": 11835.04,
-      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": 11589.22,
-      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": 11616.75,
-      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": 11069.45,
-      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": 11307.86,
-      "haskell/aeson_core/tests_DataFamilies_Instances.hs": 10927.55,
-      "haskell/aeson_core/tests_PropUtils.hs": 11336.32,
-      "haskell/aeson_core/tests_Regression_Issue1198.hs": 11358.4,
-      "haskell/aeson_core/tests_UnitTests_Hashable.hs": 11023.3
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": 10815.87,
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": 11612.03,
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 10779.83,
+      "haskell/aeson_core/examples_src_Generic.hs": 11835.55,
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": 11589.73,
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": 11617.26,
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": 11069.95,
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": 11308.37,
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": 10928.05,
+      "haskell/aeson_core/tests_PropUtils.hs": 11336.83,
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": 11358.91,
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": 11023.81
     },
     "haskell/pandoc": {
       "haskell/pandoc/AUTHORS.md": -7136.91,
@@ -2397,13 +2397,13 @@
       "javascript/jquery/tokenize.js": 5968.52
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 12615.3,
-      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 12727.58,
-      "javascript/node_tls_security_tests/test-fs-lchown.js": 12782.84,
-      "javascript/node_tls_security_tests/test-https-host-headers.js": 12348.57,
-      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 12042.29,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 12030.18,
-      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 12401.21
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 12615.79,
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 12728.08,
+      "javascript/node_tls_security_tests/test-fs-lchown.js": 12783.33,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 12349.06,
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 12042.78,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 12030.67,
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 12401.7
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 2768.02,
@@ -3040,41 +3040,41 @@
       "matlab/SOURCES.md": -1635.4
     },
     "matlab/eeglab": {
-      "matlab/eeglab/README.md": 8383.57,
-      "matlab/eeglab/eeg_eval.m": 7928.51,
-      "matlab/eeglab/eeglab.m": 7939.79,
-      "matlab/eeglab/eegobj.m": 7728.6,
-      "matlab/eeglab/pop_loadset.m": 8414.77,
-      "matlab/eeglab/runica.m": 8191.36,
-      "matlab/eeglab/supergui.m": 7563.18
+      "matlab/eeglab/README.md": 8384.26,
+      "matlab/eeglab/eeg_eval.m": 7928.73,
+      "matlab/eeglab/eeglab.m": 7940.08,
+      "matlab/eeglab/eegobj.m": 7728.67,
+      "matlab/eeglab/pop_loadset.m": 8415.81,
+      "matlab/eeglab/runica.m": 8192.06,
+      "matlab/eeglab/supergui.m": 7563.0
     },
     "matlab/fieldtrip_core": {
-      "matlab/fieldtrip_core/COPYING": -3468.61,
-      "matlab/fieldtrip_core/ft_analysispipeline.m": -2848.06,
-      "matlab/fieldtrip_core/ft_annotate.m": -2620.99,
-      "matlab/fieldtrip_core/ft_anonymizedata.m": -3165.9,
-      "matlab/fieldtrip_core/ft_appenddata.m": -3361.33,
-      "matlab/fieldtrip_core/ft_appendfreq.m": -3375.7,
-      "matlab/fieldtrip_core/ft_appendlayout.m": -3279.05,
-      "matlab/fieldtrip_core/ft_appendsens.m": -2401.77,
-      "matlab/fieldtrip_core/ft_appendsource.m": -2572.95,
-      "matlab/fieldtrip_core/ft_appendspike.m": -2409.98,
-      "matlab/fieldtrip_core/ft_appendtimelock.m": -2621.72
+      "matlab/fieldtrip_core/COPYING": -3468.95,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": -2848.14,
+      "matlab/fieldtrip_core/ft_annotate.m": -2620.96,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": -3166.13,
+      "matlab/fieldtrip_core/ft_appenddata.m": -3361.62,
+      "matlab/fieldtrip_core/ft_appendfreq.m": -3376.04,
+      "matlab/fieldtrip_core/ft_appendlayout.m": -3279.42,
+      "matlab/fieldtrip_core/ft_appendsens.m": -2401.31,
+      "matlab/fieldtrip_core/ft_appendsource.m": -2572.59,
+      "matlab/fieldtrip_core/ft_appendspike.m": -2409.78,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": -2621.7
     },
     "matlab/fieldtrip_plotting_utils": {
-      "matlab/fieldtrip_plotting_utils/COPYING": 10417.87,
+      "matlab/fieldtrip_plotting_utils/COPYING": 10417.93,
       "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 10293.91,
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 10628.94,
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 11346.98,
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 10913.0,
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 11091.11,
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 10318.91,
-      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 10412.7,
-      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 10078.29,
-      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 10771.84,
-      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 11311.79,
-      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 10666.2,
-      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 10877.6
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 10629.07,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 11347.23,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 10913.35,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 11091.54,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 10318.8,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 10412.66,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 10077.5,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 10772.19,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 11312.04,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 10666.31,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 10877.78
     },
     "mlir": {
       "mlir/SOURCES.md": 12079.2
@@ -3187,12 +3187,12 @@
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": -5228.12
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": -2441.42,
-      "objective-c/worldwideweb/HText.c": -2464.83,
-      "objective-c/worldwideweb/HyperManager.m": -2982.1,
-      "objective-c/worldwideweb/HyperText.h": -2858.45,
-      "objective-c/worldwideweb/HyperText.m": -2847.9,
-      "objective-c/worldwideweb/TcpAccess.m": -2838.02
+      "objective-c/worldwideweb/Anchor.m": -2441.59,
+      "objective-c/worldwideweb/HText.c": -2465.0,
+      "objective-c/worldwideweb/HyperManager.m": -2982.27,
+      "objective-c/worldwideweb/HyperText.h": -2858.62,
+      "objective-c/worldwideweb/HyperText.m": -2848.07,
+      "objective-c/worldwideweb/TcpAccess.m": -2838.18
     },
     "ocaml": {
       "ocaml/SOURCES.md": 12816.37
@@ -3331,8 +3331,8 @@
       "plaintext/SOURCES.md": 2754.99
     },
     "plaintext/ansible": {
-      "plaintext/ansible/COPYING": 12994.09,
-      "plaintext/ansible/requirements.txt": 13138.23
+      "plaintext/ansible/COPYING": 12994.57,
+      "plaintext/ansible/requirements.txt": 13138.72
     },
     "plaintext/cpython/Lib/test/tokenizedata": {
       "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": 4182.09
@@ -3347,7 +3347,7 @@
       "plaintext/opencv/include/CMakeLists.txt": 12535.14
     },
     "pli": {
-      "pli/SOURCES.md": 13478.72
+      "pli/SOURCES.md": 13479.02
     },
     "pli/dsf_cics_admin": {
       "pli/dsf_cics_admin/LICENSE.md": -499.34,
@@ -3379,10 +3379,10 @@
       "pli/dsf_pli_more/src_R001N802.pli": 6830.86
     },
     "pli/zopeneditor_sample": {
-      "pli/zopeneditor_sample/PROVENANCE.md": 13242.93,
-      "pli/zopeneditor_sample/PSAM1.pli": 12616.74,
-      "pli/zopeneditor_sample/PSAM1LIB.pli": 12854.13,
-      "pli/zopeneditor_sample/PSAM2.pli": 12287.57
+      "pli/zopeneditor_sample/PROVENANCE.md": 13243.23,
+      "pli/zopeneditor_sample/PSAM1.pli": 12617.03,
+      "pli/zopeneditor_sample/PSAM1LIB.pli": 12854.43,
+      "pli/zopeneditor_sample/PSAM2.pli": 12287.87
     },
     "postgresql": {
       "postgresql/SOURCES.md": -3497.15
@@ -3554,10 +3554,10 @@
       "proto/tensorflow/framework/tensor.proto": -11460.7
     },
     "protobuf": {
-      "protobuf/SOURCES.md": 13220.49
+      "protobuf/SOURCES.md": 13220.95
     },
     "protobuf/baseline": {
-      "protobuf/baseline/control.proto": 13371.0
+      "protobuf/baseline/control.proto": 13371.29
     },
     "python": {
       "python/SOURCES.md": -5818.16
@@ -3592,9 +3592,9 @@
       "python/django_db_tests/test_utils.py": 6047.8
     },
     "python/fastapi": {
-      "python/fastapi/CONTRIBUTING.md": -2331.98,
-      "python/fastapi/README.md": -2356.69,
-      "python/fastapi/SECURITY.md": -2660.0
+      "python/fastapi/CONTRIBUTING.md": -2332.11,
+      "python/fastapi/README.md": -2356.81,
+      "python/fastapi/SECURITY.md": -2660.12
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 4906.57,
@@ -3886,8 +3886,8 @@
       "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": -1846.16
     },
     "python/tensorflow_model_fixtures": {
-      "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": 12743.92,
-      "python/tensorflow_model_fixtures/python_compiler_mlir_multi_add.tflite": 12981.85
+      "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": 12744.22,
+      "python/tensorflow_model_fixtures/python_compiler_mlir_multi_add.tflite": 12982.16
     },
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/LICENSE.md": -11201.57,
@@ -4559,7 +4559,7 @@
       "sql/sqlite/dotcmd01.sql": -10082.81
     },
     "sql/sqlmap_postgresql": {
-      "sql/sqlmap_postgresql/dns_request.sql": 8932.55
+      "sql/sqlmap_postgresql/dns_request.sql": 8933.37
     },
     "sqlite": {
       "sqlite/SOURCES.md": -8597.58
@@ -4880,13 +4880,13 @@
       "typescript/playwright/protocol.ts": -918.83
     },
     "typescript/typescript_compiler": {
-      "typescript/typescript_compiler/LICENSE.txt": 12422.63,
-      "typescript/typescript_compiler/binder.ts": 12332.32,
-      "typescript/typescript_compiler/checker.ts": 11815.93,
-      "typescript/typescript_compiler/emitter.ts": 11264.88,
-      "typescript/typescript_compiler/package.json": 11609.46,
-      "typescript/typescript_compiler/parser.ts": 12329.2,
-      "typescript/typescript_compiler/types.ts": 11848.01
+      "typescript/typescript_compiler/LICENSE.txt": 12422.94,
+      "typescript/typescript_compiler/binder.ts": 12332.64,
+      "typescript/typescript_compiler/checker.ts": 11816.24,
+      "typescript/typescript_compiler/emitter.ts": 11265.19,
+      "typescript/typescript_compiler/package.json": 11609.77,
+      "typescript/typescript_compiler/parser.ts": 12329.52,
+      "typescript/typescript_compiler/types.ts": 11848.32
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": -9783.65,
@@ -4902,8 +4902,8 @@
       "typescript/vscode/vscode.d.ts": -9641.07
     },
     "typescript/zod": {
-      "typescript/zod/package.json": -3017.59,
-      "typescript/zod/tsconfig.json": -3080.7
+      "typescript/zod/package.json": -3017.77,
+      "typescript/zod/tsconfig.json": -3080.88
     },
     "xml": {
       "xml/SOURCES.md": 5765.51

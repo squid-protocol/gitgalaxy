@@ -16,10 +16,10 @@
     ],
     "Delegation Caveat": "A repo that delegates to a runtime is being measured for which runtime it chose, not for its own scheduling design; static evidence does not read the delegated runtime's scheduler.",
     "Evidence Counts": {
-      "Delegated Files": 18,
-      "Delegated Sites": 30,
-      "Guest Files": 73,
-      "Guest Sites": 266,
+      "Delegated Files": 15,
+      "Delegated Sites": 27,
+      "Guest Files": 71,
+      "Guest Sites": 257,
       "Host Files": 29,
       "Host Sites": 176,
       "Test-Only Host Files": 0

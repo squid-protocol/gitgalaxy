@@ -216,6 +216,58 @@
     }
    ],
    "why": "a child WRITE fails with 30"
+  },
+  {
+   "name": "distinct-field-segments",
+   "plan": [],
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 223,
+       "segment": "PAUTDTL1",
+       "like": 1,
+       "fields": {
+        "PA-AUTH-ORIG-DATE": "ABCDEF",
+        "PA-AUTH-ORIG-TIME": "HIJKLM",
+        "PA-CARD-NUM": "DEFGHIJKLMNOPQRS",
+        "PA-AUTH-TYPE": "OPQR",
+        "PA-CARD-EXPIRY-DATE": "Zabc",
+        "PA-MESSAGE-TYPE": "klmnop",
+        "PA-MESSAGE-SOURCE": "vwxyz0",
+        "PA-AUTH-ID-CODE": "6789AB",
+        "PA-AUTH-RESP-CODE": "HI",
+        "PA-AUTH-RESP-REASON": "STUV",
+        "PA-MERCHANT-CATAGORY-CODE": "defg",
+        "PA-ACQR-COUNTRY-CODE": "opq",
+        "PA-MERCHANT-ID": "z0123456789ABCD",
+        "PA-MERCHANT-NAME": "ABCDEFGHIJKLMNOPQRSTUV",
+        "PA-MERCHANT-CITY": "LMNOPQRSTUVWX",
+        "PA-MERCHANT-STATE": "WX",
+        "PA-MERCHANT-ZIP": "hijklmnop",
+        "PA-TRANSACTION-ID": "stuvwxyz0123456",
+        "PA-MATCH-STATUS": "3",
+        "PA-AUTH-FRAUD": "E",
+        "PA-FRAUD-RPT-DATE": "PQRSTUVW",
+        "PA-AUTH-TIME-9C": 123456,
+        "PA-AUTH-DATE-9C": 99999
+       }
+      },
+      {
+       "after": 223,
+       "segment": "PAUTSUM0",
+       "like": 0,
+       "fields": {
+        "PA-ACCT-ID": 99999999999,
+        "PA-AUTH-STATUS": "Q",
+        "PA-APPROVED-AUTH-CNT": 5,
+        "PA-DECLINED-AUTH-CNT": 7
+       }
+      }
+     ]
+    }
+   },
+   "why": "#12394: a last root with status 'Q' and counts 5 and 7, and a child under it whose text fields each hold different characters (the unload's own last root has a non-numeric account id and is never written), so a detail or summary field read or written at another offset changes OUTFIL1 or OUTFIL2"
   }
  ],
  "declared_differences": [

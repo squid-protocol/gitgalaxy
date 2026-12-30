@@ -443,8 +443,9 @@ rankings come from the call graph.
 definition. "Callee names" only asks whether the call was seen. Python's call resolution reads 86.5% because it also counts
 decorators and functions passed as values, and leaves out 196 links we class as reference artifacts. With those left in it is
 81.8%. These come from a set of sample files. On Flask, kept whole, the 86.5% is 69.9%. The 55.0% in the chart's footnote sets plain calls alone against all of those links, so it is too low for calls.
-"Hub agreement" asks whether the most depended-on files match. In Go they do not: 47% of the top ten agree, and the order
-runs the other way (-0.46). Do not rely on file rankings there.
+"Hub agreement" asks whether the most depended-on files match. Go is ranked by package and OCaml
+by module, because that is what their imports name. In Go the engine puts a package's whole rank on one file of it, so read
+a high-ranking Go file as "this package matters", not "this file does".
 
 <p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/graph_coverage_chart.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/graph_coverage_chart.svg" width="100%" alt="Precision and recall of imports, callee names, call resolution and hub agreement for every measured language, with the unmeasured languages listed"></a></p>
 

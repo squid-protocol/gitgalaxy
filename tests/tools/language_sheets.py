@@ -442,7 +442,8 @@ def _import_detail(r: dict, lang: str) -> list[tuple[str, str]]:
         rows.append(
             (
                 "Hub files",
-                f"top-10 hubs overlap {100 * r['hub_overlap_at_10']:.0f}% with the parser graph"
+                f"top-10 hub {r.get('hub_unit', 'files')} overlap "
+                f"{100 * r['hub_overlap_at_10']:.0f}% with the parser graph"
                 + (f", rank correlation {rho:g}" if rho is not None else "")
                 + f", over {_n(r, 'hub_repos')} repos",
             )

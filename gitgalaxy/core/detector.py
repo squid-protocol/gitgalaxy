@@ -1702,6 +1702,8 @@ def _call_qualifier(
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
             root = "::" if segments else ""
             break
+        if root_scope and sep == "." and k > 1 and text[k - 1] == "&" and text[k - 2] not in " \t\r\n(,":
+            k -= 1  # #11127: ruby's and crystal's `a&.f` is `a`'s, as `a.f`
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
             # member access: there is no receiver before it, so the walk ends here.
@@ -11234,6 +11236,8 @@ class StructuralExtractor:
             if integration_mode == "mode_d":
                 mode_name = "Mode_D_Keywords"
                 sats, impact = self._slice_by_keywords(code, lang_id, rules, offset, spatial_map)
+                if lang_id == "ruby" and self.languages.get(lang_id, {}).get("module_level_unit"):
+                    self._add_ruby_module_calls(code, sats, rules, offset)
             elif integration_mode == "mode_e":
                 mode_name = "Mode_E_Terminator"
                 sats, impact = self._slice_by_terminator(code, lang_id, rules, offset, spatial_map)
@@ -15016,6 +15020,25 @@ class StructuralExtractor:
             sat["references_to"] = refs_to
             sat["references_qualifiers"] = ref_quals
 
+    def _add_ruby_module_calls(
+        self, code: str, sats: list[FunctionNode], rules: dict[str, Any], offset: int
+    ) -> None:
+        """#11127: a `class` / `module` body runs at load, and Mode D's loose-code bucket holds only depth 0.
+
+        The module pass reads all code outside the units, a superset of that bucket, so its calls replace the
+        bucket's; with no bucket its calls-only unit is added.
+        """
+        bucket = next((s for s in sats if s["name"] == "__global_context__"), None)
+        module_sat = self._module_level_unit(code, [s for s in sats if s is not bucket], rules, offset)
+        if module_sat is None or not module_sat["calls_out_to"]:
+            return
+        if bucket is None:
+            sats.append(module_sat)
+            return
+        for key, value in module_sat.items():
+            if key.startswith("calls_out"):
+                bucket[key] = value  # type: ignore[literal-required]
+
     def _module_level_unit(
         self,
         code: str,
@@ -15044,6 +15067,8 @@ class StructuralExtractor:
             text = java_module_text(text, self._build_brace_safe_stream(text, self.primary_lang_id))
         elif self._call_lang() in PERL_MODULE_LANGS:
             text = perl_module_text(text)
+        elif self._call_lang() == "ruby":
+            text = ruby_endless.module_text(text)
         elif self._call_lang() in PHP_MODULE_LANGS:
             text = php_module_text(text)
         elif self._call_lang() in C_MODULE_LANGS:

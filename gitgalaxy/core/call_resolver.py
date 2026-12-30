@@ -4821,7 +4821,8 @@ def resolve_calls(
         module_types: dict[str, str] = {}
         for unit in f.get("functions", []) or []:
             # #10124: not JS/TS, which records no shadowing: a module binding's type stays with the module unit.
-            if unit.get("calls_only") and lang not in ("javascript", "typescript"):
+            # #11127: nor ruby, whose class body and top-level locals no `def` can see
+            if unit.get("calls_only") and lang not in ("javascript", "typescript", "ruby"):
                 # `@...` keys are C type facts (#9042), no receiver of anything
                 held = unit.get("calls_out_receiver_types") or {}
                 module_types.update(

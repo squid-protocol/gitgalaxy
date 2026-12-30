@@ -54,48 +54,27 @@ def test_update_only_lowers_and_never_adds_or_raises():
     assert new == {"a": 30.0, "b": 20.0}
 
 
-def test_budget_delta_and_shrink():
-    assert tr.budget_delta(110.0, 100.0) == pytest.approx(0.10)
-    assert tr.shrink_budget(100.0, 90.0) == 90.0
-    assert tr.shrink_budget(100.0, 130.0) == 100.0
-
-
 def _times(tmp_path, seconds, slow=None, name="t.json"):
     p = tmp_path / name
     p.write_text(json.dumps({"seconds": seconds, "slow": slow or {}}))
     return str(p)
 
 
-def _baseline(tmp_path, monkeypatch, tests, budget):
+def _baseline(tmp_path, monkeypatch, tests):
     p = tmp_path / "baseline.json"
-    p.write_text(json.dumps({"suite_budget_s": budget, "tests": tests}))
+    p.write_text(json.dumps({"tests": tests}))
     monkeypatch.setattr(tr, "BASELINE", p)
     return p
 
 
-def test_budget_is_report_only_unless_enforced(tmp_path, monkeypatch):
-    _baseline(tmp_path, monkeypatch, {}, 100.0)
-    over = _times(tmp_path, {"a": 111.0})
-    assert tr.main(["budget", "--times", over]) == 0
-    assert tr.main(["budget", "--times", over, "--enforce"]) == 1
-    assert tr.main(["budget", "--times", _times(tmp_path, {"a": 110.0}, name="u.json"), "--enforce"]) == 0
-
-
-def test_budget_sums_the_parts_and_refuses_nothing(tmp_path, monkeypatch):
-    _baseline(tmp_path, monkeypatch, {}, 100.0)
-    parts = [_times(tmp_path, {"a": 60.0}, name="1.json"), _times(tmp_path, {"b": 60.0}, name="2.json")]
-    assert tr.main(["budget", "--times", *parts, "--enforce"]) == 1
-    assert tr.main(["budget", "--times", _times(tmp_path, {}, name="e.json")]) == 2
-
-
 def test_check_reads_slow_reasons_from_the_times_file(tmp_path, monkeypatch):
-    _baseline(tmp_path, monkeypatch, {}, 100.0)
+    _baseline(tmp_path, monkeypatch, {})
     assert tr.main(["check", "--times", _times(tmp_path, {"a": 30.0})]) == 1
     assert tr.main(["check", "--times", _times(tmp_path, {"a": 30.0}, {"a": "why"}, "s.json")]) == 0
 
 
 def test_check_writes_warnings_to_the_job_summary_and_passes(tmp_path, monkeypatch, capsys):
-    _baseline(tmp_path, monkeypatch, {}, 100.0)
+    _baseline(tmp_path, monkeypatch, {})
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     assert tr.main(["check", "--times", _times(tmp_path, {"warned": 12.0, "fast": 1.0})]) == 0
@@ -103,25 +82,15 @@ def test_check_writes_warnings_to_the_job_summary_and_passes(tmp_path, monkeypat
     assert "`warned`: 12.0s" in summary.read_text()
 
 
-def test_over_lists_the_tests_over_ten_seconds_and_fails_only_when_enforced(tmp_path, monkeypatch, capsys):
-    _baseline(tmp_path, monkeypatch, {}, 100.0)
-    times = _times(tmp_path, {"slowish": 12.0, "fast": 1.0})
-    assert tr.main(["over", "--times", times]) == 0
-    assert "slowish" in capsys.readouterr().out
-    assert tr.main(["over", "--times", times, "--enforce"]) == 1
-    assert tr.main(["over", "--times", _times(tmp_path, {"fast": 1.0}, name="f.json"), "--enforce"]) == 0
-
-
 def test_update_command_writes_a_shrunk_baseline(tmp_path, monkeypatch):
-    p = _baseline(tmp_path, monkeypatch, {"a": 40.0, "b": 20.0}, 100.0)
+    p = _baseline(tmp_path, monkeypatch, {"a": 40.0, "b": 20.0})
     assert tr.main(["update", "--times", _times(tmp_path, {"a": 12.0, "b": 5.0, "c": 99.0})]) == 0
     data = json.loads(p.read_text())
-    assert data["tests"] == {"a": 12.0} and data["suite_budget_s"] == 100.0
+    assert data["tests"] == {"a": 12.0}
 
 
 def test_the_committed_baseline_is_well_formed():
     base = tr.load_baseline(Path(__file__).resolve().parents[1] / "test_time_baseline.json")
-    assert base["suite_budget_s"] > 0
     assert base["tests"] and all(v > tr.THRESHOLD_S for v in base["tests"].values())
 
 
@@ -198,7 +167,7 @@ def test_each_over_limit_test_is_judged_on_its_own_remeasure():
 
 
 def test_check_passes_when_the_remeasure_is_under_and_fails_when_it_is_over(tmp_path, monkeypatch):
-    _baseline(tmp_path, monkeypatch, {}, 100.0)
+    _baseline(tmp_path, monkeypatch, {})
     times = _times(tmp_path, {"a": 30.0})
     monkeypatch.setattr(tr, "remeasure", lambda nodeid: 3.0)
     assert tr.main(["check", "--times", times]) == 0
@@ -207,13 +176,13 @@ def test_check_passes_when_the_remeasure_is_under_and_fails_when_it_is_over(tmp_
 
 
 def test_no_remeasure_keeps_the_single_timing_verdict(tmp_path, monkeypatch):
-    _baseline(tmp_path, monkeypatch, {}, 100.0)
+    _baseline(tmp_path, monkeypatch, {})
     monkeypatch.setattr(tr, "remeasure", lambda nodeid: 3.0)
     assert tr.main(["check", "--no-remeasure", "--times", _times(tmp_path, {"a": 30.0})]) == 1
 
 
 def test_remeasure_times_one_real_test():
-    nodeid = "tests/tools/test_time_ratchet.py::test_budget_delta_and_shrink"
+    nodeid = "tests/tools/test_time_ratchet.py::test_the_committed_baseline_is_well_formed"
     seconds = _REAL_REMEASURE(nodeid)
     assert seconds is not None and 0 <= seconds < 30
     assert _REAL_REMEASURE("tests/tools/test_time_ratchet.py::no_such_test") is None

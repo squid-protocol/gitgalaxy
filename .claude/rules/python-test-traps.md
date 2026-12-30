@@ -115,12 +115,15 @@ paths:
 * **Test stubs that replace a translator method** (`_OverCics`, `no_dto` in `test_det_translate.py`) break on a new keyword arg: grep `dto_for =` / `def no_dto` when its signature changes (#7009).
 * **A translator change that makes the det port record new events must run `proof_sweep.py --det-only --cases ...` on every case using that verb, and the harness must compare them in the same PR:** a case PR proven on a base without the change goes NOT PROVEN in the nightly sweep and turns Evidence Refresh red (#7569 / #7585 / #7590, #7592).
 * **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it and a case with no entry weighs the median in `proof_sweep.py --shard`; no test or gate fails on it, and an added line conflicts with sibling PRs.
-* **After a rerun of a cancelled `full-suite part N`, `suite time budget` can fail `expected 5 parts' test times`:** the
-  part's times upload runs `if: always()`, so the cancelled attempt can leave a partial `test-times-part-N`. A new head
-  gets a clean run (#10057).
+* **`cmd | tee file || rc=$?` reads tee's exit code, not cmd's,** in a workflow step without `shell: bash` (GitHub's default
+  shell has no pipefail). The nightly suite budget passed at +609% that way; `test_workflow_pipes.py` rejects it.
 
 ## Tools, gates and engine traps
 
+* **C test and harness code declares every function it calls:** CI's GCC 14 rejects an implicit declaration that the box's
+  older GCC only warns about. Compile with `-Werror=implicit-function-declaration` (#12417).
+* **A new `det_mutation.py` subparser with no `if args.cmd == ...` branch falls through to `check` and exits 0:** test a
+  new subcommand through `main()` (#12462).
 * **Tests and `tests/tools` text are read by gates.** A literal `.md` glob or `docs/` path (docstrings too) makes
   `change_classifier` list the file as a doc reader: build it from parts, then `change_classifier.py --write`
   (#6891, #6984, #7684). Naming a test file in a module the ground-truth tests reach fails
@@ -163,6 +166,11 @@ paths:
 * `gh` cannot download an `actions/cache` entry: a workflow to be inspected must also upload an artifact (#7029).
 ## Regex, golden and cache traps
 
+* **A signal rule that now requires a call matches a longer span** and can break `tests/extraction/languages/test_rule_overlap*_8010.py`
+  when another signal counts the bare name: use a lookahead `(?=[ \t]*\()`, and run those two files after any rule change
+  (#12440).
+* **Erlang is `invocation_model: positional`, so it has no orphan census:** an export-list rule there changes `is_public`
+  only (#12457).
 * **Regex-module traps (2026-12).** A `gitgalaxy/core` module that imports `language_standards` cannot be imported at
   module level by a `languages/<lang>.py` file (cycle): wrap the call in a function (#10129). A per-name regex built
   with `ID_CONTINUE` fails two `test_wrapper_extractor.py` guards: compile one pattern, compare the captured name
@@ -345,6 +353,6 @@ paths:
   from the match); `tree-sitter-language-pack` 1.21.0 cannot parse a PowerShell `-Option A, B` (write `A,B`; 1.24.0 can)
   (#12088). Solidity splits an assembly `let a, b := g()` into a `yul_variable_declaration` (`let a,`) and a
   `yul_assignment` (`b := g()`): a parser oracle skips the second (#12251).
-* **`det_mutation.py fetch` leaves ignored runs that change `evidence_report.py --deltas`,** so
-  `test_deltas_are_advisory_and_name_the_level_changes` fails locally: move `tests/equivalence/det_mutation/` and
+* **`det_mutation.py fetch` leaves ignored runs that change the evidence levels and `evidence_report.py --deltas`,** so
+  `test_evidence_report.py` (e.g. `test_deltas_are_advisory_and_name_the_level_changes`) fails locally (#12467): move `tests/equivalence/det_mutation/` and
   `det_mutation_auto/` aside before `pr_gates --fast`, never the committed `det_mutation_survivors/` (#12389).

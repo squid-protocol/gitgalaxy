@@ -9,6 +9,9 @@ Why it exists: pushing and marking ready in the same second starts two sets of r
 cancels the real one (PR #11779). So a draft is marked ready only once GitHub shows the pushed commit as the PR's head and has
 registered its pull_request runs, the same number in two reads in a row.
 
+A branch that changes the engine is pushed only with a pass from `engine_ship_check.py` for that engine (#12484 was pushed
+five times to find checks that run locally). `--no-engine-check REASON` overrides it, and prints the reason.
+
 It works on the PR whose branch is checked out here, with a clean tree, and pushes without force. It NEVER merges, never adds
 or removes a label and never approves: `shepherd:merge` is a maintainer's (`.claude/rules/shepherd-markers.md`). When the
 shepherd holds the PR (it drops the label and re-drafts on a new head), this says so and leaves it: marking it ready again
@@ -33,9 +36,11 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import engine_ship_check  # noqa: E402
 import pr_check  # noqa: E402
 
 HOLDS = ("shepherd:reapprove", "shepherd:hold", "shepherd:needs-owner")
+APPROVED = "shepherd:merge"
 CANCELLED = " (cancelled)"
 Run = Callable[[list[str]], "subprocess.CompletedProcess[str]"]
 
@@ -88,7 +93,7 @@ def held(pr: dict[str, Any]) -> list[str]:
     return [lb["name"] for lb in pr.get("labels") or [] if lb["name"] in HOLDS]
 
 
-def push(pr: dict[str, Any], run: Run) -> str:
+def push(pr: dict[str, Any], run: Run, engine: Callable[[Run], str] = engine_ship_check.refusal) -> str:
     """Push HEAD to the PR's branch (never forced) and return its SHA."""
     if pr["state"] != "open":
         raise Refused(f"the PR is {pr['state']}")
@@ -101,6 +106,11 @@ def push(pr: dict[str, Any], run: Run) -> str:
         raise Refused(f"uncommitted changes:\n{dirty[:500]}")
     sha = _git(run, "rev-parse", "HEAD")
     if pr["head"]["sha"] != sha:
+        if any(lb["name"] == APPROVED for lb in pr.get("labels") or []):
+            # the shepherd would drop the label, turn the PR into a draft and cancel the new head's runs (#12484, twice)
+            raise Refused(f"take `{APPROVED}` off first and put it back after the push: it approves the old head only")
+        if why := engine(run):
+            raise Refused(why)
         _git(run, "push", "origin", f"HEAD:refs/heads/{branch}")
     return sha
 
@@ -177,6 +187,7 @@ def main(argv: list[str] | None = None, api: pr_check.Api = pr_check.gh_api, run
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--no-watch", action="store_true", help="stop once the PR is ready")
     mode.add_argument("--watch-only", action="store_true", help="push and change nothing")
+    ap.add_argument("--no-engine-check", metavar="REASON", help="push an engine change without its local pass")
     ap.add_argument("--every", type=float, default=60.0, help="seconds between reads while watching")
     ap.add_argument("--timeout", type=float, default=120.0, help="minutes in all")
     args = ap.parse_args(argv)
@@ -191,7 +202,9 @@ def main(argv: list[str] | None = None, api: pr_check.Api = pr_check.gh_api, run
         pr = pull(api, n)
         sha = pr["head"]["sha"]
         if not args.watch_only:
-            sha = push(pr, run)
+            if args.no_engine_check:
+                say(f"engine check skipped: {args.no_engine_check}")
+            sha = push(pr, run, (lambda _run: "") if args.no_engine_check else engine_ship_check.refusal)
             say(f"head {sha[:12]}")
             await_runs(api, n, sha, time.monotonic() + 600, 15.0)
             pr = pull(api, n)

@@ -46,6 +46,7 @@ jobs:
       - name: Prune
         env:
           DELETE: ${{ github.event_name == 'schedule' || inputs.delete }}
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           flag=""
           if [ "$DELETE" = "true" ]; then flag="--delete"; fi

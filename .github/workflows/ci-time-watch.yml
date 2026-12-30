@@ -1,0 +1,47 @@
+name: CI time watch
+
+# Runner time per merged pull request doubled between mid-November and late December 2026 and nothing said so. This
+# compares every CI job, and every test file of the nightly full suite, with its recorded time in
+# tests/ci_time_baseline.json (tests/tools/ci_time_watch.py has the rules). Something much slower fails the run, Main Watch
+# opens `main is red: CI time watch` with the report (what grew, since which night, which commits), and the fleet works
+# that issue like any other red main. It reads run metadata and the nightly's test times only, and never runs
+# pull-request code.
+
+on:
+  schedule:
+    # After the nightlies, which GitHub starts hours late (they finish around 13:00 to 15:00 UTC).
+    - cron: "41 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  time-watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout GitGalaxy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare every CI job and test file with its recorded time
+        run: |
+          python3 tests/tools/ci_time_watch.py check --annotate --json ci-times.json --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the measured times (what `ci_time_watch.py update --json` reads)
+        if: always()
+        continue-on-error: true  # the verdict is the step above
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-times
+          path: ci-times.json
+          retention-days: 30

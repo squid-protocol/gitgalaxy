@@ -1,7 +1,6 @@
 {
   "factor": 2.5,
   "fail_s": 15.0,
-  "suite_budget_s": 2758.3,
   "tests": {
     "tests/cobol_mainframe/test_det_port_check.py::test_a_cases_subprograms_are_translated_with_it_4803": 44.5,
     "tests/cobol_mainframe/test_feature_inventory.py::test_determinism": 11.51,

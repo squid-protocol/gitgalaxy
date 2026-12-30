@@ -666,7 +666,10 @@ DEFINITION: dict[str, Any] = {
         # #12170: the C calls plus the C++ and Qt forms.
         "high_risk_execution": re.compile(
             _C_RISK_CALLS
-            + r"|\bstd::terminate[ \t]*\(|\b(?:boost::process|bp)::(?:system|child|spawn)\b|(?:\.|->)(?:flushdb|flushall)[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
+            # #12189: Qt's fatal log, Boost.DLL, a script engine's evaluate, a whole-database drop.
+            + r"|\bqFatal[ \t]*\(|\bboost::dll::(?:import(?:_symbol|_alias)?|shared_library)\b[ \t]*(?=[<({\w])"
+            r"|(?<!\w)(?:m_)?(?:\w{0,20}Engine|engine)(?:\.|->)evaluate[ \t]*\(|(?:\.|->)(?:dropDatabase|DropDatabase)[ \t]*\("
+            r"|\bstd::terminate[ \t]*\(|\b(?:boost::process|bp)::(?:system|child|spawn)\b|(?:\.|->)(?:flushdb|flushall)[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
             r"|(?<!\w)(?:[pP]roc|[pP]rocess|m_process)(?:\.|->)(?:start|startDetached|startCommand|kill|terminate)[ \t]*\("
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
             r"|(?<![\w.>])(?:\w{1,30}::){0,3}remove_all[ \t]*\((?![ \t]*(?:const\b|\)))|(?:\.|->)removeRecursively[ \t]*\("

@@ -59,6 +59,8 @@ IBM is the reference, GnuCOBOL the instrument; refuse by name, never loosen a pr
 - Pre-PR tests (~1 min; owner 2026-10-17):
   - Tree-wide guards (~30 s): `$PY -m pytest -q tests/test_source_reads.py tests/core_engine/test_cics_spec.py tests/tools/test_generated_branch.py tests/tools/test_sweep_plan.py tests/tools/test_ci_critical_path_split.py tests/tools/test_change_classifier.py tests/tools/test_db2_wait_bound.py tests/cobol_mainframe/test_proof_reach.py`, plus `tests/tools/` (~22 min, `bg-job.sh`) if you touched it or `.github/`.
   - A change to a language's rules, shield, prism, call resolver or imports (a common red): `$PY -m pytest -q tests/planted/ tests/extraction/languages/test_<lang>*` for each language touched, plus `doom_rosetta_check.py` (bare) for a resolver or macro change. CI's full suite runs both, `pr_gates --fast` does not.
+  - A keyword-family rule change also runs `tests/tools/test_family_validity_refresh.py` directly: `pr_gates --fast` can
+    leave it to CI on its time budget (#12469).
   - Every test file you added or changed, timed (`.claude/rules/test-writing.md`): `GITGALAXY_TEST_TIMES=$TMP/times.json $PY -m pytest -q <files>` then `$PY tests/tools/time_ratchet.py check --times $TMP/times.json`; a 10-15 s warning is a failure.
   - A new key read from a table or dict that no config declares fails the draft's dead-key audit (#5154): run `$PY tests/tools/audit_check.py` before the first push.
   - `cobolrt` or `det/copy/`: `cobolrt` skill checklist 1-3.
@@ -66,6 +68,8 @@ IBM is the reference, GnuCOBOL the instrument; refuse by name, never loosen a pr
 - Merge main ONLY for a reason (#5134, owner 2026-10-14): the PR is CONFLICTING, a check fails because of main, or generated files need a re-bless after a sibling merge (a push to a ready PR costs a full CI run). `git merge origin/main`. `--ours` is YOUR branch, `--theirs` is main: list the unmerged paths first; for generated files (goldens such as `gpu_json.json`, baselines, ledgers) `git checkout origin/main -- <paths>` then regenerate, never hand-merge; never main's side for hand-written ones (#8941).
 - Commit only your own files (explicit `git add <file>`, never `-A`, never the untracked `gitgalaxy_master.db-shm` / `-wal`); `git diff origin/main --stat` shows nothing unrelated. Commit messages and PR body end with the attribution lines, verbatim.
 - `gh auth setup-git`, push, open ONE draft PR to main with `gh api repos/squid-protocol/gitgalaxy/pulls -F draft=true -F body=@file`; check the body landed (`wc -c`; an empty body was sent back); a `-q` error can still have created it (`gh pr list --head <branch>`). No closing keyword beside an issue you don't mean to close, even negated (#9908). Edit later with `gh api -X PATCH .../pulls/<n> -F body=@file`. Name the body file per run: a stale `body.md` passes selfcheck (#10071).
+- **A PR that finishes a checklist line** (`[c:<key>]`) says `Checklist: done [c:<key>]` in its body, or churn queues the
+  same work again (#12472). Never tick or edit the issue.
 - **A PR that cites a census gap** (blocker-slice) runs `$PY tests/tools/cics_census.py check` via `heavy-run.sh` before opening and pastes its one counts-only line under `## Census` (#7961). Never print or commit census names; a refused line (exit 1) goes in the report.
 
 ## Hygiene

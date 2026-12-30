@@ -52,4 +52,5 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-28 | `time_date_logic` | first | gemini-4-neon-high | 88/118 (74%) | - | 1a1d1e5486 | ee2a4571489a9c9eaf759fea7bb0f92a6fccb553e0bf689d0074775b11f89d1c | 12413 |
 | 2026-12-29 | `events` | first | gemini-4-neon-high | 34/34 (100%) | 8/34 (23%) | f336bc0a08 | 7437af3b79f6a191f621e3cea610210e9c9212e5c9dafde5b70abd65671a8d72 | #12452 |
 | 2026-12-29 | `events` | hidden | gemini-4-neon-high | 33/37 (89%) | 6/37 (16%) | f336bc0a08 | cdbc75fdd3c7642718426afbbb27949ca19910119017bed22df33ce19ab9770f | #12452 |
+| 2026-12-29 | `high_risk_execution` | hidden | gemini-4-neon-high | 49/50 (98%) | 48/50 (96%) | 822d8261a2 | 3b427faa6f6e3ef07883cab07a947a031ceeefca6bf654729b18a85ed3791171 | #12495 |
 | 2026-12-29 | `io` | hidden | gemini-4-neon-high | 54/60 (90%) | 36/60 (60%) | 7b019685bf | 1e514549c49e257218ef00c1ba6283ccd2056800bd4bb949379281790c96a8e5 | 12473 |

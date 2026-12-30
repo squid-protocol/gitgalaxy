@@ -257,8 +257,8 @@ def secret_repo(clean_repo: Path) -> Path:
 
 @pytest.mark.parametrize(
     "args",
-    [["--airgap"], ["--legacy"], ["--no-such-flag"], ["--max-risk-exposure", "lots"]],
-    ids=["airgap", "legacy", "unknown", "bad-value"],
+    [["--airgap"], ["--legacy"], ["--no-such-flag"], ["--max-risk-exposure", "80"], ["--max-systemic-threat", "lots"]],
+    ids=["airgap", "legacy", "unknown", "removed-gate", "bad-value"],
 )
 def test_a_bad_command_line_exits_2(clean_repo, args):
     assert _galaxyscope(str(clean_repo), *args, cwd=clean_repo.parent).returncode == 2
@@ -341,8 +341,8 @@ def test_findings_without_a_gate_exit_0(secret_repo):
 
 @pytest.mark.parametrize(
     "gate",
-    [["--fail-on-secrets"], ["--max-risk-exposure", "0.001"]],
-    ids=["secrets", "risk"],
+    [["--fail-on-secrets"], ["--max-systemic-threat", "0.001"]],
+    ids=["secrets", "systemic"],
 )
 def test_a_tripped_gate_exits_1_with_every_report_written(secret_repo, gate):
     out = secret_repo.parent / "out"
@@ -372,6 +372,14 @@ def test_a_config_that_cannot_be_applied_stops_the_run(secret_repo, name, text):
     assert result.returncode == 1
     assert "Failed to load config file" in result.stderr
     assert not out.exists()
+
+
+def test_a_config_with_the_removed_risk_gate_stops_the_run(secret_repo):
+    """A gate that no longer exists must be named, never dropped in silence: the build would pass ungated."""
+    (secret_repo.parent / "old_gate.yaml").write_text("galaxyscope:\n  max-risk-exposure: 80\n", encoding="utf-8")
+    result = _galaxyscope(str(secret_repo), "--config", "old_gate.yaml", cwd=secret_repo.parent)
+    assert result.returncode == 1
+    assert "max-risk-exposure" in result.stderr
 
 
 def test_config_without_pyyaml_stops_the_run(secret_repo, monkeypatch, caplog):

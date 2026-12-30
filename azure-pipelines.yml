@@ -35,7 +35,7 @@ pr: none
 variables:
   GG_TOOL: 'gitgalaxy scan' # the newest PyPI release; from v2.14.0 the scan is a subcommand (#12084)
   GG_TARGET: '.'
-  GG_ARGS: '--config .galaxyscope.yaml --max-risk-exposure 120 --sarif-only --output $(Build.ArtifactStagingDirectory)/gitgalaxy-results.json'
+  GG_ARGS: '--config .galaxyscope.yaml --sarif-only --output $(Build.ArtifactStagingDirectory)/gitgalaxy-results.json'
   PIP_CACHE_DIR: '$(Pipeline.Workspace)/.pip-cache'
   GITGALAXY_LICENSE_KEY: 'COMMUNITY_FREE_TIER'
 

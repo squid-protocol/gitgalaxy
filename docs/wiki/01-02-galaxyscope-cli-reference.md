@@ -74,7 +74,6 @@ Gates are off by default. A gate that trips makes the scan exit `1` after every 
 | Flag | Promise |
 | :--- | :--- |
 | `--fail-on-secrets` | Fails on a detected hardcoded secret that is not marked as mitigated. Detection is regex-based, and lines of 250 or more characters are read too. A file the scan excludes is not judged: for example an `.ini` or `.toml` file (unsupported extension), or a file with a line over 500 characters among its first 100 (the saturation gate, which has exceptions for prose, data and recognised source). |
-| `--max-risk-exposure N` | Fails if any file's highest risk vector is at or above `N` percent. `0.0` disables it. |
 | `--max-systemic-threat N` | Fails if any file's structural magnitude times normalized blast radius is at or above `N`. `0.0` disables it. Limits set before #3112 must be re-tuned. |
 
 **Gates run on an `--incremental` scan too.** A delta scan judges every file, unchanged ones included, with the same suppressions, so it fails on what a full scan fails on.

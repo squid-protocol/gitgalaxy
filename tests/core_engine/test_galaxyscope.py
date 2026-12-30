@@ -29,7 +29,6 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
             "PARANOID_MODE": False,
             "FAIL_ON_SECRETS": False,
             "FAIL_ON_MALWARE": False,
-            "MAX_RISK_EXPOSURE": 0.0,
         }
 
     def _empty_root(self) -> str:
@@ -107,14 +106,6 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
         self.assertIn("Hardcoded secret", log.critical.call_args[0][0])
         self.assertFalse(self._gate([clean], FAIL_ON_SECRETS=True)[0])
         self.assertFalse(self._gate([flagged])[0], "no gate enabled: never fails")
-
-    def test_max_risk_exposure_gate_at_threshold_and_below(self):
-        at = self._file(risk_vector=[0.0, 0.0, 0.0, 0.0, 80.0])
-        below = self._file(risk_vector=[0.0, 0.0, 0.0, 0.0, 79.9])
-        self.assertTrue(self._gate([at], MAX_RISK_EXPOSURE=80.0)[0], "risk == threshold must fail")
-        self.assertFalse(self._gate([below], MAX_RISK_EXPOSURE=80.0)[0], "risk below threshold must pass")
-        self.assertTrue(self._gate([below, self._file(risk_vector=[100.0])], MAX_RISK_EXPOSURE=80.0)[0])
-        self.assertFalse(self._gate([at])[0], "MAX_RISK_EXPOSURE of 0 disables the gate")
 
     def test_max_systemic_threat_gate_at_threshold_and_below(self):
         def f(magnitude, blast):
@@ -270,8 +261,8 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
     def test_yaml_configuration_and_cli_priority(self, mock_license, mock_orchestrator):
         """
         DEVIOUS EDGE CASE: A repository has a .galaxyscope.yaml file that dictates
-        fail-on-secrets: true and max-risk-exposure: 10.0.
-        However, the GitHub Action CLI command explicitly passes --max-risk-exposure 80.0.
+        fail-on-secrets: true and max-systemic-threat: 10.0.
+        However, the GitHub Action CLI command explicitly passes --max-systemic-threat 80.0.
         The engine MUST ingest the YAML, but the CLI flags MUST maintain absolute priority.
         """
         import sys
@@ -282,7 +273,7 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
         valid_yaml_payload = """
         galaxyscope:
           fail-on-secrets: true
-          max-risk-exposure: 10.0
+          max-systemic-threat: 10.0
           paranoid: true
         """
 
@@ -292,8 +283,8 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
 
         # 2. Mock the command line arguments as if running from a CI/CD runner
         # We explicitly omit --fail-on-secrets and --paranoid to test YAML injection,
-        # but we EXPLICITLY pass --max-risk-exposure to test CLI dominance.
-        test_args = ["galaxyscope", ".", "--config", temp_yaml_path, "--max-risk-exposure", "80.0"]
+        # but we EXPLICITLY pass --max-systemic-threat to test CLI dominance.
+        test_args = ["galaxyscope", ".", "--config", temp_yaml_path, "--max-systemic-threat", "80.0"]
 
         with patch.object(sys, "argv", test_args):
             # Force the mock to simulate a clean run so it doesn't trigger the failure gate
@@ -316,7 +307,7 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
 
             # ASSERTION 2: CLI Priority Dominance (The Silent Override Shield)
             self.assertEqual(
-                ignited_config["MAX_RISK_EXPOSURE"], 80.0, "YAML illegally overwrote an explicit CLI flag!"
+                ignited_config["MAX_SYSTEMIC_THREAT"], 80.0, "YAML illegally overwrote an explicit CLI flag!"
             )
 
         finally:
@@ -331,8 +322,8 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
     def test_explicit_cli_sentinel_value_not_clobbered_by_yaml(self, mock_license, mock_orchestrator):
         """
         The exact reproduction steps from #247: a .galaxyscope.yaml sets
-        max-risk-exposure: 25.0, and the CLI explicitly passes
-        --max-risk-exposure 0.0 (a real, intentional "disable this gate"
+        max-systemic-threat: 25.0, and the CLI explicitly passes
+        --max-systemic-threat 0.0 (a real, intentional "disable this gate"
         value, not "I forgot to set it"). Before the #247 fix, argparse
         could not tell "flag not passed" apart from "flag passed with a
         value that happens to equal the old truthy/falsy sentinel", so the
@@ -345,14 +336,14 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
 
         fd, temp_yaml_path = tempfile.mkstemp(suffix=".yaml")
         with os.fdopen(fd, "w") as f:
-            f.write("galaxyscope:\n  max-risk-exposure: 25.0\n")
+            f.write("galaxyscope:\n  max-systemic-threat: 25.0\n")
 
         test_args = [
             "galaxyscope",
             ".",
             "--config",
             temp_yaml_path,
-            "--max-risk-exposure",
+            "--max-systemic-threat",
             "0.0",
         ]
 
@@ -365,7 +356,7 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
             ignited_config = args[1]
 
             self.assertEqual(
-                ignited_config["MAX_RISK_EXPOSURE"],
+                ignited_config["MAX_SYSTEMIC_THREAT"],
                 0.0,
                 "YAML silently overwrote an explicit CLI value that looked like a default -- #247 regression!",
             )

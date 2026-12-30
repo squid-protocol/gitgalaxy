@@ -124,13 +124,29 @@ SCENARIOS: dict[str, tuple[dict, dict, list[str]]] = {
         ],
     ),
     "missing-dd-cluster": ({}, {"IN": M.Vsam("NOPE")}, [" DELETE X\n"]),
+    "listcat-alter-print": (
+        base(),
+        {},
+        [f" LISTCAT ENTRIES({BASE}) ALL\n ALTER {BASE} NEWNAME(APP.NEW)\n PRINT INDATASET(APP.NEW) COUNT(10)\n"],
+    ),
+    "list-print-missing": (
+        {},
+        {},
+        [" LISTCAT ENTRIES(A.B)\n", " ALTER A.B NEWNM(C.D)\n", " PRINT IDS(A.B) CHARACTER SKIP(1)\n"],
+    ),
+    "alter-onto-cataloged": (base(), {}, [DEFINE + f" ALTER APP.TRAN.VSAM NEWNAME({BASE})\n"]),
+    "alter-under-aix": (base(), {}, [STEP20, f" ALTER {BASE} NEWNAME(APP.NEW)\n"]),
+    "print-empty": ({}, {}, [DEFINE + " PRINT INDATASET(APP.TRAN.VSAM)\n"]),
+    "print-aix": (base(), {}, [STEP20, f" PRINT INDATASET({AIX})\n"]),
 }
 
 REFUSED_DECKS = {
     "quoted": " DELETE 'APP.X'\n",
     "unterminated-comment": " DELETE A /* oops\n",
     "print": " PRINT INFILE(IN)\n",
-    "listcat": " LISTCAT ENTRIES(A)\n",
+    "listcat": " LISTCAT ALL\n",
+    "listcat-two": " LISTCAT ENTRIES(A B)\n",
+    "alter-other": " ALTER A FREESPACE(1 1)\n",
     "else-alone": " ELSE DELETE A\n",
     "if-no-then": " IF LASTCC = 0 DELETE A\n",
     "if-bad-cond": " IF FOO = 0 THEN DELETE A\n",

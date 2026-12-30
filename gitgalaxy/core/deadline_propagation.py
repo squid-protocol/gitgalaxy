@@ -1989,6 +1989,7 @@ def compute_deadline_propagation(
         per_func_results[meta_ep] = {
             "deadline_status": status,
             "deadline_frontier_depth": frontier_depth,
+            "deadline_io_exposed": io_exposed,
         }
 
         counts["entry_points_total"] += 1
@@ -2083,7 +2084,9 @@ def attach_deadline_propagation(
             if res is not None:
                 func["deadline_status"] = res["deadline_status"]
                 func["deadline_frontier_depth"] = res["deadline_frontier_depth"]
+                func["deadline_io_exposed"] = res["deadline_io_exposed"]  # read by clock_card.py (#11525)
             else:
                 func["deadline_status"] = None
                 func["deadline_frontier_depth"] = None
+                func["deadline_io_exposed"] = None
     return repo_summary

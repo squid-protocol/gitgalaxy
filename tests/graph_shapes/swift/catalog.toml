@@ -838,3 +838,29 @@ issue = 11127
 expect = ["Sources/Count.swift:bounded -> Sources/Count.swift:count"]
 [case.files]
 "Sources/Count.swift" = "extension Validator {\n    static func bounded(_ upper: Int) -> Validator {\n        .count(min: upper)\n    }\n    static func count(min: Int) -> Validator {\n        fatalError()\n    }\n}\n"
+
+[[case]]
+id = "CALL-SW-067"
+kind = "call"
+title = "a receiver typed by a `typealias` of a repo class keeps its method"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/Use.swift:run -> Sources/Motor.swift:spin", "Sources/Use.swift:run -> Sources/Motor.swift:make", "Sources/Use.swift:start -> Sources/Motor.swift:spin"]
+[case.files]
+"Sources/Motor.swift" = "class Motor {\n    func spin() {}\n    static func make() {}\n}\n"
+"Sources/Aliases.swift" = "typealias Engine = Motor\ntypealias Drive = Engine\n"
+"Sources/Use.swift" = "func run(engine: Engine, drive: Drive) {\n    engine.spin()\n    drive.spin()\n    Engine.make()\n}\nstruct Car {\n    typealias Part = Motor\n    var part: Part\n    func start() { part.spin() }\n}\n"
+
+[[case]]
+id = "CALL-SW-068"
+kind = "call"
+title = "a generic parameter of the extended type is no type name"
+shape = "call:selector+in-method"
+status = "supported"
+issue = 11127
+expect = ["Sources/BoxUse.swift:drain -> Sources/Sink.swift:push", "Sources/BoxUse.swift:fill -> Sources/Sink.swift:push", "Sources/BoxUse.swift:flush -> Sources/Sink.swift:push", "Sources/BoxUse.swift:each -> Sources/Sink.swift:push"]
+[case.files]
+"Sources/Sink.swift" = "protocol Sink {\n    associatedtype Item\n}\nextension Sink {\n    func push() {}\n}\n"
+"Sources/Box.swift" = "struct Box<Store: Sink> {\n    var store: Store\n}\n"
+"Sources/BoxUse.swift" = "extension Box {\n    func drain(spare: Store) { spare.push() }\n    var tail: Store { store }\n    func fill() { tail.push() }\n}\nextension Sink {\n    func flush(item: Item) { item.push() }\n}\nextension Array {\n    func each(e: Element) { e.push() }\n}\n"

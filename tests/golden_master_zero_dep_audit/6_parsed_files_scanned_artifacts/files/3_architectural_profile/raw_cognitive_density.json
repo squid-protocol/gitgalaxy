@@ -210,7 +210,7 @@
       "assembly/bootos/os.asm": 0.228
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": 0.042,
+      "assembly/cosmopolitan/BUILD.mk": 0.062,
       "assembly/cosmopolitan/ape.S": 0.136,
       "assembly/cosmopolitan/loader.c": 1.029,
       "assembly/cosmopolitan/notice.inc": 0.0,
@@ -3023,7 +3023,7 @@
       "makefile/micropython_make/extmod_extmod.mk": 0.699,
       "makefile/micropython_make/py_dynruntime.mk": 0.95,
       "makefile/micropython_make/py_mkenv.mk": 0.04,
-      "makefile/micropython_make/py_mkrules.mk": 0.821,
+      "makefile/micropython_make/py_mkrules.mk": 0.847,
       "makefile/micropython_make/py_py.mk": 0.445
     },
     "markdown": {

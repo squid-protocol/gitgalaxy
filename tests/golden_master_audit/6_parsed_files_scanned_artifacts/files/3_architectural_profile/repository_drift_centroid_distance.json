@@ -210,7 +210,7 @@
       "assembly/bootos/os.asm": 5.655
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": 6.148,
+      "assembly/cosmopolitan/BUILD.mk": 5.608,
       "assembly/cosmopolitan/ape.S": 5.163,
       "assembly/cosmopolitan/loader.c": 6.083,
       "assembly/cosmopolitan/notice.inc": 0.0,
@@ -320,7 +320,7 @@
     "assembly/hellosilicon": {
       "assembly/hellosilicon/fileio.S": 6.375,
       "assembly/hellosilicon/mainpie.s": 5.937,
-      "assembly/hellosilicon/makefile": 3.989,
+      "assembly/hellosilicon/makefile": 3.995,
       "assembly/hellosilicon/matrixmultneon.s": 5.163
     },
     "assembly/hellosilicon_aarch64": {
@@ -528,7 +528,7 @@
       "c/cosmopolitan_intrin/countbits.c": 5.574
     },
     "c/cpython": {
-      "c/cpython/Makefile.pre.in": 7.378,
+      "c/cpython/Makefile.pre.in": 7.538,
       "c/cpython/ceval.c": 6.042,
       "c/cpython/compile.c": 4.496,
       "c/cpython/dictobject.c": 9.853,
@@ -800,7 +800,7 @@
     "cobol/che-che4z_nist_ccvs85": {
       "cobol/che-che4z_nist_ccvs85/DB1024.2.cbl": 6.426,
       "cobol/che-che4z_nist_ccvs85/DB1034.2.cbl": 6.416,
-      "cobol/che-che4z_nist_ccvs85/DB1044.2.cbl": 6.551,
+      "cobol/che-che4z_nist_ccvs85/DB1044.2.cbl": 6.565,
       "cobol/che-che4z_nist_ccvs85/DB3014.2.cbl": 5.865,
       "cobol/che-che4z_nist_ccvs85/DB3024.2.cbl": 5.814,
       "cobol/che-che4z_nist_ccvs85/DB3054.2.cbl": 5.865,
@@ -933,7 +933,7 @@
       "cobol/che-che4z_nist_ccvs85/NC2484.2.cbl": 6.228,
       "cobol/che-che4z_nist_ccvs85/NC3034.2.cbl": 5.206,
       "cobol/che-che4z_nist_ccvs85/OBIC14.2.cbl": 4.325,
-      "cobol/che-che4z_nist_ccvs85/OBIC24.2.cbl": 5.771,
+      "cobol/che-che4z_nist_ccvs85/OBIC24.2.cbl": 5.799,
       "cobol/che-che4z_nist_ccvs85/OBIC34.2.cbl": 6.293,
       "cobol/che-che4z_nist_ccvs85/OBSQ34.2.cbl": 6.413,
       "cobol/che-che4z_nist_ccvs85/OBSQ44.2.cbl": 6.969,
@@ -946,9 +946,9 @@
       "cobol/che-che4z_nist_ccvs85/SM1064.2.cbl": 3.076,
       "cobol/che-che4z_nist_ccvs85/SM1074.2.cbl": 6.369,
       "cobol/che-che4z_nist_ccvs85/SQ3034.2.cbl": 5.23,
-      "cobol/che-che4z_nist_ccvs85/ST1084.2.cbl": 6.595,
-      "cobol/che-che4z_nist_ccvs85/ST1184.2.cbl": 6.595,
-      "cobol/che-che4z_nist_ccvs85/ST3014.2.cbl": 4.801
+      "cobol/che-che4z_nist_ccvs85/ST1084.2.cbl": 6.733,
+      "cobol/che-che4z_nist_ccvs85/ST1184.2.cbl": 6.733,
+      "cobol/che-che4z_nist_ccvs85/ST3014.2.cbl": 5.131
     },
     "cobol/cics-banking-sample-application-cbsa": {
       "cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy": 3.876,
@@ -3007,24 +3007,24 @@
       "makefile/SOURCES.md": 0.0
     },
     "makefile/cosmopolitan_build_mk": {
-      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 5.477,
-      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 3.181,
-      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 2.184,
-      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 1.908,
-      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 1.751,
-      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 1.821
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 6.215,
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 3.385,
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 3.849,
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 3.728,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 3.866,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 3.701
     },
     "makefile/freebsd": {
       "makefile/freebsd/COPYRIGHT": 0.0,
-      "makefile/freebsd/Makefile": 4.996
+      "makefile/freebsd/Makefile": 2.953
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": 0.0,
-      "makefile/micropython_make/extmod_extmod.mk": 2.933,
-      "makefile/micropython_make/py_dynruntime.mk": 6.102,
+      "makefile/micropython_make/extmod_extmod.mk": 6.734,
+      "makefile/micropython_make/py_dynruntime.mk": 5.327,
       "makefile/micropython_make/py_mkenv.mk": 4.818,
-      "makefile/micropython_make/py_mkrules.mk": 5.413,
-      "makefile/micropython_make/py_py.mk": 5.816
+      "makefile/micropython_make/py_mkrules.mk": 5.485,
+      "makefile/micropython_make/py_py.mk": 5.068
     },
     "markdown": {
       "markdown/SOURCES.md": 0.0

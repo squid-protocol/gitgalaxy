@@ -210,7 +210,7 @@
       "assembly/bootos/os.asm": -167.42
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": 195.19,
+      "assembly/cosmopolitan/BUILD.mk": 196.4,
       "assembly/cosmopolitan/ape.S": 135.82,
       "assembly/cosmopolitan/loader.c": 101.25,
       "assembly/cosmopolitan/notice.inc": 124.95,
@@ -3007,24 +3007,24 @@
       "makefile/SOURCES.md": 175.43
     },
     "makefile/cosmopolitan_build_mk": {
-      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": -39.53,
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": -39.67,
       "makefile/cosmopolitan_build_mk/examples_BUILD.mk": -75.04,
-      "makefile/cosmopolitan_build_mk/net_BUILD.mk": -42.13,
-      "makefile/cosmopolitan_build_mk/test_BUILD.mk": -92.05,
-      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": -86.95,
-      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": -40.58
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": -42.15,
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": -90.7,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": -85.58,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": -42.52
     },
     "makefile/freebsd": {
-      "makefile/freebsd/COPYRIGHT": 189.37,
+      "makefile/freebsd/COPYRIGHT": 190.35,
       "makefile/freebsd/Makefile": 101.03
     },
     "makefile/micropython_make": {
-      "makefile/micropython_make/docs_Makefile": 45.52,
+      "makefile/micropython_make/docs_Makefile": 45.55,
       "makefile/micropython_make/extmod_extmod.mk": 32.78,
-      "makefile/micropython_make/py_dynruntime.mk": -27.23,
-      "makefile/micropython_make/py_mkenv.mk": -20.26,
-      "makefile/micropython_make/py_mkrules.mk": 33.6,
-      "makefile/micropython_make/py_py.mk": 12.35
+      "makefile/micropython_make/py_dynruntime.mk": -14.61,
+      "makefile/micropython_make/py_mkenv.mk": -20.31,
+      "makefile/micropython_make/py_mkrules.mk": 20.71,
+      "makefile/micropython_make/py_py.mk": 12.5
     },
     "markdown": {
       "markdown/SOURCES.md": -51.72

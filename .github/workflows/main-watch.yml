@@ -25,6 +25,7 @@ on:
   workflow_run:
     workflows:
       - "CI cap report"
+      - "CI time watch"
       - "CICS Crucible"
       - "CodeQL Security Scan"
       - "Crucible Path Independence"

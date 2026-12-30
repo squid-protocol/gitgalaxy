@@ -5,14 +5,14 @@
   ],
   "value": {
     "All Code File Grade Counts": {
-      "blind": 1111,
+      "blind": 1113,
       "blind (runtime defaults unread)": 185,
       "bounded": 108,
       "edge-aware": 0,
       "partial": 9,
-      "unexposed": 2191
+      "unexposed": 2189
     },
-    "Bounded File Ratio": 0.0805,
+    "Bounded File Ratio": 0.0804,
     "Caveats": [
       "Architectural description only, not a security or quality score. A batch job that legitimately waits all night for a tape is 'blind' and correct.",
       "Framework-supplied, HTTP-client, sidecar, and infrastructure timeouts live outside the repository boundary and cannot be read statically. Recognised runtimes with known default deadlines are reported as 'blind (runtime defaults unread)' rather than 'blind'.",
@@ -30,13 +30,13 @@
       "step_guard_verbs": 150,
       "timeout_or_interval_bounds": 170
     },
-    "Exposed Files": 1316,
+    "Exposed Files": 1318,
     "Exposure File Counts": {
       "cics_resources": 76,
       "cics_tasks": 16,
       "concurrency": 302,
       "deadline_io_exposed": 1,
-      "io": 1028,
+      "io": 1030,
       "ipc_rpc_bridges": 273,
       "job_submits": 1,
       "temporal_verb:await_event": 20,
@@ -45,12 +45,12 @@
       "web_services": 8
     },
     "File Grade Counts": {
-      "blind": 1095,
+      "blind": 1097,
       "blind (runtime defaults unread)": 106,
       "bounded": 106,
       "edge-aware": 0,
       "partial": 9,
-      "unexposed": 2038
+      "unexposed": 2036
     },
     "Grade": "partial",
     "Production Files Evaluated": 3354,

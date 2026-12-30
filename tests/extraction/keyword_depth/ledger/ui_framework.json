@@ -2,6 +2,203 @@
  "family": "ui_framework",
  "child_issue": 12206,
  "taxonomy": null,
- "rounds": [],
+ "rounds": [
+  {
+   "id": "ui_framework-hidden-2026-12-29-r2",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 9,
+   "total": 10,
+   "pr": 12484,
+   "rules_sha": "54c787199e",
+   "set_sha256": "8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72",
+   "cells": {
+    "cobol": [
+     9,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "COBOL and JCL round 2, cases by a fresh Opus subagent that saw only the brief. One look, before the twelve rulings of the same day; 0 of 4 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "ui_framework-hidden-2026-12-29-core72",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 80,
+   "total": 105,
+   "old_found": 16,
+   "old_total": 105,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24",
+   "cells": {
+    "c": [
+     9,
+     10,
+     0,
+     3
+    ],
+    "cpp": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "csharp": [
+     4,
+     8,
+     0,
+     4
+    ],
+    "go": [
+     3,
+     10,
+     0,
+     4
+    ],
+    "java": [
+     5,
+     5,
+     0,
+     3
+    ],
+    "javascript": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "kotlin": [
+     8,
+     10,
+     0,
+     4
+    ],
+    "php": [
+     4,
+     9,
+     0,
+     4
+    ],
+    "python": [
+     7,
+     7,
+     0,
+     3
+    ],
+    "ruby": [
+     7,
+     10,
+     0,
+     4
+    ],
+    "rust": [
+     8,
+     9,
+     0,
+     3
+    ],
+    "swift": [
+     8,
+     9,
+     0,
+     4
+    ]
+   },
+   "note": "The core cells that had no blind set, cases by fresh Opus subagents that saw only the brief. Old rules = b8948de1bb. One look, before the twelve rulings of the same day; 0 of 44 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "ui_framework-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 100,
+   "total": 106,
+   "old_found": 48,
+   "old_total": 106,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "bms": [
+     8,
+     8,
+     0,
+     3
+    ],
+    "clist": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "cobol": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "dart": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "groovy": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "hlasm": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "objective-c": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "pli": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "rexx": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "scala": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "typescript": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "zig": [
+     7,
+     8,
+     0,
+     4
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 47 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  }
+ ],
  "cells": {}
 }

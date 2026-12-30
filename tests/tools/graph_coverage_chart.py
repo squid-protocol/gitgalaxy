@@ -120,6 +120,7 @@ class HubCell:
     overlap: float  # overlap@10, 0..1
     spearman: float | None  # rank correlation over the union; None when no repo had one
     repos: int  # repos the means are over
+    unit: str = "files"  # what is ranked: files, or the unit an import names (Go packages, OCaml modules)
 
     @property
     def small(self) -> bool:
@@ -269,7 +270,12 @@ def hub_cells(baseline: Path = IMPORT_BASELINE) -> dict[str, HubCell]:
     for lang, r in json.loads(baseline.read_text()).items():
         if r.get("hub_overlap_at_10") is None:
             continue
-        out[lang] = HubCell(float(r["hub_overlap_at_10"]), r.get("hub_spearman"), int(r.get("hub_repos") or 0))
+        out[lang] = HubCell(
+            float(r["hub_overlap_at_10"]),
+            r.get("hub_spearman"),
+            int(r.get("hub_repos") or 0),
+            r.get("hub_unit", "files"),
+        )
     return out
 
 
@@ -293,7 +299,8 @@ def _hub_text(h: HubCell | None) -> str:
     if h is None:
         return "not measured"
     rho = "-" if h.spearman is None else f"{h.spearman:.2f}"
-    return f"{h.overlap * 100:.0f}% / {rho} (repos={h.repos}{', small n' if h.small else ''})"
+    unit = "" if h.unit == "files" else f", {h.unit}"
+    return f"{h.overlap * 100:.0f}% / {rho} (repos={h.repos}{', small n' if h.small else ''}{unit})"
 
 
 def _star(c: Cell, side: str) -> str:
@@ -512,6 +519,8 @@ def render_svg(
                     )
                 p.append(f'<text class="val" x="{hx + 52 + track_w + 5}" y="{by + 8}">{text}</text>')
             p.append(f'<text class="n" x="{hx + 52 + track_w + 40}" y="{y + 15}">repos={h.repos}</text>')
+            if h.unit != "files":
+                p.append(f'<text class="n" x="{hx + 52 + track_w + 40}" y="{y + 27}">{escape(h.unit)}</text>')
             p.append("</g>")
 
     y = top + body_h + 24
@@ -533,7 +542,8 @@ def render_svg(
     )
     p.append(
         f'<text class="note" x="{left}" y="{y + 15}">Hubs: overlap of the top-10 PageRank files, '
-        "and Spearman over their union (bar clamped at 0).</text>"
+        "and Spearman over their union (bar clamped at 0). Go ranks packages and OCaml modules: "
+        "their imports name those, not files.</text>"
     )
     p.append(
         f'<text class="note" x="{left}" y="{y + 30}">Call resolution is scored against the reference tool, '

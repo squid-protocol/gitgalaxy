@@ -56,10 +56,39 @@ FUNCTION_CASES: dict[str, Any] = {
         ("target : dep1 dep2", "target"),  # space before colon
         ("a b c: dep", "a"),  # multi-target rule -- was a real bug, now fixed
         ("all clean install: deps", "all"),  # multi-target rule
+        # a target named through a variable
+        ("$(TARGET): $(OBJECTS)", "$(TARGET)"),
+        ("${aprog}: ${aprog}.S", "${aprog}"),
+        ("$(BUILD)/%.o: %.c", "$(BUILD)/%.o"),
+        ("o/$(MODE)/ctl:\t\\\n\ta", "o/$(MODE)/ctl"),
+        ("lib $(BUILD)/$(LIB): $(OBJ)", "lib"),
+        ("$(OUT)/$(NAME_$(ARCH)).a: x", "$(OUT)/$(NAME_$(ARCH)).a"),  # nested reference
+        ("$(addprefix $(B)/, $(SRC:.c=.o)): h", "$(addprefix $(B)/, $(SRC:.c=.o))"),
+        ("$(OBJ): | $(DIRS)", "$(OBJ)"),  # order-only prerequisites
+        ("$(D)/*.png: src", "$(D)/*.png"),
+        ("a.c a.h &: a.y", "a.c"),  # GNU make 4.3 grouped targets
+        ("a \\\n  b: dep", "a"),  # target list continued over a line break
+        (".c.o:", ".c.o"),  # suffix rule
         (".PHONYTARGET:", ".PHONYTARGET"),  # not over-excluded by prefix match with a real special target
     ],
     "invalid": [
         ".PHONY: clean",  # special target, excluded
+        ".PATH: ${SRC}",  # BSD make search path: a declaration, no recipe
+        "$(1): $(2)",  # template placeholders in a define body
+        "$(BUILD)/$(1).o: $(1).c",
+        "$$(X): y",
+        "$(X) := value",
+        "$(X)_SRC = a:b",
+        # target-specific variables: a setting, no recipe
+        "debug: CFLAGS += -g",
+        "$(BUILD)/x.o: CFLAGS += -Os",
+        "x.o: private \\\n  CPPFLAGS += -DX",
+        "test-build:: IS_TEST=1",
+        "x: override V ::= 1",
+        "$(error Bad: $(X))",
+        "vpath %.c $(TOP):$(SRC)",
+        "-include $(OBJ:.o=.P)",
+        "FLAGS = -v \\\n  $(DIR):/mnt",  # continuation of an assignment
         "MY_VAR := value",  # simply-expanded assignment -- was a real bug, now fixed
         "MY_VAR ::= value",  # POSIX immediate assignment -- was a real bug, now fixed
         "MY_VAR ?= value",  # conditional assignment (no bare colon)
@@ -145,25 +174,38 @@ def test_makefile_func_start_recipe_line_no_false_collision_regression():
         assert not func_start.search(recipe_line), f"recipe line incorrectly matched as a target: {recipe_line!r}"
 
 
-def test_makefile_func_start_known_limitation_variable_referenced_target_not_matched():
-    """
-    Documents a known, deliberately-NOT-fixed limitation: a
-    variable-referenced target name (`$(TARGET): $(OBJECTS)`, also common in
-    real Makefiles) is invisible to func_start -- `$`/`(`/`)` are outside the
-    character class. NOT an oversight: tests/extraction/languages/test_makefile_strict.py's
-    test_makefile_func_start_and_macros_no_false_collision deliberately locks
-    in that `$(1): $(2)` (a `define...endef` template's macro-positional-
-    parameter placeholder) must NOT satisfy func_start, and this rule has no
-    block/context tracking (line_exclusive lexical family) to distinguish
-    that shape from a real `$(TARGET):` reference at the regex level.
-    Safely separating the two would need a structured token (real variable
-    names vs. bare positional-parameter digits), not a flat character-class
-    widening -- judged out of scope for this issue.
-    """
-    func_start = MAKEFILE_RULES["func_start"]
-    assert not func_start.search("$(TARGET): $(OBJECTS)"), (
-        "documents current (expected, deliberately-not-fixed) regex behavior"
+def test_makefile_rules_keep_their_whole_name_and_take_no_parameters():
+    """Through the engine, not only the regex: the name is stored as written, and a `$(call fn)` in the recipe is a
+    use of a macro, not a parameter of the rule."""
+    from gitgalaxy.core.detector import StructuralExtractor
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    code = (
+        "$(BUILD)/%.o: %.c\n\t$(call compile_c)\n\n"
+        "$(addprefix $(B)/, $(SRC:.c=.o)): config.h\n\n"
+        "$(BUILD)/x.o: CFLAGS += -Os\n\n"
+        "clean:\n\trm -f x\n"
     )
+    functions = StructuralExtractor("makefile", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    assert [(f["name"], f["args"]) for f in functions] == [
+        ("$(BUILD)/%.o", 0),
+        ("$(addprefix $(B)/, $(SRC:.c=.o))", 0),
+        ("clean", 0),
+    ]
+
+
+def test_makefile_pattern_and_variable_targets_are_not_called_unused():
+    """A plain target nobody names is reported unused; one reached by pattern or through a variable cannot be judged."""
+    from gitgalaxy.core.detector import StructuralExtractor
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    code = "%.o: %.c\n\tcc\n\n$(BUILD)/firmware.elf: x\n\tld\n\nprint-cfg:\n\techo\n"
+    functions = StructuralExtractor("makefile", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    assert {f["name"]: f["usage_status"] for f in functions} == {
+        "%.o": 0,
+        "$(BUILD)/firmware.elf": 0,
+        "print-cfg": 1,
+    }
 
 
 def test_makefile_func_start_redos_immunity():
@@ -171,6 +213,9 @@ def test_makefile_func_start_redos_immunity():
     func_start = MAKEFILE_RULES["func_start"]
     assert_redos_immune(func_start, ("a " * 200000) + ":=", timeout_sec=3.0)
     assert_redos_immune(func_start, "a" * 200000 + ":", timeout_sec=3.0)
+    for piece in (" ", "$(", "$(a(b", "$(a)", "a \\\n", "a:b", "$"):
+        assert_redos_immune(func_start, piece * 100000, timeout_sec=3.0)
+    assert_redos_immune(func_start, "a:" + " private" * 100000, timeout_sec=3.0)
     assert func_start.search("target:")
 
 

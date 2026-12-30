@@ -210,7 +210,7 @@
       "assembly/bootos/os.asm": "Closure-Heavy Files"
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": "Mixed Snippets",
+      "assembly/cosmopolitan/BUILD.mk": "State Mutators-Led Files",
       "assembly/cosmopolitan/ape.S": "Closure-Heavy Files",
       "assembly/cosmopolitan/loader.c": "Const/Pointer-Heavy Modules",
       "assembly/cosmopolitan/notice.inc": "Unclassified",
@@ -3007,12 +3007,12 @@
       "makefile/SOURCES.md": "Static: Literature & Documentation"
     },
     "makefile/cosmopolitan_build_mk": {
-      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "Mixed Snippets",
-      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "Macro-Heavy Files",
-      "makefile/cosmopolitan_build_mk/net_BUILD.mk": "Macro-Heavy Files",
-      "makefile/cosmopolitan_build_mk/test_BUILD.mk": "Macro-Heavy Files",
-      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "Macro-Heavy Files",
-      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "Macro-Heavy Files"
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "State Mutators-Led Files",
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "State Mutators-Led Files",
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": "State Mutators-Led Files",
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": "State Mutators-Led Files",
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "State Mutators-Led Files",
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "State Mutators-Led Files"
     },
     "makefile/freebsd": {
       "makefile/freebsd/COPYRIGHT": "Static: Literature & Documentation",
@@ -3020,11 +3020,11 @@
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": "Static: Literature & Documentation",
-      "makefile/micropython_make/extmod_extmod.mk": "Macro-Heavy Files",
+      "makefile/micropython_make/extmod_extmod.mk": "Const/Guard-Heavy Files",
       "makefile/micropython_make/py_dynruntime.mk": "State Mutators-Led Files",
       "makefile/micropython_make/py_mkenv.mk": "Annotation/Test-Heavy Files",
       "makefile/micropython_make/py_mkrules.mk": "State Mutators-Led Files",
-      "makefile/micropython_make/py_py.mk": "Mixed Snippets"
+      "makefile/micropython_make/py_py.mk": "State Mutators-Led Files"
     },
     "markdown": {
       "markdown/SOURCES.md": "Static: Literature & Documentation"

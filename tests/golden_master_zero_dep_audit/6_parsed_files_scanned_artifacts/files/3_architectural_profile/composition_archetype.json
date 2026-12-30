@@ -210,7 +210,7 @@
       "assembly/bootos/os.asm": "Parameter Forwarders Files"
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": "Many-Argument Workhorses Files",
+      "assembly/cosmopolitan/BUILD.mk": "State Mutators Files",
       "assembly/cosmopolitan/ape.S": "Large Core Modules",
       "assembly/cosmopolitan/loader.c": "Large Core Modules",
       "assembly/cosmopolitan/notice.inc": "Data / Markup / Trivial",
@@ -3007,24 +3007,24 @@
       "makefile/SOURCES.md": "Data / Markup / Trivial"
     },
     "makefile/cosmopolitan_build_mk": {
-      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "Declarative / Non-Code",
-      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "Declarative / Non-Code",
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "State Mutators Files",
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "State Mutators Files",
       "makefile/cosmopolitan_build_mk/net_BUILD.mk": "Data / Markup / Trivial",
-      "makefile/cosmopolitan_build_mk/test_BUILD.mk": "Declarative / Non-Code",
-      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "Declarative / Non-Code",
-      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "Declarative / Non-Code"
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": "State Mutators Files",
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "State Mutators Files",
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "State Mutators Files"
     },
     "makefile/freebsd": {
       "makefile/freebsd/COPYRIGHT": "Data / Markup / Trivial",
-      "makefile/freebsd/Makefile": "Interface Declarations Files"
+      "makefile/freebsd/Makefile": "Declarative / Non-Code"
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": "Data / Markup / Trivial",
-      "makefile/micropython_make/extmod_extmod.mk": "Declarative / Non-Code",
-      "makefile/micropython_make/py_dynruntime.mk": "Interface Declarations Files",
+      "makefile/micropython_make/extmod_extmod.mk": "Interface Declarations Files",
+      "makefile/micropython_make/py_dynruntime.mk": "State Mutators Files",
       "makefile/micropython_make/py_mkenv.mk": "Defensive Guards Files",
       "makefile/micropython_make/py_mkrules.mk": "State Mutators Files",
-      "makefile/micropython_make/py_py.mk": "Interface Declarations Files"
+      "makefile/micropython_make/py_py.mk": "State Mutators Files"
     },
     "markdown": {
       "markdown/SOURCES.md": "Data / Markup / Trivial"

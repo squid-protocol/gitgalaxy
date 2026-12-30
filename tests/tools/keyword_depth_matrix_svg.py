@@ -90,12 +90,9 @@ def column_order(data: dict[str, Any]) -> list[tuple[int, list[str]]]:
 
 
 def hidden_look(data: dict[str, Any], family: str) -> tuple[int, int, int | None, int | None] | None:
-    """(found, total, old_found, old_total) of the family's latest hidden round, or None."""
-    rounds = [row for row in data["ledgers"][family]["rounds"] if row["kind"] == "hidden"]
-    if not rounds:
-        return None
-    row = rounds[-1]
-    return row["found"], row["total"], row.get("old_found"), row.get("old_total")
+    """(found, total, old_found, old_total) over the hidden rounds of the family's latest day, or None."""
+    look = kdl.family_look(data["ledgers"][family])
+    return (*look, look[1]) if look else None
 
 
 def pct(found: int, total: int) -> int:
@@ -117,6 +114,15 @@ def _card(data: dict[str, Any], family: str, lang: str) -> tuple[str, Card]:
                     f"{fact['first']} first, {fact['holdout']} hidden; {fact['plants']} plants, "
                     f"{fact['lookalikes']} lookalikes; {fact['xfail']} known gap(s)"
                 ),
+            )
+        )
+    own = kdl.cell_look(data["ledgers"][family], lang)
+    if own and own["counts"]:
+        n = own["counts"]
+        rows.append(
+            (
+                "This cell",
+                f"{n[0]}/{n[1]} hidden forms found, {n[2]}/{n[3]} lookalikes counted ({own['round']['date']})",
             )
         )
     look = hidden_look(data, family)

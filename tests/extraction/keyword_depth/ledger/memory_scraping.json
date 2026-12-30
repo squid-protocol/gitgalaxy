@@ -2,6 +2,29 @@
  "family": "memory_scraping",
  "child_issue": 12226,
  "taxonomy": null,
- "rounds": [],
+ "rounds": [
+  {
+   "id": "memory_scraping-hidden-2026-12-29-core72",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 5,
+   "total": 6,
+   "old_found": 4,
+   "old_total": 6,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24",
+   "cells": {
+    "python": [
+     5,
+     6,
+     0,
+     4
+    ]
+   },
+   "note": "The core cells that had no blind set, cases by fresh Opus subagents that saw only the brief. Old rules = b8948de1bb. One look, before the twelve rulings of the same day; 0 of 4 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  }
+ ],
  "cells": {}
 }

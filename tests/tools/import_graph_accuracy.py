@@ -4010,6 +4010,26 @@ def import_family(cause: str, truth: set[str], tokens: list[str]) -> str:
 HUB_K = 10
 
 
+def _go_package(path: str) -> str:
+    return posixpath.dirname(path) or "."
+
+
+def _ocaml_module(path: str) -> str:
+    return path.removesuffix(".mli").removesuffix(".ml")
+
+
+# Languages whose import names a unit made of several files: (what the unit is called, file -> unit).
+# The engine draws one edge to a representative file of the unit (contract C7, `core/go_modules.py`) and
+# the parser truth names every file of it. Both are right, so on a FILE graph the truth's rank is spread
+# over the unit's files while the engine's sits on one, and the hubs disagree with every edge correct.
+# Hubs are therefore ranked over units. A set that is several CANDIDATES (Ada build variants, a Fortran
+# module declared twice) is not a unit and stays per file.
+HUB_UNITS: dict[str, tuple[str, Callable[[str], str]]] = {
+    "go": ("packages", _go_package),
+    "ocaml": ("modules", _ocaml_module),
+}
+
+
 def _ranks(edges: set[tuple[str, str]], nodes: list[str]) -> dict[str, float] | None:
     """File -> rank (1 = top PageRank, ties averaged) from the engine's own pagerank, or None."""
     try:
@@ -4044,18 +4064,29 @@ def _spearman(a: list[float], b: list[float]) -> float | None:
 
 
 def hub_agreement(
-    engine_edges: set[tuple[str, str]], truth_edges: set[tuple[str, str]], nodes: Iterable[str], k: int = HUB_K
+    engine_edges: set[tuple[str, str]],
+    truth_edges: set[tuple[str, str]],
+    nodes: Iterable[str],
+    k: int = HUB_K,
+    lang: str = "",
 ) -> dict[str, Any] | None:
     """Do the engine's top-k PageRank files match the top-k on the parser-truth graph (#3797)?
 
     Both graphs share one node set (the group's files of the language); edges are distinct pairs of
     weight 1.0 with both ends in it. `overlap_at_k` = |top-k & top-k| / k; `spearman` is the rank
     correlation (full-graph average ranks) over the union of the two top-k sets. None when the group
-    has fewer than k files, no truth edges, or a graph's PageRank does not converge."""
-    names = sorted(set(nodes))
-    have = set(names)
-    eng = {e for e in engine_edges if e[0] in have and e[1] in have}
-    tru = {e for e in truth_edges if e[0] in have and e[1] in have}
+    has fewer than k files, no truth edges, or a graph's PageRank does not converge.
+    A `lang` in HUB_UNITS is ranked over its units instead of files, on both graphs; an edge inside
+    one unit is dropped."""
+    have = set(nodes)
+    unit = HUB_UNITS[lang][1] if lang in HUB_UNITS else str
+    names = sorted({unit(p) for p in have})
+
+    def project(edges: set[tuple[str, str]]) -> set[tuple[str, str]]:
+        kept = {(unit(s), unit(d)) for s, d in edges if s in have and d in have}
+        return {(s, d) for s, d in kept if s != d}
+
+    eng, tru = project(engine_edges), project(truth_edges)
     if len(names) < k or not tru:
         return None
     re, rt = _ranks(eng, names), _ranks(tru, names)
@@ -4134,7 +4165,7 @@ def score_group(
                 r["causes"].append((cause, rel, f"{rel} -> {d}"))
                 r["shapes"].append(import_family(cause, {d}, tokens))
     for lang, r in per.items():
-        hubs = hub_agreement(edges, truth_edges[lang], [p for p, lg in langs.items() if lg == lang])
+        hubs = hub_agreement(edges, truth_edges[lang], [p for p, lg in langs.items() if lg == lang], lang=lang)
         if hubs:
             r["hubs"] = hubs
     return per
@@ -4231,7 +4262,7 @@ def measure(
             "sample_fn": sorted(t["fn"])[:samples],
             "correct": t["correct"],
             "found": t["found"],
-            **_hub_means(t["hubs"]),
+            **_hub_means(t["hubs"], lang),
         }
         if buckets:
             counts = collections.Counter(c for c, _, _ in t["causes"])
@@ -4248,7 +4279,7 @@ def measure(
     return results
 
 
-def _hub_means(hubs: list[dict[str, Any]]) -> dict[str, Any]:
+def _hub_means(hubs: list[dict[str, Any]], lang: str = "") -> dict[str, Any]:
     """Language-level hub agreement: the mean over repos that have one (PageRank does not pool
     across repos). Absent when no repo qualified, so older baselines and exact-equality stay valid."""
     if not hubs:
@@ -4260,6 +4291,8 @@ def _hub_means(hubs: list[dict[str, Any]]) -> dict[str, Any]:
     }
     if rhos:
         out["hub_spearman"] = round(sum(rhos) / len(rhos), 3)
+    if lang in HUB_UNITS:
+        out["hub_unit"] = HUB_UNITS[lang][0]
     return out
 
 

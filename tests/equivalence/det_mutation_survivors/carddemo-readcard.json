@@ -121,6 +121,22 @@
    ]
   },
   {
+   "id": "87fa2d0103",
+   "op": "CON",
+   "line": 86,
+   "before": "private final Field f19_TWO_BYTES_ALPHA = Field.group(s_TWO_BYTES_BINARY, 0, 2);",
+   "after": "private final Field f19_TWO_BYTES_ALPHA = Field.group(s_TWO_BYTES_BINARY, 1, 2);",
+   "verdict": "equivalent",
+   "reason": "The group view TWO-BYTES-ALPHA moved to offset 1 is only returned by its pack method, and every caller ignores that return value, using TWO-BYTES-BINARY and the typed bytes instead",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "286c8d1a15",
    "op": "CON",
    "line": 99,
@@ -159,6 +175,46 @@
    ]
   },
   {
+   "id": "0430df491e",
+   "op": "CON",
+   "line": 107,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 30, 50, false), f8_CARD_EMBOSSED_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 30, 51, false), f8_CARD_EMBOSSED_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f4_CARD_RECORD: bytes 80-80 of s_CARD_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9c1bc8c32e",
+   "op": "DEL",
+   "line": 108,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 80, 10, false), f9_CARD_EXPIRAION_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 80, 10, false), f9_CARD_EXPIRAION_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "one CARD-RECORD field in CARD-RECORD already holds exactly the bytes this putText writes, because every statement that changes CARD-RECORD is followed by the unpack that reads one CARD-RECORD field back; the DISPLAY of the record therefore prints the same image without the rewrite",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "d4cc863b56",
+   "op": "CON",
+   "line": 108,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 80, 10, false), f9_CARD_EXPIRAION_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 80, 11, false), f9_CARD_EXPIRAION_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f4_CARD_RECORD: bytes 90-90 of s_CARD_RECORD the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "e66d25e0f2",
    "op": "DEL",
    "line": 109,
@@ -168,6 +224,30 @@
    "reason": "every read of f27_ABCODE follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e67e579ee4",
+   "op": "CON",
+   "line": 109,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 90, 1, false), f10_CARD_ACTIVE_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARD_RECORD, 90, 2, false), f10_CARD_ACTIVE_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "f10_CARD_ACTIVE_STATUS always holds exactly 1 characters and putText pads nothing: the 2-byte write copies the same 1 bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "601a4f0ec3",
+   "op": "CON",
+   "line": 115,
+   "before": "f5_CARD_NUM = Cobol.text(Field.alphanumeric(s_CARD_RECORD, 0, 16, false), CS);",
+   "after": "f5_CARD_NUM = Cobol.text(Field.alphanumeric(s_CARD_RECORD, 0, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f5_CARD_NUM is read only by putText into 16-byte items, which copy its first 16 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -213,6 +293,50 @@
    ]
   },
   {
+   "id": "05da1dc578",
+   "op": "CON",
+   "line": 123,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 0, 1, false), f13_CARDFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 1, 1, false), f13_CARDFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "Writing STAT1 into byte 1 is undone by the STAT2 write on the next line, and byte 0 already holds STAT1 from the last statement that set CARDFILE-STATUS",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "12dbfab2cf",
+   "op": "DEL",
+   "line": 123,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 0, 1, false), f13_CARDFILE_STAT1, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 0, 1, false), f13_CARDFILE_STAT1, CS); */",
+   "verdict": "equivalent",
+   "reason": "CARDFILE-STAT1 in CARDFILE-STATUS already holds exactly the bytes this putText writes, because every statement that changes CARDFILE-STATUS is followed by the unpack that reads CARDFILE-STAT1 back; the later compare, DISPLAY or MOVE of the status sees the same first byte",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "92b5dba1a3",
+   "op": "CON",
+   "line": 123,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 0, 1, false), f13_CARDFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 0, 2, false), f13_CARDFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f12_CARDFILE_STATUS: bytes 1-1 of s_CARDFILE_STATUS the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "c6386d3a38",
    "op": "DEL",
    "line": 123,
@@ -224,6 +348,50 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "09512502e5",
+   "op": "DEL",
+   "line": 124,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 1, 1, false), f14_CARDFILE_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 1, 1, false), f14_CARDFILE_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "CARDFILE-STAT2 in CARDFILE-STATUS already holds exactly the bytes this putText writes, because every statement that changes CARDFILE-STATUS is followed by the unpack that reads CARDFILE-STAT2 back; the later compare, DISPLAY or MOVE of the status sees the same second byte",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "8e6befff4c",
+   "op": "CON",
+   "line": 124,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 1, 1, false), f14_CARDFILE_STAT2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CARDFILE_STATUS, 1, 2, false), f14_CARDFILE_STAT2, CS);",
+   "verdict": "equivalent",
+   "reason": "CARDFILE-STAT2 is one character, and putText copies no more bytes than the string holds, so a destination declared 2 wide still receives only the one byte at offset 1",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "19b0373d67",
+   "op": "CON",
+   "line": 130,
+   "before": "f13_CARDFILE_STAT1 = Cobol.text(Field.alphanumeric(s_CARDFILE_STATUS, 0, 1, false), CS);",
+   "after": "f13_CARDFILE_STAT1 = Cobol.text(Field.alphanumeric(s_CARDFILE_STATUS, 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f13_CARDFILE_STAT1 is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -255,6 +423,22 @@
    ]
   },
   {
+   "id": "a088605505",
+   "op": "DEL",
+   "line": 136,
+   "before": "Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f16_IO_STAT1, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_IO_STATUS, 0, 1, false), f16_IO_STAT1, CS); */",
+   "verdict": "equivalent",
+   "reason": "The deleted byte of IO-STATUS is either overwritten at once by the whole-item MOVE CARDFILE-STATUS TO IO-STATUS or already holds what the last unpack read back",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "5ec6bb3c0e",
    "op": "CON",
    "line": 137,
@@ -266,6 +450,22 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "0b7027a86c",
+   "op": "DEL",
+   "line": 149,
+   "before": "Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f20_TWO_BYTES_LEFT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), f20_TWO_BYTES_LEFT, CS); */",
+   "verdict": "equivalent",
+   "reason": "MOVE 0 TO TWO-BYTES-BINARY leaves both bytes X'00' just before this in 9910-DISPLAY-IO-STATUS, so not writing TWO-BYTES-LEFT back into byte 0 leaves the same X'00' there",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   },
   {
@@ -295,6 +495,22 @@
    ]
   },
   {
+   "id": "cd5101286f",
+   "op": "CON",
+   "line": 156,
+   "before": "f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 0, 1, false), CS);",
+   "after": "f20_TWO_BYTES_LEFT = Cobol.text(Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "MOVE 0 TO TWO-BYTES-BINARY leaves both bytes X'00' just before this in 9910-DISPLAY-IO-STATUS, so reading TWO-BYTES-LEFT from byte 1 instead of byte 0 gives the same X'00'",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "73989f8a71",
    "op": "CON",
    "line": 157,
@@ -309,6 +525,22 @@
    ]
   },
   {
+   "id": "349b9f3e62",
+   "op": "CON",
+   "line": 163,
+   "before": "return Cobol.text(Field.alphanumeric(s, 0, 16, false), CS);",
+   "after": "return Cobol.text(Field.alphanumeric(s, 0, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The 17-byte record id only feeds keyed lookup of CARDFILE, and CBACT02C opens it for sequential input and never reads or rewrites by key",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "6cbfbba995",
    "op": "LIT",
    "line": 180,
@@ -320,6 +552,86 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "98451aecdf",
+   "op": "DEL",
+   "line": 186,
+   "before": "System.arraycopy(IMAGE_s_TWO_BYTES_BINARY, 0, s_TWO_BYTES_BINARY.bytes, 0, IMAGE_s_TWO_BYTES_BINARY.length);",
+   "after": "/* System.arraycopy(IMAGE_s_TWO_BYTES_BINARY, 0, s_TWO_BYTES_BINARY.bytes, 0, IMAGE_s_TWO_BYTES_BINARY.length); */",
+   "verdict": "equivalent",
+   "reason": "MOVE 0 TO TWO-BYTES-BINARY leaves both bytes X'00' just before this in 9910-DISPLAY-IO-STATUS, so skipping the reset of those two bytes to their initial image cannot change what is read from them",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "6cf475fa6b",
+   "op": "LIT",
+   "line": 189,
+   "before": "f5_CARD_NUM = \"                \";",
+   "after": "f5_CARD_NUM = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to CARD-NUM is never observed: a successful READ overwrites the whole CARD-RECORD before DISPLAY shows it, and on end of file or a read error the program never displays the record",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "2e5b6f1a44",
+   "op": "LIT",
+   "line": 190,
+   "before": "f8_CARD_EMBOSSED_NAME = \"                                                  \";",
+   "after": "f8_CARD_EMBOSSED_NAME = \"X                                                 \";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to CARD-EMBOSSED-NAME is never observed: a successful READ overwrites the whole CARD-RECORD before DISPLAY shows it, and on end of file or a read error the program never displays the record",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "20f5fccc5b",
+   "op": "LIT",
+   "line": 191,
+   "before": "f9_CARD_EXPIRAION_DATE = \"          \";",
+   "after": "f9_CARD_EXPIRAION_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to CARD-EXPIRAION-DATE is never observed: a successful READ overwrites the whole CARD-RECORD before DISPLAY shows it, and on end of file or a read error the program never displays the record",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "b9826ac485",
+   "op": "LIT",
+   "line": 192,
+   "before": "f10_CARD_ACTIVE_STATUS = \" \";",
+   "after": "f10_CARD_ACTIVE_STATUS = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to CARD-ACTIVE-STATUS is never observed: a successful READ overwrites the whole CARD-RECORD before DISPLAY shows it, and on end of file or a read error the program never displays the record",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   },
   {
@@ -371,6 +683,38 @@
    ]
   },
   {
+   "id": "b3bb001021",
+   "op": "LIT",
+   "line": 193,
+   "before": "f13_CARDFILE_STAT1 = \" \";",
+   "after": "f13_CARDFILE_STAT1 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to CARDFILE-STAT1 is never observed: OPEN is the first statement that uses CARDFILE-STATUS and it moves the returned two-byte status over the whole item before any compare",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "4fb6b05b4c",
+   "op": "LIT",
+   "line": 194,
+   "before": "f14_CARDFILE_STAT2 = \" \";",
+   "after": "f14_CARDFILE_STAT2 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to CARDFILE-STAT2 is never observed: OPEN moves the returned two-byte file status over the whole of CARDFILE-STATUS before the program first tests or shows it",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "6d68c2323f",
    "op": "NEG",
    "line": 194,
@@ -392,6 +736,70 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1d58fc46f2",
+   "op": "LIT",
+   "line": 195,
+   "before": "f16_IO_STAT1 = \" \";",
+   "after": "f16_IO_STAT1 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to IO-STAT1 is never observed: IO-STATUS is only read after MOVE CARDFILE-STATUS TO IO-STATUS has replaced both of its bytes on an error path",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "fdd373dd65",
+   "op": "LIT",
+   "line": 196,
+   "before": "f17_IO_STAT2 = \" \";",
+   "after": "f17_IO_STAT2 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to IO-STAT2 is never observed: every path into 9910-DISPLAY-IO-STATUS first moves CARDFILE-STATUS over the whole of IO-STATUS",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "4c6f92cec0",
+   "op": "LIT",
+   "line": 197,
+   "before": "f20_TWO_BYTES_LEFT = \"\\000\";",
+   "after": "f20_TWO_BYTES_LEFT = \"X00\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to TWO-BYTES-LEFT is never observed: 9910 runs MOVE 0 TO TWO-BYTES-BINARY and reads the byte back before TWO-BYTES-BINARY is moved to the display field",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "5028389213",
+   "op": "LIT",
+   "line": 198,
+   "before": "f21_TWO_BYTES_RIGHT = \"\\000\";",
+   "after": "f21_TWO_BYTES_RIGHT = \"X00\";",
+   "verdict": "equivalent",
+   "reason": "The initial X given to TWO-BYTES-RIGHT is never observed: 9910 zeroes TWO-BYTES-BINARY and then moves IO-STAT2 into TWO-BYTES-RIGHT before either byte is used",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   },
   {
@@ -431,6 +839,18 @@
    ]
   },
   {
+   "id": "066376a07b",
+   "op": "DEL",
+   "line": 202,
+   "before": "f28_TIMING = 0L;",
+   "after": "/* f28_TIMING = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f28_TIMING follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "c60b527ec1",
    "op": "ROR",
    "line": 205,
@@ -466,6 +886,18 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "d4c506c30c",
+   "op": "CON",
+   "line": 243,
+   "before": "protected int paragraphCount() { return 6; }",
+   "after": "protected int paragraphCount() { return 7; }",
+   "verdict": "equivalent",
+   "reason": "`next == 6` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 5 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {
@@ -593,6 +1025,22 @@
    ]
   },
   {
+   "id": "5493e04b7c",
+   "op": "DEL",
+   "line": 327,
+   "before": "pack_f15_IO_STATUS();",
+   "after": "/* pack_f15_IO_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "Skipping the IO-STATUS pack on the read error path changes nothing: MOVE CARDFILE-STATUS TO IO-STATUS on the following lines overwrites both bytes",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "e606dfc94f",
    "op": "LIT",
    "line": 335,
@@ -607,6 +1055,22 @@
    ]
   },
   {
+   "id": "6a48194c4a",
+   "op": "CON",
+   "line": 338,
+   "before": "return 2;",
+   "after": "return 3;",
+   "verdict": "equivalent",
+   "reason": "1000-CARDFILE-GET-NEXT is only performed as PERFORM of that one paragraph, and the performer returns when paragraph 1 ends whatever index it hands back, so the changed next-paragraph number is never followed",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
    "id": "0b60dc2b12",
    "op": "CON",
    "line": 344,
@@ -618,6 +1082,162 @@
     "close-9x",
     "end-on-first-read",
     "first-read-error"
+   ]
+  },
+  {
+   "id": "ee8b49166e",
+   "op": "DEL",
+   "line": 356,
+   "before": "f25_APPL_RESULT = 12L;",
+   "after": "/* f25_APPL_RESULT = 12L; */",
+   "verdict": "equivalent",
+   "reason": "If OPEN fails APPL-RESULT keeps the 8 moved just before, which is not APPL-AOK just as 12 is not, and the program then abends without ever showing the number",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "3ae2fbb4f8",
+   "op": "CON",
+   "line": 375,
+   "before": "return 3;",
+   "after": "return 4;",
+   "verdict": "equivalent",
+   "reason": "0000-CARDFILE-OPEN is only performed as PERFORM of that one paragraph, and the performer returns when paragraph 2 ends whatever index it hands back, so the changed next-paragraph number is never followed",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "11c4902e18",
+   "op": "CON",
+   "line": 382,
+   "before": "f25_APPL_RESULT = Cobol.binary(v3, 9, true, false, CS);",
+   "after": "f25_APPL_RESULT = Cobol.binary(v3, 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "ADD 8 TO ZERO gives 8, which fits APPL-RESULT under either a 9 or a 10 digit truncation, so the stored binary value is the same",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "693207746a",
+   "op": "DEL",
+   "line": 405,
+   "before": "pack_f15_IO_STATUS();",
+   "after": "/* pack_f15_IO_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "Skipping the IO-STATUS pack on the close error path changes nothing: the MOVE of CARDFILE-STATUS right after it replaces the whole two-byte item",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "7afe2a078c",
+   "op": "DEL",
+   "line": 406,
+   "before": "pack_f12_CARDFILE_STATUS();",
+   "after": "/* pack_f12_CARDFILE_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "CARDFILE-STATUS was unpacked straight after the CLOSE, so its bytes already equal the typed fields when the close error path moves it to IO-STATUS",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "2158c43b62",
+   "op": "CON",
+   "line": 415,
+   "before": "return 4;",
+   "after": "return 5;",
+   "verdict": "equivalent",
+   "reason": "9000-CARDFILE-CLOSE is only performed as PERFORM of that one paragraph, and the performer returns when paragraph 3 ends whatever index it hands back, so the changed next-paragraph number is never followed",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "0005f3acba",
+   "op": "DEL",
+   "line": 423,
+   "before": "f28_TIMING = 0L;",
+   "after": "/* f28_TIMING = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f28_TIMING follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4981cb02ec",
+   "op": "CON",
+   "line": 428,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "unreachable",
+   "reason": "This return in 9999-ABEND-PROGRAM sits after the statement that throws the CEE3ABD abend, so control never reaches it on any input",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "531e580c95",
+   "op": "DEL",
+   "line": 438,
+   "before": "pack_f19_TWO_BYTES_ALPHA();",
+   "after": "/* pack_f19_TWO_BYTES_ALPHA(); */",
+   "verdict": "equivalent",
+   "reason": "The pack of TWO-BYTES-ALPHA placed before MOVE 0 TO TWO-BYTES-BINARY is wholly overwritten by that two-byte move",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
+   ]
+  },
+  {
+   "id": "1243ced10d",
+   "op": "CON",
+   "line": 458,
+   "before": "return 6;",
+   "after": "return 7;",
+   "verdict": "equivalent",
+   "reason": "9910-DISPLAY-IO-STATUS is only performed as PERFORM of that one paragraph, and the performer returns when paragraph 5 ends whatever index it hands back, so the changed next-paragraph number is never followed",
+   "tried": [
+    "close-92",
+    "full-width-card",
+    "open-92",
+    "read-first-92",
+    "read-first-eof"
    ]
   }
  ]

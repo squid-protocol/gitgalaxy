@@ -2,6 +2,141 @@
  "family": "comprehensions",
  "child_issue": 12207,
  "taxonomy": null,
- "rounds": [],
+ "rounds": [
+  {
+   "id": "comprehensions-hidden-2026-12-29-core72",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "claude-opus",
+   "found": 77,
+   "total": 79,
+   "old_found": 53,
+   "old_total": 79,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "d98bf14e6b4b59570977ae9406c7aab6edacae3750443f8d84587805e93bee24",
+   "cells": {
+    "cpp": [
+     9,
+     9,
+     0,
+     4
+    ],
+    "csharp": [
+     9,
+     9,
+     0,
+     3
+    ],
+    "go": [
+     3,
+     3,
+     0,
+     4
+    ],
+    "java": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "javascript": [
+     8,
+     10,
+     0,
+     2
+    ],
+    "kotlin": [
+     7,
+     7,
+     0,
+     4
+    ],
+    "php": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "python": [
+     6,
+     6,
+     0,
+     4
+    ],
+    "ruby": [
+     9,
+     9,
+     0,
+     3
+    ],
+    "rust": [
+     8,
+     8,
+     0,
+     4
+    ],
+    "swift": [
+     6,
+     6,
+     1,
+     4
+    ]
+   },
+   "note": "The core cells that had no blind set, cases by fresh Opus subagents that saw only the brief. Old rules = b8948de1bb. One look, before the twelve rulings of the same day; 1 of 40 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "comprehensions-hidden-2026-12-29-night",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 51,
+   "total": 54,
+   "old_found": 30,
+   "old_total": 54,
+   "pr": 12484,
+   "rules_sha": "f665f4b239",
+   "set_sha256": "313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a",
+   "cells": {
+    "dart": [
+     9,
+     9,
+     0,
+     3
+    ],
+    "db2_sql": [
+     8,
+     9,
+     0,
+     4
+    ],
+    "groovy": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "objective-c": [
+     6,
+     7,
+     0,
+     3
+    ],
+    "scala": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "typescript": [
+     9,
+     9,
+     0,
+     2
+    ]
+   },
+   "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 0 of 20 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  }
+ ],
  "cells": {}
 }

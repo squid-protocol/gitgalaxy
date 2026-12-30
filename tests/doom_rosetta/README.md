@@ -15,7 +15,7 @@ code nobody wrote for us. Each port is cloned at a pinned SHA, scanned, and its 
 | `test_doom_rosetta.py` | `pytest -m doom_rosetta` (self-skips unless the marker is selected) |
 | `../golden_doom_rosetta/` | one gzip JSON per port (`*.json` is git-ignored, hence `.json.gz`) |
 | `../tools/doom_rosetta_check.py` | check, bless (`--update --yes`), `--diagnose PORT` |
-| `../../.github/workflows/doom-rosetta.yml` | PR shards (LOC-packed) and the `callgraph` job (nightly, and on a ready PR that changes the call-graph engine, its oracles or the baseline, #6266) |
+| `../../.github/workflows/doom-rosetta.yml` | PR shards (LOC-packed) |
 
 ## Run
 
@@ -41,11 +41,16 @@ Never hand-edit a golden. Use `--diagnose PORT [--file PATH]` locally to see the
 mismatch (names are never committed). A port that is known to fail a check is listed in `expected_fails`; passing a
 listed check is drift too, so remove the entry when the engine gets it right.
 
-## Nightly
+## Call graph
 
-`doom-rosetta.yml` runs a nightly `callgraph` job on main (C/C++ call-graph accuracy against
-`tests/tools/doom_speedrun/callgraph_baseline.json`, via `callgraph_oracle.py --clang`); since #6266 it also runs on
-a ready PR that changes the call-graph engine, its oracles or the baseline. The full clean scan is run by hand for now:
+Each file row holds `calls_hash`, a digest of every function's `calls_out_to`: one edge gained, lost or retargeted is
+drift. `--diagnose PORT` prints the callees. The golden says that the edges moved, not whether they are right: the
+summary's `callgraph_recall`, `callgraph_precision` and `callgraph_misses` (tree-sitter) give the direction, so read them
+before a re-bless. The libclang reference and the cross-port consensus (`callgraph_oracle.py --clang --baseline ...`)
+used to be a 15-minute CI job; the engine is validated against them, so they are now run by hand, for a call-graph change
+big enough to need an outside reference.
+
+## Full clean scan (by hand)
 
 ```bash
 python tests/tools/doom_speedrun/doom_speedrun.py run --oracle                       # ctags + tree-sitter, all ports

@@ -35,6 +35,7 @@ from typing import Any, cast
 
 from gitgalaxy.core.aperture import DENIED_EXTENSION, ApertureFilter, InaccessibleArtifactError
 from gitgalaxy.core.call_resolver import class_alias_tables_full, confident_file_pairs, resolve_calls
+from gitgalaxy.core.clock_card import compute_clock_card
 from gitgalaxy.core.copy_libraries import load_copy_libraries
 from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dead_code import attach_dead_code_metrics
@@ -63,6 +64,7 @@ from gitgalaxy.core.network_risk_sensor import (
     PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
     SWIFT_CONFORMANCE_PREFIX,
+    SWIFT_TYPE_PREFIX,
     NetworkRiskSensor,
 )
 from gitgalaxy.core.prefetch import start_prefetch
@@ -1651,11 +1653,14 @@ def _zig_namespace_imports(code: str) -> dict[str, str]:
     return found
 
 
-def _swift_conformances(code: str) -> dict[str, str]:
-    """#11127: each `extension X: P` of a file, empty ones included, carried (and persisted) with the aliases."""
+def _swift_type_facts(code: str) -> dict[str, str]:
+    """#11127: each `extension X: P` of a file (empty ones included), `typealias` and type parameter, carried (and
+    persisted) with the aliases."""
     from gitgalaxy.core.detector import swift_extensions
+    from gitgalaxy.core.receiver_types import swift_type_names
 
-    return {
+    names = {f"{SWIFT_TYPE_PREFIX}{scope or '-'} {name}": to for (scope, name), to in swift_type_names(code).items()}
+    return names | {
         f"{SWIFT_CONFORMANCE_PREFIX}{extended} {parent}": parent
         for *_, extended, conforms in swift_extensions(code)
         for parent in conforms
@@ -1700,7 +1705,9 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
     if lang_id == "swift":
-        return _swift_conformances(code) if "extension" in code else {}
+        return (
+            _swift_type_facts(code) if any(w in code for w in ("extension", "typealias", "<", "associatedtype")) else {}
+        )
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
     code = blank_import_text(code)  # #10124: an alias spelled in a string binds nothing
@@ -3364,6 +3371,14 @@ class Orchestrator:
                 summary["time_blindness"] = self.time_blindness_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
+            # #11525: the clock card — per-repo temporal profile (rung, stance, shape mixture, budget, preference ordering).
+            summary["clock_card"] = compute_clock_card(
+                repository_graph or [],
+                dispatch_role=summary["dispatch_role"],
+                yield_topology=summary.get("yield_topology"),
+                deadline_propagation=summary.get("deadline_propagation"),
+                time_blindness_grade=(summary.get("time_blindness") or {}).get("grade"),
+            )
 
             # #371/#1159: the repo baseline is repo-wide (only knowable once summary
             # is computed), but record_keeper.py/llm_recorder.py read it per-file
@@ -5627,6 +5642,14 @@ class Orchestrator:
                 summary["time_blindness"] = self.time_blindness_summary
             # #11520: repo-level guest / host / mixed classification with evidence sites.
             summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
+            # #11525: the clock card — per-repo temporal profile (rung, stance, shape mixture, budget, preference ordering).
+            summary["clock_card"] = compute_clock_card(
+                repository_graph or [],
+                dispatch_role=summary["dispatch_role"],
+                yield_topology=summary.get("yield_topology"),
+                deadline_propagation=summary.get("deadline_propagation"),
+                time_blindness_grade=(summary.get("time_blindness") or {}).get("grade"),
+            )
 
             # #371/#1159: see the identical backfill in the main pipeline above.
             repo_macro = summary.get("repo_macro_species", {})

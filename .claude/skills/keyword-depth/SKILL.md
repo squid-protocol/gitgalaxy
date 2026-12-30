@@ -43,6 +43,10 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - Count the call or keyword form, not a type name, an import or a declaration.
 - Change the twins too, and share a constant where the vocabulary is the same.
 - `python tests/tools/keyword_depth.py real FAMILY --base origin/main` for each family. Read the gained and lost lines. Fix what is wrong.
+- `real` shows a random sample of 10 lines per direction by default: before the rule freeze, run it with a high `--show`
+  so every lost line is read (#12452).
+- A C-family write rule: look in `real` for aliases of stderr (`err`, `errstream`) as `fprintf`'s first argument
+  (#12473).
 - A `debug_prints` change can move `io`: score `python tests/tools/keyword_depth.py real io` too (#12391).
 - A new `io` exclusion needs every arm that can match the line: an `os.write(2, ...)` was still counted through the
   generic `.write` arm (#12391).
@@ -77,6 +81,8 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
   Read the hits themselves: a wrong form can pass both blind sets and show only there (a bare `::verb(` arm in a Rust
   rule also matches module functions, such as proc-macro code generators, #12295).
 - Record the round in `tests/extraction/keyword_depth/ledger/<family>.json` (`rounds`: writer model id, first-look score, the frozen-rules commit and the hidden file's sha256, PR), attest any V1/V2/V5/V6 step done, then `python tests/tools/keyword_depth.py ledger render` (a new hidden round needs `old_total`, or render fails with KeyError). The family's child issue and `docs/keyword_depth/matrix.md` are the tracker; #12170 no longer is.
+- Give the hidden round its `cells`: `{language: [forms found, forms, lookalikes counted, lookalikes]}`. The charts show that number (SOP-003).
+- After any rule change run `python tests/tools/keyword_depth.py unmark`, then `ledger render`: it drops the stale `xfail` marks in `batch/`.
 - If the cell has a predicted rating (`keyword_depth.py ledger predictions`), record its score on the old rules under `outcomes` in
   `ledger/predictions.json`, before rendering (SOP-007, `docs/agents/predicted-rating-protocol.md`).
 - Say which model wrote the cases. A hidden set from a different writer than the first set is an extra independence check, not a replacement.

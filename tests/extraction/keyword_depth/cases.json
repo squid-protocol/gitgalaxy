@@ -13212,8 +13212,7 @@
   "group": "load_code",
   "form": "Bundle.load plugin load",
   "expected": 1,
-  "code": "if let plugin = Bundle(path: pluginPath) {\n    let ok = plugin.load()\n}",
-  "xfail": true
+  "code": "if let plugin = Bundle(path: pluginPath) {\n    let ok = plugin.load()\n}"
  },
  {
   "id": "swift-high_risk_execution-holdout-10",
@@ -62801,5 +62800,2195 @@
   "form": "plain struct named Test",
   "expected": 0,
   "code": "struct Test { let score: Int }"
+ },
+ {
+  "id": "c-high_risk_execution-first-15",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exit",
+  "form": "exit process termination",
+  "expected": 1,
+  "code": "if (cfg == NULL) {\n    exit(EXIT_FAILURE);\n}"
+ },
+ {
+  "id": "c-high_risk_execution-first-16",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "abort",
+  "form": "abort abnormal halt",
+  "expected": 1,
+  "code": "if (magic != EXPECTED_MAGIC) {\n    abort();\n}"
+ },
+ {
+  "id": "c-high_risk_execution-first-17",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "shell",
+  "form": "system shell command",
+  "expected": 1,
+  "code": "int rc = system(archive_cmd);"
+ },
+ {
+  "id": "c-high_risk_execution-first-18",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "popen",
+  "form": "popen shell pipe",
+  "expected": 1,
+  "code": "FILE *stream = popen(diff_cmd, \"r\");"
+ },
+ {
+  "id": "c-high_risk_execution-first-19",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exec",
+  "form": "execvp process replacement",
+  "expected": 1,
+  "code": "execvp(child_argv[0], child_argv);"
+ },
+ {
+  "id": "c-high_risk_execution-first-20",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "spawn",
+  "form": "posix_spawn external process",
+  "expected": 1,
+  "code": "int err = posix_spawn(&child_pid, bin_path, NULL, NULL, argv, environ);"
+ },
+ {
+  "id": "c-high_risk_execution-first-21",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "dlopen",
+  "form": "dlopen shared library load",
+  "expected": 1,
+  "code": "void *mod = dlopen(plugin_path, RTLD_NOW | RTLD_LOCAL);"
+ },
+ {
+  "id": "c-high_risk_execution-first-22",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "mprotect",
+  "form": "mprotect executable memory",
+  "expected": 1,
+  "code": "if (mprotect(code_page, page_size, PROT_READ | PROT_EXEC) != 0) {\n    return -1;\n}"
+ },
+ {
+  "id": "c-high_risk_execution-first-23",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "chmod",
+  "form": "chmod setuid bit",
+  "expected": 1,
+  "code": "if (chmod(helper_bin, S_ISUID | 0755) < 0) {\n    return -1;\n}"
+ },
+ {
+  "id": "c-high_risk_execution-first-24",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "signal",
+  "form": "kill SIGKILL process termination",
+  "expected": 1,
+  "code": "kill(worker_pid, SIGKILL);"
+ },
+ {
+  "id": "c-high_risk_execution-first-25",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "lookup",
+  "form": "dlsym symbol lookup",
+  "expected": 0,
+  "code": "void *init_sym = dlsym(mod_handle, \"driver_init\");"
+ },
+ {
+  "id": "c-high_risk_execution-first-26",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "delete",
+  "form": "unlink single file",
+  "expected": 0,
+  "code": "if (unlink(lock_path) != 0) {\n    return -1;\n}"
+ },
+ {
+  "id": "c-high_risk_execution-first-27",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "landing",
+  "form": "setjmp landing point",
+  "expected": 0,
+  "code": "if (setjmp(parse_env) != 0) {\n    return -1;\n}"
+ },
+ {
+  "id": "c-high_risk_execution-first-28",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "status",
+  "form": "WEXITSTATUS exit code read",
+  "expected": 0,
+  "code": "int child_code = WEXITSTATUS(wait_status);"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-15",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exit",
+  "form": "std::exit process termination",
+  "expected": 1,
+  "code": "if (!config.valid()) {\n    std::exit(EXIT_FAILURE);\n}"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-16",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "abort",
+  "form": "std::abort abnormal halt",
+  "expected": 1,
+  "code": "if (header.checksum != expected) {\n    std::abort();\n}"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-17",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "terminate",
+  "form": "std::terminate runtime halt",
+  "expected": 1,
+  "code": "if (unhandled_state) {\n    std::terminate();\n}"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-18",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "shell",
+  "form": "std::system shell command",
+  "expected": 1,
+  "code": "int status = std::system(cmd.c_str());"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-19",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "delete",
+  "form": "filesystem remove_all tree delete",
+  "expected": 1,
+  "code": "std::error_code ec;\nstd::filesystem::remove_all(cache_dir, ec);"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-20",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "chmod",
+  "form": "filesystem permissions setuid",
+  "expected": 1,
+  "code": "std::filesystem::permissions(tool_path, std::filesystem::perms::set_uid, std::filesystem::perm_options::add);"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-21",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "dlopen",
+  "form": "dlopen shared library load",
+  "expected": 1,
+  "code": "void *lib = dlopen(so_path.c_str(), RTLD_LAZY);"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-22",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "popen",
+  "form": "popen shell pipe",
+  "expected": 1,
+  "code": "FILE *pipe = popen(inspect_cmd.c_str(), \"r\");"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-23",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exec",
+  "form": "execv process replacement",
+  "expected": 1,
+  "code": "execv(binary_path.c_str(), argv.data());"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-24",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "spawn",
+  "form": "QProcess::execute external program",
+  "expected": 1,
+  "code": "int rc = QProcess::execute(compiler_bin, build_args);"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-25",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exception",
+  "form": "throw runtime exception",
+  "expected": 0,
+  "code": "if (port == 0) {\n    throw std::invalid_argument(\"port must be nonzero\");\n}"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-26",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "delete",
+  "form": "filesystem remove single file",
+  "expected": 0,
+  "code": "std::error_code ec;\nstd::filesystem::remove(stale_file, ec);"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-27",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "cast",
+  "form": "reinterpret_cast raw pointer",
+  "expected": 0,
+  "code": "auto *bytes = reinterpret_cast<const uint8_t *>(packet.data());"
+ },
+ {
+  "id": "cpp-high_risk_execution-first-28",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "thread",
+  "form": "std::thread spawn and join",
+  "expected": 0,
+  "code": "std::thread worker(flush_metrics, batch);\nworker.join();"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-15",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exit",
+  "form": "exit process termination",
+  "expected": 1,
+  "code": "if token.nil?\n  exit(1)\nend"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-16",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "abort",
+  "form": "abort process halt",
+  "expected": 1,
+  "code": "abort(\"Missing API key\") if api_key.empty?"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-17",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "system",
+  "form": "system external command",
+  "expected": 1,
+  "code": "ok = system(\"tar\", \"-xzf\", archive_path, \"-C\", output_dir)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-18",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "shell",
+  "form": "backtick shell execution",
+  "expected": 1,
+  "code": "commit = `git rev-parse --short HEAD`.strip"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-19",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exec",
+  "form": "exec process replacement",
+  "expected": 1,
+  "code": "exec(\"/usr/bin/env\", \"bundle\", \"exec\", *cli_args)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-20",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "spawn",
+  "form": "Process.spawn external process",
+  "expected": 1,
+  "code": "child_pid = Process.spawn(worker_bin, *flags, err: log_io)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-21",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "subprocess",
+  "form": "Open3.capture3 external command",
+  "expected": 1,
+  "code": "stdout, stderr, status = Open3.capture3(\"ffmpeg\", \"-i\", src_path, dst_path)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-22",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "delete",
+  "form": "FileUtils.rm_rf tree delete",
+  "expected": 1,
+  "code": "FileUtils.rm_rf(staging_dir)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-23",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "chmod",
+  "form": "FileUtils.chmod setuid bit",
+  "expected": 1,
+  "code": "FileUtils.chmod(04755, helper_path)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-24",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "dlopen",
+  "form": "Fiddle.dlopen shared library",
+  "expected": 1,
+  "code": "native_lib = Fiddle.dlopen(shared_lib_path)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-25",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "eval",
+  "form": "Ruby eval dynamic evaluation",
+  "expected": 0,
+  "code": "computed = eval(formula_expr)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-26",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "lookup",
+  "form": "const_get class lookup",
+  "expected": 0,
+  "code": "handler_class = Object.const_get(handler_name)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-27",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "delete",
+  "form": "File.delete single file",
+  "expected": 0,
+  "code": "File.delete(pid_file) if File.exist?(pid_file)"
+ },
+ {
+  "id": "ruby-high_risk_execution-first-28",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "status",
+  "form": "exitstatus exit code read",
+  "expected": 0,
+  "code": "exit_code = child_status.exitstatus"
+ },
+ {
+  "id": "php-high_risk_execution-first-15",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exit",
+  "form": "exit process termination",
+  "expected": 1,
+  "code": "if (!$session->isValid()) {\n    exit(1);\n}"
+ },
+ {
+  "id": "php-high_risk_execution-first-16",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "eval",
+  "form": "eval dynamic code execution",
+  "expected": 1,
+  "code": "eval($compiledSnippet);"
+ },
+ {
+  "id": "php-high_risk_execution-first-17",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "shell",
+  "form": "backtick shell execution",
+  "expected": 1,
+  "code": "$tag = trim(`git describe --tags --abbrev=0`);"
+ },
+ {
+  "id": "php-high_risk_execution-first-18",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exec",
+  "form": "exec external command",
+  "expected": 1,
+  "code": "exec($backupCmd, $outputLines, $returnCode);"
+ },
+ {
+  "id": "php-high_risk_execution-first-19",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "spawn",
+  "form": "proc_open subprocess execution",
+  "expected": 1,
+  "code": "$proc = proc_open($workerCmd, $descriptors, $pipes, $workDir);"
+ },
+ {
+  "id": "php-high_risk_execution-first-20",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "popen",
+  "form": "popen shell pipe",
+  "expected": 1,
+  "code": "$pipe = popen($logStreamCmd, \"r\");"
+ },
+ {
+  "id": "php-high_risk_execution-first-21",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "replace",
+  "form": "pcntl_exec process replacement",
+  "expected": 1,
+  "code": "pcntl_exec(\"/usr/bin/php\", $workerArgs);"
+ },
+ {
+  "id": "php-high_risk_execution-first-22",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "chmod",
+  "form": "chmod setuid bit",
+  "expected": 1,
+  "code": "chmod($helperBinary, 04755);"
+ },
+ {
+  "id": "php-high_risk_execution-first-23",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "ffi",
+  "form": "FFI::cdef shared library load",
+  "expected": 1,
+  "code": "$ffi = FFI::cdef(\"int verify_sig(const char *buf);\", $libPath);"
+ },
+ {
+  "id": "php-high_risk_execution-first-24",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "signal",
+  "form": "posix_kill SIGKILL termination",
+  "expected": 1,
+  "code": "posix_kill($childPid, SIGKILL);"
+ },
+ {
+  "id": "php-high_risk_execution-first-25",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "import",
+  "form": "require_once source import",
+  "expected": 0,
+  "code": "require_once $configDir . \"/routes.php\";"
+ },
+ {
+  "id": "php-high_risk_execution-first-26",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "delete",
+  "form": "unlink single file",
+  "expected": 0,
+  "code": "if (file_exists($tempFile)) {\n    unlink($tempFile);\n}"
+ },
+ {
+  "id": "php-high_risk_execution-first-27",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exception",
+  "form": "throw runtime exception",
+  "expected": 0,
+  "code": "if ($token === \"\") {\n    throw new RuntimeException(\"Missing auth token\");\n}"
+ },
+ {
+  "id": "php-high_risk_execution-first-28",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "logging",
+  "form": "debug_print_backtrace stack trace",
+  "expected": 0,
+  "code": "debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);"
+ },
+ {
+  "id": "swift-high_risk_execution-first-15",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exit",
+  "form": "exit process termination",
+  "expected": 1,
+  "code": "guard config.isValid else {\n    exit(EXIT_FAILURE)\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-first-16",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "abort",
+  "form": "fatalError process halt",
+  "expected": 1,
+  "code": "guard let key = signingKey else {\n    fatalError(\"Missing signing key\")\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-first-17",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "spawn",
+  "form": "Process.run external program",
+  "expected": 1,
+  "code": "let process = try Process.run(toolURL, arguments: [\"--verify\", bundlePath])"
+ },
+ {
+  "id": "swift-high_risk_execution-first-18",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "shell",
+  "form": "popen shell pipe",
+  "expected": 1,
+  "code": "let stream = popen(command, \"r\")"
+ },
+ {
+  "id": "swift-high_risk_execution-first-19",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exec",
+  "form": "execv process replacement",
+  "expected": 1,
+  "code": "execv(binaryPath, argv)"
+ },
+ {
+  "id": "swift-high_risk_execution-first-20",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "dlopen",
+  "form": "dlopen shared library load",
+  "expected": 1,
+  "code": "let handle = dlopen(dylibPath, RTLD_NOW)"
+ },
+ {
+  "id": "swift-high_risk_execution-first-21",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "bundle",
+  "form": "Bundle.load executable bundle",
+  "expected": 1,
+  "code": "if let plugin = Bundle(path: pluginPath) {\n    _ = plugin.load()\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-first-22",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "mprotect",
+  "form": "mprotect executable memory",
+  "expected": 1,
+  "code": "if mprotect(codePage, pageSize, PROT_READ | PROT_EXEC) != 0 {\n    return nil\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-first-23",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "chmod",
+  "form": "chmod setuid bit",
+  "expected": 1,
+  "code": "chmod(helperPath, 0o4755)"
+ },
+ {
+  "id": "swift-high_risk_execution-first-24",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "signal",
+  "form": "kill SIGKILL process termination",
+  "expected": 1,
+  "code": "kill(workerPid, SIGKILL)"
+ },
+ {
+  "id": "swift-high_risk_execution-first-25",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "exception",
+  "form": "throw domain error",
+  "expected": 0,
+  "code": "if payload.isEmpty {\n    throw DecodeError.emptyPayload\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-first-26",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "cast",
+  "form": "unsafeBitCast raw cast",
+  "expected": 0,
+  "code": "let decoded = unsafeBitCast(rawWord, to: Double.self)"
+ },
+ {
+  "id": "swift-high_risk_execution-first-27",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "concurrency",
+  "form": "Task async concurrency",
+  "expected": 0,
+  "code": "let refreshJob = Task {\n    await cache.refresh()\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-first-28",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "first",
+  "group": "status",
+  "form": "terminationStatus exit code read",
+  "expected": 0,
+  "code": "let exitCode = childProcess.terminationStatus"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-15",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "process exit",
+  "expected": 1,
+  "code": "if (cfg == NULL) {\n    exit(EXIT_FAILURE);\n}"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-16",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "abort",
+  "form": "process abort",
+  "expected": 1,
+  "code": "if (slot_index >= table_cap) {\n    abort();\n}"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-17",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "shell",
+  "form": "shell command execution",
+  "expected": 1,
+  "code": "int rc = system(cmd_line);"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-18",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "pipe",
+  "form": "piped shell command",
+  "expected": 1,
+  "code": "FILE *stream = popen(probe_cmd, \"r\");"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-19",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "exec",
+  "form": "process image replacement",
+  "expected": 1,
+  "code": "execvp(worker_argv[0], worker_argv);"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-20",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "spawn",
+  "form": "spawn external program",
+  "expected": 1,
+  "code": "int err = posix_spawn(&child_pid, bin_path, NULL, NULL, child_args, environ);"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-21",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "dynload",
+  "form": "dynamic shared library load",
+  "expected": 1,
+  "code": "void *mod = dlopen(driver_so, RTLD_NOW | RTLD_LOCAL);"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-22",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "codegen",
+  "form": "executable memory protection",
+  "expected": 1,
+  "code": "if (mprotect(jit_page, page_len, PROT_READ | PROT_EXEC) != 0) {\n    return -1;\n}"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-23",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "privilege",
+  "form": "setuid permission bit",
+  "expected": 1,
+  "code": "int status = chmod(helper_bin, S_ISUID | 0755);"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-24",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "nonlocal",
+  "form": "non-local stack jump",
+  "expected": 1,
+  "code": "if (parse_err != 0) {\n    longjmp(parser->err_env, parse_err);\n}"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-25",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "landing",
+  "form": "setjmp landing point",
+  "expected": 0,
+  "code": "if (setjmp(decoder.recovery) != 0) {\n    return ERR_CORRUPT;\n}"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-26",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "lookup",
+  "form": "dynamic symbol lookup",
+  "expected": 0,
+  "code": "void *entry = dlsym(plugin_handle, \"codec_init\");"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-27",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "delete",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "if (unlink(stale_lock_path) != 0) {\n    return errno;\n}"
+ },
+ {
+  "id": "c-high_risk_execution-holdout-28",
+  "lang": "c",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "status",
+  "form": "read child exit code",
+  "expected": 0,
+  "code": "int exit_code = WEXITSTATUS(wait_status);"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-15",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "std::exit process termination",
+  "expected": 1,
+  "code": "if (!license.isValid()) {\n    std::exit(EXIT_FAILURE);\n}"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-16",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "abort",
+  "form": "std::abort process halt",
+  "expected": 1,
+  "code": "if (write_pos > capacity) {\n    std::abort();\n}"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-17",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "std::terminate handler call",
+  "expected": 1,
+  "code": "if (unrecoverable) {\n    std::terminate();\n}"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-18",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "shell",
+  "form": "shell command execution",
+  "expected": 1,
+  "code": "int rc = std::system(archive_cmd.c_str());"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-19",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "pipe",
+  "form": "piped shell command",
+  "expected": 1,
+  "code": "FILE* pipe = ::popen(inspect_cmd.c_str(), \"r\");"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-20",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "exec",
+  "form": "process image replacement",
+  "expected": 1,
+  "code": "::execvp(exec_args[0], exec_args.data());"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-21",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "dynload",
+  "form": "dynamic shared library load",
+  "expected": 1,
+  "code": "void* handle = ::dlopen(extension_path.c_str(), RTLD_LAZY);"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-22",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "codegen",
+  "form": "executable memory protection",
+  "expected": 1,
+  "code": "int err = ::mprotect(trampoline_mem, page_size, PROT_READ | PROT_EXEC);"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-23",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "rmtree",
+  "form": "recursive directory tree delete",
+  "expected": 1,
+  "code": "std::error_code ec;\nstd::filesystem::remove_all(scratch_dir, ec);"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-24",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "privilege",
+  "form": "setuid permission bit",
+  "expected": 1,
+  "code": "std::filesystem::permissions(launcher_path, std::filesystem::perms::set_uid, std::filesystem::perm_options::add);"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-25",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "exception",
+  "form": "throw standard exception",
+  "expected": 0,
+  "code": "if (port == 0) {\n    throw std::invalid_argument(\"port must be nonzero\");\n}"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-26",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "delete",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "std::error_code ec;\nstd::filesystem::remove(stale_pid_file, ec);"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-27",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "cast",
+  "form": "raw pointer cast",
+  "expected": 0,
+  "code": "auto* bytes = reinterpret_cast<const uint8_t*>(frame_header);"
+ },
+ {
+  "id": "cpp-high_risk_execution-holdout-28",
+  "lang": "cpp",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "concurrency",
+  "form": "thread launch and join",
+  "expected": 0,
+  "code": "std::thread worker(drain_queue, std::ref(jobs));\nworker.join();"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-15",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "process exit",
+  "expected": 1,
+  "code": "if config.nil?\n  exit(1)\nend"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-16",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "abort",
+  "form": "process abort",
+  "expected": 1,
+  "code": "abort(\"Missing API key\") if api_key.empty?"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-17",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "shell",
+  "form": "system command execution",
+  "expected": 1,
+  "code": "ok = system(\"tar\", \"-czf\", bundle_path, release_dir)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-18",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "shell",
+  "form": "backtick shell execution",
+  "expected": 1,
+  "code": "commit_sha = `git rev-parse --short HEAD`.strip"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-19",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "exec",
+  "form": "process image replacement",
+  "expected": 1,
+  "code": "exec(child_env, server_bin, \"--bind\", listen_addr)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-20",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "spawn",
+  "form": "spawn external process",
+  "expected": 1,
+  "code": "worker_pid = Process.spawn(env_map, job_cmd, out: log_file)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-21",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "pipe",
+  "form": "piped command execution",
+  "expected": 1,
+  "code": "summary = IO.popen([\"wc\", \"-l\", audit_log], &:read)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-22",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "dynload",
+  "form": "dynamic shared library load",
+  "expected": 1,
+  "code": "native_lib = Fiddle.dlopen(crypto_so_path)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-23",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "rmtree",
+  "form": "recursive directory tree delete",
+  "expected": 1,
+  "code": "FileUtils.rm_rf(build_workdir)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-24",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "privilege",
+  "form": "setuid permission bit",
+  "expected": 1,
+  "code": "FileUtils.chmod(\"u+s\", helper_binary)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-25",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "eval",
+  "form": "Ruby dynamic eval",
+  "expected": 0,
+  "code": "computed = eval(expression_text)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-26",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "lookup",
+  "form": "constant lookup by name",
+  "expected": 0,
+  "code": "adapter_class = Object.const_get(driver_name)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-27",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "delete",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "File.delete(lock_path) if File.exist?(lock_path)"
+ },
+ {
+  "id": "ruby-high_risk_execution-holdout-28",
+  "lang": "ruby",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "status",
+  "form": "read process exit code",
+  "expected": 0,
+  "code": "code = child_status.exitstatus"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-15",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "exit script termination",
+  "expected": 1,
+  "code": "if (!$session->isAuthenticated()) {\n    exit(1);\n}"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-16",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "eval",
+  "form": "dynamic PHP code evaluation",
+  "expected": 1,
+  "code": "$result = eval('return ' . $formula . ';');"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-17",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "shell",
+  "form": "external command execution",
+  "expected": 1,
+  "code": "exec($backupCmd, $outputLines, $returnCode);"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-18",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "shell",
+  "form": "backtick shell execution",
+  "expected": 1,
+  "code": "$branchName = `git rev-parse --abbrev-ref HEAD`;"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-19",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "subprocess",
+  "form": "process spawn with pipes",
+  "expected": 1,
+  "code": "$proc = proc_open($workerCmd, $descriptors, $pipes, $workDir);"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-20",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "pipe",
+  "form": "piped command execution",
+  "expected": 1,
+  "code": "$pipe = popen($reportCmd, 'r');"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-21",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "exec",
+  "form": "process image replacement",
+  "expected": 1,
+  "code": "pcntl_exec('/usr/bin/php', [$workerScript, '--daemon'], $envVars);"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-22",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "dynload",
+  "form": "runtime extension load",
+  "expected": 1,
+  "code": "if (!extension_loaded('imagick')) {\n    dl('imagick.so');\n}"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-23",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "ffi",
+  "form": "native shared library binding",
+  "expected": 1,
+  "code": "$lib = FFI::cdef('int verify_sig(const char *buf);', 'libsig.so');"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-24",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "privilege",
+  "form": "setuid permission bit",
+  "expected": 1,
+  "code": "chmod($suidWrapper, 04755);"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-25",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "import",
+  "form": "require_once file import",
+  "expected": 0,
+  "code": "require_once $appRoot . '/config/services.php';"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-26",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "delete",
+  "form": "single file deletion",
+  "expected": 0,
+  "code": "if (is_file($tempUpload)) {\n    unlink($tempUpload);\n}"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-27",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "exception",
+  "form": "throw ordinary exception",
+  "expected": 0,
+  "code": "if ($accountId <= 0) {\n    throw new InvalidArgumentException('Invalid account ID');\n}"
+ },
+ {
+  "id": "php-high_risk_execution-holdout-28",
+  "lang": "php",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "jump",
+  "form": "local goto jump",
+  "expected": 0,
+  "code": "if ($attempt > $maxRetries) {\n    goto cleanup;\n}\n$status = 'ok';\ncleanup:"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-15",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "terminate",
+  "form": "process exit",
+  "expected": 1,
+  "code": "if arguments.isEmpty {\n    exit(EXIT_FAILURE)\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-16",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "trap",
+  "form": "fatalError process halt",
+  "expected": 1,
+  "code": "guard let secret = signingKey else {\n    fatalError(\"Missing signing key\")\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-17",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "abort",
+  "form": "abort process halt",
+  "expected": 1,
+  "code": "if headerChecksum != expectedChecksum {\n    abort()\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-18",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "subprocess",
+  "form": "Foundation Process execution",
+  "expected": 1,
+  "code": "let proc = Process()\nproc.executableURL = URL(fileURLWithPath: \"/usr/bin/git\")\nproc.arguments = [\"status\", \"--short\"]\ntry proc.run()"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-19",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "spawn",
+  "form": "POSIX process spawn",
+  "expected": 1,
+  "code": "let rc = posix_spawn(&childPid, helperPath, nil, nil, argvPtrs, environ)"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-20",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "exec",
+  "form": "process image replacement",
+  "expected": 1,
+  "code": "execvp(execArgs[0], execArgs)"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-21",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "dynload",
+  "form": "dynamic shared library load",
+  "expected": 1,
+  "code": "let handle = dlopen(driverLibPath, RTLD_NOW)"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-22",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "bundle",
+  "form": "dynamic bundle executable load",
+  "expected": 1,
+  "code": "if let plugin = Bundle(path: bundlePath) {\n    let loaded = plugin.load()\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-23",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "eval",
+  "form": "JavaScript dynamic evaluation",
+  "expected": 1,
+  "code": "let jsEngine = JSContext()\nlet output = jsEngine?.evaluateScript(ruleSource)"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-24",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "privilege",
+  "form": "setuid permission bit",
+  "expected": 1,
+  "code": "try FileManager.default.setAttributes([.posixPermissions: 0o4755], ofItemAtPath: helperToolPath)"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-25",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "error",
+  "form": "throw ordinary error",
+  "expected": 0,
+  "code": "if httpResponse.statusCode != 200 {\n    throw ServiceError.unexpectedStatus(httpResponse.statusCode)\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-26",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "unsafe",
+  "form": "unsafe pointer allocation",
+  "expected": 0,
+  "code": "let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: frameSize)\nbuffer.initialize(repeating: 0, count: frameSize)"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-27",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "concurrency",
+  "form": "structured concurrency task",
+  "expected": 0,
+  "code": "let syncJob = Task {\n    await repository.refreshCache()\n}"
+ },
+ {
+  "id": "swift-high_risk_execution-holdout-28",
+  "lang": "swift",
+  "family": "high_risk_execution",
+  "set": "holdout",
+  "group": "status",
+  "form": "read process exit code",
+  "expected": 0,
+  "code": "let exitCode = workerProcess.terminationStatus"
+ },
+ {
+  "id": "cobol-io-first-01",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "READ file statement",
+  "expected": 1,
+  "code": "READ CUSTOMER-FILE INTO WS-CUST-REC\n    AT END SET EOF-CUST TO TRUE\nEND-READ."
+ },
+ {
+  "id": "cobol-io-first-02",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "WRITE record statement",
+  "expected": 1,
+  "code": "WRITE AUDIT-RECORD FROM WS-AUDIT-LINE\n    AFTER ADVANCING 1 LINE\nEND-WRITE."
+ },
+ {
+  "id": "cobol-io-first-03",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "REWRITE record statement",
+  "expected": 1,
+  "code": "REWRITE LEDGER-REC FROM WS-LEDGER-BUF\n    INVALID KEY MOVE 'E' TO WS-STATUS\nEND-REWRITE."
+ },
+ {
+  "id": "cobol-io-first-04",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "DELETE record statement",
+  "expected": 1,
+  "code": "DELETE CUSTOMER-FILE\n    INVALID KEY MOVE 'D' TO WS-ERR-CODE\nEND-DELETE."
+ },
+ {
+  "id": "cobol-io-first-05",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "stdin",
+  "form": "ACCEPT from standard input",
+  "expected": 1,
+  "code": "ACCEPT WS-BATCH-PARM FROM SYSIN."
+ },
+ {
+  "id": "cobol-io-first-06",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "EXEC SQL SELECT query",
+  "expected": 1,
+  "code": "EXEC SQL\n    SELECT BALANCE INTO :WS-ACCT-BAL\n    FROM FIN.ACCOUNTS\n    WHERE ACCT_ID = :WS-ACCT-ID\nEND-EXEC."
+ },
+ {
+  "id": "cobol-io-first-07",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "EXEC SQL INSERT statement",
+  "expected": 1,
+  "code": "EXEC SQL\n    INSERT INTO FIN.TXN_LOG (ACCT_ID, TXN_AMT)\n    VALUES (:WS-ACCT-ID, :WS-TXN-AMT)\nEND-EXEC."
+ },
+ {
+  "id": "cobol-io-first-08",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "cics",
+  "form": "EXEC CICS READ file",
+  "expected": 1,
+  "code": "EXEC CICS READ\n    FILE('ACCTFILE')\n    INTO(WS-ACCT-REC)\n    RIDFLD(WS-ACCT-KEY)\nEND-EXEC."
+ },
+ {
+  "id": "cobol-io-first-09",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "messaging",
+  "form": "IBM MQ MQPUT call",
+  "expected": 1,
+  "code": "CALL 'MQPUT' USING WS-HCONN WS-HOBJ WS-MQMD\n    WS-PMO WS-MSG-LEN WS-PAYLOAD\n    WS-COMPCODE WS-REASON."
+ },
+ {
+  "id": "cobol-io-first-10",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "debug",
+  "form": "DISPLAY diagnostic output",
+  "expected": 0,
+  "code": "DISPLAY 'DEBUG STATUS=' WS-FILE-STATUS ' KEY=' WS-CUST-KEY."
+ },
+ {
+  "id": "cobol-io-first-11",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "cleanup",
+  "form": "CLOSE file statement",
+  "expected": 0,
+  "code": "CLOSE CUSTOMER-FILE."
+ },
+ {
+  "id": "cobol-io-first-12",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "time",
+  "form": "ACCEPT current date",
+  "expected": 0,
+  "code": "ACCEPT WS-RUN-DATE FROM DATE YYYYMMDD."
+ },
+ {
+  "id": "cobol-io-first-13",
+  "lang": "cobol",
+  "family": "io",
+  "set": "first",
+  "group": "declaration",
+  "form": "EXEC SQL DECLARE cursor",
+  "expected": 0,
+  "code": "EXEC SQL\n    DECLARE CUST-CUR CURSOR FOR\n    SELECT CUST_ID, BALANCE FROM FIN.ACCOUNTS\n    WHERE REGION = :WS-REGION\nEND-EXEC."
+ },
+ {
+  "id": "jcl-io-first-01",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "dataset",
+  "form": "DD existing dataset allocation",
+  "expected": 1,
+  "code": "//CUSTMAST DD DSN=PROD.FIN.CUST.MASTER,DISP=SHR"
+ },
+ {
+  "id": "jcl-io-first-02",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "dataset",
+  "form": "DD new dataset allocation",
+  "expected": 1,
+  "code": "//DAILYOUT DD DSN=PROD.FIN.DAILY.EXTRACT,\n//            DISP=(NEW,CATLG,DELETE),\n//            SPACE=(CYL,(25,5),RLSE),\n//            DCB=(RECFM=FB,LRECL=200,BLKSIZE=0)"
+ },
+ {
+  "id": "jcl-io-first-03",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "file",
+  "form": "DD UNIX path allocation",
+  "expected": 1,
+  "code": "//JSONOUT  DD PATH='/u/batch/export/orders.json',\n//            PATHOPTS=(OWRONLY,OCREAT,OTRUNC),\n//            PATHMODE=(SIRUSR,SIWUSR,SIRGRP)"
+ },
+ {
+  "id": "jcl-io-first-04",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "utility",
+  "form": "IDCAMS REPRO control statement",
+  "expected": 1,
+  "code": "//COPYVSAM EXEC PGM=IDCAMS\n//SYSIN    DD *\n  REPRO INDATASET(PROD.CUST.KSDS) OUTDATASET(PROD.CUST.BACKUP)\n/*"
+ },
+ {
+  "id": "jcl-io-first-05",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "utility",
+  "form": "IDCAMS EXPORT control statement",
+  "expected": 1,
+  "code": "//EXPVSAM  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  EXPORT PROD.ACCT.KSDS OUTFILE(EXPDD) TEMPORARY\n/*"
+ },
+ {
+  "id": "jcl-io-first-06",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "utility",
+  "form": "IDCAMS IMPORT control statement",
+  "expected": 1,
+  "code": "//IMPVSAM  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  IMPORT IDS(PROD.ACCT.PORTABLE) ODS(PROD.ACCT.KSDS)\n/*"
+ },
+ {
+  "id": "jcl-io-first-07",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "ftp",
+  "form": "FTP GET control statement",
+  "expected": 1,
+  "code": "//FTPGET   EXEC PGM=FTP,PARM='ftp.partner.example (EXIT'\n//INPUT    DD *\nGET /outbound/rates.csv 'PROD.RATES.DAILY' (REPLACE\n/*"
+ },
+ {
+  "id": "jcl-io-first-08",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "ftp",
+  "form": "FTP PUT control statement",
+  "expected": 1,
+  "code": "//FTPPUT   EXEC PGM=FTP,PARM='10.24.8.15 (EXIT'\n//INPUT    DD *\nPUT 'PROD.LEDGER.EXTRACT' /inbound/ledger.dat\n/*"
+ },
+ {
+  "id": "jcl-io-first-09",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "Db2 LOAD control statement",
+  "expected": 1,
+  "code": "//DB2LOAD  EXEC PGM=DSNUTILB,PARM='DB2P,LOADCUST'\n//SYSIN    DD *\n  LOAD DATA INDDN SYSREC00 REPLACE\n  INTO TABLE FIN.CUSTOMER_DAILY\n/*"
+ },
+ {
+  "id": "jcl-io-first-10",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "Db2 UNLOAD control statement",
+  "expected": 1,
+  "code": "//DB2UNLD  EXEC PGM=DSNUTILB,PARM='DB2P,UNLDCUST'\n//SYSIN    DD *\n  UNLOAD DATA FROM TABLE FIN.CUSTOMER_DAILY UNLDDN SYSREC00\n/*"
+ },
+ {
+  "id": "jcl-io-first-11",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "dummy",
+  "form": "DD DUMMY null allocation",
+  "expected": 0,
+  "code": "//AUDITLOG DD DUMMY,DCB=(RECFM=FB,LRECL=133,BLKSIZE=0)"
+ },
+ {
+  "id": "jcl-io-first-12",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "temporary",
+  "form": "DD temporary dataset allocation",
+  "expected": 0,
+  "code": "//WORK01   DD DSN=&&SORTTEMP,DISP=(NEW,PASS),\n//            UNIT=SYSDA,SPACE=(CYL,(10,5))"
+ },
+ {
+  "id": "jcl-io-first-13",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "exec",
+  "form": "EXEC program invocation",
+  "expected": 0,
+  "code": "//STEP020  EXEC PGM=PAYCALC,PARM='20261229,FINAL',\n//             COND=(4,LT)"
+ },
+ {
+  "id": "jcl-io-first-14",
+  "lang": "jcl",
+  "family": "io",
+  "set": "first",
+  "group": "include",
+  "form": "INCLUDE JCL member",
+  "expected": 0,
+  "code": "//         INCLUDE MEMBER=PRODENV"
+ },
+ {
+  "id": "pli-io-first-01",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "record",
+  "form": "READ FILE record input",
+  "expected": 1,
+  "code": "READ FILE(CUSTFILE) INTO(CUST_REC) KEY(REQ_ACCT_NO);"
+ },
+ {
+  "id": "pli-io-first-02",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "record",
+  "form": "WRITE FILE record output",
+  "expected": 1,
+  "code": "WRITE FILE(OUTFILE) FROM(LEDGER_REC);"
+ },
+ {
+  "id": "pli-io-first-03",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "record",
+  "form": "REWRITE FILE record update",
+  "expected": 1,
+  "code": "REWRITE FILE(ACCTFILE) FROM(ACCT_REC) KEY(ACCT_KEY);"
+ },
+ {
+  "id": "pli-io-first-04",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "record",
+  "form": "DELETE FILE record deletion",
+  "expected": 1,
+  "code": "DELETE FILE(ACCTFILE) KEY(EXPIRED_KEY);"
+ },
+ {
+  "id": "pli-io-first-05",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "stdin",
+  "form": "GET LIST standard input",
+  "expected": 1,
+  "code": "GET LIST(BATCH_ID, REGION_CODE);"
+ },
+ {
+  "id": "pli-io-first-06",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "stream",
+  "form": "PUT FILE stream output",
+  "expected": 1,
+  "code": "PUT FILE(RPTFILE) EDIT(CUST_NAME, TOTAL_AMT)\n    (SKIP, A(30), F(11,2));"
+ },
+ {
+  "id": "pli-io-first-07",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "EXEC SQL SELECT query",
+  "expected": 1,
+  "code": "EXEC SQL SELECT BALANCE INTO :ACCT_BAL\n    FROM FIN.ACCOUNTS\n    WHERE ACCT_ID = :REQ_ID;"
+ },
+ {
+  "id": "pli-io-first-08",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "database",
+  "form": "EXEC SQL INSERT statement",
+  "expected": 1,
+  "code": "EXEC SQL INSERT INTO FIN.TXN_LOG (ACCT_ID, TXN_AMT)\n    VALUES (:REQ_ID, :TXN_AMT);"
+ },
+ {
+  "id": "pli-io-first-09",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "cics",
+  "form": "EXEC CICS READ file",
+  "expected": 1,
+  "code": "EXEC CICS READ FILE('CUSTVSAM')\n    INTO(CUST_REC)\n    RIDFLD(CUST_KEY);"
+ },
+ {
+  "id": "pli-io-first-10",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "messaging",
+  "form": "IBM MQ MQGET call",
+  "expected": 1,
+  "code": "CALL MQGET(HCONN, HOBJ, MQMD, GMO, BUFLEN,\n    MSG_BUF, DATALEN, COMPCODE, REASON);"
+ },
+ {
+  "id": "pli-io-first-11",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "debug",
+  "form": "PUT SKIP LIST diagnostic output",
+  "expected": 0,
+  "code": "PUT SKIP LIST('DEBUG ACCT=', ACCT_ID, 'RC=', SQLCODE);"
+ },
+ {
+  "id": "pli-io-first-12",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "cleanup",
+  "form": "CLOSE FILE statement",
+  "expected": 0,
+  "code": "CLOSE FILE(CUSTFILE);"
+ },
+ {
+  "id": "pli-io-first-13",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "memory",
+  "form": "PUT STRING memory formatting",
+  "expected": 0,
+  "code": "PUT STRING(LINE_BUF) EDIT(ORDER_ID, TOTAL_AMT)\n    (A(10), F(11,2));"
+ },
+ {
+  "id": "pli-io-first-14",
+  "lang": "pli",
+  "family": "io",
+  "set": "first",
+  "group": "declaration",
+  "form": "DECLARE FILE statement",
+  "expected": 0,
+  "code": "DCL CUSTFILE FILE RECORD KEYED ENV(VSAM);"
+ },
+ {
+  "id": "cobol-io-holdout-01",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "sequential file READ",
+  "expected": 1,
+  "code": "           READ CUSTOMER-FILE INTO WS-CUST-REC\n               AT END\n                   SET WS-EOF TO TRUE\n           END-READ."
+ },
+ {
+  "id": "cobol-io-holdout-02",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "indexed file WRITE",
+  "expected": 1,
+  "code": "           WRITE ORDER-REC FROM WS-ORDER-DATA\n               INVALID KEY\n                   MOVE 12 TO WS-RETURN-CODE\n           END-WRITE."
+ },
+ {
+  "id": "cobol-io-holdout-03",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "file record REWRITE",
+  "expected": 1,
+  "code": "           REWRITE ACCT-REC FROM WS-ACCT-BUF\n               INVALID KEY\n                   SET WS-UPDATE-ERR TO TRUE\n           END-REWRITE."
+ },
+ {
+  "id": "cobol-io-holdout-04",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "indexed file DELETE",
+  "expected": 1,
+  "code": "           DELETE LEDGER-FILE RECORD\n               INVALID KEY\n                   ADD 1 TO WS-MISSING-CNT\n           END-DELETE."
+ },
+ {
+  "id": "cobol-io-holdout-05",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "ACCEPT from SYSIN",
+  "expected": 1,
+  "code": "           ACCEPT WS-BATCH-PARM FROM SYSIN."
+ },
+ {
+  "id": "cobol-io-holdout-06",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "embedded SQL SELECT",
+  "expected": 1,
+  "code": "           EXEC SQL\n               SELECT ACCT_BAL INTO :WS-BAL\n               FROM PROD.ACCOUNTS\n               WHERE ACCT_ID = :WS-ACCT-ID\n           END-EXEC."
+ },
+ {
+  "id": "cobol-io-holdout-07",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "cics",
+  "form": "EXEC CICS READ file",
+  "expected": 1,
+  "code": "           EXEC CICS READ\n               FILE('CUSTMAST')\n               INTO(WS-CUST-REC)\n               RIDFLD(WS-CUST-KEY)\n           END-EXEC."
+ },
+ {
+  "id": "cobol-io-holdout-08",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "CLOSE file statement",
+  "expected": 0,
+  "code": "           CLOSE CUSTOMER-FILE."
+ },
+ {
+  "id": "cobol-io-holdout-09",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "debug",
+  "form": "DISPLAY diagnostic output",
+  "expected": 0,
+  "code": "           DISPLAY \"ERR=\" WS-RC \" ID=\" WS-CUST-ID."
+ },
+ {
+  "id": "cobol-io-holdout-10",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "clock",
+  "form": "ACCEPT system date",
+  "expected": 0,
+  "code": "           ACCEPT WS-RUN-DATE FROM DATE YYYYMMDD."
+ },
+ {
+  "id": "cobol-io-holdout-11",
+  "lang": "cobol",
+  "family": "io",
+  "set": "holdout",
+  "group": "control",
+  "form": "EXEC CICS LINK program",
+  "expected": 0,
+  "code": "           EXEC CICS LINK\n               PROGRAM('AUDITPGM')\n               COMMAREA(WS-AUDIT-DATA)\n               RESP(WS-CICS-RESP)\n           END-EXEC."
+ },
+ {
+  "id": "jcl-io-holdout-01",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "dataset",
+  "form": "cataloged dataset DD",
+  "expected": 1,
+  "code": "//CUSTMAST DD DSN=PROD.FINANCE.CUSTMAST,DISP=SHR"
+ },
+ {
+  "id": "jcl-io-holdout-02",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "unix",
+  "form": "UNIX file PATH DD",
+  "expected": 1,
+  "code": "//CSVOUT   DD PATH='/u/prod/export/daily.csv',\n//            PATHOPTS=(OWRONLY,OCREAT,OTRUNC),\n//            PATHMODE=(SIRUSR,SIWUSR)"
+ },
+ {
+  "id": "jcl-io-holdout-03",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "spool",
+  "form": "SYSOUT printer spool DD",
+  "expected": 1,
+  "code": "//INVREP   DD SYSOUT=A,DEST=PRT04,COPIES=2"
+ },
+ {
+  "id": "jcl-io-holdout-04",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "utility",
+  "form": "IDCAMS REPRO control statement",
+  "expected": 1,
+  "code": "//CPYSTEP  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  REPRO INDATASET(PROD.ACCT.MASTER) -\n        OUTDATASET(PROD.ACCT.BACKUP)\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-05",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "utility",
+  "form": "IDCAMS EXPORT control statement",
+  "expected": 1,
+  "code": "//EXPSTEP  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  EXPORT PROD.CUST.KSDS OUTFILE(EXPDD) TEMPORARY\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-06",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "utility",
+  "form": "IDCAMS IMPORT control statement",
+  "expected": 1,
+  "code": "//IMPSTEP  EXEC PGM=IDCAMS\n//SYSIN    DD *\n  IMPORT INDATASET(PROD.CUST.EXP) OUTDATASET(PROD.CUST.KSDS)\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-07",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "ftp",
+  "form": "FTP GET control statement",
+  "expected": 1,
+  "code": "//FTPGET   EXEC PGM=FTP,PARM='ftp.partner.example'\n//INPUT    DD *\nGET /outbound/rates.csv 'PROD.FX.RATES' (REPLACE\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-08",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "ftp",
+  "form": "FTP PUT control statement",
+  "expected": 1,
+  "code": "//FTPPUT   EXEC PGM=FTP,PARM='ftp.bank.example (EXIT'\n//INPUT    DD *\nPUT 'PROD.PAYROLL.OUT' /inbound/payroll.dat\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-09",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "Db2 LOAD utility statement",
+  "expected": 1,
+  "code": "//LOADSTEP EXEC PGM=DSNUTILB,PARM='DB2P,LOADORD'\n//SYSIN    DD *\n  LOAD DATA INDDN SYSREC RESUME YES\n    INTO TABLE PROD.ORDERS\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-10",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "Db2 UNLOAD utility statement",
+  "expected": 1,
+  "code": "//UNLDSTEP EXEC PGM=DSNUTILB,PARM='DB2P,UNLDORD'\n//SYSIN    DD *\n  UNLOAD TABLESPACE PRODDB.ORDTS UNLDDN SYSREC\n    FROM TABLE PROD.ORDERS\n/*"
+ },
+ {
+  "id": "jcl-io-holdout-11",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "dummy",
+  "form": "DUMMY DD allocation",
+  "expected": 0,
+  "code": "//AUDITOUT DD DUMMY,DCB=(RECFM=FB,LRECL=120,BLKSIZE=0)"
+ },
+ {
+  "id": "jcl-io-holdout-12",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "temp",
+  "form": "temporary dataset DD",
+  "expected": 0,
+  "code": "//SORTWORK DD DSN=&&TEMPWORK,DISP=(NEW,PASS),\n//            UNIT=SYSDA,SPACE=(CYL,(5,2))"
+ },
+ {
+  "id": "jcl-io-holdout-13",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "exec",
+  "form": "EXEC program invocation",
+  "expected": 0,
+  "code": "//COPYSTEP EXEC PGM=IEBGENER,REGION=0M"
+ },
+ {
+  "id": "jcl-io-holdout-14",
+  "lang": "jcl",
+  "family": "io",
+  "set": "holdout",
+  "group": "control",
+  "form": "non-utility in-stream payload",
+  "expected": 0,
+  "code": "//RPTSTEP  EXEC PGM=RPTGEN\n//SYSIN    DD *\nEXPORT FORMAT=CSV\n/*"
+ },
+ {
+  "id": "pli-io-holdout-01",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "keyed record READ",
+  "expected": 1,
+  "code": "  READ FILE(CUSTFILE) INTO(CUST_REC) KEY(CUST_ID);"
+ },
+ {
+  "id": "pli-io-holdout-02",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "keyed record WRITE",
+  "expected": 1,
+  "code": "  WRITE FILE(ORDFILE) FROM(ORDER_REC) KEYFROM(ORDER_ID);"
+ },
+ {
+  "id": "pli-io-holdout-03",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "record REWRITE",
+  "expected": 1,
+  "code": "  REWRITE FILE(ACCTFILE) FROM(ACCT_REC) KEY(ACCT_NO);"
+ },
+ {
+  "id": "pli-io-holdout-04",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "file",
+  "form": "keyed record DELETE",
+  "expected": 1,
+  "code": "  DELETE FILE(CUSTFILE) KEY(CUST_ID);"
+ },
+ {
+  "id": "pli-io-holdout-05",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "edit-directed file GET",
+  "expected": 1,
+  "code": "  GET FILE(TRANSIN) EDIT(ACCT_NO, TXN_AMT)\n      (A(10), F(9,2));"
+ },
+ {
+  "id": "pli-io-holdout-06",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "stream",
+  "form": "edit-directed file PUT",
+  "expected": 1,
+  "code": "  PUT FILE(RPTFILE) SKIP\n      EDIT(CUST_ID, BAL_AMT) (A(10), X(2), F(9,2));"
+ },
+ {
+  "id": "pli-io-holdout-07",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "stdin",
+  "form": "list-directed SYSIN GET",
+  "expected": 1,
+  "code": "  GET LIST(BATCH_DATE, REGION_CODE);"
+ },
+ {
+  "id": "pli-io-holdout-08",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "database",
+  "form": "embedded SQL SELECT",
+  "expected": 1,
+  "code": "  EXEC SQL SELECT BALANCE\n           INTO :ACCT_BAL\n           FROM PROD.ACCOUNTS\n           WHERE ACCT_ID = :REQ_ID;"
+ },
+ {
+  "id": "pli-io-holdout-09",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "cics",
+  "form": "EXEC CICS READ file",
+  "expected": 1,
+  "code": "  EXEC CICS READ FILE('CUSTMAST')\n            INTO(CUST_REC)\n            RIDFLD(CUST_KEY)\n            RESP(CICS_RESP);"
+ },
+ {
+  "id": "pli-io-holdout-10",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "cleanup",
+  "form": "CLOSE file statement",
+  "expected": 0,
+  "code": "  CLOSE FILE(CUSTFILE);"
+ },
+ {
+  "id": "pli-io-holdout-11",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "debug",
+  "form": "DISPLAY console message",
+  "expected": 0,
+  "code": "  DISPLAY('DEBUG: ACCT=' || ACCT_NO);"
+ },
+ {
+  "id": "pli-io-holdout-12",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "memory",
+  "form": "in-memory PUT STRING",
+  "expected": 0,
+  "code": "  PUT STRING(OUT_BUF) EDIT(CUST_ID, BAL_AMT)\n      (A(10), F(9,2));"
+ },
+ {
+  "id": "pli-io-holdout-13",
+  "lang": "pli",
+  "family": "io",
+  "set": "holdout",
+  "group": "declaration",
+  "form": "FILE declaration",
+  "expected": 0,
+  "code": "  DCL CUSTFILE FILE RECORD INPUT KEYED ENV(VSAM);"
  }
 ]

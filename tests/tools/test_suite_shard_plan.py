@@ -166,9 +166,9 @@ def test_smoke_shard_plan_reads_the_queue_and_balances_by_the_parts_durations():
         ".test_durations",
     ):
         assert needed in checkout["with"]["sparse-checkout"]
-    for job in ("full-suite-durations", "suite-time"):  # the per-part artifact counts follow the plan, not a 3
-        assert "shard-plan" in jobs[job]["needs"]
-        assert "= 3 ||" not in "\n".join(s.get("run", "") for s in jobs[job]["steps"])
+    durations = jobs["full-suite-durations"]  # its per-part artifact count follows the plan, not a 3
+    assert "shard-plan" in durations["needs"]
+    assert "= 3 ||" not in "\n".join(s.get("run", "") for s in durations["steps"])
 
 
 def test_missing_or_empty_durations_fail_the_plan(tmp_path):

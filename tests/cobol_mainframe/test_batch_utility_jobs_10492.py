@@ -177,7 +177,7 @@ ONE_STEP = {
     "SYNCSORT": ("SYNCSORT", [], " SORT FIELDS=COPY\n"),
     "GDG": ("IDCAMS", [], " DEFINE GENERATIONDATAGROUP (NAME(APP.HIST) LIMIT(5) SCRATCH)\n"),
     "IDCAMS-no-sysin": ("IDCAMS", [], None),
-    "IDCAMS-listcat": ("IDCAMS", [], " LISTCAT ENTRIES(APP.IN)\n"),
+    "IDCAMS-verify": ("IDCAMS", [], " VERIFY DATASET(APP.IN)\n"),
 }
 
 
@@ -194,7 +194,7 @@ def test_every_modelled_utility_makes_a_generated_job_and_a_refused_deck_is_a_na
         assert "steps.utility(" in line and todo.removeprefix("TODO: ") in line.encode().decode("unicode_escape")
     if case in ("IEBGENER", "ICEGENER", "IEFBR14", "GDG"):
         assert todo is None, todo  # the forge runs these
-    if case in ("IDCAMS-no-sysin", "IDCAMS-listcat", "ICETOOL", "SYNCSORT"):
+    if case in ("IDCAMS-no-sysin", "IDCAMS-verify", "ICETOOL", "SYNCSORT"):
         assert todo and todo.startswith("TODO: S1 runs "), todo
 
 

@@ -22,66 +22,70 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12198, headed se
 |---|---|---|---|---|---|
 | 2026-12-28 | first | gemini-4-neon-high | 44/70 (62%) | - | 12413 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 60/70 (85%) | 50/70 (71%) | 12425 |
+| 2026-12-29 | hidden | claude-opus | 7/9 (77%) | - | 12484 |
+| 2026-12-29 | hidden | gemini-4-neon-high | 254/292 (86%) | 156/292 (53%) | 12484 |
 
 ## Cells
 
-| language | wave | level | first set | hidden set | plants | lookalikes | open xfail |
-|---|---:|---|---:|---:|---:|---:|---:|
-| abap | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V4 | 6 | 6 | 4 | 8 | 0 |
-| cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V4 | 6 | 6 | 4 | 8 | 2 |
-| crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4 | 6 | 6 | 4 | 8 | 0 |
-| css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| dockerfile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| elixir | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| embedded_python | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4 | 14 | 14 | 15 | 13 | 9 |
-| groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V4 | 6 | 6 | 4 | 8 | 0 |
-| javascript | 1 | V4 | 12 | 14 | 19 | 7 | 0 |
-| julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V4 | 13 | 12 | 17 | 8 | 1 |
-| livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| makefile | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| matlab | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| nim | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4 | 6 | 6 | 4 | 8 | 0 |
-| pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V4 | 14 | 14 | 20 | 8 | 1 |
-| r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V4 | 13 | 13 | 18 | 8 | 0 |
-| rust | 1 | V4 | 9 | 8 | 9 | 8 | 3 |
-| scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V4 | 13 | 13 | 18 | 8 | 0 |
-| tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| yaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| zig | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
+`hidden look` is the cell's own first look: forms found, and lookalikes wrongly counted. `family` means only the family's total was kept.
+
+| language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| abap | 3 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 3 |
+| ada | 3 | V4~ | 8/9 | 0/4 | 14 | 13 | 19 | 8 | 1 |
+| agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| apex | 3 | V4~ | 9/9 | 0/4 | 14 | 13 | 19 | 8 | 0 |
+| assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| c | 1 | V4 | 2/2 | 0/4 | 6 | 6 | 4 | 8 | 0 |
+| cobol | 2 | V4~ | 6/9 | 0/4 | 22 | 26 | 32 | 16 | 5 |
+| cpp | 1 | V4 | 1/2 | 0/4 | 6 | 6 | 4 | 8 | 2 |
+| crystal | 3 | V4~ | 5/8 | 0/3 | 14 | 11 | 18 | 7 | 4 |
+| csharp | 1 | V4 | 2/2 | 0/4 | 6 | 6 | 4 | 8 | 0 |
+| css | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
+| dart | 3 | V4~ | 9/9 | 0/4 | 14 | 13 | 19 | 8 | 0 |
+| db2_sql | 2 | V4~ | 4/4 | 0/4 | 4 | 8 | 4 | 8 | 0 |
+| dockerfile | 3 | V4~ | 4/5 | 0/4 | 10 | 9 | 11 | 8 | 1 |
+| elixir | 3 | V4~ | 9/9 | 0/3 | 14 | 12 | 19 | 7 | 0 |
+| embedded_python | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V4~ | 7/8 | 0/4 | 14 | 12 | 18 | 8 | 4 |
+| fortran | 3 | V4~ | 6/9 | 0/4 | 14 | 13 | 19 | 8 | 3 |
+| fsharp | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
+| go | 1 | V4 | 3/10 | 0/4 | 14 | 14 | 15 | 13 | 9 |
+| groovy | 3 | V4~ | 7/9 | 0/4 | 14 | 13 | 19 | 8 | 2 |
+| haskell | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
+| hcl | 3 | V4~ | 6/6 | 0/4 | 11 | 10 | 13 | 8 | 0 |
+| html | 3 | V4~ | 7/9 | 0/4 | 14 | 13 | 19 | 8 | 5 |
+| java | 1 | V4 | 2/2 | 0/4 | 6 | 6 | 4 | 8 | 0 |
+| javascript | 1 | V4 | 10/10 | 0/4 | 12 | 14 | 19 | 7 | 0 |
+| julia | 3 | V4~ | 7/8 | 0/4 | 14 | 12 | 18 | 8 | 1 |
+| kotlin | 1 | V4 | 7/8 | 0/4 | 13 | 12 | 17 | 8 | 1 |
+| livecode | 3 | V1 | - | - | 4 | 3 | 0 | 7 | 0 |
+| lua | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
+| m4 | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
+| makefile | 3 | V4~ | 5/6 | 0/4 | 10 | 10 | 12 | 8 | 1 |
+| matlab | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
+| nim | 3 | V4~ | 8/8 | 1/4 | 13 | 12 | 17 | 8 | 1 |
+| objective-c | 3 | V4~ | 9/9 | 0/3 | 14 | 12 | 19 | 7 | 0 |
+| ocaml | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
+| perl | 3 | V4~ | 9/9 | 0/3 | 14 | 12 | 19 | 7 | 0 |
+| php | 1 | V4 | 2/2 | 0/4 | 6 | 6 | 4 | 8 | 0 |
+| pli | 2 | V4~ | 3/6 | 0/4 | 8 | 10 | 10 | 8 | 3 |
+| postgresql | 3 | V4~ | 7/9 | 0/3 | 13 | 12 | 18 | 7 | 2 |
+| powershell | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
+| python | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
+| r | 3 | V4~ | 8/9 | 0/4 | 14 | 13 | 19 | 8 | 1 |
+| ruby | 1 | V4 | 9/9 | 0/4 | 13 | 13 | 18 | 8 | 0 |
+| rust | 1 | V4 | 3/4 | 0/4 | 9 | 8 | 9 | 8 | 3 |
+| scala | 3 | V4~ | 9/10 | 0/3 | 14 | 13 | 20 | 7 | 1 |
+| scheme | 3 | V4~ | 7/9 | 0/3 | 14 | 12 | 19 | 7 | 2 |
+| shell | 3 | V4~ | 4/9 | 0/3 | 14 | 12 | 19 | 7 | 10 |
+| solidity | 3 | V4~ | 6/7 | 0/2 | 14 | 9 | 17 | 6 | 1 |
+| sqlite | 3 | V1 | - | - | 4 | 4 | 0 | 8 | 0 |
+| swift | 1 | V4 | 9/9 | 0/4 | 13 | 13 | 18 | 8 | 0 |
+| tcl | 3 | V4~ | 5/6 | 0/3 | 11 | 9 | 13 | 7 | 1 |
+| typescript | 3 | V4~ | 9/9 | 1/3 | 14 | 12 | 19 | 7 | 2 |
+| yaml | 3 | V4~ | 5/7 | 0/4 | 10 | 11 | 13 | 8 | 2 |
+| zig | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
@@ -455,3 +459,5 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-test-holdout-12` | holdout | literal | string literal containing test | left alone |
 | `swift-test-holdout-13` | holdout | struct | plain struct named Test | left alone |
 
+
+936 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/test.json`.

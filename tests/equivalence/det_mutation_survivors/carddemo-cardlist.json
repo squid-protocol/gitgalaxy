@@ -709,18 +709,10 @@
    "line": 1045,
    "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
    "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
-   "verdict": "case-gap",
-   "reason": "Turns the OR of the undefinable and undefined-in-region tests into AND, so a region without CARDDAT is treated as defined. Such a scenario is blocked: the Java run stops at ENDBR with no FILENOTFOUND abend code.",
+   "verdict": "equivalent",
+   "reason": "Under AND, a region without CARDDAT builds the real CARDDAT store instead of the empty one. COCRDLIC only browses that file, and CicsTask.fileFault answers STARTBR, READNEXT, READPREV and ENDBR with FILENOTFOUND from the region's file list before the store is used, so no record or write can differ. The carddat-undefined scenario runs this path on both.",
    "tried": [
-    "card-filter-zeros-typed",
-    "menu-pf7-with-account-and-card",
-    "pf12-with-a-selection",
-    "pf3-from-detail-with-names",
-    "pf4-with-a-selection",
-    "pf8-next-exists-last-page-shown",
-    "reenter-from-update-with-names",
-    "select-row-one-and-four-bad",
-    "typed-status-and-row-fields"
+    "try-carddat-undefined"
    ]
   },
   {
@@ -1869,18 +1861,10 @@
    "line": 3107,
    "before": "if (to >= 0) return GOTO | to;",
    "after": "if (to < 0) return GOTO | to;",
-   "verdict": "case-gap",
-   "reason": "Flips the response test after ENDBR. A region without CARDDAT (undefined_files) makes ENDBR raise FILENOTFOUND and would separate them, but the port's Java run stops with 'no abend code known', so no proof yet.",
+   "verdict": "unreachable",
+   "reason": "condition() runs for a non-zero ENDBR RESP only. COCRDLIC has no HANDLE CONDITION, IGNORE CONDITION or HANDLE ABEND, and ENDBR raises neither EOC nor EXPIRED, the two ignored by default, so condition() always abends the task and never returns to the line.",
    "tried": [
-    "card-filter-zeros-typed",
-    "menu-pf7-with-account-and-card",
-    "pf12-with-a-selection",
-    "pf3-from-detail-with-names",
-    "pf4-with-a-selection",
-    "pf8-next-exists-last-page-shown",
-    "reenter-from-update-with-names",
-    "select-row-one-and-four-bad",
-    "typed-status-and-row-fields"
+    "try-carddat-undefined"
    ]
   },
   {

@@ -373,6 +373,57 @@
     ]
    },
    "note": "V4 slice 1. Old rules = origin/main at the freeze. One look, totals only; the brief states that built-in assertions count. 1 of 20 lookalikes counted, the same before and after."
+  },
+  {
+   "id": "safety-hidden-2026-12-30-v4b",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 47,
+   "total": 57,
+   "old_found": 27,
+   "old_total": 57,
+   "rules_sha": "390cc57371",
+   "set_sha256": "d3a2526f09021645f11b7ee95bfc59cc26e04fb4c1c8a895013f732dc33e5f69",
+   "cells": {
+    "cpp": [
+     9,
+     10,
+     1,
+     4
+    ],
+    "c": [
+     6,
+     9,
+     0,
+     4
+    ],
+    "ruby": [
+     6,
+     9,
+     1,
+     4
+    ],
+    "php": [
+     7,
+     9,
+     1,
+     4
+    ],
+    "kotlin": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "swift": [
+     9,
+     10,
+     0,
+     4
+    ]
+   },
+   "note": "V4 slice 2. Old rules = origin/main at the freeze. One look, totals only; the brief states that built-in assertions count. 3 of 24 lookalikes counted, 3 before. The frozen rules (8bbfaac248) found 48; after the look, the Swift bare-guard arm was removed because keyword-rosetta counts a plain guard as a branch (one swift form lost), and the figures here are the shipped rules'."
   }
  ],
  "cells": {

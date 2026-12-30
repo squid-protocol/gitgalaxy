@@ -24,6 +24,8 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 | 2026-12-29 | hidden | gemini-4-neon-high | 54/60 (90%) | 36/60 (60%) | 12473 |
 | 2026-12-29 | hidden | claude-opus | 13/17 (76%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 320/370 (86%) | 196/370 (52%) | 12484 |
+| 2026-12-29 | first | gemini-4-neon-high | 29/29 (100%) | - | - |
+| 2026-12-29 | hidden | gemini-4-neon-high | 26/26 (100%) | 26/26 (100%) | - |
 
 ## Cells
 
@@ -39,7 +41,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | clist | 2 | V4~ | 7/8 | 0/4 | 14 | 12 | 18 | 8 | 2 |
-| cobol | 2 | V4~ | 10/10 | 0/4 | 28 | 26 | 38 | 16 | 3 |
+| cobol | 2 | V4 | 10/10 | 0/4 | 41 | 37 | 54 | 24 | 3 |
 | cpp | 1 | V4 | 8/10 | 1/4 | 14 | 14 | 20 | 8 | 5 |
 | crystal | 3 | V4~ | 9/9 | 0/3 | 14 | 12 | 19 | 7 | 0 |
 | csharp | 1 | V4 | 7/10 | 0/4 | 13 | 14 | 19 | 8 | 3 |
@@ -61,7 +63,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 | html | 3 | V4~ | 7/10 | 1/4 | 14 | 14 | 20 | 8 | 7 |
 | java | 1 | V4 | 6/10 | 0/4 | 13 | 14 | 19 | 8 | 7 |
 | javascript | 1 | V4 | 5/10 | 0/4 | 13 | 14 | 19 | 8 | 8 |
-| jcl | 2 | V4~ | 7/9 | 0/3 | 27 | 25 | 37 | 15 | 11 |
+| jcl | 2 | V4 | 7/9 | 0/3 | 41 | 39 | 57 | 23 | 11 |
 | julia | 3 | V4~ | 8/9 | 0/4 | 14 | 13 | 19 | 8 | 2 |
 | kotlin | 1 | V4 | 8/10 | 1/4 | 14 | 14 | 20 | 8 | 5 |
 | livecode | 3 | V4~ | 5/6 | 0/3 | 14 | 9 | 16 | 7 | 2 |
@@ -74,7 +76,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 | ocaml | 3 | V4~ | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 2 |
 | perl | 3 | V4~ | 5/9 | 1/4 | 14 | 13 | 19 | 8 | 7 |
 | php | 1 | V4 | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
-| pli | 2 | V4~ | 7/8 | 0/2 | 14 | 10 | 18 | 6 | 3 |
+| pli | 2 | V4 | 7/8 | 0/2 | 28 | 23 | 37 | 14 | 3 |
 | postgresql | 3 | V4~ | 8/10 | 0/4 | 14 | 14 | 20 | 8 | 4 |
 | powershell | 3 | V4~ | 9/10 | 0/3 | 14 | 13 | 20 | 7 | 2 |
 | python | 1 | V4 | 8/10 | 2/4 | 14 | 14 | 20 | 8 | 6 |
@@ -96,31 +98,48 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12184.
 
 ## Groups x languages (committed cases per group; `.` = none yet, an unanswered group)
 
-| group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| buffer | 1 | 1 | 3 | 3 | 3 | 3 | 1 | 1 | 2 | 1 | 3 | 1 |
-| builder | . | . | . | 1 | 1 | . | . | . | . | . | 1 | . |
-| cache | . | . | 1 | . | . | . | . | . | . | . | . | . |
-| channel | . | . | . | . | 1 | . | . | . | . | . | . | . |
-| cleanup | 3 | 3 | 2 | 2 | 2 | 2 | 3 | 4 | 2 | 4 | 1 | 3 |
-| database | . | . | 3 | 2 | 2 | 2 | 1 | 1 | 2 | 1 | 2 | . |
-| declaration | 2 | 1 | 2 | 2 | 2 | 2 | 1 | 1 | 3 | 1 | 2 | 1 |
-| descriptor | 2 | . | . | . | . | . | . | . | . | . | . | . |
-| fd | 2 | . | . | . | . | . | . | . | 1 | . | . | . |
-| file | 9 | 12 | 4 | 5 | 5 | 5 | 7 | 11 | 5 | 8 | 5 | 9 |
-| filesystem | . | 1 | . | . | . | . | 1 | . | . | . | . | 1 |
-| http | 2 | . | 2 | 3 | 4 | 6 | 4 | 3 | 5 | 4 | 2 | 4 |
-| import | . | . | . | . | . | 1 | . | . | 1 | . | 1 | . |
-| memory | 2 | 2 | . | . | . | . | 2 | 1 | . | 1 | . | 2 |
-| orm | . | . | 1 | . | . | . | . | . | . | . | . | . |
-| path | . | 1 | . | . | . | . | 1 | 1 | . | 1 | . | 1 |
-| process | . | . | . | . | . | . | . | . | . | 1 | . | . |
-| socket | 4 | 5 | 3 | 4 | 2 | 4 | 2 | 3 | 3 | 4 | 4 | 3 |
-| stdin | 1 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| stream | . | . | 2 | 4 | 4 | 1 | 4 | 1 | 3 | 1 | 5 | 2 |
-| string | . | . | 1 | . | . | . | . | . | . | . | . | . |
-| udp | . | . | 1 | . | . | . | . | . | . | . | . | . |
-| websocket | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| group | c | cobol | cpp | csharp | go | java | javascript | jcl | kotlin | php | pli | python | ruby | rust | swift |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| buffer | 1 | . | 1 | 3 | 3 | 3 | 3 | . | 1 | 1 | . | 2 | 1 | 3 | 1 |
+| builder | . | . | . | . | 1 | 1 | . | . | . | . | . | . | . | 1 | . |
+| cache | . | . | . | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| channel | . | . | . | . | . | 1 | . | . | . | . | . | . | . | . | . |
+| cics | . | 2 | . | . | . | . | . | . | . | . | 2 | . | . | . | . |
+| cleanup | 3 | 2 | 3 | 2 | 2 | 2 | 2 | . | 3 | 4 | 2 | 2 | 4 | 1 | 3 |
+| clock | . | 1 | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| control | . | 1 | . | . | . | . | . | 1 | . | . | . | . | . | . | . |
+| database | . | 3 | . | 3 | 2 | 2 | 2 | 4 | 1 | 1 | 3 | 2 | 1 | 2 | . |
+| dataset | . | . | . | . | . | . | . | 3 | . | . | . | . | . | . | . |
+| debug | . | 2 | . | . | . | . | . | . | . | . | 2 | . | . | . | . |
+| declaration | 2 | 1 | 1 | 2 | 2 | 2 | 2 | . | 1 | 1 | 2 | 3 | 1 | 2 | 1 |
+| descriptor | 2 | . | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| dummy | . | . | . | . | . | . | . | 2 | . | . | . | . | . | . | . |
+| exec | . | . | . | . | . | . | . | 2 | . | . | . | . | . | . | . |
+| fd | 2 | . | . | . | . | . | . | . | . | . | . | 1 | . | . | . |
+| file | 9 | 8 | 12 | 4 | 5 | 5 | 5 | 1 | 7 | 11 | 4 | 5 | 8 | 5 | 9 |
+| filesystem | . | . | 1 | . | . | . | . | . | 1 | . | . | . | . | . | 1 |
+| ftp | . | . | . | . | . | . | . | 4 | . | . | . | . | . | . | . |
+| http | 2 | . | . | 2 | 3 | 4 | 6 | . | 4 | 3 | . | 5 | 4 | 2 | 4 |
+| import | . | . | . | . | . | . | 1 | . | . | . | . | 1 | . | 1 | . |
+| include | . | . | . | . | . | . | . | 1 | . | . | . | . | . | . | . |
+| memory | 2 | . | 2 | . | . | . | . | . | 2 | 1 | 2 | . | 1 | . | 2 |
+| messaging | . | 1 | . | . | . | . | . | . | . | . | 1 | . | . | . | . |
+| orm | . | . | . | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| path | . | . | 1 | . | . | . | . | . | 1 | 1 | . | . | 1 | . | 1 |
+| process | . | . | . | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| record | . | . | . | . | . | . | . | . | . | . | 4 | . | . | . | . |
+| socket | 4 | . | 5 | 3 | 4 | 2 | 4 | . | 2 | 3 | . | 3 | 4 | 4 | 3 |
+| spool | . | . | . | . | . | . | . | 1 | . | . | . | . | . | . | . |
+| stdin | 1 | 2 | 2 | 1 | 1 | 1 | 1 | . | 1 | 1 | 2 | 1 | 1 | 1 | 1 |
+| stream | . | . | . | 2 | 4 | 4 | 1 | . | 4 | 1 | 3 | 3 | 1 | 5 | 2 |
+| string | . | . | . | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| temp | . | . | . | . | . | . | . | 1 | . | . | . | . | . | . | . |
+| temporary | . | . | . | . | . | . | . | 1 | . | . | . | . | . | . | . |
+| time | . | 1 | . | . | . | . | . | . | . | . | . | . | . | . | . |
+| udp | . | . | . | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| unix | . | . | . | . | . | . | . | 1 | . | . | . | . | . | . | . |
+| utility | . | . | . | . | . | . | . | 6 | . | . | . | . | . | . | . |
+| websocket | . | . | . | 1 | . | . | . | . | . | . | . | . | . | . | . |
 
 ## Forms
 
@@ -158,6 +177,35 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-io-holdout-12` | holdout | memory | snprintf in-memory buffer formatting | left alone |
 | `c-io-holdout-13` | holdout | memory | sscanf in-memory string parsing | left alone |
 | `c-io-holdout-14` | holdout | declaration | FILE pointer declaration without IO | left alone |
+
+### cobol
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `cobol-io-first-01` | first | file | READ file statement | counted |
+| `cobol-io-first-02` | first | file | WRITE record statement | counted |
+| `cobol-io-first-03` | first | file | REWRITE record statement | counted |
+| `cobol-io-first-04` | first | file | DELETE record statement | counted |
+| `cobol-io-first-05` | first | stdin | ACCEPT from standard input | counted |
+| `cobol-io-first-06` | first | database | EXEC SQL SELECT query | counted |
+| `cobol-io-first-07` | first | database | EXEC SQL INSERT statement | counted |
+| `cobol-io-first-08` | first | cics | EXEC CICS READ file | counted |
+| `cobol-io-first-09` | first | messaging | IBM MQ MQPUT call | counted |
+| `cobol-io-first-10` | first | debug | DISPLAY diagnostic output | left alone |
+| `cobol-io-first-11` | first | cleanup | CLOSE file statement | left alone |
+| `cobol-io-first-12` | first | time | ACCEPT current date | left alone |
+| `cobol-io-first-13` | first | declaration | EXEC SQL DECLARE cursor | left alone |
+| `cobol-io-holdout-01` | holdout | file | sequential file READ | counted |
+| `cobol-io-holdout-02` | holdout | file | indexed file WRITE | counted |
+| `cobol-io-holdout-03` | holdout | file | file record REWRITE | counted |
+| `cobol-io-holdout-04` | holdout | file | indexed file DELETE | counted |
+| `cobol-io-holdout-05` | holdout | stdin | ACCEPT from SYSIN | counted |
+| `cobol-io-holdout-06` | holdout | database | embedded SQL SELECT | counted |
+| `cobol-io-holdout-07` | holdout | cics | EXEC CICS READ file | counted |
+| `cobol-io-holdout-08` | holdout | cleanup | CLOSE file statement | left alone |
+| `cobol-io-holdout-09` | holdout | debug | DISPLAY diagnostic output | left alone |
+| `cobol-io-holdout-10` | holdout | clock | ACCEPT system date | left alone |
+| `cobol-io-holdout-11` | holdout | control | EXEC CICS LINK program | left alone |
 
 ### cpp
 
@@ -320,6 +368,39 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-io-holdout-13` | holdout | declaration | Request object declaration | left alone |
 | `javascript-io-holdout-14` | holdout | buffer | TextEncoder.encode in-memory | left alone |
 
+### jcl
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `jcl-io-first-01` | first | dataset | DD existing dataset allocation | counted |
+| `jcl-io-first-02` | first | dataset | DD new dataset allocation | counted |
+| `jcl-io-first-03` | first | file | DD UNIX path allocation | counted |
+| `jcl-io-first-04` | first | utility | IDCAMS REPRO control statement | counted |
+| `jcl-io-first-05` | first | utility | IDCAMS EXPORT control statement | counted |
+| `jcl-io-first-06` | first | utility | IDCAMS IMPORT control statement | counted |
+| `jcl-io-first-07` | first | ftp | FTP GET control statement | counted |
+| `jcl-io-first-08` | first | ftp | FTP PUT control statement | counted |
+| `jcl-io-first-09` | first | database | Db2 LOAD control statement | counted |
+| `jcl-io-first-10` | first | database | Db2 UNLOAD control statement | counted |
+| `jcl-io-first-11` | first | dummy | DD DUMMY null allocation | left alone |
+| `jcl-io-first-12` | first | temporary | DD temporary dataset allocation | left alone |
+| `jcl-io-first-13` | first | exec | EXEC program invocation | left alone |
+| `jcl-io-first-14` | first | include | INCLUDE JCL member | left alone |
+| `jcl-io-holdout-01` | holdout | dataset | cataloged dataset DD | counted |
+| `jcl-io-holdout-02` | holdout | unix | UNIX file PATH DD | counted |
+| `jcl-io-holdout-03` | holdout | spool | SYSOUT printer spool DD | counted |
+| `jcl-io-holdout-04` | holdout | utility | IDCAMS REPRO control statement | counted |
+| `jcl-io-holdout-05` | holdout | utility | IDCAMS EXPORT control statement | counted |
+| `jcl-io-holdout-06` | holdout | utility | IDCAMS IMPORT control statement | counted |
+| `jcl-io-holdout-07` | holdout | ftp | FTP GET control statement | counted |
+| `jcl-io-holdout-08` | holdout | ftp | FTP PUT control statement | counted |
+| `jcl-io-holdout-09` | holdout | database | Db2 LOAD utility statement | counted |
+| `jcl-io-holdout-10` | holdout | database | Db2 UNLOAD utility statement | counted |
+| `jcl-io-holdout-11` | holdout | dummy | DUMMY DD allocation | left alone |
+| `jcl-io-holdout-12` | holdout | temp | temporary dataset DD | left alone |
+| `jcl-io-holdout-13` | holdout | exec | EXEC program invocation | left alone |
+| `jcl-io-holdout-14` | holdout | control | non-utility in-stream payload | left alone |
+
 ### kotlin
 
 | case | set | group | form | status |
@@ -385,6 +466,38 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-io-holdout-12` | holdout | cleanup | socket_close connection close | left alone |
 | `php-io-holdout-13` | holdout | memory | sprintf in-memory string format | left alone |
 | `php-io-holdout-14` | holdout | declaration | SplFileInfo object construction | left alone |
+
+### pli
+
+| case | set | group | form | status |
+|---|---|---|---|---|
+| `pli-io-first-01` | first | record | READ FILE record input | counted |
+| `pli-io-first-02` | first | record | WRITE FILE record output | counted |
+| `pli-io-first-03` | first | record | REWRITE FILE record update | counted |
+| `pli-io-first-04` | first | record | DELETE FILE record deletion | counted |
+| `pli-io-first-05` | first | stdin | GET LIST standard input | counted |
+| `pli-io-first-06` | first | stream | PUT FILE stream output | counted |
+| `pli-io-first-07` | first | database | EXEC SQL SELECT query | counted |
+| `pli-io-first-08` | first | database | EXEC SQL INSERT statement | counted |
+| `pli-io-first-09` | first | cics | EXEC CICS READ file | counted |
+| `pli-io-first-10` | first | messaging | IBM MQ MQGET call | counted |
+| `pli-io-first-11` | first | debug | PUT SKIP LIST diagnostic output | left alone |
+| `pli-io-first-12` | first | cleanup | CLOSE FILE statement | left alone |
+| `pli-io-first-13` | first | memory | PUT STRING memory formatting | left alone |
+| `pli-io-first-14` | first | declaration | DECLARE FILE statement | left alone |
+| `pli-io-holdout-01` | holdout | file | keyed record READ | counted |
+| `pli-io-holdout-02` | holdout | file | keyed record WRITE | counted |
+| `pli-io-holdout-03` | holdout | file | record REWRITE | counted |
+| `pli-io-holdout-04` | holdout | file | keyed record DELETE | counted |
+| `pli-io-holdout-05` | holdout | stream | edit-directed file GET | counted |
+| `pli-io-holdout-06` | holdout | stream | edit-directed file PUT | counted |
+| `pli-io-holdout-07` | holdout | stdin | list-directed SYSIN GET | counted |
+| `pli-io-holdout-08` | holdout | database | embedded SQL SELECT | counted |
+| `pli-io-holdout-09` | holdout | cics | EXEC CICS READ file | counted |
+| `pli-io-holdout-10` | holdout | cleanup | CLOSE file statement | left alone |
+| `pli-io-holdout-11` | holdout | debug | DISPLAY console message | left alone |
+| `pli-io-holdout-12` | holdout | memory | in-memory PUT STRING | left alone |
+| `pli-io-holdout-13` | holdout | declaration | FILE declaration | left alone |
 
 ### python
 

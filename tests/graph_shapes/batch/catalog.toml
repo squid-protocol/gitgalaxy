@@ -24,10 +24,8 @@ id = "CALL-BAT-002"
 kind = "call"
 title = "call before any label"
 shape = "call:label+top-level"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["main.bat:<module> -> main.bat:go"]
-observed = []
 [case.files]
 "main.bat" = '''
 @echo off

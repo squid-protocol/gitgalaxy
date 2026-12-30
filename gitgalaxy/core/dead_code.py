@@ -19,6 +19,13 @@ from gitgalaxy.core.call_resolver import (
     CONFIDENT_RESOLUTIONS,
 )
 from gitgalaxy.core.function_population import is_population_function
+from gitgalaxy.core.reachability_facts import (
+    ENTRY_UNIT,
+    FALL_THROUGH,
+    REACHED,
+    SECTION_FALL_THROUGH,
+    SECTION_HEADER,
+)
 
 FunctionKey = tuple[str, str, int]  # (path, name, start_line)
 
@@ -140,6 +147,51 @@ def _record_invoke(
         invoked_by[key] = None
 
 
+def _clear_fallen_into(
+    parsed_file: dict[str, Any], path: str, lang_id: str, func_flags: dict[FunctionKey, bool]
+) -> int:
+    """Clear the flag of each unit control runs into from the one above (#12569); returns how many stay flagged.
+
+    A unit passes control on only when control entered it. A performed COBOL paragraph returns instead, so what
+    follows it is not reached; a performed SECTION runs its paragraphs and returns at the next section header.
+    """
+    units = sorted(
+        (
+            (int(u.get("start_line", 0) or 0), str(u.get("name") or ""), u)
+            for u in parsed_file.get("functions") or []
+            if is_population_function(u)
+        ),
+        key=lambda item: item[:2],
+    )
+    if any(u.get("reached_by") in (FALL_THROUGH, SECTION_FALL_THROUGH) for _, _, u in units):
+        jumped_to = {
+            str(t).casefold()
+            for u in parsed_file.get("functions") or []
+            if isinstance(u, dict)
+            for t in u.get("transfers_to") or ()
+        }
+        entered = in_section = False
+        for line, name, unit in units:
+            key: FunctionKey = (path, name, line)
+            reason = unit.get("reached_by")
+            header = reason in (SECTION_FALL_THROUGH, SECTION_HEADER)
+            fallen = entered and reason in (FALL_THROUGH, SECTION_FALL_THROUGH)
+            performed = in_section and reason == FALL_THROUGH
+            if fallen or performed:
+                func_flags[key] = False
+            alive = not func_flags.get(key, False)
+            returns = lang_id == "cobol"  # PERFORM comes back; a REXX or CLIST label runs on
+            entered = (
+                fallen
+                or reason == ENTRY_UNIT
+                or unit.get("def_shape") == "main_line"
+                or name.casefold() in jumped_to
+                or (alive and not returns)
+            )
+            in_section = performed or (header and alive)
+    return sum(func_flags.get((path, name, line), False) for line, name, _ in units)
+
+
 def detect_unreferenced_functions(
     parsed_files: list[dict[str, Any]],
     fcall_sites: list[dict[str, Any]],
@@ -252,7 +304,6 @@ def detect_unreferenced_functions(
         group = _link_group(lang_id)
         ci = lang_id in CASE_INSENSITIVE_CALL_LANGS
 
-        count = 0
         for func in f.get("functions") or []:
             if not is_population_function(func):
                 continue
@@ -269,7 +320,7 @@ def detect_unreferenced_functions(
                 func_flags[key] = False
                 continue
 
-            if func.get("is_public"):
+            if func.get("is_public") or func.get("reached_by") in REACHED:
                 func_flags[key] = False
                 continue
 
@@ -293,9 +344,8 @@ def detect_unreferenced_functions(
                     continue
 
             func_flags[key] = True
-            count += 1
 
-        file_counts[path] = count
+        file_counts[path] = _clear_fallen_into(f, path, lang_id, func_flags)
 
     return func_flags, file_counts
 

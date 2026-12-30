@@ -1044,11 +1044,11 @@
 <text class="n" x="342" y="1073">n=442 imports</text>
 <text class="n" x="342" y="1085">repos 2 · files 269</text>
 </g>
-<g><title>perl callee names: precision 100.0% of 4,753, recall 100.0% of 4,526</title>
+<g><title>perl callee names: precision 99.5% of 4,776, recall 100.0% of 4,526 (raw 94.7% / 99.9%; 11 shapes without a verdict)</title>
 <text class="pr" x="458" y="1072.5">Precision</text>
 <rect class="track" x="504" y="1065" width="110" height="8" rx="2"/>
-<rect x="504" y="1065" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="619" y="1073">100.0%</text>
+<rect x="504" y="1065" width="109.5" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="619" y="1073">99.5%*</text>
 <text class="pr" x="458" y="1084.5">Recall</text>
 <rect class="track" x="504" y="1077" width="110" height="8" rx="2"/>
 <rect x="504" y="1077" width="110.0" height="8" rx="2" fill="#eda100"/>

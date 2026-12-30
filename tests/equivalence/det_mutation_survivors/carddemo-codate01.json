@@ -55,6 +55,21 @@
    ]
   },
   {
+   "id": "5aeda8d58e",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "The initial four bytes of MQ-BUFFER-LENGTH are never read: CODATE01 moves 1000 (or the reply length) to the item before each MQGET and MQPUT, and packing it overwrites all four bytes.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "85fb76ac65",
    "op": "LIT",
    "line": 69,
@@ -90,6 +105,21 @@
    "reason": "image byte(s) [0] of s_MQ_CONSTANTS lie in no item the program names (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "3c9c4841f2",
+   "op": "LIT",
+   "line": 83,
+   "before": "\"VE0gIAAAAAEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XE0gIAAAAAEgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed byte is the first of MQTM-STRUCID in the initial storage. pack of MQTM rewrites the whole StrucId from its variable before RETRIEVE, and the program never tests that field.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -496,6 +526,21 @@
    ]
   },
   {
+   "id": "1410c99603",
+   "op": "CON",
+   "line": 380,
+   "before": "f37_MQ_APPL_REASON_CODE = Cobol.num(Field.zoned(s_MQ_ERR_DISPLAY, 58, 5, 0, false, false, false), CS);",
+   "after": "f37_MQ_APPL_REASON_CODE = Cobol.num(Field.zoned(s_MQ_ERR_DISPLAY, 58, 5, 1, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack of MQ-APPL-REASON-CODE runs only right after INITIALIZE has zeroed MQ-ERR-DISPLAY, and zero read with one decimal place is still zero; every later use follows a fresh MOVE.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "9d75ae6e1e",
    "op": "LIT",
    "line": 386,
@@ -662,6 +707,21 @@
    ]
   },
   {
+   "id": "97b647ebe7",
+   "op": "DEL",
+   "line": 437,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_OBJECT_DESCRIPTOR, 8, 9, 0, true, false), f91_MQOD_OBJECTTYPE);",
+   "after": "/* Cobol.putBinary(Field.binary(s_MQ_OBJECT_DESCRIPTOR, 8, 9, 0, true, false), f91_MQOD_OBJECTTYPE); */",
+   "verdict": "equivalent",
+   "reason": "The initial storage image of the object descriptor already holds 1 in MQOD-OBJECTTYPE (MQOT-Q), nothing moves another value there, and the queue manager does not rewrite it.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "b2d41fd85c",
    "op": "DEL",
    "line": 445,
@@ -812,6 +872,21 @@
    ]
   },
   {
+   "id": "2c3bd15442",
+   "op": "DEL",
+   "line": 480,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_CONDITION_CODE, 0, 9, 0, true, false), f17_MQ_CONDITION_CODE);",
+   "after": "/* Cobol.putBinary(Field.binary(s_MQ_CONDITION_CODE, 0, 9, 0, true, false), f17_MQ_CONDITION_CODE); */",
+   "verdict": "equivalent",
+   "reason": "MQ-CONDITION-CODE is output only on every MQI call: the queue manager replaces it before the program reads it, so what was stored there before the call cannot matter.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "6eace8404f",
    "op": "DEL",
    "line": 482,
@@ -842,6 +917,21 @@
    ]
   },
   {
+   "id": "ba5ed6f25b",
+   "op": "CON",
+   "line": 492,
+   "before": "return Field.binary(s_MQ_REASON_CODE, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQ_REASON_CODE, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "The Field returned for MQ-REASON-CODE is handed to the queue manager as a storage reference (bytes and offset only); its declared scale takes no part in what the call writes.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "849ebbb972",
    "op": "DEL",
    "line": 498,
@@ -851,6 +941,21 @@
    "reason": "every read of f179_MQPER_NOT_PERSISTENT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "6c5e6dd787",
+   "op": "DEL",
+   "line": 503,
+   "before": "Cobol.putText(Field.alphanumeric(s_REQUEST_MSG_COPY, 15, 985, false), f227_WS_FILLER, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_REQUEST_MSG_COPY, 15, 985, false), f227_WS_FILLER, CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-FILLER of REQUEST-MSG-COPY is named only in its declaration: no statement of CODATE01 reads REQUEST-MSG-COPY as a group or that item, so its stored bytes are unobservable.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -1041,6 +1146,21 @@
    "tried": [
     "start-clear-aid",
     "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "0cb32e7b93",
+   "op": "CON",
+   "line": 533,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_MESSAGE_DESCRIPTOR, 28, 9, 0, true, false), f70_MQMD_CODEDCHARSETID);",
+   "after": "Cobol.putBinary(Field.binary(s_MQ_MESSAGE_DESCRIPTOR, 28, 10, 0, true, false), f70_MQMD_CODEDCHARSETID);",
+   "verdict": "equivalent",
+   "reason": "Ten digits make an eight byte store at MQMD-CODEDCHARSETID: the high word holds zero or the manager's CCSID as zero means, and the following MQMD-FORMAT bytes are packed again afterwards.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -1313,6 +1433,21 @@
    ]
   },
   {
+   "id": "6567c896b4",
+   "op": "CON",
+   "line": 572,
+   "before": "f80_MQMD_ACCOUNTINGTOKEN = Cobol.text(Field.alphanumeric(s_MQ_MESSAGE_DESCRIPTOR, 208, 32, false), CS);",
+   "after": "f80_MQMD_ACCOUNTINGTOKEN = Cobol.text(Field.alphanumeric(s_MQ_MESSAGE_DESCRIPTOR, 209, 32, false), CS);",
+   "verdict": "equivalent",
+   "reason": "MQMD-ACCOUNTINGTOKEN is carried only into the reply put, which uses MQPMO-DEFAULT-CONTEXT: the queue manager generates the context, so the token the program held is replaced.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "4fa23ed814",
    "op": "DEL",
    "line": 579,
@@ -1335,6 +1470,21 @@
    "tried": [
     "atk-empty-data",
     "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "a0a0c34c6d",
+   "op": "CON",
+   "line": 600,
+   "before": "f47_MQGMO_SIGNAL2 = Cobol.num(Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 20, 9, 0, true, false), CS).longValue();",
+   "after": "f47_MQGMO_SIGNAL2 = Cobol.num(Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 20, 9, 1, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "MQGMO-SIGNAL2 is a reserved field that is always zero here and the program never names it, so reading it back with a different scale still yields zero.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -1673,6 +1823,36 @@
    ]
   },
   {
+   "id": "fe3f33badc",
+   "op": "CON",
+   "line": 701,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 12, 9, 0, true, false), f54_MQPMO_TIMEOUT);",
+   "after": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 12, 10, 0, true, false), f54_MQPMO_TIMEOUT);",
+   "verdict": "equivalent",
+   "reason": "A ten digit store of the MQPMO timeout of -1 sign-extends to the same four bytes at offset 12, and the bytes it spills over are packed again from their own variables afterwards.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
+   "id": "a5015d977e",
+   "op": "CON",
+   "line": 705,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 28, 9, 0, true, false), f58_MQPMO_INVALIDDESTCOUNT);",
+   "after": "Cobol.putBinary(Field.binary(s_MQ_PUT_MESSAGE_OPTIONS, 29, 9, 0, true, false), f58_MQPMO_INVALIDDESTCOUNT);",
+   "verdict": "equivalent",
+   "reason": "MQPMO-INVALIDDESTCOUNT is zero throughout (single queue puts, never set by the program); writing it one byte later stores zeros that the next field's pack overwrites.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "4641317a74",
    "op": "DEL",
    "line": 756,
@@ -1722,6 +1902,21 @@
    ]
   },
   {
+   "id": "72ec43fd0c",
+   "op": "LIT",
+   "line": 824,
+   "before": "f13_WS_TIME = \"        \";",
+   "after": "f13_WS_TIME = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "WS-TIME is read only by the STRING that builds the reply, which follows FORMATTIME, and FORMATTIME with TIMESEP fills all eight characters first.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "91b3ab1887",
    "op": "NEG",
    "line": 825,
@@ -1747,6 +1942,21 @@
    ]
   },
   {
+   "id": "f59b8e5247",
+   "op": "LIT",
+   "line": 839,
+   "before": "f28_SAVE_MSGID = \"                        \";",
+   "after": "f28_SAVE_MSGID = \"X                       \";",
+   "verdict": "equivalent",
+   "reason": "SAVE-MSGID is set from MQMD-MSGID on each successful MQGET before the reply put copies it back, so its initial content is never read.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "9c5ebc57aa",
    "op": "BDM",
    "line": 873,
@@ -1761,6 +1971,36 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "95dd6c550b",
+   "op": "LIT",
+   "line": 880,
+   "before": "f80_MQMD_ACCOUNTINGTOKEN = \"\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\";",
+   "after": "f80_MQMD_ACCOUNTINGTOKEN = \"X00\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\\000\";",
+   "verdict": "equivalent",
+   "reason": "The initial MQMD accounting token is overwritten by MQGET on the request descriptor, and the reply put under default context does not take the program's token.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
+   "id": "c91e17213a",
+   "op": "LIT",
+   "line": 890,
+   "before": "f92_MQOD_OBJECTNAME = \"                                                \";",
+   "after": "f92_MQOD_OBJECTNAME = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "MQOD-OBJECTNAME is moved from the error, input or reply queue name before each of the three MQOPEN calls, so the value it starts with is never used.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -1882,6 +2122,21 @@
    "tried": [
     "atk-empty-data",
     "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "a42c8000f0",
+   "op": "LIT",
+   "line": 1019,
+   "before": "f227_WS_FILLER = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         \";",
+   "after": "f227_WS_FILLER = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of WS-FILLER is replaced by INITIALIZE or the MOVE of the request message, and no statement reads the item in any case.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   },
   {
@@ -2108,6 +2363,21 @@
    ]
   },
   {
+   "id": "b09355a992",
+   "op": "LIT",
+   "line": 1090,
+   "before": "region.run(task, \"CODATE01\", this::runTask);",
+   "after": "region.run(task, \"XODATE01\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "The name given to region.run keys the program table and names the running program for LINK, XCTL and ASSIGN PROGRAM. CODATE01.cbl has none of those statements, so it is never read.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "8bf9399935",
    "op": "LIT",
    "line": 1092,
@@ -2170,6 +2440,21 @@
    ]
   },
   {
+   "id": "ad569c940f",
+   "op": "LIT",
+   "line": 1162,
+   "before": "f220_QUEUE_MESSAGE = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f220_QUEUE_MESSAGE = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "QUEUE-MESSAGE is only ever written (INITIALIZE at the start of the program); no statement moves it to a buffer or reads it, so the value it starts with is unobservable.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
    "id": "83d085ea71",
    "op": "DEL",
    "line": 1201,
@@ -2192,6 +2477,36 @@
    "tried": [
     "atk-empty-data",
     "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "aa934f9c1a",
+   "op": "DEL",
+   "line": 1438,
+   "before": "Cobol.move(f221_REQUEST_MESSAGE, f224_REQUEST_MSG_COPY, CS);",
+   "after": "/* Cobol.move(f221_REQUEST_MESSAGE, f224_REQUEST_MSG_COPY, CS); */",
+   "verdict": "equivalent",
+   "reason": "REQUEST-MSG-COPY receives the request but CODATE01 never reads WS-FUNC, WS-KEY or the group: the date reply does not depend on what the request says.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
+   ]
+  },
+  {
+   "id": "3fc9222953",
+   "op": "DEL",
+   "line": 1574,
+   "before": "unpack_f218_ERROR_QUEUE_HANDLE();",
+   "after": "/* unpack_f218_ERROR_QUEUE_HANDLE(); */",
+   "verdict": "equivalent",
+   "reason": "Unpacking the error queue handle after MQPUT re-reads a handle the call takes as input only: the queue manager does not change Hobj, so the variable already holds it.",
+   "tried": [
+    "atk-second-get-fails",
+    "atk-second-put-fails",
+    "atk-short-start",
+    "atk-varied-requests"
    ]
   }
  ]

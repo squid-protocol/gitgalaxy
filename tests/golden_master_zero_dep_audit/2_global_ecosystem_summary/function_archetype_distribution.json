@@ -8,14 +8,14 @@
     "Branch-Dense Kernels": "4.9% (3048)",
     "C Struct Operations": "0.1% (92)",
     "Callbacks & Closures": "3.8% (2354)",
-    "Compute Cores": "9.2% (5698)",
+    "Compute Cores": "9.2% (5691)",
     "Defensive Guards": "11.0% (6777)",
     "Encapsulated Accessors": "4.0% (2465)",
     "Generic / Templated Code": "6.1% (3753)",
     "Interface Declarations": "15.2% (9421)",
-    "Many-Argument Workhorses": "10.5% (6490)",
-    "Parameter Forwarders": "11.7% (7241)",
-    "State Mutators": "14.3% (8818)",
+    "Many-Argument Workhorses": "10.5% (6489)",
+    "Parameter Forwarders": "11.7% (7242)",
+    "State Mutators": "14.3% (8825)",
     "Test Methods": "1.7% (1022)",
     "Type Conversions": "4.2% (2611)"
   }

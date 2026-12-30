@@ -100,7 +100,11 @@ public final class Idcams {
 
         @Override
         Entry copy() {
-            Cluster c = new Cluster(name, indexed, keyLen, keyOff, avg, max);
+            return copyAs(name);
+        }
+
+        Cluster copyAs(String as) {
+            Cluster c = new Cluster(as, indexed, keyLen, keyOff, avg, max);
             c.records = new ArrayList<>(records);
             c.reusable = reusable;
             c.numbered = numbered;
@@ -234,7 +238,11 @@ public final class Idcams {
     private static final int MAX_SET = 16;
     private static final int BASE_PTR = 4;
     private static final int AIX_HEADER = 5;
-    private static final Set<String> HANDLED = Set.of("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX");
+    private static final Set<String> HANDLED = Set.of("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX",
+        "ALTER", "LISTCAT", "PRINT");
+    /** LISTCAT and PRINT write only SYSPRINT, whose text is not modelled; these words choose what it shows. */
+    private static final Set<String> LIST_WORDS = Set.of("ALL", "NAME", "HISTORY", "VOLUME", "ALLOCATION");
+    private static final Set<String> PRINT_FORMS = Set.of("CHARACTER", "CHAR", "HEX", "DUMP");
     private static final String CATALOG_WHY = "a catalog or VSAM effect the oracle has no model of";
     private static final String CONDCODE_WHY = "condition-code logic (MAXCC / LASTCC) the oracle has no model of";
     private static final Map<String, String> REFUSED_VERB = new HashMap<>();
@@ -633,6 +641,9 @@ public final class Idcams {
                         case "DELETE" -> delete(c.ops());
                         case "DEFINE" -> define(c.ops());
                         case "REPRO" -> repro(c.ops());
+                        case "ALTER" -> alter(c.ops());
+                        case "LISTCAT" -> listcat(c.ops());
+                        case "PRINT" -> printData(c.ops());
                         default -> bldindex(c.ops());
                     }
                 }
@@ -642,6 +653,100 @@ public final class Idcams {
         private boolean plainDeleteWord(String n) {
             return n.equals("CLUSTER") || n.equals("PURGE") || n.equals("NOPURGE") || n.equals("ERASE")
                 || n.equals("NOERASE");
+        }
+
+        // [rule RT-IDC-ALTER-LIST-PRINT]
+        /** A command that does not find its entry: the condition code is ASSUMED (register X94), never proven. */
+        private void notFound(int cc, String note) {
+            assumed.add(note + ": entry not found, condition code " + cc + " (ASSUMED)");
+            end(cc, note + ": entry not found");
+        }
+
+        private static boolean oneArg(Op op) {
+            return op.args != null && op.args.size() == 1 && op.args.get(0).args == null;
+        }
+
+        void alter(List<Op> ops) {
+            if (ops.size() != 2 || ops.get(0).args != null
+                || !(ops.get(1).name.equals("NEWNAME") || ops.get(1).name.equals("NEWNM"))) {
+                throw new Refused("an IDCAMS ALTER other than 'ALTER name NEWNAME(name)'");
+            }
+            if (!oneArg(ops.get(1))) {
+                throw new Refused("an IDCAMS ALTER NEWNAME without one name");
+            }
+            String name = entry(ops.get(0).name, "ALTER");
+            String newName = entry(ops.get(1).args.get(0).name, "ALTER NEWNAME");
+            Entry ent = catalog.get(name);
+            if (ent == null) {
+                notFound(8, "ALTER " + name);
+                return;
+            }
+            if (!(ent instanceof Cluster cluster)) {
+                throw new Refused("the IDCAMS ALTER of " + name + ", not a cluster");
+            }
+            if (hasAix(name)) {
+                throw new Refused("the IDCAMS ALTER of " + name + ", a cluster with an alternate index related to it");
+            }
+            if (catalog.containsKey(newName)) {
+                assumed.add("ALTER " + name + ": " + newName + " is already cataloged, condition code 8 (ASSUMED)");
+                end(8, "ALTER " + name + ": " + newName + " already in the catalog");
+                return;
+            }
+            catalog.remove(name);
+            catalog.put(newName, cluster.copyAs(newName));
+            end(0, "ALTER " + name + " NEWNAME " + newName);
+        }
+
+        void listcat(List<Op> ops) {
+            List<Op> names = new ArrayList<>();
+            boolean other = false;
+            for (Op op : ops) {
+                if (op.name.equals("ENTRIES") || op.name.equals("ENT")) {
+                    names.add(op);
+                } else if (!LIST_WORDS.contains(op.name) || op.args != null) {
+                    other = true;
+                }
+            }
+            if (names.size() != 1 || other) {
+                throw new Refused("an IDCAMS LISTCAT other than 'LISTCAT ENTRIES(name) [ALL]'");
+            }
+            if (!oneArg(names.get(0))) {
+                throw new Refused("an IDCAMS LISTCAT ENTRIES without one name");
+            }
+            String name = entry(names.get(0).args.get(0).name, "LISTCAT");
+            if (!catalog.containsKey(name)) {
+                notFound(4, "LISTCAT " + name);
+            } else {
+                end(0, "LISTCAT " + name + " (the listing is not written)");
+            }
+        }
+
+        void printData(List<Op> ops) {
+            String name = null;
+            for (Op op : ops) {
+                if ((op.name.equals("INDATASET") || op.name.equals("IDS")) && oneArg(op) && name == null) {
+                    name = entry(op.args.get(0).name, "PRINT INDATASET");
+                } else if ((op.name.equals("COUNT") || op.name.equals("SKIP")) && oneArg(op)) {
+                    num(op.args.get(0).name, "the IDCAMS PRINT " + op.name);
+                } else if (!PRINT_FORMS.contains(op.name) || op.args != null) {
+                    throw new Refused("the IDCAMS PRINT " + op.name + " parameter");
+                }
+            }
+            if (name == null) {
+                throw new Refused("an IDCAMS PRINT without INDATASET (a PRINT INFILE is not modelled)");
+            }
+            Entry ent = catalog.get(name);
+            if (ent == null) {
+                notFound(12, "PRINT " + name);
+                return;
+            }
+            if (!(ent instanceof Cluster cluster)) {
+                throw new Refused("the IDCAMS PRINT of " + name + ", not a cluster");
+            }
+            if (cluster.records.isEmpty()) {
+                throw new Refused("the IDCAMS PRINT of " + name + ", an empty cluster (its condition code is not modelled)");
+            }
+            end(0, "PRINT " + name + " (the listing is not written)");
         }
 
         // [rule RT-IDC-DELETE]

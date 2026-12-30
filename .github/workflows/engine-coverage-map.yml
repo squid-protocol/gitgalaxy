@@ -59,6 +59,7 @@ jobs:
             -m "not golden_crucible and not redos_sweep" --ignore=tests/cobol_mainframe/test_evidence_components.py || echo "::warning::some tests failed; the map is built from the run anyway"
 
       - name: Build the map
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           mkdir -p engine-map-cache
           python3 tests/tools/coverage_map.py build --data .coverage --out engine-map-cache/engine_test_map.json | tee -a "$GITHUB_STEP_SUMMARY"

@@ -211,13 +211,16 @@ nothing else that is gated -- `AtomicInteger` was carrying an unplanted `concurr
 - Before opening either PR, re-run `rosetta_audit.py` once more against the corpus branch and
   drive it to 46/46. A signal change moves the cells DERIVED from it, not only its own:
   #2806's last regression was jcl's `api_orphan_credit`, three files, found only there.
+  Audit the whole corpus, not only the languages the PR body names: a rule change can merge while its promised corpus
+  re-bless never does (keyword-rosetta PR #210).
 - Label `rosetta:rebless-owed`. One `Closes #N` per line. File the follow-ups the audit
   deferred *before* writing the doc, so the doc links them.
 
 ## Phase 4 -- corpus PR (keyword-rosetta), branch pushed before the engine PR merges
 
 Manifests round-trip with `json.dumps(d, indent=2, ensure_ascii=False) + "\n"`; the ledger with
-`ensure_ascii=True`. Per language whose cell or plant moved: the cell, a dated sentence in
+`ensure_ascii=True`. The corpus's `tools/rebless.py` refuses a manifest saved with `ensure_ascii=True` (keyword-rosetta
+PR #210). Per language whose cell or plant moved: the cell, a dated sentence in
 `notes`, and the plant. One new ledger entry for the contract (`upstream-bug`,
 `still_reproduces: false`, the verifying scan named), plus edits to the entries the contract
 retires (`batch4-dual-keyword-overlaps` lost matlab and m4 to #2765). Verify every language

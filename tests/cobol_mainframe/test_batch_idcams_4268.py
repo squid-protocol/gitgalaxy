@@ -55,8 +55,8 @@ def test_a_repro_is_a_copy_over_its_two_dds(deck):
 @pytest.mark.parametrize(
     ("deck", "named"),
     [
-        (" LISTCAT ENTRIES(APP.IN)\n", "the IDCAMS LISTCAT command"),
-        (" PRINT INFILE(IN1)\n", "the IDCAMS PRINT command"),
+        (" LISTCAT ALL\n", "an IDCAMS LISTCAT other than"),
+        (" PRINT INFILE(IN1)\n", "the IDCAMS PRINT INFILE parameter"),
         (" REPRO INFILE(IN1) OUTFILE(NOPE)\n", "names the DD NOPE"),
     ],
 )
@@ -123,7 +123,7 @@ def test_a_library_qualified_member_matches_only_that_library():
 
 
 def test_a_supplied_member_that_the_model_refuses_is_refused_by_name():
-    assert "refuses" in _tasklet(_forge([], SYSIN_DS, {"REPROCT": " LISTCAT ALL\n"}))
+    assert "refuses" in _tasklet(_forge([], SYSIN_DS, {"REPROCT": " VERIFY DATASET(APP.IN)\n"}))
 
 
 def test_no_in_stream_sysin_is_refused():

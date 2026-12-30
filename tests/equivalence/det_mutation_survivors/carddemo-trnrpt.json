@@ -72,6 +72,18 @@
    ]
   },
   {
+   "id": "a9ab1af82c",
+   "op": "CON",
+   "line": 270,
+   "before": "f28_TRAN_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 252, 10, false), CS);",
+   "after": "f28_TRAN_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 252, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpacking TRAN-MERCHANT-ZIP with 11 bytes adds the card number's first byte to the string; every use writes it back into the 10-byte zip field, which drops the eleventh character",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "e9a9451908",
    "op": "DEL",
    "line": 274,
@@ -112,6 +124,186 @@
    ]
   },
   {
+   "id": "3c6b9e4f6a",
+   "op": "CON",
+   "line": 331,
+   "before": "Cobol.putText(Field.alphanumeric(s_REPORT_NAME_HEADER, 38, 41, false), f62_REPT_LONG_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_REPORT_NAME_HEADER, 38, 42, false), f62_REPT_LONG_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "REPT-LONG-NAME written 42 bytes wide spills one byte into REPT-DATE-HEADER at offset 79, which the next statement of the same pack helper writes again",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4c796435ea",
+   "op": "CON",
+   "line": 342,
+   "before": "f63_REPT_DATE_HEADER = Cobol.text(Field.alphanumeric(s_REPORT_NAME_HEADER, 79, 12, false), CS);",
+   "after": "f63_REPT_DATE_HEADER = Cobol.text(Field.alphanumeric(s_REPORT_NAME_HEADER, 80, 12, false), CS);",
+   "verdict": "unreachable",
+   "reason": "the shifted read is in unpack_f60_REPORT_NAME_HEADER, which no statement of the program calls: nothing writes REPORT-NAME-HEADER as a group",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "eccca2c6dd",
+   "op": "CON",
+   "line": 349,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRANREPT_STATUS, 0, 1, false), f106_REPTFILE_STAT1, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_TRANREPT_STATUS, 1, 1, false), f106_REPTFILE_STAT1, CS);",
+   "verdict": "equivalent",
+   "reason": "TRANREPT-STATUS byte 1 gets STAT1 and is at once overwritten by STAT2; byte 0 keeps what the last status MOVE left there, which is the value STAT1 was unpacked from",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "8a0c34daa4",
+   "op": "CON",
+   "line": 375,
+   "before": "f70_TRAN_REPORT_ACCOUNT_ID = Cobol.text(Field.alphanumeric(s_TRANSACTION_DETAIL_REPORT, 17, 11, false), CS);",
+   "after": "f70_TRAN_REPORT_ACCOUNT_ID = Cobol.text(Field.alphanumeric(s_TRANSACTION_DETAIL_REPORT, 18, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the shifted read of TRAN-REPORT-ACCOUNT-ID comes at the end of INITIALIZE; MOVE XREF-ACCT-ID assigns the whole field again before the detail line is packed",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "e43227cfd1",
+   "op": "CON",
+   "line": 377,
+   "before": "f74_TRAN_REPORT_TYPE_DESC = Cobol.text(Field.alphanumeric(s_TRANSACTION_DETAIL_REPORT, 32, 15, false), CS);",
+   "after": "f74_TRAN_REPORT_TYPE_DESC = Cobol.text(Field.alphanumeric(s_TRANSACTION_DETAIL_REPORT, 33, 15, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the shifted read of TRAN-REPORT-TYPE-DESC comes at the end of INITIALIZE; MOVE TRAN-TYPE-DESC assigns the whole field again before the detail line is packed",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "d554314577",
+   "op": "DEL",
+   "line": 380,
+   "before": "f80_TRAN_REPORT_SOURCE = Cobol.text(Field.alphanumeric(s_TRANSACTION_DETAIL_REPORT, 83, 10, false), CS);",
+   "after": "/* f80_TRAN_REPORT_SOURCE = Cobol.text(Field.alphanumeric(s_TRANSACTION_DETAIL_REPORT, 83, 10, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "after INITIALIZE the SOURCE string is not read back from storage, but MOVE TRAN-SOURCE assigns it before the detail line is packed, its only use",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "5f1f39d082",
+   "op": "DEL",
+   "line": 386,
+   "before": "Cobol.putText(Field.alphanumeric(s_CARDXREF_STATUS, 1, 1, false), f43_CARDXREF_STAT2, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CARDXREF_STATUS, 1, 1, false), f43_CARDXREF_STAT2, CS); */",
+   "verdict": "equivalent",
+   "reason": "CARDXREF-STAT2 is only ever unpacked from CARDXREF-STATUS, so byte 1 of the storage already holds it when the pack skips that write; before the OPEN the status MOVE overwrites both bytes",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "96e19371b6",
+   "op": "DEL",
+   "line": 411,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRANCATG_STATUS, 0, 1, false), f58_TRANCATG_STAT1, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRANCATG_STATUS, 0, 1, false), f58_TRANCATG_STAT1, CS); */",
+   "verdict": "equivalent",
+   "reason": "TRANCATG-STAT1 is only ever unpacked from TRANCATG-STATUS, so byte 0 of the storage already holds it when the pack skips that write; before the OPEN the status MOVE overwrites both bytes",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "d0398a0f7c",
+   "op": "DEL",
+   "line": 448,
+   "before": "Cobol.putText(Field.alphanumeric(s_TRAN_CAT_RECORD, 6, 50, false), f55_TRAN_CAT_TYPE_DESC, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_TRAN_CAT_RECORD, 6, 50, false), f55_TRAN_CAT_TYPE_DESC, CS); */",
+   "verdict": "equivalent",
+   "reason": "TRAN-CAT-TYPE-DESC in storage is what the string was unpacked from; before any READ the storage holds spaces, the same as the string's initial value, also when the first READ fails",
+   "tried": [
+    "category-first-read-error-30",
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later",
+    "type-first-read-error"
+   ]
+  },
+  {
+   "id": "c18c73ad9c",
+   "op": "CON",
+   "line": 454,
+   "before": "f55_TRAN_CAT_TYPE_DESC = Cobol.text(Field.alphanumeric(s_TRAN_CAT_RECORD, 6, 50, false), CS);",
+   "after": "f55_TRAN_CAT_TYPE_DESC = Cobol.text(Field.alphanumeric(s_TRAN_CAT_RECORD, 6, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the string gains the first FILLER byte after the 50-byte description; the report takes its first 29 characters and the pack writes only 50",
+   "tried": [
+    "category-first-read-error-30",
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later",
+    "type-first-read-error"
+   ]
+  },
+  {
    "id": "2f108d9eaa",
    "op": "BDM",
    "line": 481,
@@ -149,6 +341,101 @@
     "xref-first-read-error",
     "xref-status-21",
     "xref-status-24"
+   ]
+  },
+  {
+   "id": "e51b51f1f3",
+   "op": "LIT",
+   "line": 566,
+   "before": "f64_REPT_START_DATE = \"          \";",
+   "after": "f64_REPT_START_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "REPT-START-DATE's initial text is replaced by MOVE WS-START-DATE on the first report line, before 1120-WRITE-HEADERS, the only place the header is packed, can run",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "61697f9b53",
+   "op": "LIT",
+   "line": 568,
+   "before": "f68_TRAN_REPORT_TRANS_ID = \"                \";",
+   "after": "f68_TRAN_REPORT_TRANS_ID = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-REPORT-TRANS-ID's initial text reaches storage only in the pack that starts INITIALIZE, which then moves SPACES over it; MOVE TRAN-ID assigns it before the line is written",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "6539cded39",
+   "op": "LIT",
+   "line": 574,
+   "before": "f80_TRAN_REPORT_SOURCE = \"          \";",
+   "after": "f80_TRAN_REPORT_SOURCE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-REPORT-SOURCE's initial text reaches storage only in the pack that starts INITIALIZE, which then moves SPACES over it; MOVE TRAN-SOURCE assigns it before the line is written",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "7fcf11d28f",
+   "op": "LIT",
+   "line": 579,
+   "before": "f110_DATEPARM_STAT2 = \" \";",
+   "after": "f110_DATEPARM_STAT2 = \"X\";",
+   "verdict": "equivalent",
+   "reason": "DATEPARM-STAT2's initial text is packed before the OPEN and the OPEN's status MOVE overwrites both bytes of DATEPARM-STATUS before anything reads them",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "30c34f09f4",
+   "op": "LIT",
+   "line": 593,
+   "before": "f130_TWO_BYTES_RIGHT = \"\\000\";",
+   "after": "f130_TWO_BYTES_RIGHT = \"X00\";",
+   "verdict": "equivalent",
+   "reason": "TWO-BYTES-RIGHT's initial text is written to storage only by the pack ahead of MOVE 0 TO TWO-BYTES-BINARY, which overwrites both bytes; IO-STAT2 replaces the string next",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
    ]
   },
   {
@@ -272,6 +559,44 @@
    ]
   },
   {
+   "id": "cd3ce750c9",
+   "op": "DEL",
+   "line": 900,
+   "before": "pack_f124_IO_STATUS();",
+   "after": "/* pack_f124_IO_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "the deleted pack of IO-STATUS is followed by the group MOVE of TRANFILE-STATUS, which overwrites both of its bytes before the unpack reads them",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "cbb35bc1fb",
+   "op": "CON",
+   "line": 983,
+   "before": "f117_WS_LINE_COUNTER = Cobol.packed(f117_WS_LINE_COUNTER.add(t13), 9, 0, false, false, CS);",
+   "after": "f117_WS_LINE_COUNTER = Cobol.packed(f117_WS_LINE_COUNTER.add(t13), 10, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the account-totals ADD keeps 10 digits of WS-LINE-COUNTER instead of 9: the counter is read only as MOD(counter, 20), and 10**9 is a multiple of 20",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
    "id": "977254d28d",
    "op": "CON",
    "line": 992,
@@ -392,6 +717,25 @@
    ]
   },
   {
+   "id": "e707fc8d4a",
+   "op": "CON",
+   "line": 1115,
+   "before": "return 10;",
+   "after": "return 11;",
+   "verdict": "equivalent",
+   "reason": "1120-WRITE-DETAIL's next-paragraph number: its only PERFORM is perform(9, 9), which returns at the thru paragraph without using the number",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
    "id": "0bb48d5a24",
    "op": "DEL",
    "line": 1137,
@@ -469,6 +813,44 @@
     "xref-first-read-error",
     "xref-status-21",
     "xref-status-24"
+   ]
+  },
+  {
+   "id": "a445cdbe26",
+   "op": "DEL",
+   "line": 1291,
+   "before": "pack_f57_TRANCATG_STATUS();",
+   "after": "/* pack_f57_TRANCATG_STATUS(); */",
+   "verdict": "equivalent",
+   "reason": "the deleted pack would rewrite TRANCATG-STATUS with the strings unpacked from it after the last status MOVE, so the group MOVE to IO-STATUS reads the same two bytes",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
+   ]
+  },
+  {
+   "id": "c62ddd4f14",
+   "op": "CON",
+   "line": 1478,
+   "before": "f134_APPL_RESULT = Cobol.binary(BigDecimal.valueOf(f134_APPL_RESULT).subtract(t44), 9, true, false, CS);",
+   "after": "f134_APPL_RESULT = Cobol.binary(BigDecimal.valueOf(f134_APPL_RESULT).subtract(t44), 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the statement is SUBTRACT APPL-RESULT FROM APPL-RESULT: the result is zero, which 9 and 10 binary digits store the same",
+   "tried": [
+    "close-trancatg-nine",
+    "open-cardxref-nine",
+    "open-dateparm-92",
+    "open-trancatg-nine",
+    "open-tranrept-37",
+    "open-tranrept-nine",
+    "report-write-late",
+    "tranfile-read-nine-later"
    ]
   }
  ]

@@ -22,6 +22,8 @@ Rules, all in decide() (pure: a snapshot in, actions out):
     A rerun keeps the run's URL, so a green run the issue already lists as a FAILURE still closes it (#9981: attempt 2
     went green and the issue stayed open); only a URL named by a "Green again" comment is not acted on twice (an issue
     reopened by hand stays open until another run);
+  * a failed job may hand its own report to the issue: an error annotation titled with the workflow's name is copied in
+    (CI time watch says which job slowed down and when). A workflow in NO_REVERIFY is never dispatched early;
   * a failure with cancelled legs says so, and one with NO failed leg (only cancelled ones) says that it is not a
     verdict on the code;
   * (event path) a first-attempt failure whose every failed job is infra, not code, gets its failed jobs rerun ONCE, and
@@ -77,6 +79,9 @@ ROLLUPS: dict[str, dict[str, str]] = {
 # #11156: workflows whose push run skips tests that the schedule / dispatch run has (GITGALAXY_NIGHTLY). A red from the
 # fuller run is not ended by a green push run, which never ran the failing test (#11077 closed that way, still red).
 PUSH_RUNS_FEWER = ("Mainframe Ground Truth",)
+# It measures last night's runs: until another night has passed, a second run can only repeat the first.
+NO_REVERIFY = ("CI time watch",)
+REPORT_MAX = 20_000  # characters of a job's own report copied into the issue (GitHub's limit is 65,536)
 
 
 def title_of(wf: str) -> str:
@@ -112,6 +117,12 @@ def infra_loss(annotations: list[str]) -> bool:
     """True when any annotation says the runner died under the job, a retried network fetch gave up, or a fetch-only
     step hung."""
     return any(any(m in a.lower() for m in INFRA_MARKS) or ci_digest.HUNG_FETCH_STEP.search(a) for a in annotations)
+
+
+def own_report(wf: str, annotations: list[dict[str, Any]]) -> str:
+    """The report a failed job wrote for the issue: its error annotations titled with the workflow's name."""
+    texts = [a.get("message") or "" for a in annotations if a.get("title") == wf]
+    return "\n\n".join(t for t in texts if t)[:REPORT_MAX]
 
 
 def rerun_wanted(attempt: int, failed_jobs: list[tuple[str, list[str]]], wf: str = "") -> bool:
@@ -191,7 +202,7 @@ def push_cannot_end(wf: str, event: str, issue_text: str) -> bool:
 
 def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
     """snapshot -> actions. s: wf, conclusion, event, sha, run_url, via ('event'|'reconcile'), failed, cancelled,
-    issue (None | {number, text}), after_issue (the run finished after the issue was opened), reopen (None | the
+    report (own_report), issue (None | {number, text}), after_issue (the run finished after the issue was opened), reopen (None | the
     number of the issue that was closed while still red)."""
     wf, url, sha, ev = s["wf"], s["run_url"], s["sha"][:12], s["event"]
     issue = s.get("issue")
@@ -206,6 +217,8 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
                 "the code): its failed jobs were rerun once automatically. This issue closes when that rerun, or the "
                 "next run, is green on main."
             )
+        if s.get("report"):
+            note += f"\n\n{s['report']}"
         if issue:
             return [
                 {
@@ -367,13 +380,21 @@ def run_legs(repo: str, run_id: int) -> tuple[list[str], list[str]]:
     return legs(paged(f"repos/{repo}/actions/runs/{run_id}/jobs?filter=latest", "jobs", limit=2))
 
 
+def annotations_of(repo: str, job: dict[str, Any]) -> list[dict[str, Any]]:
+    return gh("api", f"repos/{repo}/check-runs/{job['id']}/annotations") or []
+
+
+def report_of(repo: str, wf: str, run_id: int) -> str:
+    jobs = paged(f"repos/{repo}/actions/runs/{run_id}/jobs?filter=latest", "jobs", limit=2)
+    return own_report(wf, [n for j in jobs if j.get("conclusion") in FAILED_JOB for n in annotations_of(repo, j)])
+
+
 def failed_jobs(repo: str, run_id: int) -> list[tuple[str, list[str]]]:
     """(name, annotation messages) of the failed jobs of the run's latest attempt."""
     out = []
     for j in paged(f"repos/{repo}/actions/runs/{run_id}/jobs?filter=latest", "jobs", limit=2):
         if j.get("conclusion") in FAILED_JOB or j.get("conclusion") == "cancelled":
-            notes = gh("api", f"repos/{repo}/check-runs/{j['id']}/annotations") or []
-            msgs = [n.get("message") or "" for n in notes]
+            msgs = [n.get("message") or "" for n in annotations_of(repo, j)]
             # a cancelled job counts only when it is infra: a superseded run or a timeout hang says nothing
             if j.get("conclusion") in FAILED_JOB or infra_loss(msgs):
                 out.append((j["name"], msgs))
@@ -393,6 +414,7 @@ def cmd_event(repo: str, dry: bool) -> None:
         snap["failed"], snap["cancelled"] = run_legs(repo, int(env["RUN_ID"]))
         rerun = rerun_wanted(int(env.get("RUN_ATTEMPT") or 1), failed_jobs(repo, int(env["RUN_ID"])), wf)
         snap["retry"] = rerun
+        snap["report"] = report_of(repo, wf, int(env["RUN_ID"]))
     if title_of(wf) in issues:
         snap["issue"] = issue_text(repo, issues[title_of(wf)])
     elif env["CONCLUSION"] == "failure" and env.get("RUN_ID"):
@@ -430,6 +452,7 @@ def cmd_reconcile(repo: str, dry: bool) -> None:
         }  # fmt: skip
         if run["conclusion"] == "failure":
             snap["failed"], snap["cancelled"] = run_legs(repo, run["id"])
+            snap["report"] = report_of(repo, run["name"], run["id"])
         apply(repo, decide(snap), dry)
         if run["conclusion"] == "failure":
             reverify(repo, issue, run, snap["issue"]["text"], dry)
@@ -444,6 +467,9 @@ def active_workflows(repo: str) -> set[str]:
 
 
 def reverify(repo: str, issue: dict[str, Any], run: dict[str, Any], text: str, dry: bool) -> None:
+    if run["name"] in NO_REVERIFY:
+        print(f"{run['name']}: no re-verify (it measures last night's runs)")
+        return
     now = datetime.now(UTC).isoformat()
     ahead = gh("api", f"repos/{repo}/compare/{run['head_sha']}...main", "--jq", ".ahead_by")
     why = reverify_due(now, run, int(ahead or 0), run["name"] in active_workflows(repo), text)

@@ -38157,19 +38157,19 @@
         "Closure-Heavy Files": 8.797,
         "Closure/Test-Heavy Files": 9.021,
         "Const/Guard-Heavy Files": 13.094,
-        "Const/Pointer-Heavy Files": 7.748,
+        "Const/Pointer-Heavy Files": 7.749,
         "Const/Pointer-Heavy Modules": 13.908,
-        "Generic/Annotation-Heavy Files": 7.122,
+        "Generic/Annotation-Heavy Files": 7.123,
         "Guard/Const-Heavy Files": 24.222,
         "Guard/Test-Heavy Files": 8.746,
-        "Macro-Heavy Files": 9.845,
-        "Mixed Snippets": 8.505,
+        "Macro-Heavy Files": 9.846,
+        "Mixed Snippets": 8.506,
         "Pointer/Const-Heavy Files": 36.18,
         "Pointer/Const-Heavy Modules": 23.349,
-        "Spiky Guard/Const-Heavy Files": 7.717,
-        "State Mutators-Led Files": 8.837,
+        "Spiky Guard/Const-Heavy Files": 7.716,
+        "State Mutators-Led Files": 8.838,
         "Uniform Guard/Const-Heavy Files": 102.845,
-        "Unreferenced-Heavy Files": 9.133
+        "Unreferenced-Heavy Files": 9.134
       }
     },
     "javascript": {

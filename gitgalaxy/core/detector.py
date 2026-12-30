@@ -110,6 +110,8 @@ from gitgalaxy.core.receiver_types import (
     member_field_types,
     objc_receiver_types,
     php_class_field_types,
+    php_doc_return,
+    php_docblock,
     php_new_receiver,
     php_receiver_types,
     rust_receiver,
@@ -7927,6 +7929,11 @@ class StructuralExtractor:
         self.raw_content_lines = raw_content.splitlines() if raw_content else []
         self._shielded_segments = {}
         self._shield_memo = {}
+        # keyed (unit name, start line), so one file's entries would give a same-named unit of the next file a self-call
+        self._bare_self_units = set()
+        self._receiver_units = set()
+        self._overload_self_calls = {}
+        self._overload_self_arg_types = {}
         # The positional comment passes call re/str methods on this stream directly
         # (outside the doc pass's try). A caller with a stubbed Prism hands in a
         # non-str; read that as "no positional surface", as "" already is.
@@ -18583,6 +18590,13 @@ class StructuralExtractor:
             ):
                 # #11127: the base of a field-chain receiver (`db.users.repo` -> `db`)
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q and q[:5] not in ("this.", "self.")}
+            php_doc = ""
+            if self._php_index is not None and name != "__global_context__":
+                # #11127: PHP writes `@param` / `@return` types in the docblock above the unit
+                above = "\n".join(self.raw_content_lines[max(0, start_line - 80) : max(0, start_line - 2)])
+                around = self.raw_content_lines[max(0, start_line - 80) : start_line + block.count("\n")]
+                # from the line before the unit: a same-named method further up is not this one
+                php_doc = php_docblock("\n".join(around), name.rsplit("::", 1)[-1], len(above))
             if receivers and self.primary_lang_id == "java":
                 receiver_types = _java_receiver_types(receiver_text, receivers, self._file_declared_types)
             elif receivers and self.primary_lang_id in TYPED_LANGS:
@@ -18614,6 +18628,7 @@ class StructuralExtractor:
                     self._php_index,
                     start_idx,
                     "\n".join(self.raw_content_lines[start_line - 1 : start_line + block.count("\n")]),
+                    php_doc,
                 )
             elif receivers and self._dart_index is not None:
                 receiver_types = dart_receiver_types(
@@ -18825,6 +18840,9 @@ class StructuralExtractor:
                 None
                 if name == "__global_context__"
                 else extract_return_type(self.primary_lang_id, typing_text or receiver_text)
+            )
+            ret_type = ret_type or php_doc_return(
+                php_doc, self._php_index.templates if self._php_index else frozenset()
             )
             if ret_type:
                 sat["return_type"] = ret_type

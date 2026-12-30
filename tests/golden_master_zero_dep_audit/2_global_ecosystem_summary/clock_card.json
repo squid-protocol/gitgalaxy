@@ -769,17 +769,17 @@
     "Rung Number": 2,
     "Shape File Shares": {
       "clockwork": 0.0113,
-      "linear": 0.223,
+      "linear": 0.2233,
       "preemptive": 0.0101,
       "queued": 0.0035,
-      "reactive": 0.0352
+      "reactive": 0.0345
     },
     "Shape Mixture": {
       "clockwork": 0.04,
-      "linear": 0.7879,
-      "preemptive": 0.0356,
+      "linear": 0.7899,
+      "preemptive": 0.0357,
       "queued": 0.0123,
-      "reactive": 0.1242
+      "reactive": 0.1221
     },
     "Stance": {
       "delegated_runtimes": [

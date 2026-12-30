@@ -732,7 +732,7 @@ public class CocrdlicService {
         if (resp == 0) {
             return false;
         }
-        String cond = resp == 13 ? "NOTFND" : "INVREQ";
+        String cond = resp == 13 ? "NOTFND" : resp == 12 ? "FILENOTFOUND" : "INVREQ";
         task.abendOnCondition(cond);
         return true;
     }

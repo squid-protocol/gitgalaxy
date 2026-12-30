@@ -904,12 +904,14 @@ DEFINITION: dict[str, Any] = {
         # non-public marker (package symbols are all reachable).
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers) Waiting to receive state from an external broadcast.
-        # BUG FIX: `on\s*\(` and `subscribe\s*\(` both end in a literal
-        # `(` (non-word), so the shared trailing \b could only fire when
-        # a word char immediately followed -- never true for the most
-        # common real call shape, `on('event', ...)`, where a quote
-        # follows the paren. Both never matched at all.
-        "listeners": re.compile(r"\bon\s*\(|\bsubscribe\s*\(|\badd_listener\b"),
+        # #12201: a subscription call, or a handler bound to a signal (`%SIG`, sigaction, AnyEvent / EV watchers).
+        # 'IGNORE', 'DEFAULT' and undef bind none; a declared `sub on` is no call.
+        "listeners": re.compile(
+            r"(?<!sub )\b(?:on|subscribe)[ \t]*\(|->once[ \t]*\(|\badd_listener\b"
+            r"|\$SIG[ \t]*\{[^}\n]{1,40}\}[ \t]*(?:\|\|)?=(?![=~>])(?![ \t]*(?:[\"'](?:IGNORE|DEFAULT)?[\"']|undef\b))"
+            r"|@SIG[ \t]*\{[^}\n]{1,80}\}[ \t]*=|\bsigaction[ \t]*\("
+            r"|\b(?:AnyEvent->(?:signal|child)|EV::(?:signal|child))\b"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs) Code that bypasses test verification.
         # #2899: `skip` anchored to Test::More's call shapes (skip(..., skip "why", n,
         # skip $why, n) so a hash key or POD item spelling the word no longer counts.

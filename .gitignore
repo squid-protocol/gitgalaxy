@@ -288,6 +288,7 @@ tests/telemetry_out/
 !tests/fixtures/job_class.json
 !tests/fixtures/s1_wired.json
 !tests/fixtures/s2_job_proofs.json
+!tests/fixtures/s2_job_steps.json
 !tests/fixtures/s3_job_proofs.json
 !tests/fixtures/s4_cycle_proofs.json
 !tests/fixtures/gap_prevalence/census_summary.json

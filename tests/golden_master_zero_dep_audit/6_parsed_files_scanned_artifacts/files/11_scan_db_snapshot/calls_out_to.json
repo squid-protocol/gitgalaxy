@@ -153093,9 +153093,7 @@
           "keys",
           "have_vers",
           "_missing_apache_modules",
-          "scalar",
-          "REQUIRED_MODULES",
-          "OPTIONAL_MODULES"
+          "scalar"
         ],
         "have_vers@722": [
           "set_output_encoding",
@@ -153799,8 +153797,7 @@
           "Get16u",
           "GetTagTable",
           "ProcessDirectory",
-          "FoundTag",
-          "ToggleByteOrder"
+          "FoundTag"
         ],
         "IdentifyTrailer@6966": [
           "Tell",
@@ -154852,8 +154849,7 @@
         "_id@158": [
           "shift",
           "md5_sum",
-          "rand",
-          "steady_time"
+          "rand"
         ],
         "_in@165": [
           "scalar",
@@ -155312,10 +155308,7 @@
           "deflate",
           "flush",
           "substr",
-          "length",
-          "WS_TEXT",
-          "WS_BINARY",
-          "Z_SYNC_FLUSH"
+          "length"
         ],
         "client_read@37": [
           "shift",
@@ -155341,8 +155334,7 @@
           "pack",
           "encode",
           "defined",
-          "send",
-          "WS_CLOSE"
+          "send"
         ],
         "is_websocket@60": [],
         "kept_alive@62": [
@@ -155376,11 +155368,7 @@
           "new",
           "inflate",
           "j",
-          "has_subscribers",
-          "WS_PONG",
-          "WS_PING",
-          "WS_CLOSE",
-          "WS_TEXT"
+          "has_subscribers"
         ],
         "protocol@107": [
           "shift",
@@ -155791,13 +155779,7 @@
           "_set_macro_CONFDIR",
           "repository",
           "uc",
-          "clean_MY_globals",
-          "_set_macro_PERL_BIN",
-          "_set_macro_PERL_WARN",
-          "_set_macro_PERL_TAINT",
-          "_set_macro_PREPROCESS",
-          "_set_macro_CONFIGURE",
-          "_set_macro_SYMLINK"
+          "clean_MY_globals"
         ],
         "MY::dist@966": [
           "shift",
@@ -156967,8 +156949,7 @@
           "split",
           "dbg",
           "stat",
-          "read_cf_file",
-          "ENOENT"
+          "read_cf_file"
         ],
         "_reorder_dir@2290": [],
         "add_address_to_blocklist@1130": [
@@ -157051,8 +157032,7 @@
           "close",
           "getpwnam",
           "untaint_var",
-          "chown",
-          "ENOENT"
+          "chown"
         ],
         "create_locker@447": [
           "am_running_on_windows",
@@ -157110,8 +157090,7 @@
           "sed_path",
           "defined",
           "stat",
-          "warn",
-          "ENOENT"
+          "warn"
         ],
         "get_and_create_userstate_dir@1996": [
           "defined",
@@ -157122,8 +157101,7 @@
           "stat",
           "mkpath",
           "untaint_file_path",
-          "chomp",
-          "ENOENT"
+          "chomp"
         ],
         "get_cf_files_in_dir@2280": [
           "_get_cf_pre_files_in_dir"
@@ -157168,8 +157146,7 @@
           "is_scan_available",
           "set_score_set",
           "trim_rules",
-          "timer_enable",
-          "ENOENT"
+          "timer_enable"
         ],
         "init_learner@779": [
           "shift",

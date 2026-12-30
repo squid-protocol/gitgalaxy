@@ -269,6 +269,8 @@ def _check_link(repo: Repo, doc: str, lineno: int, target: str, out: list[Findin
     gh = GITHUB_URL.match(target)
     if gh:
         path = gh.group(1).rstrip("/")
+    elif doc.startswith("site/docs/pages/") and target.startswith("page:"):
+        return  # site/tools/build_docs.py resolves these and fails on a page that does not exist
     elif target.startswith(("http:", "https:", "mailto:", "#", "data:")) or "://" in target:
         return
     else:

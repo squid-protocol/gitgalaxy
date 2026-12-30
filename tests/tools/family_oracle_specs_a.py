@@ -1683,8 +1683,18 @@ _FSHARP_MUTATORS = frozenset(
 )
 
 
+# the .NET static methods that write their argument; they are calls of the class, so a discarded result is not asked
+_FSHARP_STATIC_WRITES = {
+    "Array": frozenset(
+        "Sort Reverse Clear Fill Copy Resize fill blit set sortInPlace sortInPlaceBy sortInPlaceWith".split()
+    ),
+    "Buffer": frozenset(("BlockCopy", "MemoryCopy")),
+    "Interlocked": frozenset("Increment Decrement Add Exchange CompareExchange And Or".split()),
+}
+
+
 def _fsharp_mutation(node):
-    """A `<-` store, a `:=` cell write, `incr` / `decr`, or a mutator method whose result is thrown away."""
+    """A `<-` store, a `:=` cell write, `incr` / `decr`, a .NET static write, or a mutator method whose result is thrown away."""
     if node.type == "mutate_expression":
         return "<-"
     if node.type == "infix_op":
@@ -1694,6 +1704,8 @@ def _fsharp_mutation(node):
     words = focs._text(node.named_children[0]).split(".")
     if len(words) == 1:
         return words[0] if words[0] in ("incr", "decr") else None
+    if words[-1] in _FSHARP_STATIC_WRITES.get(words[-2], ()):
+        return words[-1]
     return words[-1] if words[-1] in _FSHARP_MUTATORS and _discarded(node) else None
 
 

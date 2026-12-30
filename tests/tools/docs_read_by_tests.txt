@@ -753,7 +753,7 @@ report_generated.md	tests/tools/publish_examples.py,tests/tools/test_publish_exa
 report_ported.md	tests/tools/publish_examples.py
 response.md	tests/tools/strengthen.py
 rosetta_snapshot.json	tests/tools/language_sheets.py
-s.md	tests/tools/test_likeness_ratchet.py
+s.md	tests/tools/test_ci_time_watch.py,tests/tools/test_likeness_ratchet.py
 same.md	tests/tools/test_generated_docs.py
 sandbox-permissions.md	tests/tools/test_claude_rules_frontmatter.py
 scan_comparison.md	tests/tools/publish_examples.py

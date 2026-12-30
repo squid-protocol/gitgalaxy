@@ -210,7 +210,7 @@
       "assembly/bootos/os.asm": 5.655
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": 6.148,
+      "assembly/cosmopolitan/BUILD.mk": 5.608,
       "assembly/cosmopolitan/ape.S": 5.163,
       "assembly/cosmopolitan/loader.c": 6.083,
       "assembly/cosmopolitan/notice.inc": 0.0,
@@ -320,7 +320,7 @@
     "assembly/hellosilicon": {
       "assembly/hellosilicon/fileio.S": 6.375,
       "assembly/hellosilicon/mainpie.s": 5.937,
-      "assembly/hellosilicon/makefile": 3.989,
+      "assembly/hellosilicon/makefile": 3.995,
       "assembly/hellosilicon/matrixmultneon.s": 5.163
     },
     "assembly/hellosilicon_aarch64": {
@@ -528,7 +528,7 @@
       "c/cosmopolitan_intrin/countbits.c": 5.574
     },
     "c/cpython": {
-      "c/cpython/Makefile.pre.in": 7.378,
+      "c/cpython/Makefile.pre.in": 7.538,
       "c/cpython/ceval.c": 6.042,
       "c/cpython/compile.c": 4.496,
       "c/cpython/dictobject.c": 9.853,
@@ -3007,24 +3007,24 @@
       "makefile/SOURCES.md": 0.0
     },
     "makefile/cosmopolitan_build_mk": {
-      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 5.477,
-      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 3.181,
-      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 2.184,
-      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 1.908,
-      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 1.751,
-      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 1.821
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 6.215,
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 3.385,
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 3.849,
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 3.728,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 3.866,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 3.701
     },
     "makefile/freebsd": {
       "makefile/freebsd/COPYRIGHT": 0.0,
-      "makefile/freebsd/Makefile": 4.996
+      "makefile/freebsd/Makefile": 2.953
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": 0.0,
-      "makefile/micropython_make/extmod_extmod.mk": 2.933,
-      "makefile/micropython_make/py_dynruntime.mk": 6.102,
+      "makefile/micropython_make/extmod_extmod.mk": 6.734,
+      "makefile/micropython_make/py_dynruntime.mk": 5.327,
       "makefile/micropython_make/py_mkenv.mk": 4.818,
-      "makefile/micropython_make/py_mkrules.mk": 5.413,
-      "makefile/micropython_make/py_py.mk": 5.816
+      "makefile/micropython_make/py_mkrules.mk": 5.485,
+      "makefile/micropython_make/py_py.mk": 5.068
     },
     "markdown": {
       "markdown/SOURCES.md": 0.0

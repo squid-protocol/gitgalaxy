@@ -320,7 +320,7 @@
     "assembly/hellosilicon": {
       "assembly/hellosilicon/fileio.S": 0,
       "assembly/hellosilicon/mainpie.s": 3,
-      "assembly/hellosilicon/makefile": 1,
+      "assembly/hellosilicon/makefile": 0,
       "assembly/hellosilicon/matrixmultneon.s": 2
     },
     "assembly/hellosilicon_aarch64": {
@@ -528,7 +528,7 @@
       "c/cosmopolitan_intrin/countbits.c": 1
     },
     "c/cpython": {
-      "c/cpython/Makefile.pre.in": 21,
+      "c/cpython/Makefile.pre.in": 22,
       "c/cpython/ceval.c": 0,
       "c/cpython/compile.c": 38,
       "c/cpython/dictobject.c": 70,
@@ -3016,7 +3016,7 @@
     },
     "makefile/freebsd": {
       "makefile/freebsd/COPYRIGHT": 0,
-      "makefile/freebsd/Makefile": 1
+      "makefile/freebsd/Makefile": 0
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": 0,

@@ -5,6 +5,8 @@ description: "Keyword depth (#12170): the blind-case method for measuring how ma
 
 **Skill:** `.claude/skills/keyword-depth/SKILL.md` (the steps). **Tool:** `tests/tools/keyword_depth.py`.
 **Cases:** `tests/extraction/keyword_depth/cases.json`, run by `tests/extraction/test_keyword_depth.py`.
+**Score:** `SOP-003`, `docs/agents/blind-set-protocol.md`. Whole batches of cases: `tests/extraction/keyword_depth/batch/`, run by
+`tests/extraction/test_keyword_depth_batch.py`.
 **Tracking:** the cell ledger and matrix, `docs/keyword_depth/matrix.md` (plan: `docs/keyword_depth/plan.md`). After a round, record it in the family's ledger file and run `python tests/tools/keyword_depth.py ledger render`; CI fails on a stale page.
 
 ## The question

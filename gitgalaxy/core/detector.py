@@ -9001,6 +9001,9 @@ class StructuralExtractor:
                     elif (
                         names_its_callees
                         and not (self.primary_lang_id == "ada" and func_name.startswith('"'))
+                        # Make reaches `$(B)/%.o` by matching a file name, and a variable-built name can be spelled
+                        # another way where it is used, so a search for the name says nothing about its use.
+                        and not (self.primary_lang_id == "makefile" and re.search(r"[%$]", func_name))
                         and self._is_orphan(
                             code_stream,
                             func,
@@ -11758,6 +11761,10 @@ class StructuralExtractor:
                     asm_matches = asm_args_pattern.findall(block)
                     if asm_matches:
                         args_count_override = self._count_assembly_register_args(asm_matches)
+
+            elif self.primary_lang_id == "makefile":
+                # A rule takes no parameters. The `args` rule reads uses (`$(call fn,...)`) in the recipe, not a signature.
+                args_count_override = 0
 
             # #1973/#2483: for the 4 Mode A languages that never get a dedicated
             # args_count_override at all (cobol, fortran, dockerfile, jcl), the
@@ -19243,6 +19250,11 @@ class StructuralExtractor:
         # below recorded `set!` as `set` and `list->vector` as `vector`.
         if self.primary_lang_id == "scheme":
             return match_strip
+
+        # A make target is the whole captured token: `$(addprefix $(B)/, $(SRC:.c=.o))` holds brackets, commas and
+        # colons, and the tokenizer below cut it at the first `:`.
+        if self.primary_lang_id == "makefile":
+            return match_strip.rstrip(": \t")
 
         # #9965: an AGC label is the whole column-1 token. The tokenizer below strips the Objective-C
         # method sigil, turning `-1CHK` into `1CHK` and `-XTRANS` into a second `XTRANS`.

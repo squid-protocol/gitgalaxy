@@ -210,7 +210,7 @@
       "assembly/bootos/os.asm": 35
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": 1,
+      "assembly/cosmopolitan/BUILD.mk": 24,
       "assembly/cosmopolitan/ape.S": 14,
       "assembly/cosmopolitan/loader.c": 7,
       "assembly/cosmopolitan/notice.inc": 0,
@@ -528,7 +528,7 @@
       "c/cosmopolitan_intrin/countbits.c": 0
     },
     "c/cpython": {
-      "c/cpython/Makefile.pre.in": 133,
+      "c/cpython/Makefile.pre.in": 160,
       "c/cpython/ceval.c": 0,
       "c/cpython/compile.c": 0,
       "c/cpython/dictobject.c": 40,
@@ -3007,24 +3007,24 @@
       "makefile/SOURCES.md": 0
     },
     "makefile/cosmopolitan_build_mk": {
-      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 0,
-      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 0
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 3,
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 9,
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 1,
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 1,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 1,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 1
     },
     "makefile/freebsd": {
       "makefile/freebsd/COPYRIGHT": 0,
-      "makefile/freebsd/Makefile": 1
+      "makefile/freebsd/Makefile": 0
     },
     "makefile/micropython_make": {
       "makefile/micropython_make/docs_Makefile": 0,
-      "makefile/micropython_make/extmod_extmod.mk": 0,
-      "makefile/micropython_make/py_dynruntime.mk": 0,
+      "makefile/micropython_make/extmod_extmod.mk": 3,
+      "makefile/micropython_make/py_dynruntime.mk": 8,
       "makefile/micropython_make/py_mkenv.mk": 0,
-      "makefile/micropython_make/py_mkrules.mk": 1,
-      "makefile/micropython_make/py_py.mk": 0
+      "makefile/micropython_make/py_mkrules.mk": 25,
+      "makefile/micropython_make/py_py.mk": 5
     },
     "markdown": {
       "markdown/SOURCES.md": 0

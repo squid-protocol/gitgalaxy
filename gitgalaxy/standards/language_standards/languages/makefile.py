@@ -38,6 +38,23 @@ _MK_FILE_TARGET = r"(?!-)(?=[./%+@~-]*[A-Za-z0-9$])(?:[A-Za-z0-9_+@~-]*[./%][A-Z
 _MK_PLAIN_TARGET = r"(?:[a-z0-9_./%+@~][A-Za-z0-9_./%+@~-]*|\$[({][^ \t\n)}]*[)}][A-Za-z0-9_./%+@~-]*)(?<!\.)"
 
 
+def _mk_ref(opener: str, closer: str) -> str:
+    """A balanced `$(...)` / `${...}` reference on one line, up to two brackets deep inside."""
+    plain = rf"[^{opener}{closer}\n]"
+    return rf"\$\{opener}(?:{plain}|\{opener}(?:{plain}|\{opener}{plain}*\{closer})*\{closer})*\{closer}"
+
+
+# The pieces of `func_start`. One target name: literal characters and variable references in any mix
+# (`lib.a`, `$(BUILD)/%.o`, `$(addprefix $(B)/, $(SRC:.c=.o))`).
+_MK_TARGET = r"(?:[a-zA-Z0-9_./%+@~*-]|" + _mk_ref("(", ")") + r"|" + _mk_ref("{", "}") + r"|\$[A-Za-z_])+"
+# White space inside one logical line, which a backslash-newline continues.
+_MK_GAP = r"(?:[ \t]|\\\n)"
+# What follows the colon of a target-specific variable: `private CFLAGS +=`.
+_MK_TARGET_VARIABLE = (
+    _MK_GAP + r"*(?:(?:private|override|export)" + _MK_GAP + r"+)*[a-zA-Z0-9_.-]+[ \t]*(?:[+?!]|:{1,3})?="
+)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "GNU Make 4.4+",
@@ -136,23 +153,16 @@ DEFINITION: dict[str, Any] = {
         #    all, closing the new vector without limiting the multi-target
         #    fix itself.
         #
-        # Considered and DELIBERATELY NOT fixed: a variable-referenced
-        # target name (`$(TARGET): $(OBJECTS)`, also common) is still
-        # invisible -- `$`/`(`/`)` are still outside the char class. This
-        # is intentional, not an oversight: tests/extraction/languages/test_makefile_strict
-        # .py's test_makefile_func_start_and_macros_no_false_collision
-        # deliberately locks in that `$(1): $(2)` (a `define...endef`
-        # template's macro-positional-parameter placeholder) must NOT
-        # satisfy func_start, and this rule has no block/context tracking
-        # (line_exclusive lexical family) to distinguish that shape from a
-        # real `$(TARGET):` reference at the regex level. Safely
-        # separating the two would need a structured token (real
-        # variable names vs. bare positional-parameter digits), not a
-        # flat character-class widening -- judged out of scope for this
-        # issue; documented as a known limitation instead.
+        # 3. A target named through a variable (`$(TARGET): $(OBJ)`, `$(BUILD)/%.o: %.c`) is a rule like any other: see
+        #    `_MK_TARGET`. Four look-alikes stay out: a macro template's positional name (`$(1): $(2)`), a target-specific
+        #    variable (`x.o: CFLAGS += -Os`, which has no recipe), a directive with a path list (`vpath %.c a:b`), and
+        #    the continuation line of a logical line that began above.
         "func_start": re.compile(
-            r"^[ ]*(?!\.(?:PHONY|POSIX|SECONDARY|PRECIOUS|DELETE_ON_ERROR|KEEP_STATE|NOTPARALLEL|WAIT|SILENT|EXPORT_ALL_VARIABLES|IGNORE|SUFFIXES|DEFAULT|INTERMEDIATE|NOTINTERMEDIATE|LOW_RESOLUTION_TIME|ONESHELL|SECONDEXPANSION)\b)"
-            r"([a-zA-Z0-9_./%+-]+)(?:[ \t]+[a-zA-Z0-9_./%+-]+)*(?=[ \t]*(?:::(?!=)|:(?!:?=)))",
+            r"^(?<!\\\n)(?![^\n:]*\$[({]?[0-9])[ ]*"
+            r"(?!\.(?:PHONY|POSIX|SECONDARY|PRECIOUS|DELETE_ON_ERROR|KEEP_STATE|NOTPARALLEL|WAIT|SILENT|EXPORT_ALL_VARIABLES|IGNORE|SUFFIXES|DEFAULT|INTERMEDIATE|NOTINTERMEDIATE|LOW_RESOLUTION_TIME|ONESHELL|SECONDEXPANSION|PATH|MAIN|ORDER|OBJDIR|NOPATH)\b)"
+            r"(?!(?:-?include|sinclude|vpath|export|unexport|override|private|define|undefine|ifn?eq|ifn?def|else)[ \t]+[^ \t:])"
+            r"(" + _MK_TARGET + r")(?:" + _MK_GAP + r"+" + _MK_TARGET + r")*"
+            r"(?=" + _MK_GAP + r"*&?(?:::(?![:=])|:(?![:=]))(?!" + _MK_TARGET_VARIABLE + r"))",
             re.M,
         ),
         # 5. class_start (Object / Entity Declarations)

@@ -21,9 +21,12 @@ from .._shared_patterns import (
 
 # #12571: page text is code to the literal shield, so an attribute rule must check that it sits inside an open tag.
 # Goes between the attribute's name and its `=`: from there the tag's `>` must come before any `<`. A quoted value is
-# skipped whole (it may hold either), and a template's `<%`/`<?` does not end the tag. Possessive and bounded: linear.
-# Limit: text followed by a bare `>` (`&lt;script src="x">`) still reads as a tag.
-_IN_OPEN_TAG = r"(?=(?:[^<>=]++|=[ \t\n\r\f]*+(?:\"[^\"]*\"|'[^']*')?|<[%?]){0,400}+>)"
+# skipped whole (it may hold either), and a template's `<%`/`<?` does not end the tag. At most 40 later `=` are read, and
+# no text matches two ways, so the cost stays linear. Limit: text before a bare `>` (`&lt;script src="x">`) reads as a tag.
+_IN_OPEN_TAG = (
+    r"(?==)(?=[^<>=]*"
+    r"(?:(?:<[%?]|=+[ \t\n\r\f]*(?:\"[^\"]*\"|'[^']*'|[^ \t\n\r\f\"'<>=]|<[%?]))[^<>=]*){0,40}=*>)"
+)
 
 DEFINITION: dict[str, Any] = {
     "_meta": {

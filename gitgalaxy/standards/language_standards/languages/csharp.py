@@ -195,7 +195,9 @@ DEFINITION: dict[str, Any] = {
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
             "args": "outside_literals",
+            "high_risk_execution": "outside_literals+typed_receiver",
         },  # #9784
+        "_typed_receivers": {"high_risk_execution": {"r_thread": ("Thread",)}},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
         "calls_out": CALLS_OUT_C_STYLE_GENERIC,
@@ -529,6 +531,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bDefineDynamicAssembly[ \t]*\(|\bnew[ \t]+DynamicMethod\b"
             # #12170, owner ruling 2026-12-29: a recursive tree delete, and a setuid or setgid bit set
             r"|" + DOTNET_TREE_DELETE + r"|\bSetUnixFileMode[ \t]*\([^;{}]{0,300}?\bUnixFileMode\.Set(?:User|Group)\b"
+            # #12189: a forced stop on any other name, counted when the file declares it a Thread (`_typed_receivers`)
+            r"|(?:(?<![\w.])|(?<=\bthis\.))(?P<r_thread>[A-Za-z_]\w{0,40})\??\.(?:Abort|Suspend)[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #8863: `Path.` (GetFileName / Combine / GetExtension) is string arithmetic on a path, not data crossing the runtime

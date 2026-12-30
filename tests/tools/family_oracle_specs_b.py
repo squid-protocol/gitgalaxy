@@ -1485,8 +1485,13 @@ class BOracle(TreeSitterOracle):
                     or (lang == "bash" and op in ("<<=", ">>=", "^=", "&=", "|="))
                 ):
                     skip = False
-                    if lang == "ruby" and op == "<<":
-                        l, r = node.child_by_field_name("left"), node.child_by_field_name("right")
+                    l, r = node.child_by_field_name("left"), node.child_by_field_name("right")
+                    if lang == "ruby" and op in ("&", "|"):
+                        # ruling 2026-12-28: a set or array intersection / union (`keys & %i[a b]`) is no bitwise operator
+                        arrays = ("array", "string_array", "symbol_array")
+                        skip = any(side is not None and side.type in arrays for side in (l, r))
+                    elif lang == "ruby" and op == "<<" and not (l is not None and l.type == "integer"):
+                        # `1 << n` shifts wherever it stands, a method's last expression included
                         lit = (
                             "string",
                             "array",

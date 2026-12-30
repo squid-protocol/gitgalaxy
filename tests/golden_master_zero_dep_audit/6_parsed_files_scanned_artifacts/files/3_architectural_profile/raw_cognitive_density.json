@@ -3070,7 +3070,7 @@
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 1.086,
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 0.997,
       "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 1.523,
-      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 0.88,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 1.0,
       "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 0.964,
       "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 0.6,
       "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 1.25,

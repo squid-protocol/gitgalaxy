@@ -4575,19 +4575,19 @@ def _receiver_declared_as(code: str, recv: str, types: tuple[str, ...], cache: d
     hit = cache.get(key)
     if hit is not None:
         return bool(hit)
-    names = list(types)
-    for t in types:
-        names.extend(
-            sub.group(1)
-            for sub in re.finditer(
-                rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b{re.escape(t)}\b",
-                code,
-            )
+    # the file's own subclasses of `types` depend on the file and the types only: one scan, whatever the number of receivers (#12205)
+    alt_key = f"typed_receiver_names:{'|'.join(types)}"
+    alt = cache.get(alt_key)
+    if alt is None:
+        base = "|".join(re.escape(t) for t in types)
+        subs = re.findall(
+            rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b(?:{base})\b",
+            code,
         )
-    alt = "|".join(re.escape(n) for n in dict.fromkeys(names))
+        alt = cache[alt_key] = "|".join(re.escape(n) for n in dict.fromkeys([*types, *subs]))
     r = re.escape(recv)
     pat = re.compile(
-        rf"(?<![\w$])(?:[a-z]\w*\.)*(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
+        rf"(?<![\w$])(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
         rf"|\b{r}[ \t]*=[ \t\n]*new[ \t]+(?:[a-z]\w*\.)*(?:{alt})\b"
         rf"|\bvar[ \t]+{r}[ \t]*=[ \t\n]*(?:[a-z]\w*\.)*(?:{alt})\.\w+[ \t]*\("
     )

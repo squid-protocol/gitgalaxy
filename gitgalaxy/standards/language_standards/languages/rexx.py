@@ -636,7 +636,16 @@ DEFINITION: dict[str, Any] = {
         ),
         # bitwise_ops: the bit built-ins in call form; REXX has no bitwise
         # operators (`&` / `|` are its logical operators).
-        "bitwise_ops": re.compile(_L + r"(?:BITAND|BITOR|BITXOR)[ \t]*\(", re.I),
+        # BITSET, BITCLR, BITTST and BITCHG are the single-bit built-ins of ARexx (Regina: OPTIONS AREXX_BIFS). A
+        # built-in is also run as an instruction, `CALL BITAND a, b`.
+        "bitwise_ops": re.compile(
+            _L
+            + r"(?:(?:BITAND|BITOR|BITXOR|BITSET|BITCLR|BITTST|BITCHG)[ \t]*\("
+            + r"|CALL[ \t]+(?:BITAND|BITOR|BITXOR|BITSET|BITCLR|BITTST|BITCHG)"
+            + _R
+            + r"(?![ \t]*\())",
+            re.I,
+        ),
         # sync_locks: no coordination primitive of its own.
         "sync_locks": None,
         # immutability_locks (#2772): ooRexx `::CONSTANT` is the restricted

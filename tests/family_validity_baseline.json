@@ -13356,9 +13356,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "subscribe",
+    "keyword": "subscribe x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19418,7 +19418,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Sys.signal",
+    "keyword": "Bus.write",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

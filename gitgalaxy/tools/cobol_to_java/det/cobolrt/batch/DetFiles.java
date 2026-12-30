@@ -96,6 +96,7 @@ public final class DetFiles {
     public static final class Unbound implements DetFile {
         private final CobolFiles files;
         private final String dd;
+        private boolean opened;
 
         public Unbound(CobolFiles files, String dd) {
             this.files = files;
@@ -104,12 +105,26 @@ public final class DetFiles {
 
         @Override
         public String open(String mode) {
-            return files.open(dd);
+            if (opened) {
+                // IBM file status 41: OPEN of an open file; an injected fault answers first (#12394)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "41";
+            }
+            String st = files.open(dd);
+            opened = st.startsWith("0");
+            return st;
         }
 
         @Override
         public String close() {
-            return files.close(dd);
+            if (!opened) {
+                // IBM file status 42: CLOSE of a file that is not open (#12394)
+                String planned = files.planned(dd, CobolFiles.Op.CLOSE);
+                return planned != null ? planned : "42";
+            }
+            String st = files.close(dd);
+            opened = !st.startsWith("0");
+            return st;
         }
 
         // [rule RT-FILE-UNBOUND-FILE]
@@ -234,8 +249,7 @@ public final class DetFiles {
                 String planned = files.planned(dd, CobolFiles.Op.CLOSE);
                 return planned != null ? planned : "42";
             }
-            opened = false;
-            return files.close(dd, () -> {
+            String st = files.close(dd, () -> {
                 if (changed && !mode.equals("INPUT")) {
                     try (OutputStream o = Files.newOutputStream(heldPath)) {
                         for (java.util.Map.Entry<Integer, byte[]> e : slots.entrySet()) {
@@ -245,6 +259,8 @@ public final class DetFiles {
                     }
                 }
             });
+            opened = !st.startsWith("0");
+            return st;
         }
 
         // [rule RT-FILE-RELATIVE]
@@ -426,6 +442,11 @@ public final class DetFiles {
                 // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
                 String planned = files.planned(dd, CobolFiles.Op.OPEN);
                 return planned != null ? planned : "38";
+            }
+            if (opened) {
+                // IBM file status 41: OPEN of an open file; an injected fault answers first (#12394)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "41";
             }
             Path p = path.get();
             List<Path> parts = DatasetResolver.parts(dd, mode, p);
@@ -643,6 +664,11 @@ public final class DetFiles {
                 // IBM file status 38: OPEN of a file closed WITH LOCK; an injected fault answers first (F1, AIXAFLK #11410)
                 String planned = files.planned(dd, CobolFiles.Op.OPEN);
                 return planned != null ? planned : "38";
+            }
+            if (opened) {
+                // IBM file status 41: OPEN of an open file; an injected fault answers first (#12394)
+                String planned = files.planned(dd, CobolFiles.Op.OPEN);
+                return planned != null ? planned : "41";
             }
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
             Path p = path.get();

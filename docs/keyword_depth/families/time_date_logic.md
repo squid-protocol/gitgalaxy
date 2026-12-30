@@ -23,6 +23,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | 2026-12-28 | first | gemini-4-neon-high | 88/118 (74%) | - | 12413 |
 | 2026-12-29 | hidden | claude-opus | 10/10 (100%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 155/201 (77%) | 121/201 (60%) | 12484 |
+| 2026-12-30 | hidden | gemini-4-neon-high | 57/59 (96%) | 33/59 (55%) | - |
 
 ## Cells
 
@@ -36,9 +37,9 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | c | 1 | V4 | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 1 |
 | clist | 2 | V4~ | 5/5 | 0/4 | 8 | 9 | 9 | 8 | 0 |
 | cobol | 2 | V4~ | 10/10 | 0/3 | 28 | 27 | 40 | 15 | 0 |
-| cpp | 1 | V4 | 1/10 | 0/4 | 14 | 14 | 19 | 9 | 17 |
+| cpp | 1 | V4 | 10/10 | 0/4 | 14 | 27 | 29 | 12 | 8 |
 | crystal | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V4 | 6/10 | 0/4 | 14 | 14 | 20 | 8 | 7 |
+| csharp | 1 | V4 | 10/10 | 0/4 | 14 | 26 | 28 | 12 | 3 |
 | dart | 3 | V4~ | 6/7 | 0/4 | 14 | 11 | 17 | 8 | 1 |
 | db2_sql | 2 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | dockerfile | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -47,7 +48,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | erlang | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V4 | 7/10 | 0/4 | 14 | 14 | 20 | 8 | 5 |
+| go | 1 | V4 | 9/10 | 0/4 | 14 | 25 | 29 | 10 | 5 |
 | haskell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
@@ -63,15 +64,15 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | objective-c | 3 | V4~ | 4/4 | 0/3 | 14 | 7 | 14 | 7 | 0 |
 | ocaml | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V4 | 6/10 | 0/4 | 14 | 14 | 20 | 8 | 7 |
+| php | 1 | V4 | 10/10 | 0/4 | 14 | 25 | 28 | 11 | 3 |
 | pli | 2 | V4~ | 7/8 | 0/4 | 14 | 12 | 18 | 8 | 2 |
 | postgresql | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | python | 1 | V4 | 6/10 | 0/4 | 14 | 14 | 20 | 8 | 7 |
 | r | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V4~ | 5/6 | 0/4 | 13 | 10 | 15 | 8 | 1 |
-| ruby | 1 | V4 | 6/10 | 0/4 | 14 | 14 | 20 | 8 | 5 |
-| rust | 1 | V4 | 3/8 | 0/4 | 12 | 12 | 16 | 8 | 9 |
+| ruby | 1 | V4 | 10/10 | 0/4 | 14 | 27 | 29 | 12 | 1 |
+| rust | 1 | V4 | 8/9 | 0/4 | 12 | 24 | 24 | 12 | 5 |
 | scala | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | shell | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -333,4 +334,4 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-time_date_logic-first-14` | first | counter | clockless elapsed counter | left alone |
 
 
-462 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/time_date_logic.json`.
+534 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/time_date_logic.json`.

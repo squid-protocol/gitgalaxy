@@ -199,6 +199,58 @@
     ]
    },
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 1 of 89 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "time_date_logic-hidden-2026-12-30",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 57,
+   "total": 59,
+   "old_found": 33,
+   "old_total": 59,
+   "pr": 0,
+   "rules_sha": "c6457af70e",
+   "set_sha256": "d0bd2ea89f2c81d46080fef896ec9a8edca268f171187e62c33a205951d08bfe",
+   "cells": {
+    "cpp": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "csharp": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "go": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "php": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "ruby": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "rust": [
+     8,
+     9,
+     0,
+     4
+    ]
+   },
+   "note": "Slice 1 of #12205, six wave 1 languages. Old rules = origin/main, which counted 2 of 24 lookalikes. One look, at the frozen commit. 11 cases that repeat a practice case are not added to the batch file."
   }
  ],
  "cells": {

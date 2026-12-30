@@ -65,6 +65,9 @@ OMIT control statements", "OPTION control statement", "Using symbols for fields 
 * INREC PARSE= / BUILD= with OUTFIL BUILD / OUTREC / OVERLAY is not lowered (`outfil_stop`): only the step IBM ends
   with ICE222A, because an OUTFIL DD states a fixed LRECL that is not the length of its records, is modelled.
 
+* ICETOOL COUNT / SELECT / OCCUR / STATS in one step (#12139): one COBOL program, the operators in order
+  (`parse_icetool_report`, `icetool_report_program`; register X98, ASSUMED). A lone COPY is `parse_icetool`'s.
+
 Everything else is refused by name (Refused): JOIN, any other OUTFIL without JOINKEYS, RECORD / ALTSEQ and the other
 statements, the other formats (FI, AQ, AC, ...), OPTION operands other than EQUALS / NOEQUALS, a ZD key over 18 digits,
 a field outside the record, and comparisons DFSORT pads or converts across formats.
@@ -472,10 +475,8 @@ def _sum(ops: dict[str, str], syms: dict[str, Field | Const]) -> tuple[Field, ..
     return tuple(out)
 
 
-def parse_icetool(toolin: str, decks: dict[str, str]) -> tuple[Control, str, str]:
-    """ICETOOL's `COPY FROM(indd) TO(outdd) [USING(xxxx)]` (SC23-6878, "COPY operator"): the DFSORT copy it runs, as
-    (control, indd, outdd). USING's statements are those of the DD `xxxxCNTL` (`decks`: that DD's in-stream text by name);
-    only INCLUDE / OMIT are taken. One operator statement, one output: everything else is refused by name."""
+def _toolin_statements(toolin: str) -> tuple[list[str], bool]:
+    """ICETOOL's operator statements, continuations ("-") joined; True when the last one is left open."""
     statements: list[str] = []
     more = False
     for line in toolin.splitlines():
@@ -488,6 +489,182 @@ def parse_icetool(toolin: str, decks: dict[str, str]) -> tuple[Control, str, str
         else:
             statements.append(part)
         more = text.endswith("-")
+    return statements, more
+
+
+REPORT_OPERATORS = ("COUNT", "SELECT", "OCCUR", "STATS")
+LIST_LRECL = 121  # a LIST data set: RECFM=FBA, LRECL=121 (SC23-6878, DISPLAY, "LIST(listdd)")
+LIST_LINES = 58  # lines per page (LINES, the default)
+
+
+@dataclass(frozen=True)
+class ToolOp:
+    """One ICETOOL operator of a report step: `to` is SELECT's TO or OCCUR's LIST ddname, `on` its ON fields, `rule`
+    COUNT's criterion (EMPTY / NOTEMPTY) or SELECT's (ALLDUPS / NODUPS)."""
+
+    verb: str
+    to: str = ""
+    on: tuple[Field, ...] = ()
+    rule: str = ""
+
+
+def is_icetool_report(toolin: str) -> bool:
+    """Whether any operator of the TOOLIN is one `parse_icetool_report` reads (else it is `parse_icetool`'s)."""
+    return any(x.split()[0].upper() in REPORT_OPERATORS for x in _toolin_statements(toolin)[0])
+
+
+def parse_icetool_report(toolin: str) -> tuple[tuple[ToolOp, ...], str]:
+    """#12139: ICETOOL's COUNT / SELECT / OCCUR / STATS operators over one input DD, as (operators, indd). The forms
+    read are COUNT FROM EMPTY|NOTEMPTY, SELECT FROM TO ON ALLDUPS|NODUPS, OCCUR FROM LIST ON and STATS FROM ON
+    (register X98); every other operator, operand or field format is refused by name."""
+    statements, more = _toolin_statements(toolin)
+    if more:
+        raise Refused("an ICETOOL statement left continued")
+    ops: list[ToolOp] = []
+    sources: set[str] = set()
+    for statement in statements:
+        words = statement.upper().split()
+        verb = words[0]
+        if verb not in REPORT_OPERATORS:
+            raise Refused(f"the ICETOOL operator {verb} beside {' / '.join(REPORT_OPERATORS)}")
+        named: dict[str, str] = {}
+        flags: list[str] = []
+        on: list[Field] = []
+        for word in words[1:]:
+            name, opened, value = word.partition("(")
+            if not opened:
+                flags.append(word)
+            elif not value.endswith(")"):
+                raise Refused(f"the ICETOOL operand {word}")
+            elif name == "ON":
+                on.append(_on_field(verb, value[:-1]))
+            elif name in named:
+                raise Refused(f"ICETOOL {verb} with {name} twice")
+            else:
+                named[name] = value[:-1]
+        wanted = {"SELECT": {"FROM", "TO"}, "OCCUR": {"FROM", "LIST"}}.get(verb, {"FROM"})
+        rules = {"COUNT": ("EMPTY", "NOTEMPTY"), "SELECT": ("ALLDUPS", "NODUPS")}.get(verb, ())
+        if (
+            set(named) != wanted
+            or not all(named.values())
+            or len(flags) != bool(rules)
+            or (flags and flags[0] not in rules)
+            or bool(on) == (verb == "COUNT")
+            or len(on) > 10
+        ):
+            raise Refused(f"ICETOOL {' '.join(words)} (an operand outside the modelled form)")
+        sources.add(named["FROM"])
+        ops.append(ToolOp(verb, named.get("TO") or named.get("LIST", ""), tuple(on), flags[0] if flags else ""))
+    if len(sources) != 1:
+        raise Refused(f"ICETOOL operators over {len(sources)} input DDs (one)")
+    indd = sources.pop()
+    outputs = [o.to for o in ops if o.to]
+    if len(set(outputs)) != len(outputs) or indd in outputs:
+        raise Refused("ICETOOL operators that write one DD twice, or write their input")
+    return tuple(ops), indd
+
+
+def _on_field(verb: str, value: str) -> Field:
+    """An ON(p,m,f) field: CH for SELECT and OCCUR, ZD or PD for STATS."""
+    parts = value.split(",")
+    formats = ("ZD", "PD") if verb == "STATS" else ("CH",)
+    if len(parts) != 3 or not (parts[0].isdecimal() and parts[1].isdecimal()) or parts[2] not in formats:
+        raise Refused(f"ICETOOL {verb} ON({value}) (only p,m,{' or '.join(formats)})")
+    return Field(int(parts[0]), int(parts[1]), parts[2])
+
+
+def icetool_report_program(ops: tuple[ToolOp, ...], reclen: int, indd: str, program_id: str = "DFSORTST") -> str:
+    """The report step as one COBOL program, its operators in order over `reclen`-byte fixed records. STOP mode (the
+    default) ends the run at a COUNT that sets RC=12. STATS writes only TOOLMSG messages, which are not produced."""
+    outputs = [(n, o) for n, o in enumerate(ops, 1) if o.to]
+    selects = [f"SELECT I-FILE ASSIGN TO '{indd}'."]  # quoted: a DD name may be a reserved word (IN)
+    selects += [f"SELECT O{n}-FILE ASSIGN TO '{o.to}'." for n, o in outputs]
+    selects.append("SELECT S-FILE ASSIGN TO SORTWK01.")
+    files = ["FD  I-FILE.", f"01  I-REC PIC X({reclen})."]
+    for n, o in outputs:
+        size = LIST_LRECL if o.verb == "OCCUR" else reclen
+        files += [f"FD  O{n}-FILE.", f"01  O{n}-REC PIC X({size})."]
+    files += ["SD  S-FILE.", f"01  S-REC PIC X({reclen})."]
+    data = ["01  W-EOF PIC X.", f"01  W-REC PIC X({reclen}).", f"01  W-HELD PIC X({reclen}).",
+            "01  W-N PIC 9(15).", "01  W-COUNT PIC 9(15).", "01  W-LINES PIC 9(3).",
+            f"01  W-LINE PIC X({LIST_LRECL})."]  # fmt: skip
+    main = ["MAIN-PARA."]
+    for n, _ in outputs:  # the job allocates every output, whether or not its operator runs
+        main += [f"    OPEN OUTPUT O{n}-FILE", f"    CLOSE O{n}-FILE"]
+    paras: list[str] = []
+    key = 0
+    for n, o in enumerate(ops, 1):
+        if o.verb == "STATS":
+            for f in o.on:
+                _pic(f)  # the field's length is one the format takes
+                if f.pos < 1 or f.pos + f.length - 1 > reclen:
+                    raise Refused(f"a field at {f.pos} of {f.length} bytes, outside the {reclen}-byte record")
+            continue
+        main.append(f"    PERFORM OP-{n}")
+        if o.verb == "COUNT":
+            met = "=" if o.rule == "EMPTY" else ">"
+            main += [f"    IF W-COUNT {met} 0", "        MOVE 12 TO RETURN-CODE", "        GOBACK", "    END-IF"]
+            paras += [f"OP-{n}.", "    MOVE 0 TO W-COUNT", "    OPEN INPUT I-FILE", "    MOVE 'N' TO W-EOF",
+                      "    PERFORM UNTIL W-EOF = 'Y'", "        READ I-FILE", "            AT END MOVE 'Y' TO W-EOF",
+                      "            NOT AT END ADD 1 TO W-COUNT", "        END-READ", "    END-PERFORM",
+                      "    CLOSE I-FILE."]  # fmt: skip
+            continue
+        keys = []
+        for f in o.on:
+            key += 1
+            files += _overlay(f"K{key}", f, reclen, None)
+            keys.append(f"ON ASCENDING KEY K{key}")
+        same = " AND ".join(f"W-REC({f.pos}:{f.length}) = W-HELD({f.pos}:{f.length})" for f in o.on)
+        dups = o.rule == "ALLDUPS"
+        lone: list[str] = []  # what the end of a group writes
+        grow: list[str] = []  # what a further record of a group writes
+        head: list[str] = []
+        if o.verb == "OCCUR":
+            lone = [f"    IF W-N > 0 PERFORM LINE-{n} END-IF"]
+            widths = [max(f.length, 20) for f in o.on]  # a CH column; the value count's is 15
+            if 1 + sum(w + 3 for w in widths) + 15 > LIST_LRECL:
+                raise Refused(f"an OCCUR line over {LIST_LRECL} bytes (WIDTH / LONGLINE are not modelled)")
+            line = ["    MOVE SPACES TO W-LINE"]
+            titles = ["    MOVE SPACES TO W-LINE", "    MOVE '1' TO W-LINE(1:1)"]
+            at = 2
+            for f, w in zip(o.on, widths, strict=True):
+                title = f"({f.pos},{f.length},{f.fmt})"
+                titles.append(f"    MOVE '{title}' TO W-LINE({at}:{len(title)})")
+                line.append(f"    MOVE W-HELD({f.pos}:{f.length}) TO W-LINE({at}:{f.length})")
+                at += w + 3
+            titles += [f"    MOVE 'VALUE COUNT' TO W-LINE({at}:11)", f"    WRITE O{n}-REC FROM W-LINE",
+                       "    MOVE 1 TO W-LINES"]  # fmt: skip
+            head = [f"LINE-{n}.", f"    IF W-LINES = 0 OR W-LINES = {LIST_LINES}", f"        PERFORM HEAD-{n}",
+                    "    END-IF", *line, f"    MOVE W-N TO W-LINE({at}:15)", f"    WRITE O{n}-REC FROM W-LINE",
+                    "    ADD 1 TO W-LINES.", f"HEAD-{n}.", *titles]  # fmt: skip
+            head[-1] += "."
+        elif dups:
+            grow = [f"        IF W-N = 2 WRITE O{n}-REC FROM W-HELD END-IF", f"        WRITE O{n}-REC FROM W-REC"]
+        else:
+            lone = [f"    IF W-N = 1 WRITE O{n}-REC FROM W-HELD END-IF"]
+        paras += [f"OP-{n}.", f"    SORT S-FILE {keys[0]}", *[f"        {k}" for k in keys[1:]],
+                  "        WITH DUPLICATES IN ORDER", "        USING I-FILE", f"        OUTPUT PROCEDURE OUT-{n}.",
+                  f"OUT-{n}.", f"    OPEN OUTPUT O{n}-FILE", "    MOVE 'N' TO W-EOF", "    MOVE 0 TO W-N",
+                  "    MOVE 0 TO W-LINES", "    PERFORM UNTIL W-EOF = 'Y'", "        RETURN S-FILE INTO W-REC",
+                  "            AT END MOVE 'Y' TO W-EOF", f"            NOT AT END PERFORM REC-{n}",
+                  "        END-RETURN", "    END-PERFORM", *lone, f"    CLOSE O{n}-FILE.",
+                  f"REC-{n}.", f"    IF W-N > 0 AND {same}", "        ADD 1 TO W-N", *grow, "    ELSE",
+                  *[f"    {x}" for x in lone], "        MOVE W-REC TO W-HELD", "        MOVE 1 TO W-N",
+                  "    END-IF.", *head]  # fmt: skip
+    main.append("    GOBACK.")
+    lines = ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {program_id}.", "ENVIRONMENT DIVISION.",
+             "CONFIGURATION SECTION.", "OBJECT-COMPUTER. GG", "    PROGRAM COLLATING SEQUENCE IS EB.",
+             "SPECIAL-NAMES.", "    ALPHABET EB IS EBCDIC.",
+             "INPUT-OUTPUT SECTION.", "FILE-CONTROL.", *[f"    {x}" for x in selects], "DATA DIVISION.",
+             "FILE SECTION.", *files, "WORKING-STORAGE SECTION.", *data, "PROCEDURE DIVISION.", *main, *paras]  # fmt: skip
+    return "\n".join(_fixed(x) for x in lines) + "\n"
+
+
+def parse_icetool(toolin: str, decks: dict[str, str]) -> tuple[Control, str, str]:
+    """ICETOOL's `COPY FROM(indd) TO(outdd) [USING(xxxx)]` (SC23-6878, "COPY operator"): the DFSORT copy it runs, as
+    (control, indd, outdd). USING's statements are those of the DD `xxxxCNTL` (`decks`: that DD's in-stream text by name);
+    only INCLUDE / OMIT are taken. One operator statement, one output: everything else is refused by name."""
+    statements, more = _toolin_statements(toolin)
     if len(statements) != 1 or more:
         raise Refused(f"{len(statements)} ICETOOL operators (only one COPY)")
     verb, _, operands = statements[0].partition(" ")

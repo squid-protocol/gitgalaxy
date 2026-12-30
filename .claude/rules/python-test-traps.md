@@ -356,3 +356,5 @@ paths:
 * **`det_mutation.py fetch` leaves ignored runs that change the evidence levels and `evidence_report.py --deltas`,** so
   `test_evidence_report.py` (e.g. `test_deltas_are_advisory_and_name_the_level_changes`) fails locally (#12467): move `tests/equivalence/det_mutation/` and
   `det_mutation_auto/` aside before `pr_gates --fast`, never the committed `det_mutation_survivors/` (#12389).
+* **Don't read `.flags` while sweeping `LANGUAGE_DEFINITIONS` in a test or tool:** it compiles the `LazyPattern` (about
+  3 s of CPU over all rules). Send `.pattern` and `_flags` to the process that needs the regex (#12517).

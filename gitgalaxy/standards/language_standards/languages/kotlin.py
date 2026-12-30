@@ -361,6 +361,9 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*)*"
             r"[ \t]*(?:[-+*/%])?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: a value that a `)` closes (same line or the next), or that ends in `,` after a call, is a
+            # named argument. `{};` stop the look, so `run { x = 1 })` is still a write.
+            r"(?![^\n(){};]{0,300}(?:\([^\n()]{0,200}\)[^\n(){};]{0,300}){0,4}(?:\)|,[ \t]*$|\n[ \t]*\)))"
             # #11125: a compound assignment is a write wherever it stands (`if (x) total += n`, `-> it += 1`).
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:[-+*/%])=(?![=>])"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"

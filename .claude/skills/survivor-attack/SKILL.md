@@ -135,6 +135,12 @@ packed before a READ) is not a COMMAREA value: attack it with a record or a `fau
 A mutant on a record's filler or type pack / unpack needs a record whose filler is not blank, committed in the case's
 dataset file (#12447).
 
+A generated READ packs the typed fields into storage before reading, so a failed first read with no INVALID KEY shows
+the fields' initial literals. A mutant of such an initial literal is killable with a first-read fault: do not state it
+`equivalent` (#12501). This needs a VALUE literal; an item with no VALUE clause falls under "After a kill" below.
+
+A scale mutant on a corpus field that is zero in every record needs an added record, not another fault (#12511).
+
 ## After a kill
 
 Do not add a scenario for a kill that needs the initial content of an item with no VALUE clause: it rests on register L3

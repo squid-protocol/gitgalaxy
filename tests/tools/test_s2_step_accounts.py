@@ -80,7 +80,10 @@ def test_iefbr14_is_unread_only_when_no_step_reads_its_datasets():
 
 
 def test_commands_names_what_each_idcams_command_acts_on():
-    deck = " DELETE A.B CLUSTER\n DEFINE CLUSTER (NAME(A.B) -\n   RECORDSIZE(10 10))\n REPRO INFILE(X) OUTFILE(Y)\n DELETE\n"
+    deck = (
+        " DELETE A.B CLUSTER\n DEFINE CLUSTER (NAME(A.B) -\n   RECORDSIZE(10 10))\n"
+        " REPRO INFILE(X) OUTFILE(Y)\n DELETE\n"
+    )
     assert acct.commands(deck) == ["DELETE A.B", "DEFINE CLUSTER A.B"]
 
 

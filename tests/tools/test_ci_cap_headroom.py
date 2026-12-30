@@ -258,3 +258,21 @@ def test_no_tool_asks_for_the_classpath_by_the_short_form():
         if isinstance(node, ast.Constant) and node.value == SHORT_GOAL
     }
     assert short == SHORT_GOAL_ALLOWED  # both ways: a new use fails, and so does a stale allowance
+
+
+# #12585: the worst wall minutes measured when the report went red (cache-prune) or was within 1% of it (the others)
+MEASURED_WORST = [
+    ("cache-prune.yml", "prune", 7.8),
+    ("evidence-refresh.yml", "refresh", 39.7),
+    ("redos-recheck-sweep.yml", "sweep", 59.6),
+]
+
+
+@pytest.mark.parametrize(("workflow", "job", "worst"), MEASURED_WORST)
+def test_a_measured_job_has_headroom_under_its_cap(workflow, job, worst):
+    caps = chr_.literal_caps((REPO_ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8"))
+    assert chr_.tight({job: (caps[job], worst, caps[job] / worst)}) == []
+
+
+def test_the_old_cache_prune_cap_was_tight():
+    assert chr_.tight({"prune": (10, 7.8, 10 / 7.8)}) == ["prune"]

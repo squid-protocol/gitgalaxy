@@ -81,6 +81,46 @@ def f(timeout: int, max_retries: int | None = None):
     assert extract_scarcity_bounds("python", code) == []
 
 
+_INTERVAL_STEMS = (
+    "poll",
+    "heartbeat",
+    "refresh",
+    "tick",
+    "sync",
+    "check",
+    "flush",
+    "update",
+    "scan",
+    "ping",
+    "keepalive",
+)
+
+
+@pytest.mark.parametrize("stem", _INTERVAL_STEMS)
+def test_python_interval_names_are_read_in_both_spellings_12580(stem):
+    code = f"{stem.upper()}_INTERVAL = timedelta(seconds=30)\nrun(\n    {stem}_interval=5,\n)\n"
+    rows = [(r["bound_kind"], r["construct"], r["unit"], r["line"]) for r in extract_scarcity_bounds("python", code)]
+    assert rows == [
+        ("interval", f"{stem.upper()}_INTERVAL", "seconds", 1),
+        ("interval", f"{stem}_interval", None, 3),
+    ]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "DQN(target_update_interval=10000)\n",  # training steps, not time
+        "Trainer(val_check_interval=1.0)\n",  # a share of an epoch
+        "Coordinator(update_interval=None)\n",  # updates are pushed: no period
+        "if update_interval == 5:\n    pass\n",
+        '"""update_interval = 5"""\n# SCAN_INTERVAL = 30\n',
+    ],
+    ids=["step_count", "epoch_share", "none", "comparison", "docstring_and_comment"],
+)
+def test_python_interval_lookalikes_are_not_periods_12580(code):
+    assert extract_scarcity_bounds("python", code) == []
+
+
 @pytest.mark.parametrize(
     "payload",
     [

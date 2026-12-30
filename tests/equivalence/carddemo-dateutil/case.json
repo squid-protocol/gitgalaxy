@@ -21,6 +21,18 @@
       "size": 80
     }
   ],
+  "le_faults": [
+    {
+      "service": "CEEDAYS",
+      "picture": "<JJJJ>YY",
+      "msgno": 2509
+    },
+    {
+      "service": "CEEDAYS",
+      "picture": "<CCCC>YY",
+      "msgno": 2521
+    }
+  ],
   "calls": [
     {
       "name": "iso-date",
@@ -345,6 +357,51 @@
         ""
       ],
       "why": "#4049 (Julian YYYYDDD, the DDD token): a '-' joins the two tokens: valid"
+    },
+    {
+      "name": "month-name",
+      "args": [
+        "2022JAN01",
+        "YYYYMMMDD",
+        ""
+      ],
+      "why": "MMM is an uppercase month name: a valid date (#12394)"
+    },
+    {
+      "name": "month-name-invalid",
+      "args": [
+        "2022XXX15",
+        "YYYYMMMDD",
+        ""
+      ],
+      "why": "three letters that name no month: CEE2EL, 2517 -> 'Invalid month' (#12394)"
+    },
+    {
+      "name": "bad-picture-yyy",
+      "args": [
+        "2022-07-18",
+        "YYYMMDD",
+        ""
+      ],
+      "why": "IBM: YYY without an era symbol is a picture string specification error, 2518 -> 'Bad Pic String' (#12394)"
+    },
+    {
+      "name": "era-invalid-injected",
+      "args": [
+        "0300516",
+        "<JJJJ>YY",
+        ""
+      ],
+      "why": "2509 INJECTED (le_faults; era pictures are not modelled) -> 'Invalid Era' (#12394)"
+    },
+    {
+      "name": "era-year-zero-injected",
+      "args": [
+        "0000516",
+        "<CCCC>YY",
+        ""
+      ],
+      "why": "2521 INJECTED (le_faults) -> 'YearInEra is 0' (#12394)"
     }
   ],
   "notes": "CardDemo's shared date check CSUTLDTC, CALLed by COTRN02C, CORPT00C and the CSUTLDPY copybook: it passes the date and picture to the Language Environment service CEEDAYS and returns a message (severity, message number, result, date, picture) in LS-RESULT, and the severity as RETURN-CODE. GnuCOBOL has no CEEDAYS: the COBOL side runs against tests/equivalence/le/ceedays.c, a model of IBM's documented behaviour for the pictures it models (YYYY-MM-DD and its '/' and '.' forms) -- every call here is one of those; each `why` cites the rule. CardDemo's callers also pass 'YYYYMMDD' in the 10-byte field, which that model does not cover (how CEEDAYS treats the trailing blanks is not modelled), so no call here uses it; a month outside 1-12 is 2508 on the owner's ruling of 2026-10-29 (IBM's documentation does not settle 2508 vs 2517; register L1, ASSUMED), run by month-13 and month-00. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

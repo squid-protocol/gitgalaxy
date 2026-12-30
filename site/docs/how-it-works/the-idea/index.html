@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The idea: read structure, not meaning | GitGalaxy docs</title>
+<title>Why it reads structure | GitGalaxy docs</title>
 <meta name="description" content="You can learn how a program is built without compiling it, and without understanding what it is for.">
 <link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/the-idea/">
 <meta name="theme-color" content="#010103">
 <meta property="og:site_name" content="GitGalaxy">
-<meta property="og:title" content="The idea: read structure, not meaning | GitGalaxy docs">
+<meta property="og:title" content="Why it reads structure | GitGalaxy docs">
 <meta property="og:description" content="You can learn how a program is built without compiling it, and without understanding what it is for.">
 <meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/the-idea/">
 <meta name="twitter:card" content="summary">
@@ -30,21 +30,21 @@
 <main id="main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
 <article>
-<h1>The idea: read structure, not meaning</h1>
+<h1>Why it reads structure</h1>
 <p class="lede">You can learn how a program is built without compiling it, and without understanding what it is for.</p>
 <p>Every program is made of the same few actions. It makes decisions, changes data, reads and writes files, handles errors, and calls other code. Languages spell these actions differently, but nearly all of them have words or symbols for them.</p>
 <p>GitGalaxy reads those words. It sorts them into groups called <a href="/docs/how-it-works/keyword-families/">keyword families</a> and counts them in every function. The counts show how the code is built: where the decisions are made, where data leaves the program, what is protected against failure and what is not.</p>
-<p>That is what we mean by extracting architecture. The design is already written in the code. The scan collects it into a form you can read.</p>
+<p>The scan collects these counts into reports you can read.</p>
 <h2 id="where-the-idea-came-from">Where the idea came from</h2>
 <p>It comes from biology. GitGalaxy's creator, Joe Esquibel, used a tool called BLAST every day as a scientist. BLAST searches enormous collections of DNA and protein sequences. Comparing every letter exactly would take too long, so it looks for short matching pieces first and works outward from those. It can miss a match, but it is fast enough to use on everything.</p>
 <p>BLAST can also find a gene's relatives without knowing what the gene does. GitGalaxy applies the same thinking to code. Break it into small comparable pieces, and you can study and compare it without knowing its purpose.</p>
 <p>The comparison has a limit. BLAST compares pieces in order and calculates how likely a match is to be chance. GitGalaxy counts pieces and ignores their order, so its results do not carry that kind of score.</p>
 <h2 id="why-not-use-a-compiler">Why not use a compiler?</h2>
-<p>Compilers and parsers read code exactly, and for many jobs they are the right tool. They need a separate grammar for each language, though, and often a project that is complete enough to build. Large systems rarely cooperate. They mix languages, and parts of them are old, broken or missing pieces.</p>
-<p>GitGalaxy gives up some precision to read all of it the same way. If you need the exact type of a variable, use a compiler. If you need to know how a million lines fit together, start here.</p>
+<p>Compilers and parsers read code exactly, and for many jobs they are the right tool. Many of them handle one language, though, and compilers usually need a project that is complete enough to build. Large systems mix languages, and some parts are old, broken or incomplete.</p>
+<p>GitGalaxy gives up some precision to read all of it the same way. Use a compiler when you need something exact, such as the type of a variable.</p>
 <h2 id="why-not-ask-an-ai-model">Why not ask an AI model?</h2>
 <p>A model can explain code well, but a large repository does not fit in what it can read at once, and the same question can get a different answer tomorrow. A scan uses fixed rules. The same code, scanned with the same version and settings, gives the same counts.</p>
-<p>The two work well together. The scan supplies the facts, and the model can use them to decide what to read.</p>
+<p>You can also give a model the scan's reports, so that it can decide what to read.</p>
 <p class="all-posts">Next: <a href="/docs/how-it-works/how-a-function-is-read/">How one function is read</a></p>
 </article>
 </main>

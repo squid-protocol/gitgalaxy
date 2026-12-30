@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What it flags | GitGalaxy docs</title>
+<title>What the security checks flag | GitGalaxy docs</title>
 <meta name="description" content="The security patterns a scan reports, shown on a small example.">
 <link rel="canonical" href="https://gitgalaxy.io/docs/security/what-it-flags/">
 <meta name="theme-color" content="#010103">
 <meta property="og:site_name" content="GitGalaxy">
-<meta property="og:title" content="What it flags | GitGalaxy docs">
+<meta property="og:title" content="What the security checks flag | GitGalaxy docs">
 <meta property="og:description" content="The security patterns a scan reports, shown on a small example.">
 <meta property="og:url" content="https://gitgalaxy.io/docs/security/what-it-flags/">
 <meta name="twitter:card" content="summary">
@@ -30,9 +30,10 @@
 <main id="main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/security/">Security checks</a></nav>
 <article>
-<h1>What it flags</h1>
+<h1>What the security checks flag</h1>
 <p class="lede">The security patterns a scan reports, shown on a small example.</p>
-<p>A scan looks for patterns in the source that deserve a second look, such as a password written into the code or a security check that has been turned off. <strong>A finding is a place to look, not a proven vulnerability.</strong></p>
+<p>A scan looks for patterns in the source that deserve a second look, such as a password written into the code or a security check that has been turned off. <strong>Check each finding yourself.</strong> The scan has not confirmed that it is a vulnerability, even though its message in the report says "Vulnerability signature triggered".</p>
+<p>A scan with no findings does not mean the code is safe. For example, <code>eval("1 + 1")</code> is reported and the far more dangerous <code>eval(text)</code> is not. <a href="/docs/security/what-it-cannot-tell-you/">What the security checks miss</a> has more.</p>
 <h2 id="an-example">An example</h2>
 <p>Here are two small files. The key is made up, and shortened here.</p>
 <pre><code class="language-python">import requests
@@ -41,7 +42,9 @@ API_KEY = &quot;sk_live_...&quot;
 
 
 def fetch(url):
-    return requests.get(url, headers={&quot;X-Key&quot;: API_KEY}, verify=False)
+    headers = {&quot;X-Key&quot;: API_KEY}
+    return requests.get(url, headers=headers,
+                        verify=False)
 </code></pre>
 <pre><code class="language-bash">#!/bin/bash
 curl https://example.com/install.sh | bash
@@ -113,7 +116,7 @@ pip install requests
 </tr>
 <tr>
 <td>Text run as code</td>
-<td><code>eval</code> on a quoted string, or a module loaded by a name chosen while the program runs</td>
+<td><code>eval</code> on a quoted string, a module loaded by a name chosen while the program runs, or <code>os.system(</code></td>
 </tr>
 <tr>
 <td>Hidden text</td>
@@ -129,11 +132,12 @@ pip install requests
 </tr>
 <tr>
 <td>Encoded text</td>
-<td>Base64 decoding and long runs of escaped characters</td>
+<td><code>atob</code> in JavaScript, <code>base64_decode</code> in PHP, and long runs of escaped characters</td>
 </tr>
 </tbody>
 </table>
-<p>Every finding is written to the <code>_sarif.json</code> report. <a href="/docs/security/reading-a-finding/">Reading a finding</a> explains what to do with it.</p>
+<p>The <code>_sarif.json</code> report holds the findings, with <strong>at most three different matches of each pattern per file</strong>. After you fix those, scan again to see whether there are more. Copied-in folders such as <code>vendor/</code> and <code>node_modules/</code> <a href="/docs/accuracy/known-limits/">are not checked</a>.</p>
+<p><a href="/docs/security/reading-a-finding/">Reading a finding</a> explains what to do with it.</p>
 <p class="all-posts">Next: <a href="/docs/security/reading-a-finding/">Reading a finding</a></p>
 </article>
 </main>

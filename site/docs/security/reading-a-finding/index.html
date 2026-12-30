@@ -51,7 +51,7 @@
 </tr>
 <tr>
 <td>Level</td>
-<td><code>error</code> for secrets and for text run as code, <code>warning</code> for everything else</td>
+<td><code>error</code> for secrets and for text run as code, such as <code>eval</code>, <code>warning</code> for everything else</td>
 </tr>
 <tr>
 <td>Location</td>
@@ -72,6 +72,7 @@
 <li><strong>Can someone outside control it?</strong> The scan does not trace where a value comes from, so this one is yours to answer.</li>
 </ol>
 <p>If a secret is real, replace it with a new one first, then remove it from the code. Deleting the line is not enough, because the old value is still in the repository's history.</p>
+<p>The report shows at most three different secrets per file, so scan again after you fix them.</p>
 <h2 id="checking-only-for-secrets">Checking only for secrets</h2>
 <pre><code class="language-bash">gitgalaxy check secrets path/to/repository
 </code></pre>
@@ -81,9 +82,9 @@
 <li>It reads files the scan skips, such as <code>.toml</code>.</li>
 <li>It reports key files such as <code>.env</code> and <code>id_rsa</code> by name.</li>
 </ul>
-<p>It exits with code 1 if it finds something. By default, secrets in a <code>tests/</code> folder are listed but do not fail the check.</p>
+<p>It exits with code 1 if it finds something. By default, secrets in a <code>tests/</code> folder are listed but do not fail the check. It does not read <code>vendor/</code> or <code>node_modules/</code>.</p>
 <p>To stop a build on secrets during a normal scan, see <a href="/docs/use-gitgalaxy/ci-checks/">Running scans in CI</a>.</p>
-<p class="all-posts">Next: <a href="/docs/security/what-it-cannot-tell-you/">What it cannot tell you</a></p>
+<p class="all-posts">Next: <a href="/docs/security/what-it-cannot-tell-you/">What the security checks miss</a></p>
 </article>
 </main>
 <footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>

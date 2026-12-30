@@ -177,7 +177,8 @@ def _family_tables(groups: list[dict[str, Any]]) -> str:
 
 
 # The same three groups as the README's keyword chart (tests/extraction/keyword_depth/ledger/waves.json).
-WAVES = {1: "Wave 1: core languages", 2: "Wave 2: mainframe languages", 3: "Wave 3: all other languages"}
+# The groups are the README's three waves.
+WAVES = {1: "Core languages", 2: "Mainframe languages", 3: "All other languages"}
 GITHUB = "https://github.com/squid-protocol/gitgalaxy/blob/"
 # The heading of each column, with the page on GitHub that covers it in depth.
 COLUMNS = (
@@ -196,13 +197,16 @@ def _by_wave(langs: dict[str, Any]) -> dict[int, dict[str, Any]]:
     return {n: {k: v for k, v in langs.items() if v["families"] and v["wave"] == n} for n in WAVES}
 
 
+def _absent(lang: dict[str, Any], family: str) -> str:
+    """The cell for something the scan does not record in this language: the same words in both language tables."""
+    if family in lang["missing"] or family in lang["families"]:  # calls need functions, so a rule alone is not enough
+        return '<td class="gap">not built yet</td>'
+    return f'<td class="na">{"not assessed" if family in lang["unchecked"] else "N/A"}</td>'
+
+
 def _language_tables(langs: dict[str, Any]) -> str:
     def mark(lang: dict[str, Any], part: str, family: str) -> str:
-        if lang[part]:
-            return '<td class="yes">&#10003;</td>'
-        if family in lang["missing"] or family in lang["families"]:
-            return '<td class="gap">missing</td>'
-        return '<td class="na">?</td>' if family in lang["unchecked"] else '<td class="na">N/A</td>'
+        return '<td class="yes">&#10003;</td>' if lang[part] else _absent(lang, family)
 
     head = "".join(f'<th><a href="{GITHUB}{page}">{title}</a></th>' for title, page in COLUMNS)
     out = []
@@ -331,9 +335,12 @@ def _percent(value: float | None) -> str:
 
 
 def _results_tables(langs: dict[str, Any]) -> str:
-    def cell(part: str, result: Any) -> str:
+    rule = dict(STRUCTURE)
+
+    def cell(lang: dict[str, Any], part: str) -> str:
+        result = lang["results"].get(part)
         if not isinstance(result, dict):
-            return f'<td class="na">{"N/A" if result else "not tested"}</td>'
+            return '<td class="na">not tested</td>' if lang[part] else _absent(lang, rule[part])
         seen_only = part == "calls" and result["by"] == "parser"
         mark = "&dagger;" if seen_only else "*" if result["by"] == "list" else ""
         return f"<td>{_percent(result['found'])} / {_percent(result['right'])}{mark}</td>"
@@ -342,7 +349,7 @@ def _results_tables(langs: dict[str, Any]) -> str:
     out = [STYLES]
     for wave, members in _by_wave(langs).items():
         rows = "".join(
-            f"<tr><td>{blog.esc(v['name'])}</td>{''.join(cell(part, v['results'].get(part)) for part in RESULTS)}</tr>\n"
+            f"<tr><td>{blog.esc(v['name'])}</td>{''.join(cell(v, part) for part in RESULTS)}</tr>\n"
             for v in members.values()
         )
         table = f'<table class="results">\n<thead><tr>{head}</tr></thead>\n<tbody>\n{rows}</tbody>\n</table>'

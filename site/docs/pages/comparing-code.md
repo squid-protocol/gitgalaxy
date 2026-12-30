@@ -2,13 +2,13 @@
 title: Comparing code by its shape
 description: A function's fingerprint records which keyword families it uses, so similar code can be found even after it has been renamed.
 ---
-A function's fingerprint is a row of yes-or-no answers, one for each keyword family. Does it make decisions? Yes. Does it read files? No. Two functions with the same answers have the same shape, whatever they are called.
+A function's fingerprint is a row of yes-or-no answers about its keyword families, such as whether it makes decisions or reads files. Two functions with the same answers have the same shape, whatever they are called.
 
 ## Most code uses common shapes
 
-!film[lattice](Shapes grow one keyword family at a time. Each circle is a shape, and larger circles are shapes that more functions share.)
+!film[lattice](Each circle is a shape, and a larger circle means that more functions share it. Shapes grow one keyword family at a time.)
 
-We compared 6.9 million functions from 571 repositories in 56 languages. Half of them fall into just 200 shapes. In total there are 314,979 different shapes, and most are rare.
+We compared 6.9 million functions of three lines or more from 571 repositories in 56 languages. Half of them fall into just 200 shapes. In total there are 314,979 different shapes, and most are rare.
 
 So a common shape tells you little about where a function came from, while a rare one is a useful clue. This is early research, not a finished feature of the scanner.
 
@@ -23,9 +23,9 @@ BoringSSL began as a copy of OpenSSL, so we know which functions should match. W
 | What is compared | True copy ranked first |
 |---|---|
 | A summary of the function's structure | 11% |
-| That, plus the functions it calls and the order of its control flow | 44% |
+| The same summary, the functions it calls, and the order of its control flow | 44% |
 
-Ranking the right function first out of 6,802 candidates, without using the function's own name, is far better than chance. It still misses more than half. Treat a match as a lead to check, not as proof of copying.
+Ranking the right function first out of 6,802 candidates, without using the function's own name, is far better than chance. It still misses more than half. Check each match yourself, because similar structure does not prove copying.
 
 ## Why it matters
 

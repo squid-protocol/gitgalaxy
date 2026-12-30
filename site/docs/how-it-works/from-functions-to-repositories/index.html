@@ -32,7 +32,7 @@
 <article>
 <h1>How functions join into a map</h1>
 <p class="lede">Functions are linked by the calls between them, then added up into classes, files, folders and the whole repository.</p>
-<p>Reading one function tells you what it does. To see the architecture, you need to know how the functions fit together.</p>
+<p>The counts for one function show how it is built. To see the architecture, you need to know how the functions fit together.</p>
 <figure><video src="/docs/media/callgraph-c.mp4" poster="/docs/media/callgraph-c.png" autoplay muted loop playsinline controls aria-label="Starting from gzread() in zlib, the film follows its calls outward until the whole library is in view: 25 files and 187 functions, joined by 291 calls and 33 includes. Code © Jean-loup Gailly and Mark Adler, zlib license."></video><figcaption>Starting from gzread() in zlib, the film follows its calls outward until the whole library is in view: 25 files and 187 functions, joined by 291 calls and 33 includes. Code © Jean-loup Gailly and Mark Adler, zlib license.</figcaption></figure>
 
 <h2 id="two-kinds-of-link">Two kinds of link</h2>
@@ -40,7 +40,7 @@
 <li>The <strong>call graph</strong> records which function calls which.</li>
 <li>The <strong>import graph</strong> records which file uses which.</li>
 </ul>
-<p>They answer the practical question before a change: what else could this affect? A function called from forty places needs more care than one called from a single place.</p>
+<p>Use them to see <a href="/docs/use-gitgalaxy/before-a-change/">what a change could affect</a>. A function called from forty places needs more care than one called from a single place.</p>
 <h2 id="adding-the-results-up">Adding the results up</h2>
 <p>The counts for each function are combined at every larger scale.</p>
 <table>
@@ -53,7 +53,7 @@
 <tbody>
 <tr>
 <td>Function</td>
-<td>What does it do, and what calls it?</td>
+<td>How is it built, and what calls it?</td>
 </tr>
 <tr>
 <td>Class</td>
@@ -75,7 +75,7 @@
 </table>
 <p>When a number for a folder looks unusual, you can follow it down to the files and functions behind it.</p>
 <h2 id="what-the-map-leaves-out">What the map leaves out</h2>
-<p>When several functions share a name and the scan cannot tell which one is meant, it leaves the call unlinked. It also cannot follow connections made through a web address, a message queue or a configuration file. <a href="/docs/accuracy/compared-with-compilers/">How accurate it is</a> shows how much that matters.</p>
+<p>When several functions share a name and the scan cannot tell which one is meant, it leaves the call out of the graph. It also cannot follow connections made through a web address, a message queue or a configuration file. <a href="/docs/accuracy/compared-with-compilers/">Compared with compilers and parsers</a> shows how much is missed.</p>
 <p class="all-posts">Next: <a href="/docs/how-it-works/comparing-code/">Comparing code by its shape</a></p>
 </article>
 </main>

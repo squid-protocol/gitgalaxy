@@ -32,7 +32,7 @@
 <article>
 <h1>Known limits</h1>
 <p class="lede">The kinds of program GitGalaxy reads well or poorly, what it skips, and what its measurements cannot tell you.</p>
-<p>Ask one question about your program: can you follow a feature by reading the calls from one function to the next? If you can, expect a useful map.</p>
+<p>GitGalaxy works best on programs where you can follow a feature by reading the calls from one function to the next.</p>
 <table>
 <thead>
 <tr>
@@ -42,8 +42,8 @@
 </thead>
 <tbody>
 <tr>
-<td>COBOL and CICS mainframe systems</td>
-<td>Strong</td>
+<td>Mainframe systems in COBOL, CICS and JCL</td>
+<td>Strong. Other mainframe languages are <a href="/docs/accuracy/results-by-language/">less tested</a></td>
 </tr>
 <tr>
 <td>Libraries, command-line tools and ordinary application code</td>
@@ -54,7 +54,7 @@
 <td>Fair. The structure is visible, but the business rules are not</td>
 </tr>
 <tr>
-<td>Applications built on a large framework, such as Spring, Django or Rails</td>
+<td>Applications built on a large framework, such as Spring, Django, Rails, React or Express</td>
 <td>Fair to poor. The framework makes many of the calls, so some code looks unused</td>
 </tr>
 <tr>
@@ -69,16 +69,17 @@
 </table>
 <p>These ratings are our judgment, based on small test programs and the results on this site. They are not a measured score.</p>
 <h2 id="missed-calls">Missed calls</h2>
-<p>GitGalaxy finds 55% to 98% of the calls a compiler-based tool finds, depending on the language. When several functions share a name and it cannot tell which one is meant, it leaves the call unlinked. Treat every count of callers as a minimum. The <a href="/docs/accuracy/compared-with-compilers/">comparison by language</a> has the figures.</p>
+<p>GitGalaxy finds 55% to 98% of the calls that a tool built for the language finds, depending on the language. When several functions share a name and it cannot tell which one is meant, it leaves the call out of the graph. Treat every count of callers as a minimum. The <a href="/docs/accuracy/compared-with-compilers/">comparison by language</a> has the figures.</p>
 <h2 id="renamed-functions">Renamed functions</h2>
 <p>A keyword family counts the names it knows. If a project wraps a common function in one of its own, the count drops even though the program does the same work.</p>
 <p>This happened in curl, a widely used network library. Between versions 8.17 and 8.18 its memory allocation count fell from 1,197 to 171. curl had not stopped allocating memory. It had started calling its own wrapper.</p>
 <p>If a count falls sharply in one release and nothing else changes, look for a new helper function.</p>
 <h2 id="files-it-skips">Files it skips</h2>
-<p>The scan does not read notebooks (<code>.ipynb</code>), CUDA files (<code>.cu</code>), WGSL shaders, or settings files such as <code>.ini</code> and <code>.toml</code>. It also skips most code files with very long lines near the top, which are usually generated. Skipped files are listed, with the reason, in the <code>_audit.json</code> report.</p>
+<p>The scan does not read notebooks (<code>.ipynb</code>), CUDA files (<code>.cu</code>), WGSL shaders, or settings files such as <code>.ini</code> and <code>.toml</code>. It also skips most code files with very long lines near the top, which are usually generated. The <code>_audit.json</code> report lists skipped files with the reason.</p>
+<p>Copied-in code is skipped as well. The scan leaves out folders such as <code>vendor/</code>, <code>third_party/</code> and <code>node_modules/</code>, and that includes the security checks. If the folder you scan is not a Git repository, the report does not list them. Add <code>--include-vendor</code> to read <code>vendor/</code> and <code>third_party/</code>. There is no option for <code>node_modules/</code>.</p>
 <h2 id="measurements-are-not-predictions">Measurements are not predictions</h2>
-<p>The measurements describe how code is written. We tested whether they predict bugs, using about 3,550 snapshots from the history of curl and nDPI. A file's structure told us nothing beyond what its size already did.</p>
-<p>Two C projects cannot settle the question for all software, but we have no evidence that a high value means a bug, so the reports do not claim it.</p>
+<p>The measurements describe how code is written. We tested whether they predict bugs, using about 3,550 snapshots from the history of curl and nDPI, a library that identifies network traffic. Once we knew a file's size, its structure did not help predict its bugs.</p>
+<p>Two C projects cannot settle the question for all software. We have no evidence that a high value means a bug, and the reports do not claim that it does.</p>
 </article>
 </main>
 <footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>

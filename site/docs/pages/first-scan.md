@@ -19,11 +19,13 @@ The key above is for noncommercial use. It is the same for everyone and needs no
 gitgalaxy scan path/to/repository --output reports/
 ```
 
-The target can be a folder, a ZIP archive or a single file. Without `--output`, the reports go in the folder you run the command from.
+The target can be a folder, a ZIP archive or a single file. Without `--output`, the reports go in the folder you run the command from. The scan also creates a small `.gitgalaxy/` folder inside the repository. It is a cache, so leave it out of your commits.
 
 ## Read the brief first
 
-Open the file ending in `_galaxy_llm.md`. It is the architecture brief: a short summary of the repository, its most connected files and the places that deserve a closer look.
+Open the file ending in `_galaxy_llm.md`. This is the architecture brief. It covers the repository as a whole, its most connected files, and the places that deserve a closer look.
+
+The brief is long, about 12,000 words for a library of 75 files, and its first section is written for AI assistants. Skim the headings and read the parts you need.
 
 The brief also works as context for an AI assistant. Give it the file and ask:
 

@@ -69,11 +69,11 @@ Names that no statement uses get no field. `TWO-BYTES-LEFT` is never named in th
 
 **With `--typed`.** `--typed` turns WORKING-STORAGE items into plain Java fields (`long`, `String`, `BigDecimal`) only where every use allows it. When a typed item shares bytes with another view, the generator syncs the bytes before the other view is used (`typed_overlapping` in [`det/gen.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/det/gen.py)). If an item turns out to be used through its raw bytes, the translation is repeated without lifting it. In CBTRN02C both views of `TWO-BYTES-BINARY` stay byte views.
 
-The Spring Boot skeleton from step 2 is a different layer: its JPA entities mark a REDEFINES field with a comment naming the field it overlays ([`cobol_to_java_spring_forge.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/cobol_to_java_spring_forge.py)). The shared-bytes behaviour lives in the translated program, not in the entity.
+The Spring Boot skeleton from step 2 is a different layer: its JPA entities mark a REDEFINES field with a comment naming the field it overlays ([`cobol_to_java_spring_forge.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/cobol_to_java_spring_forge.py)). The shared-bytes behavior lives in the translated program, not in the entity.
 
 ## Evidence level
 
-GitGalaxy reports evidence levels, not "proven". The oracle is GnuCOBOL plus IBM's documentation, not z/OS. From the generated [CardDemo evidence report](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md) (main at `0cd2d311e`, 2026-12-16):
+GitGalaxy reports evidence levels, not "proven". The reference we compare with (the oracle) is GnuCOBOL plus IBM's documentation, not z/OS. From the generated [CardDemo evidence report](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md) (main at `0cd2d311e`, 2026-12-16):
 
 - **CBTRN02C is at L4.** Case `carddemo-posttran`: 4 scenarios and 29 runs, 28 of them with injected file faults, all equal to the COBOL; 455 of 455 output records equal.
 - **Coverage:** 26 of 26 live paragraphs ran, and 95 of 96 branch outcomes. The one left over is an outcome a reviewer stated cannot be reached (the `END-OF-FILE` loop test), so the net figure is 95 of 95.

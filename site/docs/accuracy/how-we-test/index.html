@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How we test it | GitGalaxy docs</title>
+<title>How we test accuracy | GitGalaxy docs</title>
 <meta name="description" content="The five kinds of test behind the figures on this site, and how far to trust them.">
 <link rel="canonical" href="https://gitgalaxy.io/docs/accuracy/how-we-test/">
 <meta name="theme-color" content="#010103">
 <meta property="og:site_name" content="GitGalaxy">
-<meta property="og:title" content="How we test it | GitGalaxy docs">
+<meta property="og:title" content="How we test accuracy | GitGalaxy docs">
 <meta property="og:description" content="The five kinds of test behind the figures on this site, and how far to trust them.">
 <meta property="og:url" content="https://gitgalaxy.io/docs/accuracy/how-we-test/">
 <meta name="twitter:card" content="summary">
@@ -30,7 +30,7 @@
 <main id="main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/accuracy/">Accuracy</a></nav>
 <article>
-<h1>How we test it</h1>
+<h1>How we test accuracy</h1>
 <p class="lede">The five kinds of test behind the figures on this site, and how far to trust them.</p>
 <p>GitGalaxy reads code by its patterns and does not compile it, so its results have to be checked against something else. We use five kinds of test, because no single one covers every language or every kind of result.</p>
 <table>
@@ -47,7 +47,7 @@
 </tr>
 <tr>
 <td>Calls between functions</td>
-<td>A compiler-based tool that works out where each call goes</td>
+<td>A tool built for that language, which works out where each call goes</td>
 </tr>
 <tr>
 <td>Counts that should match across languages</td>
@@ -72,14 +72,14 @@
 <p>A tool can do well on one and badly on the other, so we show both.</p>
 <h2 id="sealed-tests-for-keyword-rules">Sealed tests for keyword rules</h2>
 <p>It is easy to write a rule that passes the test you wrote it for. For many keyword rules, an AI model that has not seen the rule writes the test code, including lookalikes that should not match. The test stays sealed until the rule is finished, then it is scored once.</p>
-<p>These tests are small, about six examples per rule and language. Read a single score as a rough guide.</p>
-<p>So far, 1,335 of 2,967 rules have a score. The <a href="/docs/languages/">languages page</a> shows which ones.</p>
+<p>These tests are small. A typical one has eight examples that should match and four that should not. Read a single score as a rough guide.</p>
+<p>So far, 1,335 of 2,967 rules have a score. About 930 of those scores come from sealed tests, and the rest from tests that were not sealed. The <a href="/docs/languages/">languages page</a> shows which ones.</p>
 <h2 id="mainframe-results-need-more-care">Mainframe results need more care</h2>
-<p>Few mainframe languages have a free parser or compiler to compare with. For those, a separate program lists the facts in the source, AI models check the list without seeing GitGalaxy's answer, and GitGalaxy is compared with it.</p>
+<p>Few mainframe languages have a free parser or compiler to compare with. For the others, a separate program lists what is in the source, such as its functions and calls. AI models check that list without seeing GitGalaxy's answer. We then compare GitGalaxy's answer with the list.</p>
 <p>No person has signed off these lists. Results that depend on them are marked with a <code>*</code>.</p>
 <h2 id="how-far-to-trust-the-figures">How far to trust the figures</h2>
 <p><strong>Treat them as the best case.</strong> The rules were improved using the same collections of code they are measured on, so your code may score lower. Most call results also come from only one or two projects per language.</p>
-<p>Most of the parser and compiler comparisons run again when a change could affect them. A change that lowers a result by more than half a percentage point is stopped until someone looks at it.</p>
+<p>Most of the parser and compiler comparisons run again when a change could affect them. If a change to GitGalaxy lowers a result by more than half a percentage point, it is held until someone reviews it.</p>
 <p>The <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/validation.md">full method</a> is on GitHub.</p>
 <p class="all-posts">Next: <a href="/docs/accuracy/results-by-language/">Results by language</a></p>
 </article>

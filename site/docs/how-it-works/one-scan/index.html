@@ -34,10 +34,10 @@
 <p class="lede">What happens to 3,737 files in 42 seconds, from the first file check to the finished reports.</p>
 <figure><video src="/docs/media/scan-flow-rainbow.mp4" poster="/docs/media/scan-flow-rainbow.png" autoplay muted loop playsinline controls aria-label="A real scan of a test collection written in many languages. The bar at the bottom is the scan&#x27;s own clock."></video><figcaption>A real scan of a test collection written in many languages. The bar at the bottom is the scan&#x27;s own clock.</figcaption></figure>
 
-<p><strong>1. Choose the files.</strong> The scan found 3,737 files and set 373 aside. Most were hidden, ignored, copied in from elsewhere, or of a type no supported language uses. Each file left out is listed with a reason, so you can check what was not read.</p>
+<p><strong>1. Choose the files.</strong> The scan found 3,737 files and set 373 aside. Most were hidden, ignored, copied in from elsewhere, or of a type no supported language uses. The <code>_audit.json</code> report lists the files left out, with <a href="/docs/accuracy/known-limits/">one exception</a>.</p>
 <p><strong>2. Read them.</strong> The other 3,364 files held about a million lines in 64 languages and formats. The scan <a href="/docs/how-it-works/how-a-function-is-read/">finds each function and counts its keyword families</a>.</p>
 <p><strong>3. Join them.</strong> It links calls and imports, then <a href="/docs/how-it-works/from-functions-to-repositories/">adds the results up</a> by file and folder.</p>
-<p><strong>4. Write the reports.</strong> This scan wrote seven files in 42.4 seconds. The data for the 3D view has since become optional, so a scan today writes <a href="/docs/use-gitgalaxy/reports/">six</a> unless you ask for it.</p>
+<p><strong>4. Write the reports.</strong> This scan wrote seven files in 42.4 seconds. The data for the 3D view has since become optional, so a scan today writes <a href="/docs/use-gitgalaxy/reports/">six reports</a> unless you ask for it.</p>
 <p>One pass over the code produces every report, so they all describe the same version of it.</p>
 </article>
 </main>

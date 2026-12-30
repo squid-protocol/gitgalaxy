@@ -15,7 +15,7 @@ gitgalaxy scan path/to/repository --sarif-only
 | Part | What it tells you |
 |---|---|
 | Rule | Which pattern matched, such as `GG-SAST-HARDCODED_SECRETS` |
-| Level | `error` for secrets and for text run as code, `warning` for everything else |
+| Level | `error` for secrets and for text run as code, such as `eval`, `warning` for everything else |
 | Location | The file and line, and usually the column |
 | Message | The text that matched |
 
@@ -31,6 +31,8 @@ Open the line and ask three questions:
 
 If a secret is real, replace it with a new one first, then remove it from the code. Deleting the line is not enough, because the old value is still in the repository's history.
 
+The report shows at most three different secrets per file, so scan again after you fix them.
+
 ## Checking only for secrets
 
 ```bash
@@ -43,6 +45,6 @@ This is a better choice than a full scan for a commit hook or a CI job:
 - It reads files the scan skips, such as `.toml`.
 - It reports key files such as `.env` and `id_rsa` by name.
 
-It exits with code 1 if it finds something. By default, secrets in a `tests/` folder are listed but do not fail the check.
+It exits with code 1 if it finds something. By default, secrets in a `tests/` folder are listed but do not fail the check. It does not read `vendor/` or `node_modules/`.
 
 To stop a build on secrets during a normal scan, see [Running scans in CI](page:ci-checks).

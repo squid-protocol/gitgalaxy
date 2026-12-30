@@ -61,7 +61,7 @@
       const cell = langs[lang].families[family], state = status(lang, family);
       answer.append(make("h3", {}, `${famName[family]} in ${langs[lang].name}`), make("p", { className: "note" }, famText[family]));
       if (cell)
-        answer.append(make("p", { className: "note" }, `Rule ${state.text}. These are the fixed words in the rule. Some count only in certain positions, and the rule can match other forms too.`), words(family, cell));
+        answer.append(make("p", { className: "note" }, `Rule ${state.text}.${BY_FORM.has(family) || !cell[1].length ? "" : " These are the fixed words in the rule. Some count only in certain positions, and the rule can match other forms too."}`), words(family, cell));
       else answer.append(make("p", { className: state.mark }, `${state.text[0].toUpperCase()}${state.text.slice(1)}.`));
       answer.append(make("p", {},
         make("button", { type: "button", onclick: () => go(lang, "") }, `Everything in ${langs[lang].name}`),
@@ -83,7 +83,7 @@
         ...names(`N/A: ${name} does not have these`, all.filter((f) => status(lang, f).mark === "na").map((f) => famName[f])));
     } else if (family) {
       const having = shown.filter((l) => langs[l].families[family]);
-      answer.append(make("h3", {}, famName[family]), make("p", { className: "note" }, `${famText[family]} ${having.length} languages have a rule for it.`));
+      answer.append(make("h3", {}, famName[family]), make("p", { className: "note" }, `${famText[family]} ${having.length === 1 ? "1 language has" : `${having.length} languages have`} a rule for it.`));
       for (const w of waves) {
         const present = w.langs.filter((l) => having.includes(l));
         if (present.length) answer.append(fold(`${w.title} (${present.length})`,

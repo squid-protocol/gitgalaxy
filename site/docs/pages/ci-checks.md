@@ -1,6 +1,6 @@
 ---
 title: Running scans in CI
-description: Run GitGalaxy on every push, and choose which findings should fail the build.
+description: Run GitGalaxy in continuous integration (CI) on every push, and choose which findings should fail the build.
 ---
 A scan does not fail a build unless you ask it to. To stop hardcoded secrets from being merged, add one option:
 
@@ -27,8 +27,12 @@ jobs:
         if: always()
         with:
           name: gitgalaxy-reports
-          path: reports/
+          path: |
+            reports/
+            !reports/*_sarif.json
 ```
+
+**The last line matters.** The `_sarif.json` report contains the text of any secret it finds. Without that line, a failed check would upload the secret for others to download.
 
 ## Exit codes
 
@@ -44,6 +48,8 @@ A single report can also fail to write while the scan exits with 0. If a later s
 
 ## What the secret check covers
 
-The check matches patterns that look like keys and passwords. It reads only the files the scan includes. For example, `.ini` and `.toml` files are skipped, so a secret stored there is not reported.
+The check matches patterns that look like keys and passwords. It reads only the files the scan includes. For example, `.ini` and `.toml` files are skipped, so a secret stored there is not reported. Copied-in code in folders such as `vendor/` and `node_modules/` is skipped too. Add `--include-vendor` to read `vendor/` and `third_party/`; there is no option for `node_modules/`.
 
-`gitgalaxy check secrets` reads those files too, and hides the secret in its output. The `_sarif.json` report does not, so do not publish that file if a secret was found. [Reading a finding](page:reading-a-finding) covers both.
+A secret in a `tests/` folder fails this check.
+
+`gitgalaxy check secrets` is a separate command. It reads settings files, hides the secret in its output, and lists secrets in `tests/` without failing. It also skips `vendor/` and `node_modules/`. [Reading a finding](page:reading-a-finding) shows how to use it.

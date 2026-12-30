@@ -63,7 +63,7 @@ gitgalaxy cobol to-java --init-config modernize.yaml
 # 3. Generate the Spring Boot project
 gitgalaxy cobol to-java carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt; --config modernize.yaml
 </code></pre>
-<p>The flavours:</p>
+<p>The flavors:</p>
 <ul>
 <li><code>none</code> (the default): view models only.</li>
 <li><code>thymeleaf</code>: a web controller per program and one generic page in the generated project (screen.html, under its Thymeleaf templates) that draws any screen on its 24x80 grid, with ENTER, PF3 and CLEAR.</li>
@@ -102,7 +102,7 @@ task.sendMap(&quot;COSGN0A&quot;, &quot;COSGN00&quot;, screen7, sub6, &quot;ERAS
 <p>There are two layers here, and they carry different evidence.</p>
 <ul>
 <li><strong>The view models and controllers</strong> are generated skeleton code. They are checked by unit tests (<code>tests/cobol_mainframe/test_bms_screens.py</code>), and the BMS field extraction is marked field-tested on 5 public estates. They are not run against the COBOL, and they are not on the evidence ladder.</li>
-<li><strong>The translated program's screens are.</strong> For a CICS case, the equivalence harness compares every <code>SEND MAP</code> in order: the text, attribute bytes, extended colour, highlighting, cursor position and options. COSGN00C is at <strong>L4</strong> in the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a> (main at <code>0cd2d311e</code>, 2026-12-16): 22 of 22 scenarios equal to the COBOL, 5 of them with injected faults, 6 of 6 paragraphs and 17 of 17 branches. Mutation testing caught 395 of 1,048 mutants and 538 survivors are not yet accounted for, so it is not L5.</li>
+<li><strong>The translated program's screens are.</strong> For a CICS case, the equivalence harness compares every <code>SEND MAP</code> in order: the text, attribute bytes, extended color, highlighting, cursor position and options. COSGN00C is at <strong>L4</strong> in the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a> (main at <code>0cd2d311e</code>, 2026-12-16): 22 of 22 scenarios equal to the COBOL, 5 of them with injected faults, 6 of 6 paragraphs and 17 of 17 branches. Mutation testing caught 395 of 1,048 mutants and 538 survivors are not yet accounted for, so it is not L5.</li>
 </ul>
 <p>The oracle is GnuCOBOL plus GitGalaxy's CICS model and IBM's documentation, not a real CICS region or a real 3270. Known differences are in the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">oracle-assumptions register</a>.</p>
 </article>

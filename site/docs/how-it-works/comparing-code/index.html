@@ -32,11 +32,11 @@
 <article>
 <h1>Comparing code by its shape</h1>
 <p class="lede">A function&#x27;s fingerprint records which keyword families it uses, so similar code can be found even after it has been renamed.</p>
-<p>A function's fingerprint is a row of yes-or-no answers, one for each keyword family. Does it make decisions? Yes. Does it read files? No. Two functions with the same answers have the same shape, whatever they are called.</p>
+<p>A function's fingerprint is a row of yes-or-no answers about its keyword families, such as whether it makes decisions or reads files. Two functions with the same answers have the same shape, whatever they are called.</p>
 <h2 id="most-code-uses-common-shapes">Most code uses common shapes</h2>
-<figure><video src="/docs/media/lattice.mp4" poster="/docs/media/lattice.png" autoplay muted loop playsinline controls aria-label="Shapes grow one keyword family at a time. Each circle is a shape, and larger circles are shapes that more functions share."></video><figcaption>Shapes grow one keyword family at a time. Each circle is a shape, and larger circles are shapes that more functions share.</figcaption></figure>
+<figure><video src="/docs/media/lattice.mp4" poster="/docs/media/lattice.png" autoplay muted loop playsinline controls aria-label="Each circle is a shape, and a larger circle means that more functions share it. Shapes grow one keyword family at a time."></video><figcaption>Each circle is a shape, and a larger circle means that more functions share it. Shapes grow one keyword family at a time.</figcaption></figure>
 
-<p>We compared 6.9 million functions from 571 repositories in 56 languages. Half of them fall into just 200 shapes. In total there are 314,979 different shapes, and most are rare.</p>
+<p>We compared 6.9 million functions of three lines or more from 571 repositories in 56 languages. Half of them fall into just 200 shapes. In total there are 314,979 different shapes, and most are rare.</p>
 <p>So a common shape tells you little about where a function came from, while a rare one is a useful clue. This is early research, not a finished feature of the scanner.</p>
 <h2 id="finding-a-copy-without-its-name">Finding a copy without its name</h2>
 <p>Copied code is usually renamed and edited, and a text search then misses it. Structure changes less.</p>
@@ -56,12 +56,12 @@
 <td>11%</td>
 </tr>
 <tr>
-<td>That, plus the functions it calls and the order of its control flow</td>
+<td>The same summary, the functions it calls, and the order of its control flow</td>
 <td>44%</td>
 </tr>
 </tbody>
 </table>
-<p>Ranking the right function first out of 6,802 candidates, without using the function's own name, is far better than chance. It still misses more than half. Treat a match as a lead to check, not as proof of copying.</p>
+<p>Ranking the right function first out of 6,802 candidates, without using the function's own name, is far better than chance. It still misses more than half. Check each match yourself, because similar structure does not prove copying.</p>
 <h2 id="why-it-matters">Why it matters</h2>
 <p>When a library is copied into another project, later security fixes to the original do not arrive by themselves. Finding the copy is the first step to finding the missing fix.</p>
 <p class="all-posts">Next: <a href="/docs/how-it-works/one-scan/">One scan, start to finish</a></p>

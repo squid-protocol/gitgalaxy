@@ -38,7 +38,7 @@
 <tr>
 <th>You want to</th>
 <th>Open</th>
-<th>Only write this one</th>
+<th>Write only this one</th>
 </tr>
 </thead>
 <tbody>
@@ -70,6 +70,7 @@
 </tbody>
 </table>
 <p>The sixth file, <code>_galaxy_graph.sqlite</code>, holds the data behind the brief and is written with it.</p>
+<p>To ask the database who calls a function, use the commands in <a href="/docs/use-gitgalaxy/before-a-change/">What a change could affect</a>. If you write your own queries, note that the <code>fcall_data</code> table also holds guesses. Rows whose <code>step</code> is <code>receiver</code>, <code>nearest</code>, <code>unseen</code> or <code>overload</code> are often wrong.</p>
 <p>You can combine the options. <code>--db-only --sbom-only</code> writes those two reports and nothing else.</p>
 <h2 id="the-3d-view">The 3D view</h2>
 <p>The <a href="https://gitgalaxy.io/">viewer</a> draws a repository as an interactive map. It reads a seventh file, which a scan writes only when asked:</p>
@@ -77,8 +78,8 @@
 </code></pre>
 <p>Drop the resulting <code>_gpu.json</code> file onto the viewer page. <a href="/docs/use-gitgalaxy/the-3d-view/">Reading the 3D view</a> explains what you see there.</p>
 <h2 id="what-the-measurements-mean">What the measurements mean</h2>
-<p>The reports include measurements such as how much branching a file contains, or how much of it has no error handling. Each one shows where a pattern is concentrated in this repository. A high value is a reason to look, not a verdict on the code.</p>
-<p class="all-posts">Next: <a href="/docs/use-gitgalaxy/the-3d-view/">Reading the 3D view</a></p>
+<p>The reports include measurements such as how much branching a file contains, or how much of it has no error handling. Each one shows where a pattern is concentrated in this repository. A high value shows you where to look first.</p>
+<p class="all-posts">Next: <a href="/docs/use-gitgalaxy/before-a-change/">What a change could affect</a></p>
 </article>
 </main>
 <footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>

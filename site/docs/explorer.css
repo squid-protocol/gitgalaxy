@@ -58,6 +58,7 @@ table.langs th:last-child { min-width: 90px; }
   table.langs { font-size: 12px; }
   table.langs th, table.langs td { padding: 6px 3px; }
   table.langs th { font-size: 11px; }
+  table.langs :is(td.gap, td.na) { font-size: 11px; }
   main table.langs td:first-child a { overflow-wrap: anywhere; }
   table.langs th:nth-child(2), table.langs td:nth-child(2) { display: none; }
   table.langs th:last-child { min-width: 56px; }
@@ -73,6 +74,7 @@ table.links td:nth-child(n+3), table.links th:nth-child(n+3) { text-align: right
 .bar i { display: block; height: 100%; background: var(--accent); }
 @media (max-width: 640px) {
   table.results, table.links { font-size: 13px; }
+  table.results td:is(.gap, .na):not(:first-child) { white-space: normal; font-size: 12px; }
   table.results :is(th, td), table.links :is(th, td) { padding: 6px 4px; }
   .bar { display: none; }
   table.links :is(th, td):nth-child(3) { display: none; }

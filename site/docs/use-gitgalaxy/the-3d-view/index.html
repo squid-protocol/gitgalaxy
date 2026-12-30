@@ -46,11 +46,11 @@
 <tbody>
 <tr>
 <td>A large shape</td>
-<td>A file with more code, more decisions and more arguments. Size is not just a line count</td>
+<td>A file with more code, more decisions and more parameters</td>
 </tr>
 <tr>
 <td>A smooth ball</td>
-<td>At least a quarter of the file's lines are comments or blank</td>
+<td>More than a quarter of the file's lines are comments or blank</td>
 </tr>
 <tr>
 <td>An angular shape</td>
@@ -58,19 +58,19 @@
 </tr>
 <tr>
 <td>A small dot</td>
-<td>A small file</td>
+<td>A file with little code. A long text file can be a dot too</td>
 </tr>
 <tr>
 <td>Specks around a file</td>
-<td>Its most complex functions, 12 at most. A longer function sits farther out</td>
+<td>Its most complex functions, 12 at most. A longer function sits farther out, and one with more parameters is slightly bigger</td>
 </tr>
 <tr>
 <td>A brighter glow</td>
-<td>More files import this one</td>
+<td>More files import this one. This applies only until you choose a color</td>
 </tr>
 <tr>
 <td>The ring in the middle</td>
-<td>The files the scan skipped. Click it to list them</td>
+<td>The files the scan skipped. Click it to see how many. The <code>_audit.json</code> report lists them</td>
 </tr>
 </tbody>
 </table>
@@ -78,9 +78,9 @@
 <h2 id="choosing-what-the-color-shows">Choosing what the color shows</h2>
 <p>At first the colors are only decoration. Open the <code>MANAGEMENT</code> tab and pick a measurement under <code>STRUCTURAL EXPOSURE</code>. Blue is low, red is high, and gray means it was not measured.</p>
 <p>A few choices use other colors. <code>LANGUAGE IDENTITY</code> gives each language its own color, for example.</p>
-<p>A red file is a place to look, not a bad file. <a href="/docs/accuracy/known-limits/">What the measurements can and cannot tell you</a> explains why.</p>
+<p>Red marks a file to look at first. It does not mean the code is bad, and <a href="/docs/accuracy/known-limits/">Known limits</a> explains why.</p>
 <h2 id="seeing-what-depends-on-what">Seeing what depends on what</h2>
-<p>Turn on <code>NETWORK</code> to draw the imports between files.</p>
+<p>Turn on <code>NETWORK</code> to draw the imports between files. To keep the picture readable, it leaves out files that only one other file imports. On a slow computer or a very large repository it leaves out more.</p>
 <p><img alt="The same view with import lines switched on. Many curved lines meet at a few files." src="/docs/images/viewer-network.jpg" /></p>
 <p><em>The same view with the imports drawn. A file where many lines meet is one that much of the library relies on.</em></p>
 <p>For one file, click it. The panel lists the files that import it and the files it imports. Set the selection mode to <code>CONSTELLATION</code> to select a whole folder instead.</p>

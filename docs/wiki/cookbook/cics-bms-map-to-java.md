@@ -46,7 +46,7 @@ gitgalaxy cobol to-java --init-config modernize.yaml
 gitgalaxy cobol to-java carddemo_gitgalaxy_clean_<TIMESTAMP> --config modernize.yaml
 ```
 
-The flavours:
+The flavors:
 
 - `none` (the default): view models only.
 - `thymeleaf`: a web controller per program and one generic page in the generated project (screen.html, under its Thymeleaf templates) that draws any screen on its 24x80 grid, with ENTER, PF3 and CLEAR.
@@ -95,7 +95,7 @@ task.sendMap("COSGN0A", "COSGN00", screen7, sub6, "ERASE", "CURSOR");
 There are two layers here, and they carry different evidence.
 
 - **The view models and controllers** are generated skeleton code. They are checked by unit tests (`tests/cobol_mainframe/test_bms_screens.py`), and the BMS field extraction is marked field-tested on 5 public estates. They are not run against the COBOL, and they are not on the evidence ladder.
-- **The translated program's screens are.** For a CICS case, the equivalence harness compares every `SEND MAP` in order: the text, attribute bytes, extended colour, highlighting, cursor position and options. COSGN00C is at **L4** in the generated [CardDemo evidence report](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md) (main at `0cd2d311e`, 2026-12-16): 22 of 22 scenarios equal to the COBOL, 5 of them with injected faults, 6 of 6 paragraphs and 17 of 17 branches. Mutation testing caught 395 of 1,048 mutants and 538 survivors are not yet accounted for, so it is not L5.
+- **The translated program's screens are.** For a CICS case, the equivalence harness compares every `SEND MAP` in order: the text, attribute bytes, extended color, highlighting, cursor position and options. COSGN00C is at **L4** in the generated [CardDemo evidence report](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md) (main at `0cd2d311e`, 2026-12-16): 22 of 22 scenarios equal to the COBOL, 5 of them with injected faults, 6 of 6 paragraphs and 17 of 17 branches. Mutation testing caught 395 of 1,048 mutants and 538 survivors are not yet accounted for, so it is not L5.
 
 The oracle is GnuCOBOL plus GitGalaxy's CICS model and IBM's documentation, not a real CICS region or a real 3270. Known differences are in the [oracle-assumptions register](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md).
 

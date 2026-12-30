@@ -1,8 +1,10 @@
 ---
-title: What it flags
+title: What the security checks flag
 description: The security patterns a scan reports, shown on a small example.
 ---
-A scan looks for patterns in the source that deserve a second look, such as a password written into the code or a security check that has been turned off. **A finding is a place to look, not a proven vulnerability.**
+A scan looks for patterns in the source that deserve a second look, such as a password written into the code or a security check that has been turned off. **Check each finding yourself.** The scan has not confirmed that it is a vulnerability, even though its message in the report says "Vulnerability signature triggered".
+
+A scan with no findings does not mean the code is safe. For example, `eval("1 + 1")` is reported and the far more dangerous `eval(text)` is not. [What the security checks miss](page:what-it-cannot-tell-you) has more.
 
 ## An example
 
@@ -15,7 +17,9 @@ API_KEY = "sk_live_..."
 
 
 def fetch(url):
-    return requests.get(url, headers={"X-Key": API_KEY}, verify=False)
+    headers = {"X-Key": API_KEY}
+    return requests.get(url, headers=headers,
+                        verify=False)
 ```
 
 ```bash
@@ -44,10 +48,12 @@ The first four deserve attention. `requests.get(` is ordinary code: the scan not
 | Secrets in the code | Passwords, API keys and access tokens, with names in several languages |
 | Security checks turned off | Certificate checks disabled in Python, Go, Java, Node.js and others |
 | Unpinned installs | An install with no version in a build script, a Dockerfile or a CI file |
-| Text run as code | `eval` on a quoted string, or a module loaded by a name chosen while the program runs |
+| Text run as code | `eval` on a quoted string, a module loaded by a name chosen while the program runs, or `os.system(` |
 | Hidden text | Invisible characters, or Cyrillic letters that look like Latin ones in an import |
 | Disguised files | Code loaded from an image file, or a program saved with a `.png` name |
 | Files that copy themselves | A script that writes its own source somewhere else |
-| Encoded text | Base64 decoding and long runs of escaped characters |
+| Encoded text | `atob` in JavaScript, `base64_decode` in PHP, and long runs of escaped characters |
 
-Every finding is written to the `_sarif.json` report. [Reading a finding](page:reading-a-finding) explains what to do with it.
+The `_sarif.json` report holds the findings, with **at most three different matches of each pattern per file**. After you fix those, scan again to see whether there are more. Copied-in folders such as `vendor/` and `node_modules/` [are not checked](page:known-limits).
+
+[Reading a finding](page:reading-a-finding) explains what to do with it.

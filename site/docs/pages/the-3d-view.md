@@ -12,13 +12,13 @@ The [viewer](https://gitgalaxy.io/) draws a repository as a map you can move aro
 
 | You see | It means |
 |---|---|
-| A large shape | A file with more code, more decisions and more arguments. Size is not just a line count |
-| A smooth ball | At least a quarter of the file's lines are comments or blank |
+| A large shape | A file with more code, more decisions and more parameters |
+| A smooth ball | More than a quarter of the file's lines are comments or blank |
 | An angular shape | A larger share of the lines is code. The sharper the shape, the fewer comments and blank lines |
-| A small dot | A small file |
-| Specks around a file | Its most complex functions, 12 at most. A longer function sits farther out |
-| A brighter glow | More files import this one |
-| The ring in the middle | The files the scan skipped. Click it to list them |
+| A small dot | A file with little code. A long text file can be a dot too |
+| Specks around a file | Its most complex functions, 12 at most. A longer function sits farther out, and one with more parameters is slightly bigger |
+| A brighter glow | More files import this one. This applies only until you choose a color |
+| The ring in the middle | The files the scan skipped. Click it to see how many. The `_audit.json` report lists them |
 
 Height means nothing. Neither does the distance between two folders. They only keep the clusters from overlapping.
 
@@ -28,11 +28,11 @@ At first the colors are only decoration. Open the `MANAGEMENT` tab and pick a me
 
 A few choices use other colors. `LANGUAGE IDENTITY` gives each language its own color, for example.
 
-A red file is a place to look, not a bad file. [What the measurements can and cannot tell you](page:known-limits) explains why.
+Red marks a file to look at first. It does not mean the code is bad, and [Known limits](page:known-limits) explains why.
 
 ## Seeing what depends on what
 
-Turn on `NETWORK` to draw the imports between files.
+Turn on `NETWORK` to draw the imports between files. To keep the picture readable, it leaves out files that only one other file imports. On a slow computer or a very large repository it leaves out more.
 
 ![The same view with import lines switched on. Many curved lines meet at a few files.](/docs/images/viewer-network.jpg)
 

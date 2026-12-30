@@ -2,14 +2,14 @@
 title: Known limits
 description: The kinds of program GitGalaxy reads well or poorly, what it skips, and what its measurements cannot tell you.
 ---
-Ask one question about your program: can you follow a feature by reading the calls from one function to the next? If you can, expect a useful map.
+GitGalaxy works best on programs where you can follow a feature by reading the calls from one function to the next.
 
 | Kind of program | Fit |
 |---|---|
-| COBOL and CICS mainframe systems | Strong |
+| Mainframe systems in COBOL, CICS and JCL | Strong. Other mainframe languages are [less tested](page:results-by-language) |
 | Libraries, command-line tools and ordinary application code | Good |
 | Business applications | Fair. The structure is visible, but the business rules are not |
-| Applications built on a large framework, such as Spring, Django or Rails | Fair to poor. The framework makes many of the calls, so some code looks unused |
+| Applications built on a large framework, such as Spring, Django, Rails, React or Express | Fair to poor. The framework makes many of the calls, so some code looks unused |
 | Microservices and event-driven systems | Poor. They connect through addresses and message names, which the scan does not follow |
 | Code that writes code, such as heavy macros | Poor. Much of the real program is never written down |
 
@@ -17,7 +17,7 @@ These ratings are our judgment, based on small test programs and the results on 
 
 ## Missed calls
 
-GitGalaxy finds 55% to 98% of the calls a compiler-based tool finds, depending on the language. When several functions share a name and it cannot tell which one is meant, it leaves the call unlinked. Treat every count of callers as a minimum. The [comparison by language](page:compared-with-compilers) has the figures.
+GitGalaxy finds 55% to 98% of the calls that a tool built for the language finds, depending on the language. When several functions share a name and it cannot tell which one is meant, it leaves the call out of the graph. Treat every count of callers as a minimum. The [comparison by language](page:compared-with-compilers) has the figures.
 
 ## Renamed functions
 
@@ -29,10 +29,12 @@ If a count falls sharply in one release and nothing else changes, look for a new
 
 ## Files it skips
 
-The scan does not read notebooks (`.ipynb`), CUDA files (`.cu`), WGSL shaders, or settings files such as `.ini` and `.toml`. It also skips most code files with very long lines near the top, which are usually generated. Skipped files are listed, with the reason, in the `_audit.json` report.
+The scan does not read notebooks (`.ipynb`), CUDA files (`.cu`), WGSL shaders, or settings files such as `.ini` and `.toml`. It also skips most code files with very long lines near the top, which are usually generated. The `_audit.json` report lists skipped files with the reason.
+
+Copied-in code is skipped as well. The scan leaves out folders such as `vendor/`, `third_party/` and `node_modules/`, and that includes the security checks. If the folder you scan is not a Git repository, the report does not list them. Add `--include-vendor` to read `vendor/` and `third_party/`. There is no option for `node_modules/`.
 
 ## Measurements are not predictions
 
-The measurements describe how code is written. We tested whether they predict bugs, using about 3,550 snapshots from the history of curl and nDPI. A file's structure told us nothing beyond what its size already did.
+The measurements describe how code is written. We tested whether they predict bugs, using about 3,550 snapshots from the history of curl and nDPI, a library that identifies network traffic. Once we knew a file's size, its structure did not help predict its bugs.
 
-Two C projects cannot settle the question for all software, but we have no evidence that a high value means a bug, so the reports do not claim it.
+Two C projects cannot settle the question for all software. We have no evidence that a high value means a bug, and the reports do not claim that it does.

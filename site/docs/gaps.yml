@@ -545,7 +545,7 @@ rce_funnel:
     perl: "exec \"/bin/sh\""
     php: "proc_open(\"sh\")"
     powershell: "Start-Process cmd"
-    python: "subprocess.Popen([\"/bin/sh\""
+    python: "subprocess.Popen([\"/bin/sh\"])"
     r: "system2(\"sh\")"
     ruby: "spawn(\"sh\")"
     rust: "Command::new(\"sh\")"

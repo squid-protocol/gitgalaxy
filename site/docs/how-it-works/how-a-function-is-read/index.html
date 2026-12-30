@@ -37,10 +37,10 @@
 <p>The scan takes five steps:</p>
 <ol>
 <li><strong>Recognize the language.</strong> Here it is C.</li>
-<li><strong>Find the function.</strong> It records the name, where the function starts, and its one argument.</li>
+<li><strong>Find the function.</strong> It records the name, where the function starts, and its one parameter.</li>
 <li><strong>Count the keyword families.</strong> Each color is one family.</li>
 <li><strong>Measure size and comments.</strong> This one has 13 lines and three comments.</li>
-<li><strong>Record the fingerprint.</strong> For each family, it notes whether the function uses it: yes or no.</li>
+<li><strong>Record the fingerprint.</strong> For each family, it notes whether the function uses it.</li>
 </ol>
 <h2 id="what-the-counts-say">What the counts say</h2>
 <table>
@@ -54,8 +54,13 @@
 <tbody>
 <tr>
 <td>Branches</td>
-<td>4</td>
-<td>Two <code>if</code>, one <code>&amp;&amp;</code> and one <code>?</code></td>
+<td>3</td>
+<td>Two <code>if</code> and one <code>?</code></td>
+</tr>
+<tr>
+<td>Short-circuit logic</td>
+<td>1</td>
+<td>One <code>&amp;&amp;</code></td>
 </tr>
 <tr>
 <td>Pointers</td>
@@ -74,12 +79,12 @@
 </tr>
 </tbody>
 </table>
-<p>You can already describe it: a short function that makes a few decisions, looks at existing data, and changes almost nothing. You did not need to know what a gzip file is.</p>
-<p>The film was made with an earlier version. The current one counts <code>&amp;&amp;</code> in a family of its own.</p>
+<p>You can already describe it: a short function that makes a few decisions, looks at existing data, and changes almost nothing.</p>
+<p>The film was made with an earlier version, which counted <code>&amp;&amp;</code> as a fourth branch.</p>
 <h2 id="what-is-ignored">What is ignored</h2>
 <p>The scanner does not interpret names. A function called <code>safeDelete</code> gets no credit for the word "safe". Comments are read separately from code, so a keyword in a comment is not counted as code.</p>
 <h2 id="the-same-steps-in-other-languages">The same steps in other languages</h2>
-<p>The <a href="/docs/media/function-python.mp4">Python</a>, <a href="/docs/media/function-java.mp4">Java</a> and <a href="/docs/media/function-cobol.mp4">COBOL</a> films show the same process. The words change, and the families stay the same.</p>
+<p>The <a href="/docs/media/function-python.mp4">Python</a>, <a href="/docs/media/function-java.mp4">Java</a> and <a href="/docs/media/function-cobol.mp4">COBOL</a> films show the same process.</p>
 <p class="all-posts">Next: <a href="/docs/how-it-works/keyword-families/">The keyword families</a></p>
 </article>
 </main>

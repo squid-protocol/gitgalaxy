@@ -12,10 +12,10 @@ There are !family-count families, listed here by the question they answer about 
 
 ## Some languages say more than others
 
-Rust has a keyword that marks unsafe code. C has no such word, so the same risk is present but never announced. A tool that counts words sees more in a language that has more words for the thing being counted.
+Rust has a keyword that marks unsafe code. C has no such word, so the same risk is present but never announced. GitGalaxy counts words, so it sees more unsafe code in Rust than in C even where the risk is the same.
 
 For this reason, compare a file with others in the same language first. A low safety count in C and a low safety count in Rust do not mean the same thing.
 
 ## How well are they tested?
 
-Each family needs its own rule in each language. So far, !measured-rules rules have a measured score, and the scores vary widely. The [languages page](page:languages) shows every one, including the poor ones. [How we test it](page:how-we-test) explains where they come from.
+Each family needs its own rule in each language. So far, !measured-rules rules have a measured score, and the scores vary widely. The [languages page](page:languages) shows every one, including the poor ones. [How we test accuracy](page:how-we-test) explains where they come from.

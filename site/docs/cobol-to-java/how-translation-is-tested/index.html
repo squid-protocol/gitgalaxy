@@ -32,13 +32,13 @@
 <article>
 <h1>How a COBOL translation is tested</h1>
 <p class="lede">The original program and its Java version run on the same inputs, and every output is compared.</p>
-<p>GitGalaxy translates COBOL programs to Java with fixed rules and no AI model, so the same source always gives the same Java. If it meets a statement it cannot translate, it marks the place and the Java stops there with an error. It never guesses.</p>
+<p>GitGalaxy translates COBOL programs to Java with fixed rules and no AI model, so the same source always gives the same Java. If it meets a statement it cannot translate, it marks the place and the Java stops there with an error. Where the translator relies on IBM's documentation alone, that is recorded in the list of differences linked below.</p>
 <p>A translation that compiles can still be wrong. Each one is therefore run beside the original.</p>
 <h2 id="the-comparison">The comparison</h2>
 <p>The COBOL program and the Java version receive the same inputs, and the results are compared:</p>
 <ul>
 <li><strong>Batch programs:</strong> every field of every output record, the messages printed, and the return code.</li>
-<li><strong>Online (CICS) programs:</strong> every screen, and the data passed to the next program.</li>
+<li><strong>Online programs, which run under IBM's CICS transaction system:</strong> every screen, and the data passed to the next program.</li>
 <li><strong>Database programs:</strong> every row of the tables involved.</li>
 <li><strong>Failures:</strong> the same file or system error is triggered in both, and both must end the same way.</li>
 </ul>
@@ -66,7 +66,7 @@
 </tr>
 <tr>
 <td>L4</td>
-<td>The tests also took at least a required share of its branches, leaving out those that review showed cannot happen.</td>
+<td>The tests also took at least a required share of its branches, except branches that a review found can never run.</td>
 </tr>
 <tr>
 <td>L5</td>
@@ -77,8 +77,9 @@
 <p>The <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/language_status/definition_of_done.md">definition of each level</a> has the exact rules and shares. The <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md">progress page</a> has current results.</p>
 <h2 id="what-the-tests-do-not-show">What the tests do not show</h2>
 <ul>
-<li><strong>They do not run on a mainframe.</strong> The original runs under GnuCOBOL on Linux, with models of the mainframe services. The <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">known and suspected differences</a> are listed.</li>
-<li><strong>They cover the inputs tried, not every possible input.</strong></li>
+<li><strong>They do not run on a mainframe.</strong> The original runs under GnuCOBOL, a free COBOL compiler, on Linux, with models of the mainframe services. The <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">known and suspected differences</a> are listed.</li>
+<li><strong>They cover only the inputs tried.</strong></li>
+<li><strong>Text is sorted in ASCII order by default.</strong> A mainframe sorts in EBCDIC order, so a comparison such as <code>NAME &gt; 'M'</code> can come out differently.</li>
 <li><strong>They compare with the original, including its mistakes.</strong> A bug in the COBOL is expected to appear in the Java.</li>
 </ul>
 <p>A person has to approve every translated program. No tool does that automatically.</p>

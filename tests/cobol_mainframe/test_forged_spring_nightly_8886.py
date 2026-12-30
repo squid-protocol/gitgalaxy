@@ -188,10 +188,10 @@ def test_the_forged_job_stops_where_the_chain_stopped(res):
             assert _row(res, case)["modes"][mode]["issues"] == []
 
 
-def test_eight_of_nine_steps_are_equal_in_each_mode(res):
+def test_nine_of_ten_steps_are_equal_in_each_mode(res):
     out = efs.render(res, "carddemo-nightly")
-    assert "carddemo-nightly: executed Spring jobs equal to the chain over 8 of 9 steps (strict)" in out
-    assert "carddemo-nightly: executed Spring jobs equal to the chain over 8 of 9 steps (skip)" in out
+    assert "carddemo-nightly: executed Spring jobs equal to the chain over 9 of 10 steps (strict)" in out
+    assert "carddemo-nightly: executed Spring jobs equal to the chain over 9 of 10 steps (skip)" in out
     json.dumps(res)  # the result is plain data
 
 

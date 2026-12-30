@@ -83,6 +83,7 @@ REPORT = {
             ),
         },
         {"case": "combtran-step10-idcams", "rc": 0, "model_only": False},
+        {"case": "creastmt-deldef01", "rc": 0, "model_only": False},
         {"case": "carddemo-sort-creastmt", **_cobol("0")},
         {"case": "carddemo-tranidx", "model_only": True, "stopped": "the IDCAMS model refuses"},
     ],
@@ -96,6 +97,7 @@ def test_the_chain_rcs_come_from_the_report_and_the_stop_gets_the_stop_rc():
         "tranbkp-idcams": 0,
         "carddemo-sort-combtran": 0,
         "combtran-step10-idcams": 0,
+        "creastmt-deldef01": 0,
         "carddemo-sort-creastmt": efj.STOP_RC,
         "carddemo-tranidx": None,
     }
@@ -115,7 +117,7 @@ def result():
 def test_every_step_of_the_nightly_is_equal(result):
     status = {r["case"]: r["status"] for r in result["rows"]}
     assert [c for c, s in status.items() if s != "equal"] == []
-    assert sum(s == "equal" for s in status.values()) == 9
+    assert sum(s == "equal" for s in status.values()) == 10
 
 
 @needs_corpus
@@ -152,7 +154,8 @@ def test_the_forged_guard_runs_the_chain_and_bypasses_what_it_did_not_reach(resu
     assert rows["carddemo-cbstm03a"]["decision"] == {"STEP040": "bypass"}
     assert rows["carddemo-tranidx"]["decision"] == dict.fromkeys(("STEP20", "STEP25", "STEP30"), "run")
     assert rows["tranbkp-idcams"]["decision"]["STEP10"] == "run"  # COND=(4,LT) with every earlier RC 0
-    assert result["unmodelled"] == {"CREASTMT": ["DELDEF01", "STEP030"]}
+    assert result["unmodelled"] == {"CREASTMT": ["STEP030"]}
+    assert rows["creastmt-deldef01"]["decision"] == {"DELDEF01": "run"}
 
 
 @needs_corpus

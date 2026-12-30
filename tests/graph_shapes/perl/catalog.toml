@@ -192,10 +192,8 @@ id = "CALL-PL-003"
 kind = "call"
 title = "a bare name as a statement"
 shape = "call:bareword+in-sub"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["main.pl:run -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nsub run {\n    helper;\n}\n"
 
@@ -204,10 +202,8 @@ id = "CALL-PL-004"
 kind = "call"
 title = "a bare name as an assigned value"
 shape = "call:bareword+in-sub"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["main.pl:run -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nsub run {\n    my $x = helper;\n    return $x;\n}\n"
 
@@ -266,10 +262,8 @@ id = "CALL-PL-010"
 kind = "call"
 title = "a sort comparator named by its sub"
 shape = "call:sort-sub+in-sub"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["main.pl:run -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nsub run {\n    return sort helper @_;\n}\n"
 
@@ -310,10 +304,8 @@ id = "CALL-PL-014"
 kind = "call"
 title = "the indirect object form of a constructor"
 shape = "call:indirect-object+in-sub"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["main.pl:run -> lib/Helper.pm:new"]
-observed = []
 [case.files]
 "main.pl" = "use Helper;\nsub run {\n    return new Helper;\n}\n"
 "lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\n1;\n"
@@ -1017,3 +1009,43 @@ status = "supported"
 expect = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nsub run {\n    my $a = 3;\n    return $a&helper;\n}\n"
+
+[[case]]
+id = "CALL-PL-044"
+kind = "call"
+title = "a bare name in a list, a condition and a ternary"
+shape = "call:bareword+in-sub"
+status = "supported"
+expect = ["main.pl:run -> main.pl:fourth", "main.pl:run -> main.pl:helper", "main.pl:run -> main.pl:other", "main.pl:run -> main.pl:third"]
+[case.files]
+"main.pl" = "sub helper { return 1; }\nsub other { return 2; }\nsub third { return 3; }\nsub fourth { return 4; }\nsub run {\n    my $z = fourth;\n    my @x = (helper, 1);\n    my $y = $x[0] ? other : 0;\n    third if $y;\n}\n"
+
+[[case]]
+id = "CALL-PL-045"
+kind = "call"
+title = "a hash key spelled like a sub is not a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = "sub helper { return 1; }\nsub run {\n    my %h = (helper => 1);\n    my $x = $h{helper} + $h{ helper };\n    my $r = \\%h;\n    return $r->{helper} + @{$r}{helper};\n}\n"
+
+[[case]]
+id = "CALL-PL-046"
+kind = "call"
+title = "a variable, a label, a loop target and a filehandle are not calls"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = "sub helper { return 1; }\nsub run {\n    my $helper = 1;\n    my @list = ($helper);\n  helper: for my $i (@list) {\n        next helper;\n    }\n    print STDERR 'helper';\n    return $main::helper;\n}\n"
+
+[[case]]
+id = "CALL-PL-047"
+kind = "call"
+title = "a bareword whose sub is declared below is not a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = "sub run {\n    my $x = helper;\n    return $x;\n}\nsub helper { return 1; }\n"

@@ -21,7 +21,7 @@ concurrency:
 jobs:
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 90  # #12390: a run took 59m35s
+    timeout-minutes: 120  # #12585: a run took 59m35s, 1.51x under a 90 min cap (#12390)
     steps:
       - name: Checkout GitGalaxy
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

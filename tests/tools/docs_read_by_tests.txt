@@ -255,6 +255,7 @@
 /worker.js	tests/tools_recorders
 /worker.py	tests/tools_recorders
 /worker.ts	tests/tools_recorders
+/zapp.yaml	tests/cobol_mainframe
 /zlib	tests/tools/test_callgraph_oracle.py
 0.md	tests/tools/test_doc_drift_issues.py
 01-01-project-overview.md	tests/tools/test_readme_hand_counts.py

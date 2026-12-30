@@ -717,9 +717,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # reflection_metaprogramming: EX/EXRL execute a target instruction
         # with a runtime-modified length/operand byte -- the assembler's
-        # dynamic-instruction idiom (variable-length MVC/CLC).
+        # dynamic-instruction idiom (variable-length MVC/CLC). #12192: the
+        # services that query loaded modules (CSVQUERY, CSVINFO), add an entry
+        # point at run time (IDENTIFY) or walk the call chain (CEETBCK).
         "reflection_metaprogramming": re.compile(
-            _STMT + r"(?:EX|EXRL)[ \t]+[\w@#$]",
+            _STMT
+            + r"(?:(?:EX|EXRL|CSVQUERY|CSVINFO|IDENTIFY)[ \t]+[\w@#$]|CALL[ \t]+CEETBCK"
+            + _OPEND
+            + r"|CALL[ \t]+CEETBCK,)",
             re.M | re.I,
         ),
         # import (#2875): the COPY statement binds a library member into the

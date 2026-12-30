@@ -523,9 +523,25 @@ DEFINITION: dict[str, Any] = {
         "scientific": re.compile(_L + r"RANDOM[ \t]*\(", re.I),
         # reflection_metaprogramming: VALUE( reads/writes a variable by
         # computed name, SYMBOL( asks whether a name is a variable, and
-        # SOURCELINE( reads the program's own source text.
+        # SOURCELINE( reads the program's own source text. #12192: CALL VALUE,
+        # PARSE SOURCE, the indirect variable list of DROP / PROCEDURE EXPOSE,
+        # and ooRexx's reflection messages and .context.
         "reflection_metaprogramming": re.compile(
-            _L + r"(?:VALUE|SYMBOL|SOURCELINE)[ \t]*\(",
+            _L + r"(?:VALUE|SYMBOL|SOURCELINE)[ \t]*\("
+            r"|"
+            + _L
+            + r"CALL[ \t]+VALUE"
+            + _R
+            + r"|"
+            + _L
+            + r"PARSE[ \t]+(?:(?:UPPER|LOWER|CASELESS)[ \t]+){0,2}SOURCE"
+            + _R
+            + r"|"
+            + _L
+            + r"(?:DROP|EXPOSE)[ \t]+(?:[A-Za-z_!?][\w.!?]{0,62}[ \t]+){0,16}\([ \t]*[A-Za-z_!?]"
+            r"|~[ \t]{0,8}(?:send|sendWith|hasMethod|setMethod|unsetMethod|defineMethod|instanceMethods?|class)"
+            + _R
+            + r"|(?<![\w.!?@#$])\.context(?=~)",
             re.I,
         ),
         # import (#2875): ooRexx `::REQUIRES` is REXX's one dependency-binding

@@ -401,9 +401,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # reflection_metaprogramming: the statement-introspection forms -- DESCRIBE
         # of a prepared statement / table / cursor, GET DIAGNOSTICS, and GENERATED
-        # ... AS computed columns (sqlite's GENERATED shape).
+        # ... AS computed columns (sqlite's GENERATED shape). #12192: the plain
+        # `DESCRIBE stmt INTO`, the SQL descriptor area, and a read of the system
+        # catalog (SYSIBM.SYSDUMMY1 is not one).
         "reflection_metaprogramming": re.compile(
             r"\bDESCRIBE[ \t]+(?:INPUT|OUTPUT|PROCEDURE|TABLE|CURSOR)\b"
+            r"|\bDESCRIBE[ \t]+\w{1,128}[ \t]+INTO\b"
+            r"|\b(?:GET|SET)[ \t]+DESCRIPTOR\b"
+            r"|\b(?:FROM|JOIN)\s{1,40}(?:SYSIBM\.SYS(?!DUMMY)|QSYS2\.SYS|SYSCAT\.|SYSSTAT\.)\w"
             r"|\bGET[ \t]+DIAGNOSTICS\b"
             r"|\bGENERATED[ \t]+(?:ALWAYS|BY[ \t]+DEFAULT)[ \t]+AS\b",
             re.I,

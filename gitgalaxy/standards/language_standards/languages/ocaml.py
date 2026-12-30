@@ -222,8 +222,8 @@ DEFINITION: dict[str, Any] = {
         "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
         "events": re.compile(
             # #12170: also the Core Bus, AMQP, Kafka and Redis client calls.
-            r"\b(?:Lwt_condition\.\w+|Event\.\w+|React\.\w+|Lwt_react\.\w+|Sys\.(?:signal|set_signal)"
-            r"|Bus\.(?:write|create|subscribe\w*)|Amqp_client\w*\.\w+\.(?:connect|open_channel|publish)|Kafka\w*\.(?:new_producer|new_consumer|produce\w*)|Redis\w*\.(?:\w+\.)?publish)\b"
+            r"\b(?:Lwt_condition\.\w+|Event\.\w+|React\.\w+|Lwt_react\.\w+"
+            r"|Bus\.(?:write|create)|Amqp_client\w*\.\w+\.(?:connect|open_channel|publish)|Kafka\w*\.(?:new_producer|new_consumer|produce\w*)|Redis\w*\.(?:\w+\.)?publish)\b"
         ),
         "dependency_injection": re.compile(r"\bfunctor\b|^[ \t]*module[ \t]+[A-Z]\w*[ \t]*\([A-Z]\w*[ \t]*:", re.M),
         "macros": re.compile(r"\[%+[a-z_][\w.]*|\{%[a-z_]\w*|\blet%\w+"),
@@ -286,6 +286,12 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             r"\b(?:Unix\.(?:listen|accept)|Lwt_unix\.(?:listen|accept)|Eio\.Net\.(?:listen|accept\w*|run_server)"
             r"|Dream\.run|Lwt_io\.establish_server\w*|Cohttp_lwt_unix\.Server\.create)\b"
+            # #12201: signal, exit and exception hooks, subscriptions and toolkit / DOM connects.
+            r"|\bSys\.(?:set_signal|signal)\b(?![ \t]{1,8}[\w.]{1,40}[ \t]{1,8}(?:Sys\.)?Signal_(?:ignore|default)\b)"
+            r"|\b(?:Lwt_unix\.on_signal(?:_full)?|Printexc\.set_uncaught_exception_handler"
+            r"|Signal\.(?:Safe\.)?handle|Shutdown\.at_shutdown|[A-Z]\w{0,40}\.subscribe(?:_exn)?|addEventListener)\b"
+            r"|(?<!let )(?<!val )(?<!and )(?<![\w'])at_exit(?![\w'])(?=[ \t\n]{1,8}[\w(])"
+            r"|#connect#[a-z_]{1,40}|##\.on[a-z]{3,30}[ \t]{0,4}:=(?![ \t]{0,4}Dom(?:_html)?\.no_handler)"
         ),
         "test_skip": re.compile(r"\bAlcotest\.skip\b|\btest_case_skip\b|\bskip_if\b|\[@tags[ \t]+\"disabled\"\]"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (OCaml specifics) ---

@@ -166,6 +166,52 @@
     ]
    },
    "note": "Wave 3, scripting five. One totals-only look after the freeze; old rules = origin/main; 0 lookalikes counted."
+  },
+  {
+   "id": "listeners-hidden-2026-12-30-r2",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 32,
+   "total": 36,
+   "old_found": 3,
+   "old_total": 36,
+   "pr": 12576,
+   "rules_sha": "f441a5c666",
+   "set_sha256": "051be2faac0c8b727540773cdc7c9cecacb7ca5ed9cb43986437c8f0a4890bcc",
+   "cells": {
+    "elixir": [
+     7,
+     8,
+     0,
+     4
+    ],
+    "erlang": [
+     9,
+     10,
+     0,
+     4
+    ],
+    "fsharp": [
+     7,
+     9,
+     0,
+     4
+    ],
+    "haskell": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "ocaml": [
+     5,
+     5,
+     0,
+     4
+    ]
+   },
+   "note": "Wave 3: Elixir, Erlang, F#, Haskell, OCaml. One look after the rules were frozen; 0 of 20 lookalikes counted. First set: 4/35 before, 35/35 after. Bare socket listen/accept left out of both sets (no ruling)."
   }
  ],
  "cells": {}

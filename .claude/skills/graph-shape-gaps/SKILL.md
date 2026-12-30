@@ -175,6 +175,26 @@ fix leaves the mechanism tested in the forms real code uses most.
 - `pr_gates.py` overwrites `PYTHONPATH`, so that `--target` pack has no effect there: use a scratch venv whose `.pth`
   puts the pinned pack first (#12015).
 
+- `fcall_data` stores only the callee name and step: to read a call site, grep the callee within the caller's
+  `start_line` .. `start_line + loc` (#11331).
+- Run a scratch control before cataloging a `decoy = "name"`: a Python false edge on a stdlib method name drew with no
+  repo import in the file (#11336).
+- Objective-C: a detector-side qualifier mark does nothing until the resolver's objc branch (which sets
+  `qualifier=None`) handles it. `tests/tools/explain_call.py` shows the `<var>` call going external (#11341).
+- A Swift `_calls_out_rewrite` header blank must also cover a signature continued over lines (`) -> T {`) and a loop
+  label (`Outer: for x in y {`): diff the golden `calls_out_to` added and removed callees before a bless (#11530).
+- A Rust `use` capture that admits a bare `#` draws an edge from `quote!` interpolation (`use #path::Item;`); it shows
+  as `imports_unknown` golden drift in `bevy_ecs_macros.rs` (#11832).
+- A file-scope macro invocation with no semicolon and one identifier argument is not a `call_expression` to the miner:
+  give the fixture a second argument or a literal (#11930).
+- `call_graph_resolution.py javascript|typescript` needs `typescript@6.0.2`: `npm --prefix <scratch> install` it and set
+  `NODE_PATH` (#12080).
+- A TypeScript `class_body_spans` entry starts at the class name, not at `class`: prefix `class ` before passing the
+  slice to `file_field_types`. The resolver's typed step drops a TypeScript class the caller does not import; a type
+  reached through another file's field needs `typed_scope` set (#12297).
+- A Swift receiver typed only for its class name (`Engine.make()`) must not go into the instance-typed receiver map,
+  which refuses static methods: substitute the qualifier instead (#12506).
+
 ## Filing
 
 - A new gap goes onto the open issue for its mechanism, as one checklist line, and its catalog case gets that issue

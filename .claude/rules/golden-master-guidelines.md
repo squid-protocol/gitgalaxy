@@ -83,3 +83,13 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * A one-unit change of the repo z-score moves every row hash in the golden `graph_sqlite` snapshot (#11798).
 * `pr_gates` installs every checkout into one shared mypy venv (`~/.cache/gitgalaxy/mypy-*`): concurrent runs can break
   each other's install. Check `.editable-root` and rerun before suspecting your branch (#11804).
+* After a long gate run, fetch the PR branch again before pushing: another session may have pushed the same fix (#12052).
+* `pr_gates --fast` can crash in the shared `~/.cache/gitgalaxy/mypy-*` venv (`pip install -e` TypeError on a
+  distribution with no version): use a private venv with CI's ruff and mypy pins, first on PATH (#12098).
+* The keyword-rosetta path above did not exist on the owner's box on 2026-12-27; the checkout was at
+  `/home/joe/nyx_projects/keyword-rosetta` (#12269, #12451). Check which exists before setting `KEYWORD_ROSETTA_PATH`.
+* `pr_gates --ratchets` runs `port-surface` in the fixed `/tmp/gitgalaxy-port-surface`, which can fail with
+  `FileExistsError`: recheck with `port_surface.py equivalence --check --work <private dir>` (#12310).
+* `sync-pins.sh` and `crucible_check.py` do not show which call edges moved: scan the corpus folder with a `git archive`
+  of the base engine too and diff `fcall_data` (#12371).
+* `doom_rosetta_check.py` runs longer than 10 minutes: start it with `bg-job.sh` (#12456).

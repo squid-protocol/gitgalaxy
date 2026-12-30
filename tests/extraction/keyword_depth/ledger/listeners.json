@@ -120,6 +120,52 @@
     ]
    },
    "note": "Old rules = 7f69fa6e64. One look, before the twelve rulings of the same day; 1 of 34 lookalikes counted. Cases that repeat a practice case were left out. The hash is over the sha256 of every hidden answer file of the batch."
+  },
+  {
+   "id": "listeners-hidden-2026-12-30",
+   "date": "2026-12-30",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 27,
+   "total": 30,
+   "old_found": 10,
+   "old_total": 30,
+   "pr": 0,
+   "rules_sha": "d57d7d2da7",
+   "set_sha256": "ceaa22b203b994d0f56dd5270dd79e0def4851cda799544a9c81c073a53d83b1",
+   "cells": {
+    "shell": [
+     5,
+     6,
+     0,
+     4
+    ],
+    "powershell": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "lua": [
+     2,
+     3,
+     0,
+     4
+    ],
+    "perl": [
+     4,
+     4,
+     0,
+     4
+    ],
+    "tcl": [
+     6,
+     7,
+     0,
+     4
+    ]
+   },
+   "note": "Wave 3, scripting five. One totals-only look after the freeze; old rules = origin/main; 0 lookalikes counted."
   }
  ],
  "cells": {}

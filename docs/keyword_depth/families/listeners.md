@@ -23,6 +23,7 @@ Group taxonomy: not yet fixed (V1).
 | 2026-12-26 | hidden | gemini-4-neon-high | 95/99 (95%) | 40/99 (40%) | #12178 |
 | 2026-12-29 | hidden | claude-opus | 3/7 (42%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 55/66 (83%) | 17/66 (25%) | 12484 |
+| 2026-12-30 | hidden | gemini-4-neon-high | 27/30 (90%) | 10/30 (33%) | - |
 
 ## Cells
 
@@ -36,7 +37,7 @@ Group taxonomy: not yet fixed (V1).
 | agc_assembly | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | c | 1 | V4~ | family | - | 13 | 11 | 13 | 11 | 0 |
-| cobol | 2 | V4~ | 3/5 | 0/3 | 22 | 19 | 26 | 15 | 14 |
+| cobol | 2 | V4~ | 3/5 | 0/3 | 22 | 19 | 13 | 28 | 1 |
 | cpp | 1 | V4~ | family | - | 12 | 13 | 17 | 8 | 0 |
 | crystal | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | csharp | 1 | V4~ | family | - | 12 | 12 | 16 | 8 | 0 |
@@ -52,34 +53,34 @@ Group taxonomy: not yet fixed (V1).
 | groovy | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | haskell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V0 | - | - | 4 | 0 | 0 | 4 | 1 |
-| hlasm | 2 | V4~ | 4/8 | 0/4 | 14 | 12 | 18 | 8 | 7 |
+| hlasm | 2 | V4~ | 4/8 | 0/4 | 14 | 12 | 17 | 9 | 6 |
 | html | 3 | V3~ | - | - | 10 | 0 | 6 | 4 | 0 |
 | java | 1 | V4~ | family | - | 14 | 13 | 18 | 9 | 0 |
 | javascript | 1 | V4~ | family | - | 13 | 13 | 18 | 8 | 0 |
 | julia | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | kotlin | 1 | V4~ | family | - | 13 | 14 | 19 | 8 | 0 |
 | livecode | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| lua | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| lua | 3 | V4~ | 2/3 | 0/4 | 8 | 7 | 7 | 8 | 2 |
 | makefile | 3 | V3~ | - | - | 5 | 0 | 1 | 4 | 0 |
 | matlab | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | nim | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | objective-c | 3 | V4~ | 9/9 | 1/4 | 14 | 13 | 19 | 8 | 1 |
 | ocaml | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| perl | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| perl | 3 | V4~ | 4/4 | 0/4 | 8 | 8 | 8 | 8 | 0 |
 | php | 1 | V4~ | family | - | 13 | 13 | 18 | 8 | 0 |
-| pli | 2 | V4~ | 2/7 | 0/4 | 14 | 11 | 17 | 8 | 12 |
+| pli | 2 | V4~ | 2/7 | 0/4 | 14 | 11 | 12 | 13 | 7 |
 | postgresql | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| powershell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| powershell | 3 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
 | python | 1 | V4~ | family | - | 13 | 13 | 16 | 10 | 0 |
 | r | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V4~ | family | - | 11 | 11 | 14 | 8 | 0 |
 | rust | 1 | V4~ | family | - | 10 | 10 | 12 | 8 | 0 |
 | scala | 3 | V4~ | 9/9 | 0/4 | 12 | 13 | 17 | 8 | 0 |
 | scheme | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| shell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| shell | 3 | V4~ | 5/6 | 0/4 | 9 | 10 | 11 | 8 | 1 |
 | sqlite | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | swift | 1 | V4~ | family | - | 13 | 14 | 19 | 8 | 0 |
-| tcl | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| tcl | 3 | V4~ | 6/7 | 0/4 | 9 | 11 | 12 | 8 | 1 |
 | typescript | 3 | V4~ | 8/8 | 0/4 | 13 | 12 | 17 | 8 | 0 |
 | yaml | 3 | V3~ | - | - | 7 | 0 | 3 | 4 | 1 |
 | zscript | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -455,4 +456,4 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-listeners-holdout-14` | holdout | subscription | AnyCancellable.cancel | left alone |
 
 
-269 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/listeners.json`.
+367 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/listeners.json`.

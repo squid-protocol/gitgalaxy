@@ -1986,6 +1986,58 @@ def _go_embedding(class_fields: _ClassFields, classes: list[str], hop: str) -> l
     return seen
 
 
+def _php_returns(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], str]:
+    """#11127: (class key, method key) -> the class the method declares it returns, "" where two differ."""
+    found: dict[tuple[str, str], str] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "php":
+            continue
+        for unit in f.get("functions", []) or []:
+            if owner := str(unit.get("parent_class_name") or ""):
+                key = (_key(_leaf(owner)[0], "php"), _key(_leaf(str(unit.get("name") or ""))[0], "php"))
+                returned = str(unit.get("return_type") or "")
+                found[key] = returned if found.get(key, returned) == returned else ""
+    return found
+
+
+def _php_deferred(
+    value: str,
+    lineage: list[str],
+    class_fields: _ClassFields,
+    returns: dict[tuple[str, str], str],
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    parents: _Parents,
+    path: str,
+    imported: Iterable[str],
+) -> str:
+    """#11127: `Class` / `Class|use\\Path` for what one PHP file cannot read, else "". `[]prop` is the element of a
+    property an ancestor declares; `Class.make()|use\\Path` is what another class's static `make` returns."""
+    if value.startswith("[]"):
+        prop = value[2:]
+        for key in lineage:
+            fields = class_fields.get(key, ("", {}, ()))[1]
+            if prop + "[]" in fields:
+                return fields[prop + "[]"]
+            if prop in fields:
+                return ""  # redeclared with no element type
+        return ""
+    call, _, written = value.partition("|")
+    cls, _, method = call.removesuffix("()").partition(".")
+    bucket = index.get((group, _key(cls, "php")))
+    if not _is_class(index, group, cls, "php") or (
+        written and bucket is not None and _php_elsewhere(bucket, written, path, imported)
+    ):
+        return ""
+    for depth, key in enumerate(_lineage(cls, group, "php", parents)):
+        returned = returns.get((key, _key(method, "php")))
+        if returned is not None:
+            if returned == "self":
+                return cls if depth == 0 else ""  # inherited: `new self` or `new static` is not told apart
+            return returned
+    return ""
+
+
 def _is_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: str, lang: str) -> bool:
     bucket = index.get((group, _key(name, lang)))
     return bucket is not None and any(d.kind == "class" for d in bucket.defs)
@@ -4526,6 +4578,7 @@ def resolve_calls(
                         bucket_f[fname] = resolved_ft
     chain_fields = {lang: _class_fields(parsed_files, lang) for lang in _FIELD_CHAIN_LANGS}
     swift_fields = _swift_class_fields(parsed_files)
+    php_returns = _php_returns(parsed_files)
     swift_names = _swift_type_names(parsed_files)
     # #11127: the types whose members some swift file writes; a library one (`extension String`) has no class row
     swift_owners = {
@@ -4540,6 +4593,21 @@ def resolve_calls(
     # a candidate set is shared by every caller in that directory
     cache: _Cache = {}
     imports = _with_reexports(_imports_by_file(dependency_edges), star_exports)
+    # #11127: a property assigned another class's factory is typed once every method's return type is known
+    for key, (owner_path, fields, raw) in chain_fields["php"].items():
+        if any(t.partition("|")[0].endswith("()") for t in fields.values()):
+            chain_fields["php"][key] = (
+                owner_path,
+                {
+                    n: _php_deferred(
+                        t, [], {}, php_returns, index, "php", parents, owner_path, imports.get(owner_path, set())
+                    )
+                    if t.partition("|")[0].endswith("()")
+                    else t
+                    for n, t in fields.items()
+                },
+                raw,
+            )
     closures: dict[str, set[str]] = {}
     sites: list[dict[str, Any]] = []
     by_step: Counter[str] = Counter()
@@ -4858,6 +4926,24 @@ def resolve_calls(
                     else func_return_types.get((group, _key(str(c), lang))) or c
                     for q, c in receiver_types.items()
                 }
+            if lang == "php":
+                deferred = [q for q, c in receiver_types.items() if str(c).startswith("[]") or str(c).endswith("()")]
+                for q in deferred:
+                    value = str(receiver_types[q])
+                    if value.endswith("()"):
+                        value += "|" + str(receiver_types.get(ORIGIN_PREFIX + q) or "")
+                    cls, _, use_path = _php_deferred(
+                        value,
+                        lineage,
+                        chain_fields["php"],
+                        php_returns,
+                        index,
+                        group,
+                        parents,
+                        caller.path,
+                        caller.imported,
+                    ).partition("|")
+                    receiver_types = {**receiver_types, q: cls, ORIGIN_PREFIX + q: use_path}
             typed = {
                 q: _lineage(c, group, lang, parents)
                 for q, c in receiver_types.items()

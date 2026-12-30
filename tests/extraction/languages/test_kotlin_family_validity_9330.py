@@ -211,6 +211,16 @@ def _count(family: str, src: str) -> int:
     return len(LANGUAGE_DEFINITIONS["kotlin"]["rules"][family].findall(code))
 
 
+def _writes(src: str) -> int:
+    """`state_mutation` as the engine counts it, through the language's scope filter (#11125)."""
+    code = _PRISM.split_streams(src, "kotlin")["code_stream"]
+    detector = StructuralExtractor("kotlin", LANGUAGE_DEFINITIONS)
+    rules = LANGUAGE_DEFINITIONS["kotlin"]["rules"]
+    name = detector._effective_scope_filters("kotlin", rules)["state_mutation"]
+    matches = list(rules["state_mutation"].finditer(code))
+    return len(detector._apply_scope_filter(name, "kotlin", "state_mutation", code, matches, {}))
+
+
 def _spans(src):
     """Function name -> (start line, end line), through the real splitter (#11125)."""
     streams = _PRISM.split_streams(src, "kotlin")
@@ -251,10 +261,17 @@ def test_expression_body_ends_with_its_expression(src, lines):
         "copy(\n    size = items.size)",
         "Config(\n    a,\n    port = parse(text))",
         "Config(\n    port = parse(text),\n)",
+        "val r = Foo(\n    name = value,\n    b)",
+        "Foo(\n    a = 1, b = 2\n)",
+        "f(a = 1, b = g(x), c = 3)",
+        "Foo(\n    a = listOf(\n        1),\n    b)",
+        "Foo(a = f(g(h(1))), b)",
+        '@Deprecated(message = "old (", level = DeprecationLevel.ERROR)',
+        "Foo(\n    cb = { x -> x },\n    n = if (a) b else c\n)",
     ],
 )
-def test_a_last_named_argument_is_not_a_write(src):
-    assert _count("state_mutation", src) == 0
+def test_a_named_argument_is_not_a_write(src):
+    assert _writes(src) == 0
 
 
 @pytest.mark.parametrize(
@@ -267,17 +284,26 @@ def test_a_last_named_argument_is_not_a_write(src):
         "size = f(\n)",
         "n = a; g(n)",
         "total += f(a))",
+        "f(x = { total = 1 })",
+        "f(a, block = {\n    total = 1\n})",
+        "f(run {\n    total = 1\n})",
+        "if (c) {\n    total = 1\n}",
+        'x = "a)"',
+        'x = ")"',
+        "x = '('",
+        "f(total += 1, b)",
+        "fun g() {\n    f(\n}\nfun h() {\n    total = 1\n}",
     ],
 )
 def test_a_plain_or_compound_write_is_still_counted(src):
-    assert _count("state_mutation", src) == 1
+    assert _writes(src) == 1
 
 
 def test_named_argument_and_span_scans_are_linear():
     assert_scales_linearly(
-        lambda n: _count("state_mutation", "a = f(x)" + "(y) " * n + "\n" + "b = v(w) \n" * n),
-        2000,
-        16000,
+        lambda n: _writes("a = f(x)" + "(y) " * n + "\n" + "b = v(w) \n" * n + "f(\n" + "c = 1,\n" * n),
+        5000,
+        40000,
         what="named argument",
     )
     detector = StructuralExtractor("kotlin", LANGUAGE_DEFINITIONS)

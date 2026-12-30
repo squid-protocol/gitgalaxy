@@ -342,8 +342,10 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {
             "branch": "outside_literals",
             "short_circuit": "outside_literals",
-            "args": "outside_literals",
-        },  # #9784
+            "args": "outside_literals",  # #9784
+            # #11125: a plain `=` directly inside `(` names an argument, over any number of lines
+            "state_mutation": "outside_literals+named_argument",
+        },
         # Epic #3264 / ledger: `@Name(` is an annotation (C1); `f[T](...)` and `new pkg.T[A]` are calls
         "calls_out": CALLS_OUT_SCALA,
         "_calls_out_rewrite": _blank_scala_patterns,
@@ -526,9 +528,6 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*|\([^()\n]{0,80}\))*"
             r"[ \t]*(?:\+\+|--|[-+*/%&|^]|<<|>>>?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
-            # #11125: a value that a `)` closes (same line or the next), or that ends in `,` after a call, is a
-            # named argument. `{};` stop the look, so `locally { x = 1 })` is still a write.
-            r"(?![^\n(){};]{0,300}(?:\([^\n()]{0,200}\)[^\n(){};]{0,300}){0,4}(?:\)|,[ \t]*$|\n[ \t]*\)))"
             # #11125: a compound assignment is a write wherever it stands (`=> buf += x`); a named argument is only `=`.
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--|[-+*/%&|^])=(?![=>])"
             r"|\.(?:update|append|addOne|addAll|prepend|remove|clear|put|getAndSet|compareAndSet|incrementAndGet"

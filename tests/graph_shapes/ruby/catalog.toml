@@ -3051,8 +3051,8 @@ end
 [[case]]
 id = "CALL-RB-212"
 kind = "call"
-title = "command call in a class body"
-shape = "call:bare+args"
+title = "call in a class body"
+shape = "call:name+parenthesized"
 status = "supported"
 expect = ["app.rb:<module> -> helper.rb:assist"]
 [case.files]
@@ -3063,7 +3063,7 @@ expect = ["app.rb:<module> -> helper.rb:assist"]
 id = "CALL-RB-213"
 kind = "call"
 title = "decoy: a computed define_method body is not the class body"
-shape = "call:bare+args"
+shape = "call:name+in-block+parenthesized"
 status = "supported"
 expect = []
 decoy = "name"

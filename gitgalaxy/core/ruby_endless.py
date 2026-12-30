@@ -124,7 +124,7 @@ def endless_methods(original: Sequence[str], lines: Sequence[str], net_changes: 
 
 
 # A `define_method(name) do` block with a computed name, which no slicer takes as a unit: its calls are not the class's.
-_DEFINE_BODY = re.compile(r"([ \t]*)(?:(?:private|protected|public)[ \t]+)?define(?:_singleton)?_method\b")
+_DEFINE_BODY = re.compile(r"\A(?:(?:private|protected|public)[ \t]+)?define(?:_singleton)?_method\b")
 
 
 def module_text(text: str) -> str:
@@ -136,13 +136,14 @@ def module_text(text: str) -> str:
     lines = text.split("\n")
     i = 0
     while i < len(lines):
-        head = _DEFINE_BODY.match(lines[i])
-        if head is None:
+        body = lines[i].lstrip(" \t")
+        if not _DEFINE_BODY.match(body):
             i += 1
             continue
         j = i
         if lines[i].rstrip().endswith(("do", "|", "{")):
-            closers = (head.group(1) + "end", head.group(1) + "}")
+            indent = lines[i][: len(lines[i]) - len(body)]
+            closers = (indent + "end", indent + "}")
             j = i + 1
             while j < len(lines) and not lines[j].startswith(closers):
                 j += 1

@@ -772,14 +772,14 @@
       "linear": 0.2316,
       "preemptive": 0.0105,
       "queued": 0.0036,
-      "reactive": 0.0342
+      "reactive": 0.0344
     },
     "Shape Mixture": {
-      "clockwork": 0.0403,
-      "linear": 0.7942,
+      "clockwork": 0.0402,
+      "linear": 0.7936,
       "preemptive": 0.0359,
       "queued": 0.0124,
-      "reactive": 0.1172
+      "reactive": 0.1179
     },
     "Stance": {
       "delegated_runtimes": [

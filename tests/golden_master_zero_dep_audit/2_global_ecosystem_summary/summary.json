@@ -28,8 +28,8 @@
     "repo_composition_z": -0.275,
     "total_files": 4650,
     "total_loc": 1189920,
-    "unreferenced_functions_count": 16273,
-    "unreferenced_functions_ratio": 0.263,
+    "unreferenced_functions_count": 16267,
+    "unreferenced_functions_ratio": 0.2629,
     "verified_files": 4213,
     "volatility_index": 0.0
   }

@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1789 | 306 | 209 | 30 | 59 | 1185 | 0 | 0 |
+| all waves | 1789 | 301 | 209 | 30 | 59 | 1190 | 0 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 36 | 371 | 0 | 0 |
 | wave 2: CICS-estate languages | 168 | 4 | 5 | 1 | 2 | 156 | 0 | 0 |
-| wave 3: the rest | 1214 | 302 | 204 | 29 | 21 | 658 | 0 | 0 |
+| wave 3: the rest | 1214 | 297 | 204 | 29 | 21 | 663 | 0 | 0 |
 
 ## By family, in rank order
 
@@ -38,7 +38,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 19 | [`listeners`](families/listeners.md) | #12201 | 53 | 28 | 0 | 0 | 4 | 21 | 0 | 0 | 58/73 |
 | 20 | [`explicit_casts`](families/explicit_casts.md) | #12202 | 51 | 0 | 27 | 0 | 1 | 23 | 0 | 0 | 158/226 |
 | 21 | [`ipc_rpc_bridges`](families/ipc_rpc_bridges.md) | #12203 | 50 | 26 | 0 | 0 | 2 | 22 | 0 | 0 | 176/195 |
-| 22 | [`sync_locks`](families/sync_locks.md) | #12204 | 50 | 23 | 0 | 0 | 0 | 27 | 0 | 0 | 40/40 (was 13) |
+| 22 | [`sync_locks`](families/sync_locks.md) | #12204 | 50 | 18 | 0 | 0 | 0 | 32 | 0 | 0 | 90/90 (was 30) |
 | 23 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 0 | 27 | 0 | 0 | 23 | 0 | 0 | 165/211 |
 | 24 | [`ui_framework`](families/ui_framework.md) | #12206 | 50 | 26 | 0 | 0 | 0 | 24 | 0 | 0 | 189/221 |
 | 25 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 30 | 0 | 0 | 0 | 17 | 0 | 0 | 128/133 (was 83) |

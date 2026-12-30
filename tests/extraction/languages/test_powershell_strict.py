@@ -102,7 +102,11 @@ _POWERSHELL_SIMPLE_CASES = [
     ("panics_and_aborts", "throw 'error'", "-ErrorAction SilentlyContinue"),
     ("thread_sleeps", "Start-Sleep 5", "Start-Process notepad.exe"),
     ("bitwise_ops", "$a -band $b", "$x = -not $flag"),
-    ("sync_locks", "[System.Threading.Monitor]::Enter($lock)", "$m = [System.Threading.Mutex]::new()"),  # #12202: an atomic op is a site
+    (
+        "sync_locks",
+        "[System.Threading.Monitor]::Enter($lock)",
+        "$m = [System.Threading.Mutex]::new()",
+    ),  # #12202: an atomic op is a site
     ("immutability_locks", "New-Variable Foo -Option Constant", "New-Variable Foo -Value 5"),
     ("cleanup", "Remove-Item $path", "$items.Remove($x)"),
     ("encapsulation", "hidden [int] $x", "$isHiddenFlag = $true"),

@@ -850,6 +850,21 @@ def engine_functions(crucible: Path) -> dict[tuple[str, str], list[tuple[str, in
 # ----------------------------------------------------------------------------- comparison
 
 
+def _unscored_chaining(node: Any) -> set[str]:
+    """#12187: the names a C# `: base(..)` constructor could chain to (its class's base list).
+
+    The engine lists the parent class there only when the repository declares it; one parsed file cannot
+    say whether it does. So neither side scores those names in that constructor.
+    """
+    if getattr(node, "type", None) != "constructor_declaration" or not any(
+        c.type == "constructor_initializer" and any(t.type == "base" for t in c.children) for c in node.children
+    ):
+        return set()
+    owner = node.parent.parent if node.parent is not None else None
+    bases = [c for c in (owner.named_children if owner is not None else []) if c.type == "base_list"]
+    return {name for base in bases for c in base.named_children if (name := _leaf_name(c))}
+
+
 def _pair(
     gg: list[tuple[str, int, list[str]]], ts: list[tuple[str, int, set[str], Any]]
 ) -> list[tuple[str, set[str], set[str], Any]]:
@@ -866,7 +881,8 @@ def _pair(
         if abs(cands[i][0] - line) > _LINE_SLACK:
             continue
         _, ts_calls, node = cands.pop(i)
-        pairs.append((name, set(calls) - {name}, set(ts_calls) - {name}, node))
+        unscored = {name} | _unscored_chaining(node)
+        pairs.append((name, set(calls) - unscored, set(ts_calls) - unscored, node))
     return pairs
 
 

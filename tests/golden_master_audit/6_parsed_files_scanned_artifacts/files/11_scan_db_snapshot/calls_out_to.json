@@ -75057,8 +75057,12 @@
         "MightContainNoPiaLocalTypes@2376": [
           "MightContainNoPiaLocalTypes"
         ],
-        "NameSymbolSearcher@5261": [],
-        "PredicateSymbolSearcher@5238": [],
+        "NameSymbolSearcher@5261": [
+          "AbstractSymbolSearcher"
+        ],
+        "PredicateSymbolSearcher@5238": [
+          "AbstractSymbolSearcher"
+        ],
         "RecordImport@2866": [
           "RecordImportInternal"
         ],
@@ -80550,7 +80554,9 @@
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": {
         "CachingComparer@264": [],
-        "CachingComparerWithChild@293": [],
+        "CachingComparerWithChild@293": [
+          "CachingComparer"
+        ],
         "Clone@183": [
           "ImplicitlyStableOrderedIterator"
         ],
@@ -80629,7 +80635,8 @@
         "ImplicitlyStableOrderedIterator@171": [
           "Assert",
           "TypeIsImplicitlyStable",
-          "ThrowArgumentNullException"
+          "ThrowArgumentNullException",
+          "OrderedIterator"
         ],
         "Min@378": [],
         "Min@644": [
@@ -131108,7 +131115,9 @@
         "cancelAll@141": [
           "cancel"
         ],
-        "constructor@119": [],
+        "constructor@119": [
+          "constructor"
+        ],
         "enqueue@123": [
           "promoteAndExecute"
         ],
@@ -132168,9 +132177,13 @@
         ]
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": {
-        "constructor@239": [],
+        "constructor@239": [
+          "constructor"
+        ],
         "constructor@244": [],
-        "constructor@246": [],
+        "constructor@246": [
+          "constructor"
+        ],
         "fun@103": [
           "MockConfigurationPropertySource",
           "Binder",
@@ -132328,14 +132341,28 @@
         ]
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": {
-        "constructor@152": [],
-        "constructor@158": [],
-        "constructor@165": [],
+        "constructor@152": [
+          "constructor"
+        ],
+        "constructor@158": [
+          "constructor"
+        ],
+        "constructor@165": [
+          "constructor"
+        ],
         "constructor@170": [],
-        "constructor@179": [],
-        "constructor@186": [],
-        "constructor@192": [],
-        "constructor@199": [],
+        "constructor@179": [
+          "constructor"
+        ],
+        "constructor@186": [
+          "constructor"
+        ],
+        "constructor@192": [
+          "constructor"
+        ],
+        "constructor@199": [
+          "constructor"
+        ],
         "constructor@206": [],
         "constructor@212": [],
         "constructor@214": [],
@@ -132343,7 +132370,9 @@
         "constructor@222": [],
         "constructor@229": [],
         "constructor@232": [],
-        "constructor@240": [],
+        "constructor@240": [
+          "constructor"
+        ],
         "fun@104": [
           "getBindConstructor",
           "assertThat",
@@ -227762,6 +227791,7 @@
           "CompositeEventMonitor"
         ],
         "init@197": [
+          "init",
           "SessionDelegate",
           "DispatchQueue",
           "AlamofireNotifications",
@@ -228131,8 +228161,11 @@
           "ArgumentSet"
         ],
         "init@34": [],
-        "init@36": [],
+        "init@36": [
+          "init"
+        ],
         "init@40": [
+          "init",
           "joined"
         ],
         "next@566": [
@@ -228225,8 +228258,11 @@
         "init@77": [
           "Set"
         ],
-        "init@81": [],
+        "init@81": [
+          "init"
+        ],
         "init@85": [
+          "init",
           "argumentIndex"
         ],
         "insert@89": [
@@ -228287,14 +228323,18 @@
           "CompletionKindV0"
         ],
         "init@157": [],
-        "init@17": [],
+        "init@17": [
+          "init"
+        ],
         "init@178": [
+          "init",
           "String"
         ],
         "init@21": [
           "ToolInfoV0"
         ],
         "init@46": [
+          "init",
           "CommandInfoV0"
         ],
         "init@58": [
@@ -228314,6 +228354,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": {
         "fullText@160": [],
         "init@17": [
+          "init",
           "help",
           "HelpGenerator",
           "rendered",
@@ -228380,6 +228421,7 @@
         ],
         "init@21": [],
         "init@94": [
+          "init",
           "recursiveSubcommand",
           "contains",
           "aliasMatchingCommand",
@@ -228438,6 +228480,7 @@
       "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": {
         "==@113": [],
         "init@101": [
+          "init",
           "withUnsafeFileDescriptor",
           "lseek",
           "Int"
@@ -228806,6 +228849,7 @@
           "report"
         ],
         "init@126": [
+          "init",
           "Logger",
           "use",
           "load",
@@ -228912,7 +228956,9 @@
           "SameSitePolicy"
         ],
         "init@160": [],
-        "init@184": [],
+        "init@184": [
+          "init"
+        ],
         "init@238": [],
         "init@242": [
           "init",
@@ -229015,7 +229061,9 @@
         ]
       },
       "swift/vapor_sources/Sources_Vapor__Deprecations.swift": {
-        "init@4": []
+        "init@4": [
+          "init"
+        ]
       }
     },
     "tcl/macports_port_api": {

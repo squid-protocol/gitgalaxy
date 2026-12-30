@@ -226,6 +226,21 @@ empty list, never a heuristic.
 - Comparisons follow the same rule: `call_graph_accuracy.py` gives an anonymous function's
   calls to its enclosing named function, never drops them.
 
+## Constructor chaining and casts (#12170, owner ruling 2026-12-28)
+
+Constructor chaining is a call wherever it reaches a real constructor. The entry name follows #3772.
+
+| form | `calls_out_to` | edge |
+|---|---|---|
+| Java `super(..)` / `this(..)` | the in-repo parent class / the class name | the constructor the argument count picks |
+| C# `: base(..)` / `: this(..)` (#12187) | the same; an `I`-prefixed base-list name is read as an interface | the same |
+| Kotlin `: this(..)` (#12187) | `constructor`, qualifier `this` | a secondary constructor the arguments fit; none when only the primary one can (it is no unit) |
+| Kotlin `: super(..)` | `super` | none yet: the resolver does not expand it |
+| Swift `self.init` / `super.init` (#12187) | `init`, qualifier `self` / `super` | a sibling `init` for `self` |
+
+A parent outside the repository leaves no entry. The same ruling makes `super(..)` in JavaScript / TypeScript a call
+and the C++ named casts (`static_cast<T>(x)` and its siblings) keywords, not calls: `T` is no callee.
+
 ## Rulings on call forms (#3799, owner decision 2026-12-04)
 
 Principle: **capture every real call and dependency, never at the cost of false edges.** These say what the

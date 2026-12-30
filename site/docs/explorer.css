@@ -64,3 +64,16 @@ table.langs th:last-child { min-width: 90px; }
   .pickers { grid-template-columns: 1fr; }
   #matrix-fold[open] { width: auto; margin-left: 0; }
 }
+
+/* The accuracy pages. */
+table.results td:not(:first-child), table.results th:not(:first-child) { text-align: right; white-space: nowrap; }
+table.results td.na { color: var(--muted); }
+table.links td:nth-child(n+3), table.links th:nth-child(n+3) { text-align: right; white-space: nowrap; }
+.bar { display: inline-block; width: 90px; height: 8px; margin-right: 10px; background: #1d2230; text-align: left; vertical-align: 1px; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+@media (max-width: 640px) {
+  table.results, table.links { font-size: 13px; }
+  table.results :is(th, td), table.links :is(th, td) { padding: 6px 4px; }
+  .bar { display: none; }
+  table.links :is(th, td):nth-child(3) { display: none; }
+}

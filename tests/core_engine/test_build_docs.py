@@ -107,6 +107,17 @@ def test_every_blank_is_explained_on_the_page():
         assert all(lang["missing"].values()), f"{key}: a known gap names the construct"
 
 
+def test_every_result_is_a_pair_of_percentages_or_says_why_not():
+    langs = bd._language_data()[0]["languages"]
+    for key, lang in langs.items():
+        for part, result in lang["results"].items():
+            if result != "n/a":
+                assert result["by"] in {"parser", "compiler", "list"}, f"{key} {part}"
+                assert all(v is None or 0 <= v <= 100 for v in (result["found"], result["right"])), f"{key} {part}"
+    table = bd._links_table(langs)
+    assert table.count("<tr>") == 1 + sum("tool" in (v["results"].get("calls") or ()) for v in langs.values())
+
+
 def test_the_status_counts_cover_every_square():
     snapshot, groups = bd._language_data()
     used = [v for v in snapshot["languages"].values() if v["families"]]

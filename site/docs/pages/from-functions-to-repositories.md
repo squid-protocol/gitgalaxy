@@ -29,4 +29,4 @@ When a number for a folder looks unusual, you can follow it down to the files an
 
 ## What the map leaves out
 
-When several functions share a name and the scan cannot tell which one is meant, it leaves the call unlinked. It also cannot follow connections made through a web address, a message queue or a configuration file. [How accurate it is](page:accuracy) shows how much that matters.
+When several functions share a name and the scan cannot tell which one is meant, it leaves the call unlinked. It also cannot follow connections made through a web address, a message queue or a configuration file. [How accurate it is](page:compared-with-compilers) shows how much that matters.

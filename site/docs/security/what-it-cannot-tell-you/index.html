@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What it cannot tell you | GitGalaxy docs</title>
+<meta name="description" content="What the security checks miss, and which other tools you still need.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/security/what-it-cannot-tell-you/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="What it cannot tell you | GitGalaxy docs">
+<meta property="og:description" content="What the security checks miss, and which other tools you still need.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/security/what-it-cannot-tell-you/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/security/">Security checks</a></nav>
+<article>
+<h1>What it cannot tell you</h1>
+<p class="lede">What the security checks miss, and which other tools you still need.</p>
+<p><strong>A clean result does not mean the code is safe.</strong> The scan matches patterns in text. It does not run the program, follow data through it, or look up known vulnerabilities.</p>
+<h2 id="similar-code-different-results">Similar code, different results</h2>
+<p>We scanned a file containing each of these lines:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Reported?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eval("1 + 1")</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>eval(text)</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>importlib.import_module(name)</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>subprocess.run(cmd, shell=True)</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>pickle.loads(blob)</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>db_password = "C0rrect-Horse-Battery!"</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>password = "hunter2"</code></td>
+<td>No. The value is too short</td>
+</tr>
+<tr>
+<td>An SQL query built by joining strings</td>
+<td>Only as a database call. The unsafe joining is not noticed</td>
+</tr>
+</tbody>
+</table>
+<p>Several of the missed lines are more dangerous than the ones it caught.</p>
+<h2 id="what-we-have-not-measured">What we have not measured</h2>
+<p>The checks are tested on examples we planted ourselves, which shows that they do what they are written to do. We have not measured how many real problems they catch, or how often they raise a false alarm on real projects.</p>
+<p>GitGalaxy does not detect malware. Some patterns it reports, such as hidden text or a file that copies itself, also appear in malicious code, but they appear in harmless code too.</p>
+<h2 id="what-to-use-with-it">What to use with it</h2>
+<table>
+<thead>
+<tr>
+<th>To find</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Known vulnerabilities in your dependencies</td>
+<td>A dependency scanner. GitGalaxy can list the dependencies with <code>--sbom-only</code>, but it does not look them up</td>
+</tr>
+<tr>
+<td>User input that reaches a dangerous call</td>
+<td>A tool that traces data flow, such as CodeQL</td>
+</tr>
+<tr>
+<td>Secrets in older commits</td>
+<td>A secret scanner that reads the repository's history</td>
+</tr>
+<tr>
+<td>Problems that appear only while the program runs</td>
+<td>Testing the running application</td>
+</tr>
+</tbody>
+</table>
+<p>GitGalaxy adds a quick first look at code in many languages, including code that does not build. It does not replace these tools.</p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

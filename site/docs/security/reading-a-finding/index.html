@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading a finding | GitGalaxy docs</title>
+<meta name="description" content="Where the findings are, what each part means, and how to decide what to do.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/security/reading-a-finding/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Reading a finding | GitGalaxy docs">
+<meta property="og:description" content="Where the findings are, what each part means, and how to decide what to do.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/security/reading-a-finding/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/security/">Security checks</a></nav>
+<article>
+<h1>Reading a finding</h1>
+<p class="lede">Where the findings are, what each part means, and how to decide what to do.</p>
+<p>Findings are in the file ending in <code>_sarif.json</code>. SARIF is a standard format, so many editors and code-scanning tools can open it. To write only that file:</p>
+<pre><code class="language-bash">gitgalaxy scan path/to/repository --sarif-only
+</code></pre>
+<p><strong>Handle this file with care.</strong> It contains the matched text, so if the scan finds a password, the password is in the file.</p>
+<h2 id="the-parts-of-a-finding">The parts of a finding</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rule</td>
+<td>Which pattern matched, such as <code>GG-SAST-HARDCODED_SECRETS</code></td>
+</tr>
+<tr>
+<td>Level</td>
+<td><code>error</code> for secrets and for text run as code, <code>warning</code> for everything else</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>The file and line, and usually the column</td>
+</tr>
+<tr>
+<td>Message</td>
+<td>The text that matched</td>
+</tr>
+</tbody>
+</table>
+<p>The level depends only on the rule. It does not mean the scan checked how serious this case is.</p>
+<h2 id="deciding-what-to-do">Deciding what to do</h2>
+<p>Open the line and ask three questions:</p>
+<ol>
+<li><strong>Is it what the rule says it is?</strong> A long string next to the word "token" may be an identifier, not a secret.</li>
+<li><strong>Does it matter here?</strong> A certificate check turned off in a test is not the same as one turned off in production.</li>
+<li><strong>Can someone outside control it?</strong> The scan does not trace where a value comes from, so this one is yours to answer.</li>
+</ol>
+<p>If a secret is real, replace it with a new one first, then remove it from the code. Deleting the line is not enough, because the old value is still in the repository's history.</p>
+<h2 id="checking-only-for-secrets">Checking only for secrets</h2>
+<pre><code class="language-bash">gitgalaxy check secrets path/to/repository
+</code></pre>
+<p>This is a better choice than a full scan for a commit hook or a CI job:</p>
+<ul>
+<li>It hides the secret in its output.</li>
+<li>It reads files the scan skips, such as <code>.toml</code>.</li>
+<li>It reports key files such as <code>.env</code> and <code>id_rsa</code> by name.</li>
+</ul>
+<p>It exits with code 1 if it finds something. By default, secrets in a <code>tests/</code> folder are listed but do not fail the check.</p>
+<p>To stop a build on secrets during a normal scan, see <a href="/docs/use-gitgalaxy/ci-checks/">Running scans in CI</a>.</p>
+<p class="all-posts">Next: <a href="/docs/security/what-it-cannot-tell-you/">What it cannot tell you</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

@@ -19,6 +19,7 @@ site/docs/gaps.yml says why a language has no rule for a family: missing, not ch
 
 For every language it records which structure the engine extracts, and for every keyword family whether there is a rule,
 its measured score if it has one, and the words the rule looks for. The words come from the rule's own pattern.
+The results for functions, calls and imports are the ones the language sheets publish.
 """
 
 from __future__ import annotations
@@ -46,6 +47,7 @@ sys.path.insert(0, str(ROOT))
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 from gitgalaxy.standards.signal_contracts import CONTRACTS  # noqa: E402
 from tests.tools import family_validity_chart as fvc  # noqa: E402
+from tests.tools import language_sheets as sheets  # noqa: E402
 
 NAMES = {
     "abap": "ABAP", "acs": "ACS", "agc_assembly": "Apollo Guidance Computer assembly", "batch": "Windows batch",
@@ -187,6 +189,30 @@ def _gaps(has_rule: dict[str, set[str]]) -> dict[str, dict[str, dict[str, str]]]
     return out
 
 
+# What each kind of reference is, in the words the docs use.
+CHECKED_BY = {
+    "tree-sitter": "parser", "exact-parser": "parser", "analyser": "compiler", "answer-key": "list", "llm-read": "list",
+}  # fmt: skip
+
+
+def _results() -> dict[str, dict[str, Any]]:
+    """{language: {functions|calls|imports: result}}. "n/a" is a question the language does not have; no entry is untested."""
+    _, stats = sheets.load_all()
+    out: dict[str, dict[str, Any]] = {}
+    for lang, note in sheets.load_notes().items():
+        for part in ("functions", "calls", "imports"):
+            if sheets.not_applicable(part, note):
+                out.setdefault(lang, {})[part] = "n/a"
+    for part in ("functions", "calls", "imports"):
+        for lang, s in stats[part].items():
+            pair = dict(s.metrics)
+            row = {"found": pair.get("recall"), "right": pair.get("precision"), "by": CHECKED_BY[s.method]}
+            if s.method == "analyser":
+                row.update(tool=s.reference, links=s.n)
+            out.setdefault(lang, {})[part] = row
+    return out
+
+
 def snapshot() -> dict[str, Any]:
     _, languages, defined = fvc.engine_grid()
     cells, decoys, planted, model, blind = (
@@ -229,6 +255,9 @@ def snapshot() -> dict[str, Any]:
             "imports": "_dependency_capture" in rules,
             "families": {k: [score(lang, k) if lang in languages else None, w] for k, w in found.items()},
         }
+    results = _results()
+    for lang, v in out.items():
+        v["results"] = results.get(lang, {})
     for lang, gaps in _gaps({lang: set(v["families"]) for lang, v in out.items()}).items():
         out[lang].update(gaps)
     out = dict(sorted(out.items(), key=lambda kv: kv[1]["name"].lower()))

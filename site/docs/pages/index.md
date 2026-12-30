@@ -32,4 +32,4 @@ gitgalaxy scan path/to/repository
 
 ## What it does not do
 
-GitGalaxy describes code. It does not score quality or predict bugs. It recognizes code by its patterns and does not compile it, so it misses some connections between functions. [How accurate it is](page:accuracy) gives the measured figures.
+GitGalaxy describes code. It does not score quality or predict bugs. It recognizes code by its patterns and does not compile it, so it misses some connections between functions. [How accurate it is](page:compared-with-compilers) gives the measured figures.

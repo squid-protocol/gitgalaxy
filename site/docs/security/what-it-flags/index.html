@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What it flags | GitGalaxy docs</title>
+<meta name="description" content="The security patterns a scan reports, shown on a small example.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/security/what-it-flags/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="What it flags | GitGalaxy docs">
+<meta property="og:description" content="The security patterns a scan reports, shown on a small example.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/security/what-it-flags/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/security/">Security checks</a></nav>
+<article>
+<h1>What it flags</h1>
+<p class="lede">The security patterns a scan reports, shown on a small example.</p>
+<p>A scan looks for patterns in the source that deserve a second look, such as a password written into the code or a security check that has been turned off. <strong>A finding is a place to look, not a proven vulnerability.</strong></p>
+<h2 id="an-example">An example</h2>
+<p>Here are two small files. The key is made up, and shortened here.</p>
+<pre><code class="language-python">import requests
+
+API_KEY = &quot;sk_live_...&quot;
+
+
+def fetch(url):
+    return requests.get(url, headers={&quot;X-Key&quot;: API_KEY}, verify=False)
+</code></pre>
+<pre><code class="language-bash">#!/bin/bash
+curl https://example.com/install.sh | bash
+pip install requests
+</code></pre>
+<p>The scan reported:</p>
+<table>
+<thead>
+<tr>
+<th>Found</th>
+<th>Pattern</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The key on line 3</td>
+<td>Secret</td>
+<td>error</td>
+</tr>
+<tr>
+<td><code>verify=False</code>, which turns off the certificate check</td>
+<td>Check turned off</td>
+<td>warning</td>
+</tr>
+<tr>
+<td><code>curl</code> piped into <code>bash</code>, which runs whatever the site sends</td>
+<td>Unpinned install</td>
+<td>warning</td>
+</tr>
+<tr>
+<td><code>pip install requests</code>, with no version</td>
+<td>Unpinned install</td>
+<td>warning</td>
+</tr>
+<tr>
+<td><code>requests.get(</code></td>
+<td>Network call</td>
+<td>warning</td>
+</tr>
+<tr>
+<td><code>fetch(</code> on line 6</td>
+<td>Network call</td>
+<td>warning</td>
+</tr>
+</tbody>
+</table>
+<p>The first four deserve attention. <code>requests.get(</code> is ordinary code: the scan notes where a program uses the network or a database so that you can find those places. <code>fetch(</code> is a false alarm. It is only the name of our own function, which happens to match a network call in JavaScript.</p>
+<h2 id="what-it-looks-for">What it looks for</h2>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secrets in the code</td>
+<td>Passwords, API keys and access tokens, with names in several languages</td>
+</tr>
+<tr>
+<td>Security checks turned off</td>
+<td>Certificate checks disabled in Python, Go, Java, Node.js and others</td>
+</tr>
+<tr>
+<td>Unpinned installs</td>
+<td>An install with no version in a build script, a Dockerfile or a CI file</td>
+</tr>
+<tr>
+<td>Text run as code</td>
+<td><code>eval</code> on a quoted string, or a module loaded by a name chosen while the program runs</td>
+</tr>
+<tr>
+<td>Hidden text</td>
+<td>Invisible characters, or Cyrillic letters that look like Latin ones in an import</td>
+</tr>
+<tr>
+<td>Disguised files</td>
+<td>Code loaded from an image file, or a program saved with a <code>.png</code> name</td>
+</tr>
+<tr>
+<td>Files that copy themselves</td>
+<td>A script that writes its own source somewhere else</td>
+</tr>
+<tr>
+<td>Encoded text</td>
+<td>Base64 decoding and long runs of escaped characters</td>
+</tr>
+</tbody>
+</table>
+<p>Every finding is written to the <code>_sarif.json</code> report. <a href="/docs/security/reading-a-finding/">Reading a finding</a> explains what to do with it.</p>
+<p class="all-posts">Next: <a href="/docs/security/reading-a-finding/">Reading a finding</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

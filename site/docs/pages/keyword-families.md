@@ -18,4 +18,4 @@ For this reason, compare a file with others in the same language first. A low sa
 
 ## How well are they tested?
 
-Each family needs its own rule in each language: 2,899 rules in all. As of 29 December 2026, 1,624 had a test result we are willing to quote, and 1,275 did not. Scores vary widely between rules. We publish [all of them](https://github.com/squid-protocol/gitgalaxy#keyword-validation), including the poor ones.
+Each family needs its own rule in each language. So far, !measured-rules rules have a measured score, and the scores vary widely. The [languages page](page:languages) shows every one, including the poor ones. [How we test it](page:how-we-test) explains where they come from.

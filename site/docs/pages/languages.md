@@ -12,7 +12,7 @@ Choose a language, a family, or one of each. A language shows everything capture
 
 ## Languages and their structure
 
-A check means the scan records it. N/A means the language does not have it. The column headings lead to the detailed pages on GitHub, and [How accurate it is](page:accuracy) gives the measured figures.
+A check means the scan records it. N/A means the language does not have it. The column headings lead to the detailed pages on GitHub, and [How accurate it is](page:results-by-language) gives the measured figures.
 
 !language-table
 

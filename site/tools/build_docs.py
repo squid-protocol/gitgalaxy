@@ -157,8 +157,8 @@ def _language_data() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return snapshot, groups
 
 
-def _fold(title: str, body: str) -> str:
-    return f"<details><summary>{blog.esc(title)}</summary>\n{body}\n</details>\n"
+def _fold(title: str, body: str, is_open: bool = False) -> str:
+    return f"<details{' open' if is_open else ''}><summary>{blog.esc(title)}</summary>\n{body}\n</details>\n"
 
 
 def _family_tables(groups: list[dict[str, Any]]) -> str:
@@ -308,6 +308,62 @@ def _tally_table(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
     )
 
 
+STYLES = '<link rel="stylesheet" href="/docs/explorer.css">\n'
+RESULTS = {"functions": "Functions", "calls": "Calls", "imports": "Imports"}
+
+
+def _measured_rules(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
+    built = {mark: n for mark, _, n in _tally(langs, groups)}
+    scored = built["s3"] + built["s2"]
+    return f"{scored:,} of {scored + built['s1']:,}"
+
+
+def _results_counts(langs: dict[str, Any], day: dt.date) -> str:
+    tested = {part: sum(1 for v in langs.values() if isinstance(v["results"].get(part), dict)) for part in RESULTS}
+    return (
+        f"<p>As of {day.day} {day:%B %Y}, functions have been tested in {tested['functions']} languages, calls in "
+        f"{tested['calls']} and imports in {tested['imports']}.</p>"
+    )
+
+
+def _percent(value: float | None) -> str:
+    return "?" if value is None else f"{value:g}"
+
+
+def _results_tables(langs: dict[str, Any]) -> str:
+    def cell(part: str, result: Any) -> str:
+        if not isinstance(result, dict):
+            return f'<td class="na">{"N/A" if result else "not tested"}</td>'
+        seen_only = part == "calls" and result["by"] == "parser"
+        mark = "&dagger;" if seen_only else "*" if result["by"] == "list" else ""
+        return f"<td>{_percent(result['found'])} / {_percent(result['right'])}{mark}</td>"
+
+    head = "".join(f"<th>{title}</th>" for title in ("Language", *RESULTS.values()))
+    out = [STYLES]
+    for wave, members in _by_wave(langs).items():
+        rows = "".join(
+            f"<tr><td>{blog.esc(v['name'])}</td>{''.join(cell(part, v['results'].get(part)) for part in RESULTS)}</tr>\n"
+            for v in members.values()
+        )
+        table = f'<table class="results">\n<thead><tr>{head}</tr></thead>\n<tbody>\n{rows}</tbody>\n</table>'
+        out.append(_fold(f"{WAVES[wave]} ({len(members)})", table, is_open=wave == 1))
+    return "".join(out)
+
+
+def _links_table(langs: dict[str, Any]) -> str:
+    """The languages whose call links were checked by a tool that resolves each call, best recall first."""
+    checked = [
+        (v["name"], v["results"]["calls"]) for v in langs.values() if "tool" in (v["results"].get("calls") or ())
+    ]
+    rows = "".join(
+        f"<tr><td>{blog.esc(name)}</td><td>{blog.esc(r['tool'])}</td><td>{r['links']:,}</td>"
+        f'<td><span class="bar"><i style="width:{r["found"]}%"></i></span>{r["found"]}%</td><td>{r["right"]}%</td></tr>\n'
+        for name, r in sorted(checked, key=lambda item: -item[1]["found"])
+    )
+    head = "".join(f"<th>{t}</th>" for t in ("Language", "Compared with", "Links", "Found", "Right"))
+    return f'{STYLES}<table class="links">\n<thead><tr>{head}</tr></thead>\n<tbody>\n{rows}</tbody>\n</table>'
+
+
 LANGUAGE_MARKS = (
     "language-counts",
     "explorer",
@@ -318,6 +374,10 @@ LANGUAGE_MARKS = (
     "family-count",
     "families",
     "language-list",
+    "measured-rules",
+    "results-counts",
+    "results-table",
+    "links-table",
 )
 MARK_RE = re.compile(rf"(<p>)?!({'|'.join(LANGUAGE_MARKS)})\b(?(1)</p>)")
 
@@ -345,6 +405,10 @@ def _fill_marks(page: str) -> str:
         "gap-counts": lambda: _tally_table(langs, groups),
         "family-count": lambda: str(len(snapshot["families"])),
         "families": lambda: _family_tables(groups),
+        "measured-rules": lambda: _measured_rules(langs, groups),
+        "results-counts": lambda: _results_counts(langs, day),
+        "results-table": lambda: _results_tables(langs),
+        "links-table": lambda: _links_table(langs),
         "language-list": lambda: _fold(
             f"Languages supported ({len(split)})",
             "".join(

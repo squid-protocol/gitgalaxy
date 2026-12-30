@@ -20,7 +20,6 @@ topics:
       - {slug: from-functions-to-repositories, page: from-functions-to-repositories.md}
       - {slug: comparing-code, page: comparing-code.md}
       - {slug: one-scan, page: one-scan.md}
-      - {slug: accuracy, page: accuracy.md}
   - slug: languages
     title: Languages supported
     description: Every language it reads, what is captured from each, and a lookup for the words behind it.
@@ -32,6 +31,21 @@ topics:
       - {slug: first-scan, page: first-scan.md}
       - {slug: reports, page: reports.md}
       - {slug: ci-checks, page: ci-checks.md}
+  - slug: accuracy
+    title: Accuracy
+    description: How the results are tested, how each language scores, and where GitGalaxy falls short.
+    articles:
+      - {slug: how-we-test, page: how-we-test.md}
+      - {slug: results-by-language, page: results-by-language.md}
+      - {slug: compared-with-compilers, page: compared-with-compilers.md}
+      - {slug: known-limits, page: known-limits.md}
+  - slug: security
+    title: Security checks
+    description: What a scan flags, how to read a finding, and what it cannot tell you.
+    articles:
+      - {slug: what-it-flags, page: what-it-flags.md}
+      - {slug: reading-a-finding, page: reading-a-finding.md}
+      - {slug: what-it-cannot-tell-you, page: what-it-cannot-tell-you.md}
   - slug: cobol-to-java
     title: COBOL to Java
     description: How mainframe programs are translated, how each translation is tested, and the details that usually go wrong.

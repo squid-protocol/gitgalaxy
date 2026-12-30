@@ -45,3 +45,5 @@ A single report can also fail to write while the scan exits with 0. If a later s
 ## What the secret check covers
 
 The check matches patterns that look like keys and passwords. It reads only the files the scan includes. For example, `.ini` and `.toml` files are skipped, so a secret stored there is not reported.
+
+`gitgalaxy check secrets` reads those files too, and hides the secret in its output. The `_sarif.json` report does not, so do not publish that file if a secret was found. [Reading a finding](page:reading-a-finding) covers both.

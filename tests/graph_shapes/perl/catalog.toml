@@ -226,10 +226,8 @@ id = "CALL-PL-006"
 kind = "call"
 title = "the ampersand sigil with no parentheses"
 shape = "call:amp+in-sub"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["main.pl:run -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nsub run {\n    &helper;\n}\n"
 
@@ -238,10 +236,8 @@ id = "CALL-PL-007"
 kind = "call"
 title = "goto hands the frame to a sub"
 shape = "call:amp+goto+in-sub"
-status = "gap"
-issue = 10714
+status = "supported"
 expect = ["main.pl:run -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nsub run {\n    goto &helper;\n}\n"
 
@@ -1001,3 +997,22 @@ expect = []
 "main.pl" = "use Helper;\nuse Other;\nsub run {\n    my ($h) = @_;\n    return $h->help();\n}\n"
 "lib/Helper.pm" = "package Helper;\nsub new { return bless {}, shift; }\nsub help { return 1; }\nsub with { return 2; }\n1;\n"
 "lib/Other.pm" = "package Other;\nsub new { return bless {}, shift; }\nsub help { return 3; }\n1;\n"
+
+[[case]]
+id = "CALL-PL-042"
+kind = "call"
+title = "the ampersand sigil as an assigned value"
+shape = "call:amp+in-sub"
+status = "supported"
+expect = ["main.pl:run -> main.pl:helper"]
+[case.files]
+"main.pl" = "sub helper { return 1; }\nsub run {\n    my $x = &helper;\n    return $x;\n}\n"
+
+[[case]]
+id = "CALL-PL-043"
+kind = "call"
+title = "bit-and with a bareword operand is not a call"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = "sub helper { return 1; }\nsub run {\n    my $a = 3;\n    return $a&helper;\n}\n"

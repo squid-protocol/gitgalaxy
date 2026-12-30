@@ -47,6 +47,8 @@ def test_every_internal_docs_link_resolves():
         for url in re.findall(r'(?:href|src|poster)="(/docs/[^"#]*)', page):
             if url.startswith("/docs/media/"):
                 assert (ROOT / url.lstrip("/")).is_file(), url
+            elif url.endswith((".css", ".js")):
+                assert (ROOT / "site" / url.lstrip("/")).is_file(), url
             else:
                 assert bd.SITE / url.strip("/") / "index.html" in pages, url
 
@@ -68,3 +70,25 @@ def test_an_unknown_page_link_fails_the_build(tmp_path):
 def test_a_film_that_does_not_exist_fails_the_build(tmp_path):
     with pytest.raises(SystemExit, match="no such film"):
         bd.render_body(_article(tmp_path, "!film[nothing-here](A caption.)\n"), [])
+
+
+def test_every_family_is_described_once_and_listed():
+    snapshot, groups = bd._language_data()
+    described = [key for g in groups for key in g["families"]]
+    assert len(described) == len(set(described))
+    page = bd.build()[bd.SITE / "docs" / "how-it-works" / "keyword-families" / "index.html"]
+    assert page.count('href="/docs/languages/#') == len(snapshot["families"])
+
+
+def test_the_languages_page_names_every_language_without_javascript():
+    snapshot, _ = bd._language_data()
+    page = re.sub(
+        r"<select.*?</select>", "", bd.build()[bd.SITE / "docs" / "languages" / "index.html"], flags=re.DOTALL
+    )
+    for lang in snapshot["languages"].values():
+        assert bd.blog.esc(lang["name"]) in page
+
+
+def test_the_lookup_data_is_committed():
+    """The page loads it by address, so an ignored file would leave the live lookup empty."""
+    assert (ROOT / "site" / "docs" / "languages.json").is_file()

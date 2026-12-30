@@ -7,6 +7,8 @@
 # page:   a file in site/docs/pages/ (written for this site)
 # source: a file elsewhere in the repository that is already in plain language; it is rendered from there, so there
 #         is one copy. Its "Related" list is left out, because the next article is linked at the foot of the page.
+#
+# A topic with a `page` instead of `articles` is a single page.
 topics:
   - slug: how-it-works
     title: How it works
@@ -19,6 +21,10 @@ topics:
       - {slug: comparing-code, page: comparing-code.md}
       - {slug: one-scan, page: one-scan.md}
       - {slug: accuracy, page: accuracy.md}
+  - slug: languages
+    title: Languages supported
+    description: Every language it reads, what is captured from each, and a lookup for the words behind it.
+    page: languages.md
   - slug: use-gitgalaxy
     title: Using GitGalaxy
     description: Install it, scan a repository, and read what comes back.

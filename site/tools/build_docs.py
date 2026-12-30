@@ -15,6 +15,8 @@
 
 Input : site/docs/catalog.yml (topics -> articles), site/docs/pages/*.md, and the repository files it names.
         A line `!film[name](caption)` in a page shows docs/media/<name>.mp4.
+        site/docs/families.yml (the keyword families in plain words) and site/docs/languages.json (the snapshot
+        site/tools/docs_languages.py takes of the engine) fill the `!name` marks listed in LANGUAGE_MARKS.
 Output: site/docs/index.html, site/docs/<topic>/index.html, site/docs/<topic>/<article>/index.html
 
 There is no sidebar and no page directory. The build fails on a link to a page that does not exist here, and on the
@@ -24,10 +26,13 @@ old space vocabulary (JARGON), so neither can come back unnoticed.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import json
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 import markdown
 import yaml
@@ -63,7 +68,7 @@ class Article:
 
     @property
     def url(self) -> str:
-        return f"{BASE}{self.topic_slug}/{self.slug}/" if self.slug else BASE
+        return "/".join(part for part in (BASE.rstrip("/"), self.topic_slug, self.slug) if part) + "/"
 
 
 @dataclass
@@ -72,6 +77,7 @@ class Topic:
     title: str
     description: str
     articles: list[Article]
+    page: Article | None = None  # set when the topic is one page, not a list
 
     @property
     def url(self) -> str:
@@ -91,6 +97,10 @@ def load() -> tuple[Article, list[Topic]]:
     front = read_article(SITE / "docs" / "pages" / "index.md", "")
     topics = []
     for t in yaml.safe_load((SITE / "docs" / "catalog.yml").read_text(encoding="utf-8"))["topics"]:
+        if "page" in t:
+            page = read_article(SITE / "docs" / "pages" / t["page"], t["slug"])
+            topics.append(Topic(t["slug"], t["title"], t["description"], [], page))
+            continue
         articles = []
         for a in t["articles"]:
             path = SITE / "docs" / "pages" / a["page"] if "page" in a else ROOT / a["source"]
@@ -136,6 +146,116 @@ def _film(m: re.Match[str]) -> str:
     )
 
 
+def _language_data() -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    snapshot = json.loads((SITE / "docs" / "languages.json").read_text(encoding="utf-8"))
+    groups = yaml.safe_load((SITE / "docs" / "families.yml").read_text(encoding="utf-8"))["groups"]
+    described = [key for g in groups for key in g["families"]]
+    if sorted(described) != sorted(snapshot["families"]):
+        raise SystemExit(
+            f"families.yml and languages.json differ: {sorted(set(described) ^ set(snapshot['families']))}"
+        )
+    return snapshot, groups
+
+
+def _family_tables(groups: list[dict[str, Any]]) -> str:
+    out = []
+    for g in groups:
+        rows = "".join(
+            f'<tr><td><a href="{BASE}languages/#{key}">{blog.esc(f["name"])}</a></td><td>{blog.esc(f["text"])}</td></tr>\n'
+            for key, f in g["families"].items()
+        )
+        note = f"<p>{blog.esc(g['note'])}</p>\n" if g.get("note") else ""
+        out.append(
+            f"<h2>{blog.esc(g['title'])}</h2>\n<table>\n<thead><tr><th>Family</th><th>What it counts</th></tr></thead>\n"
+            f"<tbody>\n{rows}</tbody>\n</table>\n{note}"
+        )
+    return "".join(out)
+
+
+def _language_table(langs: dict[str, Any]) -> str:
+    def mark(yes: bool) -> str:
+        return '<td class="yes">&#10003;</td>' if yes else '<td class="no"><span class="sr">no</span></td>'
+
+    rows = "".join(
+        f'<tr><td><a href="#{key}">{blog.esc(v["name"])}</a></td><td><code>{blog.esc(" ".join(v["files"][:2]))}</code></td>'
+        f"{''.join(mark(v[k]) for k in ('functions', 'types', 'calls', 'imports'))}<td>{len(v['families'])}</td></tr>\n"
+        for key, v in langs.items()
+        if v["families"]
+    )
+    head = "".join(f"<th>{h}</th>" for h in ("Language", "Files", "Functions", "Types", "Calls", "Imports", "Families"))
+    return f'<table class="langs">\n<thead><tr>{head}</tr></thead>\n<tbody>\n{rows}</tbody>\n</table>'
+
+
+EXPLORER = """<link rel="stylesheet" href="/docs/explorer.css">
+<div id="explorer" class="explorer">
+<div class="pickers">
+<label>Language <select id="pick-language"><option value="">Choose a language</option>{languages}</select></label>
+<label>Keyword family <select id="pick-family"><option value="">Choose a family</option>{families}</select></label>
+</div>
+<div id="answer" class="answer" aria-live="polite"></div>
+<details id="matrix-fold"><summary>See every language and family at once</summary>
+<p class="key"><i class="s3"></i> measured, 80% or higher <i class="s2"></i> measured, below 80% <i class="s1"></i> not measured
+<i class="s0"></i> no rule</p>
+<p id="matrix-label" class="matrix-label">Point at a square to read it. Select it to see the words.</p>
+<div id="matrix" class="matrix"></div>
+</details>
+<noscript><p>The lookup needs JavaScript. The table below works without it.</p></noscript>
+</div>
+<script src="/docs/explorer.js" defer></script>"""
+
+
+def _explorer(langs: dict[str, Any], groups: list[dict[str, Any]]) -> str:
+    languages = "".join(
+        f'<option value="{k}">{blog.esc(v["name"])}</option>' for k, v in langs.items() if v["families"]
+    )
+    families = "".join(
+        f'<optgroup label="{blog.esc(g["title"])}">'
+        + "".join(
+            f'<option value="{k}"{" data-form" if f.get("form") else ""} data-text="{blog.esc(" ".join(x + "." * (x[-1] != ".") for x in (f["text"], f.get("score_note", "")) if x))}">{blog.esc(f["name"])}</option>'
+            for k, f in g["families"].items()
+        )
+        + "</optgroup>"
+        for g in groups
+    )
+    return EXPLORER.format(languages=languages, families=families)
+
+
+LANGUAGE_MARKS = (
+    "language-counts",
+    "explorer",
+    "language-table",
+    "counted-only",
+    "family-count",
+    "families",
+    "language-list",
+)
+MARK_RE = re.compile(rf"(<p>)?!({'|'.join(LANGUAGE_MARKS)})\b(?(1)</p>)")
+
+
+def _fill_marks(page: str) -> str:
+    snapshot, groups = _language_data()
+    langs = snapshot["languages"]
+    split = [v["name"] for v in langs.values() if v["functions"]]
+    counted = [v["name"] for v in langs.values() if not v["families"]]
+    day = dt.date.fromisoformat(snapshot["date"])
+    link = f'<a href="{BASE}languages/">See what is captured from each one</a>'
+    fill = {
+        "language-counts": lambda: (
+            f"<p>GitGalaxy recognizes {len(langs)} languages and file formats. It reads {len(split)} of them down to individual "
+            f"functions. This page describes the scanner as of {day.day} {day:%B %Y}.</p>"
+        ),
+        "explorer": lambda: _explorer(langs, groups),
+        "language-table": lambda: _language_table(langs),
+        "counted-only": lambda: f"{', '.join(counted[:-1])} and {counted[-1]}.",
+        "family-count": lambda: str(len(snapshot["families"])),
+        "families": lambda: _family_tables(groups),
+        "language-list": lambda: (
+            f"<details><summary>Languages supported ({len(split)})</summary>\n<p>{blog.esc(', '.join(split))}.</p>\n<p>{link}.</p>\n</details>"
+        ),
+    }
+    return MARK_RE.sub(lambda m: fill[m.group(2)](), page)
+
+
 def render_body(article: Article, articles: list[Article]) -> str:
     def link(m: re.Match[str]) -> str:
         url = _resolve_link(m.group(2), article, articles)
@@ -147,7 +267,8 @@ def render_body(article: Article, articles: list[Article]) -> str:
     found = sorted({w.lower() for w in JARGON.findall(f"{article.title} {article.description} {prose}")})
     if found:
         raise SystemExit(f"{article.path.name}: use plain words instead of {found}")
-    return markdown.markdown(text, extensions=["fenced_code", "tables", "toc", "sane_lists"])
+    rendered = markdown.markdown(text, extensions=["fenced_code", "tables", "toc", "sane_lists"])
+    return _fill_marks(rendered) if MARK_RE.search(rendered) else rendered
 
 
 def shell(title: str, description: str, url: str, body: str) -> str:
@@ -189,6 +310,14 @@ def render_topic(topic: Topic) -> str:
     return shell(topic.title, topic.description, topic.url, body)
 
 
+def render_single(page: Article, articles: list[Article]) -> str:
+    body = (
+        f"{_crumbs()}<article>\n<h1>{blog.esc(page.title)}</h1>\n"
+        f'<p class="lede">{blog.esc(page.description)}</p>\n{render_body(page, articles)}\n</article>\n'
+    )
+    return shell(page.title, page.description, page.url, body)
+
+
 def render_article(article: Article, topic: Topic, articles: list[Article]) -> str:
     after = topic.articles[topic.articles.index(article) + 1 :]
     following = (
@@ -203,10 +332,10 @@ def render_article(article: Article, topic: Topic, articles: list[Article]) -> s
 
 def build() -> dict[Path, str]:
     front, topics = load()
-    articles = [front, *(a for t in topics for a in t.articles)]
+    articles = [front, *(t.page for t in topics if t.page), *(a for t in topics for a in t.articles)]
     out = {BASE: render_front(front, topics, articles)}
     for t in topics:
-        out[t.url] = render_topic(t)
+        out[t.url] = render_single(t.page, articles) if t.page else render_topic(t)
         out.update({a.url: render_article(a, t, articles) for a in t.articles})
     return {SITE / url.strip("/") / "index.html": page for url, page in out.items()}
 

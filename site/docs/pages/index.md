@@ -17,6 +17,8 @@ People use it to:
 
 It reads 66 languages down to individual functions, at about 20,000 lines per second on average (764 public repositories, measured December 2026). It runs on your own computer, and your code is not uploaded.
 
+!language-list
+
 ## Try it
 
 GitGalaxy needs Python 3.11 or newer. It is free for noncommercial use; companies need a commercial license.

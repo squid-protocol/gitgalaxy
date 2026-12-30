@@ -857,7 +857,8 @@ public final class QueueManager {
         if (fr != 0) {
             int fh = handle(hobj);
             done(cc, rc, fr);
-            sink.event("MQCLOSE", "queue", qname(fh >= 0 ? handles.get(fh).q() : -1), "cc", comp(fr), "rc", fr);
+            sink.event("MQCLOSE", "queue", qname(fh >= 0 ? handles.get(fh).q() : -1), "cc", comp(fr), "rc", fr,
+                    "options", be32(options, 0));
             return;
         }
         if (subs.containsKey(be32(hobj, 0) - 1)) {  // a subscription handle: MQCO_NONE removes a non-durable one (W18)
@@ -867,7 +868,7 @@ public final class QueueManager {
             subs.remove(be32(hobj, 0) - 1);
             put32(hobj, 0, -1);
             done(cc, rc, 0);
-            sink.event("MQCLOSE", "queue", "", "cc", 0, "rc", 0);
+            sink.event("MQCLOSE", "queue", "", "cc", 0, "rc", 0, "options", be32(options, 0));
             return;
         }
         int h = handle(hobj);
@@ -911,7 +912,7 @@ public final class QueueManager {
             }
         }
         done(cc, rc, r);
-        sink.event("MQCLOSE", "queue", qname(q), "cc", comp(r), "rc", r);
+        sink.event("MQCLOSE", "queue", qname(q), "cc", comp(r), "rc", r, "options", o);
     }
 
     /** Check MQMD version 1 or 2 (W12): with no MsgFlags the version-2 fields are at their defaults; with flags (W16)
@@ -1525,9 +1526,10 @@ public final class QueueManager {
         return 0;
     }
 
-    private void putEvent(String call, String queue, int c, int r, Ref md, Ref buffer, int bl) {
+    private void putEvent(String call, String queue, int c, int r, Ref md, Ref pmo, Ref buffer, int bl) {
         sink.event(call, "queue", queue, "cc", c, "rc", r,
                 "msgid", c == 2 ? "-" : HEX.formatHex(md.b(), md.at() + 48, md.at() + 72),
+                "options", be32(pmo, 8),
                 "data", c == 2 ? "" : HEX.formatHex(bytesAt(buffer, Math.max(bl, 0))));
     }
 
@@ -1538,7 +1540,7 @@ public final class QueueManager {
         if (fr != 0) {
             int fh = handle(hobj);
             done(cc, rc, fr);
-            putEvent("MQPUT", qname(fh >= 0 ? handles.get(fh).q() : -1), comp(fr), fr, md, buffer, be32(buflen, 0));
+            putEvent("MQPUT", qname(fh >= 0 ? handles.get(fh).q() : -1), comp(fr), fr, md, pmo, buffer, be32(buflen, 0));
             return;
         }
         int h = handle(hobj);
@@ -1554,7 +1556,7 @@ public final class QueueManager {
         int c = r == 2241 || r == 2242 ? 2 : comp(r);  // out of logical order: the put failed (W16)
         put32(cc, 0, c);
         put32(rc, 0, r);
-        putEvent("MQPUT", qname(q), c, r, md, buffer, be32(buflen, 0));
+        putEvent("MQPUT", qname(q), c, r, md, pmo, buffer, be32(buflen, 0));
     }
 
     /** MQPUT1 (Hconn, ObjDesc, MsgDesc, PutMsgOpts, BufferLength, Buffer, CompCode, Reason): open, put, close */
@@ -1562,7 +1564,7 @@ public final class QueueManager {
         int fr = hconnReason(hconn, planned("MQPUT1"));
         if (fr != 0 && !PUT1_WARNINGS.contains(fr)) {
             done(cc, rc, fr);
-            putEvent("MQPUT1", name48(od, 12), comp(fr), fr, md, buffer, be32(buflen, 0));
+            putEvent("MQPUT1", name48(od, 12), comp(fr), fr, md, pmo, buffer, be32(buflen, 0));
             return;
         }
         String[] name = new String[1];
@@ -1575,7 +1577,7 @@ public final class QueueManager {
             r = fr;  // a planned warning: the put was made
         }
         done(cc, rc, r);
-        putEvent("MQPUT1", name[0], comp(r), r, md, buffer, be32(buflen, 0));
+        putEvent("MQPUT1", name[0], comp(r), r, md, pmo, buffer, be32(buflen, 0));
     }
 
     /** MQINQ (Hconn, Hobj, SelectorCount, Selectors, IntAttrCount, IntAttrs, CharAttrLength, CharAttrs, CompCode,

@@ -321,6 +321,13 @@ static void ev(const char *verb, const char *queue, int cc, int rc, const char *
     ggcics_event(line, (const char *)data, len);
 }
 
+/* MQCLOSE's event: the MQCO options the program passed */
+static void close_event(const char *queue, int cc, int rc, int options) {
+    char extra[24];
+    snprintf(extra, sizeof extra, " options=%d", options);
+    ev("MQCLOSE", queue, cc, rc, extra, NULL, 0);
+}
+
 /* IBM: MQCC_WARNING for truncation, ALREADY_CONNECTED, and MQINQ short-buffer warnings; MQCC_FAILED for every other */
 /* the MQPUT1 warnings a case plans: the message is put all the same (W16) */
 static int put1_warning(int r) { return r == 2049 || r == 2241 || r == 2242; }
@@ -480,7 +487,7 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
-        ev("MQCLOSE", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, "", NULL, 0);
+        close_event(qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, be32(options));
         return 0;
     }
     int s = be32(hobj);
@@ -489,7 +496,7 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
         subs[s - 1].open = 0;
         put32(hobj, -1);
         done(cc, rc, 0);
-        ev("MQCLOSE", "", 0, 0, "", NULL, 0);
+        close_event("", 0, 0, be32(options));
         return 0;
     }
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1, r = h < 0 ? 2019 : 0; /* MQRC_HOBJ_ERROR */
@@ -514,7 +521,7 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
         }
     }
     done(cc, rc, r);
-    ev("MQCLOSE", qname(q), comp(r), r, "", NULL, 0);
+    close_event(qname(q), comp(r), r, o);
     return 0;
 }
 
@@ -1123,11 +1130,12 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
     return 0;
 }
 
-static void put_event(const char *call, const char *queue, int c, int r, const unsigned char *md, const unsigned char *buffer,
-                      int bl) {
+/* the MQPMO options are the caller's, whether or not the put was made */
+static void put_event(const char *call, const char *queue, int c, int r, const unsigned char *md, const unsigned char *pmo,
+                      const unsigned char *buffer, int bl) {
     char extra[96], id[49];
     hex(md + 48, 24, id);
-    snprintf(extra, sizeof extra, " msgid=%s", c == 2 ? "-" : id);
+    snprintf(extra, sizeof extra, " msgid=%s options=%d", c == 2 ? "-" : id, be32(pmo + 8));
     ev(call, queue, c, r, extra, buffer, c == 2 ? 0 : bl);
 }
 
@@ -1139,7 +1147,7 @@ int MQPUT(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
-        put_event("MQPUT", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, md, buffer, be32(buflen));
+        put_event("MQPUT", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, md, pmo, buffer, be32(buflen));
         return 0;
     }
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1, r;
@@ -1149,7 +1157,7 @@ int MQPUT(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     int c = r == 2241 || r == 2242 ? 2 : comp(r); /* out of logical order: the put failed (W16) */
     put32(cc, c);
     put32(rc, r);
-    put_event("MQPUT", qname(q), c, r, md, buffer, be32(buflen));
+    put_event("MQPUT", qname(q), c, r, md, pmo, buffer, be32(buflen));
     return 0;
 }
 
@@ -1162,7 +1170,7 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
     if (fr && !put1_warning(fr)) {
         name48(od + 12, name);
         done(cc, rc, fr);
-        put_event("MQPUT1", name, comp(fr), fr, md, buffer, be32(buflen));
+        put_event("MQPUT1", name, comp(fr), fr, md, pmo, buffer, be32(buflen));
         return 0;
     }
     int q = resolve_od("MQPUT1", od, name);
@@ -1170,7 +1178,7 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
     int r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer, -1);
     if (r == 0) r = fr; /* a planned warning: the put was made */
     done(cc, rc, r);
-    put_event("MQPUT1", name, comp(r), r, md, buffer, be32(buflen));
+    put_event("MQPUT1", name, comp(r), r, md, pmo, buffer, be32(buflen));
     return 0;
 }
 

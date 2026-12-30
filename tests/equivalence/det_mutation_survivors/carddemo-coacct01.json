@@ -3177,20 +3177,6 @@
    ]
   },
   {
-   "id": "fec4c968e4",
-   "op": "DEL",
-   "line": 1715,
-   "before": "f53_MQPMO_OPTIONS = Cobol.binary(v12, 9, true, false, CS);",
-   "after": "/* f53_MQPMO_OPTIONS = Cobol.binary(v12, 9, true, false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "The reply MQPUT gets MQPMO-OPTIONS 0 instead of SYNCPOINT + DEFAULT-CONTEXT + FAIL-IF-QUIESCING. IBM: FAIL-IF-QUIESCING makes MQPUT fail when the queue manager is quiescing; without it the put proceeds. Neither side records an MQPUT's options nor models that state, so no run sees it.",
-   "tried": [
-    "first-put-reply",
-    "put-fails-first",
-    "put-while-quiescing"
-   ]
-  },
-  {
    "id": "a2b6327d87",
    "op": "LIT",
    "line": 1861,

@@ -297,7 +297,8 @@ DEFINITION: dict[str, Any] = {
             # #12200: the Boolean instructions (MASK, and the channel RAND/WAND/ROR/WOR/RXOR), the complements COM /
             # DCOM and the interpretive shifts. AD / SU / MULT / DV are arithmetic. A bare `SR` / `SL` is also an
             # editing register (`TS SR`), so the shift needs what follows it on the line.
-            r"\b(?:MASK|RAND|WAND|ROR|WOR|RXOR|COM|DCOM|S[LR](?:[1-4]R?|R)|S[LR](?=\*|[ \t]+[\w$]))\b", re.I
+            r"\b(?:MASK|RAND|WAND|ROR|WOR|RXOR|COM|DCOM|S[LR](?:[1-4]R?|R)|S[LR](?=\*|[ \t]+[\w$]))\b",
+            re.I,
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(INHINT|RELINT|LOCK|UNLOCK)\b", re.I),

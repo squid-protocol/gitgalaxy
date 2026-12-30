@@ -126,8 +126,9 @@ DEFINITION: dict[str, Any] = {
         ),
         "api": re.compile(r"(?<![\w.])(?:plumb|pr_get|pr_post|pr_put|pr_delete|pr_handle)\(|\bRestRserve::\w+"),
         # #11125: super-assignment, `assign()`, a write into a field, slot, element or replacement function
-        # (`names(x) <-`), and a re-binding whose value reads the name (`x <- c(x, v)`). Any other re-binding cannot
-        # be told from a first binding on one line: left out.
+        # (`names(x) <-`), and a re-binding whose value reads the name (`x <- c(x, v)`). A plain `x <- v`, `x = v` or
+        # `v -> x` (group `rebind` / `rebind_right`) counts only when its function already bound `x`: the
+        # `r_first_binding` scope filter decides that, and the arm leaves the self-referencing forms to the arms above.
         # #12170: that value may be the name itself (`x <- x + 1`). data.table's `:=` and `set*(` write in place.
         "state_mutation": re.compile(
             r"(?<![\w.$@])([A-Za-z.][\w.]{0,60})[ \t]*<-[ \t]*\1(?![\w.(:$@\[])|\bdata\.table::set\w{0,20}\("
@@ -136,7 +137,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![^\n])[ \t]*[A-Za-z.][\w.]{0,60}(?:(?:[$@][A-Za-z.][\w.]{0,60}|\[\[?[^\]\n]{0,80}\]\]?){1,6}[ \t]*=(?!=)"
             r"|\([^()\n]{0,80}\)[ \t]*<-)"
             r"|(?<![\w.$@])([A-Za-z.][\w.]{0,60})[ \t]*<-(?!-)[^\n#\"']{0,80}?[(,][ \t]*\2(?![\w.(:$@\[])(?![ \t]*=(?!=))"
+            r"|(?:(?<![^\n])|(?<=[;{)])|(?<=\belse))[ \t]*(?P<rebind>[A-Za-z.][\w.]{0,60})[ \t]*(?:<-(?!-)|=(?!=))"
+            r"(?![ \t]*(?P=rebind)(?![\w.(:$@\[]))"
+            r"(?![^\n#\"']{0,80}?[(,][ \t]*(?P=rebind)(?![\w.(:$@\[])(?![ \t]*=(?!=)))"
+            r"|(?<![-<])->[ \t]*(?P<rebind_right>[A-Za-z.][\w.]{0,60})(?![\w.(\[$@])"
         ),
+        "_scope_filters": {"state_mutation": "outside_literals+r_first_binding"},
         "dead_code": re.compile(r"^[ \t]*#[ \t]*(?:library|require|function|print|cat|source|browser)[ \t(]", re.M),
         "doc": re.compile(r"^[ \t]*#'", re.M),
         "test": re.compile(

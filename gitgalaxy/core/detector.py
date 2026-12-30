@@ -7597,6 +7597,162 @@ def _bracket_contexts(safe: str, lang: str) -> tuple[list[int], list[str]]:
     return offsets, inner
 
 
+_LUA_BLOCK_TOKEN = re.compile(r"[{}]|(?<![\w.:])(?:function|if|do|repeat|end|until)(?!\w)")
+
+
+def _lua_constructor_states(safe: str) -> tuple[list[int], list[bool]]:
+    """Offsets in the literal-shielded `safe` where the context changes, and whether it is directly a table constructor
+    after each: inside a `{` with no `function` / `if` / `do` / `repeat` block opened since (#11125)."""
+    found = list(_LUA_BLOCK_TOKEN.finditer(safe))
+    open_braces: list[int] = []
+    paired: set[int] = set()
+    for i, m in enumerate(found):
+        if m.group() == "{":
+            open_braces.append(i)
+        elif m.group() == "}" and open_braces:
+            paired.update((open_braces.pop(), i))
+    offsets: list[int] = []
+    inside: list[bool] = []
+    stack: list[str] = []
+    for i, m in enumerate(found):
+        word = m.group()
+        if word in ("{", "}"):
+            if i in paired:
+                if word == "{":
+                    stack.append(word)
+                else:
+                    while stack and stack.pop() != "{":
+                        pass
+        elif word in ("end", "until"):
+            if stack and stack[-1] != "{":
+                stack.pop()
+        else:
+            stack.append(word)
+        offsets.append(m.start())
+        inside.append(bool(stack) and stack[-1] == "{")
+    return offsets, inside
+
+
+_R_FUNCTION = re.compile(r"(?<![\w.$@])(?:function|\\)[ \t\n]{0,80}\(")
+_R_IF = re.compile(r"(?<![\w.$@])if[ \t\n]{0,80}\(")
+_R_ELSE = re.compile(r"[ \t\n]{0,400}else(?![\w.])")
+_R_BINDING = re.compile(r"(?<![\w.$@])([A-Za-z.][\w.]{0,60})[ \t]{0,40}(<-(?!-)|=(?!=))")
+_R_RIGHT_BINDING = re.compile(r"(?<![-<])->[ \t]{0,40}([A-Za-z.][\w.]{0,60})(?![\w.(\[$@])")
+_R_LOOP_VARIABLE = re.compile(r"(?<![\w.$@])for[ \t]{0,40}\([ \t]{0,40}([A-Za-z.][\w.]{0,60})[ \t]{1,40}in(?![\w.])")
+_R_PARAMETER = re.compile(r"[ \t\n]{0,400}([A-Za-z.][\w.]{0,60})")
+
+
+class _RScopes:
+    """#11125: which assignments in a literal-shielded R segment write a name its function already bound. R declares
+    nothing, so a first binding is not a write (contract corollary 1). A braceless body ends at its line."""
+
+    def __init__(self, safe: str):
+        self.safe = safe
+        self.offsets, self.inner = _bracket_contexts(safe, "r")
+        self.pairs: dict[int, int] = {}
+        stack: list[tuple[str, int]] = []
+        for m in _BRACKET.finditer(safe):
+            if m.group() in "([{":
+                stack.append((m.group(), m.start()))
+            elif stack and stack[-1][0] == {")": "(", "]": "[", "}": "{"}[m.group()]:
+                self.pairs[stack.pop()[1]] = m.start()
+
+        spans: list[tuple[int, int]] = []
+        self.parameters: list[set[str]] = []
+        for m in _R_FUNCTION.finditer(safe):
+            close = self.pairs.get(m.end() - 1)
+            if close is None:
+                continue
+            spans.append((m.start(), self._body_end(close + 1)))
+            names, at = set(), m.end()
+            while at < close:
+                name = _R_PARAMETER.match(safe, at, close)
+                if name:
+                    names.add(name.group(1))
+                # the next parameter follows a comma outside any default value's brackets
+                while at < close and safe[at] != ",":
+                    at = self.pairs.get(at, at) + 1
+                at += 1
+            self.parameters.append(names)
+
+        # the innermost function after each boundary (-1: top level)
+        self.bounds: list[int] = [0]
+        self.owner: list[int] = [-1]
+        open_spans: list[int] = []
+        for index, (start, _end) in enumerate([*spans, (len(safe) + 1, 0)]):
+            while open_spans and spans[open_spans[-1]][1] <= start:
+                done = open_spans.pop()
+                self.bounds.append(spans[done][1])
+                self.owner.append(open_spans[-1] if open_spans else -1)
+            if index < len(spans):
+                open_spans.append(index)
+                self.bounds.append(start)
+                self.owner.append(index)
+
+        self.branches: list[tuple[int, int, int, int]] = []
+        for m in _R_IF.finditer(safe):
+            close = self.pairs.get(m.end() - 1)
+            if close is None:
+                continue
+            end = self._body_end(close + 1)
+            other = _R_ELSE.match(safe, end)
+            if other:
+                self.branches.append((close + 1, end, other.end(), self._body_end(other.end())))
+
+        self.bindings: dict[tuple[int, str], list[int]] = {}
+        for pattern in (_R_BINDING, _R_RIGHT_BINDING, _R_LOOP_VARIABLE):
+            for m in pattern.finditer(safe):
+                at = m.start(1)
+                if pattern is _R_BINDING and m.group(2) == "=" and self._is_argument(at):
+                    continue
+                self.bindings.setdefault((self._function_at(at), m.group(1)), []).append(at)
+
+    def _body_end(self, at: int) -> int:
+        """Where the body that starts at `at` ends: its block, its `if` chain, or its line."""
+        safe = self.safe
+        while True:
+            while at < len(safe) and safe[at] in " \t\n":
+                at += 1
+            chain = _R_IF.match(safe, at)
+            if not chain:
+                break
+            close = self.pairs.get(chain.end() - 1)
+            if close is None:
+                break
+            end = self._body_end(close + 1)
+            other = _R_ELSE.match(safe, end)
+            if not other:
+                return end
+            at = other.end()
+        if at in self.pairs and safe[at] == "{":
+            return self.pairs[at] + 1
+        line_end = safe.find("\n", at)
+        line_end = len(safe) if line_end < 0 else line_end
+        brace = safe.find("{", at, line_end)
+        if brace >= 0 and brace in self.pairs:  # `for (..) {`, `function(x) {`
+            return self.pairs[brace] + 1
+        other = safe.find(" else ", at, line_end)
+        return other if other >= 0 else line_end
+
+    def _function_at(self, at: int) -> int:
+        return self.owner[bisect.bisect_right(self.bounds, at) - 1]
+
+    def _is_argument(self, at: int) -> bool:
+        i = bisect.bisect_right(self.offsets, at) - 1
+        return i >= 0 and self.inner[i] in ("(", "[")
+
+    def rebinds(self, at: int, name: str, equals: bool) -> bool:
+        function = self._function_at(at)
+        if function < 0 or (equals and self._is_argument(at)):
+            return False
+        if name in self.parameters[function]:
+            return True
+        return any(
+            earlier < at and not any(a <= earlier < b and c <= at < d for a, b, c, d in self.branches)
+            for earlier in self.bindings.get((function, name), ())
+        )
+
+
 def _kotlin_test_matches(code: str, matches: list[re.Match[str]]) -> list[re.Match[str]]:
     """Drop the Kotlin `test` calls of a name the file declares with `fun` (the file's own helper).
 
@@ -16606,6 +16762,29 @@ class StructuralExtractor:
                     if i >= 0 and inner[i] in ("(", "for"):
                         continue
                 kept.append(m)
+            return kept
+        if filter_name in ("table_field", "r_first_binding"):
+            if filter_name not in cache:
+                safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+                cache[filter_name] = _lua_constructor_states(safe) if filter_name == "table_field" else _RScopes(safe)
+            if filter_name == "table_field":
+                # #11125: a `name =` directly inside `{ }` is a constructor field, not a statement
+                offsets, inside = cache[filter_name]
+                kept = []
+                for m in matches:
+                    i = bisect.bisect_right(offsets, m.end() - 1) - 1
+                    if not (m.group().endswith("=") and i >= 0 and inside[i]):
+                        kept.append(m)
+                return kept
+            # only the rule's plain-assignment arm, which names what it assigns, is judged
+            scopes = cache[filter_name]
+            kept = []
+            for m in matches:
+                group = m.lastgroup
+                if group not in ("rebind", "rebind_right") or scopes.rebinds(
+                    m.start(group), m.group(group), m.group().endswith("=")
+                ):
+                    kept.append(m)
             return kept
         if filter_name == "python_first_binding":
             declarations = cache.get("python_first_binding")

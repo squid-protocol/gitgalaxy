@@ -31,10 +31,19 @@
  * a NUL tail byte (cobc's alignment padding after a 01 item) counts as that slack; Ceedays.java skips them by bound.
  * A numeric month outside 1-12 is CEE2EC (2508): IBM's documentation does not settle 2508 vs 2517, the owner ruled
  * 2508 on 2026-10-29 (register L1, ASSUMED).
+ * Month names (#12394): MMM is a three-letter uppercase month, JAN..DEC. Three uppercase letters that name no month,
+ * with every other field valid (day 1-28, year 1583-9999), are CEE2EL (2517); with another field also wrong the
+ * answer is not documented and is refused, as are lower / mixed case names.
+ *   CEE2EM (2518)  "The coding of YYY or ZYY without including one of the era symbols is a picture string
+ *                  specification error" (IBM CEEDAYS, https://www.ibm.com/docs/en/ssw_ibm_i_73/apis/CEEDAYS.htm)
+ * INJECTED, not modelled (#12394): CEE2ED (2509, era not valid) and CEE2EP (2521, year in era is zero) need era
+ * pictures this model does not parse. A case may plan either for one exact picture (`le_faults`):
+ * GGLE_FAULTS="<picture in hex>:<msgno>,..." answers that message and appends the entry to GGLE_LOG, so a plan no
+ * call reaches is refused.
  * NOT modelled, and refused by name: a trailing blank on the part of the date the picture covers, all blanks included (#4049: whether CEEDAYS
  * ignores them -- 2507, insufficient data, once the date is shorter than the picture -- or reads a blank in a
  * numeric position as 2520 is not documented either; the test-strengthening loop found a port and this model
- * disagreeing on exactly that). Any other picture -- YY (a century window), month names, eras, a null or blank
+ * disagreeing on exactly that). Any other picture -- YY (a century window), mixed-case month names, eras, a null or blank
  * picture, a blank separator -- is NOT modelled: the call writes "CEEDAYS: picture not modelled" to stderr and ends
  * the run (exit 98), so no proof ever rests on a guess.
  */
@@ -94,9 +103,65 @@ static int digits(const unsigned char *s, int n, int *out) {
     return 1;
 }
 
-/* The picture, as far as the tokens go: YYYY MM DD (any order) or YYYY DDD, adjacent or each pair joined by one
+/* A planned feedback for exactly this picture (trailing blanks apart), 2509 or 2521 only; 0 when none. */
+static int injected(const unsigned char *p, int pl) {
+    const char *plan = getenv("GGLE_FAULTS");
+    if (!plan) {
+        return 0;
+    }
+    while (pl > 0 && (p[pl - 1] == ' ' || p[pl - 1] == 0)) {
+        pl--;
+    }
+    char hex[64] = "";
+    for (int i = 0; i < pl && i < 31; i++) {
+        sprintf(hex + 2 * i, "%02X", p[i]);
+    }
+    for (const char *e = plan; e; e = strchr(e, ','), e = e ? e + 1 : 0) {
+        if (pl > 0 && !strncmp(e, hex, 2 * (size_t)pl) && e[2 * pl] == ':') {
+            int msgno = atoi(e + 2 * pl + 1);
+            const char *log = getenv("GGLE_LOG");
+            FILE *f = log ? fopen(log, "a") : 0;
+            if (f) {
+                fprintf(f, "%s:%d\n", hex, msgno);
+                fclose(f);
+            }
+            return msgno;
+        }
+    }
+    return 0;
+}
+
+/* IBM: YYY or ZYY without an era symbol ('<') is a picture string specification error (2518). */
+static int bad_year_token(const unsigned char *p, int pl) {
+    if (memchr(p, '<', (size_t)pl)) {
+        return 0;
+    }
+    for (int i = 0; i < pl;) {
+        int n = 0;
+        while (i + n < pl && p[i + n] == 'Y') {
+            n++;
+        }
+        if (n == 3 || (n == 2 && i > 0 && p[i - 1] == 'Z')) {
+            return 1;
+        }
+        i += n ? n : 1;
+    }
+    return 0;
+}
+
+static int month_of(const unsigned char *s) {
+    static const char *names = "JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC";
+    for (int m = 0; m < 12; m++) {
+        if (!memcmp(s, names + 3 * m, 3)) {
+            return m + 1;
+        }
+    }
+    return 0;
+}
+
+/* The picture, as far as the tokens go: YYYY MM (or MMM) DD (any order) or YYYY DDD, adjacent or each pair joined by one
  * separator character, the same one throughout (- / .). Returns the length of that span, or 0 for a picture not
- * modelled. kind[] gets 'Y' (YYYY), 'M', 'D' (DD) or 'J' (DDD) in the order they appear. Only the picture's own
+ * modelled. kind[] gets 'Y' (YYYY), 'M' (MM), 'N' (MMM), 'D' (DD) or 'J' (DDD) in the order they appear. Only the picture's own
  * bytes up to the span are read here; the tail past the span is checked for blanks by the caller (see the header). */
 static int pic_span(const unsigned char *p, int pl, char *kind, int *nt, char *sep) {
     int i = 0, have = 0, sepd = -1;
@@ -127,15 +192,18 @@ static int pic_span(const unsigned char *p, int pl, char *kind, int *nt, char *s
             k = 'J', w = 3;
         } else if (!(have & (1 << ('D' - 'A'))) && i + 2 <= pl && memcmp(p + i, "DD", 2) == 0) {
             k = 'D', w = 2;
+        } else if (!(have & (1 << ('M' - 'A'))) && i + 3 <= pl && memcmp(p + i, "MMM", 3) == 0) {
+            k = 'N', w = 3; /* a month name takes the month's place */
         } else if (!(have & (1 << ('M' - 'A'))) && i + 2 <= pl && memcmp(p + i, "MM", 2) == 0) {
             k = 'M', w = 2;
         } else {
             return 0;
         }
-        if (have & (1 << (k - 'A' + 0)) || *nt >= 3) {
+        int slot = 1 << ((k == 'N' ? 'M' : k) - 'A');
+        if (have & slot || *nt >= 3) {
             return 0; /* a repeated token */
         }
-        have |= 1 << (k - 'A');
+        have |= slot;
         kind[(*nt)++] = k;
         i += w;
         int ymd = (have & (1 << ('Y' - 'A'))) && (have & (1 << ('M' - 'A'))) && (have & (1 << ('D' - 'A')));
@@ -158,7 +226,18 @@ int CEEDAYS(unsigned char *date, unsigned char *pic, unsigned char *lilian, unsi
     const unsigned char *d = date + 2, *p = pic + 2;
     char kind[3], sep;
     int nt;
+    int planned = injected(p, pl);
+    if (planned) {
+        put_lilian(lilian, 0);
+        put_fc(fc, planned);
+        return 0;
+    }
     int span = pic_span(p, pl, kind, &nt, &sep);
+    if (!span && bad_year_token(p, pl)) {
+        put_lilian(lilian, 0);
+        put_fc(fc, 2518);
+        return 0;
+    }
     if (!span) {
         fprintf(stderr, "CEEDAYS: picture not modelled: '%.*s'\n", pl, (const char *)p);
         exit(98);
@@ -185,30 +264,51 @@ int CEEDAYS(unsigned char *date, unsigned char *pic, unsigned char *lilian, unsi
         put_fc(fc, 2507);
         return 0;
     }
-    int y = 0, m = 1, dd = 1, doy = 0, at = 0;
+    int y = 0, m = 1, dd = 1, doy = 0, at = 0, nonnum = 0, badname = 0;
     for (int t = 0; t < nt; t++) {
-        int w = kind[t] == 'Y' ? 4 : kind[t] == 'J' ? 3 : 2, v;
+        int w = kind[t] == 'Y' ? 4 : kind[t] == 'J' || kind[t] == 'N' ? 3 : 2, v = 0;
         if (t > 0 && sep) {
             if (d[at] != sep) {
-                put_fc(fc, 2520);
-                return 0;
+                nonnum = 1;
             }
             at++;
         }
-        if (!digits(d + at, w, &v)) {
-            put_fc(fc, 2520);
-            return 0;
+        if (kind[t] == 'N') {
+            for (int c = 0; c < 3; c++) {
+                if (d[at + c] < 'A' || d[at + c] > 'Z') {
+                    fprintf(stderr, "CEEDAYS: a month name that is not uppercase letters is not modelled: '%.3s'\n",
+                            (const char *)d + at);
+                    exit(98);
+                }
+            }
+            v = month_of(d + at);
+            badname = !v;
+        } else if (!digits(d + at, w, &v)) {
+            nonnum = 1;
         }
         at += w;
         if (kind[t] == 'Y') {
             y = v;
-        } else if (kind[t] == 'M') {
+        } else if (kind[t] == 'M' || kind[t] == 'N') {
             m = v;
         } else if (kind[t] == 'D') {
             dd = v;
         } else {
             doy = v;
         }
+    }
+    if (badname) {
+        if (nonnum || dd < 1 || dd > 28 || y < 1583) {
+            fprintf(stderr, "CEEDAYS: a bad month name beside another bad field is not modelled: '%.*s'\n", cover,
+                    (const char *)d);
+            exit(98);
+        }
+        put_fc(fc, 2517);
+        return 0;
+    }
+    if (nonnum) {
+        put_fc(fc, 2520);
+        return 0;
     }
     static const int mdays[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     long days;

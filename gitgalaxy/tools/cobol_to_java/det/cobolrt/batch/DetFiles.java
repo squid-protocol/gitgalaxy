@@ -453,11 +453,9 @@ public final class DetFiles {
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
             String planned = files.planned(dd, CobolFiles.Op.OPEN);
             // any injected OPEN status but a successful one other than 00 answers for the statement and the file is not
-            // touched (an OPEN EXTEND leaves no file behind); a first digit 0 (04; #11193) means the file is open
+            // touched (an OPEN EXTEND leaves no file behind), so an injected 00 leaves it closed, as the oracle does
+            // (#12394); any other first digit 0 (04; #11193) means the file is open
             if (planned != null && (!planned.startsWith("0") || planned.equals("00"))) {
-                if (planned.startsWith("0")) {
-                    opened = true;
-                }
                 return planned;
             }
             // IBM file status 35 (F1, AIXAFLK #11410): OPEN EXTEND of a non-OPTIONAL file that is not there

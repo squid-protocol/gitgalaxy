@@ -10,6 +10,7 @@
 
 from typing import Any
 
+from gitgalaxy.core.reachability_facts import css_animation_references
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
@@ -53,6 +54,7 @@ DEFINITION: dict[str, Any] = {
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,
+        "_calls_out_file_pass": css_animation_references,  # #12569
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and logical gating. Includes Container/Media queries and logic-gating pseudo-selectors.

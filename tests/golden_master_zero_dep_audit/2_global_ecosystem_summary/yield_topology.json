@@ -15,7 +15,7 @@
       "in_critical_section_functions": 679,
       "in_critical_section_scoped": 181,
       "in_critical_section_unresolved_only": 498,
-      "interruptible_functions": 14239,
+      "interruptible_functions": 14265,
       "lock_holder_functions": 329,
       "lock_holders_by_confidence": {
         "non_acquiring_excluded": 421,
@@ -34,10 +34,10 @@
       "surrender_site_functions": 5201,
       "total_functions": 61874,
       "work_budget_exhausted": false,
-      "yield_free_ambiguous_regions": 6858,
-      "yield_free_clean_regions": 29176,
-      "yield_free_functions": 47635,
-      "yield_free_region_count": 36034
+      "yield_free_ambiguous_regions": 6860,
+      "yield_free_clean_regions": 27824,
+      "yield_free_functions": 47609,
+      "yield_free_region_count": 34684
     },
     "Critical-Section Hazards": [
       {
@@ -742,6 +742,28 @@
     ],
     "Largest Yield-Free Regions": [
       {
+        "ambiguous_call_sites": 0,
+        "dispatch_status": "clean",
+        "max_depth": 18,
+        "root_site": {
+          "name": "start",
+          "path": "cobol/gnucobol_internals/parser.y",
+          "start_line": 3271
+        },
+        "subtree_size": 1144
+      },
+      {
+        "ambiguous_call_sites": 0,
+        "dispatch_status": "clean",
+        "max_depth": 14,
+        "root_site": {
+          "name": "return_body",
+          "path": "cobol/gnucobol_internals/parser.y",
+          "start_line": 14293
+        },
+        "subtree_size": 664
+      },
+      {
         "ambiguous_call_sites": 14,
         "dispatch_status": "ambiguous",
         "max_depth": 8,
@@ -938,28 +960,6 @@
           "start_line": 4293
         },
         "subtree_size": 202
-      },
-      {
-        "ambiguous_call_sites": 5,
-        "dispatch_status": "ambiguous",
-        "max_depth": 18,
-        "root_site": {
-          "name": "frozendict_copy_impl",
-          "path": "c/cpython/dictobject.c",
-          "start_line": 8286
-        },
-        "subtree_size": 202
-      },
-      {
-        "ambiguous_call_sites": 10,
-        "dispatch_status": "ambiguous",
-        "max_depth": 14,
-        "root_site": {
-          "name": "parseJsxAttribute",
-          "path": "typescript/typescript_compiler/parser.ts",
-          "start_line": 6294
-        },
-        "subtree_size": 201
       }
     ],
     "Widest Critical-Section Reaches": [

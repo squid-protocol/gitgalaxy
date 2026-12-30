@@ -2,22 +2,6 @@
   "history": [
     {
       "agreement": {
-        "composition_file": 0.916,
-        "composition_repo": null,
-        "file": null,
-        "function": 0.9255
-      },
-      "date": "2026-11-26",
-      "engine_commit": "6de7e6ea",
-      "state": {
-        "composition_file": "DEGRADED",
-        "composition_repo": "INVALID",
-        "file": "UNVALIDATED",
-        "function": "DEGRADED"
-      }
-    },
-    {
-      "agreement": {
         "composition_file": 0.9123,
         "composition_repo": null,
         "file": null,
@@ -959,11 +943,27 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-30",
+      "engine_commit": "c797a214",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.948,
+      "agreement": 0.9455,
       "eroding": {
         "Annotated / Decorated Methods Files": {
           "files": 132,
@@ -977,8 +977,8 @@
         },
         "Declarative / Non-Code": {
           "files": 779,
-          "mostly_to": "Callbacks & Closures Files",
-          "retained": 0.9769
+          "mostly_to": "State Mutators Files",
+          "retained": 0.9692
         },
         "Defensive Guards Files": {
           "files": 254,
@@ -995,6 +995,11 @@
           "mostly_to": "Defensive Guards Files",
           "retained": 0.8696
         },
+        "Interface Declarations Files": {
+          "files": 572,
+          "mostly_to": "Defensive Guards Files",
+          "retained": 0.9755
+        },
         "Large Core Modules": {
           "files": 637,
           "mostly_to": "Defensive Guards Files",
@@ -1003,7 +1008,7 @@
         "Many-Argument Workhorses Files": {
           "files": 225,
           "mostly_to": "Defensive Guards Files",
-          "retained": 0.96
+          "retained": 0.9556
         },
         "Parameter Forwarders Files": {
           "files": 130,
@@ -1032,7 +1037,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9398,
+      "agreement": 0.9375,
       "eroding": {
         "Annotation/Test-Heavy Files": {
           "files": 345,
@@ -1074,10 +1079,15 @@
           "mostly_to": "State Mutators-Led Files",
           "retained": 0.9477
         },
+        "Macro-Heavy Files": {
+          "files": 638,
+          "mostly_to": "State Mutators-Led Files",
+          "retained": 0.9781
+        },
         "Mixed Snippets": {
           "files": 811,
           "mostly_to": "Macro-Heavy Files",
-          "retained": 0.9507
+          "retained": 0.947
         },
         "Pointer/Const-Heavy Files": {
           "files": 27,
@@ -1140,7 +1150,7 @@
         },
         "Many-Argument Workhorses": {
           "functions": 6652,
-          "retained": 0.9505
+          "retained": 0.9504
         },
         "Parameter Forwarders": {
           "functions": 7337,
@@ -1165,8 +1175,8 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 0.9997,
-    "engine_commit": "003c6246",
-    "measured_at": "2026-12-29"
+    "engine_commit": "c797a214",
+    "measured_at": "2026-12-30"
   },
   "retrain_issue": null,
   "schema": 1,

@@ -47911,7 +47911,7 @@
         "c_across_missing_cols_deprecate_warn@868": "Parameter Forwarders",
         "c_across_setup@546": "State Mutators",
         "data_mask_top@530": "Compute Cores",
-        "df_unpack@879": "Many-Argument Workhorses",
+        "df_unpack@879": "State Mutators",
         "dplyr_quosure_name@571": "Compute Cores",
         "dplyr_quosures@581": "Many-Argument Workhorses",
         "error@333": "Parameter Forwarders",
@@ -47966,7 +47966,7 @@
       },
       "r/dplyr_package/case-when.R": {
         ".f@534": "Parameter Forwarders",
-        "case_when@288": "Many-Argument Workhorses",
+        "case_when@288": "State Mutators",
         "case_when_size_common@385": "Many-Argument Workhorses",
         "error@570": "Parameter Forwarders",
         "eval_formulas@505": "Many-Argument Workhorses",

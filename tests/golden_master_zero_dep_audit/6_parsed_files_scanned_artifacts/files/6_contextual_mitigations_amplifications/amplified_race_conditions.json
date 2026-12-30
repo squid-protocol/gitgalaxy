@@ -149,7 +149,7 @@
     "lua/cosmopolitan": {
       "lua/cosmopolitan/big.lua": "4 instances",
       "lua/cosmopolitan/calls.lua": "1 instances",
-      "lua/cosmopolitan/coroutine.lua": "87 instances",
+      "lua/cosmopolitan/coroutine.lua": "109 instances",
       "lua/cosmopolitan/cstack.lua": "8 instances",
       "lua/cosmopolitan/db.lua": "14 instances",
       "lua/cosmopolitan/errors.lua": "2 instances",

@@ -830494,7 +830494,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 162,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 246,
           "Structural Impact": 23.1
         },
@@ -831307,7 +831307,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 7,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 216,
           "Structural Impact": 3.4
         }
@@ -831539,7 +831539,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 7,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 74,
           "Structural Impact": 3.4
         }
@@ -831676,7 +831676,7 @@
           "Is Public": 0,
           "Is Unreferenced": 0,
           "Lines of Code (LOC)": 29,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 6,
           "Start Line": 524,
           "Structural Impact": 9.9
         },

@@ -19,6 +19,7 @@ Group taxonomy: not yet fixed (V1).
 | 2026-12-26 | hidden | gemini-4-neon-high | 122/134 (91%) | 48/134 (35%) | #12175 |
 | 2026-12-29 | hidden | claude-opus | 8/10 (80%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 84/85 (98%) | 56/85 (65%) | 12484 |
+| 2026-12-30 | hidden | gemini-4-neon-high | 40/40 (100%) | 13/40 (32%) | - |
 
 ## Cells
 
@@ -27,7 +28,7 @@ Group taxonomy: not yet fixed (V1).
 | language | wave | level | hidden look | false hits | first set | hidden set | plants | lookalikes | open xfail |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
 | abap | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| ada | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| ada | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | agc_assembly | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -41,9 +42,9 @@ Group taxonomy: not yet fixed (V1).
 | dockerfile | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | elixir | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | embedded_python | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| erlang | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| erlang | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | fortran | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
-| fsharp | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| fsharp | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | go | 1 | V4~ | family | - | 13 | 17 | 20 | 10 | 1 |
 | groovy | 3 | V4~ | 8/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
 | haskell | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -51,7 +52,7 @@ Group taxonomy: not yet fixed (V1).
 | java | 1 | V4~ | family | - | 13 | 17 | 21 | 9 | 1 |
 | javascript | 1 | V4~ | family | - | 12 | 16 | 19 | 9 | 0 |
 | jcl | 2 | V4~ | 2/2 | 0/4 | 12 | 12 | 8 | 16 | 4 |
-| julia | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
+| julia | 3 | V4~ | 10/10 | 0/4 | 15 | 14 | 21 | 8 | 1 |
 | kotlin | 1 | V4~ | family | - | 13 | 17 | 22 | 8 | 0 |
 | lua | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
 | makefile | 3 | V0 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -501,4 +502,4 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-sync_locks-holdout-17` | holdout | other | NSCache lookup | left alone |
 
 
-291 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/sync_locks.json`.
+407 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/sync_locks.json`.

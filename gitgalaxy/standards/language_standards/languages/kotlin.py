@@ -102,6 +102,9 @@ DEFINITION: dict[str, Any] = {
     # #8161 (PR 5): receiver types (core/overload_types.receiver_types), read by the resolver only to keep a
     # receiver of a library type (`val s: String`) off same-named repo functions; not yet for its `typed` step
     "calls_out_receiver_types": True,
+    # #12436: coroutine, kotlin.time and java.util.concurrent forms (core/scarcity_bounds.py, core/temporal_verbs.py)
+    "scarcity_bounds_dialect": "kotlin",
+    "temporal_verbs_dialect": "kotlin",
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

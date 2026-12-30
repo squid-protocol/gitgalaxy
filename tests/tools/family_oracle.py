@@ -703,10 +703,37 @@ class _PythonOracle:
         return c.n, c.tokens
 
 
+# the MicroPython / CircuitPython hardware writes the embedded_python rule names
+_HARDWARE_SWITCHES = frozenset({"on", "off", "high", "low", "toggle"})
+
+
+class _EmbeddedPythonOracle(_PythonOracle):
+    """`embedded_python` (#11125): Python's reading plus the hardware writes, for the families the crucible's
+    firmware holds sites of. `pin.value(1)` and `led.on()` write; `pin.value()` reads, and `bus.on(name, fn)`
+    subscribes."""
+
+    families = tuple(f for f in FAMILIES if f.rule in ("state_mutation", "encapsulation"))
+    # shares `.py` with python, so only the files the scan detected as the dialect are scored
+    language = "embedded_python"
+
+    @staticmethod
+    def count(node: ast.FunctionDef | ast.AsyncFunctionDef) -> tuple[collections.Counter, dict]:
+        c = python_oracle(node)
+        for call in ast.walk(node):
+            if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Attribute):
+                continue
+            name, empty = call.func.attr, not call.args and not call.keywords
+            if (name == "value" and not empty) or (name in _HARDWARE_SWITCHES and empty):
+                c.add("mutation", name)
+        return c.n, c.tokens
+
+
 def get_oracle(lang: str):
     """The oracle for `lang`: Python's `ast`, or a tree-sitter one from family_oracle_ts (languages listed there)."""
     if lang == "python":
         return _PythonOracle
+    if lang == "embedded_python":
+        return _EmbeddedPythonOracle
     if lang == "cobol":  # the translator's own parser (a paragraph is the function), not a tree-sitter grammar
         import family_oracle_cobol
 
@@ -808,8 +835,11 @@ def score(
     have = {r[1] for r in con.execute("PRAGMA table_info(function_data)")}
     fams = [f for f in oracle.families if f.column in have]
     cols = ",".join(f"u.{f.column}" for f in fams)
+    only = getattr(oracle, "language", None)
+    where = " WHERE f.language = ?" if only else ""
     rows = con.execute(
-        f"SELECT f.file_path, u.func_name, u.start_line, {cols} FROM function_data u JOIN file_data f ON f.id = u.file_id"  # noqa: S608
+        f"SELECT f.file_path, u.func_name, u.start_line, {cols} FROM function_data u JOIN file_data f ON f.id = u.file_id{where}",  # noqa: S608
+        (only,) if only else (),
     )
     trees: dict[str, dict | None] = {}
     fam_vals: dict[str, list[float]] = {f.column: [] for f in fams}

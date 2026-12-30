@@ -2374,7 +2374,7 @@
       "java/springboot/OnClassCondition.java": 0,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
       "java/springboot/SpringApplication.java": 5,
-      "java/springboot/WebMvcAutoConfiguration.java": 0
+      "java/springboot/WebMvcAutoConfiguration.java": 1
     },
     "javascript": {
       "javascript/SOURCES.md": 0

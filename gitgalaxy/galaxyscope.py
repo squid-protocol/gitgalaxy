@@ -63,6 +63,7 @@ from gitgalaxy.core.network_risk_sensor import (
     PACKAGE_HEADER_PREFIX,
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
+    RUST_IMPL_PREFIX,
     STAR_EXPORT_PREFIX,
     SWIFT_CONFORMANCE_PREFIX,
     SWIFT_TYPE_PREFIX,
@@ -1658,6 +1659,13 @@ def _zig_namespace_imports(code: str) -> dict[str, str]:
     return found
 
 
+def _rust_impl_facts(code: str) -> dict[str, str]:
+    """#11127: each `impl Tr for X` of a file (empty ones included), carried (and persisted) with the aliases."""
+    from gitgalaxy.core.detector import rust_trait_impls
+
+    return {f"{RUST_IMPL_PREFIX}{ty} {trait}": trait for ty, trait in rust_trait_impls(code)}
+
+
 def _swift_type_facts(code: str) -> dict[str, str]:
     """#11127: each `extension X: P` of a file (empty ones included), `typealias` and type parameter, carried (and
     persisted) with the aliases."""
@@ -1709,6 +1717,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         return _groovy_loaded_scripts(code) if "load" in code else {}
     if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
+    if lang_id == "rust":
+        return _rust_impl_facts(code) if "impl" in code else {}
     if lang_id == "swift":
         return (
             _swift_type_facts(code) if any(w in code for w in ("extension", "typealias", "<", "associatedtype")) else {}
@@ -2379,7 +2389,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             web_services: list = []  # #3496: web-services assistant steps (jcl)
             special_names: list = []  # #3820: SPECIAL-NAMES CURRENCY / DECIMAL-POINT (cobol)
             compiler_options: list = []  # #3828: CBL / PROCESS card options (cobol)
-            scarcity_bounds: list = []  # #11519: scarcity bounds (go, java, python, js/ts)
+            scarcity_bounds: list = []  # #11519: scarcity bounds (by `scarcity_bounds_dialect`)
             temporal_verbs: list = []  # #11521: language-neutral temporal verbs (cics, jcl, go)
             dispatch_role_sites: list = []  # #11520: guest/host/delegated evidence sites
 

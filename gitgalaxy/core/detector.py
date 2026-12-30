@@ -4575,19 +4575,19 @@ def _receiver_declared_as(code: str, recv: str, types: tuple[str, ...], cache: d
     hit = cache.get(key)
     if hit is not None:
         return bool(hit)
-    names = list(types)
-    for t in types:
-        names.extend(
-            sub.group(1)
-            for sub in re.finditer(
-                rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b{re.escape(t)}\b",
-                code,
-            )
+    # the file's own subclasses of `types` depend on the file and the types only: one scan, whatever the number of receivers (#12205)
+    alt_key = f"typed_receiver_names:{'|'.join(types)}"
+    alt = cache.get(alt_key)
+    if alt is None:
+        base = "|".join(re.escape(t) for t in types)
+        subs = re.findall(
+            rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b(?:{base})\b",
+            code,
         )
-    alt = "|".join(re.escape(n) for n in dict.fromkeys(names))
+        alt = cache[alt_key] = "|".join(re.escape(n) for n in dict.fromkeys([*types, *subs]))
     r = re.escape(recv)
     pat = re.compile(
-        rf"(?<![\w$])(?:[a-z]\w*\.)*(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
+        rf"(?<![\w$])(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
         rf"|\b{r}[ \t]*=[ \t\n]*new[ \t]+(?:[a-z]\w*\.)*(?:{alt})\b"
         rf"|\bvar[ \t]+{r}[ \t]*=[ \t\n]*(?:[a-z]\w*\.)*(?:{alt})\.\w+[ \t]*\("
     )
@@ -5816,6 +5816,26 @@ def _rust_impl_owner(header: str) -> tuple[str, str | None] | None:
     if ty is None or ty in params:
         ty = trait
     return (ty, trait) if ty else None
+
+
+def rust_trait_impls(stream: str) -> Iterator[tuple[str, str]]:
+    """#11127: (type, trait) of each `impl Tr for X`, empty bodies included: `X` has `Tr`'s default methods.
+    A blanket impl (`impl<T: Bound> Tr for T`) names no type, since the bound is not checked; std's own traits are no
+    repo trait."""
+    for m in _RUST_IMPL_HEADER.finditer(stream):
+        found = _rust_header_end(stream, m.end(), min(m.end() + 2000, len(stream)))
+        if found is None or found[1] != "{":
+            continue
+        params, rest = _split_rust_generics(stream[m.end() : found[0]])
+        sep = _rust_top_level_word(rest, "for")
+        if sep < 0 or rest.lstrip().startswith(("std::", "core::", "::std::", "::core::")):
+            continue
+        trait = _rust_type_leaf(rest[:sep])
+        target = rest[sep + 3 :]
+        where = _rust_top_level_word(target, "where")
+        ty = _rust_type_leaf(target[:where] if where >= 0 else target)
+        if trait and ty and ty not in params:
+            yield ty, trait
 
 
 # TS/JS's own real modifier keywords -- when func_start's modifier-prefixed branch
@@ -18596,6 +18616,8 @@ class StructuralExtractor:
                         and _on_string_literal(safe_block, callee_pos)
                     ):
                         marked = "String"  # #11127: `"abc".length()` is java.lang.String's, never a repo method
+                    if marked in ("true", "false") and self.primary_lang_id == "rust":
+                        marked = "bool"  # #11127: `true.f()` is bool's
                     if marked == "<expr>" and self.primary_lang_id == "rust":
                         # #11127: `(*p).f()`, `xs[0].f()`, `"s".f()` are expressions with a known name or type
                         marked = (

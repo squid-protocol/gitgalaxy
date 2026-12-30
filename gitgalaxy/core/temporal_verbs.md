@@ -11,7 +11,7 @@ JavaScript, and Rust under different syntax.
 
 The `temporal_verb_data` fact channel defines the settled **seven-verb vocabulary** so a CICS
 region, a JCL batch job, an Apollo AGC executive, and modern services in Go, Python, Java,
-JavaScript/TypeScript, C/C++, C#, and Rust emit directly comparable rows without changing or losing
+Kotlin, JavaScript/TypeScript, C/C++, C#, and Rust emit directly comparable rows without changing or losing
 any existing estate-specific table (`cics_task_data`, `job_flow_data`).
 
 ## The Seven Verbs
@@ -47,6 +47,23 @@ and `detail` the priority (`priority PRIO17`). A value that cannot be read there
   address slept on, which is the address woken; only the `JOBSLEEP` row blocks.
 - `PHASCHNG` records which phase of a restart group to resume if the computer restarts, so it decides what runs next
   after a failure. It is a `step_guard` with detail `restart_point`, and `target` is the phase constant.
+
+### Kotlin: coroutines beside `java.util.concurrent` (#12436)
+
+| `verb` | Kotlin |
+|---|---|
+| `defer` | `delay`, `Thread.sleep`, `TimeUnit.X.sleep`, `schedule*` on an executor or timer, `timer` / `fixedRateTimer` |
+| `await_event` | `Condition` / latch `await`, `BlockingQueue.take`, `Channel.receive*`, `select { }`, `awaitClose` |
+| `serialise` | `Mutex` / `Lock` `withLock`, `lock` / `unlock` / `tryLock`, `ReadWriteLock` `read { }` / `write { }`, `synchronized(x)`, `Semaphore` `withPermit` / `acquire` / `release` |
+| `spawn_detached` | `launch { }`, `async { }`, `launchIn`, `thread { }`, `Thread(..)`, `Executor.submit` / `execute`, `CompletableFuture.*Async` |
+| `collect` | `Deferred.await()`, `awaitAll`, `joinAll`, `Job.join`, `Future.get`, `awaitTermination` |
+| `cancel` | `Job` / scope `cancel`, `cancelAndJoin`, `cancelChildren`, `shutdownNow`, `Thread.interrupt` |
+| `step_guard` | `withTimeout` / `withTimeoutOrNull` (as Rust's `tokio::time::timeout`), `isActive`, `ensureActive`, `catch` of a cancellation or timeout |
+
+- `launch` and `async` need a block: `launcher.launch(intent)` starts an Android activity.
+- `x.await()` with no arguments collects, unless `x` is a latch or a condition.
+- `isActive` alone counts only in a file that names `kotlinx.coroutines`: on a user or an account it is a field.
+- A file that declares its own `delay(..)` is not read as calling the coroutine one.
 
 ### Pairing Semantics (`spawn_detached` <-> `collect`, `defer` <-> `cancel`)
 

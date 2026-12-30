@@ -524,7 +524,8 @@ def _swift_equation(key: str, code: str) -> int:
     ("src", "expected"),
     [
         ("let m = 1 << 14", 1),
-        ("let m = (buf &>> n) & mask", 1),
+        # #12200: author count error: the line holds two operators (`&>>` and `&`); 1 was what the old rule saw.
+        ("let m = (buf &>> n) & mask", 2),
         ("let x = a ^ b", 1),
         ("let x = ~mask", 1),
         ('let s = "~!@#$%^&*()"', 0),

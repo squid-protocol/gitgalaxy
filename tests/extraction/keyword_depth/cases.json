@@ -66056,5 +66056,425 @@
   "form": "LENGTH function",
   "expected": 0,
   "code": "SELECT LENGTH(CUST_NAME) INTO v_len\n  FROM APP.CUSTOMERS\n  WHERE CUST_ID = v_id;"
+ },
+ {
+  "id": "cobol-bitwise_ops-first-01",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "and",
+  "form": "B-AND bitwise operator",
+  "expected": 1,
+  "code": "IF (WS-ACCT-FLAGS B-AND WS-FROZEN-MASK) = WS-FROZEN-MASK\n    PERFORM HANDLE-FROZEN-ACCOUNT\nEND-IF"
+ },
+ {
+  "id": "cobol-bitwise_ops-first-02",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "or",
+  "form": "B-OR bitwise operator",
+  "expected": 1,
+  "code": "COMPUTE WS-PERM-BITS = WS-PERM-BITS B-OR WS-WRITE-MASK."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-03",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "xor",
+  "form": "B-XOR bitwise operator",
+  "expected": 1,
+  "code": "COMPUTE WS-PARITY-BITS = WS-PREV-BITS B-XOR WS-NEXT-BITS."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-04",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "not",
+  "form": "B-NOT bitwise complement",
+  "expected": 1,
+  "code": "COMPUTE WS-ALLOW-MASK = B-NOT WS-DENY-MASK."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-05",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "and",
+  "form": "CBL_AND bitwise routine",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "CALL \"CBL_AND\" USING WS-FILTER-MASK\n                     WS-OPTION-BYTES\n                     BY VALUE LENGTH OF WS-OPTION-BYTES."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-06",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "or",
+  "form": "CBL_OR bitwise routine",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "CALL \"CBL_OR\" USING WS-NEW-OPTION\n                    WS-STATUS-BYTES\n                    BY VALUE 4\n              RETURNING WS-CALL-STATUS."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-07",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "xor",
+  "form": "CBL_XOR bitwise routine",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "CALL 'CBL_XOR' USING WS-KEY-BLOCK WS-DATA-BLOCK BY VALUE 8."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-08",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "set",
+  "form": "CEESISET LE bit set",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "CALL \"CEESISET\" USING WS-STATUS-WORD\n                      WS-BIT-POSITION\n                      WS-FEEDBACK-CODE\n                      WS-UPDATED-WORD."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-09",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "clear",
+  "form": "CEESICLR LE bit clear",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "CALL 'CEESICLR' USING WS-LOCK-WORD WS-BIT-INDEX OMITTED WS-UNLOCKED-WORD."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-10",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "shift",
+  "form": "CEESISHF LE bit shift",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "CALL \"CEESISHF\" USING WS-RAW-VALUE\n                      WS-SHIFT-AMOUNT\n                      WS-LE-FC\n                      WS-SHIFTED-VALUE."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-11",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "logical",
+  "form": "logical condition operators",
+  "expected": 0,
+  "code": "IF WS-ACCT-STATUS = \"A\" AND (WS-BALANCE > 0 OR NOT WS-HOLD-IND = \"Y\")\n    PERFORM POST-TRANSACTION\nEND-IF"
+ },
+ {
+  "id": "cobol-bitwise_ops-first-12",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "conversion",
+  "form": "BIT-OF string conversion",
+  "expected": 0,
+  "code": "MOVE FUNCTION BIT-OF(WS-HEADER-BYTE) TO WS-BIT-DISPLAY."
+ },
+ {
+  "id": "cobol-bitwise_ops-first-13",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "condition",
+  "form": "condition name test and set",
+  "expected": 0,
+  "code": "IF FLAG-BIT-ACTIVE\n    SET FLAG-BIT-VERIFIED TO TRUE\nEND-IF"
+ },
+ {
+  "id": "cobol-bitwise_ops-first-14",
+  "lang": "cobol",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "name",
+  "form": "arithmetic with BIT names",
+  "expected": 0,
+  "code": "COMPUTE WS-BIT-RATE = WS-TOTAL-BITS / WS-ELAPSED-SECONDS."
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-01",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "and",
+  "form": "BITAND scalar function",
+  "expected": 1,
+  "code": "IF BITAND(v_role_flags, 4) <> 0 THEN\n    SET v_can_approve = 1;\nEND IF;"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-02",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "or",
+  "form": "BITOR scalar function",
+  "expected": 1,
+  "code": "UPDATE account_settings\n   SET feature_flags = BITOR(feature_flags, v_new_flag)\n WHERE account_id = v_account_id;"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-03",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "xor",
+  "form": "BITXOR scalar function",
+  "expected": 1,
+  "code": "SET v_changed_mask = BITXOR(v_prev_flags, v_curr_flags);"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-04",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "not",
+  "form": "BITNOT scalar function",
+  "expected": 1,
+  "code": "SET v_inverted_mask = BITNOT(v_exclude_mask);"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-05",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "clear",
+  "form": "BITANDNOT mask clear function",
+  "expected": 1,
+  "code": "UPDATE session_state\n   SET status_bits = BITANDNOT(status_bits, 8)\n WHERE session_id = v_session_id;"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-06",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "and",
+  "form": "UTL_RAW.BIT_AND function",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "SET v_masked_bytes = UTL_RAW.BIT_AND(v_raw_header, v_raw_mask);"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-07",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "or",
+  "form": "UTL_RAW.BIT_OR function",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "SELECT UTL_RAW.BIT_OR(n.cap_bytes, g.cap_bytes)\n  INTO v_merged_caps\n  FROM node_caps n\n  JOIN group_caps g ON n.group_id = g.group_id\n WHERE n.node_id = v_node_id;"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-08",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "xor",
+  "form": "UTL_RAW.BIT_XOR function",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "SET v_block_diff = UTL_RAW.BIT_XOR(v_left_block, v_right_block);"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-09",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "not",
+  "form": "UTL_RAW.BIT_COMPLEMENT function",
+  "expected": 0,
+  "ruling": "2026-12-28 (#12170): a bit-manipulation library call is no site, operator position only",
+  "code": "RETURN UTL_RAW.BIT_COMPLEMENT(v_raw_flags);"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-10",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "concat",
+  "form": "string concatenation operator",
+  "expected": 0,
+  "code": "SET v_account_key = v_branch_code || '-' || v_account_num;"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-11",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "logical",
+  "form": "logical WHERE predicates",
+  "expected": 0,
+  "code": "SELECT COUNT(*) INTO v_open_count\n  FROM customer_orders\n WHERE order_status = 'OPEN' AND NOT (hold_flag = 1 OR cancel_flag = 1);"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-12",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "declaration",
+  "form": "FOR BIT DATA declaration",
+  "expected": 0,
+  "code": "DECLARE v_session_token VARCHAR(32) FOR BIT DATA;"
+ },
+ {
+  "id": "db2_sql-bitwise_ops-first-13",
+  "lang": "db2_sql",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "conversion",
+  "form": "HEX representation conversion",
+  "expected": 0,
+  "code": "SET v_hex_digest = HEX(v_raw_payload);"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-01",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "and",
+  "form": "BITAND built-in function",
+  "expected": 1,
+  "code": "if BITAND(status_byte, '04'x) == '04'x then\n  call mark_ready"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-02",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "or",
+  "form": "BITOR built-in function",
+  "expected": 1,
+  "code": "mode_flags = bitor(mode_flags, '10'x)"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-03",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "xor",
+  "form": "BITXOR built-in function",
+  "expected": 1,
+  "code": "diff_mask = BitXor(prev_state, next_state, '00'x)"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-04",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "and",
+  "form": "ooRexx String bitAnd method",
+  "expected": 1,
+  "code": "masked_hdr = packet_hdr~bitAnd('0F'x)"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-05",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "or",
+  "form": "ooRexx String bitOr method",
+  "expected": 1,
+  "code": "combined_perms = user_perms~bitOr(group_perms)"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-06",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "xor",
+  "form": "ooRexx String bitXor method",
+  "expected": 1,
+  "code": "delta_flags = old_flags~bitXor(new_flags)"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-07",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "set",
+  "form": "BITSET single-bit set",
+  "expected": 1,
+  "code": "device_flags = bitset(device_flags, 3)"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-08",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "clear",
+  "form": "BITCLR single-bit clear",
+  "expected": 1,
+  "code": "device_flags = bitclr(device_flags, flag_pos)"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-09",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "test",
+  "form": "BITTST single-bit test",
+  "expected": 1,
+  "code": "if bittst(status_word, 7) then\n  call flush_buffer"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-10",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "toggle",
+  "form": "BITCHG single-bit toggle",
+  "expected": 1,
+  "code": "led_state = bitchg(led_state, bit_index)"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-11",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "logical",
+  "form": "logical AND and OR operators",
+  "expected": 0,
+  "code": "if (rc = 0) & (retries < max_retries | force_run = 1) then\n  call send_batch"
+ },
+ {
+  "id": "rexx-bitwise_ops-first-12",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "logical",
+  "form": "logical XOR operator",
+  "expected": 0,
+  "code": "if (is_primary = 1) && (is_backup = 1) then\n  say \"Exclusive role active\""
+ },
+ {
+  "id": "rexx-bitwise_ops-first-13",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "concat",
+  "form": "string concatenation operator",
+  "expected": 0,
+  "code": "dataset_name = hlq || \".\" || qualifier || \".DATA\""
+ },
+ {
+  "id": "rexx-bitwise_ops-first-14",
+  "lang": "rexx",
+  "family": "bitwise_ops",
+  "set": "first",
+  "group": "conversion",
+  "form": "hex and bit string conversion",
+  "expected": 0,
+  "code": "bit_display = x2b(c2x(raw_flag))"
  }
 ]

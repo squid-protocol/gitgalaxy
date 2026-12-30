@@ -1347,10 +1347,14 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
                 f"step {name}: idcams assume needs a deck file beside the case, no generations or gdg_out"
             )
     for dd, rel in step.get("inputs", {}).items():  # #10497: a shipped fixed-block file, read byte for byte
+        # #12139: a cluster takes starting records only when its DD says it is "preloaded" before the step
         d = spec["dds"].get(dd)
         if (
             d is None
-            or ("cluster" in d and ("organization" in d or dd in step.get("feeds", {})))  # its starting records
+            or (
+                "cluster" in d
+                and (d.get("preloaded") is not True or "organization" in d or dd in step.get("feeds", {}))
+            )
             or "path" in d
             or dd in step.get("gdg_in", {})
             or not isinstance(rel, str)

@@ -265,6 +265,9 @@ span-bounded by the #2674 scope-filter mechanism (`jcl_instream_payload`).
   quote. All measured at one to three hits and named in #2879.
 - `kill` in shell/makefile counts any signal; the `-0` probe and `-l` listing are the only
   exclusions the crucible showed.
+- rust `abort` (#12189): a bare `abort(` counts, so a file's own `fn abort` called bare does too; a renamed import
+  (`use std::process::abort as die`, `use std::process as p`) is not seen. `h.abort()`, `JoinHandle::abort(&h)` and
+  `fn abort` are not sites.
 
 ## Deferred by design (#2879)
 

@@ -906,26 +906,26 @@
 <rect class="stripe" x="16" y="1730" width="780" height="44"/>
 <text class="lang-label" x="20" y="1755.5">makefile</text>
 <rect class="bar-track" x="154" y="1735" width="88" height="34" rx="2"/>
-<rect x="154" y="1735" width="11.4" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="198.0" y="1743">12*</text>
-<rect x="154" y="1747" width="26.5" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="198.0" y="1755">28*</text>
+<rect x="154" y="1735" width="64.3" height="10" rx="2" fill="#2a78d6"/>
+<text class="bar-value-label" x="198.0" y="1743">68</text>
+<rect x="154" y="1747" width="64.3" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="198.0" y="1755">68</text>
 <rect x="154" y="1759" width="88.0" height="10" rx="2" fill="#1baf7a"/>
-<text class="bar-value-label" x="198.0" y="1767">93*</text>
+<text class="bar-value-label" x="198.0" y="1767">93</text>
 <rect class="bar-track" x="286" y="1735" width="88" height="34" rx="2"/>
 <rect x="286" y="1735" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="330.0" y="1743">12/12*</text>
-<rect x="286" y="1747" width="40.9" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="330.0" y="1755">13/28*</text>
-<rect x="286" y="1759" width="11.4" height="10" rx="2" fill="#1baf7a"/>
-<text class="bar-value-label" x="330.0" y="1767">12/93*</text>
+<text class="bar-value-label" x="330.0" y="1743">68/68</text>
+<rect x="286" y="1747" width="88.0" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="330.0" y="1755">68/68</text>
+<rect x="286" y="1759" width="64.3" height="10" rx="2" fill="#1baf7a"/>
+<text class="bar-value-label" x="330.0" y="1767">68/93</text>
 <rect class="bar-track" x="418" y="1735" width="88" height="34" rx="2"/>
 <rect class="bar-track" x="550" y="1735" width="88" height="34" rx="2"/>
 <rect class="bar-track" x="682" y="1735" width="88" height="34" rx="2"/>
 <rect x="682" y="1735" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="726.0" y="1743">11</text>
+<text class="bar-value-label" x="726.0" y="1743">68</text>
 <rect x="682" y="1747" width="88.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="726.0" y="1755">11</text>
+<text class="bar-value-label" x="726.0" y="1755">68</text>
 <text class="lang-label" x="20" y="1799.5">matlab</text>
 <rect class="bar-track" x="154" y="1779" width="88" height="34" rx="2"/>
 <rect x="154" y="1779" width="88.0" height="10" rx="2" fill="#2a78d6"/>
@@ -1552,10 +1552,10 @@
 <rect x="682" y="2759" width="88.0" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="726.0" y="2767">2915</text>
 <line x1="16" y1="2796" x2="796" y2="2796" stroke="#3c3d46" stroke-width="1"/>
-<text class="summary-title" x="16" y="2810">Summary -- best tool per (language, metric), ranked panels only (Func/Class Precision), 61 real comparisons (1-bar groups and empty panels don't count)</text>
+<text class="summary-title" x="16" y="2810">Summary -- best tool per (language, metric), ranked panels only (Func/Class Precision), 62 real comparisons (1-bar groups and empty panels don't count)</text>
 <circle cx="23" cy="2828" r="7" fill="#2a78d6"/>
 <text class="badge-label" x="23" y="2831">G</text>
-<text class="legend-label" x="36" y="2832">GitGalaxy best: 30 (49%)</text>
+<text class="legend-label" x="36" y="2832">GitGalaxy best: 30 (48%)</text>
 <circle cx="215.8" cy="2828" r="7" fill="#eb6834"/>
 <text class="badge-label" x="215.8" y="2831">T</text>
 <text class="legend-label" x="228.8" y="2832">tree-sitter best: 6 (10%)</text>
@@ -1563,6 +1563,6 @@
 <text class="badge-label" x="414.8" y="2831">C</text>
 <text class="legend-label" x="427.8" y="2832">ctags best: 2 (3%)</text>
 <circle cx="570.4000000000001" cy="2828" r="7" fill="#77766f"/>
-<text class="legend-label" x="583.4000000000001" y="2832">Ties: 23 (38%)</text>
+<text class="legend-label" x="583.4000000000001" y="2832">Ties: 24 (39%)</text>
 <text class="scope-note" x="16" y="2852">Ranked-panel labels are matched/total; found-count panels are a single raw count, no denominator. Regenerate: tri_comparison_chart.py --all --write</text>
 </svg>

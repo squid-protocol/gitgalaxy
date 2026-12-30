@@ -7731,8 +7731,8 @@ class _RScopes:
         brace = safe.find("{", at, line_end)
         if brace >= 0 and brace in self.pairs:  # `for (..) {`, `function(x) {`
             return self.pairs[brace] + 1
-        other = safe.find(" else ", at, line_end)
-        return other if other >= 0 else line_end
+        inline_else = safe.find(" else ", at, line_end)
+        return inline_else if inline_else >= 0 else line_end
 
     def _function_at(self, at: int) -> int:
         return self.owner[bisect.bisect_right(self.bounds, at) - 1]

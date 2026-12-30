@@ -294,6 +294,20 @@
    ]
   },
   {
+   "id": "0d1bcf9d8a",
+   "op": "CON",
+   "line": 511,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 2, 0, false, false, false), f312_WS_CURTIME_MILSEC, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 14, 3, 0, false, false, false), f312_WS_CURTIME_MILSEC, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the 3-byte milliseconds pack spills only into the first byte of WS-CURDATE-MM, rewritten by the later month MOVE, and milliseconds are never shown",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
+  },
+  {
    "id": "10df87fb80",
    "op": "DEL",
    "line": 511,
@@ -303,6 +317,34 @@
    "reason": "every pack_f302_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "043ec0a053",
+   "op": "CON",
+   "line": 559,
+   "before": "f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 0, 16, false), CS);",
+   "after": "f344_TRAN_ID = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 0, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TRAN-ID read one byte long is used only through a MOVE to the 16-byte TRNIDI and a 16-byte RIDFLD pack, and both cut the extra byte off",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
+  },
+  {
+   "id": "0f9f59d3e3",
+   "op": "CON",
+   "line": 563,
+   "before": "f351_TRAN_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 152, 50, false), CS);",
+   "after": "f351_TRAN_MERCHANT_NAME = Cobol.text(Field.alphanumeric(s_TRAN_RECORD, 152, 51, false), CS);",
+   "verdict": "equivalent",
+   "reason": "TRAN-MERCHANT-NAME read one byte long is only moved to the 30-byte MNAMEI, which cuts it well before the extra byte",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
    ]
   },
   {
@@ -477,6 +519,34 @@
    "reason": "IndexOutOfBoundsException catch block is unreachable because COTRN01C does not index past commarea."
   },
   {
+   "id": "11d968afa1",
+   "op": "LIT",
+   "line": 769,
+   "before": "f347_TRAN_SOURCE = \"          \";",
+   "after": "f347_TRAN_SOURCE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-SOURCE's starting value is overwritten by a successful READ before TRNSRCI is loaded, and a failed READ shows no record field",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
+  },
+  {
+   "id": "0ce6cca3e5",
+   "op": "LIT",
+   "line": 772,
+   "before": "f352_TRAN_MERCHANT_CITY = \"                                                  \";",
+   "after": "f352_TRAN_MERCHANT_CITY = \"X                                                 \";",
+   "verdict": "equivalent",
+   "reason": "TRAN-MERCHANT-CITY is shown only after a successful READ has replaced the whole TRAN-RECORD; a failed READ sends no record field",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
+  },
+  {
    "id": "5e393dcbe6",
    "op": "DEL",
    "line": 801,
@@ -574,6 +644,20 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "unreachable",
    "reason": "Condition check in SEND-MAP is inside if (planned5[0] != 0), which is false in all deterministic test runs."
+  },
+  {
+   "id": "09e16a3b41",
+   "op": "CON",
+   "line": 1311,
+   "before": "f321_WS_CURTIME_HH = Cobol.zoned(f309_WS_CURTIME_HOURS, 2, 0, false, false, CS);",
+   "after": "f321_WS_CURTIME_HH = Cobol.zoned(f309_WS_CURTIME_HOURS, 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "an hour of 00-23 held to three digits is stored back into the 2-digit WS-CURTIME-HH bytes, which keep the same low two digits",
+   "tried": [
+    "tv-first-read-ioerr",
+    "tv-first-read-notfnd",
+    "tv-full-width-record"
+   ]
   }
  ]
 }

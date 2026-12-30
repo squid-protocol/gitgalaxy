@@ -1,5 +1,5 @@
 {
- "commit": "bbc190d17",
+ "commit": "411bc9072",
  "components": {
   "capabilities": {
    "groups": [
@@ -1407,16 +1407,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T14:32:37Z",
+  "as_of": "2026-12-30T15:02:08Z",
   "core": {
    "closed": 308,
-   "open": 58,
-   "total": 366
+   "open": 60,
+   "total": 368
   },
   "core_last_window": {
    "closed": 9,
-   "net_closed": -40,
-   "opened": 49
+   "net_closed": -42,
+   "opened": 51
   },
   "core_milestone": {
    "closed": 57,
@@ -1433,9 +1433,9 @@
   },
   "eta": "not converging",
   "frontier": {
-   "closed": 184,
+   "closed": 186,
    "found_last_window": 16,
-   "open": 80,
+   "open": 78,
    "total": 264
   },
   "frontier_milestone": {
@@ -1446,8 +1446,8 @@
   },
   "infra": {
    "closed": 596,
-   "open": 37,
-   "total": 633
+   "open": 38,
+   "total": 634
   },
   "measured": true,
   "milestones": [
@@ -1531,9 +1531,9 @@
    {
     "closed": 122,
     "number": 14,
-    "open": 17,
+    "open": 18,
     "title": "Compiler call-graph comparison",
-    "total": 139
+    "total": 140
    },
    {
     "closed": 62,
@@ -1706,9 +1706,9 @@
    {
     "closed": 291,
     "number": 40,
-    "open": 11,
+    "open": 14,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
-    "total": 302
+    "total": 305
    },
    {
     "closed": 17,
@@ -1753,9 +1753,9 @@
     "total": 6
    },
    {
-    "closed": 11,
+    "closed": 13,
     "number": 49,
-    "open": 9,
+    "open": 7,
     "title": "Assessing a Repo's Time Management Architectural Choice \u23f0 \u2014 time-blind, time-aware, time-arbitrating",
     "total": 20
    },
@@ -1769,8 +1769,8 @@
   ],
   "sweep": {
    "closed": 139,
-   "open": 7,
-   "total": 146
+   "open": 8,
+   "total": 147
   },
   "title_counts": {
    "cics": {

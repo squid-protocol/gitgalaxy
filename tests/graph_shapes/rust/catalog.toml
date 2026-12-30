@@ -1929,7 +1929,7 @@ expect = ["src/lib.rs:go -> src/pump.rs:hello"]
 id = "CALL-RS-105"
 kind = "call"
 title = "trait default called as a method"
-shape = "call:method+in-fn"
+shape = "call:selector+in-fn"
 status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:hello"]
 [case.files]
@@ -1941,7 +1941,7 @@ expect = ["src/lib.rs:go -> src/pump.rs:hello"]
 id = "CALL-RS-106"
 kind = "call"
 title = "method on a suffixed literal"
-shape = "call:method+in-fn"
+shape = "call:other+in-fn"
 status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:run@8"]
 [case.files]
@@ -1953,7 +1953,7 @@ expect = ["src/lib.rs:go -> src/pump.rs:run@8"]
 id = "CALL-RS-107"
 kind = "call"
 title = "trait default on a parenthesised suffixed literal"
-shape = "call:method+in-fn"
+shape = "call:other+in-fn"
 status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:hello"]
 [case.files]
@@ -1965,7 +1965,7 @@ expect = ["src/lib.rs:go -> src/pump.rs:hello"]
 id = "CALL-RS-108"
 kind = "call"
 title = "method on a literal of a primitive with no impl"
-shape = "call:method+in-fn"
+shape = "call:other+in-fn"
 status = "supported"
 expect = []
 [case.files]
@@ -1977,7 +1977,7 @@ expect = []
 id = "CALL-RS-109"
 kind = "call"
 title = "method on a bool literal with no impl"
-shape = "call:method+in-fn"
+shape = "call:other+in-fn"
 status = "supported"
 expect = []
 [case.files]

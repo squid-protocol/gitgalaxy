@@ -53,6 +53,7 @@ DESCRIBE = {
     "call_graph_resolution_baseline.json": "Call-graph Level 2 (resolution) across languages (#3332). `python tests/tools/call_graph_resolution.py --regenerate`.",
     "call_graph_resolution_<lang>_baseline.json": "Call-graph Level 2 per language. `python tests/tools/call_graph_resolution.py --regenerate` for that language.",
     "ci_network_bare_baseline.json": "Network steps in workflows that run without a retry wrapper (#8424). `python tests/tools/ci_network_inventory.py --write-baseline`.",
+    "ci_time_baseline.json": "Recorded runner-minutes of every CI job and seconds of every test file, for the daily CI time watch. `python tests/tools/ci_time_watch.py update`.",
     "crucible_pins.toml": "The pinned language-, cics- and estate-crucible versions. Read, verify, sync and bump with `python tests/tools/crucible_pins.py`.",
     "cluster_audit_baseline.json": "Recurring open-survivor shapes (>= 20 survivors in >= 5 cases) the audit already knows (#11612). `python tests/cluster_audit.py --write-baseline`.",
     "dead_key_audit_baseline.json": f"Dead config keys carried as known debt (#325). {AUDIT}.",

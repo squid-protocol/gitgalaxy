@@ -78,6 +78,7 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           base=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh run list --repo "$GITHUB_REPOSITORY" --workflow tri-comparison-history.yml --branch main \
             --event push --status success --limit 1 --json headSha --jq '.[0].headSha' 2>/dev/null || true)
@@ -96,6 +97,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           python3 tests/tools/job_cap_plan.py --workflow tri-comparison-history.yml --job tri-comparison-history --floor 15 --ceiling 45 \
             --fallback 30 --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"

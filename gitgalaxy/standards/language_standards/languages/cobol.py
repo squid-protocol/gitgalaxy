@@ -782,7 +782,13 @@ DEFINITION: dict[str, Any] = {
         "reflection_metaprogramming": re.compile(
             # #2990: the EXEC blanket also covers EXEC DLI (IMS); docs/cobol_semantic_coverage.md
             # records which verbs this blanket is the semantic owner of (ASSIGN, INQUIRE ...).
-            r"\b(REDEFINES|RENAMES|OCCURS\s+DEPENDING\s+ON|EVALUATE\s+TRUE|EXEC\s+(?:CICS|SQL|DLI))\b",
+            r"\b(REDEFINES|RENAMES|OCCURS\s+DEPENDING\s+ON|EVALUATE\s+TRUE|EXEC\s+(?:CICS|SQL|DLI))\b"
+            # #12192: run-time introspection. The functions that report this program's own module, source and
+            # position, the LE traceback service, and an INVOKE whose method name is in a data item.
+            r"|\bFUNCTION\s{1,40}(?:MODULE-(?:CALLER-ID|DATE|FORMATTED-DATE|ID|NAME|PATH|SOURCE|TIME)"
+            r"|EXCEPTION-(?:LOCATION|STATEMENT))(?![-\w])"
+            r"|\bCALL\s{1,40}['\"]CEETBCK['\"]"
+            r"|(?<![-\w])INVOKE\s{1,40}[A-Z0-9][-A-Z0-9]{0,62}\s{1,40}(?!(?:NEW|USING|RETURNING)(?![-\w]))[A-Z][-A-Z0-9]{0,62}",
             re.I,
         ),
         # 24. import (Dependency Inclusions)

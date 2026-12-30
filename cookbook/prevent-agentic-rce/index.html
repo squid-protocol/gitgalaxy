@@ -12218,7 +12218,7 @@
   <span class="md-ellipsis">
     
   
-    8. Risk Exposures & Color Labeling
+    8. Structural Surface Profile & Color Labeling
   
 
     
@@ -12234,7 +12234,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    8. Risk Exposures & Color Labeling
+    8. Structural Surface Profile & Color Labeling
   
 
           </label>
@@ -13464,7 +13464,7 @@
 </code></pre></div>
 <p>(The <code>--ai-guardrails</code> flag enables the AI Guardrails phase, which is off by default — an LLM agent repo is exactly the kind of target it exists for.)</p>
 <h3 id="2-identify-the-choke-points">2. Identify the Choke Points</h3>
-<p>GitGalaxy generates an <code>_llm.md</code> context brief and an <code>_audit.json</code> file. Look specifically for the <strong>Injection Surface Risk Exposure</strong>.</p>
+<p>GitGalaxy generates an <code>_llm.md</code> context brief and an <code>_audit.json</code> file. Look specifically for the <strong>Injection Surface</strong>.</p>
 <p>The engine calculates this by cross-multiplying the density of external network inputs against dangerous execution vectors, removing the "Agentic Shield" if the file is explicitly designed to handle LLM orchestration.</p>
 <h3 id="3-deploy-the-dev-agent-firewall">3. Deploy the Dev Agent Firewall</h3>
 <p>Once the high-risk files are identified, deploy the GitGalaxy Dev Agent Firewall (<code>gitgalaxy/security/dev_agent_firewall.py</code>). </p>

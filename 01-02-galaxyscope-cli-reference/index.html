@@ -12373,7 +12373,7 @@
   <span class="md-ellipsis">
     
   
-    8. Risk Exposures & Color Labeling
+    8. Structural Surface Profile & Color Labeling
   
 
     
@@ -12389,7 +12389,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    8. Risk Exposures & Color Labeling
+    8. Structural Surface Profile & Color Labeling
   
 
           </label>
@@ -13613,7 +13613,7 @@
 <p><strong>Summary:</strong> The <code>gitgalaxy scan</code> Command Line Interface (CLI) is the primary entry point for the GitGalaxy blAST engine. It acts as the master orchestrator, initializing the physics engine, routing the target repository through the appropriate Language and Security Lenses, and dispatching the final JSON Intermediate Representation (IR) telemetry.</p>
 </blockquote>
 <h2 id="the-contract">The Contract</h2>
-<p>This page is the contract for the <code>gitgalaxy scan</code> command. Up to v2.14.0 it was installed as <code>galaxyscope</code>, with <code>blast</code> as a second name (#12084).</p>
+<p>This page is the contract for the <code>gitgalaxy scan</code> command. Up to v2.13.0 it was installed as <code>galaxyscope</code>, with <code>blast</code> as a second name (#12084).</p>
 <ul>
 <li>Every flag, environment variable and exit code listed here does what its row says.</li>
 <li>The parser and this page must agree in both directions. <code>tests/tools/test_cli_contract.py</code> fails on a listed flag the parser lacks, a parser flag this page omits, an exit code the code cannot produce, and a <code>gitgalaxy scan</code> command in the docs that uses a flag the parser lacks. It also runs the example at the bottom of this page.</li>
@@ -13763,10 +13763,6 @@
 <tr>
 <td style="text-align: left;"><code>--fail-on-secrets</code></td>
 <td style="text-align: left;">Fails on a detected hardcoded secret that is not marked as mitigated. Detection is regex-based, and lines of 250 or more characters are read too. A file the scan excludes is not judged: for example an <code>.ini</code> or <code>.toml</code> file (unsupported extension), or a file with a line over 500 characters among its first 100 (the saturation gate, which has exceptions for prose, data and recognised source).</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>--max-risk-exposure N</code></td>
-<td style="text-align: left;">Fails if any file's highest risk vector is at or above <code>N</code> percent. <code>0.0</code> disables it.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--max-systemic-threat N</code></td>

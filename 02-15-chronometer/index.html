@@ -12290,7 +12290,7 @@
   <span class="md-ellipsis">
     
   
-    8. Risk Exposures & Color Labeling
+    8. Structural Surface Profile & Color Labeling
   
 
     
@@ -12306,7 +12306,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    8. Risk Exposures & Color Labeling
+    8. Structural Surface Profile & Color Labeling
   
 
           </label>
@@ -13528,7 +13528,7 @@
 <blockquote>
 <p><strong>File Reference:</strong> <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/chronometer.py"><code>gitgalaxy/metrics/chronometer.py</code></a></p>
 </blockquote>
-<p>The Chronometer component measures code churn (frequency of changes) and file stability by analyzing Git history. While the rest of the pipeline performs static analysis on the codebase at a single point in time, the Chronometer provides the historical context required by the Signal Processor to calculate risk exposure metrics.</p>
+<p>The Chronometer component measures code churn (frequency of changes) and file stability by analyzing Git history. While the rest of the pipeline performs static analysis on the codebase at a single point in time, the Chronometer provides the historical context required by the Signal Processor to calculate the history vectors.</p>
 <h2 id="batch-processing-strategy">Batch Processing Strategy</h2>
 <p>If the engine queried Git history for every individual file during parallel multiprocessing, it would create a massive I/O bottleneck. </p>
 <p>To ensure high performance, the Chronometer utilizes a <strong>batch caching strategy</strong>. It performs a bulk metadata sweep during initialization, caching the results in internal state maps (<code>churn_map</code>, <code>mtime_map</code>, <code>author_map</code>). When worker threads later request temporal data for a specific file, the retrieval is a fast <span class="arithmatex">\(O(1)\)</span> memory lookup.</p>

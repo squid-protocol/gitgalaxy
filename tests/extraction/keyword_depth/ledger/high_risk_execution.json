@@ -155,6 +155,52 @@
    }
   },
   {
+   "id": "high_risk_execution-hidden-2026-12-29",
+   "date": "2026-12-29",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 49,
+   "total": 50,
+   "old_found": 48,
+   "old_total": 50,
+   "pr": "#12495",
+   "rules_sha": "822d8261a2",
+   "set_sha256": "3b427faa6f6e3ef07883cab07a947a031ceeefca6bf654729b18a85ed3791171",
+   "note": "c, cpp, ruby, php, swift. One look after the freeze; 20 of 20 lookalikes left alone (origin/main 20 of 20). First set before the rules: 48 of 50, 20 of 20. Both sets drew mostly common forms the old rules already found.",
+   "cells": {
+    "c": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "cpp": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "php": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "ruby": [
+     10,
+     10,
+     0,
+     4
+    ],
+    "swift": [
+     9,
+     10,
+     0,
+     4
+    ]
+   }
+  },
+  {
    "id": "high_risk_execution-hidden-2026-12-29-r2",
    "date": "2026-12-29",
    "kind": "hidden",

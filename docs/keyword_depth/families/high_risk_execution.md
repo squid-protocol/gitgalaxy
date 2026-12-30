@@ -19,6 +19,7 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12189.
 |---|---|---|---|---|---|
 | 2026-12-26 | hidden | gemini-4-neon-high | 97/115 (84%) | 54/115 (46%) | #12178 |
 | 2026-12-28 | hidden | gemini-4-neon-high | 57/58 (98%) | 46/58 (79%) | #12440 |
+| 2026-12-29 | hidden | gemini-4-neon-high | 49/50 (98%) | 48/50 (96%) | #12495 |
 | 2026-12-29 | hidden | claude-opus | 9/17 (52%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 239/344 (69%) | 120/344 (34%) | 12484 |
 
@@ -33,10 +34,10 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12189.
 | agc_assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V4~ | 2/6 | 0/4 | 9 | 10 | 11 | 8 | 6 |
 | assembly | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V4~ | 8/10 | 0/4 | 14 | 14 | 19 | 9 | 0 |
+| c | 1 | V4~ | 10/10 | 0/4 | 28 | 28 | 39 | 17 | 0 |
 | clist | 2 | V4~ | 5/9 | 0/4 | 11 | 13 | 16 | 8 | 6 |
 | cobol | 2 | V4~ | 5/9 | 0/3 | 27 | 23 | 35 | 15 | 12 |
-| cpp | 1 | V4~ | 8/10 | 0/4 | 14 | 14 | 19 | 9 | 0 |
+| cpp | 1 | V4~ | 10/10 | 0/4 | 28 | 28 | 39 | 17 | 0 |
 | crystal | 3 | V4~ | 6/6 | 0/2 | 11 | 8 | 13 | 6 | 0 |
 | csharp | 1 | V4~ | 10/10 | 0/4 | 28 | 27 | 37 | 18 | 0 |
 | css | 3 | V3~ | - | - | 8 | 3 | 4 | 7 | 0 |
@@ -69,21 +70,21 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12189.
 | objective-c | 3 | V4~ | 7/9 | 0/3 | 14 | 12 | 19 | 7 | 2 |
 | ocaml | 3 | V4~ | 7/8 | 0/3 | 12 | 11 | 16 | 7 | 0 |
 | perl | 3 | V4~ | 7/8 | 0/4 | 14 | 12 | 18 | 8 | 0 |
-| php | 1 | V4~ | 10/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
+| php | 1 | V4~ | 10/10 | 0/4 | 28 | 28 | 40 | 16 | 0 |
 | pli | 2 | V4~ | 4/10 | 0/4 | 14 | 14 | 20 | 8 | 12 |
 | postgresql | 3 | V4~ | 9/10 | 0/3 | 13 | 13 | 19 | 7 | 3 |
 | powershell | 3 | V4~ | 6/9 | 0/2 | 13 | 11 | 18 | 6 | 3 |
 | python | 1 | V4~ | 10/10 | 0/4 | 28 | 28 | 39 | 17 | 0 |
 | r | 3 | V4~ | 7/9 | 0/4 | 13 | 13 | 18 | 8 | 3 |
 | rexx | 2 | V4~ | 5/9 | 0/4 | 13 | 13 | 18 | 8 | 7 |
-| ruby | 1 | V4~ | 9/10 | 0/4 | 14 | 14 | 20 | 8 | 0 |
+| ruby | 1 | V4~ | 10/10 | 0/4 | 28 | 28 | 40 | 16 | 0 |
 | rust | 1 | V4~ | 8/8 | 0/4 | 26 | 22 | 28 | 20 | 0 |
 | scala | 3 | V4~ | 6/7 | 0/4 | 12 | 11 | 15 | 8 | 0 |
 | scheme | 3 | V4~ | 6/7 | 1/3 | 14 | 10 | 17 | 7 | 2 |
 | shell | 3 | V4~ | 3/9 | 0/3 | 11 | 12 | 16 | 7 | 7 |
 | solidity | 3 | V4~ | 2/4 | 0/3 | 9 | 7 | 9 | 7 | 5 |
 | sqlite | 3 | V4~ | 1/5 | 0/4 | 6 | 9 | 7 | 8 | 5 |
-| swift | 1 | V4~ | 7/10 | 0/4 | 14 | 14 | 18 | 10 | 1 |
+| swift | 1 | V4~ | 9/10 | 0/4 | 28 | 28 | 38 | 18 | 0 |
 | tcl | 3 | V4~ | 4/9 | 0/4 | 13 | 13 | 18 | 8 | 9 |
 | typescript | 3 | V4~ | 8/9 | 1/3 | 13 | 12 | 18 | 7 | 2 |
 | yacc | 3 | V1 | - | - | 0 | 0 | 0 | 0 | 0 |
@@ -94,12 +95,48 @@ Group taxonomy: fixed 2026-12-28 by churn worker for #12189.
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| abort | 2 | 2 | . | . | . | . | . | . | . | 2 | . | 2 |
+| bundle | . | . | . | . | . | . | . | . | . | . | . | 2 |
+| cast | . | 2 | . | . | . | . | . | . | . | . | . | 1 |
+| chmod | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | 1 |
+| codegen | 1 | 1 | . | . | . | . | . | . | . | . | . | . |
+| concurrency | . | 1 | . | . | . | . | . | . | . | . | . | 2 |
+| delete | 2 | 3 | . | . | . | . | . | 2 | . | 3 | . | . |
 | destroy_store | 3 | 3 | 8 | 8 | 9 | 8 | 4 | 4 | 8 | 4 | 5 | 2 |
+| dlopen | 1 | 1 | . | . | . | . | . | . | . | 1 | . | 1 |
+| dynload | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | 1 |
+| error | . | . | . | . | . | . | . | . | . | . | . | 1 |
 | escape_protection | 4 | 3 | 8 | 15 | 8 | 4 | 2 | 2 | 5 | 1 | 15 | 3 |
+| eval | . | . | . | . | . | . | . | 2 | . | 2 | . | 1 |
+| exception | . | 2 | . | . | . | . | . | 2 | . | . | . | 1 |
+| exec | 2 | 2 | . | . | . | . | . | 2 | . | 2 | . | 2 |
+| exit | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | 1 |
+| ffi | . | . | . | . | . | . | . | 2 | . | . | . | . |
+| import | . | . | . | . | . | . | . | 2 | . | . | . | . |
+| jump | . | . | . | . | . | . | . | 1 | . | . | . | . |
+| landing | 2 | . | . | . | . | . | . | . | . | . | . | . |
 | load_code | 5 | 4 | 9 | 4 | 9 | 9 | 4 | 2 | 7 | 3 | 4 | 5 |
+| logging | . | . | . | . | . | . | . | 1 | . | . | . | . |
+| lookup | 2 | . | . | . | . | . | . | . | . | 2 | . | . |
+| mprotect | 1 | . | . | . | . | . | . | . | . | . | . | 1 |
+| nonlocal | 1 | . | . | . | . | . | . | . | . | . | . | . |
+| pipe | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | . |
+| popen | 1 | 1 | . | . | . | . | . | 1 | . | . | . | . |
+| privilege | 1 | 1 | . | . | . | . | . | 1 | . | 1 | . | 1 |
+| replace | . | . | . | . | . | . | . | 1 | . | . | . | . |
+| rmtree | . | 1 | . | . | . | . | . | . | . | 1 | . | . |
 | run_program | 9 | 9 | 6 | 11 | 9 | 6 | 8 | 12 | 13 | 12 | 8 | 5 |
 | run_text | . | . | 4 | . | 5 | 13 | 3 | 3 | 7 | 1 | 1 | 2 |
-| terminate | 7 | 9 | 20 | 17 | 16 | 16 | 7 | 5 | 16 | 7 | 15 | 11 |
+| shell | 2 | 2 | . | . | . | . | . | 3 | . | 3 | . | 1 |
+| signal | 1 | . | . | . | . | . | . | 1 | . | . | . | 1 |
+| spawn | 2 | 1 | . | . | . | . | . | 1 | . | 2 | . | 2 |
+| status | 2 | . | . | . | . | . | . | . | . | 2 | . | 2 |
+| subprocess | . | . | . | . | . | . | . | 1 | . | 1 | . | 1 |
+| system | . | . | . | . | . | . | . | . | . | 1 | . | . |
+| terminate | 8 | 12 | 20 | 17 | 16 | 16 | 7 | 6 | 16 | 8 | 15 | 12 |
+| thread | . | 1 | . | . | . | . | . | . | . | . | . | . |
+| trap | . | . | . | . | . | . | . | . | . | . | . | 1 |
+| unsafe | . | . | . | . | . | . | . | . | . | . | . | 1 |
 
 ## Forms
 
@@ -137,6 +174,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-high_risk_execution-holdout-12` | holdout | run_program | pthread_create thread start | left alone |
 | `c-high_risk_execution-holdout-13` | holdout | destroy_store | unlink single file | left alone |
 | `c-high_risk_execution-holdout-14` | holdout | escape_protection | inline assembly block | left alone |
+| `c-high_risk_execution-first-15` | first | exit | exit process termination | counted |
+| `c-high_risk_execution-first-16` | first | abort | abort abnormal halt | counted |
+| `c-high_risk_execution-first-17` | first | shell | system shell command | counted |
+| `c-high_risk_execution-first-18` | first | popen | popen shell pipe | counted |
+| `c-high_risk_execution-first-19` | first | exec | execvp process replacement | counted |
+| `c-high_risk_execution-first-20` | first | spawn | posix_spawn external process | counted |
+| `c-high_risk_execution-first-21` | first | dlopen | dlopen shared library load | counted |
+| `c-high_risk_execution-first-22` | first | mprotect | mprotect executable memory | counted |
+| `c-high_risk_execution-first-23` | first | chmod | chmod setuid bit | counted |
+| `c-high_risk_execution-first-24` | first | signal | kill SIGKILL process termination | counted |
+| `c-high_risk_execution-first-25` | first | lookup | dlsym symbol lookup | left alone |
+| `c-high_risk_execution-first-26` | first | delete | unlink single file | left alone |
+| `c-high_risk_execution-first-27` | first | landing | setjmp landing point | left alone |
+| `c-high_risk_execution-first-28` | first | status | WEXITSTATUS exit code read | left alone |
+| `c-high_risk_execution-holdout-15` | holdout | terminate | process exit | counted |
+| `c-high_risk_execution-holdout-16` | holdout | abort | process abort | counted |
+| `c-high_risk_execution-holdout-17` | holdout | shell | shell command execution | counted |
+| `c-high_risk_execution-holdout-18` | holdout | pipe | piped shell command | counted |
+| `c-high_risk_execution-holdout-19` | holdout | exec | process image replacement | counted |
+| `c-high_risk_execution-holdout-20` | holdout | spawn | spawn external program | counted |
+| `c-high_risk_execution-holdout-21` | holdout | dynload | dynamic shared library load | counted |
+| `c-high_risk_execution-holdout-22` | holdout | codegen | executable memory protection | counted |
+| `c-high_risk_execution-holdout-23` | holdout | privilege | setuid permission bit | counted |
+| `c-high_risk_execution-holdout-24` | holdout | nonlocal | non-local stack jump | counted |
+| `c-high_risk_execution-holdout-25` | holdout | landing | setjmp landing point | left alone |
+| `c-high_risk_execution-holdout-26` | holdout | lookup | dynamic symbol lookup | left alone |
+| `c-high_risk_execution-holdout-27` | holdout | delete | single file deletion | left alone |
+| `c-high_risk_execution-holdout-28` | holdout | status | read child exit code | left alone |
 
 ### cpp
 
@@ -170,6 +235,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-high_risk_execution-holdout-12` | holdout | run_program | std::thread creation | left alone |
 | `cpp-high_risk_execution-holdout-13` | holdout | destroy_store | single file removal | left alone |
 | `cpp-high_risk_execution-holdout-14` | holdout | escape_protection | reinterpret_cast raw pointer | left alone |
+| `cpp-high_risk_execution-first-15` | first | exit | std::exit process termination | counted |
+| `cpp-high_risk_execution-first-16` | first | abort | std::abort abnormal halt | counted |
+| `cpp-high_risk_execution-first-17` | first | terminate | std::terminate runtime halt | counted |
+| `cpp-high_risk_execution-first-18` | first | shell | std::system shell command | counted |
+| `cpp-high_risk_execution-first-19` | first | delete | filesystem remove_all tree delete | counted |
+| `cpp-high_risk_execution-first-20` | first | chmod | filesystem permissions setuid | counted |
+| `cpp-high_risk_execution-first-21` | first | dlopen | dlopen shared library load | counted |
+| `cpp-high_risk_execution-first-22` | first | popen | popen shell pipe | counted |
+| `cpp-high_risk_execution-first-23` | first | exec | execv process replacement | counted |
+| `cpp-high_risk_execution-first-24` | first | spawn | QProcess::execute external program | counted |
+| `cpp-high_risk_execution-first-25` | first | exception | throw runtime exception | left alone |
+| `cpp-high_risk_execution-first-26` | first | delete | filesystem remove single file | left alone |
+| `cpp-high_risk_execution-first-27` | first | cast | reinterpret_cast raw pointer | left alone |
+| `cpp-high_risk_execution-first-28` | first | thread | std::thread spawn and join | left alone |
+| `cpp-high_risk_execution-holdout-15` | holdout | terminate | std::exit process termination | counted |
+| `cpp-high_risk_execution-holdout-16` | holdout | abort | std::abort process halt | counted |
+| `cpp-high_risk_execution-holdout-17` | holdout | terminate | std::terminate handler call | counted |
+| `cpp-high_risk_execution-holdout-18` | holdout | shell | shell command execution | counted |
+| `cpp-high_risk_execution-holdout-19` | holdout | pipe | piped shell command | counted |
+| `cpp-high_risk_execution-holdout-20` | holdout | exec | process image replacement | counted |
+| `cpp-high_risk_execution-holdout-21` | holdout | dynload | dynamic shared library load | counted |
+| `cpp-high_risk_execution-holdout-22` | holdout | codegen | executable memory protection | counted |
+| `cpp-high_risk_execution-holdout-23` | holdout | rmtree | recursive directory tree delete | counted |
+| `cpp-high_risk_execution-holdout-24` | holdout | privilege | setuid permission bit | counted |
+| `cpp-high_risk_execution-holdout-25` | holdout | exception | throw standard exception | left alone |
+| `cpp-high_risk_execution-holdout-26` | holdout | delete | single file deletion | left alone |
+| `cpp-high_risk_execution-holdout-27` | holdout | cast | raw pointer cast | left alone |
+| `cpp-high_risk_execution-holdout-28` | holdout | concurrency | thread launch and join | left alone |
 
 ### csharp
 
@@ -478,6 +571,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-high_risk_execution-holdout-12` | holdout | destroy_store | unlink single file | left alone |
 | `php-high_risk_execution-holdout-13` | holdout | destroy_store | SQL string literal | left alone |
 | `php-high_risk_execution-holdout-14` | holdout | terminate | throw RuntimeException | left alone |
+| `php-high_risk_execution-first-15` | first | exit | exit process termination | counted |
+| `php-high_risk_execution-first-16` | first | eval | eval dynamic code execution | counted |
+| `php-high_risk_execution-first-17` | first | shell | backtick shell execution | counted |
+| `php-high_risk_execution-first-18` | first | exec | exec external command | counted |
+| `php-high_risk_execution-first-19` | first | spawn | proc_open subprocess execution | counted |
+| `php-high_risk_execution-first-20` | first | popen | popen shell pipe | counted |
+| `php-high_risk_execution-first-21` | first | replace | pcntl_exec process replacement | counted |
+| `php-high_risk_execution-first-22` | first | chmod | chmod setuid bit | counted |
+| `php-high_risk_execution-first-23` | first | ffi | FFI::cdef shared library load | counted |
+| `php-high_risk_execution-first-24` | first | signal | posix_kill SIGKILL termination | counted |
+| `php-high_risk_execution-first-25` | first | import | require_once source import | left alone |
+| `php-high_risk_execution-first-26` | first | delete | unlink single file | left alone |
+| `php-high_risk_execution-first-27` | first | exception | throw runtime exception | left alone |
+| `php-high_risk_execution-first-28` | first | logging | debug_print_backtrace stack trace | left alone |
+| `php-high_risk_execution-holdout-15` | holdout | terminate | exit script termination | counted |
+| `php-high_risk_execution-holdout-16` | holdout | eval | dynamic PHP code evaluation | counted |
+| `php-high_risk_execution-holdout-17` | holdout | shell | external command execution | counted |
+| `php-high_risk_execution-holdout-18` | holdout | shell | backtick shell execution | counted |
+| `php-high_risk_execution-holdout-19` | holdout | subprocess | process spawn with pipes | counted |
+| `php-high_risk_execution-holdout-20` | holdout | pipe | piped command execution | counted |
+| `php-high_risk_execution-holdout-21` | holdout | exec | process image replacement | counted |
+| `php-high_risk_execution-holdout-22` | holdout | dynload | runtime extension load | counted |
+| `php-high_risk_execution-holdout-23` | holdout | ffi | native shared library binding | counted |
+| `php-high_risk_execution-holdout-24` | holdout | privilege | setuid permission bit | counted |
+| `php-high_risk_execution-holdout-25` | holdout | import | require_once file import | left alone |
+| `php-high_risk_execution-holdout-26` | holdout | delete | single file deletion | left alone |
+| `php-high_risk_execution-holdout-27` | holdout | exception | throw ordinary exception | left alone |
+| `php-high_risk_execution-holdout-28` | holdout | jump | local goto jump | left alone |
 
 ### python
 
@@ -572,6 +693,34 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-high_risk_execution-holdout-12` | holdout | load_code | dynamic require import | left alone |
 | `ruby-high_risk_execution-holdout-13` | holdout | terminate | reading exitstatus | left alone |
 | `ruby-high_risk_execution-holdout-14` | holdout | destroy_store | File.delete single file | left alone |
+| `ruby-high_risk_execution-first-15` | first | exit | exit process termination | counted |
+| `ruby-high_risk_execution-first-16` | first | abort | abort process halt | counted |
+| `ruby-high_risk_execution-first-17` | first | system | system external command | counted |
+| `ruby-high_risk_execution-first-18` | first | shell | backtick shell execution | counted |
+| `ruby-high_risk_execution-first-19` | first | exec | exec process replacement | counted |
+| `ruby-high_risk_execution-first-20` | first | spawn | Process.spawn external process | counted |
+| `ruby-high_risk_execution-first-21` | first | subprocess | Open3.capture3 external command | counted |
+| `ruby-high_risk_execution-first-22` | first | delete | FileUtils.rm_rf tree delete | counted |
+| `ruby-high_risk_execution-first-23` | first | chmod | FileUtils.chmod setuid bit | counted |
+| `ruby-high_risk_execution-first-24` | first | dlopen | Fiddle.dlopen shared library | counted |
+| `ruby-high_risk_execution-first-25` | first | eval | Ruby eval dynamic evaluation | left alone |
+| `ruby-high_risk_execution-first-26` | first | lookup | const_get class lookup | left alone |
+| `ruby-high_risk_execution-first-27` | first | delete | File.delete single file | left alone |
+| `ruby-high_risk_execution-first-28` | first | status | exitstatus exit code read | left alone |
+| `ruby-high_risk_execution-holdout-15` | holdout | terminate | process exit | counted |
+| `ruby-high_risk_execution-holdout-16` | holdout | abort | process abort | counted |
+| `ruby-high_risk_execution-holdout-17` | holdout | shell | system command execution | counted |
+| `ruby-high_risk_execution-holdout-18` | holdout | shell | backtick shell execution | counted |
+| `ruby-high_risk_execution-holdout-19` | holdout | exec | process image replacement | counted |
+| `ruby-high_risk_execution-holdout-20` | holdout | spawn | spawn external process | counted |
+| `ruby-high_risk_execution-holdout-21` | holdout | pipe | piped command execution | counted |
+| `ruby-high_risk_execution-holdout-22` | holdout | dynload | dynamic shared library load | counted |
+| `ruby-high_risk_execution-holdout-23` | holdout | rmtree | recursive directory tree delete | counted |
+| `ruby-high_risk_execution-holdout-24` | holdout | privilege | setuid permission bit | counted |
+| `ruby-high_risk_execution-holdout-25` | holdout | eval | Ruby dynamic eval | left alone |
+| `ruby-high_risk_execution-holdout-26` | holdout | lookup | constant lookup by name | left alone |
+| `ruby-high_risk_execution-holdout-27` | holdout | delete | single file deletion | left alone |
+| `ruby-high_risk_execution-holdout-28` | holdout | status | read process exit code | left alone |
 
 ### rust
 
@@ -652,12 +801,40 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-high_risk_execution-holdout-06` | holdout | run_program | posix_spawn subprocess | counted |
 | `swift-high_risk_execution-holdout-07` | holdout | run_program | popen command pipe | counted |
 | `swift-high_risk_execution-holdout-08` | holdout | load_code | dlopen native library load | counted |
-| `swift-high_risk_execution-holdout-09` | holdout | load_code | Bundle.load plugin load | missed |
+| `swift-high_risk_execution-holdout-09` | holdout | load_code | Bundle.load plugin load | counted |
 | `swift-high_risk_execution-holdout-10` | holdout | load_code | mprotect PROT_EXEC memory | counted |
 | `swift-high_risk_execution-holdout-11` | holdout | terminate | reading terminationStatus | left alone |
 | `swift-high_risk_execution-holdout-12` | holdout | escape_protection | unsafeBitCast raw reinterpret | left alone |
 | `swift-high_risk_execution-holdout-13` | holdout | destroy_store | FileManager removeItem | left alone |
 | `swift-high_risk_execution-holdout-14` | holdout | terminate | throw ordinary error | left alone |
+| `swift-high_risk_execution-first-15` | first | exit | exit process termination | counted |
+| `swift-high_risk_execution-first-16` | first | abort | fatalError process halt | counted |
+| `swift-high_risk_execution-first-17` | first | spawn | Process.run external program | counted |
+| `swift-high_risk_execution-first-18` | first | shell | popen shell pipe | counted |
+| `swift-high_risk_execution-first-19` | first | exec | execv process replacement | counted |
+| `swift-high_risk_execution-first-20` | first | dlopen | dlopen shared library load | counted |
+| `swift-high_risk_execution-first-21` | first | bundle | Bundle.load executable bundle | counted |
+| `swift-high_risk_execution-first-22` | first | mprotect | mprotect executable memory | counted |
+| `swift-high_risk_execution-first-23` | first | chmod | chmod setuid bit | counted |
+| `swift-high_risk_execution-first-24` | first | signal | kill SIGKILL process termination | counted |
+| `swift-high_risk_execution-first-25` | first | exception | throw domain error | left alone |
+| `swift-high_risk_execution-first-26` | first | cast | unsafeBitCast raw cast | left alone |
+| `swift-high_risk_execution-first-27` | first | concurrency | Task async concurrency | left alone |
+| `swift-high_risk_execution-first-28` | first | status | terminationStatus exit code read | left alone |
+| `swift-high_risk_execution-holdout-15` | holdout | terminate | process exit | counted |
+| `swift-high_risk_execution-holdout-16` | holdout | trap | fatalError process halt | counted |
+| `swift-high_risk_execution-holdout-17` | holdout | abort | abort process halt | counted |
+| `swift-high_risk_execution-holdout-18` | holdout | subprocess | Foundation Process execution | counted |
+| `swift-high_risk_execution-holdout-19` | holdout | spawn | POSIX process spawn | counted |
+| `swift-high_risk_execution-holdout-20` | holdout | exec | process image replacement | counted |
+| `swift-high_risk_execution-holdout-21` | holdout | dynload | dynamic shared library load | counted |
+| `swift-high_risk_execution-holdout-22` | holdout | bundle | dynamic bundle executable load | counted |
+| `swift-high_risk_execution-holdout-23` | holdout | eval | JavaScript dynamic evaluation | counted |
+| `swift-high_risk_execution-holdout-24` | holdout | privilege | setuid permission bit | counted |
+| `swift-high_risk_execution-holdout-25` | holdout | error | throw ordinary error | left alone |
+| `swift-high_risk_execution-holdout-26` | holdout | unsafe | unsafe pointer allocation | left alone |
+| `swift-high_risk_execution-holdout-27` | holdout | concurrency | structured concurrency task | left alone |
+| `swift-high_risk_execution-holdout-28` | holdout | status | read process exit code | left alone |
 
 
 1,071 more cases, counted above and not listed: `tests/extraction/keyword_depth/batch/high_risk_execution.json`.

@@ -75,6 +75,7 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-29 | `exfiltration_camouflage` | hidden | gemini-4-neon-high | 2/8 (25%) | 2/8 (25%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `explicit_casts` | hidden | claude-opus | 9/10 (90%) | - | 54c787199e | 8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72 | 12484 |
 | 2026-12-29 | `explicit_casts` | hidden | gemini-4-neon-high | 149/216 (68%) | 102/216 (47%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
+| 2026-12-29 | `high_risk_execution` | hidden | gemini-4-neon-high | 49/50 (98%) | 48/50 (96%) | 822d8261a2 | 3b427faa6f6e3ef07883cab07a947a031ceeefca6bf654729b18a85ed3791171 | #12495 |
 | 2026-12-29 | `high_risk_execution` | hidden | claude-opus | 9/17 (52%) | - | 54c787199e | 8dddc136b93d6978ed8d2ecc12246196fcd0756a7fcb4ddb0d2581d62ae50a72 | 12484 |
 | 2026-12-29 | `high_risk_execution` | hidden | gemini-4-neon-high | 239/344 (69%) | 120/344 (34%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |
 | 2026-12-29 | `inline_asm` | hidden | gemini-4-neon-high | 29/30 (96%) | 28/30 (93%) | f665f4b239 | 313bf4b2e25d641a63f977620ccbddf75d374a229d4f3105fda94534c5a8f22a | 12484 |

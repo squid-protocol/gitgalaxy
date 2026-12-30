@@ -20348,6 +20348,36 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. The callee `x` is the repetition operator, `\"\\xff\" x ($n - 1)`, `'a' x ($w - length($a))`, `('0' x $dig)`: an operator, not a call. The engine read `x (` as `name(`. Fixed in this PR: the name-then-paren alternative of CALLS_OUT_PERL now refuses `m s tr y x` (a `->x` method still counts). No credit."
     },
+    "perl/call/not-a-call-in-ts:binary_expression<binary_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/IOLoop.pm",
+          "name": "_id -> steady_time",
+          "readings": {
+            "gitgalaxy": 161,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:binary_expression<binary_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
     "perl/call/not-a-call-in-ts:binary_expression<conditional_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
@@ -20446,6 +20476,180 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. The callee `x` is the repetition operator, `\"\\xff\" x ($n - 1)`, `'a' x ($w - length($a))`, `('0' x $dig)`: an operator, not a call. The engine read `x (` as `name(`. Fixed in this PR: the name-then-paren alternative of CALLS_OUT_PERL now refuses `m s tr y x` (a `->x` method still counts). No credit."
     },
+    "perl/call/not-a-call-in-ts:equality_expression<binary_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "get_and_create_userstate_dir -> ENOENT",
+          "readings": {
+            "gitgalaxy": 2029,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<binary_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:equality_expression<conditional_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "parse_message -> WS_TEXT",
+          "readings": {
+            "gitgalaxy": 103,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<conditional_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:equality_expression<conditional_statement/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 3,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "parse_message -> WS_CLOSE",
+          "readings": {
+            "gitgalaxy": 77,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "_read_cf_pre -> ENOENT",
+          "readings": {
+            "gitgalaxy": 1947,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "first_existing_path -> ENOENT",
+          "readings": {
+            "gitgalaxy": 2270,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<conditional_statement",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:equality_expression<elsif/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 2,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "init -> ENOENT",
+          "readings": {
+            "gitgalaxy": 1829,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "create_default_prefs -> ENOENT",
+          "readings": {
+            "gitgalaxy": 2151,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<elsif",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:equality_expression<postfix_conditional_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "parse_message -> WS_PING",
+          "readings": {
+            "gitgalaxy": 73,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:equality_expression<postfix_conditional_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
     "perl/call/not-a-call-in-ts:eval_expression<assignment_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
@@ -20509,6 +20713,68 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy right. `eval` here is `eval(\"require $pkg_module\")` / `eval $count`: string eval compiles and runs code, an invocation of the built-in by name (C3). Tree-sitter models it as eval_expression."
+    },
+    "perl/call/not-a-call-in-ts:expression_statement<block_statement/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 6,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_PERL_TAINT",
+          "readings": {
+            "gitgalaxy": 914,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_PREPROCESS",
+          "readings": {
+            "gitgalaxy": 926,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_PERL_WARN",
+          "readings": {
+            "gitgalaxy": 913,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_PERL_BIN",
+          "readings": {
+            "gitgalaxy": 912,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/spamassassin/Makefile.PL",
+          "name": "MY::constants -> _set_macro_CONFIGURE",
+          "readings": {
+            "gitgalaxy": 927,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:expression_statement<block_statement",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
     },
     "perl/call/not-a-call-in-ts:func0op_call_expression<assignment_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -20820,7 +21086,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-18T02:57:28Z",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -20833,17 +21099,17 @@
         },
         {
           "file_path": "perl/exiftool/ExifTool.pm",
-          "name": "GroupMatches -> wantarray",
+          "name": "ReadValue -> wantarray",
           "readings": {
-            "gitgalaxy": 5233,
+            "gitgalaxy": 6306,
             "tree_sitter": null
           }
         },
         {
           "file_path": "perl/exiftool/ExifTool.pm",
-          "name": "ReadValue -> wantarray",
+          "name": "GroupMatches -> wantarray",
           "readings": {
-            "gitgalaxy": 6306,
+            "gitgalaxy": 5233,
             "tree_sitter": null
           }
         },
@@ -20947,6 +21213,128 @@
       "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong, and fixed. All recorded examples are hash keys: `delete $params->{alias}`, `$_->{package}` inside `map(length($_->{package}), @missing)`, `defined $test_logs->{$rule}->{msg}`. The key word was read as a callee. A hash key is not a call (C1). It no longer reproduces in the 2026-10-24 run. No credit."
+    },
+    "perl/call/not-a-call-in-ts:list_expression<anonymous_array_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 4,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "parse_message -> WS_PONG",
+          "readings": {
+            "gitgalaxy": 73,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "build_message -> WS_BINARY",
+          "readings": {
+            "gitgalaxy": 24,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "build_message -> WS_TEXT",
+          "readings": {
+            "gitgalaxy": 23,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "finish -> WS_CLOSE",
+          "readings": {
+            "gitgalaxy": 55,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:list_expression<anonymous_array_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:list_expression<function_call_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 2,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/bugzilla/Requirements.pm",
+          "name": "check_requirements -> OPTIONAL_MODULES",
+          "readings": {
+            "gitgalaxy": 500,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "perl/bugzilla/Requirements.pm",
+          "name": "check_requirements -> REQUIRED_MODULES",
+          "readings": {
+            "gitgalaxy": 489,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:list_expression<function_call_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "perl/call/not-a-call-in-ts:list_expression<method_call_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/mojo/WebSocket.pm",
+          "name": "build_message -> Z_SYNC_FLUSH",
+          "readings": {
+            "gitgalaxy": 31,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:list_expression<method_call_expression",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
     },
     "perl/call/not-a-call-in-ts:map_grep_expression<anonymous_array_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -21417,6 +21805,36 @@
       "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. The callee `m` is the match operator with a paren delimiter, `$path =~ m([:./\\\\]$)`. Not a call. Engine false positive, fixed in this PR (same lookahead). No credit."
+    },
+    "perl/call/not-a-call-in-ts:postfix_conditional_expression<expression_statement/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-30T15:42:32Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "perl",
+      "last_reconciled_at": "2026-12-30T15:42:32Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "perl/exiftool/ExifTool.pm",
+          "name": "HandleTag -> ToggleByteOrder",
+          "readings": {
+            "gitgalaxy": 9396,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:postfix_conditional_expression<expression_statement",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
     },
     "perl/call/not-a-call-in-ts:scalar<for_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -34886,7 +35304,7 @@
       },
       "perl": {
         "fn:bare-name-call": 3,
-        "fp:not-a-call-in-ts": 208,
+        "fp:not-a-call-in-ts": 231,
         "fp:outside-ts-function": 22
       },
       "php": {

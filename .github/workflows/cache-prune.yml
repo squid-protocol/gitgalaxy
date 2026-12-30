@@ -26,7 +26,8 @@ concurrency:
 jobs:
   prune:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # #12585: one delete call per cache; a night with ~870 of them took 7.8 min (run 52737997191)
+    timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}

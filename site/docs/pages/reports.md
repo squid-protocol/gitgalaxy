@@ -24,7 +24,7 @@ The [viewer](https://gitgalaxy.io/) draws a repository as an interactive map. It
 gitgalaxy scan path/to/repository --emit-gpu
 ```
 
-Drop the resulting `_gpu.json` file onto the viewer page.
+Drop the resulting `_gpu.json` file onto the viewer page. [Reading the 3D view](page:the-3d-view) explains what you see there.
 
 ## What the measurements mean
 

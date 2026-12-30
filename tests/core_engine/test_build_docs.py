@@ -47,7 +47,7 @@ def test_every_internal_docs_link_resolves():
         for url in re.findall(r'(?:href|src|poster)="(/docs/[^"#]*)', page):
             if url.startswith("/docs/media/"):
                 assert (ROOT / url.lstrip("/")).is_file(), url
-            elif url.endswith((".css", ".js")):
+            elif url.endswith((".css", ".js", ".jpg")):
                 assert (ROOT / "site" / url.lstrip("/")).is_file(), url
             else:
                 assert bd.SITE / url.strip("/") / "index.html" in pages, url
@@ -122,3 +122,39 @@ def test_the_status_counts_cover_every_square():
     snapshot, groups = bd._language_data()
     used = [v for v in snapshot["languages"].values() if v["families"]]
     assert sum(n for _, _, n in bd._tally(snapshot["languages"], groups)) == len(used) * len(snapshot["families"])
+
+
+def _redirects():
+    spec = importlib.util.spec_from_file_location("wiki_redirects", ROOT / "scripts" / "wiki_redirects.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_every_redirect_goes_from_a_wiki_page_to_a_docs_page():
+    module = _redirects()
+    _, moved = module.load()
+    assert moved
+    for old, url in moved.items():
+        assert (ROOT / "docs" / "wiki" / f"{old}.md").is_file(), f"no such wiki page: {old}"
+        assert (ROOT / "site" / "docs" / url.removeprefix(module.NEW) / "index.html").is_file(), f"no such page: {url}"
+
+
+def test_redirects_replace_only_the_moved_pages(tmp_path):
+    module = _redirects()
+    for page in ("", "old", "kept"):
+        (tmp_path / page).mkdir(exist_ok=True)
+        (tmp_path / page / "index.html").write_text("wiki", encoding="utf-8")
+    base = "https://squid-protocol.github.io/gitgalaxy/"
+    urls = "".join(f"<url>\n<loc>{base}{p}</loc>\n</url>\n" for p in ("", "old/", "kept/"))
+    (tmp_path / "sitemap.xml").write_text(f"<urlset>\n{urls}</urlset>", encoding="utf-8")
+    module.write_redirects(tmp_path, {"index": module.NEW, "old": module.NEW + "languages/"})
+    assert f"url={module.NEW}languages/" in (tmp_path / "old" / "index.html").read_text(encoding="utf-8")
+    assert (tmp_path / "kept" / "index.html").read_text(encoding="utf-8") == "wiki"
+    assert (tmp_path / "sitemap.xml").read_text(encoding="utf-8").count("<loc>") == 1
+
+
+def test_the_sitemap_lists_every_docs_page():
+    sitemap = (ROOT / "site" / "sitemap.xml").read_text(encoding="utf-8")
+    pages = [p.parent.relative_to(ROOT / "site").as_posix() for p in (ROOT / "site" / "docs").rglob("index.html")]
+    assert not [p for p in pages if f"<loc>https://gitgalaxy.io/{p}/</loc>" not in sitemap]

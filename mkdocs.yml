@@ -37,6 +37,9 @@ extra:
 
 docs_dir: "docs/wiki"
 
+hooks:
+  - "scripts/wiki_redirects.py"  # sends moved pages to gitgalaxy.io/docs/ once site/docs/redirects.yml says live
+
 markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true

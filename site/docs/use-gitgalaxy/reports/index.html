@@ -28,7 +28,7 @@
 </nav>
 </header>
 <main id="main">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/use-gitgalaxy/">Using GitGalaxy</a></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/" aria-current="page">Docs</a><a href="/docs/use-gitgalaxy/">Using GitGalaxy</a></nav>
 <article>
 <h1>The reports a scan writes</h1>
 <p class="lede">Six files, what each one is for, and how to ask for only the one you need.</p>
@@ -75,10 +75,10 @@
 <p>The <a href="https://gitgalaxy.io/">viewer</a> draws a repository as an interactive map. It reads a seventh file, which a scan writes only when asked:</p>
 <pre><code class="language-bash">gitgalaxy scan path/to/repository --emit-gpu
 </code></pre>
-<p>Drop the resulting <code>_gpu.json</code> file onto the viewer page.</p>
+<p>Drop the resulting <code>_gpu.json</code> file onto the viewer page. <a href="/docs/use-gitgalaxy/the-3d-view/">Reading the 3D view</a> explains what you see there.</p>
 <h2 id="what-the-measurements-mean">What the measurements mean</h2>
 <p>The reports include measurements such as how much branching a file contains, or how much of it has no error handling. Each one shows where a pattern is concentrated in this repository. A high value is a reason to look, not a verdict on the code.</p>
-<p class="all-posts">Next: <a href="/docs/use-gitgalaxy/ci-checks/">Running scans in CI</a></p>
+<p class="all-posts">Next: <a href="/docs/use-gitgalaxy/the-3d-view/">Reading the 3D view</a></p>
 </article>
 </main>
 <footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>

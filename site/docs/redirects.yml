@@ -1,0 +1,52 @@
+# Where the old wiki's pages went. Read by scripts/wiki_redirects.py when the wiki is published.
+#
+# The wiki is on squid-protocol.github.io, which gitgalaxy.io's server cannot redirect. So each page listed here is
+# published as a small page that sends the reader (and search engines) to the new address.
+#
+# live: false keeps every wiki page as it is. Publishing the wiki happens on every push to main, so set this to true
+# only after the new docs are on gitgalaxy.io (site/DEPLOY.md, section 7).
+#
+# A wiki page that is not listed stays where it is. List one only when a new page answers the same question.
+live: false
+moved:
+  index: ""
+  01-01-project-overview: ""
+  01-03-the-blast-paradigm: how-it-works/comparing-code
+  01-04-the-legacy-bridge: cobol-to-java
+  02-01-pipeline-overview: how-it-works/one-scan
+  02-05-language-lens: languages
+  02-06-security-lens: security/what-it-flags
+  02-08-the-detector: how-it-works/how-a-function-is-read
+  02-12-audit-recorder: use-gitgalaxy/reports
+  02-13-gpu-recorder: use-gitgalaxy/the-3d-view
+  02-14-llm-recorder: use-gitgalaxy/reports
+  02-20-security-auditor: security/what-it-cannot-tell-you
+  02-21-record-keeper: use-gitgalaxy/reports
+  03-06-claim-6-keyword-fingerprinting: how-it-works/comparing-code
+  03-08-claim-8-empirical-validation-of-ast-free-parsing: accuracy/compared-with-compilers
+  03-10-claim-10-ast-vs-heuristic-parsing: accuracy/compared-with-compilers
+  04-00-security_landscape: security/what-it-cannot-tell-you
+  04-04-vault-sentinel: security/reading-a-finding
+  05-20-equivalence-harness: cobol-to-java/how-translation-is-tested
+  06-02-language-standards: languages
+  07-01-code-complexity: use-gitgalaxy/the-3d-view
+  07-02-stars-size: use-gitgalaxy/the-3d-view
+  07-03-stars-pulse-rate: use-gitgalaxy/the-3d-view
+  07-04-stars-shape: use-gitgalaxy/the-3d-view
+  07-05-satellite-unit: use-gitgalaxy/the-3d-view
+  07-06-satellite-orbital-distance: use-gitgalaxy/the-3d-view
+  07-07-number-of-satellites: use-gitgalaxy/the-3d-view
+  07-08-relative-positioning: use-gitgalaxy/the-3d-view
+  07-09-node-size: use-gitgalaxy/the-3d-view
+  07-10-planetary-rings: use-gitgalaxy/the-3d-view
+  07-11-sequence-affinity: use-gitgalaxy/the-3d-view
+  08-02-sub-equations: how-it-works/keyword-families
+  08-23-hardcoded-secrets-exposure: security/what-it-flags
+  cookbook/cics-bms-map-to-java: cobol-to-java/cics-bms-maps
+  cookbook/cics-commarea-to-java: cobol-to-java/cics-commarea
+  cookbook/cobol-comp-3-to-java-bigdecimal: cobol-to-java/comp-3-to-bigdecimal
+  cookbook/cobol-equivalence-testing: cobol-to-java/how-translation-is-tested
+  cookbook/cobol-redefines-to-java: cobol-to-java/redefines
+  cookbook/deploy-vault-sentinel: use-gitgalaxy/ci-checks
+  cookbook/ebcdic-code-page-in-java: cobol-to-java/ebcdic-code-pages
+  cookbook/generate-llm-architecture-briefs: use-gitgalaxy/reports

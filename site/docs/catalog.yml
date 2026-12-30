@@ -30,6 +30,7 @@ topics:
     articles:
       - {slug: first-scan, page: first-scan.md}
       - {slug: reports, page: reports.md}
+      - {slug: the-3d-view, page: the-3d-view.md}
       - {slug: ci-checks, page: ci-checks.md}
   - slug: accuracy
     title: Accuracy

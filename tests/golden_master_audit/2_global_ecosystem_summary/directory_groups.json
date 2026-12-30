@@ -1927,7 +1927,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 6.25,
+        "cognitive_load": 7.98,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
@@ -5917,7 +5917,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 52.1,
+        "cognitive_load": 52.58,
         "concurrency": 0.0,
         "dead_code": 21.14,
         "documentation": 40.0,
@@ -5955,7 +5955,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 23.5,
+        "cognitive_load": 28.48,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
@@ -5974,7 +5974,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 39.92,
+        "cognitive_load": 44.86,
         "concurrency": 0.0,
         "dead_code": 15.15,
         "documentation": 28.57,
@@ -5993,7 +5993,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 63.11,
+        "cognitive_load": 64.43,
         "concurrency": 0.0,
         "dead_code": 10.4,
         "documentation": 42.54,

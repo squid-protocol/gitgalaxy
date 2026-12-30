@@ -224,7 +224,7 @@
     "## 6. STRUCTURAL SURFACE PROFILE (formerly Risk Exposure) ANALYSIS (0-100%)",
     "| Structural Surface Vector | Min | Max | Mean | Med | Mode |",
     "|---|---|---|---|---|---|",
-    "| Complexity Load (formerly Cognitive Load Exposure) | 0.0 | 100.0 | 21.1 | 5.5 | 0.0 |",
+    "| Complexity Load (formerly Cognitive Load Exposure) | 0.0 | 100.0 | 21.2 | 5.5 | 0.0 |",
     "| Guard Balance (formerly Error & Exception Exposure) | 0.0 | 99.9 | 38.3 | 50.7 | 0.0 |",
     "| Debt Markers (formerly Tech Debt Exposure) | 0.0 | 100.0 | 24.6 | 0.0 | 0.0 |",
     "| Test Surface (formerly Testing Exposure) | 0.0 | 80.0 | 19.6 | 2.3 | 80.0 |",

@@ -17,19 +17,19 @@ import re
 from collections.abc import Iterator
 
 _NAME = r"[A-Za-z_]\w{0,80}"
-_PATH = rf"(?:{_NAME}::){{0,6}}"
+_QUALIFIED = r"[A-Za-z_][\w:]{0,100}"  # `My::Order::by_name`
 _SUB = re.compile(rf"(?<![$@%&>:\w-])sub[ \t]{{1,20}}({_NAME})(?![\w:])")
 # read from the unshielded file: the shield blanks a `qw` list
 _IMPORTS = re.compile(
-    rf"^[ \t]{{0,40}}use[ \t]{{1,20}}{_PATH}{_NAME}[ \t]{{1,20}}qw[ \t]{{0,8}}[(\[{{/]([^)\]}}/]{{0,2000}})", re.M
+    rf"^[ \t]{{0,40}}use[ \t]{{1,20}}{_QUALIFIED}[ \t]{{1,20}}qw[ \t]{{0,8}}[(\[{{/]([^)\]}}/]{{0,2000}})", re.M
 )
 _WORD = re.compile(rf"(?<![$@%&\w:'-])({_NAME})(?![\w:'])")
 # `sort by_name @list`; a built-in in that place (`sort keys %h`, `sort map {..} @l`) is the list, not a comparator
 _SORT = re.compile(
     rf"(?<![$@%&>:\w-])sort[ \t]{{1,20}}(?!(?:keys|values|map|grep|reverse|split|sort)(?![\w:]))"
-    rf"({_PATH})({_NAME})(?=[ \t]{{1,20}}(?:@|(?:keys|values|map|grep)(?!\w)))"
+    rf"({_QUALIFIED})(?=[ \t]{{1,20}}(?:@|(?:keys|values|map|grep)(?!\w)))"
 )
-_INDIRECT_CLASS = re.compile(rf"[ \t]{{1,20}}({_PATH}{_NAME})(?![\w:])")
+_INDIRECT_CLASS = re.compile(rf"[ \t]{{1,20}}({_QUALIFIED})(?![\w:])")
 
 _VALUE_AFTER_WORD = re.compile(
     r"(?<![$@%&>:\w-])(?:return|print|and|or|not|xor|if|unless|while|until|lt|gt|le|ge|eq|ne|cmp|x)\Z"
@@ -86,7 +86,8 @@ def unwritten_calls(text: str, known: dict[str, int], first_line: int | None) ->
         if first_line is None or known[name] <= first_line + line:
             yield name, ""
     for m in _SORT.finditer(text):
-        yield m.group(2), m.group(1)[:-2].replace("::", ".")
+        package, _, name = m.group(1).rpartition("::")
+        yield name, package.replace("::", ".")
 
 
 def indirect_class(text: str, end: int) -> str:

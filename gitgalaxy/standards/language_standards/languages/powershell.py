@@ -863,7 +863,14 @@ DEFINITION: dict[str, Any] = {
         # private: is the scope qualifier on variables and function names.
         "encapsulation": re.compile(r"^[ \t]*hidden[ \t]+|\$private:|\b(?:function|filter)[ \t]+private:", re.I | re.M),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(Register-(?:Object|Engine|Wmi|CimIndication)Event|on_|Connect-)\b", re.I),
+        # #12201: an event subscription, a .NET event accessor or AddHandler, a signal / cancellation / key handler.
+        # `on_` and `Connect-` were names and client connections.
+        "listeners": re.compile(
+            r"(?<![\w$-])(?:Register-(?:Object|Engine|Wmi|CimIndication)Event|Set-PSReadLineKeyHandler)(?![\w-])"
+            r"|(?:\.|::)add_\w{1,60}[ \t]*[({]|\.AddHandler[ \t]*\("
+            r"|\bPosixSignalRegistration\]::Create[ \t]*\(|(?:\.Token|\$\w{0,40}(?:Token|ct))\.Register[ \t]*\(",
+            re.I,
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs) Safety Theater.
         "test_skip": re.compile(r"\b(pending|skip|Ignore)\b", re.I),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (PowerShell Specifics) ---

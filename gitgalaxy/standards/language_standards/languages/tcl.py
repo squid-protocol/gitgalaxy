@@ -762,7 +762,13 @@ DEFINITION: dict[str, Any] = {
         # reachable via qualified paths.
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(?:bind|fileevent|trace[ \t]+add)\b"),
+        # #12201: a binding with a script, a trace, a window-manager protocol, a signal trap, a server socket's accept
+        # handler. `fileevent` / `chan event` wait for readiness: `events` (ruling 2026-12-26).
+        "listeners": re.compile(
+            r"\bbind[ \t]+(?:tag[ \t]+)?[^\s\]]{1,80}[ \t]+(?:<[^>\n]{1,80}>|[^\s\]}]{1,80})[ \t]+(?!\{\}|\"\")(?=[^\s\]}])"
+            r"|\btrace[ \t]+(?:add|variable)\b|\bwm[ \t]+protocol[ \t]+\S{1,80}[ \t]+WM_\w{1,40}[ \t]+(?!\{\}|\"\")(?=[^\s\]}])"
+            r"|\bsignal[ \t]+(?:-restart[ \t]+)?trap\b|\bsocket[ \t]+-server\b"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # Using TclTest constraints to silently skip tests on certain OS environments.
         "test_skip": re.compile(

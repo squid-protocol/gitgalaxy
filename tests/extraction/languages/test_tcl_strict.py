@@ -71,7 +71,7 @@ _TCL_SIMPLE_CASES = [
     ("immutability_locks", "trace add variable x write lockCb", "set x 5"),
     ("cleanup", "close $f", "set x 5"),
     # encapsulation is None since #2766 -- namespace eval is structure, not a per-name marker.
-    ("listeners", "fileevent $sock readable cb", "set x 5"),
+    ("listeners", "bind .btn <Button-1> {save_all}", "fileevent $sock readable cb"),
     ("test_skip", "-constraints unix", "set x 5"),
     # --- ADVERSARIAL & DEEP CASES ---
     # branch

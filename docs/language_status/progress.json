@@ -1,5 +1,5 @@
 {
- "commit": "9c3263e99",
+ "commit": "0f8cead7a",
  "components": {
   "capabilities": {
    "groups": [
@@ -952,7 +952,7 @@
      "sampled": 15942,
      "sampled_pct": 17.9,
      "survived": 7047,
-     "unreachable": 708
+     "unreachable": 710
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3432,
@@ -1091,7 +1091,7 @@
     "sampled": 42934,
     "sampled_pct": 27.7,
     "survived": 22527,
-    "unreachable": 2059
+    "unreachable": 2061
    }
   },
   "mutation": {
@@ -1125,7 +1125,7 @@
   },
   "3": {
    "l2_plus": 14,
-   "l4_plus": 14,
+   "l4_plus": 13,
    "programs": 16
   },
   "4": {
@@ -1407,15 +1407,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T17:56:18Z",
+  "as_of": "2026-12-30T18:26:09Z",
   "core": {
    "closed": 308,
    "open": 60,
    "total": 368
   },
   "core_last_window": {
-   "closed": 8,
-   "net_closed": -43,
+   "closed": 7,
+   "net_closed": -44,
    "opened": 51
   },
   "core_milestone": {
@@ -1788,6 +1788,14 @@
   "below_l4": [
    {
     "estate": "aws-mainframe-modernization-carddemo",
+    "issue": null,
+    "kind": "open",
+    "level": "L3",
+    "program": "CSUTLDTC",
+    "why": "4 of 8 branch outcomes run (50.0%); L4 needs all"
+   },
+   {
+    "estate": "aws-mainframe-modernization-carddemo",
     "issue": "#5866",
     "kind": "source_defect",
     "level": "L0",
@@ -1831,19 +1839,19 @@
    "aws-mainframe-modernization-carddemo": {
     "l2_plus": 42,
     "l2_plus_pct": 95.5,
-    "l4_plus": 42,
-    "l4_plus_pct": 95.5,
+    "l4_plus": 41,
+    "l4_plus_pct": 93.2,
     "l5": 35,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
-     "L3": 0,
-     "L4": 7,
+     "L3": 1,
+     "L4": 6,
      "L5": 35
     },
     "netted": {
-     "infeasible_netted": 156,
+     "infeasible_netted": 152,
      "practically_unreachable": 0,
      "undefined_by_ibm": 0
     },
@@ -2779,19 +2787,19 @@
   "total": {
    "l2_plus": 155,
    "l2_plus_pct": 98.1,
-   "l4_plus": 153,
-   "l4_plus_pct": 96.8,
+   "l4_plus": 152,
+   "l4_plus_pct": 96.2,
    "l5": 43,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
-    "L3": 2,
-    "L4": 110,
+    "L3": 3,
+    "L4": 109,
     "L5": 43
    },
    "netted": {
-    "infeasible_netted": 503,
+    "infeasible_netted": 499,
     "practically_unreachable": 1,
     "undefined_by_ibm": 20
    },

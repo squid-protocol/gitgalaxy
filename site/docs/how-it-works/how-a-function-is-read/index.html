@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How one function is read | GitGalaxy docs</title>
+<meta name="description" content="Watch the scanner read a real function from the zlib library, one keyword family at a time.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/how-a-function-is-read/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="How one function is read | GitGalaxy docs">
+<meta property="og:description" content="Watch the scanner read a real function from the zlib library, one keyword family at a time.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/how-a-function-is-read/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
+<article>
+<h1>How one function is read</h1>
+<p class="lede">Watch the scanner read a real function from the zlib library, one keyword family at a time.</p>
+<figure><video src="/docs/media/function-c.mp4" poster="/docs/media/function-c.png" autoplay muted loop playsinline controls aria-label="GitGalaxy reads gzeof(), a function from zlib that reports whether a compressed file has been read to its end. Code © Jean-loup Gailly and Mark Adler, zlib license."></video><figcaption>GitGalaxy reads gzeof(), a function from zlib that reports whether a compressed file has been read to its end. Code © Jean-loup Gailly and Mark Adler, zlib license.</figcaption></figure>
+
+<p>The scan takes five steps:</p>
+<ol>
+<li><strong>Recognize the language.</strong> Here it is C.</li>
+<li><strong>Find the function.</strong> It records the name, where the function starts, and its one argument.</li>
+<li><strong>Count the keyword families.</strong> Each color is one family.</li>
+<li><strong>Measure size and comments.</strong> This one has 13 lines and three comments.</li>
+<li><strong>Record the fingerprint.</strong> For each family, it notes whether the function uses it: yes or no.</li>
+</ol>
+<h2 id="what-the-counts-say">What the counts say</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Count</th>
+<th>What was found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Branches</td>
+<td>4</td>
+<td>Two <code>if</code>, one <code>&amp;&amp;</code> and one <code>?</code></td>
+</tr>
+<tr>
+<td>Pointers</td>
+<td>4</td>
+<td>Four uses of <code>-&gt;</code></td>
+</tr>
+<tr>
+<td>State changes</td>
+<td>1</td>
+<td><code>state =</code></td>
+</tr>
+<tr>
+<td>Public surface</td>
+<td>1</td>
+<td>Other files can call this function</td>
+</tr>
+</tbody>
+</table>
+<p>You can already describe it: a short function that makes a few decisions, looks at existing data, and changes almost nothing. You did not need to know what a gzip file is.</p>
+<p>The film was made with an earlier version. The current one counts <code>&amp;&amp;</code> in a family of its own.</p>
+<h2 id="what-is-ignored">What is ignored</h2>
+<p>The scanner does not interpret names. A function called <code>safeDelete</code> gets no credit for the word "safe". Comments are read separately from code, so a keyword in a comment is not counted as code.</p>
+<h2 id="the-same-steps-in-other-languages">The same steps in other languages</h2>
+<p>The <a href="/docs/media/function-python.mp4">Python</a>, <a href="/docs/media/function-java.mp4">Java</a> and <a href="/docs/media/function-cobol.mp4">COBOL</a> films show the same process. The words change, and the families stay the same.</p>
+<p class="all-posts">Next: <a href="/docs/how-it-works/keyword-families/">The keyword families</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

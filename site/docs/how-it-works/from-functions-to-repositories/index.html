@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>From functions to repositories | GitGalaxy docs</title>
-<meta name="description" content="GitGalaxy measures each function, then adds the results up to classes, files, folders and the whole repository.">
+<title>How functions join into a map | GitGalaxy docs</title>
+<meta name="description" content="Functions are linked by the calls between them, then added up into classes, files, folders and the whole repository.">
 <link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/from-functions-to-repositories/">
 <meta name="theme-color" content="#010103">
 <meta property="og:site_name" content="GitGalaxy">
-<meta property="og:title" content="From functions to repositories | GitGalaxy docs">
-<meta property="og:description" content="GitGalaxy measures each function, then adds the results up to classes, files, folders and the whole repository.">
+<meta property="og:title" content="How functions join into a map | GitGalaxy docs">
+<meta property="og:description" content="Functions are linked by the calls between them, then added up into classes, files, folders and the whole repository.">
 <meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/from-functions-to-repositories/">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
@@ -30,13 +30,19 @@
 <main id="main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
 <article>
-<h1>From functions to repositories</h1>
-<p class="lede">GitGalaxy measures each function, then adds the results up to classes, files, folders and the whole repository.</p>
-<p>Everything GitGalaxy reports starts with functions. It finds where each one begins and ends, counts what is inside, and links it to the functions it calls.</p>
-<h2 id="measuring-one-function">Measuring one function</h2>
-<p>For each function, the scan counts language keywords and patterns by type: branching, reading and writing files, network access, error handling, concurrency, memory management and others. It also records the function's length and number of parameters.</p>
-<p>Those counts describe what a function does without relying on its name. They are grouped the same way in every language, so a function in C can be compared with one in Python.</p>
+<h1>How functions join into a map</h1>
+<p class="lede">Functions are linked by the calls between them, then added up into classes, files, folders and the whole repository.</p>
+<p>Reading one function tells you what it does. To see the architecture, you need to know how the functions fit together.</p>
+<figure><video src="/docs/media/callgraph-c.mp4" poster="/docs/media/callgraph-c.png" autoplay muted loop playsinline controls aria-label="Starting from gzread() in zlib, the film follows its calls outward until the whole library is in view: 25 files and 187 functions, joined by 291 calls and 33 includes. Code © Jean-loup Gailly and Mark Adler, zlib license."></video><figcaption>Starting from gzread() in zlib, the film follows its calls outward until the whole library is in view: 25 files and 187 functions, joined by 291 calls and 33 includes. Code © Jean-loup Gailly and Mark Adler, zlib license.</figcaption></figure>
+
+<h2 id="two-kinds-of-link">Two kinds of link</h2>
+<ul>
+<li>The <strong>call graph</strong> records which function calls which.</li>
+<li>The <strong>import graph</strong> records which file uses which.</li>
+</ul>
+<p>They answer the practical question before a change: what else could this affect? A function called from forty places needs more care than one called from a single place.</p>
 <h2 id="adding-the-results-up">Adding the results up</h2>
+<p>The counts for each function are combined at every larger scale.</p>
 <table>
 <thead>
 <tr>
@@ -59,7 +65,7 @@
 </tr>
 <tr>
 <td>Folder</td>
-<td>Where are the unfinished-work notes, such as TODO and FIXME, concentrated?</td>
+<td>Where are the notes about unfinished work concentrated?</td>
 </tr>
 <tr>
 <td>Repository</td>
@@ -67,14 +73,10 @@
 </tr>
 </tbody>
 </table>
-<p>Because each level is calculated from the one below, you can trace a number for a folder back to the functions that produced it.</p>
-<h2 id="linking-the-parts">Linking the parts</h2>
-<p>The scan builds two graphs. The <strong>call graph</strong> records which function calls which. The <strong>import graph</strong> records which file uses which.</p>
-<p>Together they answer the practical question before a change: what else could this affect?</p>
-<h2 id="why-it-does-not-compile-the-code">Why it does not compile the code</h2>
-<p>A compiler gives a more complete answer, but it needs every dependency in place and works on one language at a time. GitGalaxy recognizes patterns in the text instead. It can read a project that no longer builds, or one that mixes several languages, in a single pass.</p>
-<p>The cost is precision. <a href="/docs/how-it-works/accuracy/">How accurate it is</a> shows how much.</p>
-<p class="all-posts">Next: <a href="/docs/how-it-works/accuracy/">How accurate it is</a></p>
+<p>When a number for a folder looks unusual, you can follow it down to the files and functions behind it.</p>
+<h2 id="what-the-map-leaves-out">What the map leaves out</h2>
+<p>When several functions share a name and the scan cannot tell which one is meant, it leaves the call unlinked. It also cannot follow connections made through a web address, a message queue or a configuration file. <a href="/docs/how-it-works/accuracy/">How accurate it is</a> shows how much that matters.</p>
+<p class="all-posts">Next: <a href="/docs/how-it-works/comparing-code/">Comparing code by its shape</a></p>
 </article>
 </main>
 <footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>

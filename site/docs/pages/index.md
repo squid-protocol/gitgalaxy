@@ -4,6 +4,10 @@ description: GitGalaxy reads a code repository and reports what is in it, how th
 ---
 Point GitGalaxy at a repository and it finds every function, works out which functions call each other and which files import each other, and writes the result as reports you can read, query or give to an AI assistant. It does not build or run the code, so it also works on old, incomplete or broken code.
 
+It does this by sorting the words of each language into [keyword families](page:keyword-families): groups that make decisions, change data, handle errors, reach the network and so on. Counting them shows how each function is built, and [the idea](page:the-idea) works the same way in every language.
+
+!film[function-c](GitGalaxy reading one function from the zlib library. Each color is a keyword family. Code © Jean-loup Gailly and Mark Adler, zlib license.)
+
 People use it to:
 
 - **Understand an unfamiliar codebase.** The scan writes a short architecture brief: what the main files are, what depends on them, and where to start reading.

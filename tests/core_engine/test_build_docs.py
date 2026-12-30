@@ -27,18 +27,28 @@ def test_committed_pages_are_fresh():
     assert bd.main(["--check"]) == 0
 
 
-def test_an_article_page_has_few_links_around_the_article():
-    """The old wiki had a median of 386 links on a page. Here: brand, 5 site links, skip, 2 crumbs, next, 2 in the footer."""
+def test_a_page_has_few_links_around_its_content():
+    """The old wiki had a median of 386 links on a page. Here the header, breadcrumb and footer hold about ten."""
     for path, page in bd.build().items():
-        outside = re.sub(r"<article>.*?</article>", "", page, flags=re.DOTALL)
-        assert len(re.findall(r"<a [^>]*href=", outside)) <= 16, path
+        around = re.sub(r"<article>.*?</article>|<ul class=\"(entries|systems)\">.*?</ul>", "", page, flags=re.DOTALL)
+        assert len(re.findall(r"<a [^>]*href=", around)) <= 12, path
 
 
-def test_every_internal_docs_link_has_a_page():
+def test_a_list_of_pages_stays_short():
+    _, topics = bd.load()
+    assert len(topics) <= 6
+    for topic in topics:
+        assert len(topic.articles) <= 8, topic.slug
+
+
+def test_every_internal_docs_link_resolves():
     pages = bd.build()
     for page in pages.values():
-        for url in re.findall(r'href="(/docs/[^"#]*)', page):
-            assert bd.SITE / url.strip("/") / "index.html" in pages, url
+        for url in re.findall(r'(?:href|src|poster)="(/docs/[^"#]*)', page):
+            if url.startswith("/docs/media/"):
+                assert (ROOT / url.lstrip("/")).is_file(), url
+            else:
+                assert bd.SITE / url.strip("/") / "index.html" in pages, url
 
 
 def test_old_vocabulary_fails_the_build(tmp_path):
@@ -53,3 +63,8 @@ def test_code_keeps_its_own_names(tmp_path):
 def test_an_unknown_page_link_fails_the_build(tmp_path):
     with pytest.raises(SystemExit, match="no such docs page"):
         bd.render_body(_article(tmp_path, "[x](page:nowhere)\n"), [])
+
+
+def test_a_film_that_does_not_exist_fails_the_build(tmp_path):
+    with pytest.raises(SystemExit, match="no such film"):
+        bd.render_body(_article(tmp_path, "!film[nothing-here](A caption.)\n"), [])

@@ -31,6 +31,9 @@
 <article>
 <h1>What GitGalaxy does</h1>
 <p>Point GitGalaxy at a repository and it finds every function, works out which functions call each other and which files import each other, and writes the result as reports you can read, query or give to an AI assistant. It does not build or run the code, so it also works on old, incomplete or broken code.</p>
+<p>It does this by sorting the words of each language into <a href="/docs/how-it-works/keyword-families/">keyword families</a>: groups that make decisions, change data, handle errors, reach the network and so on. Counting them shows how each function is built, and <a href="/docs/how-it-works/the-idea/">the idea</a> works the same way in every language.</p>
+<figure><video src="/docs/media/function-c.mp4" poster="/docs/media/function-c.png" autoplay muted loop playsinline controls aria-label="GitGalaxy reading one function from the zlib library. Each color is a keyword family. Code © Jean-loup Gailly and Mark Adler, zlib license."></video><figcaption>GitGalaxy reading one function from the zlib library. Each color is a keyword family. Code © Jean-loup Gailly and Mark Adler, zlib license.</figcaption></figure>
+
 <p>People use it to:</p>
 <ul>
 <li><strong>Understand an unfamiliar codebase.</strong> The scan writes a short architecture brief: what the main files are, what depends on them, and where to start reading.</li>
@@ -50,8 +53,8 @@ gitgalaxy scan path/to/repository
 </article>
 <h2>Read more</h2>
 <ul class="systems">
+<li><a href="/docs/how-it-works/"><strong>How it works</strong><span>The ideas behind GitGalaxy, shown on real code, from one function to a whole repository.</span></a></li>
 <li><a href="/docs/use-gitgalaxy/"><strong>Using GitGalaxy</strong><span>Install it, scan a repository, and read what comes back.</span></a></li>
-<li><a href="/docs/how-it-works/"><strong>How it works</strong><span>What the scanner reads, how it links the code together, and how accurate the result is.</span></a></li>
 <li><a href="/docs/cobol-to-java/"><strong>COBOL to Java</strong><span>How mainframe programs are translated, how each translation is tested, and the details that usually go wrong.</span></a></li>
 </ul>
 </main>

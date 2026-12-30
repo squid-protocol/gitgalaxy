@@ -8,6 +8,17 @@
 # source: a file elsewhere in the repository that is already in plain language; it is rendered from there, so there
 #         is one copy. Its "Related" list is left out, because the next article is linked at the foot of the page.
 topics:
+  - slug: how-it-works
+    title: How it works
+    description: The ideas behind GitGalaxy, shown on real code, from one function to a whole repository.
+    articles:
+      - {slug: the-idea, page: the-idea.md}
+      - {slug: how-a-function-is-read, page: how-a-function-is-read.md}
+      - {slug: keyword-families, page: keyword-families.md}
+      - {slug: from-functions-to-repositories, page: from-functions-to-repositories.md}
+      - {slug: comparing-code, page: comparing-code.md}
+      - {slug: one-scan, page: one-scan.md}
+      - {slug: accuracy, page: accuracy.md}
   - slug: use-gitgalaxy
     title: Using GitGalaxy
     description: Install it, scan a repository, and read what comes back.
@@ -15,12 +26,6 @@ topics:
       - {slug: first-scan, page: first-scan.md}
       - {slug: reports, page: reports.md}
       - {slug: ci-checks, page: ci-checks.md}
-  - slug: how-it-works
-    title: How it works
-    description: What the scanner reads, how it links the code together, and how accurate the result is.
-    articles:
-      - {slug: from-functions-to-repositories, page: from-functions-to-repositories.md}
-      - {slug: accuracy, page: accuracy.md}
   - slug: cobol-to-java
     title: COBOL to Java
     description: How mainframe programs are translated, how each translation is tested, and the details that usually go wrong.

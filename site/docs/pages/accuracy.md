@@ -1,6 +1,6 @@
 ---
-title: How accurate it is
-description: GitGalaxy's call links compared with compiler-based tools in ten languages, and what a missing link means.
+title: How accurate it is, and where it fits
+description: GitGalaxy's call links compared with other analysis tools, and the kinds of program it reads well or poorly.
 ---
 **A link GitGalaxy shows is usually real. A missing link proves nothing.**
 
@@ -15,11 +15,22 @@ We compared GitGalaxy's call links with those found by compiler-based tools in t
 
 So the call graph is a reliable list of known callers, but not a complete one. If it shows no callers for a function, search for the function's name before you delete it.
 
-Results depend on the language and the project. The [full results](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/graph_accuracy.md) list each language separately.
+The [full results](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/graph_accuracy.md) list each language separately.
 
-## Code that does not parse
+## Where it works well
 
-GitGalaxy keeps reading when it meets a syntax error. Results are less accurate around the broken section.
+Ask one question about your program: can you follow a feature by reading the calls from one function to the next? If you can, expect a useful map.
+
+| Kind of program | Fit |
+|---|---|
+| COBOL and CICS mainframe systems | Strong |
+| Libraries, command-line tools and ordinary application code | Good |
+| Business applications | Fair. The structure is visible, but the business rules are not |
+| Applications built on a large framework, such as Spring, Django or Rails | Fair to poor. The framework makes many of the calls, so some code looks unused |
+| Microservices and event-driven systems | Poor. They connect through addresses and message names, which the scan does not follow |
+| Code that writes code, such as heavy macros | Poor. Much of the real program is never written down |
+
+These ratings are our judgment, not a measured score.
 
 ## Measurements are not predictions
 

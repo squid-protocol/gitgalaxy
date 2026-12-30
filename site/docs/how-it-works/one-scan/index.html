@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One scan, start to finish | GitGalaxy docs</title>
+<meta name="description" content="What happens to 3,737 files in 42 seconds, from the first file check to the finished reports.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/one-scan/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="One scan, start to finish | GitGalaxy docs">
+<meta property="og:description" content="What happens to 3,737 files in 42 seconds, from the first file check to the finished reports.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/one-scan/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
+<article>
+<h1>One scan, start to finish</h1>
+<p class="lede">What happens to 3,737 files in 42 seconds, from the first file check to the finished reports.</p>
+<figure><video src="/docs/media/scan-flow-rainbow.mp4" poster="/docs/media/scan-flow-rainbow.png" autoplay muted loop playsinline controls aria-label="A real scan of a test collection written in many languages. The bar at the bottom is the scan&#x27;s own clock."></video><figcaption>A real scan of a test collection written in many languages. The bar at the bottom is the scan&#x27;s own clock.</figcaption></figure>
+
+<p><strong>1. Choose the files.</strong> The scan found 3,737 files and set 373 aside. Most were hidden, ignored, copied in from elsewhere, or of a type no supported language uses. Each file left out is listed with a reason, so you can check what was not read.</p>
+<p><strong>2. Read them.</strong> The other 3,364 files held about a million lines in 64 languages and formats. The scan <a href="/docs/how-it-works/how-a-function-is-read/">finds each function and counts its keyword families</a>.</p>
+<p><strong>3. Join them.</strong> It links calls and imports, then <a href="/docs/how-it-works/from-functions-to-repositories/">adds the results up</a> by file and folder.</p>
+<p><strong>4. Write the reports.</strong> This scan wrote seven files in 42.4 seconds. The data for the 3D view has since become optional, so a scan today writes <a href="/docs/use-gitgalaxy/reports/">six</a> unless you ask for it.</p>
+<p>One pass over the code produces every report, so they all describe the same version of it.</p>
+<p class="all-posts">Next: <a href="/docs/how-it-works/accuracy/">How accurate it is, and where it fits</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

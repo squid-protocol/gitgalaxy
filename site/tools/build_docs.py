@@ -13,7 +13,8 @@
     python site/tools/build_docs.py            # write the generated files
     python site/tools/build_docs.py --check    # exit 1 if the committed files are stale
 
-Input : site/docs/catalog.yml (topics -> articles), site/docs/pages/*.md, and the repository files it names
+Input : site/docs/catalog.yml (topics -> articles), site/docs/pages/*.md, and the repository files it names.
+        A line `!film[name](caption)` in a page shows docs/media/<name>.mp4.
 Output: site/docs/index.html, site/docs/<topic>/index.html, site/docs/<topic>/<article>/index.html
 
 There is no sidebar and no page directory. The build fails on a link to a page that does not exist here, and on the
@@ -47,6 +48,7 @@ JARGON = re.compile(
 RELATED_RE = re.compile(r"^## Related\s*\n.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL)
 H1_RE = re.compile(r"\A\s*# [^\n]*\n")
 LINK_RE = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])+)\]\(([^)\s]+)\)")
+FILM_RE = re.compile(r"^!film\[([a-z0-9-]+)\]\((.+)\)$", re.MULTILINE)
 FENCE_RE = re.compile(r"(^```.*?^```[^\n]*$)", re.MULTILINE | re.DOTALL)
 
 
@@ -121,13 +123,26 @@ def _resolve_link(target: str, article: Article, articles: list[Article]) -> str
     return None if rel.is_relative_to("docs/wiki") else REPO_BLOB + str(rel)
 
 
+def _film(m: re.Match[str]) -> str:
+    """A short silent film from docs/media (site/docs/media links to it), with controls so a reader can stop it."""
+    name, caption = m.group(1), blog.esc(m.group(2))
+    for ext in ("mp4", "png"):
+        if not (ROOT / "docs" / "media" / f"{name}.{ext}").is_file():
+            raise SystemExit(f"no such film: docs/media/{name}.{ext}")
+    src = f"{BASE}media/{name}"
+    return (
+        f'<figure><video src="{src}.mp4" poster="{src}.png" autoplay muted loop playsinline controls '
+        f'aria-label="{caption}"></video><figcaption>{caption}</figcaption></figure>'
+    )
+
+
 def render_body(article: Article, articles: list[Article]) -> str:
     def link(m: re.Match[str]) -> str:
         url = _resolve_link(m.group(2), article, articles)
         return m.group(1) if url is None else f"[{m.group(1)}]({url})"
 
     parts = FENCE_RE.split(article.text)  # odd items are code blocks: left exactly as written
-    text = "".join(part if i % 2 else LINK_RE.sub(link, part) for i, part in enumerate(parts))
+    text = "".join(part if i % 2 else FILM_RE.sub(_film, LINK_RE.sub(link, part)) for i, part in enumerate(parts))
     prose = re.sub(r"`[^`]*`|\]\([^)]*\)", " ", " ".join(parts[::2]))
     found = sorted({w.lower() for w in JARGON.findall(f"{article.title} {article.description} {prose}")})
     if found:

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The keyword families | GitGalaxy docs</title>
+<meta name="description" content="The groups of words and symbols GitGalaxy counts, arranged by the question each one answers about a piece of code.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/keyword-families/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="The keyword families | GitGalaxy docs">
+<meta property="og:description" content="The groups of words and symbols GitGalaxy counts, arranged by the question each one answers about a piece of code.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/keyword-families/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
+<article>
+<h1>The keyword families</h1>
+<p class="lede">The groups of words and symbols GitGalaxy counts, arranged by the question each one answers about a piece of code.</p>
+<p>A keyword family is a group of words and symbols that do the same job. <code>if</code> in Python, <code>switch</code> in Java and <code>EVALUATE</code> in COBOL are all ways to make a decision, so all three belong to the <strong>branches</strong> family.</p>
+<p>This is what lets one tool describe many languages. Each language has its own list of words, but the families mean the same thing everywhere. The engine has 72 families, each with a written definition. These are the main ones.</p>
+<h2 id="how-does-it-decide">How does it decide?</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Branches</td>
+<td>Places where the code chooses between paths, such as <code>if</code> or <code>case</code></td>
+</tr>
+<tr>
+<td>Short-circuit logic</td>
+<td>"And" and "or" operators that can skip their second half</td>
+</tr>
+</tbody>
+</table>
+<p>Many branches in one function mean many paths to understand and test.</p>
+<h2 id="what-does-it-change">What does it change?</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State changes</td>
+<td>Giving a new value to something that already exists</td>
+</tr>
+<tr>
+<td>Globals</td>
+<td>Values that live as long as the program, and use of its environment settings</td>
+</tr>
+<tr>
+<td>Immutability</td>
+<td>Markers that stop a value from being changed</td>
+</tr>
+<tr>
+<td>Memory and pointers</td>
+<td>Requesting memory, or working with raw addresses</td>
+</tr>
+<tr>
+<td>Cleanup</td>
+<td>Closing files, freeing memory, releasing resources</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-does-it-reach-outside-itself">What does it reach outside itself?</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input and output</td>
+<td>Moving data to or from files, networks and other systems</td>
+</tr>
+<tr>
+<td>Remote calls</td>
+<td>Talking to another process or machine</td>
+</tr>
+<tr>
+<td>Events</td>
+<td>Sending messages, or signing up to receive them</td>
+</tr>
+<tr>
+<td>Data formats</td>
+<td>Reading or writing JSON, XML, CSV and similar</td>
+</tr>
+<tr>
+<td>Access control</td>
+<td>Signing in, checking permissions, granting rights</td>
+</tr>
+</tbody>
+</table>
+<p>These mark the edges of a system. They are often the first place to look when you review security or plan a migration.</p>
+<h2 id="what-happens-when-something-goes-wrong">What happens when something goes wrong?</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Safety</td>
+<td>Error handlers, checks and fallbacks</td>
+</tr>
+<tr>
+<td>Safety bypasses</td>
+<td>Places that switch a check off or hide an error</td>
+</tr>
+<tr>
+<td>Stops</td>
+<td>Raising an error or ending the program</td>
+</tr>
+<tr>
+<td>High-risk actions</td>
+<td>Running text as code, starting another program, or destroying a whole data store</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-happens-at-the-same-time">What happens at the same time?</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Concurrency</td>
+<td>Starting or waiting for work that runs alongside other work</td>
+</tr>
+<tr>
+<td>Locks</td>
+<td>Keeping two threads from changing the same thing at once</td>
+</tr>
+<tr>
+<td>Delays</td>
+<td>Sleeps and timed waits</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-does-it-connect-to-the-rest-of-the-code">How does it connect to the rest of the code?</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public surface</td>
+<td>Functions and types that other files can use</td>
+</tr>
+<tr>
+<td>Encapsulation</td>
+<td>Markers that keep something private</td>
+</tr>
+<tr>
+<td>Imports</td>
+<td>Other files and libraries it depends on</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-did-its-authors-leave-behind">What did its authors leave behind?</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Documentation</td>
+<td>Structured comments that explain the code</td>
+</tr>
+<tr>
+<td>Planned work</td>
+<td>Notes such as TODO</td>
+</tr>
+<tr>
+<td>Known weak spots</td>
+<td>Notes such as FIXME and HACK</td>
+</tr>
+<tr>
+<td>Disabled code</td>
+<td>Code left inside comments</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>Test cases, and tests that have been switched off</td>
+</tr>
+</tbody>
+</table>
+<p>A compiler discards comments. GitGalaxy keeps these because they record what the authors knew.</p>
+<p>The remaining families cover specialist work, including cryptography, mathematics, user interfaces, dates, text patterns and AI services.</p>
+<h2 id="some-languages-say-more-than-others">Some languages say more than others</h2>
+<p>Rust has a keyword that marks unsafe code. C has no such word, so the same risk is present but never announced. A tool that counts words sees more in a language that has more words for the thing being counted.</p>
+<p>For this reason, compare a file with others in the same language first. A low safety count in C and a low safety count in Rust do not mean the same thing.</p>
+<h2 id="how-well-are-they-tested">How well are they tested?</h2>
+<p>Each family needs its own rule in each language: 2,899 rules in all. As of 29 December 2026, 1,624 had a test result we are willing to quote, and 1,275 did not. Scores vary widely between rules. We publish <a href="https://github.com/squid-protocol/gitgalaxy#keyword-validation">all of them</a>, including the poor ones.</p>
+<p class="all-posts">Next: <a href="/docs/how-it-works/from-functions-to-repositories/">How functions join into a map</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works | GitGalaxy docs</title>
-<meta name="description" content="What the scanner reads, how it links the code together, and how accurate the result is.">
+<meta name="description" content="The ideas behind GitGalaxy, shown on real code, from one function to a whole repository.">
 <link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/">
 <meta name="theme-color" content="#010103">
 <meta property="og:site_name" content="GitGalaxy">
 <meta property="og:title" content="How it works | GitGalaxy docs">
-<meta property="og:description" content="What the scanner reads, how it links the code together, and how accurate the result is.">
+<meta property="og:description" content="The ideas behind GitGalaxy, shown on real code, from one function to a whole repository.">
 <meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
@@ -30,10 +30,15 @@
 <main id="main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a></nav>
 <h1>How it works</h1>
-<p class="lede">What the scanner reads, how it links the code together, and how accurate the result is.</p>
+<p class="lede">The ideas behind GitGalaxy, shown on real code, from one function to a whole repository.</p>
 <ul class="entries">
-<li><a class="title" href="/docs/how-it-works/from-functions-to-repositories/">From functions to repositories</a><span class="desc">GitGalaxy measures each function, then adds the results up to classes, files, folders and the whole repository.</span></li>
-<li><a class="title" href="/docs/how-it-works/accuracy/">How accurate it is</a><span class="desc">GitGalaxy&#x27;s call links compared with compiler-based tools in ten languages, and what a missing link means.</span></li>
+<li><a class="title" href="/docs/how-it-works/the-idea/">The idea: read structure, not meaning</a><span class="desc">You can learn how a program is built without compiling it, and without understanding what it is for.</span></li>
+<li><a class="title" href="/docs/how-it-works/how-a-function-is-read/">How one function is read</a><span class="desc">Watch the scanner read a real function from the zlib library, one keyword family at a time.</span></li>
+<li><a class="title" href="/docs/how-it-works/keyword-families/">The keyword families</a><span class="desc">The groups of words and symbols GitGalaxy counts, arranged by the question each one answers about a piece of code.</span></li>
+<li><a class="title" href="/docs/how-it-works/from-functions-to-repositories/">How functions join into a map</a><span class="desc">Functions are linked by the calls between them, then added up into classes, files, folders and the whole repository.</span></li>
+<li><a class="title" href="/docs/how-it-works/comparing-code/">Comparing code by its shape</a><span class="desc">A function&#x27;s fingerprint records which keyword families it uses, so similar code can be found even after it has been renamed.</span></li>
+<li><a class="title" href="/docs/how-it-works/one-scan/">One scan, start to finish</a><span class="desc">What happens to 3,737 files in 42 seconds, from the first file check to the finished reports.</span></li>
+<li><a class="title" href="/docs/how-it-works/accuracy/">How accurate it is, and where it fits</a><span class="desc">GitGalaxy&#x27;s call links compared with other analysis tools, and the kinds of program it reads well or poorly.</span></li>
 </ul>
 </main>
 <footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>

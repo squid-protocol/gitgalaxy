@@ -1,35 +1,32 @@
 ---
-title: From functions to repositories
-description: GitGalaxy measures each function, then adds the results up to classes, files, folders and the whole repository.
+title: How functions join into a map
+description: Functions are linked by the calls between them, then added up into classes, files, folders and the whole repository.
 ---
-Everything GitGalaxy reports starts with functions. It finds where each one begins and ends, counts what is inside, and links it to the functions it calls.
+Reading one function tells you what it does. To see the architecture, you need to know how the functions fit together.
 
-## Measuring one function
+!film[callgraph-c](Starting from gzread() in zlib, the film follows its calls outward until the whole library is in view: 25 files and 187 functions, joined by 291 calls and 33 includes. Code © Jean-loup Gailly and Mark Adler, zlib license.)
 
-For each function, the scan counts language keywords and patterns by type: branching, reading and writing files, network access, error handling, concurrency, memory management and others. It also records the function's length and number of parameters.
+## Two kinds of link
 
-Those counts describe what a function does without relying on its name. They are grouped the same way in every language, so a function in C can be compared with one in Python.
+- The **call graph** records which function calls which.
+- The **import graph** records which file uses which.
+
+They answer the practical question before a change: what else could this affect? A function called from forty places needs more care than one called from a single place.
 
 ## Adding the results up
+
+The counts for each function are combined at every larger scale.
 
 | Level | What you can ask |
 |---|---|
 | Function | What does it do, and what calls it? |
 | Class | Which class changes the most state? |
 | File | Which other files depend on this one? |
-| Folder | Where are the unfinished-work notes, such as TODO and FIXME, concentrated? |
+| Folder | Where are the notes about unfinished work concentrated? |
 | Repository | How is the whole codebase put together? |
 
-Because each level is calculated from the one below, you can trace a number for a folder back to the functions that produced it.
+When a number for a folder looks unusual, you can follow it down to the files and functions behind it.
 
-## Linking the parts
+## What the map leaves out
 
-The scan builds two graphs. The **call graph** records which function calls which. The **import graph** records which file uses which.
-
-Together they answer the practical question before a change: what else could this affect?
-
-## Why it does not compile the code
-
-A compiler gives a more complete answer, but it needs every dependency in place and works on one language at a time. GitGalaxy recognizes patterns in the text instead. It can read a project that no longer builds, or one that mixes several languages, in a single pass.
-
-The cost is precision. [How accurate it is](page:accuracy) shows how much.
+When several functions share a name and the scan cannot tell which one is meant, it leaves the call unlinked. It also cannot follow connections made through a web address, a message queue or a configuration file. [How accurate it is](page:accuracy) shows how much that matters.

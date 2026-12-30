@@ -9,6 +9,7 @@ import pytest
 
 # Adjust these imports to match your project structure
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+from gitgalaxy.standards.language_standards._lazy_re import LazyPattern
 
 # ==============================================================================
 # THE TOXIC ARSENAL (Classic ReDoS Vectors)
@@ -111,6 +112,20 @@ def _fuzz(tasks, hang_seconds=HANG_SECONDS, num_workers=None):
     return vulnerable, completed, stalled
 
 
+def _collect_tasks(definitions):
+    """A (lang, rule, pattern, flags) task per regex rule, without compiling any: only the workers need them compiled.
+    #12515: reading a LazyPattern's `.flags` compiles it, so the parent built all ~3,000 rules (3 s+ of CPU) before
+    the workers built them again, and the sweep ran past the per-test time limit."""
+    tasks = []
+    for lang, config in definitions.items():
+        for rule_name, pattern in config.get("rules", {}).items():
+            if pattern and hasattr(pattern, "pattern"):
+                # `_flags` is what LazyPattern itself hands to re.compile.
+                flags = pattern._flags if isinstance(pattern, LazyPattern) else pattern.flags
+                tasks.append((lang, rule_name, pattern.pattern, flags))
+    return tasks
+
+
 class TestProductionRegexSecurity:
     @pytest.mark.slow(
         reason="fuzzes all ~3,000 rule regexes in spawned workers: the time grows with the rule count, not one regex"
@@ -120,11 +135,7 @@ class TestProductionRegexSecurity:
         Extracts every single regex from the production standards and blasts them
         with ReDoS payloads, in spawned worker processes.
         """
-        tasks = []
-        for lang, config in LANGUAGE_DEFINITIONS.items():
-            for rule_name, pattern in config.get("rules", {}).items():
-                if pattern and hasattr(pattern, "pattern"):
-                    tasks.append((lang, rule_name, pattern.pattern, pattern.flags))
+        tasks = _collect_tasks(LANGUAGE_DEFINITIONS)
         assert len(tasks) > 1000
 
         vulnerable, completed, stalled = _fuzz(tasks)
@@ -132,6 +143,27 @@ class TestProductionRegexSecurity:
             pytest.fail(f"🔥 SECURITY BREACH: ReDoS vulnerability detected! Regex hung on:\n{vulnerable}")
         assert not stalled, f"fuzzer made no progress: {completed}/{len(tasks)} regexes checked"
         assert completed == len(tasks)  # never a pass that checked nothing
+
+    def test_collecting_the_tasks_compiles_nothing_and_keeps_every_regex(self):
+        """#12515: each task rebuilds the regex its rule would, and collecting leaves every lazy rule unbuilt."""
+        sources = {
+            "plain": ("if|for", 0),
+            "explicit": ("^end$", re.I | re.M),
+            "inline": ("(?is)begin.*end", 0),
+            "bytes": (rb"by+tes", 0),
+        }
+        lazy = {name: LazyPattern(*source) for name, source in sources.items()}
+        compiled = re.compile("open", re.I)
+        rules = {**lazy, "compiled": compiled, "absent": None, "helper": "a string"}
+
+        tasks = _collect_tasks({"probe": {"rules": rules}, "bare": {}})
+
+        assert [name for name, pattern in lazy.items() if pattern._compiled is not None] == []
+        assert [rule for _, rule, _, _ in tasks] == [*sources, "compiled"]
+        for _, rule, source, flags in tasks:
+            expected = compiled if rule == "compiled" else re.compile(*sources[rule])
+            built = re.compile(source, flags)
+            assert (built.pattern, built.flags) == (expected.pattern, expected.flags)
 
     def test_the_kill_switch_still_catches_a_catastrophic_regex(self):
         """#3913: the per-regex bound replaced a 0.25 s silence rule -- prove it is not blind."""

@@ -12936,6 +12936,17 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "ipc_rpc_bridges": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "SocketChannel.open()",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "listeners": {
     "block_comment": "pass",
     "comment": "pass",

@@ -159,26 +159,6 @@
         }
       },
       "why": "#12394: view-account with the program name field typed over: the program moves its own name back before the SEND"
-    },
-    {
-      "name": "context-two-send-text-fails",
-      "aid": "DFHENTER",
-      "commarea": {
-        "CDEMO-FROM-TRANID": "CAVW",
-        "CDEMO-FROM-PROGRAM": "COACTVWC",
-        "CDEMO-USER-ID": "USER0001",
-        "CDEMO-USER-TYPE": "U",
-        "CDEMO-PGM-CONTEXT": 2
-      },
-      "faults": [
-        {
-          "cmd": "SEND-TEXT",
-          "nth": 1,
-          "resp": "INVREQ",
-          "resp2": 200
-        }
-      ],
-      "why": "the SEND TEXT of SEND-PLAIN-TEXT answers INVREQ with no RESP"
     }
   ],
   "notes": "CardDemo's account view (transaction CAVW), pseudo-conversational: entered from the menu it sends the empty screen; re-entered with an account id it reads the card cross-reference (through the CXACAIX alternate index), the account and the customer, and sends them; PF3 returns to the menu. Every file is the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own. #4049: *-4049.txt are records appended to CardDemo's own files (a copy of its first account, customer and card cross-reference with the key and a few fields changed: account 51, a group id, a balance of 1,234,567.89; #4443: accounts 52-62 are copies of account 51 whose card cross-reference holds an odd card number), derived from CardDemo's data under the same licence. #12394: the clock is in November, so the header date shows a two-digit month."

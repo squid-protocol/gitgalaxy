@@ -108,6 +108,103 @@ async fn run(cfg: &Config) {
     assert all(b["literal"] not in ("99", "128", "usize") for b in bounds)
 
 
+_INTERVAL_STEMS = (
+    "poll",
+    "heartbeat",
+    "refresh",
+    "tick",
+    "sync",
+    "check",
+    "flush",
+    "update",
+    "scan",
+    "ping",
+    "keepalive",
+)
+
+
+@pytest.mark.parametrize("stem", _INTERVAL_STEMS)
+def test_c_cpp_interval_names_are_read_in_all_spellings_12580(stem):
+    upper = f"{stem.upper()}_INTERVAL"
+    snake = f"{stem}_interval"
+    camel = f"{stem}Interval"
+    code = f"#define {upper} 30\nint {snake} = 5;\nint {camel} = 10;\nconst int {upper} = 15;\n"
+    rows = [(r["bound_kind"], r["construct"], r["line"]) for r in extract_scarcity_bounds("c_cpp", code)]
+    assert rows == [
+        ("interval", upper, 1),
+        ("interval", snake, 2),
+        ("interval", camel, 3),
+        ("interval", upper, 4),
+    ]
+
+
+@pytest.mark.parametrize("stem", _INTERVAL_STEMS)
+def test_csharp_interval_names_are_read_12580(stem):
+    pascal = f"{stem.capitalize()}Interval"
+    code = f"class C {{ public TimeSpan {pascal} = TimeSpan.FromSeconds(30); }}\n"
+    rows = [(r["bound_kind"], r["construct"], r["unit"], r["line"]) for r in extract_scarcity_bounds("csharp", code)]
+    assert rows == [("interval", pascal, "Seconds", 1)]
+
+
+@pytest.mark.parametrize("stem", _INTERVAL_STEMS)
+def test_rust_interval_names_are_read_in_both_spellings_12580(stem):
+    upper = f"{stem.upper()}_INTERVAL"
+    snake = f"{stem}_interval"
+    code = f"let {upper} = Duration::from_secs(30);\nlet cfg = Cfg {{ {snake}: Duration::from_millis(500) }};\n"
+    rows = [(r["bound_kind"], r["construct"], r["unit"], r["line"]) for r in extract_scarcity_bounds("rust", code)]
+    assert rows == [
+        ("interval", upper, "secs", 1),
+        ("interval", snake, "millis", 2),
+    ]
+
+
+@pytest.mark.parametrize(
+    "dialect,code",
+    [
+        (
+            "c_cpp",
+            "#define TARGET_UPDATE_INTERVAL 10000\nint target_update_interval = 10000;\nint valCheckInterval = 1;\n",
+        ),
+        ("c_cpp", "if (update_interval == 5) return;\n// SCAN_INTERVAL = 30\n"),
+        ("csharp", "class C { public int TargetUpdateInterval = 10000; public double ValCheckInterval = 1.0; }\n"),
+        ("csharp", "if (UpdateInterval == 5) return;\n// ScanInterval = 30;\n"),
+        (
+            "rust",
+            "let target_update_interval = 10000;\nlet val_check_interval = 1.0;\nlet TARGET_UPDATE_INTERVAL = 10000;\n",
+        ),
+        ("rust", "if update_interval == 5 { return; }\n// SCAN_INTERVAL = 30\n"),
+    ],
+    ids=[
+        "ccpp_prefixed",
+        "ccpp_cmp_and_comment",
+        "csharp_prefixed",
+        "csharp_cmp_and_comment",
+        "rust_prefixed",
+        "rust_cmp_and_comment",
+    ],
+)
+def test_systems_interval_lookalikes_are_not_periods_12580(dialect, code):
+    assert extract_scarcity_bounds(dialect, code) == []
+
+
+def test_systems_keepalive_variants_12580():
+    ccpp = "#define KEEP_ALIVE_INTERVAL 30\nint keep_alive_interval = 5;\nint keepAliveInterval = 10;\n"
+    assert [(r["bound_kind"], r["construct"], r["line"]) for r in extract_scarcity_bounds("c_cpp", ccpp)] == [
+        ("interval", "KEEP_ALIVE_INTERVAL", 1),
+        ("interval", "keep_alive_interval", 2),
+        ("interval", "keepAliveInterval", 3),
+    ]
+    cs = "class C { public TimeSpan KeepAliveInterval = TimeSpan.FromSeconds(15); }\n"
+    assert [(r["bound_kind"], r["construct"], r["line"]) for r in extract_scarcity_bounds("csharp", cs)] == [
+        ("interval", "KeepAliveInterval", 1),
+    ]
+    rs = "let KEEP_ALIVE_INTERVAL = Duration::from_secs(30);\nlet cfg = Cfg { keep_alive_interval: Duration::from_secs(5) };\n"
+    assert [(r["bound_kind"], r["construct"], r["line"]) for r in extract_scarcity_bounds("rust", rs)] == [
+        ("interval", "KEEP_ALIVE_INTERVAL", 1),
+        ("interval", "keep_alive_interval", 2),
+    ]
+
+
 @pytest.mark.parametrize(
     "dialect,payload",
     [

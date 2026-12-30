@@ -800,7 +800,7 @@
     "cobol/che-che4z_nist_ccvs85": {
       "cobol/che-che4z_nist_ccvs85/DB1024.2.cbl": 3,
       "cobol/che-che4z_nist_ccvs85/DB1034.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/DB1044.2.cbl": 15,
+      "cobol/che-che4z_nist_ccvs85/DB1044.2.cbl": 17,
       "cobol/che-che4z_nist_ccvs85/DB3014.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/DB3024.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/DB3054.2.cbl": 0,
@@ -933,7 +933,7 @@
       "cobol/che-che4z_nist_ccvs85/NC2484.2.cbl": 3,
       "cobol/che-che4z_nist_ccvs85/NC3034.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/OBIC14.2.cbl": 0,
-      "cobol/che-che4z_nist_ccvs85/OBIC24.2.cbl": 0,
+      "cobol/che-che4z_nist_ccvs85/OBIC24.2.cbl": 3,
       "cobol/che-che4z_nist_ccvs85/OBIC34.2.cbl": 3,
       "cobol/che-che4z_nist_ccvs85/OBSQ34.2.cbl": 26,
       "cobol/che-che4z_nist_ccvs85/OBSQ44.2.cbl": 18,
@@ -946,9 +946,9 @@
       "cobol/che-che4z_nist_ccvs85/SM1064.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/SM1074.2.cbl": 3,
       "cobol/che-che4z_nist_ccvs85/SQ3034.2.cbl": 1,
-      "cobol/che-che4z_nist_ccvs85/ST1084.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/ST1184.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/ST3014.2.cbl": 0
+      "cobol/che-che4z_nist_ccvs85/ST1084.2.cbl": 21,
+      "cobol/che-che4z_nist_ccvs85/ST1184.2.cbl": 21,
+      "cobol/che-che4z_nist_ccvs85/ST3014.2.cbl": 4
     },
     "cobol/cics-banking-sample-application-cbsa": {
       "cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy": 0,

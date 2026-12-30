@@ -111,9 +111,21 @@ SPEC's three io constructs like every other language.
   measured corpus collision; they stay until a cell moves or the crucible
   shows one (the python plant's `reader = open` is the bare-builtin reference
   C1 explicitly allows).
-- jcl DD statements whose external `DSN=` sits past the *second* continuation
-  line are not counted (the lookahead spans one continuation); no crucible DD
-  does this today.
+- jcl DD statements whose external `DSN=` sits past the *twelfth* continuation
+  line are not counted (the lookahead is bounded, #12184).
+
+## Mainframe forms (#12184, COBOL, PL/I, JCL)
+
+- COBOL `SORT` / `MERGE` with `USING` or `GIVING` is one hit (a table `SORT` is
+  none); the sort procedures' `RELEASE` and `RETURN` count; `CALL` of an MQ,
+  z/OS UNIX (`BPX1…`) or DL/I interface and `EXEC CICS JOURNAL` count.
+- PL/I `CALL PLISRTx` counts, and `DISPLAY … REPLY` (it reads the operator's
+  answer; a `DISPLAY` alone stays `debug_prints`').
+- **Open, no ruling:** `EXEC CICS SEND` / `RECEIVE` / `CONVERSE` to a terminal
+  is claimed by `ui_framework` / `listeners` and io does not count it.
+- **Open, not counted:** COBOL Report Writer `GENERATE`; CICS containers,
+  `DOCUMENT` and `TRANSFORM`; JCL `IDCAMS DEFINE` / `PRINT` / `LISTCAT` and the
+  DFSMSdss / IEBCOPY control statements.
 
 ## Translated programs: the det port's runtime
 

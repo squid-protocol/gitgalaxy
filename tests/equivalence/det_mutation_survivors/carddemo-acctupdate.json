@@ -149,6 +149,18 @@
    ]
   },
   {
+   "id": "feeda981b4",
+   "op": "CON",
+   "line": 1205,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_MISC_STORAGE, 501, 1, false), f95_WS_EDIT_ACCT_STATUS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_MISC_STORAGE, 501, 2, false), f95_WS_EDIT_ACCT_STATUS, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f1_WS_MISC_STORAGE: bytes 502-502 of s_WS_MISC_STORAGE the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "0957c0f21e",
    "op": "CON",
    "line": 1211,
@@ -212,6 +224,18 @@
     "search-account-empty-reenter",
     "search-account-spaces-reenter",
     "typed-caller-confirms"
+   ]
+  },
+  {
+   "id": "9f429ea6b4",
+   "op": "CON",
+   "line": 1331,
+   "before": "f90_WS_RETURN_FLAG = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 497, 1, false), CS);",
+   "after": "f90_WS_RETURN_FLAG = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 497, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f90_WS_RETURN_FLAG is read only by putText into 1-byte items, which copy its first 1 characters: the longer read's extra characters reach nothing (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -362,6 +386,30 @@
    ]
   },
   {
+   "id": "c173b29dd2",
+   "op": "DEL",
+   "line": 2228,
+   "before": "f26_WS_EDIT_US_PHONE_NUMC = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 329, 4, false), CS);",
+   "after": "/* f26_WS_EDIT_US_PHONE_NUMC = Cobol.text(Field.alphanumeric(s_WS_MISC_STORAGE, 329, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f26_WS_EDIT_US_PHONE_NUMC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "61fa95c62a",
+   "op": "CON",
+   "line": 2266,
+   "before": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 0, false, false, false), f1033_WS_CURDATE_YEAR, false, CS);",
+   "after": "Cobol.store(Field.zoned(s_WS_DATE_TIME, 0, 4, 1, false, false, false), f1033_WS_CURDATE_YEAR, false, CS);",
+   "verdict": "equivalent",
+   "reason": "every pack_f1031_WS_CURDATE_DATA() is followed at once by a MOVE that writes all 16 bytes of the group from a sender that does not read them (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "65bae311cf",
    "op": "DEL",
    "line": 2327,
@@ -374,6 +422,18 @@
     "atk-done-starts-over",
     "atk-no-commarea",
     "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "b410289775",
+   "op": "CON",
+   "line": 2338,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_THIS_PROGCOMMAREA, 53, 2, false), f1162_ACUP_OLD_OPEN_MON, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_THIS_PROGCOMMAREA, 53, 3, false), f1162_ACUP_OLD_OPEN_MON, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f1148_ACUP_OLD_DETAILS: bytes 55-55 of s_WS_THIS_PROGCOMMAREA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -507,6 +567,30 @@
    ]
   },
   {
+   "id": "9d1b8e7c5f",
+   "op": "CON",
+   "line": 2714,
+   "before": "Cobol.putText(Field.alphanumeric(s_ABEND_DATA, 4, 8, false), f1074_ABEND_CULPRIT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_ABEND_DATA, 4, 9, false), f1074_ABEND_CULPRIT, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f1072_ABEND_DATA: bytes 12-12 of s_ABEND_DATA the longer write reaches are written again by the same helper's later statements before it returns (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3249af9060",
+   "op": "DEL",
+   "line": 2723,
+   "before": "f1074_ABEND_CULPRIT = Cobol.text(Field.alphanumeric(s_ABEND_DATA, 4, 8, false), CS);",
+   "after": "/* f1074_ABEND_CULPRIT = Cobol.text(Field.alphanumeric(s_ABEND_DATA, 4, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f1072_ABEND_DATA() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "37b7c56b09",
    "op": "CON",
    "line": 3461,
@@ -538,6 +622,18 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "ef0860de7b",
+   "op": "LIT",
+   "line": 3633,
+   "before": "f1297_WS_COMMAREA = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \";",
+   "after": "f1297_WS_COMMAREA = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "f1297_WS_COMMAREA's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -653,6 +749,18 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "a38a594123",
+   "op": "AOR",
+   "line": 8462,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f177_ACCT_UPDATE_RECORD.storage(), f177_ACCT_UPDATE_RECORD.offset() + 0, 11, 0, false, false, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f177_ACCT_UPDATE_RECORD.storage(), f177_ACCT_UPDATE_RECORD.offset() - 0, 11, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "`.offset() + 0` became `.offset() - 0`: the same offset (zero-offset)",
+   "tried": [
+    "zero-offset"
    ]
   }
  ]

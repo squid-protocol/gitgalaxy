@@ -2034,8 +2034,6 @@
       "lua/pandoc/hello-world-doc.lua": "None Detected",
       "lua/pandoc/implicit-doc-filter.lua": "None Detected",
       "lua/pandoc/init.lua": "None Detected",
-      "lua/pandoc/manfilter.lua": "None Detected",
-      "lua/pandoc/markdown-reader.lua": "None Detected",
       "lua/pandoc/pandoc-format.lua": "None Detected",
       "lua/pandoc/pandoc-image.lua": "None Detected",
       "lua/pandoc/pandoc-json.lua": "None Detected",
@@ -2680,11 +2678,16 @@
     },
     "r/dplyr_package": {
       "r/dplyr_package/LICENSE.md": "None Detected",
-      "r/dplyr_package/case-match.R": "None Detected"
+      "r/dplyr_package/case-match.R": "None Detected",
+      "r/dplyr_package/colwise-arrange.R": "None Detected",
+      "r/dplyr_package/colwise-distinct.R": "None Detected",
+      "r/dplyr_package/colwise-group-by.R": "None Detected"
     },
     "r/rlang_package": {
       "r/rlang_package/LICENSE.md": "None Detected",
-      "r/rlang_package/aaa.R": "None Detected"
+      "r/rlang_package/aaa-topics.R": "None Detected",
+      "r/rlang_package/aaa.R": "None Detected",
+      "r/rlang_package/c-lib.R": "None Detected"
     },
     "rexx": {
       "rexx/PROVENANCE.md": "None Detected",

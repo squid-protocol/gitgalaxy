@@ -342,10 +342,8 @@ DEFINITION: dict[str, Any] = {
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_JAVASCRIPT,  # #3641 `run?.()`
-        # #3361: `super` is a keyword here (a constructor's `super(x)` is not a
-        # call, #3327 C2). It left the global ignore set because Python's
-        # `super()` IS a call (a built-in function).
-        "_calls_out_ignore": frozenset({"super", "throw"}),  # #3645: `throw` is a keyword here
+        # #12170 (owner 2026-12-28): a constructor's `super(x)` is a call, so `super` is not listed here.
+        "_calls_out_ignore": frozenset({"throw"}),  # #3645: `throw` is a keyword here
         "_calls_out_pre_shield": _js_calls_out_pre_shield,  # #10128: `for (x of (` is the loop keyword
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

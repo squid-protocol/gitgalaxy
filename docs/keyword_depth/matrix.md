@@ -18,7 +18,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | rank | family | issue | languages | V0 | V1 | V2 | V3 | V4 | V5 | V6 | hidden first look, latest day |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 7 | 0 | 1 | 55 | 0 | 0 | 273/296 |
-| 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 8 | 0 | 0 | 54 | 0 | 0 | 387/447 |
+| 2 | [`io`](families/io.md) | #12184 | 62 | 0 | 8 | 0 | 0 | 54 | 0 | 0 | 413/473 |
 | 3 | [`safety`](families/safety.md) | #12186 | 62 | 0 | 7 | 0 | 12 | 43 | 0 | 0 | 274/361 |
 | 4 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 0 | 11 | 0 | 0 | 50 | 0 | 0 | 344/426 |
 | 5 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 0 | 8 | 0 | 0 | 53 | 0 | 0 | 230/267 |

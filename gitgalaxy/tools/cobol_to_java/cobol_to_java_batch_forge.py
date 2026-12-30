@@ -1397,6 +1397,8 @@ class BatchForge:
             return "has its ICETOOL statements in a dataset (not read)"
         if not toolin:
             return "is ICETOOL, not DFSORT control statements"
+        if dfsort.is_icetool_report("\n".join(toolin)):
+            return self._icetool_report_refusal(unit, st, "\n".join(toolin))
         cntl = {k[3]: "\n".join(self._deck(unit, ordinal, st, k[3])) for k in self.sysin
                 if k[:2] == (unit, ordinal) and str(k[3]).endswith("CNTL")}  # fmt: skip
         try:
@@ -1416,6 +1418,29 @@ class BatchForge:
             return f"is an ICETOOL COPY the model reads, but lowering refuses {e}"
         st.lowered_note = f"{reclen[0]}-byte fixed records, LRECL from {reclen[1]}"
         self._note_unchanged(unit, st, [source], ctl, reclen)
+        return None
+
+    def _icetool_report_refusal(self, unit: tuple, st: Step, toolin: str) -> str | None:
+        """#12139: COUNT / SELECT / OCCUR / STATS over one input, lowered to one program (register X98). The input and
+        each SELECT's TO are one dataset each; an OCCUR's LIST may also be SYSOUT."""
+        try:
+            ops, source = dfsort.parse_icetool_report(toolin)
+        except dfsort.Refused as e:
+            return f"uses {e}, which the DFSORT model refuses"
+        for name, spool in [(source, False)] + [(o.to, o.verb == "OCCUR") for o in ops if o.to]:
+            rows = [d for d in st.dds if d.get("dd") == name]
+            if len(rows) != 1 or not (rows[0].get("dsn") or (spool and rows[0].get("sysout"))):
+                return f"is an ICETOOL report step the model lowers, but {name} is not one dataset"
+        target = next((o.to for o in ops if o.verb == "SELECT"), "")
+        reclen = self._sort_reclen(unit, st, [source], False, target)
+        if isinstance(reclen, str):
+            return f"is an ICETOOL report step the model lowers, but {reclen}"
+        try:
+            st.lowered = dfsort.icetool_report_program(ops, reclen[0], source)
+        except dfsort.Refused as e:
+            return f"is an ICETOOL report step the model reads, but lowering refuses {e}"
+        st.lowered_note = f"{reclen[0]}-byte fixed records, LRECL from {reclen[1]}"
+        self._note_unchanged(unit, st, [source], dfsort.parse(" SORT FIELDS=COPY\n"), reclen)
         return None
 
     def _note_unchanged(

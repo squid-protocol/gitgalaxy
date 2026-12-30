@@ -51,3 +51,5 @@ of work this project's model-tiering guidance (CLAUDE.md) reserves for the main 
 a cheaper subagent.
 
 **Trap:** a literal-shield comment marker is language syntax. The shared default `#` blanks Rust attribute lines; un-masking `#` needs `quote!` interpolation blanking in the same change (#7826).
+
+**Trap:** literal-shielded text is not bracket-balanced. In the stream from `_outside_literals_stream`, quotes nested in a `${...}` interpolation can leave a `(` without its `)`, so a bracket walk must count only paired brackets, or every later `=` reads as inside parentheses (#12529).

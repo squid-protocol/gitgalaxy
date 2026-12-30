@@ -2926,11 +2926,22 @@ _PHP_FOREACH = re.compile(
     r"\bforeach[ \t\r\n]{0,8}\([ \t\r\n]{0,8}(?:(?:\$this[ \t]{0,8}->|self::\$|static::\$)[ \t]{0,8}"
     r"(?P<prop>\w+)|\$(?P<src>\w+))[ \t\r\n]{1,8}as[ \t\r\n]{1,8}(?:&?\$\w+[ \t]{0,8}=>[ \t]{0,8})?&?\$(?P<v>\w+)"
 )
-_PHP_INSTANCEOF = re.compile(r"\$(?P<n>\w+)[ \t\r\n]{1,8}instanceof[ \t\r\n]{1,8}(?P<t>\\?[A-Za-z_][\w\\]{0,200})")
+# a variable, `$this->x` or `self::$x` under an `instanceof`
+_PHP_INSTANCEOF = re.compile(
+    r"\$(?P<n>(?:this[ \t]{0,8}->[ \t]{0,8})?\w+)[ \t\r\n]{1,8}instanceof[ \t\r\n]{1,8}(?P<t>\\?[A-Za-z_][\w\\]{0,200})"
+)
+_PHP_STATIC_PREFIX = re.compile(r"(?:self|static)::\Z")
+# `match (true) {` / `switch (true) {`: each arm is its own condition
+_PHP_ARMS = re.compile(
+    r"\b(?P<kind>match|switch)[ \t\r\n]{0,8}\([ \t\r\n]{0,8}true[ \t\r\n]{0,8}\)[ \t\r\n]{0,8}\{", re.I
+)
+_PHP_NEXT_CASE = re.compile(r"\b(?:case|default)\b")
 _PHP_CONDITION = re.compile(r"\b(?:if|elseif|while|assert)[ \t\r\n]{0,8}\(")
 _PHP_LEAVES = re.compile(r"(?:\A|[;{}])\s{0,200}(?:return|throw|continue|break|exit|die)\b[^;{}]{0,500};\s{0,200}\Z")
 # a property assigned a call on the class itself: its type is that method's return type
 _PHP_OWN_FACTORY = re.compile(r"(?:\$this->|self::|static::)(?P<n>\w+)\(")
+# a property assigned another class's static call: the resolver reads that method's return type
+_PHP_STATIC_FACTORY = re.compile(r"\s{0,40}(?P<c>\\?[A-Za-z_][\w\\]{0,200})::(?P<m>\w+)\(")
 # what a docblock with no name is written for: the property or the local after it
 _PHP_ATTRIBUTE = re.compile(r"\s{0,200}#\[[^\n#]{0,300}\]")  # skipped one at a time: a repeated group times ReDoS out
 _PHP_DOCUMENTED = re.compile(
@@ -3116,6 +3127,21 @@ def _php_factory(body: str, pos: int, owner: str, uses: dict[str, str], raw: str
     return _php_type(made, owner, uses) if made else ""
 
 
+def _php_static_factory(body: str, pos: int, owner: str, uses: dict[str, str]) -> str:
+    """`Class.make()` (or `Class.make()|use\\Path`) for `Class::make(..)` assigned at `pos`, else "". The class is
+    another file's, so the resolver reads `make`'s return type."""
+    call = _PHP_STATIC_FACTORY.match(body, pos)
+    if not call or call.group("c").lower() in ("self", "static", "parent"):
+        return ""
+    end = _close(body, call.end() - 1)
+    if end < 0 or not body[end : end + 40].lstrip().startswith(";"):
+        return ""  # `Repo::make()->users`: the value is a member's
+    cls, _, path = _php_type(call.group("c"), owner, uses).partition("|")
+    if not cls or "\\" in cls:
+        return ""
+    return f"{cls}.{call.group('m')}()" + (f"|{path}" if path else "")
+
+
 def _php_doc_vars(
     raw: str, owner: str, uses: dict[str, str], elements: bool = False
 ) -> Iterator[tuple[bool, str, str]]:
@@ -3172,8 +3198,13 @@ def php_new_receiver(text: str, pos: int) -> str:
 
 
 def php_class_field_types(index: PhpIndex) -> dict[str, dict[str, str]]:
-    """#11127: class -> property -> type, for the subclasses, trait users and field chains that read it."""
-    return {c.name: c.fields for c in index.classes if c.name and c.fields}
+    """#11127: class -> property -> type, for the subclasses, trait users and field chains that read it.
+    `<property>[]` is the element type of a collection property."""
+    return {
+        c.name: {**c.fields, **{f"{n}[]": t for n, t in c.elements.items()}}
+        for c in index.classes
+        if c.name and (c.fields or c.elements)
+    }
 
 
 def index_php_file(text: str, raw: str = "") -> PhpIndex:
@@ -3227,7 +3258,9 @@ def index_php_file(text: str, raw: str = "") -> PhpIndex:
             else:
                 value = _php_value(body, a.end(), name, uses)
                 if value == "":
-                    value = _php_factory(body, a.end(), name, uses, written)
+                    value = _php_factory(body, a.end(), name, uses, written) or _php_static_factory(
+                        body, a.end(), name, uses
+                    )
             if value is not None:
                 _note(assigned, a.group("n"), value)
         fields = {n: t or "" for n, t in assigned.items()}
@@ -3245,15 +3278,74 @@ def index_php_file(text: str, raw: str = "") -> PhpIndex:
     return PhpIndex(classes, uses, templates)
 
 
+def _php_written(receiver: str) -> str:
+    """The pattern a receiver (`x`, `this.x`, `self.x`) is written as."""
+    head, _, prop = receiver.partition(".")
+    if not prop:
+        return rf"(?<!::)\${head}(?!\w)"
+    if head == "this":
+        return rf"\$this[ \t]{{0,8}}->[ \t]{{0,8}}{prop}(?!\w)"
+    return rf"(?:self|static)::\${prop}(?!\w)"
+
+
+def _php_subject_start(text: str, pos: int, receiver: str) -> int:
+    """Where `self::$x` begins, for the `$x` at `pos`."""
+    if receiver.startswith(("self.", "static.")):
+        prefix = _PHP_STATIC_PREFIX.search(text, max(0, pos - 8), pos)
+        return prefix.start() if prefix else pos
+    return pos
+
+
+def _php_arm(text: str, begin: int, after_test: int, blocks: list[tuple[re.Match, int]]) -> tuple[int, int] | None:
+    """The span a `match (true)` arm or `switch (true)` case runs under the test at `begin`..`after_test`, when
+    that test is its whole condition and no earlier case falls into it. `blocks` is each `_PHP_ARMS` and its end."""
+    held = next(((m, end) for m, end in reversed(blocks) if m.end() <= begin and end > after_test), None)
+    if not held:
+        return None
+    m, end = held
+    head = begin
+    while head > m.end() and text[head - 1].isspace():
+        head -= 1
+    start = after_test
+    while start < end - 1 and text[start].isspace():
+        start += 1
+    if m.group("kind").lower() == "match":
+        if not text.startswith("=>", start) or (head > m.end() and text[head - 1] != ","):
+            return None
+        depth = 0
+        for i in range(start + 2, min(end - 1, start + 4000)):
+            depth += 1 if text[i] in "([{" else -1 if text[i] in ")]}" else 0
+            if text[i] == "," and depth == 0:
+                return after_test, i
+        return (after_test, end - 1) if end - 1 <= start + 4000 else None  # an arm too long to bound
+    if text[start : start + 1] not in (":", ";") or text.startswith("::", start):
+        return None
+    if not text.endswith("case", m.end(), head):
+        return None
+    before = text[max(m.end(), head - 800) : head - 4].rstrip()
+    if before and not _PHP_LEAVES.search(before):
+        return None
+    stop = _PHP_NEXT_CASE.search(text, start, end - 1)
+    return after_test, stop.start() if stop else end - 1
+
+
 def _php_narrowed(text: str, receiver: str, owner: str, uses: dict[str, str]) -> str:
-    """The class `instanceof` proves for `$receiver`, when every `$receiver->` of the unit is under that proof:
-    inside `if ($x instanceof T) {..}` or after `&&`, after a guard `if (!$x instanceof T) return;`, or after
-    `assert($x instanceof T)`. Two classes, or a later assignment, prove nothing."""
-    tests = [m for m in _PHP_INSTANCEOF.finditer(text) if m.group("n") == receiver]
+    """The class `instanceof` proves for `receiver` (`x`, `this.x`, `self.x`), when every `->` use of it in the unit
+    is under that proof: inside `if ($x instanceof T) {..}` or after `&&`, after a guard
+    `if (!$x instanceof T) return;`, after `assert($x instanceof T)`, or in its `match (true)` / `switch (true)` arm.
+    Two classes, or a later assignment, prove nothing."""
+    written = _php_written(receiver)
+    subject = re.compile(written)
+    tests = [
+        m
+        for m in _PHP_INSTANCEOF.finditer(text)
+        if subject.fullmatch(text, _php_subject_start(text, m.start(), receiver), m.end("n"))
+    ]
     if not tests or len({m.group("t") for m in tests}) != 1:
         return ""
-    used = [m.start() for m in re.finditer(rf"\${receiver}[ \t\r\n]{{0,40}}\??->", text)]
-    if not used or any(m.group("n") == receiver and m.start() > tests[0].start() for m in _PHP_ASSIGNED.finditer(text)):
+    used = [m.start() for m in re.finditer(written + r"[ \t\r\n]{0,40}\??->", text)]
+    assigned = re.compile(written + r"\s{0,40}(?:\?\?|[-+*/.%|&^])?=(?![=>])")
+    if not used or assigned.search(text, tests[0].start()):
         return ""
     conditions = []
     for c in _PHP_CONDITION.finditer(text):
@@ -3261,14 +3353,18 @@ def _php_narrowed(text: str, receiver: str, owner: str, uses: dict[str, str]) ->
         if end >= 0:
             conditions.append((c, end))
     closes = _brace_closes(text)
+    arms = [(m, closes[m.end() - 1]) for m in _PHP_ARMS.finditer(text) if closes.get(m.end() - 1, -1) > 0]
     proven: list[tuple[int, int]] = []
     for test in tests:
-        held = next(((c, end) for c, end in reversed(conditions) if c.end() <= test.start() < end), None)
-        before = text[held[0].end() if held else max(0, test.start() - 200) : test.start()].rstrip()
+        begin = _php_subject_start(text, test.start(), receiver)
+        held = next(((c, end) for c, end in reversed(conditions) if c.end() <= begin < end), None)
+        before = text[held[0].end() if held else max(0, begin - 200) : begin].rstrip()
         negated = before.endswith(("!", "!("))
         after = text[test.end() : held[1] - 1 if held else test.end() + 200].lstrip(" \t\r\n)")
         if not held:
-            if not negated and after.startswith(("&&", "?")):  # `$x instanceof T && $x->ok()`, a ternary
+            if arm := _php_arm(text, begin, test.end(), arms):
+                proven.append(arm)
+            elif not negated and after.startswith(("&&", "?")):  # `$x instanceof T && $x->ok()`, a ternary
                 stop = re.compile(r"[;{]|(?<!:):(?!:)").search(text, test.end())
                 proven.append((test.end(), stop.start() if stop else len(text)))
             continue
@@ -3329,7 +3425,10 @@ def php_receiver_types(
     looped: dict[int, str] = {}  # where a `foreach` binds its element -> that element's class
     for m in _PHP_FOREACH.finditer(text):
         source = m.group("src")
-        element = collections.get(source) if source else around.elements.get(m.group("prop")) if around else None
+        prop = m.group("prop")
+        element = collections.get(source) if source else around.elements.get(prop) if around else None
+        if not element and around and prop and prop not in around.fields:
+            element = "[]" + prop  # a parent's (or trait's) property: the resolver reads its element type
         looped[m.start("v")] = element or ""
     for m in _PHP_LOOPED.finditer(text):
         group = "n" if m.group("n") else "m"
@@ -3350,9 +3449,11 @@ def php_receiver_types(
         if r.startswith("new "):
             value = _php_type(r[4:], owner, index.uses)
         elif prop and head in ("this", "self", "static"):
-            if not around or prop not in around.fields:
-                continue
-            value = around.fields[prop]
+            value = _php_narrowed(text, r, owner, index.uses) if prop.isidentifier() else ""
+            if not value:
+                if not around or prop not in around.fields:
+                    continue
+                value = around.fields[prop]
         elif narrowed := _php_narrowed(text, r, owner, index.uses) if r.isidentifier() else "":
             value = narrowed
         elif r in local:

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COBOL COMP-3 to Java BigDecimal | GitGalaxy docs</title>
+<meta name="description" content="Convert COBOL COMP-3 packed decimal fields to Java BigDecimal with the same digits, scale, sign and truncation, shown on real CardDemo programs.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/cobol-to-java/comp-3-to-bigdecimal/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="COBOL COMP-3 to Java BigDecimal | GitGalaxy docs">
+<meta property="og:description" content="Convert COBOL COMP-3 packed decimal fields to Java BigDecimal with the same digits, scale, sign and truncation, shown on real CardDemo programs.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/cobol-to-java/comp-3-to-bigdecimal/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/cobol-to-java/">COBOL to Java</a></nav>
+<article>
+<h1>COBOL COMP-3 to Java BigDecimal</h1>
+<p class="lede">Convert COBOL COMP-3 packed decimal fields to Java BigDecimal with the same digits, scale, sign and truncation, shown on real CardDemo programs.</p>
+<h2 id="the-problem">The problem</h2>
+<p><code>COMP-3</code> (packed decimal) stores two decimal digits per byte, with the sign in the last half-byte. <code>PIC S9(10)V99 COMP-3</code> holds 12 digits in 7 bytes. The decimal point is not stored at all: the <code>V</code> in the PICTURE says where it goes.</p>
+<p>Java has no type that behaves like this. Three things go wrong when the conversion is written by hand or guessed by a model:</p>
+<ul>
+<li><strong><code>double</code> loses cents.</strong> 0.10 has no exact binary form. Money has to be <code>BigDecimal</code> with the PICTURE's scale.</li>
+<li><strong>The sign half-byte has several valid values.</strong> <code>C</code> and <code>F</code> mean positive, <code>D</code> means negative, and <code>A</code>, <code>B</code> and <code>E</code> are also legal. A decoder that only checks for <code>D</code> can misread a sign. One that turns bad bytes into zero hides a data error that would stop the job (S0C7) on the mainframe.</li>
+<li><strong>Storing back truncates.</strong> <code>ADD 1 TO WS-LINE-COUNTER</code> on a <code>PIC 9(09) COMP-3</code> field keeps 9 digits and drops any sign. A plain <code>BigDecimal.add</code> keeps growing and keeps the sign.</li>
+</ul>
+<h2 id="a-carddemo-example">A CardDemo example</h2>
+<p>CardDemo's account reader <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBACT01C.cbl"><code>app/cbl/CBACT01C.cbl</code></a> (commit 59cc6c2, line 67) writes a packed field into its output record:</p>
+<pre><code class="language-cobol">05  OUT-ACCT-CURR-CYC-DEBIT    PIC S9(10)V99
+                               USAGE IS COMP-3.
+</code></pre>
+<p>The transaction report <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBTRN03C.cbl"><code>app/cbl/CBTRN03C.cbl</code></a> (line 129) keeps packed counters in WORKING-STORAGE:</p>
+<pre><code class="language-cobol">05 WS-LINE-COUNTER    PIC 9(09) COMP-3
+                                 VALUE 0.
+05 WS-PAGE-SIZE       PIC 9(03) COMP-3
+                                 VALUE 20.
+</code></pre>
+<h2 id="the-commands">The commands</h2>
+<pre><code class="language-bash"># 1. Scan the estate and stage the verified facts (copybooks, record layouts, PICTUREs)
+gitgalaxy cobol refractor /path/to/carddemo --scan
+
+# 2. Generate the Spring Boot project and one porting ticket per program
+gitgalaxy cobol to-java carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt;
+
+# 3. Translate one program with the rule-based translator (no model)
+python -m gitgalaxy.tools.cobol_to_java.port_runner run carddemo_gitgalaxy_java_spring_&lt;TIMESTAMP&gt; \
+    --ticket CBTRN03C --backend det --source-root /path/to/carddemo --style structured --typed
+</code></pre>
+<p>Step 3 prints the statement count and the path of the port, for example <code>CBTRN03C: deterministic port ai_agent_jobs/ports/CBTRN03C/overlay/service/Cbtrn03cService.java (attempt 1): 315/315 statements</code>.</p>
+<h2 id="what-the-output-looks-like">What the output looks like</h2>
+<p>The snippets below are from running those commands on CardDemo.</p>
+<p><strong>A packed field inside a record stays a view over the record's bytes.</strong> The port of CBACT01C declares the output field by its offset, digit count, scale and sign:</p>
+<pre><code class="language-java">private final Field outAcctCurrCycDebit = Field.packed(s_OUT_ACCT_REC, 90, 12, 2, true);
+private final Field outAcctGroupId = Field.alphanumeric(s_OUT_ACCT_REC, 97, 10, false);
+</code></pre>
+<p>12 digits with 2 decimals, signed, 7 bytes: the next field starts at offset 97. The written record has the same bytes the COBOL writes, so a downstream program that reads the file still works.</p>
+<p><strong>A standalone packed item becomes a <code>BigDecimal</code> field.</strong> With <code>--typed</code>, the port of CBTRN03C lifts the counters to typed Java fields, and every store goes through the runtime so it truncates as COBOL does:</p>
+<pre><code class="language-java">private BigDecimal wsLineCounter;  // WS-LINE-COUNTER PIC 9(09) PACKED
+private BigDecimal wsPageSize;  // WS-PAGE-SIZE PIC 9(03) PACKED
+...
+// ADD 1 TO WS-LINE-COUNTER
+BigDecimal t9 = D1;
+wsLineCounter = Cobol.packed(wsLineCounter.add(t9), 9, 0, false, false, CS);
+</code></pre>
+<p><code>Cobol.packed(value, digits, scale, signed, rounded, cs)</code> stores the value into a scratch packed item and reads it back. That gives the high-order truncation, the scale, <code>ROUNDED</code> and the dropped sign of an unsigned item. Constants such as <code>MOVE 2525.00</code> become <code>new BigDecimal("2525.00")</code>, never a <code>double</code>.</p>
+<p>The runtime code is in <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/det/cobolrt/Field.java"><code>det/cobolrt/Field.java</code></a> (<code>Field.packed</code>), <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/det/cobolrt/Codec.java"><code>det/cobolrt/Codec.java</code></a> (the packed codec and its sign rule) and <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/det/cobolrt/Cobol.java"><code>det/cobolrt/Cobol.java</code></a> (<code>Cobol.packed</code>).</p>
+<p><strong>Reading packed bytes outside a translated program.</strong> Step 2 also writes <code>util/EbcdicDecoderUtil.java</code> into the project. Its <code>unpackComp3(byte[] packedBytes, int scale, String field)</code> returns a <code>BigDecimal</code>. A digit half-byte above 9 or a sign half-byte below <code>A</code> throws <code>PackedDecimalDataException</code>, the S0C7 the mainframe would raise, instead of returning zero. The generator is <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/cobol_to_java_decoder_forge.py"><code>cobol_to_java_decoder_forge.py</code></a>. To turn a whole packed file into CSV without Java, see Unpacking ETL from CBL files.</p>
+<h2 id="evidence-level">Evidence level</h2>
+<p>GitGalaxy reports evidence levels, not "proven". The oracle is GnuCOBOL plus IBM's documentation, not z/OS. The figures below come from the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a>, rendered from main at <code>0cd2d311e</code> on 2026-12-16.</p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Level</th>
+<th>Equivalence runs</th>
+<th>Paragraphs</th>
+<th>Branches (net of reviewed infeasible)</th>
+<th>Mutation testing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CBACT01C</td>
+<td>L4</td>
+<td>16 runs, all equal (case <code>carddemo-readacct</code>)</td>
+<td>16 of 16</td>
+<td>43 of 43</td>
+<td>102 of 127 sampled mutants caught; 23 survivors not yet accounted for, so not L5</td>
+</tr>
+<tr>
+<td>CBTRN03C</td>
+<td>L4</td>
+<td>25 runs, 24 of them with injected faults; 447 of 447 records equal (case <code>carddemo-trnrpt</code>)</td>
+<td>26 of 26</td>
+<td>81 of 81</td>
+<td>not measured</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>carddemo-readacct</code> case compares the output files that hold the packed fields (<code>OUTFILE</code> and <code>ARRYFILE</code>) record by record against the COBOL's (<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/tests/equivalence/carddemo-readacct/case.json">case file</a>). Across the estate, 42 of CardDemo's 44 programs are at L4 or above, and the other two are source defects IBM's compiler rejects (<a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md">progress page</a>).</p>
+<p>What this does not show: the proofs run on Linux, not on z/OS. Every known difference between the oracle and z/OS is listed in the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">oracle-assumptions register</a>.</p>
+<p class="all-posts">Next: <a href="/docs/cobol-to-java/redefines/">COBOL REDEFINES to Java: One Buffer, Many Views</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a COBOL translation is tested | GitGalaxy docs</title>
+<meta name="description" content="The original program and its Java version run on the same inputs, and every output is compared.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/cobol-to-java/how-translation-is-tested/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="How a COBOL translation is tested | GitGalaxy docs">
+<meta property="og:description" content="The original program and its Java version run on the same inputs, and every output is compared.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/cobol-to-java/how-translation-is-tested/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/cobol-to-java/">COBOL to Java</a></nav>
+<article>
+<h1>How a COBOL translation is tested</h1>
+<p class="lede">The original program and its Java version run on the same inputs, and every output is compared.</p>
+<p>GitGalaxy translates COBOL programs to Java with fixed rules and no AI model, so the same source always gives the same Java. If it meets a statement it cannot translate, it marks the place and the Java stops there with an error. It never guesses.</p>
+<p>A translation that compiles can still be wrong. Each one is therefore run beside the original.</p>
+<h2 id="the-comparison">The comparison</h2>
+<p>The COBOL program and the Java version receive the same inputs, and the results are compared:</p>
+<ul>
+<li><strong>Batch programs:</strong> every field of every output record, the messages printed, and the return code.</li>
+<li><strong>Online (CICS) programs:</strong> every screen, and the data passed to the next program.</li>
+<li><strong>Database programs:</strong> every row of the tables involved.</li>
+<li><strong>Failures:</strong> the same file or system error is triggered in both, and both must end the same way.</li>
+</ul>
+<h2 id="evidence-levels">Evidence levels</h2>
+<p>Each program gets a level that says how thoroughly it was tested. Each level includes the ones before it.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What has been shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>The whole program was translated, with nothing left out.</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Its output matched the original in every test scenario.</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>The tests also ran at least a required share of the program's paragraphs, COBOL's named blocks of code.</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>The tests also took at least a required share of its branches, leaving out those that review showed cannot happen.</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>Deliberate errors were added to check that the tests catch them, and every one that slipped through has been explained.</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/language_status/definition_of_done.md">definition of each level</a> has the exact rules and shares. The <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md">progress page</a> has current results.</p>
+<h2 id="what-the-tests-do-not-show">What the tests do not show</h2>
+<ul>
+<li><strong>They do not run on a mainframe.</strong> The original runs under GnuCOBOL on Linux, with models of the mainframe services. The <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">known and suspected differences</a> are listed.</li>
+<li><strong>They cover the inputs tried, not every possible input.</strong></li>
+<li><strong>They compare with the original, including its mistakes.</strong> A bug in the COBOL is expected to appear in the Java.</li>
+</ul>
+<p>A person has to approve every translated program. No tool does that automatically.</p>
+<p class="all-posts">Next: <a href="/docs/cobol-to-java/comp-3-to-bigdecimal/">COBOL COMP-3 to Java BigDecimal</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

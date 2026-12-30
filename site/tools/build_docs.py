@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+# ==============================================================================
+# GitGalaxy
+# Copyright (c) 2026 Joe Esquibel
+#
+# This source code is licensed under the PolyForm Noncommercial License 1.0.0.
+# You may not use this file except in compliance with the License.
+# A copy of the license can be found in the LICENSE file in the root directory
+# of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
+# ==============================================================================
+"""Build gitgalaxy.io/docs/ as static files, in the blog's page shell.
+
+    python site/tools/build_docs.py            # write the generated files
+    python site/tools/build_docs.py --check    # exit 1 if the committed files are stale
+
+Input : site/docs/catalog.yml (topics -> articles), site/docs/pages/*.md, and the repository files it names
+Output: site/docs/index.html, site/docs/<topic>/index.html, site/docs/<topic>/<article>/index.html
+
+There is no sidebar and no page directory. The build fails on a link to a page that does not exist here, and on the
+old space vocabulary (JARGON), so neither can come back unnoticed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+
+import markdown
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_blog as blog
+
+SITE = Path(__file__).resolve().parent.parent
+ROOT = SITE.parent
+BASE = "/docs/"
+REPO_BLOB = f"{blog.GITHUB_URL}/blob/main/"
+
+JARGON = re.compile(
+    r"\b(constellations?|satellites?|stars?|galaxies|holographic|galactic|cosmic|planetary|orbital|nebulae?|telescope"
+    r"|physics|god nodes?|omniscien\w+|hyper-\w+|blast engine|zero-trust)\b",
+    re.IGNORECASE,
+)
+RELATED_RE = re.compile(r"^## Related\s*\n.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+H1_RE = re.compile(r"\A\s*# [^\n]*\n")
+LINK_RE = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])+)\]\(([^)\s]+)\)")
+FENCE_RE = re.compile(r"(^```.*?^```[^\n]*$)", re.MULTILINE | re.DOTALL)
+
+
+@dataclass
+class Article:
+    slug: str
+    path: Path
+    title: str
+    description: str
+    text: str
+    topic_slug: str = ""
+
+    @property
+    def url(self) -> str:
+        return f"{BASE}{self.topic_slug}/{self.slug}/" if self.slug else BASE
+
+
+@dataclass
+class Topic:
+    slug: str
+    title: str
+    description: str
+    articles: list[Article]
+
+    @property
+    def url(self) -> str:
+        return f"{BASE}{self.slug}/"
+
+
+def read_article(path: Path, slug: str, topic_slug: str = "") -> Article:
+    m = blog.FRONT_RE.match(path.read_text(encoding="utf-8"))
+    meta = (yaml.safe_load(m.group(1)) or {}) if m else {}
+    if not m or not meta.get("title") or not meta.get("description"):
+        raise SystemExit(f"{path.name}: front matter needs 'title' and 'description'")
+    text = RELATED_RE.sub("", H1_RE.sub("", m.group(2)))
+    return Article(slug, path, str(meta["title"]), str(meta["description"]), text, topic_slug)
+
+
+def load() -> tuple[Article, list[Topic]]:
+    front = read_article(SITE / "docs" / "pages" / "index.md", "")
+    topics = []
+    for t in yaml.safe_load((SITE / "docs" / "catalog.yml").read_text(encoding="utf-8"))["topics"]:
+        articles = []
+        for a in t["articles"]:
+            path = SITE / "docs" / "pages" / a["page"] if "page" in a else ROOT / a["source"]
+            articles.append(read_article(path, a["slug"], t["slug"]))
+        topics.append(Topic(t["slug"], t["title"], t["description"], articles))
+    slugs = [t.slug for t in topics] + [a.slug for t in topics for a in t.articles]
+    bad = sorted({s for s in slugs if slugs.count(s) > 1 or s == "pages" or not blog.SLUG_RE.match(s)})
+    if bad:
+        raise SystemExit(f"docs/catalog.yml: bad or repeated slugs: {bad}")
+    return front, topics
+
+
+def _resolve_link(target: str, article: Article, articles: list[Article]) -> str | None:
+    """The address for a link in an article, or None when it names a wiki page that is not part of these docs."""
+    if target.startswith("page:"):
+        for a in articles:
+            if a.slug == target[5:]:
+                return a.url
+        raise SystemExit(f"{article.path.name}: no such docs page: {target}")
+    if target.startswith(("https://", "http://", "mailto:", "#", "/")):
+        return target
+    name, _, anchor = target.partition("#")
+    dest = (article.path.parent / name).resolve()
+    for a in articles:
+        if a.path.resolve() == dest:
+            return a.url + (f"#{anchor}" if anchor else "")
+    if not dest.is_file():
+        raise SystemExit(f"{article.path.name}: broken link: {target}")
+    rel = PurePosixPath(dest.relative_to(ROOT).as_posix())
+    return None if rel.is_relative_to("docs/wiki") else REPO_BLOB + str(rel)
+
+
+def render_body(article: Article, articles: list[Article]) -> str:
+    def link(m: re.Match[str]) -> str:
+        url = _resolve_link(m.group(2), article, articles)
+        return m.group(1) if url is None else f"[{m.group(1)}]({url})"
+
+    parts = FENCE_RE.split(article.text)  # odd items are code blocks: left exactly as written
+    text = "".join(part if i % 2 else LINK_RE.sub(link, part) for i, part in enumerate(parts))
+    prose = re.sub(r"`[^`]*`|\]\([^)]*\)", " ", " ".join(parts[::2]))
+    found = sorted({w.lower() for w in JARGON.findall(f"{article.title} {article.description} {prose}")})
+    if found:
+        raise SystemExit(f"{article.path.name}: use plain words instead of {found}")
+    return markdown.markdown(text, extensions=["fenced_code", "tables", "toc", "sane_lists"])
+
+
+def shell(title: str, description: str, url: str, body: str) -> str:
+    """The blog's page, with Docs as the current section and no blog feed."""
+    page = blog.shell(f"{title} | GitGalaxy docs", description, blog.SITE_URL + url, body)
+    old = f'<a href="{blog.DOCS_URL}">Docs</a>'
+    if old not in page:
+        raise SystemExit("build_blog.shell changed its Docs link: update build_docs.shell")
+    return page.replace(old, f'<a href="{BASE}" aria-current="page">Docs</a>')
+
+
+def _crumbs(*trail: tuple[str, str]) -> str:
+    links = "".join(f'<a href="{blog.esc(u)}">{blog.esc(n)}</a>' for n, u in (("Docs", BASE), *trail))
+    return f'<nav class="crumbs" aria-label="Breadcrumb">{links}</nav>\n'
+
+
+def render_front(front: Article, topics: list[Topic], articles: list[Article]) -> str:
+    cards = "".join(
+        f'<li><a href="{t.url}"><strong>{blog.esc(t.title)}</strong><span>{blog.esc(t.description)}</span></a></li>\n'
+        for t in topics
+    )
+    body = (
+        f"<article>\n<h1>{blog.esc(front.title)}</h1>\n{render_body(front, articles)}\n</article>\n"
+        f'<h2>Read more</h2>\n<ul class="systems">\n{cards}</ul>\n'
+    )
+    return shell(front.title, front.description, front.url, body)
+
+
+def render_topic(topic: Topic) -> str:
+    rows = "".join(
+        f'<li><a class="title" href="{a.url}">{blog.esc(a.title)}</a>'
+        f'<span class="desc">{blog.esc(a.description)}</span></li>\n'
+        for a in topic.articles
+    )
+    body = (
+        f"{_crumbs()}<h1>{blog.esc(topic.title)}</h1>\n"
+        f'<p class="lede">{blog.esc(topic.description)}</p>\n<ul class="entries">\n{rows}</ul>\n'
+    )
+    return shell(topic.title, topic.description, topic.url, body)
+
+
+def render_article(article: Article, topic: Topic, articles: list[Article]) -> str:
+    after = topic.articles[topic.articles.index(article) + 1 :]
+    following = (
+        f'<p class="all-posts">Next: <a href="{after[0].url}">{blog.esc(after[0].title)}</a></p>\n' if after else ""
+    )
+    body = (
+        f"{_crumbs((topic.title, topic.url))}<article>\n<h1>{blog.esc(article.title)}</h1>\n"
+        f'<p class="lede">{blog.esc(article.description)}</p>\n{render_body(article, articles)}\n{following}</article>\n'
+    )
+    return shell(article.title, article.description, article.url, body)
+
+
+def build() -> dict[Path, str]:
+    front, topics = load()
+    articles = [front, *(a for t in topics for a in t.articles)]
+    out = {BASE: render_front(front, topics, articles)}
+    for t in topics:
+        out[t.url] = render_topic(t)
+        out.update({a.url: render_article(a, t, articles) for a in t.articles})
+    return {SITE / url.strip("/") / "index.html": page for url, page in out.items()}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    ap.add_argument("--check", action="store_true", help="exit 1 if the committed files are stale")
+    args = ap.parse_args(argv)
+    pages = build()
+    extra = sorted(set((SITE / "docs").rglob("index.html")) - set(pages))
+    if args.check:
+        stale = [p for p, s in pages.items() if not p.is_file() or p.read_text(encoding="utf-8") != s] + extra
+        for p in stale:
+            print(f"stale: {p.relative_to(SITE)} (run python site/tools/build_docs.py)")
+        return 1 if stale else 0
+    for path, page in pages.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(page, encoding="utf-8", newline="\n")
+    for p in extra:
+        print(f"no longer in the catalog, delete it: {p.relative_to(SITE)}")
+    print(f"{len(pages)} pages")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

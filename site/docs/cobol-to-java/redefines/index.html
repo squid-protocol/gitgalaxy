@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COBOL REDEFINES to Java: One Buffer, Many Views | GitGalaxy docs</title>
+<meta name="description" content="How to carry COBOL REDEFINES into Java so every view reads and writes the same bytes, with a CardDemo example and its equivalence evidence.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/cobol-to-java/redefines/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="COBOL REDEFINES to Java: One Buffer, Many Views | GitGalaxy docs">
+<meta property="og:description" content="How to carry COBOL REDEFINES into Java so every view reads and writes the same bytes, with a CardDemo example and its equivalence evidence.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/cobol-to-java/redefines/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/cobol-to-java/">COBOL to Java</a></nav>
+<article>
+<h1>COBOL REDEFINES to Java: One Buffer, Many Views</h1>
+<p class="lede">How to carry COBOL REDEFINES into Java so every view reads and writes the same bytes, with a CardDemo example and its equivalence evidence.</p>
+<h2 id="the-problem">The problem</h2>
+<p><code>REDEFINES</code> gives the same bytes a second description. A program can write a value through one name and read it back through another, and get a different type out of the same storage. COBOL programs use it for:</p>
+<ul>
+<li>reading a binary number one byte at a time (or building one from bytes);</li>
+<li>splitting a timestamp or a key into parts without moving anything;</li>
+<li>record layouts that change with a type code, where each layout <code>REDEFINES</code> the first.</li>
+</ul>
+<p>Java objects do not share memory between fields. A port that turns each view into its own field breaks as soon as the program writes one view and reads the other: the second field still holds its old value. Copying between the fields on every access is easy to get wrong and hard to test.</p>
+<h2 id="a-carddemo-example">A CardDemo example</h2>
+<p>CardDemo's transaction posting program <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/CBTRN02C.cbl"><code>app/cbl/CBTRN02C.cbl</code></a> (commit 59cc6c2, lines 134-137) lays two characters over a two-byte binary number:</p>
+<pre><code class="language-cobol">01  TWO-BYTES-BINARY        PIC 9(4) BINARY.
+01  TWO-BYTES-ALPHA         REDEFINES TWO-BYTES-BINARY.
+    05  TWO-BYTES-LEFT      PIC X.
+    05  TWO-BYTES-RIGHT     PIC X.
+</code></pre>
+<p>Paragraph <code>9910-DISPLAY-IO-STATUS</code> uses it to print a VSAM file status whose second byte is binary: it zeroes the number, moves the status byte into the right-hand character, then reads the whole thing back as a number. The same program also splits a 26-byte Db2 timestamp into year, month, day and time parts with <code>01 FILLER REDEFINES DB2-FORMAT-TS</code> (line 160).</p>
+<h2 id="the-commands">The commands</h2>
+<pre><code class="language-bash">gitgalaxy cobol refractor /path/to/carddemo --scan
+gitgalaxy cobol to-java carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt;
+python -m gitgalaxy.tools.cobol_to_java.port_runner run carddemo_gitgalaxy_java_spring_&lt;TIMESTAMP&gt; \
+    --ticket CBTRN02C --backend det --source-root /path/to/carddemo --style structured --typed
+</code></pre>
+<p><code>--backend det</code> is the rule-based translator: it uses no model, and the same source always gives the same Java. On CardDemo it reports <code>CBTRN02C: deterministic port ... (attempt 1): 339/339 statements</code>.</p>
+<h2 id="what-the-output-looks-like">What the output looks like</h2>
+<p>The translator gives each storage area one byte buffer (<code>Storage</code>) and makes every name in it a <code>Field</code>: an offset, a length and a type over that buffer. A redefinition is just another set of fields over the same buffer. From the port of CBTRN02C:</p>
+<pre><code class="language-java">private final Storage s_TWO_BYTES_BINARY = new Storage(IMAGE_s_TWO_BYTES_BINARY.length);
+...
+private final Field twoBytesBinary = Field.binary(s_TWO_BYTES_BINARY, 0, 4, 0, false, false);
+private final Field twoBytesRight = Field.alphanumeric(s_TWO_BYTES_BINARY, 1, 1, false);
+</code></pre>
+<p>The paragraph translates statement for statement, with the COBOL kept as comments:</p>
+<pre><code class="language-java">/** 9910-DISPLAY-IO-STATUS. */
+private void p9910DisplayIoStatus() {
+    ...
+    // MOVE 0 TO TWO-BYTES-BINARY
+    Cobol.move(D0, twoBytesBinary, CS);
+    // MOVE IO-STAT2 TO TWO-BYTES-RIGHT
+    Cobol.move(ioStat2, twoBytesRight, CS);
+    // MOVE TWO-BYTES-BINARY TO IO-STATUS-0403
+    Cobol.move(twoBytesBinary, ioStatus0403, CS);
+</code></pre>
+<p>The write to <code>twoBytesRight</code> changes byte 1 of <code>s_TWO_BYTES_BINARY</code>, so the next read of <code>twoBytesBinary</code> sees it. No copying is needed. The timestamp is the same pattern: <code>db2FormatTs</code>, <code>db2Yyyy</code> and <code>db2Mm</code> are fields at offsets 0, 0 and 5 of one 26-byte buffer.</p>
+<p>Names that no statement uses get no field. <code>TWO-BYTES-LEFT</code> is never named in the procedure division, so the port declares only <code>twoBytesRight</code>.</p>
+<p><strong>With <code>--typed</code>.</strong> <code>--typed</code> turns WORKING-STORAGE items into plain Java fields (<code>long</code>, <code>String</code>, <code>BigDecimal</code>) only where every use allows it. When a typed item shares bytes with another view, the generator syncs the bytes before the other view is used (<code>typed_overlapping</code> in <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/det/gen.py"><code>det/gen.py</code></a>). If an item turns out to be used through its raw bytes, the translation is repeated without lifting it. In CBTRN02C both views of <code>TWO-BYTES-BINARY</code> stay byte views.</p>
+<p>The Spring Boot skeleton from step 2 is a different layer: its JPA entities mark a REDEFINES field with a comment naming the field it overlays (<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/cobol_to_java_spring_forge.py"><code>cobol_to_java_spring_forge.py</code></a>). The shared-bytes behaviour lives in the translated program, not in the entity.</p>
+<h2 id="evidence-level">Evidence level</h2>
+<p>GitGalaxy reports evidence levels, not "proven". The oracle is GnuCOBOL plus IBM's documentation, not z/OS. From the generated <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/evidence_report/aws-mainframe-modernization-carddemo/report.md">CardDemo evidence report</a> (main at <code>0cd2d311e</code>, 2026-12-16):</p>
+<ul>
+<li><strong>CBTRN02C is at L4.</strong> Case <code>carddemo-posttran</code>: 4 scenarios and 29 runs, 28 of them with injected file faults, all equal to the COBOL; 455 of 455 output records equal.</li>
+<li><strong>Coverage:</strong> 26 of 26 live paragraphs ran, and 95 of 96 branch outcomes. The one left over is an outcome a reviewer stated cannot be reached (the <code>END-OF-FILE</code> loop test), so the net figure is 95 of 95.</li>
+<li><strong>Mutation testing</strong> has not been measured for this port, so it cannot be L5 yet.</li>
+</ul>
+<p>L4 means the translated program matched the COBOL on every run of its case and the runs reached every live paragraph and every reachable branch. It does not mean the program behaves the same on z/OS for every possible input. Known differences between the oracle and z/OS are in the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">oracle-assumptions register</a>.</p>
+<p class="all-posts">Next: <a href="/docs/cobol-to-java/ebcdic-code-pages/">EBCDIC to Java: Picking the Right Code Page</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBCDIC to Java: Picking the Right Code Page | GitGalaxy docs</title>
+<meta name="description" content="Read and write mainframe EBCDIC data in Java with the right code page (cp037, cp1047, cp273, cp277 and more), declared once for a COBOL migration.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/cobol-to-java/ebcdic-code-pages/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="EBCDIC to Java: Picking the Right Code Page | GitGalaxy docs">
+<meta property="og:description" content="Read and write mainframe EBCDIC data in Java with the right code page (cp037, cp1047, cp273, cp277 and more), declared once for a COBOL migration.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/cobol-to-java/ebcdic-code-pages/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/cobol-to-java/">COBOL to Java</a></nav>
+<article>
+<h1>EBCDIC to Java: Picking the Right Code Page</h1>
+<p class="lede">Read and write mainframe EBCDIC data in Java with the right code page (cp037, cp1047, cp273, cp277 and more), declared once for a COBOL migration.</p>
+<h2 id="the-problem">The problem</h2>
+<p>Mainframe text is EBCDIC, not ASCII. There is no single EBCDIC: each country page puts some characters in different places. The US page (cp037) and the Danish and Norwegian page (cp277) are the same 256 characters in a different order, so <code>@ # $</code> in one are <code>Æ Ø Å</code> in the other. Decode a German file as cp037 and its umlauts come out as other letters, with no error raised.</p>
+<p>The code page affects more than text. In a signed zoned-decimal number (<code>PIC S9(5)V99</code> without <code>COMP</code>), the last byte carries the sign, and the character that shows on screen for that byte depends on the page. Comparisons and sorts depend on it too: EBCDIC orders lower case before upper case and letters before digits, the opposite of ASCII.</p>
+<p>So the code page is a fact about the estate and the data transfer. It should be declared once, not guessed per program.</p>
+<h2 id="where-gitgalaxy-takes-the-code-page">Where GitGalaxy takes the code page</h2>
+<p>There are three separate settings, because there are three separate questions.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Setting</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What page is the COBOL <strong>source</strong> in?</td>
+<td><code>gitgalaxy scan --source-encoding CODEC</code> (also <code>gitgalaxy cobol refractor --scan --source-encoding CODEC</code>)</td>
+<td>detected: BOM, UTF-16, UTF-8, then cp1252 / Latin-1 guesses</td>
+</tr>
+<tr>
+<td>What page is the estate's EBCDIC (zoned signs, generated decoders, <code>CobolCompare</code>)?</td>
+<td><code>data.code_page</code> in the <code>gitgalaxy cobol to-java</code> config</td>
+<td><code>cp037</code></td>
+</tr>
+<tr>
+<td>What page are the <strong>record bytes</strong> the Java reads and writes in?</td>
+<td><code>data.record_charset</code> in the same config</td>
+<td><code>latin-1</code> (what an ASCII transfer gives); <code>cp037</code> if the files stay EBCDIC</td>
+</tr>
+</tbody>
+</table>
+<p>Python ships only some EBCDIC pages. GitGalaxy registers the rest itself in <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/ebcdic_codecs.py"><code>gitgalaxy/core/ebcdic_codecs.py</code></a>: cp277, cp278, cp280, cp284, cp285, cp297, cp1047 and cp420, beside Python's own cp037, cp273, cp500 and cp1140. A page name it does not know is refused (<code>data.code_page 'klingon': not a known EBCDIC or ASCII code page</code>), not replaced with a default.</p>
+<h2 id="the-commands">The commands</h2>
+<pre><code class="language-bash"># 1. Scan; name the source page if the source itself is EBCDIC-derived (here: Danish / Norwegian)
+gitgalaxy cobol refractor /path/to/estate --scan --source-encoding cp277
+
+# 2. Write an annotated default config, then set the data pages in it
+gitgalaxy cobol to-java --init-config modernize.yaml
+</code></pre>
+<p>The <code>data</code> block of <code>modernize.yaml</code>, as <code>--init-config</code> writes it:</p>
+<pre><code class="language-yaml">data:
+  code_page: cp037                      # the EBCDIC code page for zoned-decimal sign overpunch
+  record_charset: latin-1               # the code page the migrated record bytes are in (datasets, files,
+                                        #   COMMAREAs): latin-1 after an ASCII transfer, cp037 if kept EBCDIC
+</code></pre>
+<p>Change both to your estate's page if the files will stay in EBCDIC, then generate:</p>
+<pre><code class="language-bash">gitgalaxy cobol to-java estate_gitgalaxy_clean_&lt;TIMESTAMP&gt; --config modernize.yaml
+</code></pre>
+<h2 id="what-the-output-looks-like">What the output looks like</h2>
+<p><strong>One place for the record charset.</strong> The generated <code>CobolRecords.charset()</code> returns the declared page by its Java name (<code>cp037</code> becomes <code>IBM037</code>). It can be overridden at deploy time with the <code>gitgalaxy.data.charset</code> system property. Every translated program reads it once:</p>
+<pre><code class="language-java">private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());
+</code></pre>
+<p>Every porting ticket tells a human or model porter to use <code>CobolRecords.charset()</code> and never call <code>Charset.forName</code> itself (<code>tests/cobol_mainframe/test_record_charset.py</code> holds this). The test exists because a model once guessed IBM037 for data that was Latin-1.</p>
+<p><strong>A decoder for raw EBCDIC.</strong> The project also gets <code>util/EbcdicDecoderUtil.java</code>, built for the declared <code>data.code_page</code>:</p>
+<pre><code class="language-java">// The estate's EBCDIC code page (data.code_page: cp037); national letters and [ ] ! ^ | move per page
+private static final Charset EBCDIC_CHARSET = Charset.forName(&quot;IBM037&quot;);
+</code></pre>
+<p><code>decodeEbcdicString(byte[])</code> decodes text with that charset, and <code>unpackComp3(byte[], int)</code> reads packed decimals (see <a href="/docs/cobol-to-java/comp-3-to-bigdecimal/">COBOL COMP-3 to Java BigDecimal</a>). The generated <code>CobolCompare</code> compares text in the same page, so <code>IF NAME &gt; 'M'</code> orders as EBCDIC does.</p>
+<p><strong>Without Java.</strong> To turn an EBCDIC file into CSV directly, <code>gitgalaxy cobol etl-unpacker &lt;binary_file&gt; &lt;schema_file&gt; --code-page cp273</code> uses the same page names (Unpacking ETL from CBL files).</p>
+<h2 id="evidence-level">Evidence level</h2>
+<p>These settings are covered by unit tests, not by the program evidence ladder (L0 to L5). Be clear about the difference:</p>
+<ul>
+<li><strong>Unit tests.</strong> <code>tests/cobol_mainframe/test_record_charset.py</code> checks that the record charset is declared, validated and generated into <code>CobolRecords.charset()</code>. <code>tests/cobol_mainframe/test_cobol_etl_unpacker.py</code> decodes cp273 German and cp277 Nordic text, shows that cp037 misreads the German file, and decodes negative zoned numbers under cp037, cp277, cp273 and cp297.</li>
+<li><strong>Program proofs run in Latin-1.</strong> The equivalence harness runs the COBOL under GnuCOBOL and the Java on the JVM with ISO-8859-1 data on both sides. Text comparisons and key order in those proofs are therefore ASCII order, not EBCDIC. This is register entry <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/language_status/register/D1.md">D1</a>, marked DIFFERS. CardDemo's keys sort the same either way; keys that mix letters and digits would not.</li>
+</ul>
+<p>So the L4 results on CardDemo show the translated logic matches the COBOL. They do not show that an EBCDIC file read on the JVM gives the same result as on z/OS. For that, test with your own EBCDIC data, and read the <a href="https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md">oracle-assumptions register</a> for the other known differences.</p>
+<p class="all-posts">Next: <a href="/docs/cobol-to-java/cics-commarea/">CICS COMMAREA to Java: Typed DTOs From Copybooks</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

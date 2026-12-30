@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What GitGalaxy does | GitGalaxy docs</title>
+<meta name="description" content="GitGalaxy reads a code repository and reports what is in it, how the parts connect, and where to look first.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="What GitGalaxy does | GitGalaxy docs">
+<meta property="og:description" content="GitGalaxy reads a code repository and reports what is in it, how the parts connect, and where to look first.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>What GitGalaxy does</h1>
+<p>Point GitGalaxy at a repository and it finds every function, works out which functions call each other and which files import each other, and writes the result as reports you can read, query or give to an AI assistant. It does not build or run the code, so it also works on old, incomplete or broken code.</p>
+<p>People use it to:</p>
+<ul>
+<li><strong>Understand an unfamiliar codebase.</strong> The scan writes a short architecture brief: what the main files are, what depends on them, and where to start reading.</li>
+<li><strong>See what a change could affect.</strong> The call graph lists the functions that call the one you are about to edit.</li>
+<li><strong>Check code automatically.</strong> Scans can run in CI and fail a build when they find a hardcoded secret.</li>
+<li><strong>Move COBOL to Java.</strong> Separate tools translate mainframe programs and test each translation against the original.</li>
+</ul>
+<p>It reads 66 languages down to individual functions, at about 20,000 lines per second on average (764 public repositories, measured December 2026). It runs on your own computer, and your code is not uploaded.</p>
+<h2 id="try-it">Try it</h2>
+<p>GitGalaxy needs Python 3.11 or newer. It is free for noncommercial use; companies need a commercial license.</p>
+<pre><code class="language-bash">pip install gitgalaxy
+gitgalaxy scan path/to/repository
+</code></pre>
+<p><a href="/docs/use-gitgalaxy/first-scan/">Your first scan</a> explains what happens next.</p>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<p>GitGalaxy describes code. It does not score quality or predict bugs. It recognizes code by its patterns and does not compile it, so it misses some connections between functions. <a href="/docs/how-it-works/accuracy/">How accurate it is</a> gives the measured figures.</p>
+</article>
+<h2>Read more</h2>
+<ul class="systems">
+<li><a href="/docs/use-gitgalaxy/"><strong>Using GitGalaxy</strong><span>Install it, scan a repository, and read what comes back.</span></a></li>
+<li><a href="/docs/how-it-works/"><strong>How it works</strong><span>What the scanner reads, how it links the code together, and how accurate the result is.</span></a></li>
+<li><a href="/docs/cobol-to-java/"><strong>COBOL to Java</strong><span>How mainframe programs are translated, how each translation is tested, and the details that usually go wrong.</span></a></li>
+</ul>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

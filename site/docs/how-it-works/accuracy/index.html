@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How accurate it is | GitGalaxy docs</title>
+<meta name="description" content="GitGalaxy&#x27;s call links compared with compiler-based tools in ten languages, and what a missing link means.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/accuracy/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="How accurate it is | GitGalaxy docs">
+<meta property="og:description" content="GitGalaxy&#x27;s call links compared with compiler-based tools in ten languages, and what a missing link means.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/accuracy/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
+<article>
+<h1>How accurate it is</h1>
+<p class="lede">GitGalaxy&#x27;s call links compared with compiler-based tools in ten languages, and what a missing link means.</p>
+<p><strong>A link GitGalaxy shows is usually real. A missing link proves nothing.</strong></p>
+<h2 id="calls-between-functions">Calls between functions</h2>
+<p>We compared GitGalaxy's call links with those found by compiler-based tools in ten languages, mostly on one library per language. The figures are from December 2026.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Result across the ten languages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>When GitGalaxy shows a link, is it right?</td>
+<td>93% to 100% of the links that could be checked were right</td>
+</tr>
+<tr>
+<td>How many of the other tool's links does it find?</td>
+<td>55% to 98%</td>
+</tr>
+</tbody>
+</table>
+<p>So the call graph is a reliable list of known callers, but not a complete one. If it shows no callers for a function, search for the function's name before you delete it.</p>
+<p>Results depend on the language and the project. The <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/graph_accuracy.md">full results</a> list each language separately.</p>
+<h2 id="code-that-does-not-parse">Code that does not parse</h2>
+<p>GitGalaxy keeps reading when it meets a syntax error. Results are less accurate around the broken section.</p>
+<h2 id="measurements-are-not-predictions">Measurements are not predictions</h2>
+<p>The measurements describe how code is written. We have not found that a file's measurements alone predict its bugs or vulnerabilities, so the reports do not claim it.</p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

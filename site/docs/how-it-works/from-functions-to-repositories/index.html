@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From functions to repositories | GitGalaxy docs</title>
+<meta name="description" content="GitGalaxy measures each function, then adds the results up to classes, files, folders and the whole repository.">
+<link rel="canonical" href="https://gitgalaxy.io/docs/how-it-works/from-functions-to-repositories/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="From functions to repositories | GitGalaxy docs">
+<meta property="og:description" content="GitGalaxy measures each function, then adds the results up to classes, files, folders and the whole repository.">
+<meta property="og:url" content="https://gitgalaxy.io/docs/how-it-works/from-functions-to-repositories/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="/docs/" aria-current="page">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><a href="/docs/how-it-works/">How it works</a></nav>
+<article>
+<h1>From functions to repositories</h1>
+<p class="lede">GitGalaxy measures each function, then adds the results up to classes, files, folders and the whole repository.</p>
+<p>Everything GitGalaxy reports starts with functions. It finds where each one begins and ends, counts what is inside, and links it to the functions it calls.</p>
+<h2 id="measuring-one-function">Measuring one function</h2>
+<p>For each function, the scan counts language keywords and patterns by type: branching, reading and writing files, network access, error handling, concurrency, memory management and others. It also records the function's length and number of parameters.</p>
+<p>Those counts describe what a function does without relying on its name. They are grouped the same way in every language, so a function in C can be compared with one in Python.</p>
+<h2 id="adding-the-results-up">Adding the results up</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What you can ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Function</td>
+<td>What does it do, and what calls it?</td>
+</tr>
+<tr>
+<td>Class</td>
+<td>Which class changes the most state?</td>
+</tr>
+<tr>
+<td>File</td>
+<td>Which other files depend on this one?</td>
+</tr>
+<tr>
+<td>Folder</td>
+<td>Where are the unfinished-work notes, such as TODO and FIXME, concentrated?</td>
+</tr>
+<tr>
+<td>Repository</td>
+<td>How is the whole codebase put together?</td>
+</tr>
+</tbody>
+</table>
+<p>Because each level is calculated from the one below, you can trace a number for a folder back to the functions that produced it.</p>
+<h2 id="linking-the-parts">Linking the parts</h2>
+<p>The scan builds two graphs. The <strong>call graph</strong> records which function calls which. The <strong>import graph</strong> records which file uses which.</p>
+<p>Together they answer the practical question before a change: what else could this affect?</p>
+<h2 id="why-it-does-not-compile-the-code">Why it does not compile the code</h2>
+<p>A compiler gives a more complete answer, but it needs every dependency in place and works on one language at a time. GitGalaxy recognizes patterns in the text instead. It can read a project that no longer builds, or one that mixes several languages, in a single pass.</p>
+<p>The cost is precision. <a href="/docs/how-it-works/accuracy/">How accurate it is</a> shows how much.</p>
+<p class="all-posts">Next: <a href="/docs/how-it-works/accuracy/">How accurate it is</a></p>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

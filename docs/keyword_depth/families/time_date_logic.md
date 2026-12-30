@@ -23,7 +23,7 @@ Group taxonomy: fixed 2026-12-28 by Claude (claude-sonnet) for #12205, headed se
 | 2026-12-28 | first | gemini-4-neon-high | 88/118 (74%) | - | 12413 |
 | 2026-12-29 | hidden | claude-opus | 10/10 (100%) | - | 12484 |
 | 2026-12-29 | hidden | gemini-4-neon-high | 155/201 (77%) | 121/201 (60%) | 12484 |
-| 2026-12-30 | hidden | gemini-4-neon-high | 57/59 (96%) | 33/59 (55%) | - |
+| 2026-12-30 | hidden | gemini-4-neon-high | 57/59 (96%) | 33/59 (55%) | 12560 |
 
 ## Cells
 

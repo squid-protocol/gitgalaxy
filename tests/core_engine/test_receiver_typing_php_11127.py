@@ -96,6 +96,14 @@ def test_a_written_namespace_decides_whether_the_repo_class_is_meant(written, li
         lambda n: "$a = new " + " " * n,
         lambda n: "[" * n,
         lambda n: "catch (" * (n // 7),
+        lambda n: "$this->" + " " * n,
+        lambda n: "$this->a instanceof A; " * (n // 23),
+        lambda n: "match (true) { $a instanceof A => 1, " * (n // 37),
+        lambda n: "switch (true) { case $a instanceof A: " * (n // 37),
+        lambda n: "match (true) {" + "$a instanceof A => 1, " * (n // 22),
+        lambda n: "switch (true) {" + "case $a instanceof A: break; " * (n // 29),
+        lambda n: "if (!($a instanceof A)) { return; } " * (n // 36),
+        lambda n: "$this->a = B::" + "c" * n,
     ],
 )
 def test_php_scans_are_linear(make):
@@ -104,7 +112,7 @@ def test_php_scans_are_linear(make):
 
     def scan(n):
         text = make(n)
-        php_receiver_types(text, {"a"}, index_php_file(text), 0)
+        php_receiver_types(text, {"a", "this.a"}, index_php_file(text), 0)
 
     assert_linear(scan, 6000, 12000)
 
@@ -308,3 +316,101 @@ def test_docblock_and_return_of_the_unit_own_function():
     doc = php_docblock(raw, "make", raw.index("#[Foo]"))
     assert php_doc_return(doc) == "self"
     assert php_doc_return("/** @return Pump[] */") == ""
+
+
+# Round 3: `$this->x instanceof`, `match (true)` / `switch (true)`, inherited elements, another class's factory
+@pytest.mark.parametrize(
+    "body",
+    [
+        "if ($this->p instanceof Pump) { $this->p->start(); }",
+        "if ($this -> p instanceof Pump) { $this->p?->start(); }",
+        "if (!($this->p instanceof Pump)) { return; } $this->p->start();",
+        "assert($this->p instanceof Pump); $this->p->start();",
+        "return $this->p instanceof Pump && $this->p->start();",
+        "if (self::$p instanceof Pump) { self::$p->start(); }",
+    ],
+)
+def test_a_property_is_narrowed_by_instanceof(body):
+    code = f"<?php class M {{ private Device $p; static $s; public function go() {{ {body} }} }}"
+    receiver = "self.p" if "self::$p" in body else "this.p"
+    got = _types(code, {receiver})
+    assert got == {receiver: "Pump"}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "if ($this->p instanceof Pump) {} $this->p->start();",
+        "if ($this->p instanceof Pump) { $this->p = make(); $this->p->start(); }",
+        "if ($this->p instanceof Pump || $x) { $this->p->start(); }",
+        "if ($x->p instanceof Pump) { $this->p->start(); }",
+        "if (self::$p instanceof Pump) { $this->p->start(); }",
+        "if ($this->pp instanceof Pump) { $this->p->start(); }",
+    ],
+)
+def test_an_unproven_property_keeps_its_declared_type(body):
+    code = f"<?php class M {{ private Device $p; public function go() {{ {body} }} }}"
+    assert _types(code, {"this.p"}) == {"this.p": "Device"}
+
+
+@pytest.mark.parametrize(
+    "body,proven",
+    [
+        ("return match (true) { $x instanceof Pump => $x->start(), default => null };", True),
+        ("return match (true) { $a => 1, $x instanceof Pump => $x->start(1, 2) };", True),
+        ("switch (true) { case $x instanceof Pump: $x->start(); break; default: stop(); }", True),
+        ("switch (true) { case $a: f(); break; case $x instanceof Pump: $x->start(); }", True),
+        ("return match (true) { $x instanceof Pump => 1, default => $x->start() };", False),
+        ("return match (true) { $a, $x instanceof Pump => 1, $b => $x->start() };", False),
+        ("return match (true) { $x instanceof Pump || $b => $x->start() };", False),
+        ("switch (true) { case $a: case $x instanceof Pump: $x->start(); }", False),
+        ("switch (true) { case $x instanceof Pump: break; default: $x->start(); }", False),
+        ("return match ($k) { $x instanceof Pump => $x->start() };", False),
+    ],
+)
+def test_match_true_and_switch_true_arms_narrow(body, proven):
+    code = f"<?php function go($x) {{ {body} }}"
+    assert _types(code, {"x"}) == {"x": "Pump" if proven else ""}
+
+
+@pytest.mark.parametrize(
+    "parent,body,line",
+    [
+        ("/** @var Valve[] */ protected array $vs;", "foreach ($this->vs as $v) { $v->start(); }", 4),
+        ("/** @var list<Valve> */ protected $vs;", "foreach ($this->vs as $k => &$v) { $v->start(); }", 4),
+        ("/** @param Valve[] $vs */ function __construct(protected array $vs) {}",
+         "foreach ($this->vs as $v) { $v->start(); }", 4),
+        ("protected array $vs;", "foreach ($this->vs as $v) { $v->start(); }", None),
+        ("/** @var Ghost[] */ protected $vs;", "foreach ($this->vs as $v) { $v->start(); }", None),
+    ],
+)  # fmt: skip
+def test_an_inherited_collection_types_its_elements(parent, body, line):
+    app = "<?php\nclass Root {{ PARENT }}\nclass Base extends Root {{}}\nclass Main extends Base {{ function go() {{ {body} }} }}\n"
+    got = _starts(body, app=app.replace("PARENT", parent.replace("{", "{{").replace("}", "}}")))
+    # an outside class answers no repo method; an unwritten element leaves the older match by name
+    assert got == ([] if line is None else [line])
+
+
+@pytest.mark.parametrize(
+    "factory,made,line",
+    [
+        ("public static function make(): Valve {}", "Maker::make()", 4),
+        ("public static function make() { return new Valve(); }", "Maker::make()", 4),
+        ("/** @return Valve */ public static function make() {}", "Maker::make()", 4),
+        ("public static function make(): self {}", "Maker::make()", None),
+        ("public static function make(): Valve {}", "\\Vendor\\Maker::make()", None),
+        ("public static function make(): Valve {}", "Maker::make()->child", None),
+        ("public static function make() {}", "Maker::make()", None),
+    ],
+)
+def test_a_property_set_from_another_classes_factory(factory, made, line):
+    lib = _LIB + f"class Maker {{ {factory} public function start() {{}} }}\n"
+    app = (
+        "<?php\nnamespace App;\nclass Main {{ private $d; function __construct() {{ $this->d = MADE; }}\n"
+        "function go() {{ {body} }} }}\n"
+    ).replace("MADE", made)
+    got = _starts("$this->d->start();", lib=lib, app=app)
+    expected = (
+        line if line is not None else (len(lib.splitlines()) if "self" in factory and "Vendor" not in made else None)
+    )
+    assert got == ([] if expected is None else [expected])

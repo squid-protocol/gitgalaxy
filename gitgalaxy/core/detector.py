@@ -38,9 +38,9 @@ from gitgalaxy.core.c_module_text import C_MODULE_LANGS, c_module_text
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
-    CAST_QUALIFIER,
     C_MACRO_NAMED_SHAPE,
     C_STATIC_SHAPE,
+    CAST_QUALIFIER,
     CONVERSION_CALL_QUALIFIER,
     EXTENSION_SHAPE,
     INIT_LIST_QUALIFIER,

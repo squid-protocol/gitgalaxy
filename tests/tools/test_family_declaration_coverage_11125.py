@@ -12,6 +12,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
+import pytest
+
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 
 BASELINE = REPO / "tests" / "family_validity_baseline.json"
@@ -100,3 +102,29 @@ def test_both_contracts_are_stated():
 
     for family in ("class_start", "func_start"):
         assert CONTRACTS[family].status == "stated", family
+
+
+# (language, family) with a parser reading and a rule but no cell, on purpose: the reading is documented and the
+# corpus holds nothing to score (`no-instances`).
+READ_BUT_UNSCORED = {
+    ("cobol", "immutability_locks"): "no-instances: the corpus COBOL holds no lock the reading counts",
+    ("jcl", "state_mutation"): "no-instances: the corpus JCL holds no write the reading counts",
+    ("hlasm", "pointers"): "no-instances: the corpus HLASM holds no pointer the reading counts",
+}
+
+
+def test_every_parser_reading_has_a_cell_or_a_reason():
+    pytest.importorskip("tree_sitter_language_pack")
+    sys.path.insert(0, str(REPO / "tests" / "tools"))
+    import family_oracle
+    import family_oracle_ts
+
+    cells = json.loads(BASELINE.read_text(encoding="utf-8"))["cells"]
+    languages = {"python", "cobol", "jcl", "hlasm", *family_oracle_ts.languages()} - {"bash"}  # bash is shell's alias
+    missing = {
+        (lang, f.rule)
+        for lang in languages
+        for f in family_oracle.get_oracle(lang).families
+        if (LANGUAGE_DEFINITIONS[lang].get("rules") or {}).get(f.rule) and f.rule not in cells.get(lang, {})
+    }
+    assert missing == set(READ_BUT_UNSCORED)

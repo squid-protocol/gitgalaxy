@@ -2511,12 +2511,12 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 741,
-    "n_family": 370,
+    "n_family": 319,
     "n_oracle": 299,
     "pinned": true,
-    "precision": 0.797,
+    "precision": 0.925,
     "recall": 0.987,
-    "status": "over-counts"
+    "status": "ok"
    },
    "thread_sleeps": {
     "corpus": "language-crucible v1.9.0",
@@ -3415,12 +3415,12 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 442,
-    "n_family": 129,
+    "n_family": 161,
     "n_oracle": 157,
     "pinned": true,
-    "precision": 0.969,
-    "recall": 0.796,
-    "status": "misses"
+    "precision": 0.975,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "rexx": {
@@ -12932,6 +12932,17 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "File",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "ipc_rpc_bridges": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "SocketChannel.open()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

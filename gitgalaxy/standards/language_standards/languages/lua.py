@@ -232,6 +232,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bffi\.(?:copy|fill)\b(?=[ \t]*\()",  # #12170: writes into the buffer
             re.M,
         ),
+        # #11125: a `name =` directly inside a `{ }` table constructor is a field, not a statement
+        "_scope_filters": {"state_mutation": "outside_literals+table_field"},
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code trails.
         # #7207: a statement's shape (`;{}`, `(...)`, an assignment, a trailing `then` / `do`, a quote / `{` argument, or a
         # bare `function name` / `return value`), not just the keyword. `---` doc lines are not commented-out code.

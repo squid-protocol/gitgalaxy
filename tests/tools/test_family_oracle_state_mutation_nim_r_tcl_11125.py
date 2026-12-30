@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import family_oracle as fo
 from _timing import assert_scales_linearly
 
+from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _WRAP = {
@@ -45,6 +46,7 @@ _WRITES = {
         "x[[i]] <- 1",
         "names(x) <- v",
         "p <- c(p, 1)",
+        "p <- 2",
     ],
     "tcl": [
         "set x 1",
@@ -79,7 +81,7 @@ _NOT_WRITES = {
     "tcl": ["puts $p", "set p", "set a.b", "puts [set p]", "variable q", "global g", "dict get $p k"],
 }
 # Writes the oracle counts that one line cannot decide, so the rule leaves them out.
-_RULE_GAPS = {"nim": "x = 1", "r": "p <- 2"}
+_RULE_GAPS = {"nim": "x = 1"}
 
 
 def _oracle_sites(lang, statement):
@@ -89,6 +91,9 @@ def _oracle_sites(lang, statement):
 
 
 def _rule_sites(lang, statement):
+    if lang == "r":  # a scope filter decides a plain assignment, so count through the engine
+        equations = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(_WRAP[lang].format(statement), "")
+        return equations["equations"].get("state_mutation", 0)
     body = statement if not statement.startswith("#") else ""
     return len(LANGUAGE_DEFINITIONS[lang]["rules"]["state_mutation"].findall(f"  {body}\n"))
 

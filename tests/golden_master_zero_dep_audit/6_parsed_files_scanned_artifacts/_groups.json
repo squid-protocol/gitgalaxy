@@ -3941,7 +3941,7 @@
     "db2_sql/db2unit": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "6.25%",
+        "Cognitive Load Exposure": "7.98%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "0.0%",
@@ -7919,20 +7919,20 @@
     "lua/cosmopolitan": {
       "Average Risk Exposures": {
         "API Exposure": "12.91%",
-        "Cognitive Load Exposure": "51.47%",
+        "Cognitive Load Exposure": "51.42%",
         "Commented Logic Exposure": "7.26%",
         "Concurrency Exposure": "21.23%",
         "Documentation Exposure": "86.05%",
-        "Error & Exception Exposure": "41.52%",
+        "Error & Exception Exposure": "41.34%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "77.01%",
+        "State Flux Exposure": "76.94%",
         "Tech Debt Exposure": "14.35%",
         "Testing Exposure": "38.49%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 10228.1,
+      "Directory Group Magnitude": 10032.1,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "46.5%",
         "Closure-Heavy Files": "7.0%",
@@ -7994,20 +7994,20 @@
     "lua/darwin-xnu": {
       "Average Risk Exposures": {
         "API Exposure": "2.02%",
-        "Cognitive Load Exposure": "42.3%",
+        "Cognitive Load Exposure": "35.3%",
         "Commented Logic Exposure": "42.67%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "85.71%",
-        "Error & Exception Exposure": "59.69%",
+        "Error & Exception Exposure": "57.3%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "85.53%",
+        "State Flux Exposure": "71.78%",
         "Tech Debt Exposure": "9.76%",
         "Testing Exposure": "35.67%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 666.6,
+      "Directory Group Magnitude": 632.6,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "14.3%",
         "Closure-Heavy Files": "14.3%",
@@ -8030,20 +8030,20 @@
     "lua/freebsd-src": {
       "Average Risk Exposures": {
         "API Exposure": "26.12%",
-        "Cognitive Load Exposure": "26.21%",
+        "Cognitive Load Exposure": "23.53%",
         "Commented Logic Exposure": "8.81%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "52.94%",
-        "Error & Exception Exposure": "54.64%",
+        "Error & Exception Exposure": "35.73%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "47.06%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "63.9%",
+        "State Flux Exposure": "47.34%",
         "Tech Debt Exposure": "2.36%",
         "Testing Exposure": "29.66%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2053.0,
+      "Directory Group Magnitude": 1927.0,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "23.5%",
         "Closure/Test-Heavy Files": "5.9%",
@@ -8078,20 +8078,20 @@
     "lua/pandoc": {
       "Average Risk Exposures": {
         "API Exposure": "3.32%",
-        "Cognitive Load Exposure": "9.79%",
+        "Cognitive Load Exposure": "8.73%",
         "Commented Logic Exposure": "3.12%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "31.48%",
-        "Error & Exception Exposure": "30.34%",
+        "Error & Exception Exposure": "23.16%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "46.3%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "31.14%",
+        "State Flux Exposure": "23.24%",
         "Tech Debt Exposure": "31.6%",
         "Testing Exposure": "5.05%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 745.56,
+      "Directory Group Magnitude": 700.56,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "11.1%",
         "Closure/Test-Heavy Files": "51.9%",
@@ -8140,7 +8140,7 @@
         "Commented Logic Exposure": "9.07%",
         "Concurrency Exposure": "8.66%",
         "Documentation Exposure": "50.0%",
-        "Error & Exception Exposure": "45.22%",
+        "Error & Exception Exposure": "45.12%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "45.45%",
         "Specification Exposure": "0.0%",
@@ -8149,7 +8149,7 @@
         "Testing Exposure": "2.2%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 454.6,
+      "Directory Group Magnitude": 449.6,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "4.5%",
         "Closure-Heavy Files": "13.6%",
@@ -11398,20 +11398,20 @@
     "r/dplyr_package": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "19.51%",
+        "Cognitive Load Exposure": "25.33%",
         "Commented Logic Exposure": "86.03%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "36.92%",
-        "Error & Exception Exposure": "35.47%",
+        "Error & Exception Exposure": "48.79%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "46.88%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "64.7%",
+        "State Flux Exposure": "87.03%",
         "Tech Debt Exposure": "48.52%",
         "Testing Exposure": "31.41%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1253.14,
+      "Directory Group Magnitude": 1384.14,
       "Ecosystem Fingerprint (Archetypes)": {
         "Closure-Heavy Files": "18.8%",
         "Const/Guard-Heavy Files": "18.8%",
@@ -11444,20 +11444,20 @@
     "r/rlang_package": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "17.36%",
+        "Cognitive Load Exposure": "22.47%",
         "Commented Logic Exposure": "61.94%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "40.79%",
-        "Error & Exception Exposure": "43.66%",
+        "Error & Exception Exposure": "46.28%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "46.88%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "66.68%",
+        "State Flux Exposure": "79.15%",
         "Tech Debt Exposure": "62.51%",
         "Testing Exposure": "55.62%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3045.46,
+      "Directory Group Magnitude": 3348.46,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "25.0%",
         "Closure-Heavy Files": "18.8%",
@@ -11516,7 +11516,7 @@
     "rexx/dbb_mortgage_rexx": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "52.1%",
+        "Cognitive Load Exposure": "52.58%",
         "Commented Logic Exposure": "21.14%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "40.0%",
@@ -11594,7 +11594,7 @@
     "rexx/hercules_390_hyperion": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "23.5%",
+        "Cognitive Load Exposure": "28.48%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "0.0%",
@@ -11621,7 +11621,7 @@
     "rexx/hercules_hyperion": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "39.92%",
+        "Cognitive Load Exposure": "44.86%",
         "Commented Logic Exposure": "15.15%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "28.57%",
@@ -11655,7 +11655,7 @@
     "rexx/ibm_z_zos": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "63.11%",
+        "Cognitive Load Exposure": "64.43%",
         "Commented Logic Exposure": "10.4%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "42.54%",

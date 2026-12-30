@@ -8,10 +8,10 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1789 | 301 | 209 | 30 | 59 | 1190 | 0 | 0 |
+| all waves | 1790 | 301 | 209 | 30 | 60 | 1190 | 0 | 0 |
 | wave 1: core languages | 407 | 0 | 0 | 0 | 36 | 371 | 0 | 0 |
 | wave 2: CICS-estate languages | 168 | 4 | 5 | 1 | 2 | 156 | 0 | 0 |
-| wave 3: the rest | 1214 | 297 | 204 | 29 | 21 | 663 | 0 | 0 |
+| wave 3: the rest | 1215 | 297 | 204 | 29 | 22 | 663 | 0 | 0 |
 
 ## By family, in rank order
 
@@ -27,7 +27,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 8 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 0 | 8 | 0 | 13 | 40 | 0 | 0 | 273/352 |
 | 9 | [`debug_prints`](families/debug_prints.md) | #12193 | 60 | 0 | 11 | 0 | 0 | 49 | 0 | 0 | 267/308 |
 | 10 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 60 | 0 | 9 | 0 | 14 | 37 | 0 | 0 | 142/152 |
-| 11 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 10 | 0 | 0 | 2 | 48 | 0 | 0 | 231/297 (was 108) |
+| 11 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 10 | 0 | 0 | 2 | 48 | 0 | 0 | 254/327 (was 113) |
 | 12 | [`scientific`](families/scientific.md) | #12195 | 57 | 0 | 9 | 0 | 0 | 48 | 0 | 0 | 299/315 |
 | 13 | [`telemetry`](families/telemetry.md) | #12194 | 57 | 0 | 12 | 0 | 3 | 42 | 0 | 0 | 163/185 |
 | 14 | [`events`](families/events.md) | #12196 | 56 | 0 | 11 | 0 | 1 | 44 | 0 | 0 | 179/209 |
@@ -37,7 +37,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 18 | [`concurrency`](families/concurrency.md) | #12199 | 53 | 5 | 0 | 0 | 4 | 44 | 0 | 0 | 238/248 |
 | 19 | [`listeners`](families/listeners.md) | #12201 | 53 | 28 | 0 | 0 | 4 | 21 | 0 | 0 | 58/73 |
 | 20 | [`explicit_casts`](families/explicit_casts.md) | #12202 | 51 | 0 | 27 | 0 | 1 | 23 | 0 | 0 | 158/226 |
-| 21 | [`ipc_rpc_bridges`](families/ipc_rpc_bridges.md) | #12203 | 50 | 26 | 0 | 0 | 2 | 22 | 0 | 0 | 176/195 |
+| 21 | [`ipc_rpc_bridges`](families/ipc_rpc_bridges.md) | #12203 | 51 | 26 | 0 | 0 | 3 | 22 | 0 | 0 | 176/195 |
 | 22 | [`sync_locks`](families/sync_locks.md) | #12204 | 50 | 18 | 0 | 0 | 0 | 32 | 0 | 0 | 90/90 (was 30) |
 | 23 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 0 | 27 | 0 | 0 | 23 | 0 | 0 | 165/211 |
 | 24 | [`ui_framework`](families/ui_framework.md) | #12206 | 50 | 26 | 0 | 0 | 0 | 24 | 0 | 0 | 189/221 |

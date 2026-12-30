@@ -213,7 +213,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X96 | JCL | DFSORT writes the first LRECL bytes of a longer INREC / OUTREC record | ASSUMED | yes (estate-crucible BDLDUT3 SRT020: 41-byte INREC IFTHEN record, LRECL=40); no oracle run of the step |
 | X97 | JCL | a generated job loads members (IEBUPDTE), prints them (IEBPTPCH) and compares two data sets (IEBCOMPR); no IBM run here confirms the bytes or return codes | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_iebutil_12139.py) |
 | X98 | JCL | a generated job runs a report ICETOOL step as one program; no IBM run here confirms the report bytes or the step return code | ASSUMED | no (fixture tests/cobol_mainframe/test_icetool_report_12139.py; BDLD BDLDUT3 step ICE010's shape) |
-| L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
+| L1 | LE | CEEDAYS: numeric (YYYY MM DD in any order, YYYY DDD) and MMM date pictures read as their span, 2509 / 2521 injected only; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
 | L4 | LE | CEEIGZCT: a stand-in declaring the symbolic feedback code CEE000 only (CBSA CRECUST, #4884) | ASSUMED | yes (cbsa-crecust, #4952) |
@@ -7072,7 +7072,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   any order, or `YYYY` and `DDD` (Julian), each token once, adjacent or each pair joined by one separator character
   (`-`, `/` or `.`) used throughout. Feedback: 2507 date shorter than the picture's span, 2508 day not valid (a day
   outside its month, 29 February of a year that is not a Gregorian leap year, a Julian day 0 or past 365 / 366),
-  2513 before 15 October 1582, 2520 non-numeric data or a separator that is not the picture's. The date past the span
+  2513 before 15 October 1582, 2517 a month name that names no month, 2518 `YYY` or `ZYY` with no era symbol, 2520 non-numeric data or a separator that is not the picture's. The date past the span
   is never read (IBM: remaining characters are ignored).
 - **Assumed (owner decision 2026-10-14).** The picture's own characters after its last token, **only when they are all
   blanks**. IBM does not say how they are read; CardDemo pads picture and date to 10 (`'YYYYMMDD  '`), and a blank tail is
@@ -7082,8 +7082,16 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **Refused (exit 98).** A picture tail with any non-blank byte (`'YYYYMMDDX'`, `'YYYYMMDD00'`, a complete set of
   tokens followed by more tokens), also when the declared length then overruns the item (the byte inside the item is
   what is refused). A trailing blank on the part of the date the picture covers (whether it is 2507 or 2520, #4049;
-  a blank inside it is a non-numeric position, 2520, and date bytes past the span are ignored); `YY` (a century window), month names, eras, a null or blank picture, a repeated or
+  a blank inside it is a non-numeric position, 2520, and date bytes past the span are ignored); `YY` (a century window), mixed or lower case month names (`Mmm`), a bad month name beside another bad field, eras, a null or blank picture, a repeated or
   incomplete picture, a blank or mixed separator, `DDD` together with `MM` or `DD`.
+- **Month names and `YYY` (#12394).** `MMM` is `JAN`..`DEC` in uppercase; three uppercase letters that name no month,
+  with every other field valid, are 2517. `YYY` or `ZYY` without an era symbol is 2518 ("a picture string specification
+  error"). Source: the ILE copy of the service (link above), not a z/OS run.
+- **Injected, not modelled: 2509 and 2521 (#12394).** IBM's era pictures with month and day do not fit the 10-byte
+  `LS-DATE-FORMAT` and era names are DBCS, so no input can raise them honestly. A case can state `le_faults` (service,
+  exact picture text, message number); both stubs answer that token for that picture, any other number is refused, and a
+  planned fault that never fires fails the proof. The feedback is assumed: the proof shows only that the port and the
+  COBOL handle the token alike.
 - **Assumed (owner ruling 2026-10-29, #6967).** A numeric month outside 1–12 (13, 00, 99; any picture with an `MM` token) is
   CEE2EC (2508, date value not valid), not CEE2EL (2517, month not recognized). IBM documents 2517 for a month not
   recognized (a month name) but does not say what a numeric 13 is. An owner-stated assumption, not z/OS calibration;
@@ -7114,6 +7122,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   is 2508 (the assumption above), so carddemo-dateutil also runs month 13 and 00 on `YYYY-MM-DD` (COTRN02C and CORPT00C do not check
   the month first, so a caller reaches it) and the 2508 arm takes them; the FC-INVALID-MONTH (2517) arm is then never raised for a
   numeric picture and is stated infeasible (family G). `WHEN OTHER` (a token outside IBM's documented nine: z/OS LE Programming Reference, CEEDAYS conditions, V2R2 p. 245) is stated infeasible too (family R, an assumption that only documented conditions are raised). Pinned by `test_carddemo_dateutil_outcomes_6967.py`.
+  #12394 models 2517 / 2518 and can inject 2509 / 2521 (above); the case does not use them yet, so the entries stand.
 - **COACTUPC (#6271).** `EDIT-DATE-LE` passes the 8-byte `WS-EDIT-DATE-CCYYMMDD` and the 8-byte `WS-DATE-FORMAT` to
   CSUTLDTC, whose LINKAGE items are 10 bytes. Unlike CRECUST's slack this is not unspecified storage: the two bytes
   after the picture are the first two of `WS-DATE-VALIDATION-RESULT`, which `EDIT-DATE-LE` INITIALIZEs (blanks) just

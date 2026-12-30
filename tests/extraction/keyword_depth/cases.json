@@ -52282,8 +52282,7 @@
   "form": "static_cast type conversion",
   "expected": 0,
   "code": "double ratio = static_cast<double>(hits);",
-  "ruling": "owner ruling 2026-12-28 (#12170): C++ named casts (static_cast) are keywords, not calls, and the target type is no callee",
-  "xfail": true
+  "ruling": "owner ruling 2026-12-28 (#12170): C++ named casts (static_cast) are keywords, not calls, and the target type is no callee"
  },
  {
   "id": "cpp-calls_out-first-10",

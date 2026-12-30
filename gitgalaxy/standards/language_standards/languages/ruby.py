@@ -173,7 +173,6 @@ DEFINITION: dict[str, Any] = {
                 "attr_writer",
                 "raise",
                 "yield",
-                "super",
             }
         ),
         # 1. branch (Control Flow / Branching)

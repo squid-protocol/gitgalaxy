@@ -590,6 +590,8 @@ CALLS_OUT_RUBY = re.compile(
     r"(?!(?:if|unless|while|until|rescue|and|or|then|do|in)\b)[" + ID_CONTINUE + r":\"'@$\[%])"
     # #10123: a bare `new` (no parens, no arguments): in a singleton method it constructs the class
     r"|(?<![@$.:|" + ID_CONTINUE + r"])(?=new(?![" + ID_CONTINUE + r"?!:=]|[ \t]*=(?![=~>])))"
+    # #12170 (owner 2026-12-28): `super`, `super(x)` and a bare `super` call the superclass's method
+    r"|(?<![@$.:" + ID_CONTINUE + r"])(?=super(?![?!:" + ID_CONTINUE + r"]))"
     # #3641: a bare name given only a block
     r"|(?:^|(?<=[;{=(|&,\[])|(?<=<<)|(?<==>)|(?<=["
     + ID_CONTINUE

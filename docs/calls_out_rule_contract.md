@@ -71,6 +71,9 @@ ruby and crystal's `.`, `&.` and `::`, and powershell's `.` and `::` in any case
 word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`), nor is crystal's cast `x.as(T)` or its metaclass type `Foo.class`. In javascript and typescript the
 `#` of a private name belongs to that member access (`this.#if(a)` calls `if`, receiver `this`), and
 `in`, `instanceof` and the `of` of a `for (x of (y))` head are operators (`of(a)` elsewhere is a call).
+C++'s named casts (`static_cast<T>(`, `dynamic_cast`, `const_cast`, `reinterpret_cast`) are keywords, while
+`std::bit_cast(` is a function; `super` chaining or calling the parent (`super(x)` in JavaScript and TypeScript,
+Ruby's `super` with or without parentheses) is a call (owner 2026-12-28, #12170).
 
 **C3 · Constructors, conversions and macros are calls to the name written.** `new Foo(a)`,
 Python `Foo(a)`, rust `Some(x)`, go `uint32(x)`, C `Py_DECREF(o)` and m4 `AC_DEFUN(...)` are all

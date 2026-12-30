@@ -118,6 +118,6 @@ def test_the_engine_draws_the_edge(estate, member):
 
 
 def test_the_census_finds_no_disagreement(estate):
-    repo, _edges, _gaps = estate
-    n = crc.census_repo(repo)
+    repo, edges, gaps = estate
+    n = crc.census_repo(repo, engine=lambda _: (edges, gaps))  # the fixture's scan, not a second one (#12575)
     assert crc.disagreements(n) == 0, n

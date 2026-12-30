@@ -49,10 +49,10 @@ ALIASES = {
 def languages() -> list[str]:
     return [
         "python",
-        "embedded_python",
         "cobol",
         "jcl",
         "hlasm",
+        "embedded_python",
         *(lang for lang in family_oracle_ts.languages() if lang not in ALIASES),
     ]
 

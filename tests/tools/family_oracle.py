@@ -713,6 +713,8 @@ class _EmbeddedPythonOracle(_PythonOracle):
     subscribes."""
 
     families = tuple(f for f in FAMILIES if f.rule in ("state_mutation", "encapsulation"))
+    # shares `.py` with python, so only the files the scan detected as the dialect are scored
+    language = "embedded_python"
 
     @staticmethod
     def count(node: ast.FunctionDef | ast.AsyncFunctionDef) -> tuple[collections.Counter, dict]:
@@ -833,8 +835,11 @@ def score(
     have = {r[1] for r in con.execute("PRAGMA table_info(function_data)")}
     fams = [f for f in oracle.families if f.column in have]
     cols = ",".join(f"u.{f.column}" for f in fams)
+    only = getattr(oracle, "language", None)
+    where = " WHERE f.language = ?" if only else ""
     rows = con.execute(
-        f"SELECT f.file_path, u.func_name, u.start_line, {cols} FROM function_data u JOIN file_data f ON f.id = u.file_id"  # noqa: S608
+        f"SELECT f.file_path, u.func_name, u.start_line, {cols} FROM function_data u JOIN file_data f ON f.id = u.file_id{where}",  # noqa: S608
+        (only,) if only else (),
     )
     trees: dict[str, dict | None] = {}
     fam_vals: dict[str, list[float]] = {f.column: [] for f in fams}

@@ -1,5 +1,6 @@
 """MATLAB and embedded_python `state_mutation`, and embedded_python `encapsulation`, parser readings (#11125)."""
 
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -125,3 +126,21 @@ def test_embedded_python_encapsulation(body, sites):
 def test_embedded_python_measures_only_the_families_read_here():
     families = family_oracle.get_oracle("embedded_python").families
     assert {f.rule for f in families} == {"state_mutation", "encapsulation"}
+
+
+def test_the_dialect_is_scored_on_its_own_files_only(tmp_path):
+    """It shares `.py` with python: a python file must not enter the embedded_python cell."""
+    for name in ("fw.py", "app.py"):
+        (tmp_path / name).write_text("def f(x):\n    x = 1\n", encoding="utf-8")
+    db = tmp_path / "scan.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE file_data (id INTEGER, file_path TEXT, language TEXT)")
+    con.execute("CREATE TABLE function_data (file_id INTEGER, func_name TEXT, start_line INTEGER, state_flux REAL)")
+    con.executemany(
+        "INSERT INTO file_data VALUES (?, ?, ?)", [(1, "fw.py", "embedded_python"), (2, "app.py", "python")]
+    )
+    con.executemany("INSERT INTO function_data VALUES (?, 'f', 1, 1)", [(1,), (2,)])
+    con.commit()
+    con.close()
+    assert family_oracle.score(db, tmp_path, "embedded_python")["matched"] == 1
+    assert family_oracle.score(db, tmp_path, "python")["matched"] == 2

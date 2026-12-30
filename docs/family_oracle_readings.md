@@ -733,7 +733,8 @@ Both cells were below the bar because one line cannot decide them (contract coro
   (`[m, i] = max(x)`), now read (recall 0.976 -> 1.0).
 - **embedded_python** is Python's `ast` reading plus the hardware writes the rule names (`pin.value(1)`, `.on()`,
   `.off()`, `.high()`, `.low()`, `.toggle()`). Only the two families with sites in the crucible firmware are read
-  (no `immutability_locks` or `pointers` site there).
+  (no `immutability_locks` or `pointers` site there). It shares `.py` with python, so only files the scan detected as
+  the dialect are scored.
 - **Not read by the rule, left open:** an augmented assignment after `with x:` / `try:` on one line, and `popleft` /
   `sort` calls (both shared with python's rule); a second MATLAB statement on a line (a count, not a presence miss in
   the corpus); `m.remove(k)` written as a method call.

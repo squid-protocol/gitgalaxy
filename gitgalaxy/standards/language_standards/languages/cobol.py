@@ -610,11 +610,13 @@ DEFINITION: dict[str, Any] = {
             r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER"
             r"|JOURNAL(?=\s+JFILEID\b)))\b"
             # #12184: a SORT / MERGE that reads USING or writes GIVING files (not SQL's MERGE INTO, not a table SORT).
-            r"|(?<![-\w])(?:SORT|MERGE)\s++(?!INTO\b|FIELDS\b)[\w-]++(?:(?!\.|\bCALL\b|\bEXEC\b)[\s\S]){0,400}?"
+            r"|(?<![-\w])(?:SORT|MERGE)\s++(?!INTO\b|FIELDS\b)[\w-]++"
+            # The clause must be the sort's own: stop at a period or the next statement that takes USING / GIVING.
+            r"(?:(?!\.|(?<![-\w])(?:CALL|EXEC|INVOKE|ADD|SUBTRACT|MULTIPLY|DIVIDE|SORT|MERGE)(?![-\w]))[\s\S]){0,400}?"
             r"(?<![-\w])(?:USING|GIVING)(?![-\w])"
             # The sort procedures' record transfers: RELEASE writes the sort file, RETURN reads it.
             r"|(?<![-\w])RELEASE\s++(?!(?:PROGRAM|SAVEPOINT|CONNECTION|TO|ALL|CURRENT)\b)(?=[\d-]*+[^\W\d])[\w-]++(?=\s++FROM\b|[ \t]*+(?:\.|(?![^\n])))"
-            r"|(?<![-\w])RETURN\s++[\w-]++(?:\s++RECORD)?\s++(?:INTO|AT\s++END)(?![-\w])"
+            r"|(?<![-\w])RETURN\s++[\w-]++(?:\s++RECORD)?\s++(?:INTO|(?:AT\s++)?END)(?![-\w])"
             r"|CALL\s+'(?:CBLTDLI|AIBTDLI|CEETDLI)'"
             # #12170: MQ queues and TCP sockets are outside systems; ACCEPT reads standard input unless it names a clock or environment source.
             r"|\bCALL\s+['\"](?:MQOPEN|MQPUT1?|MQGET|EZASOKET|BPX[14](?:OPN|RED|WRT|RDV|WRV))['\"]"

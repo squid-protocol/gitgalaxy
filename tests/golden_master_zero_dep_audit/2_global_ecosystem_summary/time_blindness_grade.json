@@ -37,7 +37,7 @@
       "concurrency": 302,
       "deadline_io_exposed": 1,
       "io": 1030,
-      "ipc_rpc_bridges": 273,
+      "ipc_rpc_bridges": 275,
       "job_submits": 1,
       "temporal_verb:await_event": 20,
       "temporal_verb:collect": 26,

@@ -1217,7 +1217,7 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 0,
+      "cpp/godot/editor_node.cpp": 1,
       "cpp/godot/editor_node.h": 0,
       "cpp/godot/gdscript_vm.cpp": 0,
       "cpp/godot/main.cpp": 0,
@@ -3844,7 +3844,7 @@
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 0
     },
     "python/micropython_usb_tls": {
-      "python/micropython_usb_tls/ssl_verify_callback.py": 0,
+      "python/micropython_usb_tls/ssl_verify_callback.py": 2,
       "python/micropython_usb_tls/tls_dtls.py": 0,
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": 0
     },

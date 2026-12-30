@@ -27,8 +27,9 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | DSNT: DSNTIAUL unload, DSNTEP2 and DSNTIAD SQL steps (job harness) | `job/Dsntiaul.java`, `job/Dsntep2.java`, `job/Dsntiad.java` | 6 | yes |
 | PDF: TXT2PDF step (job harness) | `job/Txt2pdf.java` | 2 | yes |
 | FTP: Batch FTP step (job harness) | `job/FtpSend.java` | 2 | yes |
+| IEB: IEBPTPCH and IEBCOMPR steps (job harness) | `job/IebUtil.java` | 2 | yes |
 
-237 rules: 107 MATCHED, 29 DIFFERS, 14 REFUSED, 87 ASSUMED; 0 measured on z/OS (#4702).
+239 rules: 107 MATCHED, 29 DIFFERS, 14 REFUSED, 89 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -435,3 +436,12 @@ A PGM=FTP session that only sends, run on a real FTP server with the z/OS client
 |---|---|---|---|---|---|---|
 | RT-FTP-SESSION | ASCII, PWD, DIR, CD, PUT and QUIT run in order on the server; an error of the session is kept for the log and the session goes on; every other subcommand is refused by name before anything is sent | none: z/OS 3.1 Communications Server IP User's Guide and Commands (SC27-3662-60), FTP return codes: by default the client ignores any error of the session and ends with return code zero. ASSUMED: the subcommands are coded under SYSIN, where IBM documents the INPUT DD; data connections are opened by this client, not by the server. | - | X89 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-FTP-ASCII | A fixed-length data set sent in ASCII type: trailing blanks not sent, each record ended by CR LF; a character that is not printable ASCII is refused by name | none: z/OS 3.1 Communications Server IP Configuration Reference, TRAILINGBLANKS: FALSE, not sent, is the default. ASSUMED: the translation of printable characters, IBM's own table not being modelled. | - | X89 (ASSUMED) | ASSUMED | uncalibrated |
+
+## IEB: IEBPTPCH and IEBCOMPR steps (job harness)
+
+The record handling of IEBPTPCH PRINT TYPORG=PO and IEBCOMPR, ASSUMED (register X97), checked by tests/cobol_mainframe/test_batch_iebutil_12139.py. The batch forge runs it (JclSteps.iebptpch / iebcompr).
+
+| id | rule | IBM | options | register (its status) | status | calibration |
+|---|---|---|---|---|---|---|
+| RT-IEB-PRINT | IEBPTPCH PRINT TYPORG=PO: each member's records written at the RECORD FIELD length, in member order | none: DFSMSdfp Utilities (SC23-6864), IEBPTPCH and IEBCOMPR. ASSUMED: no headings, titles or control characters; return code 0 or 8, with no stop at ten mismatches and no messages. | - | X97 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-IEB-COMPARE | IEBCOMPR of two sequential data sets: the first record that differs, or none | none: DFSMSdfp Utilities (SC23-6864), IEBPTPCH and IEBCOMPR. ASSUMED: no headings, titles or control characters; return code 0 or 8, with no stop at ten mismatches and no messages. | - | X97 (ASSUMED) | ASSUMED | uncalibrated |

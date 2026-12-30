@@ -211,6 +211,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X94 | JCL | LISTCAT / PRINT write no listing; LISTCAT / PRINT / ALTER not-found codes are assumed | ASSUMED | no |
 | X95 | JCL | a dataset no DCB, FD or cluster gives a length takes the LRECL of an IEBGENER copy of it in the estate | ASSUMED | yes (estate-crucible BDLDUT2 JNK030, PROD.BDLD.XREFIN); no oracle run of the job |
 | X96 | JCL | DFSORT writes the first LRECL bytes of a longer INREC / OUTREC record | ASSUMED | yes (estate-crucible BDLDUT3 SRT020: 41-byte INREC IFTHEN record, LRECL=40); no oracle run of the step |
+| X97 | JCL | a generated job loads members (IEBUPDTE), prints them (IEBPTPCH) and compares two data sets (IEBCOMPR); no IBM run here confirms the bytes or return codes | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_iebutil_12139.py) |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
@@ -7029,6 +7030,20 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **Not proven.** GnuCOBOL and the det port agree on the cut records; no z/OS run.
 - **Declared difference.** A shorter fixed record is not padded here: IBM's ICE043A stop (register F4) is taken.
 
+### X97. IEBUPDTE, IEBPTPCH and IEBCOMPR in a generated job — ASSUMED
+- **What.** In a generated JCL job (#12139, BDLDUT3): IEBUPDTE `PARM=NEW` with `./ ADD NAME=` and `./ ENDUP` writes
+  each member as its 80-byte cards to a file `LIBRARY(MEMBER)`, and the library itself as an empty file, RC 0.
+  IEBPTPCH `PRINT TYPORG=PO,MAXFLDS=1` with `MEMBER NAME=` and `RECORD FIELD=(n)` writes the first n bytes of each
+  record of the named members to SYSUT2's SYSOUT, RC 0. IEBCOMPR `COMPARE TYPORG=PS` ends RC 0 when two sequential
+  data sets of one fixed LRECL hold the same records, else RC 8. Any other statement, operand, PARM or data set shape
+  is refused by name and the job is not generated.
+- **Not proven.** No oracle runs any of it, and none of these is checked against z/OS output: IEBPTPCH's headings,
+  member titles and control characters are not written, so its SYSOUT is the record text only; IEBCOMPR's messages
+  are not written and it does not stop after ten unequal records; IEBUPDTE's SYSPRINT listing (`LIST=ALL`) is not
+  written; SYSUT2 is taken to be partitioned.
+- **IBM (document).** z/OS DFSMSdfp Utilities (SC23-6864), IEBUPDTE, IEBPTPCH and IEBCOMPR.
+- **Declared difference.** SYSPRINT is not written by any of the three.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -9888,4 +9903,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 185 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 186 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

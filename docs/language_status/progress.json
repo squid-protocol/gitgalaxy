@@ -1,5 +1,5 @@
 {
- "commit": "6961137c1",
+ "commit": "f521ba177",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 185,
+    "entries": 186,
     "refused": 75
    },
    "rows": [
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 237
+    "of": 239
    }
   },
   "cics": {
@@ -471,6 +471,9 @@
      "ASSUMED": 1,
      "MATCHED": 6
     },
+    "IEB": {
+     "ASSUMED": 2
+    },
     "LE": {
      "ASSUMED": 11,
      "MATCHED": 13
@@ -504,9 +507,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 237,
+   "rules": 239,
    "status": {
-    "ASSUMED": 87,
+    "ASSUMED": 89,
     "DIFFERS": 29,
     "MATCHED": 107,
     "REFUSED": 14
@@ -642,8 +645,8 @@
        ],
        "jobs": 17,
        "levels": {
-        "S0": 2,
-        "S1": 4,
+        "S0": 1,
+        "S1": 5,
         "S2": 0,
         "S3": 9,
         "S4": 0,
@@ -665,14 +668,14 @@
         },
         "flow_matches": 17,
         "holes_by_kind": {
-         "build": 2,
+         "build": 1,
          "utility": 2
         },
         "jobs": 17,
-        "no_hole": 13,
+        "no_hole": 14,
         "not_measured": 0,
         "tested": 17,
-        "wired_both": 13
+        "wired_both": 14
        },
        "s2_without_s1": [],
        "wired_jobs": [
@@ -688,6 +691,7 @@
         "BDLDRST",
         "BDLDSET",
         "BDLDSYS",
+        "BDLDUT2",
         "BDLDUTIL"
        ]
       }
@@ -917,20 +921,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8441,
-     "closed": 15,
-     "closed_caught": 4226,
-     "closed_survived": 3232,
+     "caught": 8443,
+     "closed": 16,
+     "closed_caught": 5831,
+     "closed_survived": 5549,
      "equivalent": 6952,
-     "l5": 15,
+     "l5": 16,
      "measured": 42,
      "mutants": 89181,
      "programs": 44,
      "raw_pct": 54.4,
-     "ready": 0,
+     "ready": 1,
      "sampled": 15942,
      "sampled_pct": 17.9,
-     "survived": 7071,
+     "survived": 7069,
      "unreachable": 678
     },
     "cics-async-api-credit-card-application-example": {
@@ -1056,20 +1060,20 @@
     }
    },
    "total": {
-    "caught": 19461,
-    "closed": 23,
-    "closed_caught": 5177,
-    "closed_survived": 4385,
+    "caught": 19463,
+    "closed": 24,
+    "closed_caught": 6782,
+    "closed_survived": 6702,
     "equivalent": 14713,
-    "l5": 23,
+    "l5": 24,
     "measured": 92,
     "mutants": 155179,
     "programs": 158,
     "raw_pct": 46.3,
-    "ready": 0,
+    "ready": 1,
     "sampled": 42934,
     "sampled_pct": 27.7,
-    "survived": 22551,
+    "survived": 22549,
     "unreachable": 2029
    }
   },
@@ -1386,7 +1390,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-30T00:26:17Z",
+  "as_of": "2026-12-30T01:05:23Z",
   "core": {
    "closed": 307,
    "open": 58,
@@ -1812,14 +1816,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 15,
+    "l5": 16,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 27,
-     "L5": 15
+     "L4": 26,
+     "L5": 16
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2661,8 +2665,8 @@
      ],
      "jobs": 17,
      "levels": {
-      "S0": 2,
-      "S1": 4,
+      "S0": 1,
+      "S1": 5,
       "S2": 0,
       "S3": 9,
       "S4": 0,
@@ -2684,14 +2688,14 @@
       },
       "flow_matches": 17,
       "holes_by_kind": {
-       "build": 2,
+       "build": 1,
        "utility": 2
       },
       "jobs": 17,
-      "no_hole": 13,
+      "no_hole": 14,
       "not_measured": 0,
       "tested": 17,
-      "wired_both": 13
+      "wired_both": 14
      },
      "s2_without_s1": [],
      "wired_jobs": [
@@ -2707,6 +2711,7 @@
       "BDLDRST",
       "BDLDSET",
       "BDLDSYS",
+      "BDLDUT2",
       "BDLDUTIL"
      ]
     }
@@ -2742,14 +2747,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 23,
+   "l5": 24,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 130,
-    "L5": 23
+    "L4": 129,
+    "L5": 24
    },
    "netted": {
     "infeasible_netted": 503,

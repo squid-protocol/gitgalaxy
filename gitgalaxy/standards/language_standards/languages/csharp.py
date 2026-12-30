@@ -502,6 +502,12 @@ DEFINITION: dict[str, Any] = {
         # #11123: runtime assertion calls and the whole `ThrowIf*` guard family
         "safety": re.compile(
             r"\b(try|catch|finally|checked|is|as|nameof|required|ArgumentNullException|ThrowIfNull|ThrowIfNullOrWhiteSpace)\b|\b(?:Debug|Trace|Contract)\.(?:Assert|Requires|Ensures)\b|\bThrowIf\w{1,40}\b|\[(?:Required|NotNull|Authorize)\]|\?\?|\?\."
+            # #12186: the try-pattern and fallback calls, the null-conditional index (never the `T?[]` array type), the
+            # non-finite checks and the process-wide failure hooks.
+            r"|\.[ \t]*(?:TryParse(?:Exact)?|TryGetValue|GetValueOrDefault)(?=[ \t]*(?:<[^<>\n]{0,60}>[ \t]*)?\()"
+            r"|(?<=[\w)\]])(?<!new string)(?<!new object)(?<!new int)(?<!new byte)\?\[(?![ \t]*[\],])"
+            r"|\b(?:double|float|Double|Single|Half)\.(?:IsNaN|IsInfinity|IsPositiveInfinity|IsNegativeInfinity|IsFinite)(?=[ \t]*[(),])"
+            r"|\b(?:UnhandledException|UnobservedTaskException|DispatcherUnhandledException|ThreadException)[ \t\n]{0,20}\+="
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Null-forgiving operator, dynamic, and unsafe bypasses.

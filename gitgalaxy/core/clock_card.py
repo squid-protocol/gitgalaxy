@@ -31,6 +31,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 from gitgalaxy.core.dispatch_role import DELEGATION_CAVEAT
+from gitgalaxy.core.path_roles import is_non_production_path
 
 SHAPE_NAMES: tuple[str, ...] = ("linear", "reactive", "queued", "clockwork", "preemptive")
 
@@ -78,33 +79,6 @@ _NON_CODE_LANGS: frozenset[str] = frozenset(
     }
 )
 
-_NON_PROD_SEGMENTS: frozenset[str] = frozenset(
-    {
-        "__tests__",
-        "bench",
-        "benchmark",
-        "benchmarks",
-        "demo",
-        "demos",
-        "doc",
-        "docs",
-        "example",
-        "examples",
-        "fixture",
-        "fixtures",
-        "mock",
-        "mocks",
-        "sample",
-        "samples",
-        "sandbox",
-        "spec",
-        "specs",
-        "test",
-        "testdata",
-        "tests",
-    }
-)
-
 _CLOCKWORK_VERB_HINTS = re.compile(
     r"(?:waitlist|delay|timer|ticker|cron|schedule|interval|sleep|after|beat|tick|periodic)",
     re.IGNORECASE,
@@ -126,22 +100,6 @@ _LOCK_REF_KEYS: dict[str, str] = {
 _TOP_BUDGET_LITERALS = 12
 
 
-def _is_non_prod_path(path: str) -> bool:
-    parts = [p.lower() for p in PurePosixPath(path.replace("\\", "/")).parts]
-    if any(seg in _NON_PROD_SEGMENTS for seg in parts[:-1]):
-        return True
-    name = parts[-1] if parts else ""
-    return (
-        name.startswith("test_")
-        or name.endswith("_test.py")
-        or name.endswith("_test.go")
-        or name.endswith(".test.js")
-        or name.endswith(".test.ts")
-        or name.endswith(".spec.js")
-        or name.endswith(".spec.ts")
-    )
-
-
 def _is_code_file(f: dict[str, Any]) -> bool:
     lang = str(f.get("language") or f.get("lang_id") or "").lower().strip()
     if lang in _NON_CODE_LANGS:
@@ -154,7 +112,7 @@ def _select_scope_files(parsed_files: list[dict[str, Any]]) -> tuple[list[dict[s
     code_files = [f for f in (parsed_files or []) if _is_code_file(f)]
     if not code_files:
         return [], False
-    prod_files = [f for f in code_files if not _is_non_prod_path(str(f.get("path") or ""))]
+    prod_files = [f for f in code_files if not is_non_production_path(str(f.get("path") or ""))]
     if prod_files:
         return prod_files, False
     return code_files, True

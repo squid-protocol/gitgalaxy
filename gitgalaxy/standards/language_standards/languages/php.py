@@ -769,9 +769,22 @@ DEFINITION: dict[str, Any] = {
         # (`date("Y-m-d")`).
         # #8863: also the gm / mk / micro / hr clock functions, the calendar checks and the interval / timezone / period classes.
         "time_date_logic": re.compile(
-            r"\b(?:strtotime|DateTime(?:Immutable|Zone)?|DateInterval|DatePeriod|date_create(?:_immutable)?|date_(?:diff|add|sub|parse|format))\b(?![ \t]*[$&.])"
+            # #12205: the invocation. A class name counts when it is constructed or called, not as a type hint or `use`.
+            r"\bnew[ \t]+\\?(?:DateTime(?:Immutable|Zone)?|DateInterval|DatePeriod|Carbon(?:Immutable|Interval|Period)?)\b"
+            r"|\b(?:DateTime(?:Immutable|Zone)?|DateInterval|Carbon(?:Immutable|Interval|Period)?)::\w{1,40}[ \t]*\("
             r"|(?<![>:$\w])(?:time|date|gmdate|mktime|gmmktime|microtime|hrtime|idate|getdate|localtime|checkdate|strftime|gmstrftime"
-            r"|date_default_timezone_(?:get|set))\s*\("
+            r"|strtotime|date_create(?:_immutable)?(?:_from_format)?|date_(?:diff|add|sub|parse|parse_from_format|format|modify)"
+            r"|timezone_open|date_default_timezone_(?:get|set))[ \t]*\("
+            # methods only a date object has (Carbon's and DateTime's setters)
+            r"|->(?:(?:add|sub)(?:Real)?(?:Year|Quarter|Month|Week|Weekday|Day|Hour|Minute|Second)s?(?:NoOverflow)?"
+            r"|diffIn\w{1,30}|diffForHumans|(?:startOf|endOf)(?:Second|Minute|Hour|Day|Week|Month|Quarter|Year)"
+            r"|to(?:Date|Time|DateTime|FormattedDate|Iso8601|Atom|Rfc3339)String|isoFormat|translatedFormat"
+            r"|setTimezone|setDate|setISODate|setTimestamp)[ \t]*\("
+            # generic names (diff, add, format, modify): only where the receiver or the argument shows a date
+            r"|\$\w{0,40}(?:[Dd]ate|[Tt]ime|At\b|_at\b)\w{0,30}->(?:diff|add|sub)[ \t]*\("
+            r"|->modify[ \t]*\([ \t]*['\"][ \t]*(?:[+-]|next\b|last\b|first\b|midnight|tomorrow|yesterday)"
+            r"|->format[ \t]*\([ \t]*(?:['\"](?:[YymdDjNHisGAaTPcUu](?:['\"]|[-/:., ]{1,3}[YymdDjMFNHisGAaTP])|[FMlD][-/:., ]{1,3}[jdY])"
+            r"|\\?(?:DateTime\w{0,20}|Carbon\w{0,20})::)"
         ),
         # #12170: call form (`$pdo->exec(` runs SQL and is no process call), the socket and stream-socket functions, System V queues and shared
         # memory, a named pipe, FFI, SOAP and a gRPC channel's credentials (the argument every generated client is constructed with).

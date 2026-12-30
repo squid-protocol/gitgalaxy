@@ -39,7 +39,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 20 | [`explicit_casts`](families/explicit_casts.md) | #12202 | 51 | 0 | 27 | 0 | 1 | 23 | 0 | 0 | 158/226 |
 | 21 | [`ipc_rpc_bridges`](families/ipc_rpc_bridges.md) | #12203 | 51 | 26 | 0 | 0 | 3 | 22 | 0 | 0 | 176/195 |
 | 22 | [`sync_locks`](families/sync_locks.md) | #12204 | 50 | 18 | 0 | 0 | 0 | 32 | 0 | 0 | 90/90 (was 30) |
-| 23 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 0 | 27 | 0 | 0 | 23 | 0 | 0 | 165/211 |
+| 23 | [`time_date_logic`](families/time_date_logic.md) | #12205 | 50 | 0 | 27 | 0 | 0 | 23 | 0 | 0 | 57/59 (was 33) |
 | 24 | [`ui_framework`](families/ui_framework.md) | #12206 | 50 | 26 | 0 | 0 | 0 | 24 | 0 | 0 | 189/221 |
 | 25 | [`comprehensions`](families/comprehensions.md) | #12207 | 47 | 30 | 0 | 0 | 0 | 17 | 0 | 0 | 128/133 (was 83) |
 | 26 | [`memory_alloc`](families/memory_alloc.md) | #12208 | 47 | 0 | 27 | 0 | 0 | 20 | 0 | 0 | 66/68 |

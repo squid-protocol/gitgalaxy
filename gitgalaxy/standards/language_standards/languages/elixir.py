@@ -396,7 +396,7 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             # #12170: OTP `:gen_event` and the AMQP / Kafka client calls.
             r"\b(?:Phoenix\.PubSub|GenEvent|Registry\.dispatch|broadcast!?)\b|(?<![\w:]):telemetry\.execute\b"
-            r"|(?<![\w:]):gen_event\.(?:start|start_link|notify|sync_notify|add_handler|add_sup_handler)\b"
+            r"|(?<![\w:]):gen_event\.(?:start|start_link|notify|sync_notify)\b"
             r"|\bAMQP\.(?:Basic\.publish|Connection\.open|Channel\.open)\b|(?<![\w:]):brod\.produce\w{0,20}"
         ),
         "dependency_injection": re.compile(
@@ -454,6 +454,15 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             # #12170: `:telemetry.attach` and a PubSub subscription.
             r"\bdef[ \t]+handle_(?:call|cast|info|event|continue)\(|\breceive[ \t]+do\b|(?<![\w:]):telemetry\.attach(?:_many)?\b|\bPubSub\.subscribe\b"
+            # #12201: any qualified subscribe (PubSub, Endpoint, `:mnesia`, `:gproc_ps`), monitors, signal and exit
+            # hooks, and handler adds. `:gen_event` adds are hook-ups, so not `events` (ruling 2026-12-29).
+            r"|(?<!PubSub)\.subscribe(?:_\w{1,30})?\(|\bRegistry\.register\(|\bSystem\.(?:at_exit|trap_signal)\b"
+            r"|(?<![\w:]):os\.set_signal\([ \t]*:\w{1,20},[ \t]*:handle\b"
+            r"|(?<![\w:]):(?:gen_event|GenEvent)\.(?:add|add_sup|swap|swap_sup)_handler\b|\bGenEvent\.(?:add_handler|add_mon_handler)\("
+            r"|(?<![\w:]):logger\.add_handler\(|\bLogger\.add_(?:handlers|backend)\(|(?<![\w:]):net_kernel\.monitor_nodes\b"
+            r"|\b(?:Process|Node)\.monitor\(|(?<![\w:]):erlang\.(?:monitor|monitor_node|system_monitor)\([ \t]*[\w:{\[]"
+            r"|(?<![\w:]):pg\.monitor(?:_scope)?\(|\bNotifications\.listen!?\(|\bBasic\.consume\("
+            r"|(?<![\w:]):wxEvtHandler\.connect\("
         ),
         "test_skip": re.compile(r"^[ \t]*@(?:tag[ \t]+:skip|moduletag[ \t]+:skip)\b", re.M),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Elixir specifics) ---

@@ -922,7 +922,16 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (PUT(2, "x", P_DEFAULT | P_NOCONTEXT), "2/2046"),
         ],
     ),
-    ("put-report-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", m=md(report=1)), REFUSED)]),
+    # W20: MQRO_PASS_MSG_ID (128) and MQRO_PASS_CORREL_ID (64) act on a generated reply or report only, so a put keeps them
+    *(
+        (f"put-report-pass-{r}", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", m=md(report=r)), "0/0")])
+        for r in (64, 128, 192)
+    ),
+    # every other bit stays refused: PAN, COA, COD, exception, expiration, discard, and one beside a pass option
+    *(
+        (f"put-report-{r}-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", m=md(report=r)), REFUSED)])
+        for r in (1, 0x100, 0x800, 0x01000000, 0x00200000, 0x08000000, 192 | 0x100)
+    ),
     (
         "pmo-v2-and-distlist-refused",  # W13: MQPMO v2 with RecsPresent=0 ok; RecsPresent!=0 refused
         state(q("A")),
@@ -2702,6 +2711,20 @@ def test_a_stated_message_has_ibms_initial_mqmd_with_the_queue_defaults():
     assert image[48:72] == b"GGMQSTATED" + b"%014d" % 1 and image[72:74] == b"C1" and image[74:96] == b"\0" * 22
     assert image[100:101] == b"R" and image[148:152] == b"CSQ1"  # a ReplyToQ stated: the local queue manager
     assert len(image) == EQ.MDLEN
+
+
+def test_a_stated_message_may_state_its_report_and_the_expiry_mqget_returns():
+    def image(**stated):
+        st = state(("A", {"messages": [{"data": "x", **stated}]}))
+        return bytes.fromhex(EQ.cfg(st, "latin-1").splitlines()[-1].split()[2])
+
+    assert image()[8:12] == _l(0) and image()[16:20] == _l(-1)  # MQRO_NONE, MQEI_UNLIMITED
+    stated = image(report=192, expiry=600)
+    assert stated[8:12] == _l(192) and stated[16:20] == _l(600)
+    assert image(expiry=999999999)[16:20] == _l(999999999)
+    for bad in (0, -2, 1000000000):  # IBM: never what a successful MQGET returns
+        with pytest.raises(ValueError, match="expiry is -1"):
+            image(expiry=bad)
 
 
 def test_a_scenario_states_its_own_messages_or_queues():

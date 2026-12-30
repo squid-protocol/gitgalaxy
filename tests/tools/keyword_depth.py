@@ -41,7 +41,7 @@ EXTENSIONS = {
     "python": "py", "javascript": "js", "typescript": "ts", "java": "java", "kotlin": "kt", "go": "go", "rust": "rs",
     "csharp": "cs", "cpp": "cpp", "c": "c", "ruby": "rb", "php": "php", "swift": "swift", "dart": "dart",
     "scala": "scala", "groovy": "groovy", "objective-c": "m", "shell": "sh", "powershell": "ps1", "lua": "lua",
-    "perl": "pl", "tcl": "tcl",
+    "perl": "pl", "tcl": "tcl", "elixir": "ex", "erlang": "erl", "fsharp": "fs", "haskell": "hs", "ocaml": "ml",
 }  # fmt: skip
 
 BRIEF = """You are writing a blind test set for a tool that counts constructs in source code. You have not seen the tool and must not look for it.
@@ -82,11 +82,17 @@ def load_cases(paths: list[str]) -> list[dict[str, Any]]:
     return items
 
 
+def _wrap(lang: str) -> tuple[str, str, str]:
+    """The snippet wrapper of a language: the case tests' own, then the batch tests', else a C function."""
+    from tests.extraction.test_keyword_depth_batch import BRACES, WRAP
+
+    return WRAP.get(lang, BRACES)
+
+
 def count_hits(case: dict[str, Any]) -> int:
-    from tests.extraction.test_keyword_depth import WRAP
     from tests.tools.family_planted_runner import run_snippet
 
-    head, tail, indent = WRAP.get(case["lang"], ("void f(void) {\n", "\n}\n", "  "))
+    head, tail, indent = _wrap(case["lang"])
     body = "\n".join(indent + line for line in case["code"].strip("\n").split("\n"))
     return run_snippet(case["lang"], case["category"], head + body + tail)
 
@@ -127,15 +133,13 @@ def _in_tree(tree: str, code: str, stdin: str = "") -> Any:
 
 def base_hits(ref: str, cases: list[dict[str, Any]]) -> list[int]:
     """The same cases on the rules of `ref`, wrapped exactly as this checkout wraps them."""
-    from tests.extraction.test_keyword_depth import WRAP
-
     code = (
         "import json,sys\nfrom tests.tools.family_planted_runner import run_snippet\n"
         "print(json.dumps([run_snippet(*c) for c in json.load(sys.stdin)]))"
     )
     payload = []
     for case in cases:
-        head, tail, indent = WRAP.get(case["lang"], ("void f(void) {\n", "\n}\n", "  "))
+        head, tail, indent = _wrap(case["lang"])
         body = "\n".join(indent + line for line in case["code"].strip("\n").split("\n"))
         payload.append([case["lang"], case["category"], head + body + tail])
     with tempfile.TemporaryDirectory() as tree:

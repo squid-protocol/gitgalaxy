@@ -999,6 +999,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
 #define PMO_NEW_CORREL_ID 128
 #define PMO_NOCONTEXT 16384
 #define PMO_LOGICAL_ORDER 32768
+#define MQRO_PASS_IDS (128 | 64) /* MQRO_PASS_MSG_ID | MQRO_PASS_CORREL_ID (W20) */
 #define PMO_MODELLED (PMO_SYNC | PMO_NOSYNC | PMO_DEFAULT | PMO_NEW_MSG_ID | PMO_NEW_CORREL_ID | 8192 | PMO_NOCONTEXT | PMO_LOGICAL_ORDER)
 
 /* the clock's date and time (PutDate YYYYMMDD, PutTime HHMMSSTH): the run's pinned clock, taken as GMT (W8) */
@@ -1052,7 +1053,7 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
     if ((o & PMO_SYNC) && (o & PMO_NOSYNC)) return 2046;
     if ((o & PMO_DEFAULT) && (o & PMO_NOCONTEXT)) return 2046;
     if (bl < 0) return 2005;
-    if (be32(md + 8) != 0) refuse(call, "Report options (MQRO_*)");
+    if (be32(md + 8) & ~MQRO_PASS_IDS) refuse(call, "Report options (MQRO_*)"); /* W20: they act on a reply only */
     int pri = be32(md + 40), per = be32(md + 44);
     if (pri < -1 || pri > 9) refuse(call, "a Priority outside -1..9 (MQRC_PRIORITY_ERROR)");
     if (per < 0 || per > 2) refuse(call, "a Persistence other than 0, 1, 2 (MQRC_PERSISTENCE_ERROR)");

@@ -1189,7 +1189,7 @@ kind = "call"
 title = "foreach over a property with a generic Collection<int, T> docblock"
 shape = "call:selector+in-method"
 status = "supported"
-expect = ["app/Main.php:go -> lib/Pump.php:start"]
+expect = ["app/Main.php:go -> lib/Pump.php:start@3"]
 
 [case.files]
 "lib/Pump.php" = """
@@ -1220,7 +1220,7 @@ kind = "call"
 title = "foreach over an inherited method whose @return names the element type"
 shape = "call:selector+in-method"
 status = "supported"
-expect = ["app/Main.php:go -> lib/Pump.php:start"]
+expect = ["app/Main.php:go -> app/Base.php:pumps", "app/Main.php:go -> lib/Pump.php:start@3"]
 
 [case.files]
 "lib/Pump.php" = """

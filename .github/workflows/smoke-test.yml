@@ -132,6 +132,7 @@ jobs:
       - name: Plan the merge-queue re-check
         id: queue
         if: ${{ github.event_name == 'merge_group' }}
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: python3 tests/tools/suite_select_plan.py --event merge_group --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # #5114: the newest measured durations, chosen ONCE for all the parts. A part that restored `test-durations-` itself
@@ -204,6 +205,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           waiting=""
           # the merge queue runs a few guard files: one part (a select run's other parts would only report)
@@ -312,6 +314,7 @@ jobs:
           REPO: ${{ github.repository }}
           PLAN: ${{ needs.suite-plan.outputs.mode }}
           BASE: ${{ inputs.base }}  # set on post-merge.yml's hourly run of main
+        shell: bash  # pipefail: a failure must not be hidden by `| tee`
         run: |
           labels="" count=""
           files="$RUNNER_TEMP/pr-files.jsonl"
@@ -368,7 +371,7 @@ jobs:
           echo $((SECONDS - started)) > "$RUNNER_TEMP/pytest-wall-part-$GROUP.txt"
 
       # #5166 part B: the per-test time gate (a test over 10 s needs a slow marker or a baseline entry; a baselined one
-      # fails over 2x). Part of this required job, so it always reports; the suite total is the suite-time job's.
+      # fails over 2x). Part of this required job, so it always reports; the suite total is ci-time-watch.yml's.
       - name: Per-test time ratchet (#5166)
         run: python tests/tools/time_ratchet.py check --times "$RUNNER_TEMP/times-part-${MATRIX_GROUP}.json"
         env:
@@ -497,60 +500,8 @@ jobs:
           python3 tests/tools/merge_test_durations.py durations-cache/test_durations.json $parts
 
       - name: Cache the merged durations
+        if: ${{ github.event_name == 'schedule' }}  # as the job: no pull request saves a cache (#6675)
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: durations-cache
           key: test-durations-${{ github.run_id }}
-
-  # #5166 part B: the suite's total serial test seconds against tests/test_time_baseline.json's budget. A PR (and main
-  # push) prints the total and the delta in the job summary and never fails; the nightly fails over +10% and files or
-  # refreshes ONE issue (it also lists the tests over 10 s there). Not a required check, not in `full-suite`'s needs.
-  # The total is the sum of the parts' own measured seconds, not the contended durations cache (#5162).
-  suite-time:
-    name: suite time budget (#5166)
-    needs: [suite-plan, shard-plan, full-suite-part]
-    # #6278: a `select` run times only its own paths, and a `skip` run nothing: no budget to total
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.full-suite-part.result == 'success' && (needs.suite-plan.outputs.mode == '' || needs.suite-plan.outputs.mode == 'full')) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      issues: write
-    steps:
-      - name: Check out repository code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Download the parts' test times
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: test-times-part-*
-          path: times
-
-      - name: Total against the budget
-        env:
-          EVENT: ${{ github.event_name }}
-          GH_TOKEN: ${{ github.token }}
-          SPLITS: ${{ needs.shard-plan.outputs.splits }}
-        run: |
-          parts=$(find times -name 'times-part-*.json' | sort)
-          test "$(printf '%s\n' "$parts" | grep -c .)" = "$SPLITS" || { echo "expected $SPLITS parts' test times:"; echo "$parts"; exit 1; }
-          enforce=()
-          if [ "$EVENT" = "schedule" ]; then enforce=(--enforce); fi
-          status=0
-          python3 tests/tools/time_ratchet.py budget --times $parts "${enforce[@]}" | tee report.txt || status=$?
-          { echo "### Suite time budget"; echo; cat report.txt; } >> "$GITHUB_STEP_SUMMARY"
-          # #5166: the nightly also lists every test over 10 s with no slow marker or baseline entry, in the same one issue
-          over=0
-          if [ "$EVENT" = "schedule" ]; then
-            python3 tests/tools/time_ratchet.py over --times $parts --enforce | tee over.txt || over=1
-            { echo "### Tests over 10 s"; echo; echo '```'; cat over.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          if { [ "$status" = 1 ] || [ "$over" = 1 ]; } && [ "$EVENT" = "schedule" ]; then
-            body="The nightly full suite is over its time budget or has tests over 10 s (tests/test_time_baseline.json): $(tail -n 2 report.txt | head -n 1)"$'\n\n'"$(cat over.txt)"$'\n\n'"Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Suite time over budget"' --json number -q '.[0].number')
-            if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
-            else gh issue create --repo "$GITHUB_REPOSITORY" --title "Suite time over budget (nightly)" --body "$body"; fi
-          fi
-          exit $status

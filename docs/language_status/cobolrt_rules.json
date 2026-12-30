@@ -697,6 +697,19 @@
     "records",
     "toString"
    ]
+  },
+  {
+   "id": "IEB",
+   "prefix": "IEB",
+   "title": "IEBPTPCH and IEBCOMPR steps (job harness)",
+   "files": [
+    "job/IebUtil.java"
+   ],
+   "done": true,
+   "about": "The record handling of IEBPTPCH PRINT TYPORG=PO and IEBCOMPR, ASSUMED (register X97), checked by tests/cobol_mainframe/test_batch_iebutil_12139.py. The batch forge runs it (JclSteps.iebptpch / iebcompr).",
+   "plumbing": [
+    "records"
+   ]
   }
  ],
  "rules": [
@@ -5908,6 +5921,38 @@
    "options": [],
    "register": [
     "X89"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IEB-PRINT",
+   "family": "IEB",
+   "title": "IEBPTPCH PRINT TYPORG=PO: each member's records written at the RECORD FIELD length, in member order",
+   "methods": [
+    "print"
+   ],
+   "ibm": null,
+   "ibm_note": "DFSMSdfp Utilities (SC23-6864), IEBPTPCH and IEBCOMPR. ASSUMED: no headings, titles or control characters; return code 0 or 8, with no stop at ten mismatches and no messages.",
+   "options": [],
+   "register": [
+    "X97"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IEB-COMPARE",
+   "family": "IEB",
+   "title": "IEBCOMPR of two sequential data sets: the first record that differs, or none",
+   "methods": [
+    "firstDifference"
+   ],
+   "ibm": null,
+   "ibm_note": "DFSMSdfp Utilities (SC23-6864), IEBPTPCH and IEBCOMPR. ASSUMED: no headings, titles or control characters; return code 0 or 8, with no stop at ten mismatches and no messages.",
+   "options": [],
+   "register": [
+    "X97"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

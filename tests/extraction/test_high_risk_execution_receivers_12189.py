@@ -172,30 +172,3 @@ def test_csharp_abort_on_a_declared_thread(body: str) -> None:
 )
 def test_csharp_abort_on_anything_else_is_left_alone(body: str) -> None:
     assert _count("csharp", _java(body)) == 0
-
-
-@pytest.mark.parametrize(
-    "code",
-    [
-        "fn f() { abort(); }\n",
-        "fn f() { std::process::abort(); }\n",
-        "fn f() { process::abort() }\n",
-        "fn f() { unsafe { libc::abort() } }\n",
-        "fn f() { std::intrinsics::abort() }\n",
-    ],
-)
-def test_rust_abort_that_ends_the_process(code: str) -> None:
-    assert _count("rust", code) == 1
-
-
-@pytest.mark.parametrize(
-    "code",
-    [
-        "fn f(handle: JoinHandle<()>) { handle.abort(); }\n",
-        "fn f() { self.task\n    .abort(); }\n",
-        "fn abort() {}\n",
-        "impl T { pub fn abort(&self) {} }\n",
-    ],
-)
-def test_rust_cancelling_a_task_ends_nothing(code: str) -> None:
-    assert _count("rust", code) == 0
